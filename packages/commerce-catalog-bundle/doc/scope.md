@@ -8,6 +8,8 @@ translated names, categories and tags, price books and price rules. Promotions o
 |---|---|---|
 | Products | Physical, digital and service products with their attributes, sold through the core's `SellableResolver` under the reference type `product` | Implemented and tested ([products.md](products.md)) |
 | Selections and offers | The channels that sell each product, and what they offer of it — listed, by direct link only or hidden; orderable or not; priced or not —, a variant at the stricter of its own offer and its family's, as the core's `SellableAvailability`; the cart refuses what is not orderable | Implemented and tested ([products.md](products.md#offers)) |
+| Reserved sales | A sale reserved to customer groups and named customers, hidden from the others or announced to them; a group opened by an invitation link of `phil/invitations`; checked at the cart's review and before placing; left out of the feeds | Implemented and tested ([reserved-sales.md](reserved-sales.md)) |
+| Withdrawn for good | The former page of a withdrawn product sent to the product that replaces it or to another page, or answering `410 Gone`, through `phil/redirects-bundle` | Implemented and tested ([reserved-sales.md](reserved-sales.md#a-product-withdrawn-for-good)) |
 | Lists | The products a channel shows, page by page on DBAL, by a cursor on the SKU, with their names in a locale | Implemented and tested ([products.md](products.md#lists-of-products)) |
 | Product feeds | The catalogue published as RSS or TSV feed files through `phil/product-feeds`, by a command or a message a schedule sends, and served by a route with cache headers | Implemented and tested ([product-feeds.md](product-feeds.md)); pushing to a marketplace's API is a later step |
 | Price books | Prices per customer group, channel — a site, a point of sale —, period and quantity tier, ordered by their `after` lists, as the core's `UnitPriceResolver`; a migration from books ordered by number | Implemented and tested ([price-books.md](price-books.md)) |
@@ -31,6 +33,7 @@ translated names, categories and tags, price books and price rules. Promotions o
   option of a chosen price.
 - `UnitPriceResolver`: `PriceBookPrices`.
 - `SellableAvailability`: `ProductAvailability`, which answers the product's `Offer` in the channel.
+- `SellableStock`: `ReservedSales`, which keeps a reserved line from an order its audience does not admit.
 
 ## The library it feeds
 

@@ -75,6 +75,9 @@ show the page of one `isReachable()`, its price when `priceShown`, the button th
 answer a hidden one as not found. The cart refuses what is not `orderable` with `NotSoldThere`, through
 `OrderModifier`.
 
+A product's sale may be reserved to an audience, and its offer then depends on who looks: `ProductAccess::offerTo()`
+gives it for a shopper — see [Reserved sales and withdrawn products](reserved-sales.md).
+
 ## Lists of products
 
 `ProductListing` lists the products a channel lists — never one left to its direct link —, page by page, for a catalogue
@@ -108,7 +111,11 @@ many products may get a short page, whose cursor still reads on. The names of a 
 carries, from its row, since when its base price is charged and its reference price: `StruckPrices` strikes through
 beside it the price it would beside the entity ([struck-prices.md](struck-prices.md)).
 
-A product is withdrawn rather than deleted, so that the orders and receipts that name it keep their meaning.
+A product is withdrawn rather than deleted, so that the orders and receipts that name it keep their meaning; withdrawn
+for good, it names where its former page sends — see [Reserved sales and withdrawn products](reserved-sales.md#a-product-withdrawn-for-good).
+
+A reserved product is listed as a guest sees it — only when its audience is announced, then not orderable —, and
+carries `reserved`; `ShopperListing::pageFor()` lists what one shopper sees.
 
 ## Storage
 
@@ -138,11 +145,13 @@ With DoctrineBundle, a product is one row of `phil_commerce_catalog_product`.
 | `priced_since` | `DATETIME`, nullable | Since when the base price is charged, in UTC |
 | `reference_price` | `BIGINT`, nullable | The last price charged before the base price, in minor units |
 | `reference_charged_from`, `reference_charged_until` | `DATETIME`, nullable | The period it was charged, in UTC |
+| `audience` | JSON, nullable | The audience its sale is reserved to; `null` for a sale open to all |
+| `successor` | `VARCHAR(300)`, nullable | Where its former page sends once withdrawn for good |
 
 A table created for 0.1.0-alpha gains the column `suggested_retail_price`, and one created before 0.1.4-alpha the
-columns `priced_since`, `reference_price`, `reference_charged_from` and `reference_charged_until`, null for the existing
-rows, and nothing else changes: generate the migration with Doctrine's `doctrine:migrations:diff`, or read it first with
-`doctrine:schema:update --dump-sql`.
+columns `priced_since`, `reference_price`, `reference_charged_from` and `reference_charged_until`, and one created before
+0.1.6-alpha the columns `audience` and `successor`, null for the existing rows, and nothing else changes: generate the
+migration with Doctrine's `doctrine:migrations:diff`, or read it first with `doctrine:schema:update --dump-sql`.
 
 A product's name in other locales is one row of `phil_commerce_catalog_product_translation` per locale: see
 [Names and classification](names-and-classification.md).

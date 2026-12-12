@@ -16,9 +16,12 @@ return [
         'words' => ['presale', 'sellables'],
     ],
     'fuzz' => [
-        // The price a buyer chose, the value of a line's amount option, from the seeds of tests/Fuzz/corpus/<target>.
+        // The price a buyer chose, the value of a line's amount option, and the successor of a withdrawn product, from the
+        // seeds of tests/Fuzz/corpus/<target>.
         'targets' => [
             'chosen-price' => 'tests/Fuzz/chosen-price.php',
+            // The successor of a withdrawn product, as a row keeps it.
+            'successor' => 'tests/Fuzz/successor.php',
         ],
     ],
     'phpstan' => [

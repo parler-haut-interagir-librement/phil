@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=871113d6bd9abaaa51bfb7c9813e1e55df5b1d674ef9aa0465af978424bd8dae -->
+<!-- phil-dev source-sha256=8275f9ba49d9e87049a2be3125d55ded3d21ee3510eaf78b550039d611bbfab5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `phil/commerce-catalog-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Les ventes réservées : `Product::reserveFor()` réserve la vente d'un produit à une `Audience` de groupes de clients et
+  de clients nommés un à un, jamais vide, 50 groupes et 500 clients au plus ; une variante répond aussi à l'audience de
+  sa famille. Aux autres, il n'est pas offert — sa page répond 404 et les listes l'omettent —, ou, quand l'audience est
+  annoncée (`announced`), il est montré sans pouvoir être commandé. `ProductAccess` répond ce qui est offert à un
+  `Shopper` (`offerTo()`, `admits()`) et si la page varie selon l'acheteur (`isReserved()`), pour qu'un cache partagé ne
+  la garde jamais. `ReservedSales`, un `SellableStock` du noyau, garde un problème `Unavailable` sur une ligne
+  réservée, à la revue du panier et avant sa passation, pour une commande dont l'audience n'admet ni le client ni le
+  groupe de clients. Une audience gardée qu'on ne sait plus lire n'admet personne.
+- Un groupe de clients ouvert par un lien d'invitation : les groupes de l'octroi de `phil/invitations` rejoignent
+  l'acheteur (`Shopper::joining()`), et `OrderModifier::changeAudience()` donne le groupe à la commande, à son prix.
+- `ShopperListing::pageFor()`, implémentée par `DbalProductListing` : les produits qu'un canal liste à un acheteur. Un
+  `ListedProduct` porte `reserved` ; `ProductListing::page()` liste ce que voit un invité sans groupe, et les flux de
+  produits omettent les produits réservés.
+- Les produits retirés pour de bon : `Product::withdraw()` prend un `Successor` — le produit qui le remplace, un chemin
+  du site, ou aucun — et `restore()` l'oublie. Avec `phil/redirects-bundle` enregistré et `redirects.product_path`
+  donné, `WithdrawnProductRedirects` donne à sa table un `301` de l'ancienne page vers celle du successeur, en suivant
+  un successeur retiré à son tour dix fois au plus, ou un `410 Gone` ; `WithdrawalListener` jette la table quand un
+  retrait change.
+- La cible de fuzzing `successor`, sur le successeur d'un produit retiré tel qu'une rangée le garde.
+- Deux colonnes de `phil_commerce_catalog_product`, nulles pour les rangées existantes : `audience` et `successor` ;
+  générez la migration avec `doctrine:migrations:diff`.
 
 ## 0.1.5-alpha - 2026-12-11
 

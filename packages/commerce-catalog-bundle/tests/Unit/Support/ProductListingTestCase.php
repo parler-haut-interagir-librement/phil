@@ -9,6 +9,7 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Logging\Middleware;
 use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Events;
@@ -25,7 +26,9 @@ use Phil\CommerceCatalogBundle\Application\StruckPrices;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Model\ProductTranslation;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\Audience;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\ReferencePrice;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\Shopper;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DbalProductListing;
 use Phil\DoctrineBehaviours\TranslationListener;
 use Phil\LocaleDimensions\DeclaredLocales;
@@ -364,6 +367,75 @@ abstract class ProductListingTestCase extends TestCase
     {
         yield 'axes' => ['axes', '[[[[1]]]]'];
         yield 'options' => ['options', '{"a":{"b":{"c":{"d":1}}}}'];
+    }
+
+    public function testAReservedProductIsListedToItsAudienceOnly(): void
+    {
+        $dice = $this->entityManager->find(Product::class, 'A-DICE');
+        $shirt = $this->entityManager->find(Product::class, 'SHIRT');
+        self::assertInstanceOf(Product::class, $dice);
+        self::assertInstanceOf(Product::class, $shirt);
+        $dice->reserveFor(Audience::of(['club'], ['c-1']));
+        $shirt->reserveFor(Audience::of(['press'], announced: true));
+        $this->entityManager->flush();
+        $notOrderable = Offer::of(Visibility::Listed, false);
+
+        $guest = $this->listing->page(null, limit: 20);
+        self::assertSame(['SHIRT', 'SHIRT-M', 'SHIRT-S'], $this->skus($guest));
+        self::assertEquals([$notOrderable, $notOrderable, $notOrderable], $this->offers($guest));
+        self::assertSame([true, true, true], array_map(static fn (ListedProduct $product): bool => $product->reserved, $guest->products));
+        self::assertEquals($guest, $this->listing->pageFor(Shopper::guest(), null, limit: 20));
+
+        $member = $this->listing->pageFor(Shopper::of('c-1', ['press']), null, limit: 20);
+        self::assertSame(['A-DICE', 'SHIRT', 'SHIRT-M', 'SHIRT-S'], $this->skus($member));
+        self::assertEquals([Offer::full(), $notOrderable, $notOrderable, $notOrderable], $this->offers($member));
+        self::assertTrue($member->products[0]->reserved);
+
+        $shirt->reserveFor(Audience::of(['press']));
+        $this->entityManager->flush();
+        self::assertSame([], $this->skus($this->listing->page(null, limit: 20)));
+        self::assertSame(['SHIRT-M', 'SHIRT-S'], $this->skus($this->listing->pageFor(Shopper::of(null, ['press']), null, limit: 20, families: false)));
+
+        self::assertSame(['A-DICE'], $this->skus($this->listing->pageFor(Shopper::of(null, ['club']), 'web', limit: 1)));
+        self::assertFalse($this->listing->page('web', 'B', 1)->products[0]->reserved);
+    }
+
+    public function testAReservedProductWhoseAudienceIsUnreadableIsListedToNobody(): void
+    {
+        $this->store('A-DICE', 'audience', '{"groups":"club"}');
+        $this->store('SHIRT', 'audience', '{"groups":[],"customers":[],"announced":true}');
+
+        self::assertSame([], $this->skus($this->listing->pageFor(Shopper::of('c-1', ['club']), null, limit: 20)));
+    }
+
+    public function testAShoppersPageHoldsFiftyProductsUnlessToldOtherwise(): void
+    {
+        for ($n = 10; $n < 61; ++$n) {
+            $this->entityManager->persist($this->product('BULK-'.$n));
+        }
+
+        $this->entityManager->flush();
+
+        self::assertCount(50, $this->listing->pageFor(Shopper::guest(), null, families: false)->products);
+    }
+
+    public function testAnAudienceThatIsNoLongerJsonListsTheProductToNobody(): void
+    {
+        if (!$this->entityManager->getConnection()->getDatabasePlatform() instanceof SQLitePlatform) {
+            self::markTestSkipped('Only SQLite keeps as JSON a text that does not parse.');
+        }
+
+        $this->store('A-DICE', 'audience', '{');
+
+        self::assertNotContains('A-DICE', $this->skus($this->listing->pageFor(Shopper::of('c-1', ['club']), null, limit: 20)));
+    }
+
+    public function testAnAudienceStoredAsNullOpensTheSale(): void
+    {
+        $this->store('A-DICE', 'audience', 'null');
+
+        self::assertSame(['A-DICE'], $this->skus($this->listing->page(null, limit: 1)));
+        self::assertFalse($this->listing->page(null, limit: 1)->products[0]->reserved);
     }
 
     private function store(string $sku, string $column, string $json): void

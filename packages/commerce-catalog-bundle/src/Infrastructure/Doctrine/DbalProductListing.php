@@ -10,14 +10,18 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Types\Types;
 use InvalidArgumentException;
+use JsonException;
 use Override;
 use Phil\CommerceBundle\Domain\Channel\Offer;
 use Phil\CommerceBundle\Domain\Channel\Visibility;
 use Phil\CommerceCatalogBundle\Application\Contract\ProductListing;
+use Phil\CommerceCatalogBundle\Application\Contract\ShopperListing;
 use Phil\CommerceCatalogBundle\Application\ListedProduct;
 use Phil\CommerceCatalogBundle\Application\ProductPage;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\Audience;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\ReferencePrice;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\Shopper;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\LocaleDimensions\Exception\InvalidLocaleDimension;
 use Phil\LocaleDimensions\Locale;
@@ -34,7 +38,7 @@ use SortDirection;
  * then checked on each row. A page reads ten batches at most: a channel that sells few of many products may get a short
  * page, whose cursor still reads on.
  */
-final readonly class DbalProductListing implements ProductListing
+final readonly class DbalProductListing implements ProductListing, ShopperListing
 {
     public const string TABLE = 'phil_commerce_catalog_product';
 
@@ -52,6 +56,12 @@ final readonly class DbalProductListing implements ProductListing
     #[Override]
     public function page(?string $channel, ?string $after = null, int $limit = 50, ?string $locale = null, bool $families = true, SortDirection $direction = SortDirection::Ascending): ProductPage
     {
+        return $this->pageFor(Shopper::guest(), $channel, $after, $limit, $locale, $families, $direction);
+    }
+
+    #[Override]
+    public function pageFor(Shopper $shopper, ?string $channel, ?string $after = null, int $limit = 50, ?string $locale = null, bool $families = true, SortDirection $direction = SortDirection::Ascending): ProductPage
+    {
         if ($limit < 1 || $limit > self::MAX_LIMIT) {
             throw new InvalidArgumentException(\sprintf('A page lists 1 to %d products, not %d.', self::MAX_LIMIT, $limit));
         }
@@ -63,7 +73,7 @@ final readonly class DbalProductListing implements ProductListing
 
             foreach ($rows as $row) {
                 $after = $this->text($row['sku']);
-                $product = $this->listed($row, $channel, $families);
+                $product = $this->listed($row, $channel, $families, $shopper);
 
                 if ($product instanceof ListedProduct && \count($products) < $limit) {
                     $products[] = $product;
@@ -87,9 +97,9 @@ final readonly class DbalProductListing implements ProductListing
     private function rows(?string $after, int $limit, SortDirection $direction): array
     {
         $query = $this->connection->createQueryBuilder()
-            ->select('p.sku', 'p.kind', 'p.name', 'p.price', 'p.currency', 'p.tax_category', 'p.attributes', 'p.orderable', 'p.price_shown', 'p.channels', 'p.family', 'p.options', 'p.axes')
+            ->select('p.sku', 'p.kind', 'p.name', 'p.price', 'p.currency', 'p.tax_category', 'p.attributes', 'p.orderable', 'p.price_shown', 'p.channels', 'p.family', 'p.options', 'p.axes', 'p.audience')
             ->addSelect('p.priced_since', 'p.reference_price', 'p.reference_charged_from', 'p.reference_charged_until')
-            ->addSelect('f.active AS family_active', 'f.visibility AS family_visibility', 'f.orderable AS family_orderable', 'f.price_shown AS family_price_shown', 'f.channels AS family_channels')
+            ->addSelect('f.active AS family_active', 'f.visibility AS family_visibility', 'f.orderable AS family_orderable', 'f.price_shown AS family_price_shown', 'f.channels AS family_channels', 'f.audience AS family_audience')
             ->from(self::TABLE, 'p')
             ->leftJoin('p', self::TABLE, 'f', 'f.sku = p.family')
             ->where('p.active = :active')
@@ -107,11 +117,12 @@ final readonly class DbalProductListing implements ProductListing
     }
 
     /**
-     * The product of a row, unless the channel does not list it, or it is a family and families are left out.
+     * The product of a row, unless the channel does not list it, its audiences hide it from the shopper, or it is a
+     * family and families are left out.
      *
      * @param array<string, mixed> $row
      */
-    private function listed(array $row, ?string $channel, bool $families): ?ListedProduct
+    private function listed(array $row, ?string $channel, bool $families, Shopper $shopper): ?ListedProduct
     {
         $axes = $this->list($row['axes']);
 
@@ -130,6 +141,19 @@ final readonly class DbalProductListing implements ProductListing
             $offer = $offer->stricter(Offer::of(Visibility::Listed, $this->flag($row['family_orderable']) && $this->flag($row['family_price_shown']), $this->flag($row['family_price_shown'])));
         }
 
+        $reserved = false;
+
+        foreach ([$this->audience($row['audience']), null === $row['family'] ? null : $this->audience($row['family_audience'])] as $audience) {
+            if ($audience instanceof Audience) {
+                $offer = $audience->restrict($offer, $shopper);
+                $reserved = true;
+            }
+        }
+
+        if (!$offer->isListed()) {
+            return null;
+        }
+
         $currency = Currency::of($this->text($row['currency']));
 
         return new ListedProduct(
@@ -145,7 +169,26 @@ final readonly class DbalProductListing implements ProductListing
             $axes,
             $this->moment($row['priced_since']),
             $this->referencePrice($row, $currency),
+            $reserved,
         );
+    }
+
+    /**
+     * The audience of a column, as `Product::audience()` reads it: one no longer readable admits nobody.
+     */
+    private function audience(mixed $json): ?Audience
+    {
+        if (!\is_string($json)) {
+            return null;
+        }
+
+        try {
+            $decoded = json_decode($json, true, flags: \JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return Audience::nobody();
+        }
+
+        return null === $decoded ? null : Audience::fromArray($decoded) ?? Audience::nobody();
     }
 
     /**

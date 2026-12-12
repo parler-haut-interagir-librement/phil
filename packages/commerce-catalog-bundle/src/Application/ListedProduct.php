@@ -14,6 +14,9 @@ use Phil\Money\Money;
  * A product as a list shows it, read without its entity: its name in the locale asked, its base price, its attributes,
  * its family and options for a variant, its axes for a family, what the channel offers of it — listed always,
  * orderable or not, its price shown or not —, and what `StruckPrices` reads to strike a price through beside it.
+ *
+ * A reserved product is listed to the shoppers its audience admits, and to the others when its audience is announced,
+ * then not orderable: `reserved` tells a page not to keep the list in a shared cache, and a feed to leave it out.
  */
 final readonly class ListedProduct
 {
@@ -23,6 +26,7 @@ final readonly class ListedProduct
      * @param list<string>           $axes           the axes of a family's variants
      * @param DateTimeImmutable|null $pricedSince    since when the base price is charged; `null` when unknown
      * @param ReferencePrice|null    $referencePrice the last price the shop actually charged before the base price
+     * @param bool                   $reserved       whether its sale, or its family's, is reserved to an audience
      */
     public function __construct(
         public string $sku,
@@ -37,6 +41,7 @@ final readonly class ListedProduct
         public array $axes = [],
         public ?DateTimeImmutable $pricedSince = null,
         public ?ReferencePrice $referencePrice = null,
+        public bool $reserved = false,
     ) {
     }
 

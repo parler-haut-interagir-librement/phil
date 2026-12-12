@@ -58,10 +58,11 @@ vendor/bin/phpunit --no-configuration tests
 
 `tests/Fuzz/chosen-price.php` feeds the value of a chosen price's `price` option with text nobody wrote: whatever it
 reads, the option refuses it, or keeps it as written and charges that many minor units, within the product's bounds.
-From the root of the monorepo:
+`tests/Fuzz/successor.php` reads the successor of a withdrawn product from such text: it is refused, or read back as
+written, and a path it keeps never names another site. From the root of the monorepo:
 
 ```sh
-composer fuzz -- chosen-price
+composer fuzz -- chosen-price successor
 ```
 
 ## Benchmarks

@@ -6,6 +6,32 @@ All notable changes to `phil/commerce-catalog-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- Reserved sales: `Product::reserveFor()` reserves a product's sale to an `Audience` of customer groups and customers
+  named one by one, never empty, 50 groups and 500 customers at most; a variant answers to its family's audience as
+  well. Anyone else is not offered it — its page answers 404 and the lists leave it out —, or, when the audience is
+  `announced`, is shown it without being able to order it. `ProductAccess` answers what a `Shopper` is offered
+  (`offerTo()`, `admits()`) and whether the page varies by shopper (`isReserved()`), so that a shared cache never keeps
+  it. `ReservedSales`, a `SellableStock` of the core, keeps an `Unavailable` issue on a reserved line, at the cart's
+  review and before it is placed, for an order whose customer and customer group the audience does not admit. A stored
+  audience no longer readable admits nobody.
+- A customer group opened by an invitation link: the groups of the grant of `phil/invitations` join the shopper
+  (`Shopper::joining()`), and `OrderModifier::changeAudience()` gives the order the group, priced for it.
+- `ShopperListing::pageFor()`, implemented by `DbalProductListing`: the products a channel lists to one shopper. A
+  `ListedProduct` carries `reserved`; `ProductListing::page()` lists as a guest of no group sees, and the product feeds
+  leave reserved products out.
+- Products withdrawn for good: `Product::withdraw()` takes a `Successor` — the product that replaces it, a path of the
+  site, or none — and `restore()` forgets it. With `phil/redirects-bundle` registered and `redirects.product_path`
+  given, `WithdrawnProductRedirects` gives its table a `301` from the former page to the successor's, following a
+  successor withdrawn in turn ten times at most, or a `410 Gone`; `WithdrawalListener` drops the table when a withdrawal
+  changes.
+- The fuzz target `successor`, on the successor of a withdrawn product as a row keeps it.
+- Two nullable columns of `phil_commerce_catalog_product`, null for the existing rows: `audience` and `successor`;
+  generate the migration with `doctrine:migrations:diff`.
+
 ## 0.1.5-alpha - 2026-12-11
 
 ### Added

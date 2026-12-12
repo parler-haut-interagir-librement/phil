@@ -65,7 +65,7 @@ final readonly class CatalogProductSource implements ProductSource
             $page = $this->listing->page($this->definition->salesChannel, $after, self::PAGE, $this->definition->locale, families: false);
 
             foreach ($page->products as $product) {
-                $item = $product->offer->priceShown ? $this->item($product) : null;
+                $item = $product->offer->priceShown && !$product->reserved ? $this->item($product) : null;
 
                 if ($item instanceof FeedItem) {
                     yield $item;

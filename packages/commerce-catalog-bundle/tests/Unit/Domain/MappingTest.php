@@ -63,6 +63,8 @@ final class MappingTest extends TestCase
             'referencePrice' => ['reference_price', 'bigint', null, true, null],
             'referenceChargedFrom' => ['reference_charged_from', 'datetime_utc_immutable', null, true, null],
             'referenceChargedUntil' => ['reference_charged_until', 'datetime_utc_immutable', null, true, null],
+            'audience' => ['audience', 'json', null, true, null],
+            'successor' => ['successor', 'string', 300, true, null],
             'sku' => ['sku', 'string', 64, false, null],
             'kind' => ['kind', 'string', 16, false, null],
             'name' => ['name', 'string', 255, false, null],

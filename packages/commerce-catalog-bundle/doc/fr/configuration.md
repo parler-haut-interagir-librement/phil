@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38e0ea2b3a39f4cde30dc0783bdb33e7be6db7042df00b32eae5dae66f2e923c -->
+<!-- phil-dev source-sha256=307e4c3167eca0bd6b7eb8effd313567b4c1f5bbc920448a70705f0e728940ed -->
 # Configuration
 
 La configuration du module se trouve sous `phil_commerce_catalog`. Sans configuration, chaque produit est affiché sous
@@ -14,6 +14,8 @@ phil_commerce_catalog:
         window_days: 365
     quick_order:
         gtin_attributes: [gtin, isbn]
+    redirects:
+        product_path: '/products/{sku}'
     translations:
         locales:
             fr_CA: [fr]
@@ -27,6 +29,7 @@ phil_commerce_catalog:
 | `struck_prices.minimum_days` | `180` | Combien de temps la boutique a demandé un prix de référence, au moins, dans la fenêtre, pour qu'une page le barre ; 1 ou plus — voyez [Prix barrés](struck-prices.md) |
 | `struck_prices.window_days` | `365` | Combien de jours avant le prix montré comptent pour les jours minimaux ; `minimum_days` ou plus. Les défauts suivent le Bureau de la concurrence : six mois dans les douze qui précèdent |
 | `quick_order.gtin_attributes` | `[gtin]` | Les attributs d'un produit qui contiennent son GTIN, UPC, EAN ou ISBN, lus par l'index des GTIN de `phil/commerce-quick-order-bundle` quand il est enregistré ; un au moins. Lancez `phil:commerce-catalog:rebuild-gtin-index` après les avoir changés — voyez [Produits](products.md#trouver-un-produit-par-son-code-barres) |
+| `redirects.product_path` | `null` | Le chemin de la page d'un produit, `{sku}` tenant lieu de son *SKU*, commençant par `/` : les anciennes pages des produits retirés pour de bon renvoient vers leur successeur, ou répondent `410 Gone`, par `phil/redirects-bundle`, qui doit alors être enregistré ; listez `WithdrawnProductRedirects` dans ses `providers` — voyez [Ventes réservées et produits retirés](reserved-sales.md#un-produit-retiré-pour-de-bon) |
 | `translations.locales` | `{}` | Les locales dans lesquelles les noms des produits sont affichés, chacune avec les locales essayées après elle. Une locale que `phil/locale-dimensions` ne sait pas lire fait échouer la construction du conteneur. |
 
 Quand des locales sont déclarées, `ProductTexts` lit chaque nom dans la locale de la requête — celle du traducteur,
