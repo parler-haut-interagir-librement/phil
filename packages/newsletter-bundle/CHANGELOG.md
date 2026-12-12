@@ -15,6 +15,12 @@ The next version is 0.6.0-alpha.
 - `DeliveryStatus::Sending` and `DeliveryRepository::claim()`: a delivery still to send, queued or failed, is marked as
   being sent by a conditional update, which says whether it landed. An implementation of the application's own adds
   the method.
+- `Membership::$confirmationSentAt` and `SubscriberRepository::markConfirmationSent()`: the membership keeps when the
+  confirmation of a double opt-in left, in the new nullable column `confirmation_sent_at` of
+  `phil_newsletter_membership`, which the schema listener adds. An implementation of the application's own adds the
+  method.
+- `SendRuns::queuePending()` queues again, by batches of 500, the deliveries of a run still to send; `resume()` calls
+  it.
 
 ### Changed
 
@@ -31,8 +37,12 @@ The next version is 0.6.0-alpha.
 - `SendCampaignHandler` and `SendRuns::resume()` queue the `SendDelivery` messages by batches of 500 through
   Messenger's `BatchDispatcher`: a transport that sends several messages at once (Doctrine, Redis, AMQP, Amazon SQS)
   makes one request per batch. On Doctrine and SQLite, 2,500 messages go from about 1 s to about 50 ms
-  (`QueueingBench`). A batch the transport refuses fails the handler; pausing and resuming the run queues its
-  deliveries again.
+  (`QueueingBench`). A batch the transport refuses fails the handler; Messenger's next attempt at `SendCampaign`
+  queues again the deliveries of the run still to send before it creates the rest, so that a refused batch no longer
+  leaves up to 500 deliveries without a message until the run is paused and resumed.
+- `SendConfirmationHandler` marks the membership once the confirmation left, and sends nothing for a membership
+  already marked: a message Messenger delivers again after the email left no longer sends it a second time.
+  Subscribing again saves a new membership, unmarked, and so asks for a new confirmation.
 
 ## 0.5.2-alpha - 2026-12-08
 

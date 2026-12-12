@@ -54,7 +54,8 @@ use Throwable;
  * channel took the notification and one was refused or held back by its circuit, `DeliveryFailed` is thrown last, for
  * Messenger to try again.
  *
- * The broadcast channels of a type are posted to once, whoever the recipients are.
+ * The broadcast channels of a type are posted to once, whoever the recipients are; with a window of duplicates, once
+ * per window as well, under a key of their own.
  */
 final readonly class NotificationDispatcher
 {
@@ -122,8 +123,28 @@ final readonly class NotificationDispatcher
             return;
         }
 
+        $dedupe = $this->policy->dedupe;
+        $ticket = $dedupe?->beginBroadcast($message, $type);
+
+        if (true === $ticket?->duplicate) {
+            return;
+        }
+
         $notification = new Notification(Uuid::v7()->toRfc4122(), $type->key, 'broadcast', $message->subject(), $this->clock->now(), $message->actor, NotificationData::from($message->data), $message->origin);
-        $this->notify($this->renderer->render($notification), $type, $type->broadcast, new NoRecipient());
+
+        try {
+            $this->notify($this->renderer->render($notification), $type, $type->broadcast, new NoRecipient());
+        } catch (Throwable $throwable) {
+            if ($ticket instanceof DedupeTicket) {
+                $dedupe->release($ticket, $type);
+            }
+
+            throw $throwable;
+        }
+
+        if ($ticket instanceof DedupeTicket) {
+            $dedupe->complete($ticket, $type);
+        }
     }
 
     private function attempt(SendNotification $message, NotificationType $type, string $recipient): DeliveryResult

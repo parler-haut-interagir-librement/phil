@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2cbd1ad4aac1093fb7fba7f7bb35dc97a76a0021a5037865308e115f7cbcfd07 -->
+<!-- phil-dev source-sha256=5f4e0a5ad7a0b85cc6256a96b6a9732b5122c04a35666c492d61bd31639e24f8 -->
 # Installation
 
 ```sh
@@ -158,11 +158,11 @@ ensemble. Chaque *handler* du paquet le supporte :
 
 | Message | Traité deux fois |
 |---|---|
-| `SendCampaign` | Chaque envoi est créé une seule fois, sous un identifiant tiré de la campagne et de l'abonné : un second passage ne met rien en file |
+| `SendCampaign` | Chaque envoi est créé une seule fois, sous un identifiant tiré de la campagne et de l'abonné : un second passage sur une campagne envoyée ne met rien en file ; sur une exécution encore en cours de mise en file, il remet en file les envois qui restent à faire, que `SendDelivery` envoie une seule fois |
 | `SendDelivery` | L'envoi est réservé avant d'être fait : un seul *worker* l'envoie |
 | `DeliverAudienceWebhook` | Chaque tentative d'un événement porte le même `webhook-id`, par lequel le destinataire écarte un doublon |
 | `FetchBounces` | Lue sous le verrou `phil_newsletter.bounce_mailbox` : un second lecteur ne traite rien, plutôt que de compter deux fois chaque rebond temporaire |
-| `SendConfirmation` | Envoyée sous un verrou de son abonnement : de deux *workers* en même temps, l'un n'envoie rien ; un message livré de nouveau après le départ du courriel l'envoie encore, avec le même `Message-ID` |
+| `SendConfirmation` | Envoyée sous un verrou de son abonnement : de deux *workers* en même temps, l'un n'envoie rien ; l'abonnement garde le moment du départ du courriel, et un message livré de nouveau ensuite n'envoie rien jusqu'à ce que la personne s'abonne de nouveau |
 | `DispatchDueCampaigns` | Une campagne lancée n'est plus due ; de deux *workers* en même temps, le second ne peut pas créer la même exécution d'envoi, échoue, et trouve la campagne lancée à sa nouvelle tentative |
 
 Les deux verrous viennent de `lock.factory` quand l'application le définit, sans attente : installez `symfony/lock`, et

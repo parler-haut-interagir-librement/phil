@@ -26,7 +26,8 @@ use Throwable;
  * —, with the recipient: never the identifier a delivery gives the notification, which is new at each retry. `begin()`
  * reserves it atomically, so that two workers handling the same message never both send; the delivery then completes
  * it, and the key is kept for the window, or fails it, which lets the next attempt run. The centre is kept once per key
- * under a second scope, so that a retry after a total failure does not add the notification to it twice.
+ * under a second scope, so that a retry after a total failure does not add the notification to it twice, and the post
+ * to the broadcast channels under a third, keyed without a recipient, so that a message delivered again posts it once.
  *
  * The store must be shared by every server: a local cache pool would let each server send once.
  */
@@ -35,6 +36,8 @@ final readonly class NotificationDedupe implements DeliveryDedupe
     public const string SCOPE = 'phil_notifications.delivery';
 
     public const string CENTRE_SCOPE = 'phil_notifications.centre';
+
+    public const string BROADCAST_SCOPE = 'phil_notifications.broadcast';
 
     /** The window, in seconds, of a type that names none. */
     public const int TTL = 300;
@@ -55,6 +58,23 @@ final readonly class NotificationDedupe implements DeliveryDedupe
         }
 
         $reservation = $this->guard->begin(IdempotencyScope::of(self::SCOPE), $this->key($message, $type, $recipient), $this->fingerprint($message, $type, $recipient), $ttl)->reservation;
+
+        return $reservation instanceof IdempotencyReservation ? DedupeTicket::reserved($reservation) : DedupeTicket::duplicate();
+    }
+
+    #[Override]
+    public function beginBroadcast(SendNotification $message, NotificationType $type): ?DedupeTicket
+    {
+        $ttl = $this->ttl($type);
+
+        if (0 === $ttl) {
+            return null;
+        }
+
+        // A scope of its own: no recipient identifier, whatever the application's, can share the key of a broadcast.
+        $source = $this->source($message);
+        $key = IdempotencyKey::fromString(hash('sha256', $type->key."\0".$source));
+        $reservation = $this->guard->begin(IdempotencyScope::of(self::BROADCAST_SCOPE), $key, PayloadFingerprint::ofParts($type->key, $source), $ttl)->reservation;
 
         return $reservation instanceof IdempotencyReservation ? DedupeTicket::reserved($reservation) : DedupeTicket::duplicate();
     }

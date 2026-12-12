@@ -176,6 +176,25 @@ final class NotificationDedupeTest extends TestCase
         self::assertSame($hash('key:k'), $this->keyOf($this->reserved($keyed)));
     }
 
+    public function testTheBroadcastHasAKeyOfItsOwnWithoutRecipient(): void
+    {
+        $ticket = $this->dedupe->beginBroadcast($this->message(), $this->type);
+        self::assertInstanceOf(IdempotencyReservation::class, $ticket?->reservation);
+        self::assertSame(NotificationDedupe::BROADCAST_SCOPE, $ticket->reservation->scope->value);
+        $keyed = $this->dedupe->beginBroadcast(new SendNotification('comment.replied', ['42'], null, 'comment', '9', ['event' => 7], '17', 'events', true, 'k'), $this->type);
+        self::assertInstanceOf(DedupeTicket::class, $keyed);
+        self::assertSame(hash('sha256', "comment.replied\0key:k"), $this->keyOf($keyed));
+        $this->dedupe->complete($ticket, $this->type);
+
+        self::assertTrue($this->dedupe->beginBroadcast(new SendNotification('comment.replied', ['43', '44'], null, 'comment', '9', ['event' => 7], '17', 'events'), $this->type)?->duplicate, 'the recipients do not count');
+        self::assertInstanceOf(IdempotencyReservation::class, $this->begin($this->message(), $this->type, '42')?->reservation, 'a delivery has a key of its own');
+        self::assertInstanceOf(IdempotencyReservation::class, $this->dedupe->beginBroadcast($this->message(), new NotificationType('comment.liked'))?->reservation, 'another type');
+        self::assertNull($this->dedupe->beginBroadcast($this->message(), new NotificationType('comment.replied', dedupeTtl: 0)));
+
+        $this->clock->sleep(300);
+        self::assertInstanceOf(IdempotencyReservation::class, $this->dedupe->beginBroadcast($this->message(), $this->type)?->reservation, 'past the window');
+    }
+
     public function testTheWindowOfTheTypeWins(): void
     {
         $type = new NotificationType('comment.replied', dedupeTtl: 10);

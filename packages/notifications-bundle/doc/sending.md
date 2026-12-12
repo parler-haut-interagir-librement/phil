@@ -63,7 +63,10 @@ An audience no provider supports fails the delivery with `UnknownAudience`.
 The message `SendNotification` holds the type, the recipients or the audience, the subject's type and identifier, the
 data, the actor, the origin and the key of duplicates. With a bus, a message for several recipients — or an audience — is split into one
 message per recipient, so that a failure is retried for that recipient alone; the broadcast channels are posted to by
-the first message only. The routing is the application's: sent to an asynchronous transport, notifications are
+the first message only. The messages per recipient leave by batches of 500 through Messenger's `BatchDispatcher`: a
+transport that sends several messages at once — Doctrine, Redis, AMQP, Amazon SQS — makes one request per batch rather
+than one per recipient. A batch the transport refuses fails the first message, whose retry queues every recipient
+again; enable the [window of duplicates](delivery.md#the-window-of-duplicates) so that none gets it twice. The routing is the application's: sent to an asynchronous transport, notifications are
 delivered by a worker.
 
 ```yaml

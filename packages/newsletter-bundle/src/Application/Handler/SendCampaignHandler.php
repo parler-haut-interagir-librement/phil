@@ -25,7 +25,10 @@ use Symfony\Component\Messenger\MessageBusInterface;
  * `SendDelivery` for each new one. The messages leave by batches of `SendRuns::PAGE`, through Messenger's
  * `BatchDispatcher`: a transport that sends several messages at once (Doctrine, Redis, AMQP, SQS) needs one request per
  * batch instead of one per recipient. The campaign is sent once every delivery is queued, and the run knows how many it
- * holds; handling the message again queues nothing twice. A campaign that awaits its approval is not started.
+ * holds; handling the message again once it is sent queues nothing. A new attempt at a run still queuing, after a batch
+ * the transport refused, first queues again the deliveries of the run still to send: their messages may never have
+ * left, and the claim of `SendDeliveryHandler` sends twice-queued ones once. A campaign that awaits its approval is not
+ * started.
  */
 #[AsMessageHandler]
 final readonly class SendCampaignHandler
@@ -67,6 +70,8 @@ final readonly class SendCampaignHandler
         $now = $this->clock->now();
 
         if (SendRunStatus::Cancelled !== $run->status) {
+            // A new attempt finds the deliveries an earlier one created, whose messages a refused batch may have lost.
+            $this->runs->queuePending($run->id);
             $batches = new BatchDispatcher($this->bus);
             $messages = [];
 

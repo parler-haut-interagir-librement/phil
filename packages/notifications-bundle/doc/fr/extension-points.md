@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3468098b9e536036dc4fb0223cd717366ea8e5c166e78d917902e12dff246ed -->
+<!-- phil-dev source-sha256=0866c4fce9cc9859e3660e4faa6b5ad6cd35d5659ee26faadfb13cf560c1bb97 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise. Chaque port est une interface d'un espace de noms
@@ -82,6 +82,7 @@ voir [Résumé et conservation](digest.md#suivi-des-ouvertures-et-des-clics).
 | Méthode | Contrat |
 |---|---|
 | `begin(SendNotification $message, NotificationType $type, string $recipient): ?DedupeTicket` | Réserve la livraison de façon atomique, ou donne un billet de doublon ; null quand le type n'a pas de fenêtre |
+| `beginBroadcast(SendNotification $message, NotificationType $type): ?DedupeTicket` | Réserve la publication sur les canaux de diffusion sous une clé qui lui est propre, sans destinataire, ou donne un billet de doublon ; null quand le type n'a pas de fenêtre |
 | `complete(DedupeTicket $ticket, NotificationType $type): void` | Garde la clé pour la fenêtre |
 | `release(DedupeTicket $ticket, NotificationType $type): void` | Laisse la tentative suivante s'exécuter |
 | `once(SendNotification $message, NotificationType $type, string $recipient, Closure $record): bool` | Exécute `$record` une fois par clé et par fenêtre, sous une clé qui lui est propre : le centre |

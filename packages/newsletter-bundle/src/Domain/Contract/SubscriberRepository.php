@@ -39,6 +39,11 @@ interface SubscriberRepository
 
     public function saveMembership(Membership $membership): void;
 
+    /**
+     * Marks the confirmation of a membership as sent, without touching its status: a subscriber may confirm meanwhile.
+     */
+    public function markConfirmationSent(string $subscriberId, string $listId, DateTimeImmutable $sentAt): void;
+
     public function membership(string $subscriberId, string $listId): ?Membership;
 
     /**

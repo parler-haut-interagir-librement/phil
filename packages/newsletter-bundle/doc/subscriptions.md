@@ -31,7 +31,9 @@ $subscriptions->resume($subscriberId);
 domains — and throws `SubscriptionRefused` with the problems and a suggestion for a typo. It never asks the DNS: the
 request that subscribes does not wait on a resolver. An address that bounced or complained is subscribed to nothing and
 sent nothing. A list with a double opt-in keeps the subscription pending and sends the confirmation through Messenger;
-its signed link is valid seven days. Each change is saved, then announced by an `AudienceChanged` event.
+its signed link is valid seven days. The subscription keeps when the confirmation left: a message Messenger delivers
+again sends nothing more, and subscribing again starts a new confirmation. Each change is saved, then announced by an
+`AudienceChanged` event.
 
 ## The limits of the form
 

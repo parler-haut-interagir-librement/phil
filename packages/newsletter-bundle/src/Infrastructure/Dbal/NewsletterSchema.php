@@ -115,6 +115,7 @@ final class NewsletterSchema
             ], ['id'], [['external_id']], [['site', 'email_key']]),
             self::table(self::MEMBERSHIPS, [
                 self::key('subscriber_id', 36, $binary), self::key('list_id', 36, $binary), self::string('status', 16, false, $binary), self::column('changed_at', Types::BIGINT),
+                self::column('confirmation_sent_at', Types::BIGINT, true),
             ], ['subscriber_id', 'list_id'], [['list_id', 'status', 'subscriber_id']]),
             self::table(self::CAMPAIGNS, [
                 self::key('id', 36, $binary), self::string('site', 64, false, $binary), self::string('list_id', 36, false, $binary), self::string('subject', 200, false, $binary), self::column('body', Types::TEXT),

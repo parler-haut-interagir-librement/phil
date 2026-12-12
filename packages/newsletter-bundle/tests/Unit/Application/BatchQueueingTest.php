@@ -88,6 +88,26 @@ final class BatchQueueingTest extends TestCase
         self::assertSame(SendRunStatus::Running, $this->runs->get($run->id)->status);
     }
 
+    public function testANewAttemptQueuesAgainWhatARefusedBatchLeftUnqueued(): void
+    {
+        $this->transport->down = true;
+
+        try {
+            $this->handler(SendRuns::PAGE + 1)(new SendCampaign('c1'));
+            self::fail('The batch was sent.');
+        } catch (BatchSendFailedException) {
+        }
+
+        $this->transport->down = false;
+        $this->handler(SendRuns::PAGE + 2)(new SendCampaign('c1'));
+
+        self::assertSame([SendRuns::PAGE, 2], $this->transport->sizes(), 'The deliveries left unqueued first, then the recipients the refusal stopped before.');
+        self::assertCount(SendRuns::PAGE + 2, array_unique($this->queued()));
+        self::assertSame(Delivery::idFor('c1', 's'.(SendRuns::PAGE + 1)), array_last($this->queued()));
+        self::assertSame(CampaignStatus::Sent, $this->newsletter->campaigns->get('c1')?->status);
+        self::assertSame(SendRuns::PAGE + 2, $this->sendRun()->queued);
+    }
+
     public function testAResumedRunQueuesWhatItHoldsByBatchesOfAPage(): void
     {
         $this->handler(SendRuns::PAGE + 1)(new SendCampaign('c1'));

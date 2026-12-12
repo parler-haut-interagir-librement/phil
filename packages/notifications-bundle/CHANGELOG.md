@@ -25,11 +25,20 @@ The next version is 0.6.0-alpha.
   must cover both headers.
 - `NotificationRepository::unmarkDigested()` gives back to the next digest the notifications of one that was not sent.
   An implementation of the application's own adds it.
+- `DeliveryDedupe::beginBroadcast()` and `NotificationDedupe::BROADCAST_SCOPE`: with `delivery.dedupe` enabled, the
+  broadcast channels of a type are posted to once per window, under a key of their own, drawn from the type and what
+  makes the notification, in the scope `phil_notifications.broadcast`, which names no recipient. A `SendNotification`
+  delivered again after its broadcast no longer posts it twice; a post that throws frees the key for the retry. An
+  implementation of the application's own adds the method.
 
 ### Changed
 
+- `SendNotificationHandler` queues the messages per recipient by batches of 500, and `Digests::sweep()` the
+  `SendDigest` messages of a page in one batch, through Messenger's `BatchDispatcher`: a transport that sends several
+  messages at once (Doctrine, Redis, AMQP, Amazon SQS) makes one request per batch rather than one per recipient.
+  `symfony/messenger` 8.2 or later, which brings it, is required when installed.
 - `doc/delivery.md` asks for `delivery.dedupe` as soon as a worker handles the notifications, since Messenger may
-  deliver a `SendNotification` twice, and says that the broadcast channels stay outside its window.
+  deliver a `SendNotification` twice.
 - `NotificationRepository::markDigested()` marks only the notifications no digest holds yet, and returns their
   identifiers; it returned nothing. A digest marks its notifications before the email goes, holds only those it marked,
   and gives them back when the sender throws: when two digests of the same recipient are built at once — two workers

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d636c32e81a86883aea5dc3fa012599cf59bf02442487dc547d2eee22fdca0d -->
+<!-- phil-dev source-sha256=05c5bf2c208fca9776a4e17e5f5d697b5efdba9dbcc452b470e615d2f8a9a3b4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,12 @@ La prochaine version est la 0.6.0-alpha.
 - `DeliveryStatus::Sending` et `DeliveryRepository::claim()` : un envoi encore à faire, en file ou en échec, est marqué
   comme en cours par une mise à jour conditionnelle, qui dit si elle a abouti. Une implémentation propre à
   l'application ajoute la méthode.
+- `Membership::$confirmationSentAt` et `SubscriberRepository::markConfirmationSent()` : l'abonnement garde le moment
+  où la confirmation d'une double confirmation est partie, dans la nouvelle colonne nullable `confirmation_sent_at` de
+  `phil_newsletter_membership`, que l'écouteur du schéma ajoute. Une implémentation propre à l'application ajoute la
+  méthode.
+- `SendRuns::queuePending()` remet en file, par lots de 500, les envois d'une exécution qui restent à faire ;
+  `resume()` l'appelle.
 
 ### Modifié
 
@@ -33,8 +39,12 @@ La prochaine version est la 0.6.0-alpha.
 - `SendCampaignHandler` et `SendRuns::resume()` mettent les messages `SendDelivery` en file par lots de 500 par le
   `BatchDispatcher` de Messenger : un transport qui envoie plusieurs messages à la fois (Doctrine, Redis, AMQP, Amazon
   SQS) fait une requête par lot. Sur Doctrine et SQLite, 2 500 messages passent d'environ 1 s à environ 50 ms
-  (`QueueingBench`). Un lot que le transport refuse fait échouer le *handler* ; mettre l'exécution en pause puis la
-  reprendre remet ses envois en file.
+  (`QueueingBench`). Un lot que le transport refuse fait échouer le *handler* ; la tentative suivante de Messenger sur
+  `SendCampaign` remet en file les envois de l'exécution qui restent à faire avant de créer le reste, de sorte qu'un lot
+  refusé ne laisse plus jusqu'à 500 envois sans message tant que l'exécution n'est pas mise en pause puis reprise.
+- `SendConfirmationHandler` marque l'abonnement une fois la confirmation partie, et n'envoie rien pour un abonnement
+  déjà marqué : un message que Messenger livre de nouveau après le départ du courriel ne l'envoie plus une seconde
+  fois. S'abonner de nouveau enregistre un nouvel abonnement, sans marque, et demande donc une nouvelle confirmation.
 
 ## 0.5.2-alpha - 2026-12-08
 

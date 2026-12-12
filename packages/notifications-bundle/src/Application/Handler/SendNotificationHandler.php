@@ -9,6 +9,7 @@ use Phil\NotificationsBundle\Application\Exception\DeliveryFailed;
 use Phil\NotificationsBundle\Application\Exception\UnknownAudience;
 use Phil\NotificationsBundle\Application\Message\SendNotification;
 use Phil\NotificationsBundle\Application\NotificationDispatcher;
+use Symfony\Component\Messenger\BatchDispatcher;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
@@ -16,11 +17,19 @@ use Symfony\Component\Messenger\MessageBusInterface;
  * recipient when a bus carries them, so that each is retried alone, or one after the other without a bus. The broadcast
  * channels are posted to once, by the message the application sent.
  *
+ * The messages per recipient leave by batches of `PAGE` through Messenger's `BatchDispatcher`: a transport that sends
+ * several messages at once (Doctrine, Redis, AMQP, Amazon SQS) makes one request per batch rather than one per
+ * recipient. A batch the transport refuses fails the handler, and its retry queues every recipient again: the window of
+ * duplicates keeps those already served from getting the notification twice.
+ *
  * Without a bus, a recipient no channel reached does not stop the others: the first `DeliveryFailed` is thrown once
  * every recipient was served, before the broadcast, which the retry posts once the recipients are reached.
  */
 final readonly class SendNotificationHandler
 {
+    /** The messages per recipient sent to the transport at once. */
+    public const int PAGE = 500;
+
     /**
      * @param iterable<AudienceProvider> $audiences
      */
@@ -41,14 +50,12 @@ final readonly class SendNotificationHandler
 
         if (null === $message->audience && 1 === \count($message->recipients)) {
             $failure = $this->deliver($message, $message->recipients[0]);
+        } elseif ($this->bus instanceof MessageBusInterface) {
+            $this->queue($message, $this->bus);
         } else {
             foreach ($this->recipients($message) as $recipient) {
-                if (!$this->bus instanceof MessageBusInterface) {
-                    $failed = $this->deliver($message, $recipient);
-                    $failure ??= $failed;
-                } else {
-                    $this->bus->dispatch($message->for($recipient));
-                }
+                $failed = $this->deliver($message, $recipient);
+                $failure ??= $failed;
             }
         }
 
@@ -59,6 +66,23 @@ final readonly class SendNotificationHandler
         if ($message->broadcast) {
             $this->dispatcher->broadcast($message);
         }
+    }
+
+    private function queue(SendNotification $message, MessageBusInterface $bus): void
+    {
+        $batches = new BatchDispatcher($bus);
+        $messages = [];
+
+        foreach ($this->recipients($message) as $recipient) {
+            $messages[] = $message->for($recipient);
+
+            if (self::PAGE === \count($messages)) {
+                $batches->dispatch($messages);
+                $messages = [];
+            }
+        }
+
+        $batches->dispatch($messages);
     }
 
     private function deliver(SendNotification $message, string $recipient): ?DeliveryFailed
