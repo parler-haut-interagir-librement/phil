@@ -57,7 +57,7 @@ final class ChannelMethodsTest extends TestCase
         self::assertTrue($channel->acceptsPaymentBy('card'));
         self::assertTrue($channel->deliversBy('courier'));
 
-        $channel->acceptPaymentsBy(['cash', 'card', 'cash']);
+        $channel->acceptPaymentsBy(['cash', 'cash', 'card']);
         $channel->deliverBy([]);
 
         self::assertSame(['cash', 'card'], $channel->paymentMethods());
@@ -83,6 +83,7 @@ final class ChannelMethodsTest extends TestCase
         yield 'space in a payment method' => ['payment', 'gift card'];
         yield 'long delivery method' => ['delivery', str_repeat('d', 65)];
         yield 'control character' => ['delivery', "pick\nup"];
+        yield 'trailing line break' => ['payment', "cash\n"];
     }
 
     #[DataProvider('invalidMethods')]
@@ -197,6 +198,42 @@ final class ChannelMethodsTest extends TestCase
         self::assertSame([], $modifier->review($order, new DateTimeImmutable()));
     }
 
+    public function testTheChannelAloneReviewsThePaymentMethod(): void
+    {
+        $booth = $this->booth();
+        $booth->acceptPaymentsBy(['card']);
+
+        $modifier = new OrderModifier([], [], [], channelMethods: new ChannelMethods($this->channels($booth)));
+        $order = $this->cart('booth');
+        $order->choosePaymentMethod('card');
+
+        self::assertSame([], $modifier->review($order, new DateTimeImmutable()));
+
+        $order->choosePaymentMethod('cash');
+        self::assertEquals([CartIssue::paymentMethodWithdrawn('cash')], $modifier->review($order, new DateTimeImmutable()));
+    }
+
+    public function testWithoutAnyMethodsThePaymentMethodIsNotReviewed(): void
+    {
+        $order = $this->cart('booth');
+        $order->choosePaymentMethod('card');
+        $order->raise(CartIssue::paymentMethodWithdrawn('card'));
+
+        self::assertEquals([CartIssue::paymentMethodWithdrawn('card')], new OrderModifier([], [], [])->review($order, new DateTimeImmutable()));
+    }
+
+    public function testChoosingADeliveryMethodKeepsTheOtherIssuesInOrder(): void
+    {
+        $order = $this->cart('booth');
+        $order->chooseDeliveryMethod('courier');
+        $order->raise(CartIssue::deliveryMethodWithdrawn('courier'));
+        $order->raise(CartIssue::paymentMethodWithdrawn('card'));
+        $order->chooseDeliveryMethod('pickup');
+
+        self::assertEquals([CartIssue::paymentMethodWithdrawn('card')], $order->issues());
+        self::assertSame([0], array_keys($order->issues()));
+    }
+
     public function testAnIssueStoredBeforeDeliveryIssuesIsReadBack(): void
     {
         $stored = ['kind' => 'payment_method_withdrawn', 'line' => null, 'seen_price' => null, 'new_price' => null, 'payment_method' => 'card'];
@@ -281,6 +318,7 @@ final class ChannelMethodsTest extends TestCase
         yield 'blank contact line' => [['514 555-0100', ' '], null, 'An address line, a contact line or a registration number is never blank.'];
         yield 'empty logo' => [[], '', '"" is not a logo name: 1 to 64 visible ASCII characters.'];
         yield 'logo with a space' => [[], 'main logo', '"main logo" is not a logo name: 1 to 64 visible ASCII characters.'];
+        yield 'logo with a trailing line break' => [[], "main\n", "\"main\n\" is not a logo name: 1 to 64 visible ASCII characters."];
         yield 'long logo' => [[], str_repeat('l', 65), \sprintf('"%s" is not a logo name: 1 to 64 visible ASCII characters.', str_repeat('l', 65))];
     }
 

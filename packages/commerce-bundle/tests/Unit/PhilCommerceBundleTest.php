@@ -316,10 +316,10 @@ final class PhilCommerceBundleTest extends TestCase
     public function testTheIssuerHasItsContactLinesAndLogoAndTheReceiptsTheirLogos(): void
     {
         $issuer = ['name' => 'Le Magasin', 'contact' => ['514 555-0100'], 'logo' => 'main'];
-        $container = $this->load(['receipts' => ['issuer' => $issuer, 'logos' => ['main' => '/srv/logo.png', 'Kiosque' => '/srv/kiosque.jpg']]], ['DoctrineBundle' => DoctrineBundle::class]);
+        $container = $this->load(['receipts' => ['issuer' => $issuer, 'logos' => ['main' => '/srv/logo.png', 'kiosque-mtl' => '/srv/kiosque.jpg']]], ['DoctrineBundle' => DoctrineBundle::class]);
 
         self::assertSame(['name' => 'Le Magasin', 'contact' => ['514 555-0100'], 'logo' => 'main', 'address' => [], 'tax_numbers' => []], $container->getDefinition(Receipts::class)->getArgument('$issuer'));
-        self::assertSame([['main' => '/srv/logo.png', 'Kiosque' => '/srv/kiosque.jpg']], $container->getDefinition(ConfiguredDocumentLogos::class)->getArguments());
+        self::assertSame([['main' => '/srv/logo.png', 'kiosque-mtl' => '/srv/kiosque.jpg']], $container->getDefinition(ConfiguredDocumentLogos::class)->getArguments());
         self::assertSame(ConfiguredDocumentLogos::class, (string) $container->getAlias(DocumentLogos::class));
         $logos = $container->getDefinition(ReceiptPdf::class)->getArgument('$logos');
         self::assertInstanceOf(Reference::class, $logos);

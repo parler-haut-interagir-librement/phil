@@ -96,6 +96,14 @@ return [
                     '\\$share = intdiv\\(\\$base->minorUnits \\* \\(int\\) \\$this->basisPoints, self::WHOLE\\);',
                 ],
             ],
+            // A cart issue holds at most one method, the payment method of `PaymentMethodWithdrawn` or the delivery method
+            // of `DeliveryMethodWithdrawn`, the other null: read in either order, the two give the same method.
+            'Coalesce' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\$stored\\[\'payment_method\'\\] \\?\\? \\$stored\\[\'delivery_method\'\\].*',
+                    '.*\\$issue\\[\'payment_method\'\\] \\?\\? \\$issue\\[\'delivery_method\'\\] \\?\\? null.*',
+                ],
+            ],
             // The codes `LineConfiguration::pending()` gives are those of its values: `value()` finds each of them.
             'NullSafePropertyCall' => [
                 'ignoreSourceCodeByRegex' => [
