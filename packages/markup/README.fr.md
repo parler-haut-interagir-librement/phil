@@ -56,7 +56,7 @@ assainisseur.
 | `MarkdownDialect`, `BaseDialect`, `BlockRule`, `InlineRule`, `ReaderProvider` : les dialectes et les formats des modules complémentaires | Implémentés et testés |
 | `Reader\BBCode\BBCodeReader` : les balises des forums et les extensions de chaque fonctionnalité de Markdown, HTML brut selon le niveau, temps linéaire | Implémenté et testé |
 | `Reader\MediaWiki\MediaWikiReader`, `Reader\DokuWiki\DokuWikiReader`, `Reader\Creole\CreoleReader` : la syntaxe native de chaque wiki et les extensions partagées de chaque fonctionnalité de Markdown, `Reader\Wiki\WikiLinks`, HTML brut selon le niveau, temps linéaire | Implémentés et testés |
-| `Reader\Html\HtmlReader` : HTML vers UJO, le HTML de `phil/ujo` relu, les collages et les textes plus anciens | Implémenté et testé |
+| `Reader\Html\HtmlReader` : HTML vers UJO, le HTML de `phil/ujo` relu, les collages et les textes plus anciens, les adresses relatives résolues par rapport à la base de la page, l'ancre la plus proche proposée pour une ancre inconnue | Implémenté et testé |
 | `Reader\UjoReader`, `Reader\Text\TextReader` | Implémentés et testés |
 | `Adapter\DefaultCompiler` : Markdown, BBCode, MediaWiki, DokuWiki, Creole, UJO et les formats des modules complémentaires par UJO ; HTML et texte brut tels qu'écrits, leurs lecteurs sur demande | Implémenté et testé |
 | `Adapter\SanitizerPurifier` : une politique par niveau | Implémenté et testé |
@@ -77,7 +77,7 @@ assainisseur.
 | [L'analyseur](doc/fr/analyser.md) | Le curseur, les règles, les deux passes, les limites qui gardent la lecture linéaire, et le plafond d'une source. |
 | [BBCode](doc/fr/bbcode.md) | Les balises et les extensions, leurs types UJO, comment se lit une source mal formée, et pourquoi la lecture est linéaire. |
 | [Les wikis](doc/fr/wikis.md) | MediaWiki, DokuWiki et Creole : leur syntaxe, les balises d'extension qu'ils partagent, où se trouvent les pages et les fichiers, et pourquoi la lecture est linéaire. |
-| [HTML](doc/fr/html.md) | Ce que lit le lecteur HTML, les classes de `phil/ujo` qu'il relit, et ce qu'il laisse de côté. |
+| [HTML](doc/fr/html.md) | Ce que lit le lecteur HTML, les classes de `phil/ujo` qu'il relit, ce qu'il laisse de côté, et comment il résout les adresses relatives. |
 | [Accélérateurs](doc/fr/accelerators.md) | L'extension `ammonia` : ce que garde `AmmoniaPurifier`, les mesures, l'installation par PIE. |
 | [Exceptions](doc/fr/exceptions.md) | `MarkupException`, `InputTooLarge`, `InputTooComplex`, `InvalidSource`, `MissingExtension` et `UnknownFormat`. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports, arguments et données qu'une application choisit ou remplace, les dialectes de Markdown et les formats des modules complémentaires. |

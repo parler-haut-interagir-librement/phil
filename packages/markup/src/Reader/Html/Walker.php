@@ -29,6 +29,8 @@ use Phil\Ujo\Html\LanguageTag;
 use Phil\Ujo\Html\SafeUrl;
 use Phil\Ujo\Type\EmbedServices;
 use Phil\Ujo\Type\MediaTypes;
+use Phil\Url\Exception\InvalidUrl;
+use Phil\Url\Url;
 use SplObjectStorage;
 
 /**
@@ -57,6 +59,12 @@ final class Walker
 
     /** The depth of elements below which an element is read as its text alone. */
     private const int MAX_LEVEL = 128;
+
+    /**
+     * The white space of HTML, which the content of an element is trimmed of: `trim()` alone would also take the NUL
+     * bytes that delimit the mark of an image, and leave half of it.
+     */
+    private const string SPACE = " \t\n\r\f";
 
     private const array DROPPED = [...InlineSanitizer::DROPPED, 'head', 'meta', 'link', 'base', 'input', 'button', 'option', 'param', 'source', 'track', 'area', 'map'];
 
@@ -105,6 +113,9 @@ final class Walker
 
     private bool $inLink = false;
 
+    /** @var list<string>|null the identifiers of the page, in its order, gathered for the first unknown anchor */
+    private ?array $identifiers = null;
+
     private int $level = 0;
 
     private int $drawings = 0;
@@ -123,8 +134,29 @@ final class Walker
         private readonly EmbedServices $services = new EmbedServices(),
         private readonly ?ExtractedElementStore $store = null,
         private readonly SvgSanitizer $sanitizer = new SvgSanitizer(),
+        private readonly ?Url $base = null,
     ) {
         $this->positions = new SplObjectStorage();
+    }
+
+    /**
+     * An address an attribute holds, a relative one resolved against the base of the page when it has one, as a browser
+     * resolves it. An anchor stays one of this page, and an address with a scheme stays as written, for the checks of its
+     * scheme; so does one whose resolution is no web address.
+     */
+    private function address(?Element $element, string $attribute): string
+    {
+        $address = trim($element?->getAttribute($attribute) ?? '');
+
+        if (!$this->base instanceof Url || '' === $address || str_starts_with($address, '#') || 1 === preg_match('/^[A-Za-z][A-Za-z0-9+.-]*:/', $address)) {
+            return $address;
+        }
+
+        try {
+            return $this->base->resolve($address)->toString();
+        } catch (InvalidUrl) {
+            return $address;
+        }
     }
 
     /**
@@ -304,7 +336,7 @@ final class Walker
 
         $made = match (true) {
             null !== $type => $this->rendered($element, $type, $depth),
-            isset(self::HEADINGS[$name]) => [$this->context->block('header', ['text' => Inline::html(trim($this->content($element))), 'level' => self::HEADINGS[$name]])],
+            isset(self::HEADINGS[$name]) => [$this->context->block('header', ['text' => Inline::html(trim($this->content($element), self::SPACE)), 'level' => self::HEADINGS[$name]])],
             'ul' === $name, 'ol' === $name, 'menu' === $name => $this->listing($element),
             'blockquote' === $name => [$this->context->block('quote', ['text' => $this->flat($element, '<br><br>'), 'caption' => Inline::html('')])],
             'figure' === $name => $this->figure($element, $depth),
@@ -413,7 +445,7 @@ final class Walker
             'runningFooter' => [$this->context->block('runningFooter', ['text' => Inline::html($this->content($element))])],
             'watermark', 'banner' => [$this->context->block($type, ['text' => mb_substr(trim($element->textContent ?? ''), 0, 100)])],
             'toc' => [$this->context->block('toc', ['title' => mb_substr(trim($this->take($element, 'ujo-toc__title')->textContent ?? ''), 0, 200), 'depth' => 3, 'wide' => $element->classList->contains('ujo-wide')])],
-            'credit' => [$this->context->block('credit', ['title' => mb_substr(trim($this->take($element, 'ujo-credit__title')->textContent ?? ''), 0, 200), 'text' => Inline::html(trim($this->content($element)))])],
+            'credit' => [$this->context->block('credit', ['title' => mb_substr(trim($this->take($element, 'ujo-credit__title')->textContent ?? ''), 0, 200), 'text' => Inline::html(trim($this->content($element), self::SPACE))])],
             'footnote' => [],
             default => [$this->context->block($type, [])],
         };
@@ -531,11 +563,11 @@ final class Walker
 
         return match (true) {
             $player instanceof Element => array_map(
-                fn (Block $made): Block => 'paragraph' === $made->type ? $made : $this->played($made, $element, null === $caption ? '' : trim($this->content($caption))),
+                fn (Block $made): Block => 'paragraph' === $made->type ? $made : $this->played($made, $element, null === $caption ? '' : trim($this->content($caption), self::SPACE)),
                 'iframe' === $player->localName ? $this->frame($player) : $this->player($player),
             ),
             $image instanceof Element => [$this->context->block('paragraph', ['text' => Inline::html($this->image($image, $text, $element))])],
-            $quote instanceof Element => [$this->context->block('quote', ['text' => $this->flat($quote, '<br><br>'), 'caption' => Inline::html(null === $caption ? '' : trim($this->content($caption)))])],
+            $quote instanceof Element => [$this->context->block('quote', ['text' => $this->flat($quote, '<br><br>'), 'caption' => Inline::html(null === $caption ? '' : trim($this->content($caption), self::SPACE))])],
             default => $this->blocks($element, $depth),
         };
     }
@@ -550,8 +582,8 @@ final class Walker
         $data = [...$made->data, 'caption' => Inline::html($caption)];
 
         if ($fallback instanceof Element) {
-            $source = trim($fallback->getAttribute('href') ?? '');
-            $poster = trim($fallback->querySelector('img')?->getAttribute('src') ?? '');
+            $source = $this->address($fallback, 'href');
+            $poster = $this->address($fallback->querySelector('img'), 'src');
             $title = trim($fallback->querySelector('.ujo-print-fallback__title')->textContent ?? '');
             $data = [
                 ...$data,
@@ -572,7 +604,7 @@ final class Walker
      */
     private function frame(Element $frame): array
     {
-        $source = trim($frame->getAttribute('src') ?? '');
+        $source = $this->address($frame, 'src');
         $service = array_find($this->services->names(), fn (string $name): bool => $this->services->allows($name, $source));
         $title = mb_substr(trim($frame->getAttribute('title') ?? ''), 0, 200);
 
@@ -623,7 +655,7 @@ final class Walker
         $tracks = [];
 
         foreach ([$player, ...iterator_to_array($player->children)] as $node) {
-            $address = trim($node->getAttribute('src') ?? '');
+            $address = $this->address($node, 'src');
             $kind = $node === $player || 'source' === $node->localName ? 'source' : ('track' === $node->localName ? 'track' : '');
 
             if ('' === $address || '' === $kind) {
@@ -646,7 +678,7 @@ final class Walker
             return [];
         }
 
-        $poster = trim($player->getAttribute('poster') ?? '');
+        $poster = $this->address($player, 'poster');
         $title = mb_substr(trim($player->getAttribute('title') ?? ''), 0, 200);
 
         return [$this->context->block($player->localName, [
@@ -771,7 +803,7 @@ final class Walker
             return null;
         }
 
-        $address = trim($link->getAttribute('href') ?? '');
+        $address = $this->address($link, 'href');
         $download = $link->getAttribute('download');
         $path = explode('?', explode('#', $address)[0])[0];
         $named = basename(trim($download ?? ''));
@@ -868,7 +900,7 @@ final class Walker
     private static function leadingBox(Element $item, bool $nested = false): ?Element
     {
         foreach ($item->childNodes as $child) {
-            if ($child instanceof Comment || ($child instanceof Text && '' === trim($child->data, " \t\n\r\f"))) {
+            if ($child instanceof Comment || ($child instanceof Text && '' === trim($child->data, self::SPACE))) {
                 continue;
             }
 
@@ -943,7 +975,7 @@ final class Walker
         }
 
         $caption = array_find(iterator_to_array($element->children), static fn (Element $child): bool => 'caption' === $child->localName);
-        $caption = null === $caption ? '' : trim($this->content($caption));
+        $caption = null === $caption ? '' : trim($this->content($caption), self::SPACE);
 
         return [$this->context->block('table', Tables::data($this->context, $rows, $headings[0], '' === $caption ? null : Inline::html($caption)))];
     }
@@ -1046,7 +1078,7 @@ final class Walker
         $summary?->remove();
 
         return [$this->context->block('toggle', [
-            'text' => Inline::html(null === $summary ? '' : trim($this->content($summary))),
+            'text' => Inline::html(null === $summary ? '' : trim($this->content($summary), self::SPACE)),
             'open' => $element->hasAttribute('open'),
             'blocks' => $this->blocks($element, $depth),
         ])];
@@ -1252,7 +1284,7 @@ final class Walker
      */
     private function link(Element $element): string
     {
-        $href = trim($element->getAttribute('href') ?? '');
+        $href = $this->address($element, 'href');
         $this->inLink = true;
         $html = $this->content($element);
         $this->inLink = false;
@@ -1263,10 +1295,47 @@ final class Walker
         };
 
         if (null !== $reason) {
-            $this->context->lose('a', $this->path($element), $reason);
+            $this->context->lose('a', $this->path($element), $reason, LossReason::UnknownAnchor === $reason ? $this->closestAnchor(substr($href, 1)) : null);
         }
 
         return null === $reason && '' !== $href ? '<a href="'.Autolink::escape($href).'">'.$html.'</a>' : $html;
+    }
+
+    /**
+     * The anchor the page names closest to one it lacks — a letter left out, two swapped —, as `remark-validate-links`
+     * proposes one: the identifier most alike, its Levenshtein distance in bytes against the longer of the two leaving
+     * a similarity of 0.7 at least; the first in the page on a tie. An anchor longer than 255 bytes gets none, and an
+     * identifier whose length alone keeps it under 0.7 is not compared, which bounds the cost.
+     */
+    private function closestAnchor(string $anchor): ?string
+    {
+        if ('' === $anchor || \strlen($anchor) > 255) {
+            return null;
+        }
+
+        $this->identifiers ??= array_map(static fn (Element $element): string => $element->getAttribute('id') ?? '', iterator_to_array($this->document->querySelectorAll('[id]'), false));
+        $closest = null;
+        $closestSimilarity = 0.0;
+
+        foreach ($this->identifiers as $identifier) {
+            $longer = max(\strlen($anchor), \strlen($identifier));
+
+            // The distance is never under the difference of the lengths: 10 × (longer − distance) ≥ 7 × longer is a
+            // similarity of 0.7, kept in integers.
+            if (10 * ($longer - abs(\strlen($anchor) - \strlen($identifier))) < 7 * $longer) {
+                continue;
+            }
+
+            $distance = levenshtein($anchor, $identifier);
+            $similarity = ($longer - $distance) / $longer;
+
+            if (10 * ($longer - $distance) >= 7 * $longer && $similarity > $closestSimilarity) {
+                $closest = $identifier;
+                $closestSimilarity = $similarity;
+            }
+        }
+
+        return $closest;
     }
 
     /**
@@ -1276,7 +1345,7 @@ final class Walker
      */
     private function image(Element $image, string $caption, Element $holder): string
     {
-        $address = trim($image->getAttribute('src') ?? '');
+        $address = $this->address($image, 'src');
         $alt = trim($image->getAttribute('alt') ?? '');
         $caption = '' === $caption ? trim($image->getAttribute('title') ?? '') : $caption;
 
@@ -1311,7 +1380,7 @@ final class Walker
         if (!isset($this->context->footnotes[$label])) {
             $this->context->footnotes[$label] = Inline::html('');
             $this->context->footnote($label);
-            $this->context->footnotes[$label] = Inline::html(trim($this->content($this->document->getElementById('footnote-'.$identifier))));
+            $this->context->footnotes[$label] = Inline::html(trim($this->content($this->document->getElementById('footnote-'.$identifier)), self::SPACE));
         }
 
         return \sprintf('<sup data-footnote="fn-%1$d"><a href="#footnote-fn-%1$d">%1$d</a></sup>', $this->context->footnote($label));

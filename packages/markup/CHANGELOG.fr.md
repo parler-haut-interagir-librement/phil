@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c1169db09c44f018d15973eb2e054af6ae25478de8684569093d808dc427575 -->
+<!-- phil-dev source-sha256=8ced8b1c464039a545e41c801d374cb0f8a8420285f0ffd8beb7a3cbc87b2ded -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,25 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.2-alpha.
+### Ajouté
+
+- `HtmlReader` résout les adresses relatives d'une page — liens, images, fichiers, sources, pistes et affiche d'un
+  lecteur, adresse d'un cadre — par rapport à sa base, par `phil/url` : son premier `<base href>`, résolu par rapport à
+  son adresse canonique quand il est relatif, ou sinon son adresse canonique, `<link rel="canonical">`. Une ancre reste
+  une ancre de la page, une adresse avec un schéma reste telle qu'elle est écrite, et une page sans base garde ses
+  adresses comme avant. Le paquet requiert désormais `phil/url`.
+- `Loss::$suggestion` : pour une ancre inconnue, l'ancre la plus proche que la page nomme — l'identifiant le plus
+  semblable, sa distance de Levenshtein laissant une similarité d'au moins 0,7, le premier en cas d'égalité —, ou
+  `null`. `Context::lose()` la reçoit.
+
+### Corrigé
+
+- `HtmlReader` n'échoue plus sur une image ou un dessin au début ou à la fin d'un titre, d'une légende, d'un résumé,
+  d'un crédit ou d'une note, `<h2><svg>…</svg>x</h2>` avec un magasin d'éléments extraits : le contenu était aussi
+  débarrassé des octets NUL, ce qui coupait en deux la marque de l'image. Il n'est plus débarrassé que des espaces du
+  HTML. Trouvé par la cible de fuzz `markup-html`.
+
+## 0.3.2-alpha - 2026-12-08
 
 Une ligne de tableau Markdown ou HTML garde soixante-quatre cellules, comme en BBCode et dans les wikis, et aucune
 fusion d'un tableau ne dépasse la soixante-quatrième colonne ; une source dont les tableaux comptent plus de 16 384

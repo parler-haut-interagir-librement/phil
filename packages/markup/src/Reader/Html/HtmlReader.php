@@ -20,6 +20,8 @@ use Phil\Ujo\Document;
 use Phil\Ujo\Html\LanguageTag;
 use Phil\Ujo\Normalizer;
 use Phil\Ujo\Type\EmbedServices;
+use Phil\Url\Exception\InvalidUrl;
+use Phil\Url\Url;
 
 /**
  * HTML read into a UJO document: what a block editor renders — the HTML of `phil/ujo`, its `ujo-*` classes read back
@@ -33,8 +35,13 @@ use Phil\Ujo\Type\EmbedServices;
  * tune and the comments it holds its `note` tune. Scripts, styles and forms are left out, and the elements UJO has no
  * place for keep their text. The title, the language and the named `<meta>` of a whole page are its metadata.
  *
+ * The relative addresses of links, images, files and players are resolved against the base of the page, its
+ * `<base href>` or else its canonical address, so that they still lead to the site the page came from; without either,
+ * they stay as written.
+ *
  * What the reader does not keep — an element dropped, a frame of an unknown service, a link of a refused scheme or to
- * an anchor the page lacks, a drawing without a store — is listed in the reading's losses.
+ * an anchor the page lacks, with the closest one it names, a drawing without a store — is listed in the reading's
+ * losses.
  *
  * The source is parsed by the HTML5 parser of PHP, as a browser parses it, so that any text is a document: the reader
  * never throws, except `InputTooLarge` for a source longer than its `maxBytes`, refused before it is parsed, and
@@ -65,10 +72,32 @@ final readonly class HtmlReader implements MarkupReader
         $context = new Context(false, maxTableCells: $this->maxTableCells);
         $inline = new InlineParser($context);
         $body = $document->body;
-        $blocks = $body instanceof HTMLElement ? new Walker($context, $document, $this->services, $this->store, $this->sanitizer)->blocks($body, 0) : [];
+        $blocks = $body instanceof HTMLElement ? new Walker($context, $document, $this->services, $this->store, $this->sanitizer, $this->base($document))->blocks($body, 0) : [];
         $normalizer = $this->normalizer ?? RawNormalizer::get();
 
         return new Reading($normalizer->normalize(new Document(new Resolver($context, $inline)->document($blocks))), $this->metadata($document), $context->losses);
+    }
+
+    /**
+     * The address the relative addresses of the page are resolved against: its first `<base href>`, resolved against
+     * its canonical address when relative, as `hast-util-to-mdast` takes it; else its canonical address,
+     * `<link rel="canonical">`; none when neither is a web address.
+     */
+    private function base(HTMLDocument $document): ?Url
+    {
+        $canonical = $this->url($document->querySelector('link[rel~="canonical" i][href]')?->getAttribute('href') ?? '', null);
+        $base = $document->querySelector('base[href]')?->getAttribute('href');
+
+        return null === $base ? $canonical : $this->url($base, $canonical) ?? $canonical;
+    }
+
+    private function url(string $address, ?Url $base): ?Url
+    {
+        try {
+            return $base?->resolve($address) ?? Url::fromString($address);
+        } catch (InvalidUrl) {
+            return null;
+        }
     }
 
     /**

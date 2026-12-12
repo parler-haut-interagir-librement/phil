@@ -182,6 +182,22 @@ final class HtmlReaderEdgesTest extends TestCase
         self::assertSame(70, substr_count(self::string($blocks[1]->data['text'] ?? null), '<rt>'));
     }
 
+    public function testAnImageAtTheEdgeOfAHeadingACaptionOrASummaryKeepsItsMark(): void
+    {
+        $store = new class implements ExtractedElementStore {
+            #[Override]
+            public function store(string $content, string $mediaType, string $name): string
+            {
+                return '/media/'.$name;
+            }
+        };
+        $reader = new HtmlReader(store: $store);
+
+        self::assertSame('<a href="/media/drawing-1.svg"></a>d', self::string($reader->read('<h2><svg></svg><p>d</p></h2>')->document->blocks[0]->data['text'] ?? null));
+        self::assertSame('x <a href="/a.png"></a>', self::string($reader->read('<h2>x <img src="/a.png"> </h2>')->document->blocks[0]->data['text'] ?? null));
+        self::assertSame('<a href="/a.png"></a>s', self::string($reader->read('<details><summary> <img src="/a.png">s</summary><p>t</p></details>')->document->blocks[0]->data['text'] ?? null));
+    }
+
     public function testADrawingIsGivenItsNamespacesAndItsTitleAsItsText(): void
     {
         $store = new class implements ExtractedElementStore {
