@@ -8,7 +8,23 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-Tests only.
+The inline sanitizer reads a fragment as the HTML5 tokenizer reads it, where it read some of it otherwise: what a
+reader sees of a stored text is what a browser shows of what was written. Nothing it writes is less safe; the
+differential trial against symfony/html-sanitizer keeps `InlineSanitizer`, without a dependency (question 109, F8).
+
+### Fixed
+
+- Character references are decoded as HTML5 decodes them: a legacy name without its semicolon (`&amp`, `&copy`, the
+  `&not` of `&notin`), except in an attribute before a letter, a digit or `=`; a number without its semicolon;
+  `&#0;`, a surrogate and a number past U+10FFFF as U+FFFD, a C1 control as the character windows-1252 puts there.
+- A NUL between tags is dropped, as a browser ignores it, and read as U+FFFD in an attribute and in the text of an
+  element whose content is text.
+- The content of `xmp`, `plaintext`, `noembed` and `noframes` is text, up to the element's end tag or, for
+  `plaintext`, to the end; it was read as tags. The content of `script`, `style`, `iframe`, `noscript`, `textarea` and
+  `title` ends at their end tag even inside what looks like an attribute or a comment.
+- The abrupt comments `<!-->` and `<!--->` end at once, and a comment ends at `--!>`; the bogus comments
+  `<!doctype …>`, `<![CDATA[…]]>`, `<?…>` and `</ …>` are dropped, and `</>` ignored, where they were kept as text.
+- A tag's name runs to a space, `/` or `>`: `<b<p>` is an element named `b<p`, unwrapped, and no longer a `<b>`.
 
 ### Added
 

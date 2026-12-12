@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15a225782f8fe5de6f9d342e2b0fd87e8d894ee16183e623a972c49376295006 -->
+<!-- phil-dev source-sha256=4a73fd04baa05e3366650f063ee52b3cf79c559549da3a2fe7d25007a50a1e19 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,28 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-Tests seulement.
+Le nettoyeur en ligne lit un fragment comme le lit l'analyseur lexical de HTML5, là où il en lisait une partie
+autrement : ce qu'un lecteur voit d'un texte stocké est ce qu'un navigateur affiche de ce qui a été écrit. Rien de ce
+qu'il écrit n'est moins sûr ; l'essai différentiel face à symfony/html-sanitizer garde `InlineSanitizer`, sans
+dépendance (question 109, F8).
+
+### Corrigé
+
+- Les références de caractère sont décodées comme HTML5 les décode : un nom hérité sans son point-virgule (`&amp`,
+  `&copy`, le `&not` de `&notin`), sauf dans un attribut devant une lettre, un chiffre ou `=` ; un nombre sans son
+  point-virgule ; `&#0;`, une demi-paire de substitution et un nombre au-delà de U+10FFFF en U+FFFD, un caractère de
+  contrôle C1 en le caractère que windows-1252 met à sa place.
+- Un NUL entre les balises est retiré, comme un navigateur l'ignore, et lu en U+FFFD dans un attribut et dans le texte
+  d'un élément dont le contenu est du texte.
+- Le contenu de `xmp`, `plaintext`, `noembed` et `noframes` est du texte, jusqu'à la balise fermante de l'élément ou,
+  pour `plaintext`, jusqu'à la fin ; il était lu comme des balises. Le contenu de `script`, `style`, `iframe`,
+  `noscript`, `textarea` et `title` finit à leur balise fermante même au milieu de ce qui ressemble à un attribut ou à
+  un commentaire.
+- Les commentaires abrupts `<!-->` et `<!--->` finissent aussitôt, et un commentaire finit à `--!>` ; les faux
+  commentaires `<!doctype …>`, `<![CDATA[…]]>`, `<?…>` et `</ …>` sont retirés, et `</>` ignoré, là où ils étaient
+  gardés comme texte.
+- Le nom d'une balise court jusqu'à une espace, `/` ou `>` : `<b<p>` est un élément nommé `b<p`, déballé, et non plus
+  un `<b>`.
 
 ### Ajouté
 

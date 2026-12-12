@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b75de8c76b3812ac158cc7c1fcb2a89f9b9a7445594c419e81cd5e4c6802f7ba -->
+<!-- phil-dev source-sha256=1563c46f9fa5fa4860c22a7bbd3d6e04b616f0762ff64ea935929a6855ff2c07 -->
 # HTML en ligne
 
 UJO (Universal JSON Output) garde la mise en forme en ligne de ses textes en HTML : `Hello <b>world</b>`.
@@ -9,16 +9,31 @@ normalisé et encore quand son rendu est produit.
 ## L'assainisseur
 
 `InlineSanitizer::sanitize($html, $profile)` lit le fragment jeton par jeton (texte, balises ouvrantes avec leurs
-attributs, balises fermantes, commentaires) et ne réécrit que ce que le profil permet, sous une seule forme canonique :
+attributs, balises fermantes, commentaires) comme le lit l'analyseur lexical de HTML5, et ne réécrit que ce que le
+profil permet, sous une seule forme canonique :
 
 - le texte est décodé, puis échappé de nouveau : `&eacute;` devient `é`, `<` devient `&lt;` ;
+- les références de caractère sont décodées comme HTML5 les décode : un nom hérité fonctionne encore sans son
+  point-virgule — `&amp`, `&copy`, le `&not` de `&notin` —, sauf dans un attribut devant une lettre, un chiffre ou `=`,
+  si bien que `?a=1&copy=2` garde sa requête ; un nombre n'a pas besoin de point-virgule ; `&#0;`, une demi-paire de
+  substitution et un nombre au-delà de U+10FFFF deviennent U+FFFD, et un caractère de contrôle C1 le caractère que
+  windows-1252 met à sa place, `&#128;` le `€` ;
+- un NUL entre les balises est retiré, comme un navigateur l'ignore, et devient U+FFFD dans un attribut ou dans le
+  texte d'un élément ci-dessous ;
+- le contenu de `xmp`, `plaintext`, `noembed` et `noframes` est du texte, `<xmp><b>` affiche `<b>` : jusqu'à la balise
+  fermante de l'élément, ou jusqu'à la fin du fragment pour `plaintext` ; le contenu de `script`, `style`, `iframe`,
+  `noscript`, `textarea` et `title` finit de même à leur balise fermante, même au milieu de ce qui ressemble à un
+  attribut ;
+- le nom d'une balise court jusqu'à une espace, `/` ou `>`, comme en HTML5 : `<b<p>` est un élément nommé `b<p`,
+  déballé ;
 - un élément qu'aucun outil du profil n'écrit est déballé : son texte reste ;
 - `script`, `style`, `iframe`, `object`, `embed`, `template`, `noscript`, `textarea`, `select`, `svg`, `math`, `title`,
   `head`, `frameset`, `frame`, `applet`, `audio`, `video`, `canvas`, `form` et `annotation-xml` sont retirés avec leur
   contenu, sauf si le profil les lit : `rich` et `mathml` lisent `math` ;
 - un outil gardé seulement `within` d'autres éléments est déballé ailleurs : le `<rt>` d'un ruby hors d'un `<ruby>`, un
   élément de MathML hors d'un `<math>` ;
-- les commentaires sont retirés ;
+- les commentaires sont retirés : `<!-- -->`, fermé par `-->`, `--!>` ou la fin, les abrupts `<!-->` et `<!--->`, et
+  les faux commentaires `<!doctype …>`, `<![CDATA[…]]>`, `<?…>` et `</ …>` ; `</>` est ignoré ;
 - les attributs qu'un outil ne nomme pas sont retirés, ceux qu'il nomme sont nettoyés, et un élément auquel il manque
   un attribut obligatoire est déballé ;
 - les éléments sont fermés dans l'ordre : une balise fermante isolée est ignorée, un élément laissé ouvert est fermé,
