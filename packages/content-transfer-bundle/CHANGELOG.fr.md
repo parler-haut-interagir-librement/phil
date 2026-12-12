@@ -1,0 +1,44 @@
+<!-- phil-dev source-sha256=6e45d1c05be060ac7f57c0b06c260c2d6e16903c8ba35df3039fa5b958b70954 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/content-transfer-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-15
+
+### Ajouté
+
+- `PhilContentTransferBundle` et sa configuration `phil_content_transfer` : le magasin et sa connexion ; l'import, son
+  site cible, ses règles, la garde des paquets après lui, ses limites HTTP et ses sites sources ; l'export, son site
+  source, son origine, ses jetons et sa profondeur maximale. Une valeur fautive arrête la construction du conteneur,
+  comme un import sans site cible ou un export sans site source.
+- `DbalIdentityMap` : la table des correspondances de `phil/content-transfer` dans une table Doctrine DBAL dont la clé
+  est le site source, le genre et l'identifiant, identifiants comparés octet par octet sur MySQL et MariaDB ; une ligne
+  écrite entre-temps par un autre import est mise à jour, dans une transaction imbriquée qui garde vivante celle de
+  l'application.
+- `Receipt`, `ReceiptStoreInterface`, `DbalReceiptStore` et `InMemoryReceiptStore` : chaque paquet reçu, avec son
+  origine, la source d'où il a été tiré, son SHA-256, ses instants, son nombre d'éléments et, une fois importé, le
+  nombre de chaque action et des liens restés ; son document gardé jusqu'à l'import. Les lignes que le bundle n'a pas
+  écrites sont refusées par `StoredReceiptUnreadable`.
+- `ContentTransferTables` et `ContentTransferSchemaListener` : les deux tables décrites une fois et ajoutées au schéma
+  que l'ORM génère pour leur connexion.
+- `ContentTransfers` : un paquet reçu lu sans confiance et vérifié contre le site attendu (`ForeignPackage`), son
+  aperçu, et son import selon les règles configurées ou d'autres, le paquet libéré ensuite sauf s'il est gardé
+  (`ReceiptNotFound`).
+- `PackagePuller` et `PackageSource` : le paquet des éléments choisis tiré d'un site source configuré par
+  phil/safe-http, avec son jeton porteur ; une source inconnue, une réponse autre que 200, un corps qui n'est pas du
+  JSON ou qui est coupé à la limite sont refusés par `PullFailed`.
+- `ExportController` et la route `phil_content_transfer_export` : l'export du site source derrière des jetons porteurs
+  de 32 octets ou plus, comparés en temps constant, jusqu'à une profondeur que la configuration borne ; `401` et `400`
+  sinon.
+- Les commandes `phil:content-transfer:pull`, `phil:content-transfer:receive` et `phil:content-transfer:import`, avec
+  `--dry-run` pour prévisualiser.
+- La recette Flex `recipe/0.1` : le bundle inscrit et sa configuration avec l'import actif.
+- La suite d'intégration sur MySQL 8.4 et PostgreSQL 17 : identifiants distincts par la casse et l'accent, un paquet de
+  plusieurs mégaoctets gardé entier, un transfert importé puis reçu de nouveau en mises à jour.
+- La documentation dans `doc/` : installation, configuration, transferts, stockage, points d'extension, tests et
+  référence.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

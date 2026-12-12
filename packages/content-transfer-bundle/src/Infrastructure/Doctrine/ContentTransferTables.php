@@ -1,0 +1,132 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\ContentTransferBundle\Infrastructure\Doctrine;
+
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Index\IndexType;
+use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
+use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
+use Phil\ContentTransfer\Identifier;
+use Phil\ContentTransfer\PackageJson;
+
+/**
+ * The two tables of the bundle: the identity map, one row per item of a source site that the target site holds, and
+ * the receipts, one row per package received, with its document until it is imported.
+ *
+ * On MySQL and MariaDB the identifiers are stored with the `utf8mb4_bin` collation, so that they compare byte by byte,
+ * as PostgreSQL and SQLite compare them: two items that differ by case or accent stay two items. The document's
+ * column is sized for the largest package, which MySQL stores as `LONGTEXT`; its `max_allowed_packet` must let it in.
+ */
+final class ContentTransferTables
+{
+    public const string IDENTITIES = 'phil_content_transfer_identities';
+
+    public const string RECEIPTS = 'phil_content_transfer_receipts';
+
+    private const int SITE = 100;
+
+    private const int KIND = 32;
+
+    private function __construct()
+    {
+    }
+
+    /**
+     * Adds the tables the schema lacks.
+     */
+    public static function configure(Schema $schema, ?AbstractPlatform $platform = null): Schema
+    {
+        $binary = $platform instanceof AbstractMySQLPlatform;
+        $editor = $schema->edit();
+
+        if (!$schema->hasTable(self::IDENTITIES)) {
+            $editor->addTable(self::identities($binary));
+        }
+
+        if (!$schema->hasTable(self::RECEIPTS)) {
+            $editor->addTable(self::receipts($binary));
+        }
+
+        return $editor->create();
+    }
+
+    private static function identities(bool $binary): Table
+    {
+        return Table::editor()
+            ->setUnquotedName(self::IDENTITIES)
+            ->setColumns(
+                self::string('origin', self::SITE, $binary),
+                self::string('kind', self::KIND, $binary),
+                self::string('source_id', Identifier::MAX_ID_LENGTH, $binary),
+                self::string('target_id', Identifier::MAX_ID_LENGTH, $binary),
+            )
+            ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('origin', 'kind', 'source_id')->create())
+            ->setIndexes(self::index(self::IDENTITIES, 'target', ['kind', 'target_id']))
+            ->create();
+    }
+
+    private static function receipts(bool $binary): Table
+    {
+        return Table::editor()
+            ->setUnquotedName(self::RECEIPTS)
+            ->setColumns(
+                self::string('id', 26, $binary),
+                self::string('origin', self::SITE, $binary),
+                self::string('source', self::SITE, $binary, true),
+                self::string('sha256', 64, $binary),
+                self::instant('exported_at'),
+                self::instant('received_at'),
+                Column::editor()->setUnquotedName('items')->setTypeName(Types::INTEGER)->create(),
+                Column::editor()->setUnquotedName('allow_localhost')->setTypeName(Types::BOOLEAN)->create(),
+                self::instant('imported_at', true),
+                Column::editor()->setUnquotedName('report')->setTypeName(Types::TEXT)->setNotNull(false)->create(),
+                Column::editor()->setUnquotedName('package')->setTypeName(Types::TEXT)->setLength(PackageJson::MAX_BYTES)->setNotNull(false)->create(),
+            )
+            ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+            ->setIndexes(self::index(self::RECEIPTS, 'origin', ['origin', 'received_at']))
+            ->create();
+    }
+
+    /**
+     * @param non-empty-string                 $table
+     * @param non-empty-string                 $suffix
+     * @param non-empty-list<non-empty-string> $columns
+     */
+    private static function index(string $table, string $suffix, array $columns): Index
+    {
+        return Index::editor()
+            ->setUnquotedName($table.'_'.$suffix)
+            ->setType(IndexType::REGULAR)
+            ->setUnquotedColumnNames(...$columns)
+            ->create();
+    }
+
+    /**
+     * @param non-empty-string $name
+     */
+    private static function string(string $name, int $length, bool $binary, bool $nullable = false): Column
+    {
+        $column = Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->setNotNull(!$nullable);
+
+        if ($binary) {
+            $column->setCharset('utf8mb4')->setCollation('utf8mb4_bin');
+        }
+
+        return $column->create();
+    }
+
+    /**
+     * @param non-empty-string $name
+     */
+    private static function instant(string $name, bool $nullable = false): Column
+    {
+        return Column::editor()->setUnquotedName($name)->setTypeName(Types::DATETIME_UTC_IMMUTABLE)->setNotNull(!$nullable)->create();
+    }
+}
