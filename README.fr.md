@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14c962e30b114e63ee611b439e4a946531af99bf6677e4ff3673ab554bb3cf69 -->
+<!-- phil-dev source-sha256=d85df48eeded4d10fb3506f5d649884b9f0afb44fdedcb46f6780160ac55fc85 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -117,6 +117,7 @@ règles que suit un changement.
 | [`phil/json-canvas`](https://github.com/parler-haut-interagir-librement/json-canvas) | Lisez et écrivez des fichiers JSON Canvas 1.0 comme Obsidian les écrit : champs inconnus gardés, identifiants et arêtes vérifiés. |
 | [`phil/document-preview`](https://github.com/parler-haut-interagir-librement/document-preview) | Prévisualisez un PDF, un DOCX ou un ODT dans la page sans le télécharger : converti par Gotenberg, premières pages en images, PDF.js à la demande. |
 | [`phil/mind-map`](https://github.com/parler-haut-interagir-librement/mind-map) | Des cartes mentales en arbres de sujets à réserver : plans OPML, Markdown, Freeplane et UJO, et JSON Canvas. |
+| [`phil/collab-whiteboard`](https://github.com/parler-haut-interagir-librement/collab-whiteboard) | Dessiner, écrire et relier des cartes sur un tableau partagé en temps réel : fichiers JSON Canvas, rôles, mises à jour par Mercure, pointeur laser, vue de présentation, exports SVG et PNG. |
 
 ### Formulaires et protection
 
@@ -200,6 +201,7 @@ règles que suit un changement.
 | [`phil/webmention-bundle`](https://github.com/parler-haut-interagir-librement/webmention-bundle) | Envoyez et recevez des Webmentions avec Symfony, à côté d'ActivityPub : sources vérifiées par phil/safe-http, réponses et mentions j'aime lues dans les microformats2, et modération. |
 | [`phil/search-console`](https://github.com/parler-haut-interagir-librement/search-console) | Lisez Google Search Console pour tout site : clics et positions par requête, page, pays ou jour, jours provisoires marqués, plans de site et état d'indexation d'une adresse. |
 | [`phil/search-console-bundle`](https://github.com/parler-haut-interagir-librement/search-console-bundle) | Copiez chaque jour les chiffres de Google Search Console dans votre base avec Symfony : identifiants par propriété, copies par Scheduler, jours provisoires remplacés, widgets de tableau de bord. |
+| [`phil/landing-pages`](https://github.com/parler-haut-interagir-librement/landing-pages) | Des pages d'atterrissage pour une campagne ou un lancement, composées de sections prêtes dans le thème du site : calendrier et expiration, noindex, formulaires, aucun JavaScript ajouté. |
 
 ### Communauté et événements
 
@@ -277,6 +279,8 @@ règles que suit un changement.
 | [`phil/digital-signage`](https://github.com/parler-haut-interagir-librement/digital-signage) | Des écrans d'événement en pages web plein écran : en cours et à suivre par salle depuis un horaire frab, quarts en poste et à combler, annonces, en direct par Mercure, hors ligne. |
 | [`phil/expense-split`](https://github.com/parler-haut-interagir-librement/expense-split) | Les dépenses partagées d'un groupe : partages au cent près, taux de change figés, litiges et plan de règlement. |
 | [`phil/meal-planning`](https://github.com/parler-haut-interagir-librement/meal-planning) | Planifiez les repas d'un événement : menus par service, allergènes et régimes demandés au besoin seulement, portions, liste d'achats, étiquettes d'assiettes, tout ce qui est recueilli purgé après l'événement. |
+| [`phil/live-stream-bundle`](https://github.com/parler-haut-interagir-librement/live-stream-bundle) | Des diffusions en direct dans Symfony : annoncées, intégrées derrière une façade qui ne charge rien avant la demande, archivées avec leurs trous et leurs sous-titres, questions semblables regroupées. |
+| [`phil/press-accreditation`](https://github.com/parler-haut-interagir-librement/press-accreditation) | Accréditer les médias à un événement : demandes avec des travaux publiés, décisions motivées avec une piste d'audit, un recours, une vue réduite pour l'entrée, purgées après. |
 
 ### Impression et produits
 
@@ -332,6 +336,7 @@ règles que suit un changement.
 | [`phil/locale-dimensions`](https://github.com/parler-haut-interagir-librement/locale-dimensions) | Les langues, les versions et les chaînes de repli entre langues, en objets-valeurs. |
 | [`phil/publishing`](https://github.com/parler-haut-interagir-librement/publishing) | Les événements qu'envoie une page quand elle est mise en ligne ou retirée, pour ceux qui la suivent. |
 | [`phil/content-transfer`](https://github.com/parler-haut-interagir-librement/content-transfer) | Déplacer du contenu entre des sites avec ses médias et ses liens : un paquet vérifié, un aperçu avant l'import, des liens réécrits, une mise à jour plutôt qu'une copie au second envoi. |
+| [`phil/content-transfer-bundle`](https://github.com/parler-haut-interagir-librement/content-transfer-bundle) | Déplacer du contenu entre sites Symfony : des paquets tirés sans risque de l'API d'un autre site, gardés dans Doctrine jusqu'à leur import, une table des correspondances qui met à jour au lieu de copier. |
 | [`phil/scheduled-transitions-bundle`](https://github.com/parler-haut-interagir-librement/scheduled-transitions-bundle) | Publier ou dépublier à une date : des transitions de workflow planifiées et lancées par le Scheduler de Symfony. |
 | [`phil/doctrine-behaviours`](https://github.com/parler-haut-interagir-librement/doctrine-behaviours) | Des comportements Doctrine : horodatage, auteurs, corbeille, arbres, slugs, positions et traductions. |
 | [`phil/doctrine-behaviours-bundle`](https://github.com/parler-haut-interagir-librement/doctrine-behaviours-bundle) | Les comportements Doctrine dans Symfony : écouteurs activés par la configuration, auteur et propriétaire tirés de la personne connectée, arbres, positions, traductions, versions et leur restauration protégée. |
@@ -406,6 +411,7 @@ règles que suit un changement.
 | [`phil/webauthn`](https://github.com/parler-haut-interagir-librement/webauthn) | La vérification des clés d'accès sans cadriciel WebAuthn : clés ES256, RS256 et EdDSA, CBOR borné, données client et d'authentificateur, signatures et compteurs. |
 | [`phil/webauthn-fixtures`](https://github.com/parler-haut-interagir-librement/webauthn-fixtures) | Des authentificateurs logiciels et des écrivains CBOR pour tester le code des clés d'accès : clés ES256, RS256 et EdDSA, inscriptions, connexions et réponses altérées. |
 | [`phil/account-lifecycle`](https://github.com/parler-haut-interagir-librement/account-lifecycle) | Avertissez les comptes inactifs, puis supprimez-les après un préavis juste : deux ans et soixante jours par défaut, rappels, lien de maintien en un clic, exemptions. |
+| [`phil/heatmaps`](https://github.com/parler-haut-interagir-librement/heatmaps) | Des cartes de chaleur de clics et de défilement des pages déclarées, comptées par affichage sans aucun identifiant et montrées seulement au-dessus d'un seuil de petits nombres. |
 
 ### PHIL UX
 

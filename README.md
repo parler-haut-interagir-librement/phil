@@ -115,6 +115,7 @@ rules a change follows.
 | [`phil/json-canvas`](https://github.com/parler-haut-interagir-librement/json-canvas) | Read and write JSON Canvas 1.0 files as Obsidian writes them: unknown fields kept, ids and edges checked. |
 | [`phil/document-preview`](https://github.com/parler-haut-interagir-librement/document-preview) | Preview a PDF, DOCX or ODT in the page without downloading it: converted by Gotenberg, first pages as images, PDF.js on demand. |
 | [`phil/mind-map`](https://github.com/parler-haut-interagir-librement/mind-map) | Mind maps as trees of topics with ids to lease: OPML, Markdown, Freeplane and UJO outlines, and JSON Canvas. |
+| [`phil/collab-whiteboard`](https://github.com/parler-haut-interagir-librement/collab-whiteboard) | Draw, write and link cards on a board shared in real time: JSON Canvas files, roles, Mercure updates, laser pointer, presenter's view, SVG and PNG exports. |
 
 ### Forms and protection
 
@@ -198,6 +199,7 @@ rules a change follows.
 | [`phil/webmention-bundle`](https://github.com/parler-haut-interagir-librement/webmention-bundle) | Send and receive Webmentions in Symfony, beside ActivityPub: sources verified through phil/safe-http, replies and likes read from microformats2, and moderation. |
 | [`phil/search-console`](https://github.com/parler-haut-interagir-librement/search-console) | Read Google Search Console for any site: clicks and positions by query, page, country or day, provisional days marked, sitemaps, and an address's index status. |
 | [`phil/search-console-bundle`](https://github.com/parler-haut-interagir-librement/search-console-bundle) | Copy Google Search Console figures into your database each day with Symfony: credentials per property, Scheduler runs, provisional days replaced, dashboard widgets. |
+| [`phil/landing-pages`](https://github.com/parler-haut-interagir-librement/landing-pages) | Landing pages for a campaign or a launch, composed from ready-made sections in the site's theme: schedule and expiry, noindex, forms, no added JavaScript. |
 
 ### Community and events
 
@@ -275,6 +277,8 @@ rules a change follows.
 | [`phil/digital-signage`](https://github.com/parler-haut-interagir-librement/digital-signage) | Event screens as full-screen web pages: now and next by room from a frab schedule, shifts on duty and to fill, announcements, live by Mercure, offline. |
 | [`phil/expense-split`](https://github.com/parler-haut-interagir-librement/expense-split) | A group's shared expenses: splits to the cent, frozen exchange rates, disputes and a settlement plan. |
 | [`phil/meal-planning`](https://github.com/parler-haut-interagir-librement/meal-planning) | Plan an event's meals: menus by course, allergens and diets asked only as needed, portions, shopping list, plate labels, all intake purged after the event. |
+| [`phil/live-stream-bundle`](https://github.com/parler-haut-interagir-librement/live-stream-bundle) | Live streams in Symfony: announced, embedded behind a facade that loads nothing until asked, archived with gaps and captions, similar questions grouped. |
+| [`phil/press-accreditation`](https://github.com/parler-haut-interagir-librement/press-accreditation) | Accredit media at an event: requests with published work, reasoned decisions with an audit trail, one appeal, a reduced view for the door, purged after. |
 
 ### Print and products
 
@@ -330,6 +334,7 @@ rules a change follows.
 | [`phil/locale-dimensions`](https://github.com/parler-haut-interagir-librement/locale-dimensions) | Languages, versions and the fallback chains between languages, as plain value objects. |
 | [`phil/publishing`](https://github.com/parler-haut-interagir-librement/publishing) | The events a page sends when it goes online or offline, for the listeners that follow it. |
 | [`phil/content-transfer`](https://github.com/parler-haut-interagir-librement/content-transfer) | Move content between sites with its media and links: a checked package, a preview before import, links rewritten, updates instead of copies when sent again. |
+| [`phil/content-transfer-bundle`](https://github.com/parler-haut-interagir-librement/content-transfer-bundle) | Move content between Symfony sites: packages pulled safely from another site's API, kept in Doctrine until imported, an identity map that updates, not copies. |
 | [`phil/scheduled-transitions-bundle`](https://github.com/parler-haut-interagir-librement/scheduled-transitions-bundle) | Publish or unpublish at a date: workflow transitions planned and run by the Symfony Scheduler. |
 | [`phil/doctrine-behaviours`](https://github.com/parler-haut-interagir-librement/doctrine-behaviours) | Doctrine behaviours: timestamps, authors, soft delete, trees, slugs, positions and translations. |
 | [`phil/doctrine-behaviours-bundle`](https://github.com/parler-haut-interagir-librement/doctrine-behaviours-bundle) | Doctrine behaviours in Symfony: listeners switched on by configuration, blame and owner from the signed-in user, trees, positions, translations, versions and their guarded restore. |
@@ -404,6 +409,7 @@ rules a change follows.
 | [`phil/webauthn`](https://github.com/parler-haut-interagir-librement/webauthn) | Passkey verification without a WebAuthn framework: ES256, RS256 and EdDSA keys, bounded CBOR, client and authenticator data, signatures and counters. |
 | [`phil/webauthn-fixtures`](https://github.com/parler-haut-interagir-librement/webauthn-fixtures) | Software authenticators and CBOR writers for testing passkey code: ES256, RS256 and EdDSA keys, registrations, sign-ins and tampered answers. |
 | [`phil/account-lifecycle`](https://github.com/parler-haut-interagir-librement/account-lifecycle) | Warn inactive accounts, then delete them after a fair notice: two years and sixty days by default, reminders, a one-click keep-alive link, exemptions. |
+| [`phil/heatmaps`](https://github.com/parler-haut-interagir-librement/heatmaps) | Click and scroll heatmaps of declared pages, counted per page view without any identifier and shown only above a small-number threshold. |
 
 ### PHIL UX
 
