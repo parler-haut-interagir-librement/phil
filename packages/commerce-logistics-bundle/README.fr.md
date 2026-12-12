@@ -1,5 +1,4 @@
-<!-- phil-dev source-sha256=6e0b7981f3cd8b53616b1d6f1ff3a29d375e12afbbb9ea473f91e46758bc320f -->
-<!-- phil-dev source-sha256=0 -->
+<!-- phil-dev source-sha256=d803c3530f3d64f48c807a5002c88d7d7cb801634943fc413932ae0c282da553 -->
 # phil/commerce-logistics-bundle
 
 **Le stock par emplacement, sa valeur au coût, les réservations des commandes, les commandes en attente, les achats, les numéros de série,

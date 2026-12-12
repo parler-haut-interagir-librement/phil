@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=c36eba5dad4c98d0104b27496d79ff0b6ef7254765f9a48fbaeff8dda7cf37f3 -->
-<!-- phil-dev source-sha256=0 -->
 # Messages
 
 ## L'enveloppe

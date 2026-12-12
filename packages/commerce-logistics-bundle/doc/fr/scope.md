@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=c63d559416894388e19a305f90f36f9fe405319fba4232dfd15ff449b7779947 -->
-<!-- phil-dev source-sha256=0 -->
 # Portée
 
 La logistique du noyau du commerce : le stock par *SKU* et par emplacement, son journal, la réception, les comptages,

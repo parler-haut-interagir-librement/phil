@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=15431e681ffb23d3014f20aeeb23c3fbe2b9451b230addc5fbe540bcec9bd92c -->
-<!-- phil-dev source-sha256=0 -->
 # Modules
 
 Un module est une fonctionnalité qu'un espace peut activer : un forum, des sondages, un catalogue de cours, une

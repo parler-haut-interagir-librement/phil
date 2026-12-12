@@ -1,5 +1,4 @@
-<!-- phil-dev source-sha256=e374bd1828f932d5b95174d4eac8ea4265f2e886b45d5ac1d2a51212a235e002 -->
-<!-- phil-dev source-sha256=0 -->
+<!-- phil-dev source-sha256=962e37ea0c7d105400c69b720b0a179cb1e72e87ee5598f118a7747cdcc500ed -->
 # Achats et numéros de série
 
 ## Bons de commande

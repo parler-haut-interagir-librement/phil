@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=41a0c40c892213657ef3bac83ee1b7214cb9300328434482c24c4d3f1565cae9 -->
-<!-- phil-dev source-sha256=0 -->
 # Espaces
 
 Un espace est tout lieu de l'application qui active des modules : un groupe, une organisation, un cours. Il est nommé

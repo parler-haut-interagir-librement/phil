@@ -1,5 +1,4 @@
-<!-- phil-dev source-sha256=c63b22df032c088b266691b1296cd7f3c2d821968aad31296cae5cbe39b8c0b4 -->
-<!-- phil-dev source-sha256=0 -->
+<!-- phil-dev source-sha256=ee34a4f4f01f1c6bd0ef9719710b46b2e2a1325c7c87156b2faeb48966fab17b -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application étend ou remplace. Les ports du noyau

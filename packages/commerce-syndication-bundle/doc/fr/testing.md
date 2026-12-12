@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=559a358213314c6c517d4ed31117d72e754e2f292d899bf3211f6be49733ba95 -->
-<!-- phil-dev source-sha256=0 -->
 # Tests
 
 ## Comment le module est testé

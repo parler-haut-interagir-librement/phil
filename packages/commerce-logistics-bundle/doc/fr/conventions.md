@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=73a125b252b2903c89e7e0e5bdb1f6b749434df0863410a6dcde279fb37a9bb6 -->
-<!-- phil-dev source-sha256=0 -->
 # Conventions
 
 Une boutique qui vend des chandails imprimés dans des conventions prépare un stock pour chacune, taille par taille, et

@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=c8c1aacef675dcd59969e9cf18e036f3a402f7d01f0f2a149cf2ea9ecef4dcf9 -->
-<!-- phil-dev source-sha256=0 -->
 # Transporteurs
 
 Les tarifs et les étiquettes d'un transporteur, et ce que chaque expédition a vraiment coûté à la boutique, gardé à
