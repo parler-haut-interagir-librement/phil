@@ -158,6 +158,14 @@ final class MergedCellsTest extends TestCase
         self::assertSame([1 => ['text:Papeterie', 'text:Crayon'], 2 => ['empty:', 'text:Gomme']], Workbooks::dump($spreadsheets->reader(Format::Ods)->rows($path)));
     }
 
+    public function testTwoMergedBlocksOneAfterTheOtherDoNotOverlap(): void
+    {
+        $this->expectException(InvalidSpreadsheet::class);
+        $this->expectExceptionMessageIsOrContains('The merged cells A1:B1 and B1:C1 overlap.');
+
+        new Sheet('Catalogue', [], [], [new CellRange(1, 0, 1, 1), new CellRange(1, 1, 1, 2)]);
+    }
+
     public function testAMergedBlockFitsTheRowsOfTheWriter(): void
     {
         $stream = fopen('php://memory', 'w+');

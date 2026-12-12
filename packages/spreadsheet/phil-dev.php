@@ -32,6 +32,8 @@ return [
                     OdsWriter::class.'::content',
                     Spreadsheets::class.'::writeFile',
                     XlsxReader::class.'::dateStyles',
+                    XlsxReader::class.'::definedNames',
+                    XlsxReader::class.'::mergedCells',
                     XlsxReader::class.'::relationships',
                     XlsxReader::class.'::rows',
                     XlsxReader::class.'::sharedStrings',
@@ -59,10 +61,14 @@ return [
                     '.*\\$line = \\(string\\) preg_replace_callback\\(.*',
                 ],
             ],
+            // The column of letters the pattern already checked is never null, and PHP multiplies the digits of a
+            // duration, or null for a missing part, as it does their integers.
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => [
                     '.*\\$codes\\[\\(int\\) \\$xml->getAttribute\\(\'numFmtId\'\\)\\] = .*',
                     '.*\\$this->sharedStrings\\[\\(int\\) \\$index\\].*',
+                    '.*\\$(first|last)Column = \\(int\\) CellReference::column\\(.*',
+                    '.*\\$seconds = \\(int\\) \\$match\\[1\\] \\* 3600 .*',
                 ],
             ],
             // A blank line has no cell either way: the row it makes is empty and is not given.

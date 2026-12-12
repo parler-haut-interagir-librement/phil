@@ -75,6 +75,41 @@ final class DefinedNamesTest extends TestCase
         self::assertSame('A!$A$1', $names->find('Taux', 'B')?->reference);
         self::assertSame('C!$A$1', $names->find('Taux', 'C')?->reference);
         self::assertCount(0, new DefinedNames());
+        self::assertFalse(new DefinedName('Taux', 'A!$A$1')->hidden);
+    }
+
+    public function testNamesAndSheetsAreComparedWithoutRegardToTheCaseOfTheirAccents(): void
+    {
+        $names = new DefinedNames([new DefinedName('Échéance', 'Été!$B$2', 'Été'), new DefinedName('ÉTÉ', 'Été!$C$2')]);
+
+        self::assertSame('Été!$B$2', $names->find('ÉCHÉANCE', 'ÉTÉ')?->reference);
+        self::assertSame('Été!$B$2', $names->find('échéance', 'été')?->reference);
+        self::assertSame('Été!$C$2', $names->find('été')?->reference);
+    }
+
+    public function testASheetIsFoundByItsPositionWrittenWithLeadingZeros(): void
+    {
+        self::assertSame('Livraison', new XlsxReader()->definedNames($this->template('<definedName name="Adresse" localSheetId="01">Livraison!$B$6</definedName>'))->find('Adresse', 'Livraison')?->sheet);
+    }
+
+    public function testANameWithoutItsNameIsRefused(): void
+    {
+        $path = $this->template('<definedName localSheetId="0">Livraison!$B$6</definedName>');
+
+        $this->expectException(ReadRefused::class);
+        $this->expectExceptionMessageIsOrContains('has a defined name without its name');
+
+        new XlsxReader()->definedNames($path);
+    }
+
+    public function testTheNameOfARefusalIsCutToAHundredCharacters(): void
+    {
+        $path = $this->template('<definedName name="'.str_repeat('é', 101).'" localSheetId="9">Livraison!$B$6</definedName>');
+
+        $this->expectException(ReadRefused::class);
+        $this->expectExceptionMessageIsOrContains('gives the name "'.str_repeat('é', 100).'" to a sheet');
+
+        new XlsxReader()->definedNames($path);
     }
 
     public function testAWorkbookWithoutNamesHasNone(): void
@@ -91,13 +126,13 @@ final class DefinedNamesTest extends TestCase
         yield 'not a number' => ['first'];
         yield 'negative' => ['-1'];
         yield 'too long' => ['000001'];
-        yield 'line break' => ["0\n"];
+        yield 'line break' => ['0&#10;'];
     }
 
     #[DataProvider('missingSheets')]
     public function testANameOfASheetTheWorkbookDoesNotHaveIsRefused(string $position): void
     {
-        $path = $this->template('<definedName name="Adresse" localSheetId="'.htmlspecialchars($position, \ENT_QUOTES | \ENT_XML1).'">Livraison!$B$6</definedName>');
+        $path = $this->template('<definedName name="Adresse" localSheetId="'.$position.'">Livraison!$B$6</definedName>');
 
         $this->expectException(ReadRefused::class);
         $this->expectExceptionMessageIsOrContains('gives the name "Adresse" to a sheet it does not have');
@@ -129,6 +164,7 @@ final class DefinedNamesTest extends TestCase
         yield 'unclosed quote' => ["'Feuil1!A1", null, null];
         yield 'leading minus' => ['-Feuil1!A1', null, null];
         yield 'line break' => ["Feuil1!A1\n", null, null];
+        yield 'trailing bang' => ['Feuil1!A1!', null, null];
     }
 
     #[DataProvider('references')]

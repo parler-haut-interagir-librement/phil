@@ -51,8 +51,8 @@ final readonly class DefinedName
     private function target(): ?array
     {
         // A sheet name is quoted, its own apostrophes doubled, unless it is a plain word; `#REF!` and `[1]` of another
-        // workbook are no sheet.
-        if (1 !== preg_match('/^(?:\'((?:[^\']|\'\')+)\'|([^\'!:\s(),;=<>&"+*\/^#\[\]-][^\'!:\s(),;=<>&"+*\/^#\[\]]*))!([^!]+)$/D', $this->reference, $match, \PREG_UNMATCHED_AS_NULL)) {
+        // workbook are no sheet. The range is checked by `CellRange`, a line break at its end included.
+        if (1 !== preg_match('/^(?:\'((?:[^\']|\'\')+)\'|([^\'!:\s(),;=<>&"+*\/^#\[\]-][^\'!:\s(),;=<>&"+*\/^#\[\]]*))!([^!]+)$/', $this->reference, $match, \PREG_UNMATCHED_AS_NULL)) {
             return null;
         }
 

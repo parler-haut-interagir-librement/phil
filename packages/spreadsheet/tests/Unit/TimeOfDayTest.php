@@ -60,6 +60,7 @@ final class TimeOfDayTest extends TestCase
         self::assertSame(1 / 86400, ExcelDate::fraction(new DateTimeImmutable('2026-12-11 00:00:01')));
         self::assertSame(60 / 86400, ExcelDate::fraction(new DateTimeImmutable('2026-12-11 00:01')));
         self::assertSame(3600 / 86400, ExcelDate::fraction(new DateTimeImmutable('2026-12-11 01:00')));
+        self::assertSame(0.625, ExcelDate::fraction(new DateTimeImmutable('1960-05-01 15:00', new DateTimeZone('America/Toronto'))));
     }
 
     /**
@@ -67,20 +68,21 @@ final class TimeOfDayTest extends TestCase
      */
     public static function serials(): iterable
     {
-        yield 'three in the afternoon' => [0.625, '15:00:00.000'];
-        yield 'whatever its day' => [46000.625, '15:00:00.000'];
-        yield 'midnight' => [0.0, '00:00:00.000'];
-        yield 'a millisecond' => [1 / 86_400_000, '00:00:00.001'];
-        yield 'rounded to the millisecond' => [0.0000000173, '00:00:00.001'];
-        yield 'last millisecond' => [1 - 1 / 86_400_000, '23:59:59.999'];
-        yield 'rounded up to midnight' => [0.99999999999, '00:00:00.000'];
+        yield 'three in the afternoon' => [0.625, '15:00:00.000000'];
+        yield 'whatever its day' => [46000.625, '15:00:00.000000'];
+        yield 'past the days a spreadsheet writes' => [2_958_466.5, '12:00:00.000000'];
+        yield 'midnight' => [0.0, '00:00:00.000000'];
+        yield 'a millisecond' => [1 / 86_400_000, '00:00:00.001000'];
+        yield 'rounded to the millisecond' => [0.0000000173, '00:00:00.001000'];
+        yield 'last millisecond' => [1 - 1 / 86_400_000, '23:59:59.999000'];
+        yield 'rounded up to midnight' => [0.99999999999, '00:00:00.000000'];
         yield 'negative' => [-0.25, null];
     }
 
     #[DataProvider('serials')]
     public function testASerialNumberGivesItsTimeOfDay(float $serial, ?string $time): void
     {
-        self::assertSame($time, ExcelDate::time($serial)?->format('H:i:s.v'));
+        self::assertSame($time, ExcelDate::time($serial)?->format('H:i:s.u'));
         self::assertSame(null === $time ? null : '1970-01-01', ExcelDate::time($serial)?->format('Y-m-d'));
     }
 
@@ -89,7 +91,7 @@ final class TimeOfDayTest extends TestCase
         $styles = '<?xml version="1.0"?><styleSheet xmlns="'.Workbooks::MAIN.'"><numFmts><numFmt numFmtId="164" formatCode="hh:mm"/><numFmt numFmtId="165" formatCode="[h]:mm"/></numFmts>'
             .'<cellXfs><xf numFmtId="0"/><xf numFmtId="164"/><xf numFmtId="165"/><xf numFmtId="20"/></cellXfs></styleSheet>';
         $path = $this->zip('delivery.xlsx', Workbooks::xlsx(
-            '<row r="1"><c r="A1" s="1"><v>0.625</v></c><c r="B1"><v>0.625</v></c><c r="C1" s="1"><v>0</v></c><c r="D1" s="1"/><c r="E1" s="2"><v>1.5</v></c><c r="F1" s="3"><v>-0.5</v></c><c r="G1" s="3"><v>45000.75</v></c></row>',
+            '<row r="1"><c r="A1" s="1"><v>0.625</v></c><c r="B1"><v>0.625</v></c><c r="C1" s="1"><v>0</v></c><c r="D1" s="1"/><c r="E1" s="2"><v>1.5</v></c><c r="F1" s="3"><v>-0.5</v></c><c r="G1" s="3"><v>45000.75</v></c><c r="H1" s="1"><v>2958466.5</v></c></row>',
             ['xl/styles.xml' => $styles],
         ));
 
@@ -101,6 +103,7 @@ final class TimeOfDayTest extends TestCase
             'number:1.5',
             'number:-0.5',
             'time:1970-01-01T18:00:00.000+00:00',
+            'time:1970-01-01T12:00:00.000+00:00',
         ]], Workbooks::dump(new XlsxReader()->rows($path)));
     }
 

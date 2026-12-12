@@ -42,10 +42,11 @@ final readonly class CellRange
             return null;
         }
 
+        // A single cell is a range whose last corner is its first.
         $firstColumn = (int) CellReference::column($match[1]) - 1;
-        $lastColumn = null === $match[3] ? $firstColumn : (int) CellReference::column($match[3]) - 1;
+        $lastColumn = (int) CellReference::column($match[3] ?? $match[1]) - 1;
         $firstRow = (int) $match[2];
-        $lastRow = null === $match[4] ? $firstRow : (int) $match[4];
+        $lastRow = (int) ($match[4] ?? $match[2]);
 
         if ($lastRow > self::ROWS || max($firstColumn, $lastColumn) >= self::COLUMNS) {
             return null;

@@ -72,7 +72,7 @@ final class Values
             return null;
         }
 
-        $micro = (int) substr(str_pad($match[4] ?? '', 6, '0'), 0, 6);
+        $micro = (int) str_pad(substr($match[4] ?? '', 0, 6), 6, '0');
 
         return Cell::time(new DateTimeImmutable('@'.$seconds)->setMicrosecond($micro));
     }

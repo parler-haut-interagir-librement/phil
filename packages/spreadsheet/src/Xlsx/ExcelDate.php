@@ -80,10 +80,9 @@ final class ExcelDate
      */
     public static function fraction(DateTimeImmutable $time): int|float
     {
-        [$hour, $minute, $second, $micro] = array_map(intval(...), explode(' ', $time->format('G i s u')));
-        $seconds = $hour * 3600 + $minute * 60 + $second;
+        $wall = Values::wallClock($time)->setDate(1970, 1, 1);
 
-        return 0 === $seconds && 0 === $micro ? 0 : ($seconds + $micro / 1_000_000) / 86400;
+        return ($wall->getTimestamp() + $wall->getMicrosecond() / 1_000_000) / 86400;
     }
 
     /**
@@ -96,8 +95,9 @@ final class ExcelDate
             return null;
         }
 
-        // A fraction that rounds to a whole day is the midnight that starts the next one.
-        $milliseconds = (int) round(($serial - floor($serial)) * 86_400_000) % 86_400_000;
+        // The day is dropped with the whole days of milliseconds, and a fraction that rounds to a whole day is the
+        // midnight that starts the next one.
+        $milliseconds = (int) fmod(round($serial * 86_400_000), 86_400_000);
 
         return DateTimeImmutable::createFromTimestamp(intdiv($milliseconds, 1000))->setMicrosecond($milliseconds % 1000 * 1000);
     }

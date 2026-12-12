@@ -192,7 +192,7 @@ final readonly class XlsxReader implements SpreadsheetReader
                 } elseif ('sheet' === $reader->xml->localName) {
                     $declared[] = [(string) $reader->attribute('name'), (string) $reader->attribute('id')];
                 } elseif ('definedName' === $reader->xml->localName) {
-                    $names[] = [(string) $reader->attribute('name'), $reader->text(), $reader->attribute('localSheetId'), \in_array($reader->attribute('hidden'), ['1', 'true'], true)];
+                    $names[] = [$reader->attribute('name') ?? throw ReadRefused::malformed($main, 'has a defined name without its name'), $reader->text(), $reader->attribute('localSheetId'), \in_array($reader->attribute('hidden'), ['1', 'true'], true)];
                 }
             }
         } finally {
