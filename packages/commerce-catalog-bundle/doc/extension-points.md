@@ -38,13 +38,15 @@ its own under the same contract.
 | `ProductSource` of `phil/product-feeds` | `CatalogProductSource`, one per feed, built by `ProductFeeds` |
 | `LineShipping` of `phil/commerce-logistics-bundle` | `LogisticsLineShipping`, registered when its bundle is: a digital product or a service does not ship, nor counts in the state of an order's shipments |
 | `Application\Contract\ProductCosts` | `CompositeCosts`, a public alias: the cost of one unit of a product, a composite's the sum of its parts' — see [Variants and composites](variants-and-composites.md#the-cost-of-a-composite) |
+| `Application\Contract\ProductTypes` | `CustomFieldsProductTypes`, a public alias, on the kits of a schema of `phil/custom-fields-bundle`, registered when its bundle is; an application aliases the port to its own types otherwise |
 | `Application\Contract\UnitCosts` | `LogisticsUnitCosts`, on the costing of `phil/commerce-logistics-bundle`, registered when its bundle is; an application aliases the port to its own service otherwise |
 
 ## Services
 
 | Service | How an application relies on it |
 |---|---|
-| `ProductVariants` | Creates a family's variants, finds one by its values, lists the choices; public — see [Variants and composites](variants-and-composites.md) |
+| `ProductVariants` | Creates a family's sub-families and variants, finds one by its values, lists the choices, passes the inherited fields down; public — see [Variants and composites](variants-and-composites.md) |
+| `ProductTypeChecks` | Checks a product's attributes against its type; public, registered with `phil/custom-fields-bundle` — see [Variants and composites](variants-and-composites.md#product-types) |
 | `CompositeProducts` | Makes a product a composite of others, and reads the parts of an order line; public |
 | `ProductTexts` | Reads product names in a locale and writes their translations; public — see [Names and classification](names-and-classification.md) |
 | `ProductFeeds` | Publishes a feed of the configuration by name; public — see [Product feeds](product-feeds.md) |

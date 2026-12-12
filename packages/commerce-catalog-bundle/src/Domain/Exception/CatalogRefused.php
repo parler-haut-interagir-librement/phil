@@ -6,6 +6,7 @@ namespace Phil\CommerceCatalogBundle\Domain\Exception;
 
 use DomainException;
 use Phil\DddBundle\Domain\Exception\DomainError;
+use Throwable;
 
 /**
  * A change the catalogue refuses.
@@ -33,6 +34,19 @@ final class CatalogRefused extends DomainException implements DomainError
     public static function sameOptions(string $family, array $options): self
     {
         return new self(\sprintf('A variant of %s already has the values %s.', $family, implode(' / ', $options)));
+    }
+
+    /**
+     * @param array<string, string> $options first-level axis → value
+     */
+    public static function noSubFamily(string $family, array $options): self
+    {
+        return new self(\sprintf('The family %s has no sub-family for %s yet: create it before its variants.', $family, implode(' / ', $options)));
+    }
+
+    public static function unknownType(string $type, ?Throwable $previous = null): self
+    {
+        return new self(\sprintf('No product type is named %s.', $type), 0, $previous);
     }
 
     public static function unknownPart(string $product, string $part): self

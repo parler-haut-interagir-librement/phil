@@ -83,6 +83,23 @@ final class CatalogPricingTest extends TestCase
         self::assertSame('T-shirt — M', $sellables->resolve(SellableReference::of('product', 'SHIRT-M'))?->description);
     }
 
+    public function testASubFamilyIsNotSoldItsVariantsAre(): void
+    {
+        $tee = Product::create('TEE', ProductKind::Physical, 'T-shirt', $this->cad(2_500), 'goods');
+        $tee->defineAxes(['colour', 'size'], ['colour']);
+
+        $black = Product::subFamily($tee, 'TEE-BLACK', ['colour' => 'black']);
+
+        $this->products->add($tee);
+        $this->products->add($black);
+        $this->products->add(Product::variant($tee, 'TEE-BLACK-M', ['colour' => 'black', 'size' => 'M'], subFamily: $black));
+
+        $sellables = new ProductSellables($this->products);
+
+        self::assertNull($sellables->resolve(SellableReference::of('product', 'TEE-BLACK')));
+        self::assertSame('T-shirt — black / M', $sellables->resolve(SellableReference::of('product', 'TEE-BLACK-M'))?->description);
+    }
+
     /**
      * A product sold through some channels only is refused to an order of another, through the core.
      */

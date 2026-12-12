@@ -33,7 +33,8 @@ selections and offers answer `SellableAvailability`, and community copies listen
 | Part | State |
 |---|---|
 | Products and attributes | Implemented and tested |
-| Families and variants, what a variant takes from its family | Implemented and tested |
+| Families and variants, on one level or two, inherited field by field | Implemented and tested |
+| Options apart from properties; product types through `phil/custom-fields-bundle` | Implemented and tested |
 | Composite products | Implemented and tested |
 | Translated names | Implemented and tested |
 | Categories and tags, through `phil/taxonomy-bundle` | Implemented and tested |
@@ -55,10 +56,10 @@ selections and offers answer `SellableAvailability`, and community copies listen
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and registering the module beside the core. |
-| [Configuration](doc/configuration.md) | The locales product names are translated in, the days of the struck prices, and the product feeds. |
+| [Configuration](doc/configuration.md) | The locales product names are translated in, the days of the struck prices, the product feeds, and the schema of the product types. |
 | [Products](doc/products.md) | Products, kinds, attributes, offers, lists of products, selling through the core, storage, finding a product by its barcode. |
 | [Product feeds](doc/product-feeds.md) | The catalogue published as feed files, the fields read, the command, the message, the schedule and the route that serves them. |
-| [Variants and composites](doc/variants-and-composites.md) | Families and their variants, composite products and their parts. |
+| [Variants and composites](doc/variants-and-composites.md) | Families and their variants on one level or two, inheritance field by field, options and properties, product types, composite products and their parts. |
 | [Names and classification](doc/names-and-classification.md) | Translated names, categories and tags. |
 | [Price books](doc/price-books.md) | Conditions, tiers, the order of the books, which price a line takes, storage, the migration from books ordered by number. |
 | [Price rules](doc/price-rules.md) | Pay what you want, community copies, their storage. |

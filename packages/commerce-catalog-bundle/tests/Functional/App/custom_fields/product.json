@@ -1,0 +1,21 @@
+{
+    "v": 1,
+    "fields": [
+        {
+            "key": "gtin",
+            "type": "text",
+            "label": "GTIN",
+            "required": true,
+            "default": null,
+            "choices": [],
+            "min": null,
+            "max": null,
+            "scale": 2,
+            "formula": null,
+            "visibility": "public",
+            "permission": null,
+            "section": null
+        }
+    ],
+    "relations": []
+}

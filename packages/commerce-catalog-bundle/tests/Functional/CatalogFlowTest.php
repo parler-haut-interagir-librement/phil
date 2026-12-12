@@ -23,10 +23,12 @@ use Phil\CommerceCatalogBundle\Application\CompositeProducts;
 use Phil\CommerceCatalogBundle\Application\Contract\CommunityCopyLedger;
 use Phil\CommerceCatalogBundle\Application\PriceRuleSellables;
 use Phil\CommerceCatalogBundle\Application\ProductTexts;
+use Phil\CommerceCatalogBundle\Application\ProductTypeChecks;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
 use Phil\CommerceCatalogBundle\Domain\Model\CommunityCopyClaim;
 use Phil\CommerceCatalogBundle\Domain\Model\PriceBook;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
+use Phil\CommerceCatalogBundle\Domain\Product\InheritedField;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
 use Phil\CommerceCatalogBundle\Domain\Repository\PriceBookRepository;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
@@ -187,6 +189,56 @@ final class CatalogFlowTest extends KernelTestCase
 
         $this->expectException(UnknownSellable::class);
         $modifier->add($order, SellableReference::of('product', 'SHIRT'), 1, PricingContext::of(1, new DateTimeImmutable()));
+    }
+
+    /**
+     * A family on two levels, its sub-families and its variants stored and read back with what each inherits, and
+     * checked against the type of custom fields its family names.
+     */
+    public function testAFamilyOnTwoLevelsIsStoredAndTyped(): void
+    {
+        $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
+        $products = $this->service(ProductRepository::class, ProductRepository::class);
+        $variants = $this->service(ProductVariants::class, ProductVariants::class);
+        $tee = Product::create('TEE', ProductKind::Physical, 'T-shirt', Money::of(2_500, Currency::of('CAD')), 'goods');
+        $tee->defineAxes(['colour', 'size'], ['colour']);
+        $tee->defineProperties(['cut']);
+        $tee->assignType('shirt');
+        $tee->describe('cut', 'boxy');
+
+        $products->add($tee);
+        $variants->createSubFamily($tee, 'TEE-BLACK', ['colour' => 'black'], Money::of(2_800, Currency::of('CAD')));
+        $entityManager->flush();
+        $medium = $variants->create($tee, 'TEE-BLACK-M', ['colour' => 'black', 'size' => 'M']);
+        $medium->keepOwn(InheritedField::TaxCategory);
+        $medium->describe('gtin', '0012345678905');
+
+        $entityManager->flush();
+        $entityManager->clear();
+
+        $tee = $products->find('TEE') ?? self::fail('No family.');
+        $medium = $products->find('TEE-BLACK-M') ?? self::fail('No variant.');
+        self::assertSame([['colour'], ['cut'], 'shirt'], [$tee->firstLevelAxes(), $tee->properties(), $tee->type()]);
+        self::assertTrue($products->find('TEE-BLACK')?->isSubFamily());
+        self::assertSame(['TEE-BLACK', [InheritedField::TaxCategory], 'T-shirt — black / M', 2_800], [$medium->subFamilySku(), $medium->ownFields(), $medium->name(), $medium->price->minorUnits]);
+        self::assertSame(['cut' => 'boxy'], $variants->propertiesOf($medium));
+
+        $checks = $this->service(ProductTypeChecks::class, ProductTypeChecks::class);
+        self::assertSame([], $checks->problemsOf($medium));
+        self::assertSame(['gtin' => 'required'], $checks->problemsOf($tee));
+
+        $tee->classify('clothing');
+        $tee->rename('Tee');
+        self::assertSame(['TEE-BLACK', 'TEE-BLACK-M'], array_map(static fn (Product $product): string => $product->sku, $variants->cascade($tee)));
+        self::assertSame(['Tee — black / M', 'goods'], [$medium->name(), $medium->taxCategory()]);
+
+        $modifier = $this->service(OrderModifier::class, OrderModifier::class);
+        $order = Order::open('T', Currency::of('CAD'));
+        $modifier->add($order, SellableReference::of('product', 'TEE-BLACK-M'), 1, PricingContext::of(1, new DateTimeImmutable()));
+        self::assertSame(2_800, $order->total()->minorUnits);
+
+        $this->expectException(UnknownSellable::class);
+        $modifier->add($order, SellableReference::of('product', 'TEE-BLACK'), 1, PricingContext::of(1, new DateTimeImmutable()));
     }
 
     /**

@@ -129,6 +129,12 @@ With DoctrineBundle, a product is one row of `phil_commerce_catalog_product`.
 | `family` | `VARCHAR(64)`, nullable, indexed | The SKU of a variant's family |
 | `axes` | JSON | A family's axes, in order |
 | `options` | JSON | A variant's axis → value |
+| `first_level` | JSON, nullable | The axes a family on two levels gives its sub-families |
+| `sub_family` | `BOOLEAN`, default `false` | Whether it is a sub-family |
+| `parent_sku` | `VARCHAR(64)`, nullable | The SKU of a variant's sub-family |
+| `own_fields` | JSON, nullable | The inherited fields a variant or a sub-family keeps its own; none for a variant stored before 0.1.5-alpha, which keeps its name and price |
+| `properties` | JSON, nullable | The attributes that are its properties |
+| `product_type` | `VARCHAR(64)`, nullable | Its type, a kit of custom fields |
 | `components` | JSON | A composite's parts: SKU and units |
 | `serial_numbers` | `BOOLEAN` | Whether each unit carries a serial number |
 | `pay_what_you_want` | `BOOLEAN` | Whether the buyer chooses the price |
@@ -141,8 +147,9 @@ With DoctrineBundle, a product is one row of `phil_commerce_catalog_product`.
 
 A table created for 0.1.0-alpha gains the column `suggested_retail_price`, and one created before 0.1.4-alpha the
 columns `priced_since`, `reference_price`, `reference_charged_from` and `reference_charged_until`, null for the existing
-rows, and nothing else changes: generate the migration with Doctrine's `doctrine:migrations:diff`, or read it first with
-`doctrine:schema:update --dump-sql`.
+rows; one created before 0.1.5-alpha gains `first_level`, `sub_family`, `parent_sku`, `own_fields`, `properties` and
+`product_type`, null or `false` for the existing rows. Nothing else changes: generate the migration with Doctrine's
+`doctrine:migrations:diff`, or read it first with `doctrine:schema:update --dump-sql`.
 
 A product's name in other locales is one row of `phil_commerce_catalog_product_translation` per locale: see
 [Names and classification](names-and-classification.md).

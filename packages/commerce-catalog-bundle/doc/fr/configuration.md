@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38e0ea2b3a39f4cde30dc0783bdb33e7be6db7042df00b32eae5dae66f2e923c -->
+<!-- phil-dev source-sha256=5b1ef41218c0406e68b5e269a05bc986b6e5a4567d9c0cfc0ed278c32a2a30f8 -->
 # Configuration
 
 La configuration du module se trouve sous `phil_commerce_catalog`. Sans configuration, chaque produit est affiché sous
@@ -14,6 +14,8 @@ phil_commerce_catalog:
         window_days: 365
     quick_order:
         gtin_attributes: [gtin, isbn]
+    product_types:
+        schema: product
     translations:
         locales:
             fr_CA: [fr]
@@ -27,6 +29,7 @@ phil_commerce_catalog:
 | `struck_prices.minimum_days` | `180` | Combien de temps la boutique a demandé un prix de référence, au moins, dans la fenêtre, pour qu'une page le barre ; 1 ou plus — voyez [Prix barrés](struck-prices.md) |
 | `struck_prices.window_days` | `365` | Combien de jours avant le prix montré comptent pour les jours minimaux ; `minimum_days` ou plus. Les défauts suivent le Bureau de la concurrence : six mois dans les douze qui précèdent |
 | `quick_order.gtin_attributes` | `[gtin]` | Les attributs d'un produit qui contiennent son GTIN, UPC, EAN ou ISBN, lus par l'index des GTIN de `phil/commerce-quick-order-bundle` quand il est enregistré ; un au moins. Lancez `phil:commerce-catalog:rebuild-gtin-index` après les avoir changés — voyez [Produits](products.md#trouver-un-produit-par-son-code-barres) |
+| `product_types.schema` | `product` | Le schéma de `phil/custom-fields-bundle` dont les trousses sont les types de produit, quand ce bundle est enregistré ; pas vide — voyez [Variantes et produits composés](variants-and-composites.md#types-de-produit) |
 | `translations.locales` | `{}` | Les locales dans lesquelles les noms des produits sont affichés, chacune avec les locales essayées après elle. Une locale que `phil/locale-dimensions` ne sait pas lire fait échouer la construction du conteneur. |
 
 Quand des locales sont déclarées, `ProductTexts` lit chaque nom dans la locale de la requête — celle du traducteur,

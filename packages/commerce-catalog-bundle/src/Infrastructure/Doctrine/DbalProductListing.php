@@ -27,8 +27,9 @@ use SortDirection;
 
 /**
  * `ProductListing` on DBAL, without entities, so that a list of any length is read in the memory of a page: the rows of
- * `phil_commerce_catalog_product`, each joined to its family's, read by SKU from the cursor on with what a struck price
- * needs, then the names of the page in the locale asked, in one query.
+ * `phil_commerce_catalog_product`, each joined to its family's and its sub-family's, read by SKU from the cursor on
+ * with what a struck price needs, then the names of the page in the locale asked, in one query. Sub-families are never
+ * listed: their variants are.
  *
  * Active, listed products are read in batches of the page's size; a channel's selection, kept as JSON, is
  * then checked on each row. A page reads ten batches at most: a channel that sells few of many products may get a short
@@ -87,16 +88,20 @@ final readonly class DbalProductListing implements ProductListing
     private function rows(?string $after, int $limit, SortDirection $direction): array
     {
         $query = $this->connection->createQueryBuilder()
-            ->select('p.sku', 'p.kind', 'p.name', 'p.price', 'p.currency', 'p.tax_category', 'p.attributes', 'p.orderable', 'p.price_shown', 'p.channels', 'p.family', 'p.options', 'p.axes')
+            ->select('p.sku', 'p.kind', 'p.name', 'p.price', 'p.currency', 'p.tax_category', 'p.attributes', 'p.orderable', 'p.price_shown', 'p.channels', 'p.family', 'p.parent_sku', 'p.options', 'p.axes')
             ->addSelect('p.priced_since', 'p.reference_price', 'p.reference_charged_from', 'p.reference_charged_until')
-            ->addSelect('f.active AS family_active', 'f.visibility AS family_visibility', 'f.orderable AS family_orderable', 'f.price_shown AS family_price_shown', 'f.channels AS family_channels')
+            ->addSelect('f.active AS family_active', 'f.visibility AS family_visibility', 'f.orderable AS family_orderable', 'f.price_shown AS family_price_shown', 'f.channels AS family_channels', 'f.axes AS family_axes')
+            ->addSelect('s.active AS sub_family_active', 's.visibility AS sub_family_visibility', 's.orderable AS sub_family_orderable', 's.price_shown AS sub_family_price_shown', 's.channels AS sub_family_channels')
             ->from(self::TABLE, 'p')
             ->leftJoin('p', self::TABLE, 'f', 'f.sku = p.family')
+            ->leftJoin('p', self::TABLE, 's', 's.sku = p.parent_sku')
             ->where('p.active = :active')
             ->andWhere('p.visibility = :listed')
+            ->andWhere('p.sub_family = :subFamily')
             ->orderBy('p.sku', SortDirection::Ascending === $direction ? 'ASC' : 'DESC')
             ->setMaxResults($limit)
             ->setParameter('active', true, ParameterType::BOOLEAN)
+            ->setParameter('subFamily', false, ParameterType::BOOLEAN)
             ->setParameter('listed', Visibility::Listed->value);
 
         if (null !== $after) {
@@ -121,13 +126,17 @@ final readonly class DbalProductListing implements ProductListing
 
         $offer = Offer::of(Visibility::Listed, $this->flag($row['orderable']) && $this->flag($row['price_shown']), $this->flag($row['price_shown']));
 
-        if (null !== $row['family']) {
-            // A variant is listed while its family is: active, sold through the channel, listed itself.
-            if (!$this->flag($row['family_active']) || Visibility::Listed->value !== $row['family_visibility'] || !$this->sells($this->list($row['family_channels']), $channel)) {
+        foreach (['family' => $row['family'], 'sub_family' => $row['parent_sku']] as $above => $sku) {
+            if (null === $sku) {
+                continue;
+            }
+
+            // A variant is listed while its family, and its sub-family, are: active, sold through the channel, listed.
+            if (!$this->flag($row[$above.'_active']) || Visibility::Listed->value !== $row[$above.'_visibility'] || !$this->sells($this->list($row[$above.'_channels']), $channel)) {
                 return null;
             }
 
-            $offer = $offer->stricter(Offer::of(Visibility::Listed, $this->flag($row['family_orderable']) && $this->flag($row['family_price_shown']), $this->flag($row['family_price_shown'])));
+            $offer = $offer->stricter(Offer::of(Visibility::Listed, $this->flag($row[$above.'_orderable']) && $this->flag($row[$above.'_price_shown']), $this->flag($row[$above.'_price_shown'])));
         }
 
         $currency = Currency::of($this->text($row['currency']));
@@ -141,7 +150,7 @@ final readonly class DbalProductListing implements ProductListing
             $offer,
             $this->sorted($this->map($row['attributes'])),
             null === $row['family'] ? null : $this->text($row['family']),
-            $this->map($row['options']),
+            $this->inAxisOrder($this->map($row['options']), $this->list($row['family_axes'])),
             $axes,
             $this->moment($row['priced_since']),
             $this->referencePrice($row, $currency),
@@ -285,6 +294,27 @@ final readonly class DbalProductListing implements ProductListing
         $decoded = \is_string($json) ? json_decode($json, true, 4, \JSON_THROW_ON_ERROR) : null;
 
         return \is_array($decoded) ? array_values(array_map(strval(...), array_filter($decoded, \is_scalar(...)))) : [];
+    }
+
+    /**
+     * The options in the order of the family's axes: MySQL keeps a JSON object with its shorter keys first.
+     *
+     * @param array<string, string> $options
+     * @param list<string>          $axes
+     *
+     * @return array<string, string>
+     */
+    private function inAxisOrder(array $options, array $axes): array
+    {
+        $ordered = [];
+
+        foreach ($axes as $axis) {
+            if (isset($options[$axis])) {
+                $ordered[$axis] = $options[$axis];
+            }
+        }
+
+        return $ordered + $options;
     }
 
     /**

@@ -28,7 +28,10 @@ final class CompositeProductsTest extends TestCase
         $shirt = $this->product('SHIRT');
         $shirt->defineAxes(['size']);
 
-        $this->products = new InMemoryProducts($this->product('BOX'), $this->product('BOOK'), $this->product('DICE'), $shirt);
+        $tee = $this->product('TEE');
+        $tee->defineAxes(['colour', 'size'], ['colour']);
+
+        $this->products = new InMemoryProducts($this->product('BOX'), $this->product('BOOK'), $this->product('DICE'), $shirt, Product::subFamily($tee, 'TEE-BLACK', ['colour' => 'black']));
         $this->composites = new CompositeProducts($this->products);
     }
 
@@ -58,6 +61,13 @@ final class CompositeProductsTest extends TestCase
         $this->expectExceptionObject(CatalogRefused::nestedPart('BOX', 'SHIRT'));
 
         $this->composites->compose($this->products->find('BOX') ?? self::fail('No box.'), [ProductComponent::of('SHIRT')]);
+    }
+
+    public function testASubFamilyIsNoPart(): void
+    {
+        $this->expectExceptionObject(CatalogRefused::nestedPart('BOX', 'TEE-BLACK'));
+
+        $this->composites->compose($this->products->find('BOX') ?? self::fail('No box.'), [ProductComponent::of('TEE-BLACK')]);
     }
 
     public function testACompositeIsNoPart(): void

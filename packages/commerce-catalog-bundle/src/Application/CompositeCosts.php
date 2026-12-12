@@ -34,7 +34,7 @@ final readonly class CompositeCosts implements ProductCosts
 
         $product = $this->products->find($sku);
 
-        if ($product instanceof Product && $product->isFamily()) {
+        if ($product instanceof Product && $product->isChosenThroughVariants()) {
             return null;
         }
 

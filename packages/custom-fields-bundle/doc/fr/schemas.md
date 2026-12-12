@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e13de470e5e8293a02a824cb613dff0f879921f869cb16ed5434df188ffc65e -->
+<!-- phil-dev source-sha256=9efdb87e832095f3bba3e251773f5e4ffa1556acc621ed1c715f380219e06e4e -->
 # Schémas
 
 Un `Schema` garde les champs personnalisés d'un type d'enregistrement : les champs que chaque enregistrement de ce type
@@ -18,6 +18,10 @@ $fieldSet = $schema->fieldSet(categories: ['health/nursing', 'health'], chosen: 
 catégories ou qui a été choisie, comme le fait `Kits::fieldSet()` de `phil/custom-fields`. Pour un arbre de catégories,
 passez la catégorie de l'enregistrement et ses ancêtres. Sans catégories ni trousses choisies, il donne l'ensemble de
 champs propre du schéma.
+
+Une trousse choisie pour chaque enregistrement peut tenir lieu de son type : `phil/commerce-catalog-bundle` lit les
+trousses d'un schéma `product` comme ses types de produit, de sorte qu'un livre a les champs propres du schéma — un
+GTIN — et ceux de la trousse `book` — ses pages, son format —, vérifiés par le validateur de la bibliothèque.
 
 | Exception | Quand |
 |---|---|

@@ -15,15 +15,18 @@ use Phil\CommerceCatalogBundle\Application\Contract\CommunityCopyLedger;
 use Phil\CommerceCatalogBundle\Application\Contract\ProductClassification;
 use Phil\CommerceCatalogBundle\Application\Contract\ProductCosts;
 use Phil\CommerceCatalogBundle\Application\Contract\ProductListing;
+use Phil\CommerceCatalogBundle\Application\Contract\ProductTypes;
 use Phil\CommerceCatalogBundle\Application\Contract\UnitCosts;
 use Phil\CommerceCatalogBundle\Application\PriceBookPrices;
 use Phil\CommerceCatalogBundle\Application\PriceRuleSellables;
 use Phil\CommerceCatalogBundle\Application\ProductAvailability;
 use Phil\CommerceCatalogBundle\Application\ProductSellables;
 use Phil\CommerceCatalogBundle\Application\ProductTexts;
+use Phil\CommerceCatalogBundle\Application\ProductTypeChecks;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
 use Phil\CommerceCatalogBundle\Application\StruckPrices;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
+use Phil\CommerceCatalogBundle\Infrastructure\CustomFields\CustomFieldsProductTypes;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DbalProductListing;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrineCommunityCopyLedger;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrinePriceBookRepository;
@@ -42,6 +45,8 @@ use Phil\CommerceCatalogBundle\Infrastructure\QuickOrder\RebuildGtinIndexCommand
 use Phil\CommerceCatalogBundle\Infrastructure\Taxonomy\TaxonomyProductClassification;
 use Phil\CommerceLogisticsBundle\Application\Contract\InventoryValuation;
 use Phil\CommerceQuickOrderBundle\Application\Port\GtinIndex;
+use Phil\CustomFields\Validator;
+use Phil\CustomFieldsBundle\Application\Schemas;
 use Phil\DoctrineBehaviours\Translations;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\LocaleDimensions\Exception\InvalidLocaleDimension;
@@ -84,6 +89,9 @@ use Symfony\Component\Messenger\MessageBusInterface;
  * With `phil/commerce-quick-order-bundle` registered, the quick order finds the products by the GTIN or the ISBN of
  * their `quick_order.gtin_attributes`, through `DbalGtinIndex`.
  *
+ * With `phil/custom-fields-bundle` registered, the product types are the kits of its schema `product_types.schema`,
+ * through `CustomFieldsProductTypes`, and `ProductTypeChecks` checks the attributes of a product against its type.
+ *
  * The module plugs into `phil/commerce-bundle`, and refuses to load without it. With DoctrineBundle, products, their
  * translations, price books and community copies are mapped and stored. Promotions are the module `phil/commerce-promotions-bundle`.
  *
@@ -92,6 +100,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
  *     pay_what_you_want: { default_maximum: 50000 }
  *     struck_prices: { minimum_days: 180, window_days: 365 }
  *     quick_order: { gtin_attributes: [gtin, isbn] }
+ *     product_types: { schema: product }
  *     translations:
  *         locales: { fr_CA: [fr], fr: [en], en: [] }
  * ```
@@ -206,6 +215,13 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('product_types')
+                    ->info('The product types of phil/custom-fields-bundle, when the application registers it: each type a kit of this schema.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('schema')->info('The schema whose kits are the product types.')->cannotBeEmpty()->defaultValue(CustomFieldsProductTypes::DEFAULT_SCHEMA)->end()
+                    ->end()
+                ->end()
                 ->arrayNode('quick_order')
                     ->info('The GTIN index of phil/commerce-quick-order-bundle, when the application registers it.')
                     ->addDefaultsIfNotSet()
@@ -252,7 +268,7 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{translations: array{locales: array<string, list<string>>}, pay_what_you_want: array{default_maximum: ?int}, struck_prices: array{minimum_days: int, window_days: int}, product_feeds: array<string, array{path: string, format: string, title: string, link: string, description: string, channel: ?string, locale: ?string, product_link: string, image_link: ?string, attributes: array<string, string>, allow_localhost: bool, max_age: int}>, quick_order: array{gtin_attributes: list<string>}} $config */
+        /** @var array{translations: array{locales: array<string, list<string>>}, pay_what_you_want: array{default_maximum: ?int}, struck_prices: array{minimum_days: int, window_days: int}, product_feeds: array<string, array{path: string, format: string, title: string, link: string, description: string, channel: ?string, locale: ?string, product_link: string, image_link: ?string, attributes: array<string, string>, allow_localhost: bool, max_age: int}>, quick_order: array{gtin_attributes: list<string>}, product_types: array{schema: string}} $config */
         $services = $container->services();
         $services->set(StruckPrices::class)->args([$config['struck_prices']['minimum_days'], $config['struck_prices']['window_days']])->public();
 
@@ -332,6 +348,13 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
             if (class_exists(Command::class)) {
                 $services->set(RebuildGtinIndexCommand::class)->args([new Reference(DbalGtinIndex::class)])->tag('console.command');
             }
+        }
+
+        // The product types are the kits of a schema of custom fields.
+        if ($this->hasBundle($builder, 'PhilCustomFieldsBundle')) {
+            $services->set(CustomFieldsProductTypes::class)->args([new Reference(Schemas::class), new Reference(Validator::class), $config['product_types']['schema']]);
+            $services->alias(ProductTypes::class, CustomFieldsProductTypes::class)->public();
+            $services->set(ProductTypeChecks::class)->autowire()->public();
         }
 
         $this->loadProductFeeds($config['product_feeds'], $container);

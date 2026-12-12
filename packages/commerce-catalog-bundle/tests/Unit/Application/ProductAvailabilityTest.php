@@ -90,6 +90,29 @@ final class ProductAvailabilityTest extends TestCase
         self::assertEquals(Offer::hidden(), new ProductAvailability(new InMemoryProducts($shirt, $medium))->of($medium, 'web'));
     }
 
+    public function testAVariantOnTwoLevelsIsMadeStricterByItsSubFamilyToo(): void
+    {
+        $tee = $this->product('TEE');
+        $tee->defineAxes(['colour', 'size'], ['colour']);
+
+        $black = Product::subFamily($tee, 'TEE-BLACK', ['colour' => 'black']);
+        $medium = Product::variant($tee, 'TEE-BLACK-M', ['colour' => 'black', 'size' => 'M'], subFamily: $black);
+        $products = new InMemoryProducts($tee, $black, $medium);
+
+        self::assertEquals(Offer::full(), new ProductAvailability($products)->of($medium, 'web'));
+
+        $black->changeOffer(Offer::of(Visibility::Listed, false));
+        self::assertEquals(Offer::of(Visibility::Listed, false), new ProductAvailability($products)->of($medium, 'web'));
+
+        $tee->changeOffer(Offer::of(Visibility::Unlisted, true, true));
+        self::assertEquals(Offer::of(Visibility::Unlisted, false), new ProductAvailability($products)->of($medium, 'web'));
+        self::assertEquals(Offer::of(Visibility::Unlisted, false), new ProductAvailability($products)->of($black, 'web'));
+
+        $black->withdraw();
+        self::assertEquals(Offer::hidden(), new ProductAvailability($products)->offerThrough(SellableReference::of('product', 'TEE-BLACK-M'), 'web'));
+        self::assertEquals(Offer::of(Visibility::Unlisted, true, true), new ProductAvailability(new InMemoryProducts($tee, $medium))->of($medium, 'web'));
+    }
+
     private function product(string $sku): Product
     {
         return Product::create($sku, ProductKind::Physical, $sku, Money::of(1_000, Currency::of('CAD')), 'goods');

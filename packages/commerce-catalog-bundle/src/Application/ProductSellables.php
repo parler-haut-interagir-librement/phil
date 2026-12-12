@@ -14,7 +14,7 @@ use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
 /**
  * Tells the core what a product sells, for the references of type `product`: `product:<sku>`, at its base price, in
  * its tax category, described by its name in the buyer's locale when `ProductTexts` has it. A withdrawn product is not
- * sold, nor a family, which is chosen through its variants.
+ * sold, nor a family or a sub-family, which are chosen through their variants.
  */
 final readonly class ProductSellables implements SellableResolver
 {
@@ -37,7 +37,7 @@ final readonly class ProductSellables implements SellableResolver
     {
         $product = $this->products->find($reference->id);
 
-        if (!$product instanceof Product || !$product->isActive() || $product->isFamily()) {
+        if (!$product instanceof Product || !$product->isActive() || $product->isChosenThroughVariants()) {
             return null;
         }
 
