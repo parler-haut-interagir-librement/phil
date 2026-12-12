@@ -31,7 +31,7 @@ and runs its fixers in order; `Preset` chooses them for a `Locale`; `Hyphenator`
 
 | Part | State |
 |---|---|
-| `Typographer`: HTML fragments, whole documents and plain text; protected elements, configurable | Implemented and tested |
+| `Typographer`: HTML fragments, whole documents and plain text; protected elements, by name or by attribute (`data-verbatim`), configurable | Implemented and tested |
 | A ceiling on every text, `maxBytes`, refused by `InputTooLarge` before it is parsed | Implemented and tested |
 | Fixers: Unicode normalization, ellipsis, dimension, dash, smart quotes, apostrophe, comma, French spacing, legal signs, units, hyphenation, Thai word breaks | Implemented and tested |
 | Quotation marks of 66 languages and regions, after the Unicode CLDR | Implemented and tested |

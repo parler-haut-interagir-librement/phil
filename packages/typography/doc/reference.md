@@ -2,7 +2,7 @@
 
 | Type | Kind | Role |
 |---|---|---|
-| `Phil\Typography\Typographer` | `final readonly class` | Fixes HTML fragments, documents and plain text with its fixers, up to `maxBytes`; `for()` builds the preset of a locale; `DEFAULT_MAX_BYTES`, the ceiling of a text unless configured, 1 MiB |
+| `Phil\Typography\Typographer` | `final readonly class` | Fixes HTML fragments, documents and plain text with its fixers, up to `maxBytes`; `for()` builds the preset of a locale; `DEFAULT_MAX_BYTES`, the ceiling of a text unless configured, 1 MiB; `PROTECTED_TAGS` and `PROTECTED_ATTRIBUTES`, the elements left as written by default |
 | `Phil\Typography\Typographers` | `final class` | One typographer per locale, built on first use, configurable by fixer names, each with the ceiling `maxBytes` |
 | `Phil\Typography\Preset` | `final class` | The fixers of a locale, by name and in order |
 | `Phil\Typography\Locale` | `final readonly class` | A language, script and region, and its candidates |

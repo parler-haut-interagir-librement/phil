@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=f983484ba4caabcb88558aaba6566a33572c0d11d158841e92a75894aa2cd287 -->
+<!-- phil-dev source-sha256=117495dd88974b1e381a61e296241599afc5e4e809adf245ee3d7fa9ec3151c3 -->
 # Référence
 
 | Type | Sorte | Rôle |
 |---|---|---|
-| `Phil\Typography\Typographer` | `final readonly class` | Corrige des fragments HTML, des documents et du texte brut avec ses correcteurs, jusqu'à `maxBytes` ; `for()` construit le préréglage d'une locale ; `DEFAULT_MAX_BYTES`, le plafond d'un texte sauf configuration, 1 Mio |
+| `Phil\Typography\Typographer` | `final readonly class` | Corrige des fragments HTML, des documents et du texte brut avec ses correcteurs, jusqu'à `maxBytes` ; `for()` construit le préréglage d'une locale ; `DEFAULT_MAX_BYTES`, le plafond d'un texte sauf configuration, 1 Mio ; `PROTECTED_TAGS` et `PROTECTED_ATTRIBUTES`, les éléments laissés tels qu'écrits par défaut |
 | `Phil\Typography\Typographers` | `final class` | Un typographe par locale, construit à la première utilisation, configurable par noms de correcteurs, chacun avec le plafond `maxBytes` |
 | `Phil\Typography\Preset` | `final class` | Les correcteurs d'une locale, par nom et dans l'ordre |
 | `Phil\Typography\Locale` | `final readonly class` | Une langue, une écriture et une région, et ses candidates |

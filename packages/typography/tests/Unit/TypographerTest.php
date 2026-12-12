@@ -109,6 +109,28 @@ final class TypographerTest extends TestCase
         self::assertSame('<samp>...</samp>', $typographer->fix('<SAMP>...</SAMP>'));
     }
 
+    public function testAnElementBearingAProtectingAttributeIsLeftOnEveryPass(): void
+    {
+        $typographer = Typographer::for('fr_CA');
+        $letter = '<figure><blockquote data-verbatim><p>Tout l\'hiver, il dit "oui"... au maire</p></blockquote><figcaption>Lettre de l\'hiver 1837, "fidèle"...</figcaption></figure>';
+        $fixed = $typographer->fix($letter);
+
+        self::assertStringContainsString('<blockquote data-verbatim=""><p>Tout l\'hiver, il dit "oui"... au maire</p></blockquote>', $fixed);
+        self::assertStringNotContainsString("Lettre de l'hiver", $fixed);
+        self::assertStringContainsString('…', $fixed);
+        self::assertSame('<p>“<span data-verbatim="x">a"b</span>” c…</p>', new Typographer([new SmartQuotes(), new Ellipsis()])->fix('<p>"<span data-verbatim="x">a"b</span>" c...</p>'));
+        self::assertSame(['data-verbatim'], Typographer::PROTECTED_ATTRIBUTES);
+    }
+
+    public function testTheProtectingAttributesAreConfigurable(): void
+    {
+        $typographer = new Typographer([new Ellipsis()], [], Typographer::DEFAULT_MAX_BYTES, ['DATA-RAW', 'translate']);
+
+        self::assertSame('<p data-raw="">...</p><p translate="no">...</p><p data-verbatim="">…</p><pre>…</pre>', $typographer->fix('<p data-raw>...</p><p translate="no">...</p><p data-verbatim>...</p><pre>...</pre>'));
+        self::assertSame('<p translate="no">"a"</p><p data-verbatim="">“b”</p>', Typographer::for('en', protectedAttributes: ['translate'])->fix('<p translate="no">"a"</p><p data-verbatim>"b"</p>'));
+        self::assertStringContainsString('<p data-verbatim="">…</p>', new Typographer([new Ellipsis()], protectedAttributes: [])->fixDocument('<p data-verbatim>...</p>'));
+    }
+
     public function testAWholeDocument(): void
     {
         $typographer = new Typographer([new SmartQuotes(), new Ellipsis()]);

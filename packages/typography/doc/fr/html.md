@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9bf865c0eb386007fa0d053e890b6926d6962b2aa7f9172f8116350df3c9c58 -->
+<!-- phil-dev source-sha256=bc8b662b4894d833ae227b5025efa5d4ae05a672cb76484f8fd0901323752cae -->
 # HTML et texte
 
 ## Trois points d'entrée
@@ -70,6 +70,19 @@ est `pre`, `code`, `kbd`, `script`, `style` et `textarea` ; le second argument d
 
 ```php
 $typographer = new Typographer($fixers, ['pre', 'code', 'kbd', 'samp', 'var', 'script', 'style', 'textarea']);
+```
+
+Un élément est aussi protégé par un attribut : tout élément qui porte `data-verbatim`, quelle que soit sa valeur, garde
+son texte — une transcription gardée telle qu'elle est écrite, ses apostrophes droites et ses espaces ordinaires, à
+côté d'une légende qui reçoit toutes les corrections. La protection vaut pour chaque correcteur, la césure
+comprise, et dans chaque langue : un passage dont le `lang` nomme une autre langue n'est
+pas corrigé dans un élément protégé. Un bloc UJO marqué ainsi par sa note `data` est écrit avec l'attribut.
+`$protectedAttributes`, le dernier argument du constructeur, de `Typographer::for()` et de `Typographers`, remplace la
+liste, `Typographer::PROTECTED_ATTRIBUTES` ; une liste vide ne protège que par le nom.
+
+```php
+$typographer->fix('<blockquote data-verbatim><p>Tout l\'hiver...</p></blockquote>');   // tel qu'écrit
+$typographer = Typographer::for('fr_CA', protectedAttributes: ['data-verbatim', 'translate']);
 ```
 
 ## Émojis

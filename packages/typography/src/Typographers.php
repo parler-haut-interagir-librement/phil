@@ -39,10 +39,11 @@ final class Typographers
     private readonly Dictionary $dictionary;
 
     /**
-     * @param array<string, list<string>> $fixers      fixer names by locale, in place of its preset
-     * @param list<string>                $protected   the names of the elements whose text is never changed
-     * @param bool                        $hyphenation whether presets hyphenate the languages the library has patterns for
-     * @param int<1, max>                 $maxBytes    the longest text fixed, in bytes, by `fixHtml()` and each typographer
+     * @param array<string, list<string>> $fixers              fixer names by locale, in place of its preset
+     * @param list<string>                $protected           the names of the elements whose text is never changed
+     * @param bool                        $hyphenation         whether presets hyphenate the languages the library has patterns for
+     * @param int<1, max>                 $maxBytes            the longest text fixed, in bytes, by `fixHtml()` and each typographer
+     * @param list<string>                $protectedAttributes the attributes whose element's text is never changed
      *
      * @throws InvalidLocale
      */
@@ -53,6 +54,7 @@ final class Typographers
         private readonly bool $hyphenation = true,
         ?Dictionary $dictionary = null,
         private readonly int $maxBytes = Typographer::DEFAULT_MAX_BYTES,
+        private readonly array $protectedAttributes = Typographer::PROTECTED_ATTRIBUTES,
     ) {
         $this->default = Locale::parse($default);
         $this->dictionary = $dictionary ?? new Dictionary();
@@ -87,6 +89,7 @@ final class Typographers
             array_map(fn (string $name): Fixer => Preset::fixer($name, $locale, $this->dictionary), $this->names($locale)),
             $this->protected,
             $this->maxBytes,
+            $this->protectedAttributes,
         );
     }
 
@@ -107,7 +110,7 @@ final class Typographers
         $document = HTMLDocument::createEmpty();
         $body = $document->createElement('body');
         $body->innerHTML = $html;
-        Blocks::fix($body, $this->protected, $typographer->fixRun(...), $this->passage(...), str_replace('_', '-', ($locale instanceof Locale ? $locale : Locale::parse($locale ?? $this->default->__toString()))->__toString()));
+        Blocks::fix($body, $this->protected, $this->protectedAttributes, $typographer->fixRun(...), $this->passage(...), str_replace('_', '-', ($locale instanceof Locale ? $locale : Locale::parse($locale ?? $this->default->__toString()))->__toString()));
 
         return Serializer::inner($body);
     }
