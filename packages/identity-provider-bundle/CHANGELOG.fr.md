@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0bf7b323ec9e6ab18aa434be9e8d296e2aff2054eb36325f78953451fb7472ab -->
+<!-- phil-dev source-sha256=2d87313a5a5d6b8e52a2c4b9913da70f756de7d26b43330538242b539114ae38 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/identity-provider-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- `tests/Conformance/run.sh` joue la suite de conformité de l'OpenID Foundation en `release-v5.3.5` par défaut. Les
+  plans Basic OP, Config OP et RP-Initiated Logout OP passent comme avant, avec les trois mêmes avertissements
+  expliqués ; `doc/openid-conformance.md` nomme les écarts que les plans laissent de côté.
 
 ## 0.6.0-alpha - 2026-12-11
 

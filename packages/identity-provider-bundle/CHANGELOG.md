@@ -6,6 +6,14 @@ All notable changes to `phil/identity-provider-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- `tests/Conformance/run.sh` plays the OpenID Foundation's conformance suite at `release-v5.3.5` by default. The Basic
+  OP, Config OP and RP-Initiated Logout OP plans pass as before, with the same three explained warnings;
+  `doc/openid-conformance.md` names the gaps the plans leave out.
+
 ## 0.6.0-alpha - 2026-12-11
 
 ### Security

@@ -5,7 +5,7 @@
 #   tests/Conformance/run.sh down       stops and removes the containers
 #
 # The scripts that drive the suite come from its repository at the same release as its images
-# (PHIL_CONFORMANCE_SUITE_VERSION, release-v5.3.4 by default). The exported results land in
+# (PHIL_CONFORMANCE_SUITE_VERSION, release-v5.3.5 by default). The exported results land in
 # var/conformance/results of the monorepo, one zip per test plan; the summary is printed at the end. The run fails on
 # any failure, and on a warning or a skip that expected-warnings.json or expected-skips.json does not explain. Modules
 # that end in REVIEW wait for a person to look at the screenshot the browser took: they are not failures.
@@ -13,7 +13,7 @@ set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../../.." && pwd)
-version=${PHIL_CONFORMANCE_SUITE_VERSION:-release-v5.3.4}
+version=${PHIL_CONFORMANCE_SUITE_VERSION:-release-v5.3.5}
 work=${PHIL_CONFORMANCE_WORK:-$root/var/conformance}
 export PHIL_CONFORMANCE_SUITE_VERSION="$version" PHIL_CONFORMANCE_WORK="$work"
 compose="docker compose -f $here/compose.yaml"
