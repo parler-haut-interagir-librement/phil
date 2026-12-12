@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=2fa45c711301ef8597d03243518198a13fd433fd9d8d7a0ca4ae15ac096b033f -->
-<!-- phil-dev source-sha256=0 -->
 # Messages
 
 Un constat porte un `Message` : une clé, par exemple `link-text.generic`, et les valeurs de ses paramètres

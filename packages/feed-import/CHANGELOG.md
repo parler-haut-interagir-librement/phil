@@ -8,6 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- `HttpFeedFetcher::create()` and `FeedLocator::create()` take `resolve`, fixed addresses for host names, which
+  `SafeHttpClient` still checks against the private networks.
+
 ### Changed
 
 - Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.

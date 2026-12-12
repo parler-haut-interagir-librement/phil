@@ -183,23 +183,23 @@ final class HttpFeedFetcherTest extends TestCase
         $body = str_repeat(' ', 1500);
 
         try {
-            HttpFeedFetcher::create(new MockHttpClient([new MockResponse($body)]), new ReaderLimits(bytes: 1024))->fetch($this->source());
+            HttpFeedFetcher::create(new MockHttpClient([new MockResponse($body)]), new ReaderLimits(bytes: 1024), resolve: self::RESOLVE)->fetch($this->source());
             self::fail('The answer is read whole.');
         } catch (SourceUnavailable $sourceUnavailable) {
             self::assertSame(FailureKind::TooLarge, $sourceUnavailable->kind);
         }
 
-        self::assertSame($body, HttpFeedFetcher::create(new MockHttpClient([new MockResponse($body)]), new ReaderLimits(bytes: 2048))->fetch($this->source())->body);
+        self::assertSame($body, HttpFeedFetcher::create(new MockHttpClient([new MockResponse($body)]), new ReaderLimits(bytes: 2048), resolve: self::RESOLVE)->fetch($this->source())->body);
     }
 
     public function testItsOwnClientFollowsTheRedirectsGiven(): void
     {
         $responses = static fn (): array => [new MockResponse('', ['http_code' => 301, 'response_headers' => ['location' => 'https://example.org/moved']]), new MockResponse('<rss/>')];
 
-        self::assertSame('<rss/>', HttpFeedFetcher::create(new MockHttpClient($responses()))->fetch($this->source())->body);
+        self::assertSame('<rss/>', HttpFeedFetcher::create(new MockHttpClient($responses()), resolve: self::RESOLVE)->fetch($this->source())->body);
 
         $this->expectException(SourceUnavailable::class);
-        HttpFeedFetcher::create(new MockHttpClient($responses()), redirects: 0)->fetch($this->source());
+        HttpFeedFetcher::create(new MockHttpClient($responses()), redirects: 0, resolve: self::RESOLVE)->fetch($this->source());
     }
 
     public function testItsOwnClientFollowsThreeRedirectsByDefault(): void
@@ -209,9 +209,16 @@ final class HttpFeedFetcherTest extends TestCase
             new MockResponse('<rss/>'),
         ];
 
-        self::assertSame('<rss/>', HttpFeedFetcher::create(new MockHttpClient($responses(3)))->fetch($this->source())->body);
+        self::assertSame('<rss/>', HttpFeedFetcher::create(new MockHttpClient($responses(3)), resolve: self::RESOLVE)->fetch($this->source())->body);
 
         $this->expectException(SourceUnavailable::class);
-        HttpFeedFetcher::create(new MockHttpClient($responses(4)))->fetch($this->source());
+        HttpFeedFetcher::create(new MockHttpClient($responses(4)), resolve: self::RESOLVE)->fetch($this->source());
+    }
+
+    public function testItsOwnClientChecksTheAddressesPinnedForItsHosts(): void
+    {
+        $this->expectExceptionObject(SourceUnavailable::of(FailureKind::Refused, '"https://internal.example.org/…" is or resolves to a private, loopback, link-local or reserved network.'));
+
+        HttpFeedFetcher::create(new MockHttpClient([new MockResponse('<rss/>')]), resolve: self::RESOLVE)->fetch($this->source('https://internal.example.org/feed.xml'));
     }
 }

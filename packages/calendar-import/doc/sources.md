@@ -59,7 +59,8 @@ $feeds = new IcsUrlSource($safeHttpClient, $reader);   // a client and a reader 
 
 `create()` builds a `SafeHttpClient` with 10 seconds to connect and wait, 30 seconds for the whole read, as many bytes
 as the reader's `ReaderLimits` allow, and no redirect by default: a feed that moved fails as `Refused`, so that the
-application sees it and updates its address, rather than following it forever.
+application sees it and updates its address, rather than following it forever. Its `resolve` fixes the address of a
+host name, as curl's `--resolve` does; that address is still checked against the private networks.
 
 Each read:
 

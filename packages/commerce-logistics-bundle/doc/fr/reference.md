@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=54ef977043812b2adb59cceb1976a01c389e944674b121a1c93fbfcde4a18841 -->
-<!-- phil-dev source-sha256=0 -->
 # Référence
 
 Chaque type public du module.

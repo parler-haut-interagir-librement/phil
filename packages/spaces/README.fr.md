@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=4a36c4ea6fd0c36f517ce7a704ad36fc8f6e6710c4a8165723f736bf7e25faa8 -->
-<!-- phil-dev source-sha256=0 -->
 # phil/spaces
 
 **Les groupes, les organisations et les cours choisissent chacun leurs modules — forum, sondages, cours, fichiers — dans

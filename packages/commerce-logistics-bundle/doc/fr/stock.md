@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=071d11f91dc3b062c32c92cf27c8b8ca4bbac5219a8044d6f829131977ec3e2e -->
-<!-- phil-dev source-sha256=0 -->
 # Stock
 
 Le stock est tenu par *SKU* et par emplacement — un entrepôt, l'arrière-boutique d'un magasin —, et chaque mouvement

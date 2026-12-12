@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1889c995590d56b062f4899bf05d68663a579dd2870f2d35e03fcd782e8814c4 -->
+<!-- phil-dev source-sha256=a967fe894c2c20d7d01f0de8188dabea53d395f6d173f61f1ffd2874af19659b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/calendar-import` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `IcsUrlSource::create()` prend `resolve`, des adresses fixées pour des noms d'hôte, que `SafeHttpClient` vérifie
+  toujours contre les réseaux privés.
 
 ## 0.1.4-alpha - 2026-12-11
 

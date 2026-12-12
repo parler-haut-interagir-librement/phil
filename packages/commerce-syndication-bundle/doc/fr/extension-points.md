@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=471f7f74a3a8eee593ba6a387ea09dd7336628461ddecf0abf2b3b0b484785a0 -->
-<!-- phil-dev source-sha256=0 -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application implémente, configure ou utilise. Les

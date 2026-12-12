@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=7aa49035bd89bbcafabdd2e6f29c9ec1e325f8aa89949e034acff40bfe1597f1 -->
-<!-- phil-dev source-sha256=0 -->
 # Portée
 
 La syndication de catalogue entre des applications distinctes du noyau du commerce.

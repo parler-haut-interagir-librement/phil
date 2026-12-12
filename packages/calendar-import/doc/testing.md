@@ -13,8 +13,8 @@ The unit suite, under `tests/Unit`, runs without a kernel, a database or a netwo
   Windows name and `VTIMEZONE`, whole days, floating times, recurrences with exceptions and changed occurrences,
   cancellations, duplicate UIDs, every refusal and every bound;
 - property tests with a fixed seed on unfolding: a text folded at random places reads as the text unfolded;
-- the feed through Symfony's `MockHttpClient`: `200`, `304`, `404`, `500`, an answer too large, a redirect, a private
-  network;
+- the feed through Symfony's `MockHttpClient`, with the hosts pinned to public addresses, those of the client
+  `create()` builds too: `200`, `304`, `404`, `500`, an answer too large, a redirect, a private network;
 - snapshots, differences, failures, the refresh policy and overrides through `CalendarImporter`, with the in-memory
   stores and source of `tests/Double`, which an application's tests may copy.
 

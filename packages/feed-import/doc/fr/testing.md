@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b319ad0f56bc4b16aad7f3b29db9ed50e268bbb0665f7972374f9c534864d562 -->
+<!-- phil-dev source-sha256=230bf752bec23515ba3da6613ddda31995f6c2d45f18c32f7624140a0d16d0f4 -->
 # Tests
 
 ## Les tests du paquet
@@ -17,8 +17,8 @@ La suite unitaire, sous `tests/Unit`, s'exécute sans noyau et sans base de donn
   d'images, ce qui s'exécute retiré ;
 - le lecteur de fils et le localisateur par le `MockHttpClient` de Symfony, les hôtes fixés à des adresses publiques :
   `200`, `304`, `404`, `429` et `503` avec `Retry-After`, une réponse trop grosse, une redirection, un réseau privé, un
-  hôte qui ne répond pas ; les tests des clients que construit `create()` résolvent `example.org`, comme le fait
-  `NoPrivateNetworkHttpClient`, et ont besoin d'un serveur de noms ;
+  hôte qui ne répond pas ; les clients que construit `create()` reçoivent les mêmes adresses fixées, et la suite n'a
+  besoin d'aucun serveur de noms ;
 - les entrées nouvelles, modifiées et sautées, les règles, les échecs, la politique de rafraîchissement et les
   livraisons WebSub par `FeedImporter`, avec le magasin en mémoire et le lecteur de fils à réponses en file de
   `tests/Double`, que les tests d'une application peuvent copier.

@@ -22,7 +22,8 @@ $outcome = $importer->receive($source, $body); // a feed a WebSub hub pushed
 
 `Source\HttpFeedFetcher` reads the feed through `phil/safe-http`: no private network, every redirect checked, the time
 and the bytes bounded. `HttpFeedFetcher::create()` gives it its own client: 10 seconds to connect and wait, 30 for the
-whole read, the reader's bytes, 3 redirects, the user agent `PhilFeedImport/0.1`.
+whole read, the reader's bytes, 3 redirects, the user agent `PhilFeedImport/0.1`. Its `resolve` fixes the address of
+a host name, as curl's `--resolve` does; that address is still checked against the private networks.
 
 - The read is **conditional**: the `ETag` and `Last-Modified` of the last answer are sent back as `If-None-Match` and
   `If-Modified-Since`, and a `304 Not Modified` changes nothing but the dates of the state. A validator that is empty,

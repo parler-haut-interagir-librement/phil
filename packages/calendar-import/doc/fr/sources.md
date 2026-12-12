@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72fc99e016b47b9b0714b12d32905965e171a9a3a4c2c005927ae42793c3c7f4 -->
+<!-- phil-dev source-sha256=49838cefd91856031cdeeee95555ffd3e7c9fc2784bc0694d45d11fbd8afd723 -->
 # Sources
 
 Une source est l'endroit d'où viennent les événements. La bibliothèque la lit par un port, `EventSource`, et fournit
@@ -63,7 +63,8 @@ $feeds = new IcsUrlSource($safeHttpClient, $reader);   // a client and a reader 
 `create()` construit un `SafeHttpClient` avec 10 secondes pour se connecter et attendre, 30 secondes pour la lecture
 entière, autant d'octets que les `ReaderLimits` du lecteur en permettent, et aucune redirection par défaut : un flux
 qui a déménagé échoue avec `Refused`, afin que l'application le voie et mette son adresse à jour, plutôt que de le
-suivre indéfiniment.
+suivre indéfiniment. Son `resolve` fixe l'adresse d'un nom d'hôte, comme le `--resolve` de curl ; cette adresse est
+toujours vérifiée contre les réseaux privés.
 
 Chaque lecture :
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7307b6d9aba2e3a5768499e3f90f152af500225e26b62994316909461e0372df -->
+<!-- phil-dev source-sha256=d91c13941d40f940908bd5819b5ef727d8474d43b1e1011c12a1b5184b580d6f -->
 # Tests
 
 ## Les tests du paquet
@@ -15,8 +15,8 @@ La suite unitaire, sous `tests/Unit`, s'exécute sans noyau, sans base de donné
   modifiées, annulations, UID en double, chaque refus et chaque borne ;
 - des tests de propriétés avec un germe fixe sur le dépliage : un texte plié à des endroits aléatoires se lit comme le
   texte déplié ;
-- le flux par le `MockHttpClient` de Symfony : `200`, `304`, `404`, `500`, une réponse trop grande, une redirection, un
-  réseau privé ;
+- le flux par le `MockHttpClient` de Symfony, les hôtes fixés à des adresses publiques, ceux du client que construit
+  `create()` aussi : `200`, `304`, `404`, `500`, une réponse trop grande, une redirection, un réseau privé ;
 - les instantanés, les différences, les échecs, la politique de rafraîchissement et les surcharges par
   `CalendarImporter`, avec les magasins et la source en mémoire de `tests/Double`, que les tests d'une application
   peuvent copier.

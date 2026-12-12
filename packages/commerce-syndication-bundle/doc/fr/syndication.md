@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=37073f17998f329a68962f20b4270f9a5fefe9d1388e2fcf0043ec6b7b97dfbf -->
-<!-- phil-dev source-sha256=0 -->
 # Syndication
 
 Deux applications, chacune avec sa propre base de données, chacune avec ce module : un **fournisseur**, qui détient le

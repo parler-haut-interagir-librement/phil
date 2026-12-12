@@ -6,6 +6,13 @@ All notable changes to `phil/calendar-import` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `IcsUrlSource::create()` takes `resolve`, fixed addresses for host names, which `SafeHttpClient` still checks
+  against the private networks.
+
 ## 0.1.4-alpha - 2026-12-11
 
 ### Changed

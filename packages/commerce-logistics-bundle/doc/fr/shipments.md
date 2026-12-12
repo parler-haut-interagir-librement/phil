@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=4844203aaeb99b6399270592e5fd612af6bf79706d0ad8818f927fd93ad32271 -->
-<!-- phil-dev source-sha256=0 -->
 # Expéditions
 
 Une commande part en un colis ou en plusieurs. Chaque expédition dit combien d'unités de quelles lignes partent, les
@@ -84,8 +83,8 @@ Un numéro mal recopié du reçu, ou l'étiquette d'un autre colis, est remplac�
 remplace et pourquoi :
 
 ```php
-$shipments->correctTracking($shipment, '7023210039414604', $clock->now(), $staff->id, 'Deux chiffres inversés');
-$shipment->trackingCorrections();   // [TrackingCorrection : previous, corrected, at, actor, reason]
+$shipments->correctTracking($shipment, '7023210039414604', $clock->now(), $staff->id, 'Two digits swapped');
+$shipment->trackingCorrections();   // [TrackingCorrection: previous, corrected, at, actor, reason]
 ```
 
 - **Gardé** : l'expédition garde chaque correction, de la plus ancienne à la plus récente, dans sa colonne

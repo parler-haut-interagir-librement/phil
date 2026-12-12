@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=cc8821c3dc5edb3d02827401d60f19776789f645ec7a3b1a6e3a61bb4c2723f3 -->
-<!-- phil-dev source-sha256=0 -->
 # phil/commerce-syndication-bundle
 
 **Revendez les produits d'une autre boutique comme les vôtres, avec les commandes transmises au fournisseur qui

@@ -40,11 +40,13 @@ final readonly class IcsUrlSource implements EventSource
     /**
      * A source on its own client: 10 seconds to connect and wait, 30 for the whole read, as many bytes as the reader
      * reads, and the redirects given — none by default, so that a feed that moved is seen rather than followed.
+     *
+     * @param array<string, string> $resolve fixed addresses for host names, as `SafeHttpClient` takes them
      */
-    public static function create(?HttpClientInterface $client = null, ReaderLimits $limits = new ReaderLimits(), int $redirects = 0): self
+    public static function create(?HttpClientInterface $client = null, ReaderLimits $limits = new ReaderLimits(), int $redirects = 0, array $resolve = []): self
     {
         return new self(
-            new SafeHttpClient($client, new Limits(timeout: 10.0, maxDuration: 30.0, maxBytes: max(Limits::MIN_BYTES, $limits->bytes), maxRedirects: $redirects, userAgent: 'PhilCalendarImport/0.1')),
+            new SafeHttpClient($client, new Limits(timeout: 10.0, maxDuration: 30.0, maxBytes: max(Limits::MIN_BYTES, $limits->bytes), maxRedirects: $redirects, userAgent: 'PhilCalendarImport/0.1'), $resolve),
             new ICalendarReader($limits),
         );
     }
