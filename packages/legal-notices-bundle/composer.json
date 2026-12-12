@@ -40,9 +40,9 @@
     },
     "require-dev": {
         "phil/backup": "^0.2.0@dev",
-        "phil/backup-bundle": "^0.1@dev",
+        "phil/backup-bundle": "^0.2@dev",
         "phil/markup": "^0.3@dev",
-        "phil/privacy-bundle": "^0.5@dev",
+        "phil/privacy-bundle": "^0.6@dev",
         "phil/sitemap": "^0.1@dev",
         "phil/sitemap-bundle": "^0.1@dev",
         "phil/structured-data": "^0.1@dev",
@@ -87,7 +87,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

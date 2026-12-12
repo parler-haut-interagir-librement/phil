@@ -58,7 +58,7 @@
         "ergebnis/phpunit-slow-test-detector": "^2.28",
         "league/flysystem-local": "^3.35",
         "league/flysystem-memory": "^3.31",
-        "phil/browser-security-bundle": "^0.2@dev",
+        "phil/browser-security-bundle": "^0.3@dev",
         "phil/creation-disclosure": "^0.1@dev",
         "phil/svg-sanitizer": "^0.1@dev",
         "phpunit/phpunit": "^13.4",

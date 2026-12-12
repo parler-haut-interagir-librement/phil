@@ -31,7 +31,7 @@
         "symfony/http-kernel": "^8.2"
     },
     "require-dev": {
-        "phil/monitoring-bundle": "^0.2@dev",
+        "phil/monitoring-bundle": "^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
         "symfony/cache": "^8.2",

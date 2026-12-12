@@ -41,7 +41,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
         "phil/barcode": "^0.1@dev",
-        "phil/commerce-logistics-bundle": "^0.4@dev",
+        "phil/commerce-logistics-bundle": "^0.5@dev",
         "phil/commerce-quick-order-bundle": "^0.1@dev",
         "phil/product-feeds": "^0.1@dev",
         "phil/resource": "^0.1@dev",

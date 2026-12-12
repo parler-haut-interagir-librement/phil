@@ -60,8 +60,8 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
-        "phil/audit-bundle": "^0.1@dev",
-        "phil/privacy-bundle": "^0.5@dev",
+        "phil/audit-bundle": "^0.2@dev",
+        "phil/privacy-bundle": "^0.6@dev",
         "phil/rate-limit-bundle": "^0.3@dev",
         "phil/ux-kit": ">=0.5.0-alpha <1.0",
         "phil/webauthn-fixtures": "^0.1@dev",

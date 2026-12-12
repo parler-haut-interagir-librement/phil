@@ -35,7 +35,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/locale-dimensions": "^0.1@dev",
-        "phil/privacy-bundle": "^0.5@dev",
+        "phil/privacy-bundle": "^0.6@dev",
         "phil/search-bundle": "^0.3@dev || ^0.4@dev",
         "phil/slug": "^0.1@dev",
         "phil/slug-bundle": "^0.2@dev",

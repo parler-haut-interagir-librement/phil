@@ -35,7 +35,7 @@
     "require-dev": {
         "ext-openssl": "*",
         "doctrine/orm": "^3.8",
-        "phil/reporting-bundle": "^0.3@dev",
+        "phil/reporting-bundle": "^0.4@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/console": "^8.2",
         "symfony/http-client": "^8.2",

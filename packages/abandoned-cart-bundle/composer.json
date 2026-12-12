@@ -35,7 +35,7 @@
     "require-dev": {
         "phil/money": "^0.1@dev",
         "phil/notifications-bundle": "^0.5@dev || ^0.6@dev",
-        "phil/privacy-bundle": "^0.5@dev",
+        "phil/privacy-bundle": "^0.6@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/notifier": "^8.2",

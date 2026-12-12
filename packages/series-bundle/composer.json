@@ -36,7 +36,7 @@
         "doctrine/dbal": "^4.6",
         "phil/follow-bundle": "^0.2@dev",
         "phil/notifications-bundle": "^0.6@dev",
-        "phil/privacy-bundle": "^0.5@dev",
+        "phil/privacy-bundle": "^0.6@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2",
         "symfony/messenger": "^8.2",
@@ -63,7 +63,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }
