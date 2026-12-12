@@ -6,6 +6,30 @@ All notable changes to `phil/spreadsheet` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `CellType::Time` and `Cell::time()`: a time of day without a day, such as a delivery cut-off. XLSX writes it as the
+  fraction of a day formatted `hh:mm:ss`, ODS as a time cell, CSV as `15:00:00`; the XLSX reader reads a number under
+  a format that shows a time and no day as one — `0.625` is 15:00, `0` midnight — and the ODS reader a time cell under
+  a day.
+- Merged cells in XLSX: `CellRange`, a rectangle of cells read from or written as `A2:A4`; `Sheet::$mergedCells`,
+  written after the rows of an XLSX sheet, a single cell or two blocks that overlap refused; `XlsxReader::mergedCells()`,
+  the blocks of a sheet, counted against `maxCells`.
+- Defined names in XLSX: `XlsxReader::definedNames()` gives a `DefinedNames` of `DefinedName`s, each with the sheet it
+  belongs to; `DefinedNames::find()` looks a name up from a sheet as a spreadsheet does, the sheet's own name first,
+  then the workbook's; `DefinedName::range()` and `referencedSheet()` give the cells it refers to.
+- The fuzz target `spreadsheet-references`, on the references of ranges and names.
+
+### Changed
+
+- A number under a time format without a day, built-in or declared, is a time of day, no longer a date and time on
+  1899-12-30; the built-in format 22 alone is a date and time.
+- A number under an elapsed time format such as `[h]:mm`, or the built-in 46, is a number of days, no longer a date.
+- An ODS time cell under a day is a time of day, no longer the text it shows; a longer one stays its text.
+- The XLSX styles part has a seventh style, for the times of day.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

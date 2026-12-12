@@ -6,6 +6,7 @@ namespace Phil\Spreadsheet\Tests\Unit;
 
 use DateTimeImmutable;
 use Phil\Spreadsheet\Cell;
+use Phil\Spreadsheet\CellRange;
 use Phil\Spreadsheet\Column;
 use Phil\Spreadsheet\Exception\WriteFailed;
 use Phil\Spreadsheet\Format;
@@ -37,8 +38,8 @@ final class GoldenPartsTest extends TestCase
         return new Workbook(
             new Sheet('One', [
                 ['a', 1, true],
-                ['=x', Cell::date(new DateTimeImmutable('2024-01-02')), Cell::dateTime(new DateTimeImmutable('2024-01-02 03:04:05'))],
-            ], [new Column('c1', 'C1', 12.5), new Column('c2', 'C2'), new Column('c3', 'C3', 7)]),
+                ['=x', Cell::date(new DateTimeImmutable('2024-01-02')), Cell::dateTime(new DateTimeImmutable('2024-01-02 03:04:05')), Cell::time(new DateTimeImmutable('2024-01-02 15:00'))],
+            ], [new Column('c1', 'C1', 12.5), new Column('c2', 'C2'), new Column('c3', 'C3', 7)], [new CellRange(2, 2, 3, 2)]),
             new Sheet('Two', [[' b ']]),
         );
     }

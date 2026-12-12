@@ -254,7 +254,8 @@ final class OdsTableParser
             'float', 'percentage', 'currency' => Cell::number(Values::parseNumber((string) $attributes['value']) ?? throw ReadRefused::malformed($this->part, 'has a number cell that holds no number')),
             'date' => Values::isoDate((string) $attributes['value']) ?? throw ReadRefused::malformed($this->part, 'has a date cell that holds no date'),
             'boolean' => Cell::boolean(\in_array($attributes['value'], ['true', '1'], true)),
-            'time' => Cell::text($this->text ?? (string) $attributes['value']),
+            // A duration of a day or more is an elapsed time, kept as the text the cell shows.
+            'time' => Values::timeOfDuration((string) $attributes['value']) ?? Cell::text($this->text ?? (string) $attributes['value']),
             'string' => Cell::text($attributes['value'] ?? $this->text ?? ''),
             default => Cell::text($this->text ?? ''),
         };

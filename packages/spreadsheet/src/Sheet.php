@@ -11,6 +11,8 @@ use Phil\Spreadsheet\Exception\InvalidSpreadsheet;
  * so a generator keeps the memory of one row whatever their number.
  *
  * Each row is an array of cells or of PHP values, which `Cell::from()` types by their PHP type; its keys are ignored.
+ *
+ * The merged cells are written to XLSX only: CSV has none, and an ODS sheet gets the values without the merge.
  */
 final readonly class Sheet
 {
@@ -18,20 +20,37 @@ final readonly class Sheet
     public const int NAME_LENGTH = 31;
 
     /**
-     * @param string                 $name    the sheet's name: 1 to 31 characters, none of `[ ] : * ? / \`, no apostrophe
-     *                                        at either end
-     * @param iterable<array<mixed>> $rows    the rows of data
-     * @param list<Column>           $columns the columns, which give the heading row and the widths; none when empty
+     * @param string                 $name        the sheet's name: 1 to 31 characters, none of `[ ] : * ? / \`, no
+     *                                            apostrophe at either end
+     * @param iterable<array<mixed>> $rows        the rows of data
+     * @param list<Column>           $columns     the columns, which give the heading row and the widths; none when empty
+     * @param list<CellRange>        $mergedCells the blocks of cells shown as one, by the rows of the file written,
+     *                                            heading row included; the value of a block is that of its top left cell
      *
-     * @throws InvalidSpreadsheet when the name is not one a spreadsheet allows
+     * @throws InvalidSpreadsheet when the name is not one a spreadsheet allows, or a block is a single cell or overlaps
+     *                            another
      */
     public function __construct(
         public string $name,
         public iterable $rows,
         public array $columns = [],
+        public array $mergedCells = [],
     ) {
         if (!self::isValidName($name)) {
             throw InvalidSpreadsheet::because(\sprintf('"%s" is not a sheet name: 1 to 31 characters, none of [ ] : * ? / \\, no apostrophe at either end.', mb_scrub(mb_substr($name, 0, 40), 'UTF-8')));
+        }
+
+        foreach ($mergedCells as $index => $block) {
+            if ($block->isSingleCell()) {
+                throw InvalidSpreadsheet::because(\sprintf('The merged cells %s are a single cell.', $block->reference()));
+            }
+
+            // A spreadsheet repairs a file whose merges overlap by dropping them.
+            foreach (\array_slice($mergedCells, $index + 1) as $other) {
+                if ($block->overlaps($other)) {
+                    throw InvalidSpreadsheet::because(\sprintf('The merged cells %s and %s overlap.', $block->reference(), $other->reference()));
+                }
+            }
         }
     }
 

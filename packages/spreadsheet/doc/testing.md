@@ -25,16 +25,19 @@ In the monorepo, Infection holds the package at 100 % of covered mutants.
 
 ## The fuzz targets
 
-The three readers have a fuzz target each, run by `composer fuzz`, with small limits:
+The three readers have a fuzz target each, and the references of ranges one more, run by `composer fuzz`, with small
+limits:
 
 | Target | What it reads | Seeds |
 |---|---|---|
 | `spreadsheet-csv` | `CsvReader` on any bytes | `tests/Fuzz/corpus/spreadsheet-csv` |
-| `spreadsheet-xlsx-sheet` | the XLSX worksheet parser on any XML, with two shared texts and two date styles | `tests/Fuzz/corpus/spreadsheet-xlsx-sheet` |
+| `spreadsheet-xlsx-sheet` | the XLSX worksheet parser on any XML, with two shared texts and three date styles | `tests/Fuzz/corpus/spreadsheet-xlsx-sheet` |
 | `spreadsheet-ods-content` | the ODS content parser on any XML | `tests/Fuzz/corpus/spreadsheet-ods-content` |
+| `spreadsheet-references` | `CellRange::fromReference()` and `DefinedName::range()` on any text | `tests/Fuzz/corpus/spreadsheet-references` |
 
 Each read returns rows or throws a `ReadRefused`: nothing else escapes, no warning is raised, and every row given lies
-within the limits, its last cell not empty.
+within the limits, its last cell not empty. A reference gives a range inside the sheet or none, and a range written
+back reads as the same range.
 
 ```sh
 composer fuzz -- spreadsheet-xlsx-sheet

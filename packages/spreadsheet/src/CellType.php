@@ -18,4 +18,6 @@ enum CellType: string
     case Date = 'date';
     /** A day and a time of day. */
     case DateTime = 'date-time';
+    /** A time of day, without a day: a delivery cut-off, an opening hour. */
+    case Time = 'time';
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01184864d4476887ddb869dfa39cb6bdd6f12172ed159139f35be6b6943fe413 -->
+<!-- phil-dev source-sha256=fba4f11790479d27bff797bcbbb05c59cd0e865b025e4502a61926d46b9e2458 -->
 # Tests
 
 ## Les tests du paquet
@@ -28,16 +28,19 @@ Dans le monodépôt, Infection maintient le paquet à 100 % des mutants couverts
 
 ## Les cibles de fuzzing
 
-Les trois lecteurs ont chacun une cible de fuzzing, exécutée par `composer fuzz`, avec de petites limites :
+Les trois lecteurs ont chacun une cible de fuzzing, et les références de plages une de plus, exécutées par
+`composer fuzz`, avec de petites limites :
 
 | Cible | Ce qu'elle lit | Germes |
 |---|---|---|
 | `spreadsheet-csv` | `CsvReader` sur des octets quelconques | `tests/Fuzz/corpus/spreadsheet-csv` |
-| `spreadsheet-xlsx-sheet` | l'analyseur de feuille XLSX sur du XML quelconque, avec deux textes partagés et deux styles de date | `tests/Fuzz/corpus/spreadsheet-xlsx-sheet` |
+| `spreadsheet-xlsx-sheet` | l'analyseur de feuille XLSX sur du XML quelconque, avec deux textes partagés et trois styles de date | `tests/Fuzz/corpus/spreadsheet-xlsx-sheet` |
 | `spreadsheet-ods-content` | l'analyseur de contenu ODS sur du XML quelconque | `tests/Fuzz/corpus/spreadsheet-ods-content` |
+| `spreadsheet-references` | `CellRange::fromReference()` et `DefinedName::range()` sur un texte quelconque | `tests/Fuzz/corpus/spreadsheet-references` |
 
 Chaque lecture donne des lignes ou lance une `ReadRefused` : rien d'autre n'en sort, aucun avertissement n'est levé, et
-chaque ligne donnée reste dans les limites, sa dernière cellule non vide.
+chaque ligne donnée reste dans les limites, sa dernière cellule non vide. Une référence donne une plage dans la feuille
+ou aucune, et une plage réécrite se relit comme la même plage.
 
 ```sh
 composer fuzz -- spreadsheet-xlsx-sheet

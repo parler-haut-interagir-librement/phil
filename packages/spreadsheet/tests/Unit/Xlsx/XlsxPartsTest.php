@@ -108,9 +108,12 @@ final class XlsxPartsTest extends TestCase
             yield 'day '.$id => [$id, null, CellType::Date];
         }
 
-        foreach ([18, 19, 20, 21, 22, 32, 33, 45, 46, 47, 55, 56] as $id) {
-            yield 'time '.$id => [$id, null, CellType::DateTime];
+        foreach ([18, 19, 20, 21, 32, 33, 45, 47, 55, 56] as $id) {
+            yield 'time '.$id => [$id, null, CellType::Time];
         }
+
+        yield 'date and time 22' => [22, null, CellType::DateTime];
+        yield 'elapsed 46' => [46, null, null];
 
         foreach ([0, 1, 2, 9, 10, 11, 12, 13, 23, 37, 48, 49] as $id) {
             yield 'number '.$id => [$id, null, null];
@@ -119,10 +122,20 @@ final class XlsxPartsTest extends TestCase
         yield 'iso day' => [164, 'yyyy-mm-dd', CellType::Date];
         yield 'day month' => [164, 'DD/MM/YYYY', CellType::Date];
         yield 'month' => [164, 'mmm', CellType::Date];
-        yield 'time' => [164, 'hh:mm', CellType::DateTime];
-        yield 'seconds' => [164, 'mm:ss', CellType::DateTime];
-        yield 'am pm' => [164, 'AM/PM', CellType::DateTime];
-        yield 'a p' => [164, 'A/P', CellType::DateTime];
+        yield 'time' => [164, 'hh:mm', CellType::Time];
+        yield 'seconds' => [164, 'mm:ss', CellType::Time];
+        yield 'am pm' => [164, 'AM/PM', CellType::Time];
+        yield 'a p' => [164, 'A/P', CellType::Time];
+        yield 'day and time' => [164, 'yyyy-mm-dd hh:mm', CellType::DateTime];
+        yield 'day and am pm' => [164, 'd AM/PM', CellType::DateTime];
+        yield 'month name and time' => [164, 'mmm h:mm', CellType::DateTime];
+        yield 'elapsed hours' => [164, '[h]:mm', null];
+        yield 'elapsed minutes' => [164, '[mm]:ss', null];
+        yield 'elapsed seconds' => [164, '[ss].00', null];
+        yield 'quoted elapsed' => [164, '"[h]" hh:mm', CellType::Time];
+        yield 'escaped hour' => [164, '0\h', null];
+        yield 'locale time' => [164, '[$-F400]h:mm:ss AM/PM', CellType::Time];
+        yield 'negative part time' => [164, '0;hh:mm', null];
         yield 'general' => [164, 'General', null];
         yield 'decimals' => [164, '0.00', null];
         yield 'scientific' => [164, '0.00E+00', null];
@@ -137,7 +150,7 @@ final class XlsxPartsTest extends TestCase
     }
 
     #[DataProvider('formats')]
-    public function testAFormatShowsADayADateAndTimeOrANumber(int $id, ?string $code, ?CellType $kind): void
+    public function testAFormatShowsADayADateAndTimeATimeOrANumber(int $id, ?string $code, ?CellType $kind): void
     {
         self::assertSame($kind, NumberFormats::kind($id, $code));
     }
