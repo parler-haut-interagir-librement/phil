@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d8741d1a10105728a69de79214db0702f56acc65a229574d93e3dd8a1af44a5 -->
+<!-- phil-dev source-sha256=935b3d728946443cea539d57f412d709e483b5a1c7faf388a90e65fc2e6611a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,18 @@ La prochaine version est la 0.5.7-alpha.
 
 ### Ajouté
 
+- Prélever un moyen de paiement enregistré sans l'acheteur (v2-038) : `Payments::chargeOffSession(Order,
+  SavedPaymentMethod, DateTimeImmutable, ?Money)` crée un paiement de la commande passée, pour ce qui reste à payer ou
+  une part, et le demande à la passerelle du moyen enregistré, par le nouveau port
+  `Application\Port\OffSessionGateway`, une `PaymentGateway` avec `chargeOffSession()`. Son état vient des
+  notifications du processeur : un prélèvement refusé le fait échouer et libère sa part. `SavedPaymentMethod` tient le
+  moyen et les références du processeur pour le client et pour le moyen de paiement ;
+  `PaymentRefused::offSessionNotSupported()` refuse une passerelle sans le port.
+- Capacités déclarées : une passerelle qui implémente le nouveau port `Application\Port\DeclaresCapabilities` répond
+  une `GatewayCapabilities` de cas de `GatewayCapability` (`Refund`, `PartialRefund`, `DelayedCapture`,
+  `PartialCapture`, `OffSessionCharge`), et `Payments` refuse ce qu'elle ne déclare pas avant de le lui demander, par
+  `PaymentRefused::notDeclared()`. Une passerelle qui ne déclare rien est lue par ses ports, comme avant.
+  `Payments::capabilities(string $method)` donne ce que fait la passerelle d'un moyen.
 - Moyens de paiement et modes de livraison par canal : `Channel::acceptPaymentsBy()` et `deliverBy()` nomment les
   méthodes qu'un canal permet parmi celles de la boutique — `null`, par défaut, pour toutes, `[]` pour aucune —, relues
   par `paymentMethods()`, `deliveryMethods()`, `acceptsPaymentBy()` et `deliversBy()`. Le service `ChannelMethods`,

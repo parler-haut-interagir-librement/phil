@@ -7,6 +7,7 @@ namespace Phil\PreordersBundle\Infrastructure\Doctrine;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Types\Types;
 use Override;
 use Phil\Money\Currency;
 use Phil\Money\Money;
@@ -24,6 +25,9 @@ use UnexpectedValueException;
  */
 final readonly class DbalPreorderStore implements PreorderStore
 {
+    /** Bound as text by default, a boolean would be refused by PostgreSQL. */
+    private const array PREORDER_TYPES = ['reminders_stopped' => Types::BOOLEAN];
+
     public function __construct(
         private Connection $connection,
     ) {
@@ -67,9 +71,9 @@ final readonly class DbalPreorderStore implements PreorderStore
     #[Override]
     public function findPreorder(string $orderNumber): ?Preorder
     {
-        /** @var array{release_key: string, items: string, placed_at: string, announced_total: int|string, currency: string, state: string, noticed_at: string|null, closed_at: string|null}|false $row */
+        /** @var array{release_key: string, items: string, placed_at: string, announced_total: int|string, currency: string, state: string, noticed_at: string|null, closed_at: string|null, reminded_at: string|null, reminders_stopped: bool|int|string}|false $row */
         $row = $this->connection->fetchAssociative(
-            'SELECT release_key, items, placed_at, announced_total, currency, state, noticed_at, closed_at FROM '.PreorderTables::PREORDERS.' WHERE order_number = ?',
+            'SELECT release_key, items, placed_at, announced_total, currency, state, noticed_at, closed_at, reminded_at, reminders_stopped FROM '.PreorderTables::PREORDERS.' WHERE order_number = ?',
             [$orderNumber],
         );
 
@@ -86,6 +90,9 @@ final readonly class DbalPreorderStore implements PreorderStore
             PreorderState::from($row['state']),
             $this->maybeDate($row['noticed_at']),
             $this->maybeDate($row['closed_at']),
+            $this->maybeDate($row['reminded_at']),
+            // PostgreSQL gives a boolean, MySQL and SQLite an integer, some drivers its text.
+            (bool) $row['reminders_stopped'],
         );
     }
 
@@ -101,13 +108,15 @@ final readonly class DbalPreorderStore implements PreorderStore
             'state' => $preorder->state()->value,
             'noticed_at' => $this->maybeText($preorder->noticedAt()),
             'closed_at' => $this->maybeText($preorder->closedAt()),
+            'reminded_at' => $this->maybeText($preorder->remindedAt()),
+            'reminders_stopped' => $preorder->remindersStopped(),
         ];
 
         $this->connection->transactional(function () use ($preorder, $row): void {
             if (false === $this->connection->fetchOne('SELECT 1 FROM '.PreorderTables::PREORDERS.' WHERE order_number = ?', [$preorder->orderNumber])) {
-                $this->connection->insert(PreorderTables::PREORDERS, ['order_number' => $preorder->orderNumber] + $row);
+                $this->connection->insert(PreorderTables::PREORDERS, ['order_number' => $preorder->orderNumber] + $row, self::PREORDER_TYPES);
             } else {
-                $this->connection->update(PreorderTables::PREORDERS, $row, ['order_number' => $preorder->orderNumber]);
+                $this->connection->update(PreorderTables::PREORDERS, $row, ['order_number' => $preorder->orderNumber], self::PREORDER_TYPES);
             }
         });
     }
@@ -116,6 +125,12 @@ final readonly class DbalPreorderStore implements PreorderStore
     public function openPreorders(string $releaseKey, int $limit): array
     {
         return $this->open($releaseKey, $limit);
+    }
+
+    #[Override]
+    public function remindablePreorders(string $releaseKey, DateTimeImmutable $remindedBy, int $limit): array
+    {
+        return $this->open($releaseKey, $limit, ' AND NOT reminders_stopped AND COALESCE(reminded_at, placed_at) <= ?', $this->text($remindedBy));
     }
 
     #[Override]

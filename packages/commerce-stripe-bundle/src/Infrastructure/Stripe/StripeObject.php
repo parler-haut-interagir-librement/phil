@@ -40,6 +40,18 @@ final readonly class StripeObject
     }
 
     /**
+     * The strings of a list field, such as `payment_method_types`; what is not a string is left out.
+     *
+     * @return list<string>
+     */
+    public function strings(string $key): array
+    {
+        $value = $this->fields[$key] ?? null;
+
+        return \is_array($value) ? array_values(array_filter($value, \is_string(...))) : [];
+    }
+
+    /**
      * The object a field holds; an empty object when it holds none.
      */
     public function object(string $key): self

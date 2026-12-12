@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommerceStripeBundle\Infrastructure\Payment\StripePaymentGateway;
+use Phil\CommerceStripeBundle\Infrastructure\Payment\StripeSavedMethods;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeApi;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeEvent;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeNotifications;
@@ -21,11 +22,13 @@ use Symfony\Component\Clock\NativeClock;
 
 /**
  * Against Stripe's test mode, over the network: a PaymentIntent created for a payment, read back, then cancelled; and
- * a PaymentIntent authorized by Stripe's test card, then captured for part of it. It runs only with a test key in
+ * a PaymentIntent authorized by Stripe's test card, then captured for part of it; and the test card saved, then
+ * charged without the buyer. It runs only with a test key in
  * `PHIL_TEST_STRIPE_SECRET_KEY` (`sk_test_…`), and never with a live key.
  */
 #[CoversClass(StripePaymentGateway::class)]
 #[CoversClass(StripeApi::class)]
+#[CoversClass(StripeSavedMethods::class)]
 final class StripeTestModeTest extends TestCase
 {
     public function testAPaymentIntentInTestMode(): void
@@ -80,6 +83,37 @@ final class StripeTestModeTest extends TestCase
         ], \JSON_THROW_ON_ERROR)));
 
         self::assertSame(1000, $notification->amount?->minorUnits);
+    }
+
+    /**
+     * A card saved by a SetupIntent with `pm_card_visa`, Stripe's test card, then charged without the buyer: the
+     * PaymentIntent succeeds at once for the customer and the method saved.
+     */
+    public function testASavedCardChargedOffSessionInTestMode(): void
+    {
+        $api = $this->api();
+        $methods = new StripeSavedMethods($api);
+        $customer = $methods->customer('it-'.bin2hex(random_bytes(4)));
+        [$setupIntent] = $methods->setUp($customer, 'card', 'it-'.bin2hex(random_bytes(8)));
+
+        self::assertNull(new StripeSavedMethods($api)->saved($setupIntent), 'Nothing is saved before the buyer confirms.');
+
+        $api->post('/v1/setup_intents/'.$setupIntent.'/confirm', ['payment_method' => 'pm_card_visa']);
+        $saved = $methods->saved($setupIntent);
+
+        self::assertNotNull($saved);
+        self::assertSame([$customer, 'card'], [$saved->customerReference, $saved->method]);
+
+        $gateway = new StripePaymentGateway($api, $this->notifications($api));
+        $order = Order::open('it-'.bin2hex(random_bytes(4)), Currency::of('CAD'));
+        $payment = Payment::create($order, 'card', Money::of(1234, Currency::of('CAD')), new DateTimeImmutable());
+        $charged = $api->get('/v1/payment_intents/'.$gateway->chargeOffSession($payment, $order, $saved)->externalReference);
+
+        self::assertSame('succeeded', $charged->string('status'));
+        self::assertSame(1234, $charged->int('amount_received'));
+        self::assertSame($customer, $charged->string('customer'));
+        self::assertSame($saved->methodReference, $charged->string('payment_method'));
+        self::assertSame('true', $charged->object('metadata')->string('phil_off_session'));
     }
 
     private function api(): StripeApi

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a21d3112b681380eead73d528435f30dac367ee34e8393c000ce0a721f77056b -->
+<!-- phil-dev source-sha256=6fc594971ebe3521812ad3d96a8514c5e463305a1091913fe668c92760bc960b -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -12,6 +12,8 @@ mineure peut les changer, et son CHANGELOG dit comment.
 | Débiter l'acheteur quand le solde est appelé | Écouter `BalanceCalled` de phil/commerce-bundle, ou `PreorderBilled`, et débiter `Preorders::amountDue()`, ou `DeferredSales::amountDue()` : les deux appliquent la garantie de prix |
 | Rembourser une précommande retirée ou annulée | Écouter `PreorderWithdrawn` et `PreorderCancelled`, ou `DeferredSaleCancelled` du noyau |
 | Annoncer une nouvelle date aux acheteurs | Écouter `ReleasePostponed` |
+| Rappeler le verrouillage à chaque acheteur | Écouter `LockReminderDue`, avec un lien qui appelle `Preorders::stopReminders()` |
+| Annoncer une nouvelle heure de verrouillage ou une réouverture | Écouter `ReleaseLockMoved` et `ReleaseReopened` |
 
 Les événements partent une fois le changement gardé par le magasin, par le service `event_dispatcher` s'il existe. Ils
 portent le numéro de commande, la clé de la sortie et l'heure, jamais de données personnelles.

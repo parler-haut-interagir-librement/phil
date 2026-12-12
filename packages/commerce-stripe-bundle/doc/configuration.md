@@ -56,4 +56,5 @@ A webhook is verified with one to four secrets: a side turned on with none fails
 | `Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeApi` | Stripe's REST API, on the logger channel `payment` |
 | `phil_commerce_stripe.http` | The phil/safe-http client of the API, reset between two requests of a worker |
 | `Phil\CommerceStripeBundle\Infrastructure\Payment\StripePaymentGateway` | The gateway, with `online.enabled` |
+| `Phil\CommerceStripeBundle\Infrastructure\Payment\StripeSavedMethods` | Saves cards for charges without the buyer, with `online.enabled` |
 | `Phil\CommerceStripeBundle\Infrastructure\Terminal\StripeTerminal` | The terminal adapter, with `terminal.enabled` |

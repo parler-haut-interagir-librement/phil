@@ -17,6 +17,35 @@ that date.
 Once locked, at its lock time or by `lock()`, the release takes no new pre-order and its pre-orders no longer change.
 They may still be withdrawn until they are billed, after the release notice too.
 
+## The soft close
+
+The lock is a soft close, shown to the buyers and reversible until the release comes out:
+
+```php
+$preorders->scheduleLock('deck-2', new DateTimeImmutable('2027-02-20'));
+$preorders->reopen('deck-2', locksAt: new DateTimeImmutable('2027-02-25'));
+```
+
+`scheduleLock()` sets, moves, or clears with null, the lock time of a release still open and dispatches
+`ReleaseLockMoved`, with the previous lock time; `reopen()` undoes the lock of a locked one, by hand or by time, takes
+pre-orders and changes again until the new lock time, or until locked by hand when it is null, and dispatches
+`ReleaseReopened`. A new lock time falls after now and at the latest on the expected date. A release out or given up is
+neither moved nor reopened.
+
+## The reminders
+
+```sh
+bin/console phil:preorders:remind deck-2
+```
+
+From `reminder_lead` before the lock time, two weeks by default, `Preorders::remind()` dispatches `LockReminderDue` for
+each open pre-order of the release, so that the application reminds the buyer that the pre-order may still change until
+then. A buyer is reminded at most once per `reminder_interval`, a week by default, counted from the placement: a buyer
+who ordered within the interval is not reminded yet. `stopReminders($orderNumber)` unsubscribes the buyer of the
+pre-order; the link in the reminder leads there. A release without a lock time, or locked, reminds no one.
+
+The command reminds in batches until none is due: run it daily, by cron or phil/scheduler-bundle.
+
 ## A pre-order
 
 ```php

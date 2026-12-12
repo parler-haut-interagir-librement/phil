@@ -6,6 +6,28 @@ All notable changes to `phil/commerce-stripe-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha. It needs phil/commerce-bundle 0.5.7, for `OffSessionGateway` and
+`DeclaresCapabilities`.
+
+### Added
+
+- Charging a saved card without the buyer (v2-038): `StripePaymentGateway`, now an `OffSessionGateway`, creates and
+  confirms a PaymentIntent with `off_session`, the saved customer and payment method, and the metadata
+  `phil_off_session`, under the idempotency key `phil-payment-<payment id>`; with `online.manual_capture`, it only
+  authorizes. A charge Stripe declines with a PaymentIntent — a card refused, an authentication required — still names
+  it, and its `payment_intent.payment_failed` is read as failed; a buyer's failed attempt stays ignored. Not with a
+  hosted Checkout.
+- `StripeSavedMethods`, a service of the online gateway: `customer()` creates the Stripe customer of an opaque
+  reference of the application, once; `setUp()` creates a SetupIntent for off-session use and answers its client
+  secret; `saved()` reads a succeeded SetupIntent as a `SavedPaymentMethod`.
+- Declared capabilities: `StripePaymentGateway` implements `DeclaresCapabilities` — refunds, whole or partial, always;
+  a capture later, whole or partial, with `online.manual_capture`; a charge without the buyer without a hosted
+  Checkout.
+- `StripeRequestFailed::$paymentIntent`, the PaymentIntent of a declined request, read from Stripe's error.
+- The test against Stripe's test mode saves `pm_card_visa` by a SetupIntent and charges it off session.
+
 ## 0.2.0-alpha - 2026-12-11
 
 It needs phil/commerce-bundle 0.5.6, for `CapturingGateway`.

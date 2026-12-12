@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc127160ccb805fe261fcd98d0f5caa0fec6de3aadf208fc5486e06e65fd3329 -->
+<!-- phil-dev source-sha256=9c22d2a17caaf395b5dc8358fba543268fe127ac9dce050eac3f0edd1c6388a1 -->
 # Référence
 
 Chaque type public du bundle, par couche, et les parties de la conception qui ne sont pas encore commencées. Les
@@ -33,6 +33,9 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `Payment\OrderPaymentState` | énumération adossée à une chaîne | Non payée, partiellement payée, payée, partiellement remboursée, remboursée | Implémenté et testé |
 | `ValueObject\PaymentNotification` | `final readonly class` | Une notification vérifiée | Implémenté et testé |
 | `ValueObject\PaymentStart` | `final readonly class` | La référence du processeur, et une page ou un secret client | Implémenté et testé |
+| `ValueObject\SavedPaymentMethod` | `final readonly class` | Un moyen de paiement enregistré chez le processeur, par ses références | Implémenté et testé |
+| `Payment\GatewayCapability` | énumération adossée à une chaîne | Ce que peut faire un processeur : rembourser, en partie, capturer plus tard, en partie, prélever sans l'acheteur | Implémenté et testé |
+| `ValueObject\GatewayCapabilities` | `final readonly class` | Les capacités d'une passerelle | Implémenté et testé |
 | `ValueObject\OrderPayments` | `final readonly class` | Les paiements d'une commande additionnés | Implémenté et testé |
 | `Repository\PaymentRepository` | interface | Trouve et stocke les paiements | Implémenté par `DoctrinePaymentRepository` |
 | `Exception\PaymentRefused` | `final class`, `DomainError` | Un paiement qui ne peut pas être commencé, remboursé ou avancé | Implémenté et testé |
@@ -112,10 +115,12 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `ConfiguredTaxRates` | `final readonly class`, `TaxRateResolver` | Les taux de `phil_commerce.tax_rates` | Implémenté et testé |
 | `Channels` | `final readonly class` | Le canal d'une requête, les commandes qu'ouvre un canal | Implémenté et testé |
 | `Port\SellableAvailability` | port | Ce qu'un canal offre de quelque chose : listé, par lien direct seulement ou caché ; commandable ou non ; avec prix ou non | Le catalogue l'implémente |
-| `Payments` | `final readonly class` | Commence les paiements, applique les notifications, demande les captures et les remboursements, additionne une commande | Implémenté et testé |
+| `Payments` | `final readonly class` | Commence les paiements, prélève sans l'acheteur les moyens enregistrés, applique les notifications, demande les captures et les remboursements, additionne une commande | Implémenté et testé |
 | `NotificationOutcome` | énumération adossée à une chaîne | Appliquée, déjà appliquée, refusée, paiement inconnu, ignorée | Implémenté et testé |
 | `Port\PaymentGateway` | port | Un processeur de paiement | L'application l'implémente |
 | `Port\CapturingGateway` | port | Un processeur qui autorise d'abord et capture plus tard | L'application ou un paquet par processeur l'implémente |
+| `Port\OffSessionGateway` | port | Un processeur qui prélève un moyen enregistré sans l'acheteur | L'application ou un paquet par processeur l'implémente |
+| `Port\DeclaresCapabilities` | port | Ce que peut faire le processeur d'une passerelle, tel qu'il est configuré | Une passerelle l'implémente |
 | `Receipts` | `final readonly class` | Émet les reçus et les notes de crédit | Implémenté et testé |
 | `Quotes` | `final readonly class` | Émet, accepte et refuse les soumissions | Implémenté et testé |
 | `OrderAmendments` | `final readonly class` | Rouvre une commande passée sans reçu ; ce qui a été payé en trop | Implémenté et testé |

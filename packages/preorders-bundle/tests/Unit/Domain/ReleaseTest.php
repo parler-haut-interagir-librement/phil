@@ -114,6 +114,8 @@ final class ReleaseTest extends TestCase
         yield 'lock' => [static fn (Release $release) => $release->lock(new DateTimeImmutable('2027-01-01')), 'be locked'];
         yield 'release' => [static fn (Release $release) => $release->release(new DateTimeImmutable('2027-01-01')), 'come out'];
         yield 'cancel' => [static fn (Release $release) => $release->cancel(), 'be given up'];
+        yield 'schedule the lock' => [static fn (Release $release) => $release->scheduleLock(null, new DateTimeImmutable('2027-01-01')), 'have its lock moved'];
+        yield 'reopen' => [static fn (Release $release) => $release->reopen(null, new DateTimeImmutable('2027-01-01')), 'be reopened'];
     }
 
     /**
@@ -155,6 +157,104 @@ final class ReleaseTest extends TestCase
 
         $release->lock(new DateTimeImmutable('2027-02-01'));
         self::assertSame($lock, $release->locksAt());
+    }
+
+    public function testTheLockTimeOfAnOpenReleaseIsSetMovedAndCleared(): void
+    {
+        $release = Release::announce('a', new DateTimeImmutable('2027-03-01'));
+        $now = new DateTimeImmutable('2027-01-01');
+
+        $release->scheduleLock(new DateTimeImmutable('2027-02-01'), $now);
+        self::assertEquals(new DateTimeImmutable('2027-02-01'), $release->locksAt());
+
+        $release->scheduleLock(new DateTimeImmutable('2027-03-01'), $now);
+        self::assertEquals(new DateTimeImmutable('2027-03-01'), $release->locksAt());
+
+        $release->scheduleLock(null, $now);
+        self::assertNull($release->locksAt());
+        self::assertSame(ReleaseState::Announced, $release->state());
+    }
+
+    public function testALockedReleaseHasItsLockMovedByReopeningIt(): void
+    {
+        $release = Release::announce('a', new DateTimeImmutable('2027-03-01'), new DateTimeImmutable('2027-02-01'));
+
+        $this->expectExceptionObject(PreorderRefused::locked('a'));
+        $release->scheduleLock(new DateTimeImmutable('2027-02-15'), new DateTimeImmutable('2027-02-01'));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function badLockTimes(): iterable
+    {
+        yield 'now' => ['2027-01-01', 'The release "a" cannot lock at a time already past.'];
+        yield 'past' => ['2026-12-31', 'The release "a" cannot lock at a time already past.'];
+        yield 'after the expected date' => ['2027-03-01 00:00:01', 'The release "a" cannot lock after its expected date.'];
+    }
+
+    #[DataProvider('badLockTimes')]
+    public function testALockTimeFallsBetweenNowAndTheExpectedDate(string $locksAt, string $message): void
+    {
+        $release = Release::announce('a', new DateTimeImmutable('2027-03-01'), new DateTimeImmutable('2027-02-01'));
+
+        try {
+            $release->scheduleLock(new DateTimeImmutable($locksAt), new DateTimeImmutable('2027-01-01'));
+            self::fail('A lock time out of bounds was taken.');
+        } catch (InvalidPreorder $invalidPreorder) {
+            self::assertSame($message, $invalidPreorder->getMessage());
+        }
+
+        $release->lock(new DateTimeImmutable('2027-01-01'));
+        $this->expectExceptionObject(InvalidPreorder::because($message));
+        $release->reopen(new DateTimeImmutable($locksAt), new DateTimeImmutable('2027-01-01'));
+    }
+
+    public function testALockByHandIsUndone(): void
+    {
+        $release = Release::announce('a', new DateTimeImmutable('2027-03-01'));
+        $release->lock(new DateTimeImmutable('2027-01-10'));
+
+        $release->reopen(new DateTimeImmutable('2027-02-01'), new DateTimeImmutable('2027-01-12'));
+
+        self::assertSame(ReleaseState::Announced, $release->state());
+        self::assertEquals(new DateTimeImmutable('2027-02-01'), $release->locksAt());
+        self::assertFalse($release->isLockedAt(new DateTimeImmutable('2027-01-31 23:59:59')));
+        self::assertTrue($release->isLockedAt(new DateTimeImmutable('2027-02-01')));
+    }
+
+    public function testALockByTimeIsUndoneAndTheReleaseStaysOpen(): void
+    {
+        $release = Release::announce('a', new DateTimeImmutable('2027-03-01'), new DateTimeImmutable('2027-02-01'));
+
+        $release->reopen(null, new DateTimeImmutable('2027-02-01'));
+
+        self::assertSame(ReleaseState::Announced, $release->state());
+        self::assertNull($release->locksAt());
+        self::assertFalse($release->isLockedAt(new DateTimeImmutable('2027-02-28')));
+    }
+
+    public function testAnOpenReleaseIsNotReopened(): void
+    {
+        $release = Release::announce('a', new DateTimeImmutable('2027-03-01'), new DateTimeImmutable('2027-02-01'));
+
+        try {
+            $release->reopen(null, new DateTimeImmutable('2027-01-31 23:59:59'));
+            self::fail('An open release was reopened.');
+        } catch (PreorderRefused $preorderRefused) {
+            self::assertSame('The release "a" is not locked: there is nothing to reopen.', $preorderRefused->getMessage());
+        }
+
+        self::assertEquals(new DateTimeImmutable('2027-02-01'), $release->locksAt());
+    }
+
+    public function testAReleaseOutIsNotReopened(): void
+    {
+        $release = Release::announce('a', new DateTimeImmutable('2027-03-01'));
+        $release->release(new DateTimeImmutable('2027-03-01'));
+
+        $this->expectExceptionObject(PreorderRefused::release('a', ReleaseState::Released, 'be reopened'));
+        $release->reopen(null, new DateTimeImmutable('2027-03-02'));
     }
 
     public function testTheMessageOfARefusal(): void

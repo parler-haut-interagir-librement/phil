@@ -13,14 +13,17 @@ use Phil\PreordersBundle\Application\Port\BillingOutcome;
 use Phil\PreordersBundle\Application\Port\DeferredBilling;
 use Phil\PreordersBundle\Domain\Contract\PreorderStore;
 use Phil\PreordersBundle\Domain\Delivery;
+use Phil\PreordersBundle\Domain\Event\LockReminderDue;
 use Phil\PreordersBundle\Domain\Event\PreorderBilled;
 use Phil\PreordersBundle\Domain\Event\PreorderCancelled;
 use Phil\PreordersBundle\Domain\Event\PreorderLapsed;
 use Phil\PreordersBundle\Domain\Event\PreorderPlaced;
 use Phil\PreordersBundle\Domain\Event\PreorderWithdrawn;
+use Phil\PreordersBundle\Domain\Event\ReleaseLockMoved;
 use Phil\PreordersBundle\Domain\Event\ReleaseNoticeDue;
 use Phil\PreordersBundle\Domain\Event\ReleaseOut;
 use Phil\PreordersBundle\Domain\Event\ReleasePostponed;
+use Phil\PreordersBundle\Domain\Event\ReleaseReopened;
 use Phil\PreordersBundle\Domain\Exception\InvalidPreorder;
 use Phil\PreordersBundle\Domain\Exception\PreorderRefused;
 use Phil\PreordersBundle\Domain\Preorder;
@@ -32,7 +35,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Pre-orders billed at release: a release is announced with an estimated date; orders wait for it, editable until it
- * locks, with a deposit due at once; when it comes out, each buyer is told, then their balances are called in batches,
+ * locks, with a deposit due at once, their buyers reminded as the lock draws near; the lock, a soft close, may be moved
+ * or undone until the release comes out; when it comes out, each buyer is told, then their balances are called in batches,
  * never above the price guaranteed to them, a ceiling the commerce core applies. Lines delivered on purchase leave at
  * once, the others once billed.
  */
@@ -45,15 +49,34 @@ final readonly class Preorders
     /** A week between the release notice and the balance, for the buyer to withdraw before being charged. */
     public const string DEFAULT_NOTICE_PERIOD = 'P7D';
 
+    /** Gamefound's default: a reminder a week at most. */
+    public const string DEFAULT_REMINDER_INTERVAL = 'P7D';
+
+    /** The reminders start two weeks before the lock, as Gamefound announces its soft close. */
+    public const string DEFAULT_REMINDER_LEAD = 'P14D';
+
     public function __construct(
         private PreorderStore $store,
         private DeferredBilling $billing,
         private ClockInterface $clock,
         private ?EventDispatcherInterface $dispatcher = null,
         private DateInterval $noticePeriod = new DateInterval(self::DEFAULT_NOTICE_PERIOD),
+        private DateInterval $reminderInterval = new DateInterval(self::DEFAULT_REMINDER_INTERVAL),
+        private DateInterval $reminderLead = new DateInterval(self::DEFAULT_REMINDER_LEAD),
     ) {
         if (1 === $noticePeriod->invert) {
             throw InvalidPreorder::because('The notice period before the balance is called cannot be negative.');
+        }
+
+        // An empty interval would remind the same buyers at every batch, and remind() would never run dry.
+        $origin = new DateTimeImmutable('@0');
+
+        if ($origin->add($reminderInterval) <= $origin) {
+            throw InvalidPreorder::because('The interval between two reminders is positive.');
+        }
+
+        if (1 === $reminderLead->invert) {
+            throw InvalidPreorder::because('The reminders cannot start after the lock.');
         }
     }
 
@@ -100,6 +123,93 @@ final readonly class Preorders
         $this->store->saveRelease($release);
 
         return $release;
+    }
+
+    /**
+     * Sets, moves or clears the lock time of a release still open: the soft close shown to the buyers.
+     *
+     * @throws InvalidPreorder
+     * @throws PreorderRefused
+     */
+    public function scheduleLock(string $key, ?DateTimeImmutable $locksAt): Release
+    {
+        $release = $this->releaseOf($key);
+        $previous = $release->locksAt();
+        $release->scheduleLock($locksAt, $this->clock->now());
+        $this->store->saveRelease($release);
+        $this->dispatcher?->dispatch(new ReleaseLockMoved($key, $previous, $locksAt));
+
+        return $release;
+    }
+
+    /**
+     * Undoes the lock of the release, by hand or by time, before it comes out: its pre-orders are taken and changed
+     * again until `$locksAt`, or until locked by hand when null.
+     *
+     * @throws InvalidPreorder
+     * @throws PreorderRefused
+     */
+    public function reopen(string $key, ?DateTimeImmutable $locksAt = null): Release
+    {
+        $now = $this->clock->now();
+        $release = $this->releaseOf($key);
+        $release->reopen($locksAt, $now);
+
+        $this->store->saveRelease($release);
+        $this->dispatcher?->dispatch(new ReleaseReopened($key, $now, $locksAt));
+
+        return $release;
+    }
+
+    /**
+     * Reminds up to `$limit` buyers of the open release that it locks soon (`LockReminderDue`): from the reminder lead
+     * before its lock time, at most once per reminder interval counted from the placement, never those who stopped
+     * the reminders. Called again, it reminds the next ones; it returns an empty list once none is due, or when the
+     * release has no lock time, is locked, or is not within the lead.
+     *
+     * @phpstan-impure
+     *
+     * @return list<string> the order numbers reminded
+     *
+     * @throws InvalidPreorder
+     * @throws PreorderRefused
+     */
+    public function remind(string $key, int $limit = self::DEFAULT_BATCH): array
+    {
+        $this->checkLimit($limit);
+        $now = $this->clock->now();
+        $release = $this->releaseOf($key);
+        $locksAt = $release->locksAt();
+
+        if (!$locksAt instanceof DateTimeImmutable || $release->isLockedAt($now) || $now < $locksAt->sub($this->reminderLead)) {
+            return [];
+        }
+
+        $reminded = $this->store->remindablePreorders($key, $now->sub($this->reminderInterval), $limit);
+
+        foreach ($reminded as $orderNumber) {
+            $preorder = $this->preorder($orderNumber);
+            $preorder->remind($now);
+            $this->store->savePreorder($preorder);
+            $this->dispatcher?->dispatch(new LockReminderDue($orderNumber, $key, $now));
+        }
+
+        return $reminded;
+    }
+
+    /**
+     * The buyer unsubscribes from the reminders of the pre-order.
+     *
+     * @throws PreorderRefused
+     */
+    public function stopReminders(string $orderNumber): Preorder
+    {
+        $preorder = $this->preorder($orderNumber);
+        $preorder->stopReminders();
+
+        $this->store->savePreorder($preorder);
+
+        return $preorder;
     }
 
     /**

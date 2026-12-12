@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4ac35595ac7a3fd6448c0894c14052f686cd65dc437a54b88187eb12afb1105 -->
+<!-- phil-dev source-sha256=f2cf914189faf84ad227c8bcf4eac0076ed08de7d28c86beb7ad0ee11ad75589 -->
 # Paiements
 
 Une commande passée est payée par un ou plusieurs paiements, chacun par un mode dont la passerelle parle à un
@@ -14,9 +14,13 @@ notification vérifiée par sa passerelle le dit, jamais quand l'acheteur revien
 | `Domain\ValueObject\PaymentStart` | Ce avec quoi l'acheteur continue : la référence du processeur, une page ou un secret client |
 | `Domain\ValueObject\OrderPayments` | Les paiements d'une commande additionnés : capturé, rendu, net, à payer, état |
 | `Domain\Payment\OrderPaymentState` | `Unpaid`, `PartiallyPaid`, `Paid`, `PartiallyRefunded`, `Refunded` |
-| `Application\Payments` | Commence les paiements, abandonne ceux que l'acheteur a laissés, applique les notifications, demande les captures et les remboursements, additionne une commande |
+| `Application\Payments` | Commence les paiements, prélève sans l'acheteur les moyens enregistrés, abandonne ceux que l'acheteur a laissés, applique les notifications, demande les captures et les remboursements, additionne une commande |
 | `Application\Port\PaymentGateway` | Port : un processeur, implémenté par l'application ou par un paquet par processeur |
 | `Application\Port\CapturingGateway` | Port : un processeur dont les paiements sont autorisés d'abord et capturés plus tard, en partie ou en entier |
+| `Application\Port\OffSessionGateway` | Port : un processeur qui prélève un moyen de paiement que l'acheteur a enregistré, sans lui |
+| `Application\Port\DeclaresCapabilities` | Port : ce que peut faire le processeur d'une passerelle, tel qu'il est configuré |
+| `Domain\ValueObject\SavedPaymentMethod` | Un moyen enregistré chez le processeur : le moyen et les références du processeur pour le client et pour le moyen de paiement |
+| `Domain\ValueObject\GatewayCapabilities` | Les cas de `GatewayCapability` que déclare une passerelle : `Refund`, `PartialRefund`, `DelayedCapture`, `PartialCapture`, `OffSessionCharge` |
 | `Infrastructure\Http\PaymentWebhookController` | Reçoit les notifications des processeurs |
 
 ## Payer une commande
@@ -166,6 +170,53 @@ montant, ou pour le montant entier, capture le paiement entier.
 $payments->capture($payment, Money::of(4_250, Currency::of('CAD'))); // 42.50 of the 50.00 authorized
 $entityManager->flush();
 ```
+
+## Prélever un moyen enregistré sans l'acheteur
+
+Une campagne de sociofinancement prélève son solde quand elle se termine ; un plan de versements prélève chaque
+versement à sa date : l'acheteur a enregistré un moyen de paiement chez le processeur, a accepté ces prélèvements, et
+n'est pas là quand ils sont faits. La passerelle d'un tel processeur implémente `OffSessionGateway`, une
+`PaymentGateway` avec une méthode de plus.
+
+`Payments::chargeOffSession(Order $order, SavedPaymentMethod $saved, DateTimeImmutable $at, ?Money $amount = null)`
+crée un paiement de la commande passée, pour ce qui reste à payer ou une part, et demande à la passerelle du moyen
+enregistré de le prélever. Elle refuse, par `PaymentRefused`, une commande qui n'est pas passée, un montant hors de ce
+qui reste, une passerelle qui n'est pas une `OffSessionGateway` et une qui ne déclare pas `OffSessionCharge`. Le
+paiement est en traitement, **son état venant des notifications du processeur** comme pour tout autre : une carte que
+la banque refuse, ou qui demande à l'acheteur de s'authentifier, fait échouer le paiement et libère sa part de la
+commande.
+
+Un `SavedPaymentMethod` tient le moyen et les références du processeur pour le client et pour le moyen de paiement —
+jamais un numéro de carte. L'application le garde avec le consentement de l'acheteur : ce qui est prélevé, quand, et
+comment le retirer.
+
+```php
+$saved = SavedPaymentMethod::of('card', $buyer->stripeCustomer, $buyer->stripePaymentMethod);
+$payment = $payments->chargeOffSession($order, $saved, $clock->now());
+$entityManager->flush();
+```
+
+## Ce que peut faire une passerelle
+
+Les processeurs ne remboursent pas tous en partie, ne capturent pas tous plus tard ni ne prélèvent tous sans
+l'acheteur, et un même processeur le fait ou non selon sa configuration. Une passerelle dit ce qu'elle fait en
+implémentant `DeclaresCapabilities`, dont `capabilities()` répond une `GatewayCapabilities` de cas de
+`GatewayCapability` :
+
+| Capacité | Ce que `Payments` permet alors |
+|---|---|
+| `Refund` | `refund()` |
+| `PartialRefund` | `refund()` de moins que le paiement, ou plusieurs remboursements d'un paiement |
+| `DelayedCapture` | `capture()` |
+| `PartialCapture` | `capture()` de moins que l'autorisé |
+| `OffSessionCharge` | `chargeOffSession()` |
+
+**Ce qu'une passerelle ne déclare pas est refusé avant de lui être demandé**, par `PaymentRefused::notDeclared()`. Une
+passerelle qui ne déclare rien est lue par ses ports : un remboursement, entier ou partiel, pour toutes ; une capture
+plus tard, entière ou partielle, pour une `CapturingGateway` ; un prélèvement sans l'acheteur pour une
+`OffSessionGateway`. `Payments::capabilities(string $method)` donne à une application ce que fait la passerelle d'un
+moyen, pour n'offrir que cela — un remboursement partiel dans l'administration, un choix « payer plus tard » au
+passage en caisse.
 
 ## Paiements hors ligne
 

@@ -32,6 +32,9 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `Payment\OrderPaymentState` | string-backed enum | Unpaid, partially paid, paid, partially refunded, refunded | Implemented and tested |
 | `ValueObject\PaymentNotification` | `final readonly class` | A verified notification | Implemented and tested |
 | `ValueObject\PaymentStart` | `final readonly class` | The processor's reference, and a page or a client secret | Implemented and tested |
+| `ValueObject\SavedPaymentMethod` | `final readonly class` | A payment method saved with the processor, by its references | Implemented and tested |
+| `Payment\GatewayCapability` | string-backed enum | What a processor can do: refund, in part, capture later, in part, charge without the buyer | Implemented and tested |
+| `ValueObject\GatewayCapabilities` | `final readonly class` | The capabilities of one gateway | Implemented and tested |
 | `ValueObject\OrderPayments` | `final readonly class` | An order's payments summed | Implemented and tested |
 | `Repository\PaymentRepository` | interface | Finds and stores payments | Implemented by `DoctrinePaymentRepository` |
 | `Exception\PaymentRefused` | `final class`, `DomainError` | A payment that cannot be started, refunded or moved | Implemented and tested |
@@ -111,10 +114,12 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `ConfiguredTaxRates` | `final readonly class`, `TaxRateResolver` | The rates of `phil_commerce.tax_rates` | Implemented and tested |
 | `Channels` | `final readonly class` | The channel of a request, the orders a channel opens | Implemented and tested |
 | `Port\SellableAvailability` | port | What a channel offers of something: listed, by direct link only or hidden; orderable or not; priced or not | The catalogue implements it |
-| `Payments` | `final readonly class` | Starts payments, applies notifications, asks captures and refunds, sums an order | Implemented and tested |
+| `Payments` | `final readonly class` | Starts payments, charges saved methods without the buyer, applies notifications, asks captures and refunds, sums an order | Implemented and tested |
 | `NotificationOutcome` | string-backed enum | Applied, already applied, refused, unknown payment, ignored | Implemented and tested |
 | `Port\PaymentGateway` | port | One payment processor | The application implements it |
 | `Port\CapturingGateway` | port | A processor that authorizes first and captures later | The application or a package per processor implements it |
+| `Port\OffSessionGateway` | port | A processor that charges a saved method without the buyer | The application or a package per processor implements it |
+| `Port\DeclaresCapabilities` | port | What a gateway's processor, as configured, can do | A gateway implements it |
 | `Receipts` | `final readonly class` | Issues receipts and credit notes | Implemented and tested |
 | `Quotes` | `final readonly class` | Issues, accepts and declines quotes | Implemented and tested |
 | `OrderAmendments` | `final readonly class` | Reopens a placed order without receipt; what it was overpaid | Implemented and tested |

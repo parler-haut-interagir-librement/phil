@@ -40,7 +40,8 @@ Its seeds are in `tests/Fuzz/corpus/commerce-stripe-notifications`.
 
 `tests/Integration/StripeTestModeTest.php` creates a PaymentIntent in Stripe's test mode, reads it back and cancels it;
 then it authorizes another for 12.34 CAD with `pm_card_visa`, Stripe's test card, captures 10.00 CAD of it, and checks
-that Stripe received 10.00 and holds nothing more. It runs only with a test key, and is skipped otherwise:
+that Stripe received 10.00 and holds nothing more; last, it saves `pm_card_visa` for a new customer by a SetupIntent,
+charges it off session and checks that the PaymentIntent succeeded. It runs only with a test key, and is skipped otherwise:
 
 ```sh
 PHIL_TEST_STRIPE_SECRET_KEY=sk_test_… vendor/bin/phpunit --no-configuration tests/Integration

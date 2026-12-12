@@ -8,10 +8,15 @@ use InvalidArgumentException;
 use LogicException;
 use Override;
 use Phil\CommerceBundle\Application\Port\CapturingGateway;
+use Phil\CommerceBundle\Application\Port\DeclaresCapabilities;
+use Phil\CommerceBundle\Application\Port\OffSessionGateway;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
+use Phil\CommerceBundle\Domain\Payment\GatewayCapability;
+use Phil\CommerceBundle\Domain\ValueObject\GatewayCapabilities;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentNotification;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentStart;
+use Phil\CommerceBundle\Domain\ValueObject\SavedPaymentMethod;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\Exception\StripeException;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\Exception\StripeRequestFailed;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeAmount;
@@ -32,6 +37,13 @@ use Phil\Money\Money;
  * - **Captured later** with `manual_capture`: the PaymentIntent only authorizes, and `capture()` takes part or all of
  *   it — Stripe releases the rest to the buyer —, under the idempotency key `phil-capture-<id>`, since Stripe captures
  *   a PaymentIntent once. A hosted Checkout page always captures at once.
+ * - **Charged without the buyer** with a method saved by `StripeSavedMethods`: `chargeOffSession()` creates and
+ *   confirms a PaymentIntent with `off_session`, for the customer and the payment method saved; a card the bank
+ *   declines, or one that asks for authentication, still names the PaymentIntent, and its `payment_intent.payment_failed`
+ *   fails the payment, which no buyer is there to try again. Not with a hosted Checkout, whose notifications name sessions.
+ *
+ * Its capabilities follow its configuration: refunds, whole or partial, always; a capture later, whole or partial,
+ * with `manual_capture`; a charge without the buyer without a hosted Checkout.
  *
  * The method names of phil/commerce-bundle are Stripe's payment method types (`card`, `link`, `acss_debit`…): the
  * gateway answers for those of its configuration, and asks Stripe for the payment's method only. Every object it
@@ -39,7 +51,7 @@ use Phil\Money\Money;
  * PaymentIntent or the session of a payment twice — a double click, a retry after a timeout — gives the same one,
  * under the idempotency key `phil-payment-<id>`.
  */
-final readonly class StripePaymentGateway implements CapturingGateway
+final readonly class StripePaymentGateway implements CapturingGateway, OffSessionGateway, DeclaresCapabilities
 {
     public const string CHANNEL = 'online';
 
@@ -122,6 +134,58 @@ final readonly class StripePaymentGateway implements CapturingGateway
     }
 
     #[Override]
+    public function capabilities(): GatewayCapabilities
+    {
+        $capabilities = [GatewayCapability::Refund, GatewayCapability::PartialRefund];
+
+        if ($this->manualCapture) {
+            $capabilities[] = GatewayCapability::DelayedCapture;
+            $capabilities[] = GatewayCapability::PartialCapture;
+        }
+
+        if (!$this->checkout instanceof CheckoutPages) {
+            $capabilities[] = GatewayCapability::OffSessionCharge;
+        }
+
+        return GatewayCapabilities::of(...$capabilities);
+    }
+
+    /**
+     * @throws StripeException when Stripe cannot be reached, or refuses the charge without creating its PaymentIntent
+     */
+    #[Override]
+    public function chargeOffSession(Payment $payment, Order $order, SavedPaymentMethod $saved): PaymentStart
+    {
+        if ($this->checkout instanceof CheckoutPages) {
+            throw new LogicException('A gateway of hosted Checkout pages reads the notifications of sessions: it charges no saved method.');
+        }
+
+        $capture = $this->manualCapture ? ['capture_method' => 'manual'] : [];
+
+        try {
+            $intent = $this->api->post('/v1/payment_intents', [
+                ...StripeAmount::fields($payment->amount),
+                ...$capture,
+                'customer' => StripeIds::check($saved->customerReference, 'cus_'),
+                'payment_method' => StripeIds::check($saved->methodReference, 'pm_'),
+                'payment_method_types' => [$payment->method],
+                'off_session' => 'true',
+                'confirm' => 'true',
+                'metadata' => ['phil_payment' => $payment->id, 'phil_order' => $payment->orderNumber, 'phil_channel' => self::CHANNEL, 'phil_off_session' => 'true'],
+            ], 'phil-payment-'.$payment->id);
+        } catch (StripeRequestFailed $stripeRequestFailed) {
+            // Declined by the bank or held for authentication: the PaymentIntent exists, and its webhook fails the payment.
+            if (null === $stripeRequestFailed->paymentIntent) {
+                throw $stripeRequestFailed;
+            }
+
+            return PaymentStart::of($stripeRequestFailed->paymentIntent);
+        }
+
+        return PaymentStart::of($intent->id('id', 'pi_') ?? throw StripeRequestFailed::unexpected('POST', '/v1/payment_intents', 'no PaymentIntent'));
+    }
+
+    #[Override]
     public function refund(Payment $payment, Money $amount, string $idempotencyKey): void
     {
         $reference = $payment->externalReference() ?? throw new LogicException('A payment Stripe never took has nothing to refund.');
@@ -169,7 +233,7 @@ final readonly class StripePaymentGateway implements CapturingGateway
     #[Override]
     public function read(string $payload, array $headers): PaymentNotification
     {
-        $types = $this->checkout instanceof CheckoutPages ? StripeNotifications::CHECKOUT : StripeNotifications::PAYMENT_INTENT;
+        $types = $this->checkout instanceof CheckoutPages ? StripeNotifications::CHECKOUT : [...StripeNotifications::PAYMENT_INTENT, StripeNotifications::OFF_SESSION_FAILURE];
         $reading = $this->notifications->read($payload, $headers, [...$types, ...StripeNotifications::REFUND, ...StripeNotifications::DISPUTE]);
         $channel = $reading->object->object('metadata')->string('phil_channel');
         $reference = $reading->isIgnored() || (null !== $channel && self::CHANNEL !== $channel) ? null : $this->reference($reading);

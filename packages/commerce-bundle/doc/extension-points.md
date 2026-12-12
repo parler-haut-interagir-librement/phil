@@ -15,6 +15,8 @@ builds on follow them.
 | `OrderProcessor` | `phil_commerce.order_processor` | `OrderModifier`, after each change | Recomputes one type of adjustment |
 | `PaymentGateway` | `phil_commerce.payment_gateway` | `Payments` | One payment processor |
 | `CapturingGateway` | `phil_commerce.payment_gateway` | `Payments` | A processor that authorizes first and captures later |
+| `OffSessionGateway` | `phil_commerce.payment_gateway` | `Payments` | A processor that charges a saved method without the buyer |
+| `DeclaresCapabilities` | none: a gateway implements it | `Payments` | What a gateway's processor, as configured, can do |
 | `SellableAvailability` | `phil_commerce.sellable_availability` | `OrderModifier`, at each line added and each change of channel; `SellableOffers`, for the pages | What a channel offers of something |
 | `SellableOptions` | `phil_commerce.sellable_options` | `LineOptions`, for `OrderModifier` and `OptionSupplementProcessor` | The options of what is sold |
 | `OptionDrawer` | `phil_commerce.option_drawer` | `OptionDraws`, once the order is paid | Draws an option's value for one unit |
@@ -171,6 +173,28 @@ Invariants:
   a notification without an amount captures the whole payment.
 - **Capture once**: a capture asked again for the same payment must not take the money twice. Hand the processor a
   key of the payment's own, such as `capture-<payment id>`, as its idempotency key.
+
+## `OffSessionGateway`
+
+A `PaymentGateway` that charges a payment method the buyer saved, without them, tagged as one.
+
+| Method | Contract |
+|---|---|
+| `chargeOffSession(Payment $payment, Order $order, SavedPaymentMethod $saved): PaymentStart` | Asks the processor to charge the saved method for the payment's amount, and answers its reference of the payment |
+
+Invariants:
+
+- **Called for a new payment of a placed order**, for an amount `Payments::chargeOffSession()` checked.
+- **Answer the reference even when the processor declines**: a card refused, or one that asks for authentication,
+  still names a payment its notification fails. Throw only when the processor created nothing.
+- **Charge once**: charged again for the same payment, it must not take the money twice. Hand the processor a key of
+  the payment's own, such as `payment-<payment id>`, as its idempotency key.
+
+## `DeclaresCapabilities`
+
+What a gateway's processor, as configured, can do: `capabilities(): GatewayCapabilities`. `Payments` refuses a partial
+refund, a capture, a partial capture or a charge without the buyer that the gateway does not declare, before asking
+it. A gateway that does not implement it is read by its ports ([Payments](payments.md#what-a-gateway-can-do)).
 
 ## `StockCommitments`
 

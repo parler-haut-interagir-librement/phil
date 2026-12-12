@@ -14,10 +14,12 @@ use Phil\PreordersBundle\Application\Preorders;
 use Phil\PreordersBundle\Domain\Contract\PreorderStore;
 use Phil\PreordersBundle\Infrastructure\Commerce\CommerceDeferredBilling;
 use Phil\PreordersBundle\Infrastructure\Console\ReleaseCommand;
+use Phil\PreordersBundle\Infrastructure\Console\RemindCommand;
 use Phil\PreordersBundle\Infrastructure\Doctrine\DbalPreorderStore;
 use Phil\PreordersBundle\Infrastructure\Doctrine\PreorderSchemaListener;
 use Phil\PreordersBundle\Infrastructure\Memory\InMemoryPreorderStore;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Config\Definition\Builder\ScalarNodeDefinition;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -29,7 +31,8 @@ use Symfony\Component\DependencyInjection\Reference;
 /**
  * Pre-orders billed at release: a release announced with an estimated date, orders that wait for it with a deposit
  * and stay editable until it locks, their balances called in batches when it comes out, lines delivered on purchase
- * beside those held until then. Paid through the deferred sales of phil/commerce-bundle.
+ * beside those held until then; buyers reminded before the lock, a soft close that may be moved or undone. Paid through
+ * the deferred sales of phil/commerce-bundle.
  *
  * ```yaml
  * phil_preorders:
@@ -37,9 +40,11 @@ use Symfony\Component\DependencyInjection\Reference;
  *     connection: default
  *     stock_commitment: on_balance
  *     notice_period: P7D
+ *     reminder_interval: P7D
+ *     reminder_lead: P14D
  * ```
  *
- * @phpstan-type Config array{enabled: bool, store: string, connection: string, stock_commitment: string, notice_period: string}
+ * @phpstan-type Config array{enabled: bool, store: string, connection: string, stock_commitment: string, notice_period: string, reminder_interval: string, reminder_lead: string}
  */
 final class PhilPreordersBundle extends AbstractBundle
 {
@@ -70,14 +75,9 @@ final class PhilPreordersBundle extends AbstractBundle
                     ->values(['on_order', 'on_balance'])
                     ->defaultValue('on_balance')
                 ->end()
-                ->scalarNode('notice_period')
-                    ->info('How long after the release notice the balance is called, an ISO 8601 duration: a week by default, "PT0S" to call it at the next batch.')
-                    ->defaultValue(Preorders::DEFAULT_NOTICE_PERIOD)
-                    ->validate()
-                        ->ifTrue(static fn (mixed $period): bool => !\is_string($period) || !self::isDuration($period))
-                        ->thenInvalid('The notice period %s is not an ISO 8601 duration such as "P1D".')
-                    ->end()
-                ->end()
+                ->append($this->duration('notice_period', 'How long after the release notice the balance is called, an ISO 8601 duration: a week by default, "PT0S" to call it at the next batch.', Preorders::DEFAULT_NOTICE_PERIOD, 'notice period'))
+                ->append($this->duration('reminder_interval', 'The least time between two reminders of the lock to a buyer, counted from the placement, an ISO 8601 duration: a week by default.', Preorders::DEFAULT_REMINDER_INTERVAL, 'reminder interval'))
+                ->append($this->duration('reminder_lead', 'How long before the lock the reminders start, an ISO 8601 duration: two weeks by default.', Preorders::DEFAULT_REMINDER_LEAD, 'reminder lead'))
             ->end();
     }
 
@@ -118,11 +118,27 @@ final class PhilPreordersBundle extends AbstractBundle
                 new Reference(ClockInterface::class),
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Definition(DateInterval::class, [$config['notice_period']]),
+                new Definition(DateInterval::class, [$config['reminder_interval']]),
+                new Definition(DateInterval::class, [$config['reminder_lead']]),
             ])
             ->public();
         $services->set(ReleaseCommand::class)
             ->args([new Reference(Preorders::class)])
             ->tag('console.command', ['command' => 'phil:preorders:release', 'description' => 'Brings a release out, tells its buyers and bills their pre-orders']);
+        $services->set(RemindCommand::class)
+            ->args([new Reference(Preorders::class)])
+            ->tag('console.command', ['command' => 'phil:preorders:remind', 'description' => 'Reminds the buyers of a release that it locks soon']);
+    }
+
+    private function duration(string $name, string $info, string $default, string $label): ScalarNodeDefinition
+    {
+        return new ScalarNodeDefinition($name)
+            ->info($info)
+            ->defaultValue($default)
+            ->validate()
+                ->ifTrue(static fn (mixed $period): bool => !\is_string($period) || !self::isDuration($period))
+                ->thenInvalid(\sprintf('The %s %%s is not an ISO 8601 duration such as "P1D".', $label))
+            ->end();
     }
 
     private static function isDuration(string $period): bool

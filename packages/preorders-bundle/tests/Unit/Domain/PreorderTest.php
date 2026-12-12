@@ -34,6 +34,8 @@ final class PreorderTest extends TestCase
         self::assertSame($at, $preorder->placedAt);
         self::assertSame(PreorderState::Open, $preorder->state());
         self::assertNull($preorder->closedAt());
+        self::assertNull($preorder->remindedAt());
+        self::assertFalse($preorder->remindersStopped());
         self::assertSame(['pdf', 'box'], array_map(static fn (PreorderLine $line): string => $line->reference, $preorder->lines()));
         self::assertSame(2, $preorder->lines()[1]->quantity);
     }
@@ -93,6 +95,7 @@ final class PreorderTest extends TestCase
         yield 'lapse' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->lapse($at), 'lapse'];
         yield 'cancel' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->cancel($at), 'be cancelled'];
         yield 'notice' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->notice($at), 'be noticed'];
+        yield 'reminder' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->remind($at), 'be reminded'];
     }
 
     /**
@@ -173,8 +176,11 @@ final class PreorderTest extends TestCase
     {
         $closed = new DateTimeImmutable('2027-01-01');
         $noticed = new DateTimeImmutable('2026-12-31');
-        $preorder = Preorder::restore('1', 'deck', [self::later('box')], new DateTimeImmutable('2026-12-01'), $this->cad(1_500), PreorderState::Lapsed, $noticed, $closed);
+        $reminded = new DateTimeImmutable('2026-12-20');
+        $preorder = Preorder::restore('1', 'deck', [self::later('box')], new DateTimeImmutable('2026-12-01'), $this->cad(1_500), PreorderState::Lapsed, $noticed, $closed, $reminded, true);
 
+        self::assertSame($reminded, $preorder->remindedAt());
+        self::assertTrue($preorder->remindersStopped());
         self::assertSame(PreorderState::Lapsed, $preorder->state());
         self::assertSame($noticed, $preorder->noticedAt());
         self::assertSame($closed, $preorder->closedAt());
@@ -239,6 +245,40 @@ final class PreorderTest extends TestCase
 
         self::assertSame(PreorderState::Open, $preorder->state());
         self::assertNull($preorder->closedAt());
+    }
+
+    public function testTheBuyerIsRemindedUntilTheyStopTheReminders(): void
+    {
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(2_000), new DateTimeImmutable());
+        $first = new DateTimeImmutable('2027-01-18');
+        $preorder->remind($first);
+        self::assertSame($first, $preorder->remindedAt());
+
+        $second = new DateTimeImmutable('2027-01-25');
+        $preorder->remind($second);
+        self::assertSame($second, $preorder->remindedAt());
+
+        $preorder->stopReminders();
+        self::assertTrue($preorder->remindersStopped());
+
+        try {
+            $preorder->remind(new DateTimeImmutable('2027-01-30'));
+            self::fail('Reminded after stopping the reminders.');
+        } catch (PreorderRefused $preorderRefused) {
+            self::assertSame('The buyer of the pre-order 1 stopped its reminders.', $preorderRefused->getMessage());
+        }
+
+        self::assertSame($second, $preorder->remindedAt());
+    }
+
+    public function testRemindersAreStoppedWhateverTheState(): void
+    {
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(2_000), new DateTimeImmutable());
+        $preorder->withdraw(new DateTimeImmutable('2027-01-02'));
+        $preorder->stopReminders();
+        $preorder->stopReminders();
+
+        self::assertTrue($preorder->remindersStopped());
     }
 
     public function testTheMessageOfASecondNotice(): void

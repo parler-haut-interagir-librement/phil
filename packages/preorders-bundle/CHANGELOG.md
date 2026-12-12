@@ -6,6 +6,25 @@ All notable changes to `phil/preorders-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The soft close: `Preorders::scheduleLock()` sets, moves or clears the lock time of a release still open and dispatches
+  `ReleaseLockMoved`; `Preorders::reopen()` undoes a lock, by hand or by time, until the release comes out, and
+  dispatches `ReleaseReopened` (`Release::scheduleLock()`, `Release::reopen()`).
+- The reminders before the lock: `Preorders::remind()` dispatches `LockReminderDue` for the open pre-orders of a release
+  from `reminder_lead` before its lock time, two weeks by default, at most once per `reminder_interval`, a week by
+  default, counted from the placement; `Preorders::stopReminders()` unsubscribes a buyer (`Preorder::remindedAt()`,
+  `remindersStopped()`); `phil:preorders:remind`, with `--batch`.
+- The configuration `reminder_interval` and `reminder_lead`.
+
+### Changed
+
+- `PreorderStore` gains `remindablePreorders()`: a store of your own implements it.
+- The table `phil_preorders_preorders` gains the columns `reminded_at` and `reminders_stopped`: generate a migration
+  (`doctrine:migrations:diff`).
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

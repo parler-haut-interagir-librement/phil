@@ -6,11 +6,14 @@ lock, digital items delivered at once.**
 phil/preorders-bundle is a Symfony bundle.
 
 A release is announced with an estimated date. Orders wait for it with a deposit, through the deferred sales of
-phil/commerce-bundle, and stay editable until it locks; when it comes out, each buyer is told, then their balances are called in batches. Lines
-delivered on purchase, a PDF for instance, leave at once, the others once the order is billed.
+phil/commerce-bundle, and stay editable until it locks; when it comes out, each buyer is told, then their balances are
+called in batches. Lines delivered on purchase, a PDF for instance, leave at once, the others once the order is billed.
 
 - One release per order, so one deferred balance per order; 100 lines at most.
-- A lock at a set time or by hand: no new pre-order and no change after it, but withdrawal until billed.
+- A lock at a set time or by hand: no new pre-order and no change after it, but withdrawal until billed. The lock is a
+  soft close: its time may be moved and a locked release reopened, until it comes out.
+- Reminders before the lock, two weeks ahead and weekly by default, which each buyer may stop;
+  `phil:preorders:remind`.
 - A release notice to every buyer before any balance is called, a week ahead by default.
 - A price guarantee: the buyer never pays more than the lowest total announced for what they ordered, plus what they
   added at its price then, a ceiling the commerce core applies.
@@ -25,6 +28,7 @@ delivered on purchase, a PDF for instance, leave at once, the others once the or
 | `PhilPreordersBundle` and its configuration `phil_preorders` | Implemented and tested |
 | Releases, pre-orders, billing at release, `phil:preorders:release` | Implemented and tested |
 | Release notice before the balance, price guarantee | Implemented and tested |
+| Reminders before the lock, soft close moved or undone | Implemented and tested |
 | Doctrine DBAL and in-memory stores | Implemented and tested |
 
 ## Documentation

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3dac73a02b1b645691e3423c63b32fcd1f1f8cc332ae962274fe22229dbc53b5 -->
+<!-- phil-dev source-sha256=3550df949eaca464e20dcd6ef9f5d2120b05afeeae6682d6fde1a86c1fd935dd -->
 <!-- phil-dev source-sha256=0000 -->
 # Référence
 
@@ -7,7 +7,8 @@ Chaque type public du paquet, avec son rôle.
 | Type | Genre | Rôle |
 |---|---|---|
 | `Phil\CommerceStripeBundle\PhilCommerceStripeBundle` | `final class` | Le bundle : sa configuration `phil_commerce_stripe` et ses services. |
-| `Infrastructure\Payment\StripePaymentGateway` | `final readonly class`, `CapturingGateway` | La passerelle de phil/commerce-bundle : PaymentIntent ou Checkout Session, capture plus tard, remboursements, notifications. |
+| `Infrastructure\Payment\StripePaymentGateway` | `final readonly class`, `CapturingGateway`, `OffSessionGateway`, `DeclaresCapabilities` | La passerelle de phil/commerce-bundle : PaymentIntent ou Checkout Session, capture plus tard, prélèvement sans l'acheteur, remboursements, notifications, ses capacités. |
+| `Infrastructure\Payment\StripeSavedMethods` | `final readonly class` | Enregistre une carte pour les prélèvements hors session : `customer()`, `setUp()`, `saved()`. |
 | `Infrastructure\Payment\CheckoutPages` | `final readonly class` | Les pages d'un Checkout hébergé et le nom qu'il affiche. |
 | `Infrastructure\Terminal\StripeTerminal` | `final readonly class`, `PaymentTerminal` | L'adaptateur de phil/commerce-pos-bundle pour les lecteurs Stripe Terminal pilotés depuis le serveur. |
 | `Infrastructure\Stripe\StripeApi` | `final readonly class` | L'API REST de Stripe par phil/safe-http : `post()`, `get()`, `livemode()`, `apiVersion()`, `limits()`. |
@@ -30,4 +31,5 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Stripe\StripeApi` | `monolog.logger` (canal `payment`) |
 | `phil_commerce_stripe.http` | `kernel.reset` |
 | `Infrastructure\Payment\StripePaymentGateway` | `phil_commerce.payment_gateway` |
+| `Infrastructure\Payment\StripeSavedMethods` | aucune |
 | `Infrastructure\Terminal\StripeTerminal` | `phil_commerce_pos.payment_terminal` |

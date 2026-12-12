@@ -19,6 +19,7 @@ use Phil\Money\Money;
  * | `payment_intent.amount_capturable_updated` | authorized |
  * | `payment_intent.succeeded` | captured, for its `amount_received` |
  * | `payment_intent.canceled` | cancelled |
+ * | `payment_intent.payment_failed` | failed, for a charge without the buyer (`phil_off_session`); ignored otherwise |
  * | `checkout.session.completed` | captured when paid, processing while an asynchronous payment is on its way |
  * | `checkout.session.async_payment_succeeded` | captured |
  * | `checkout.session.async_payment_failed` | failed |
@@ -27,8 +28,9 @@ use Phil\Money\Money;
  * | `charge.dispute.created` | dispute opened |
  * | `charge.dispute.closed` | dispute won — or closed as a warning — or lost |
  *
- * A failed attempt of a PaymentIntent, `payment_intent.payment_failed`, is ignored: the buyer may try another card on
- * the same PaymentIntent, which then succeeds or is cancelled.
+ * A failed attempt of a PaymentIntent the buyer confirms is ignored: they may try another card on the same
+ * PaymentIntent, which then succeeds or is cancelled. A charge without the buyer has no one to try again: its failure
+ * fails the payment.
  */
 final readonly class StripeNotifications
 {
@@ -38,6 +40,9 @@ final readonly class StripeNotifications
         'payment_intent.succeeded',
         'payment_intent.canceled',
     ];
+
+    /** Read by a gateway that charges saved methods, the metadata of its PaymentIntents saying which are off session. */
+    public const string OFF_SESSION_FAILURE = 'payment_intent.payment_failed';
 
     public const array CHECKOUT = [
         'checkout.session.completed',
@@ -91,6 +96,7 @@ final readonly class StripeNotifications
     {
         return match (true) {
             \in_array($event->type, self::PAYMENT_INTENT, true) => self::paymentIntent($event),
+            self::OFF_SESSION_FAILURE === $event->type => self::offSessionFailure($event),
             \in_array($event->type, self::CHECKOUT, true) => self::checkout($event),
             \in_array($event->type, self::REFUND, true) => self::refund($event),
             \in_array($event->type, self::DISPUTE, true) => self::dispute($event),
@@ -114,6 +120,17 @@ final readonly class StripeNotifications
         $captured = PaymentEvent::Captured === $what ? StripeAmount::read($object->int('amount_received'), $object->string('currency')) : null;
 
         return new StripeReading($event->id, $event->type, $what, $object, $paymentIntent, $captured);
+    }
+
+    private static function offSessionFailure(StripeEvent $event): StripeReading
+    {
+        $paymentIntent = self::of($event->object, 'payment_intent', 'pi_');
+
+        if ('true' !== $event->object->object('metadata')->string('phil_off_session')) {
+            return StripeReading::ignored($event);
+        }
+
+        return new StripeReading($event->id, $event->type, PaymentEvent::Failed, $event->object, $paymentIntent);
     }
 
     private static function checkout(StripeEvent $event): StripeReading

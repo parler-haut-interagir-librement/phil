@@ -12,15 +12,18 @@ use Phil\Money\Money;
 use Phil\PreordersBundle\Application\Port\BillingOutcome;
 use Phil\PreordersBundle\Application\Preorders;
 use Phil\PreordersBundle\Domain\Delivery;
+use Phil\PreordersBundle\Domain\Event\LockReminderDue;
 use Phil\PreordersBundle\Domain\Event\PreorderBilled;
 use Phil\PreordersBundle\Domain\Event\PreorderCancelled;
 use Phil\PreordersBundle\Domain\Event\PreorderEvent;
 use Phil\PreordersBundle\Domain\Event\PreorderLapsed;
 use Phil\PreordersBundle\Domain\Event\PreorderPlaced;
 use Phil\PreordersBundle\Domain\Event\PreorderWithdrawn;
+use Phil\PreordersBundle\Domain\Event\ReleaseLockMoved;
 use Phil\PreordersBundle\Domain\Event\ReleaseNoticeDue;
 use Phil\PreordersBundle\Domain\Event\ReleaseOut;
 use Phil\PreordersBundle\Domain\Event\ReleasePostponed;
+use Phil\PreordersBundle\Domain\Event\ReleaseReopened;
 use Phil\PreordersBundle\Domain\Exception\InvalidPreorder;
 use Phil\PreordersBundle\Domain\Exception\PreorderRefused;
 use Phil\PreordersBundle\Domain\PreorderLine;
@@ -40,6 +43,9 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(ReleaseNoticeDue::class)]
 #[CoversClass(ReleaseOut::class)]
 #[CoversClass(ReleasePostponed::class)]
+#[CoversClass(LockReminderDue::class)]
+#[CoversClass(ReleaseLockMoved::class)]
+#[CoversClass(ReleaseReopened::class)]
 final class PreordersTest extends TestCase
 {
     private CopyingStore $store;
@@ -375,9 +381,14 @@ final class PreordersTest extends TestCase
         $preorders->announce('other', new DateTimeImmutable('2027-03-01 UTC'));
         $preorders->place(Orders::placed('3'), 'other', Deposit::none());
         $preorders->cancel('other');
+        $preorders->announce('soft', new DateTimeImmutable('2027-03-01 UTC'));
+        $preorders->scheduleLock('soft', new DateTimeImmutable('2027-02-01 UTC'));
+        $preorders->lock('soft');
+        $preorders->reopen('soft');
 
         self::assertSame([], $this->dispatcher->events);
         self::assertSame(PreorderState::Cancelled, $preorders->find('3')?->state());
+        self::assertSame(ReleaseState::Announced, $preorders->findRelease('soft')?->state());
     }
 
     public function testABatchHoldsAHundredByDefault(): void
@@ -544,5 +555,208 @@ final class PreordersTest extends TestCase
     private function cad(int $minorUnits): Money
     {
         return Money::of($minorUnits, Currency::of('CAD'));
+    }
+
+    public function testTheLockIsScheduledAndTheBuyersMayBeTold(): void
+    {
+        $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
+
+        $release = $this->preorders->scheduleLock('deck', new DateTimeImmutable('2027-02-01 UTC'));
+        self::assertEquals($release, $this->store->findRelease('deck'));
+        self::assertEquals(new DateTimeImmutable('2027-02-01 UTC'), $release->locksAt());
+
+        $this->preorders->scheduleLock('deck', null);
+        self::assertNull($this->store->findRelease('deck')?->locksAt());
+
+        self::assertEquals([
+            new ReleaseLockMoved('deck', null, new DateTimeImmutable('2027-02-01 UTC')),
+            new ReleaseLockMoved('deck', new DateTimeImmutable('2027-02-01 UTC'), null),
+        ], $this->dispatcher->events);
+    }
+
+    public function testALockedReleaseIsReopenedAndTakesPreordersAgain(): void
+    {
+        $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
+        $this->preorders->place(Orders::placed('1'), 'deck', Deposit::none());
+        $this->preorders->lock('deck');
+
+        $this->dispatcher->events = [];
+        $this->clock->modify('+1 day');
+
+        $release = $this->preorders->reopen('deck', new DateTimeImmutable('2027-02-01 UTC'));
+
+        self::assertEquals($release, $this->store->findRelease('deck'));
+        self::assertSame(ReleaseState::Announced, $release->state());
+        self::assertEquals([new ReleaseReopened('deck', new DateTimeImmutable('2026-12-02 10:00:00 UTC'), new DateTimeImmutable('2027-02-01 UTC'))], $this->dispatcher->events);
+
+        $this->preorders->change(Orders::placed('1', ['box' => 2]));
+        $this->preorders->place(Orders::placed('2'), 'deck', Deposit::none());
+        self::assertSame(PreorderState::Open, $this->preorders->find('2')?->state());
+    }
+
+    public function testAnOpenReleaseIsNotReopenedNorIsAnUnknownOne(): void
+    {
+        $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
+
+        try {
+            $this->preorders->reopen('deck');
+            self::fail('An open release was reopened.');
+        } catch (PreorderRefused $preorderRefused) {
+            self::assertEquals(PreorderRefused::notLocked('deck'), $preorderRefused);
+        }
+
+        self::assertSame([], $this->dispatcher->events);
+        $this->expectExceptionObject(PreorderRefused::unknownRelease('none'));
+        $this->preorders->reopen('none');
+    }
+
+    public function testTheLockOfALockedReleaseIsNotMoved(): void
+    {
+        $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'), new DateTimeImmutable('2026-12-01 10:00:00 UTC'));
+
+        try {
+            $this->preorders->scheduleLock('deck', new DateTimeImmutable('2027-02-01 UTC'));
+            self::fail('The lock of a locked release was moved.');
+        } catch (PreorderRefused $preorderRefused) {
+            self::assertEquals(PreorderRefused::locked('deck'), $preorderRefused);
+        }
+
+        self::assertSame([], $this->dispatcher->events);
+        self::assertEquals(new DateTimeImmutable('2026-12-01 10:00:00 UTC'), $this->store->findRelease('deck')?->locksAt());
+    }
+
+    public function testTheBuyersAreRemindedWeeklyFromTwoWeeksBeforeTheLock(): void
+    {
+        $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'), new DateTimeImmutable('2027-02-01 00:00:00 UTC'));
+        $this->preorders->place(Orders::placed('1'), 'deck', Deposit::none());
+        $this->preorders->place(Orders::placed('2'), 'deck', Deposit::none());
+        $this->preorders->place(Orders::placed('3'), 'deck', Deposit::none());
+        $this->preorders->stopReminders('3');
+
+        $this->dispatcher->events = [];
+
+        $this->clock->modify('2027-01-17 23:59:59.999999');
+        self::assertSame([], $this->preorders->remind('deck'));
+
+        $this->clock->modify('2027-01-18 00:00:00');
+        self::assertSame(['1'], $this->preorders->remind('deck', 1));
+        self::assertSame(['2'], $this->preorders->remind('deck', 1));
+        self::assertSame([], $this->preorders->remind('deck'));
+        self::assertEquals(new DateTimeImmutable('2027-01-18 00:00:00 UTC'), $this->preorders->find('1')?->remindedAt());
+
+        $this->clock->modify('2027-01-24 23:59:59.999999');
+        self::assertSame([], $this->preorders->remind('deck'));
+
+        $this->clock->modify('2027-01-25 00:00:00');
+        self::assertSame(['1', '2'], $this->preorders->remind('deck'));
+
+        $this->clock->modify('2027-02-01 00:00:00');
+        self::assertSame([], $this->preorders->remind('deck'));
+
+        self::assertEquals([
+            new LockReminderDue('1', 'deck', new DateTimeImmutable('2027-01-18 00:00:00 UTC')),
+            new LockReminderDue('2', 'deck', new DateTimeImmutable('2027-01-18 00:00:00 UTC')),
+            new LockReminderDue('1', 'deck', new DateTimeImmutable('2027-01-25 00:00:00 UTC')),
+            new LockReminderDue('2', 'deck', new DateTimeImmutable('2027-01-25 00:00:00 UTC')),
+        ], $this->dispatcher->events);
+        self::assertTrue($this->store->findPreorder('3')?->remindersStopped());
+        self::assertNull($this->store->findPreorder('3')->remindedAt());
+    }
+
+    public function testABuyerIsNotRemindedRightAfterPlacing(): void
+    {
+        $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'), new DateTimeImmutable('2026-12-10 UTC'));
+        $this->preorders->place(Orders::placed('1'), 'deck', Deposit::none());
+
+        self::assertSame([], $this->preorders->remind('deck'));
+
+        $this->clock->modify('+7 days');
+        self::assertSame(['1'], $this->preorders->remind('deck'));
+    }
+
+    public function testNoReminderWithoutALockTimeOnceLockedOrOutOfOpenPreorders(): void
+    {
+        $this->preorders->announce('open', new DateTimeImmutable('2027-03-01 UTC'));
+        $this->preorders->place(Orders::placed('1'), 'open', Deposit::none());
+        $this->preorders->announce('locked', new DateTimeImmutable('2027-03-01 UTC'), new DateTimeImmutable('2027-01-01 UTC'));
+        $this->preorders->place(Orders::placed('2'), 'locked', Deposit::none());
+        $this->preorders->announce('withdrawn', new DateTimeImmutable('2027-03-01 UTC'), new DateTimeImmutable('2027-01-01 UTC'));
+        $this->preorders->place(Orders::placed('3'), 'withdrawn', Deposit::none());
+        $this->preorders->withdraw('3');
+
+        $this->clock->modify('+20 days');
+        $this->preorders->lock('locked');
+
+        self::assertSame([], $this->preorders->remind('open'));
+        self::assertSame([], $this->preorders->remind('locked'));
+        self::assertSame([], $this->preorders->remind('withdrawn'));
+    }
+
+    public function testTheReminderIntervalAndLeadAreChosen(): void
+    {
+        $preorders = new Preorders($this->store, $this->billing, $this->clock, $this->dispatcher, reminderInterval: new DateInterval('P1D'), reminderLead: new DateInterval('PT0S'));
+        $preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'), new DateTimeImmutable('2026-12-05 10:00:00 UTC'));
+        $preorders->place(Orders::placed('1'), 'deck', Deposit::none());
+
+        $this->dispatcher->events = [];
+
+        $this->clock->modify('2026-12-05 09:59:59');
+        self::assertSame([], $preorders->remind('deck'));
+
+        $lead = new Preorders($this->store, $this->billing, $this->clock, reminderInterval: new DateInterval('P1D'), reminderLead: new DateInterval('PT1S'));
+        self::assertSame(['1'], $lead->remind('deck'));
+        self::assertSame([], $lead->remind('deck'));
+        self::assertSame([], $this->dispatcher->events);
+    }
+
+    /**
+     * @return iterable<string, array{DateInterval, DateInterval, string}>
+     */
+    public static function badReminders(): iterable
+    {
+        $back = new DateInterval('P1D');
+        $back->invert = 1;
+
+        yield 'no interval' => [new DateInterval('PT0S'), new DateInterval('P14D'), 'The interval between two reminders is positive.'];
+        yield 'a negative interval' => [$back, new DateInterval('P14D'), 'The interval between two reminders is positive.'];
+        yield 'a negative lead' => [new DateInterval('PT1S'), $back, 'The reminders cannot start after the lock.'];
+    }
+
+    #[DataProvider('badReminders')]
+    public function testTheRemindersRunDryAndStartBeforeTheLock(DateInterval $interval, DateInterval $lead, string $message): void
+    {
+        $this->expectExceptionObject(InvalidPreorder::because($message));
+        new Preorders($this->store, $this->billing, $this->clock, reminderInterval: $interval, reminderLead: $lead);
+    }
+
+    public function testRemindersComeInBatches(): void
+    {
+        $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'), new DateTimeImmutable('2027-02-01 UTC'));
+
+        for ($i = 1; $i <= 101; ++$i) {
+            $this->preorders->place(Orders::placed('d'.$i), 'deck', Deposit::none());
+        }
+
+        $this->clock->modify('2027-01-20');
+        self::assertCount(100, $this->preorders->remind('deck'));
+        self::assertCount(1, $this->preorders->remind('deck', 1_000));
+
+        $this->expectExceptionObject(InvalidPreorder::because('Pre-orders are handled 1 to 1000 at a time, not 0.'));
+        $this->preorders->remind('deck', 0);
+    }
+
+    public function testAnUnknownPreorderHasNoReminderToStop(): void
+    {
+        $this->expectExceptionObject(PreorderRefused::unknownPreorder('9'));
+        $this->preorders->stopReminders('9');
+    }
+
+    public function testStoppingTheRemindersIsKept(): void
+    {
+        $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
+        $this->preorders->place(Orders::placed('1'), 'deck', Deposit::none());
+
+        self::assertTrue($this->preorders->stopReminders('1')->remindersStopped());
+        self::assertTrue($this->store->findPreorder('1')?->remindersStopped());
     }
 }

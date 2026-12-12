@@ -12,6 +12,17 @@ The next version is 0.5.7-alpha.
 
 ### Added
 
+- Charging a saved payment method without the buyer (v2-038): `Payments::chargeOffSession(Order, SavedPaymentMethod,
+  DateTimeImmutable, ?Money)` creates a payment of the placed order, for what is left to pay or a part of it, and asks
+  the gateway of the saved method, through the new port `Application\Port\OffSessionGateway`, a `PaymentGateway` with
+  `chargeOffSession()`. Its state comes from the processor's notifications: a declined charge fails it and frees its
+  share. `SavedPaymentMethod` holds the method and the processor's references of the customer and of the payment
+  method; `PaymentRefused::offSessionNotSupported()` refuses a gateway without the port.
+- Declared capabilities: a gateway implementing the new port `Application\Port\DeclaresCapabilities` answers a
+  `GatewayCapabilities` of `GatewayCapability` cases (`Refund`, `PartialRefund`, `DelayedCapture`, `PartialCapture`,
+  `OffSessionCharge`), and `Payments` refuses what it does not declare before asking it, with
+  `PaymentRefused::notDeclared()`. A gateway that declares nothing is read by its ports, as before.
+  `Payments::capabilities(string $method)` gives what the gateway of a method does.
 - Payment and delivery methods per channel: `Channel::acceptPaymentsBy()` and `deliverBy()` name the methods a channel
   allows among the store's — `null`, the default, for every one, `[]` for none —, read back with `paymentMethods()`,
   `deliveryMethods()`, `acceptsPaymentBy()` and `deliversBy()`. The service `ChannelMethods`, registered with
