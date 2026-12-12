@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70fdc8644dfcae6665749f79978d16967a4d6986541071b8021597fb39a70f4f -->
+<!-- phil-dev source-sha256=7e68bbb58861415e2225abb257201158f2adffc7bf80ad0e6041d3bf0313cd2d -->
 # Conformité OpenID
 
 L'OpenID Foundation publie une suite de conformité qui joue un client contre un fournisseur et vérifie chaque
@@ -29,7 +29,7 @@ packages/identity-provider-bundle/tests/Conformance/run.sh down   # stops and re
 Docker, `git` et `curl` sont nécessaires, et le port 8443 de l'hôte doit être libre. `run.sh` :
 
 1. récupère depuis son dépôt les scripts qui pilotent la suite, à la version de ses images
-   (`PHIL_CONFORMANCE_SUITE_VERSION`, `release-v5.3.4` par défaut), dans `var/conformance/suite` ;
+   (`PHIL_CONFORMANCE_SUITE_VERSION`, `release-v5.3.5` par défaut), dans `var/conformance/suite` ;
 2. démarre `compose.yaml` : MongoDB, le serveur de la suite et nginx à partir de leurs images publiées, et le
    fournisseur — l'application de `App/ConformanceKernel.php`, servie par FrankenPHP avec un certificat à elle à
    `https://op.phil.test` —, le monodépôt monté en lecture seule ;
@@ -53,8 +53,10 @@ revus à la main avant une certification.
 
 ## Résultats
 
-Exécutés le 2026-11-15 avec la suite `release-v5.3.4`, PHP 8.5, Symfony 8.2, `web-token/jwt-library` 4.2, clés RS256.
-Aucun module n'a échoué.
+Exécutés le 2026-12-11 avec la suite `release-v5.3.5`, PHP 8.5.13, Symfony 8.2.1, `web-token/jwt-library` 4.3.1, clés
+RS256 et le bundle en 0.6.0-alpha. Aucun module n'a échoué ; chaque
+compte ci-dessous est celui de la première exécution, le 2026-11-15 avec `release-v5.3.4` et `web-token/jwt-library`
+4.2.
 
 ### Basic OP
 
@@ -129,6 +131,13 @@ refuse les objets de requête avec `request_not_supported`, ce que la suite acce
 | `oidcc-rp-initiated-logout-only-state` | À REVOIR | 51 | 0 | 0 |
 | `oidcc-rp-initiated-logout-query-added-to-post-logout-redirect-uri` | À REVOIR | 50 | 0 | 0 |
 | `oidcc-rp-initiated-logout-bad-id-token-hint` | À REVOIR | 53 | 0 | 0 |
+
+## Ce que les plans laissent de côté
+
+Les trois avertissements sont des écarts que le fournisseur garde exprès tant qu'une application n'en a pas besoin : une
+portée `profile` qui donne plus qu'un nom, un `acr` choisi parmi les `acr_values` et le paramètre `claims`. Aucun plan de
+la suite ne joue la revendication `act` (RFC 8693), l'introspection ni la révocation des jetons : les tests du bundle les
+couvrent.
 
 ## Certification
 

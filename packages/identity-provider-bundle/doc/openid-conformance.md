@@ -28,7 +28,7 @@ packages/identity-provider-bundle/tests/Conformance/run.sh down   # stops and re
 Docker, `git` and `curl` are needed, and port 8443 of the host must be free. `run.sh`:
 
 1. fetches the scripts that drive the suite from its repository, at the release of its images
-   (`PHIL_CONFORMANCE_SUITE_VERSION`, `release-v5.3.4` by default), into `var/conformance/suite`;
+   (`PHIL_CONFORMANCE_SUITE_VERSION`, `release-v5.3.5` by default), into `var/conformance/suite`;
 2. starts `compose.yaml`: MongoDB, the suite's server and nginx from their published images, and the provider — the
    application of `App/ConformanceKernel.php`, served by FrankenPHP with a certificate of its own at
    `https://op.phil.test` —, the monorepo mounted read-only;
@@ -48,8 +48,9 @@ the confirmation or the end of a sign-out. They are reviewed by hand before a ce
 
 ## Results
 
-Run on 2026-11-15 with the suite `release-v5.3.4`, PHP 8.5, Symfony 8.2, `web-token/jwt-library` 4.2, RS256 keys.
-No module failed.
+Run on 2026-12-11 with the suite `release-v5.3.5`, PHP 8.5.13, Symfony 8.2.1, `web-token/jwt-library` 4.3.1, RS256
+keys and the bundle at 0.6.0-alpha. No module failed; every count below is the one
+of the first run, on 2026-11-15 with `release-v5.3.4` and `web-token/jwt-library` 4.2.
 
 ### Basic OP
 
@@ -124,6 +125,12 @@ objects with `request_not_supported`, which the suite accepts (`oidcc-unsigned-r
 | `oidcc-rp-initiated-logout-only-state` | REVIEW | 51 | 0 | 0 |
 | `oidcc-rp-initiated-logout-query-added-to-post-logout-redirect-uri` | REVIEW | 50 | 0 | 0 |
 | `oidcc-rp-initiated-logout-bad-id-token-hint` | REVIEW | 53 | 0 | 0 |
+
+## What the plans leave out
+
+The three warnings are gaps the provider keeps on purpose until an application needs them: a `profile` scope with more
+than a name, an `acr` chosen from `acr_values`, and the `claims` parameter. No plan of the suite plays the `act` claim
+(RFC 8693), token introspection or revocation: the bundle's own tests cover them.
 
 ## Certification
 

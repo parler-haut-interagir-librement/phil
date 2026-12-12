@@ -10,7 +10,7 @@ services:
       - /data/db
 
   server:
-    image: registry.gitlab.com/openid/conformance-suite:${PHIL_CONFORMANCE_SUITE_VERSION:-release-v5.3.4}
+    image: registry.gitlab.com/openid/conformance-suite:${PHIL_CONFORMANCE_SUITE_VERSION:-release-v5.3.5}
     environment:
       BASE_URL: https://localhost.emobix.co.uk:8443
       BASE_MTLS_URL: https://localhost.emobix.co.uk:8444
@@ -25,7 +25,7 @@ services:
       - mongodb
 
   nginx:
-    image: registry.gitlab.com/openid/conformance-suite/nginx:${PHIL_CONFORMANCE_SUITE_VERSION:-release-v5.3.4}
+    image: registry.gitlab.com/openid/conformance-suite/nginx:${PHIL_CONFORMANCE_SUITE_VERSION:-release-v5.3.5}
     ports:
       - "127.0.0.1:8443:8443"
     networks:
