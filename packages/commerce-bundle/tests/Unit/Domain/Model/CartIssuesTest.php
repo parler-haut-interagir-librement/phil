@@ -30,11 +30,13 @@ final class CartIssuesTest extends TestCase
             CartIssue::priceChanged($this->dice(), $this->cad(1_000), $this->cad(1_200)),
             CartIssue::unavailable($this->dice()),
             CartIssue::paymentMethodWithdrawn('card'),
+            CartIssue::deliveryMethodWithdrawn('courier'),
         ];
 
-        self::assertSame(['kind' => 'price_changed', 'line' => 'product:dice', 'seen_price' => 1_000, 'new_price' => 1_200, 'payment_method' => null], $issues[0]->toArray());
-        self::assertSame(['kind' => 'unavailable', 'line' => 'product:dice', 'seen_price' => null, 'new_price' => null, 'payment_method' => null], $issues[1]->toArray());
-        self::assertSame(['kind' => 'payment_method_withdrawn', 'line' => null, 'seen_price' => null, 'new_price' => null, 'payment_method' => 'card'], $issues[2]->toArray());
+        self::assertSame(['kind' => 'price_changed', 'line' => 'product:dice', 'seen_price' => 1_000, 'new_price' => 1_200, 'payment_method' => null, 'delivery_method' => null], $issues[0]->toArray());
+        self::assertSame(['kind' => 'unavailable', 'line' => 'product:dice', 'seen_price' => null, 'new_price' => null, 'payment_method' => null, 'delivery_method' => null], $issues[1]->toArray());
+        self::assertSame(['kind' => 'payment_method_withdrawn', 'line' => null, 'seen_price' => null, 'new_price' => null, 'payment_method' => 'card', 'delivery_method' => null], $issues[2]->toArray());
+        self::assertSame(['kind' => 'delivery_method_withdrawn', 'line' => null, 'seen_price' => null, 'new_price' => null, 'payment_method' => null, 'delivery_method' => 'courier'], $issues[3]->toArray());
 
         foreach ($issues as $issue) {
             self::assertEquals($issue, CartIssue::fromArray($issue->toArray(), Currency::of('CAD')));

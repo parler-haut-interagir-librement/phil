@@ -26,6 +26,9 @@ $order = $channels->newOrder($channel, $orderNumber);   // in its currency, thro
 | `taxZone()`, `startOrdersIn()` | The tax zone its orders start in — a store's own —, or none until the buyer's is known |
 | `hostnames()`, `answerOn()`, `stopAnsweringOn()`, `answersOn()` | Its domains, lowercase; a point of sale has none |
 | `close()`, `reopen()` | A closed channel answers no request and opens no order; its orders stay |
+| `paymentMethods()`, `acceptPaymentsBy()`, `acceptsPaymentBy()` | The payment methods it accepts among the store's; `null`, the default, for every one ([below](#payment-and-delivery-methods)) |
+| `deliveryMethods()`, `deliverBy()`, `deliversBy()` | The delivery methods it offers among the store's; `null`, the default, for every one |
+| `documentIssuer()`, `issueDocumentsAs()` | Who its receipts are issued by; `null`, the default, for the store's issuer ([below](#documents)) |
 
 | Method of `Channels` | Effect |
 |---|---|
@@ -63,7 +66,50 @@ selections when a line is added and when `changeAudience()` moves the order to a
 anything listed. The catalogue implements the port for its products; a sellable no implementation restricts is offered
 in full everywhere.
 
+## Payment and delivery methods
+
+A channel narrows the store's methods: a convention stand takes cash and the card terminal, and ships nothing.
+
+```php
+$booth->acceptPaymentsBy(['cash', 'terminal']);
+$booth->deliverBy(['pickup']);   // [] for none; null gives every method of the store back
+```
+
+A method is named as its gateway, `phil_commerce.offline_payments` or the logistics module names it: 1 to 64 visible
+ASCII characters, each kept once in the order given. A channel never adds a method the store lacks: a payment method
+is accepted only when the store accepts it too.
+
+`ChannelMethods` answers for an order's channel — `acceptsPayment(channel, method)`, `offersDelivery(channel,
+method)` —; an order without a channel, or of a channel no longer stored, is held to the store's methods alone. With
+DoctrineBundle, the container hands it to the services that heed it:
+
+| Service | What the channel's methods change |
+|---|---|
+| `OrderModifier::chooseDeliveryMethod()` | Refuses a method the channel does not offer with `MethodNotOffered`, before anything changes |
+| `OrderModifier::review()` | Keeps a `PaymentMethodWithdrawn` issue on a payment method the channel no longer accepts, and a `DeliveryMethodWithdrawn` issue on a delivery method it no longer offers ([orders.md](orders.md#cart-issues)) |
+| `Payments::start()`, `declareOffline()` | Refuse a method the channel does not accept with `PaymentRefused`, before a payment is created |
+
+The logistics module still lists the delivery methods serving the order's zone and currency; a page offers the buyer
+those `Channel::deliversBy()` keeps.
+
+## Documents
+
+A channel may issue its receipts under its own name, address, contact lines, registration numbers and logo, in place
+of the store's `phil_commerce.receipts.issuer` ([receipts.md](receipts.md#a-channels-own-issuer)):
+
+```php
+use Phil\CommerceBundle\Domain\ValueObject\Issuer;
+
+$booth->issueDocumentsAs(Issuer::of('Le Kiosque', ['Stand 12, Centre des congrès'], ['GST' => '123456789 RT0001'], ['418 555-0199', 'kiosque.example.ca'], 'kiosque'));
+$booth->issueDocumentsAs(null); // the store's issuer again
+```
+
+Its receipts copy that issuer when issued; a change afterwards reaches only the receipts that follow.
+
 ## Storage
 
 With DoctrineBundle, a channel is one row of `phil_commerce_channel`: `code` (primary key), `name`, `currency`,
-`locale`, `theme`, `tax_zone`, `hostnames` (JSON), `active`.
+`locale`, `theme`, `tax_zone`, `hostnames` (JSON), `active`, `unpaid_expiry_hours`, `expired_retention_days`, and
+three nullable JSON columns: `payment_methods`, `delivery_methods` and `document_issuer`. A table created before
+0.5.7-alpha gains the last three, null for the existing rows — every method, the store's issuer —;
+`doctrine:migrations:diff` writes the migration.

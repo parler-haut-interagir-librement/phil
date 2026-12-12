@@ -12,7 +12,7 @@ use Phil\Money\Money;
 
 /**
  * A problem found on a cart, kept on it until resolved: a line whose price changed, from the price the buyer saw to
- * the new one; a line no longer sold; a payment method no longer accepted.
+ * the new one; a line no longer sold; a payment method no longer accepted; a delivery method no longer offered.
  */
 final readonly class CartIssue
 {
@@ -22,6 +22,7 @@ final readonly class CartIssue
         public ?Money $seenPrice = null,
         public ?Money $newPrice = null,
         public ?string $paymentMethod = null,
+        public ?string $deliveryMethod = null,
     ) {
     }
 
@@ -52,8 +53,14 @@ final readonly class CartIssue
         return new self(CartIssueKind::PaymentMethodWithdrawn, paymentMethod: $method);
     }
 
+    public static function deliveryMethodWithdrawn(string $method): self
+    {
+        return new self(CartIssueKind::DeliveryMethodWithdrawn, deliveryMethod: $method);
+    }
+
     /**
-     * @param array{kind: string, line: string|null, seen_price: int|null, new_price: int|null, payment_method: string|null} $stored
+     * @param array{kind: string, line: string|null, seen_price: int|null, new_price: int|null, payment_method: string|null, delivery_method?: string|null} $stored
+     *                                                                                                                                                              an issue stored before 0.5.7 has no `delivery_method`
      */
     public static function fromArray(array $stored, Currency $currency): self
     {
@@ -67,11 +74,12 @@ final readonly class CartIssue
             ),
             CartIssueKind::Unavailable => self::unavailable($line ?? throw InvalidValue::because('A stored unavailable line names its line.')),
             CartIssueKind::PaymentMethodWithdrawn => self::paymentMethodWithdrawn($stored['payment_method'] ?? throw InvalidValue::because('A stored withdrawn payment method names it.')),
+            CartIssueKind::DeliveryMethodWithdrawn => self::deliveryMethodWithdrawn($stored['delivery_method'] ?? throw InvalidValue::because('A stored withdrawn delivery method names it.')),
         };
     }
 
     /**
-     * @return array{kind: string, line: string|null, seen_price: int|null, new_price: int|null, payment_method: string|null}
+     * @return array{kind: string, line: string|null, seen_price: int|null, new_price: int|null, payment_method: string|null, delivery_method: string|null}
      */
     public function toArray(): array
     {
@@ -81,6 +89,7 @@ final readonly class CartIssue
             'seen_price' => $this->seenPrice?->minorUnits,
             'new_price' => $this->newPrice?->minorUnits,
             'payment_method' => $this->paymentMethod,
+            'delivery_method' => $this->deliveryMethod,
         ];
     }
 }

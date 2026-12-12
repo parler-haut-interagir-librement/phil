@@ -45,6 +45,11 @@ final class PaymentRefused extends DomainException implements DomainError
         return new self(\sprintf('The gateway of the method "%s" captures its payments itself: none is captured later.', $method));
     }
 
+    public static function notAcceptedThere(string $method, ?string $channel): self
+    {
+        return new self(\sprintf('The payment method "%s" is not accepted through %s.', $method, $channel ?? 'an order without a channel'));
+    }
+
     public static function offSessionNotSupported(string $method): self
     {
         return new self(\sprintf('The gateway of the method "%s" charges no saved payment method without the buyer.', $method));

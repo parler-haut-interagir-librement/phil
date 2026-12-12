@@ -22,6 +22,9 @@ phil_commerce:
 | `receipts.issuer.name` | string | — | Required when receipts are enabled |
 | `receipts.issuer.address` | list of strings | `[]` | The lines of the issuer's address |
 | `receipts.issuer.tax_numbers` | map: rate code → registration number | `{}` | Shown on each receipt |
+| `receipts.issuer.contact` | list of strings | `[]` | The lines that reach the issuer — a telephone, an email, a website —, printed under its address |
+| `receipts.issuer.logo` | string or `null` | `null` | The name of its logo among `receipts.logos`, printed at the top ([receipts.md](receipts.md#the-pdf-invoice)) |
+| `receipts.logos` | map: name → path of a JPEG or PNG file | `{}` | The logos an issuer names, the store's or a channel's, read by `ConfiguredDocumentLogos` |
 | `receipts.receipt_prefix`, `receipts.credit_note_prefix` | string | `R-`, `CN-` | The prefix of each series; the two differ, and each with `number_digits` holds in 32 characters |
 | `receipts.number_digits` | int, 1 to 18 | `8` | The sequence is padded with zeros to this many digits |
 | `document_types` | map: code → `{prefix, digits, visibility}` | `{}` | The application's document types in the register; `digits` 8 by default, `visibility` `hidden` by default, or `listed`, `unlisted` ([documents.md](documents.md#visibility)) |
@@ -61,6 +64,8 @@ phil_commerce:
 | `Phil\CommerceBundle\Application\ConfiguredTaxRates` | The rates of `tax_rates`; aliased as `TaxRateResolver` |
 | `Phil\CommerceBundle\Application\TaxOrderProcessor` | Taxes each line; tagged `phil_commerce.order_processor` with no position, the other processors naming it in their `before` or `after` |
 | `Phil\CommerceBundle\Application\Channels` (public) | With DoctrineBundle only: the channel of a request, the orders a channel opens |
+| `Phil\CommerceBundle\Application\ChannelMethods` (public) | With DoctrineBundle only: the payment and delivery methods each channel allows, for `OrderModifier` and `Payments` ([channels.md](channels.md#payment-and-delivery-methods)) |
+| `Phil\CommerceBundle\Infrastructure\Pdf\ConfiguredDocumentLogos`, aliased as `DocumentLogos` | The logos of `receipts.logos`, for `ReceiptPdf` |
 | `Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineChannelRepository`, aliased (public) as `ChannelRepository` | With DoctrineBundle only: stores channels |
 | `Phil\CommerceBundle\Application\Payments` (public) | With DoctrineBundle only: payments through the gateways tagged `phil_commerce.payment_gateway` |
 | `Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineOrderRepository`, aliased (public) as `OrderRepository` | With DoctrineBundle only: stores orders through the default entity manager |

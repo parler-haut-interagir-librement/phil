@@ -1,10 +1,10 @@
 # Extension points
 
-Seventeen ports. Modules and the application plug into the ten that autoconfiguration tags, which `OrderModifier`,
-`Payments`, `LineOptions`, `OptionDraws`, `DeferredSales` and `DocumentRegister` read; the other seven are aliases,
+Eighteen ports. Modules and the application plug into the ten that autoconfiguration tags, which `OrderModifier`,
+`Payments`, `LineOptions`, `OptionDraws`, `DeferredSales` and `DocumentRegister` read; the other eight are aliases,
 which the application points to its own adapters or leaves on the bundle's (see [installation.md](installation.md)).
-`StockCommitments`, `SellableStock`, `DocumentTypes`, `DocumentSeries`, `PaymentLock`, `TransitionForcing` and
-`OrderShipments` live in `Phil\CommerceBundle\Application\Contract`, the others in
+`StockCommitments`, `SellableStock`, `DocumentTypes`, `DocumentSeries`, `PaymentLock`, `TransitionForcing`,
+`OrderShipments` and `DocumentLogos` live in `Phil\CommerceBundle\Application\Contract`, the others in
 `Phil\CommerceBundle\Application\Port`. The storage contracts of the domain, the events and what a returns module
 builds on follow them.
 
@@ -30,6 +30,7 @@ builds on follow them.
 | `PaymentLock` | — (alias; `DoctrinePaymentLock` with DoctrineBundle) | `Refunds::grant()` | Holds a payment for one refund at a time |
 | `TransitionForcing` | — (alias; `DenyForcing` by default) | `OrderLifecycle::force()` | Who may force an order outside its transitions |
 | `OrderShipments` | — (alias; `UnknownShipments` by default) | the modules, a returns module first | When an order, or one of its lines, left the store |
+| `DocumentLogos` | — (alias; `ConfiguredDocumentLogos` by default) | `ReceiptPdf` | The bytes of a logo an issuer names |
 
 ## `SellableResolver`
 
@@ -483,6 +484,17 @@ final readonly class ParcelShipments implements OrderShipments
 services:
     Phil\CommerceBundle\Application\Contract\OrderShipments: '@App\Logistics\ParcelShipments'
 ```
+
+## `DocumentLogos`
+
+| Method | Contract |
+|---|---|
+| `logo(string $name): ?string` | The bytes of the JPEG or PNG file of the logo an issuer names; `null` for a name it does not know |
+
+Invariants: a name it does not know prints the receipt without a logo; a logo it knows but cannot read throws, so
+that a receipt never loses its logo unnoticed. `ConfiguredDocumentLogos` reads the files of
+`phil_commerce.receipts.logos`; an application keeping a channel's logo with its settings aliases its own
+([receipts.md](receipts.md#the-pdf-invoice)).
 
 ## Storage contracts of the new records
 

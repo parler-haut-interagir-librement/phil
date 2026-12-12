@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
+use Phil\CommerceBundle\Domain\ValueObject\Issuer;
 use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\Money\Currency;
 
@@ -16,6 +17,10 @@ use Phil\Money\Currency;
  * A channel also says how long a placed order may wait for its payment before it expires — 24 hours by default —,
  * and how long an expired order is kept before it is deleted — 30 days by default —, so that a store keeps no more
  * than it needs of orders nobody paid; `null` turns either off.
+ *
+ * A channel may accept only some of the store's payment methods and offer only some of its delivery methods — a
+ * convention stand takes cash and no shipping —; `null` leaves every method of the store. Its receipts may be issued
+ * under its own name, address, contact lines and logo, in place of the store's.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_channel')]
@@ -43,6 +48,18 @@ final class Channel
 
     #[ORM\Column(name: 'expired_retention_days', type: 'integer', nullable: true, options: ['default' => self::EXPIRED_RETENTION_DAYS])]
     private ?int $expiredRetentionDays = self::EXPIRED_RETENTION_DAYS;
+
+    /** @var list<string>|null */
+    #[ORM\Column(name: 'payment_methods', type: 'json', nullable: true)]
+    private ?array $paymentMethods = null;
+
+    /** @var list<string>|null */
+    #[ORM\Column(name: 'delivery_methods', type: 'json', nullable: true)]
+    private ?array $deliveryMethods = null;
+
+    /** @var array{name: string, address: list<string>, tax_numbers: array<string, string>, contact: list<string>, logo: string|null}|null */
+    #[ORM\Column(name: 'document_issuer', type: 'json', nullable: true)]
+    private ?array $documentIssuer = null;
 
     private function __construct(
         #[ORM\Id]
@@ -181,6 +198,63 @@ final class Channel
     }
 
     /**
+     * @return list<string>|null the payment methods it accepts, among the store's; `null` for every one
+     */
+    public function paymentMethods(): ?array
+    {
+        return $this->paymentMethods;
+    }
+
+    /**
+     * @param list<string>|null $methods the methods as a gateway or `phil_commerce.offline_payments` names them;
+     *                                   `null` for every method of the store, `[]` for none
+     */
+    public function acceptPaymentsBy(?array $methods): void
+    {
+        $this->paymentMethods = $this->checkedMethods($methods, 'payment');
+    }
+
+    public function acceptsPaymentBy(string $method): bool
+    {
+        return null === $this->paymentMethods || \in_array($method, $this->paymentMethods, true);
+    }
+
+    /**
+     * @return list<string>|null the delivery methods it offers, among the store's; `null` for every one
+     */
+    public function deliveryMethods(): ?array
+    {
+        return $this->deliveryMethods;
+    }
+
+    /**
+     * @param list<string>|null $methods the methods as the logistics module names them; `null` for every method of the
+     *                                   store, `[]` for none
+     */
+    public function deliverBy(?array $methods): void
+    {
+        $this->deliveryMethods = $this->checkedMethods($methods, 'delivery');
+    }
+
+    public function deliversBy(string $method): bool
+    {
+        return null === $this->deliveryMethods || \in_array($method, $this->deliveryMethods, true);
+    }
+
+    /**
+     * Who its receipts are issued by; `null` for the store's issuer, `phil_commerce.receipts.issuer`.
+     */
+    public function documentIssuer(): ?Issuer
+    {
+        return null === $this->documentIssuer ? null : Issuer::fromArray($this->documentIssuer);
+    }
+
+    public function issueDocumentsAs(?Issuer $issuer): void
+    {
+        $this->documentIssuer = $issuer?->toArray();
+    }
+
+    /**
      * Sells no more, its orders kept.
      */
     public function close(): void
@@ -209,6 +283,26 @@ final class Channel
         }
 
         return $locale;
+    }
+
+    /**
+     * @param list<string>|null $methods
+     *
+     * @return list<string>|null
+     */
+    private function checkedMethods(?array $methods, string $kind): ?array
+    {
+        if (null === $methods) {
+            return null;
+        }
+
+        foreach ($methods as $method) {
+            if (1 !== preg_match('/^[\x21-\x7E]{1,64}$/D', $method)) {
+                throw InvalidValue::because(\sprintf('"%s" is not a %s method: 1 to 64 visible ASCII characters.', $method, $kind));
+            }
+        }
+
+        return array_values(array_unique($methods));
     }
 
     private static function checkedOptional(?string $value, string $what): ?string

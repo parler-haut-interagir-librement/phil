@@ -43,7 +43,7 @@ final class ReceiptsTest extends TestCase
 
         self::assertSame('receipt-1', $receipt->number);
         self::assertSame($at, $receipt->issuedAt);
-        self::assertSame(['name' => 'Le Magasin', 'address' => ['Québec'], 'tax_numbers' => ['GST' => '123']], $receipt->issuer->toArray());
+        self::assertSame(['name' => 'Le Magasin', 'address' => ['Québec'], 'tax_numbers' => ['GST' => '123'], 'contact' => [], 'logo' => null], $receipt->issuer->toArray());
         self::assertSame([$receipt], $this->repository->receipts);
         self::assertSame('receipt-2', $this->receipts->issue($this->order('2'), $at)->number);
     }

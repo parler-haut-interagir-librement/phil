@@ -42,6 +42,7 @@ refuses on its own.
 | `Order`, `OrderLine`, `Adjustment`, `SellableReference`, `Sellable`, `PricingContext` | Implemented and tested |
 | Order states — cart, quoted, placed, cancelled —, quotes, amending a placed order, and storage on Doctrine | Implemented and tested |
 | Channels: sites and points of sale, their domains, currency, locale, theme and selection | Implemented and tested |
+| Payment and delivery methods per channel, and receipts issued under a channel's own name, contact lines and logo | Implemented and tested ([channels](doc/channels.md#payment-and-delivery-methods)) |
 | Payments: split payments, gateways per processor, verified notifications applied once, abandoned payments, refunds, disputes, webhook endpoint | Implemented and tested |
 | Deferred sales — preorders, installments, layaways — as one policy: deposit, balance trigger, stock commitment, domain events and the `StockCommitments` port | Implemented and tested |
 | `OrderModifier` over `SellableResolver`, `UnitPriceResolver`, `OrderProcessor`, `SellableAvailability` | Implemented and tested |
@@ -69,7 +70,8 @@ refuses on its own.
   decision the application makes.
 - [Modules](doc/modules.md): the module packages, how they plug in, the design reference and the choices recorded
   for what is not started.
-- [Channels](doc/channels.md): sites and points of sale, the channel of a request, a channel's selection.
+- [Channels](doc/channels.md): sites and points of sale, the channel of a request, a channel's selection, its payment
+  and delivery methods, its own issuer.
 - [Orders](doc/orders.md): orders, lines, adjustments, states, storage and `OrderModifier`.
 - [Options](doc/options.md): the options a catalogue declares, the configuration of a line, what the options add,
   the draws after payment, storage and receipts.
@@ -78,7 +80,8 @@ refuses on its own.
   and what an order received.
 - [Deferred sales](doc/deferred-sales.md): preorders, installments and layaways as one policy, its states, the
   balances due, the events and the stock port.
-- [Receipts](doc/receipts.md): the issuer, issuing inside a transaction, credit notes, numbering and storage.
+- [Receipts](doc/receipts.md): the issuer, a channel's own issuer, issuing inside a transaction, credit notes, the logo,
+  numbering and storage.
 - [Life cycle](doc/lifecycle.md): the order workflow, its journal, forced moves and statuses.
 - [Gifts and wish lists](doc/gifts.md): gift options, the wrapping, wish lists shared by a link.
 - [Manual discounts](doc/discounts.md): discounts granted by hand, on a line or the order.

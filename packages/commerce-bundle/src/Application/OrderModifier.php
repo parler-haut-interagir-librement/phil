@@ -11,6 +11,7 @@ use Phil\CommerceBundle\Application\Port\SellableAvailability;
 use Phil\CommerceBundle\Application\Port\SellableResolver;
 use Phil\CommerceBundle\Application\Port\UnitPriceResolver;
 use Phil\CommerceBundle\Domain\Exception\InvalidConfiguration;
+use Phil\CommerceBundle\Domain\Exception\MethodNotOffered;
 use Phil\CommerceBundle\Domain\Exception\NotSoldThere;
 use Phil\CommerceBundle\Domain\Exception\OrderLocked;
 use Phil\CommerceBundle\Domain\Exception\UnknownSellable;
@@ -49,6 +50,7 @@ final readonly class OrderModifier
      * @param OrderLifecycle|null            $lifecycle      the workflow that places a cart; without it, the order places itself
      * @param PaymentMethods|null            $paymentMethods the methods accepted now; without it, the method chosen is not reviewed
      * @param iterable<SellableStock>        $stocks         the stocks a review asks: a line is no longer sold unless every one covers it
+     * @param ChannelMethods|null            $channelMethods the methods each channel allows; without it, every channel allows the store's
      */
     public function __construct(
         private iterable $sellables,
@@ -60,6 +62,7 @@ final readonly class OrderModifier
         private ?OrderLifecycle $lifecycle = null,
         private ?PaymentMethods $paymentMethods = null,
         private iterable $stocks = [],
+        private ?ChannelMethods $channelMethods = null,
     ) {
     }
 
@@ -152,8 +155,15 @@ final readonly class OrderModifier
         $this->recalculate($order);
     }
 
+    /**
+     * @throws MethodNotOffered when the order's channel does not offer the method
+     */
     public function chooseDeliveryMethod(Order $order, ?string $method): void
     {
+        if (null !== $method && !$this->offersDelivery($order, $method)) {
+            throw MethodNotOffered::delivery($method, $order->channel());
+        }
+
         $order->chooseDeliveryMethod($method);
         $this->recalculate($order);
     }
@@ -230,8 +240,8 @@ final readonly class OrderModifier
      * Reviews the cart against what is sold now, for its channel and customer group, then recomputes it. A line no
      * longer sold — no resolver sells it, its channel does not, or the stock no longer covers it — keeps an issue until
      * it is removed or sold again. A line whose unit price changed takes the new price and keeps an issue, with the
-     * price the buyer saw, until the buyer acknowledges it. A payment method no longer accepted keeps an issue until
-     * another is chosen.
+     * price the buyer saw, until the buyer acknowledges it. A payment method no longer accepted — by the store or by the
+     * cart's channel — and a delivery method its channel no longer offers each keep an issue until another is chosen.
      *
      * @return list<CartIssue> the issues left on the cart
      */
@@ -257,19 +267,41 @@ final readonly class OrderModifier
             }
         }
 
-        $method = $order->paymentMethod();
-
-        if (null !== $method && $this->paymentMethods instanceof PaymentMethods) {
-            if ($this->paymentMethods->accepts($method)) {
-                $order->resolve(CartIssueKind::PaymentMethodWithdrawn);
-            } else {
-                $order->raise(CartIssue::paymentMethodWithdrawn($method));
-            }
-        }
+        $this->reviewMethods($order);
 
         $this->recalculate($order);
 
         return $order->issues();
+    }
+
+    private function reviewMethods(Order $order): void
+    {
+        $payment = $order->paymentMethod();
+
+        if (null !== $payment && ($this->paymentMethods instanceof PaymentMethods || $this->channelMethods instanceof ChannelMethods)) {
+            if (($this->paymentMethods?->accepts($payment) ?? true) && ($this->channelMethods?->acceptsPayment($order->channel(), $payment) ?? true)) {
+                $order->resolve(CartIssueKind::PaymentMethodWithdrawn);
+            } else {
+                $order->raise(CartIssue::paymentMethodWithdrawn($payment));
+            }
+        }
+
+        $delivery = $order->deliveryMethod();
+
+        if (null === $delivery) {
+            return;
+        }
+
+        if ($this->offersDelivery($order, $delivery)) {
+            $order->resolve(CartIssueKind::DeliveryMethodWithdrawn);
+        } else {
+            $order->raise(CartIssue::deliveryMethodWithdrawn($delivery));
+        }
+    }
+
+    private function offersDelivery(Order $order, string $method): bool
+    {
+        return $this->channelMethods?->offersDelivery($order->channel(), $method) ?? true;
     }
 
     /**

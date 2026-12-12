@@ -6,8 +6,10 @@ namespace Phil\CommerceBundle;
 
 use InvalidArgumentException;
 use Override;
+use Phil\CommerceBundle\Application\ChannelMethods;
 use Phil\CommerceBundle\Application\Channels;
 use Phil\CommerceBundle\Application\ConfiguredTaxRates;
+use Phil\CommerceBundle\Application\Contract\DocumentLogos;
 use Phil\CommerceBundle\Application\Contract\DocumentSeries;
 use Phil\CommerceBundle\Application\Contract\DocumentTypes;
 use Phil\CommerceBundle\Application\Contract\OrderShipments;
@@ -70,6 +72,7 @@ use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineWishListRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\Type\AdjustmentsType;
 use Phil\CommerceBundle\Infrastructure\Doctrine\Type\OrderLinesType;
 use Phil\CommerceBundle\Infrastructure\Http\PaymentWebhookController;
+use Phil\CommerceBundle\Infrastructure\Pdf\ConfiguredDocumentLogos;
 use Phil\CommerceBundle\Infrastructure\Pdf\ReceiptPdf;
 use Phil\CommerceBundle\Infrastructure\Workflow\OrderWorkflowPass;
 use Phil\Money\Currency;
@@ -170,7 +173,21 @@ final class PhilCommerceBundle extends AbstractBundle
                                     ->normalizeKeys(false)
                                     ->scalarPrototype()->cannotBeEmpty()->end()
                                 ->end()
+                                ->arrayNode('contact')
+                                    ->info('The lines that reach the issuer, printed under its address: a telephone, an email, a website.')
+                                    ->scalarPrototype()->cannotBeEmpty()->end()
+                                ->end()
+                                ->scalarNode('logo')
+                                    ->info('The name of its logo among phil_commerce.receipts.logos, printed at the top.')
+                                    ->defaultNull()
+                                ->end()
                             ->end()
+                        ->end()
+                        ->arrayNode('logos')
+                            ->info('The logos an issuer names — the store\'s or a channel\'s —, each the path of a JPEG or PNG file: {main: "%kernel.project_dir%/assets/logo.png"}.')
+                            ->useAttributeAsKey('name')
+                            ->normalizeKeys(false)
+                            ->scalarPrototype()->cannotBeEmpty()->end()
                         ->end()
                         ->scalarNode('receipt_prefix')
                             ->info("Printed before the number of each receipt; differs from the credit notes' prefix.")
@@ -326,7 +343,7 @@ final class PhilCommerceBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{tax_rates: array<string, array<string, array<string, string>>>, receipts: array{enabled: bool, issuer?: array{name: string, address: list<string>, tax_numbers: array<string, string>}, receipt_prefix: string, credit_note_prefix: string, number_digits: int}, document_types: array<string, array{prefix: string, digits: int, visibility: string}>, order_statuses: array<string, string>, gift_wrapping: array{enabled: bool, recycled_option: bool, label: string, prices: array<string, string>, recycled_prices: array<string, string>}, offline_payments: list<string>, payment_links: array{default_hours: int, max_hours: int}, order_expiry: array{unpaid_hours: int|null, delete_after_days: int|null}, refunds: array{single_step: bool}, workflow_announce: bool} $config */
+        /** @var array{tax_rates: array<string, array<string, array<string, string>>>, receipts: array{enabled: bool, issuer?: array{name: string, address: list<string>, tax_numbers: array<string, string>, contact: list<string>, logo: string|null}, logos: array<string, string>, receipt_prefix: string, credit_note_prefix: string, number_digits: int}, document_types: array<string, array{prefix: string, digits: int, visibility: string}>, order_statuses: array<string, string>, gift_wrapping: array{enabled: bool, recycled_option: bool, label: string, prices: array<string, string>, recycled_prices: array<string, string>}, offline_payments: list<string>, payment_links: array{default_hours: int, max_hours: int}, order_expiry: array{unpaid_hours: int|null, delete_after_days: int|null}, refunds: array{single_step: bool}, workflow_announce: bool} $config */
         $builder->registerForAutoconfiguration(SellableResolver::class)->addTag(self::SELLABLE_RESOLVER_TAG);
         $builder->registerForAutoconfiguration(UnitPriceResolver::class)->addTag(self::UNIT_PRICE_RESOLVER_TAG);
         $builder->registerForAutoconfiguration(OrderProcessor::class)->addTag(self::ORDER_PROCESSOR_TAG);
@@ -374,7 +391,9 @@ final class PhilCommerceBundle extends AbstractBundle
             ->tag(self::ORDER_PROCESSOR_TAG)
             ->public();
         $services->set(OptionDraws::class)->args([tagged_iterator(self::OPTION_DRAWER_TAG)])->public();
-        $services->set(ReceiptPdf::class)->public();
+        $services->set(ConfiguredDocumentLogos::class)->args([$config['receipts']['logos']]);
+        $services->alias(DocumentLogos::class, ConfiguredDocumentLogos::class);
+        $services->set(ReceiptPdf::class)->arg('$logos', service(DocumentLogos::class))->public();
 
         $services->set(OrderMarkingStore::class);
         $services->set(OrderWorkflow::SERVICE, StateMachine::class)
@@ -410,6 +429,7 @@ final class PhilCommerceBundle extends AbstractBundle
                 service(OrderLifecycle::class),
                 service(PaymentMethods::class),
                 tagged_iterator(self::SELLABLE_STOCK_TAG),
+                service(ChannelMethods::class)->nullOnInvalid(),
             ])
             ->public();
         $services->set(CoreDocumentTypes::class)
@@ -426,6 +446,7 @@ final class PhilCommerceBundle extends AbstractBundle
         }
 
         $services->set(Channels::class)->autowire()->public();
+        $services->set(ChannelMethods::class)->autowire()->public();
         $services->set(Quotes::class)->autowire()->public();
         $services->set(OrderAmendments::class)->autowire()->public();
         $services->set(Payments::class)

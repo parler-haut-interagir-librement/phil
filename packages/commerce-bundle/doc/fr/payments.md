@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6b334d91d15f74c3dbde71f701ed76ae55672a57e82d8e9538b73518aa724cc -->
+<!-- phil-dev source-sha256=f2cf914189faf84ad227c8bcf4eac0076ed08de7d28c86beb7ad0ee11ad75589 -->
 # Paiements
 
 Une commande passée est payée par un ou plusieurs paiements, chacun par un mode dont la passerelle parle à un
@@ -39,6 +39,9 @@ $entityManager->flush(); // the application commits its unit of work
 ```
 
 - **Seule une commande passée est payée** ; un panier lève `PaymentRefused`.
+- **Seulement par un moyen que son canal accepte** : un canal qui nomme ses moyens de paiement refuse tout autre par
+  `PaymentRefused::notAcceptedThere()`, avant qu'un paiement soit créé
+  ([channels.md](channels.md#moyens-de-paiement-et-modes-de-livraison)).
 - **Le montant vaut par défaut ce qui reste à payer** (`OrderPayments::payable()`) : le total moins chaque paiement
   qui tient ou peut encore tenir de l'argent — nouveau, en cours, autorisé, complété ou contesté, moins ce qui en a été
   remboursé. Un paiement échoué, annulé ou abandonné libère sa part. Un montant supérieur à zéro et au plus égal à ce
@@ -228,7 +231,8 @@ $payments->cancelOffline($payment);                                      // or i
 
 - **Un paiement déclaré retient sa part** de la commande en traitement, nommé `offline:<id>`, jusqu'à ce qu'une
   personne de la boutique le confirme ou l'annule ; `abandonStale()` ne l'abandonne jamais.
-- **Seul un mode déclaré se paie hors ligne**, pour un montant de ce qui reste, jamais plus.
+- **Seul un mode déclaré se paie hors ligne**, un mode que le canal de la commande accepte, pour un montant de ce qui
+  reste, jamais plus.
 - **Ses remboursements sont enregistrés aussitôt** par `Payments::refund()`, puisqu'aucun processeur ne les notifiera.
 - **Confirmer annonce la commande** une fois payée en entier, comme la notification d'un processeur.
 

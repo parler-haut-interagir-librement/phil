@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d77730521d35d14f8d7d534a2f7bcf9a0628bc375f5a3b02dac1ce1cf93ce8ec -->
+<!-- phil-dev source-sha256=ef067bfd6e019d914608bfddcb5f61f4d98b98e7ce8832fe42dfce38cd8534c5 -->
 # Reçus et notes de crédit
 
 Une commande passée reçoit **un seul reçu** : une copie de ce qui a été vendu, tel que c'était au moment de
@@ -9,7 +9,8 @@ Les deux sont numérotés dans une série propre, **séquentielle et sans trou**
 |---|---|
 | `Domain\Model\Receipt` | Un reçu ou une note de crédit : numéro, nature, commande, émetteur, lignes, ajustements, taxes, totaux |
 | `Domain\Receipt\DocumentKind` | `Receipt`, `CreditNote` |
-| `Domain\ValueObject\Issuer` | Qui l'émet : le nom, les lignes de l'adresse, un numéro d'inscription par taxe |
+| `Domain\ValueObject\Issuer` | Qui l'émet : le nom, les lignes de l'adresse, les coordonnées, un numéro d'inscription par taxe, le nom d'un logo |
+| `Application\Contract\DocumentLogos` | Port : les octets d'un logo que nomme un émetteur ; `ConfiguredDocumentLogos` lit `receipts.logos` |
 | `Application\Receipts` | Émet le reçu d'une commande et les notes de crédit d'un reçu |
 | `Application\Port\DocumentNumbering` | Port : le prochain numéro d'une série |
 | `Domain\Repository\ReceiptRepository` | Trouve et stocke les reçus et les notes de crédit |
@@ -24,6 +25,11 @@ phil_commerce:
             name: 'Le Magasin inc.'
             address: ['1 rue Principale', 'Québec QC  G1R 1A1']
             tax_numbers: { GST: '123456789 RT0001', QST: '1234567890 TQ0001' }
+            contact: ['418 555-0100', 'boutique.example.ca']
+            logo: main
+        logos:
+            main: '%kernel.project_dir%/assets/logo.png'
+            kiosque: '%kernel.project_dir%/assets/kiosque.jpg'
         receipt_prefix: 'R-'       # the default
         credit_note_prefix: 'CN-'  # the default
         number_digits: 8           # the default: R-00000001
@@ -32,6 +38,23 @@ phil_commerce:
 Les reçus sont désactivés tant que `phil_commerce.receipts` n'est pas défini ; un émetteur avec un nom est alors
 exigé, et la construction échoue sans lui. L'émetteur est copié sur chaque reçu : un changement d'adresse n'atteint
 jamais un reçu déjà émis.
+
+## L'émetteur propre à un canal
+
+Un canal qui vend sous un autre nom — une deuxième boutique, un kiosque de congrès — émet ses reçus en son nom : son
+nom, son adresse, ses coordonnées, ses numéros d'inscription et son logo remplacent ceux de la boutique en entier,
+jamais champ par champ ; il répète donc les numéros d'inscription qu'il partage avec la boutique
+([channels.md](channels.md#documents)).
+
+```php
+use Phil\CommerceBundle\Domain\ValueObject\Issuer;
+
+$booth->issueDocumentsAs(Issuer::of('Le Kiosque', ['Stand 12'], ['GST' => '123456789 RT0001'], ['418 555-0199'], 'kiosque'));
+```
+
+`Receipts` lit le canal de la commande quand il émet le reçu ; une commande sans canal, d'un canal qui n'est plus
+gardé ou d'un canal sans émetteur propre reçoit celui de la boutique. Une note de crédit garde l'émetteur du reçu
+qu'elle annule.
 
 ## Émettre
 
@@ -87,12 +110,12 @@ $part = $entityManager->wrapInTransaction(fn () => $receipts->credit($receipt, $
 
 ## La facture PDF
 
-`ReceiptPdf::render(Receipt)` retourne un reçu ou une note de crédit en PDF : l'émetteur, son adresse et ses numéros
-d'inscription, le numéro et la date du document, la commande, le reçu qu'annule une note de crédit, à qui la commande
-est facturée, chaque ligne avec ses options en dessous, le sous-total, les ajustements autres que les taxes, chaque taxe
-par son code et le total, les montants dans la devise du reçu. Un long reçu se poursuit sur de nouvelles pages,
-l'en-tête du tableau répété. Une description trop longue pour sa colonne se poursuit sur les lignes en dessous, coupée
-entre les mots, et ne déborde jamais sur la quantité et les montants.
+`ReceiptPdf::render(Receipt)` retourne un reçu ou une note de crédit en PDF : le logo de l'émetteur, son nom, son
+adresse, ses coordonnées et ses numéros d'inscription, le numéro et la date du document, la commande, le reçu qu'annule
+une note de crédit, à qui la commande est facturée, chaque ligne avec ses options en dessous, le sous-total, les
+ajustements autres que les taxes, chaque taxe par son code et le total, les montants dans la devise du reçu. Un long
+reçu se poursuit sur de nouvelles pages, l'en-tête du tableau répété. Une description trop longue pour sa colonne se
+poursuit sur les lignes en dessous, coupée entre les mots, et ne déborde jamais sur la quantité et les montants.
 
 Chaque option d'une ligne configurée est imprimée sous la ligne, en retrait : son libellé et ce qu'elle contient,
 avec le libellé `option` (`%s: %s`), ou `to_draw` (`drawn after payment`) pour une valeur pas encore tirée
@@ -109,6 +132,18 @@ les deux, comme il passe les autres libellés.
 
 ```php
 return new Response($receiptPdf->render($receipt), 200, ['Content-Type' => 'application/pdf']);
+```
+
+Le logo, un JPEG ou un PNG, est ajusté à une boîte de 144 sur 54 points en haut à droite de la première page, ses
+proportions gardées et son haut à la hauteur du haut du nom de l'émetteur. `DocumentLogos` en donne les octets :
+`ConfiguredDocumentLogos` lit le fichier que nomme `receipts.logos`, et lève une `RuntimeException` quand le fichier
+ne se lit pas plutôt que d'imprimer le reçu sans lui. Un nom qu'il ne connaît pas n'imprime aucun logo. Une
+application qui garde ses logos ailleurs — téléversés avec les réglages d'un canal — fait un alias vers sa propre
+implémentation :
+
+```yaml
+services:
+    Phil\CommerceBundle\Application\Contract\DocumentLogos: '@App\Shop\UploadedLogos'
 ```
 
 Les libellés sont en anglais ; une application qui imprime dans une autre langue déclare son propre service avec ses
@@ -151,13 +186,14 @@ rangée de `phil_commerce_document_sequence`.
 | `credited_receipt` | `VARCHAR(32)`, nullable, indexé | Le reçu qu'annule une note de crédit |
 | `issued_at` | `DATETIME` | Quand il a été émis |
 | `currency` | `CHAR(3)` | La devise de la commande |
-| `issuer` | JSON | Le nom, l'adresse, les numéros d'inscription |
+| `issuer` | JSON | Le nom, l'adresse, les numéros d'inscription, les coordonnées, le nom du logo |
 | `billing_address` | JSON, nullable | À qui la commande a été facturée : le nom et les lignes |
 | `tax_exemption` | JSON, nullable | L'exonération qui tenait quand la commande a été passée, comme la commande la garde |
 | `lines`, `adjustments` | JSON (`phil_commerce_order_lines`, `phil_commerce_adjustments`) | Comme sur la commande |
 
 Une table créée avant la 0.5.6-alpha gagne `billing_address` et `tax_exemption`, qui peuvent être nulles, nulles
-pour les lignes existantes ; `doctrine:migrations:diff` écrit la migration.
+pour les lignes existantes ; `doctrine:migrations:diff` écrit la migration. Un reçu émis avant la 0.5.7-alpha ne
+porte ni coordonnées ni logo dans son `issuer`, et se lit sans eux.
 
 | Colonne de `phil_commerce_document_sequence` | Type | Contient |
 |---|---|---|

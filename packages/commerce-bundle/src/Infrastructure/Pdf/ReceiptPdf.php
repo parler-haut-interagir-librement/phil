@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Phil\CommerceBundle\Infrastructure\Pdf;
 
+use Phil\CommerceBundle\Application\Contract\DocumentLogos;
 use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Model\Receipt;
 use Phil\CommerceBundle\Domain\Receipt\DocumentKind;
 use Phil\CommerceBundle\Domain\ValueObject\BillingAddress;
+use Phil\CommerceBundle\Domain\ValueObject\Issuer;
 use Phil\Money\Money;
 use Phil\PagedMedia\Font\StandardFont;
 use Phil\PagedMedia\Font\TrueTypeFont;
+use Phil\PagedMedia\Image\Image;
 use Phil\PagedMedia\Pdf\Conformance;
 use Phil\PagedMedia\Pdf\Document;
 use Phil\PagedMedia\Pdf\Metadata;
@@ -18,8 +21,8 @@ use Phil\PagedMedia\Pdf\PageSize;
 use Phil\Tax\TaxExemption;
 
 /**
- * A receipt or a credit note as a PDF invoice: the issuer and its registration numbers, the document's number and
- * date, the order, who it is billed to, each line with its options below it — the option's label and its value, or that it is drawn
+ * A receipt or a credit note as a PDF invoice: the issuer's logo, its name, address, contact lines and registration
+ * numbers, the document's number and date, the order, who it is billed to, each line with its options below it — the option's label and its value, or that it is drawn
  * after payment —, the adjustments other than taxes, each tax by its code, and the total. Amounts are
  * written in the receipt's currency, named once; a credit note's are negative. A description too long for its column
  * goes on over the lines below, never over the amounts. The taxes the prices included come
@@ -67,6 +70,11 @@ final readonly class ReceiptPdf
     /** How far the options of a line stand in from its description. */
     private const float INDENT = 12;
 
+    /** The box a logo is fitted into, keeping its proportions, at the top right of the first page. */
+    private const float LOGO_WIDTH = 144;
+
+    private const float LOGO_HEIGHT = 54;
+
     /** @var array<string, string> */
     private array $labels;
 
@@ -76,6 +84,7 @@ final readonly class ReceiptPdf
      * @param array<string, string> $labels      `LABELS`' keys, translated; any other is unused
      * @param PageSize|null         $size        the page; Letter when none is given
      * @param Conformance|null      $conformance PDF/A-2u for an archived receipt, with TrueType fonts
+     * @param DocumentLogos|null    $logos       where the issuer's logo is read; without it, no logo is printed
      */
     public function __construct(
         array $labels = [],
@@ -83,6 +92,7 @@ final readonly class ReceiptPdf
         private StandardFont|TrueTypeFont $font = StandardFont::Helvetica,
         private StandardFont|TrueTypeFont $bold = StandardFont::HelveticaBold,
         private ?Conformance $conformance = null,
+        private ?DocumentLogos $logos = null,
     ) {
         $this->labels = array_replace(self::LABELS, $labels);
         $this->size = $size ?? PageSize::letter();
@@ -98,9 +108,10 @@ final readonly class ReceiptPdf
         $y = $this->size->height - self::MARGIN;
         $credit = DocumentKind::CreditNote === $receipt->kind;
 
+        $this->logo($pdf, $right, $receipt->issuer);
         $pdf->text(self::MARGIN, $y, $receipt->issuer->name, 16, $this->bold);
 
-        foreach ([...$receipt->issuer->address, ...array_map(static fn (string $code, string $number): string => $code.' '.$number, array_keys($receipt->issuer->taxNumbers), $receipt->issuer->taxNumbers)] as $line) {
+        foreach ([...$receipt->issuer->address, ...$receipt->issuer->contact, ...array_map(static fn (string $code, string $number): string => $code.' '.$number, array_keys($receipt->issuer->taxNumbers), $receipt->issuer->taxNumbers)] as $line) {
             $y -= self::LINE;
             $pdf->text(self::MARGIN, $y, $line, 10, $this->font);
         }
@@ -190,6 +201,26 @@ final readonly class ReceiptPdf
         $this->exemption($pdf, $y, $right, $receipt->taxExemption());
 
         return $pdf->render();
+    }
+
+    /**
+     * The issuer's logo, its top level with the top of the issuer's name and its right edge on the right margin.
+     */
+    private function logo(Document $pdf, float $right, Issuer $issuer): void
+    {
+        $bytes = null === $issuer->logo ? null : $this->logos?->logo($issuer->logo);
+
+        if (null === $bytes) {
+            return;
+        }
+
+        $image = Image::fromBytes($bytes);
+        $scale = min(self::LOGO_WIDTH / $image->width, self::LOGO_HEIGHT / $image->height);
+        $width = $image->width * $scale;
+        $height = $image->height * $scale;
+        // The name, at 16 points, rises about 12 points above its baseline on the top margin.
+        $top = $this->size->height - self::MARGIN + 12;
+        $pdf->image($image, $right - $width, $top - $height, $width, $height);
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c35511823db73df391f45809aaa486690391d9cdbbd927f1bb7d6deaf5841b5 -->
+<!-- phil-dev source-sha256=429a4101a99f5d419f79afb78f45ab77897008ede0a917a9131f0777456183dc -->
 # phil/commerce-bundle
 
 **Les commandes, les prix, les taxes, les paiements et les reçus d'une boutique Symfony, avec des modules branchés par-dessus.**
@@ -48,6 +48,7 @@ refuse jamais à lui seul.
 | `Order`, `OrderLine`, `Adjustment`, `SellableReference`, `Sellable`, `PricingContext` | Implémenté et testé |
 | Les états d'une commande — panier, soumission, passée, annulée —, les soumissions, la modification d'une commande passée et le stockage sur Doctrine | Implémenté et testé |
 | Les canaux : les sites et les points de vente, leurs domaines, leur devise, leur locale, leur thème et leur sélection | Implémenté et testé |
+| Les moyens de paiement et modes de livraison par canal, et les reçus émis au nom d'un canal, avec ses coordonnées et son logo | Implémenté et testé ([canaux](doc/fr/channels.md#moyens-de-paiement-et-modes-de-livraison)) |
 | Les paiements : les paiements fractionnés, les passerelles par processeur, les notifications vérifiées appliquées une seule fois, les paiements abandonnés, les remboursements, les contestations, le point de terminaison de *webhook* | Implémenté et testé |
 | Les ventes différées — précommandes, versements, mises de côté — en une seule politique : dépôt, déclencheur du solde, engagement du stock, événements du domaine et le port `StockCommitments` | Implémenté et testé |
 | `OrderModifier` sur `SellableResolver`, `UnitPriceResolver`, `OrderProcessor`, `SellableAvailability` | Implémenté et testé |
@@ -75,7 +76,8 @@ refuse jamais à lui seul.
   chaque décision que prend l'application.
 - [Modules](doc/fr/modules.md) : les paquets de modules, comment ils se branchent, la référence de conception et les
   choix consignés pour ce qui n'est pas commencé.
-- [Canaux](doc/fr/channels.md) : les sites et les points de vente, le canal d'une requête, la sélection d'un canal.
+- [Canaux](doc/fr/channels.md) : les sites et les points de vente, le canal d'une requête, la sélection d'un canal,
+  ses moyens de paiement et modes de livraison, son propre émetteur.
 - [Commandes](doc/fr/orders.md) : les commandes, les lignes, les ajustements, les états, le stockage et
   `OrderModifier`.
 - [Options](doc/fr/options.md) : les options que déclare un catalogue, la configuration d'une ligne, ce qu'ajoutent
@@ -85,8 +87,8 @@ refuse jamais à lui seul.
   le point de terminaison de *webhook*, les remboursements et ce qu'une commande a reçu.
 - [Ventes différées](doc/fr/deferred-sales.md) : les précommandes, les versements et les mises de côté en une seule
   politique, ses états, les soldes échus, les événements et le port du stock.
-- [Reçus](doc/fr/receipts.md) : l'émetteur, l'émission dans une transaction, les notes de crédit, la numérotation et
-  le stockage.
+- [Reçus](doc/fr/receipts.md) : l'émetteur, l'émetteur propre à un canal, l'émission dans une transaction, les notes
+  de crédit, le logo, la numérotation et le stockage.
 - [Cycle de vie](doc/fr/lifecycle.md) : le workflow d'une commande, son journal, les transitions forcées et les
   statuts.
 - [Cadeaux et listes de souhaits](doc/fr/gifts.md) : les options de cadeau, l'emballage, les listes de souhaits

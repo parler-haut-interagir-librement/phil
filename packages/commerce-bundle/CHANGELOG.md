@@ -23,6 +23,32 @@ The next version is 0.5.7-alpha.
   `OffSessionCharge`), and `Payments` refuses what it does not declare before asking it, with
   `PaymentRefused::notDeclared()`. A gateway that declares nothing is read by its ports, as before.
   `Payments::capabilities(string $method)` gives what the gateway of a method does.
+- Payment and delivery methods per channel: `Channel::acceptPaymentsBy()` and `deliverBy()` name the methods a channel
+  allows among the store's — `null`, the default, for every one, `[]` for none —, read back with `paymentMethods()`,
+  `deliveryMethods()`, `acceptsPaymentBy()` and `deliversBy()`. The service `ChannelMethods`, registered with
+  DoctrineBundle, answers for an order's channel; an order without a channel, or of a channel no longer stored, keeps
+  the store's methods.
+- `OrderModifier::chooseDeliveryMethod()` refuses a method the order's channel does not offer with the new
+  `MethodNotOffered`; `OrderModifier::review()` keeps a `PaymentMethodWithdrawn` issue on a payment method the channel
+  no longer accepts, and the new `CartIssueKind::DeliveryMethodWithdrawn` (`CartIssue::deliveryMethodWithdrawn()`,
+  `$deliveryMethod`) on a delivery method it no longer offers, resolved by `Order::chooseDeliveryMethod()`.
+  `OrderModifier` takes `ChannelMethods` as its tenth argument, `$channelMethods`.
+- `Payments::start()` and `declareOffline()` refuse a method the order's channel does not accept with
+  `PaymentRefused::notAcceptedThere()`, before a payment is created; `Payments` takes `ChannelMethods` as its last
+  argument, `$channelMethods`.
+- Documents per channel: `Channel::issueDocumentsAs(?Issuer)` and `documentIssuer()`. `Receipts` issues the receipt of
+  an order under its channel's issuer when the channel has one, under `phil_commerce.receipts.issuer` otherwise; it
+  takes the `ChannelRepository` as its last argument, `$channels`.
+- An issuer's contact lines and logo: `Issuer::of()` takes `$contact`, the lines printed under the address — a
+  telephone, an email, a website —, and `$logo`, a name of 1 to 64 visible ASCII characters; the configuration takes
+  `receipts.issuer.contact` and `receipts.issuer.logo`. An issuer stored before them is read without them.
+- `ReceiptPdf` prints the contact lines under the address, and the issuer's logo at the top right, a JPEG or a PNG
+  fitted into 144 by 54 points. Its bytes come from the new port `Application\Contract\DocumentLogos`, an alias of
+  `Infrastructure\Pdf\ConfiguredDocumentLogos`, which reads the files of the new `receipts.logos` and throws when a
+  configured file cannot be read; `ReceiptPdf` takes it as its last argument, `$logos`.
+- Three nullable JSON columns of `phil_commerce_channel`: `payment_methods`, `delivery_methods` and `document_issuer`;
+  generate their migration with `doctrine:migrations:diff`. An issue of the `issues` column of `phil_commerce_order`
+  now holds `delivery_method`; one kept before it is read without it.
 
 ## 0.5.6-alpha - 2026-12-11
 

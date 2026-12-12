@@ -38,6 +38,8 @@ $entityManager->flush(); // the application commits its unit of work
 ```
 
 - **Only a placed order is paid**; a cart throws `PaymentRefused`.
+- **Only by a method its channel accepts**: a channel that names its payment methods refuses any other with
+  `PaymentRefused::notAcceptedThere()`, before a payment is created ([channels.md](channels.md#payment-and-delivery-methods)).
 - **The amount defaults to what is left to pay** (`OrderPayments::payable()`): the total less every payment that
   holds or may still hold money — new, processing, authorized, completed or disputed, less what was refunded of
   them. A failed, cancelled or abandoned payment frees its share. An amount above zero and at most that is accepted, which
@@ -217,7 +219,8 @@ $payments->cancelOffline($payment);                                      // or i
 
 - **A declared payment holds its share** of the order as processing, named `offline:<id>`, until someone of the store
   confirms it or cancels it; `abandonStale()` never abandons it.
-- **Only a declared method is paid offline**, for an amount of what is left, never more.
+- **Only a declared method is paid offline**, one the order's channel accepts, for an amount of what is left, never
+  more.
 - **Its refunds are recorded at once** by `Payments::refund()`, since no processor will notify them.
 - **Confirming announces the order** once it is paid in full, like a processor's notification.
 

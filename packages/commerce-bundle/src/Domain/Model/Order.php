@@ -45,7 +45,7 @@ use Phil\Tax\TaxRate;
  * The order is stored whole, in one row: its lines and adjustments are values of the order, in two columns of
  * their own types, never entities of their own. A version column refuses a write made over a stale copy.
  *
- * **A cart keeps its issues** — a price changed, a line no longer sold, a payment method withdrawn — until they are
+ * **A cart keeps its issues** — a price changed, a line no longer sold, a payment or delivery method withdrawn — until they are
  * resolved, and is neither quoted nor placed before.
  *
  * Beside its lines, an order keeps its customer, how it is offered as a gift, the wish list it buys from, the
@@ -102,7 +102,7 @@ final class Order
     #[ORM\Column(name: 'payment_method', length: 64, nullable: true)]
     private ?string $paymentMethod = null;
 
-    /** @var list<array{kind: string, line: string|null, seen_price: int|null, new_price: int|null, payment_method: string|null}> */
+    /** @var list<array{kind: string, line: string|null, seen_price: int|null, new_price: int|null, payment_method: string|null, delivery_method?: string|null}> */
     #[ORM\Column(name: 'issues', type: 'json')]
     private array $issues = [];
 
@@ -378,10 +378,15 @@ final class Order
         return $this->deliveryMethod;
     }
 
+    /**
+     * Chooses the delivery method, which resolves the issue of a method withdrawn; whether its channel offers it is
+     * checked by `OrderModifier`.
+     */
     public function chooseDeliveryMethod(?string $method): void
     {
         $this->checkCart();
         $this->deliveryMethod = self::checkedName($method, 'delivery method');
+        $this->issues = array_values(array_filter($this->issues, static fn (array $issue): bool => CartIssueKind::DeliveryMethodWithdrawn->value !== $issue['kind']));
     }
 
     /**
@@ -426,7 +431,7 @@ final class Order
         }
 
         $stored = $issue->toArray();
-        $position = $this->issuePosition($issue->kind, $stored['line'], $stored['payment_method']);
+        $position = $this->issuePosition($issue->kind, $stored['line'], $stored['payment_method'] ?? $stored['delivery_method']);
 
         if (null === $position) {
             $this->issues[] = $stored;
@@ -447,13 +452,18 @@ final class Order
     }
 
     /**
-     * Resolves the issue of this kind on this line, or on the payment method chosen: what the review does once the
+     * Resolves the issue of this kind on this line, or on the payment or delivery method chosen: what the review does once the
      * line is sold again or the method accepted again.
      */
     public function resolve(CartIssueKind $kind, ?SellableReference $line = null): void
     {
         $this->checkCart();
-        $position = $this->issuePosition($kind, $line?->value(), $line instanceof SellableReference ? null : $this->paymentMethod);
+        $method = match ($kind) {
+            CartIssueKind::PaymentMethodWithdrawn => $this->paymentMethod,
+            CartIssueKind::DeliveryMethodWithdrawn => $this->deliveryMethod,
+            default => null,
+        };
+        $position = $this->issuePosition($kind, $line?->value(), $method);
 
         if (null !== $position) {
             array_splice($this->issues, $position, 1);
@@ -958,10 +968,13 @@ final class Order
         }
     }
 
-    private function issuePosition(CartIssueKind $kind, ?string $line, ?string $paymentMethod): ?int
+    /**
+     * @param string|null $method the payment or delivery method the issue is on; one issue holds one or the other
+     */
+    private function issuePosition(CartIssueKind $kind, ?string $line, ?string $method): ?int
     {
         foreach ($this->issues as $position => $issue) {
-            if ($kind->value === $issue['kind'] && $line === $issue['line'] && $paymentMethod === $issue['payment_method']) {
+            if ($kind->value === $issue['kind'] && $line === $issue['line'] && $method === ($issue['payment_method'] ?? $issue['delivery_method'] ?? null)) {
                 return $position;
             }
         }

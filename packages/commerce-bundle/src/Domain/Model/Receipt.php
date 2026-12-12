@@ -48,7 +48,7 @@ final class Receipt
     #[ORM\Column(name: 'currency', length: 3, options: ['fixed' => true])]
     private string $currencyCode;
 
-    /** @var array{name: string, address: list<string>, tax_numbers: array<string, string>} */
+    /** @var array{name: string, address: list<string>, tax_numbers: array<string, string>, contact?: list<string>, logo?: string|null} a receipt issued before 0.5.7 holds neither contact nor logo */
     #[ORM\Column(name: 'issuer', type: 'json')]
     private array $issuerData;
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f2268e81ffa3a3e2f6c01fab1074455689c0301c19d435d560bdb9f86454f18 -->
+<!-- phil-dev source-sha256=935b3d728946443cea539d57f412d709e483b5a1c7faf388a90e65fc2e6611a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,32 @@ La prochaine version est la 0.5.7-alpha.
   `PartialCapture`, `OffSessionCharge`), et `Payments` refuse ce qu'elle ne déclare pas avant de le lui demander, par
   `PaymentRefused::notDeclared()`. Une passerelle qui ne déclare rien est lue par ses ports, comme avant.
   `Payments::capabilities(string $method)` donne ce que fait la passerelle d'un moyen.
+- Moyens de paiement et modes de livraison par canal : `Channel::acceptPaymentsBy()` et `deliverBy()` nomment les
+  méthodes qu'un canal permet parmi celles de la boutique — `null`, par défaut, pour toutes, `[]` pour aucune —, relues
+  par `paymentMethods()`, `deliveryMethods()`, `acceptsPaymentBy()` et `deliversBy()`. Le service `ChannelMethods`,
+  enregistré avec DoctrineBundle, répond pour le canal d'une commande ; une commande sans canal, ou d'un canal qui n'est
+  plus gardé, garde les méthodes de la boutique.
+- `OrderModifier::chooseDeliveryMethod()` refuse un mode que le canal de la commande n'offre pas par le nouveau
+  `MethodNotOffered` ; `OrderModifier::review()` garde un problème `PaymentMethodWithdrawn` sur un moyen de paiement que
+  le canal n'accepte plus, et le nouveau `CartIssueKind::DeliveryMethodWithdrawn` (`CartIssue::deliveryMethodWithdrawn()`,
+  `$deliveryMethod`) sur un mode de livraison qu'il n'offre plus, résolu par `Order::chooseDeliveryMethod()`.
+  `OrderModifier` prend `ChannelMethods` en dixième argument, `$channelMethods`.
+- `Payments::start()` et `declareOffline()` refusent un moyen que le canal de la commande n'accepte pas par
+  `PaymentRefused::notAcceptedThere()`, avant qu'un paiement soit créé ; `Payments` prend `ChannelMethods` en dernier
+  argument, `$channelMethods`.
+- Documents par canal : `Channel::issueDocumentsAs(?Issuer)` et `documentIssuer()`. `Receipts` émet le reçu d'une
+  commande au nom de l'émetteur de son canal quand le canal en a un, de `phil_commerce.receipts.issuer` sinon ; il prend
+  le `ChannelRepository` en dernier argument, `$channels`.
+- Les coordonnées et le logo d'un émetteur : `Issuer::of()` prend `$contact`, les lignes imprimées sous l'adresse — un
+  téléphone, un courriel, un site —, et `$logo`, un nom de 1 à 64 caractères ASCII visibles ; la configuration prend
+  `receipts.issuer.contact` et `receipts.issuer.logo`. Un émetteur gardé avant eux est lu sans eux.
+- `ReceiptPdf` imprime les coordonnées sous l'adresse, et le logo de l'émetteur en haut à droite, un JPEG ou un PNG
+  ajusté à 144 sur 54 points. Ses octets viennent du nouveau port `Application\Contract\DocumentLogos`, alias de
+  `Infrastructure\Pdf\ConfiguredDocumentLogos`, qui lit les fichiers du nouveau `receipts.logos` et lève une exception
+  quand un fichier configuré ne se lit pas ; `ReceiptPdf` le prend en dernier argument, `$logos`.
+- Trois colonnes JSON nullables de `phil_commerce_channel` : `payment_methods`, `delivery_methods` et
+  `document_issuer` ; générez leur migration par `doctrine:migrations:diff`. Un problème de la colonne `issues` de
+  `phil_commerce_order` porte maintenant `delivery_method` ; un problème gardé avant est lu sans lui.
 
 ## 0.5.6-alpha - 2026-12-11
 

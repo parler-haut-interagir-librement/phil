@@ -8,7 +8,8 @@ A placed order gets **one receipt**: a copy of what was sold, as it stood when i
 |---|---|
 | `Domain\Model\Receipt` | A receipt or a credit note: number, kind, order, issuer, lines, adjustments, taxes, totals |
 | `Domain\Receipt\DocumentKind` | `Receipt`, `CreditNote` |
-| `Domain\ValueObject\Issuer` | Who issues it: name, address lines, a registration number per tax |
+| `Domain\ValueObject\Issuer` | Who issues it: name, address lines, contact lines, a registration number per tax, a logo's name |
+| `Application\Contract\DocumentLogos` | Port: the bytes of a logo an issuer names; `ConfiguredDocumentLogos` reads `receipts.logos` |
 | `Application\Receipts` | Issues the receipt of an order and the credit notes of a receipt |
 | `Application\Port\DocumentNumbering` | Port: the next number of a series |
 | `Domain\Repository\ReceiptRepository` | Finds and stores receipts and credit notes |
@@ -23,6 +24,11 @@ phil_commerce:
             name: 'Le Magasin inc.'
             address: ['1 rue Principale', 'Québec QC  G1R 1A1']
             tax_numbers: { GST: '123456789 RT0001', QST: '1234567890 TQ0001' }
+            contact: ['418 555-0100', 'boutique.example.ca']
+            logo: main
+        logos:
+            main: '%kernel.project_dir%/assets/logo.png'
+            kiosque: '%kernel.project_dir%/assets/kiosque.jpg'
         receipt_prefix: 'R-'       # the default
         credit_note_prefix: 'CN-'  # the default
         number_digits: 8           # the default: R-00000001
@@ -31,6 +37,22 @@ phil_commerce:
 Receipts are off until `phil_commerce.receipts` is set; an issuer with a name is then required, and the build
 fails without one. The issuer is copied onto each receipt, so a change of address never reaches a receipt already
 issued.
+
+## A channel's own issuer
+
+A channel that sells under another name — a second shop, a convention stand — issues its receipts as itself: its
+name, address, contact lines, registration numbers and logo replace the store's whole, never field by field, so it
+repeats the registration numbers it shares with the store ([channels.md](channels.md#documents)).
+
+```php
+use Phil\CommerceBundle\Domain\ValueObject\Issuer;
+
+$booth->issueDocumentsAs(Issuer::of('Le Kiosque', ['Stand 12'], ['GST' => '123456789 RT0001'], ['418 555-0199'], 'kiosque'));
+```
+
+`Receipts` reads the order's channel when it issues the receipt; an order without a channel, of a channel no longer
+stored, or of a channel without its own issuer gets the store's. A credit note keeps the issuer of the receipt it
+reverses.
 
 ## Issuing
 
@@ -85,12 +107,12 @@ $part = $entityManager->wrapInTransaction(fn () => $receipts->credit($receipt, $
 
 ## The PDF invoice
 
-`ReceiptPdf::render(Receipt)` returns a receipt or a credit note as a PDF: the issuer, its address and registration
-numbers, the document's number and date, the order, the receipt a credit note reverses, who the order is billed to,
-each line with its options below it, the subtotal, the
-adjustments other than taxes, each tax by its code, and the total, amounts in the receipt's currency. A long
-receipt continues on new pages, the table's header repeated. A description too long for its column goes on over
-the lines below it, cut between words, and never runs into the quantity and the amounts.
+`ReceiptPdf::render(Receipt)` returns a receipt or a credit note as a PDF: the issuer's logo, its name, address, contact
+lines and registration numbers, the document's number and date, the order, the receipt a credit note reverses, who the
+order is billed to, each line with its options below it, the subtotal, the adjustments other than taxes, each tax by its
+code, and the total, amounts in the receipt's currency. A long receipt continues on new pages, the table's header
+repeated. A description too long for its column goes on over the lines below it, cut between words, and never runs into
+the quantity and the amounts.
 
 Each option of a configured line is printed below the line, stood in: its label and what it holds, with the label
 `option` (`%s: %s`), or `to_draw` (`drawn after payment`) for a value not drawn yet ([options.md](options.md#on-receipts)).
@@ -106,6 +128,17 @@ other labels.
 
 ```php
 return new Response($receiptPdf->render($receipt), 200, ['Content-Type' => 'application/pdf']);
+```
+
+The logo, a JPEG or a PNG, is fitted into a box of 144 by 54 points at the top right of the first page, its
+proportions kept and its top level with the top of the issuer's name. `DocumentLogos` gives its bytes:
+`ConfiguredDocumentLogos` reads the file `receipts.logos` names, and throws a `RuntimeException` when the file
+cannot be read rather than print the receipt without it. A name it does not know prints no logo. An application
+keeping its logos elsewhere — uploaded with a channel's settings — aliases its own implementation:
+
+```yaml
+services:
+    Phil\CommerceBundle\Application\Contract\DocumentLogos: '@App\Shop\UploadedLogos'
 ```
 
 The labels are English; an application printing in another language declares its own service with its labels —
@@ -147,13 +180,14 @@ With DoctrineBundle, a receipt or a credit note is one row of `phil_commerce_rec
 | `credited_receipt` | `VARCHAR(32)`, nullable, indexed | The receipt a credit note reverses |
 | `issued_at` | `DATETIME` | When it was issued |
 | `currency` | `CHAR(3)` | The order's currency |
-| `issuer` | JSON | Name, address, registration numbers |
+| `issuer` | JSON | Name, address, registration numbers, contact lines, logo's name |
 | `billing_address` | JSON, nullable | Who the order was billed to: name and lines |
 | `tax_exemption` | JSON, nullable | The exemption that held when the order was placed, as the order keeps it |
 | `lines`, `adjustments` | JSON (`phil_commerce_order_lines`, `phil_commerce_adjustments`) | As on the order |
 
 A table created before 0.5.6-alpha gains `billing_address` and `tax_exemption`, both nullable, null for the existing
-rows; `doctrine:migrations:diff` writes the migration.
+rows; `doctrine:migrations:diff` writes the migration. A receipt issued before 0.5.7-alpha holds no contact lines and
+no logo in its `issuer`, and is read without them.
 
 | Column of `phil_commerce_document_sequence` | Type | Holds |
 |---|---|---|
