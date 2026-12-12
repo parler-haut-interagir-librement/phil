@@ -1,0 +1,51 @@
+{
+    "name": "phil/landing-pages",
+    "description": "Landing pages for a campaign or a launch, composed from ready-made sections in the site's theme: schedule and expiry, noindex, forms, no added JavaScript.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "landing-page",
+        "campaign",
+        "marketing",
+        "page-builder",
+        "noindex",
+        "accessibility"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "psr/clock": "^1.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2"
+    },
+    "suggest": {
+        "phil/forms-bundle": "To show the site's forms in a form section, through a FormEmbedder"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\LandingPages\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\LandingPages\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

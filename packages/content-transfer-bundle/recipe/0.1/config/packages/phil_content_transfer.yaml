@@ -1,0 +1,8 @@
+# The transfers of phil/content-transfer-bundle: see vendor/phil/content-transfer-bundle/doc/installation.md for the
+# tables and vendor/phil/content-transfer-bundle/doc/configuration.md for every option.
+phil_content_transfer:
+    import:
+        # The application's service that finds, creates and updates its records: write it, then name it here.
+        target: App\Transfer\TargetSite
+        # The sites packages are pulled from: add one, with its token in an environment variable.
+        sources: {}

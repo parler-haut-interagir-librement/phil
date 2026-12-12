@@ -1,0 +1,55 @@
+{
+    "name": "phil/collab-whiteboard",
+    "description": "Draw, write and link cards on a board shared in real time: JSON Canvas files, roles, Mercure updates, laser pointer, presenter's view, SVG and PNG exports.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "whiteboard",
+        "collaboration",
+        "real-time",
+        "json-canvas",
+        "mercure",
+        "drawing"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "ext-sodium": "*",
+        "phil/json-canvas": "^0.1@dev",
+        "phil/svg-sanitizer": "^0.1@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/mercure": "^0.10"
+    },
+    "suggest": {
+        "symfony/mercure": "To send the changes, laser pointers and presenter's view to the participants at once, through MercureWhiteboardUpdates"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\CollabWhiteboard\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\CollabWhiteboard\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
