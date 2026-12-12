@@ -490,6 +490,19 @@ final class FallbackTest extends TestCase
         self::assertSame(3, $this->posts(), 'Past the window, it is posted again.');
     }
 
+    public function testTheWindowOfTheBroadcastRunsFromTheEndOfItsPost(): void
+    {
+        $dispatcher = $this->dispatcher(new NotificationType('comment.replied', ['sms'], ['chat/discord']), dedupe: true);
+        $this->notifier->during = fn () => $this->clock->sleep(200);
+        $dispatcher->broadcast($this->message());
+        $this->notifier->during = null;
+        $this->clock->sleep(200);
+
+        $dispatcher->broadcast($this->message());
+
+        self::assertSame(1, $this->posts());
+    }
+
     public function testAFailedBroadcastFreesItsKey(): void
     {
         $dispatcher = $this->dispatcher(new NotificationType('comment.replied', ['sms'], ['chat/discord']), dedupe: true);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NotificationsBundle\Tests\Unit\Fixture;
 
+use Closure;
 use Override;
 use RuntimeException;
 use Symfony\Component\Notifier\Notification\Notification;
@@ -18,6 +19,9 @@ final class RecordingNotifier implements NotifierInterface
     /** How many of the next notifications fail, as a transport that is down. */
     public int $failures = 0;
 
+    /** @var (Closure(): void)|null what happens while a notification is sent, such as time passing */
+    public ?Closure $during = null;
+
     #[Override]
     public function send(Notification $notification, RecipientInterface ...$recipients): void
     {
@@ -25,6 +29,10 @@ final class RecordingNotifier implements NotifierInterface
             --$this->failures;
 
             throw new RuntimeException('The chat is down.');
+        }
+
+        if ($this->during instanceof Closure) {
+            ($this->during)();
         }
 
         $this->sent[] = [$notification, array_values($recipients)];
