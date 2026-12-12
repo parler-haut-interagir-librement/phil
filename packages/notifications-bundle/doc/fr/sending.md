@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1cf926f17eb995f94bef8bf66fdf4490c037c58f99b48a6ff990caa1dfec7460 -->
+<!-- phil-dev source-sha256=00869c5f21c16d5400816bcde1e30ac7a985d800ffb86baf39de131f90919d3f -->
 # Envoi
 
 ## Types
@@ -66,7 +66,11 @@ Un public qu'aucun fournisseur ne prend en charge fait échouer la livraison ave
 Le message `SendNotification` contient le type, les destinataires ou le public, le type et l'identifiant du sujet, les
 données, l'acteur, l'origine et la clé des doublons. Avec un bus, un message pour plusieurs destinataires, ou pour un public, est séparé en
 un message par destinataire, pour qu'un échec soit retenté pour ce seul destinataire ; seul le premier message publie
-sur les canaux de diffusion. L'acheminement appartient à l'application : envoyées à un transport asynchrone, les
+sur les canaux de diffusion. Les messages par destinataire partent par lots de 500 par le `BatchDispatcher` de
+Messenger : un transport qui envoie plusieurs messages à la fois — Doctrine, Redis, AMQP, Amazon SQS — fait une requête
+par lot plutôt qu'une par destinataire. Un lot que le transport refuse fait échouer le premier message, dont la
+nouvelle tentative remet chaque destinataire en file ; activez la [fenêtre des doublons](delivery.md#la-fenêtre-des-doublons)
+pour qu'aucun ne la reçoive deux fois. L'acheminement appartient à l'application : envoyées à un transport asynchrone, les
 notifications sont livrées par un *worker*.
 
 ```yaml

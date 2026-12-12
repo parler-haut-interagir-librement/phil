@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Application\Handler;
 
+use DateTimeImmutable;
 use Phil\EmailAddress\Contract\MailDomainResolver;
 use Phil\EmailAddress\EmailAddress;
 use Phil\EmailAddress\Exception\InvalidEmailAddress;
@@ -51,9 +52,11 @@ use Twig\Environment;
  * limit of its own rate limiter throws a `RecoverableMessageHandlingException` instead, whose delay is the limiter's:
  * Messenger tries the message again once the limiter allows it, whatever its retry strategy.
  *
- * With a `LockFactory`, the confirmation of one subscription is sent under a lock: of two workers handed the same
- * message at once, by a redelivery or a duplicate, the one that finds it held sends nothing. A message delivered again
- * after the email left still sends it a second time, with the same `Message-ID`.
+ * The membership keeps when its confirmation left: a message delivered again afterwards sends nothing, until the
+ * subscriber subscribes again. With a `LockFactory`, the confirmation of one subscription is sent under a lock: of two
+ * workers handed the same message at once, by a redelivery or a duplicate, the one that finds it held sends nothing. A
+ * worker stopped between the send and the mark leaves a message that sends it a second time, with the same
+ * `Message-ID`.
  */
 #[AsMessageHandler]
 final readonly class SendConfirmationHandler
@@ -110,7 +113,7 @@ final readonly class SendConfirmationHandler
         $list = $this->lists->get($message->listId);
         $membership = $this->subscribers->membership($message->subscriberId, $message->listId);
 
-        if (!$subscriber instanceof Subscriber || !$list instanceof MailingList || !$membership instanceof Membership || MembershipStatus::Pending !== $membership->status || $subscriber->isSuppressed()) {
+        if (!$subscriber instanceof Subscriber || !$list instanceof MailingList || !$membership instanceof Membership || MembershipStatus::Pending !== $membership->status || $membership->confirmationSentAt instanceof DateTimeImmutable || $subscriber->isSuppressed()) {
             return;
         }
 
@@ -150,6 +153,8 @@ final readonly class SendConfirmationHandler
 
             throw new RecoverableMessageHandlingException('The rate limit of the mail transport is exceeded.', 0, $rateLimitExceededException, max(0, $delay));
         }
+
+        $this->subscribers->markConfirmationSent($subscriber->id, $list->id, $this->clock->now());
     }
 
     /**

@@ -58,6 +58,7 @@ phil_newsletter_membership
   list_id string(36) not null
   status string(16) not null
   changed_at bigint(-) not null
+  confirmation_sent_at bigint(-) null
   primary subscriber_id,list_id
   index phil_newsletter_membership_i0 (list_id,status,subscriber_id)
 phil_newsletter_recipient_click

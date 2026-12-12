@@ -103,9 +103,11 @@ each new delivery gets a `SendDelivery` message. The messages leave by batches o
 request per batch rather than one per recipient. Once they are all queued, the run keeps how many it holds. The
 schedule `newsletter` starts the scheduled campaigns every minute.
 
-When the transport refuses a batch, the handler fails and Messenger retries `SendCampaign`: the deliveries already
-created are not queued twice, so those of the refused batch wait without a message, and the run is never completed.
-Pause the run, then resume it: `SendRuns::resume()` queues again every delivery it holds that is still to send.
+When the transport refuses a batch, the handler fails and Messenger retries `SendCampaign`. The new attempt finds the
+run still queuing and first queues again, through `SendRuns::queuePending()`, every delivery of the run still to send —
+those of the refused batch, whose messages never left —, then creates and queues the rest. A delivery queued twice is
+sent once: the worker that claims it first sends it. Once Messenger gives up, the run is never completed: pause it,
+then resume it, and `SendRuns::resume()` queues again every delivery it holds that is still to send.
 
 Each `SendDelivery` checks the subscriber again: one who left the list, paused, bounced or complained since is
 skipped, and so is everyone when the campaign was cancelled. Outside the profile's send window, the message is sent

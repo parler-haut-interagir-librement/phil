@@ -154,11 +154,11 @@ of the bundle stands it:
 
 | Message | Handled twice |
 |---|---|
-| `SendCampaign` | Each delivery is created once, under an identifier drawn from the campaign and the subscriber: a second pass queues nothing |
+| `SendCampaign` | Each delivery is created once, under an identifier drawn from the campaign and the subscriber: a second pass over a sent campaign queues nothing; over a run still queuing, it queues again the deliveries still to send, which `SendDelivery` sends once |
 | `SendDelivery` | The delivery is claimed before it is sent: only one worker sends it |
 | `DeliverAudienceWebhook` | Every attempt of an event carries the same `webhook-id`, by which the receiver drops a duplicate |
 | `FetchBounces` | Read under the lock `phil_newsletter.bounce_mailbox`: a second reader handles nothing, rather than counting each soft bounce twice |
-| `SendConfirmation` | Sent under a lock of its subscription: of two workers at once, one sends nothing; a message delivered again after the email left sends it again, with the same `Message-ID` |
+| `SendConfirmation` | Sent under a lock of its subscription: of two workers at once, one sends nothing; the subscription keeps when the email left, and a message delivered again afterwards sends nothing until the person subscribes again |
 | `DispatchDueCampaigns` | A started campaign is no longer due; of two workers at once, the second cannot create the same send run, fails, and finds the campaign started when it retries |
 
 The two locks are taken from `lock.factory` when the application defines it, without waiting: install `symfony/lock`,

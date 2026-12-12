@@ -83,13 +83,20 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
             'list_id' => $membership->listId,
             'status' => $membership->status->value,
             'changed_at' => $membership->changedAt->getTimestamp(),
+            'confirmation_sent_at' => $membership->confirmationSentAt?->getTimestamp(),
         ], ['subscriber_id', 'list_id']);
+    }
+
+    #[Override]
+    public function markConfirmationSent(string $subscriberId, string $listId, DateTimeImmutable $sentAt): void
+    {
+        $this->connection->update(NewsletterSchema::MEMBERSHIPS, ['confirmation_sent_at' => $sentAt->getTimestamp()], ['subscriber_id' => $subscriberId, 'list_id' => $listId]);
     }
 
     #[Override]
     public function membership(string $subscriberId, string $listId): ?Membership
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT subscriber_id, list_id, status, changed_at FROM %s WHERE subscriber_id = ? AND list_id = ?', NewsletterSchema::MEMBERSHIPS), [$subscriberId, $listId]);
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT subscriber_id, list_id, status, changed_at, confirmation_sent_at FROM %s WHERE subscriber_id = ? AND list_id = ?', NewsletterSchema::MEMBERSHIPS), [$subscriberId, $listId]);
 
         return false === $row ? null : $this->membershipOf($row);
     }
@@ -97,7 +104,7 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
     #[Override]
     public function memberships(string $subscriberId): array
     {
-        return array_map($this->membershipOf(...), $this->connection->fetchAllAssociative(\sprintf('SELECT subscriber_id, list_id, status, changed_at FROM %s WHERE subscriber_id = ? ORDER BY list_id', NewsletterSchema::MEMBERSHIPS), [$subscriberId]));
+        return array_map($this->membershipOf(...), $this->connection->fetchAllAssociative(\sprintf('SELECT subscriber_id, list_id, status, changed_at, confirmation_sent_at FROM %s WHERE subscriber_id = ? ORDER BY list_id', NewsletterSchema::MEMBERSHIPS), [$subscriberId]));
     }
 
     #[Override]
@@ -157,6 +164,6 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
      */
     private function membershipOf(array $row): Membership
     {
-        return new Membership(Sql::string($row['subscriber_id']), Sql::string($row['list_id']), MembershipStatus::from(Sql::string($row['status'])), Sql::instant($row['changed_at']));
+        return new Membership(Sql::string($row['subscriber_id']), Sql::string($row['list_id']), MembershipStatus::from(Sql::string($row['status'])), Sql::instant($row['changed_at']), Sql::nullableInstant($row['confirmation_sent_at']));
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b2bcb6dc51bd5759288ee9020ba68b9861bfbde36a037add35f149b0d7eaf6e0 -->
+<!-- phil-dev source-sha256=328e0a716a7679c98b2c8f3fb0b4e1ff56f8680855a159fcb027319d7f835953 -->
 # Résumé et conservation
 
 ## Les résumés
@@ -10,7 +10,8 @@ laquelle une autre est regroupée après son résumé revient dans le suivant. U
 centre : un type sans le canal `site` est envoyé par courriel sur-le-champ.
 
 `Digests::sweep()` trouve les destinataires qui ont de telles notifications, une page à la fois, et envoie à chacun de
-ceux qui ont choisi cette fréquence son résumé, par un message `SendDigest` chacun quand un bus les porte.
+ceux qui ont choisi cette fréquence son résumé, par un message `SendDigest` chacun quand un bus les porte, les messages
+d'une page envoyés au transport en un seul lot par le `BatchDispatcher` de Messenger.
 `MailerDigestSender` le rédige avec `@PhilNotifications/email/digest.html.twig`, le rend avec le moteur de rendu du corps
 de Twig et l'envoie sur-le-champ par les transports de Symfony Mailer — jamais par `MailerInterface`, qui mettrait sur
 le bus un `SendEmailMessage` contenant l'adresse et chaque ligne du résumé quand il est acheminé ; un refus du

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbeba5648f5d7a034ad6a66292c3f32c993463554d753d809139121061655da2 -->
+<!-- phil-dev source-sha256=df7e23d4e583dbeb8e1cfa97545e44ced6c233c9bfe59d835d0714306f009963 -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -109,10 +109,12 @@ la fois — Doctrine, Redis, AMQP, Amazon SQS — fait une requête par lot plut
 qu'ils sont tous en file, l'exécution garde leur nombre. La planification `newsletter` démarre les campagnes planifiées
 chaque minute.
 
-Quand le transport refuse un lot, le *handler* échoue et Messenger réessaie `SendCampaign` : les envois déjà créés ne
-sont pas remis en file deux fois, de sorte que ceux du lot refusé attendent sans message, et l'exécution n'est jamais
-terminée. Mettez l'exécution en pause, puis reprenez-la : `SendRuns::resume()` remet en file chaque envoi qu'elle
-retient et qui reste à faire.
+Quand le transport refuse un lot, le *handler* échoue et Messenger réessaie `SendCampaign`. La nouvelle tentative
+trouve l'exécution encore en cours de mise en file et remet d'abord en file, par `SendRuns::queuePending()`, chaque
+envoi de l'exécution qui reste à faire — ceux du lot refusé, dont les messages ne sont jamais partis —, puis crée et
+met en file le reste. Un envoi mis en file deux fois part une seule fois : le *worker* qui le réclame le premier
+l'envoie. Une fois que Messenger abandonne, l'exécution n'est jamais terminée : mettez-la en pause, puis reprenez-la, et
+`SendRuns::resume()` remet en file chaque envoi qu'elle retient et qui reste à faire.
 
 Chaque `SendDelivery` vérifie de nouveau l'abonné : celui qui a quitté la liste, s'est mis en pause, a rebondi ou s'est
 plaint entre-temps est ignoré, tout comme tout le monde quand la campagne a été annulée. Hors de la fenêtre d'envoi du

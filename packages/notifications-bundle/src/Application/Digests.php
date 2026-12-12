@@ -13,6 +13,7 @@ use Phil\NotificationsBundle\Application\Preferences\DigestFrequency;
 use Phil\NotificationsBundle\Domain\Contract\NotificationRepository;
 use Phil\NotificationsBundle\Domain\Model\Notification;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Messenger\BatchDispatcher;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Notifier\Recipient\RecipientInterface;
 use Throwable;
@@ -20,7 +21,8 @@ use Throwable;
 /**
  * The email digests: a sweep finds, a page at a time, the recipients with unread notifications no digest held, changed
  * within the frequency's window, and sends each who chose that frequency their digest — through one message each when a
- * bus carries them. A digest holds the oldest unread notifications first, up to the limit: the next digest holds the
+ * bus carries them, the messages of a page sent to the transport in one batch through Messenger's `BatchDispatcher`. A
+ * digest holds the oldest unread notifications first, up to the limit: the next digest holds the
  * rest, and a notification collapsed into after it was sent comes back.
  *
  * The notifications are marked before the email goes, and given back when it fails: of two digests built at once — two
@@ -59,8 +61,11 @@ final readonly class Digests
         $sent = 0;
         $after = null;
 
+        $batches = $this->bus instanceof MessageBusInterface ? new BatchDispatcher($this->bus) : null;
+
         do {
             $recipients = $this->repository->awaitingDigest($since, $after, self::PAGE);
+            $messages = [];
 
             foreach ($recipients as $recipient) {
                 $after = $recipient;
@@ -71,12 +76,14 @@ final readonly class Digests
 
                 ++$sent;
 
-                if (!$this->bus instanceof MessageBusInterface) {
+                if (!$batches instanceof BatchDispatcher) {
                     $this->send($recipient, $frequency);
                 } else {
-                    $this->bus->dispatch(new SendDigest($recipient, $frequency));
+                    $messages[] = new SendDigest($recipient, $frequency);
                 }
             }
+
+            $batches?->dispatch($messages);
         } while (self::PAGE === \count($recipients));
 
         return $sent;

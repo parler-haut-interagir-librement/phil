@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5482d247626ec94002afb1285b2962e64eb1625e9096a8623721164f05c8c34 -->
+<!-- phil-dev source-sha256=5302c543b34262e5acf01ba36fe24be3a4adbfa242def1741600266da8902975 -->
 # Livraison
 
 Ce qui arrive à une notification pour un destinataire une fois son message traité : la fenêtre des doublons, la limite
@@ -169,8 +169,10 @@ aussi être partagé.
 
 Activez `delivery.dedupe` dès qu'un *worker* traite les notifications. Messenger livre un message au moins une fois : un
 *worker* arrêté avant d'acquitter `SendNotification` le passe à un autre, et sans la fenêtre chaque destinataire reçoit
-la notification de nouveau. Les canaux de diffusion sont hors de la fenêtre : un `SendNotification` livré de nouveau
-après sa diffusion la publie encore.
+la notification de nouveau. Les canaux de diffusion reçoivent eux aussi une seule publication par fenêtre, sous une clé
+qui leur est propre, dans la portée `phil_notifications.broadcast`, qui ne nomme aucun destinataire : un
+`SendNotification` livré de nouveau après sa diffusion ne publie plus rien, et une publication que la messagerie refuse
+libère la clé pour la nouvelle tentative.
 
 ## La limite de débit
 

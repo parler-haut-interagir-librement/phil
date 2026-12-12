@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d10fe6b4c821fc203ad3bb66cb3eb21f401cc14d32d5375652b04c35646a64da -->
+<!-- phil-dev source-sha256=a4711787880d712affcb603c2b2de01765ede4e521584161ef6fb13f1f75f55c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,11 +26,21 @@ La prochaine version est la 0.6.0-alpha.
   jamais. La signature DKIM du transport doit couvrir les deux en-têtes.
 - `NotificationRepository::unmarkDigested()` rend au résumé suivant les notifications d'un résumé qui n'est pas parti.
   Une implémentation propre à l'application l'ajoute.
+- `DeliveryDedupe::beginBroadcast()` et `NotificationDedupe::BROADCAST_SCOPE` : avec `delivery.dedupe` activé, les
+  canaux de diffusion d'un type reçoivent une seule publication par fenêtre, sous une clé qui leur est propre, tirée du
+  type et de ce qui fait la notification, dans la portée `phil_notifications.broadcast`, qui ne nomme aucun
+  destinataire. Un `SendNotification` livré de nouveau après sa diffusion ne la publie plus deux fois ; une publication
+  qui lève une exception libère la clé pour la nouvelle tentative. Une implémentation propre à l'application ajoute la
+  méthode.
 
 ### Modifié
 
+- `SendNotificationHandler` met en file les messages par destinataire par lots de 500, et `Digests::sweep()` les
+  messages `SendDigest` d'une page en un seul lot, par le `BatchDispatcher` de Messenger : un transport qui envoie
+  plusieurs messages à la fois (Doctrine, Redis, AMQP, Amazon SQS) fait une requête par lot plutôt qu'une par
+  destinataire. `symfony/messenger` 8.2 ou plus récent, qui l'apporte, est exigé quand il est installé.
 - `doc/delivery.md` demande `delivery.dedupe` dès qu'un *worker* traite les notifications, puisque Messenger peut livrer
-  deux fois un `SendNotification`, et dit que les canaux de diffusion restent hors de sa fenêtre.
+  deux fois un `SendNotification`.
 - `NotificationRepository::markDigested()` ne marque que les notifications qu'aucun résumé ne tient encore, et renvoie
   leurs identifiants ; il ne renvoyait rien. Un résumé marque ses notifications avant le départ du courriel, ne tient
   que celles qu'il a marquées, et les rend quand l'expéditeur lève une exception : quand deux résumés du même

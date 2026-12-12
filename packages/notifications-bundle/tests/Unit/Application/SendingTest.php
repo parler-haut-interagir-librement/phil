@@ -20,6 +20,7 @@ use Phil\NotificationsBundle\Application\NotificationTypes;
 use Phil\NotificationsBundle\Application\RemoteNotification;
 use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Audience;
+use Phil\NotificationsBundle\Tests\Unit\Fixture\BatchingSender;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Directory;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingBus;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingToasts;
@@ -65,6 +66,19 @@ final class SendingTest extends TestCase
             new SendNotification('comment.replied', ['43'], null, 'comment', '9', broadcast: false),
         ], $bus->messages);
         self::assertCount(1, $kit->notifier->sent);
+    }
+
+    public function testTheMessagesOfAnAudienceLeaveByBatchesOfAPage(): void
+    {
+        $kit = new Kit(new NotificationType('event.created', broadcast: ['chat/slack']));
+        $transport = new BatchingSender();
+        new SendNotificationHandler($kit->dispatcher(), [new Audience()], $transport->bus())(new SendNotification('event.created', ['0'], 'segment:'.(2 * SendNotificationHandler::PAGE)));
+
+        self::assertSame(500, SendNotificationHandler::PAGE);
+        self::assertSame([SendNotificationHandler::PAGE, SendNotificationHandler::PAGE, 1], $transport->sizes());
+        self::assertEquals(new SendNotification('event.created', ['0'], broadcast: false), $transport->messages()[0]);
+        self::assertEquals(new SendNotification('event.created', [(string) (2 * SendNotificationHandler::PAGE)], broadcast: false), array_last($transport->messages()));
+        self::assertCount(1, $kit->notifier->sent, 'The broadcast is posted once.');
     }
 
     public function testSeveralRecipientsAreDeliveredInTurnWithoutABus(): void

@@ -12,11 +12,16 @@ use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
  */
 final class Membership
 {
+    /**
+     * @param DateTimeImmutable|null $confirmationSentAt when the confirmation of a double opt-in left; subscribing again
+     *                                                   starts a new membership without it
+     */
     public function __construct(
         public readonly string $subscriberId,
         public readonly string $listId,
         public private(set) MembershipStatus $status,
         public private(set) DateTimeImmutable $changedAt,
+        public readonly ?DateTimeImmutable $confirmationSentAt = null,
     ) {
     }
 

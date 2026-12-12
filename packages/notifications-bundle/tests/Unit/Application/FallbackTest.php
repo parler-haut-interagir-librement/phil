@@ -49,6 +49,7 @@ use Phil\NotificationsBundle\Tests\Unit\Fixture\Subjects;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Translator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Lock\LockFactory;
@@ -472,6 +473,62 @@ final class FallbackTest extends TestCase
         self::assertSame([], $this->channels->calls);
     }
 
+    public function testTheBroadcastIsPostedOncePerWindowUnderAKeyOfItsOwn(): void
+    {
+        $dispatcher = $this->dispatcher(new NotificationType('comment.replied', ['site', 'sms'], ['chat/discord'], delivery: DeliveryMode::FirstSuccess), dedupe: true);
+
+        $dispatcher->deliver($this->message(), '42');
+        $dispatcher->broadcast($this->message());
+        $dispatcher->broadcast($this->message());
+        self::assertSame(1, $this->posts(), 'A message delivered again posts nothing more.');
+
+        $dispatcher->broadcast($this->message('10'));
+        self::assertSame(2, $this->posts(), 'Another notification is posted.');
+
+        $this->clock->sleep(301);
+        $dispatcher->broadcast($this->message());
+        self::assertSame(3, $this->posts(), 'Past the window, it is posted again.');
+    }
+
+    public function testTheWindowOfTheBroadcastRunsFromTheEndOfItsPost(): void
+    {
+        $dispatcher = $this->dispatcher(new NotificationType('comment.replied', ['sms'], ['chat/discord']), dedupe: true);
+        $this->notifier->during = fn () => $this->clock->sleep(200);
+        $dispatcher->broadcast($this->message());
+        $this->notifier->during = null;
+        $this->clock->sleep(200);
+
+        $dispatcher->broadcast($this->message());
+
+        self::assertSame(1, $this->posts());
+    }
+
+    public function testAFailedBroadcastFreesItsKey(): void
+    {
+        $dispatcher = $this->dispatcher(new NotificationType('comment.replied', ['sms'], ['chat/discord']), dedupe: true);
+        $this->notifier->failures = 1;
+
+        try {
+            $dispatcher->broadcast($this->message());
+            self::fail('The failure goes up.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The chat is down.', $runtimeException->getMessage());
+        }
+
+        $dispatcher->broadcast($this->message());
+        self::assertCount(1, $this->notifier->sent);
+    }
+
+    public function testATypeWithoutWindowPostsItsBroadcastEachTime(): void
+    {
+        $dispatcher = $this->dispatcher(new NotificationType('comment.replied', ['sms'], ['chat/discord'], dedupeTtl: 0), dedupe: true);
+
+        $dispatcher->broadcast($this->message());
+        $dispatcher->broadcast($this->message());
+
+        self::assertCount(2, $this->notifier->sent);
+    }
+
     public function testEachDeliveryIsAnEventWithTheRecipientAndALogWithout(): void
     {
         $result = $this->dispatcher($this->type())->deliver($this->message(), '42');
@@ -573,5 +630,13 @@ final class FallbackTest extends TestCase
     private function message(string $subjectId = '9', ?string $dedupeKey = null): SendNotification
     {
         return new SendNotification('comment.replied', ['42'], null, 'comment', $subjectId, ['event' => 7], '17', 'events', true, $dedupeKey);
+    }
+
+    /**
+     * @phpstan-impure
+     */
+    private function posts(): int
+    {
+        return \count($this->notifier->sent);
     }
 }

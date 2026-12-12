@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=742df8500f036055a2fe33831695b2383c61a57667d6cb30852d2dcd7fd51020 -->
+<!-- phil-dev source-sha256=b9898d2c2430cc1286c8fe06b862ef55ceeceffc9c287222785e6289471c2a54 -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -32,8 +32,9 @@ $subscriptions->resume($subscriberId);
 jetables — et lève `SubscriptionRefused` avec les problèmes et une suggestion en cas de faute de frappe. Il
 n'interroge jamais le DNS : la requête qui abonne n'attend pas un résolveur. Une adresse qui a rebondi ou s'est plainte
 n'est abonnée à rien et ne reçoit rien. Une liste à double confirmation garde l'abonnement en attente et envoie la
-confirmation par Messenger ; son lien signé est valide sept jours. Chaque changement est sauvegardé, puis annoncé par
-un événement `AudienceChanged`.
+confirmation par Messenger ; son lien signé est valide sept jours. L'abonnement garde le moment du départ de la
+confirmation : un message que Messenger livre de nouveau n'envoie rien de plus, et s'abonner de nouveau lance une
+nouvelle confirmation. Chaque changement est sauvegardé, puis annoncé par un événement `AudienceChanged`.
 
 ## Les limites du formulaire
 

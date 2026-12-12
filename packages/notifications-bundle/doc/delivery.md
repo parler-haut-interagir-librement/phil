@@ -162,8 +162,9 @@ environment, unless `delivery.single_server` is `true`. The lock store of `lock_
 
 Enable `delivery.dedupe` as soon as a worker handles the notifications. Messenger delivers a message at least once: a
 worker stopped before it acknowledges `SendNotification` hands it to another, and without the window each recipient
-gets the notification again. The broadcast channels are outside the window: a `SendNotification` delivered again after
-its broadcast posts it again.
+gets the notification again. The broadcast channels are posted to once per window as well, under a key of their own,
+in the scope `phil_notifications.broadcast`, which names no recipient: a `SendNotification` delivered again after its
+broadcast posts nothing more, and a post the chat refuses frees the key for the retry.
 
 ## The rate limit
 

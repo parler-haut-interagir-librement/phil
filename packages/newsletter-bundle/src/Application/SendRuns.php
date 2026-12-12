@@ -159,16 +159,24 @@ final readonly class SendRuns
         }
 
         $this->events->dispatch(new SendRunResumed($run->id, $run->campaignId, $this->clock->now()));
+        $this->queuePending($run->id);
+        $this->settle($run);
+    }
+
+    /**
+     * Queues again, by batches of a page, the messages of the deliveries of a run still to send, queued or failed: a
+     * message queued twice is sent once, its delivery claimed by the first worker.
+     */
+    public function queuePending(string $runId): void
+    {
         $batches = new BatchDispatcher($this->bus);
         $after = null;
 
         do {
-            $ids = $this->deliveries->pendingOfRun($run->id, $after, self::PAGE);
+            $ids = $this->deliveries->pendingOfRun($runId, $after, self::PAGE);
             $batches->dispatch(array_map(static fn (string $id): SendDelivery => new SendDelivery($id), $ids));
             $after = array_last($ids);
         } while (self::PAGE === \count($ids));
-
-        $this->settle($run);
     }
 
     /**

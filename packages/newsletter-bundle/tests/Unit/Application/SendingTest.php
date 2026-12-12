@@ -486,6 +486,46 @@ final class SendingTest extends TestCase
         self::assertTrue($locks->createLock(SendConfirmationHandler::LOCK.hash('sha256', $ada->id.'|'.$list->id))->acquire());
     }
 
+    public function testAConfirmationDeliveredAgainAfterItLeftSendsNothingUntilTheSubscriberSubscribesAgain(): void
+    {
+        $list = $this->newsletter->list();
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
+        self::assertInstanceOf(Subscriber::class, $ada);
+        self::assertNull($this->newsletter->subscribers->membership($ada->id, $list->id)?->confirmationSentAt);
+
+        $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
+        $membership = $this->newsletter->subscribers->membership($ada->id, $list->id);
+        self::assertInstanceOf(Membership::class, $membership);
+        self::assertEquals($this->newsletter->clock->now(), $membership->confirmationSentAt);
+        self::assertSame(MembershipStatus::Pending, $membership->status);
+
+        $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
+        self::assertSame(1, $this->sentCount(), 'A redelivery sends the confirmation once.');
+
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
+        self::assertSame(2, $this->sentCount(), 'Subscribing again asks for a new confirmation.');
+    }
+
+    public function testMarkingTheConfirmationKeepsAConfirmationThatLandedMeanwhile(): void
+    {
+        $list = $this->newsletter->list();
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
+        self::assertInstanceOf(Subscriber::class, $ada);
+        $membership = $this->newsletter->subscribers->membership($ada->id, $list->id);
+        self::assertInstanceOf(Membership::class, $membership);
+        $membership->activate($this->newsletter->clock->now());
+        $this->newsletter->subscribers->saveMembership($membership);
+
+        $this->newsletter->subscribers->markConfirmationSent($ada->id, $list->id, $this->newsletter->clock->now());
+
+        $marked = $this->newsletter->subscribers->memberships($ada->id)[0];
+        self::assertSame(MembershipStatus::Active, $marked->status);
+        self::assertEquals($this->newsletter->clock->now(), $marked->confirmationSentAt);
+    }
+
     public function testATransportPastItsRateLimitHasMessengerRetryTheConfirmationWithTheLimitersDelay(): void
     {
         $list = $this->newsletter->list();
@@ -534,6 +574,7 @@ final class SendingTest extends TestCase
         self::assertSame('opens=false; clicks=false', $email->getHeaders()->get(TrackingHeader::NAME)?->getBodyAsString());
 
         $this->newsletter->templates->save(new Template('confirmation', Site::default(), 'Please confirm {{ list_name }}', '<a href="{{ confirm_url }}">Yes</a>', $this->newsletter->clock->now()));
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
         $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
         self::assertSame('Please confirm The news', $this->newsletter->mailer->sent[1]->getSubject());
         self::assertMatchesRegularExpression('#^Yes <https://example\.com/newsletter/confirm/[A-Za-z0-9_.-]+>$#', (string) $this->newsletter->mailer->sent[1]->getTextBody());
@@ -751,5 +792,13 @@ final class SendingTest extends TestCase
             $logger,
             $locks,
         );
+    }
+
+    /**
+     * @phpstan-impure
+     */
+    private function sentCount(): int
+    {
+        return \count($this->newsletter->mailer->sent);
     }
 }

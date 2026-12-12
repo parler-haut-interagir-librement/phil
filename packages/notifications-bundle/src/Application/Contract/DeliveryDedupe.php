@@ -26,6 +26,12 @@ interface DeliveryDedupe
     public function begin(SendNotification $message, NotificationType $type, string $recipient): ?DedupeTicket;
 
     /**
+     * Reserves the post to the broadcast channels of a type, under a key of its own that names no recipient, or says it
+     * was already made. Null when the type has no window.
+     */
+    public function beginBroadcast(SendNotification $message, NotificationType $type): ?DedupeTicket;
+
+    /**
      * Keeps the key for the window: the same notification is a duplicate until it ends.
      */
     public function complete(DedupeTicket $ticket, NotificationType $type): void;

@@ -17,6 +17,7 @@ use Phil\NotificationsBundle\Application\RenderedNotification;
 use Phil\NotificationsBundle\Application\Retention;
 use Phil\NotificationsBundle\Domain\Contract\NotificationRepository;
 use Phil\NotificationsBundle\Domain\Model\Notification;
+use Phil\NotificationsBundle\Tests\Unit\Fixture\BatchingSender;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\CountingPurges;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Directory;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingBus;
@@ -25,6 +26,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Notifier\Recipient\Recipient;
 use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Symfony\Component\RateLimiter\RateLimit;
@@ -130,6 +132,21 @@ final class DigestsTest extends TestCase
         self::assertCount(Digests::PAGE + 1, $bus->messages);
         self::assertEquals(new SendDigest('r200', DigestFrequency::Daily), $bus->messages[200]);
         self::assertSame([], $this->sender->sent);
+    }
+
+    public function testTheDigestsOfAPageLeaveInOneBatch(): void
+    {
+        for ($i = 0; $i < Digests::PAGE + 2; ++$i) {
+            $recipient = \sprintf('r%03d', $i);
+            $this->kit->preferences->settings[$recipient] = new RecipientSettings(1 === $i ? DigestFrequency::Weekly : DigestFrequency::Daily);
+            $this->keep('n'.$i, $recipient, '-1 hour');
+        }
+
+        $transport = new BatchingSender();
+
+        self::assertSame(Digests::PAGE + 1, $this->digests(bus: $transport->bus())->sweep(DigestFrequency::Daily));
+        self::assertSame([Digests::PAGE - 1, 2], $transport->sizes(), 'A recipient of another frequency gets nothing.');
+        self::assertEquals(new SendDigest('r201', DigestFrequency::Daily), array_last($transport->messages()));
     }
 
     public function testTheHandlersCallTheDigests(): void
@@ -282,7 +299,7 @@ final class DigestsTest extends TestCase
     /**
      * @param positive-int $limit
      */
-    private function digests(int $limit = 50, ?RecordingBus $bus = null, ?NotificationRepository $repository = null): Digests
+    private function digests(int $limit = 50, ?MessageBusInterface $bus = null, ?NotificationRepository $repository = null): Digests
     {
         return new Digests($repository ?? $this->kit->repository, $this->kit->preferences, new Directory(), $this->kit->renderer(), $this->sender, $this->kit->clock, $limit, $bus);
     }

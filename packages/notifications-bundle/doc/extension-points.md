@@ -77,6 +77,7 @@ recipient agreed that the digests sent to them be followed; without one, no open
 | Method | Contract |
 |---|---|
 | `begin(SendNotification $message, NotificationType $type, string $recipient): ?DedupeTicket` | Reserves the delivery atomically, or gives a duplicate ticket; null when the type has no window |
+| `beginBroadcast(SendNotification $message, NotificationType $type): ?DedupeTicket` | Reserves the post to the broadcast channels under a key of its own, without recipient, or gives a duplicate ticket; null when the type has no window |
 | `complete(DedupeTicket $ticket, NotificationType $type): void` | Keeps the key for the window |
 | `release(DedupeTicket $ticket, NotificationType $type): void` | Lets the next attempt run |
 | `once(SendNotification $message, NotificationType $type, string $recipient, Closure $record): bool` | Runs `$record` once per key and window, under a key of its own: the centre |
