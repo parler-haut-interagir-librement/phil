@@ -7,16 +7,28 @@ server, field by field, when a document is normalized and again when it is rende
 ## The sanitizer
 
 `InlineSanitizer::sanitize($html, $profile)` reads the fragment token by token — text, start tags with their
-attributes, end tags, comments — and writes back only what the profile allows, in one canonical form:
+attributes, end tags, comments — as the HTML5 tokenizer reads it, and writes back only what the profile allows, in one
+canonical form:
 
 - text is decoded, then escaped again: `&eacute;` becomes `é`, `<` becomes `&lt;`;
+- character references are decoded as HTML5 decodes them: a legacy name keeps working without its semicolon — `&amp`,
+  `&copy`, the `&not` of `&notin` —, except in an attribute before a letter, a digit or `=`, so `?a=1&copy=2` keeps
+  its query; a number needs no semicolon; `&#0;`, a surrogate and a number past U+10FFFF become U+FFFD, and a C1
+  control the character windows-1252 puts there, `&#128;` the `€`;
+- a NUL between tags is dropped, as a browser ignores it, and becomes U+FFFD in an attribute or in the text of an
+  element below;
+- the content of `xmp`, `plaintext`, `noembed` and `noframes` is text, `<xmp><b>` shows `<b>`: up to the element's
+  end tag, or to the end of the fragment for `plaintext`; the content of `script`, `style`, `iframe`, `noscript`,
+  `textarea` and `title` ends at their end tag the same way, even inside what looks like an attribute;
+- a tag's name runs to a space, `/` or `>`, as in HTML5: `<b<p>` is an element named `b<p`, unwrapped;
 - an element no tool of the profile writes is unwrapped: its text stays;
 - `script`, `style`, `iframe`, `object`, `embed`, `template`, `noscript`, `textarea`, `select`, `svg`, `math`, `title`,
   `head`, `frameset`, `frame`, `applet`, `audio`, `video`, `canvas`, `form` and `annotation-xml` are dropped with
   their content, unless the profile reads them: `rich` and `mathml` read `math`;
 - a tool kept only `within` other elements is unwrapped elsewhere: a ruby's `<rt>` outside a `<ruby>`, an element of
   MathML outside a `<math>`;
-- comments are dropped;
+- comments are dropped: `<!-- -->`, closed by `-->`, `--!>` or the end, the abrupt `<!-->` and `<!--->`, and the bogus
+  comments `<!doctype …>`, `<![CDATA[…]]>`, `<?…>` and `</ …>`; `</>` is ignored;
 - attributes a tool does not name are dropped, those it names are cleaned, and an element missing a required one is
   unwrapped;
 - elements are closed in order: a stray end tag is ignored, an element left open is closed, and a link is never

@@ -98,6 +98,56 @@ final class InlineSanitizerTest extends TestCase
         yield 'invalid UTF-8' => ["a\xB1b", 'a�b'];
     }
 
+    /**
+     * What a browser reads of each, as `Dom\HTMLDocument` reads it.
+     *
+     * @return iterable<string, array{string, string}>
+     */
+    public static function html5Readings(): iterable
+    {
+        yield 'NUL between tags, ignored' => ["a\0b<b>\0</b>", 'ab<b></b>'];
+        yield 'NUL in an attribute' => ["<a href=\"/x\0y\">t</a>", "<a href=\"/x\u{FFFD}y\">t</a>"];
+        yield 'reference to NUL' => ['a&#0;b&#x0000;c', "a\u{FFFD}b\u{FFFD}c"];
+        yield 'references past the last code point' => ['&#x110000;&#1114112;&#x0010FFFF;&#1114111;&#00000000065;&#99999999;', "\u{FFFD}\u{FFFD}\u{10FFFF}\u{10FFFF}A\u{FFFD}"];
+        yield 'references to surrogates' => ['&#xD7FF;&#xD800;&#xDFFF;&#xE000;', "\u{D7FF}\u{FFFD}\u{FFFD}\u{E000}"];
+        yield 'references to C1 controls, read as windows-1252' => ['&#128;&#x81;&#x9F;&#xA0;', "€\u{81}Ÿ\u{A0}"];
+        yield 'reference to a control' => ['a&#1;b', "a\u{1}b"];
+        yield 'numeric references without semicolon' => ['&#65b&#x42 &#x;&#;', 'AbB &amp;#x;&amp;#;'];
+        yield 'legacy names without semicolon' => ['a&amp b&copy&ltc&quot&frac12x&xcopy', 'a&amp; b©&lt;c&quot;½x&amp;xcopy'];
+        yield 'the longest legacy name' => ['&notin &notit; &notin; &ampamp;', '¬in ¬it; ∉ &amp;amp;'];
+        yield 'a name that needs its semicolon' => ['&hellip &hellip; &bogus; &', '&amp;hellip … &amp;bogus; &amp;'];
+        yield 'legacy names in an attribute' => ['<a href="/x?a=1&amp=2&copy3&not;&amp&lt">t</a>', '<a href="/x?a=1&amp;amp=2&amp;copy3¬&amp;&lt;">t</a>'];
+        yield 'xmp, its content as text' => ['a<xmp><b>x</b>&amp;</xmp>c', 'a&lt;b&gt;x&lt;/b&gt;&amp;amp;c'];
+        yield 'xmp, ended by its end tag alone' => ['<xmp></xmpx></XMP >b</xmp>', '&lt;/xmpx&gt;b'];
+        yield 'plaintext, its content to the end' => ["a<plaintext><b>x</b></plaintext>\0", "a&lt;b&gt;x&lt;/b&gt;&lt;/plaintext&gt;\u{FFFD}"];
+        yield 'noembed and noframes, their content as text' => ['<noembed><b>x</b></noembed><noframes><i>y</noframes>', '&lt;b&gt;x&lt;/b&gt;&lt;i&gt;y'];
+        yield 'unclosed xmp' => ['<b><xmp><i>x', '<b>&lt;i&gt;x</b>'];
+        yield 'a dropped element ended by its end tag alone' => ['a<style><b title="</style>">c', 'a&quot;&gt;c'];
+        yield 'a dropped element whose end tag is a comment' => ['a<script><!--</script>b-->c', 'ab--&gt;c'];
+        yield 'abrupt comments' => ['a<!-->b<!--->c', 'abc'];
+        yield 'comment closed by --!>' => ['a<!-- x --!>b', 'ab'];
+        yield 'comment to the end of the fragment' => ["a<!-- x\n", 'a'];
+        yield 'bogus comments' => ['a<!doctype html>b<![CDATA[x]]>c<?php ?>d</ a>e</>f<!x', 'abcdef'];
+        yield 'an end tag that is not one' => ['a</b', 'a&lt;/b'];
+        yield 'tag names running to a space, / or >' => ['<b<p>x</b<p>y<b>z</b>', 'xy<b>z</b>'];
+        yield 'tag name ended by a slash' => ['<b/>x</b>', '<b>x</b>'];
+    }
+
+    #[DataProvider('html5Readings')]
+    public function testTheFragmentIsReadAsHtml5ReadsIt(string $html, string $clean): void
+    {
+        self::assertSame($clean, new InlineSanitizer()->sanitize($html));
+    }
+
+    public function testTheTextOfAnElementReadByAProfileIsDecodedWhereHtml5DecodesIt(): void
+    {
+        $sanitizer = new InlineSanitizer()
+            ->withProfile('forms', InlineProfile::plain()->with(new InlineTool('field', 'span', ['textarea']), new InlineTool('page', 'span', ['style'])));
+
+        self::assertSame('<span>&lt;b&gt;&amp;</span><span>&lt;i&gt;&amp;amp;</span>', $sanitizer->sanitize('<textarea><b>&amp;</textarea><style><i>&amp;</style>', 'forms'));
+        self::assertSame("a<b>x</b>\n<b>", new InlineSanitizer()->toText('a<xmp><b>x</b></xmp><br><plaintext><b>'));
+    }
+
     #[DataProvider('richTexts')]
     public function testOnlyTheInlineToolsAreKept(string $html, string $clean): void
     {

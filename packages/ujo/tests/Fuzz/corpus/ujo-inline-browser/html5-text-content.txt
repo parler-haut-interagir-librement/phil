@@ -1,0 +1,1 @@
+a<xmp><b onclick=x>y</b></xmp><plaintext><a href="/x?a&copy=1&amp">t</a>&#0;&notin &#x80;

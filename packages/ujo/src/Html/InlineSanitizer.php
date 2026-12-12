@@ -13,11 +13,14 @@ use Phil\Ujo\Json\JsonDecoder;
 /**
  * Keeps of an HTML fragment the elements a profile allows, written back in one canonical form, and nothing else.
  *
- * The fragment is read token by token: text, start tags with their attributes, end tags and comments. Text is decoded
- * and escaped again. An element no tool of the profile writes is unwrapped — its text is kept —, except `script`,
- * `style` and the other elements whose content is not text, dropped with it unless the profile reads them, as `rich`
- * reads `math`. A tool kept only within another is unwrapped elsewhere: a ruby's reading outside a ruby. Attributes a tool does not name are
- * dropped, and those it names are cleaned. Elements are closed in order: a stray end tag is ignored, and what is still
+ * The fragment is read token by token as the tokenizer of HTML5 reads it: text, start tags with their attributes, end
+ * tags, comments — abrupt `<!-->` and bogus `<!doctype>`, `<?…>`, `</ …>` included —, and the content of `xmp`,
+ * `plaintext`, `noembed`, `noframes` and the other elements whose content is text. Text is decoded as HTML5 decodes its
+ * character references — a legacy name without semicolon, `&#0;` as U+FFFD — and escaped again. An element no tool
+ * of the profile writes is unwrapped — its text is kept —, except `script`, `style` and the other elements of
+ * `DROPPED`, dropped with their content unless the profile reads them, as `rich` reads `math`. A tool kept only within
+ * another is unwrapped elsewhere: a ruby's reading outside a ruby. Attributes a tool does not name are dropped, and
+ * those it names are cleaned. Elements are closed in order: a stray end tag is ignored, and what is still
  * open at the end is closed. A link is never nested in a link.
  *
  * A fragment longer than `maxBytes` is refused before it is read, by `sanitize()` and by `toText()`: the normalizer,
@@ -32,7 +35,26 @@ final readonly class InlineSanitizer
 
     private const array VOID = ['br', 'hr', 'img', 'wbr'];
 
-    private const string TOKEN = '~<!--.*?(?:-->|$)|<(/?)([A-Za-z][A-Za-z0-9-]*)((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>~s';
+    /**
+     * A comment, closed by `-->` or `--!>`, abruptly by `<!-->` or `<!--->`, or by the end; a bogus comment, `<!…>`,
+     * `<?…>` or `</` and no letter, up to `>`; `</>`, ignored; or a tag, its name running to a space, `/` or `>`.
+     */
+    private const string TOKEN = '~<!--(?:-?>|.*?(?:--!?>|\z))|<[!?][^>]*+(?:>|\z)|</(?:>|[^A-Za-z>][^>]*+(?:>|\z))|<(/?)([A-Za-z][^\t\n\f\r />]*+)((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>~s';
+
+    /** The elements whose content is text up to their end tag, and whether its character references are decoded. */
+    private const array TEXT_CONTENT = ['script' => false, 'style' => false, 'xmp' => false, 'iframe' => false, 'noembed' => false, 'noframes' => false, 'noscript' => false, 'plaintext' => false, 'textarea' => true, 'title' => true];
+
+    /** A numeric reference, `x` or nothing then its digits; or a named one, its semicolon and the `=` that follows. */
+    private const string REFERENCE = '~&(?:#(?|([xX])([0-9A-Fa-f]++)|()([0-9]++));?|([A-Za-z][A-Za-z0-9]*+)(;?)(?=(=?)))~';
+
+    /**
+     * The names HTML5 still decodes without their semicolon, as in `&amp` or `&copy`; every other name needs it. None is
+     * the start of another, so the first that starts a name is the longest.
+     */
+    private const string LEGACY = '~^(?:AElig|AMP|Aacute|Acirc|Agrave|Aring|Atilde|Auml|COPY|Ccedil|ETH|Eacute|Ecirc|Egrave|Euml|GT|Iacute|Icirc|Igrave|Iuml|LT|Ntilde|Oacute|Ocirc|Ograve|Oslash|Otilde|Ouml|QUOT|REG|THORN|Uacute|Ucirc|Ugrave|Uuml|Yacute|aacute|acirc|acute|aelig|agrave|amp|aring|atilde|auml|brvbar|ccedil|cedil|cent|copy|curren|deg|divide|eacute|ecirc|egrave|eth|euml|frac12|frac14|frac34|gt|iacute|icirc|iexcl|igrave|iquest|iuml|laquo|lt|macr|micro|middot|nbsp|not|ntilde|oacute|ocirc|ograve|ordf|ordm|oslash|otilde|ouml|para|plusmn|pound|quot|raquo|reg|sect|shy|sup1|sup2|sup3|szlig|thorn|times|uacute|ucirc|ugrave|uml|uuml|yacute|yen|yuml)~';
+
+    /** What HTML5 reads a reference to a C1 control as: the character windows-1252 puts there. */
+    private const array WINDOWS_1252 = [0x80 => 0x20AC, 0x82 => 0x201A, 0x83 => 0x0192, 0x84 => 0x201E, 0x85 => 0x2026, 0x86 => 0x2020, 0x87 => 0x2021, 0x88 => 0x02C6, 0x89 => 0x2030, 0x8A => 0x0160, 0x8B => 0x2039, 0x8C => 0x0152, 0x8E => 0x017D, 0x91 => 0x2018, 0x92 => 0x2019, 0x93 => 0x201C, 0x94 => 0x201D, 0x95 => 0x2022, 0x96 => 0x2013, 0x97 => 0x2014, 0x98 => 0x02DC, 0x99 => 0x2122, 0x9A => 0x0161, 0x9B => 0x203A, 0x9C => 0x0153, 0x9E => 0x017E, 0x9F => 0x0178];
 
     private const string ATTRIBUTE = '~([^\s"\'>/=]+)(?:\s*=\s*("[^"]*"|\'[^\']*\'|[^\s"\'=<>`]+))?~';
 
@@ -173,7 +195,8 @@ final readonly class InlineSanitizer
      * The tokens of a fragment: `['text', decoded text, []]`, `['start', tag, attributes]` and `['end', tag, []]`, tag
      * names in lower case; comments and the content of the elements dropped — those of `DROPPED` the profile does not
      * read — are left out. The tags are found one at a time from where the last one ended, so that only one is held,
-     * and the fragment is refused at the first tag past the budget.
+     * and the fragment is refused at the first tag past the budget. The content of an element of `TEXT_CONTENT` is
+     * one text, up to its end tag, as a browser reads it: `<xmp><b>` shows `<b>`.
      *
      * @return Generator<int, array{string, string, array<string, string>}>
      *
@@ -202,7 +225,7 @@ final readonly class InlineSanitizer
             }
 
             if ('' !== $text) {
-                yield ['text', $this->decode($text), []];
+                yield ['text', $this->text($text), []];
             }
 
             if ('' === $name) {
@@ -214,13 +237,35 @@ final readonly class InlineSanitizer
             } else {
                 yield [$end ? 'end' : 'start', $name, $end ? [] : $this->parse($match[3][0] ?? '')];
             }
+
+            if (!$end && isset(self::TEXT_CONTENT[$name])) {
+                $content = $this->textContent($html, $at, $name);
+                $at += \strlen($content);
+
+                if (null === $dropping && '' !== $content) {
+                    yield ['text', self::TEXT_CONTENT[$name] ? $this->decode($content) : str_replace("\0", "\u{FFFD}", $content), []];
+                }
+            }
         }
 
         $rest = substr($html, $at);
 
-        if (null === $dropping && '' !== $rest) {
-            yield ['text', $this->decode($rest), []];
+        if (null === $dropping) {
+            yield ['text', $this->text($rest), []];
         }
+    }
+
+    /**
+     * The content of an element of `TEXT_CONTENT` starting at `$at`: up to its end tag, or to the end of the fragment,
+     * where `plaintext` always runs.
+     */
+    private function textContent(string $html, int $at, string $name): string
+    {
+        if ('plaintext' !== $name && 1 === preg_match('~</'.$name.'[\t\n\f\r />]~i', $html, $match, \PREG_OFFSET_CAPTURE, $at)) {
+            return substr($html, $at, $match[0][1] - $at);
+        }
+
+        return substr($html, $at);
     }
 
     /**
@@ -233,7 +278,8 @@ final readonly class InlineSanitizer
 
         foreach ($matches as $match) {
             $value = $match[2] ?? '';
-            $parsed[strtolower($match[1])] ??= $this->decode(\in_array($value[0] ?? '', ['"', "'"], true) ? substr($value, 1, -1) : $value);
+            $value = \in_array($value[0] ?? '', ['"', "'"], true) ? substr($value, 1, -1) : $value;
+            $parsed[strtolower($match[1])] ??= str_replace("\0", "\u{FFFD}", $this->decode($value, inAttribute: true));
         }
 
         return $parsed;
@@ -247,9 +293,69 @@ final readonly class InlineSanitizer
         return '' === $tag ? '' : '</'.$tag.'>';
     }
 
-    private function decode(string $text): string
+    /**
+     * Text between tags, decoded; a browser ignores a NUL there.
+     */
+    private function text(string $text): string
     {
-        return html_entity_decode($text, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
+        return str_replace("\0", '', $this->decode($text));
+    }
+
+    /**
+     * The character references of a text decoded as HTML5 decodes them; in an attribute, a legacy name without its
+     * semicolon followed by a letter, a digit or `=` stays as it is, so that `?a=1&copy=2` keeps its query.
+     */
+    private function decode(string $text, bool $inAttribute = false): string
+    {
+        return preg_replace_callback(self::REFERENCE, fn (array $reference): string => $this->reference($reference, $inAttribute), $text) ?? $text;
+    }
+
+    /**
+     * A reference `REFERENCE` matched: the whole of it, then the `x` and the digits of a number, or after two empty
+     * groups a name, its semicolon and the `=` that follows it.
+     *
+     * @param array<string> $reference
+     */
+    private function reference(array $reference, bool $inAttribute): string
+    {
+        $name = $reference[3] ?? '';
+
+        if ('' === $name) {
+            [, $base, $digits] = $reference;
+
+            return $this->character((float) ('' === $base ? $digits : hexdec($digits)));
+        }
+
+        [$whole, , , , $semicolon, $equals] = $reference;
+        $decoded = html_entity_decode('&'.$name.';', \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
+
+        if (';' === $semicolon && '&'.$name.';' !== $decoded) {
+            return $decoded;
+        }
+
+        if (1 !== preg_match(self::LEGACY, $name, $legacy)) {
+            return $whole;
+        }
+
+        $length = \strlen($legacy[0]);
+
+        return $inAttribute && ($length < \strlen($name) || '=' === $equals)
+            ? $whole
+            : html_entity_decode('&'.$legacy[0].';', \ENT_QUOTES | \ENT_HTML5, 'UTF-8').substr($name, $length).$semicolon;
+    }
+
+    /**
+     * The character a numeric reference names: U+FFFD for NUL, a surrogate or past the last code point.
+     */
+    private function character(float $codePoint): string
+    {
+        if (0.0 === $codePoint || $codePoint > 0x10FFFF || ($codePoint >= 0xD800 && $codePoint <= 0xDFFF)) {
+            return "\u{FFFD}";
+        }
+
+        $character = (int) $codePoint;
+
+        return mb_chr(self::WINDOWS_1252[$character] ?? $character, 'UTF-8');
     }
 
     /**
