@@ -49,6 +49,25 @@ A text that is not valid UTF-8 cannot be tokenized: `InvalidText` is thrown.
 
 `Diff::old()` and `Diff::new()` give the two texts back; `isIdentical()` says whether they are the same.
 
+## Comparison keys
+
+Two tokens match when their text is the same. `compare()` takes a comparison key instead: a closure that gives each
+token the form it is compared by, for two spellings the caller holds for one word — old and modern spellings of two
+editions, a case that does not count, a variant chosen by an editor. Each text keeps its own spelling: a kept
+`Operation` has the old text's tokens in `tokens` and the new text's in `newTokens` (`newText()` puts them end to
+end), one for one, so that both spellings stand in the same place; `Diff::new()` and the HTML of the difference give the
+new text as it is written.
+
+```php
+$modern = static fn (string $token): string => ['avois' => 'avais'][$token] ?? $token;
+$diff = $differ->compare('J’avois deux cartes', 'J’avais trois cartes', key: $modern);
+
+// kept 'J’avois ' / 'J’avais ', then 'deux' replaced by 'trois', then ' cartes' kept
+```
+
+The key is given each token, white space included; a deleted or inserted token keeps its one spelling in both lists. A
+merge compares tokens by their text.
+
 ## Changes
 
 `Diff::changes()` lists what changed, in reading order, as `Change`s:

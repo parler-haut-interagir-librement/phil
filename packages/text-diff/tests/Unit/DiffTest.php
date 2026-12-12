@@ -130,4 +130,62 @@ final class DiffTest extends TestCase
         self::assertSame('', $diff->old());
         self::assertEquals([new Change(ChangeKind::Insertion, '', 'a', 0, 0)], $diff->changes());
     }
+
+    public function testAComparisonKeyKeepsTwoSpellingsOfOneWord(): void
+    {
+        $modern = static fn (string $token): string => ['avois' => 'avais'][$token] ?? $token;
+        $diff = new TextDiff()->compare('J’avois deux cartes', 'J’avais trois cartes', key: $modern);
+
+        self::assertSame(['=J|’|avois| ', '-deux', '+trois', '= |cartes'], Operations::describe($diff->operations));
+        self::assertSame(['J', '’', 'avais', ' '], $diff->operations[0]->newTokens);
+        self::assertSame('J’avais ', $diff->operations[0]->newText());
+        self::assertSame('J’avois deux cartes', $diff->old());
+        self::assertSame('J’avais trois cartes', $diff->new());
+        self::assertEquals([new Change(ChangeKind::Replacement, 'deux', 'trois', 8, 8)], $diff->changes());
+    }
+
+    public function testAComparisonKeyFindsAnAdditionOfOneCopy(): void
+    {
+        $modern = static fn (string $token): string => ['avois' => 'avais'][$token] ?? $token;
+        $diff = new TextDiff()->compare('J’avois des cartes', 'J’avais des cartes anciennes', key: $modern);
+
+        self::assertSame(['=J|’|avois| |des| |cartes', '+ |anciennes'], Operations::describe($diff->operations));
+        self::assertSame('J’avais des cartes anciennes', $diff->new());
+        self::assertEquals([new Change(ChangeKind::Insertion, '', ' anciennes', 18, 18)], $diff->changes());
+    }
+
+    public function testAComparisonKeyGivesEachSideItsOwnTokens(): void
+    {
+        $lower = mb_strtolower(...);
+        $diff = new TextDiff()->compare('Un Deux trois QUATRE', 'un deux TROIS cinq', key: $lower);
+
+        self::assertSame(['=Un| |Deux| |trois| ', '-QUATRE', '+cinq'], Operations::describe($diff->operations));
+        self::assertSame('un deux TROIS ', $diff->operations[0]->newText());
+        self::assertSame(['QUATRE'], $diff->operations[1]->newTokens);
+        self::assertSame(['cinq'], $diff->operations[2]->tokens);
+        self::assertSame('Un Deux trois QUATRE', $diff->old());
+        self::assertSame('un deux TROIS cinq', $diff->new());
+        self::assertSame(['-A', '+b', '= |x| ', '-C', '+d'], Operations::describe(new TextDiff()->compare('A x C', 'b X d', key: $lower)->operations));
+        self::assertSame('b X d', new TextDiff()->compare('A x C', 'b X d', key: $lower)->new());
+    }
+
+    public function testKeptWhiteSpaceBetweenChangesKeepsEachSideItsSpelling(): void
+    {
+        $blank = static fn (string $token): string => '' === trim($token) ? ' ' : $token;
+        $diff = new TextDiff()->compare("k a\tb", 'k c  d', key: $blank);
+
+        self::assertSame(['=k| ', '-a|'."\t".'|b', '+c|  |d'], Operations::describe($diff->operations));
+        self::assertSame("k a\tb", $diff->old());
+        self::assertSame('k c  d', $diff->new());
+    }
+
+    public function testAnOperationSpelledTheSameOnBothSidesByDefault(): void
+    {
+        $operation = new Operation(OperationKind::Equal, ['a', 'b']);
+
+        self::assertSame(['a', 'b'], $operation->newTokens);
+        self::assertSame('ab', $operation->newText());
+        self::assertSame('cd', new Operation(OperationKind::Equal, ['a', 'b'], ['c', 'd'])->newText());
+        self::assertSame(['a'], new Operation(OperationKind::Delete, ['a'], [])->newTokens);
+    }
 }

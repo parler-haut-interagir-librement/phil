@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e0e010c272f9fbc74f2a918cc5b3b32593065d6ad707cc1e41bfa9c04a91a44 -->
+<!-- phil-dev source-sha256=54ec4b645542a404abba7d29d87ae6d1411faf5c8fdeb68c58f98d4395800b96 -->
 # Comparer des textes
 
 `TextDiff` compare deux textes et retourne un `Diff` : les opérations qui produisent le nouveau texte à partir de
@@ -54,6 +54,26 @@ normalisée :
   Les espaces conservés au début ou à la fin, ou à côté d'un mot conservé, restent conservés.
 
 `Diff::old()` et `Diff::new()` redonnent les deux textes ; `isIdentical()` indique s'ils sont identiques.
+
+## Clés de comparaison
+
+Deux jetons se correspondent quand leur texte est le même. `compare()` accepte plutôt une clé de comparaison : une
+fermeture qui donne à chaque jeton la forme selon laquelle il est comparé, pour deux graphies que l'appelant tient pour
+un même mot — graphies ancienne et moderne de deux éditions, une casse qui ne compte pas, une variante choisie par une
+éditrice. Chaque texte garde sa propre graphie : une `Operation` conservée porte les jetons du texte ancien dans
+`tokens` et ceux du nouveau dans `newTokens` (`newText()` les met bout à bout), un pour un, de sorte que les deux
+graphies se trouvent au même endroit ; `Diff::new()` et le HTML de la différence donnent le nouveau texte tel qu'il est
+écrit.
+
+```php
+$modern = static fn (string $token): string => ['avois' => 'avais'][$token] ?? $token;
+$diff = $differ->compare('J’avois deux cartes', 'J’avais trois cartes', key: $modern);
+
+// « J’avois » / « J’avais » conservés, puis « deux » remplacé par « trois », puis « cartes » conservé
+```
+
+La clé reçoit chaque jeton, espaces compris ; un jeton supprimé ou inséré garde son unique graphie dans les deux
+listes. Une fusion compare les jetons par leur texte.
 
 ## Changements
 

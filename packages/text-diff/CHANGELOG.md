@@ -6,6 +6,15 @@ All notable changes to `phil/text-diff` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- A comparison key for `TextDiff::compare()`: a closure that gives each token the form it is compared by, so that two
+  spellings of one word — two editions, a case that does not count — are kept. A kept `Operation` holds both
+  spellings, the old one in `tokens` and the new one in the new `newTokens`, with `newText()`; `Diff::new()`, the
+  offsets of the changes and the HTML of the difference follow the new text.
+
 ## 0.2.0-alpha - 2026-12-08
 
 ### Added

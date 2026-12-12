@@ -38,6 +38,7 @@ base into a `Merge` of `MergeChunk`s. For documents, `DocumentDiffer` pairs the 
 | UJO documents: blocks paired by identifier at every level, kept, changed, moved, added or removed; values compared by path | Implemented and tested |
 | HTML of a document difference, each block rendered by `phil/ujo` and marked | Implemented and tested |
 | Three-way merge of two edits against their base: changes of one side, changes made alike, conflicts with the base and both proposals | Implemented and tested |
+| Comparison key given by the caller: two spellings of one word kept, each text's spelling given back | Implemented and tested |
 | Lists of values other than blocks aligned by content rather than by position | Not started: they are compared by index |
 
 ## Documentation
@@ -45,7 +46,7 @@ base into a `Merge` of `MergeChunk`s. For documents, `DocumentDiffer` pairs the 
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements and installing. |
-| [Comparing texts](doc/texts.md) | `TextDiff`, the tokenizers, operations, changes and the bound of edits. |
+| [Comparing texts](doc/texts.md) | `TextDiff`, the tokenizers, operations, comparison keys, changes and the bound of edits. |
 | [HTML output](doc/html.md) | `HtmlFormatter`: plain text and HTML, what is marked and what is kept, styling. |
 | [Comparing documents](doc/documents.md) | UJO documents block by block: pairing, moves, field paths, nested blocks, HTML. |
 | [Merging three texts](doc/merge.md) | `merge()`: two edits of one base, their chunks, conflicts and how to resolve them. |

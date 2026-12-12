@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\TextDiff;
 
+use Closure;
+
 /**
  * Eugene W. Myers' O(ND) difference algorithm (1986) over two lists of tokens: the shortest script of deletions and
  * insertions, found by following the furthest-reaching path on each diagonal for 0, 1, 2… edits, then walking back
@@ -23,14 +25,22 @@ final readonly class Myers
     }
 
     /**
-     * @param list<string> $old
-     * @param list<string> $new
+     * Tokens are matched by `$key` when one is given, by their text otherwise; each operation keeps the tokens as each
+     * text writes them.
+     *
+     * @param list<string>                   $old
+     * @param list<string>                   $new
+     * @param (Closure(string): string)|null $key
      *
      * @return list<Operation>
      */
-    public function diff(array $old, array $new): array
+    public function diff(array $old, array $new, ?Closure $key = null): array
     {
-        return self::group(self::spaces(self::group($this->runs($old, $new))));
+        $runs = $key instanceof Closure
+            ? $this->respelled($this->runs(array_map($key, $old), array_map($key, $new)), $old, $new)
+            : array_map(static fn (array $run): array => [$run[0], $run[1], $run[1]], $this->runs($old, $new));
+
+        return $this->group($this->spaces($this->group($runs)));
     }
 
     /**
@@ -116,7 +126,7 @@ final readonly class Myers
             $trace[] = $frontier;
 
             for ($k = -$d; $k <= $d; $k += 2) {
-                $x = self::start($frontier, $k, $d);
+                $x = $this->start($frontier, $k, $d);
                 $y = $x - $k;
 
                 while ($x < $n && $y < $m && $old[$x] === $new[$y]) {
@@ -127,7 +137,7 @@ final readonly class Myers
                 $frontier[$k] = $x;
 
                 if ($x >= $n && $y >= $m) {
-                    return self::walkBack($trace, $old, $new);
+                    return $this->walkBack($trace, $old, $new);
                 }
             }
         }
@@ -141,9 +151,9 @@ final readonly class Myers
      *
      * @param array<int, int> $frontier
      */
-    private static function start(array $frontier, int $k, int $d): int
+    private function start(array $frontier, int $k, int $d): int
     {
-        return self::down($frontier, $k, $d) ? $frontier[$k + 1] : $frontier[$k - 1] + 1;
+        return $this->down($frontier, $k, $d) ? $frontier[$k + 1] : $frontier[$k - 1] + 1;
     }
 
     /**
@@ -152,7 +162,7 @@ final readonly class Myers
      *
      * @param array<int, int> $frontier
      */
-    private static function down(array $frontier, int $k, int $d): bool
+    private function down(array $frontier, int $k, int $d): bool
     {
         return $k === -$d || ($k !== $d && $frontier[$k - 1] < $frontier[$k + 1]);
     }
@@ -164,7 +174,7 @@ final readonly class Myers
      *
      * @return list<array{OperationKind, list<string>}>
      */
-    private static function walkBack(array $trace, array $old, array $new): array
+    private function walkBack(array $trace, array $old, array $new): array
     {
         $x = \count($old);
         $y = \count($new);
@@ -173,7 +183,7 @@ final readonly class Myers
         for ($d = \count($trace) - 1; $d > 0; --$d) {
             $frontier = $trace[$d];
             $k = $x - $y;
-            $previous = self::down($frontier, $k, $d) ? $k + 1 : $k - 1;
+            $previous = $this->down($frontier, $k, $d) ? $k + 1 : $k - 1;
             $previousX = $frontier[$previous];
 
             while ($x > $previousX && $y > $previousX - $previous) {
@@ -188,23 +198,52 @@ final readonly class Myers
     }
 
     /**
+     * Runs of comparison keys given back as the tokens they stand for: old tokens for what is deleted, new tokens for
+     * what is inserted, both for what is kept.
+     *
+     * @param list<array{OperationKind, list<string>}> $runs
+     * @param list<string>                             $old
+     * @param list<string>                             $new
+     *
+     * @return list<array{OperationKind, list<string>, list<string>}>
+     */
+    private function respelled(array $runs, array $old, array $new): array
+    {
+        $respelled = [];
+        $oldPosition = 0;
+        $newPosition = 0;
+
+        foreach ($runs as [$kind, $keys]) {
+            $fromOld = OperationKind::Insert === $kind ? 0 : \count($keys);
+            $fromNew = OperationKind::Delete === $kind ? 0 : \count($keys);
+            $oldTokens = \array_slice($old, $oldPosition, $fromOld);
+            $newTokens = \array_slice($new, $newPosition, $fromNew);
+            $respelled[] = [$kind, OperationKind::Insert === $kind ? $newTokens : $oldTokens, OperationKind::Delete === $kind ? $oldTokens : $newTokens];
+            $oldPosition += $fromOld;
+            $newPosition += $fromNew;
+        }
+
+        return $respelled;
+    }
+
+    /**
      * Kept white space between two changes, made part of them: deleted and inserted again.
      *
      * @param list<Operation> $operations
      *
-     * @return list<array{OperationKind, list<string>}>
+     * @return list<array{OperationKind, list<string>, list<string>}>
      */
-    private static function spaces(array $operations): array
+    private function spaces(array $operations): array
     {
         $runs = [];
         $last = \count($operations) - 1;
 
         foreach ($operations as $index => $operation) {
             if (OperationKind::Equal === $operation->kind && $index > 0 && $index < $last && '' === trim($operation->text())) {
-                $runs[] = [OperationKind::Delete, $operation->tokens];
-                $runs[] = [OperationKind::Insert, $operation->tokens];
+                $runs[] = [OperationKind::Delete, $operation->tokens, $operation->tokens];
+                $runs[] = [OperationKind::Insert, $operation->newTokens, $operation->newTokens];
             } else {
-                $runs[] = [$operation->kind, $operation->tokens];
+                $runs[] = [$operation->kind, $operation->tokens, $operation->newTokens];
             }
         }
 
@@ -215,44 +254,45 @@ final readonly class Myers
      * Runs of edits gathered into operations: kept runs and changes alternate, and each change has its deletions
      * before its insertions. Empty runs are dropped.
      *
-     * @param list<array{OperationKind, list<string>}> $runs
+     * @param list<array{OperationKind, list<string>, list<string>}> $runs
      *
      * @return list<Operation>
      */
-    private static function group(array $runs): array
+    private function group(array $runs): array
     {
         $operations = [];
         $pending = [OperationKind::Equal->value => [], OperationKind::Delete->value => [], OperationKind::Insert->value => []];
 
-        foreach ($runs as [$kind, $tokens]) {
+        foreach ($runs as [$kind, $tokens, $newTokens]) {
             if (OperationKind::Equal === $kind) {
-                self::flush($operations, $pending, OperationKind::Delete);
-                self::flush($operations, $pending, OperationKind::Insert);
+                $this->flush($operations, $pending, OperationKind::Delete);
+                $this->flush($operations, $pending, OperationKind::Insert);
             } else {
-                self::flush($operations, $pending, OperationKind::Equal);
+                $this->flush($operations, $pending, OperationKind::Equal);
             }
 
-            $pending[$kind->value][] = $tokens;
+            $pending[$kind->value][] = [$tokens, $newTokens];
         }
 
         foreach (OperationKind::cases() as $kind) {
-            self::flush($operations, $pending, $kind);
+            $this->flush($operations, $pending, $kind);
         }
 
         return $operations;
     }
 
     /**
-     * @param list<Operation>                   $operations
-     * @param array<string, list<list<string>>> $pending
+     * @param list<Operation>                                        $operations
+     * @param array<string, list<array{list<string>, list<string>}>> $pending
      */
-    private static function flush(array &$operations, array &$pending, OperationKind $kind): void
+    private function flush(array &$operations, array &$pending, OperationKind $kind): void
     {
-        $tokens = array_merge(...$pending[$kind->value]);
+        $tokens = array_merge(...array_column($pending[$kind->value], 0));
+        $newTokens = array_merge(...array_column($pending[$kind->value], 1));
         $pending[$kind->value] = [];
 
         if ([] !== $tokens) {
-            $operations[] = new Operation($kind, $tokens);
+            $operations[] = new Operation($kind, $tokens, $newTokens);
         }
     }
 }
