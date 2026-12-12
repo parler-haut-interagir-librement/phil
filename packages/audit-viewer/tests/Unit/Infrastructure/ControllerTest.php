@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AuditViewer\Tests\Unit\Infrastructure;
 
+use LogicException;
 use Override;
 use Phil\AuditBundle\Application\AuditLog;
 use Phil\AuditBundle\Application\AuditTrail;
@@ -210,6 +211,51 @@ final class ControllerTest extends TestCase
         $this->controller(trail: false)->export(new Request(request: ['_token' => 'valid']));
     }
 
+    public function testThePagesOfRowsAreRecordedAsReadsWhenAsked(): void
+    {
+        $this->controller()->log(new Request());
+        $this->controller()->row('orders', 1);
+        $this->controller()->history('order', '42', new Request());
+        self::assertArrayNotHasKey('audit', $this->rows->rows, 'Reads are not recorded unless asked.');
+
+        $controller = $this->controller(reads: true);
+        $controller->log(new Request(['actor' => 'acct-7']));
+        $controller->row('orders', 2);
+        $controller->history('order', '42', new Request());
+        $controller->chain();
+        $controller->verify('orders');
+        $controller->log(new Request(['actor' => 'a@b']));
+
+        $anonymous = $this->controller(actors: false, reads: true);
+        $anonymous->row('orders', 1);
+        $anonymous->log(new Request());
+        $anonymous->history('order', '42', new Request());
+
+        $reads = array_map(static fn (AuditRow $row): array => [...$row->facts->hashLines(), $row->payload], array_values($this->rows->rows['audit']));
+        self::assertSame([
+            ['read.audit.log', 'acct-1', '', '', '', '{"filter_actor":"acct-7","rows":2}'],
+            ['read.audit.row', 'acct-1', 'audit.row', 'orders:2', '', '[]'],
+            ['read.audit.history', 'acct-1', 'order', '42', '', '{"rows":2}'],
+            ['read.audit.row', '', 'audit.row', 'orders:1', '', '[]'],
+            ['read.audit.log', '', '', '', '', '{"rows":2}'],
+            ['read.audit.history', '', 'order', '42', '', '{"rows":2}'],
+        ], $reads, 'The chain pages show hashes only, and filters that do not read show no row.');
+        self::assertTrue($this->rows->rows['audit'][1]->facts->isRead());
+
+        try {
+            $this->controller(trail: false, reads: true)->row('orders', 1);
+            self::fail('A row was shown unrecorded.');
+        } catch (LogicException $logicException) {
+            self::assertSame('phil_audit_viewer.record_reads records through the AuditTrail: set phil_audit.serializer too.', $logicException->getMessage());
+        }
+
+        $this->grants->granted = [AuditViewerVoter::VIEW];
+        $this->grants->policy = static fn (mixed $attribute, mixed $subject): bool => !$subject instanceof AuditRow;
+
+        $controller->log(new Request());
+        self::assertSame('{"rows":0}', $this->rows->head('audit')?->payload, 'A page whose rows the policy refuses read none.');
+    }
+
     public function testAPolicyThatNarrowsByRowOrBySiteHoldsOnEveryList(): void
     {
         $sites = new AuditTrail($this->rows, $this->serializer(), $this->clock, siteSegments: true);
@@ -239,7 +285,7 @@ final class ControllerTest extends TestCase
         self::assertSame([[AuditViewerVoter::EXPORT, null], [AuditViewerVoter::EXPORT, $zeta], [AuditViewerVoter::EXPORT, $acme]], $this->grants->asked, 'The export as a whole, then each row it reads, no more than the limit.');
     }
 
-    private function controller(bool $trail = true, bool $actors = true, bool $payloads = true): AuditViewerController
+    private function controller(bool $trail = true, bool $actors = true, bool $payloads = true, bool $reads = false): AuditViewerController
     {
         $twig = new Environment(new ArrayLoader([
             '@PhilAuditViewer/log.html.twig' => 'log|{% if page %}{{ page.rows|map(r => r.segment ~ "#" ~ r.sequence)|join(",") }}|{{ page.next ? "next" : "last" }}{% if page.rows and page.rows|keys != range(0, page.rows|length - 1) %}|NOT-A-LIST{% endif %}{% else %}none{% endif %}|errors:{{ filters.errors|join(",") }}|tz:{{ timezone }}|export:{{ exportable ? "yes" : "no" }}|csrf:{{ csrf_id }}',
@@ -249,7 +295,7 @@ final class ControllerTest extends TestCase
             '@PhilAuditViewer/segment.html.twig' => 'segment|{{ status.segment }}:{{ status.state().value }}|head:{{ status.head.sequence }}|tz:{{ timezone }}',
         ]), ['strict_variables' => true]);
 
-        return new AuditViewerController(
+        $arguments = [
             $twig,
             new AuditLog(new ScanningAuditLogReader($this->rows)),
             new ChainStatus($this->rows, new TrailVerification($this->rows)),
@@ -276,7 +322,10 @@ final class ControllerTest extends TestCase
                     return json_decode($row->payload, true, flags: \JSON_THROW_ON_ERROR);
                 }
             } : null,
-        );
+        ];
+
+        // Without the argument, the controller's default: reads are not recorded.
+        return $reads ? new AuditViewerController(...$arguments, recordReads: true) : new AuditViewerController(...$arguments);
     }
 
     private function serializer(): CanonicalSerializer

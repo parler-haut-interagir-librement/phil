@@ -17,6 +17,8 @@ phil_audit:
         security: true
         console: { exclude: ['app:heartbeat'] }
         messenger: true
+    purge:                                        # segments older than the retention removed whole
+        older_than: P7Y
     feed:                                         # the facts sent to dashboards, identifiers only
         json_lines: '%kernel.logs_dir%/audit-facts.jsonl'
 ```
@@ -36,6 +38,10 @@ phil_audit:
 | `sources.security` | off | Logins, failed logins, logouts and switches of user, in `segment` (`security`) |
 | `sources.console` | off | The end of each command and its exit code, in `segment` (`console`), but for the names in `exclude` |
 | `sources.messenger` | off | Messages sent, handled and failed, in `segment` (`messages`), but for the classes in `exclude` |
+| `purge` | off | The purge of the segments whose last row is older than the retention, each removed whole once an anchor holds it; it needs `serializer` and an anchor reader, and the container build fails without them ([purge.md](purge.md)) |
+| `purge.older_than` | `null` | The retention, an ISO 8601 duration above zero such as `P7Y`; without it, `phil:audit:purge` asks for `--older-than` |
+| `purge.segment` | `audit.purges` | The service segment each purge is recorded in, never purged, and read by verification even when the purge is off |
+| `purge.connection` | `null` | The Doctrine connection rows are deleted through, whose account may delete; without it, the trail's |
 | `feed.name` | `dashboards` | The feed's name, the key of its places |
 | `feed.batch` | `500` | The rows read and sent at once, 1 to 500 |
 | `feed.exporter` | `null` | The service id of a `FactExporter` of the application |
@@ -67,7 +73,10 @@ With a connection:
 | `TenancyTenantScope`, aliased `TenantScope` | no | When `phil/tenancy-bundle` is registered |
 | `SecurityActorResolver`, aliased `ActorResolver` | no | When SecurityBundle is registered |
 | `WorkflowAuditListener` | no | With `workflow_segment`, on `workflow.completed` |
-| `TrailVerification` | yes | With the anchor reader, when there is one |
+| `TrailVerification` | yes | With the anchor reader, when there is one, and `purge.segment` |
+| `DbalSegmentPurger`, `Purging` | `Purging` | With `purge`: over `purge.connection`, the anchor reader, the `AuditTrail` and `purge.segment` |
+| `phil:audit:purge` | — | With `purge` and Symfony Console |
+| `AuditDataCollector` | no | In debug, with WebProfilerBundle: the profiler's panel, and the trail's notifier ([integrations.md](integrations.md#the-rows-of-a-request-in-the-symfony-profiler)) |
 | `Anchoring` | yes | With the anchor writer |
 | `JsonLinesAnchorStore` | no | With `anchor_file` |
 | `phil:audit:verify`, `phil:audit:anchor` | — | With Symfony Console; the second with an anchor writer |
@@ -83,6 +92,6 @@ With a connection:
 Do not alias `CanonicalSerializer` to a single implementation if you expect more than one version: each row
 records the version it was serialized under ([serialization-door.md](serialization-door.md)).
 
-The partitioning of the table, the database roles that may insert and select — and never update or delete —,
-retention periods, the events it records itself and, outside the Doctrine source, the fields declared personal are all
-the application's.
+The partitioning of the table, the database roles that may insert and select — and never update or delete —, the
+account the purge deletes with, the events it records itself and, outside the Doctrine source, the fields declared
+personal are all the application's.

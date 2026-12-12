@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ead306d963e1b9f6d81a1a65b5bb689633965661618f0ab630bb43fe8e32287c -->
+<!-- phil-dev source-sha256=9fa7947c25a724f4521cc18d8f59333d840bad0e4feff2aa306af1a55465c288 -->
 # Accès et export
 
 ## Trois attributs
@@ -52,3 +52,23 @@ nommée d'après l'instant (`audit-20261108-110200.csv`), `text/csv` en UTF-8, `
 Une cellule qui commence par `=`, `+`, `-`, `@`, une tabulation, un retour chariot ou un saut de ligne est écrite
 après un `'` : un tableur la lirait comme une formule, et une charge utile écrite par n'importe qui ne doit pas
 s'exécuter à l'ouverture du fichier.
+
+## Lectures consignées
+
+Avec `record_reads: true`, chaque page qui montre des lignes du journal est consignée dans la piste comme une lecture,
+dans le segment `export_segment`, une fois l'accès accordé et avant que la page soit rendue : les auditeurs sont
+audités eux aussi.
+
+| Page | Action | Sujet | Charge utile |
+|---|---|---|---|
+| Le journal | `read.audit.log` | aucun | `rows`, les lignes montrées, et chaque filtre sous la forme `filter_<field>` |
+| Une ligne | `read.audit.row` | `audit.row`, `<segment>:<sequence>` | aucune |
+| L'historique d'un enregistrement | `read.audit.history` | l'enregistrement | `rows`, les lignes montrées |
+
+L'acteur est celui que donne l'`ActorResolver`, ou aucun. Une page refusée, ou des filtres qui ne se lisent pas, ne
+consignent rien ; une page dont la politique d'accès refuse les lignes consigne une lecture de `0` ligne. Les pages de
+la chaîne, qui ne montrent que des empreintes, ne sont pas consignées. Ces lignes sont des lectures au sens de
+`phil/audit-bundle` (`Facts::isRead()`) : le journal les filtre avec `action=read.` et la case du préfixe.
+
+Consigner les lectures demande l'`AuditTrail` du bundle, donc `phil_audit.serializer` : sans lui, une page de lignes
+est refusée par une erreur plutôt que montrée sans être consignée.

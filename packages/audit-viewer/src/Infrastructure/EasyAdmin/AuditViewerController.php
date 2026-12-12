@@ -6,6 +6,7 @@ namespace Phil\AuditViewer\Infrastructure\EasyAdmin;
 
 use DateTimeZone;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+use LogicException;
 use Phil\AuditBundle\Application\AuditLog;
 use Phil\AuditBundle\Application\AuditTrail;
 use Phil\AuditBundle\Application\ChainStatus;
@@ -45,6 +46,11 @@ use Twig\Environment;
  * holds on every list: each row of a page of the log for `PHIL_AUDIT_VIEW` with its `AuditRow`, each segment of the
  * chain page for `PHIL_AUDIT_VIEW` with its name, each row of the export for `PHIL_AUDIT_EXPORT` with its `AuditRow`.
  * A row refused is left out; a page may then hold fewer rows than its size, and its link to the next page stays.
+ *
+ * With `record_reads`, the pages that show rows of the log are recorded in the trail as reads, in the export's segment,
+ * once access is granted and before the page is rendered: a page of the log with its filters (`read.audit.log`), one
+ * row (`read.audit.row`, its subject `audit.row` and `<segment>:<sequence>`), and the history of a record
+ * (`read.audit.history`, its subject the record's). The chain pages, which show hashes only, are not.
  */
 #[AdminRoute(path: '/audit', name: 'audit')]
 final readonly class AuditViewerController
@@ -67,6 +73,7 @@ final readonly class AuditViewerController
         private ?AuditTrail $trail = null,
         private ?ActorResolver $actors = null,
         private ?PayloadReader $payloads = null,
+        private bool $recordReads = false,
     ) {
     }
 
@@ -80,6 +87,7 @@ final readonly class AuditViewerController
         if ($page instanceof AuditPage) {
             // A policy that narrows by row or by site holds on the list too, not only on the page of one row.
             $page = new AuditPage(array_values(array_filter($page->rows, fn (AuditRow $row): bool => $this->authorization->isGranted(AuditViewerVoter::VIEW, $row))), $page->next);
+            $this->recordRead(Facts::of(Facts::READ_PREFIX.'audit.log', $this->actors?->current()), ['rows' => \count($page->rows)] + $filters->journal());
         }
 
         return $this->render('@PhilAuditViewer/log.html.twig', [
@@ -97,6 +105,7 @@ final readonly class AuditViewerController
         $this->deny(AuditViewerVoter::VIEW);
         $row = $this->log->row($segment, $sequence) ?? throw new NotFoundHttpException('No such row of the audit log.');
         $this->deny(AuditViewerVoter::VIEW, $row);
+        $this->recordRead(Facts::read('audit.row', Subject::of('audit.row', $segment.':'.$sequence), $this->actors?->current()));
 
         return $this->render('@PhilAuditViewer/row.html.twig', ['row' => $row, 'fields' => $this->payloads?->fields($row), 'timezone' => $this->timezone]);
     }
@@ -112,6 +121,8 @@ final readonly class AuditViewerController
         } catch (InvalidValue $invalidValue) {
             throw new BadRequestHttpException($invalidValue->getMessage(), $invalidValue);
         }
+
+        $this->recordRead(Facts::read('audit.history', $subject, $this->actors?->current()), ['rows' => \count($page->rows)]);
 
         return $this->render('@PhilAuditViewer/history.html.twig', [
             'subject' => $subject,
@@ -211,6 +222,22 @@ final readonly class AuditViewerController
                 yield $row;
             }
         }
+    }
+
+    /**
+     * Records a read in the export's segment, when reads are recorded; without a trail to record them in, the page is
+     * refused rather than shown unrecorded.
+     *
+     * @param array<string, bool|float|int|string|null> $fields
+     */
+    private function recordRead(Facts $facts, array $fields = []): void
+    {
+        if (!$this->recordReads) {
+            return;
+        }
+
+        $trail = $this->trail ?? throw new LogicException('phil_audit_viewer.record_reads records through the AuditTrail: set phil_audit.serializer too.');
+        $trail->record($this->exportSegment, $fields, $facts);
     }
 
     private function deny(string $attribute, mixed $subject = null): void

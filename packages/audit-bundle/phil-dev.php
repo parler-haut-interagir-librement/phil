@@ -32,13 +32,15 @@ return [
         ],
     ],
     'fuzz' => [
-        // The page cursor and the site segments on inputs nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
+        // The page cursor, the site segments and the purge rows on inputs nobody wrote, from the seeds of
+        // tests/Fuzz/corpus/<target>.
         'targets' => [
             'cursor-token' => 'tests/Fuzz/cursor-token.php',
+            'purge-row' => 'tests/Fuzz/purge-row.php',
             'site-segment' => 'tests/Fuzz/site-segment.php',
         ],
     ],
-    'docs' => ['public' => true, 'words' => ['HMAC']],
+    'docs' => ['public' => true, 'words' => ['HMAC', 'notificateur']],
     'phpstan' => [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
         'excludePaths' => ['tests/Fuzz/*'],

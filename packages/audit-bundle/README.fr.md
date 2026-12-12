@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0cab1503f92e7ce281c672a0e2e0443948e2dc0ca442d015468384825d1a6ab0 -->
+<!-- phil-dev source-sha256=91185b6a735b5a9d06c0c68bd0b778b0553c70ce6019937831b65eed9cd65023 -->
 # phil/audit-bundle
 
 **Une piste d'audit en ajout seul qui révèle toute falsification et permet quand même d'effacer les renseignements
@@ -61,22 +61,26 @@ d'adaptateurs : il porte ce que la conception décide, et laisse des ports comme
 | `WorkflowAuditListener`, `MessengerAuditNotifier`, `TenancyTenantScope`, `SecurityActorResolver` | Implémenté et testé; enregistré quand son composant l'est |
 | `PayloadReader` | Port seulement; l'inverse du sérialiseur de l'application |
 | Effacement d'un champ | Relève de l'application : le texte en clair et le sel supprimés, l'engagement gardé |
-| `PhilAuditBundle` | Configuration `connection`, `serializer`, `anchor_writer`, `anchor_reader`, `anchor_file`, `dispatch_bus`, `workflow_segment`, `site_segments`, `feed` |
+| `PhilAuditBundle` | Configuration `connection`, `serializer`, `anchor_writer`, `anchor_reader`, `anchor_file`, `dispatch_bus`, `workflow_segment`, `site_segments`, `purge`, `feed` |
 
 ## Documentation
 
 - [Installation](doc/fr/installation.md) : les prérequis, y compris la raison pour laquelle `phil/ddd-bundle` et
   `symfony/config` sont déclarés, et l'enregistrement du bundle.
 - [Configuration](doc/fr/configuration.md) : les clés sous `phil_audit` (`connection`, `serializer`, `anchor_writer`,
-  `anchor_reader`, `anchor_file`, `dispatch_bus`, `workflow_segment`, `site_segments`, `feed`), les services câblés,
-  et la façon d'enregistrer vos propres adaptateurs.
+  `anchor_reader`, `anchor_file`, `dispatch_bus`, `workflow_segment`, `site_segments`, `purge`, `feed`), les services
+  câblés, et la façon d'enregistrer vos propres adaptateurs.
 - [Lire le journal](doc/fr/reading.md) : les faits qui indexent une ligne, les lectures de données sensibles, `AuditQuery`, les
   pages et les curseurs, `AuditLog`, l'historique d'un enregistrement, `ChainStatus` et les deux lecteurs.
 - [Intégrations](doc/fr/integrations.md) : les changements d'état de Symfony Workflow, le compte courant du composant
-  Security, le locataire de `phil/tenancy-bundle`, et l'envoi aux tableaux de bord avec Messenger.
+  Security, le locataire de `phil/tenancy-bundle`, l'envoi aux tableaux de bord avec Messenger, et les lignes d'une
+  requête dans le profileur de Symfony.
 - [Sources automatiques](doc/fr/sources.md) : les changements des entités Doctrine (champs personnels en engagements
   salés, champs ignorés), les événements de Security, la fin des commandes console, les messages Messenger, et le
   `transaction_id` qui relie les événements d'une requête ou d'un message.
+- [Purger les vieux segments](doc/fr/purge.md) : les segments plus vieux qu'une durée de conservation retirés en
+  entier une fois ancrés, la ligne de purge du segment de service, comment la vérification la lit, et le compte qui
+  supprime.
 - [Une chaîne par site](doc/fr/sites.md) : les segments de site, ce que la vérification ajoute, ce qu'un locataire
   voit, et `SiteSegment`.
 - [Alimenter les tableaux de bord](doc/fr/dashboards.md) : l'alimentation, ses emplacements, au moins une fois et

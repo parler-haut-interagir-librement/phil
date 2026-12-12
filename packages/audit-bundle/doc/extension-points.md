@@ -120,6 +120,15 @@ sets `connection: null`.
 | `rowsAfter(string $segment, int $sequence, int $limit): array` | At most `$limit` rows whose sequence is above `$sequence`, by sequence, read on the key: what the feed reads |
 | `segments(): array` | Every segment with a row |
 
+## `SegmentPurger`
+
+The purge deletes through a port of its own, so that the right to delete is held by another account than the one that
+writes ([purge.md](purge.md)). `DbalSegmentPurger` implements it on the bundle's table.
+
+| Method | Contract |
+|---|---|
+| `purge(string $segment, int $throughSequence): int` | Removes the rows of the segment whose sequence is at most `$throughSequence`, never one above it, and answers how many |
+
 ## Ports of the feed
 
 | Port | Methods | Adapters in the bundle |

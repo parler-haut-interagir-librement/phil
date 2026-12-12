@@ -17,6 +17,11 @@ namespace Phil\AuditBundle\Domain\Chain;
  * found, and the discontinuities, so memory grows with the anchors and the restores, not with the rows. The anchors
  * that hold are sorted by period once, and the next one after a lost anchor is found by a binary search: a segment
  * with thousands of lost anchors costs a logarithm per anchor, not a pass over every anchor.
+ *
+ * A purge recorded in the service segment ({@see Purge}) retires the anchors written for the rows it removed: they
+ * start at the first row removed and were written no later than the purge. One of them must have the head the purge
+ * names, or the purge removed rows no anchor fixed, an alarm. The chain may then take up after the rows removed: a
+ * first row that links to the head a purge names, at the sequence after it, starts the segment.
  */
 final class ChainVerifier
 {
@@ -31,16 +36,24 @@ final class ChainVerifier
     /**
      * @param iterable<AuditRow> $rows    by sequence
      * @param list<Anchor>       $anchors
+     * @param list<Purge>        $purges  the purges of the segment
      *
      * @return list<ChainBreak> the alarms and the explained breaks, in the order found
      */
-    public function verify(string $segment, iterable $rows, array $anchors): array
+    public function verify(string $segment, iterable $rows, array $anchors, array $purges = []): array
     {
         $this->admitted = SiteSegment::isSite($segment) ? [] : null;
-        $breaks = [];
+        [$anchors, $breaks] = $this->unretired($segment, $anchors, $purges);
         $expected = 1;
         $previous = AuditRow::GENESIS;
         $first = null;
+        // The sequence the chain takes up at after each purged head.
+        $resumes = [];
+
+        foreach ($purges as $purge) {
+            $resumes[$purge->headHash] = $purge->headSequence + 1;
+        }
+
         $discontinuities = [];
         // The sequence of the row that has each anchored head, null until one is read.
         $found = [];
@@ -50,6 +63,11 @@ final class ChainVerifier
         }
 
         foreach ($rows as $row) {
+            if (null === $first && ($resumes[$row->previousHash] ?? null) === $row->sequence) {
+                $expected = $row->sequence;
+                $previous = $row->previousHash;
+            }
+
             array_push($breaks, ...$this->rowBreaks($segment, $row, $expected, $previous));
 
             if (RowKind::Discontinuity === $row->kind) {
@@ -82,6 +100,48 @@ final class ChainVerifier
         }
 
         return $breaks;
+    }
+
+    /**
+     * The anchors no purge retires, and an alarm for each purge none of the anchors it retires fixed the head of.
+     *
+     * @param list<Anchor> $anchors
+     * @param list<Purge>  $purges
+     *
+     * @return array{list<Anchor>, list<ChainBreak>}
+     */
+    private function unretired(string $segment, array $anchors, array $purges): array
+    {
+        $breaks = [];
+        $kept = [];
+
+        foreach ($purges as $purge) {
+            $anchored = false;
+
+            foreach ($anchors as $anchor) {
+                $anchored = $anchored || ($purge->retires($anchor) && hash_equals($purge->headHash, $anchor->headHash));
+            }
+
+            if (!$anchored) {
+                $breaks[] = new ChainBreak($segment, null, \sprintf('rows %d to %d were purged at %s with a head no anchor has', $purge->firstSequence, $purge->headSequence, $purge->purgedAt->format(\DATE_ATOM)));
+            }
+        }
+
+        foreach ($anchors as $anchor) {
+            if (!$this->retired($anchor, $purges)) {
+                $kept[] = $anchor;
+            }
+        }
+
+        return [$kept, $breaks];
+    }
+
+    /**
+     * @param list<Purge> $purges
+     */
+    private function retired(Anchor $anchor, array $purges): bool
+    {
+        return array_any($purges, static fn (Purge $purge): bool => $purge->retires($anchor));
     }
 
     /**

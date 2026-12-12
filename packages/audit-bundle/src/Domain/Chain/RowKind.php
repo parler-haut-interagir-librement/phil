@@ -14,4 +14,7 @@ enum RowKind: string
 
     /** A restore of the database: the rows after the last anchor may be gone, and this row says so. */
     case Discontinuity = 'discontinuity';
+
+    /** The removal of a segment's oldest rows, recorded in the service segment: what was removed, and its anchored ends. */
+    case Purge = 'purge';
 }

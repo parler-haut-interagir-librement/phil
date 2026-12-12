@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6726fb28c61cb99300c2ae4e5364f91786bd6b6b261a0969558f32a1cf9491df -->
+<!-- phil-dev source-sha256=632c4510fd5dd626639ff1a1b8ddbc234397552163f928b4b25b57bd1ba0cfd2 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -76,13 +76,15 @@ composer bench -- packages/audit-bundle/tests/Benchmark
 
 ## Le fuzzing
 
-Deux cibles de fuzzing donnent des entrées que personne n'a écrites, à partir des germes de
+Trois cibles de fuzzing donnent des entrées que personne n'a écrites, à partir des germes de
 `tests/Fuzz/corpus/<target>` : `cursor-token`, où le curseur d'une page se réécrit exactement en le jeton qu'il a lu ou
-est refusé avec `InvalidValue`, et `site-segment`, où un segment de site est construit ou refusé, et où celui qui est
-construit ne nomme que son propre locataire, tient dans la table et redonne sa base. Depuis la racine du monodépôt :
+est refusé avec `InvalidValue` ; `site-segment`, où un segment de site est construit ou refusé, et où celui qui est
+construit ne nomme que son propre locataire, tient dans la table et redonne sa base ; et `purge-row`, où la charge
+d'une ligne de purge se lit sans lever d'erreur, et celle qui se lit se réécrit octet pour octet. Depuis la racine du
+monodépôt :
 
 ```bash
-composer fuzz -- cursor-token site-segment
+composer fuzz -- cursor-token site-segment purge-row
 ```
 
 ## Tester vos adaptateurs

@@ -9,6 +9,7 @@ use Phil\AuditBundle\Application\Contract\TenantScope;
 use Phil\AuditBundle\Application\Contract\TransactionScope;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
 use Phil\AuditBundle\Domain\Chain\Facts;
+use Phil\AuditBundle\Domain\Chain\Purge;
 use Phil\AuditBundle\Domain\Chain\RowKind;
 use Phil\AuditBundle\Domain\Chain\SiteSegment;
 use Phil\AuditBundle\Domain\Chain\Subject;
@@ -65,7 +66,7 @@ final readonly class AuditTrail
             $fields += [self::TRANSACTION_FIELD => $transaction];
         }
 
-        return $this->append($this->segmentFor($segment, $facts->tenant), RowKind::Event, $this->serializer->serialize($fields), $facts);
+        return $this->append($this->segmentFor($segment, $facts->tenant), RowKind::Event, $this->serializer->version(), $this->serializer->serialize($fields), $facts);
     }
 
     /**
@@ -89,7 +90,19 @@ final readonly class AuditTrail
      */
     public function recordDiscontinuity(string $segment, string $reason, ?string $tenant = null): AuditRow
     {
-        return $this->append($this->segmentFor($segment, $tenant), RowKind::Discontinuity, $this->serializer->serialize(['discontinuity' => $reason]), Facts::none()->inTenant($tenant));
+        return $this->append($this->segmentFor($segment, $tenant), RowKind::Discontinuity, $this->serializer->version(), $this->serializer->serialize(['discontinuity' => $reason]), Facts::none()->inTenant($tenant));
+    }
+
+    /**
+     * Records a purge in the service segment, before its rows are removed: its payload in the bundle's own encoding
+     * ({@see Purge::VERSION}), which verification reads without the application's serializer, and the segment purged
+     * as its subject.
+     *
+     * @param string $serviceSegment the segment purges are recorded in, never purged itself
+     */
+    public function recordPurge(string $serviceSegment, Purge $purge): AuditRow
+    {
+        return $this->append($serviceSegment, RowKind::Purge, Purge::VERSION, $purge->payload(), Facts::of(Purge::ACTION, null, Subject::of(Purge::SUBJECT_TYPE, $purge->segment)));
     }
 
     /**
@@ -100,27 +113,27 @@ final readonly class AuditTrail
         return $this->siteSegments && null !== $tenant ? SiteSegment::of($segment, $tenant) : $segment;
     }
 
-    private function append(string $segment, RowKind $kind, string $payload, Facts $facts): AuditRow
+    private function append(string $segment, RowKind $kind, string $version, string $payload, Facts $facts): AuditRow
     {
         $row = null;
 
         for ($attempt = 1; $attempt < self::ATTEMPTS && !$row instanceof AuditRow; ++$attempt) {
             try {
-                $row = $this->appendOnHead($segment, $kind, $payload, $facts);
+                $row = $this->appendOnHead($segment, $kind, $version, $payload, $facts);
             } catch (ChainConflict) {
                 // Another process appended first: read the new head and try again.
             }
         }
 
-        $row ??= $this->appendOnHead($segment, $kind, $payload, $facts);
+        $row ??= $this->appendOnHead($segment, $kind, $version, $payload, $facts);
         $this->notifier?->recorded($row);
 
         return $row;
     }
 
-    private function appendOnHead(string $segment, RowKind $kind, string $payload, Facts $facts): AuditRow
+    private function appendOnHead(string $segment, RowKind $kind, string $version, string $payload, Facts $facts): AuditRow
     {
-        $row = AuditRow::append($this->rows->head($segment), $segment, $kind, $this->clock->now(), $this->serializer->version(), $payload, $facts);
+        $row = AuditRow::append($this->rows->head($segment), $segment, $kind, $this->clock->now(), $version, $payload, $facts);
         $this->rows->append($row);
 
         return $row;

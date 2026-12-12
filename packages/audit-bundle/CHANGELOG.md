@@ -6,6 +6,18 @@ All notable changes to `phil/audit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The purge (`phil_audit.purge`, `phil:audit:purge`): the segments whose last row is older than a retention are removed
+  whole once an anchor holds their first row and their head, the purge recorded first in a service segment
+  (`audit.purges`) in the bundle's own encoding (`Purge`, kind `purge`); the anchors stay, and verification retires
+  those of the rows removed against that record. `SegmentPurger` is the port that deletes, `DbalSegmentPurger` its
+  adapter, on a connection of its own if need be.
+- An **Audit trail** panel in the Symfony profiler, in debug: the rows recorded during the request, their facts and
+  hashes, never their payload (`AuditDataCollector`).
+
 ## 0.2.0-alpha - 2026-12-11
 
 ### Added

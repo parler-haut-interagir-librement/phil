@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f684aa6e5a18638ba243d2492c8726f861a5a7dd815b0068aff58d9080bc77b -->
+<!-- phil-dev source-sha256=91b2e333065068f32f17413041bc4c59791e85b59c6ce9ad0ddadf5693ae0748 -->
 # Points d'extension
 
 Le bundle fournit des ports de deux sortes. Sous `Phil\AuditBundle\Domain\Contract`, les deux que l'application écrit
@@ -124,6 +124,15 @@ définit `connection: null`.
 | `rows(string $segment): iterable` | Chaque ligne du segment, par séquence, en flux |
 | `rowsAfter(string $segment, int $sequence, int $limit): array` | Au plus `$limit` lignes dont la séquence dépasse `$sequence`, par séquence, lues sur la clé : ce que lit l'alimentation |
 | `segments(): array` | Chaque segment qui a une ligne |
+
+## `SegmentPurger`
+
+La purge supprime par un port à elle, pour que le droit de supprimer soit tenu par un autre compte que celui qui écrit
+([purge.md](purge.md)). `DbalSegmentPurger` l'implémente sur la table du bundle.
+
+| Méthode | Contrat |
+|---|---|
+| `purge(string $segment, int $throughSequence): int` | Retire les lignes du segment dont la séquence est au plus `$throughSequence`, jamais une au-dessus, et répond combien |
 
 ## Les ports de l'alimentation
 

@@ -51,6 +51,7 @@ final class PhilAuditViewerBundleTest extends TestCase
             $optional(AuditTrail::class),
             $optional(ActorResolver::class),
             $optional(PayloadReader::class),
+            false,
         ], $controller->getArguments());
         self::assertTrue($controller->hasTag('controller.service_arguments'));
         self::assertTrue($controller->hasTag(EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER));
@@ -59,11 +60,12 @@ final class PhilAuditViewerBundleTest extends TestCase
 
     public function testEveryKey(): void
     {
-        $container = $this->load(['role' => 'ROLE_AUDITOR', 'export_role' => 'ROLE_COMPLIANCE', 'history_role' => 'ROLE_ADMIN', 'access_policy' => 'app.audit_policy', 'history_action' => false, 'export_segment' => 'audit.exports', 'export_limit' => 10, 'page_size' => 500, 'timezone' => 'Europe/Paris']);
+        $container = $this->load(['role' => 'ROLE_AUDITOR', 'export_role' => 'ROLE_COMPLIANCE', 'history_role' => 'ROLE_ADMIN', 'access_policy' => 'app.audit_policy', 'history_action' => false, 'export_segment' => 'audit.exports', 'export_limit' => 10, 'record_reads' => true, 'page_size' => 500, 'timezone' => 'Europe/Paris']);
 
         self::assertEquals([new Reference('security.access.decision_manager'), 'ROLE_AUDITOR', 'ROLE_COMPLIANCE', 'ROLE_ADMIN', new Reference('app.audit_policy')], $container->getDefinition(AuditViewerVoter::class)->getArguments());
         self::assertFalse($container->hasDefinition(AuditHistoryActions::class), 'No action when it is turned off.');
         self::assertSame(['Europe/Paris', 500, 'audit.exports', 10], \array_slice($container->getDefinition(AuditViewerController::class)->getArguments(), 6, 4));
+        self::assertTrue($container->getDefinition(AuditViewerController::class)->getArgument(13));
         self::assertSame(1, $this->load(['export_limit' => 1, 'page_size' => 1])->getDefinition(AuditViewerController::class)->getArgument(7));
     }
 

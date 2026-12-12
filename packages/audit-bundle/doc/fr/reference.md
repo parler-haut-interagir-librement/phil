@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c714e52f7e70d31646ff53abadbc840f4174ead3e84a2a4b5d84f52c26f9a9d -->
+<!-- phil-dev source-sha256=6a881f6ae555bea64137bcd01b51cdb9aeaefcc9c1e9dbc1e598e762fe75a2de -->
 # Référence de l'API
 
 Chaque type sous `Phil\AuditBundle\`, par couche.
@@ -24,8 +24,9 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 |---|---|---|
 | `AuditRow`, `RowKind` | Une ligne : segment, séquence, genre, instant, version de sérialisation, charge utile, empreinte précédente, empreinte; `append()`, `restore()`, `isIntact()`; `GENESIS` | Implémenté et testé |
 | `Anchor` | Les empreintes de bornes d'un segment à la fin d'une période | Implémenté et testé |
-| `ChainVerifier`, `ChainBreak` | Vérifie un segment par rapport à ses ancres en une seule passe; ce qui ne va pas, une alarme ou une rupture expliquée par une discontinuité ancrée (`isAlarm()`) | Implémenté et testé |
+| `ChainVerifier`, `ChainBreak` | Vérifie un segment par rapport à ses ancres et à ses purges en une seule passe; ce qui ne va pas, une alarme ou une rupture expliquée par une discontinuité ancrée (`isAlarm()`) | Implémenté et testé |
 | `Facts`, `Subject` | Ce qui indexe une ligne et que son empreinte couvre : action, acteur, sujet, locataire; `of()`, `read()`, `none()`, `inTenant()`, `restore()`, `isWellFormed()`, `isRead()` | Implémenté et testé |
+| `Purge` | Le retrait des lignes d'un segment tel que sa ligne de purge le consigne : `of()`, `fromRow()`, `payload()`, `retires($anchor)`, `retention($duration)` ; `VERSION = 'phil-audit-purge-1'`, `ACTION`, `SUBJECT_TYPE` ([purge.md](purge.md)) | Implémenté et testé |
 | `SiteSegment` | Le segment d'un locataire : `of()`, `isSite()`, `belongsTo()`, `base()`; `DIGEST_LENGTH = 32` (128 bits), `MAX_BASE_LENGTH = 29` | Implémenté et testé |
 
 ### `Domain\Contract`
@@ -36,6 +37,7 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 | `AnchorWriter` | `write($segment, $periodEnd, $firstHash, $headHash)` vers un stockage en ajout seul | Port |
 | `AnchorReader` | `anchors($segment)` : les ancres écrites, de la plus ancienne à la plus récente | Port |
 | `AuditRowRepository` | L'endroit où les lignes sont ajoutées, lues dans l'ordre (`rows()`, `rowsAfter()`), et où les deux extrémités d'un segment (`first()`, `head()`) sont lues par la clé | Port |
+| `SegmentPurger` | `purge($segment, $throughSequence)` : retire les lignes jusqu'à une séquence, jamais une après | Port |
 | `AuditLogReader` | `page()`, `row()` | Port |
 | `FactExporter` | `export($facts)` : un lot de faits vers un tableau de bord | Port |
 | `FeedCheckpoints` | `position($feed, $segment)`, `advance($feed, $segment, $sequence)` : là où une alimentation s'est arrêtée | Port |
@@ -59,7 +61,7 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 
 | Type | Rôle | État |
 |---|---|---|
-| `AuditTrail` | `record($segment, $fields, $facts)`, `recordRead($segment, $what, $subject, $actor, $fields)`, `recordDiscontinuity($segment, $reason, $tenant)`, `segmentFor($segment, $tenant)`, retenté en cas de concurrence, estampillé du locataire, dans le segment du site avec les segments de site, passé au notificateur ; avec un `TransactionScope`, la charge porte `transaction_id` | Implémenté et testé |
+| `AuditTrail` | `record($segment, $fields, $facts)`, `recordRead($segment, $what, $subject, $actor, $fields)`, `recordDiscontinuity($segment, $reason, $tenant)`, `recordPurge($serviceSegment, $purge)`, `segmentFor($segment, $tenant)`, retenté en cas de concurrence, estampillé du locataire, dans le segment du site avec les segments de site, passé au notificateur ; avec un `TransactionScope`, la charge porte `transaction_id` | Implémenté et testé |
 | `AuditLog` | `page()`, `history()`, `row()`, `each()`, limité au locataire courant, chaque ligne soumise à la requête avec `===` | Implémenté et testé |
 | `ChainStatus` | `segments()`, `verify($segment)`, limité au site du locataire courant | Implémenté et testé |
 | `DashboardFeed` | `feed($segments, $max)`, `feedSegment($segment, $max)`, `lag($segment)` : les faits depuis l'emplacement de l'alimentation | Implémenté et testé |
@@ -71,7 +73,8 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 | `Contract\AuditActor`, `Contract\Auditable` | Implémentées par la classe de l'utilisateur et par le sujet d'un workflow | Interfaces |
 | `Message\AuditRecorded` | L'emplacement d'une ligne consignée, envoyé sur un bus | Implémenté et testé |
 | `Anchoring` | Ancre chaque segment à partir de ses lignes de début et de tête, sans lire les lignes entre les deux | Implémenté et testé |
-| `TrailVerification` | Vérifie chaque segment, ou ceux qui sont nommés, ou ceux d'un site | Implémenté et testé |
+| `TrailVerification` | Vérifie chaque segment, ou ceux qui sont nommés, ou ceux d'un site, par rapport aux purges du segment de service (`purges()`) | Implémenté et testé |
+| `Purging` | `purge($before, $dryRun)` : retire en entier les segments ancrés dont la tête est plus vieille, la purge consignée d'abord | Implémenté et testé |
 
 ## Infrastructure
 
@@ -81,7 +84,9 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 | `DbalFeedCheckpoints` | Les emplacements des alimentations dans `phil_audit_feed`, toujours déplacés vers l'avant seulement | Implémenté et testé |
 | `JsonLinesFactExporter`, `OtlpLogExporter` | Des faits en JSON Lines; des faits en enregistrements de journal OpenTelemetry sur OTLP/HTTP | Implémenté et testé |
 | `JsonLinesAnchorStore` | Des ancres ajoutées à un fichier : développement et tests | Implémenté et testé |
-| `AnchorCommand`, `VerifyCommand`, `FeedCommand` | `phil:audit:anchor`, `phil:audit:verify [--tenant] [--accept-explained]`, `phil:audit:feed [--max]` | Implémenté et testé |
+| `AnchorCommand`, `VerifyCommand`, `FeedCommand`, `PurgeCommand` | `phil:audit:anchor`, `phil:audit:verify [--tenant] [--accept-explained]`, `phil:audit:feed [--max]`, `phil:audit:purge [--older-than] [--dry-run]` | Implémenté et testé |
+| `DbalSegmentPurger` | La purge sur `phil_audit_row`, par une connexion dont le compte peut supprimer | Implémenté et testé |
+| `AuditDataCollector`, `AuditReport` | Le panneau du profileur : les lignes d'une requête, sans leur charge | Implémenté et testé |
 | `DbalAuditLogReader`, `ScanningAuditLogReader` | Le journal lu sur les index de la table, chaque ligne soumise à la requête avec `===`, ou en balayant un dépôt | Implémenté et testé |
 | `MessengerAuditNotifier`, `TenancyTenantScope`, `SecurityActorResolver`, `WorkflowAuditListener` | Les adaptateurs du contexte | Implémenté et testé |
 | `FeedOnRecorded` | Alimente le segment de chaque message `AuditRecorded` | Implémenté et testé |

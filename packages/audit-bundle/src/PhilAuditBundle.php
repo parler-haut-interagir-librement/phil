@@ -17,30 +17,36 @@ use Phil\AuditBundle\Application\Contract\TenantScope;
 use Phil\AuditBundle\Application\Contract\TransactionScope;
 use Phil\AuditBundle\Application\DashboardFeed;
 use Phil\AuditBundle\Application\Message\AuditRecorded;
+use Phil\AuditBundle\Application\Purging;
 use Phil\AuditBundle\Application\TrailVerification;
+use Phil\AuditBundle\Domain\Chain\Purge;
 use Phil\AuditBundle\Domain\Contract\AuditLogReader;
 use Phil\AuditBundle\Domain\Read\AuditQuery;
 use Phil\AuditBundle\Infrastructure\Anchor\JsonLinesAnchorStore;
 use Phil\AuditBundle\Infrastructure\Console\AnchorCommand;
 use Phil\AuditBundle\Infrastructure\Console\ConsoleAuditListener;
 use Phil\AuditBundle\Infrastructure\Console\FeedCommand;
+use Phil\AuditBundle\Infrastructure\Console\PurgeCommand;
 use Phil\AuditBundle\Infrastructure\Console\VerifyCommand;
 use Phil\AuditBundle\Infrastructure\DependencyInjection\ContextPass;
 use Phil\AuditBundle\Infrastructure\Doctrine\AuditSchemaListener;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditLogReader;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditRowRepository;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalFeedCheckpoints;
+use Phil\AuditBundle\Infrastructure\Doctrine\DbalSegmentPurger;
 use Phil\AuditBundle\Infrastructure\Doctrine\EntityChangeListener;
 use Phil\AuditBundle\Infrastructure\Export\JsonLinesFactExporter;
 use Phil\AuditBundle\Infrastructure\Export\OtlpLogExporter;
 use Phil\AuditBundle\Infrastructure\Messenger\FeedOnRecorded;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditListener;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditNotifier;
+use Phil\AuditBundle\Infrastructure\Profiler\AuditDataCollector;
 use Phil\AuditBundle\Infrastructure\Security\SecurityActorResolver;
 use Phil\AuditBundle\Infrastructure\Security\SecurityAuditListener;
 use Phil\AuditBundle\Infrastructure\Tenancy\TenancyTenantScope;
 use Phil\AuditBundle\Infrastructure\Transaction\TransactionIds;
 use Phil\AuditBundle\Infrastructure\Workflow\WorkflowAuditListener;
+use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\Url\Exception\InvalidUrl;
 use Phil\Url\Url;
@@ -54,6 +60,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\HttpKernel\DataCollector\DataCollector;
 use Symfony\Component\Messenger\Event\SendMessageToTransportsEvent;
 use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
 use Symfony\Component\Messenger\Event\WorkerMessageHandledEvent;
@@ -84,6 +91,10 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
  *         security: { segment: security }
  *         console: { segment: console, exclude: ['app:heartbeat'] }
  *         messenger: { segment: messages, exclude: ['App\Message\Ping'] }
+ *     purge:                                  # segments older than the retention removed whole, anchors kept
+ *         older_than: P7Y
+ *         segment: audit.purges               # the service segment each purge is recorded in
+ *         connection: audit_purge             # an account that may delete; the trail's connection when null
  *     feed:                                   # the facts sent to dashboards, identifiers only
  *         json_lines: '%kernel.logs_dir%/audit-facts.jsonl'
  *         # or otlp: { endpoint: 'https://collector.internal:4318/v1/logs', service_name: shop }
@@ -91,6 +102,7 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
  * ```
  *
  * @phpstan-type SourcesConfig array{doctrine: array{enabled: bool, segment: string, ignore: list<string>, personal_values: ?string}, security: array{enabled: bool, segment: string}, console: array{enabled: bool, segment: string, exclude: list<string>}, messenger: array{enabled: bool, segment: string, exclude: list<class-string>}}
+ * @phpstan-type PurgeConfig array{enabled: bool, older_than: ?string, segment: string, connection: ?string}
  * @phpstan-type FeedConfig array{name: string, batch: int, exporter: ?string, json_lines: ?string, otlp: array{endpoint: ?string, service_name: string, headers: array<string, string>, http_client: string}, checkpoints: ?string}
  */
 final class PhilAuditBundle extends AbstractBundle
@@ -177,6 +189,40 @@ final class PhilAuditBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('purge')
+                    ->info('The purge of the segments whose last row is older than the retention, each removed whole once anchored; needs a serializer and an anchor reader.')
+                    ->canBeEnabled()
+                    ->children()
+                        ->scalarNode('older_than')
+                            ->info('The retention, an ISO 8601 duration above zero such as P7Y; null, phil:audit:purge asks for --older-than.')
+                            ->defaultNull()
+                            ->validate()
+                                ->ifTrue(static function (mixed $duration): bool {
+                                    try {
+                                        Purge::retention(\is_string($duration) ? $duration : '');
+                                    } catch (InvalidValue) {
+                                        return true;
+                                    }
+
+                                    return false;
+                                })
+                                ->thenInvalid('A retention is an ISO 8601 duration above zero, such as P7Y; %s is not.')
+                            ->end()
+                        ->end()
+                        ->scalarNode('segment')
+                            ->info('The service segment each purge is recorded in, before its rows are removed; never purged, and read by verification.')
+                            ->defaultValue('audit.purges')
+                            ->validate()
+                                ->ifTrue(static fn (mixed $segment): bool => !\is_string($segment) || 1 !== preg_match('/^[a-z0-9][a-z0-9._-]{0,63}$/D', $segment))
+                                ->thenInvalid('A segment is 1 to 64 lower-case letters, digits, ".", "_" or "-"; %s is not.')
+                            ->end()
+                        ->end()
+                        ->scalarNode('connection')
+                            ->info("The Doctrine connection rows are deleted through, whose account may delete; null, the trail's.")
+                            ->defaultNull()
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('feed')
                     ->info('The facts of the trail — identifiers, never a payload — sent to dashboards through one exporter.')
                     ->addDefaultsIfNotSet()
@@ -228,7 +274,7 @@ final class PhilAuditBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{connection: ?string, serializer: ?string, anchor_writer: ?string, anchor_reader: ?string, anchor_file: ?string, dispatch_bus: ?string, workflow_segment: ?string, site_segments: bool, transaction_id: bool, sources: SourcesConfig, feed: FeedConfig} $config */
+        /** @var array{connection: ?string, serializer: ?string, anchor_writer: ?string, anchor_reader: ?string, anchor_file: ?string, dispatch_bus: ?string, workflow_segment: ?string, site_segments: bool, transaction_id: bool, sources: SourcesConfig, purge: PurgeConfig, feed: FeedConfig} $config */
         $services = $container->services();
         $clock = new Reference('clock');
         $port = new ReflectionClass(DbalAuditRowRepository::class)->getInterfaceNames()[0];
@@ -258,7 +304,7 @@ final class PhilAuditBundle extends AbstractBundle
 
         if (null !== $config['serializer']) {
             $services->set(AuditTrail::class)
-                ->args([new Reference($port), new Reference($config['serializer']), $clock, $this->optional(TenantScope::class), $this->optional(AuditNotifier::class), $config['site_segments'], $this->optional(TransactionScope::class)])
+                ->args([new Reference($port), new Reference($config['serializer']), $clock, $this->optional(TenantScope::class), $this->notifier($builder, $container), $config['site_segments'], $this->optional(TransactionScope::class)])
                 ->public();
         }
 
@@ -267,7 +313,7 @@ final class PhilAuditBundle extends AbstractBundle
         $this->registerSources($config['sources'], null !== $config['serializer'], $container);
 
         $services->set(TrailVerification::class)
-            ->args([new Reference($port), null === $reader ? null : new Reference($reader)])
+            ->args([new Reference($port), null === $reader ? null : new Reference($reader), $config['purge']['segment']])
             ->public();
         $services->set(DbalAuditLogReader::class)->args([$connection]);
         $services->alias(AuditLogReader::class, DbalAuditLogReader::class);
@@ -285,6 +331,55 @@ final class PhilAuditBundle extends AbstractBundle
             if (null !== $writer) {
                 $services->set(AnchorCommand::class)->args([new Reference(Anchoring::class), $clock])->tag('console.command');
             }
+        }
+
+        $this->registerPurge($config['purge'], $config['connection'], null !== $config['serializer'], $reader, $container);
+    }
+
+    /**
+     * The trail's notifier: in debug, the profiler's collector, which passes each row on to the application's notifier;
+     * `ContextPass` puts the application's back when no profiler collects.
+     */
+    private function notifier(ContainerBuilder $builder, ContainerConfigurator $container): Reference
+    {
+        if (!class_exists(DataCollector::class) || !$builder->hasParameter('kernel.debug') || true !== $builder->getParameter('kernel.debug')) {
+            return $this->optional(AuditNotifier::class);
+        }
+
+        $container->services()->set(AuditDataCollector::class)
+            ->args([$this->optional(AuditNotifier::class)])
+            ->tag('data_collector', ['template' => AuditDataCollector::TEMPLATE, 'id' => AuditDataCollector::NAME]);
+
+        return new Reference(AuditDataCollector::class);
+    }
+
+    /**
+     * The purge, when enabled: its deleting adapter on its own connection, the service, and its command.
+     *
+     * @param PurgeConfig $purge
+     */
+    private function registerPurge(array $purge, string $trailConnection, bool $recording, ?string $reader, ContainerConfigurator $container): void
+    {
+        if (!$purge['enabled']) {
+            return;
+        }
+
+        if (!$recording) {
+            throw new LogicException('phil_audit.purge records each purge through the AuditTrail: set phil_audit.serializer too.');
+        }
+
+        if (null === $reader) {
+            throw new LogicException('phil_audit.purge removes only what an anchor holds: set phil_audit.anchor_reader or phil_audit.anchor_file too.');
+        }
+
+        $services = $container->services();
+        $services->set(DbalSegmentPurger::class)->args([new Reference(\sprintf('doctrine.dbal.%s_connection', $purge['connection'] ?? $trailConnection))]);
+        $services->set(Purging::class)
+            ->args([new Reference(new ReflectionClass(DbalAuditRowRepository::class)->getInterfaceNames()[0]), new Reference(DbalSegmentPurger::class), new Reference($reader), new Reference(AuditTrail::class), new Reference('clock'), $purge['segment']])
+            ->public();
+
+        if (class_exists(Command::class)) {
+            $services->set(PurgeCommand::class)->args([new Reference(Purging::class), new Reference('clock'), $purge['older_than']])->tag('console.command');
         }
     }
 
