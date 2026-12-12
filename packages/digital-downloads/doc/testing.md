@@ -8,7 +8,8 @@ vendor/bin/phpunit --no-configuration tests
 ```
 
 The unit suite, under `tests/Unit`, runs without a kernel or a network. The Doctrine store runs on SQLite in memory;
-the abstract `EntitlementStoreContract` runs the same cases on the store in memory and on the Doctrine one. In the
+the abstract `EntitlementStoreContract` and `ClaimStoreContract` run the same cases on the stores in memory and on the
+Doctrine ones. In the
 monorepo, Infection holds the package at 100 % of covered mutants.
 
 ## Testing code that sells and delivers
@@ -31,4 +32,6 @@ $delivery = $downloads->deliver(Request::create($link));
 $clock->modify('+15 minutes'); // the link has expired
 ```
 
-`InMemoryEntitlementStore` implements `ResetInterface`: reset it between tests that share it.
+`InMemoryEntitlementStore` and `InMemoryClaimStore` implement `ResetInterface`: reset them between tests that share
+them. A giveaway is tested the same way, on `InMemoryClaimStore` and the same clock: `$clock->sleep(86_401)` expires
+its link.

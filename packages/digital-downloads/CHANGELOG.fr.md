@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6159bae9a6d63008ae54a78a23f2d61fd98be545543bfa1e8cc03efe2d7da0b -->
+<!-- phil-dev source-sha256=da7bf9505d6d3be42ba5920d27ac9537e2c79e23b92aa477a517318ddcde9aac -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,27 @@
 Tous les changements notables de `phil/digital-downloads` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Ajouté
+
+- `Giveaways` : un produit marqué `free` donné contre une adresse par double inscription. `request()` garde le SHA-256
+  d'un secret de 256 bits pour le lien de confirmation, et n'envoie rien pour la même adresse et le même produit en
+  moins d'une minute ; `claim()` montre ce que donne un lien valide ; `confirm()` accorde une fois, sous la commande
+  `orderOf()` de l'adresse, tant que le lien fonctionne (un jour par défaut, de 10 minutes à 7 jours) ; `purge()`
+  retire les demandes jamais confirmées.
+- `Claim`, `Contract\ClaimStore`, `Memory\InMemoryClaimStore` et `Doctrine\DbalClaimStore`, avec la table
+  `phil_download_claims` ajoutée par `DownloadTables::configure()`, et le test abstrait `ClaimStoreContract`.
+- `Product::$free`.
+
+### Modifié
+
+- Le marquage des PDF d'un produit dépend de la façon dont il est remis : `watermark` vaut `null` par défaut, ce qui
+  marque les produits gratuits et laisse les produits vendus sans marque, comme avant ; `true` ou `false` décide encore
+  pour le produit.
 
 ## 0.1.0-alpha - 2026-12-09
 

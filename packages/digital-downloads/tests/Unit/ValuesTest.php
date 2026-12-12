@@ -237,7 +237,17 @@ final class ValuesTest extends TestCase
         self::assertSame(['map'], $product->onSale());
         self::assertSame(['book', 'map'], Books::guide()->onSale());
         self::assertFalse($product->watermark);
+        self::assertFalse($product->free);
         self::assertTrue(Books::guide(true)->watermark);
+    }
+
+    public function testAFreeProductIsStampedUnlessItSaysOtherwise(): void
+    {
+        self::assertTrue(Books::sample()->free);
+        self::assertTrue(Books::sample()->watermark);
+        self::assertFalse(Books::sample(false)->watermark);
+        self::assertFalse(Books::guide()->watermark);
+        self::assertFalse(Books::guide(false)->watermark);
     }
 
     public function testAProductHasEachFileOnce(): void
