@@ -76,7 +76,11 @@ final class PreorderSchemaListenerTest extends TestCase
             PreorderTables::PREORDERS.'.state' => 16,
             PreorderTables::PREORDERS.'.noticed_at' => 26,
             PreorderTables::PREORDERS.'.closed_at' => 26,
+            PreorderTables::PREORDERS.'.reminded_at' => 26,
+            PreorderTables::PREORDERS.'.reminders_stopped' => null,
         ], $lengths);
+        self::assertFalse($schema->getTable(PreorderTables::PREORDERS)->getColumn('reminders_stopped')->getDefault());
+        self::assertTrue($schema->getTable(PreorderTables::PREORDERS)->getColumn('reminders_stopped')->getNotnull());
     }
 
     private function manager(Connection $connection): EntityManagerInterface

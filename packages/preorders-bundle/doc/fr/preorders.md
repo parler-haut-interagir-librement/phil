@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9587cdde9dbe54db1a637ad4f3d379e7db23257c5c3d5cfea226490ab102b479 -->
+<!-- phil-dev source-sha256=201558298fbd562f763e4d7921739ff754a924c924443d7acf5db3b1c6d936f8 -->
 # Précommandes
 
 Une sortie, c'est ce qui paraît plus tard : un livre, un paquet de cartes, la deuxième édition d'un jeu. D'ici là, on
@@ -17,6 +17,38 @@ d'avant le verrouillage ramène le verrouillage à cette date.
 
 Une fois verrouillée, à son heure de verrouillage ou par `lock()`, la sortie ne prend plus de nouvelle précommande et
 ses précommandes ne changent plus. Elles peuvent encore être retirées jusqu'à leur facturation, même après l'avis de sortie.
+
+## La fermeture douce
+
+Le verrouillage est une fermeture douce, montrée aux acheteurs et réversible jusqu'à la sortie :
+
+```php
+$preorders->scheduleLock('deck-2', new DateTimeImmutable('2027-02-20'));
+$preorders->reopen('deck-2', locksAt: new DateTimeImmutable('2027-02-25'));
+```
+
+`scheduleLock()` fixe, déplace, ou retire avec null, l'heure de verrouillage d'une sortie encore ouverte et envoie
+`ReleaseLockMoved`, avec l'heure de verrouillage précédente ; `reopen()` défait le verrouillage d'une sortie
+verrouillée, à la main ou à l'heure, reprend les précommandes et les changements jusqu'à la nouvelle heure de
+verrouillage, ou jusqu'à un verrouillage à la main si elle est nulle, et envoie `ReleaseReopened`. Une nouvelle heure de
+verrouillage tombe après maintenant et au plus tard à la date prévue. Une sortie parue ou abandonnée n'est ni déplacée
+ni rouverte.
+
+## Les rappels
+
+```sh
+bin/console phil:preorders:remind deck-2
+```
+
+À partir de `reminder_lead` avant l'heure de verrouillage, deux semaines par défaut, `Preorders::remind()` envoie
+`LockReminderDue` pour chaque précommande ouverte de la sortie, pour que l'application rappelle à l'acheteur que sa
+précommande peut encore changer d'ici là. Un acheteur reçoit au plus un rappel par `reminder_interval`, une semaine par
+défaut, compté depuis la commande : un acheteur qui a commandé pendant cet intervalle n'est pas encore relancé.
+`stopReminders($orderNumber)` désabonne l'acheteur de la précommande ; le lien du rappel y mène. Une sortie sans heure
+de verrouillage, ou verrouillée, ne rappelle personne.
+
+La commande rappelle par lots jusqu'à ce qu'aucun rappel ne soit dû : lancez-la chaque jour, par cron ou
+phil/scheduler-bundle.
 
 ## Une précommande
 

@@ -58,6 +58,12 @@ final class CopyingStore implements PreorderStore
     }
 
     #[Override]
+    public function remindablePreorders(string $releaseKey, DateTimeImmutable $remindedBy, int $limit): array
+    {
+        return $this->kept->remindablePreorders($releaseKey, $remindedBy, $limit);
+    }
+
+    #[Override]
     public function unnoticedPreorders(string $releaseKey, int $limit): array
     {
         return $this->kept->unnoticedPreorders($releaseKey, $limit);

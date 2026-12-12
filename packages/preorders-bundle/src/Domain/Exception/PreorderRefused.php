@@ -33,6 +33,11 @@ final class PreorderRefused extends DomainException implements PreordersExceptio
         return new self(\sprintf('The release "%s" is locked: its pre-orders are neither taken nor changed any more.', $key));
     }
 
+    public static function notLocked(string $key): self
+    {
+        return new self(\sprintf('The release "%s" is not locked: there is nothing to reopen.', $key));
+    }
+
     public static function unknownPreorder(string $orderNumber): self
     {
         return new self(\sprintf('The order %s is not a pre-order.', $orderNumber));
@@ -51,6 +56,11 @@ final class PreorderRefused extends DomainException implements PreordersExceptio
     public static function alreadyNoticed(string $orderNumber): self
     {
         return new self(\sprintf('The buyer of the pre-order %s is already told its release is out.', $orderNumber));
+    }
+
+    public static function remindersStopped(string $orderNumber): self
+    {
+        return new self(\sprintf('The buyer of the pre-order %s stopped its reminders.', $orderNumber));
     }
 
     public static function notNoticed(string $orderNumber): self

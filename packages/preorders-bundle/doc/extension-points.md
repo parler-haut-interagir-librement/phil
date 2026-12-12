@@ -11,6 +11,8 @@ change them, and its CHANGELOG says how.
 | Charge the buyer when the balance is called | Listen to `BalanceCalled` of phil/commerce-bundle, or to `PreorderBilled`, and charge `Preorders::amountDue()`, or `DeferredSales::amountDue()`: both apply the price guarantee |
 | Refund a withdrawn or cancelled pre-order | Listen to `PreorderWithdrawn` and `PreorderCancelled`, or to `DeferredSaleCancelled` of the core |
 | Tell the buyers of a new date | Listen to `ReleasePostponed` |
+| Remind each buyer before the lock | Listen to `LockReminderDue`, with a link that calls `Preorders::stopReminders()` |
+| Tell the buyers of a new lock time or a reopening | Listen to `ReleaseLockMoved` and `ReleaseReopened` |
 
 The events are dispatched once the store kept the change, through the `event_dispatcher` service when there is one.
 They carry the order number, the release key and the time, never personal data.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63f1210b7eb3a97c05b3422a8f850099bc70833b5ea918724f027ea7e6785abf -->
+<!-- phil-dev source-sha256=370815ad05f580d63aedd5d5df0e5130c82e2be4ae55c03e976090f1875b7862 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/preorders-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- La fermeture douce : `Preorders::scheduleLock()` fixe, déplace ou retire l'heure de verrouillage d'une sortie encore
+  ouverte et envoie `ReleaseLockMoved` ; `Preorders::reopen()` défait un verrouillage, à la main ou à l'heure, jusqu'à
+  la sortie, et envoie `ReleaseReopened` (`Release::scheduleLock()`, `Release::reopen()`).
+- Les rappels avant le verrouillage : `Preorders::remind()` envoie `LockReminderDue` pour les précommandes ouvertes d'une
+  sortie à partir de `reminder_lead` avant son heure de verrouillage, deux semaines par défaut, au plus une fois par
+  `reminder_interval`, une semaine par défaut, compté depuis la commande ; `Preorders::stopReminders()` désabonne un
+  acheteur (`Preorder::remindedAt()`, `remindersStopped()`) ; `phil:preorders:remind`, avec `--batch`.
+- La configuration `reminder_interval` et `reminder_lead`.
+
+### Modifié
+
+- `PreorderStore` gagne `remindablePreorders()` : un magasin à vous l'implémente.
+- La table `phil_preorders_preorders` gagne les colonnes `reminded_at` et `reminders_stopped` : générez une migration
+  (`doctrine:migrations:diff`).
 
 ## 0.1.0-alpha - 2026-12-11
 
