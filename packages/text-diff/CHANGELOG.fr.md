@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54053f98886ce216e70cae0dce1e7d6e6968f3e97cb747d5e4a83b988255764c -->
+<!-- phil-dev source-sha256=2850c772ed5180af6dd6889cf8c44032a3254b493bc55266d264a49bf4908af1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
+### Ajouté
+
+- Une clé de comparaison pour `TextDiff::compare()` : une fermeture qui donne à chaque jeton la forme selon laquelle il
+  est comparé, de sorte que deux graphies d'un même mot — deux éditions, une casse qui ne compte pas — soient
+  conservées. Une `Operation` conservée porte les deux graphies, l'ancienne dans `tokens` et la nouvelle dans le
+  nouveau `newTokens`, avec `newText()` ; `Diff::new()`, les positions des changements et le HTML de la différence
+  suivent le nouveau texte.
+
+## 0.2.0-alpha - 2026-12-08
 
 ### Ajouté
 

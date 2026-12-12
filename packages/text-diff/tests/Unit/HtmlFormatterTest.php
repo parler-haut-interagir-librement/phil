@@ -6,6 +6,7 @@ namespace Phil\TextDiff\Tests\Unit;
 
 use Phil\TextDiff\HtmlFormatter;
 use Phil\TextDiff\TextDiff;
+use Phil\TextDiff\Tokenizer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +24,15 @@ final class HtmlFormatterTest extends TestCase
         self::assertSame('<del>a </del>b', $differ->toHtml($differ->words('a b', 'b')));
         self::assertSame('<del> </del><ins>  </ins>', $differ->toHtml($differ->words(' ', '  ')));
         self::assertSame('', $differ->toHtml($differ->words('', '')));
+    }
+
+    public function testKeptTextIsWrittenAsTheNewTextSpellsIt(): void
+    {
+        $differ = new TextDiff();
+        $lower = mb_strtolower(...);
+
+        self::assertSame('Un deux <del>A</del><ins>b</ins>', $differ->toHtml($differ->compare('UN Deux A', 'Un deux b', key: $lower)));
+        self::assertSame('<P>un</P><del>A</del><ins>b</ins>', $differ->toHtml($differ->compare('<p>Un</p>A', '<P>un</P>b', Tokenizer::Html, $lower)));
     }
 
     /**

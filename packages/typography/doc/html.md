@@ -68,6 +68,19 @@ gets its quotes, and `x <code>y</code>"z"` closes the quote after `y`. The defau
 $typographer = new Typographer($fixers, ['pre', 'code', 'kbd', 'samp', 'var', 'script', 'style', 'textarea']);
 ```
 
+An element is protected by an attribute too: any element bearing `data-verbatim`, whatever its value, keeps its text —
+a transcription kept as written, its straight apostrophes and ordinary spaces, beside a caption that gets every fix.
+The protection holds for every fixer, hyphenation included, and in every language:
+a passage whose `lang` names another language is not fixed inside a protected element. A UJO block marked so by its
+`data` tune is written with the attribute. `$protectedAttributes`, the last argument of the constructor, of
+`Typographer::for()` and of `Typographers`, replaces the list, `Typographer::PROTECTED_ATTRIBUTES`; an empty list
+protects by name alone.
+
+```php
+$typographer->fix('<blockquote data-verbatim><p>Tout l\'hiver...</p></blockquote>');   // as written
+$typographer = Typographer::for('fr_CA', protectedAttributes: ['data-verbatim', 'translate']);
+```
+
 ## Emoji
 
 Emoji are not letters, digits or punctuation to any fixer. Every sequence — joined by zero-width joiners, with skin

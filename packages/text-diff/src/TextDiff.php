@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TextDiff;
 
+use Closure;
 use Phil\TextDiff\Exception\InvalidConfiguration;
 use Phil\TextDiff\Exception\InvalidText;
 use Phil\TextDiff\Ujo\DocumentDiff;
@@ -47,11 +48,16 @@ final readonly class TextDiff
     }
 
     /**
+     * Two texts compared token by token: by their text, or by the comparison key `$key` gives each token, so that two
+     * spellings the caller holds for the same word are kept, each text's spelling given by the operation.
+     *
+     * @param (Closure(string): string)|null $key
+     *
      * @throws InvalidText when a text is not valid UTF-8
      */
-    public function compare(string $old, string $new, Tokenizer $tokenizer = Tokenizer::Words): Diff
+    public function compare(string $old, string $new, Tokenizer $tokenizer = Tokenizer::Words, ?Closure $key = null): Diff
     {
-        return new Diff($this->myers->diff($tokenizer->tokens($old), $tokenizer->tokens($new)), $tokenizer);
+        return new Diff($this->myers->diff($tokenizer->tokens($old), $tokenizer->tokens($new), $key), $tokenizer);
     }
 
     /**

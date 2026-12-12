@@ -107,7 +107,7 @@ names the element, its path — `body > div[2] > p[1]`, each element counted amo
 | `UnknownElement` | an element left out with its content |
 | `UnknownEmbed` | a frame of a service `EmbedServices` does not know, kept as a link |
 | `RefusedScheme` | a link or a source of a scheme `phil/ujo` refuses, its text kept |
-| `UnknownAnchor` | a link to `#…` that no element of the page names, its text kept |
+| `UnknownAnchor` | a link to `#…` that no element of the page names, its text kept; `suggestion` is the closest anchor the page names, if any |
 | `Depth` | an element nested deeper than is read, its text kept |
 | `SvgWithoutStore` | an inline drawing read without an `ExtractedElementStore` |
 | `RefusedSvg` | a drawing the sanitizer refused whole, or the store did not take |
@@ -119,6 +119,27 @@ names the element, its path — `body > div[2] > p[1]`, each element counted amo
 | `TableInListItem` | a table in a list item, which UJO has no place for: the table is left out, the rest of the item kept |
 
 A site shows them to the writer before publishing; `phil/content-bundle` does in `phil:content:publish`.
+
+For an unknown anchor, `Loss::$suggestion` proposes the anchor the page most likely meant, as `remark-validate-links`
+does: the identifier of the page most alike — a Levenshtein distance in bytes that leaves a similarity of 0.7 at least
+against the longer of the two —, the first in the page on a tie, or `null`. `#billeterie` proposes `billetterie`; the
+writer opens it before correcting the link. An anchor longer than 255 bytes gets none.
+
+## Relative addresses
+
+A page imported from another site writes its links and images relative to itself: `programme.pdf`,
+`images/affiche.jpg`. The reader resolves them against the base of the page, by `phil/url`, so that they still lead to
+the site it came from once published elsewhere: its first `<base href>`, resolved against its canonical address when it
+is relative, or else its canonical address, `<link rel="canonical" href="…">`. Links, images, files, the sources,
+tracks and poster of a player and the address of a frame are resolved; an anchor `#…` stays one of the page, and an
+address with a scheme, `mailto:` or `https:`, stays as written. A page without a base that is a web address keeps its
+addresses as written.
+
+```php
+$reading = new HtmlReader()->read('<head><base href="https://revue.example/dossiers/hiver/"></head><p><a href="programme.pdf">Programme</a></p>');
+
+// the link leads to https://revue.example/dossiers/hiver/programme.pdf
+```
 
 ## Inline drawings
 

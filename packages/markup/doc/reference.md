@@ -17,7 +17,7 @@
 | `Reader\MarkupReader` | interface | `read(string $source): Reading`; `DEFAULT_MAX_BYTES`, the ceiling of a source unless configured, 1 MiB |
 | `Reader\UjoReader` | `MarkupReader` | UJO read by `phil/ujo`; `DEFAULT_MAX_BYTES`, its own ceiling, that of `JsonDecoder`, 4 MiB |
 | `Reader\Reading` | `final readonly class` | `document`, a UJO `Document`, `metadata` and `losses` |
-| `Reader\Loss`, `Reader\LossReason` | `final readonly class`, enum | What a reader did not keep: element, path, reason |
+| `Reader\Loss`, `Reader\LossReason` | `final readonly class`, enum | What a reader did not keep: element, path, reason, and a suggestion for an unknown anchor |
 | `Contract\ExtractedElementStore` | interface | `store(string $content, string $mediaType, string $name): ?string`: where extracted elements are stored as files |
 | `Reader\Markdown\MarkdownReader` | `MarkupReader` | Markdown, and the syntax of a dialect: see [Markdown](markdown.md) |
 | `Reader\Markdown\Contract\MarkdownDialect`, `Reader\Markdown\BaseDialect` | interface, `abstract class` | A dialect of Markdown, and one that reads as plain Markdown, to extend: see [Extension points](extension-points.md#dialects-of-markdown) |

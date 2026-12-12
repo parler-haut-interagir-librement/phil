@@ -64,10 +64,10 @@ final class Context
     /**
      * Records something the reading did not keep; past `MAX_LOSSES`, nothing more is recorded.
      */
-    public function lose(string $element, string $path, LossReason $reason): void
+    public function lose(string $element, string $path, LossReason $reason, ?string $suggestion = null): void
     {
         if (\count($this->losses) < self::MAX_LOSSES) {
-            $this->losses[] = new Loss($element, $path, $reason);
+            $this->losses[] = new Loss($element, $path, $reason, $suggestion);
         }
     }
 

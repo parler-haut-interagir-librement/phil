@@ -86,6 +86,7 @@ return [
             // the inline parser being written already.
             'FalseValue' => [
                 'ignoreSourceCodeByRegex' => [
+                    '\\$this->identifiers \\?\\?= array_map\\(.*',
                     '\\$context = new Context\\(false, maxTableCells: \\$this->maxTableCells\\);',
                 ],
             ],
@@ -96,6 +97,7 @@ return [
             // read.
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
+                    'if \\(10 \\* \\(\\$longer \\- abs\\(.*',
                     'private const int MAX_.*',
                     '\\$width = \\[\\] === \\$layout \\? 0 : max\\(array_column\\(\\$layout, 0\\)\\);',
                     '\\$content\\[\\$index\\] = \\[\\.\\.\\.\\$cells, \\.\\.\\.array_fill\\(0, .*',
@@ -112,6 +114,7 @@ return [
             // after `:` that starts a definition of Markdown, which `ltrim()` removes from the text.
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
+                    'if \\(10 \\* \\(\\$longer \\- abs\\(.*',
                     'private const int MAX_.*',
                     '\\$width = \\[\\] === \\$layout \\? 0 : max\\(array_column\\(\\$layout, 0\\)\\);',
                     '\\$content\\[\\$index\\] = \\[\\.\\.\\.\\$cells, \\.\\.\\.array_fill\\(0, .*',
@@ -198,8 +201,18 @@ return [
             // The tag of a container put on its own line by `Containers::split()`: keeping the whole line changes
             // nothing, the container ignoring what follows its tag; only the memory sees it, which the linearity tests
             // check.
+            // The closest anchor of `Walker`: the test of the lengths only spares Levenshtein a pair that cannot reach
+            // 0.7; weakened — `IncrementInteger`, `DecrementInteger`, `Minus`, `Multiplication` — it lets the distance
+            // decide alone. The identifiers are gathered once from a list without keys of its own: gathering them again
+            // (`AssignCoalesce`) or keeping its keys (`FalseValue`) gives the same list.
+            'Multiplication' => [
+                'ignoreSourceCodeByRegex' => [
+                    'if \\(10 \\* \\(\\$longer \\- abs\\(.*',
+                ],
+            ],
             'Minus' => [
                 'ignoreSourceCodeByRegex' => [
+                    'if \\(10 \\* \\(\\$longer \\- abs\\(.*',
                     '\\$split\\[\\] = substr\\(\\$line, 0, \\\\strlen\\(\\$line\\) \\- \\\\strlen\\(\\$found\\[1\\]\\)\\);',
                 ],
             ],
@@ -233,6 +246,7 @@ return [
             // ones, which the cells skip, so `??=` and `=` write the same.
             'AssignCoalesce' => [
                 'ignoreSourceCodeByRegex' => [
+                    '\\$this->identifiers \\?\\?= array_map\\(.*',
                     '\\$next\\[\\$covered\\] \\?\\?= \\$left \\- 1;',
                 ],
             ],
@@ -279,15 +293,16 @@ return [
     'deptrac' => [
         // The formats, levels, ports and exceptions are the core, which a domain may use; the adapters, the lexer, the
         // readers, the facade and the embeddable see phil/ujo, phil/svg-sanitizer — which purifies the drawings the
-        // HTML reader extracts —, phil/email-address — which reads the addresses that become mailto: links — and the
-        // rest of the world: the DOM extension, symfony/html-sanitizer, symfony/yaml and Doctrine DBAL.
+        // HTML reader extracts —, phil/email-address — which reads the addresses that become mailto: links —, phil/url —
+        // which resolves the relative addresses of an imported page — and the rest of the world: the DOM extension,
+        // symfony/html-sanitizer, symfony/yaml and Doctrine DBAL.
         'layers' => [
             'PhilMarkup' => '^Phil\\\\Markup\\\\(?!Adapter\\\\|Lexer\\\\|Reader\\\\|MarkedUpText$|Markup$).*',
             'PhilMarkupAdapter' => '^Phil\\\\Markup\\\\(Adapter\\\\.*|Lexer\\\\.*|Reader\\\\.*|MarkedUpText|Markup)$',
         ],
         'ruleset' => [
             'PhilMarkup' => ['DefaultAllowed'],
-            'PhilMarkupAdapter' => ['PhilMarkup', 'DefaultAllowed', 'PhilUjo', 'PhilSvgSanitizer', 'PhilEmailAddress', 'Forbidden'],
+            'PhilMarkupAdapter' => ['PhilMarkup', 'DefaultAllowed', 'PhilUjo', 'PhilSvgSanitizer', 'PhilEmailAddress', 'PhilUrl', 'Forbidden'],
         ],
     ],
     'fuzz' => [

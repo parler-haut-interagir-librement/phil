@@ -6,6 +6,15 @@ All notable changes to `phil/typography` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- An element bearing a protecting attribute keeps its text, as a protected tag does, for every fixer and in every
+  language: `data-verbatim` by default, `Typographer::PROTECTED_ATTRIBUTES`, for a transcription kept as written beside
+  a caption that gets every fix. `$protectedAttributes`, the last argument of the constructor, of `Typographer::for()`
+  and of `Typographers`, replaces the list.
+
 ## 0.2.0-alpha - 2026-11-18
 
 A text longer than 1 MiB, fixed before, is refused by default.

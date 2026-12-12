@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a57f69e0d472ec58765f192df199b93f806c10066a195dd73e615fcffb090ac4 -->
+<!-- phil-dev source-sha256=db0ebd83c991bd9adcfedf01d049ae099f927ba5041a9bdf9e770a8a70c29bfe -->
 # phil/text-diff
 
 **Ce qui a changé entre deux textes, mot par mot, paragraphe par paragraphe ou bloc par bloc — affiché en HTML ou
@@ -42,6 +42,7 @@ dont `DocumentFormatter` produit le rendu par `phil/ujo`. `TextDiff` réunit le 
 | Documents UJO : blocs appariés par identifiant à chaque niveau, conservés, modifiés, déplacés, ajoutés ou retirés ; valeurs comparées par chemin | Implémenté et testé |
 | HTML de la différence de deux documents, chaque bloc rendu par `phil/ujo` et marqué | Implémenté et testé |
 | Fusion à trois versions de deux modifications contre leur base : changements d'un côté, changements faits pareils, conflits avec la base et les deux propositions | Implémenté et testé |
+| Clé de comparaison donnée par l'appelant : deux graphies d'un même mot conservées, chaque texte rendu dans sa graphie | Implémenté et testé |
 | Listes de valeurs autres que des blocs, alignées par contenu plutôt que par position | Pas commencé : elles sont comparées par indice |
 
 ## Documentation
@@ -49,7 +50,7 @@ dont `DocumentFormatter` produit le rendu par `phil/ujo`. `TextDiff` réunit le 
 | Document | Ce qu'il couvre |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis et l'installation. |
-| [Comparer des textes](doc/fr/texts.md) | `TextDiff`, les découpeurs, les opérations, les changements et la borne de modifications. |
+| [Comparer des textes](doc/fr/texts.md) | `TextDiff`, les découpeurs, les opérations, les clés de comparaison, les changements et la borne de modifications. |
 | [Sortie HTML](doc/fr/html.md) | `HtmlFormatter` : texte brut et HTML, ce qui est marqué et ce qui est conservé, la mise en forme. |
 | [Comparer des documents](doc/fr/documents.md) | Les documents UJO bloc par bloc : appariement, déplacements, chemins des champs, blocs imbriqués, HTML. |
 | [Fusionner trois textes](doc/fr/merge.md) | `merge()` : deux modifications d'une même base, leurs morceaux, les conflits et comment les résoudre. |

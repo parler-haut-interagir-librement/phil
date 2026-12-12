@@ -390,4 +390,76 @@ final class UrlTest extends TestCase
         self::assertSame(['@ada', 'posts'], Url::fromString('https://example.social//@ada/posts/')->segments());
         self::assertSame([], Url::fromString('https://example.social')->segments());
     }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function references(): iterable
+    {
+        yield 'a file beside the page' => ['programme.pdf', 'https://revue.example/dossiers/hiver/programme.pdf'];
+        yield 'a file in a folder' => ['images/affiche.jpg', 'https://revue.example/dossiers/hiver/images/affiche.jpg'];
+        yield 'a parent folder' => ['../ete/', 'https://revue.example/dossiers/ete/'];
+        yield 'a path of the site' => ['/apropos', 'https://revue.example/apropos'];
+        yield 'another host, same scheme' => ['//cdn.example/a.js', 'https://cdn.example/a.js'];
+        yield 'an absolute address' => ['http://autre.example/x', 'http://autre.example/x'];
+        yield 'a query' => ['?page=2', 'https://revue.example/dossiers/hiver/?page=2'];
+        yield 'an anchor' => ['#notes', 'https://revue.example/dossiers/hiver/#notes'];
+        yield 'nothing' => ['', 'https://revue.example/dossiers/hiver/'];
+        yield 'a space escaped' => ['mon fichier.pdf', 'https://revue.example/dossiers/hiver/mon%20fichier.pdf'];
+    }
+
+    #[DataProvider('references')]
+    public function testAReferenceIsResolvedAsABrowserResolvesALink(string $reference, string $resolved): void
+    {
+        self::assertSame($resolved, Url::fromString('https://revue.example/dossiers/hiver/')->resolve($reference)->toString());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function refusedReferences(): iterable
+    {
+        yield 'another scheme' => ['mailto:redaction@revue.example'];
+        yield 'a script' => ['javascript:alert(1)'];
+        yield 'credentials' => ['//user:secret@revue.example/'];
+        yield 'an IP address' => ['//192.168.0.1/'];
+        yield 'localhost' => ['//localhost/'];
+        yield 'no host' => ['https://'];
+    }
+
+    #[DataProvider('refusedReferences')]
+    public function testAReferenceThatIsNoWebAddressIsRefused(string $reference): void
+    {
+        $this->expectException(InvalidUrl::class);
+
+        Url::fromString('https://revue.example/')->resolve($reference);
+    }
+
+    public function testAReferenceLongerThanTheLimitIsRefusedBeforeItIsResolved(): void
+    {
+        self::assertSame(2048, \strlen(Url::fromString('https://revue.example/')->resolve(str_repeat('a', 2026))->toString()));
+
+        try {
+            Url::fromString('https://revue.example/')->resolve(str_repeat('a', 2048));
+            self::fail('A resolved address longer than the limit is refused.');
+        } catch (InvalidUrl $invalidUrl) {
+            self::assertStringContainsString('2070', $invalidUrl->getMessage());
+        }
+
+        try {
+            Url::fromString('https://revue.example/')->resolve(str_repeat('a', 2049));
+            self::fail('A reference longer than the limit is refused.');
+        } catch (InvalidUrl $invalidUrl) {
+            self::assertStringContainsString('is not an http or https address', $invalidUrl->getMessage());
+        }
+    }
+
+    public function testLocalhostIsResolvedWhenAllowed(): void
+    {
+        self::assertSame('http://app.localhost/a/b', Url::fromString('http://app.localhost/a/', allowLocalhost: true)->resolve('b', allowLocalhost: true)->toString());
+
+        $this->expectException(InvalidUrl::class);
+
+        Url::fromString('http://app.localhost/a/', allowLocalhost: true)->resolve('b');
+    }
 }

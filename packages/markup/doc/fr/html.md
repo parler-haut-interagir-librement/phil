@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40e4fff47530055b66d5a9864279e1bc8e41136511777ce97afa49f3aff52a82 -->
+<!-- phil-dev source-sha256=a62114d1739748ed703f70faa3eaf68b2d9f2bd1627111f1cc414e8c5bc4abc0 -->
 # HTML
 
 `Reader\Html\HtmlReader` lit du HTML et en fait un document UJO : le HTML que produit un éditeur par blocs (celui de
@@ -110,7 +110,7 @@ Ce que le lecteur ne garde pas est listé dans `Reading::$losses`, dans l'ordre 
 | `UnknownElement` | un élément laissé de côté avec son contenu |
 | `UnknownEmbed` | un cadre d'un service que `EmbedServices` ne connaît pas, gardé comme lien |
 | `RefusedScheme` | un lien ou une source d'un schéma que `phil/ujo` refuse, son texte gardé |
-| `UnknownAnchor` | un lien vers `#…` qu'aucun élément de la page ne nomme, son texte gardé |
+| `UnknownAnchor` | un lien vers `#…` qu'aucun élément de la page ne nomme, son texte gardé ; `suggestion` est l'ancre la plus proche que la page nomme, s'il y en a une |
 | `Depth` | un élément imbriqué plus profondément que ce qui est lu, son texte gardé |
 | `SvgWithoutStore` | un dessin en ligne lu sans `ExtractedElementStore` |
 | `RefusedSvg` | un dessin que l'assainisseur a refusé en entier, ou que le magasin n'a pas pris |
@@ -122,6 +122,28 @@ Ce que le lecteur ne garde pas est listé dans `Reading::$losses`, dans l'ordre 
 | `TableInListItem` | un tableau dans un élément de liste, pour lequel UJO n'a pas de place : le tableau est omis, le reste de l'élément gardé |
 
 Un site les montre à l'auteur avant la publication ; `phil/content-bundle` le fait dans `phil:content:publish`.
+
+Pour une ancre inconnue, `Loss::$suggestion` propose l'ancre que la page voulait le plus probablement dire, comme le
+fait `remark-validate-links` : l'identifiant de la page le plus semblable — une distance de Levenshtein en octets qui
+laisse une similarité d'au moins 0,7 par rapport au plus long des deux —, le premier de la page en cas d'égalité, ou
+`null`. `#billeterie` propose `billetterie` ; l'autrice l'ouvre avant de corriger le lien. Une ancre de plus de
+255 octets n'en reçoit aucune.
+
+## Adresses relatives
+
+Une page importée d'un autre site écrit ses liens et ses images par rapport à elle-même : `programme.pdf`,
+`images/affiche.jpg`. Le lecteur les résout par rapport à la base de la page, par `phil/url`, pour qu'ils mènent
+toujours au site d'origine une fois publiés ailleurs : son premier `<base href>`, résolu par rapport à son adresse
+canonique quand il est relatif, ou sinon son adresse canonique, `<link rel="canonical" href="…">`. Les liens, les
+images, les fichiers, les sources, les pistes et l'affiche d'un lecteur et l'adresse d'un cadre sont résolus ; une ancre
+`#…` reste une ancre de la page, et une adresse avec un schéma, `mailto:` ou `https:`, reste telle qu'elle est écrite.
+Une page sans base qui soit une adresse web garde ses adresses telles qu'elles sont écrites.
+
+```php
+$reading = new HtmlReader()->read('<head><base href="https://revue.example/dossiers/hiver/"></head><p><a href="programme.pdf">Programme</a></p>');
+
+// le lien mène à https://revue.example/dossiers/hiver/programme.pdf
+```
 
 ## Dessins en ligne
 

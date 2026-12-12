@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=beb683edb1a4d2de6a69056eb4739cd1f198edfc8ebf45377f0fdc7a0d8488d2 -->
+<!-- phil-dev source-sha256=2811b492cef0c4fc2fa8392f5bfc275379324967a07926b15de2acf0767bbfac -->
 # phil/url
 
 **Des adresses Web comme des valeurs normalisées, avec leur genre détecté : Facebook, YouTube, Mastodon, un site Web.**
@@ -30,7 +30,7 @@ quelle enum qui dit s'il accepte une adresse.
 
 | Partie | État |
 |---|---|
-| `Url` : analyse, normalisation, hôtes internationaux, affichage | Implémenté et testé |
+| `Url` : analyse, normalisation, hôtes internationaux, affichage, références résolues | Implémenté et testé |
 | `UrlType`, et `KnownUrlType` : 26 genres internationaux | Implémenté et testé |
 | `TypedUrl`, et `UrlTypes` : détection du genre parmi des ensembles d'enums | Implémenté et testé |
 | `CookielessVideo` : lecteurs YouTube et Vimeo sans témoins | Implémenté et testé |
@@ -42,7 +42,7 @@ quelle enum qui dit s'il accepte une adresse.
 | Document | Ce qu'il couvre |
 |---|---|
 | [Installation](doc/fr/installation.md) | Prérequis et installation. |
-| [Adresses](doc/fr/addresses.md) | `Url` : ce qui est accepté, comment c'est normalisé et affiché. |
+| [Adresses](doc/fr/addresses.md) | `Url` : ce qui est accepté, comment c'est normalisé et affiché, les références résolues. |
 | [Adresses de service](doc/fr/service-addresses.md) | `ServiceUrl` et `ServiceHosts` : les adresses des propres services d'une application, sur les hôtes qu'elle déclare. |
 | [Genres](doc/fr/kinds.md) | `UrlType`, les genres internationaux, ceux de l'application, la détection parmi des ensembles d'enums, les lecteurs vidéo sans témoins. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports, les arguments et les données qu'une application choisit ou remplace. |

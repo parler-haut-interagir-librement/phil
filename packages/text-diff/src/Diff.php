@@ -64,7 +64,7 @@ final readonly class Diff
 
             if (OperationKind::Equal === $operation->kind) {
                 $old += $length;
-                $new += $length;
+                $new += mb_strlen($operation->newText());
             } elseif (OperationKind::Insert === $operation->kind) {
                 $changes[] = new Change(ChangeKind::Insertion, '', $text, $old, $new);
                 $new += $length;
@@ -93,7 +93,7 @@ final readonly class Diff
 
         foreach ($this->operations as $operation) {
             if ($side === $operation->kind || OperationKind::Equal === $operation->kind) {
-                $text .= $operation->text();
+                $text .= OperationKind::Insert === $side ? $operation->newText() : $operation->text();
             }
         }
 

@@ -43,6 +43,15 @@ final class TypographersTest extends TestCase
         self::assertSame('„Silbentrennungsalgorithmus“…', $typographers->for('de')->fix('"Silbentrennungsalgorithmus"...'));
     }
 
+    public function testAProtectingAttributeHoldsForEveryLanguage(): void
+    {
+        $typographers = new Typographers('fr_CA');
+
+        self::assertSame('<p data-verbatim="">"a" <span lang="en">"b"</span></p><p lang="en" data-verbatim="">"c"</p><p>«&nbsp;d&nbsp;» <span lang="en" data-verbatim="">"e"</span></p>', $typographers->fixHtml('<p data-verbatim>"a" <span lang="en">"b"</span></p><p lang="en" data-verbatim>"c"</p><p>"d" <span lang="en" data-verbatim>"e"</span></p>'));
+        self::assertSame('<p data-verbatim="">«&nbsp;a&nbsp;»</p><p data-raw="">"b"</p>', new Typographers('fr_CA', protectedAttributes: ['data-raw'])->fixHtml('<p data-verbatim>"a"</p><p data-raw>"b"</p>'));
+        self::assertSame('<p data-raw="">"b"</p>', new Typographers('fr_CA', protectedAttributes: ['data-raw'])->for('fr')->fix('<p data-raw>"b"</p>'));
+    }
+
     public function testTheDictionaryGivenIsUsed(): void
     {
         $directory = sys_get_temp_dir().'/phil-typography-typographers-'.bin2hex(random_bytes(4));

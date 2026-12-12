@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b85223fec05130d86d119f1e83eb71e31c7983039c83fb11967fc128834b8327 -->
+<!-- phil-dev source-sha256=b407ebecb3d9e6e96043bd7236d1c7891463c40f2375cae51cf7bc8d92fdba2a -->
 # Référence
 
 ## Types
@@ -18,7 +18,7 @@
 | `Reader\MarkupReader` | interface | `read(string $source): Reading` ; `DEFAULT_MAX_BYTES`, le plafond d'une source sauf configuration, 1 Mio |
 | `Reader\UjoReader` | `MarkupReader` | L'UJO lu par `phil/ujo` ; `DEFAULT_MAX_BYTES`, son propre plafond, celui de `JsonDecoder`, 4 Mio |
 | `Reader\Reading` | `final readonly class` | `document`, un `Document` UJO, `metadata` et `losses` |
-| `Reader\Loss`, `Reader\LossReason` | `final readonly class`, enum | Ce qu'un lecteur n'a pas gardé : élément, chemin, raison |
+| `Reader\Loss`, `Reader\LossReason` | `final readonly class`, enum | Ce qu'un lecteur n'a pas gardé : élément, chemin, raison, et une suggestion pour une ancre inconnue |
 | `Contract\ExtractedElementStore` | interface | `store(string $content, string $mediaType, string $name): ?string` : où les éléments extraits sont stockés sous forme de fichiers |
 | `Reader\Markdown\MarkdownReader` | `MarkupReader` | Le Markdown, et la syntaxe d'un dialecte : voir [Markdown](markdown.md) |
 | `Reader\Markdown\Contract\MarkdownDialect`, `Reader\Markdown\BaseDialect` | interface, `abstract class` | Un dialecte de Markdown, et un dialecte qui se lit comme du Markdown simple, à étendre : voir [Points d'extension](extension-points.md#dialectes-de-markdown) |

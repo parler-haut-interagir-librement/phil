@@ -13,7 +13,8 @@ namespace Phil\TextDiff;
  * `<ins>` and `<del>` only ever wrap text and the result is as well formed as the new HTML; the text between tags,
  * kept, deleted or inserted, is escaped, so that no text of either side becomes markup. A change of a tag alone —
  * bold made italic — shows the new tag without a mark; the change list has it. Elements whose content is not HTML,
- * `<script>` and `<style>`, are not compared as such: their content is text like any other.
+ * `<script>` and `<style>`, are not compared as such: their content is text like any other. Kept text is written as
+ * the new text spells it.
  */
 final readonly class HtmlFormatter
 {
@@ -24,7 +25,7 @@ final readonly class HtmlFormatter
 
         foreach ($diff->operations as $operation) {
             $html .= match ($operation->kind) {
-                OperationKind::Equal => $markup ? implode('', array_map($this->markup(...), $operation->tokens)) : htmlspecialchars($operation->text(), \ENT_QUOTES),
+                OperationKind::Equal => $markup ? implode('', array_map($this->markup(...), $operation->newTokens)) : htmlspecialchars($operation->newText(), \ENT_QUOTES),
                 OperationKind::Delete => $this->marked('del', $operation, $markup),
                 OperationKind::Insert => $this->marked('ins', $operation, $markup),
             };

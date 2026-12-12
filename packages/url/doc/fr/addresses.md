@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a351371f73390cddccd949e5986d5899ef54c145ff4b680cc21a5361b3199af0 -->
+<!-- phil-dev source-sha256=788e7fff7783b4930267446e8a9fc5a31dcdd1e652d52465e0dda04d9505363f -->
 # Adresses
 
 `Url::fromString()` lit une adresse Web absolue comme un navigateur la lit : l'extension URI de PHP l'analyse selon le
@@ -62,6 +62,25 @@ Url::fromString('https://shop.app.localhost/', allowLocalhost: true); // https:/
 Une fois permis, `localhost` est le seul nom seul accepté : `http://127.0.0.1/`, `http://[::1]/`, `http://localhostx/`
 et `http://intranet/` restent refusés. Les autres règles (aucun nom d'utilisateur, pas de port 0) tiennent aussi.
 Laissez l'argument de côté en production : une adresse qu'un visiteur donne ne doit pas nommer le serveur lui-même.
+
+## Résoudre une référence
+
+`resolve()` résout une adresse écrite par rapport à celle-ci — un lien d'une page importée par rapport à sa base —
+comme un navigateur résout un lien, puis lit le résultat comme `fromString()` : normalisé, et refusé quand ce n'est pas
+une adresse que `fromString()` accepte.
+
+```php
+$base = Url::fromString('https://revue.example/dossiers/hiver/');
+
+$base->resolve('programme.pdf');       // https://revue.example/dossiers/hiver/programme.pdf
+$base->resolve('../ete/');             // https://revue.example/dossiers/ete/
+$base->resolve('/apropos');            // https://revue.example/apropos
+$base->resolve('//cdn.example/a.js');  // https://cdn.example/a.js
+$base->resolve('mailto:redaction@revue.example'); // InvalidUrl : un autre schéma
+```
+
+Une référence de plus de 2048 caractères est refusée avant d'être résolue. `allowLocalhost` se donne de nouveau pour un
+résultat sur `localhost`.
 
 ## Normalisation
 

@@ -26,7 +26,7 @@ constraint `UrlOfType`, a Doctrine column type and Twig filters. The design rest
 
 | Part | State |
 |---|---|
-| `Url`: parsing, normalisation, international hosts, display | Implemented and tested |
+| `Url`: parsing, normalisation, international hosts, display, references resolved | Implemented and tested |
 | `UrlType`, and `KnownUrlType`: 26 international kinds | Implemented and tested |
 | `TypedUrl`, and `UrlTypes`: detecting the kind among enum sets | Implemented and tested |
 | `CookielessVideo`: YouTube and Vimeo players without cookies | Implemented and tested |
@@ -38,7 +38,7 @@ constraint `UrlOfType`, a Doctrine column type and Twig filters. The design rest
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements and installing. |
-| [Addresses](doc/addresses.md) | `Url`: what is accepted, how it is normalised and shown. |
+| [Addresses](doc/addresses.md) | `Url`: what is accepted, how it is normalised and shown, references resolved. |
 | [Service addresses](doc/service-addresses.md) | `ServiceUrl` and `ServiceHosts`: the addresses of an application's own services, on the hosts it declares. |
 | [Kinds](doc/kinds.md) | `UrlType`, the international kinds, an application's own, detection among enum sets, video players without cookies. |
 | [Extension points](doc/extension-points.md) | The ports, arguments and data an application chooses or replaces. |

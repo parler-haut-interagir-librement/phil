@@ -5,7 +5,8 @@ declare(strict_types=1);
 /*
  * The readers of addresses: on any first line, a Url or InvalidUrl; on any second line, a declared host or InvalidUrl;
  * on any third line, a ServiceUrl on the declared hosts or InvalidUrl, and on any fourth, a reference resolved on the
- * same service or InvalidUrl; never another exception, and what they return always reads back as itself.
+ * same service, and against the Url, or InvalidUrl; never another exception, and what they return always reads back as
+ * itself.
  *
  * Run by `phil-dev fuzz`, which sets PHIL_DEV_AUTOLOAD and gives this file the fuzzer's `$config`.
  */
@@ -32,6 +33,12 @@ $config->setTarget(static function (string $input): void {
 
         if (!Url::fromString($url->toString())->equals($url)) {
             throw new LogicException(sprintf('"%s" does not read back as itself.', $url->toString()));
+        }
+
+        $resolved = $url->resolve($reference);
+
+        if (!Url::fromString($resolved->toString())->equals($resolved)) {
+            throw new LogicException(sprintf('"%s" resolved does not read back as itself.', $resolved->toString()));
         }
     } catch (InvalidUrl) {
     }

@@ -7,6 +7,7 @@ namespace Phil\Url;
 use Override;
 use Phil\Url\Exception\InvalidUrl;
 use Stringable;
+use Uri\WhatWg\Url as WhatWgUrl;
 
 /**
  * An absolute web address, `http` or `https`, read as a browser reads it, by PHP's URI extension and the WHATWG URL
@@ -60,6 +61,26 @@ final readonly class Url implements Stringable
         AddressReader::checkLength($url->toString());
 
         return $url;
+    }
+
+    /**
+     * An address relative to this one — `images/poster.jpg`, `/programme.pdf`, `//cdn.example/a.js` — resolved as a
+     * browser resolves a link on this page, then read as `fromString()` reads an address; an absolute one is read alone.
+     *
+     * @param bool $allowLocalhost as for `fromString()`
+     *
+     * @throws InvalidUrl when the result is no address `fromString()` accepts — another scheme, a host refused — or the
+     *                    reference is longer than 2048 characters
+     */
+    public function resolve(string $reference, bool $allowLocalhost = false): self
+    {
+        $resolved = \strlen($reference) <= self::MAX_LENGTH ? WhatWgUrl::parse($reference, WhatWgUrl::parse($this->toString())) : null;
+
+        if (!$resolved instanceof WhatWgUrl) {
+            throw InvalidUrl::notAUrl($reference);
+        }
+
+        return self::fromString($resolved->toAsciiString(), $allowLocalhost);
     }
 
     public function toString(): string

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b2c196c185f01b9dc4e569ba15d5a08258bf4faa9b1b1bb06be2ec1b4965896 -->
+<!-- phil-dev source-sha256=081d575584a1d03e5b2ea1618b8337b0bc2c4cd1efab56035161bff3c98b4cac -->
 # phil/typography
 
 **De vrais guillemets, des tirets, les espaces du français et des traits d'union conditionnels dans votre HTML, dans
@@ -35,7 +35,7 @@ avec les `Patterns` que charge un `Dictionary`.
 
 | Partie | État |
 |---|---|
-| `Typographer` : fragments HTML, documents entiers et texte brut ; éléments protégés, configurables | Implémenté et testé |
+| `Typographer` : fragments HTML, documents entiers et texte brut ; éléments protégés, par nom ou par attribut (`data-verbatim`), configurables | Implémenté et testé |
 | Un plafond sur chaque texte, `maxBytes`, refusé par `InputTooLarge` avant d'être analysé | Implémenté et testé |
 | Correcteurs : normalisation Unicode, points de suspension, dimension, tiret, guillemets typographiques, apostrophe, virgule, espacement du français, signes juridiques, unités, césure, coupures de mots du thaï | Implémenté et testé |
 | Guillemets de 66 langues et régions, d'après le CLDR d'Unicode | Implémenté et testé |

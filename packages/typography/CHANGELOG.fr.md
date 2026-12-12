@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e4309672590bd0ee2c1742c726cc7a637d3384274d7aa69c8f5fe2d96bd9e51 -->
+<!-- phil-dev source-sha256=94fb581d3e21f330fc60166584db7314859ab7c5e2fc803922e913c1b6776f3f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/typography` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Un élément qui porte un attribut protecteur garde son texte, comme une balise protégée, pour chaque correcteur et
+  dans chaque langue : `data-verbatim` par défaut, `Typographer::PROTECTED_ATTRIBUTES`, pour une transcription gardée
+  telle qu'elle est écrite à côté d'une légende qui reçoit toutes les corrections. `$protectedAttributes`, le dernier
+  argument du constructeur, de `Typographer::for()` et de `Typographers`, remplace la liste.
 
 ## 0.2.0-alpha - 2026-11-18
 

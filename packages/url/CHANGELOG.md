@@ -6,6 +6,14 @@ All notable changes to `phil/url` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `Url::resolve()`: an address written relative to this one — `images/affiche.jpg`, `/apropos`, `//cdn.example/a.js` —
+  resolved as a browser resolves a link, then read as `fromString()` reads an address; a reference longer than 2048
+  characters is refused before it is resolved.
+
 ## 0.1.6-alpha - 2026-12-08
 
 ### Added
