@@ -1,0 +1,52 @@
+{
+    "name": "phil/heatmaps",
+    "description": "Click and scroll heatmaps of declared pages, counted per page view without any identifier and shown only above a small-number threshold.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "heatmap",
+        "click-map",
+        "scroll-depth",
+        "analytics",
+        "privacy",
+        "aggregate"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "psr/clock": "^1.0",
+        "symfony/routing": "^8.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2"
+    },
+    "suggest": {
+        "phil/analytics-bundle": "To read the device class and the privacy signals of a page view, and to share its small-number threshold"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\Heatmaps\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\Heatmaps\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

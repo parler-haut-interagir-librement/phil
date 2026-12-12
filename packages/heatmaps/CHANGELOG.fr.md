@@ -1,0 +1,34 @@
+<!-- phil-dev source-sha256=aa236ec46526a62dc759b8a37b27957f403981ff335de81c5d26d1bbf5bf0071 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/heatmaps` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-15
+
+### Ajouté
+
+- `ContributionJson` et `Contribution` : la balise d'un affichage, son chemin, ses clics en fractions de la page et
+  sa profondeur de défilement ; tout autre champ refusé, dans 16 Kio, 100 clics et un chemin de 2048 octets.
+- `HeatmapPlan` : les routes déclarées, en `RouteCollection` de `symfony/routing`, le seuil de petit nombre, le niveau
+  le plus fin de la grille, la période et les zones exclues de chaque route.
+- `SmallNumberThreshold` et `DeviceClass` : au moins 2 affichages par compte montré ; ordinateur, tablette ou mobile.
+- `ContributionRecorder` et `RecordOutcome` : rien de compté sous Do Not Track ou Global Privacy Control, ni sous un
+  chemin qui ne reconnaît aucune route déclarée ; un clic dans une zone exclue écarté ; un compte par cellule et par
+  affichage à chaque niveau.
+- `Point`, `ExcludedArea` et `ScrollBand` : fractions de la page, zones où aucun clic ne compte, profondeurs par
+  bandes de 5 %.
+- `Grid\GridCell` : la grille hiérarchique, de la page entière jusqu'à 256 × 256 cellules.
+- `Period\HeatmapPeriod` et `Period\PeriodGranularity` : semaines ISO ou mois, en UTC, fixés à l'ingestion.
+- `Store\HeatmapKey`, `Store\HeatmapStore` et `Store\InMemoryHeatmapStore` : comptes par site, route, classe
+  d'appareil et période, et leur rétention par période.
+- `Reading\HeatmapReader`, avec `ClickHeatmap`, `ShownCell`, `ScrollHeatmap` et `ScrollStep` : cartes lues sous le
+  seuil de petit nombre, cellules fondues dans une plus grande et bandes de défilement regroupées jusqu'à l'atteindre,
+  une carte sous le seuil retenue.
+- `Rendering\SvgHeatmapRenderer` : un SVG à poser sur une capture de la page, en `currentColor`.
+- La cible de fuzz `heatmaps-contribution-json`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README, dont `doc/usage.md`.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
