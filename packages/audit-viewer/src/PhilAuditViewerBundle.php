@@ -34,6 +34,7 @@ use Symfony\Component\DependencyInjection\Reference;
  *     history_action: true             # a "History" action on the CRUD pages of Auditable entities
  *     export_segment: audit            # the segment each export is recorded in
  *     export_limit: 100000             # the most rows one export reads and writes
+ *     record_reads: true               # each page of rows shown recorded as a read, in the export's segment
  *     page_size: 50
  *     timezone: Europe/Paris           # the time zone instants are shown and filtered in; PHP's default when null
  * ```
@@ -82,6 +83,10 @@ final class PhilAuditViewerBundle extends AbstractBundle
                     ->defaultValue(100000)
                     ->min(1)
                 ->end()
+                ->booleanNode('record_reads')
+                    ->info("Whether each page that shows rows of the log — the log, a row, a history — is recorded in the trail as a read, in the export's segment. Needs phil_audit.serializer.")
+                    ->defaultFalse()
+                ->end()
                 ->integerNode('page_size')
                     ->info('The rows of a page of the log or of a history.')
                     ->defaultValue(50)
@@ -101,7 +106,7 @@ final class PhilAuditViewerBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{role: string, export_role: ?string, history_role: ?string, access_policy: ?string, history_action: bool, export_segment: string, export_limit: int, page_size: int, timezone: ?string} $config */
+        /** @var array{role: string, export_role: ?string, history_role: ?string, access_policy: ?string, history_action: bool, export_segment: string, export_limit: int, record_reads: bool, page_size: int, timezone: ?string} $config */
         $services = $container->services();
 
         $services->set(AuditViewerVoter::class)
@@ -135,6 +140,7 @@ final class PhilAuditViewerBundle extends AbstractBundle
                 $this->optional(AuditTrail::class),
                 $this->optional(ActorResolver::class),
                 $this->optional(PayloadReader::class),
+                $config['record_reads'],
             ])
             ->tag('controller.service_arguments')
             ->tag(EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER)

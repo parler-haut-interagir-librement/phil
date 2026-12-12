@@ -15,6 +15,7 @@ use Phil\AuditBundle\Application\Contract\TenantScope;
 use Phil\AuditBundle\Application\Contract\TransactionScope;
 use Phil\AuditBundle\Application\DashboardFeed;
 use Phil\AuditBundle\Application\Message\AuditRecorded;
+use Phil\AuditBundle\Application\Purging;
 use Phil\AuditBundle\Application\TrailVerification;
 use Phil\AuditBundle\Domain\Contract\AuditLogReader;
 use Phil\AuditBundle\Domain\Contract\AuditRowRepository;
@@ -22,18 +23,21 @@ use Phil\AuditBundle\Infrastructure\Anchor\JsonLinesAnchorStore;
 use Phil\AuditBundle\Infrastructure\Console\AnchorCommand;
 use Phil\AuditBundle\Infrastructure\Console\ConsoleAuditListener;
 use Phil\AuditBundle\Infrastructure\Console\FeedCommand;
+use Phil\AuditBundle\Infrastructure\Console\PurgeCommand;
 use Phil\AuditBundle\Infrastructure\Console\VerifyCommand;
 use Phil\AuditBundle\Infrastructure\DependencyInjection\ContextPass;
 use Phil\AuditBundle\Infrastructure\Doctrine\AuditSchemaListener;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditLogReader;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditRowRepository;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalFeedCheckpoints;
+use Phil\AuditBundle\Infrastructure\Doctrine\DbalSegmentPurger;
 use Phil\AuditBundle\Infrastructure\Doctrine\EntityChangeListener;
 use Phil\AuditBundle\Infrastructure\Export\JsonLinesFactExporter;
 use Phil\AuditBundle\Infrastructure\Export\OtlpLogExporter;
 use Phil\AuditBundle\Infrastructure\Messenger\FeedOnRecorded;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditListener;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditNotifier;
+use Phil\AuditBundle\Infrastructure\Profiler\AuditDataCollector;
 use Phil\AuditBundle\Infrastructure\Security\SecurityActorResolver;
 use Phil\AuditBundle\Infrastructure\Security\SecurityAuditListener;
 use Phil\AuditBundle\Infrastructure\Tenancy\TenancyTenantScope;
@@ -88,7 +92,7 @@ final class PhilAuditBundleTest extends TestCase
         self::assertSame(SecurityActorResolver::class, (string) $container->getAlias(ActorResolver::class));
         self::assertFalse($container->hasDefinition(MessengerAuditNotifier::class));
         self::assertFalse($container->hasDefinition(WorkflowAuditListener::class));
-        self::assertEquals([$port, new Reference('app.reader')], $container->getDefinition(TrailVerification::class)->getArguments());
+        self::assertEquals([$port, new Reference('app.reader'), 'audit.purges'], $container->getDefinition(TrailVerification::class)->getArguments());
         self::assertEquals([$port, new Reference('app.anchors')], $container->getDefinition(Anchoring::class)->getArguments());
         self::assertEquals([new Reference(Anchoring::class), $clock], $container->getDefinition(AnchorCommand::class)->getArguments());
         self::assertEquals([new Reference(TrailVerification::class)], $container->getDefinition(VerifyCommand::class)->getArguments());
@@ -112,7 +116,7 @@ final class PhilAuditBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(AuditTrail::class));
         self::assertFalse($container->hasDefinition(Anchoring::class));
         self::assertFalse($container->hasDefinition(AnchorCommand::class));
-        self::assertEquals([new Reference(AuditRowRepository::class), null], $container->getDefinition(TrailVerification::class)->getArguments());
+        self::assertEquals([new Reference(AuditRowRepository::class), null, 'audit.purges'], $container->getDefinition(TrailVerification::class)->getArguments());
 
         $alone = $this->load(['connection' => null, 'serializer' => 'app.serializer', 'anchor_file' => '/var/anchors.jsonl']);
         self::assertSame(['service_container'], array_keys($alone->getDefinitions()));
@@ -125,7 +129,7 @@ final class PhilAuditBundleTest extends TestCase
 
         self::assertSame(['/var/anchors.jsonl'], $container->getDefinition(JsonLinesAnchorStore::class)->getArguments());
         self::assertEquals([new Reference(AuditRowRepository::class), $store], $container->getDefinition(Anchoring::class)->getArguments());
-        self::assertEquals([new Reference(AuditRowRepository::class), $store], $container->getDefinition(TrailVerification::class)->getArguments());
+        self::assertEquals([new Reference(AuditRowRepository::class), $store, 'audit.purges'], $container->getDefinition(TrailVerification::class)->getArguments());
 
         $own = $this->load(['anchor_file' => '/var/anchors.jsonl', 'anchor_writer' => 'app.anchors', 'anchor_reader' => 'app.reader']);
         self::assertEquals(new Reference('app.anchors'), $own->getDefinition(Anchoring::class)->getArgument(1));
@@ -362,6 +366,85 @@ final class PhilAuditBundleTest extends TestCase
             ['event' => WorkerMessageFailedEvent::class, 'method' => 'end', 'priority' => -4096],
         ], $ids->getTag('kernel.event_listener'));
         self::assertSame([['method' => 'reset']], $ids->getTag('kernel.reset'));
+    }
+
+    public function testThePurgeIsWiredWhenEnabled(): void
+    {
+        $container = $this->load(['serializer' => 'app.serializer', 'anchor_reader' => 'app.reader', 'purge' => ['older_than' => 'P7Y']]);
+
+        self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(DbalSegmentPurger::class)->getArguments());
+        self::assertEquals([new Reference(AuditRowRepository::class), new Reference(DbalSegmentPurger::class), new Reference('app.reader'), new Reference(AuditTrail::class), new Reference('clock'), 'audit.purges'], $container->getDefinition(Purging::class)->getArguments());
+        self::assertTrue($container->getDefinition(Purging::class)->isPublic());
+        self::assertEquals([new Reference(Purging::class), new Reference('clock'), 'P7Y'], $container->getDefinition(PurgeCommand::class)->getArguments());
+        self::assertTrue($container->getDefinition(PurgeCommand::class)->hasTag('console.command'));
+
+        $own = $this->load(['serializer' => 'app.serializer', 'anchor_file' => '/var/anchors.jsonl', 'purge' => ['segment' => 'service', 'connection' => 'audit_purge']]);
+        self::assertEquals([new Reference('doctrine.dbal.audit_purge_connection')], $own->getDefinition(DbalSegmentPurger::class)->getArguments());
+        self::assertEquals(new Reference(JsonLinesAnchorStore::class), $own->getDefinition(Purging::class)->getArgument(2));
+        self::assertSame('service', $own->getDefinition(Purging::class)->getArgument(5));
+        self::assertSame('service', $own->getDefinition(TrailVerification::class)->getArgument(2));
+        self::assertNull($own->getDefinition(PurgeCommand::class)->getArgument(2));
+
+        self::assertFalse($this->load(['serializer' => 'app.serializer', 'anchor_reader' => 'app.reader'])->hasDefinition(Purging::class));
+    }
+
+    public function testThePurgeNeedsATrailAndAnchorsAndARetentionThatReads(): void
+    {
+        foreach ([
+            [['purge' => true, 'anchor_reader' => 'app.reader'], 'phil_audit.purge records each purge through the AuditTrail: set phil_audit.serializer too.'],
+            [['purge' => true, 'serializer' => 'app.serializer'], 'phil_audit.purge removes only what an anchor holds: set phil_audit.anchor_reader or phil_audit.anchor_file too.'],
+        ] as [$config, $message]) {
+            try {
+                $this->load($config);
+                self::fail($message);
+            } catch (LogicException $logicException) {
+                self::assertSame($message, $logicException->getMessage());
+            }
+        }
+
+        foreach ([['older_than' => 'PT0S'], ['older_than' => 'seven years'], ['older_than' => 7], ['segment' => 'Purges'], ['segment' => 'purges!'], ['segment' => "purges\n"], ['segment' => 7]] as $purge) {
+            try {
+                $this->load(['serializer' => 'app.serializer', 'anchor_reader' => 'app.reader', 'purge' => $purge]);
+                self::fail((string) json_encode($purge));
+            } catch (InvalidConfigurationException $invalidConfigurationException) {
+                self::assertStringContainsString('phil_audit.purge', $invalidConfigurationException->getMessage());
+            }
+        }
+    }
+
+    public function testTheProfilerCollectsTheRowsInDebugOnly(): void
+    {
+        $optional = static fn (string $id): Reference => new Reference($id, ContainerInterface::NULL_ON_INVALID_REFERENCE);
+        $debug = new ContainerBuilder();
+        $debug->setParameter('kernel.debug', true);
+        $this->extension()->load([['serializer' => 'app.serializer']], $debug);
+
+        self::assertEquals([$optional(AuditNotifier::class)], $debug->getDefinition(AuditDataCollector::class)->getArguments());
+        self::assertSame([['template' => '@PhilAudit/profiler/collector.html.twig', 'id' => 'phil_audit']], $debug->getDefinition(AuditDataCollector::class)->getTag('data_collector'));
+        self::assertEquals(new Reference(AuditDataCollector::class), $debug->getDefinition(AuditTrail::class)->getArgument(4));
+
+        $profiled = new ContainerBuilder();
+        $profiled->setParameter('kernel.debug', true);
+        $this->extension()->load([['serializer' => 'app.serializer']], $profiled);
+        $profiled->setDefinition('profiler', new Definition());
+        new ContextPass()->process($profiled);
+        self::assertTrue($profiled->hasDefinition(AuditDataCollector::class));
+        self::assertEquals(new Reference(AuditDataCollector::class), $profiled->getDefinition(AuditTrail::class)->getArgument(4));
+
+        new ContextPass()->process($debug);
+        self::assertFalse($debug->hasDefinition(AuditDataCollector::class), 'Without a profiler, nothing collects.');
+        self::assertEquals($optional(AuditNotifier::class), $debug->getDefinition(AuditTrail::class)->getArgument(4));
+
+        $production = new ContainerBuilder();
+        $production->setParameter('kernel.debug', false);
+        $this->extension()->load([['serializer' => 'app.serializer']], $production);
+        self::assertFalse($production->hasDefinition(AuditDataCollector::class));
+        self::assertEquals($optional(AuditNotifier::class), $production->getDefinition(AuditTrail::class)->getArgument(4));
+
+        $collectorOnly = new ContainerBuilder();
+        $collectorOnly->setDefinition(AuditDataCollector::class, new Definition());
+        new ContextPass()->process($collectorOnly);
+        self::assertFalse($collectorOnly->hasDefinition(AuditDataCollector::class));
     }
 
     /**

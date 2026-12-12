@@ -114,3 +114,14 @@ reaches the caller of `record()` with the row already written.
 With a `feed` configured as well, the bundle registers its own handler, `FeedOnRecorded`, which sends the facts of
 the message's segment from the feed's place: the handler above is for what the feed does not do, such as counting in
 the application itself ([dashboards.md](dashboards.md)).
+
+## The rows of a request in the Symfony profiler
+
+In debug, with WebProfilerBundle, the profiler gets an **Audit trail** panel: the rows the trail recorded during the
+request — segment, sequence, kind, instant, action, actor, subject, tenant and hash —, never their payload, which may
+hold commitments. The toolbar counts them. The panel keeps the first 200 rows of a request and counts every one.
+
+The collector, `AuditDataCollector`, stands as the trail's `AuditNotifier` and passes each row on to yours — the
+Messenger notifier of `dispatch_bus`, or the service you aliased `AuditNotifier` to —, so nothing changes for it. It
+collects after the response is sent, so that the rows a `kernel.terminate` listener records are in the panel too.
+Outside debug, or without a profiler, it is not registered, and the trail is given your notifier directly.

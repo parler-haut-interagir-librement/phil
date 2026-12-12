@@ -6,6 +6,14 @@ All notable changes to `phil/audit-viewer` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `record_reads: true` records each page that shows rows of the log as a read in the trail, in the export's segment:
+  the log with its filters (`read.audit.log`), one row (`read.audit.row`) and the history of a record
+  (`read.audit.history`), with the actor; without an `AuditTrail`, such a page is refused rather than shown unrecorded.
+
 ## 0.1.4-alpha - 2026-12-11
 
 ### Security

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4cce7c887c89a16ed9e5d00882e8004f4f2a26c68101b96627ea7a163cb6acf5 -->
+<!-- phil-dev source-sha256=f9ffe66996ba11126a6eef358c652046dd2e3a30019c8e87aff99ba75b638ea7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/audit-viewer` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `record_reads: true` consigne chaque page qui montre des lignes du journal comme une lecture dans la piste, dans le
+  segment de l'export : le journal avec ses filtres (`read.audit.log`), une ligne (`read.audit.row`) et l'historique
+  d'un enregistrement (`read.audit.history`), avec l'acteur ; sans `AuditTrail`, une telle page est refusée plutôt que
+  montrée sans être consignée.
 
 ## 0.1.4-alpha - 2026-12-11
 

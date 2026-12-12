@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ef39f884b3498263315e1c5c795412bd385c700b6513cdf267210101314054d -->
+<!-- phil-dev source-sha256=1d9a627d465e462da09cd368eba68306c6d72ec76b1a3fd6b624a1db021100ad -->
 # Configuration
 
 ```yaml
@@ -18,6 +18,8 @@ phil_audit:
         security: true
         console: { exclude: ['app:heartbeat'] }
         messenger: true
+    purge:                                        # segments older than the retention removed whole
+        older_than: P7Y
     feed:                                         # the facts sent to dashboards, identifiers only
         json_lines: '%kernel.logs_dir%/audit-facts.jsonl'
 ```
@@ -37,6 +39,10 @@ phil_audit:
 | `sources.security` | éteinte | Les connexions, les échecs, les déconnexions et les changements d'utilisateur, dans `segment` (`security`) |
 | `sources.console` | éteinte | La fin de chaque commande et son code de sortie, dans `segment` (`console`), sauf les noms de `exclude` |
 | `sources.messenger` | éteinte | Les messages envoyés, traités et en échec, dans `segment` (`messages`), sauf les classes de `exclude` |
+| `purge` | éteinte | La purge des segments dont la dernière ligne est plus vieille que la durée de conservation, chacun retiré en entier une fois qu'une ancre le tient ; elle demande `serializer` et un lecteur d'ancres, et la construction du conteneur échoue sans eux ([purge.md](purge.md)) |
+| `purge.older_than` | `null` | La durée de conservation, une durée ISO 8601 au-dessus de zéro comme `P7Y` ; sans elle, `phil:audit:purge` demande `--older-than` |
+| `purge.segment` | `audit.purges` | Le segment de service où chaque purge est consignée, jamais purgé, et lu par la vérification même quand la purge est éteinte |
+| `purge.connection` | `null` | La connexion Doctrine par laquelle les lignes sont supprimées, dont le compte peut supprimer ; sans elle, celle de la piste |
 | `feed.name` | `dashboards` | Le nom de l'alimentation, la clé de ses emplacements |
 | `feed.batch` | `500` | Le nombre de lignes lues et envoyées à la fois, de 1 à 500 |
 | `feed.exporter` | `null` | L'identifiant de service d'un `FactExporter` de l'application |
@@ -68,7 +74,10 @@ Avec une connexion :
 | `TenancyTenantScope`, alias `TenantScope` | non | Quand `phil/tenancy-bundle` est enregistré |
 | `SecurityActorResolver`, alias `ActorResolver` | non | Quand SecurityBundle est enregistré |
 | `WorkflowAuditListener` | non | Avec `workflow_segment`, sur `workflow.completed` |
-| `TrailVerification` | oui | Avec le lecteur d'ancres, s'il y en a un |
+| `TrailVerification` | oui | Avec le lecteur d'ancres, s'il y en a un, et `purge.segment` |
+| `DbalSegmentPurger`, `Purging` | `Purging` | Avec `purge` : sur `purge.connection`, le lecteur d'ancres, l'`AuditTrail` et `purge.segment` |
+| `phil:audit:purge` | — | Avec `purge` et Symfony Console |
+| `AuditDataCollector` | non | En débogage, avec WebProfilerBundle : le panneau du profileur, et le notificateur de la piste ([integrations.md](integrations.md#les-lignes-dune-requête-dans-le-profileur-de-symfony)) |
 | `Anchoring` | oui | Avec l'auteur d'ancres |
 | `JsonLinesAnchorStore` | non | Avec `anchor_file` |
 | `phil:audit:verify`, `phil:audit:anchor` | — | Avec Symfony Console; la seconde avec un auteur d'ancres |
@@ -85,5 +94,5 @@ Ne faites pas de `CanonicalSerializer` l'alias d'une seule implémentation si vo
 ligne consigne la version sous laquelle elle a été sérialisée ([serialization-door.md](serialization-door.md)).
 
 Le partitionnement de la table, les rôles de base de données qui peuvent insérer et sélectionner (et jamais modifier ni
-supprimer), les durées de conservation, les événements qu'elle enregistre elle-même et, hors de la source Doctrine, les
-champs déclarés personnels relèvent tous de l'application.
+supprimer), le compte avec lequel la purge supprime, les événements qu'elle enregistre elle-même et, hors de la source
+Doctrine, les champs déclarés personnels relèvent tous de l'application.

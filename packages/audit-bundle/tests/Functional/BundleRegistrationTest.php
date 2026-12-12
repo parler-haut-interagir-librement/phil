@@ -37,7 +37,7 @@ final class BundleRegistrationTest extends FunctionalTestCase
 
         self::assertSame(Command::SUCCESS, $tester->execute(['name' => 'phil_audit']));
 
-        foreach (['connection:', 'serializer:', 'anchor_writer:', 'anchor_reader:', 'anchor_file:', 'dispatch_bus:', 'workflow_segment:'] as $key) {
+        foreach (['connection:', 'serializer:', 'anchor_writer:', 'anchor_reader:', 'anchor_file:', 'dispatch_bus:', 'workflow_segment:', 'purge:', 'older_than:'] as $key) {
             self::assertStringContainsString($key, $tester->getDisplay());
         }
     }
@@ -47,7 +47,7 @@ final class BundleRegistrationTest extends FunctionalTestCase
         $kernel = new TestKernel('test', true, ['foo' => true]);
 
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessageIsOrContains('Unrecognized option "foo" under "phil_audit". Available options are "anchor_file", "anchor_reader", "anchor_writer", "connection", "dispatch_bus", "feed", "serializer", "site_segments", "sources", "transaction_id", "workflow_segment".');
+        $this->expectExceptionMessageIsOrContains('Unrecognized option "foo" under "phil_audit". Available options are "anchor_file", "anchor_reader", "anchor_writer", "connection", "dispatch_bus", "feed", "purge", "serializer", "site_segments", "sources", "transaction_id", "workflow_segment".');
 
         $kernel->boot();
     }

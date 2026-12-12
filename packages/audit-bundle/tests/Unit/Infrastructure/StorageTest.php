@@ -29,6 +29,7 @@ use Phil\AuditBundle\Infrastructure\Anchor\JsonLinesAnchorStore;
 use Phil\AuditBundle\Infrastructure\Doctrine\AuditSchemaListener;
 use Phil\AuditBundle\Infrastructure\Doctrine\AuditTable;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditRowRepository;
+use Phil\AuditBundle\Infrastructure\Doctrine\DbalSegmentPurger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -37,6 +38,7 @@ use RuntimeException;
 #[CoversClass(AuditTable::class)]
 #[CoversClass(AuditSchemaListener::class)]
 #[CoversClass(JsonLinesAnchorStore::class)]
+#[CoversClass(DbalSegmentPurger::class)]
 final class StorageTest extends TestCase
 {
     public function testTheTableKeepsTheChain(): void
@@ -68,6 +70,29 @@ final class StorageTest extends TestCase
         } catch (ChainConflict $chainConflict) {
             self::assertSame('Row 2 of "orders" was appended by another process.', $chainConflict->getMessage());
         }
+    }
+
+    public function testAPurgeRemovesTheRowsUpToItsSequenceOnly(): void
+    {
+        $connection = $this->connection();
+        $repository = new DbalAuditRowRepository($connection);
+        $at = new DateTimeImmutable('2019-03-01 UTC');
+        $first = AuditRow::append(null, 'orders', RowKind::Event, $at, 'v1', '{}');
+        $second = AuditRow::append($first, 'orders', RowKind::Event, $at, 'v1', '{}');
+        $third = AuditRow::append($second, 'orders', RowKind::Event, $at, 'v1', '{}');
+        $member = AuditRow::append(null, 'members', RowKind::Event, $at, 'v1', '{}');
+
+        foreach ([$first, $second, $third, $member] as $row) {
+            $repository->append($row);
+        }
+
+        $purger = new DbalSegmentPurger($connection);
+        self::assertSame(2, $purger->purge('orders', 2));
+        self::assertEquals([$third], iterator_to_array($repository->rows('orders'), false));
+        self::assertEquals([$member], iterator_to_array($repository->rows('members'), false));
+        self::assertSame(0, $purger->purge('orders', 2));
+        self::assertSame(1, $purger->purge('orders', 3));
+        self::assertSame(['members'], $repository->segments());
     }
 
     public function testTheTableIsAddedToItsConnectionsSchema(): void

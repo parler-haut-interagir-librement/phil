@@ -7,14 +7,18 @@ namespace Phil\AuditBundle\Tests\Unit\Fixture;
 use Override;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
 use Phil\AuditBundle\Domain\Contract\AuditRowRepository;
+use Phil\AuditBundle\Domain\Contract\SegmentPurger;
 use Phil\AuditBundle\Domain\Exception\ChainConflict;
 
 /**
  * The trail in memory; `races` rows are appended by "another process" before each of the next appends, and `scans`
- * counts the full reads of a segment.
+ * counts the full reads of a segment. It purges too, and keeps each purge asked for in `purged`.
  */
-final class InMemoryAuditRows implements AuditRowRepository
+final class InMemoryAuditRows implements AuditRowRepository, SegmentPurger
 {
+    /** @var list<array{string, int}> each segment purged, with the sequence it was purged through */
+    public array $purged = [];
+
     /** @var array<string, array<int, AuditRow>> */
     public array $rows = [];
 
@@ -77,6 +81,22 @@ final class InMemoryAuditRows implements AuditRowRepository
         ksort($rows);
 
         return \array_slice(array_values($rows), 0, $limit);
+    }
+
+    #[Override]
+    public function purge(string $segment, int $throughSequence): int
+    {
+        $this->purged[] = [$segment, $throughSequence];
+        $kept = array_filter($this->rows[$segment] ?? [], static fn (AuditRow $row): bool => $row->sequence > $throughSequence);
+        $removed = \count($this->rows[$segment] ?? []) - \count($kept);
+
+        if ([] === $kept) {
+            unset($this->rows[$segment]);
+        } else {
+            $this->rows[$segment] = $kept;
+        }
+
+        return $removed;
     }
 
     #[Override]

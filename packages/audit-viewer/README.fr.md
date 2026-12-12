@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2bf9938cc1e1a741398482dc5e2d42d1a8d7c06883cd7ccb217b3ce51e1b7ef2 -->
+<!-- phil-dev source-sha256=b9fdfb38f73d343e4874dc8f8014160c5bd27524cd6ea5a090a6b5ec0cfb2142 -->
 # phil/audit-viewer
 
 **Le journal d'audit de `phil/audit-bundle`, lu dans une interface d'administration EasyAdmin.**
@@ -34,7 +34,7 @@ pages EasyAdmin dans la mise en page du tableau de bord, sans rien en dehors de 
 | `AuditHistoryActions` : l'action « Historique » des entités auditées | Implémenté et testé |
 | `AuditViewerVoter`, `AuditViewerAdmin` | Implémenté et testé |
 | `AuditAccessPolicy` imposée à chaque page et à chaque liste : lignes du journal, segments de la chaîne, lignes de l'export | Implémenté et testé |
-| `PhilAuditViewerBundle` | Configuration `role`, `export_role`, `history_role`, `access_policy`, `history_action`, `export_segment`, `export_limit`, `page_size`, `timezone` |
+| `PhilAuditViewerBundle` | Configuration `role`, `export_role`, `history_role`, `access_policy`, `history_action`, `export_segment`, `export_limit`, `record_reads`, `page_size`, `timezone` |
 
 ## Documentation
 
@@ -46,7 +46,7 @@ pages EasyAdmin dans la mise en page du tableau de bord, sans rien en dehors de 
 - [L'action Historique](doc/fr/history-action.md) : l'action sur les pages CRUD des entités auditées, qui la voit, et
   comment la désactiver ou la remplacer.
 - [Accès et export](doc/fr/access-and-export.md) : les trois attributs et leurs rôles, l'export CSV, la façon dont il
-  est consigné et ce contre quoi il protège.
+  est consigné et ce contre quoi il protège, et les lectures consignées avec `record_reads`.
 - [Points d'extension](doc/fr/extension-points.md) : la politique d'accès qui restreint les rôles, vos propres *voters*, le lecteur de charge utile, les gabarits et
   les traductions.
 - [Tests](doc/fr/testing.md) : comment le bundle est testé, sa cible de fuzzing, et comment exécuter ses tests.

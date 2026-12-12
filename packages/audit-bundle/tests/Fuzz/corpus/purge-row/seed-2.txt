@@ -1,0 +1,6 @@
+segment=orders.t-0123
+first_sequence=3
+first_hash=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+head_sequence=3
+head_hash=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+head_recorded_at=2019-02-30T10:00:00.000000Z

@@ -1,0 +1,57 @@
+{% extends '@WebProfiler/Profiler/layout.html.twig' %}
+
+{% block toolbar %}
+    {% if collector.count > 0 %}
+        {% set icon %}
+            <span class="sf-toolbar-value">{{ collector.count }}</span>
+            <span class="sf-toolbar-label">audit</span>
+        {% endset %}
+        {% set text %}
+            {% for row in collector.rows|slice(0, 10) %}
+                <div class="sf-toolbar-info-piece">
+                    <b>{{ row.segment }} #{{ row.sequence }}</b>
+                    <span>{{ row.action ?? row.kind }}</span>
+                </div>
+            {% endfor %}
+        {% endset %}
+        {{ include('@WebProfiler/Profiler/toolbar_item.html.twig', {link: true}) }}
+    {% endif %}
+{% endblock %}
+
+{% block menu %}
+    <span class="label{{ collector.count == 0 ? ' disabled' : '' }}">
+        <strong>Audit trail</strong>
+        <span class="count"><span>{{ collector.count }}</span></span>
+    </span>
+{% endblock %}
+
+{% block panel %}
+    <h2>Rows recorded</h2>
+    {% if collector.rows is empty %}
+        <div class="empty"><p>No row of the audit trail was recorded.</p></div>
+    {% else %}
+        {% if collector.count > collector.rows|length %}
+            <p>{{ collector.count }} rows were recorded; the first {{ collector.rows|length }} are shown.</p>
+        {% endif %}
+        <table>
+            <thead>
+                <tr><th>Segment</th><th>#</th><th>Kind</th><th>Recorded at (UTC)</th><th>Action</th><th>Actor</th><th>Subject</th><th>Tenant</th><th>Hash</th></tr>
+            </thead>
+            <tbody>
+            {% for row in collector.rows %}
+                <tr>
+                    <td>{{ row.segment }}</td>
+                    <td>{{ row.sequence }}</td>
+                    <td>{{ row.kind }}</td>
+                    <td>{{ row.recorded_at }}</td>
+                    <td>{{ row.action ?? '' }}</td>
+                    <td>{{ row.actor ?? '' }}</td>
+                    <td>{{ row.subject ?? '' }}</td>
+                    <td>{{ row.tenant ?? '' }}</td>
+                    <td><code title="{{ row.hash }}">{{ row.hash|slice(0, 12) }}</code></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

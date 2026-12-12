@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\AuditBundle\Application\Anchoring;
 use Phil\AuditBundle\Application\AuditTrail;
 use Phil\AuditBundle\Application\DashboardFeed;
+use Phil\AuditBundle\Application\Purging;
 use Phil\AuditBundle\Application\TrailVerification;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
 use Phil\AuditBundle\Domain\Chain\Facts;
@@ -16,7 +17,9 @@ use Phil\AuditBundle\Domain\Chain\SiteSegment;
 use Phil\AuditBundle\Infrastructure\Anchor\JsonLinesAnchorStore;
 use Phil\AuditBundle\Infrastructure\Console\AnchorCommand;
 use Phil\AuditBundle\Infrastructure\Console\FeedCommand;
+use Phil\AuditBundle\Infrastructure\Console\PurgeCommand;
 use Phil\AuditBundle\Infrastructure\Console\VerifyCommand;
+use Phil\AuditBundle\Tests\Unit\Fixture\InMemoryAnchors;
 use Phil\AuditBundle\Tests\Unit\Fixture\InMemoryAuditRows;
 use Phil\AuditBundle\Tests\Unit\Fixture\InMemoryCheckpoints;
 use Phil\AuditBundle\Tests\Unit\Fixture\JsonSerializer;
@@ -31,6 +34,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(AnchorCommand::class)]
 #[CoversClass(VerifyCommand::class)]
 #[CoversClass(FeedCommand::class)]
+#[CoversClass(PurgeCommand::class)]
 final class CommandsTest extends TestCase
 {
     public function testTheTrailIsAnchoredThenVerifiedAndARewriteFailsLoudly(): void
@@ -180,5 +184,49 @@ final class CommandsTest extends TestCase
         }
 
         self::assertCount(3, $exporter->batches, 'Orders 1 and 2, then member 1, then order 3.');
+    }
+
+    public function testTheSegmentsOlderThanTheRetentionArePurged(): void
+    {
+        $rows = new InMemoryAuditRows();
+        $anchors = new InMemoryAnchors();
+        $clock = new MockClock('2019-03-01 10:00 UTC');
+        $trail = new AuditTrail($rows, new JsonSerializer(), $clock);
+        $trail->record('orders', ['order' => 1]);
+        $trail->record('orders', ['order' => 2]);
+        $trail->record('members', ['member' => 'm-1']);
+        new Anchoring($rows, $anchors)->anchor(new DateTimeImmutable('2019-03-01 23:59 UTC'));
+        $trail->record('members', ['member' => 'm-2']);
+        $trail->record('zeta', ['z' => 1]);
+
+        $clock->modify('2026-12-12 09:00 UTC');
+        $purge = new PurgeCommand(new Purging($rows, $rows, $anchors, $trail, $clock, 'audit.purges'), $clock, 'P7Y');
+        self::assertSame('phil:audit:purge', $purge->getName());
+
+        $dry = new CommandTester($purge);
+        self::assertSame(Command::FAILURE, $dry->execute(['--dry-run' => true]));
+        self::assertSame("members: kept, no anchor holds its first row and its head\norders: rows 1 to 2 would be purged\nzeta: kept, no anchor holds its first row and its head\n2 segment(s) kept: run phil:audit:anchor, then purge again.\n", $dry->getDisplay());
+        self::assertSame([], $rows->purged);
+
+        $young = new CommandTester($purge);
+        self::assertSame(Command::SUCCESS, $young->execute(['--older-than' => 'P8Y']));
+        self::assertSame('', $young->getDisplay(), 'Nothing is older than eight years.');
+
+        $purged = new CommandTester($purge);
+        self::assertSame(Command::FAILURE, $purged->execute([]));
+        self::assertSame("members: kept, no anchor holds its first row and its head\norders: rows 1 to 2 purged\nzeta: kept, no anchor holds its first row and its head\n2 segment(s) kept: run phil:audit:anchor, then purge again.\n", $purged->getDisplay());
+        self::assertSame([['orders', 2]], $rows->purged);
+
+        new Anchoring($rows, $anchors)->anchor(new DateTimeImmutable('2026-12-12 09:00 UTC'));
+        $done = new CommandTester($purge);
+        self::assertSame(Command::SUCCESS, $done->execute([]));
+        self::assertSame("members: rows 1 to 2 purged\nzeta: rows 1 to 1 purged\n", $done->getDisplay());
+
+        $unset = new CommandTester(new PurgeCommand(new Purging($rows, $rows, $anchors, $trail, $clock, 'audit.purges'), $clock, null));
+        self::assertSame(Command::INVALID, $unset->execute([]));
+        self::assertSame("No retention: set phil_audit.purge.older_than or pass --older-than.\n", $unset->getDisplay());
+        self::assertSame(Command::INVALID, $unset->execute(['--older-than' => 'PT0S']));
+        self::assertSame("A retention is an ISO 8601 duration above zero, such as P7Y; \"PT0S\" is not.\n", $unset->getDisplay());
+        self::assertSame(Command::SUCCESS, $unset->execute(['--older-than' => 'P1D']));
     }
 }

@@ -47,3 +47,22 @@ access policy refuses is not written, so an export may hold fewer rows than were
 
 A cell that starts with `=`, `+`, `-`, `@`, a tab, a carriage return or a line feed is written after a `'`: a
 spreadsheet would read it as a formula, and a payload written by anyone must not run when the file is opened.
+
+## Reads recorded
+
+With `record_reads: true`, every page that shows rows of the log is recorded in the trail as a read, in the segment
+`export_segment`, once access is granted and before the page is rendered — the auditors are audited too:
+
+| Page | Action | Subject | Payload |
+|---|---|---|---|
+| The log | `read.audit.log` | none | `rows`, the rows shown, and each filter as `filter_<field>` |
+| One row | `read.audit.row` | `audit.row`, `<segment>:<sequence>` | none |
+| The history of a record | `read.audit.history` | the record | `rows`, the rows shown |
+
+The actor is the one the `ActorResolver` gives, or none. A page refused, or filters that do not read, record nothing;
+a page whose rows the access policy refuses records a read of `0` rows. The chain pages, which show hashes only, are
+not recorded. These rows are reads in the sense of `phil/audit-bundle` (`Facts::isRead()`): the log filters them with
+`action=read.` and the prefix box.
+
+Recording reads needs the bundle's `AuditTrail`, so `phil_audit.serializer`: without it, a page of rows is refused
+with an error rather than shown unrecorded.

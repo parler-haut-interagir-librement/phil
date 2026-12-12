@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da818e61378efd3aa221225400c5ec900b45b09f67bbcef931553a9b2c1dce25 -->
+<!-- phil-dev source-sha256=1e9fb44249d52c9b77e2ed4761763118247397abbe7b95c11184f664c9be9929 -->
 # Intégrations
 
 La piste lit son contexte par des ports, chacun avec un adaptateur que le bundle enregistre quand le composant qu'il lit
@@ -119,3 +119,16 @@ l'échec d'un *handler* atteint l'appelant de `record()` alors que la ligne est 
 Quand une `feed` est aussi configurée, le bundle enregistre son propre *handler*, `FeedOnRecorded`, qui envoie les
 faits du segment du message à partir de l'emplacement de l'alimentation : le *handler* ci-dessus sert à ce que
 l'alimentation ne fait pas, comme compter dans l'application elle-même ([dashboards.md](dashboards.md)).
+
+## Les lignes d'une requête dans le profileur de Symfony
+
+En débogage, avec WebProfilerBundle, le profileur reçoit un panneau **Audit trail** : les lignes que la piste a
+enregistrées pendant la requête (segment, séquence, type, instant, action, acteur, sujet, locataire et hash), jamais
+leur charge, qui peut contenir des engagements. La barre d'outils les compte. Le panneau garde les 200 premières lignes
+d'une requête et les compte toutes.
+
+Le collecteur, `AuditDataCollector`, tient lieu d'`AuditNotifier` de la piste et passe chaque ligne au vôtre (le
+notificateur Messenger de `dispatch_bus`, ou le service vers lequel vous avez fait pointer l'alias `AuditNotifier`) :
+rien ne change pour lui. Il collecte après l'envoi de la réponse, pour que les lignes qu'enregistre un écouteur de
+`kernel.terminate` soient aussi dans le panneau. Hors débogage, ou sans profileur, il n'est pas enregistré, et la piste
+reçoit directement votre notificateur.
