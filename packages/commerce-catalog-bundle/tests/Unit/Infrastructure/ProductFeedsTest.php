@@ -44,6 +44,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[CoversClass(CatalogProductSource::class)]
+#[CoversClass(ListedProduct::class)]
 #[CoversClass(FeedDefinition::class)]
 #[CoversClass(ProductFeeds::class)]
 #[CoversClass(PublishProductFeed::class)]
@@ -125,6 +126,16 @@ final class ProductFeedsTest extends TestCase
             $this->listed('B'),
         ]);
 
+        self::assertSame(['B'], array_map(static fn (FeedItem $item): string => $item->id, $items));
+    }
+
+    public function testAReservedProductIsLeftOut(): void
+    {
+        $reserved = new ListedProduct('A', ProductKind::Physical, 'A', Money::of(1_000, Currency::of('CAD')), 'goods', Offer::of(Visibility::Listed, false), reserved: true);
+        $open = $this->listed('B');
+        $items = $this->items($this->definition(), [$reserved, $open]);
+
+        self::assertFalse($open->reserved);
         self::assertSame(['B'], array_map(static fn (FeedItem $item): string => $item->id, $items));
     }
 

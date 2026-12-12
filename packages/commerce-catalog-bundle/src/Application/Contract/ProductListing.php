@@ -12,7 +12,9 @@ use SortDirection;
  * `Infrastructure\Doctrine\DbalProductListing` reads them on DBAL, by SKU, a cursor naming where the next page starts.
  *
  * A product is listed when it is active, in the channel's selection, and listed — neither left to its direct link nor
- * hidden —, and so is its family for a variant; each comes with the stricter of the two offers.
+ * hidden —, and so is its family for a variant; each comes with the stricter of the two offers. A reserved product is
+ * listed as a guest of no group sees it: only when its audiences are announced, then not orderable; a shopper's list is
+ * `ShopperListing`.
  */
 interface ProductListing
 {

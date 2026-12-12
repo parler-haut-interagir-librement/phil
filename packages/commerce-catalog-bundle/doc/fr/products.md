@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=288b593bb2c40f1f8feaa9208fa8ec29fb94b85762db846d68cd1d408d500cc9 -->
+<!-- phil-dev source-sha256=14c7b1771b61fb4159b89dede23565315b00ea660d59ed7eea692be5e6537e52 -->
 # Produits
 
 Un produit est nommé par son *SKU* (unité de gestion de stock, ou *UGS*) et vendu au noyau sous le type de référence
@@ -76,6 +76,9 @@ produit qu'elles tiennent déjà — : elles listent un produit
 quand `orderable`, et répondent qu'un produit caché est introuvable. Le panier refuse ce qui n'est pas `orderable` par
 `NotSoldThere`, au travers d'`OrderModifier`.
 
+La vente d'un produit peut être réservée à une audience, et son offre dépend alors de qui regarde :
+`ProductAccess::offerTo()` la donne pour un acheteur — voyez [Ventes réservées et produits retirés](reserved-sales.md).
+
 ## Les listes de produits
 
 `ProductListing` liste les produits qu'un canal liste — jamais un produit laissé à son lien direct —, page par page,
@@ -110,7 +113,11 @@ d'une page arrivent en une seule requête. Chaque produit porte, depuis sa rang�
 demandé et son prix de référence : `StruckPrices` barre à côté de lui le prix qu'il barrerait à côté de l'entité
 ([struck-prices.md](struck-prices.md)).
 
-Un produit est retiré plutôt que supprimé, pour que les commandes et les reçus qui le nomment gardent leur sens.
+Un produit est retiré plutôt que supprimé, pour que les commandes et les reçus qui le nomment gardent leur sens ; retiré
+pour de bon, il nomme vers où renvoie son ancienne page — voyez [Ventes réservées et produits retirés](reserved-sales.md#un-produit-retiré-pour-de-bon).
+
+Un produit réservé est listé comme le voit un invité — seulement quand son audience est annoncée, alors non
+commandable —, et porte `reserved` ; `ShopperListing::pageFor()` liste ce que voit un acheteur.
 
 ## Stockage
 
@@ -140,11 +147,14 @@ Avec DoctrineBundle, un produit est une rangée de `phil_commerce_catalog_produc
 | `priced_since` | `DATETIME`, nullable | Depuis quand le prix de base est demandé, en UTC |
 | `reference_price` | `BIGINT`, nullable | Le dernier prix demandé avant le prix de base, en unités mineures |
 | `reference_charged_from`, `reference_charged_until` | `DATETIME`, nullable | La période où il a été demandé, en UTC |
+| `audience` | JSON, nullable | L'audience à laquelle sa vente est réservée ; `null` pour une vente ouverte à tous |
+| `successor` | `VARCHAR(300)`, nullable | Vers où renvoie son ancienne page une fois retiré pour de bon |
 
 Une table créée pour 0.1.0-alpha gagne la colonne `suggested_retail_price`, et une table créée avant la 0.1.4-alpha les
-colonnes `priced_since`, `reference_price`, `reference_charged_from` et `reference_charged_until`, nulles pour les
-rangées existantes, et rien d'autre ne change : générez la migration avec `doctrine:migrations:diff` de Doctrine, ou
-lisez-la d'abord avec `doctrine:schema:update --dump-sql`.
+colonnes `priced_since`, `reference_price`, `reference_charged_from` et `reference_charged_until`, et une table créée
+avant la 0.1.6-alpha les colonnes `audience` et `successor`, nulles pour les rangées existantes, et rien d'autre ne
+change : générez la migration avec `doctrine:migrations:diff` de Doctrine, ou lisez-la d'abord avec
+`doctrine:schema:update --dump-sql`.
 
 Le nom d'un produit dans les autres locales est une rangée de `phil_commerce_catalog_product_translation` par locale :
 voyez [Noms et classement](names-and-classification.md).

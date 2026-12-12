@@ -14,7 +14,9 @@ use Phil\CommerceBundle\Domain\Channel\Visibility;
 use Phil\CommerceBundle\Domain\Event\OrderPurchased;
 use Phil\CommerceBundle\Domain\Exception\UnknownSellable;
 use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\Order\CartIssueKind;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
+use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
 use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
@@ -22,6 +24,7 @@ use Phil\CommerceCatalogBundle\Application\CommunityCopies;
 use Phil\CommerceCatalogBundle\Application\CompositeProducts;
 use Phil\CommerceCatalogBundle\Application\Contract\CommunityCopyLedger;
 use Phil\CommerceCatalogBundle\Application\PriceRuleSellables;
+use Phil\CommerceCatalogBundle\Application\ProductAccess;
 use Phil\CommerceCatalogBundle\Application\ProductTexts;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
 use Phil\CommerceCatalogBundle\Domain\Model\CommunityCopyClaim;
@@ -30,8 +33,10 @@ use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
 use Phil\CommerceCatalogBundle\Domain\Repository\PriceBookRepository;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\Audience;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\PriceTier;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\ProductComponent;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\Shopper;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrineCommunityCopyLedger;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrinePriceBookRepository;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrineProductRepository;
@@ -211,6 +216,34 @@ final class CatalogFlowTest extends KernelTestCase
         $order = Order::open('T', Currency::of('CAD'));
         $this->service(OrderModifier::class, OrderModifier::class)->add($order, SellableReference::of('product', 'DICE'), 1, PricingContext::of(1, new DateTimeImmutable()));
         self::assertSame('Dice set', $order->lines()[0]->description);
+    }
+
+    /**
+     * A sale reserved to a club: the cart's review, which the core runs before placing, keeps an issue on the line of a
+     * buyer outside the club, and none once the order is the club's.
+     */
+    public function testAReservedSaleIsPlacedByItsAudienceOnly(): void
+    {
+        $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
+        $dice = $this->service(ProductRepository::class, ProductRepository::class)->find('DICE');
+        self::assertNotNull($dice);
+        $dice->reserveFor(Audience::of(['club']));
+        $entityManager->flush();
+        $entityManager->clear();
+
+        $dice = $this->service(ProductRepository::class, ProductRepository::class)->find('DICE');
+        self::assertNotNull($dice);
+        $access = $this->service(ProductAccess::class, ProductAccess::class);
+        self::assertEquals(Offer::hidden(), $access->offerTo($dice, null, Shopper::guest()));
+        self::assertEquals(Offer::full(), $access->offerTo($dice, null, Shopper::guest()->joining(['club'])));
+
+        $modifier = $this->service(OrderModifier::class, OrderModifier::class);
+        $order = Order::open('C', Currency::of('CAD'));
+        $modifier->add($order, SellableReference::of('product', 'DICE'), 1, PricingContext::of(1, new DateTimeImmutable()));
+        self::assertSame([CartIssueKind::Unavailable], array_map(static fn (CartIssue $issue): CartIssueKind => $issue->kind, $modifier->review($order, new DateTimeImmutable())));
+
+        $modifier->changeAudience($order, null, 'club', PricingContext::of(1, new DateTimeImmutable()));
+        self::assertSame([], $modifier->review($order, new DateTimeImmutable()));
     }
 
     public function testTheCatalogIsReadBackAndPricesOrders(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de7e5a1af9c9cb83ad3942937e9c8a325ef3568c78523236273963bcfb7ae983 -->
+<!-- phil-dev source-sha256=5925272fe4c95dfdee68f95184df96a2c571460492eb42739d62e98faef64fd8 -->
 # Portée
 
 Le catalogue du noyau du commerce : les produits et leurs attributs, les familles et les variantes, les produits
@@ -9,6 +9,8 @@ sont le module `phil/commerce-promotions-bundle`.
 |---|---|---|
 | Produits | Les produits physiques, numériques et de service avec leurs attributs, vendus par le `SellableResolver` du noyau sous le type de référence `product` | Implémenté et testé ([products.md](products.md)) |
 | Sélections et offres | Les canaux qui vendent chaque produit, et ce qu'ils en offrent — listé, par lien direct seulement ou caché ; commandable ou non ; avec prix ou non —, une variante au plus strict de sa propre offre et de celle de sa famille, comme `SellableAvailability` du noyau ; le panier refuse ce qui n'est pas commandable | Implémenté et testé ([products.md](products.md#les-offres)) |
+| Ventes réservées | Une vente réservée à des groupes de clients et à des clients nommés, cachée aux autres ou annoncée ; un groupe ouvert par un lien d'invitation de `phil/invitations` ; vérifiée à la revue du panier et avant la passation ; laissée hors des flux | Implémenté et testé ([reserved-sales.md](reserved-sales.md)) |
+| Retirés pour de bon | L'ancienne page d'un produit retiré renvoyée vers le produit qui le remplace ou vers une autre page, ou répondant `410 Gone`, par `phil/redirects-bundle` | Implémenté et testé ([reserved-sales.md](reserved-sales.md#un-produit-retiré-pour-de-bon)) |
 | Listes | Les produits qu'un canal montre, page par page sur DBAL, par un curseur sur le *SKU*, avec leurs noms dans une locale | Implémenté et testé ([products.md](products.md#les-listes-de-produits)) |
 | Flux de produits | Le catalogue publié comme fichiers de flux RSS ou TSV par `phil/product-feeds`, par une commande ou un message qu'envoie un calendrier, et servi par une route avec des en-têtes de cache | Implémenté et testé ([product-feeds.md](product-feeds.md)) ; pousser vers l'API d'une place de marché est une étape ultérieure |
 | Grilles de prix | Les prix par groupe de clients, canal — un site, un point de vente —, période et palier de quantité, classées par leurs listes `after`, comme `UnitPriceResolver` du noyau ; une migration depuis les grilles classées par numéro | Implémenté et testé ([price-books.md](price-books.md)) |
@@ -32,6 +34,7 @@ sont le module `phil/commerce-promotions-bundle`.
   montant d'un prix choisi.
 - `UnitPriceResolver` : `PriceBookPrices`.
 - `SellableAvailability` : `ProductAvailability`, qui répond par l'`Offer` du produit dans le canal.
+- `SellableStock` : `ReservedSales`, qui garde une ligne réservée hors d'une commande que son audience n'admet pas.
 
 ## La bibliothèque qu'il alimente
 

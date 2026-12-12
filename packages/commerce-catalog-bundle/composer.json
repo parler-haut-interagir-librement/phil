@@ -44,6 +44,7 @@
         "phil/commerce-logistics-bundle": "^0.5@dev",
         "phil/commerce-quick-order-bundle": "^0.1@dev",
         "phil/product-feeds": "^0.1@dev",
+        "phil/redirects-bundle": "^0.1.4@dev",
         "phil/resource": "^0.1@dev",
         "phil/taxonomy-bundle": "^0.2@dev",
         "phil/url": "^0.1.6@dev",
@@ -65,7 +66,9 @@
         "phil/commerce-logistics-bundle": "To read the cost of products, a composite's the sum of its parts', from the value of the stock (0.2 or later), and to ship only the physical products (0.4 or later)",
         "phil/commerce-promotions-bundle": "For promotions on the products: a share off, an amount off, N for X, bundle prices, free shipping",
         "phil/commerce-quick-order-bundle": "For quick ordering that finds the products by the GTIN, UPC, EAN or ISBN of their attributes",
+        "phil/invitations": "For the invitation links whose grant opens a reserved sale to a customer group",
         "phil/product-feeds": "For the catalogue published as feed files for comparison sites and marketplaces",
+        "phil/redirects-bundle": "For the former pages of the products withdrawn for good sent to their successor, or answering 410 Gone",
         "phil/taxonomy-bundle": "For the products filed in categories and tags shared with the rest of the site",
         "symfony/http-foundation": "For the product feeds served by the route of config/routes.php, with their cache headers",
         "symfony/messenger": "For the product feeds published by a message, which a schedule of Symfony Scheduler sends"

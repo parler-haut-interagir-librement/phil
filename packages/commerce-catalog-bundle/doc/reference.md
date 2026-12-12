@@ -4,9 +4,12 @@ Every public type of the module.
 
 | Type | Kind | Role |
 |---|---|---|
-| `PhilCommerceCatalogBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_catalog`, with `translations.locales`, `struck_prices` and `product_feeds`; refuses to load without `PhilCommerceBundle` |
-| `Domain\Model\Product` | `final class`, Doctrine entity, `Translatable` | A product: SKU, kind, name, base price, tax category, attributes, offer; a family and its axes, a variant and its values, a composite and its parts; serial numbers; its price rules; its suggested retail price; since when its base price is charged and its reference price |
+| `PhilCommerceCatalogBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_catalog`, with `translations.locales`, `struck_prices`, `product_feeds` and `redirects`; refuses to load without `PhilCommerceBundle` |
+| `Domain\Model\Product` | `final class`, Doctrine entity, `Translatable` | A product: SKU, kind, name, base price, tax category, attributes, offer; a family and its axes, a variant and its values, a composite and its parts; serial numbers; its price rules; its suggested retail price; since when its base price is charged and its reference price; the audience its sale is reserved to; its successor once withdrawn for good |
 | `Domain\ValueObject\ReferencePrice` | `final readonly class` | A price the shop actually charged, from a moment until another; `baseUntil()`, a base price until a reduction started |
+| `Domain\ValueObject\Audience` | `final readonly class` | The customer groups and customers a sale is reserved to, announced to the others or not; `admits()`, `restrict()` |
+| `Domain\ValueObject\Shopper` | `final readonly class` | Who looks: a customer or a guest, and their customer groups; `joining()` the groups an invitation opened |
+| `Domain\ValueObject\Successor` | `final readonly class` | Where the page of a product withdrawn for good sends: a product, a path, or none for `410 Gone` |
 | `Domain\Model\ProductTranslation` | `final class`, Doctrine entity, `Translation` | A product's name in one locale |
 | `Domain\ValueObject\ProductComponent` | `final readonly class` | A part of a composite product: a SKU and its units |
 | `Domain\Product\ProductKind` | string-backed enum | Physical, digital, service |
@@ -30,9 +33,12 @@ Every public type of the module.
 | `Application\Contract\ProductClassification` | interface | Products filed in categories and tags |
 | `Application\ProductAvailability` | `final readonly class`, the core's `SellableAvailability` | The channels' selections and the offers of products, a variant's made stricter by its family's; `of()` |
 | `Application\Contract\ProductListing` | interface | The products a channel shows, page by page |
+| `Application\Contract\ShopperListing` | interface | The products a channel shows to one shopper, page by page |
+| `Application\ProductAccess` | `final readonly class` | What a shopper is offered of a product, its audiences and its family's included; `offerTo()`, `admits()`, `isReserved()` |
+| `Application\ReservedSales` | `final readonly class`, the core's `SellableStock` | A reserved line no longer sold, at the cart's review, to an order whose customer and group its audience does not admit |
 | `Application\Contract\ProductCosts` | interface | What one unit of a product costs the shop |
 | `Application\Contract\UnitCosts` | interface | What one unit of a SKU costs, from whatever values the stock |
-| `Application\ListedProduct` | `final readonly class` | A product as a list shows it, read without its entity, with what a struck price reads (`pricedSince`, `referencePrice`); `isFamily()`, `value()`, `named()`, `basePriceUntil()` |
+| `Application\ListedProduct` | `final readonly class` | A product as a list shows it, read without its entity, with what a struck price reads (`pricedSince`, `referencePrice`) and whether its sale is `reserved`; `isFamily()`, `value()`, `named()`, `basePriceUntil()` |
 | `Application\ProductPage` | `final readonly class` | A page of products and the cursor of the next |
 | `Application\PriceBookPrices` | `final class`, the core's `UnitPriceResolver`, tagged `kernel.reset` | The price books' prices, the active books read and ordered once until `reset()` |
 | `Application\PriceBookOrder` | `final class` | The order price books are tried in, from their `after` lists |
@@ -43,7 +49,9 @@ Every public type of the module.
 | `Infrastructure\Doctrine\DoctrinePriceBookRepository` | `final readonly class` | Price books through the entity manager |
 | `Infrastructure\Doctrine\DoctrineCommunityCopyLedger` | `final readonly class` | Community copies through the entity manager, summed and counted in SQL |
 | `Infrastructure\Doctrine\PriceBookOrderMigration` | `final class` | Moves a table of books ordered by `priority` to `after` lists, from an application's migration |
-| `Infrastructure\Doctrine\DbalProductListing` | `final readonly class` | `ProductListing` on DBAL, by a cursor on the SKU |
+| `Infrastructure\Doctrine\DbalProductListing` | `final readonly class` | `ProductListing` and `ShopperListing` on DBAL, by a cursor on the SKU |
+| `Infrastructure\Redirects\WithdrawnProductRedirects` | `final readonly class`, `RedirectProvider` of `phil/redirects-bundle` | A `301` from the page of a product withdrawn for good to its successor's, or a `410 Gone` |
+| `Infrastructure\Redirects\WithdrawalListener` | `final readonly class`, a Doctrine listener | Drops the table of redirects when a withdrawal changes |
 | `Infrastructure\Logistics\LogisticsLineShipping` | `final readonly class`, `LineShipping` of `phil/commerce-logistics-bundle` | Only a physical product ships; a line of another module, or of a product no longer in the catalogue, ships |
 | `Infrastructure\Logistics\LogisticsUnitCosts` | `final readonly class`, `UnitCosts` | The unit costs of `phil/commerce-logistics-bundle`'s costing |
 | `Infrastructure\QuickOrder\DbalGtinIndex` | `final readonly class`, `GtinIndex` of `phil/commerce-quick-order-bundle` | The products by the GTINs of their attributes, in `phil_commerce_catalog_gtin`; `index()`, `forget()`, `rebuild()` |

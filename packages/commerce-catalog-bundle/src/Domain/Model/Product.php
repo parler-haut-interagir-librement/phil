@@ -12,8 +12,10 @@ use Phil\CommerceBundle\Domain\Channel\Visibility;
 use Phil\CommerceBundle\Domain\ValueObject\AmountRange;
 use Phil\CommerceCatalogBundle\Domain\Exception\CatalogRefused;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\Audience;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\ProductComponent;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\ReferencePrice;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\Successor;
 use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\DoctrineBehaviours\Contract\Translatable;
 use Phil\LocaleDimensions\Locale;
@@ -52,6 +54,10 @@ use Phil\Money\Money;
  * Its **offer** says what the channels that sell it offer of it: listed, reached by its direct link only, or hidden;
  * orderable or not — announced, sold out for good —; its price shown or not. A channel outside its selection, or a
  * withdrawn product, hides it.
+ *
+ * Its sale may be **reserved** to an audience — customer groups, named customers —: `ProductAccess` hides it from
+ * anyone else, or shows it without letting them order it when the audience is announced. Withdrawn for good, it names
+ * its **successor**, where its former page sends.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_catalog_product')]
@@ -148,6 +154,18 @@ final class Product implements Translatable
 
     #[ORM\Column(name: 'reference_charged_until', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $referenceChargedUntil = null;
+
+    /**
+     * The people its sale is reserved to, as `Audience::toArray()` writes them; `null` for a sale open to all.
+     *
+     * @var array<string, mixed>|null
+     */
+    #[ORM\Column(name: 'audience', type: 'json', nullable: true)]
+    private ?array $audience = null;
+
+    /** Where its page sends once withdrawn for good, as `Successor::toString()` writes it. */
+    #[ORM\Column(name: 'successor', length: 300, nullable: true)]
+    private ?string $successor = null;
 
     private function __construct(
         #[ORM\Id]
@@ -655,14 +673,50 @@ final class Product implements Translatable
         return null === $this->suggestedRetailPrice ? null : Money::of($this->suggestedRetailPrice, $this->price->currency);
     }
 
-    public function withdraw(): void
+    /**
+     * Stops selling it. Withdrawn for good, it names its successor, which its former page sends to: the product that
+     * replaces it, another page, or none, the page then answering `410 Gone`; without one, its page simply answers
+     * 404, as for a product withdrawn for a while.
+     */
+    public function withdraw(?Successor $successor = null): void
     {
+        if ($successor?->product === $this->sku) {
+            throw InvalidValue::because(\sprintf('The product %s cannot replace itself.', $this->sku));
+        }
+
         $this->active = false;
+        $this->successor = $successor?->toString();
     }
 
+    /**
+     * Sells it again, its former page its own again.
+     */
     public function restore(): void
     {
         $this->active = true;
+        $this->successor = null;
+    }
+
+    public function successor(): ?Successor
+    {
+        return null === $this->successor ? null : Successor::fromString($this->successor);
+    }
+
+    /**
+     * Reserves its sale to an audience, a variant's to its family's as well; `null` opens it to all again.
+     */
+    public function reserveFor(?Audience $audience): void
+    {
+        $this->audience = $audience?->toArray();
+    }
+
+    /**
+     * The people its sale is reserved to; `null` for a sale open to all.
+     */
+    public function audience(): ?Audience
+    {
+        // A stored audience no longer readable keeps the sale reserved, to nobody, rather than opening it.
+        return null === $this->audience ? null : (Audience::fromArray($this->audience) ?? Audience::nobody());
     }
 
     /**

@@ -1,13 +1,16 @@
-<!-- phil-dev source-sha256=3d17e6c1f701992c0ecf0469abd56835e674c1bef82559f92b931dfa5f00bc93 -->
+<!-- phil-dev source-sha256=c8ea014dc93990db6e96187a8244da2f08eaf0fb3ee9e3e606c1c26c2834b64a -->
 # Référence
 
 Chaque type public du module.
 
 | Type | Nature | Rôle |
 |---|---|---|
-| `PhilCommerceCatalogBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_catalog`, avec `translations.locales`, `struck_prices` et `product_feeds` ; refuse de se charger sans `PhilCommerceBundle` |
-| `Domain\Model\Product` | `final class`, entité Doctrine, `Translatable` | Un produit : *SKU*, nature, nom, prix de base, catégorie de taxe, attributs, offre ; une famille et ses axes, une variante et ses valeurs, un produit composé et ses parties ; les numéros de série ; ses règles de prix ; son prix de détail suggéré ; depuis quand son prix de base est demandé et son prix de référence |
+| `PhilCommerceCatalogBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_catalog`, avec `translations.locales`, `struck_prices`, `product_feeds` et `redirects` ; refuse de se charger sans `PhilCommerceBundle` |
+| `Domain\Model\Product` | `final class`, entité Doctrine, `Translatable` | Un produit : *SKU*, nature, nom, prix de base, catégorie de taxe, attributs, offre ; une famille et ses axes, une variante et ses valeurs, un produit composé et ses parties ; les numéros de série ; ses règles de prix ; son prix de détail suggéré ; depuis quand son prix de base est demandé et son prix de référence ; l'audience à laquelle sa vente est réservée ; son successeur une fois retiré pour de bon |
 | `Domain\ValueObject\ReferencePrice` | `final readonly class` | Un prix que la boutique a vraiment demandé, d'un moment jusqu'à un autre ; `baseUntil()`, un prix de base jusqu'au début d'une réduction |
+| `Domain\ValueObject\Audience` | `final readonly class` | Les groupes de clients et les clients auxquels une vente est réservée, annoncée aux autres ou non ; `admits()`, `restrict()` |
+| `Domain\ValueObject\Shopper` | `final readonly class` | Celui qui regarde : un client ou un invité, et ses groupes de clients ; `joining()` les groupes qu'une invitation a ouverts |
+| `Domain\ValueObject\Successor` | `final readonly class` | Vers où renvoie la page d'un produit retiré pour de bon : un produit, un chemin, ou aucun pour `410 Gone` |
 | `Domain\Model\ProductTranslation` | `final class`, entité Doctrine, `Translation` | Le nom d'un produit dans une locale |
 | `Domain\ValueObject\ProductComponent` | `final readonly class` | Une partie d'un produit composé : un *SKU* et ses unités |
 | `Domain\Product\ProductKind` | énumération adossée à une chaîne | Physique, numérique, service |
@@ -31,9 +34,12 @@ Chaque type public du module.
 | `Application\Contract\ProductClassification` | interface | Les produits classés dans des catégories et des étiquettes |
 | `Application\ProductAvailability` | `final readonly class`, la `SellableAvailability` du noyau | Les sélections des canaux et les offres des produits, celle d'une variante rendue plus stricte par celle de sa famille ; `of()` |
 | `Application\Contract\ProductListing` | interface | Les produits qu'un canal montre, page par page |
+| `Application\Contract\ShopperListing` | interface | Les produits qu'un canal montre à un acheteur, page par page |
+| `Application\ProductAccess` | `final readonly class` | Ce qui est offert d'un produit à un acheteur, ses audiences et celle de sa famille comprises ; `offerTo()`, `admits()`, `isReserved()` |
+| `Application\ReservedSales` | `final readonly class`, le `SellableStock` du noyau | Une ligne réservée qui n'est plus vendue, à la revue du panier, à une commande dont l'audience n'admet ni le client ni le groupe |
 | `Application\Contract\ProductCosts` | interface | Ce que coûte à la boutique une unité d'un produit |
 | `Application\Contract\UnitCosts` | interface | Ce que coûte une unité d'un *SKU*, d'après les valeurs que donne le stock |
-| `Application\ListedProduct` | `final readonly class` | Un produit comme le montre une liste, lu sans son entité, avec ce que lit un prix barré (`pricedSince`, `referencePrice`) ; `isFamily()`, `value()`, `named()`, `basePriceUntil()` |
+| `Application\ListedProduct` | `final readonly class` | Un produit comme le montre une liste, lu sans son entité, avec ce que lit un prix barré (`pricedSince`, `referencePrice`) et si sa vente est réservée (`reserved`) ; `isFamily()`, `value()`, `named()`, `basePriceUntil()` |
 | `Application\ProductPage` | `final readonly class` | Une page de produits et le curseur de la suivante |
 | `Application\PriceBookPrices` | `final class`, le `UnitPriceResolver` du noyau, étiqueté `kernel.reset` | Les prix des grilles, les grilles actives lues et classées une seule fois jusqu'à `reset()` |
 | `Application\PriceBookOrder` | `final class` | L'ordre dans lequel les grilles de prix sont essayées, à partir de leurs listes `after` |
@@ -44,7 +50,9 @@ Chaque type public du module.
 | `Infrastructure\Doctrine\DoctrinePriceBookRepository` | `final readonly class` | Les grilles de prix par le gestionnaire d'entités |
 | `Infrastructure\Doctrine\DoctrineCommunityCopyLedger` | `final readonly class` | Les copies communautaires par le gestionnaire d'entités, additionnées et comptées en SQL |
 | `Infrastructure\Doctrine\PriceBookOrderMigration` | `final class` | Fait passer une table de grilles classées par `priority` aux listes `after`, depuis une migration de l'application |
-| `Infrastructure\Doctrine\DbalProductListing` | `final readonly class` | `ProductListing` sur DBAL, par un curseur sur le *SKU* |
+| `Infrastructure\Doctrine\DbalProductListing` | `final readonly class` | `ProductListing` et `ShopperListing` sur DBAL, par un curseur sur le *SKU* |
+| `Infrastructure\Redirects\WithdrawnProductRedirects` | `final readonly class`, `RedirectProvider` de `phil/redirects-bundle` | Un `301` de la page d'un produit retiré pour de bon vers celle de son successeur, ou un `410 Gone` |
+| `Infrastructure\Redirects\WithdrawalListener` | `final readonly class`, un écouteur Doctrine | Jette la table des redirections quand un retrait change |
 | `Infrastructure\Logistics\LogisticsLineShipping` | `final readonly class`, `LineShipping` de `phil/commerce-logistics-bundle` | Seul un produit physique s'expédie ; une ligne d'un autre module, ou d'un produit retiré du catalogue, s'expédie |
 | `Infrastructure\Logistics\LogisticsUnitCosts` | `final readonly class`, `UnitCosts` | Les coûts unitaires du calcul des coûts de `phil/commerce-logistics-bundle` |
 | `Infrastructure\QuickOrder\DbalGtinIndex` | `final readonly class`, `GtinIndex` de `phil/commerce-quick-order-bundle` | Les produits par les GTIN de leurs attributs, dans `phil_commerce_catalog_gtin` ; `index()`, `forget()`, `rebuild()` |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38d8e57417bc9d3815f8eeaed8d0f73da51cc5ec5d907c7eac2e72347032fa81 -->
+<!-- phil-dev source-sha256=4abf11a9a213a0030ec9476ef6b41cd0e3bfd6d41caf8e28d55e3d11467e5e3f -->
 # Tests
 
 ## Comment le module est testé
@@ -59,11 +59,11 @@ vendor/bin/phpunit --no-configuration tests
 
 `tests/Fuzz/chosen-price.php` donne à la valeur de l'option `price` d'un prix choisi du texte que personne n'a écrit :
 quoi qu'il lise, l'option le refuse, ou le garde tel qu'écrit et facture ce nombre d'unités mineures, dans les bornes du
-produit.
-Depuis la racine du monodépôt :
+produit. `tests/Fuzz/successor.php` lit d'un tel texte le successeur d'un produit retiré : il est refusé, ou relu tel
+qu'écrit, et un chemin qu'il garde ne nomme jamais un autre site. Depuis la racine du monodépôt :
 
 ```sh
-composer fuzz -- chosen-price
+composer fuzz -- chosen-price successor
 ```
 
 ## Bancs d'essai

@@ -12,6 +12,7 @@ core and their contracts are described there.
 | `SellableOptions` | `PriceRuleSellables`, the amount option `price` of the reference type `pay_what_you_want` | `phil_commerce.sellable_options` |
 | `UnitPriceResolver` | `PriceBookPrices` | `phil_commerce.unit_price_resolver` |
 | `SellableAvailability` | `ProductAvailability`, the product's `Offer` in the channel | `phil_commerce.sellable_availability` |
+| `SellableStock` | `ReservedSales`, a reserved line no longer sold to a buyer its audience does not admit | `phil_commerce.sellable_stock` |
 
 An application's own resolver or processor of the same port is tagged by the core's autoconfiguration, and names
 these services in its tag's `before` or `after` to take its place in the order: a price of its own before or
@@ -35,6 +36,8 @@ its own under the same contract.
 |---|---|
 | `Application\Contract\ProductClassification` | `TaxonomyProductClassification`, on `phil/taxonomy-bundle`, registered when its taxonomy is; an application aliases the port to its own service otherwise |
 | `Application\Contract\ProductListing` | `DbalProductListing`, a public alias; an application that stores its products otherwise points it at its own service — the feeds read it too |
+| `Application\Contract\ShopperListing` | `DbalProductListing`, a public alias: the lists of one shopper, the reserved sales they are admitted to included |
+| `RedirectProvider` of `phil/redirects-bundle` | `WithdrawnProductRedirects`, registered when its bundle is and `redirects.product_path` is given; listed by the application in `phil_redirects.providers` |
 | `ProductSource` of `phil/product-feeds` | `CatalogProductSource`, one per feed, built by `ProductFeeds` |
 | `LineShipping` of `phil/commerce-logistics-bundle` | `LogisticsLineShipping`, registered when its bundle is: a digital product or a service does not ship, nor counts in the state of an order's shipments |
 | `Application\Contract\ProductCosts` | `CompositeCosts`, a public alias: the cost of one unit of a product, a composite's the sum of its parts' — see [Variants and composites](variants-and-composites.md#the-cost-of-a-composite) |
@@ -50,6 +53,8 @@ its own under the same contract.
 | `ProductFeeds` | Publishes a feed of the configuration by name; public — see [Product feeds](product-feeds.md) |
 | `PublishProductFeedHandler` | Publishes the feed a `PublishProductFeed` names; tagged `messenger.message_handler` when Messenger is installed |
 | `PublishProductFeedCommand` | `phil:commerce-catalog:publish-feeds`; tagged `console.command` when Console is installed |
+| `ProductAccess` | What a shopper is offered of a product, its reserved sale included; whether its page varies by shopper; public — see [Reserved sales and withdrawn products](reserved-sales.md) |
+| `WithdrawalListener` | Drops the table of redirects when the ORM withdraws, restores or removes a product; a Doctrine listener, registered with `WithdrawnProductRedirects` |
 | `CommunityCopies` | Counts and gives community copies; listens to the core's `OrderPurchased` through the tag `kernel.event_listener`; public — see [Price rules](price-rules.md) |
 
 ## The order of price books
