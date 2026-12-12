@@ -173,7 +173,9 @@ final class ReceiptTest extends TestCase
 
         self::assertSame([], $issuer->address);
         self::assertSame([], $issuer->taxNumbers);
-        self::assertSame(['name' => 'Le Magasin', 'address' => [], 'tax_numbers' => []], $issuer->toArray());
+        self::assertSame([], $issuer->contact);
+        self::assertNull($issuer->logo);
+        self::assertSame(['name' => 'Le Magasin', 'address' => [], 'tax_numbers' => [], 'contact' => [], 'logo' => null], $issuer->toArray());
         self::assertSame($this->issuer()->toArray(), Issuer::fromArray($this->issuer()->toArray())->toArray());
     }
 
@@ -184,8 +186,8 @@ final class ReceiptTest extends TestCase
     {
         yield 'no name' => ['', [], [], 'An issuer has a name, which the receipt shows.'];
         yield 'blank name' => [' ', [], [], 'An issuer has a name, which the receipt shows.'];
-        yield 'blank address line' => ['Shop', ['1 rue', ' '], [], 'An address line or a registration number is never blank.'];
-        yield 'blank registration number' => ['Shop', [], ['GST' => ''], 'An address line or a registration number is never blank.'];
+        yield 'blank address line' => ['Shop', ['1 rue', ' '], [], 'An address line, a contact line or a registration number is never blank.'];
+        yield 'blank registration number' => ['Shop', [], ['GST' => ''], 'An address line, a contact line or a registration number is never blank.'];
     }
 
     /**

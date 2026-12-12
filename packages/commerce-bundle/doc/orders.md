@@ -15,7 +15,7 @@ order and the ports; what is sold and at what price comes from the modules and t
 | `Domain\ValueObject\Adjustment` | An amount on the order or a line, with its label; neutral or not; its origin, as its processor names it |
 | `Domain\Adjustment\AdjustmentType` | `Option`, `Promotion`, `Proration`, `Tax`, `Shipping`, `Fee`, `Tip` |
 | `Application\OrderModifier` | Changes an order through the ports and recomputes it; reviews a cart before it is placed |
-| `Domain\ValueObject\CartIssue`, `Domain\Order\CartIssueKind` | A problem kept on a cart until resolved: `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn` |
+| `Domain\ValueObject\CartIssue`, `Domain\Order\CartIssueKind` | A problem kept on a cart until resolved: `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn`, `DeliveryMethodWithdrawn` |
 | `Application\PaymentMethods` | The payment methods accepted now: a gateway's, or paid offline |
 
 ## Example
@@ -52,9 +52,9 @@ $orders->add($order);                       // OrderRepository; the application 
 | `changeBillingAddress(Order, ?BillingAddress)` | Bills the order to another address, which withdraws its tax exemption, recomputes |
 | `exemptFromTax(Order, ?TaxExemption)` | Gives the cart the exemption verified on the buyer's proof, or takes it away, recomputes ([taxes.md](taxes.md#exemptions-verified-on-a-proof)) |
 | `changeAudience(Order, ?string $channel, ?string $customerGroup, PricingContext)` | Sets who the order is sold through and to, prices every line again for them, recomputes |
-| `chooseDeliveryMethod(Order, ?string $method)` | Records the delivery method the buyer chose, recomputes |
+| `chooseDeliveryMethod(Order, ?string $method)` | Records the delivery method the buyer chose, recomputes; `MethodNotOffered` for a method the order's channel does not offer ([channels.md](channels.md#payment-and-delivery-methods)) |
 | `enterCode(Order, string $code)`, `removeCode(Order, string $code)` | Records or drops a promotion code the buyer entered, recomputes |
-| `review(Order, DateTimeImmutable $at): list<CartIssue>` | Checks each line, for the order's channel and customer group, and the payment method against what is sold now, keeps the issues found on the cart, recomputes; returns the issues left |
+| `review(Order, DateTimeImmutable $at): list<CartIssue>` | Checks each line, for the order's channel and customer group, and the payment and delivery methods against what is sold now, keeps the issues found on the cart, recomputes; returns the issues left |
 | `place(Order, DateTimeImmutable $at)` | Reviews the cart one last time, then places it; `OrderLocked` while an issue is left |
 | `recalculate(Order)` | Runs every processor again, after a change the modifier did not make |
 
@@ -87,7 +87,7 @@ $orders->add($order);                       // OrderRepository; the application 
 | `taxZone(): ?string`, `changeTaxZone(?string)` | The zone the tax rates are read for; `null` until known |
 | `channel(): ?string`, `changeChannel(?string)` | The channel that sells — a site, a point of sale —; 1 to 64 visible ASCII characters |
 | `customerGroup(): ?string`, `changeCustomerGroup(?string)` | The buyer's customer group; 1 to 64 visible ASCII characters |
-| `deliveryMethod(): ?string`, `chooseDeliveryMethod(?string)` | The delivery method chosen, as the logistics module names it |
+| `deliveryMethod(): ?string`, `chooseDeliveryMethod(?string)` | The delivery method chosen, as the logistics module names it; choosing one resolves the issue of a method withdrawn |
 | `paymentMethod(): ?string`, `choosePaymentMethod(?string)` | The payment method chosen, as a gateway or `offline_payments` names it; choosing one resolves the issue of a method withdrawn |
 | `issues(): list<CartIssue>`, `raise(CartIssue)`, `resolve(CartIssueKind, ?SellableReference)`, `acknowledgePriceChanges()` | The issues kept on a cart — see [Cart issues](#cart-issues) |
 | `codes(): list<string>`, `enterCode(string)`, `removeCode(string)` | The promotion codes entered, each once; whether one is worth anything is the promotions' decision |
@@ -141,15 +141,16 @@ $orders->add($order);                       // OrderRepository; the application 
 ## Cart issues
 
 A cart changes under the buyer's feet: a price book starts, a product sells out, the store stops taking a payment
-method. Rather than a silent change or a refusal at the last step, the review keeps each problem on the cart, with
-what the buyer needs to see, and the cart is neither quoted nor placed until it is resolved.
+method, a channel stops offering a delivery method. Rather than a silent change or a refusal at the last step, the
+review keeps each problem on the cart, with what the buyer needs to see, and the cart is neither quoted nor placed until
+it is resolved.
 
 ```php
 $issues = $modifier->review($cart, $clock->now());
 $entityManager->flush(); // the issues are stored with the cart, shown on every page until resolved
 
 foreach ($issues as $issue) {
-    // $issue->kind, ->line, ->seenPrice, ->newPrice, ->paymentMethod
+    // $issue->kind, ->line, ->seenPrice, ->newPrice, ->paymentMethod, ->deliveryMethod
 }
 
 $cart->acknowledgePriceChanges(); // the buyer saw the new prices
@@ -160,7 +161,8 @@ $modifier->place($cart, $clock->now());
 |---|---|---|
 | `PriceChanged` | The line's unit price, asked again for its whole quantity, differs from the one it holds: the line takes the new price | The buyer acknowledges it, `acknowledgePriceChanges()`, or the price comes back to the one the buyer saw |
 | `Unavailable` | No resolver sells the line's type, the resolver no longer knows its identifier — withdrawn —, the order's channel no longer lets an order hold it — outside the selection —, or a `SellableStock` no longer covers the units of every line that sells it — sold out | The line is removed, or sold again at the next review |
-| `PaymentMethodWithdrawn` | The method chosen is neither a registered gateway's nor one of `offline_payments` | Another method is chosen, or the method is accepted again at the next review |
+| `PaymentMethodWithdrawn` | The method chosen is neither a registered gateway's nor one of `offline_payments`, or the order's channel does not accept it | Another method is chosen, or the method is accepted again at the next review |
+| `DeliveryMethodWithdrawn` | The order's channel no longer offers the delivery method chosen | Another method is chosen, or the channel offers it again at the next review |
 
 - **The price the buyer saw stays**: a price that changes twice keeps the first one as `seenPrice`, so the buyer
   compares the new price with what they last agreed to, never with a price they never saw.
@@ -174,6 +176,8 @@ $modifier->place($cart, $clock->now());
 - **Without `PaymentMethods`**, as when `OrderModifier` is built by hand without it, the method chosen is not
   reviewed. The bundle registers it with the gateways tagged `phil_commerce.payment_gateway` and
   `phil_commerce.offline_payments`.
+- **Without `ChannelMethods`** — no DoctrineBundle, or a modifier built by hand without it —, every channel allows the
+  store's methods.
 
 ## Beside the lines
 
@@ -227,7 +231,7 @@ the order, stored in two JSON columns of their own types, `phil_commerce_order_l
 | `channel`, `customer_group` | `VARCHAR(64)`, nullable | Who the order is sold through and to |
 | `delivery_method` | `VARCHAR(64)`, nullable | The delivery method chosen |
 | `payment_method` | `VARCHAR(64)`, nullable | The payment method chosen |
-| `issues` | JSON | The issues kept on a cart: kind, line, price seen and new price in minor units, payment method |
+| `issues` | JSON | The issues kept on a cart: kind, line, price seen and new price in minor units, payment method, delivery method (absent from an issue kept before 0.5.7-alpha) |
 | `codes` | JSON | The promotion codes entered |
 | `state` | `VARCHAR(16)`, indexed with `placed_at` | `cart`, `quoted`, `placed` or `cancelled` |
 | `placed_at`, `cancelled_at` | `DATETIME`, nullable | When the order moved |

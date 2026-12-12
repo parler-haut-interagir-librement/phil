@@ -8,12 +8,13 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 
 | Type | Kind | Role | State |
 |---|---|---|---|
-| `Model\Channel` | `final class`, Doctrine entity | A site or a point of sale: domains, currency, locale, theme, tax zone | Implemented and tested |
+| `Model\Channel` | `final class`, Doctrine entity | A site or a point of sale: domains, currency, locale, theme, tax zone, the payment and delivery methods it allows, its own issuer | Implemented and tested |
 | `Repository\ChannelRepository` | interface | Finds and stores channels | Implemented by `DoctrineChannelRepository` |
 | `Exception\UnknownChannel`, `Exception\NotSoldThere` | `final class`, `DomainError` | No open channel by host or code; a sellable outside the channel's selection | Implemented and tested |
+| `Exception\MethodNotOffered` | `final class`, `DomainError` | A delivery method the order's channel does not offer | Implemented and tested |
 | `Model\Order` | `final class`, Doctrine entity | Lines, adjustments, tax zone, channel, customer group, promotion codes, payment method, issues of a cart, state, version; computed totals | Implemented and tested |
 | `Order\OrderState` | string-backed enum | `Cart`, `Quoted`, `Placed`, `Cancelled` | Implemented and tested |
-| `ValueObject\CartIssue`, `Order\CartIssueKind` | `final readonly class`; string-backed enum | A problem kept on a cart until resolved: `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn` | Implemented and tested |
+| `ValueObject\CartIssue`, `Order\CartIssueKind` | `final readonly class`; string-backed enum | A problem kept on a cart until resolved: `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn`, `DeliveryMethodWithdrawn` | Implemented and tested |
 | `Model\Quote`, `Order\QuoteState` | `final class`, Doctrine entity; enum | A quote, `Pending`, `Accepted`, `Declined` | Implemented and tested |
 | `Exception\QuoteRefused` | `final class`, `DomainError` | A quote unknown, answered or expired; an order whose receipt is issued | Implemented and tested |
 | `Repository\QuoteRepository` | interface | Quotes | Implemented by `DoctrineQuoteRepository` |
@@ -36,7 +37,7 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `Exception\PaymentRefused` | `final class`, `DomainError` | A payment that cannot be started, refunded or moved | Implemented and tested |
 | `Model\Receipt` | `final class`, Doctrine entity | A receipt or a credit note, never edited | Implemented and tested |
 | `Receipt\DocumentKind` | string-backed enum | `Receipt`, `CreditNote` | Implemented and tested |
-| `ValueObject\Issuer` | `final readonly class` | Name, address, registration numbers | Implemented and tested |
+| `ValueObject\Issuer` | `final readonly class` | Name, address, registration numbers, contact lines, logo's name | Implemented and tested |
 | `Repository\ReceiptRepository` | interface | Finds and stores receipts and credit notes | Implemented by `DoctrineReceiptRepository` |
 | `Exception\ReceiptRefused` | `final class`, `DomainError` | A receipt or a credit note that cannot be issued | Implemented and tested |
 | `Exception\InvalidNotification` | `final class`, `DomainError` | A notification its gateway cannot trust or read | Implemented and tested |
@@ -98,6 +99,8 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `SecretToken` | `final class` | The secret of a link, shown once, stored as its SHA-256 | Implemented and tested |
 | `OrderModifier` | `final readonly class` | Changes an order through the ports and recomputes it; reviews a cart, which it places only without issues | Implemented and tested |
 | `PaymentMethods` | `final readonly class` | The payment methods accepted now: a gateway's, or paid offline | Implemented and tested |
+| `ChannelMethods` | `final readonly class` | The payment and delivery methods an order's channel allows among the store's | Implemented and tested |
+| `Contract\DocumentLogos` | port | The bytes of a logo an issuer names | Implemented and tested |
 | `SellableOffers` | `final readonly class` | What a channel offers of a sellable, the strictest answer of every selection | Implemented and tested |
 | `TaxOrderProcessor` | `final readonly class`, `OrderProcessor` | Taxes each line with its options, after its promotions, less the rates the exemption lifts | Implemented and tested |
 | `LineOptions` | `final readonly class` | The options of a reference, from the `SellableOptions` of its type | Implemented and tested |
@@ -136,7 +139,8 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `Doctrine\DoctrineReceiptRepository` | `final readonly class`, `ReceiptRepository` | Receipts through the entity manager | Implemented and tested |
 | `Doctrine\DoctrineQuoteRepository` | `final readonly class`, `QuoteRepository` | Quotes through the entity manager | Implemented and tested |
 | `Doctrine\DoctrineDeferredSaleRepository` | `final readonly class`, `DeferredSaleRepository` | One sale through the entity manager; the balances due through DBAL | Implemented and tested |
-| `Pdf\ReceiptPdf` | `final readonly class` | A receipt or a credit note as a PDF invoice | Implemented and tested |
+| `Pdf\ReceiptPdf` | `final readonly class` | A receipt or a credit note as a PDF invoice, the issuer's logo at the top | Implemented and tested |
+| `Pdf\ConfiguredDocumentLogos` | `final readonly class` | The logos of `phil_commerce.receipts.logos`, read from their files | Implemented and tested |
 | `Doctrine\DoctrineDocumentNumbering` | `final readonly class`, `DocumentNumbering` | A row per series, locked until the transaction ends | Implemented and tested |
 | `Doctrine\DoctrinePaymentLock` | `final readonly class`, `PaymentLock` | The payment's row locked until the transaction ends, its version checked, its refunds read by a locking read | Implemented and tested |
 | `Doctrine\Entity\DocumentSequence` | `final class`, Doctrine entity | The last number of a series | Implemented and tested |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e10a0238fedd2ff52560eaaf690f29e5c931d60116817cac73e8ae7174fb7bdb -->
+<!-- phil-dev source-sha256=26985584f82998bf888cd095ca4bdcec59e462485265999356a11555911ef78f -->
 # Commandes
 
 Une commande se construit ligne par ligne, puis ses ajustements sont recalculés par les processeurs de commande. Le
@@ -16,7 +16,7 @@ noyau tient la commande et les ports ; ce qui est vendu et à quel prix vient de
 | `Domain\ValueObject\Adjustment` | Un montant sur la commande ou sur une ligne, avec son libellé ; neutre ou non ; son origine, telle que la nomme son processeur |
 | `Domain\Adjustment\AdjustmentType` | `Option`, `Promotion`, `Proration`, `Tax`, `Shipping`, `Fee`, `Tip` |
 | `Application\OrderModifier` | Change une commande par les ports et la recalcule ; revoit un panier avant de le passer |
-| `Domain\ValueObject\CartIssue`, `Domain\Order\CartIssueKind` | Un problème gardé sur un panier jusqu'à sa résolution : `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn` |
+| `Domain\ValueObject\CartIssue`, `Domain\Order\CartIssueKind` | Un problème gardé sur un panier jusqu'à sa résolution : `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn`, `DeliveryMethodWithdrawn` |
 | `Application\PaymentMethods` | Les moyens de paiement acceptés maintenant : celui d'une passerelle, ou payé hors ligne |
 
 ## Exemple
@@ -53,9 +53,9 @@ $orders->add($order);                       // OrderRepository; the application 
 | `changeBillingAddress(Order, ?BillingAddress)` | Facture la commande à une autre adresse, ce qui retire son exonération de taxe, recalcule |
 | `exemptFromTax(Order, ?TaxExemption)` | Donne au panier l'exonération vérifiée sur la pièce de l'acheteur, ou la retire, recalcule ([taxes.md](taxes.md#exonérations-vérifiées-sur-pièce)) |
 | `changeAudience(Order, ?string $channel, ?string $customerGroup, PricingContext)` | Fixe par qui et à qui la commande est vendue, redonne un prix à chaque ligne pour eux, recalcule |
-| `chooseDeliveryMethod(Order, ?string $method)` | Enregistre le mode de livraison que l'acheteur a choisi, recalcule |
+| `chooseDeliveryMethod(Order, ?string $method)` | Enregistre le mode de livraison que l'acheteur a choisi, recalcule ; `MethodNotOffered` pour un mode que le canal de la commande n'offre pas ([channels.md](channels.md#moyens-de-paiement-et-modes-de-livraison)) |
 | `enterCode(Order, string $code)`, `removeCode(Order, string $code)` | Enregistre ou abandonne un code de promotion que l'acheteur a saisi, recalcule |
-| `review(Order, DateTimeImmutable $at): list<CartIssue>` | Vérifie chaque ligne, pour le canal et le groupe de clients de la commande, et le moyen de paiement contre ce qui est vendu maintenant, garde sur le panier les problèmes trouvés, recalcule ; rend les problèmes qui restent |
+| `review(Order, DateTimeImmutable $at): list<CartIssue>` | Vérifie chaque ligne, pour le canal et le groupe de clients de la commande, et les moyens de paiement et de livraison contre ce qui est vendu maintenant, garde sur le panier les problèmes trouvés, recalcule ; rend les problèmes qui restent |
 | `place(Order, DateTimeImmutable $at)` | Revoit le panier une dernière fois, puis le passe ; `OrderLocked` tant qu'il reste un problème |
 | `recalculate(Order)` | Exécute de nouveau chaque processeur, après un changement que le modificateur n'a pas fait |
 
@@ -89,7 +89,7 @@ $orders->add($order);                       // OrderRepository; the application 
 | `taxZone(): ?string`, `changeTaxZone(?string)` | La zone pour laquelle les taux de taxe sont lus ; `null` tant qu'elle n'est pas connue |
 | `channel(): ?string`, `changeChannel(?string)` | Le canal qui vend — un site, un point de vente — ; de 1 à 64 caractères ASCII visibles |
 | `customerGroup(): ?string`, `changeCustomerGroup(?string)` | Le groupe de clients de l'acheteur ; de 1 à 64 caractères ASCII visibles |
-| `deliveryMethod(): ?string`, `chooseDeliveryMethod(?string)` | Le mode de livraison choisi, tel que le nomme le module de logistique |
+| `deliveryMethod(): ?string`, `chooseDeliveryMethod(?string)` | Le mode de livraison choisi, tel que le nomme le module de logistique ; en choisir un résout le problème d'un mode retiré |
 | `paymentMethod(): ?string`, `choosePaymentMethod(?string)` | Le moyen de paiement choisi, tel que le nomme une passerelle ou `offline_payments` ; en choisir un résout le problème d'un moyen retiré |
 | `issues(): list<CartIssue>`, `raise(CartIssue)`, `resolve(CartIssueKind, ?SellableReference)`, `acknowledgePriceChanges()` | Les problèmes gardés sur un panier — voir [Problèmes du panier](#problèmes-du-panier) |
 | `codes(): list<string>`, `enterCode(string)`, `removeCode(string)` | Les codes de promotion saisis, chacun une fois ; ce que vaut un code est la décision des promotions |
@@ -143,16 +143,16 @@ $orders->add($order);                       // OrderRepository; the application 
 ## Problèmes du panier
 
 Un panier change sous les pieds de l'acheteur : un livre de prix commence, un produit tombe en rupture, la boutique
-cesse de prendre un moyen de paiement. Plutôt qu'un changement muet ou un refus à la dernière étape, la revue garde
-chaque problème sur le panier, avec ce que l'acheteur doit voir, et le panier n'est ni soumis ni passé tant qu'il n'est
-pas résolu.
+cesse de prendre un moyen de paiement, un canal cesse d'offrir un mode de livraison. Plutôt qu'un changement muet ou un
+refus à la dernière étape, la revue garde chaque problème sur le panier, avec ce que l'acheteur doit voir, et le panier
+n'est ni soumis ni passé tant qu'il n'est pas résolu.
 
 ```php
 $issues = $modifier->review($cart, $clock->now());
 $entityManager->flush(); // the issues are stored with the cart, shown on every page until resolved
 
 foreach ($issues as $issue) {
-    // $issue->kind, ->line, ->seenPrice, ->newPrice, ->paymentMethod
+    // $issue->kind, ->line, ->seenPrice, ->newPrice, ->paymentMethod, ->deliveryMethod
 }
 
 $cart->acknowledgePriceChanges(); // the buyer saw the new prices
@@ -163,7 +163,8 @@ $modifier->place($cart, $clock->now());
 |---|---|---|
 | `PriceChanged` | Le prix unitaire de la ligne, redemandé pour toute sa quantité, diffère de celui qu'elle porte : la ligne prend le nouveau prix | L'acheteur en prenne acte, `acknowledgePriceChanges()`, ou que le prix revienne à celui que l'acheteur a vu |
 | `Unavailable` | Aucun résolveur ne vend le type de la ligne, le résolveur ne connaît plus son identifiant — retirée —, le canal de la commande ne laisse plus une commande la porter — hors de la sélection —, ou un `SellableStock` ne couvre plus les unités de toutes les lignes qui la vendent — en rupture | La ligne soit retirée, ou de nouveau vendue à la revue suivante |
-| `PaymentMethodWithdrawn` | Le moyen choisi n'est ni celui d'une passerelle enregistrée ni l'un de `offline_payments` | Un autre moyen soit choisi, ou que le moyen soit de nouveau accepté à la revue suivante |
+| `PaymentMethodWithdrawn` | Le moyen choisi n'est ni celui d'une passerelle enregistrée ni l'un de `offline_payments`, ou le canal de la commande ne l'accepte pas | Un autre moyen soit choisi, ou que le moyen soit de nouveau accepté à la revue suivante |
+| `DeliveryMethodWithdrawn` | Le canal de la commande n'offre plus le mode de livraison choisi | Un autre mode soit choisi, ou que le canal l'offre de nouveau à la revue suivante |
 
 - **Le prix que l'acheteur a vu reste** : un prix qui change deux fois garde le premier comme `seenPrice`, si bien que
   l'acheteur compare le nouveau prix avec ce qu'il a accepté en dernier, jamais avec un prix qu'il n'a pas vu.
@@ -178,6 +179,8 @@ $modifier->place($cart, $clock->now());
 - **Sans `PaymentMethods`**, comme lorsque `OrderModifier` est construit à la main sans lui, le moyen choisi n'est pas
   revu. Le paquet l'enregistre avec les passerelles étiquetées `phil_commerce.payment_gateway` et
   `phil_commerce.offline_payments`.
+- **Sans `ChannelMethods`** — sans DoctrineBundle, ou avec un modificateur construit à la main sans lui —, chaque canal
+  permet les méthodes de la boutique.
 
 ## À côté des lignes
 
@@ -231,7 +234,7 @@ des valeurs de la commande, stockées dans deux colonnes JSON de types propres, 
 | `channel`, `customer_group` | `VARCHAR(64)`, nullable | Par qui et à qui la commande est vendue |
 | `delivery_method` | `VARCHAR(64)`, nullable | Le mode de livraison choisi |
 | `payment_method` | `VARCHAR(64)`, nullable | Le moyen de paiement choisi |
-| `issues` | JSON | Les problèmes gardés sur un panier : sorte, ligne, prix vu et nouveau prix en unités mineures, moyen de paiement |
+| `issues` | JSON | Les problèmes gardés sur un panier : sorte, ligne, prix vu et nouveau prix en unités mineures, moyen de paiement, mode de livraison (absent d'un problème gardé avant la 0.5.7-alpha) |
 | `codes` | JSON | Les codes de promotion saisis |
 | `state` | `VARCHAR(16)`, indexé avec `placed_at` | `cart`, `quoted`, `placed` ou `cancelled` |
 | `placed_at`, `cancelled_at` | `DATETIME`, nullable | Quand la commande a changé d'état |

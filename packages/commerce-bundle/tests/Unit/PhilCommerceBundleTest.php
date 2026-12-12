@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Tests\Unit;
 
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+use Phil\CommerceBundle\Application\ChannelMethods;
 use Phil\CommerceBundle\Application\Channels;
 use Phil\CommerceBundle\Application\ConfiguredTaxRates;
+use Phil\CommerceBundle\Application\Contract\DocumentLogos;
 use Phil\CommerceBundle\Application\Contract\OrderShipments;
 use Phil\CommerceBundle\Application\Contract\SellableStock;
 use Phil\CommerceBundle\Application\Contract\StockCommitments;
@@ -47,6 +49,7 @@ use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineReceiptRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\Type\AdjustmentsType;
 use Phil\CommerceBundle\Infrastructure\Doctrine\Type\OrderLinesType;
 use Phil\CommerceBundle\Infrastructure\Http\PaymentWebhookController;
+use Phil\CommerceBundle\Infrastructure\Pdf\ConfiguredDocumentLogos;
 use Phil\CommerceBundle\Infrastructure\Pdf\ReceiptPdf;
 use Phil\CommerceBundle\PhilCommerceBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -252,7 +255,7 @@ final class PhilCommerceBundleTest extends TestCase
         $receipts = $container->getDefinition(Receipts::class);
         self::assertTrue($receipts->isPublic());
         self::assertTrue($receipts->isAutowired());
-        self::assertSame($issuer, $receipts->getArgument('$issuer'));
+        self::assertSame([...$issuer, 'contact' => [], 'logo' => null], $receipts->getArgument('$issuer'));
 
         $numbering = $container->getDefinition(DoctrineDocumentNumbering::class);
         self::assertSame(['receipt' => 'F', 'credit_note' => 'CN-'], $numbering->getArgument(1));
@@ -310,6 +313,33 @@ final class PhilCommerceBundleTest extends TestCase
         $this->load(['receipts' => ['issuer' => ['name' => 'Shop'], 'number_digits' => 0]]);
     }
 
+    public function testTheIssuerHasItsContactLinesAndLogoAndTheReceiptsTheirLogos(): void
+    {
+        $issuer = ['name' => 'Le Magasin', 'contact' => ['514 555-0100'], 'logo' => 'main'];
+        $container = $this->load(['receipts' => ['issuer' => $issuer, 'logos' => ['main' => '/srv/logo.png', 'Kiosque' => '/srv/kiosque.jpg']]], ['DoctrineBundle' => DoctrineBundle::class]);
+
+        self::assertSame(['name' => 'Le Magasin', 'contact' => ['514 555-0100'], 'logo' => 'main', 'address' => [], 'tax_numbers' => []], $container->getDefinition(Receipts::class)->getArgument('$issuer'));
+        self::assertSame([['main' => '/srv/logo.png', 'Kiosque' => '/srv/kiosque.jpg']], $container->getDefinition(ConfiguredDocumentLogos::class)->getArguments());
+        self::assertSame(ConfiguredDocumentLogos::class, (string) $container->getAlias(DocumentLogos::class));
+        $logos = $container->getDefinition(ReceiptPdf::class)->getArgument('$logos');
+        self::assertInstanceOf(Reference::class, $logos);
+        self::assertSame(DocumentLogos::class, (string) $logos);
+
+        self::assertSame([[]], $this->load([])->getDefinition(ConfiguredDocumentLogos::class)->getArguments());
+    }
+
+    public function testTheChannelsMethodsAreAskedWhenTheChannelsAreStored(): void
+    {
+        $container = $this->load([], ['DoctrineBundle' => DoctrineBundle::class]);
+
+        self::assertTrue($container->getDefinition(ChannelMethods::class)->isPublic());
+        self::assertTrue($container->getDefinition(ChannelMethods::class)->isAutowired());
+        $channelMethods = $container->getDefinition(OrderModifier::class)->getArgument(9);
+        self::assertInstanceOf(Reference::class, $channelMethods);
+        self::assertSame(ChannelMethods::class, (string) $channelMethods);
+        self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $channelMethods->getInvalidBehavior());
+    }
+
     public function testWithoutDoctrineNothingIsMappedOrStored(): void
     {
         $container = $this->load([]);
@@ -319,6 +349,7 @@ final class PhilCommerceBundleTest extends TestCase
         self::assertFalse($container->hasAlias(PaymentRepository::class));
         self::assertFalse($container->hasDefinition(Payments::class));
         self::assertFalse($container->hasDefinition(Channels::class));
+        self::assertFalse($container->hasDefinition(ChannelMethods::class));
         self::assertFalse($container->hasAlias(ChannelRepository::class));
         self::assertFalse($container->hasDefinition(PaymentWebhookController::class));
         self::assertFalse($container->hasAlias(DocumentNumbering::class));

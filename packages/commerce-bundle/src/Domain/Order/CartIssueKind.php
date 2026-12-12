@@ -18,4 +18,7 @@ enum CartIssueKind: string
 
     /** The payment method chosen is no longer accepted: the buyer chooses another. */
     case PaymentMethodWithdrawn = 'payment_method_withdrawn';
+
+    /** The delivery method chosen is no longer offered through the cart's channel: the buyer chooses another. */
+    case DeliveryMethodWithdrawn = 'delivery_method_withdrawn';
 }

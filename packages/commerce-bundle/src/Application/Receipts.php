@@ -11,12 +11,15 @@ use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Receipt;
 use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\Receipt\DocumentKind;
+use Phil\CommerceBundle\Domain\Repository\ChannelRepository;
 use Phil\CommerceBundle\Domain\Repository\ReceiptRepository;
 use Phil\CommerceBundle\Domain\ValueObject\Issuer;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 
 /**
- * Issues the receipt of a placed order, once, and the credit notes that reverse it, each numbered in its series.
+ * Issues the receipt of a placed order, once, and the credit notes that reverse it, each numbered in its series. A
+ * receipt is issued by the order's channel when the channel has its own issuer, by the store's otherwise; a credit note
+ * keeps the issuer of the receipt it reverses.
  *
  * The application calls it inside a transaction and commits it with the document: a number taken is never lost,
  * and two documents never share one.
@@ -32,13 +35,15 @@ final readonly class Receipts
     private Issuer $issuer;
 
     /**
-     * @param array{name: string, address: list<string>, tax_numbers: array<string, string>} $issuer as
-     *                                                                                               `phil_commerce.receipts.issuer` holds it
+     * @param array{name: string, address: list<string>, tax_numbers: array<string, string>, contact?: list<string>, logo?: string|null} $issuer   the store's,
+     *                                                                                                                                             as `phil_commerce.receipts.issuer` holds it
+     * @param ChannelRepository|null                                                                                                     $channels where an order's channel is read for its own issuer
      */
     public function __construct(
         private DocumentNumbering $numbering,
         private ReceiptRepository $receipts,
         array $issuer,
+        private ?ChannelRepository $channels = null,
     ) {
         $this->issuer = Issuer::fromArray($issuer);
     }
@@ -55,7 +60,7 @@ final readonly class Receipts
         // Read again under the series' lock: a receipt another transaction committed meanwhile is seen now.
         $this->checkNotIssued($order);
 
-        $receipt = Receipt::issue($number, $order, $this->issuer, $at);
+        $receipt = Receipt::issue($number, $order, $this->issuerOf($order), $at);
         $this->receipts->add($receipt);
 
         return $receipt;
@@ -86,5 +91,13 @@ final readonly class Receipts
         if ($existing instanceof Receipt) {
             throw ReceiptRefused::alreadyIssued($order->number, $existing->number);
         }
+    }
+
+    private function issuerOf(Order $order): Issuer
+    {
+        $code = $order->channel();
+        $channel = null === $code ? null : $this->channels?->find($code);
+
+        return $channel?->documentIssuer() ?? $this->issuer;
     }
 }

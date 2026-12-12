@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f40b4bbc64f1922d50462b743c4bedaaaaa53c9b42af3b56cf46cf0aaf713805 -->
+<!-- phil-dev source-sha256=56eb78d1474d4eb58f6a50a989d40e633c5c1050d195b7cb916c1d8728f7a2f1 -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_commerce`. Ses clés sont la table des taux de taxe, les reçus, les types de documents, les
@@ -23,6 +23,9 @@ phil_commerce:
 | `receipts.issuer.name` | chaîne | — | Exigé quand les reçus sont activés |
 | `receipts.issuer.address` | liste de chaînes | `[]` | Les lignes de l'adresse de l'émetteur |
 | `receipts.issuer.tax_numbers` | table : code de taux → numéro d'inscription | `{}` | Affichés sur chaque reçu |
+| `receipts.issuer.contact` | liste de chaînes | `[]` | Les lignes qui joignent l'émetteur — un téléphone, un courriel, un site —, imprimées sous son adresse |
+| `receipts.issuer.logo` | chaîne ou `null` | `null` | Le nom de son logo parmi `receipts.logos`, imprimé en haut ([receipts.md](receipts.md#la-facture-pdf)) |
+| `receipts.logos` | table : nom → chemin d'un fichier JPEG ou PNG | `{}` | Les logos que nomme un émetteur, celui de la boutique ou d'un canal, lus par `ConfiguredDocumentLogos` |
 | `receipts.receipt_prefix`, `receipts.credit_note_prefix` | chaîne | `R-`, `CN-` | Le préfixe de chaque série ; les deux diffèrent, et chacun tient en 32 caractères avec `number_digits` |
 | `receipts.number_digits` | entier, de 1 à 18 | `8` | La séquence est complétée de zéros jusqu'à ce nombre de chiffres |
 | `document_types` | table : code → `{prefix, digits, visibility}` | `{}` | Les types de documents de l'application dans le registre ; `digits` vaut 8 par défaut, `visibility` vaut `hidden` par défaut, ou `listed`, `unlisted` ([documents.md](documents.md#visibilité)) |
@@ -64,6 +67,8 @@ phil_commerce:
 | `Phil\CommerceBundle\Application\ConfiguredTaxRates` | Les taux de `tax_rates` ; avec l'alias `TaxRateResolver` |
 | `Phil\CommerceBundle\Application\TaxOrderProcessor` | Taxe chaque ligne ; étiqueté `phil_commerce.order_processor` sans position, les autres processeurs le nommant dans leur `before` ou leur `after` |
 | `Phil\CommerceBundle\Application\Channels` (public) | Avec DoctrineBundle seulement : le canal d'une requête, les commandes qu'ouvre un canal |
+| `Phil\CommerceBundle\Application\ChannelMethods` (public) | Avec DoctrineBundle seulement : les moyens de paiement et les modes de livraison que permet chaque canal, pour `OrderModifier` et `Payments` ([channels.md](channels.md#moyens-de-paiement-et-modes-de-livraison)) |
+| `Phil\CommerceBundle\Infrastructure\Pdf\ConfiguredDocumentLogos`, alias `DocumentLogos` | Les logos de `receipts.logos`, pour `ReceiptPdf` |
 | `Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineChannelRepository`, avec l'alias (public) `ChannelRepository` | Avec DoctrineBundle seulement : stocke les canaux |
 | `Phil\CommerceBundle\Application\Payments` (public) | Avec DoctrineBundle seulement : les paiements par les passerelles étiquetées `phil_commerce.payment_gateway` |
 | `Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineOrderRepository`, avec l'alias (public) `OrderRepository` | Avec DoctrineBundle seulement : stocke les commandes par le gestionnaire d'entités par défaut |

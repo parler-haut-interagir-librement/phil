@@ -40,6 +40,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * - **A payment the buyer gave up is abandoned** here, by the application, and frees its share.
  * - **An offline payment is declared** for a method of `phil_commerce.offline_payments`, without a gateway, and
  *   confirmed or cancelled by someone of the store; its refunds are recorded at once.
+ * - **A payment is started or declared only by a method the order's channel accepts**, when the channels' methods
+ *   are known.
  * - **An order paid in full is announced once** by `OrderPurchased`, when the payment that completes it is applied —
  *   what a loyalty programme or a wish list listens to.
  *
@@ -51,6 +53,7 @@ final readonly class Payments
      * @param iterable<PaymentGateway> $gateways
      * @param list<string>             $offlineMethods the methods paid offline, as `phil_commerce.offline_payments` lists them
      * @param OrderRepository|null     $orders         where the order of a notified payment is read, to announce it paid
+     * @param ChannelMethods|null      $channelMethods the methods each channel accepts; without it, every channel accepts the store's
      */
     public function __construct(
         private iterable $gateways,
@@ -59,6 +62,7 @@ final readonly class Payments
         private ?EventDispatcherInterface $dispatcher = null,
         private array $offlineMethods = [],
         private ?ClockInterface $clock = null,
+        private ?ChannelMethods $channelMethods = null,
     ) {
     }
 
@@ -77,6 +81,7 @@ final readonly class Payments
             throw PaymentRefused::orderNotPlaced($order->number);
         }
 
+        $this->checkAcceptedThrough($order, $method);
         $gateway = $this->gateway($method);
         $payable = OrderPayments::of($order, $this->payments->forOrder($order->number))->payable();
         $amount ??= $payable;
@@ -180,6 +185,8 @@ final readonly class Payments
         if (!\in_array($method, $this->offlineMethods, true)) {
             throw PaymentRefused::notOfflineMethod($method);
         }
+
+        $this->checkAcceptedThrough($order, $method);
 
         $payable = OrderPayments::of($order, $this->payments->forOrder($order->number))->payable();
         $amount ??= $payable;
@@ -294,6 +301,13 @@ final readonly class Payments
         }
 
         $this->dispatcher?->dispatch(new OrderPurchased($order->number, $order->channel(), $order->customer(), $order->total(), $at));
+    }
+
+    private function checkAcceptedThrough(Order $order, string $method): void
+    {
+        if (!($this->channelMethods?->acceptsPayment($order->channel(), $method) ?? true)) {
+            throw PaymentRefused::notAcceptedThere($method, $order->channel());
+        }
     }
 
     private function gateway(string $method): PaymentGateway
