@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1fdc13a94dcc48d833627eb2e5be7a08ed22590a5040961848e6fb07d9568ce -->
+<!-- phil-dev source-sha256=67c3161c13f3f87a67a6b79941a645b0ec391af0a73f6165f412cc6a6f9512f5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/conversation-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.4-alpha - 2026-12-11
 
 ### Sécurité
 

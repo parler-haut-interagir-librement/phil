@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1bc8b42cd26413e58bf64f37cf5c55ebe11b02d785b0642a57c423565214534 -->
+<!-- phil-dev source-sha256=539542885451c932c0c0036573ca1ee48909629239980ee116b19afcb8117438 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/profile-secure-input` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.5-alpha.
+## 0.1.5-alpha - 2026-12-11
 
 ### Modifié
 

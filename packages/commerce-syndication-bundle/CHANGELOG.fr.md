@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b27f9973a6a646320086ef9e5a13987eea70196fe34843e4e1dfa2059483973 -->
+<!-- phil-dev source-sha256=8546caf104f8a60c1b82d21451e1783d078de2256519cd46e782640d3e401318 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/commerce-syndication-bundle` sont consign
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.6-alpha - 2026-12-11
 
 ### Modifié
 

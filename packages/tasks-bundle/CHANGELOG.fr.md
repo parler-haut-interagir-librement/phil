@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d0035e4309558a98925f0c9c250626a0ac5e7602e84b90106d7e48d05048337 -->
+<!-- phil-dev source-sha256=1d199a0d65ac18bf705fdbe91a4e988d3c41fc9ad2a6f592568392afd0a78a7f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/tasks-bundle` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-09
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 

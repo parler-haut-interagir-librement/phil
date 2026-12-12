@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af7fe3e5697f418062064920191cf89df547df3a829b4a853302f71337e987ee -->
+<!-- phil-dev source-sha256=7ce66d9e8955db6687fa3614bf978ee00c57b6fa6a42d726f9fa09179c068143 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/onboarding-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.3-alpha - 2026-12-11
 
 ### Sécurité
 
@@ -17,7 +17,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## 0.2.2-alpha - 2026-12-08
 
 ### Sécurité
-
 
 ### Corrigé
 

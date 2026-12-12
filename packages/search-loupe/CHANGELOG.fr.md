@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=829cec637802adc4f38bf3cc022b917f08504b70c7611f8a6eb134867e694c8a -->
+<!-- phil-dev source-sha256=22fd515b3cd940fe260eba5eb06613875f510e26dda715019d13f845896379e0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/search-loupe` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-11
 
 ### Ajouté
 

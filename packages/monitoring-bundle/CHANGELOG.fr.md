@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=835a5a900567674bbdc9b57f62f033b278981fe2f619182e7012457d287efc4a -->
+<!-- phil-dev source-sha256=61595e11df606ebec9cf4bb236363af5564afb99ed4ea016c4ce2d21b7ac3b77 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/monitoring-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-11
 
 Une vérification n'est confirmée hors service qu'après des échecs consécutifs, et de nouveau en service qu'après des
 succès consécutifs. Voir [Vérifications de santé](doc/fr/health-checks.md#les-seuils-dincident).

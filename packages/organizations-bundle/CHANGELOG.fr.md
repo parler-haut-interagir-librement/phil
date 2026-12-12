@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bddfe558f9862f928340febe26ef0db81e4925f7ee9c0c8ef62d75e578d71a2d -->
+<!-- phil-dev source-sha256=efcfd4bd4f69dca9a97a12b3b365dc6b066ae60f54c44dfb236e8b9954b5a1e4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/organizations-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.2-alpha - 2026-12-11
 
 ### Sécurité
 

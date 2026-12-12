@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6caa2ebc41227da039870ca57c3276e979b5ff9a96e79959d72d7d9a59707d34 -->
+<!-- phil-dev source-sha256=5678a2f3df9bb8372742006267d7262c57429c9246ae5d46ca77f1d88aa55fc7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/legal-notices-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-11
 
 ### Sécurité
 

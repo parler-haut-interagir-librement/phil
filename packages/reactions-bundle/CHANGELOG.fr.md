@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=153456e30fbddd329306efef57e5163570ad896b84e9c03a1251fd7f4d6be903 -->
+<!-- phil-dev source-sha256=6bddfe5ade74b0f0dcb1b251877f0aafabbda3cb81b8f538353387016a542c4d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/reactions-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-11
 
 ### Sécurité
 

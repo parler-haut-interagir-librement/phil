@@ -6,9 +6,9 @@ All notable changes to `phil/terms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.4.0-alpha - 2026-12-11
 
-The next version is 0.4.0-alpha: a third table, `phil_terms_reminder`, notes the reminders of the day. See [Upgrading
+A third table, `phil_terms_reminder`, notes the reminders of the day. See [Upgrading
 from 0.3](doc/installation.md#upgrading-from-03).
 
 ### Security

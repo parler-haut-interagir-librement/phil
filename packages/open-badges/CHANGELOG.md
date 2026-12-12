@@ -6,7 +6,7 @@ All notable changes to `phil/open-badges` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.5.1-alpha - 2026-12-11
 
 ### Added
 

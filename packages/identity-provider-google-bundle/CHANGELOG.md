@@ -6,7 +6,7 @@ All notable changes to `phil/identity-provider-google-bundle` will be documented
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.1-alpha - 2026-12-11
 
 ### Changed
 

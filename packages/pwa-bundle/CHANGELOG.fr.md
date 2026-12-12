@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5e8e80ccd5f8c41e93cfac18a0c44ca028c2c6cabd9c45ed57f8a9bd89077a6 -->
+<!-- phil-dev source-sha256=7988ae57d30908e38cc50db14bf1df3b724485901ac6345ba847264c05293a2a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/pwa-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-11
 
 ### Sécurité
 

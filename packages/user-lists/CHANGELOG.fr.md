@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44ece7fd73fc17c0ca12bdc9f9a8f6ce78d4abe660412a62b70ada42ebeae968 -->
+<!-- phil-dev source-sha256=bc689a77e509351510577b7f72bf09afd93f1f6712a54b33ce38369a46d8a673 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/user-lists` seront consignés dans ce fic
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-09
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 

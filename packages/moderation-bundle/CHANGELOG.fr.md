@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=46d2848303fbd20dd71f5b2815e2ba4175abe017d7a698ed69631642d196dec4 -->
+<!-- phil-dev source-sha256=4534b6f8a8e1166e744b2acfed4e5c3983dbeee56bcc023de46d302172aa588f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/moderation-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.4-alpha.
+## 0.3.4-alpha - 2026-12-11
 
 ### Sécurité
 
@@ -26,7 +24,6 @@ Pour mettre à jour : exécutez la migration qu'écrit `doctrine:migrations:diff
 colonnes d'identifiants des tables de modération ; les lignes déjà présentes gardent leurs 32.
 
 ### Sécurité
-
 
 ### Modifié
 

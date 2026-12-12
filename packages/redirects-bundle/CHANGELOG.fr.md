@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d7288f33219e2cfca17b0e6faac36dd1bd472cde00a874d757c8a3bddbf2284 -->
+<!-- phil-dev source-sha256=2fe8fb0dccd5fc8215198f0a61553c1be90df0f83f1cde9ce7cb48dd65b23a79 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/redirects-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.4-alpha.
+## 0.1.4-alpha - 2026-12-11
 
 ### Sécurité
 

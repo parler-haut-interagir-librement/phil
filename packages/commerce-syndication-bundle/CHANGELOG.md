@@ -6,7 +6,7 @@ All notable changes to `phil/commerce-syndication-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.6-alpha - 2026-12-11
 
 ### Changed
 

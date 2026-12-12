@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0df79f0f2ba3e844862c70b415650303cc619fe4def017ae1ce46406e53a19e -->
+<!-- phil-dev source-sha256=c40345bef88874511d93e4f0af3bab1e59aced8ec8e3397b400426f8222cdf7b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/commerce-stripe-bundle` seront consignés
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-11
 
-La prochaine version est la 0.2.0-alpha : elle demande phil/commerce-bundle 0.5.6, pour `CapturingGateway`.
+Elle demande phil/commerce-bundle 0.5.6, pour `CapturingGateway`.
 
 ### Ajouté
 

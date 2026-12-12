@@ -6,9 +6,7 @@ All notable changes to `phil/commerce-returns-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.1-alpha.
+## 0.2.1-alpha - 2026-12-11
 
 Nothing changes in the schema: the shop's reason is kept in the JSON of a return's lines, and a return without a
 receipt under the order number `no-receipt:` and the customer.

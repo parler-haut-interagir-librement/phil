@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=493f613c9456f834572a8bf03db1af8fd7611e77cc918cb53254785e0d72d813 -->
+<!-- phil-dev source-sha256=0bf7b323ec9e6ab18aa434be9e8d296e2aff2054eb36325f78953451fb7472ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/identity-provider-bundle` seront consign�
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-11
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d7d6361c08d666d86812b80e95ed756876c43e4e318778dc0c5948704dbc0413 -->
+<!-- phil-dev source-sha256=7f7e6412ab0a19c86ea6779588a6c3e03d89aad62f0d1d8dbd4d7a68d0c437d1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/pdf-watermark` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-09
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 

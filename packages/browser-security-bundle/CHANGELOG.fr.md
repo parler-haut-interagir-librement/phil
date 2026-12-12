@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03be17d2fd6e4062b7bd13691f63cfe2e40aea5f5f43e2f812f9718694b1bd9a -->
+<!-- phil-dev source-sha256=7b5bc7053b66b13ff96594a639b60b6f97db385bc95a113f978b947370d08ef0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/browser-security-bundle` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-11
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88f78e3eee478ddb5b3a15cdd7645c2ea734198016fd180b30eae9bd6adb5ba1 -->
+<!-- phil-dev source-sha256=8d01a3a59623a5e09d04a1a4e7c1e9af3157623016d75725d196a102cd821833 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/curated-lists` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-09
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 

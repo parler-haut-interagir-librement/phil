@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1da0cb6ed2e14c55aab672a89ce849ddf881ea9f6c6d67d2f7347dbad4f38f74 -->
+<!-- phil-dev source-sha256=fcd7f34515dbcb51eecb2f8ac0b737205512efa3a3ec3ce15cf42b64700ef492 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/circuit-breaker` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-11
 
 ### Ajouté
 

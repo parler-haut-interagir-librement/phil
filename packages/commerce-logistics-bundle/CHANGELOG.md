@@ -6,9 +6,9 @@ All notable changes to `phil/commerce-logistics-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.5.0-alpha - 2026-12-11
 
-The next version is 0.5.0-alpha: a minor bump, since an order's total changes once its delivery is taxed.
+A minor bump, since an order's total changes once its delivery is taxed.
 
 ### Added
 

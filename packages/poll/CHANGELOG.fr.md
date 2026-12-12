@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02884d94ee723b76618ed7963b63d1de9881d3c8c51fd8e8f959d5d76cb04d8d -->
+<!-- phil-dev source-sha256=4f721917a81c1d0c1b4238620a272dda4f7abdf7dc4796acec96e1d9370ed7a3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/poll` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-11
 
 ### Ajouté
 

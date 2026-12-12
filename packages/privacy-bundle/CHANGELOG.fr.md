@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33396734b940f6c21b625289f55e806f736a2da0668470d1551e681585f82c25 -->
+<!-- phil-dev source-sha256=21b5f8839097e86d6df3af78b4dd8ca6252d30d93816aa3729e2b63f4f6b7eb8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/privacy-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-11
 
 Pour mettre à jour : rien, sauf si le registre des anonymisations est activé ; sa table vient alors avec le prochain
 `doctrine:migrations:diff`. `PrivacySchedule` prend une troisième fréquence, facultative.

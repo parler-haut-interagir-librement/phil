@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=903c9357967ec503a2e1e803cc05d9a1184ecb263fa2158fe37da920ffe9362b -->
+<!-- phil-dev source-sha256=abf590b6ce8b53c5a3dde06f0dd70e44db953ccc497b8f3d83e455bc6cafe1c9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/open-badges` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.5.1-alpha - 2026-12-11
 
 ### Ajouté
 

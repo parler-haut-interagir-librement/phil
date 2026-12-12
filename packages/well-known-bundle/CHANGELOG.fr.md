@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0da5c738f8be4f78b264f0e699beea455440aa8062ef2e5a93a98a6537bd580d -->
+<!-- phil-dev source-sha256=b4a8660f1a42c129b908c92740ee0117e48fc044f10ac728811dc5564bd3217b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,8 +8,6 @@ Tous les changements notables de `phil/well-known-bundle` sont consignés dans c
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
-
-La prochaine version est la 0.1.3-alpha.
 
 ### Ajouté
 
@@ -21,6 +19,11 @@ La prochaine version est la 0.1.3-alpha.
   échouer la construction du conteneur (`TdmRep`, `TdmRepRule`).
 - La cible de fuzz `tdmrep-rules` : les règles sont refusées, ou écrites en un tableau JSON qui tient exactement les
   règles données.
+
+## 0.1.3-alpha - 2026-12-11
+
+### Ajouté
+
 - Les cibles de fuzz `mta-sts-policy` et `security-txt-comments` : une `MtaStsPolicy` est refusée, ou écrite en un
   fichier qui tient exactement ses lignes et se relit en lui-même ; les commentaires de `security.txt` sont refusés, ou
   écrits chacun sur sa ligne, sans ajouter de ligne ni de champ.

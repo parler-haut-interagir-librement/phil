@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ecbfecc23408249f036a5aceb01fcfaf8ea2a877831a3b27637892de0560b5df -->
+<!-- phil-dev source-sha256=0c3f8ff459b2f52844a7486052bcbda491c459d45dae9e91feeb33f616b3cab5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.3.0-alpha.
   `Reminder::beforeStart()` et `Reminder::beforeEnd()`, et l'argument `$reminders` de `ICalendar::of()`,
   `ICalendar::ofOccurrences()` et `ICalendarResponse`, pour le fichier propre à une application. Les rappels font partie
   de l'étiquette d'entité des deux flux.
+
+## 0.2.3-alpha - 2026-12-11
 
 ### Sécurité
 

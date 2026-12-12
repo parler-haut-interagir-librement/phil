@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a780e044f362d7db59e6f101be670d0f585828552c064d8d55b304eda6508fc -->
+<!-- phil-dev source-sha256=a37d9af16d1d2e73bf27e4aff1876efed04ffecbbe4b77fe54928873fb893f29 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/commerce-logistics-bundle` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.5.0-alpha - 2026-12-11
 
-La prochaine version est la 0.5.0-alpha : une hausse mineure, puisque le total d'une commande change une fois sa
+Une hausse mineure, puisque le total d'une commande change une fois sa
 livraison taxée.
 
 ### Ajouté

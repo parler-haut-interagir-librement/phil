@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e37d9e6c909d0d3c21084492165e37530371bf52df730671f4ba5eedbd7417b -->
+<!-- phil-dev source-sha256=53856926225e1702c41ea8a570e416b200f3cde7395bdb076e9305ae333cfdcd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/legal-notices` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-11
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57207237fe745b710a028e6cabfcd14ec25fc2cc7b0b648e2540bbd2cf098674 -->
+<!-- phil-dev source-sha256=16582a0c0c3f54a30e81b02a406462c0b93afc74ab0811f1ba76fd7248810d4f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/poll-bundle` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.4.3-alpha - 2026-12-11
 
 ### Sécurité
 

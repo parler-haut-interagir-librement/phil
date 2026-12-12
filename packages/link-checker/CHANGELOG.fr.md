@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3931f70e8cbd9d3e4d0af5c3e1a4c45860c1e68947b2ed6ddf7a9dfd38247ab -->
+<!-- phil-dev source-sha256=ab4a29d5b809afa789c4c57a51c7bdeb9cfde2107293b0c34c9a686f9a9f3f62 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/link-checker` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-11
 
 ### Modifié
 

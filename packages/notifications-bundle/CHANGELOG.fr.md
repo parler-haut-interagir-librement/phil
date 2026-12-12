@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4711787880d712affcb603c2b2de01765ede4e521584161ef6fb13f1f75f55c -->
+<!-- phil-dev source-sha256=7259c163df236870980b15962c69ef88e11d1a58fca12cbb4c4be77aaeee4ff8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/notifications-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-11
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37e738794f0476f07265ae18d8a49796b2cf4dd246df06e05e9ba425d3406e3e -->
+<!-- phil-dev source-sha256=f5076aa590167ca372dabbb5c5beb6b2eb8ec50489cab1530c10c637b36c114d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/import-wizard` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.0-alpha - 2026-12-11
 
-La prochaine version est la 0.3.0-alpha : les ajouts ci-dessous changent les constructeurs et l'empreinte.
+Les ajouts ci-dessous changent les constructeurs et l'empreinte.
 
 ### Ajouté
 

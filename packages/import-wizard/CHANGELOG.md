@@ -6,9 +6,9 @@ All notable changes to `phil/import-wizard` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.3.0-alpha - 2026-12-11
 
-The next version is 0.3.0-alpha: the additions below change the constructors and the fingerprint.
+The additions below change the constructors and the fingerprint.
 
 ### Added
 

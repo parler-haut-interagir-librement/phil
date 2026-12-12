@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4245561667f0e804aba84fb765155ee62d555716598329af95e2ec00570e05c4 -->
+<!-- phil-dev source-sha256=c9b0f46e4473ad15bc6b750d0300f87cc4250369a493671ce7c9a20e61f13478 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-returns-bundle` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2026-12-11
 
 Rien ne change au schéma : la raison de la boutique est gardée dans le JSON des lignes d'un retour, et un retour sans
 reçu sous le numéro de commande `no-receipt:` suivi du client.

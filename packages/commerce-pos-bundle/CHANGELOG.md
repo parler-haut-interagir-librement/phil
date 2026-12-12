@@ -6,9 +6,9 @@ All notable changes to `phil/commerce-pos-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-11
 
-The next version is 0.2.0-alpha: `RegisterSaleRepository` has a new method, and four tables new columns.
+`RegisterSaleRepository` has a new method, and four tables new columns.
 
 ### Security
 

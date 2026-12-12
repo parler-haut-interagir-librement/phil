@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6740a4945870e51add87f161820b25c8d75621e05427b0f47b927b279d845125 -->
+<!-- phil-dev source-sha256=05d4b197594833a5aba50e4d4eacf034b181f9c8087d6dddbe0c0af91ee73828 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/slides` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.5-alpha - 2026-12-11
 
 ### Sécurité
 

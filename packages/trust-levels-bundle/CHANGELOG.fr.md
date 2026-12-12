@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d38cf28192fd562a866b50b73d25ffad3a5c1243f71ea278e9021e5b73e23c7 -->
+<!-- phil-dev source-sha256=041758c82ab06cc27789ff91efacd917c33ab90ff6c1fdf6da77db96ef4d6a5a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/trust-levels-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-11
 
 ### Modifié
 

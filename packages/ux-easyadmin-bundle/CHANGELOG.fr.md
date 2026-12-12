@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1483f3b89093e7599544b1b8452cca9498940726d4080d054a1796817c765d0 -->
+<!-- phil-dev source-sha256=6bfdffefcfa3721d4f92a39c20bd33fb702cc148c5f5c1cf6bd99bb9b7b97f58 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/ux-easyadmin-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.2-alpha - 2026-12-11
 
 ### Sécurité
 

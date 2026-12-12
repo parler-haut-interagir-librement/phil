@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63568d67c24c5a8bc74fad07280e11abb5d357418540da34aebf51a8142d94ce -->
+<!-- phil-dev source-sha256=e1c13c47c45c3dfaf7959cc0f2b93ddcc05344be7ca7e48ee5b45dbdd8261c93 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/bookmarks-bundle` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-11
 
 ### Ajouté
 

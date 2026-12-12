@@ -18,6 +18,8 @@ The next version is 0.3.0-alpha.
   `ICalendar::ofOccurrences()` and `ICalendarResponse`, for an application's own file. The reminders are in the entity
   tag of both feeds.
 
+## 0.2.3-alpha - 2026-12-11
+
 ### Security
 
 - Requires Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-live-component`, `symfony/ux-twig-component`), for its

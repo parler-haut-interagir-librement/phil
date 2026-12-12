@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56e6d51d955f84c0f5e6c89adbd44ccee4e1080c7c682d179d0362f5f46c82ab -->
+<!-- phil-dev source-sha256=6e67b483104fcd418064ac04f8ed40378628f81e043b276ad1a08a05e9a02bf0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/incident-mode-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.5-alpha - 2026-12-11
 
 ### Sécurité
 
@@ -17,7 +17,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## 0.1.4-alpha - 2026-12-08
 
 ### Sécurité
-
 
 ### Modifié
 

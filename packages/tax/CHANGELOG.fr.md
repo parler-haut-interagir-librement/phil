@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7581fce2ea01c61d559cffdab52c92987fdd7bb6591deff88149ea05a1420836 -->
+<!-- phil-dev source-sha256=5ccbc07647f0d0e60616e8af01933a965717897b6beae0aa86dde9d91e53a34f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/tax` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-11
 
 ### Ajouté
 

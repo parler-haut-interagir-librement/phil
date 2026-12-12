@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3e3b9c4857bc7fa936fcb2c97e7ad40325b3734b42b200bb33224a199243b88 -->
+<!-- phil-dev source-sha256=85029cd5fb367034b188502c87be2a5ed2bd06ced518ed674b4f43cec1ad8d16 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ux-kit-shadcn` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-11
 
 ### Sécurité
 

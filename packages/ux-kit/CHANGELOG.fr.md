@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3971223ced3cfe019f93063849e6f16c7e8397845b212929a54e39b7a62c862 -->
+<!-- phil-dev source-sha256=65c9ee0791dd0e5c951e0c3554d3fc14583976cb445e091014dbdf1900f49c7d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ux-kit` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.9.0-alpha.
+## 0.9.0-alpha - 2026-12-11
 
 ### Sécurité
 

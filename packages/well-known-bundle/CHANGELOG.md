@@ -8,8 +8,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.3-alpha.
-
 ### Added
 
 - `/.well-known/tdmrep.json` (W3C TDMRep, final report of 2024-05-10), off by default: the `tdmrep` section lists the
@@ -18,6 +16,11 @@ The next version is 0.1.3-alpha.
   that is not a path pattern, a policy that is not an `https://` URL or given to a rule that reserves nothing, and two
   rules of one location fail the container build (`TdmRep`, `TdmRepRule`).
 - The `tdmrep-rules` fuzz target: the rules are refused, or written as a JSON array of exactly the rules given.
+
+## 0.1.3-alpha - 2026-12-11
+
+### Added
+
 - The `mta-sts-policy` and `security-txt-comments` fuzz targets: an `MtaStsPolicy` is refused or written as a file of
   exactly its lines that reads back to itself; the comments of `security.txt` are refused or each written on a line of
   its own, without adding a line or a field.

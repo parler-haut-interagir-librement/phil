@@ -6,9 +6,7 @@ All notable changes to `phil/privacy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-11
 
 To update: nothing, unless the register of anonymizations is turned on; its table then comes with the next
 `doctrine:migrations:diff`. `PrivacySchedule` takes a third, optional frequency.

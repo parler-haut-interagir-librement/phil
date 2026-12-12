@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33b939c497a0994d936f4767653c1c32e169f7b54240615e0f38cd6c348012d6 -->
+<!-- phil-dev source-sha256=f0acea6faa32c6f7553219699fae74abec1324efb74b4718395a5bca870d478c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/bot-detection-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-11
 
 ### Ajouté
 

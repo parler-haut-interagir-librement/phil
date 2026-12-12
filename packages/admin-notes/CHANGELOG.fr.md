@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63405003449b9824d4f38998c5104d27909b464e698d9c54dcfbe6984c4b3ade -->
+<!-- phil-dev source-sha256=22b21f6dd32529438c4c17863cafbf20f69f0432da8be4f0604451a1f6cfaf26 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/admin-notes` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-09
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd2a94b586ef137dee31c1bde28d3009b193c72c349f39ea0303876f3e7a8eed -->
+<!-- phil-dev source-sha256=76d35212aa92ea50ef6c6ea221e858c8b33a562a4c83ea04641ef8fbaccc2a7d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/verification-marks` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-09
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 

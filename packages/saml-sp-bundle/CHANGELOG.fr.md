@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc496f85f70501ee958515054af8eb130cd2d69e25032a141fd1b76eee80505e -->
+<!-- phil-dev source-sha256=bf52728780e2a4fc2e12348f570128b195d12479b2cf846069395fb9ac3d8098 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/saml-sp-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-11
 
 ### Modifié
 

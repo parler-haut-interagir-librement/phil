@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc7ca7012cee6d4ee98294655168ea903523877d7a118b4d1f03eb42762b12a1 -->
+<!-- phil-dev source-sha256=382e7660fe2e6cfebab7c24cd6cfa4167c187691ec6f302e6cbbd85b3b2c963a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/forms-autosave` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-11
 
 ### Modifié
 
