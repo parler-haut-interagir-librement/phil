@@ -1,0 +1,6 @@
+# Live streams by phil/live-stream-bundle: see vendor/phil/live-stream-bundle/doc/configuration.md for every option.
+phil_live_stream:
+    # The score, 50 to 100, from which two questions of the stage are proposed to the moderator together.
+    similarity_threshold: 90
+    # Seconds, 0.5 to 30, to wait for the status of an Owncast server before leaving the stream as it was.
+    owncast_timeout: 5

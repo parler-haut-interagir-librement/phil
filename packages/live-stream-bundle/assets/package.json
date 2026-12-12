@@ -1,0 +1,24 @@
+{
+    "name": "@phil/live-stream-bundle",
+    "description": "The facade controller puts a stream's third-party player in place only when the viewer asks for it",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/facade_controller.js",
+    "symfony": {
+        "controllers": {
+            "facade": {
+                "main": "src/facade_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}
