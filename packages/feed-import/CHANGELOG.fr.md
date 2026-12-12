@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=782fe120ce93fe1aaab4b7d558520a47b5f6aae237d5197935c6f62e4c4a1485 -->
+<!-- phil-dev source-sha256=f3187fb0537fbd2aa771e4b194b7419b7d27a00bd34fbb9ebd8c5a0e96b6e741 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/feed-import` seront consignés dans ce fi
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- `HttpFeedFetcher::create()` et `FeedLocator::create()` prennent `resolve`, des adresses fixées pour des noms d'hôte,
+  que `SafeHttpClient` vérifie toujours contre les réseaux privés.
 
 ### Modifié
 

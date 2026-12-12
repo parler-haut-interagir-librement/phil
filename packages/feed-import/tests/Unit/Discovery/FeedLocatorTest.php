@@ -137,8 +137,8 @@ final class FeedLocatorTest extends TestCase
         $page = '<html><head><!--'.str_repeat(' ', 1100).'--><link rel="alternate" type="application/rss+xml" href="/rss"></head></html>';
         $html = ['response_headers' => ['content-type' => 'text/html']];
 
-        self::assertSame([], FeedLocator::create(new MockHttpClient([new MockResponse($page, $html)]), new ReaderLimits(bytes: 1024))->locate('https://example.org/'));
-        self::assertCount(1, FeedLocator::create(new MockHttpClient([new MockResponse($page, $html)]), new ReaderLimits(bytes: 2048))->locate('https://example.org/'));
+        self::assertSame([], FeedLocator::create(new MockHttpClient([new MockResponse($page, $html)]), new ReaderLimits(bytes: 1024), resolve: self::RESOLVE)->locate('https://example.org/'));
+        self::assertCount(1, FeedLocator::create(new MockHttpClient([new MockResponse($page, $html)]), new ReaderLimits(bytes: 2048), resolve: self::RESOLVE)->locate('https://example.org/'));
     }
 
     public function testTheReaderGivenReadsTheFeed(): void
@@ -155,9 +155,16 @@ final class FeedLocatorTest extends TestCase
             new MockResponse('<rss version="2.0"><channel><title>A</title></channel></rss>'),
         ];
 
-        self::assertCount(1, FeedLocator::create(new MockHttpClient($responses(3)))->locate('https://example.org/'));
+        self::assertCount(1, FeedLocator::create(new MockHttpClient($responses(3)), resolve: self::RESOLVE)->locate('https://example.org/'));
 
         $this->expectException(SourceUnavailable::class);
-        FeedLocator::create(new MockHttpClient($responses(4)))->locate('https://example.org/');
+        FeedLocator::create(new MockHttpClient($responses(4)), resolve: self::RESOLVE)->locate('https://example.org/');
+    }
+
+    public function testItsOwnClientChecksTheAddressesPinnedForItsHosts(): void
+    {
+        $this->expectExceptionObject(SourceUnavailable::of(FailureKind::Refused, '"https://internal.example.org/" is or resolves to a private, loopback, link-local or reserved network.'));
+
+        FeedLocator::create(new MockHttpClient([new MockResponse('<rss/>')]), resolve: self::RESOLVE)->locate('https://internal.example.org/');
     }
 }

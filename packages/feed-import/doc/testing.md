@@ -15,8 +15,7 @@ The unit suite, under `tests/Unit`, runs without a kernel or a database:
   policies, what runs removed;
 - the fetcher and the locator through Symfony's `MockHttpClient`, with the hosts pinned to public addresses: `200`,
   `304`, `404`, `429` and `503` with `Retry-After`, an answer too large, a redirect, a private network, a host that does
-  not answer; the tests of the clients `create()` builds resolve `example.org`, as `NoPrivateNetworkHttpClient` does,
-  and need a name server;
+  not answer; the clients `create()` builds get the same pinned addresses, so that the suite needs no name server;
 - new, changed and skipped entries, the rules, failures, the refresh policy and WebSub deliveries through
   `FeedImporter`, with the in-memory store and the queued fetcher of `tests/Double`, which an application's tests may
   copy.

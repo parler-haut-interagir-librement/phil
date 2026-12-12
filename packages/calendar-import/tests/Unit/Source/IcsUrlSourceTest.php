@@ -30,6 +30,7 @@ final class IcsUrlSourceTest extends TestCase
         'example.org' => '93.184.215.15',
         'mirror.example.org' => '93.184.215.16',
         'internal.example.org' => '10.0.0.7',
+        'calendar.google.com' => '93.184.215.17',
     ];
 
     private const string CALENDAR = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:a\r\nDTSTART:20261212T100000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
@@ -255,7 +256,7 @@ final class IcsUrlSourceTest extends TestCase
         });
 
         try {
-            IcsUrlSource::create($client, new ReaderLimits(bytes: 2048))->fetch(CalendarSource::of('a', 'https://example.org/a.ics'));
+            IcsUrlSource::create($client, new ReaderLimits(bytes: 2048), resolve: self::RESOLVE)->fetch(CalendarSource::of('a', 'https://example.org/a.ics'));
             self::fail('No redirect is followed.');
         } catch (SourceUnavailable $sourceUnavailable) {
             self::assertSame(FailureKind::Refused, $sourceUnavailable->kind);
@@ -269,7 +270,7 @@ final class IcsUrlSourceTest extends TestCase
     public function testASourceOnItsOwnClientReadsAtLeastTheSmallestBodyOfTheClient(): void
     {
         $body = self::CALENDAR.str_repeat("X-PAD:x\r\n", 60);
-        $fetched = IcsUrlSource::create(new MockHttpClient([new MockResponse($body)]), new ReaderLimits(bytes: 64), redirects: 2);
+        $fetched = IcsUrlSource::create(new MockHttpClient([new MockResponse($body)]), new ReaderLimits(bytes: 64), redirects: 2, resolve: self::RESOLVE);
 
         try {
             $fetched->fetch(CalendarSource::of('a', 'https://example.org/a.ics'));
@@ -278,5 +279,12 @@ final class IcsUrlSourceTest extends TestCase
             self::assertSame(FailureKind::TooLarge, $sourceUnavailable->kind);
             self::assertStringContainsString('bytes in the text', $sourceUnavailable->getMessage());
         }
+    }
+
+    public function testASourceOnItsOwnClientChecksTheAddressesPinnedForItsHosts(): void
+    {
+        $this->expectExceptionObject(SourceUnavailable::of(FailureKind::Refused, '"https://internal.example.org/…" is or resolves to a private, loopback, link-local or reserved network.'));
+
+        IcsUrlSource::create(new MockHttpClient([new MockResponse(self::CALENDAR)]), resolve: self::RESOLVE)->fetch(CalendarSource::of('a', 'https://internal.example.org/a.ics'));
     }
 }

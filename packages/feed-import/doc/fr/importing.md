@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c282b52d7130f928272f2070c09674b1d868414374f3ef2f6772448c4640125 -->
+<!-- phil-dev source-sha256=b397e35049b219d991f12c87f32798c0a0cff2e7cee0b219b7b83f577fc1053f -->
 # Importer
 
 `FeedImporter` relit une source et donne les brouillons de ce qui est nouveau ou modifié depuis sa dernière lecture. Il
@@ -23,7 +23,9 @@ lance `Exception\InvalidSource`, dont le message montre l'adresse par sa seule o
 
 `Source\HttpFeedFetcher` lit le fil par `phil/safe-http` : aucun réseau privé, chaque redirection vérifiée, le temps et
 les octets bornés. `HttpFeedFetcher::create()` lui donne son propre client : 10 secondes pour se connecter et attendre,
-30 pour toute la lecture, les octets du lecteur, 3 redirections, l'agent utilisateur `PhilFeedImport/0.1`.
+30 pour toute la lecture, les octets du lecteur, 3 redirections, l'agent utilisateur `PhilFeedImport/0.1`. Son
+`resolve` fixe l'adresse d'un nom d'hôte, comme le `--resolve` de curl ; cette adresse est toujours vérifiée contre les
+réseaux privés.
 
 - La lecture est **conditionnelle** : l'`ETag` et le `Last-Modified` de la dernière réponse sont renvoyés comme
   `If-None-Match` et `If-Modified-Since`, et un `304 Not Modified` ne change que les dates de l'état. Un validateur

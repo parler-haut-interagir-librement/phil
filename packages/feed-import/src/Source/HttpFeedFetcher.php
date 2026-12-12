@@ -35,10 +35,12 @@ final readonly class HttpFeedFetcher implements FeedFetcher
     /**
      * A fetcher on its own client: 10 seconds to connect and wait, 30 for the whole read, as many bytes as the reader
      * reads, and 3 redirects.
+     *
+     * @param array<string, string> $resolve fixed addresses for host names, as `SafeHttpClient` takes them
      */
-    public static function create(?HttpClientInterface $client = null, ReaderLimits $limits = new ReaderLimits(), int $redirects = 3): self
+    public static function create(?HttpClientInterface $client = null, ReaderLimits $limits = new ReaderLimits(), int $redirects = 3, array $resolve = []): self
     {
-        return new self(new SafeHttpClient($client, new Limits(timeout: 10.0, maxDuration: 30.0, maxBytes: max(Limits::MIN_BYTES, $limits->bytes), maxRedirects: $redirects, userAgent: 'PhilFeedImport/0.1')));
+        return new self(new SafeHttpClient($client, new Limits(timeout: 10.0, maxDuration: 30.0, maxBytes: max(Limits::MIN_BYTES, $limits->bytes), maxRedirects: $redirects, userAgent: 'PhilFeedImport/0.1'), $resolve));
     }
 
     #[Override]

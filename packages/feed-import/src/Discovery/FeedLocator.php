@@ -39,11 +39,13 @@ final readonly class FeedLocator
     /**
      * A locator on its own client: 10 seconds to connect and wait, 20 for the whole read, as many bytes as the reader
      * reads, and 3 redirects.
+     *
+     * @param array<string, string> $resolve fixed addresses for host names, as `SafeHttpClient` takes them
      */
-    public static function create(?HttpClientInterface $client = null, ReaderLimits $limits = new ReaderLimits()): self
+    public static function create(?HttpClientInterface $client = null, ReaderLimits $limits = new ReaderLimits(), array $resolve = []): self
     {
         return new self(
-            new SafeHttpClient($client, new Limits(timeout: 10.0, maxDuration: 20.0, maxBytes: $limits->bytes, maxRedirects: 3, userAgent: 'PhilFeedImport/0.1')),
+            new SafeHttpClient($client, new Limits(timeout: 10.0, maxDuration: 20.0, maxBytes: $limits->bytes, maxRedirects: 3, userAgent: 'PhilFeedImport/0.1'), $resolve),
             new FeedReader($limits),
         );
     }
