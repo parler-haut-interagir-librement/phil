@@ -1,0 +1,47 @@
+{
+    "name": "phil/press-accreditation",
+    "description": "Accredit media at an event: requests with published work, reasoned decisions with an audit trail, one appeal, a reduced view for the door, purged after.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "accreditation",
+        "event",
+        "media",
+        "press",
+        "privacy"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "phil/url": "^0.1.6@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\PressAccreditation\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\PressAccreditation\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
