@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=869a41d42624a36131fa1a51a9b9a4cdb23feec7ab95c05768368827c8535409 -->
+<!-- phil-dev source-sha256=789c54b77308eaff33304fe64e0dadb0f49b8bff9a67306b83c0231dffa11076 -->
 <!-- phil-dev source-sha256=0000 -->
 # Webhooks
 
@@ -17,7 +17,7 @@ Abonnez chaque point de terminaison aux seuls événements de son tableau :
 
 | Côté | Adresse | Événements |
 |---|---|---|
-| En ligne, PaymentIntent | `https://shop.example/commerce/webhooks/card` | `payment_intent.processing`, `payment_intent.amount_capturable_updated`, `payment_intent.succeeded`, `payment_intent.canceled`, `refund.created`, `refund.updated`, `charge.dispute.created`, `charge.dispute.closed` |
+| En ligne, PaymentIntent | `https://shop.example/commerce/webhooks/card` | `payment_intent.processing`, `payment_intent.amount_capturable_updated`, `payment_intent.succeeded`, `payment_intent.canceled`, `payment_intent.payment_failed`, `refund.created`, `refund.updated`, `charge.dispute.created`, `charge.dispute.closed` |
 | En ligne, Checkout | `https://shop.example/commerce/webhooks/card` | `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `refund.created`, `refund.updated`, `charge.dispute.created`, `charge.dispute.closed` |
 | Lecteurs | `https://shop.example/register/terminal-notifications` | `payment_intent.processing`, `payment_intent.succeeded`, `payment_intent.canceled`, `refund.created`, `refund.updated`, `charge.dispute.created`, `charge.dispute.closed` |
 
@@ -33,6 +33,7 @@ les `webhook_secrets` du côté. Stripe écrit les événements d'un point de te
 | `payment_intent.amount_capturable_updated` | autorisé |
 | `payment_intent.succeeded` | saisi, pour son `amount_received` : moins que le montant une fois qu'une capture en a pris une partie |
 | `payment_intent.canceled` | annulé |
+| `payment_intent.payment_failed` | échoué, pour un prélèvement sans l'acheteur (métadonnée `phil_off_session`) ; ignoré sinon |
 | `checkout.session.completed` | saisi lorsque payé ; en traitement tant qu'un paiement asynchrone est en route |
 | `checkout.session.async_payment_succeeded` | saisi |
 | `checkout.session.async_payment_failed` | échoué |
@@ -45,8 +46,9 @@ L'identifiant de la notification est celui de l'événement, de sorte qu'un év�
 seule fois. Celui d'un remboursement est l'identifiant propre du remboursement : Stripe peut annoncer un remboursement
 par `refund.created` puis de nouveau par `refund.updated`, et il est compté une seule fois.
 
-`payment_intent.payment_failed` est ignoré : l'acheteur peut essayer une autre carte sur le même PaymentIntent, qui
-réussit alors ou est annulé. Un paiement jamais réglé est abandonné par `Payments::abandonStale()` de
+L'essai raté d'un acheteur, `payment_intent.payment_failed` sans `phil_off_session`, est ignoré : il peut essayer une
+autre carte sur le même PaymentIntent, qui réussit alors ou est annulé. Un prélèvement sans l'acheteur n'a personne
+pour essayer de nouveau : son échec fait échouer le paiement. Un paiement jamais réglé est abandonné par `Payments::abandonStale()` de
 phil/commerce-bundle.
 
 Tout autre événement vérifié est ignoré : un événement d'un type hors du tableau du côté, un remboursement pas encore

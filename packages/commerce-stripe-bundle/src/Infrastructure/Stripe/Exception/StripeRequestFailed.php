@@ -19,11 +19,13 @@ final class StripeRequestFailed extends RuntimeException implements StripeExcept
         public readonly ?string $type,
         public readonly ?string $errorCode,
         public readonly ?string $requestId,
+        /** The PaymentIntent Stripe created and then declined — a card refused, an authentication the buyer must give. */
+        public readonly ?string $paymentIntent = null,
     ) {
         parent::__construct($message);
     }
 
-    public static function refused(string $method, string $path, int $status, ?string $type, ?string $errorCode, ?string $requestId): self
+    public static function refused(string $method, string $path, int $status, ?string $type, ?string $errorCode, ?string $requestId, ?string $paymentIntent = null): self
     {
         return new self(
             \sprintf('Stripe answered %d to %s %s (%s, %s).', $status, $method, $path, $type ?? 'no type', $errorCode ?? 'no code'),
@@ -31,6 +33,7 @@ final class StripeRequestFailed extends RuntimeException implements StripeExcept
             $type,
             $errorCode,
             $requestId,
+            $paymentIntent,
         );
     }
 

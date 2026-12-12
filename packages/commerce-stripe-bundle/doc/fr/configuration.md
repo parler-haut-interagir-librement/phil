@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd7aa3d4027552c11de1203a45f5c30a0594ae6a8a7184005299e21b07303e69 -->
+<!-- phil-dev source-sha256=9f7e656fda60b69785cf1e4630cc6b66eb5efbd9cac433b2722693e14a190cdc -->
 <!-- phil-dev source-sha256=0000 -->
 # Configuration
 
@@ -58,4 +58,5 @@ Un webhook est vérifié avec un à quatre secrets : un côté activé sans aucu
 | `Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeApi` | L'API REST de Stripe, sur le canal de journal `payment` |
 | `phil_commerce_stripe.http` | Le client phil/safe-http de l'API, réinitialisé entre deux requêtes d'un worker |
 | `Phil\CommerceStripeBundle\Infrastructure\Payment\StripePaymentGateway` | La passerelle, avec `online.enabled` |
+| `Phil\CommerceStripeBundle\Infrastructure\Payment\StripeSavedMethods` | Enregistre les cartes pour les prélèvements sans l'acheteur, avec `online.enabled` |
 | `Phil\CommerceStripeBundle\Infrastructure\Terminal\StripeTerminal` | L'adaptateur de terminal, avec `terminal.enabled` |

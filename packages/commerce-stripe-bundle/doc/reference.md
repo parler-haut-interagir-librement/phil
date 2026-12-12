@@ -5,7 +5,8 @@ Every public type of the package, with its role.
 | Type | Kind | Role |
 |---|---|---|
 | `Phil\CommerceStripeBundle\PhilCommerceStripeBundle` | `final class` | The bundle: its configuration `phil_commerce_stripe` and its services. |
-| `Infrastructure\Payment\StripePaymentGateway` | `final readonly class`, `CapturingGateway` | The gateway of phil/commerce-bundle: PaymentIntent or Checkout Session, capture later, refunds, notifications. |
+| `Infrastructure\Payment\StripePaymentGateway` | `final readonly class`, `CapturingGateway`, `OffSessionGateway`, `DeclaresCapabilities` | The gateway of phil/commerce-bundle: PaymentIntent or Checkout Session, capture later, charge without the buyer, refunds, notifications, its capabilities. |
+| `Infrastructure\Payment\StripeSavedMethods` | `final readonly class` | Saves a card for off-session charges: `customer()`, `setUp()`, `saved()`. |
 | `Infrastructure\Payment\CheckoutPages` | `final readonly class` | The pages of a hosted Checkout and the name it shows. |
 | `Infrastructure\Terminal\StripeTerminal` | `final readonly class`, `PaymentTerminal` | The adapter of phil/commerce-pos-bundle for server-driven Stripe Terminal readers. |
 | `Infrastructure\Stripe\StripeApi` | `final readonly class` | Stripe's REST API over phil/safe-http: `post()`, `get()`, `livemode()`, `apiVersion()`, `limits()`. |
@@ -28,4 +29,5 @@ Every public type of the package, with its role.
 | `Infrastructure\Stripe\StripeApi` | `monolog.logger` (channel `payment`) |
 | `phil_commerce_stripe.http` | `kernel.reset` |
 | `Infrastructure\Payment\StripePaymentGateway` | `phil_commerce.payment_gateway` |
+| `Infrastructure\Payment\StripeSavedMethods` | none |
 | `Infrastructure\Terminal\StripeTerminal` | `phil_commerce_pos.payment_terminal` |

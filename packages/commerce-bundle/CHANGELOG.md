@@ -6,6 +6,24 @@ All notable changes to `phil/commerce-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.7-alpha.
+
+### Added
+
+- Charging a saved payment method without the buyer (v2-038): `Payments::chargeOffSession(Order, SavedPaymentMethod,
+  DateTimeImmutable, ?Money)` creates a payment of the placed order, for what is left to pay or a part of it, and asks
+  the gateway of the saved method, through the new port `Application\Port\OffSessionGateway`, a `PaymentGateway` with
+  `chargeOffSession()`. Its state comes from the processor's notifications: a declined charge fails it and frees its
+  share. `SavedPaymentMethod` holds the method and the processor's references of the customer and of the payment
+  method; `PaymentRefused::offSessionNotSupported()` refuses a gateway without the port.
+- Declared capabilities: a gateway implementing the new port `Application\Port\DeclaresCapabilities` answers a
+  `GatewayCapabilities` of `GatewayCapability` cases (`Refund`, `PartialRefund`, `DelayedCapture`, `PartialCapture`,
+  `OffSessionCharge`), and `Payments` refuses what it does not declare before asking it, with
+  `PaymentRefused::notDeclared()`. A gateway that declares nothing is read by its ports, as before.
+  `Payments::capabilities(string $method)` gives what the gateway of a method does.
+
 ## 0.5.6-alpha - 2026-12-11
 
 ### Added

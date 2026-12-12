@@ -13,9 +13,13 @@ notification its gateway has verified says so, never when the buyer comes back t
 | `Domain\ValueObject\PaymentStart` | What the buyer goes on with: the processor's reference, a page or a client secret |
 | `Domain\ValueObject\OrderPayments` | An order's payments summed: captured, returned, net, payable, state |
 | `Domain\Payment\OrderPaymentState` | `Unpaid`, `PartiallyPaid`, `Paid`, `PartiallyRefunded`, `Refunded` |
-| `Application\Payments` | Starts payments, abandons those the buyer gave up, applies notifications, asks captures and refunds, sums an order |
+| `Application\Payments` | Starts payments, charges saved methods without the buyer, abandons those the buyer gave up, applies notifications, asks captures and refunds, sums an order |
 | `Application\Port\PaymentGateway` | Port: one processor, implemented by the application or a package per processor |
 | `Application\Port\CapturingGateway` | Port: a processor whose payments are authorized first and captured later, for part or all of them |
+| `Application\Port\OffSessionGateway` | Port: a processor that charges a payment method the buyer saved, without them |
+| `Application\Port\DeclaresCapabilities` | Port: what a gateway's processor, as configured, can do |
+| `Domain\ValueObject\SavedPaymentMethod` | A method saved with the processor: the method and the processor's references of the customer and of the payment method |
+| `Domain\ValueObject\GatewayCapabilities` | The `GatewayCapability` cases a gateway declares: `Refund`, `PartialRefund`, `DelayedCapture`, `PartialCapture`, `OffSessionCharge` |
 | `Infrastructure\Http\PaymentWebhookController` | Receives the processors' notifications |
 
 ## Paying an order
@@ -157,6 +161,48 @@ whole amount, captures the whole payment.
 $payments->capture($payment, Money::of(4_250, Currency::of('CAD'))); // 42.50 of the 50.00 authorized
 $entityManager->flush();
 ```
+
+## Charging a saved method without the buyer
+
+A crowdfunding campaign charges its balance once it ends; a payment plan charges each instalment on its date: the buyer
+saved a payment method with the processor, agreed to these charges, and is not there when they are made. The gateway of
+such a processor implements `OffSessionGateway`, a `PaymentGateway` with one more method.
+
+`Payments::chargeOffSession(Order $order, SavedPaymentMethod $saved, DateTimeImmutable $at, ?Money $amount = null)`
+creates a payment of the placed order, for what is left to pay or a part of it, and asks the gateway of the saved
+method to charge it. It refuses, with `PaymentRefused`, an order that is not placed, an amount outside what is left,
+a gateway that is not an `OffSessionGateway` and one that does not declare `OffSessionCharge`. The payment is
+processing, **its state coming from the processor's notifications** as for any other: a card the bank declines, or
+one that asks the buyer to authenticate, fails the payment and frees its share of the order.
+
+A `SavedPaymentMethod` holds the method and the processor's references of the customer and of the payment method —
+never a card number. The application keeps it with the buyer's consent: what is charged, when, and how to withdraw.
+
+```php
+$saved = SavedPaymentMethod::of('card', $buyer->stripeCustomer, $buyer->stripePaymentMethod);
+$payment = $payments->chargeOffSession($order, $saved, $clock->now());
+$entityManager->flush();
+```
+
+## What a gateway can do
+
+Processors do not all refund in part, capture later or charge without the buyer, and one processor may do so or not by
+its configuration. A gateway says what it does by implementing `DeclaresCapabilities`, whose `capabilities()` answers a
+`GatewayCapabilities` of `GatewayCapability` cases:
+
+| Capability | What `Payments` then allows |
+|---|---|
+| `Refund` | `refund()` |
+| `PartialRefund` | `refund()` for less than the payment, or several refunds of one payment |
+| `DelayedCapture` | `capture()` |
+| `PartialCapture` | `capture()` for less than what was authorized |
+| `OffSessionCharge` | `chargeOffSession()` |
+
+**What a gateway does not declare is refused before it is asked**, with `PaymentRefused::notDeclared()`. A gateway
+that declares nothing is read by its ports: a refund, whole or partial, for any; a capture later, whole or partial, for
+a `CapturingGateway`; a charge without the buyer for an `OffSessionGateway`. `Payments::capabilities(string $method)`
+gives an application what the gateway of a method does, to offer only that — a partial refund in the back office, a
+"pay later" choice at checkout.
 
 ## Offline payments
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28241b4460e6a78e896af4ce0efb6463cc4b1373295d290910720011dd7df750 -->
+<!-- phil-dev source-sha256=03c027139f5be32966fb017e6ff16041e5ee07485fd0f251a60006cd9e914a2e -->
 <!-- phil-dev source-sha256=0000 -->
 # Paiements en ligne
 
@@ -63,6 +63,46 @@ montant reçu, que la passerelle lit comme le montant capturé : le paiement est
 redevient à payer sur la commande. Stripe garde l'autorisation d'une carte environ sept jours, après quoi il l'annule,
 et `payment_intent.canceled` annule le paiement. Une page Checkout hébergée capture aussitôt : `manual_capture` avec
 `checkout` échoue à la construction du conteneur.
+
+## Prélever une carte enregistrée sans l'acheteur
+
+Le solde d'une campagne, un versement : l'acheteur a enregistré une carte une fois, et accepté d'être prélevé plus tard
+sans être là. `StripeSavedMethods`, enregistré avec la passerelle en ligne, l'enregistre en trois étapes :
+
+```php
+$customer = $savedMethods->customer($buyer->id);              // once per buyer: cus_…, to keep
+[$setupIntent, $clientSecret] = $savedMethods->setUp($customer, 'card', $consent->id);
+// The page confirms the SetupIntent with the Payment Element and $clientSecret, stating what will be charged.
+$saved = $savedMethods->saved($setupIntent);                  // a SavedPaymentMethod once it succeeded, null before
+```
+
+`customer()` donne à Stripe la référence propre à l'application pour l'acheteur dans la métadonnée `phil_customer`, et
+rien d'autre ; elle refuse un courriel ou tout ce qui n'est pas 1 à 64 lettres, chiffres, `_`, `.`, `:` ou `-`. Puis
+`Payments::chargeOffSession($order, $saved, $now)` la prélève :
+
+| Requête | Valeur |
+|---|---|
+| `POST /v1/payment_intents` | `customer`, `payment_method`, `off_session=true`, `confirm=true`, et `capture_method=manual` avec `online.manual_capture` |
+| `metadata` | `phil_payment`, `phil_order`, `phil_channel` et `phil_off_session=true` |
+| En-tête `Idempotency-Key` | `phil-payment-<id du paiement>` : prélevé de nouveau, le paiement est prélevé une fois |
+
+**Une carte que la banque refuse, ou qui demande à l'acheteur de s'authentifier**, reçoit de Stripe un 402 et le
+PaymentIntent qu'il a créé : le paiement est nommé par lui, et son `payment_intent.payment_failed` fait échouer le
+paiement, ce qui libère sa part de la commande. L'application demande alors à l'acheteur de revenir payer. Un refus
+sans PaymentIntent — un client inconnu — lève `StripeRequestFailed`, et aucun paiement n'est stocké.
+
+Un Checkout hébergé lit les notifications des sessions, pas des PaymentIntent : avec `checkout`, la passerelle ne
+déclare pas le prélèvement, et `Payments` le refuse.
+
+## Ce que déclare la passerelle
+
+`StripePaymentGateway` implémente `DeclaresCapabilities` selon sa configuration :
+
+| Configuration | Capacités |
+|---|---|
+| Toute | `Refund`, `PartialRefund` |
+| `online.manual_capture` | `DelayedCapture`, `PartialCapture` |
+| Sans `checkout` | `OffSessionCharge` |
 
 ## Une Checkout Session
 

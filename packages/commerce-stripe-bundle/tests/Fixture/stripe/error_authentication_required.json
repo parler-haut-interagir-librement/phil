@@ -1,0 +1,19 @@
+{
+  "error": {
+    "code": "authentication_required",
+    "decline_code": "authentication_required",
+    "doc_url": "https://stripe.com/docs/error-codes/authentication-required",
+    "message": "Your card was declined. This transaction requires authentication.",
+    "payment_intent": {
+      "id": "pi_3QTestOffSession0001",
+      "object": "payment_intent",
+      "amount": 1500,
+      "currency": "cad",
+      "status": "requires_payment_method",
+      "metadata": {
+        "phil_channel": "online"
+      }
+    },
+    "type": "card_error"
+  }
+}
