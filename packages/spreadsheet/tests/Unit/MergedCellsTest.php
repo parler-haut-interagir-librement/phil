@@ -47,6 +47,8 @@ final class MergedCellsTest extends TestCase
         yield 'last column past the sheet' => ['A1:XFE1', null];
         yield 'row past the sheet' => ['A1048577', null];
         yield 'last row past the sheet' => ['A1:A1048577', null];
+        yield 'first row past the sheet' => ['A1048577:A1', null];
+        yield 'first column past the sheet' => ['XFE1:A1', null];
         yield 'row zero' => ['A0', null];
         yield 'leading zero' => ['A01', null];
         yield 'open range' => ['A1:', null];

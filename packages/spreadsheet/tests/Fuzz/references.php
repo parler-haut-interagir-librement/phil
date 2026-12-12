@@ -22,9 +22,11 @@ require $autoload;
 /** @var PhpFuzzer\Config $config */
 $config->setTarget(static function (string $input): void {
     foreach ([CellRange::fromReference($input), new DefinedName('Champ', $input)->range()] as $range) {
-        if (null !== $range && CellRange::fromReference($range->reference()) !== $range) {
+        if ($range instanceof CellRange && CellRange::fromReference($range->reference())?->reference() !== $range->reference()) {
             throw new LogicException('A range written back reads as another range.');
         }
     }
 });
+// No exception is allowed: the fuzzer would otherwise take any `Exception`, the one thrown above included, for success.
+$config->setAllowedExceptions([]);
 $config->setMaxLen(256);

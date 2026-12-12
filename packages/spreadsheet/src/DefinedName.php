@@ -58,6 +58,6 @@ final readonly class DefinedName
 
         $range = CellRange::fromReference($match[3]);
 
-        return null === $range ? null : [$match[2] ?? str_replace("''", "'", (string) $match[1]), $range];
+        return $range instanceof CellRange ? [$match[2] ?? str_replace("''", "'", (string) $match[1]), $range] : null;
     }
 }

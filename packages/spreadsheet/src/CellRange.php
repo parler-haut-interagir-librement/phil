@@ -48,7 +48,7 @@ final readonly class CellRange
         $firstRow = (int) $match[2];
         $lastRow = (int) ($match[4] ?? $match[2]);
 
-        if ($lastRow > self::ROWS || max($firstColumn, $lastColumn) >= self::COLUMNS) {
+        if (max($firstRow, $lastRow) > self::ROWS || max($firstColumn, $lastColumn) >= self::COLUMNS) {
             return null;
         }
 

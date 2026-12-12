@@ -42,4 +42,7 @@ $config->setTarget(static function (string $input) use ($limits): void {
         $reader->close();
     }
 });
+// Only the ReadRefused caught above is allowed: the fuzzer would otherwise take any `Exception`, the LogicException
+// of a broken row included, for success.
+$config->setAllowedExceptions([]);
 $config->setMaxLen(8192);
