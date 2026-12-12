@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f920c123452e756944b194b6473aea76f07a9b2827d23934903ecb273ad7415f -->
+<!-- phil-dev source-sha256=5d6f61f4fe9a440a8ab12f506d17749c106cfd89a39e9d275214fe86e4177b66 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,29 @@
 Tous les changements notables de `phil/commerce-pos-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est 0.3.0-alpha : `RegisterSaleRepository` a quatre nouvelles méthodes, et la table
+`phil_commerce_pos_line_note` est nouvelle.
+
+### Ajouté
+
+- Une note libre sur une ligne du panier — « emballer en cadeau », « pour Marie » —, imprimée sous la ligne sur le
+  reçu : `LineNotes::write()` et `LineNotes::of()`, l'entité `LineNote` (table `phil_commerce_pos_line_note`, 64
+  caractères sur une ligne au plus), `RegisterSaleRepository::findLineNote()`, `addLineNote()`, `removeLineNote()` et
+  `lineNotesOf()`.
+- Le paiement par code QR : `QrPayments::present()` commence un paiement par un moyen en ligne du noyau,
+  `qr_payment_methods`, aucun par défaut, et donne sa page à montrer en code QR (`QrPayment`) ; `QrPayments::settle()`
+  le compte dans la session une fois capturé, une seule fois. Une passerelle qui ne donne pas de page voit son paiement
+  abandonné.
+- Les étiquettes de remise lues au lecteur : `discount_labels`, par code-barres, un montant ou une part en moins et un
+  motif ; `DiscountLabels::apply()` accorde la remise manuelle du noyau, sur l'article où l'étiquette est collée ou sur
+  tout le panier, et laisse tout autre code à la caisse. La même étiquette lue deux fois sur une ligne est refusée.
+- Le reçu thermique, 32 ou 48 colonnes (`ReceiptWidth`) : `ThermalReceipt::lines()` et `text()` impriment chaque
+  article avec ses options, ses remises et sa note, les taxes ajoutées ou comprises, le total, les paiements,
+  l'arrondi des espèces, la monnaie et « Vous économisez », chaque montant entier sur la première ligne de son article.
+  Ses mots et son séparateur décimal sont ceux de `receipt`.
 
 ## 0.2.0-alpha - 2026-12-11
 

@@ -11,6 +11,7 @@ use Phil\CommercePosBundle\Domain\Model\CashierPin;
 use Phil\CommercePosBundle\Domain\Model\CashSession;
 use Phil\CommercePosBundle\Domain\Model\HeldSale;
 use Phil\CommercePosBundle\Domain\Model\Layaway;
+use Phil\CommercePosBundle\Domain\Model\LineNote;
 use Phil\CommercePosBundle\Domain\Model\Register;
 use Phil\CommercePosBundle\Domain\Model\RegisterSale;
 use Phil\CommercePosBundle\Domain\Model\SalePreset;
@@ -234,6 +235,30 @@ abstract class RepositoryTestCase extends TestCase
         self::assertSame([[self::PAY_1, 'on_hold'], [self::PAY_2, 'pending']], array_map(static fn (TerminalPayment $presented): array => [$presented->payment, $presented->unknownStatus()], $toReview));
         self::assertSame('2026-11-03 15:00:00', $toReview[0]->unknownStatusAt()?->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'));
         self::assertCount(1, $repository->terminalPaymentsToReview($other->id));
+    }
+
+    public function testLineNotesAreKeptByOrderAndLine(): void
+    {
+        $repository = $this->server->repository();
+        $game = 'product.0123456789abcdef:'.str_repeat('G', 128);
+        $repository->addLineNote(LineNote::of('A-1', $game, 'Emballer en cadeau, été'));
+        $repository->addLineNote(LineNote::of('A-1', 'product:TEA', 'Sans sucre'));
+        $repository->addLineNote(LineNote::of('A-2', 'product:TEA', 'Autre'));
+
+        $this->server->reload();
+
+        $notes = $repository->lineNotesOf('A-1');
+        self::assertSame([[$game, 'Emballer en cadeau, été'], ['product:TEA', 'Sans sucre']], array_map(static fn (LineNote $note): array => [$note->line, $note->note()], $notes));
+
+        $repository->findLineNote('A-1', $game)?->rewrite('Pour Marie');
+        $tea = $repository->findLineNote('A-1', 'product:TEA');
+        self::assertInstanceOf(LineNote::class, $tea);
+        $repository->removeLineNote($tea);
+        $this->server->reload();
+
+        self::assertSame(['Pour Marie'], array_map(static fn (LineNote $note): string => $note->note(), $repository->lineNotesOf('A-1')));
+        self::assertNull($repository->findLineNote('A-1', 'product:TEA'));
+        self::assertCount(1, $repository->lineNotesOf('A-2'));
     }
 
     private function cad(): Currency

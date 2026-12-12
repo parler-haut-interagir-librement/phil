@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\CommercePosBundle\Domain\Model\HeldSale;
 use Phil\CommercePosBundle\Domain\Model\ImportedSale;
 use Phil\CommercePosBundle\Domain\Model\Layaway;
+use Phil\CommercePosBundle\Domain\Model\LineNote;
 use Phil\CommercePosBundle\Domain\Model\RegisterSale;
 use Phil\CommercePosBundle\Domain\Model\SessionPayment;
 use Phil\CommercePosBundle\Domain\Model\TerminalPayment;
@@ -62,4 +63,15 @@ interface RegisterSaleRepository
      * @return list<TerminalPayment> the session's terminal payments set aside for review, oldest presented first
      */
     public function terminalPaymentsToReview(string $session): array;
+
+    public function findLineNote(string $orderNumber, string $line): ?LineNote;
+
+    public function addLineNote(LineNote $note): void;
+
+    public function removeLineNote(LineNote $note): void;
+
+    /**
+     * @return list<LineNote>
+     */
+    public function lineNotesOf(string $orderNumber): array;
 }

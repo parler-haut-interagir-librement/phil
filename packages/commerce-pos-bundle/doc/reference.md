@@ -17,11 +17,14 @@ Every public type of the module.
 | `Domain\Model\SessionPayment` | `final class`, Doctrine entity | A payment taken in a session |
 | `Domain\Model\HeldSale` | `final class`, Doctrine entity | A parked cart |
 | `Domain\Model\Layaway` | `final class`, Doctrine entity | Goods put aside on a deposit |
+| `Domain\Model\LineNote` | `final class`, Doctrine entity | A free note on a line of a cart |
 | `Domain\Exception\OfflineSaleForbidden` | `final class`, `DomainError` | An offline sale the gate refused |
 | `Domain\Model\ImportedSale` | `final class`, Doctrine entity | An offline sale imported, and its discrepancy |
 | `Domain\Session\SessionState`, `CashMovementKind`, `Domain\Layaway\LayawayState` | enums | States and kinds |
 | `Domain\ValueObject\CashRounding` | `final readonly class` | Rounding cash to an increment |
 | `Domain\ValueObject\DrawerCount` | `final readonly class` | A drawer counted note by note |
+| `Domain\ValueObject\DiscountLabel` | `final readonly class` | A discount label: its barcode, the discount and the reason |
+| `Domain\Receipt\ReceiptWidth` | enum | `Narrow`, 32 columns, or `Wide`, 48 |
 | `Domain\Exception\PosRefused` | `final class`, `DomainError` | An operation the register refused |
 | `Domain\Exception\UnknownTerminalStatus` | `final class`, `DomainError` | A verified terminal notification with a status its adapter does not know |
 | `Domain\Exception\CashierPinRefused` | `final class`, `DomainError` | A PIN refused: switch off, wrong PIN, too many attempts (`retryAfter`) |
@@ -46,6 +49,10 @@ Every public type of the module.
 | `Application\TerminalCharge` | `final readonly class` | What a terminal is asked to charge |
 | `Application\SalePresets` | `final readonly class` | Creating, listing and applying presets |
 | `Application\CustomerDisplay`, `DisplayedCart` | `final readonly class` | What the customer display shows |
+| `Application\LineNotes` | `final readonly class` | Writing and reading the notes on a cart's lines |
+| `Application\QrPayments`, `QrPayment` | `final readonly class` | Payment by QR code: presenting, settling in the session |
+| `Application\DiscountLabels` | `final readonly class` | Reading and applying discount labels |
+| `Application\ThermalReceipt`, `ReceiptWording` | `final readonly class` | The thermal receipt and its words |
 | `Application\TillDraws`, `PendingDraw` | `final readonly class` | Draws entered at the counter |
 | `Application\CashDifferences`, `CashDifferenceReport` | `final readonly class` | The cash-difference report |
 | `Application\CashierSwitch` | `final readonly class` | The cashier switch by PIN |

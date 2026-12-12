@@ -11,18 +11,24 @@ use Phil\CommercePosBundle\Application\CashierSwitch;
 use Phil\CommercePosBundle\Application\CashSessions;
 use Phil\CommercePosBundle\Application\Contract\PaymentTerminal;
 use Phil\CommercePosBundle\Application\Contract\TillDrawForm;
+use Phil\CommercePosBundle\Application\DiscountLabels;
 use Phil\CommercePosBundle\Application\Layaways;
+use Phil\CommercePosBundle\Application\LineNotes;
 use Phil\CommercePosBundle\Application\OfflineSales;
+use Phil\CommercePosBundle\Application\QrPayments;
+use Phil\CommercePosBundle\Application\ReceiptWording;
 use Phil\CommercePosBundle\Application\RegisterCheckout;
 use Phil\CommercePosBundle\Application\RegisterGateway;
 use Phil\CommercePosBundle\Application\RegisterPayments;
 use Phil\CommercePosBundle\Application\Registers;
 use Phil\CommercePosBundle\Application\TerminalAdapters;
 use Phil\CommercePosBundle\Application\TerminalGateway;
+use Phil\CommercePosBundle\Application\ThermalReceipt;
 use Phil\CommercePosBundle\Application\TillDraws;
 use Phil\CommercePosBundle\Domain\Repository\CashSessionRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterSaleRepository;
+use Phil\CommercePosBundle\Domain\ValueObject\DiscountLabel;
 use Phil\CommercePosBundle\Infrastructure\Doctrine\DoctrinePosRepository;
 use Phil\CommercePosBundle\Infrastructure\Http\OfflineSaleController;
 use Phil\CommercePosBundle\Infrastructure\Terminal\FakePaymentTerminal;
@@ -34,6 +40,7 @@ use ReflectionClass;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
@@ -79,6 +86,45 @@ final class PhilCommercePosBundleTest extends TestCase
         self::assertSame([[str_repeat('a', 32)]], $this->load(['recorded_methods' => [str_repeat('a', 32)]])->getDefinition(RegisterGateway::class)->getArguments());
     }
 
+    public function testQrCodesDiscountLabelsAndTheReceiptAreOffOrInEnglishByDefault(): void
+    {
+        $container = $this->load([]);
+
+        self::assertSame([], $container->getDefinition(QrPayments::class)->getArgument('$methods'));
+        self::assertSame([], $container->getDefinition(DiscountLabels::class)->getArgument('$labels'));
+        self::assertSame(['Order', 'Subtotal', 'Total', 'Incl.', 'Rounding', 'Tendered', 'Change', 'You save', '.', []], $this->wording($container));
+
+        foreach ([QrPayments::class, DiscountLabels::class, ThermalReceipt::class, LineNotes::class] as $service) {
+            self::assertTrue($container->getDefinition($service)->isPublic(), $service);
+            self::assertTrue($container->getDefinition($service)->isAutowired(), $service);
+        }
+    }
+
+    public function testQrCodesDiscountLabelsAndTheReceiptAsConfigured(): void
+    {
+        $container = $this->load([
+            'qr_payment_methods' => ['stripe_checkout'],
+            'discount_labels' => ['DMG-20' => ['share' => 2_000, 'reason' => 'Boîte abîmée'], 'LAST-5' => ['amount' => 500, 'reason' => 'Dernier exemplaire']],
+            'receipt' => ['order' => 'Commande', 'subtotal' => 'Sous-total', 'total' => 'Total', 'included' => 'Incl.', 'rounding' => 'Arrondi', 'tendered' => 'Reçu', 'change' => 'Monnaie', 'you_save' => 'Vous économisez', 'decimal_separator' => ',', 'methods' => ['cash' => 'Espèces']],
+        ]);
+
+        self::assertSame(['stripe_checkout'], $container->getDefinition(QrPayments::class)->getArgument('$methods'));
+        $least = $this->load(['discount_labels' => ['A' => ['amount' => 1, 'reason' => 'x'], 'B' => ['share' => 1, 'reason' => 'x'], 'C' => ['share' => 10_000, 'reason' => 'x']], 'receipt' => ['decimal_separator' => '.']]);
+        self::assertCount(3, (array) $least->getDefinition(DiscountLabels::class)->getArgument('$labels'));
+        self::assertSame('.', $this->wording($least)[8]);
+        $labels = $container->getDefinition(DiscountLabels::class)->getArgument('$labels');
+        self::assertIsArray($labels);
+        $declared = [];
+
+        foreach ($labels as $label) {
+            self::assertInstanceOf(Definition::class, $label);
+            $declared[] = [$label->getFactory(), $label->getArguments()];
+        }
+
+        self::assertSame([[[DiscountLabel::class, 'share'], ['DMG-20', 2_000, 'Boîte abîmée']], [[DiscountLabel::class, 'amount'], ['LAST-5', 500, 'Dernier exemplaire']]], $declared);
+        self::assertSame(['Commande', 'Sous-total', 'Total', 'Incl.', 'Arrondi', 'Reçu', 'Monnaie', 'Vous économisez', ',', ['cash' => 'Espèces']], $this->wording($container));
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>}>
      */
@@ -105,6 +151,19 @@ final class PhilCommercePosBundleTest extends TestCase
         yield 'a terminal method and a newline' => [['terminals' => ['method' => "card\n"]]];
         yield 'a numeric terminal method' => [['terminals' => ['method' => 7]]];
         yield 'the cashier switch without its limiter' => [['cashier_pin' => ['enabled' => true]]];
+        yield 'cash shown as a QR code' => [['qr_payment_methods' => ['cash']]];
+        yield 'an uppercase QR method' => [['qr_payment_methods' => ['Online']]];
+        yield 'a numeric QR method' => [['qr_payment_methods' => [7]]];
+        yield 'a QR method before a dash' => [['qr_payment_methods' => ['online-']]];
+        yield 'a QR method and a newline' => [['qr_payment_methods' => ["online\n"]]];
+        yield 'a label with an amount and a share' => [['discount_labels' => ['A' => ['amount' => 5, 'share' => 5, 'reason' => 'Abîmé']]]];
+        yield 'a label with neither' => [['discount_labels' => ['A' => ['reason' => 'Abîmé']]]];
+        yield 'a label without a reason' => [['discount_labels' => ['A' => ['amount' => 5]]]];
+        yield 'a label taking nothing off' => [['discount_labels' => ['A' => ['amount' => 0, 'reason' => 'Abîmé']]]];
+        yield 'a label taking more than all' => [['discount_labels' => ['A' => ['share' => 10_001, 'reason' => 'Abîmé']]]];
+        yield 'a label taking no share' => [['discount_labels' => ['A' => ['share' => 0, 'reason' => 'Abîmé']]]];
+        yield 'a receipt word left empty' => [['receipt' => ['total' => '']]];
+        yield 'a decimal separator of its own' => [['receipt' => ['decimal_separator' => ' ']]];
     }
 
     /**
@@ -308,5 +367,17 @@ final class PhilCommercePosBundleTest extends TestCase
                 return $this->alias;
             }
         };
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    private function wording(ContainerBuilder $container): array
+    {
+        $wording = $container->getDefinition(ThermalReceipt::class)->getArgument('$wording');
+        self::assertInstanceOf(Definition::class, $wording);
+        self::assertSame(ReceiptWording::class, $wording->getClass());
+
+        return array_values($wording->getArguments());
     }
 }

@@ -45,7 +45,7 @@ PhilCommercePosBundle is a module of the core of commerce: register PhilCommerce
 ```
 
 Every service reads the module's storage and the core's orders and payments: with DoctrineBundle, the module
-registers them with its Doctrine adapter — generate a migration for its twelve tables —; without it, nothing is
+registers them with its Doctrine adapter — generate a migration for its thirteen tables —; without it, nothing is
 registered, and the application declares the services with its own adapters.
 
 ## Configuring
@@ -68,6 +68,21 @@ phil_commerce_pos:
     cashier_pin:
         enabled: false                  # the cashier switch by PIN, off by default
         limiter: limiter.cashier_pin    # the rate limiter factory that bounds the attempts, required when enabled
+    qr_payment_methods: [stripe_checkout] # the core's online methods shown as a QR code; none by default
+    discount_labels:                    # the labels the scanner reads, by barcode; none by default
+        DMG-20: { share: 2000, reason: 'Damaged box' }        # 20 %, in basis points
+        LAST-5: { amount: 500, reason: 'Last copy' }          # 5.00, in minor units
+    receipt:                            # the words of the thermal receipt
+        order: 'Order'
+        subtotal: 'Subtotal'
+        total: 'Total'
+        included: 'Incl.'               # before a tax the prices include
+        rounding: 'Rounding'            # the cash rounded to the register's increment
+        tendered: 'Tendered'
+        change: 'Change'
+        you_save: 'You save'
+        decimal_separator: '.'          # "." or ","
+        methods: { cash: 'Cash' }       # how each payment method reads; a method not named reads as is
 ```
 
 The cashier switch needs a rate limiter the application declares, with `symfony/rate-limiter`:

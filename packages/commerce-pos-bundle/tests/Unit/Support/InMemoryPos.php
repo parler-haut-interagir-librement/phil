@@ -13,6 +13,7 @@ use Phil\CommercePosBundle\Domain\Model\CashSession;
 use Phil\CommercePosBundle\Domain\Model\HeldSale;
 use Phil\CommercePosBundle\Domain\Model\ImportedSale;
 use Phil\CommercePosBundle\Domain\Model\Layaway;
+use Phil\CommercePosBundle\Domain\Model\LineNote;
 use Phil\CommercePosBundle\Domain\Model\Register;
 use Phil\CommercePosBundle\Domain\Model\RegisterSale;
 use Phil\CommercePosBundle\Domain\Model\SalePreset;
@@ -57,6 +58,9 @@ final class InMemoryPos implements RegisterRepository, CashSessionRepository, Re
 
     /** @var array<string, TerminalPayment> */
     public array $terminalPayments = [];
+
+    /** @var array<string, LineNote> by order number and line */
+    public array $lineNotes = [];
 
     /** @var array<string, SalePreset> */
     public array $presets = [];
@@ -294,5 +298,32 @@ final class InMemoryPos implements RegisterRepository, CashSessionRepository, Re
         usort($flagged, static fn (TerminalPayment $a, TerminalPayment $b): int => [$a->presentedAt, $a->payment] <=> [$b->presentedAt, $b->payment]);
 
         return $flagged;
+    }
+
+    #[Override]
+    public function findLineNote(string $orderNumber, string $line): ?LineNote
+    {
+        return $this->lineNotes[$orderNumber."\0".$line] ?? null;
+    }
+
+    #[Override]
+    public function addLineNote(LineNote $note): void
+    {
+        $this->lineNotes[$note->orderNumber."\0".$note->line] = $note;
+    }
+
+    #[Override]
+    public function removeLineNote(LineNote $note): void
+    {
+        unset($this->lineNotes[$note->orderNumber."\0".$note->line]);
+    }
+
+    #[Override]
+    public function lineNotesOf(string $orderNumber): array
+    {
+        $notes = array_values(array_filter($this->lineNotes, static fn (LineNote $note): bool => $note->orderNumber === $orderNumber));
+        usort($notes, static fn (LineNote $a, LineNote $b): int => $a->line <=> $b->line);
+
+        return $notes;
     }
 }

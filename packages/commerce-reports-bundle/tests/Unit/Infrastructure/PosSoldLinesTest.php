@@ -20,6 +20,7 @@ use Phil\CommercePosBundle\Domain\Model\CashSession;
 use Phil\CommercePosBundle\Domain\Model\HeldSale;
 use Phil\CommercePosBundle\Domain\Model\ImportedSale;
 use Phil\CommercePosBundle\Domain\Model\Layaway;
+use Phil\CommercePosBundle\Domain\Model\LineNote;
 use Phil\CommercePosBundle\Domain\Model\Register;
 use Phil\CommercePosBundle\Domain\Model\RegisterSale;
 use Phil\CommercePosBundle\Domain\Model\SalePreset;
@@ -346,6 +347,30 @@ final class PosSoldLinesTest extends TestCase
 
             #[Override]
             public function terminalPaymentsToReview(string $session): array
+            {
+                throw new LogicException('Not read.');
+            }
+
+            #[Override]
+            public function findLineNote(string $orderNumber, string $line): ?LineNote
+            {
+                throw new LogicException('Not read.');
+            }
+
+            #[Override]
+            public function addLineNote(LineNote $note): void
+            {
+                throw new LogicException('Not written.');
+            }
+
+            #[Override]
+            public function removeLineNote(LineNote $note): void
+            {
+                throw new LogicException('Not written.');
+            }
+
+            #[Override]
+            public function lineNotesOf(string $orderNumber): array
             {
                 throw new LogicException('Not read.');
             }

@@ -18,10 +18,14 @@ use Phil\CommercePosBundle\Application\CashDifferences;
 use Phil\CommercePosBundle\Application\CashierSwitch;
 use Phil\CommercePosBundle\Application\CashSessions;
 use Phil\CommercePosBundle\Application\CustomerDisplay;
+use Phil\CommercePosBundle\Application\DiscountLabels;
+use Phil\CommercePosBundle\Application\LineNotes;
+use Phil\CommercePosBundle\Application\QrPayments;
 use Phil\CommercePosBundle\Application\RegisterCheckout;
 use Phil\CommercePosBundle\Application\Registers;
 use Phil\CommercePosBundle\Application\SalePresets;
 use Phil\CommercePosBundle\Application\TerminalPayments;
+use Phil\CommercePosBundle\Application\ThermalReceipt;
 use Phil\CommercePosBundle\Application\TillDraws;
 use Phil\CommercePosBundle\Domain\Exception\CashierPinRefused;
 use Phil\CommercePosBundle\Domain\Register\RegisterRole;
@@ -113,6 +117,20 @@ final class BundleWiringTest extends TestCase
         $this->expectException(CashierPinRefused::class);
 
         $this->service($container, CashierSwitch::class)->switchTo('front', 'ada', '2580', new DateTimeImmutable());
+    }
+
+    public function testTheDiscountLabelsDeclaredAreReadByTheScanner(): void
+    {
+        $container = $this->boot(['discount_labels' => ['DMG-20' => ['share' => 2_000, 'reason' => 'Boîte abîmée'], 'LAST-5' => ['amount' => 500, 'reason' => 'Dernier exemplaire']]]);
+        $labels = $this->service($container, DiscountLabels::class);
+
+        self::assertSame([2_000, null, 'Boîte abîmée'], [$labels->read('DMG-20')?->basisPoints, $labels->read('DMG-20')?->amount, $labels->read('DMG-20')?->reason]);
+        self::assertSame(500, $labels->read('LAST-5')?->amount);
+        self::assertNull($labels->read('0123456789012'));
+
+        foreach ([QrPayments::class, ThermalReceipt::class, LineNotes::class] as $service) {
+            self::assertTrue($container->has($service), $service);
+        }
     }
 
     public function testTheCashierSwitchIsOnWithItsRateLimiter(): void

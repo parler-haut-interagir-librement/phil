@@ -12,8 +12,12 @@ use Phil\CommercePosBundle\Application\CashSessions;
 use Phil\CommercePosBundle\Application\Contract\PaymentTerminal;
 use Phil\CommercePosBundle\Application\Contract\TillDrawForm;
 use Phil\CommercePosBundle\Application\CustomerDisplay;
+use Phil\CommercePosBundle\Application\DiscountLabels;
 use Phil\CommercePosBundle\Application\Layaways;
+use Phil\CommercePosBundle\Application\LineNotes;
 use Phil\CommercePosBundle\Application\OfflineSales;
+use Phil\CommercePosBundle\Application\QrPayments;
+use Phil\CommercePosBundle\Application\ReceiptWording;
 use Phil\CommercePosBundle\Application\RegisterCheckout;
 use Phil\CommercePosBundle\Application\RegisterGateway;
 use Phil\CommercePosBundle\Application\RegisterPayments;
@@ -22,7 +26,9 @@ use Phil\CommercePosBundle\Application\SalePresets;
 use Phil\CommercePosBundle\Application\TerminalAdapters;
 use Phil\CommercePosBundle\Application\TerminalGateway;
 use Phil\CommercePosBundle\Application\TerminalPayments;
+use Phil\CommercePosBundle\Application\ThermalReceipt;
 use Phil\CommercePosBundle\Application\TillDraws;
+use Phil\CommercePosBundle\Domain\ValueObject\DiscountLabel;
 use Phil\CommercePosBundle\Infrastructure\Doctrine\DoctrinePosRepository;
 use Phil\CommercePosBundle\Infrastructure\Http\OfflineSaleController;
 use Phil\CommercePosBundle\Infrastructure\Http\TerminalNotificationController;
@@ -32,17 +38,20 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Loader\Configurator\InlineServiceConfigurator;
 use Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 
 /**
  * The register, a module of the core of commerce: tills and their sessions — float, cash in and out, the count and
  * the end-of-day report —, cash rounded to the coins in use, recorded methods, connected terminals driven by the
- * server, held sales, tips, layaways, sale presets, the customer display, draws entered at the counter, the cashier
- * switch by PIN, and the sales the main register rang up offline, imported once it is back online.
+ * server, payment by QR code, held sales, tips, line notes, discount labels, layaways, sale presets, the customer
+ * display, the thermal receipt, draws entered at the counter, the cashier switch by PIN, and the sales the main
+ * register rang up offline, imported once it is back online.
  *
  * The module plugs into `phil/commerce-bundle`, and refuses to load without it. Every service reads its storage and
  * the core's, both Doctrine's: they are registered with DoctrineBundle only.
@@ -74,6 +83,52 @@ final class PhilCommercePosBundle extends AbstractBundle
                         ->end()
                     ->end()
                     ->defaultValue(['debit', 'credit'])
+                ->end()
+                ->arrayNode('qr_payment_methods')
+                    ->info('The online methods of the core the register may show as a QR code, for the customer to pay on their phone; none by default.')
+                    ->scalarPrototype()
+                        ->validate()
+                            ->ifTrue(static fn (mixed $method): bool => !\is_string($method) || 1 !== preg_match('/^[a-z][a-z0-9_]{0,31}$/D', $method) || 'cash' === $method)
+                            ->thenInvalid('A QR payment method is a payment method of up to 32 lowercase letters, digits or "_", and not "cash": %s.')
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('discount_labels')
+                    ->info('The discount labels the scanner reads, by their barcode: an amount off in minor units, or a share in basis points, and a reason.')
+                    // A barcode is read as printed: "DMG-20" stays "DMG-20".
+                    ->normalizeKeys(false)
+                    ->useAttributeAsKey('code')
+                    ->arrayPrototype()
+                        ->children()
+                            ->integerNode('amount')->defaultNull()->min(1)->end()
+                            ->integerNode('share')->defaultNull()->min(1)->max(10_000)->end()
+                            ->scalarNode('reason')->isRequired()->cannotBeEmpty()->end()
+                        ->end()
+                        ->validate()
+                            ->ifTrue(static fn (array $label): bool => (null === $label['amount']) === (null === $label['share']))
+                            ->thenInvalid('A discount label takes either an amount or a share off: %s.')
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('receipt')
+                    ->info('The words of the thermal receipt, and how its amounts read.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('order')->defaultValue('Order')->cannotBeEmpty()->end()
+                        ->scalarNode('subtotal')->defaultValue('Subtotal')->cannotBeEmpty()->end()
+                        ->scalarNode('total')->defaultValue('Total')->cannotBeEmpty()->end()
+                        ->scalarNode('included')->defaultValue('Incl.')->cannotBeEmpty()->end()
+                        ->scalarNode('rounding')->defaultValue('Rounding')->cannotBeEmpty()->end()
+                        ->scalarNode('tendered')->defaultValue('Tendered')->cannotBeEmpty()->end()
+                        ->scalarNode('change')->defaultValue('Change')->cannotBeEmpty()->end()
+                        ->scalarNode('you_save')->defaultValue('You save')->cannotBeEmpty()->end()
+                        ->enumNode('decimal_separator')->values(['.', ','])->defaultValue('.')->end()
+                        ->arrayNode('methods')
+                            ->info('How each payment method reads, by method: "cash" => "Espèces".')
+                            ->useAttributeAsKey('method')
+                            ->scalarPrototype()->cannotBeEmpty()->end()
+                        ->end()
+                    ->end()
                 ->end()
                 ->scalarNode('tip_label')
                     ->info('How a tip reads on the receipt.')
@@ -197,9 +252,24 @@ final class PhilCommercePosBundle extends AbstractBundle
         $services->set(CashSessions::class)->autowire()->public()->arg('$blindCount', $closing['blind'])->arg('$approvalThreshold', $closing['approval_threshold']);
         $services->set(TerminalAdapters::class)->args([tagged_iterator(self::PAYMENT_TERMINAL_TAG)]);
         $services->set(TerminalGateway::class)->autowire()->arg('$method', $terminals['method'])->tag('phil_commerce.payment_gateway');
+        /** @var array<string, array{amount: int|null, share: int|null, reason: string}> $labels */
+        $labels = $config['discount_labels'];
+        /** @var array{order: string, subtotal: string, total: string, included: string, rounding: string, tendered: string, change: string, you_save: string, decimal_separator: string, methods: array<string, string>} $receipt */
+        $receipt = $config['receipt'];
+        $services->set(QrPayments::class)->autowire()->public()->arg('$methods', $config['qr_payment_methods']);
+        $services->set(DiscountLabels::class)->autowire()->public()->arg('$labels', array_map(
+            static fn (string $code, array $label): InlineServiceConfigurator => null === $label['amount']
+                ? inline_service(DiscountLabel::class)->factory([DiscountLabel::class, 'share'])->args([$code, $label['share'], $label['reason']])
+                : inline_service(DiscountLabel::class)->factory([DiscountLabel::class, 'amount'])->args([$code, $label['amount'], $label['reason']]),
+            array_keys($labels),
+            $labels,
+        ));
+        $services->set(ThermalReceipt::class)->autowire()->public()->arg('$wording', inline_service(ReceiptWording::class)->args([
+            $receipt['order'], $receipt['subtotal'], $receipt['total'], $receipt['included'], $receipt['rounding'], $receipt['tendered'], $receipt['change'], $receipt['you_save'], $receipt['decimal_separator'], $receipt['methods'],
+        ]));
         $services->set(TillDraws::class)->autowire()->public()->arg('$forms', tagged_iterator(self::TILL_DRAW_FORM_TAG));
 
-        foreach ([Registers::class, RegisterPayments::class, OfflineSales::class, TerminalPayments::class, SalePresets::class, CustomerDisplay::class] as $service) {
+        foreach ([Registers::class, RegisterPayments::class, OfflineSales::class, TerminalPayments::class, SalePresets::class, CustomerDisplay::class, LineNotes::class] as $service) {
             $services->set($service)->autowire()->public();
         }
 

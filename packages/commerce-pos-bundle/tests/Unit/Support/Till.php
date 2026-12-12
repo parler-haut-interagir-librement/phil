@@ -16,7 +16,9 @@ use Phil\CommercePosBundle\Application\CashSessions;
 use Phil\CommercePosBundle\Application\Contract\OfflineSaleGate;
 use Phil\CommercePosBundle\Application\CustomerDisplay;
 use Phil\CommercePosBundle\Application\Layaways;
+use Phil\CommercePosBundle\Application\LineNotes;
 use Phil\CommercePosBundle\Application\OfflineSales;
+use Phil\CommercePosBundle\Application\QrPayments;
 use Phil\CommercePosBundle\Application\RegisterCheckout;
 use Phil\CommercePosBundle\Application\RegisterGateway;
 use Phil\CommercePosBundle\Application\RegisterPayments;
@@ -30,8 +32,8 @@ use Phil\CommercePosBundle\Infrastructure\Terminal\FakePaymentTerminal;
 use Phil\Money\Currency;
 
 /**
- * The register's services over in-memory storage, a shelf of two products and no tax, a fake terminal, and the main
- * register `front`: what each test starts from.
+ * The register's services over in-memory storage, a shelf of two products and no tax, a fake terminal, an online
+ * gateway for QR codes, and the main register `front`: what each test starts from.
  */
 final readonly class Till
 {
@@ -71,6 +73,10 @@ final readonly class Till
 
     public CustomerDisplay $display;
 
+    public LineNotes $lineNotes;
+
+    public QrPayments $qrPayments;
+
     /**
      * @param list<OrderProcessor> $processors
      */
@@ -85,7 +91,7 @@ final readonly class Till
         $this->terminal = new FakePaymentTerminal('a secret of sixteen bytes or more');
         $this->adapters = new TerminalAdapters([$this->terminal]);
         $this->terminalGateway = new TerminalGateway($this->adapters, $this->pos, $this->pos);
-        $this->payments = new Payments([$this->gateway, $this->terminalGateway], $this->paymentStore, $this->orders);
+        $this->payments = new Payments([$this->gateway, $this->terminalGateway, new PhoneGateway()], $this->paymentStore, $this->orders);
         $this->registers = new Registers($this->pos);
         $this->terminalPayments = new TerminalPayments($this->payments, $this->terminalGateway, $this->adapters, $this->registers, $this->pos, $this->pos);
         $this->presets = new SalePresets($this->pos, $this->registers, $this->modifier);
@@ -95,6 +101,8 @@ final readonly class Till
         $this->registerPayments = new RegisterPayments($this->payments, $this->gateway, $this->pos, $this->pos, $this->pos);
         $this->layaways = new Layaways($this->payments, $this->pos, 250_000);
         $this->offline = new OfflineSales($this->modifier, $this->orders, $this->registers, $this->sessions, $this->checkout, $this->registerPayments, $this->pos, $this->gateway, $gate);
+        $this->lineNotes = new LineNotes($this->pos);
+        $this->qrPayments = new QrPayments($this->payments, $this->pos, ['online', 'widget']);
         $this->registers->create('front', 'Front counter', Currency::of('CAD'), 5, 'store-1', role: RegisterRole::Main);
     }
 

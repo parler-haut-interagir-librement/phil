@@ -6,6 +6,27 @@ All notable changes to `phil/commerce-pos-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha: `RegisterSaleRepository` has four new methods, and the table
+`phil_commerce_pos_line_note` is new.
+
+### Added
+
+- A free note on a line of the cart — "gift wrap", "for Marie" —, printed under the line on the receipt:
+  `LineNotes::write()` and `LineNotes::of()`, the entity `LineNote` (table `phil_commerce_pos_line_note`, 64 characters
+  on one line at most), `RegisterSaleRepository::findLineNote()`, `addLineNote()`, `removeLineNote()` and
+  `lineNotesOf()`.
+- Payment by QR code: `QrPayments::present()` starts a payment by an online method of the core,
+  `qr_payment_methods`, none by default, and gives its page to show as a QR code (`QrPayment`); `QrPayments::settle()`
+  counts it in the session once captured, once only. A gateway that gives no page sees its payment given up.
+- Discount labels read by the scanner: `discount_labels`, by barcode, an amount or a share off and a reason;
+  `DiscountLabels::apply()` grants the core's manual discount, on the item the label is stuck on or on the whole cart,
+  and leaves any other code to the till. The same label read twice on one line is refused.
+- The thermal receipt, 32 or 48 columns (`ReceiptWidth`): `ThermalReceipt::lines()` and `text()` print each item with
+  its options, discounts and note, the taxes added or included, the total, the payments, the cash rounding, the change
+  and "You save", every amount whole on its item's first line. Its words and decimal separator are `receipt`'s.
+
 ## 0.2.0-alpha - 2026-12-11
 
 `RegisterSaleRepository` has a new method, and four tables new columns.

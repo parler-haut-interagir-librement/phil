@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=908a6d2e33f1349fe491d8fa18e37e4a0deca9fe467043a78db819aa03c7bd67 -->
+<!-- phil-dev source-sha256=c4a59ca0e23a34aecf75a2911d6f403c65642e735891453c70196376dd54db78 -->
 # Installation
 
 ## Prérequis
@@ -49,7 +49,7 @@ PhilCommercePosBundle is a module of the core of commerce: register PhilCommerce
 ```
 
 Chaque service lit le stockage du module ainsi que les commandes et les paiements du noyau : avec DoctrineBundle, le
-module les enregistre avec son adaptateur Doctrine — générez une migration pour ses douze tables — ; sans lui, rien
+module les enregistre avec son adaptateur Doctrine — générez une migration pour ses treize tables — ; sans lui, rien
 n'est enregistré, et l'application déclare les services avec ses propres adaptateurs.
 
 ## Configurer
@@ -72,6 +72,21 @@ phil_commerce_pos:
     cashier_pin:
         enabled: false                  # the cashier switch by PIN, off by default
         limiter: limiter.cashier_pin    # the rate limiter factory that bounds the attempts, required when enabled
+    qr_payment_methods: [stripe_checkout] # the core's online methods shown as a QR code; none by default
+    discount_labels:                    # the labels the scanner reads, by barcode; none by default
+        DMG-20: { share: 2000, reason: 'Damaged box' }        # 20 %, in basis points
+        LAST-5: { amount: 500, reason: 'Last copy' }          # 5.00, in minor units
+    receipt:                            # the words of the thermal receipt
+        order: 'Order'
+        subtotal: 'Subtotal'
+        total: 'Total'
+        included: 'Incl.'               # before a tax the prices include
+        rounding: 'Rounding'            # the cash rounded to the register's increment
+        tendered: 'Tendered'
+        change: 'Change'
+        you_save: 'You save'
+        decimal_separator: '.'          # "." or ","
+        methods: { cash: 'Cash' }       # how each payment method reads; a method not named reads as is
 ```
 
 Le changement de caissier exige un limiteur de débit que l'application déclare, avec `symfony/rate-limiter` :
