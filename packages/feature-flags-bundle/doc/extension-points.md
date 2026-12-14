@@ -427,7 +427,7 @@ know only `MemberOf` and `PercentageRollout`).
 | `Phil\FeatureFlagsBundle\Infrastructure\Doctrine\FlagSchemaListener` | `FlagSchemaListener` | `doctrine` | `doctrine.event_listener` (`postGenerateSchema`, the connection) |
 | `Phil\FeatureFlagsBundle\Application\Toggle\FlagToggler` | `FlagToggler` | `toggle` | — |
 | `Phil\FeatureFlagsBundle\Application\Edit\FlagEditor` | `FlagEditor` | `toggle` and a definition store | — |
-| `Phil\FeatureFlagsBundle\Infrastructure\Http\FlagAdminController` | `FlagAdminController` | `admin` | `controller.service_arguments`; public |
+| `Phil\FeatureFlagsBundle\Infrastructure\Http\FlagAdminController` | `FlagAdminController` | `admin` | `controller.service_arguments`, and `ea.admin_route_controller` when EasyAdminBundle is registered; public |
 | `Phil\FeatureFlagsBundle\Application\Circuit\FlagCircuitOverride` | `FlagCircuitOverride` | always | `phil_circuit_breaker.override` |
 
 The string ids are also constants of `PhilFeatureFlagsBundle`: `CONFIGURATION_PROVIDER`, `DOCTRINE_PROVIDER`,

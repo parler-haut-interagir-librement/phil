@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04d5b88d87ef7c773c6a8b1a23764a81dfef9c858898b23cbc537d79b8485379 -->
+<!-- phil-dev source-sha256=43c6b760c7ccafa2729f10f2548e061cfab469890dd576b1d6eeaa095f4647d6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/feature-flags-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- Les écrans d'administration dans une interface d'administration EasyAdmin : quand EasyAdminBundle 5.11 ou plus récent
+  est enregistré, `FlagAdminController` est greffé sur chaque tableau de bord par `#[AdminRoute]` (`admin_flags_list`,
+  `admin_flags_create`, `admin_flags_show`, `admin_flags_toggle` et `admin_flags_edit` sous un tableau de bord dont la
+  route est `admin`), avec le même opérateur, la même garde et les mêmes formulaires, rendus dans
+  `@PhilFeatureFlags/easyadmin/layout.html.twig` ; leurs liens et leurs redirections restent sur le tableau de bord.
+  Les routes propres du bundle fonctionnent comme avant, sans EasyAdmin.
+- `FeatureFlagsAdmin::menuItem()`, le lien du menu du tableau de bord vers la liste (`MenuItem::linkTo()` sur l'action
+  `list`).
+- `FlagAdminController::NAME`, l'alphabet des noms d'indicateur comme exigence de route.
+- Les gabarits d'administration reçoivent `routes`, le nom de route de chaque écran pour la requête.
+
+### Modifié
+
+- Les gabarits d'administration font leurs liens par `routes` plutôt que par les noms de route du bundle ; une
+  application qui remplace un écran devrait faire de même, pour que ses liens restent sur un tableau de bord EasyAdmin.
+- `FlagAdminController::list()` reçoit la requête.
+- La section sur la mise en page de [la documentation d'administration](doc/fr/admin.md) décrit l'interface
+  d'administration EasyAdmin.
 
 ## 0.1.5-alpha - 2026-12-11
 

@@ -1,0 +1,14 @@
+{#
+    The screens of the flags inside an EasyAdmin back office. The screens fill "title" and "content", and EasyAdmin's
+    layout has a "content" block of its own, around its header and its "main" block: a screen extending EasyAdmin's
+    page directly would replace that frame. So the two blocks are rendered here first, then put in EasyAdmin's content
+    page by an embed, whose blocks the screens cannot reach: the title as the page's, the content as its main block.
+    The screens keep their own heading, so EasyAdmin's content header is left out.
+#}
+{% set flags_title %}{% block title %}Feature flags{% endblock %}{% endset %}
+{% set flags_content %}{% block content %}{% endblock %}{% endset %}
+{% embed '@EasyAdmin/page/content.html.twig' %}
+    {% block page_title %}{{ flags_title }}{% endblock %}
+    {% block content_header_wrapper %}{% endblock %}
+    {% block main %}{{ flags_content }}{% endblock %}
+{% endembed %}

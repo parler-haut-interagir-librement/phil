@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28d458dcc8deb30993040da2bcc5bee0e58499e7bfa74be6d7e3a0101abf3b2b -->
+<!-- phil-dev source-sha256=b319fceaaddb51e2453dd36504fb3272b3dffa9e1746ca2a217d0b5bae6afae7 -->
 # phil/feature-flags-bundle
 
 **Désactivez une fonctionnalité sans déploiement, menez un test A/B et forcez l'ouverture du circuit d'un tiers
@@ -36,7 +36,7 @@ chaque réponse donne sa raison. Un panneau du profileur montre les indicateurs 
 | Métadonnées et expiration | Implémenté et testé |
 | Bascule et éditeur audités, révisions, conflits | Implémenté et testé |
 | Magasin en base de données (Doctrine DBAL, écouteur de schéma) | Implémenté, testé sur SQLite, MySQL 8 et PostgreSQL |
-| Écrans d'administration, garde de même origine | Implémenté, testé dans un noyau |
+| Écrans d'administration, garde de même origine, interface d'administration EasyAdmin | Implémenté, testé dans un noyau avec et sans EasyAdmin |
 | Attribut de contrôleur, condition de route, fonctions Twig | Implémenté, testé dans un noyau |
 | Commande de liste avec `--fail-on-expired` | Implémenté, testé dans un noyau |
 | Un indicateur par circuit de `phil/circuit-breaker-bundle` qui force son ouverture | Implémenté et testé |
@@ -64,7 +64,8 @@ chaque réponse donne sa raison. Un panneau du profileur montre les indicateurs 
 - [Magasin en base de données](doc/fr/database-store.md) : les deux tables, l'écouteur de schéma, la lecture par
   requête, les écritures conditionnelles et les rangées illisibles.
 - [Administration](doc/fr/admin.md) : les routes, les écrans, les statuts HTTP, la garde de même origine, le fournisseur
-  d'acteur, et le remplacement de la mise en page et des gabarits.
+  d'acteur, le remplacement de la mise en page et des gabarits, et les écrans dans une interface d'administration
+  EasyAdmin.
 - [Placement](doc/fr/placement.md) : l'attribut de contrôleur, la condition de route, les fonctions Twig et les
   indicateurs dans le cœur.
 - [Console](doc/fr/console.md) : `phil:feature-flags:list`, ses colonnes et ses options, en intégration continue.

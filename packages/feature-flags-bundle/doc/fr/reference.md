@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a718840942fc65daa006c5c374f0bdf0b045e9730ce2864d386ea227d48f25cd -->
+<!-- phil-dev source-sha256=e00071e362633c97794353411e9da712b39c434690dcc52fec7b09404cb64496 -->
 # Référence
 
 L'API publique par couche. Toutes les classes se trouvent sous `Phil\FeatureFlagsBundle\`. **État** : *implémenté*
@@ -129,8 +129,14 @@ Toutes implémentent `Phil\DddBundle\Domain\Exception\DomainError`.
 |---|---|---|
 | `IsFeatureEnabled` | Attribut de contrôleur : 404 tant que l'indicateur est désactivé ou hors de la variante. | implémenté |
 | `FeatureGateListener` | Fait respecter `IsFeatureEnabled` sur `kernel.controller`. | implémenté, branché |
-| `FlagAdminController` | Les écrans d'administration : `list`, `show`, `toggle`, `create`, `edit`. | implémenté, branché avec `admin` |
+| `FlagAdminController` | Les écrans d'administration : `list`, `show`, `toggle`, `create`, `edit` ; greffés sur les tableaux de bord d'EasyAdmin par `#[AdminRoute]`. | implémenté, branché avec `admin` |
 | `SameOriginGuard` | Refuse les envois de formulaire intersites selon `Sec-Fetch-Site` ou `Origin`. | implémenté |
+
+## Infrastructure\EasyAdmin
+
+| Type | Rôle | État |
+|---|---|---|
+| `FeatureFlagsAdmin` | Les écrans dans une interface d'administration EasyAdmin : `menuItem()`, le tableau de bord d'une requête, les routes de chaque écran, `LAYOUT`. | implémenté |
 
 ## Infrastructure\Routing, Twig, Console
 
@@ -159,4 +165,5 @@ Toutes implémentent `Phil\DddBundle\Domain\Exception\DomainError`.
 |---|---|
 | `config/routes/admin.php` | Les cinq routes d'administration. |
 | `templates/admin/layout.html.twig` | La mise en page par défaut (blocs `title` et `content`). |
+| `templates/easyadmin/layout.html.twig` | La mise en page sur un tableau de bord EasyAdmin : l'écran dans la page de contenu d'EasyAdmin. |
 | `templates/admin/list.html.twig`, `show.html.twig`, `form.html.twig` | Les écrans d'administration. |

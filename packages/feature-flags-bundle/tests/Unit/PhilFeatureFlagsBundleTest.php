@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle\Tests\Unit;
 
+use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Phil\CircuitBreaker\CircuitBreakers;
 use Phil\CircuitBreaker\CircuitKey;
 use Phil\CircuitBreakerBundle\PhilCircuitBreakerBundle;
@@ -41,6 +42,7 @@ use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\ListAuthorizer;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\RecordingAuditor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -354,7 +356,7 @@ final class PhilFeatureFlagsBundleTest extends TestCase
         $controller = $container->getDefinition(FlagAdminController::class);
 
         self::assertTrue($controller->isPublic());
-        self::assertTrue($controller->hasTag('controller.service_arguments'));
+        self::assertSame(['controller.service_arguments' => [[]]], $controller->getTags(), 'no back office without EasyAdminBundle');
         self::assertEquals(
             [
                 new Reference(FlagCatalog::class),
@@ -386,6 +388,20 @@ final class PhilFeatureFlagsBundleTest extends TestCase
     public function testWithoutTheAdminThereIsNoController(): void
     {
         self::assertFalse($this->load(['state_store' => 'app.store', 'toggle' => true])->hasDefinition(FlagAdminController::class));
+        self::assertFalse($this->load(['state_store' => 'app.store', 'toggle' => true], ['EasyAdminBundle' => EasyAdminBundle::class])->hasDefinition(FlagAdminController::class));
+    }
+
+    public function testWithEasyAdminTheScreensAreGraftedOnTheDashboards(): void
+    {
+        self::assertSame(
+            ['controller.service_arguments' => [[]], EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER => [[]]],
+            $this->load(['state_store' => 'app.store', 'toggle' => true, 'admin' => true], ['EasyAdminBundle' => EasyAdminBundle::class])->getDefinition(FlagAdminController::class)->getTags(),
+        );
+        self::assertSame(
+            ['controller.service_arguments' => [[]]],
+            $this->load(['state_store' => 'app.store', 'toggle' => true, 'admin' => true], ['TwigBundle' => stdClass::class])->getDefinition(FlagAdminController::class)->getTags(),
+            'other bundles graft nothing',
+        );
     }
 
     public function testABuildErrorKeepsTheDomainRefusalAsItsCause(): void
@@ -400,11 +416,17 @@ final class PhilFeatureFlagsBundleTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $config
+     * @param array<string, mixed>        $config
+     * @param array<string, class-string> $bundles the bundles of the kernel, by name
      */
-    private function load(array $config): ContainerBuilder
+    private function load(array $config, ?array $bundles = null): ContainerBuilder
     {
         $container = new ContainerBuilder();
+
+        if (null !== $bundles) {
+            $container->setParameter('kernel.bundles', $bundles);
+        }
+
         $extension = new PhilFeatureFlagsBundle()->getContainerExtension();
         self::assertNotNull($extension);
 

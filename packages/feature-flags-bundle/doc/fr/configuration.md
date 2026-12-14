@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d996e6e3add40a1d5bc97aaba06379bc0ad1af44daeab04a54c2cf0d7b0a5a36 -->
+<!-- phil-dev source-sha256=d038c40fefbae56139c716bf18000f28580e7d9755a8b2d977e996bb3876306d -->
 # Référence de la configuration
 
 Tout ce qui se trouve sous la clé `phil_feature_flags`, tel que le déclare `PhilFeatureFlagsBundle::configure()`, et ce
@@ -167,7 +167,7 @@ Enregistre `FlagToggler` (autorisateur, magasin d'états, auditeur, horloge, `Fl
 |---|---|---|---|
 | `admin` | booléen ou table (`canBeEnabled`) | désactivé | Enregistre `FlagAdminController` (public, `controller.service_arguments`). |
 | `admin.actor_provider` | chaîne (identifiant de service), non vide | `Phil\FeatureFlagsBundle\Application\Admin\ActorProvider` | Nomme l'opérateur d'une requête. |
-| `admin.layout` | chaîne, non vide | `@PhilFeatureFlags/admin/layout.html.twig` | Le gabarit Twig qu'étend chaque écran d'administration ; il définit les blocs `title` et `content`. |
+| `admin.layout` | chaîne, non vide | `@PhilFeatureFlags/admin/layout.html.twig` | Le gabarit Twig qu'étend chaque écran d'administration hors d'un tableau de bord EasyAdmin ; il définit les blocs `title` et `content`. |
 
 Le contrôleur reçoit aussi les services `twig` et `router`. Les routes ne sont pas chargées automatiquement : importez
 `@PhilFeatureFlagsBundle/config/routes/admin.php` ([installation.md](installation.md), [admin.md](admin.md)).

@@ -6,7 +6,7 @@
     <h1>Feature flags</h1>
 
     {% if can_create %}
-        <p><a href="{{ path('phil_feature_flags_admin_create') }}">New flag</a></p>
+        <p><a href="{{ path(routes.create) }}">New flag</a></p>
     {% endif %}
 
     <table>
@@ -26,7 +26,7 @@
             {% set flag = entry.effective %}
             <tr>
                 <th scope="row">
-                    <a href="{{ path('phil_feature_flags_admin_show', {name: flag.name.value}) }}">{{ flag.name.value }}</a>
+                    <a href="{{ path(routes.show, {name: flag.name.value}) }}">{{ flag.name.value }}</a>
                     {% if flag.metadata.description %}<br><small>{{ flag.metadata.description }}</small>{% endif %}
                 </th>
                 <td>{{ flag.active ? 'active' : 'inactive' }}{% if entry.stored is not null %} (stored){% endif %}</td>
@@ -53,7 +53,7 @@
         {% endfor %}
         {% for entry in unreadable %}
             <tr>
-                <th scope="row"><a href="{{ path('phil_feature_flags_admin_show', {name: entry.name}) }}">{{ entry.name }}</a></th>
+                <th scope="row"><a href="{{ path(routes.show, {name: entry.name}) }}">{{ entry.name }}</a></th>
                 <td><strong>unreadable</strong></td>
                 <td colspan="4">{{ entry.reason }}</td>
                 <td>{{ entry.source }}</td>

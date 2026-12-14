@@ -22,8 +22,11 @@ phil_feature_flags_admin:
 | `phil_feature_flags_admin_toggle` | `/{name}/toggle` | POST | Toggles the flag. |
 | `phil_feature_flags_admin_edit` | `/{name}/edit` | GET, POST | The edit form of a flag of the definition store. |
 
-`{name}` must match the flag-name alphabet (`[a-z0-9]+(?:[._-][a-z0-9]+)*`). The creation form sits at `/_new`,
-which no flag name can be, so every flag — `new` included — has its own page.
+`{name}` must match the flag-name alphabet (`[a-z0-9]+(?:[._-][a-z0-9]+)*`, `FlagAdminController::NAME`). The
+creation form sits at `/_new`, which no flag name can be, so every flag — `new` included — has its own page.
+
+In an EasyAdmin back office the same screens answer on routes of the dashboard as well, and importing these is
+optional ([below](#in-an-easyadmin-back-office)).
 
 ## Screens
 
@@ -107,11 +110,13 @@ The templates live in the bundle's `templates/admin/` and are rendered as `@Phil
 | `unreadable.html.twig` | `entry` (`UnreadableEntry`) |
 | `form.html.twig` | `form` (map of `name`, `definition`, `description`, `owner`, `kind`, `expires_on`, all strings), `revision` (`?int`, `null` when creating) |
 
-Every template also receives `layout` (the configured layout), `now` (the clock's time) and `error` (`?string`).
+Every template also receives `layout` (the configured layout, or the EasyAdmin one on a dashboard), `routes` (the
+route name of each screen, by `list`, `create`, `show`, `toggle` and `edit`: the bundle's, or the dashboard's), `now`
+(the clock's time) and `error` (`?string`).
 
 Each template `{% extends layout %}` and fills two blocks, `title` and `content`. The default layout,
-`@PhilFeatureFlags/admin/layout.html.twig`, is a bare HTML page. To render the screens inside the application's
-back office, point `admin.layout` at a template of the application that defines those two blocks:
+`@PhilFeatureFlags/admin/layout.html.twig`, is a bare HTML page. To render the screens inside a back office of the
+application's own, point `admin.layout` at a template of the application that defines those two blocks:
 
 ```yaml
 phil_feature_flags:
@@ -126,8 +131,48 @@ phil_feature_flags:
 {% block body %}<div class="flags">{% block content %}{% endblock %}</div>{% endblock %}
 ```
 
+On an EasyAdmin dashboard, `admin.layout` is not used: see below.
+
 To change a screen itself, override it the usual Symfony way, under
 `templates/bundles/PhilFeatureFlagsBundle/admin/<name>.html.twig`, keeping the form field names (`active`,
-`reason`, `name`, `description`, `owner`, `kind`, `expires_on`, `definition`, `revision`) and the route names.
+`reason`, `name`, `description`, `owner`, `kind`, `expires_on`, `definition`, `revision`) and linking through
+`routes`, so that the links stay on the dashboard in a back office.
 
 The forms carry no CSRF token: the same-origin guard replaces it.
+
+## In an EasyAdmin back office
+
+With EasyAdminBundle (5.11 or later) registered, the bundle grafts the same screens on every dashboard through
+`#[AdminRoute]`, with the same operator, guard, refusals and forms. EasyAdmin names their routes after the
+dashboard's:
+
+| Route under the dashboard `admin` | Path under the dashboard's | Same screen as |
+|---|---|---|
+| `admin_flags_list` | `/flags` | `phil_feature_flags_admin_list` |
+| `admin_flags_create` | `/flags/_new` | `phil_feature_flags_admin_create` |
+| `admin_flags_show` | `/flags/{name}` | `phil_feature_flags_admin_show` |
+| `admin_flags_toggle` | `/flags/{name}/toggle` | `phil_feature_flags_admin_toggle` |
+| `admin_flags_edit` | `/flags/{name}/edit` | `phil_feature_flags_admin_edit` |
+
+On these routes the screens render in `@PhilFeatureFlags/easyadmin/layout.html.twig`, inside the dashboard's menu and
+theme: the screen's `title` becomes the page's title and its `content` EasyAdmin's `main` block; the screen keeps its
+own heading, so EasyAdmin's content header is left out. Their links and the redirection after a change stay on the
+routes of the same dashboard. Importing `config/routes/admin.php` is then optional: without EasyAdmin, or for screens
+outside the back office, the bundle's routes work as before.
+
+The dashboard's menu links to the list:
+
+```php
+use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
+use Phil\FeatureFlagsBundle\Infrastructure\EasyAdmin\FeatureFlagsAdmin;
+
+public function configureMenuItems(): iterable
+{
+    yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
+    yield FeatureFlagsAdmin::menuItem();
+}
+```
+
+`FeatureFlagsAdmin::menuItem()` is `MenuItem::linkTo(FlagAdminController::class)` on the `list` action, with a label
+(`Feature flags`) and an icon (`fa fa-toggle-on`) the arguments change. Cover the dashboard's path with the firewall,
+as for any page of the back office; `ActorProvider` still says who the operator is.

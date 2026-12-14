@@ -3,7 +3,7 @@
 {% block title %}{{ entry.name }} — Feature flags{% endblock %}
 
 {% block content %}
-    <p><a href="{{ path('phil_feature_flags_admin_list') }}">All flags</a></p>
+    <p><a href="{{ path(routes.list) }}">All flags</a></p>
 
     <h1>{{ entry.name }}</h1>
 

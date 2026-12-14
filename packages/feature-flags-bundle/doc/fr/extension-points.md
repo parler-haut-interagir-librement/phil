@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1eab543db91233d0d6404e18ad7b01a6bdc47468ab6e4e5a6a9aaa64032883ae -->
+<!-- phil-dev source-sha256=24e8a94c041de5a6ab2a472e39d6e0b33e4089250b39956ca44938f820c2bd8b -->
 # Points d'extension
 
 Le bundle porte ce que sa conception décide et laisse à l'application, au moyen de ports (des interfaces), ce que seule
@@ -435,7 +435,7 @@ par `FlagDefinitionFormat` (la configuration, le magasin en base de données et 
 | `Phil\FeatureFlagsBundle\Infrastructure\Doctrine\FlagSchemaListener` | `FlagSchemaListener` | `doctrine` | `doctrine.event_listener` (`postGenerateSchema`, la connexion) |
 | `Phil\FeatureFlagsBundle\Application\Toggle\FlagToggler` | `FlagToggler` | `toggle` | — |
 | `Phil\FeatureFlagsBundle\Application\Edit\FlagEditor` | `FlagEditor` | `toggle` et un magasin de définitions | — |
-| `Phil\FeatureFlagsBundle\Infrastructure\Http\FlagAdminController` | `FlagAdminController` | `admin` | `controller.service_arguments` ; public |
+| `Phil\FeatureFlagsBundle\Infrastructure\Http\FlagAdminController` | `FlagAdminController` | `admin` | `controller.service_arguments`, et `ea.admin_route_controller` quand EasyAdminBundle est enregistré ; public |
 | `Phil\FeatureFlagsBundle\Application\Circuit\FlagCircuitOverride` | `FlagCircuitOverride` | toujours | `phil_circuit_breaker.override` |
 
 Les identifiants sous forme de chaîne sont aussi des constantes de `PhilFeatureFlagsBundle` : `CONFIGURATION_PROVIDER`,

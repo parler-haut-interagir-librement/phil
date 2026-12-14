@@ -128,8 +128,14 @@ All implement `Phil\DddBundle\Domain\Exception\DomainError`.
 |---|---|---|
 | `IsFeatureEnabled` | Controller attribute: 404 while the flag is off or outside the variant. | implemented |
 | `FeatureGateListener` | Enforces `IsFeatureEnabled` on `kernel.controller`. | implemented, wired |
-| `FlagAdminController` | The admin screens: `list`, `show`, `toggle`, `create`, `edit`. | implemented, wired with `admin` |
+| `FlagAdminController` | The admin screens: `list`, `show`, `toggle`, `create`, `edit`; grafted on EasyAdmin's dashboards by `#[AdminRoute]`. | implemented, wired with `admin` |
 | `SameOriginGuard` | Refuses cross-site form posts by `Sec-Fetch-Site` or `Origin`. | implemented |
+
+## Infrastructure\EasyAdmin
+
+| Type | Role | State |
+|---|---|---|
+| `FeatureFlagsAdmin` | The screens in an EasyAdmin back office: `menuItem()`, the dashboard of a request, the routes of each screen, `LAYOUT`. | implemented |
 
 ## Infrastructure\Routing, Twig, Console
 
@@ -158,4 +164,5 @@ All implement `Phil\DddBundle\Domain\Exception\DomainError`.
 |---|---|
 | `config/routes/admin.php` | The five admin routes. |
 | `templates/admin/layout.html.twig` | The default layout (`title` and `content` blocks). |
+| `templates/easyadmin/layout.html.twig` | The layout on an EasyAdmin dashboard: the screen in EasyAdmin's content page. |
 | `templates/admin/list.html.twig`, `show.html.twig`, `form.html.twig` | The admin screens. |

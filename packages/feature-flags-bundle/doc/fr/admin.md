@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e5f93b98b0c4796dd05b87afbaec12e38104cc7992c7ed018906f3e3afbad74 -->
+<!-- phil-dev source-sha256=547b5da7c2c0988070d3d46a6e75f614e94b39ce5e006287ef05368f57854fa4 -->
 # Les écrans d'administration
 
 Des écrans HTML rendus côté serveur pour lister, examiner, basculer, créer et modifier des indicateurs. Ils sont activés
@@ -23,8 +23,12 @@ phil_feature_flags_admin:
 | `phil_feature_flags_admin_toggle` | `/{name}/toggle` | POST | Bascule l'indicateur. |
 | `phil_feature_flags_admin_edit` | `/{name}/edit` | GET, POST | Le formulaire de modification d'un indicateur du magasin de définitions. |
 
-`{name}` doit respecter l'alphabet des noms d'indicateur (`[a-z0-9]+(?:[._-][a-z0-9]+)*`). Le formulaire de création se
-trouve à `/_new`, ce qu'aucun nom d'indicateur ne peut être : chaque indicateur, `new` compris, a donc sa propre page.
+`{name}` doit respecter l'alphabet des noms d'indicateur (`[a-z0-9]+(?:[._-][a-z0-9]+)*`, `FlagAdminController::NAME`).
+Le formulaire de création se trouve à `/_new`, ce qu'aucun nom d'indicateur ne peut être : chaque indicateur, `new`
+compris, a donc sa propre page.
+
+Dans une interface d'administration EasyAdmin, les mêmes écrans répondent aussi sur des routes du tableau de bord, et
+importer celles-ci devient facultatif ([plus bas](#dans-une-interface-dadministration-easyadmin)).
 
 ## Écrans
 
@@ -112,11 +116,13 @@ Les gabarits se trouvent dans le `templates/admin/` du bundle et sont rendus sou
 | `unreadable.html.twig` | `entry` (`UnreadableEntry`) |
 | `form.html.twig` | `form` (table de `name`, `definition`, `description`, `owner`, `kind`, `expires_on`, toutes des chaînes), `revision` (`?int`, `null` à la création) |
 
-Chaque gabarit reçoit aussi `layout` (la mise en page configurée), `now` (l'heure de l'horloge) et `error` (`?string`).
+Chaque gabarit reçoit aussi `layout` (la mise en page configurée, ou celle d'EasyAdmin sur un tableau de bord),
+`routes` (le nom de route de chaque écran, par `list`, `create`, `show`, `toggle` et `edit` : ceux du bundle, ou ceux du
+tableau de bord), `now` (l'heure de l'horloge) et `error` (`?string`).
 
 Chaque gabarit fait `{% extends layout %}` et remplit deux blocs, `title` et `content`. La mise en page par défaut,
-`@PhilFeatureFlags/admin/layout.html.twig`, est une page HTML dépouillée. Pour rendre les écrans à l'intérieur de
-l'interface d'administration de l'application, faites pointer `admin.layout` vers un gabarit de l'application qui
+`@PhilFeatureFlags/admin/layout.html.twig`, est une page HTML dépouillée. Pour rendre les écrans à l'intérieur d'une
+interface d'administration propre à l'application, faites pointer `admin.layout` vers un gabarit de l'application qui
 définit ces deux blocs :
 
 ```yaml
@@ -132,9 +138,48 @@ phil_feature_flags:
 {% block body %}<div class="flags">{% block content %}{% endblock %}</div>{% endblock %}
 ```
 
+Sur un tableau de bord EasyAdmin, `admin.layout` ne sert pas : voir plus bas.
+
 Pour changer un écran lui-même, remplacez-le de la façon habituelle de Symfony, sous
 `templates/bundles/PhilFeatureFlagsBundle/admin/<name>.html.twig`, en conservant les noms des champs du formulaire
-(`active`, `reason`, `name`, `description`, `owner`, `kind`, `expires_on`, `definition`, `revision`) et les noms des
-routes.
+(`active`, `reason`, `name`, `description`, `owner`, `kind`, `expires_on`, `definition`, `revision`) et en passant par
+`routes` pour les liens, afin qu'ils restent sur le tableau de bord dans une interface d'administration.
 
 Les formulaires ne portent aucun jeton CSRF : la garde de même origine le remplace.
+
+## Dans une interface d'administration EasyAdmin
+
+Quand EasyAdminBundle (5.11 ou plus récent) est enregistré, le bundle greffe les mêmes écrans sur chaque tableau de bord
+par `#[AdminRoute]`, avec le même opérateur, la même garde, les mêmes refus et les mêmes formulaires. EasyAdmin nomme
+leurs routes d'après celle du tableau de bord :
+
+| Route sous le tableau de bord `admin` | Chemin sous celui du tableau de bord | Même écran que |
+|---|---|---|
+| `admin_flags_list` | `/flags` | `phil_feature_flags_admin_list` |
+| `admin_flags_create` | `/flags/_new` | `phil_feature_flags_admin_create` |
+| `admin_flags_show` | `/flags/{name}` | `phil_feature_flags_admin_show` |
+| `admin_flags_toggle` | `/flags/{name}/toggle` | `phil_feature_flags_admin_toggle` |
+| `admin_flags_edit` | `/flags/{name}/edit` | `phil_feature_flags_admin_edit` |
+
+Sur ces routes, les écrans sont rendus dans `@PhilFeatureFlags/easyadmin/layout.html.twig`, avec le menu et le thème du
+tableau de bord : le `title` de l'écran devient le titre de la page et son `content` le bloc `main` d'EasyAdmin ; l'écran
+garde son propre titre, et l'en-tête de contenu d'EasyAdmin est donc omis. Leurs liens et la redirection après un
+changement restent sur les routes du même tableau de bord. Importer `config/routes/admin.php` devient alors facultatif :
+sans EasyAdmin, ou pour des écrans hors de l'interface d'administration, les routes du bundle fonctionnent comme avant.
+
+Le menu du tableau de bord pointe vers la liste :
+
+```php
+use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
+use Phil\FeatureFlagsBundle\Infrastructure\EasyAdmin\FeatureFlagsAdmin;
+
+public function configureMenuItems(): iterable
+{
+    yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
+    yield FeatureFlagsAdmin::menuItem();
+}
+```
+
+`FeatureFlagsAdmin::menuItem()` est `MenuItem::linkTo(FlagAdminController::class)` sur l'action `list`, avec un libellé
+(`Feature flags`) et une icône (`fa fa-toggle-on`) que ses arguments changent. Couvrez le chemin du tableau de bord par
+le pare-feu, comme pour toute page de l'interface d'administration ; `ActorProvider` dit toujours qui est l'opérateur.
