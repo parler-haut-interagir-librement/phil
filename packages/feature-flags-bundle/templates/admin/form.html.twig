@@ -5,13 +5,13 @@
 {% block title %}{{ creating ? 'New flag' : form.name }} — Feature flags{% endblock %}
 
 {% block content %}
-    <p><a href="{{ path('phil_feature_flags_admin_list') }}">All flags</a></p>
+    <p><a href="{{ path(routes.list) }}">All flags</a></p>
 
     <h1>{{ creating ? 'New flag' : 'Edit ' ~ form.name }}</h1>
 
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
 
-    <form method="post" action="{{ creating ? path('phil_feature_flags_admin_create') : path('phil_feature_flags_admin_edit', {name: form.name}) }}">
+    <form method="post" action="{{ creating ? path(routes.create) : path(routes.edit, {name: form.name}) }}">
         {% if creating %}
             <p>A new flag starts inactive; activate it from its page once it is created.</p>
             <label for="name">Name</label>

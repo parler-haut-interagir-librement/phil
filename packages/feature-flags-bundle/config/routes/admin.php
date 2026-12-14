@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  *         prefix: /admin/flags
  */
 return static function (RoutingConfigurator $routes): void {
-    $name = '[a-z0-9]+(?:[._-][a-z0-9]+)*';
+    $name = FlagAdminController::NAME;
 
     $routes->add('phil_feature_flags_admin_list', '/')
         ->controller([FlagAdminController::class, 'list'])

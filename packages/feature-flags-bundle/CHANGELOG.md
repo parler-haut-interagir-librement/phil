@@ -6,6 +6,28 @@ All notable changes to `phil/feature-flags-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- The admin screens in an EasyAdmin back office: with EasyAdminBundle 5.11 or later registered, `FlagAdminController`
+  is grafted on every dashboard through `#[AdminRoute]` (`admin_flags_list`, `admin_flags_create`, `admin_flags_show`,
+  `admin_flags_toggle` and `admin_flags_edit` under a dashboard whose route is `admin`), with the same operator, guard
+  and forms, rendered in `@PhilFeatureFlags/easyadmin/layout.html.twig`; their links and redirections stay on the
+  dashboard. The bundle's own routes work as before, without EasyAdmin.
+- `FeatureFlagsAdmin::menuItem()`, the dashboard menu's link to the list (`MenuItem::linkTo()` on the `list` action).
+- `FlagAdminController::NAME`, the flag-name alphabet as a route requirement.
+- The admin templates receive `routes`, the route name of each screen for the request.
+
+### Changed
+
+- The admin templates link through `routes` instead of the bundle's route names; an application that overrides a
+  screen should do the same, for its links to stay on an EasyAdmin dashboard.
+- `FlagAdminController::list()` takes the request.
+- The section on the layout in [the admin documentation](doc/admin.md) describes the EasyAdmin back office.
+
 ## 0.1.5-alpha - 2026-12-11
 
 ### Changed

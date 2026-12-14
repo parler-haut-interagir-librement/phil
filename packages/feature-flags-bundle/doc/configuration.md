@@ -164,7 +164,7 @@ set, `FlagEditor` (authorizer, definition store, state store, auditor, clock, `F
 |---|---|---|---|
 | `admin` | boolean or map (`canBeEnabled`) | disabled | Registers `FlagAdminController` (public, `controller.service_arguments`). |
 | `admin.actor_provider` | string (service id), non-empty | `Phil\FeatureFlagsBundle\Application\Admin\ActorProvider` | Names the operator of a request. |
-| `admin.layout` | string, non-empty | `@PhilFeatureFlags/admin/layout.html.twig` | The Twig template every admin screen extends; it defines the `title` and `content` blocks. |
+| `admin.layout` | string, non-empty | `@PhilFeatureFlags/admin/layout.html.twig` | The Twig template every admin screen extends outside an EasyAdmin dashboard; it defines the `title` and `content` blocks. |
 
 The controller also takes the `twig` and `router` services. The routes are not loaded automatically: import
 `@PhilFeatureFlagsBundle/config/routes/admin.php` ([installation.md](installation.md), [admin.md](admin.md)).

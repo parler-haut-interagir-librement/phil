@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle;
 
+use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use InvalidArgumentException;
 use Override;
 use Phil\CircuitBreakerBundle\PhilCircuitBreakerBundle;
@@ -128,7 +129,7 @@ final class PhilFeatureFlagsBundle extends AbstractBundle
                     ->canBeEnabled()
                     ->children()
                         ->scalarNode('actor_provider')->info('Service id of the provider of the operator using the admin.')->defaultValue(ActorProvider::class)->cannotBeEmpty()->end()
-                        ->scalarNode('layout')->info('The Twig layout the admin templates extend; it defines the "title" and "content" blocks.')->defaultValue(self::DEFAULT_LAYOUT)->cannotBeEmpty()->end()
+                        ->scalarNode('layout')->info('The Twig layout the admin templates extend outside an EasyAdmin dashboard; it defines the "title" and "content" blocks.')->defaultValue(self::DEFAULT_LAYOUT)->cannotBeEmpty()->end()
                     ->end()
                 ->end()
                 ->scalarNode('clock')
@@ -267,7 +268,7 @@ final class PhilFeatureFlagsBundle extends AbstractBundle
             ->tag('twig.attribute_extension')
             ->tag('twig.runtime');
 
-        $this->loadChanges($config, $container, $stateStore, $definitionStore, $clock);
+        $this->loadChanges($config, $container, $stateStore, $definitionStore, $clock, $this->isRegistered($builder, 'EasyAdminBundle'));
         // A circuit of phil/circuit-breaker-bundle is forced open while its flag is on; the keys of the circuits reach
         // the configuration provider through `ForceOpenFlagsPass`.
         $services->set(FlagCircuitOverride::class)
@@ -282,11 +283,11 @@ final class PhilFeatureFlagsBundle extends AbstractBundle
     }
 
     /**
-     * The toggle, the editor and the admin screens.
+     * The toggle, the editor and the admin screens, grafted on the dashboards of EasyAdmin when it is registered.
      *
      * @param array<array-key, mixed> $config
      */
-    private function loadChanges(array $config, ContainerConfigurator $container, ?string $stateStore, ?string $definitionStore, ReferenceConfigurator $clock): void
+    private function loadChanges(array $config, ContainerConfigurator $container, ?string $stateStore, ?string $definitionStore, ReferenceConfigurator $clock, bool $easyAdmin): void
     {
         $toggle = $this->section($config, 'toggle');
         $admin = $this->section($config, 'admin');
@@ -319,7 +320,7 @@ final class PhilFeatureFlagsBundle extends AbstractBundle
             return;
         }
 
-        $services->set(FlagAdminController::class)
+        $controller = $services->set(FlagAdminController::class)
             ->args([
                 service(FlagCatalog::class),
                 service(FlagToggler::class),
@@ -334,6 +335,16 @@ final class PhilFeatureFlagsBundle extends AbstractBundle
             ])
             ->public()
             ->tag('controller.service_arguments');
+
+        // The same screens grafted on every dashboard of an EasyAdmin back office, through #[AdminRoute].
+        if ($easyAdmin && class_exists(EasyAdminBundle::class)) {
+            $controller->tag(EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER);
+        }
+    }
+
+    private function isRegistered(ContainerBuilder $builder, string $bundle): bool
+    {
+        return $builder->hasParameter('kernel.bundles') && \array_key_exists($bundle, (array) $builder->getParameter('kernel.bundles'));
     }
 
     /**

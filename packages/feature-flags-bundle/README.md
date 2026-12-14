@@ -32,7 +32,7 @@ profiler panel shows the flags a request evaluated.
 | Metadata and expiry | Implemented and tested |
 | Audited toggle and editor, revisions, conflicts | Implemented and tested |
 | Database store (Doctrine DBAL, schema listener) | Implemented, tested on SQLite, MySQL 8 and PostgreSQL |
-| Admin screens, same-origin guard | Implemented, tested in a kernel |
+| Admin screens, same-origin guard, EasyAdmin back office | Implemented, tested in a kernel with and without EasyAdmin |
 | Controller attribute, route condition, Twig functions | Implemented, tested in a kernel |
 | Listing command with `--fail-on-expired` | Implemented, tested in a kernel |
 | A flag per circuit of `phil/circuit-breaker-bundle` that forces it open | Implemented and tested |
@@ -56,8 +56,8 @@ profiler panel shows the flags a request evaluated.
   compare-and-set, first-state inserts, revisions, conflicts and transactions.
 - [Database store](doc/database-store.md) — the two tables, the schema listener, per-request reading, conditional
   writes and unreadable rows.
-- [Admin](doc/admin.md) — routes, screens, HTTP statuses, the same-origin guard, the actor provider, and overriding
-  the layout and templates.
+- [Admin](doc/admin.md) — routes, screens, HTTP statuses, the same-origin guard, the actor provider, overriding
+  the layout and templates, and the screens in an EasyAdmin back office.
 - [Placement](doc/placement.md) — the controller attribute, the route condition, the Twig functions and flags in the
   core.
 - [Console](doc/console.md) — `phil:feature-flags:list`, its columns and options, in CI.

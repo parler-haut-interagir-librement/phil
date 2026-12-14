@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle\Tests\Unit\Infrastructure\Http;
 
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Context\AdminContextInterface;
 use Override;
 use Phil\FeatureFlagsBundle\Application\Admin\ActorProvider;
 use Phil\FeatureFlagsBundle\Application\Edit\FlagEditor;
@@ -12,6 +13,7 @@ use Phil\FeatureFlagsBundle\Application\Toggle\FlagToggler;
 use Phil\FeatureFlagsBundle\Domain\Edit\RevisedDefinition;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagName;
 use Phil\FeatureFlagsBundle\Infrastructure\Configuration\FlagDefinitionFormat;
+use Phil\FeatureFlagsBundle\Infrastructure\EasyAdmin\FeatureFlagsAdmin;
 use Phil\FeatureFlagsBundle\Infrastructure\Http\FlagAdminController;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\InMemoryDefinitions;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\InMemoryFlagStore;
@@ -57,6 +59,13 @@ final class FlagAdminControllerEditTest extends TestCase
         self::assertSame(['name' => '', 'definition' => "{\n    \"rules\": []\n}", 'description' => '', 'owner' => '', 'kind' => '', 'expires_on' => ''], $page['form']);
         self::assertNull($page['revision']);
         self::assertSame('layout.html.twig', $page['layout']);
+        self::assertSame([
+            'list' => 'phil_feature_flags_admin_list',
+            'create' => 'phil_feature_flags_admin_create',
+            'show' => 'phil_feature_flags_admin_show',
+            'toggle' => 'phil_feature_flags_admin_toggle',
+            'edit' => 'phil_feature_flags_admin_edit',
+        ], $page['routes']);
         self::assertSame('2026-01-01T00:00:00+00:00', $page['now']);
     }
 
@@ -112,7 +121,7 @@ final class FlagAdminControllerEditTest extends TestCase
         $this->expectException(AccessDeniedHttpException::class);
         $this->expectExceptionMessageIsOrContains('The flag admin needs an authenticated operator.');
 
-        $this->controller(actor: null)->list();
+        $this->controller(actor: null)->list(new Request());
     }
 
     public function testADefinitionWithOtherKeysIsShownAgainWithTheFlagsName(): void
@@ -171,6 +180,33 @@ final class FlagAdminControllerEditTest extends TestCase
         self::assertSame('beta', $page['form']['name']);
     }
 
+    public function testOnADashboardTheFormsUseItsLayoutAndRoutes(): void
+    {
+        $page = $this->page($this->controller()->create($this->onDashboard(Request::create('/admin/flags/_new'))));
+
+        self::assertSame(FeatureFlagsAdmin::LAYOUT, $page['layout']);
+        self::assertSame([
+            'list' => 'admin_flags_list',
+            'create' => 'admin_flags_create',
+            'show' => 'admin_flags_show',
+            'toggle' => 'admin_flags_toggle',
+            'edit' => 'admin_flags_edit',
+        ], $page['routes']);
+
+        $response = $this->controller()->edit($this->onDashboard($this->post(['definition' => '{"rules": []}'])), 'beta');
+
+        self::assertSame('admin_flags_show?name=beta&done=edited', $response->headers->get('Location'));
+    }
+
+    private function onDashboard(Request $request): Request
+    {
+        $context = self::createStub(AdminContextInterface::class);
+        $context->method('getDashboardRouteName')->willReturn('admin');
+        $request->attributes->set(FeatureFlagsAdmin::CONTEXT_ATTRIBUTE, $context);
+
+        return $request;
+    }
+
     /**
      * @param array<string, string> $fields
      */
@@ -183,11 +219,11 @@ final class FlagAdminControllerEditTest extends TestCase
     }
 
     /**
-     * @return array{form: array<string, string>, revision: int|null, error: string|null, layout: string, now: string}
+     * @return array{form: array<string, string>, revision: int|null, error: string|null, layout: string, routes: array<string, string>, now: string}
      */
     private function page(Response $response): array
     {
-        /** @var array{form: array<string, string>, revision: int|null, error: string|null, layout: string, now: string} */
+        /** @var array{form: array<string, string>, revision: int|null, error: string|null, layout: string, routes: array<string, string>, now: string} */
         return json_decode((string) $response->getContent(), true, 8, \JSON_THROW_ON_ERROR);
     }
 
@@ -209,7 +245,7 @@ final class FlagAdminControllerEditTest extends TestCase
         $urls = self::createStub(UrlGeneratorInterface::class);
         $urls->method('generate')->willReturnCallback(static fn (string $route, array $parameters): string => $route.'?'.http_build_query($parameters));
         $twig = new Environment(new ArrayLoader([
-            '@PhilFeatureFlags/admin/form.html.twig' => '{{ {form: form, revision: revision, error: error, layout: layout, now: now|date("c")}|json_encode|raw }}',
+            '@PhilFeatureFlags/admin/form.html.twig' => '{{ {form: form, revision: revision, error: error, layout: layout, routes: routes, now: now|date("c")}|json_encode|raw }}',
             '@PhilFeatureFlags/admin/list.html.twig' => 'list',
         ]));
         $twig->getExtension(CoreExtension::class)->setTimezone('UTC');
