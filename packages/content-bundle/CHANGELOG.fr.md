@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44c4d87f9b026755723032c0193d678ad1a61c88ae2a17c64f9c9481d7304ddf -->
+<!-- phil-dev source-sha256=2381b686cce1fa71e210a14a2cd4e809f6cae7e53bc7a389c3e2dbb411cd06fb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,7 +16,13 @@ La prochaine version est la 0.4.3-alpha.
 - Refuse `easycorp/easyadmin-bundle` avant la 5.11.2 quand il est installé : la version de sécurité du 2026-12-15
   corrige les avis sur les versions jusqu'à la 5.11.1, dont des actions personnalisées et des formulaires imbriqués qui
   passent outre `setEntityPermission()` ou les voteurs `EA_ACCESS_ENTITY`, la recherche, les filtres et le tri qui
-  lisent des champs restreints, et des fichiers téléversés enregistrés sous une extension exécutable ou HTML.
+  lisent des champs restreints, et des fichiers téléversés enregistrés sous une extension exécutable ou HTML. Les 22
+  avis du 2026-12-15, tous corrigés par la 5.11.2 : `GHSA-6f79-wg5c-74vr` et `GHSA-cvr9-v475-4f6g` (élevés) ;
+  `GHSA-3cr4-466w-9j8g`, `GHSA-3mpj-pg6f-9x92`, `GHSA-56hr-3hgv-4vhj`, `GHSA-5gf3-4xf8-c4gv`, `GHSA-7cqh-6xmc-mc82`,
+  `GHSA-7jxc-c45j-363w`, `GHSA-8g6j-953x-4wh6`, `GHSA-8p36-cxcp-xg24`, `GHSA-f535-mffv-3hgr`, `GHSA-gv25-jrv5-cqj3`,
+  `GHSA-hrrm-67rx-mcwv`, `GHSA-hv2m-4qpv-pj6g`, `GHSA-qgg8-6wx2-m7vw`, `GHSA-rh3m-7xvp-gfxc`, `GHSA-w7f5-c3qg-37r8`,
+  `GHSA-wp2c-2c4w-fhmv` et `GHSA-xhhj-2rrf-xx5c` (moyens) ; `GHSA-2jh6-r7qp-8fg4`, `GHSA-3rf5-v82h-xgqv` et
+  `GHSA-84qg-g3px-fp77` (faibles).
 
 ### Modifié
 
