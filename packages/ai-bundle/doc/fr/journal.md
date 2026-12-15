@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a9f34cfbdba87b10af21ef3cfba266e1ab1737705a974f67687cda39539f230 -->
+<!-- phil-dev source-sha256=e794ecc6c755b03844bfe5dea7d68fc3756a075f077488e18fd0c5681e113d52 -->
 # Le journal
 
 ## Ce qui est enregistré
@@ -10,7 +10,7 @@ Chaque tâche qui a atteint le modèle occupe une ligne de `phil_ai_journal` :
 | `id` | L'identifiant de la tâche, un UUID v7, qui est aussi celui de la suggestion |
 | `kind` | La sorte de tâche |
 | `output` | Ce qu'elle a demandé : `text`, `structured`, `image` ou `speech` |
-| `subject` | Le sujet à qui la tâche a été facturée |
+| `subject` | Le sujet à qui la tâche a été facturée, comparé octet par octet |
 | `platform`, `model` | L'endroit où elle s'est exécutée |
 | `key_source` | `application` ou `user` |
 | `outcome` | `succeeded` ou `failed` |
@@ -58,3 +58,12 @@ $tasks->erase('project-42');   // how many rows were forgotten
 
 Quand le compte ou le projet que nomme un sujet est effacé, son journal disparaît avec lui. Avec `phil/privacy-bundle`, le journal est son module `ai`, qui exporte et efface les
 lignes d'une personne concernée ([Demandes de vie privée](transparency.md#demandes-de-vie-privée)).
+
+## Les sujets se comparent octet par octet
+
+`Alice`, `alice` et `alice ` sont trois sujets. Sur MySQL et MariaDB, dont les collations par défaut confondent casse et
+accents et dont `utf8mb4_bin` complète par des espaces, `Doctrine\ExactSubjectListener` associe `subject` en
+`utf8mb4_0900_bin` sur MySQL 8.0.17 et suivants et en `utf8mb4_nopad_bin` sur MariaDB. Les autres plateformes comparent
+déjà les chaînes exactement. Une entrée que la base rend pour un autre
+sujet n'est jamais listée, exportée ni effacée, quelle que soit la collation ; les totaux, additionnés par la base,
+s'en remettent à la seule collation de la colonne.

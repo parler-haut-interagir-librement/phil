@@ -10,11 +10,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.1-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements ask for the latest minor of each dependency (`doctrine/orm` 3.8, `doctrine/dbal` 4.6).
+
+### Security
+
+- A tuple no longer authorises another resource whose identifier differs by trailing spaces or, on a table left under
+  a collation that folds case, by case: `utf8mb4_bin` pads with spaces, so that on MySQL and MariaDB a grant on
+  `doc:1 ` gave access to `doc:1`, and a partition `tenant ` read the tuples of `tenant` (audit P-5). The identifiers
+  take `utf8mb4_0900_bin` on MySQL 8 and `utf8mb4_nopad_bin` on MariaDB; every read of `DbalTupleStore` keeps only the
+  rows whose partition and identifiers are the ones asked for, byte for byte; and `RelationChecker` never follows nor
+  grants through a tuple the store hands out for another object or relation. Run `doctrine:migrations:diff`, or
+  `schemaUpdate()`: see [Upgrading from 0.2](doc/storage.md#upgrading-from-02).
 
 ## 0.2.0-alpha - 2026-11-17
 

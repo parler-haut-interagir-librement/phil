@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a0055daee731e5ac6a72f1e3062c41f1584ee669cbf466f74eb4cb290c38423 -->
+<!-- phil-dev source-sha256=6ef2f27205aa5a6adcb7170742d5c70538aa827c9507e63bb3727e590ff7b894 -->
 # Installation
 
 ## Prérequis
@@ -65,6 +65,14 @@ migration comme pour n'importe quelle entité :
 bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
+
+Sur MySQL et MariaDB, `subject` se compare octet par octet ([Le journal](journal.md#les-sujets-se-comparent-octet-par-octet)).
+
+### Mise à niveau depuis 0.1
+
+Sur MySQL et MariaDB, `doctrine:migrations:diff` change la collation de `subject`. Le changement ne peut échouer : la
+colonne n'a pas d'index unique. Les lignes de sujets qui ne diffèrent que par la casse, les accents ou des espaces
+finales restent séparées, chacune avec le sujet à qui elle a été facturée.
 
 ## Étapes suivantes
 

@@ -9,7 +9,7 @@ Each task that reached the model is one row of `phil_ai_journal`:
 | `id` | The task's identifier, a UUID v7, also the suggestion's |
 | `kind` | The task kind |
 | `output` | What it asked for: `text`, `structured`, `image` or `speech` |
-| `subject` | Whom the task was charged to |
+| `subject` | Whom the task was charged to, compared byte for byte |
 | `platform`, `model` | Where it ran |
 | `key_source` | `application` or `user` |
 | `outcome` | `succeeded` or `failed` |
@@ -57,3 +57,10 @@ $tasks->erase('project-42');   // how many rows were forgotten
 
 When the account or project a subject names is erased, its journal goes with it. With `phil/privacy-bundle`, the
 journal is its module `ai`, which exports and erases a data subject's rows ([Privacy requests](transparency.md#privacy-requests)).
+
+## Subjects compare byte for byte
+
+`Alice`, `alice` and `alice ` are three subjects. On MySQL and MariaDB, whose default collations fold case and accents
+and whose `utf8mb4_bin` pads with spaces, `Doctrine\ExactSubjectListener` maps `subject` in `utf8mb4_0900_bin` on
+MySQL 8.0.17 and later and `utf8mb4_nopad_bin` on MariaDB. The other platforms compare strings exactly already. An entry the database hands out for another subject is never listed, exported nor
+erased, whatever the collation; the totals, summed by the database, rely on the column's collation alone.

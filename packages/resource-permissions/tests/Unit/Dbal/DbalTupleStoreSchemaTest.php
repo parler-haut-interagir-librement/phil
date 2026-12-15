@@ -9,6 +9,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Schema\Schema;
@@ -52,7 +53,7 @@ final class DbalTupleStoreSchemaTest extends TestCase
         self::assertTrue($table->getColumn('scope')->getNotnull());
     }
 
-    public function testMySqlComparesByteByByteAndKeepsNamesInAscii(): void
+    public function testMySqlComparesByteByByteWithoutPaddingAndKeepsNamesInAscii(): void
     {
         $table = new DbalTupleStore($this->connection(new MySQLPlatform()), new MockClock())->configureSchema($this->schema())->getTable('phil_relation_tuple');
         $sets = [];
@@ -62,14 +63,25 @@ final class DbalTupleStoreSchemaTest extends TestCase
         }
 
         self::assertSame([
-            'scope' => 'utf8mb4 utf8mb4_bin',
+            'scope' => 'utf8mb4 utf8mb4_0900_bin',
             'object_kind' => 'ascii ascii_bin',
-            'object_id' => 'utf8mb4 utf8mb4_bin',
+            'object_id' => 'utf8mb4 utf8mb4_0900_bin',
             'relation' => 'ascii ascii_bin',
             'subject_kind' => 'ascii ascii_bin',
-            'subject_id' => 'utf8mb4 utf8mb4_bin',
+            'subject_id' => 'utf8mb4 utf8mb4_0900_bin',
             'subject_relation' => 'ascii ascii_bin',
         ], $sets);
+    }
+
+    public function testMariaDbComparesIdentifiersWithoutPadding(): void
+    {
+        $table = new DbalTupleStore($this->connection(new MariaDBPlatform()), new MockClock())->configureSchema($this->schema())->getTable('phil_relation_tuple');
+
+        foreach (['scope', 'object_id', 'subject_id'] as $column) {
+            self::assertSame('utf8mb4 utf8mb4_nopad_bin', $table->getColumn($column)->getCharset().' '.$table->getColumn($column)->getCollation());
+        }
+
+        self::assertSame('ascii ascii_bin', $table->getColumn('relation')->getCharset().' '.$table->getColumn('relation')->getCollation());
     }
 
     public function testPostgreSqlComparesByteByByte(): void

@@ -58,6 +58,11 @@ return [
                     '\\$costs\\[.*\\(int\\) \\$group\\[.*',
                 ],
             ],
+            // The erasure narrows the rows to the subject in SQL, then keeps those of the subject byte for byte: without
+            // the condition, it reads every row and keeps the same ones.
+            'ArrayItemRemoval' => [
+                'ignoreSourceCodeByRegex' => ['.*findBy\\(\\[\'subject\' => \\$subject->value\\]\\).*isOf\\(\\$subject\\).*'],
+            ],
         ],
     ],
 ];

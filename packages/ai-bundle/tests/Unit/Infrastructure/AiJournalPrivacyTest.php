@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Phil\AiBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Override;
 use Phil\AiBundle\Domain\Journal\Decision;
+use Phil\AiBundle\Domain\Journal\JournalTotals;
 use Phil\AiBundle\Domain\Journal\KeySource;
 use Phil\AiBundle\Domain\Journal\Output;
 use Phil\AiBundle\Domain\Model\JournalEntry;
+use Phil\AiBundle\Domain\Repository\JournalRepository;
 use Phil\AiBundle\Domain\ValueObject\Cost;
 use Phil\AiBundle\Domain\ValueObject\Subject;
 use Phil\AiBundle\Domain\ValueObject\TaskKind;
@@ -50,6 +53,55 @@ final class AiJournalPrivacyTest extends TestCase
             ],
         ]], $privacy->export(DataSubject::fromString('member-1')));
         self::assertSame([], $privacy->export(DataSubject::fromString('member-3')));
+    }
+
+    public function testAnEntryHandedOutForAnotherSubjectIsNeverExported(): void
+    {
+        $entry = static fn (string $id, string $subject): JournalEntry => JournalEntry::failed($id, TaskKind::fromString('k'), Subject::fromString($subject), 'main', 'm', KeySource::Application, 'USD', new DateTimeImmutable('2026-11-06 10:00:00 UTC'), 30);
+        $folding = new readonly class([$entry('t-1', 'Member-1'), $entry('t-2', 'member-1')]) implements JournalRepository {
+            /**
+             * @param list<JournalEntry> $entries
+             */
+            public function __construct(private array $entries)
+            {
+            }
+
+            #[Override]
+            public function get(string $id): ?JournalEntry
+            {
+                return null;
+            }
+
+            #[Override]
+            public function save(JournalEntry $entry): void
+            {
+            }
+
+            #[Override]
+            public function ofSubject(Subject $subject, DateTimeImmutable $from, DateTimeImmutable $before): array
+            {
+                return $this->entries;
+            }
+
+            #[Override]
+            public function totals(Subject $subject, DateTimeImmutable $from, DateTimeImmutable $before): JournalTotals
+            {
+                return JournalTotals::of();
+            }
+
+            #[Override]
+            public function eraseSubject(Subject $subject): int
+            {
+                return 0;
+            }
+        };
+
+        $tasks = new AiJournalPrivacy($folding)->export(DataSubject::fromString('member-1'))['tasks'] ?? [];
+
+        self::assertIsArray($tasks);
+        self::assertSame([0], array_keys($tasks));
+        self::assertIsArray($tasks[0]);
+        self::assertSame('t-2', $tasks[0]['id']);
     }
 
     public function testTheErasureDeletesTheSubjectsEntriesAndCanBeReplayed(): void

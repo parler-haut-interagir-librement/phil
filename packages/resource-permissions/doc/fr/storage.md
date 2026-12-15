@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=104d310d00d13cf7bbec1fca80f19288bd9b5f3350778781c45945e54f70f489 -->
+<!-- phil-dev source-sha256=bda5a5301aad5449ebc6248e2dfd1d2c66f31112028b53887e584abf41c06f81 -->
 # Stockage
 
 Un `Contract\TupleStore` conserve les tuples. Il ne retourne jamais un tuple expiré selon sa propre horloge, borne
@@ -39,10 +39,15 @@ SQLite.
 
 La table est `phil_relation_tuple`, ou le troisième argument du constructeur : jusqu'à 63 lettres minuscules, chiffres
 ou `_`, sans commencer par un chiffre. Le quatrième argument, `scope`, est la `TupleScope` ; `SinglePartition` par défaut.
-**Les identifiants se comparent octet par octet** : les colonnes de texte prennent une collation binaire —
-`utf8mb4_bin` sur MySQL et MariaDB, `ascii_bin` pour les noms de types et de relations, que leur règle garde en ASCII
-minuscule — et la collation `C` sur PostgreSQL, de sorte que `member:Ann` n'est jamais `member:ann`. Sur MySQL, la clé
-primaire contient au plus 2 808 octets, dans les 3 072 que peut contenir une clé d'index.
+**Les identifiants se comparent octet par octet** : les colonnes de texte prennent une collation binaire qui ne
+complète pas par des espaces — `utf8mb4_0900_bin` sur MySQL 8, `utf8mb4_nopad_bin` sur MariaDB, `ascii_bin` pour les
+noms de types et de relations, que leur règle garde en ASCII minuscule sans espace — et la collation `C` sur PostgreSQL,
+de sorte que `member:Ann` n'est jamais `member:ann` ni `member:Ann ` ; `utf8mb4_0900_bin` demande MySQL
+8.0.17 ou suivant. Chaque lecture ne garde en outre que les lignes dont la partition et les identifiants sont
+ceux demandés, octet par octet, de sorte qu'une table restée sous une collation qui confond la casse ou complète
+n'applique jamais un tuple à une autre ressource ; une écriture ou une suppression sur une telle table atteint encore
+les identifiants qu'elle confond, jusqu'à la mise à niveau de la table. Sur MySQL, la clé primaire contient au plus
+2 808 octets, dans les 3 072 que peut contenir une clé d'index.
 
 Chaque instruction commence par `scope = ?`, la partition de l'appel. Une mise à jour est une transaction : chaque tuple
 supprimé ou écrit est d'abord supprimé par sa clé, puis chaque tuple à écrire est inséré. `matching()` lit au plus 256 relations et 256 sujets. Chaque lecture ajoute
@@ -55,6 +60,14 @@ supprimé ou écrit est d'abord supprimé par sa clé, puis chaque tuple à écr
 `doctrine:migrations:diff` écrit la migration qui la crée, ou qui met une table plus ancienne à cette version. Sans l'ORM,
 `schemaUpdate()` donne les instructions qui créent la table, modifient une table plus ancienne, ou rien quand elle est à
 jour. Voir [Mise à niveau depuis 0.1](partitions.md#mise-à-niveau-depuis-01).
+
+### Mise à niveau depuis 0.2
+
+Sur MySQL et MariaDB, la migration, ou `schemaUpdate()`, fait passer la collation de `scope`, `object_id` et
+`subject_id` de `utf8mb4_bin` à celle ci-dessus. Sous `utf8mb4_bin`, deux clés ne pouvaient différer par des espaces
+finales seulement : le changement ne peut échouer sur des doublons. Une permission écrite pour `doc:1 ` alors qu'il en
+existait une pour `doc:1` l'a remplacée, et inversement : listez les lignes dont les identifiants finissent par une
+espace, et écrivez de nouveau les permissions que leurs propriétaires voulaient.
 
 ## La purge
 

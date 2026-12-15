@@ -22,6 +22,7 @@ use Phil\AiBundle\Domain\Repository\JournalRepository;
 use Phil\AiBundle\Domain\ValueObject\Price;
 use Phil\AiBundle\Domain\ValueObject\TaskKind;
 use Phil\AiBundle\Infrastructure\Doctrine\DoctrineJournalRepository;
+use Phil\AiBundle\Infrastructure\Doctrine\ExactSubjectListener;
 use Phil\AiBundle\Infrastructure\Memory\InMemoryJournalRepository;
 use Phil\AiBundle\Infrastructure\Privacy\AiJournalPrivacy;
 use Phil\AiBundle\Infrastructure\Replicate\ReplicatePlatformFactory;
@@ -72,6 +73,8 @@ final class AiServices
             $container->register(DoctrineJournalRepository::class, DoctrineJournalRepository::class)
                 ->setArguments([new Reference(\sprintf('doctrine.orm.%s_entity_manager', self::text($config['entity_manager'])))]);
             $container->setAlias(JournalRepository::class, DoctrineJournalRepository::class)->setPublic(true);
+            $container->register(ExactSubjectListener::class, ExactSubjectListener::class)
+                ->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         }
 
         $container->register(SymfonyAiCompletions::class, SymfonyAiCompletions::class)
