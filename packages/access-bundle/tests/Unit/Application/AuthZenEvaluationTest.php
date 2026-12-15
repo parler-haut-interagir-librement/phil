@@ -30,6 +30,7 @@ final class AuthZenEvaluationTest extends TestCase
         $this->stage = new Stage();
         $this->stage->spaces->addMember(MemberId::of('ann'));
         $this->stage->items->register(new Page('1'), MemberId::of('olga'), Visibility::Members);
+
         $this->evaluation = new AuthZenEvaluation($this->stage->access);
     }
 

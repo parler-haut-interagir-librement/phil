@@ -34,9 +34,9 @@ final readonly class AuthZenEvaluation
      */
     public function evaluate(array $request): array
     {
-        [$subjectType, $subjectId] = self::strings($request, 'subject', ['type', 'id']);
-        [$action] = self::strings($request, 'action', ['name']);
-        [$resourceType, $resourceId] = self::strings($request, 'resource', ['type', 'id']);
+        [$subjectType, $subjectId] = $this->strings($request, 'subject', ['type', 'id']);
+        [$action] = $this->strings($request, 'action', ['name']);
+        [$resourceType, $resourceId] = $this->strings($request, 'resource', ['type', 'id']);
 
         if (\array_key_exists('context', $request) && !\is_array($request['context'])) {
             throw InvalidAccess::because('The "context" of an evaluation request is an object.');
@@ -60,7 +60,7 @@ final readonly class AuthZenEvaluation
      *
      * @return non-empty-list<string>
      */
-    private static function strings(array $request, string $key, array $fields): array
+    private function strings(array $request, string $key, array $fields): array
     {
         $entity = $request[$key] ?? null;
 
