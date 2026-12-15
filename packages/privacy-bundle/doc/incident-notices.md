@@ -51,7 +51,7 @@ bin/console phil:privacy:incident-notice 4f3c… --to=commission --follow-up --s
 | the argument | The identifier of the incident in the register. |
 | `--to` | `commission`, `subject` or `public`; required. |
 | `--locale` | `fr` (by default) or `en`, the language of the draft. |
-| `--output` | A new file to write the draft to, readable by its owner only; a file that exists is refused. Without it, the draft goes to the standard output. |
+| `--output` | A new file to write the draft to, readable by its owner only (`0600`) from its creation, whatever the umask; a file that exists is refused. Without it, the draft goes to the standard output. |
 | `--follow-up` | With `--to=commission`, the follow-up of section 4. |
 | `--since` | With `--follow-up`, the date of the last notice or follow-up sent; the date of the notice to the Commission recorded in the register by default. |
 

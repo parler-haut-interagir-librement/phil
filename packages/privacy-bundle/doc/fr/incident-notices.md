@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ebce0a17944dc765ecd484c79ca3811d1f67467503937fae9b50e64baa3cfc7 -->
+<!-- phil-dev source-sha256=631ed7bba6b3a95e86eb6330dd7b5a25c9012f0913f379c4584aeb37ceb1f489 -->
 # Les brouillons des avis d'un incident
 
 Quand un incident de confidentialité présente un risque de préjudice sérieux, l'entreprise avise la Commission d'accès à
@@ -52,7 +52,7 @@ bin/console phil:privacy:incident-notice 4f3c… --to=commission --follow-up --s
 | l'argument | L'identifiant de l'incident dans le registre. |
 | `--to` | `commission`, `subject` ou `public` ; obligatoire. |
 | `--locale` | `fr` (par défaut) ou `en`, la langue du brouillon. |
-| `--output` | Un nouveau fichier où écrire le brouillon, lisible par son propriétaire seulement ; un fichier qui existe est refusé. Sans cette option, le brouillon va à la sortie standard. |
+| `--output` | Un nouveau fichier où écrire le brouillon, lisible par son propriétaire seulement (`0600`) dès sa création, quel que soit l'umask ; un fichier qui existe est refusé. Sans cette option, le brouillon va à la sortie standard. |
 | `--follow-up` | Avec `--to=commission`, le suivi de l'article 4. |
 | `--since` | Avec `--follow-up`, la date du dernier avis ou suivi envoyé ; par défaut, la date de l'avis à la Commission inscrite dans le registre. |
 

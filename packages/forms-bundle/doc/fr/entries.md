@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb8893b77b7b1b29ac62984ac4feea0e227f0119a0ebd45cf0c6952f9fb81602 -->
+<!-- phil-dev source-sha256=c8350ba92398307bf51fd3ea3f9bbfe003d50ef7b28fd82b6a5d9ca0fff36f64 -->
 # Entrées et conservation
 
 ## Ce qui est conservé
@@ -32,17 +32,20 @@ entrée conserve l'une de deux choses, ou les deux :
   (`phil_forms.email_digest`), de sorte que les empreintes ne correspondent jamais aux pseudonymes qu'un autre bundle
   garde pour l'adresse. L'adresse est trouvée quelle que soit la façon dont
   elle a été écrite, et ne peut pas être essayée contre les empreintes sans la clé. **Changer la clé** rend les entrées
-  déjà conservées introuvables pour les demandes par adresse, jusqu'à la fin de leur conservation.
+  déjà conservées introuvables pour les demandes par adresse, jusqu'à la fin de leur conservation. L'empreinte
+  n'atteint que les entrées envoyées sans identifiant : une entrée qu'une personne connectée a envoyée n'est trouvée que
+  par son identifiant, quelle que soit l'adresse saisie, puisqu'une demande par adresse ne prouve que sa boîte aux
+  lettres.
 
 ```php
 $repository->about('member-7', $digester->digest('ada@example.com'));   // oldest first
 ```
 
 Avec `phil/privacy-bundle`, `FormEntriesPrivacy` est le module `forms` de ses réponses d'accès et d'effacement : le
-sujet de la demande est cherché à la fois comme identifiant et comme adresse. L'exportation donne le formulaire, les
-dates, la langue et les valeurs de chaque entrée. L'effacement supprime les entrées et déclare le stockage
-`phil_form_entry` comme `deleted`, avec le même rapport à une deuxième exécution. Les courriels et les webhooks déjà
-envoyés sont hors de la portée du bundle.
+sujet de la demande est cherché à la fois comme identifiant et comme adresse, celle-ci parmi les entrées des
+visiteurs. L'exportation donne le formulaire, les dates, la langue et les valeurs de chaque entrée. L'effacement
+supprime les entrées et déclare le stockage `phil_form_entry` comme `deleted`, avec le même rapport à une deuxième
+exécution. Les courriels et les webhooks déjà envoyés sont hors de la portée du bundle.
 
 ## Valeurs sensibles
 

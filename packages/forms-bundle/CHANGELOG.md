@@ -6,6 +6,15 @@ All notable changes to `phil/forms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- An access or erasure request by address no longer reaches the entries a signed-in person sent: the digest of the
+  designated email field now matches only the entries kept without an identifier, the ones already kept included.
+  Before, proving a mailbox, as `phil/privacy-bundle`'s requests without an account do, exported the entries of every
+  account that typed that address, their sealed values opened, or erased them (P-3 of the audit of 2026-12-13).
+
 ## 0.4.0-alpha - 2026-12-11
 
 ### Security

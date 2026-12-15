@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21b5f8839097e86d6df3af78b4dd8ca6252d30d93816aa3729e2b63f4f6b7eb8 -->
+<!-- phil-dev source-sha256=b7994e993c9a6396739254f261e9e7af0400176697a8aa8e15b10f697bef852b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/privacy-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- `phil:privacy:incident-notice --output` crée le fichier du brouillon lisible et modifiable par son propriétaire
+  seulement (`0600`) dès le départ, quel que soit l'umask, puis y met le brouillon d'un seul coup ; un fichier apparu
+  entre la vérification et la création est refusé aussi. Avant, le brouillon était publié avec le mode que donne
+  l'umask, `0644` le plus souvent, et ne passait à `0600` qu'ensuite, un instant où un autre compte local pouvait le
+  lire (P-67 de l'audit du 2026-12-13).
 
 ## 0.6.0-alpha - 2026-12-11
 

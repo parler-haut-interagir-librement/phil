@@ -161,9 +161,19 @@ final class IncidentNoticeCommand extends Command
         }
 
         try {
-            $this->filesystem->dumpFile($file, $markdown);
-            $this->filesystem->chmod($file, 0o600);
+            $this->filesystem->mkdir(\dirname($file));
+            $this->create($file);
         } catch (IOException) {
+            $messages->writeln(\sprintf('The draft could not be written to %s.', $file));
+
+            return false;
+        }
+
+        try {
+            // dumpFile() keeps the mode of the file it replaces, and swaps the draft in whole.
+            $this->filesystem->dumpFile($file, $markdown);
+        } catch (IOException) {
+            $this->filesystem->remove($file);
             $messages->writeln(\sprintf('The draft could not be written to %s.', $file));
 
             return false;
@@ -172,6 +182,29 @@ final class IncidentNoticeCommand extends Command
         $messages->writeln(\sprintf('Draft written to %s.', $file));
 
         return true;
+    }
+
+    /**
+     * Creates the file empty and `0600` in one call, whatever the umask: a mode set after the draft is in leaves a
+     * moment another account reads it in (P-67), and "x" refuses a file that appeared since the check.
+     *
+     * @throws IOException
+     */
+    private function create(string $file): void
+    {
+        $umask = umask(0o077);
+
+        try {
+            $handle = @fopen($file, 'x');
+        } finally {
+            umask($umask);
+        }
+
+        if (false === $handle) {
+            throw new IOException(\sprintf('%s cannot be created.', $file), 0, null, $file);
+        }
+
+        fclose($handle);
     }
 
     private function remind(IncidentNoticeDraft $draft, OutputInterface $messages): void

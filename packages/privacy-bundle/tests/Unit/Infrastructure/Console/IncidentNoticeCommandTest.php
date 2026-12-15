@@ -24,7 +24,9 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
+use ValueError;
 
 #[CoversClass(IncidentNoticeCommand::class)]
 final class IncidentNoticeCommandTest extends TestCase
@@ -202,12 +204,74 @@ final class IncidentNoticeCommandTest extends TestCase
         self::assertSame('The draft could not be written to '.$this->directory."/file/notice.md.\n", $tester->getDisplay());
     }
 
+    /**
+     * P-67 of the audit of 2026-12-13: the draft was published with the mode the umask gives, then made `0600`.
+     */
+    public function testTheDraftIsNeverReadableByOthersEvenUnderAnOpenUmask(): void
+    {
+        $file = $this->directory.'/notice.md';
+        $filesystem = new class extends Filesystem {
+            /** @var list<int|false> */
+            public array $modes = [];
+
+            #[Override]
+            public function dumpFile(string $filename, $content): void
+            {
+                $this->modes[] = @fileperms($filename);
+                parent::dumpFile($filename, $content);
+                $this->modes[] = fileperms($filename);
+            }
+        };
+        $umask = umask(0);
+
+        try {
+            $tester = new CommandTester($this->command($this->register(NoticeFixtures::complete()), filesystem: $filesystem));
+            self::assertSame(Command::SUCCESS, $tester->execute(['incident' => NoticeFixtures::ID, '--to' => 'commission', '--locale' => 'en', '--output' => $file]));
+            self::assertSame(0, umask(), 'the umask given back');
+        } finally {
+            umask($umask);
+        }
+
+        self::assertSame([0o100600, 0o100600], $filesystem->modes, 'created 0600, and 0600 once the draft is in');
+        self::assertFileEquals(NoticeFixtures::SNAPSHOTS.'/commission-complete.en.md', $file);
+    }
+
+    public function testTheUmaskIsGivenBackWhenTheFileCannotEvenBeOpened(): void
+    {
+        $tester = $this->tester($this->register(NoticeFixtures::complete()));
+        $umask = umask();
+
+        try {
+            $tester->execute(['incident' => NoticeFixtures::ID, '--to' => 'commission', '--output' => $this->directory."/notice\0.md"]);
+            self::fail('A path with a null byte opens no file.');
+        } catch (ValueError) {
+            self::assertSame($umask, umask());
+        }
+    }
+
+    public function testADraftThatCannotBePutInItsFileLeavesNoFile(): void
+    {
+        $file = $this->directory.'/notice.md';
+        $filesystem = new class extends Filesystem {
+            #[Override]
+            public function dumpFile(string $filename, $content): void
+            {
+                throw new IOException('Disk full.');
+            }
+        };
+        $tester = new CommandTester($this->command($this->register(NoticeFixtures::complete()), filesystem: $filesystem));
+
+        self::assertSame(Command::FAILURE, $tester->execute(['incident' => NoticeFixtures::ID, '--to' => 'commission', '--output' => $file]));
+        self::assertSame('The draft could not be written to '.$file.".\n", $tester->getDisplay());
+        self::assertFileDoesNotExist($file);
+    }
+
     private function tester(IncidentRegister $register): CommandTester
     {
         return new CommandTester($this->command($register));
     }
 
-    private function command(IncidentRegister $register, bool $organisation = true): IncidentNoticeCommand
+    private function command(IncidentRegister $register, bool $organisation = true, Filesystem $filesystem = new Filesystem()): IncidentNoticeCommand
     {
         $source = new class implements NoticeOrganisationSource {
             public function organisation(): NoticeOrganisation
@@ -216,7 +280,7 @@ final class IncidentNoticeCommandTest extends TestCase
             }
         };
 
-        return new IncidentNoticeCommand($register, new IncidentNotices($organisation ? $source : null), new TwigIncidentNotice(NoticeFixtures::twig()), new MockClock('2026-11-21 12:00', 'America/Toronto'));
+        return new IncidentNoticeCommand($register, new IncidentNotices($organisation ? $source : null), new TwigIncidentNotice(NoticeFixtures::twig()), new MockClock('2026-11-21 12:00', 'America/Toronto'), $filesystem);
     }
 
     /**
