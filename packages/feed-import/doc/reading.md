@@ -49,11 +49,12 @@ caller had them.
   type `xhtml` is the markup inside its `div`, serialised. Nothing is purified here: the importer does it.
 - **Addresses** resolve against the `xml:base` of their element and its ancestors, then `$base`. A link or an
   enclosure that is not then a public web address, as `phil/url` reads it, is left out. Without `$base`, an address
-  that stays relative is left out too.
+  that stays relative is left out too, as it is under a base longer than an address may be (`Url::MAX_LENGTH`).
 - **Dates** are read into UTC: RFC 3339 and the W3C profile of ISO 8601, and RFC 822 with its usual slips — no day
   name, a two-digit year (`00` to `49` in this century), no second, a named zone; an unknown zone is read as UTC. A
   date no rule reads, or that does not exist, is null.
-- **Lists** keep each value once, `MAX_LIST` (20) at most.
+- **Lists** keep each value once, `MAX_LIST` (20) at most; the hubs too. Only the Atom links of the relation sought
+  are resolved, and no more than are kept.
 - An enclosure keeps its declared media type and length only when they are well-formed.
 
 The key of an entry, `key()`, tells it from the others across reads: `id:` and its identifier; else `link:` and its

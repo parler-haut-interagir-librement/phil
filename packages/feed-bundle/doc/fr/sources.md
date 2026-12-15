@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e4f5448b19abb358bec6cd9a2ef31069cbec2ffc6b6f4ddacc68684a8a5f7b9 -->
+<!-- phil-dev source-sha256=b29748847561668b8fea35135fd7a660b91781d75f0e7c046adea59f487807b1 -->
 # Sources
 
 Un flux est un service qui implémente `Phil\FeedBundle\Application\Contract\FeedSource`. L'autoconfiguration lui
@@ -81,8 +81,19 @@ phil_feed:
 
 Le flux liste les contenus du type que la locale publie elle-même, avec un slug, le plus récemment publié d'abord,
 moins ceux dont le SEO dit `noindex`. Chaque entrée a le titre et le résumé que montre la page du contenu — celui de
-l'extrait, sinon celui du SEO —, son corps HTML, son adresse absolue et la date de sa dernière publication ; un contenu
-sans adresse, ou jamais publié, est écarté. Son identifiant est `tag:{tag_authority}:{reference}` avec une autorité
+l'extrait, sinon celui du SEO —, son adresse absolue et la date de sa dernière publication ; un contenu sans adresse,
+ou jamais publié, est écarté.
+
+Un flux est lu par n'importe qui et gardé par les caches partagés, quoi que la page du contenu demande à ses lecteurs :
+son corps HTML n'est dans le flux que par une décision explicite, `syndication`.
+
+| `syndication` | Les entrées |
+|---|---|
+| `summary` (par défaut) | Le titre, le résumé, l'adresse et la date, sans le corps |
+| `full` | Le corps HTML aussi : seulement quand n'importe qui peut lire chaque contenu du type |
+| Un identifiant de service | Le service, qui implémente `Phil\FeedBundle\Infrastructure\Content\Contract\SyndicationPolicy`, décide pour chaque contenu : `Syndication::Excluded` l'écarte, `Summary` le montre sans son corps, `Full` avec |
+
+Un contenu que la politique écarte compte sur sa page comme un contenu écarté pour `noindex`. Son identifiant est `tag:{tag_authority}:{reference}` avec une autorité
 d'étiquette, sinon son adresse. Une page appartient au flux quand son identifiant de propriétaire est une référence du
 type et que sa langue est celle de la locale. Une page écartée pour `noindex` compte encore sur sa page : une page du
 flux peut alors contenir moins d'entrées que la limite.

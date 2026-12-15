@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e85b9ce34e97856c0ca5c58b2a8053cd86c824faead038e431ee79a6d9b1daae -->
+<!-- phil-dev source-sha256=7c4553f18b23e1e0a52cb832fd9ff5999487d4ea295ba0e7a6c2a55adda23307 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure ou utilise.
@@ -22,6 +22,12 @@ ceux de `FeedFormat` ; un nouveau format est un changement du bundle.
 
 `Phil\FeedBundle\Application\Contract\FeedUrls` écrit l'adresse d'un flux. Celui du bundle, `RouterFeedUrls`, utilise la
 route `phil_feed` ; une application qui sert ses flux depuis un autre hôte remplace l'alias.
+
+## Syndication des contenus
+
+Un service qui implémente `Phil\FeedBundle\Infrastructure\Content\Contract\SyndicationPolicy`, nommé par la
+`syndication` d'un flux de contenus, décide de ce que le flux public montre de chaque contenu : une application dont
+les pages restreignent leurs lecteurs répond `Excluded` ou `Summary` pour ces contenus, jamais `Full`.
 
 ## Configuration
 

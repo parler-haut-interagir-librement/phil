@@ -14,10 +14,13 @@ use Phil\FeedBundle\Domain\ValueObject\Channel;
 use Phil\FeedBundle\Domain\ValueObject\FeedItem;
 use Phil\FeedBundle\Domain\ValueObject\FeedQuery;
 use Phil\FeedBundle\Infrastructure\Content\ContentFeedSource;
+use Phil\FeedBundle\Infrastructure\Content\FixedSyndication;
+use Phil\FeedBundle\Infrastructure\Content\Syndication;
 use Phil\FeedBundle\Tests\Fixtures\Content\BareRow;
 use Phil\FeedBundle\Tests\Fixtures\Content\InMemoryEntries;
 use Phil\FeedBundle\Tests\Fixtures\Content\NewsRoot;
 use Phil\FeedBundle\Tests\Fixtures\Content\NewsRow;
+use Phil\FeedBundle\Tests\Fixtures\Content\SyndicationByReference;
 use Phil\LocaleDimensions\Locale;
 use Phil\LocaleDimensions\Version;
 use Phil\Publishing\PagePublished;
@@ -28,6 +31,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ContentFeedSource::class)]
+#[CoversClass(FixedSyndication::class)]
 final class ContentFeedSourceTest extends TestCase
 {
     public function testTheEntriesAreThePublishedContentsWithAnAddress(): void
@@ -46,7 +50,7 @@ final class ContentFeedSourceTest extends TestCase
             'news:a5' => 'https://example.org/fr/bare',
             'news:a6' => 'https://example.org/fr/indexed',
         ]);
-        $source = $this->source($entries);
+        $source = $this->source($entries, new FixedSyndication(Syndication::Full));
 
         $page = $source->items(new FeedQuery(10));
 
@@ -58,6 +62,42 @@ final class ContentFeedSourceTest extends TestCase
         $first = $page->items[0];
         self::assertSame(['Opening', 'https://example.org/fr/opening', 'Short', '<p>Body</p>', '2026-11-21T08:00:00+00:00', null], [$first->title, $first->url->toString(), $first->summary, $first->contentHtml, $first->published->format(\DATE_ATOM), $first->language]);
         self::assertSame(['news:a5', null, null], [$page->items[1]->title, $page->items[1]->summary, $page->items[1]->contentHtml]);
+    }
+
+    public function testTheBodyIsLeftOutWithoutAnExplicitDecision(): void
+    {
+        $entries = new InMemoryEntries([$this->news('a1', 'Members only', '2026-11-21T08:00:00Z', summary: 'Teaser', html: '<p>Reserved</p>')], ['news:a1' => 'https://example.org/fr/members']);
+
+        foreach ([$this->source($entries), $this->source($entries, new FixedSyndication(Syndication::Summary))] as $source) {
+            $item = $source->items(new FeedQuery(10))->items[0];
+
+            self::assertSame(['Members only', 'Teaser', null], [$item->title, $item->summary, $item->contentHtml]);
+        }
+    }
+
+    public function testThePolicyDecidesWhatEachContentShows(): void
+    {
+        $entries = new InMemoryEntries([
+            $this->news('a1', 'Public', '2026-11-21T08:00:00Z', html: '<p>Public</p>'),
+            $this->news('a2', 'Reserved', '2026-11-20T08:00:00Z', html: '<p>Reserved</p>'),
+            $this->news('a3', 'Teaser', '2026-11-19T08:00:00Z', html: '<p>Teaser</p>'),
+            $this->news('a4', 'Hidden', '2026-11-18T08:00:00Z', html: '<p>Hidden</p>', noIndex: true),
+            $this->news('a5', 'Last', '2026-11-17T08:00:00Z', html: '<p>Last</p>'),
+        ], [
+            'news:a1' => 'https://example.org/1',
+            'news:a2' => 'https://example.org/2',
+            'news:a3' => 'https://example.org/3',
+            'news:a4' => 'https://example.org/4',
+            'news:a5' => 'https://example.org/5',
+        ]);
+        $policy = new SyndicationByReference(['news:a1' => Syndication::Full, 'news:a2' => Syndication::Excluded, 'news:a4' => Syndication::Full, 'news:a5' => Syndication::Full]);
+        $source = new ContentFeedSource($entries, 'nouvelles', 'news', Locale::fromString('fr_CA'), $this->channel(), syndication: $policy);
+
+        $page = $source->items(new FeedQuery(10));
+
+        self::assertSame(['news:a1', 'news:a2', 'news:a3', 'news:a5'], $policy->asked);
+        self::assertSame([['news:a1', 'news:a3', 'news:a5']], $entries->addressed);
+        self::assertSame([['Public', '<p>Public</p>'], ['Teaser', null], ['Last', '<p>Last</p>']], array_map(static fn (FeedItem $item): array => [$item->title, $item->contentHtml], $page->items));
     }
 
     public function testAnExtraContentMeansAnOlderPage(): void
@@ -128,9 +168,11 @@ final class ContentFeedSourceTest extends TestCase
         }
     }
 
-    private function source(InMemoryEntries $entries): ContentFeedSource
+    private function source(InMemoryEntries $entries, ?FixedSyndication $syndication = null): ContentFeedSource
     {
-        return new ContentFeedSource($entries, 'nouvelles', 'news', Locale::fromString('fr_CA'), $this->channel());
+        return $syndication instanceof FixedSyndication
+            ? new ContentFeedSource($entries, 'nouvelles', 'news', Locale::fromString('fr_CA'), $this->channel(), syndication: $syndication)
+            : new ContentFeedSource($entries, 'nouvelles', 'news', Locale::fromString('fr_CA'), $this->channel());
     }
 
     private function channel(): Channel
