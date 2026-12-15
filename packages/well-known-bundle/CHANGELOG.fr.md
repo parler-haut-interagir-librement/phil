@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4a8660f1a42c129b908c92740ee0117e48fc044f10ac728811dc5564bd3217b -->
+<!-- phil-dev source-sha256=d863ba4419d12d0eb54620e06bfe0e485827b0ace87f8ca504c27f10bd92eea9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   échouer la construction du conteneur (`TdmRep`, `TdmRepRule`).
 - La cible de fuzz `tdmrep-rules` : les règles sont refusées, ou écrites en un tableau JSON qui tient exactement les
   règles données.
+
+### Modifié
+
+- Accepte `phil/monitoring-bundle` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ## 0.1.3-alpha - 2026-12-11
 

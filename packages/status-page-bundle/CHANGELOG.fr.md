@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1f37a73d795d84e0c1d8526d4f7b5793fcb9513a1ff33446e477397371b91b2 -->
+<!-- phil-dev source-sha256=2db64882f2dd921009de4cf0a7bdc1b8fd819c71680b216bca77532e70ac67c2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/status-page-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/monitoring-bundle` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ## 0.1.4-alpha - 2026-12-11
 

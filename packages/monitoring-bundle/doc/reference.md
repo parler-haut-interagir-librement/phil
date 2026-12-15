@@ -42,6 +42,7 @@
 | `…\Infrastructure\Http\HealthController` | `live()`, `ready()`, `details()`; the route names |
 | `…\Infrastructure\Http\MaintenanceListener` | The `503` of the maintenance mode |
 | `…\Infrastructure\Http\QueuesController` | `index()`, `retry()`, `remove()`; the route names and `CSRF_TOKEN_ID` |
+| `…\Infrastructure\EasyAdmin\MonitoringAdmin` | `menuItem()`, `dashboardRoute()`, `routes()`, `ROUTES` and `LAYOUT`: the page in an EasyAdmin back office |
 | `…\Infrastructure\Console\HealthCommand`, `HeartbeatCommand`, `WatchCommand`, `MaintenanceCommand` | The commands |
 | `…\Infrastructure\Scheduler\HeartbeatOnScheduledRun` | The beat of a scheduled message |
 | `…\Infrastructure\Messenger\WatchHeartbeatsHandler` | The handler of `WatchHeartbeats` |
@@ -79,6 +80,10 @@
 | `phil_monitoring_queues_retry` | `config/routes/queues.php` | `POST /{transport}/{id}/retry` |
 | `phil_monitoring_queues_remove` | `config/routes/queues.php` | `POST /{transport}/{id}/remove` |
 
+With EasyAdminBundle registered, `#[AdminRoute]` adds `<dashboard>_queues_index`, `<dashboard>_queues_retry` and
+`<dashboard>_queues_remove` under each dashboard, at `/queues`, `/queues/{transport}/{id}/retry` and
+`/queues/{transport}/{id}/remove`: see [Messenger queues](queues.md#in-an-easyadmin-back-office).
+
 ## Commands
 
 | Command | What it does |
@@ -95,3 +100,4 @@
 | `@PhilMonitoring/maintenance.html.twig` | The maintenance page, standing alone; variable `maintenance` |
 | `@PhilMonitoring/queues.html.twig` | The page of the queues; extends `layout` |
 | `@PhilMonitoring/layout.html.twig` | A plain layout with the blocks `title` and `content` |
+| `@PhilMonitoring/easyadmin/layout.html.twig` | The layout of the page on an EasyAdmin dashboard: its `title` and `content` in EasyAdmin's content page |

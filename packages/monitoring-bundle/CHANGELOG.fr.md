@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61595e11df606ebec9cf4bb236363af5564afb99ed4ea016c4ce2d21b7ac3b77 -->
+<!-- phil-dev source-sha256=f3ee29a9e721c61af6dceadb259bdbb650dbef455f735c16f07d9f13d2151f1d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `phil/monitoring-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha. La page des files d'attente est greffée sur les tableaux de bord d'EasyAdmin.
+Voir [Files d'attente Messenger](doc/fr/queues.md#dans-une-interface-dadministration-easyadmin).
+
+### Ajouté
+
+- La page des files d'attente dans une interface d'administration EasyAdmin : quand EasyAdminBundle 5.11 ou plus récent
+  est enregistré, `QueuesController` est greffé sur chaque tableau de bord par `#[AdminRoute]` (`admin_queues_index`,
+  `admin_queues_retry` et `admin_queues_remove` sous un tableau de bord dont la route est `admin`), avec le même rôle,
+  le même jeton et les mêmes formulaires, rendu dans `@PhilMonitoring/easyadmin/layout.html.twig` ; ses formulaires et
+  la redirection après une action restent sur le tableau de bord. Les routes propres du bundle fonctionnent comme
+  avant, sans EasyAdmin.
+- `MonitoringAdmin::menuItem()`, un `MenuItem::linkTo()` vers la page pour le menu d'un tableau de bord, ainsi que
+  `MonitoringAdmin::routes()`, `MonitoringAdmin::dashboardRoute()` et `MonitoringAdmin::LAYOUT`.
+- La page des files d'attente reçoit `routes`, le nom de route de chaque action pour la requête.
+
+### Modifié
+
+- `QueuesController::index()` prend la requête.
+- La page des files d'attente envoie ses formulaires par `routes` plutôt que par les noms de route du bundle ; une
+  application qui remplace la page devrait faire de même, pour que ses formulaires restent sur un tableau de bord
+  EasyAdmin.
+- La section sur la mise en page de [Files d'attente Messenger](doc/fr/queues.md#sa-mise-en-page) décrit l'interface
+  d'administration EasyAdmin.
 
 ## 0.3.0-alpha - 2026-12-11
 

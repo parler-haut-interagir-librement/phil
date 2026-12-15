@@ -38,8 +38,8 @@ use Symfony\Component\Notifier\Notification\Notification;
  *
  * The bundle wires the health checks — its own from the configuration and every service implementing `HealthCheck`,
  * tagged by autoconfiguration —, the endpoints of the uptime monitors, the maintenance mode, the heartbeats of the
- * scheduled tasks and their dead-man switch, the page of the Messenger queues, and the read model `MonitoringStatus`
- * another bundle shows.
+ * scheduled tasks and their dead-man switch, the page of the Messenger queues — grafted on the dashboards of EasyAdmin
+ * when EasyAdminBundle is registered —, and the read model `MonitoringStatus` another bundle shows.
  */
 final class PhilMonitoringBundle extends AbstractBundle
 {
@@ -67,7 +67,7 @@ final class PhilMonitoringBundle extends AbstractBundle
             ->children()
                 ->scalarNode('role')->info('The role granted the page of the queues and its actions.')->defaultValue('ROLE_ADMIN')->cannotBeEmpty()->end()
                 ->integerNode('failed_limit')->info('The failed messages listed per failure transport.')->min(1)->max(1000)->defaultValue(50)->end()
-                ->scalarNode('layout')->info('The Twig layout the page extends; it defines the "title" and "content" blocks.')->defaultValue('@PhilMonitoring/layout.html.twig')->cannotBeEmpty()->end()
+                ->scalarNode('layout')->info('The Twig layout the page extends outside an EasyAdmin dashboard; it defines the "title" and "content" blocks.')->defaultValue('@PhilMonitoring/layout.html.twig')->cannotBeEmpty()->end()
             ->end();
         $this->queueWait($root->arrayNode('queue_wait'));
     }

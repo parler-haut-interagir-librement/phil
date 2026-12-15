@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=30ed98fcf10037f8e953ef17e849bbe42e466444b52193559ba477401f850056 -->
+<!-- phil-dev source-sha256=9deb42d0ddd7632abb88712a802931f7f0bf596b875b288c96ac3f0060e521e7 -->
 # Files d'attente Messenger
 
 ## La page
@@ -71,6 +71,46 @@ importées, n'en trouvent aucun. `queues.enabled: false` retire complètement la
 
 ## Sa mise en page
 
-La page étend `queues.layout`, qui définit les blocs `title` et `content`. La mise en page du bundle est une page
-simple. Donnez la mise en page de l'administration de l'application pour y placer la page, avec sa navigation et ses
-styles.
+Hors d'une interface d'administration EasyAdmin, la page étend `queues.layout`, qui définit les blocs `title` et
+`content`. La mise en page du bundle est une page simple qui demande aux robots de ne pas l'indexer ; donnez la mise en
+page de l'administration de l'application pour y placer la page, avec sa navigation et ses styles. Sur un tableau de
+bord EasyAdmin, `queues.layout` ne sert pas : voir plus bas.
+
+La page reçoit aussi `routes`, le nom de route de chaque action par `index`, `retry` et `remove` : celui du bundle, ou
+celui du tableau de bord. Une page que l'application remplace dans `templates/bundles/PhilMonitoringBundle/` envoie ses
+formulaires par elle, pour qu'ils restent sur le tableau de bord dans une interface d'administration.
+
+## Dans une interface d'administration EasyAdmin
+
+Quand EasyAdminBundle (5.11 ou plus récent) est enregistré, le bundle greffe la même page sur chaque tableau de bord par
+`#[AdminRoute]`, avec le même rôle, le même jeton, les mêmes réponses et les mêmes formulaires. EasyAdmin nomme ses
+routes d'après celle du tableau de bord :
+
+| Route sous le tableau de bord `admin` | Chemin sous celui du tableau de bord | Même action que |
+|---|---|---|
+| `admin_queues_index` | `/queues` | `phil_monitoring_queues` |
+| `admin_queues_retry` | `/queues/{transport}/{id}/retry` | `phil_monitoring_queues_retry` |
+| `admin_queues_remove` | `/queues/{transport}/{id}/remove` | `phil_monitoring_queues_remove` |
+
+Sur ces routes, la page est rendue dans `@PhilMonitoring/easyadmin/layout.html.twig`, avec le menu et le thème du
+tableau de bord : le `title` de la page devient le titre de la page et son `content` le bloc `main` d'EasyAdmin ; la
+page garde son propre titre, et l'en-tête de contenu d'EasyAdmin est donc omis. Ses formulaires et la redirection après
+une action restent sur les routes du même tableau de bord. Importer `config/routes/queues.php` devient alors
+facultatif : sans EasyAdmin, ou pour une page hors de l'interface d'administration, les routes du bundle fonctionnent
+comme avant.
+
+Le menu du tableau de bord pointe vers la page :
+
+```php
+use Phil\MonitoringBundle\Infrastructure\EasyAdmin\MonitoringAdmin;
+
+public function configureMenuItems(): iterable
+{
+    yield MonitoringAdmin::menuItem();
+}
+```
+
+`MonitoringAdmin::menuItem()` donne un `MenuItem::linkTo()` sur l'action `index` du contrôleur, avec le libellé
+`Messenger queues` et l'icône `fa fa-layer-group`, sauf si d'autres sont donnés. Couvrez le chemin du tableau de bord
+par le pare-feu, comme pour toute page de l'interface d'administration ; la page et ses actions vérifient toujours
+`queues.role`.

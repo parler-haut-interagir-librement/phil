@@ -1,0 +1,14 @@
+{#
+ # The page of the queues inside an EasyAdmin back office. The page fills "title" and "content", and EasyAdmin's
+ # layout has a "content" block of its own, around its header and its "main" block: a page extending EasyAdmin's page
+ # directly would replace that frame. So the two blocks are rendered here first, then put in EasyAdmin's content page
+ # by an embed, whose blocks the page cannot reach: the title as the page's, the content as its main block. The page
+ # keeps its own heading, so EasyAdmin's content header is left out.
+ #}
+{% set monitoring_title %}{% block title %}{% endblock %}{% endset %}
+{% set monitoring_content %}{% block content %}{% endblock %}{% endset %}
+{% embed '@EasyAdmin/page/content.html.twig' %}
+    {% block page_title %}{{ monitoring_title }}{% endblock %}
+    {% block content_header_wrapper %}{% endblock %}
+    {% block main %}{{ monitoring_content }}{% endblock %}
+{% endembed %}

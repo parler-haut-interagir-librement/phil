@@ -2,7 +2,8 @@
     The Messenger queues: every transport with the messages it holds and, when measured, how long its due messages
     have waited, then the failed messages of each failure
     transport with the forms that retry or remove one. An application gives its own layout through
-    phil_monitoring.queues.layout; the layout defines the "title" and "content" blocks.
+    phil_monitoring.queues.layout; the layout defines the "title" and "content" blocks. The forms post to the routes of
+    "routes", the bundle's or those of the EasyAdmin dashboard the page is shown in.
 #}
 {% extends layout %}
 
@@ -65,11 +66,11 @@
                             <td>{{ message.retries }}</td>
                             <td>{{ message.failedAt ? message.failedAt|date('c') : '' }}</td>
                             <td>
-                                <form method="post" action="{{ path('phil_monitoring_queues_retry', {transport: transport, id: message.id}) }}">
+                                <form method="post" action="{{ path(routes.retry, {transport: transport, id: message.id}) }}">
                                     <input type="hidden" name="_token" value="{{ csrf_token }}">
                                     <button type="submit">Retry</button>
                                 </form>
-                                <form method="post" action="{{ path('phil_monitoring_queues_remove', {transport: transport, id: message.id}) }}">
+                                <form method="post" action="{{ path(routes.remove, {transport: transport, id: message.id}) }}">
                                     <input type="hidden" name="_token" value="{{ csrf_token }}">
                                     <button type="submit">Remove</button>
                                 </form>

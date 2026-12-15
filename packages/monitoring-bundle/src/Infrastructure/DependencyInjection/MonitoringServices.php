@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\MonitoringBundle\Infrastructure\DependencyInjection;
 
+use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Phil\MonitoringBundle\Application\Check\HeartbeatsCheck;
 use Phil\MonitoringBundle\Application\Check\QueueWaitCheck;
 use Phil\MonitoringBundle\Application\Contract\MonitoringStatus;
@@ -103,7 +104,7 @@ final class MonitoringServices
             // application has no Messenger, Twig or security to serve them.
             $container->register(Queues::class, Queues::class)
                 ->setArguments([null, [], [], new Reference('messenger.default_bus'), new ServiceLocatorArgument($waitReaders)]);
-            $container->register(QueuesController::class, QueuesController::class)
+            $controller = $container->register(QueuesController::class, QueuesController::class)
                 ->setArguments([
                     new Reference(Queues::class),
                     new Reference('security.authorization_checker'),
@@ -115,7 +116,17 @@ final class MonitoringServices
                     $config['queues']['layout'],
                 ])
                 ->addTag('controller.service_arguments');
+
+            // The same page grafted on every dashboard of an EasyAdmin back office, through #[AdminRoute].
+            if (class_exists(EasyAdminBundle::class) && self::isRegistered($container, 'EasyAdminBundle')) {
+                $controller->addTag(EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER);
+            }
         }
+    }
+
+    private static function isRegistered(ContainerBuilder $container, string $bundle): bool
+    {
+        return $container->hasParameter('kernel.bundles') && \array_key_exists($bundle, (array) $container->getParameter('kernel.bundles'));
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6b37d2477cdbc440168b03cd831f45939c588876ee26b454def220025cc5322 -->
+<!-- phil-dev source-sha256=e2f7bf7f8747d3535a301aaea6efc33d1ab152e3e261d0191de8d40583fe8447 -->
 # Référence
 
 ## Classes
@@ -43,6 +43,7 @@
 | `…\Infrastructure\Http\HealthController` | `live()`, `ready()`, `details()` ; les noms des routes |
 | `…\Infrastructure\Http\MaintenanceListener` | Le `503` du mode maintenance |
 | `…\Infrastructure\Http\QueuesController` | `index()`, `retry()`, `remove()` ; les noms des routes et `CSRF_TOKEN_ID` |
+| `…\Infrastructure\EasyAdmin\MonitoringAdmin` | `menuItem()`, `dashboardRoute()`, `routes()`, `ROUTES` et `LAYOUT` : la page dans une interface d'administration EasyAdmin |
 | `…\Infrastructure\Console\HealthCommand`, `HeartbeatCommand`, `WatchCommand`, `MaintenanceCommand` | Les commandes |
 | `…\Infrastructure\Scheduler\HeartbeatOnScheduledRun` | Le battement d'un message planifié |
 | `…\Infrastructure\Messenger\WatchHeartbeatsHandler` | Le *handler* de `WatchHeartbeats` |
@@ -80,6 +81,10 @@
 | `phil_monitoring_queues_retry` | `config/routes/queues.php` | `POST /{transport}/{id}/retry` |
 | `phil_monitoring_queues_remove` | `config/routes/queues.php` | `POST /{transport}/{id}/remove` |
 
+Quand EasyAdminBundle est enregistré, `#[AdminRoute]` ajoute `<dashboard>_queues_index`, `<dashboard>_queues_retry` et
+`<dashboard>_queues_remove` sous chaque tableau de bord, à `/queues`, `/queues/{transport}/{id}/retry` et
+`/queues/{transport}/{id}/remove` : voir [Files d'attente Messenger](queues.md#dans-une-interface-dadministration-easyadmin).
+
 ## Commandes
 
 | Commande | Ce qu'elle fait |
@@ -96,3 +101,4 @@
 | `@PhilMonitoring/maintenance.html.twig` | La page de maintenance, autonome ; variable `maintenance` |
 | `@PhilMonitoring/queues.html.twig` | La page des files d'attente ; étend `layout` |
 | `@PhilMonitoring/layout.html.twig` | Une mise en page simple avec les blocs `title` et `content` |
+| `@PhilMonitoring/easyadmin/layout.html.twig` | La mise en page de la page sur un tableau de bord EasyAdmin : son `title` et son `content` dans la page de contenu d'EasyAdmin |
