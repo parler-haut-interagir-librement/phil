@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=990bf959f5e98963f8e6f5e54dbede496208cfe1e5060a979ed75c03d1b7b8cf -->
+<!-- phil-dev source-sha256=661baacda74a55ec348d4bde29f752c057fd33e5d51a848fb0203122aa533c7d -->
 # Contribuer
 
 [English](CONTRIBUTING.md)
@@ -10,11 +10,13 @@ pas sur le dépôt scindé.
 
 ## Principes
 
-Chaque changement suit les [douze principes de PHIL](https://github.com/parler-haut-interagir-librement/phil/blob/main/CONTRIBUTING.md#principles) :
+Chaque changement suit les [douze principes
+de PHIL](https://github.com/parler-haut-interagir-librement/phil/blob/main/CONTRIBUTING.md#principles) :
 sûr par défaut ; ouvert, en entier ; natif à Symfony ; bilingue, toutes les langues ; la vie privée dès la conception ;
 rapide, mesuré, sûr en mode worker ; accessible d'office ; un vrai besoin ; peu à configurer ; utile seul, meilleur
 ensemble ; prévisible et extensible ; une qualité prouvée. Le guide de contribution du monodépôt donne les règles
 derrière chacun.
+
 ## Signaler un bogue
 
 - Vérifiez d'abord que le bogue n'est pas déjà signalé.
