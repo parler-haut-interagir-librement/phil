@@ -8,6 +8,7 @@ use DateInterval;
 use Phil\AccessBundle\Application\AccessGroups;
 use Phil\AccessBundle\Application\AccessModel;
 use Phil\AccessBundle\Application\AccessSubject;
+use Phil\AccessBundle\Application\AuthZenEvaluation;
 use Phil\AccessBundle\Application\Contract\CurrentMember;
 use Phil\AccessBundle\Application\Contract\ModelContributor;
 use Phil\AccessBundle\Application\Contract\TuplePartitions;
@@ -248,6 +249,9 @@ final class AccessServices
         $container->register(ItemAccess::class, ItemAccess::class)
             ->setArguments([new Reference(RelationCheck::class), new Reference(AccessSubject::class), new Reference(SharingLevels::class), $logger])
             ->addTag('monolog.logger', ['channel' => self::CHANNEL])
+            ->setPublic(true);
+        $container->register(AuthZenEvaluation::class, AuthZenEvaluation::class)
+            ->setArguments([new Reference(ItemAccess::class)])
             ->setPublic(true);
         $container->register(Items::class, Items::class)
             ->setArguments([new Reference(RelationWriter::class), new Reference(TupleStore::class), new Reference(SharingLevels::class), new Reference(Spaces::class), Visibility::from($config['default_visibility'])])

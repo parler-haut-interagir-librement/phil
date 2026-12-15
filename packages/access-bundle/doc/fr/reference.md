@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd34630dd3ee8b4d5e78983bb91491a3584b11df9948d43e2e3f8123933d2b0c -->
+<!-- phil-dev source-sha256=f8cd683de3299da7cc6fb8e395f52e5f85824420703e3ee81b639069e7f93026 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -22,6 +22,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\AccessBundle\Application\ViewAs` | « Voir comme ce membre ». Service. |
 | `Phil\AccessBundle\Application\ItemAccess` | Vérifications, explications et listes pour le sujet de la requête. Service. |
 | `Phil\AccessBundle\Application\AccessSubject` | Pour qui les vérifications de la requête sont faites. |
+| `Phil\AccessBundle\Application\AuthZenEvaluation` | Une évaluation d'accès AuthZEN 1.0 répondue par les tuples. Service. |
 | `Phil\AccessBundle\Application\NoCurrentMember` | Personne n'est connecté, la valeur par défaut sans SecurityBundle. |
 | `Phil\AccessBundle\Application\Contract\CurrentMember` | Le membre de la requête. |
 | `Phil\AccessBundle\Application\Contract\ViewAsStore` | L'endroit où le membre dont on voit le site est conservé. |

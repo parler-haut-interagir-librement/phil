@@ -21,6 +21,7 @@ Every public type of the package, with its role.
 | `Phil\AccessBundle\Application\ViewAs` | "View as this member". Service. |
 | `Phil\AccessBundle\Application\ItemAccess` | Checks, explanations and listings for the request's subject. Service. |
 | `Phil\AccessBundle\Application\AccessSubject` | Who the checks of the request are for. |
+| `Phil\AccessBundle\Application\AuthZenEvaluation` | An AuthZEN 1.0 access evaluation answered from the tuples. Service. |
 | `Phil\AccessBundle\Application\NoCurrentMember` | Nobody signed in, the default without SecurityBundle. |
 | `Phil\AccessBundle\Application\Contract\CurrentMember` | The member of the request. |
 | `Phil\AccessBundle\Application\Contract\ViewAsStore` | Where the member viewed is kept. |

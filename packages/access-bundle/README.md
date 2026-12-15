@@ -52,7 +52,7 @@ this member" and the summary of who has access are Twig components drawn with th
 | [Access groups](doc/access-groups.md) | Groups, entry points, memberships, default groups. |
 | [View as this member](doc/view-as.md) | Who may, what it shows, the boundary and its guard, the end of a view, the log and events, the banner. |
 | [Tenants](doc/tenants.md) | The tuples of each tenant in a partition of their own, failing closed, purging every tenant, upgrading from 0.1. |
-| [Checking access](doc/checking.md) | The voters, the Twig functions, listing what a member sees, why. |
+| [Checking access](doc/checking.md) | The voters, the Twig functions, listing what a member sees, why, the AuthZEN naming. |
 | [EasyAdmin](doc/easyadmin.md) | The voter on EasyAdmin's permissions, the scoped CRUD controller, the tenant filter. |
 | [Rendering](doc/rendering.md) | The banner and the summary, drawn with the recipes of the kit. |
 | [Extension points](doc/extension-points.md) | The services to replace, the tags to add to, and when they are stable. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56f200f6c0eeb5d0083091c492be7bc0c7f63255c1e43d4a9d033d6d3b73f4f9 -->
+<!-- phil-dev source-sha256=70564034051a1c2d86d125e68a86a72ce90ecaf4bcdcb19aff3eea9e427ea816 -->
 # Vérifier l'accès
 
 Chaque vérification est faite pour le sujet de la requête : le membre comme qui un administrateur voit le site, sinon
@@ -58,6 +58,35 @@ $access->visible('page', limit: 100)->ids();                      // what it vie
 `visible()` liste les éléments d'un type sur lesquels le sujet peut agir à un niveau — la consultation par défaut —,
 ordonnés par identifiant et limités ; `complete` est faux quand la liste a été coupée. Une longue liste d'éléments est
 paginée par la requête de l'application sur ces identifiants, ou par un type plus étroit.
+
+## Nommage AuthZEN
+
+Les entrées d'une décision suivent [OpenID AuthZEN Authorization API 1.0](https://openid.net/specs/authorization-api-1_0-final.html) :
+
+| AuthZEN | Ici |
+|---|---|
+| subject | Un `Subject`, `member:<id>` ou `visitor:anonymous` ; celui de la requête pour `can()`. |
+| action | Un niveau de partage, de `view` à `manage`. |
+| resource | Un `AccessibleItem` ou une `ResourceReference`, `page:42`. |
+| context | Non lu : les tuples seuls décident ; le membre de la requête et « voir comme » sont lus par `can()`. |
+
+`allows()` les prend dans cet ordre. `Application\AuthZenEvaluation` lit une demande d'évaluation d'accès, décodée de
+son JSON, et y répond sous la même forme :
+
+```php
+$evaluation->evaluate([
+    'subject' => ['type' => 'member', 'id' => 'ann'],
+    'action' => ['name' => 'edit'],
+    'resource' => ['type' => 'page', 'id' => '42'],
+    'context' => ['time' => '2026-12-15T10:00:00Z'],
+]); // ['decision' => true]
+```
+
+Les `properties` de chaque entité et le `context` sont acceptés et jamais lus. Une demande qui n'est pas une demande
+d'évaluation, ou qui nomme une action qui n'est pas un niveau de partage, lève `InvalidAccess` : un point d'accès y
+répond par un 400. Le sujet est celui qui est nommé, pas celui de la requête, si bien qu'un point d'accès bâti dessus ne
+sert que des points d'application de confiance ; sa réponse ne porte aucune raison, qui dirait à l'appelant pourquoi il
+a été refusé. Le bundle ne sert aucun tel point d'accès.
 
 ## Membres
 

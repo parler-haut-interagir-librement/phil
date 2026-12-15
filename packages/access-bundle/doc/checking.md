@@ -58,6 +58,34 @@ $access->visible('page', limit: 100)->ids();                      // what it vie
 and limited; `complete` is false when the list was cut. A long list of items is paged by the application's own query
 on those identifiers, or by a narrower kind.
 
+## AuthZEN naming
+
+The inputs of a decision follow [OpenID AuthZEN Authorization API 1.0](https://openid.net/specs/authorization-api-1_0-final.html):
+
+| AuthZEN | Here |
+|---|---|
+| subject | A `Subject`, `member:<id>` or `visitor:anonymous`; the request's own one for `can()`. |
+| action | A sharing level, `view` to `manage`. |
+| resource | An `AccessibleItem` or a `ResourceReference`, `page:42`. |
+| context | Not read: the tuples alone decide; the request's member and "view as" are read by `can()`. |
+
+`allows()` takes them in that order. `Application\AuthZenEvaluation` reads an access evaluation request, decoded from
+its JSON, and answers it in the same shape:
+
+```php
+$evaluation->evaluate([
+    'subject' => ['type' => 'member', 'id' => 'ann'],
+    'action' => ['name' => 'edit'],
+    'resource' => ['type' => 'page', 'id' => '42'],
+    'context' => ['time' => '2026-12-15T10:00:00Z'],
+]); // ['decision' => true]
+```
+
+The `properties` of each entity and the `context` are accepted and never read. A request that is not an evaluation
+request, or that names an action that is not a sharing level, throws `InvalidAccess`: an endpoint answers it with a
+400. The subject is the one named, not the request's, so an endpoint built on it is for trusted enforcement points only;
+its answer carries no reason, which would tell a caller why it was refused. The bundle serves no such endpoint.
+
 ## Members
 
 A member is a `MemberId`: 1 to 128 letters, digits, `_`, `.` or `-`, never with `@`. With SecurityBundle, the bundle
