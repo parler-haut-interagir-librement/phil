@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.4-alpha.
 
+### Added
+
+- `Application\AuthZenEvaluation` answers an OpenID AuthZEN Authorization API 1.0 access evaluation request — subject,
+  action, resource, context — with its `decision`, from the tuples; the `doc/checking.md` page maps the AuthZEN names to
+  the bundle's own. Nothing that existed is renamed.
+
 ### Security
 
 - Refuses `easycorp/easyadmin-bundle` before 5.11.2 when it is installed: the security release of 2026-12-15 fixes the

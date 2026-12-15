@@ -6,6 +6,7 @@ namespace Phil\AccessBundle\Tests\Unit\Infrastructure;
 
 use Phil\AccessBundle\Application\AccessGroups;
 use Phil\AccessBundle\Application\AccessSubject;
+use Phil\AccessBundle\Application\AuthZenEvaluation;
 use Phil\AccessBundle\Application\Contract\CurrentMember;
 use Phil\AccessBundle\Application\Contract\TuplePartitions;
 use Phil\AccessBundle\Application\Contract\ViewAsStore;
@@ -79,6 +80,10 @@ final class AccessServicesWiringTest extends TestCase
         self::assertEquals([new Reference(RelationCheck::class), new Reference(AccessSubject::class), new Reference(SharingLevels::class), $logger], $access->getArguments());
         self::assertSame($channel, $access->getTag('monolog.logger'));
         self::assertTrue($access->isPublic());
+
+        $evaluation = $container->getDefinition(AuthZenEvaluation::class);
+        self::assertEquals([new Reference(ItemAccess::class)], $evaluation->getArguments());
+        self::assertTrue($evaluation->isPublic());
 
         self::assertTrue($container->getDefinition(Items::class)->isPublic());
         self::assertTrue($container->getDefinition(AccessGroups::class)->isPublic());

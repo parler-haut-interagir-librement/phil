@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=788348fed869b6efcfa83dc58f582f2012812a50d763082120eb7f77e52c3160 -->
+<!-- phil-dev source-sha256=c0442d3f4348cc8bcb8528eb509a99b7fca485af02962d61e9bd114b4059a292 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.4-alpha.
+
+### Ajouté
+
+- `Application\AuthZenEvaluation` répond à une demande d'évaluation d'accès d'OpenID AuthZEN Authorization API 1.0 —
+  sujet, action, ressource, contexte — par sa `decision`, tirée des tuples ; la page `doc/checking.md` fait correspondre
+  les noms d'AuthZEN à ceux du bundle. Rien de ce qui existait n'est renommé.
 
 ### Sécurité
 
