@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\Persistence\Mapping\RuntimeReflectionService;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\GiftCardOrigin;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\MovementKind;
+use Phil\CommerceStoredValueBundle\Domain\Model\GiftCardBatch;
 use Phil\CommerceStoredValueBundle\Domain\Model\Instrument;
 use Phil\CommerceStoredValueBundle\Domain\Model\Movement;
 use Phil\Money\Currency;
@@ -22,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(Instrument::class)]
 #[CoversClass(Movement::class)]
+#[CoversClass(GiftCardBatch::class)]
 final class MappingTest extends TestCase
 {
     public function testTheInstruments(): void
@@ -40,13 +42,12 @@ final class MappingTest extends TestCase
             'expiresAt' => ['expires_at', 'datetime_immutable', null, true, null],
             'origin' => ['origin', 'string', 16, true, null],
             'specificService' => ['specific_service', 'boolean', null, false, null],
-            'batch' => ['batch', 'string', 64, true, null],
+            'batch' => ['batch', 'string', 36, true, true],
         ]], $this->table(Instrument::class));
         self::assertSame(GiftCardOrigin::class, $this->metadata(Instrument::class)->fieldMappings['origin']->enumType);
         self::assertFalse($this->metadata(Instrument::class)->fieldMappings['specificService']->options['default'] ?? null);
         self::assertSame([['columns' => ['code_hash']], ['columns' => ['holder', 'currency']]], array_values($this->metadata(Instrument::class)->table['uniqueConstraints'] ?? []));
         self::assertSame(['phil_commerce_stored_value_instrument_batch' => ['columns' => ['batch']]], $this->metadata(Instrument::class)->table['indexes'] ?? []);
-        self::assertSame(Instrument::BATCH_LENGTH, $this->metadata(Instrument::class)->fieldMappings['batch']->length);
         self::assertTrue($this->metadata(Instrument::class)->isVersioned);
 
         $credit = Instrument::storeCredit(str_repeat('h', 255), Currency::of('CAD'), new DateTimeImmutable());
@@ -83,6 +84,22 @@ final class MappingTest extends TestCase
         self::assertSame($this->metadata(Movement::class)->fieldMappings['payment']->length, \strlen((string) $movement->payment));
         self::assertSame($this->metadata(Movement::class)->fieldMappings['note']->length, \strlen((string) $movement->note));
         self::assertSame($this->metadata(Movement::class)->fieldMappings['id']->length, \strlen($movement->id));
+    }
+
+    public function testTheBatches(): void
+    {
+        self::assertSame(['phil_commerce_stored_value_batch', ['id'], [
+            'id' => ['id', 'string', 36, false, true],
+            'label' => ['label', 'string', 64, false, null],
+            'issuedAt' => ['issued_at', 'datetime_immutable', null, false, null],
+            'cardCount' => ['card_count', 'integer', null, false, null],
+        ]], $this->table(GiftCardBatch::class));
+        self::assertSame(['phil_commerce_stored_value_batch_label' => ['columns' => ['label']]], $this->metadata(GiftCardBatch::class)->table['uniqueConstraints'] ?? []);
+        self::assertSame(GiftCardBatch::LABEL_LENGTH, $this->metadata(GiftCardBatch::class)->fieldMappings['label']->length);
+
+        $batch = GiftCardBatch::issue('Salon 2026', 1, new DateTimeImmutable());
+        self::assertSame($this->metadata(GiftCardBatch::class)->fieldMappings['id']->length, \strlen($batch->id));
+        self::assertSame($this->metadata(Instrument::class)->fieldMappings['batch']->length, \strlen($batch->id));
     }
 
     /**

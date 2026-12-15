@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Override;
 use Phil\CommerceStoredValueBundle\Application\StoreCredits;
+use Phil\CommerceStoredValueBundle\Domain\Exception\StoredValueRefused;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\MovementKind;
 use Phil\CommerceStoredValueBundle\Domain\Model\Instrument;
 use Phil\CommerceStoredValueBundle\Domain\ValueObject\GiftCardCode;
@@ -19,8 +20,8 @@ use Symfony\Component\Process\Process;
 
 /**
  * Value created once on a real database: requests in separate processes racing to issue the gift cards of one order,
- * a request that counted the cards too early finding those of the first, the caller's transaction and entity manager
- * left usable by that refusal, and the unique constraints of the movements.
+ * or a batch under one label; a request that counted the cards too early finding those of the first; the caller's
+ * transaction and entity manager left usable by a refusal; and the unique constraints of the movements.
  */
 abstract class ServerTestCase extends TestCase
 {
@@ -70,6 +71,65 @@ abstract class ServerTestCase extends TestCase
         sort($answers);
         self::assertSame([...array_fill(0, self::RACERS - 1, '0/3'), '3/3'], $answers);
         self::assertSame(3, $this->server->repository()->issuedFor('A-1'));
+        self::assertSame(3, $this->rows('SELECT COUNT(*) FROM phil_commerce_stored_value_instrument'));
+    }
+
+    public function testRequestsRacingToIssueABatchUnderOneLabelIssueItOnce(): void
+    {
+        $moment = \sprintf('%.6F', microtime(true) + 1.5);
+        $processes = [];
+
+        for ($racer = 0; $racer < self::RACERS; ++$racer) {
+            $process = new Process([\PHP_BINARY, __DIR__.'/issue-batch.php', $this->url(), 'Salon 2026', $moment]);
+            $process->setTimeout(60);
+            $process->start();
+            $processes[] = $process;
+        }
+
+        $answers = [];
+
+        foreach ($processes as $process) {
+            $process->wait();
+            $answers[] = trim($process->getOutput()).trim($process->getErrorOutput());
+        }
+
+        sort($answers);
+        self::assertSame(['3', ...array_fill(0, self::RACERS - 1, 'refused')], $answers);
+        self::assertSame(1, $this->rows('SELECT COUNT(*) FROM phil_commerce_stored_value_batch'));
+        self::assertSame(3, $this->rows('SELECT COUNT(*) FROM phil_commerce_stored_value_instrument'));
+        self::assertSame(3, $this->rows('SELECT COUNT(*) FROM phil_commerce_stored_value_movement'));
+    }
+
+    public function testASecondBatchUnderALabelInOneUnitOfWorkIsRefusedAndLeavesTheTransactionUsable(): void
+    {
+        $connection = $this->server->entityManager->getConnection();
+        $batches = $this->server->batches();
+        $connection->beginTransaction();
+
+        try {
+            $batches->issue('Salon 2026', 2, $this->cad(1_000), $this->at());
+            new StoreCredits($this->server->repository())->grant('ada', $this->cad(1_000), $this->at(), idempotencyKey: 'return-1');
+
+            try {
+                $batches->issue('Salon 2026', 1, $this->cad(1_000), $this->at());
+                self::fail('The label was taken twice.');
+            } catch (StoredValueRefused) {
+            }
+
+            $batches->void('Salon 2026', $this->at(), 'Printed wrong');
+            $this->server->entityManager->flush();
+            $connection->commit();
+        } finally {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+        }
+
+        $this->server->entityManager->clear();
+        self::assertSame(2, $this->server->repository()->batchLabelled('Salon 2026')?->cardCount);
+        self::assertSame([false, false], array_map(static fn (Instrument $card): bool => $card->isActive(), $batches->cards('Salon 2026')));
+        self::assertSame(1_000, new StoreCredits($this->server->repository())->balance('ada', Currency::of('CAD'))->minorUnits);
+        self::assertSame(1, $this->rows('SELECT COUNT(*) FROM phil_commerce_stored_value_batch'));
         self::assertSame(3, $this->rows('SELECT COUNT(*) FROM phil_commerce_stored_value_instrument'));
     }
 

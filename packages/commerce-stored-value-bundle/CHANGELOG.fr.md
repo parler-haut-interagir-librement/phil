@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=560ea0795642f92c370a085c3ef801e9f7db342216e533d82579c797b3364fdc -->
+<!-- phil-dev source-sha256=80d07702d937cf70331959e05666ac84989f01c87c8e38f26abec81d7eda3b9e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,11 +14,14 @@ La prochaine version est la 0.2.5-alpha.
 ### Ajouté
 
 - Les cartes-cadeaux émises et annulées en lot, sous une étiquette : `GiftCardBatches::issue()` émet de 1 à 1 000 cartes
-  de même valeur, payées ou données, chacune avec son code ; `cards()` les liste ; `void()` annule celles encore
-  actives. Une étiquette compte de 1 à 64 caractères et nomme un seul lot. Elle est gardée sur chaque carte,
+  de même valeur, payées ou données, chacune avec son code, et stocke le lot avec ses cartes d'un coup, tout ou rien ;
+  `batch()` le retrouve ; `cards()` liste ses cartes ; `void()` annule celles encore actives. Une étiquette compte de 1
+  à 64 caractères et nomme un seul lot, unique dans la nouvelle table `phil_commerce_stored_value_batch` à côté du
+  moment du lot et de son nombre de cartes (`GiftCardBatch`) : un second lot sous elle est refusé, qu'il vienne de la
+  même unité de travail ou d'une autre requête au même moment. Chaque carte garde l'identifiant de son lot,
   `Instrument::$batch`, dans la colonne `batch` de `phil_commerce_stored_value_instrument`, qui accepte `NULL` et est
-  indexée : une migration les ajoute à une table existante sans toucher à ses lignes. Les cartes d'un lot sont lues par
-  le port `GiftCardBatchRepository`, que `DoctrineStoredValueRepository` implémente.
+  indexée : une migration crée la table et ajoute la colonne sans toucher aux lignes existantes. Les lots sont stockés
+  et lus par le port `GiftCardBatchRepository`, que `DoctrineStoredValueRepository` implémente.
 
 ## 0.2.4-alpha - 2026-12-11
 

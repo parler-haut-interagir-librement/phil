@@ -13,6 +13,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
+use Phil\CommerceStoredValueBundle\Application\GiftCardBatches;
 use Phil\CommerceStoredValueBundle\Application\GiftCards;
 use Phil\CommerceStoredValueBundle\Application\GiftCardSellables;
 use Phil\CommerceStoredValueBundle\Domain\Repository\InstrumentRepository;
@@ -66,6 +67,11 @@ final readonly class Server
     public function giftCards(?InstrumentRepository $instruments = null): GiftCards
     {
         return new GiftCards($instruments ?? $this->repository(), new Payments([], new InMemoryPayments()));
+    }
+
+    public function batches(): GiftCardBatches
+    {
+        return new GiftCardBatches($this->repository(), $this->repository());
     }
 
     /**
