@@ -12,6 +12,7 @@ Every change follows the [twelve principles of PHIL](https://github.com/parler-h
 secure by default; open, all of it; Symfony-native; bilingual, every language; private by design; fast, measured,
 worker-safe; accessible by default; a real need; little to configure; works alone, better together; predictable and
 extensible; proven quality. The contribution guide of the monorepo gives the rules behind each one.
+
 ## Reporting a bug
 
 - Check first that the bug is not already reported.
