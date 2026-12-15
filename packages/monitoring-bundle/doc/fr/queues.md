@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9deb42d0ddd7632abb88712a802931f7f0bf596b875b288c96ac3f0060e521e7 -->
+<!-- phil-dev source-sha256=edc1454b48e3b0197a40f8443b6fd7f63af22785102a4b7d04a46121690c5975 -->
 # Files d'attente Messenger
 
 ## La page
@@ -82,8 +82,8 @@ formulaires par elle, pour qu'ils restent sur le tableau de bord dans une interf
 
 ## Dans une interface d'administration EasyAdmin
 
-Quand EasyAdminBundle (5.11 ou plus récent) est enregistré, le bundle greffe la même page sur chaque tableau de bord par
-`#[AdminRoute]`, avec le même rôle, le même jeton, les mêmes réponses et les mêmes formulaires. EasyAdmin nomme ses
+Quand EasyAdminBundle (5.11.2 ou plus récent) est enregistré, le bundle greffe la même page sur chaque tableau de bord
+par `#[AdminRoute]`, avec le même rôle, le même jeton, les mêmes réponses et les mêmes formulaires. EasyAdmin nomme ses
 routes d'après celle du tableau de bord :
 
 | Route sous le tableau de bord `admin` | Chemin sous celui du tableau de bord | Même action que |

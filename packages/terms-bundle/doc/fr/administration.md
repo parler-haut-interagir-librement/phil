@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=304428f266d24baa73771266625eef1ac1a231c8d61d1c8c372094648f8e8027 -->
+<!-- phil-dev source-sha256=39e57a87be50c580b3d168622e25b231f00cd9dc9d10d1e22b9b39d048aea12b -->
 # Administration
 
 Avec `admin.enabled`, les routes de `config/routes/admin.php` — ou, dans une interface d'administration EasyAdmin,
@@ -49,9 +49,9 @@ tableau de bord. Une page que l'application remplace dans `templates/bundles/Phi
 
 ## Dans une interface d'administration EasyAdmin
 
-Quand EasyAdminBundle (5.11 ou plus récent) est enregistré, le bundle greffe les mêmes pages sur chaque tableau de bord
-par `#[AdminRoute]`, avec le même rôle, le même jeton, les mêmes refus et les mêmes formulaires. EasyAdmin nomme leurs
-routes d'après celle du tableau de bord :
+Quand EasyAdminBundle (5.11.2 ou plus récent) est enregistré, le bundle greffe les mêmes pages sur chaque tableau de
+bord par `#[AdminRoute]`, avec le même rôle, le même jeton, les mêmes refus et les mêmes formulaires. EasyAdmin nomme
+leurs routes d'après celle du tableau de bord :
 
 | Route sous le tableau de bord `admin` | Chemin sous celui du tableau de bord | Même page que |
 |---|---|---|

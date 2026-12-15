@@ -6,6 +6,15 @@ All notable changes to `phil/reporting-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Refuses `easycorp/easyadmin-bundle` before 5.11.2 when it is installed: the security release of 2026-12-15 fixes the
+  advisories on the versions up to 5.11.1, among them custom actions and nested forms that bypass
+  `setEntityPermission()` or the `EA_ACCESS_ENTITY` voters, search, filters and sorting that read restricted fields, and
+  uploaded files saved under an executable or HTML extension.
+
 ## 0.4.0-alpha - 2026-12-11
 
 ### Security

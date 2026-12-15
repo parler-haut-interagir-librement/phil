@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=20cd07abfe2da312c5ae31dfb5f2f894ba0cc8645ef79a6d9da91d53f8a12062 -->
+<!-- phil-dev source-sha256=af61ee649704cf30c76061adc109b2b8bdf88f576c05aa62c859fd645a8ee638 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
 |---|---|---|
 | PHP | 8.5 ou plus récent | Le plancher que déclare le bundle |
-| `easycorp/easyadmin-bundle` | ^5.11 | L'administration, ses couches de cascade et son contexte |
+| `easycorp/easyadmin-bundle` | ^5.11.2 | L'administration, ses couches de cascade et son contexte |
 | `symfony/asset-mapper` | ^8.2 | La feuille de style servie sous `phil-ux-easyadmin/phil-ux-easyadmin.css` |
 | `symfony/config`, `symfony/dependency-injection`, `symfony/http-kernel` | ^8.2 | La classe du bundle, sa configuration et son écouteur |
 | `phil/ux-css` | 0.5 ou plus récent | Les jetons que le thème lit ; la feuille de style servie porte ceux de la 0.6 |

@@ -48,7 +48,7 @@ reason is the key `error.<reason>` with its parameters. An application overrides
 
 ## In an EasyAdmin back office
 
-With EasyAdminBundle (5.11 or later) registered, the bundle grafts the same pages on every dashboard through
+With EasyAdminBundle (5.11.2 or later) registered, the bundle grafts the same pages on every dashboard through
 `#[AdminRoute]`, with the same roles, token, refusals and forms. EasyAdmin names their routes after the dashboard's:
 
 | Route under the dashboard `admin` | Path under the dashboard's | Same page as |

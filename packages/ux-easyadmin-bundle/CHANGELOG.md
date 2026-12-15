@@ -6,6 +6,15 @@ All notable changes to `phil/ux-easyadmin-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `easycorp/easyadmin-bundle` 5.11.2 or later: the security release of 2026-12-15 fixes the advisories on the
+  versions up to 5.11.1, among them custom actions and nested forms that bypass `setEntityPermission()` or the
+  `EA_ACCESS_ENTITY` voters, search, filters and sorting that read restricted fields, and uploaded files saved under an
+  executable or HTML extension.
+
 ## 0.1.2-alpha - 2026-12-11
 
 ### Security

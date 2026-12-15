@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9fdfb38f73d343e4874dc8f8014160c5bd27524cd6ea5a090a6b5ec0cfb2142 -->
+<!-- phil-dev source-sha256=9dfe7bcb239d32a5441646eb594ed8ee3cecb433dd727bd987ca217135a8b8ee -->
 # phil/audit-viewer
 
 **Le journal d'audit de `phil/audit-bundle`, lu dans une interface d'administration EasyAdmin.**
@@ -85,7 +85,7 @@ commande dont l'entité implémente `Auditable` leur montre un bouton « Histori
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, `phil/audit-bundle` 0.1 sur une connexion Doctrine, EasyAdmin 5.11, Symfony 8.2 avec
+PHP 8.5 ou plus récent, `phil/audit-bundle` 0.1 sur une connexion Doctrine, EasyAdmin 5.11.2, Symfony 8.2 avec
 SecurityBundle, la protection CSRF, le routeur et le traducteur, et Twig 3.21.
 
 ## Contribuer

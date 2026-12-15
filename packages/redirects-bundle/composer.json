@@ -40,7 +40,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
-        "easycorp/easyadmin-bundle": "^5.11",
+        "easycorp/easyadmin-bundle": "^5.11.2",
         "phil/bot-detection-bundle": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/browser-kit": "^8.2",
@@ -63,7 +63,7 @@
         "twig/twig": "^3.31.1"
     },
     "conflict": {
-        "easycorp/easyadmin-bundle": "<5.11"
+        "easycorp/easyadmin-bundle": "<5.11.2"
     },
     "suggest": {
         "easycorp/easyadmin-bundle": "To graft the administration on the dashboards of an EasyAdmin back office",

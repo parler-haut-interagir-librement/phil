@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43c6b760c7ccafa2729f10f2548e061cfab469890dd576b1d6eeaa095f4647d6 -->
+<!-- phil-dev source-sha256=1bbeb233e08fa9d8d3a21e8be06f3fadc10749468ffd622362c20274e8343164 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.0-alpha.
+
+### Sécurité
+
+- Refuse `easycorp/easyadmin-bundle` avant la 5.11.2 quand il est installé : la version de sécurité du 2026-12-15
+  corrige les avis sur les versions jusqu'à la 5.11.1, dont des actions personnalisées et des formulaires imbriqués qui
+  passent outre `setEntityPermission()` ou les voteurs `EA_ACCESS_ENTITY`, la recherche, les filtres et le tri qui
+  lisent des champs restreints, et des fichiers téléversés enregistrés sous une extension exécutable ou HTML.
 
 ### Ajouté
 

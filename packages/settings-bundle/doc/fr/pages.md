@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da37b397f202f510d1506e27fa184b869225439bb5bc63b4f9458daa0b76fdd8 -->
+<!-- phil-dev source-sha256=2d6af90427072ab102ab65d40a38a6b52105bd6e299a5acba282865623e88354 -->
 # Les pages de réglages
 
 ## Les préférences et les réglages du site
@@ -75,9 +75,9 @@ de la section, l'état une fois enregistré, l'aperçu sous forme de tableau, et
 
 ## Dans une interface d'administration EasyAdmin
 
-Quand EasyAdminBundle (5.11 ou plus récent) est enregistré, le bundle greffe la page des réglages du site sur chaque
-tableau de bord par `#[AdminRoute]`, avec les mêmes sections, les mêmes rôles, les mêmes refus, le même formulaire et
-le même aperçu. EasyAdmin nomme sa route d'après celle du tableau de bord :
+Quand EasyAdminBundle (5.11.2 ou plus récent) est enregistré, le bundle greffe la page des réglages du site sur chaque
+tableau de bord par `#[AdminRoute]`, avec les mêmes sections, les mêmes rôles, les mêmes refus, le même formulaire et le
+même aperçu. EasyAdmin nomme sa route d'après celle du tableau de bord :
 
 | Route sous le tableau de bord `admin` | Chemin sous celui du tableau de bord | Même page que |
 |---|---|---|

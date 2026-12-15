@@ -142,7 +142,7 @@ The forms carry no CSRF token: the same-origin guard replaces it.
 
 ## In an EasyAdmin back office
 
-With EasyAdminBundle (5.11 or later) registered, the bundle grafts the same screens on every dashboard through
+With EasyAdminBundle (5.11.2 or later) registered, the bundle grafts the same screens on every dashboard through
 `#[AdminRoute]`, with the same operator, guard, refusals and forms. EasyAdmin names their routes after the
 dashboard's:
 
