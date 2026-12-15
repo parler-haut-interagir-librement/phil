@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7d68ae2699197954fa2e271dece9e874921bb18f110be75818db64ae51b048a -->
+<!-- phil-dev source-sha256=bb4b97949ad42eaa4be47b4d8840cad2a575b3dabf6e6cdfb49704937f245a5d -->
 # Points d'extension
 
 ## La politique d'accès
@@ -15,14 +15,17 @@ interroge une fois qu'un rôle est détenu, avec le sujet avec lequel l'attribut
 | `PHIL_AUDIT_VIEW` | `AuditRow` | la page d'une ligne, et chaque ligne que la page du journal liste |
 | `PHIL_AUDIT_VIEW` | le nom du segment | la vérification d'un segment, et chaque segment que la page de la chaîne liste |
 | `PHIL_AUDIT_HISTORY` | `Subject` | l'historique d'un enregistrement, et son action « Historique » |
+| `PHIL_AUDIT_HISTORY` | `AuditRow` | chaque ligne que liste l'historique d'un enregistrement |
 | `PHIL_AUDIT_EXPORT` | `null` | l'export dans son ensemble, et son bouton sur la page du journal |
 | `PHIL_AUDIT_EXPORT` | `AuditRow` | chaque ligne que l'export lit |
 
 Ce que la politique refuse, le *voter* le refuse. Une page demandée avec `null` est refusée en entier; une ligne ou un
-segment refusé dans une liste en est retiré, de sorte qu'une page du journal peut contenir moins de lignes que
-`page_size` et garder son lien vers la suivante, et l'export lit au plus `export_limit` lignes, en écrivant celles qui
-sont permises. Une politique qui décide par site répond à l'`AuditRow` par son locataire (`$row->facts->tenant`) et au
-segment par `SiteSegment::belongsTo()` :
+segment refusé dans une liste en est retiré, de sorte qu'une page du journal ou d'un historique peut contenir moins de
+lignes que `page_size` et garder son lien vers la suivante, et l'export lit au plus `export_limit` lignes, en écrivant
+celles qui sont permises. Une politique qui décide par site répond à l'`AuditRow` par son locataire
+(`$row->facts->tenant`) et au segment par `SiteSegment::belongsTo()`; le `Subject` d'un historique nomme un type et un
+identifiant, pas un site, de sorte que les lignes de l'enregistrement d'un autre site de même type et de même
+identifiant sont retirées ligne par ligne :
 
 ```php
 use Phil\AuditBundle\Domain\Chain\Subject;

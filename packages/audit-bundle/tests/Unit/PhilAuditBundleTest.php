@@ -155,7 +155,10 @@ final class PhilAuditBundleTest extends TestCase
         $port = new Reference(AuditRowRepository::class);
         $container = $this->load(['feed' => ['json_lines' => '/var/log/facts.jsonl']]);
 
-        self::assertSame(['/var/log/facts.jsonl'], $container->getDefinition(JsonLinesFactExporter::class)->getArguments());
+        self::assertSame(['/var/log/facts.jsonl', 0o600], $container->getDefinition(JsonLinesFactExporter::class)->getArguments(), "The file is the owner's alone by default.");
+        foreach (['0600' => 0o600, '0640' => 0o640, '0660' => 0o660] as $mode => $created) {
+            self::assertSame(['/var/log/facts.jsonl', $created], $this->load(['feed' => ['json_lines' => '/var/log/facts.jsonl', 'json_lines_mode' => $mode]])->getDefinition(JsonLinesFactExporter::class)->getArguments());
+        }
         self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(DbalFeedCheckpoints::class)->getArguments());
         self::assertEquals([$port, new Reference(JsonLinesFactExporter::class), new Reference(DbalFeedCheckpoints::class), 'dashboards', 500], $container->getDefinition(DashboardFeed::class)->getArguments());
         self::assertTrue($container->getDefinition(DashboardFeed::class)->isPublic());
@@ -184,6 +187,14 @@ final class PhilAuditBundleTest extends TestCase
         self::assertFalse($none->hasDefinition(DashboardFeed::class));
         self::assertFalse($none->hasDefinition(DbalFeedCheckpoints::class));
         self::assertFalse($none->hasDefinition(FeedCommand::class));
+    }
+
+    public function testTheFactsFileIsNeverCreatedOpenToEveryone(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('json_lines_mode');
+
+        $this->load(['feed' => ['json_lines' => '/var/log/facts.jsonl', 'json_lines_mode' => '0644']]);
     }
 
     public function testAnEndpointPhilUrlRefusesStopsTheCompilation(): void

@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Security
+
+- The JSON Lines file of the feed (`feed.json_lines`) is created with a mode of its own, whatever the umask of the
+  process: `feed.json_lines_mode`, `'0600'` by default, `'0640'` or `'0660'` for a collector that reads it through its
+  group. A file found open to more than that mode, as a rotation may recreate it, is not written to: the batch fails
+  and is sent again once the mode is fixed. Under a umask of `0022`, the file was readable by every local account,
+  with the actors, records, tenants and actions it holds (audit P-95). `JsonLinesFactExporter` takes the mode as its
+  second argument.
+
 ### Added
 
 - The purge (`phil_audit.purge`, `phil:audit:purge`): the segments whose last row is older than a retention are removed

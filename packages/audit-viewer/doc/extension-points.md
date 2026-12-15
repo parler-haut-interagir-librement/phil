@@ -14,13 +14,16 @@ it once a role holds, with the subject the attribute is asked with:
 | `PHIL_AUDIT_VIEW` | `AuditRow` | the row page, and each row the log page lists |
 | `PHIL_AUDIT_VIEW` | the segment's name | the verification of a segment, and each segment the chain page lists |
 | `PHIL_AUDIT_HISTORY` | `Subject` | the history of a record, and its "History" action |
+| `PHIL_AUDIT_HISTORY` | `AuditRow` | each row the history of a record lists |
 | `PHIL_AUDIT_EXPORT` | `null` | the export as a whole, and its button on the log page |
 | `PHIL_AUDIT_EXPORT` | `AuditRow` | each row the export reads |
 
 What the policy refuses, the voter refuses. A page asked for with `null` is refused whole; a row or a segment refused
-in a list is left out of it, so a page of the log may hold fewer rows than `page_size` and keep its link to the next
-one, and the export reads at most `export_limit` rows, writing those allowed. A policy that decides per site answers
-the `AuditRow` by its tenant (`$row->facts->tenant`) and the segment by `SiteSegment::belongsTo()`:
+in a list is left out of it, so a page of the log or of a history may hold fewer rows than `page_size` and keep its
+link to the next one, and the export reads at most `export_limit` rows, writing those allowed. A policy that decides
+per site answers the `AuditRow` by its tenant (`$row->facts->tenant`) and the segment by `SiteSegment::belongsTo()`;
+the `Subject` of a history names a type and an id, not a site, so the rows of another site's record of that type and
+id are left out row by row:
 
 ```php
 use Phil\AuditBundle\Domain\Chain\Subject;

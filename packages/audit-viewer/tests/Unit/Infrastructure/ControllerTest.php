@@ -283,6 +283,18 @@ final class ControllerTest extends TestCase
         self::assertCount(2, $lines, "The header and acme's row: zeta's is refused, and the limit of two rows read is reached.");
         self::assertStringContainsString(\sprintf(',%s,1,', $acme->segment), $lines[1]);
         self::assertSame([[AuditViewerVoter::EXPORT, null], [AuditViewerVoter::EXPORT, $zeta], [AuditViewerVoter::EXPORT, $acme]], $this->grants->asked, 'The export as a whole, then each row it reads, no more than the limit.');
+
+        $this->grants->granted = [AuditViewerVoter::HISTORY];
+        $this->grants->policy = static fn (mixed $attribute, mixed $subject): bool => !$subject instanceof AuditRow || \in_array($subject->facts->tenant, [null, 'acme'], true);
+
+        $this->clock->modify('+1 minute');
+        $paidAtZeta = $sites->record('orders', ['from' => 'zeta'], Facts::of('order.paid', 'acct-9', Subject::of('order', '42'), 'zeta'));
+        $this->clock->modify('+1 minute');
+        $sites->record('orders', ['from' => 'acme'], Facts::of('order.paid', 'acct-7', Subject::of('order', '42'), 'acme'));
+        $this->grants->asked = [];
+        $after = $this->rows->rows['orders'][2]->instant().'~orders~2';
+        self::assertSame(\sprintf('history|history only|order 42|%s#2|last|fields:from=acme|tz:America/Toronto', $acme->segment), $controller->history('order', '42', new Request(['cursor' => $after]))->getContent(), "Zeta's order 42 shares the type and id, not the site: its row is left out.");
+        self::assertContains([AuditViewerVoter::HISTORY, $paidAtZeta], $this->grants->asked, 'Each row of the history is asked for with itself.');
     }
 
     private function controller(bool $trail = true, bool $actors = true, bool $payloads = true, bool $reads = false): AuditViewerController
@@ -290,7 +302,7 @@ final class ControllerTest extends TestCase
         $twig = new Environment(new ArrayLoader([
             '@PhilAuditViewer/log.html.twig' => 'log|{% if page %}{{ page.rows|map(r => r.segment ~ "#" ~ r.sequence)|join(",") }}|{{ page.next ? "next" : "last" }}{% if page.rows and page.rows|keys != range(0, page.rows|length - 1) %}|NOT-A-LIST{% endif %}{% else %}none{% endif %}|errors:{{ filters.errors|join(",") }}|tz:{{ timezone }}|export:{{ exportable ? "yes" : "no" }}|csrf:{{ csrf_id }}',
             '@PhilAuditViewer/row.html.twig' => 'row|{{ row.segment }}#{{ row.sequence }}|fields:{% if fields is null %}none{% else %}{% for k, v in fields %}{{ k }}={{ v }}{% endfor %}{% endif %}|tz:{{ timezone }}',
-            '@PhilAuditViewer/history.html.twig' => 'history|{{ viewer ? "viewer" : "history only" }}|{{ subject.type }} {{ subject.id }}|{{ page.rows|map(r => r.segment ~ "#" ~ r.sequence)|join(",") }}|{{ page.next ? "next" : "last" }}|fields:{{ fields|map(f => f is null ? "-" : f|map((v, k) => k ~ "=" ~ v)|join(","))|join(";") }}|tz:{{ timezone }}',
+            '@PhilAuditViewer/history.html.twig' => 'history|{{ viewer ? "viewer" : "history only" }}|{{ subject.type }} {{ subject.id }}|{{ page.rows|map(r => r.segment ~ "#" ~ r.sequence)|join(",") }}{% if page.rows and page.rows|keys != range(0, page.rows|length - 1) %}|NOT-A-LIST{% endif %}|{{ page.next ? "next" : "last" }}|fields:{{ fields|map(f => f is null ? "-" : f|map((v, k) => k ~ "=" ~ v)|join(","))|join(";") }}|tz:{{ timezone }}',
             '@PhilAuditViewer/chain.html.twig' => 'chain|{% for site, segments in sites %}[{{ site }}]{{ segments|map(s => s.segment ~ ":" ~ s.state().value)|join(",") }}{% endfor %}|tz:{{ timezone }}',
             '@PhilAuditViewer/segment.html.twig' => 'segment|{{ status.segment }}:{{ status.state().value }}|head:{{ status.head.sequence }}|tz:{{ timezone }}',
         ]), ['strict_variables' => true]);

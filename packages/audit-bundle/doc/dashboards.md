@@ -14,7 +14,14 @@ One exporter per feed:
 phil_audit:
     feed:
         json_lines: '%kernel.logs_dir%/audit-facts.jsonl'     # or php://stdout in a container
+        json_lines_mode: '0640'                               # the collector reads it through its group
 ```
+
+The file holds who did what to which record, and in which tenant: it is created with `json_lines_mode`, `'0600'` by
+default — the owner's alone —, `'0640'` or `'0660'` for a collector in the group of the file, whatever the umask of the
+process. A file found open to more than that mode, as a rotation may recreate it, is not written to: the batch fails
+with `ExportFailed` and is sent again once the mode is fixed. A rotation that recreates the file gives it the same mode
+(`create 0640 www-data adm` with logrotate), or leaves it to the exporter (`nocreate`).
 
 ```yaml
 phil_audit:

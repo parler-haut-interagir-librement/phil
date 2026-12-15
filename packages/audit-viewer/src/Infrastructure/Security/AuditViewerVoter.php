@@ -14,8 +14,8 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 /**
  * Who reads the audit log, who reads the history of one record, and who exports the log: `PHIL_AUDIT_VIEW` is granted
  * to the holders of the viewer's role, `PHIL_AUDIT_HISTORY` to the holders of the history role or of the viewer's,
- * and `PHIL_AUDIT_EXPORT` to the holders of the export role. The history is asked for with its `Subject`, a row with
- * its `AuditRow` and a segment with its name.
+ * and `PHIL_AUDIT_EXPORT` to the holders of the export role. The history is asked for with its `Subject`, then each of
+ * its rows with its `AuditRow`; a row of the log with its `AuditRow` and a segment with its name.
  *
  * The voter grants only what it can grant precisely: the role holds, and the application's {@see AuditAccessPolicy},
  * when there is one, allows that attribute on that subject. Anything else is refused. Under the `affirmative`

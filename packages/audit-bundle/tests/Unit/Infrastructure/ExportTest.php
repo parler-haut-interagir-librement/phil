@@ -10,6 +10,7 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Exception;
+use InvalidArgumentException;
 use Phil\AuditBundle\Application\AuditTrail;
 use Phil\AuditBundle\Application\Exception\ExportFailed;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
@@ -25,6 +26,7 @@ use Phil\AuditBundle\Tests\Unit\Fixture\InMemoryAuditRows;
 use Phil\AuditBundle\Tests\Unit\Fixture\JsonSerializer;
 use Phil\Url\Exception\InvalidUrl;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\Exception\TransportException;
@@ -62,6 +64,80 @@ final class ExportTest extends TestCase
         $this->expectException(ExportFailed::class);
         $this->expectExceptionMessageIsOrContains('2 fact(s) could not be appended to /nonexistent/directory/facts.jsonl.');
         new JsonLinesFactExporter('/nonexistent/directory/facts.jsonl')->export([$first, $second]);
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function modes(): iterable
+    {
+        yield 'the owner alone' => [0o600];
+        yield "and the collector's group, reading" => [0o640];
+        yield "and the collector's group, writing too" => [0o660];
+    }
+
+    #[DataProvider('modes')]
+    public function testTheFileIsCreatedWithItsModeWhateverTheUmask(int $mode): void
+    {
+        $file = sys_get_temp_dir().'/phil-audit-facts-'.bin2hex(random_bytes(4)).'.jsonl';
+        $umask = umask(0);
+
+        try {
+            new JsonLinesFactExporter($file, $mode)->export($this->facts());
+            self::assertSame(0, umask(), "The process's umask is given back.");
+        } finally {
+            umask($umask);
+        }
+
+        self::assertSame($mode, fileperms($file) & 0o777);
+        self::assertSame(2, substr_count((string) file_get_contents($file), "\n"));
+        unlink($file);
+    }
+
+    public function testAFileOpenToMoreThanItsModeIsNotWrittenTo(): void
+    {
+        $file = sys_get_temp_dir().'/phil-audit-facts-'.bin2hex(random_bytes(4)).'.jsonl';
+        touch($file);
+
+        try {
+            foreach ([[0o600, 0o604], [0o600, 0o601], [0o600, 0o620], [0o600, 0o640], [0o640, 0o660], [0o640, 0o644], [0o660, 0o662]] as [$mode, $found]) {
+                chmod($file, $found);
+
+                try {
+                    new JsonLinesFactExporter($file, $mode)->export($this->facts());
+                    self::fail(\sprintf('A file %04o was written to for %04o.', $found, $mode));
+                } catch (ExportFailed $exportFailed) {
+                    self::assertSame(\sprintf('2 fact(s) were not appended to %s, open to more than %04o: %04o.', $file, $mode, $found), $exportFailed->getMessage());
+                }
+            }
+
+            self::assertSame('', file_get_contents($file), 'Nothing is written to a file open to more than its mode.');
+
+            foreach ([[0o600, 0o700], [0o600, 0o200], [0o640, 0o600], [0o660, 0o640]] as [$mode, $found]) {
+                chmod($file, $found);
+                new JsonLinesFactExporter($file, $mode)->export($this->facts());
+                self::assertSame($found, fileperms($file) & 0o777, 'A narrower file is written to as it is.');
+            }
+
+            chmod($file, 0o600);
+            self::assertSame(8, substr_count((string) file_get_contents($file), "\n"));
+        } finally {
+            unlink($file);
+        }
+    }
+
+    public function testTheModeIsOneACollectorReadsThroughItsGroupAtMost(): void
+    {
+        foreach ([0o644, 0o666, 0o700, 0o400, 0o1600, 0] as $mode) {
+            try {
+                new JsonLinesFactExporter('/var/log/facts.jsonl', $mode);
+                self::fail(\sprintf('A facts file was to be created %04o.', $mode));
+            } catch (InvalidArgumentException $invalidArgumentException) {
+                self::assertSame(\sprintf('The facts file is created 0600, 0640 or 0660, not %04o.', $mode), $invalidArgumentException->getMessage());
+            }
+        }
+
+        self::assertSame([0o600, 0o640, 0o660], JsonLinesFactExporter::MODES);
     }
 
     public function testFactsAreSentAsOpenTelemetryLogRecords(): void

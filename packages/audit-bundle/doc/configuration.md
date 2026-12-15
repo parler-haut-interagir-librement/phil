@@ -46,6 +46,7 @@ phil_audit:
 | `feed.batch` | `500` | The rows read and sent at once, 1 to 500 |
 | `feed.exporter` | `null` | The service id of a `FactExporter` of the application |
 | `feed.json_lines` | `null` | A file, or a `php://` stream, the facts are appended to as JSON Lines |
+| `feed.json_lines_mode` | `'0600'` | The mode the `json_lines` file is created with, quoted: `'0600'`, `'0640'` or `'0660'`; a file found open to more is not written to ([dashboards.md](dashboards.md)) |
 | `feed.otlp.endpoint` | `null` | The logs endpoint of an OpenTelemetry collector the facts are posted to, read by `phil/url`: a host name of two labels at least, or `localhost`; a refused address stops the compilation ([dashboards.md](dashboards.md)) |
 | `feed.otlp.service_name` | `symfony` | The `service.name` of the resource |
 | `feed.otlp.headers` | `{}` | Headers sent with every request |
