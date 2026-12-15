@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56b8af3737f1d4c02963befb8ff0a5086c7ea913926be4d84d68250264704f24 -->
+<!-- phil-dev source-sha256=577f885b89252feb44891b7042f06b95d959f0957936601768edaa4c67c9f1c6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,19 @@ La prochaine version est la 0.4.0-alpha : une nouvelle clé de configuration, `c
 - La documentation des messages destinés aux personnes : le domaine porte des codes et des clés, et l'infrastructure
   les traduit dans le catalogue du contexte ([errors.md](doc/fr/errors.md#messages-destinés-aux-personnes)).
 - `symfony/translation` dans les prérequis de développement et dans `suggest`.
+
+### Modifié
+
+- La correspondance Doctrine est en attributs sur les modèles du domaine, comme l'enseigne désormais `make:ddd:context` :
+  les entités d'un contexte vivent dans `Domain/Model`, `final` mais pas `readonly`, et `Doctrine\ORM\Mapping` est le
+  seul Doctrine qu'admet le domaine — aucune interface, aucun `EntityManager`, aucune `Collection`. Les types DBAL du
+  contexte restent dans `Infrastructure/Doctrine/Type`, nommés par leur chaîne, et `config/packages/doctrine.yaml`
+  associe `src/<Context>/Domain/Model`. La commande écrit `Domain/Model/`, conservé par un `.gitignore` vide ; le README
+  qu'elle écrit et son conseil final ne mentionnent plus `Infrastructure/Persistence/Doctrine/Entity`. Rien ne change
+  pour un contexte déjà écrit.
+- La documentation de la règle Deptrac (le domaine admet `Doctrine\ORM\Mapping` et rien d'autre de Doctrine) et des
+  règles PHPArkitect (les classes de `Domain\Model` sont `final`, le domaine ne dépend d'aucun autre espace de noms de
+  Doctrine), dans [maker.md](doc/fr/maker.md#correspondance-doctrine).
 
 ## 0.3.0-alpha - 2026-12-01
 

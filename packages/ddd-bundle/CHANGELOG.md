@@ -23,6 +23,19 @@ The next version is 0.4.0-alpha: a new configuration key, `context_translations`
   them in the catalog of the context ([errors.md](doc/errors.md#messages-for-people)).
 - `symfony/translation` in the development requirements and in `suggest`.
 
+### Changed
+
+- The Doctrine mapping is in attributes on the models of the domain, as `make:ddd:context` now teaches: the entities of
+  a context live in `Domain/Model`, `final` but not `readonly`, and `Doctrine\ORM\Mapping` is the only Doctrine the
+  domain admits — no interface, no `EntityManager`, no `Collection`. The DBAL types of the context stay in
+  `Infrastructure/Doctrine/Type`, named by their string, and `config/packages/doctrine.yaml` maps
+  `src/<Context>/Domain/Model`. The command writes `Domain/Model/`, kept by an empty `.gitignore`; the README it writes
+  and its closing advice no longer mention `Infrastructure/Persistence/Doctrine/Entity`. Nothing changes for a context
+  already written.
+- The documentation of the Deptrac rule (the domain admits `Doctrine\ORM\Mapping` and nothing else of Doctrine) and
+  of the PHPArkitect rules (the classes of `Domain\Model` are `final`, the domain depends on no other Doctrine
+  namespace), in [maker.md](doc/maker.md#doctrine-mapping).
+
 ## 0.3.0-alpha - 2026-12-01
 
 ### Added

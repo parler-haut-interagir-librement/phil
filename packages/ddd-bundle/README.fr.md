@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1db43b5ed45c60ab88d6bdb60fdb48d37b953b4bb368d9731c46ce6e486f8f57 -->
+<!-- phil-dev source-sha256=c07d4789d65bf05508db0b72987e87ab09a26473546708fd6f18289b9249a1b0 -->
 # phil/ddd-bundle
 
 **Les quelques types que partagent tous les contextes délimités : identifiants, événements du domaine, erreurs, bus de
@@ -59,8 +59,9 @@ Messenger se trouvent derrière eux, dans la couche d'infrastructure.
 - [Identifiants dans les contrôleurs et le Serializer](doc/fr/identifiers-in-controllers-and-serializer.md) : le
   résolveur d'arguments de contrôleur, son 404 et la façon dont un argument s'en exclut ; le normaliseur, sa forme de
   chaîne et ses erreurs.
-- [Commandes Maker](doc/fr/maker.md) : les commandes `make:ddd:*`, la disposition et les noms qu'elles utilisent, ce que
-  contient chaque classe, et un exemple de session.
+- [Commandes Maker](doc/fr/maker.md) : les commandes `make:ddd:*`, la disposition et les noms qu'elles utilisent, la
+  correspondance Doctrine en attributs sur les modèles du domaine et les règles Deptrac et PHPArkitect qui la tiennent,
+  ce que contient chaque classe, et un exemple de session.
 - [Hors du périmètre](doc/fr/out-of-scope.md) : ce que le bundle laisse de côté volontairement, et ce qui n'est pas
   encore commencé.
 - [Points d'extension](doc/fr/extension-points.md) : chaque classe et interface que l'application étend ou implémente,
