@@ -60,7 +60,7 @@ return [
             // without `ORDER BY`.
             'ArrayItemRemoval' => [
                 'ignoreSourceCodeByRegex' => [
-                    'return \\$this->entityManager->getRepository\\(StoredSecret::class\\)->findBy\\(\\[\'owner\' => \\$owner->value\\], \\[\'name\' => \'ASC\'\\]\\);',
+                    '\\$secrets = \\$this->entityManager->getRepository\\(StoredSecret::class\\)->findBy\\(\\[\'owner\' => \\$owner->value\\], \\[\'name\' => \'ASC\'\\]\\);',
                 ],
             ],
             // The count of the secrets left, by key: SQLite hands it as an integer, other drivers may hand it as a string.

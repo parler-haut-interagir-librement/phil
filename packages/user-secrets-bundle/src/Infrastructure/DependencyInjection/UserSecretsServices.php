@@ -15,6 +15,7 @@ use Phil\UserSecretsBundle\Domain\Contract\StoredSecretRepository;
 use Phil\UserSecretsBundle\Infrastructure\Audit\LoggerAuditor;
 use Phil\UserSecretsBundle\Infrastructure\Console\GenerateKeyCommand;
 use Phil\UserSecretsBundle\Infrastructure\Console\RotateKeysCommand;
+use Phil\UserSecretsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\UserSecretsBundle\Infrastructure\Doctrine\DoctrineStoredSecretRepository;
 use Phil\UserSecretsBundle\Infrastructure\KeyManagement\KeyManagementCipher;
 use Phil\UserSecretsBundle\Infrastructure\Memory\InMemoryStoredSecretRepository;
@@ -91,6 +92,8 @@ final class UserSecretsServices
             $container->register(DoctrineStoredSecretRepository::class, DoctrineStoredSecretRepository::class)
                 ->setArguments([new Reference(\sprintf('doctrine.orm.%s_entity_manager', \is_string($config['entity_manager']) ? $config['entity_manager'] : 'default'))]);
             $container->setAlias(StoredSecretRepository::class, DoctrineStoredSecretRepository::class)->setPublic(true);
+            $container->register(BinaryKeysListener::class, BinaryKeysListener::class)
+                ->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         }
 
         $container->register(AuditTrail::class, AuditTrail::class)

@@ -7,17 +7,20 @@ namespace Phil\UserSecretsBundle\Tests\Integration;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Events;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\UserSecretsBundle\Domain\Contract\StoredSecretRepository;
 use Phil\UserSecretsBundle\Domain\Model\StoredSecret;
+use Phil\UserSecretsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\UserSecretsBundle\Infrastructure\Doctrine\DoctrineStoredSecretRepository;
 use Phil\UserSecretsBundle\Tests\Unit\Infrastructure\RepositoryTestCase;
 
 /**
  * The Doctrine store on a real server — the order of the key rotation, the conditional `UPDATE` of the compare-and-swap
- * on a `TEXT` column —: the table created from the mapping, each row read back with the entity manager cleared.
+ * on a `TEXT` column, the owners told apart byte for byte —: the table created from the mapping as the bundle adjusts
+ * it, each row read back with the entity manager cleared.
  */
 abstract class ServerRepositoryTestCase extends RepositoryTestCase
 {
@@ -42,6 +45,7 @@ abstract class ServerRepositoryTestCase extends RepositoryTestCase
 
         $connection = DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
         $this->entityManager = new EntityManager($connection, $configuration);
+        $this->entityManager->getEventManager()->addEventListener(Events::loadClassMetadata, new BinaryKeysListener());
         $schema = new SchemaTool($this->entityManager);
         $metadata = [$this->entityManager->getClassMetadata(StoredSecret::class)];
         $schema->dropSchema($metadata);

@@ -64,6 +64,50 @@ final class StoredSecretTest extends TestCase
         self::assertNull($this->format($secret));
     }
 
+    public function testEachStoreGivesANewConsentThatARenewalKeeps(): void
+    {
+        $secret = $this->secret();
+        $first = $secret->consent();
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', (string) $first);
+
+        $secret->renew(new SealedSecret('k2', self::OTHER), new DateTimeImmutable('@3000'), new DateTimeImmutable('@1500'));
+
+        self::assertSame($first, $secret->consent());
+        self::assertSame(['github', CredentialKind::OAuthToken], [$secret->service()->value, $secret->kind()]);
+        self::assertEquals(new SealedSecret('k2', self::OTHER), $secret->sealed());
+        self::assertSame([3000, 1500, 1000, 2], [$secret->expiresAt()?->getTimestamp(), $secret->updatedAt()->getTimestamp(), $secret->createdAt()->getTimestamp(), $this->format($secret)]);
+
+        $secret->renew(new SealedSecret('k2', self::AGAIN), null, new DateTimeImmutable('@1600'));
+        self::assertNull($this->format($secret));
+
+        $secret->reseal(ServiceName::fromString('github'), CredentialKind::OAuthToken, new SealedSecret('k2', self::CIPHER), null, new DateTimeImmutable('@1700'));
+
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', (string) $secret->consent());
+        self::assertNotSame($first, $secret->consent());
+        self::assertNotSame($first, $this->secret()->consent());
+    }
+
+    public function testARevokedSecretIsNotRenewed(): void
+    {
+        $secret = $this->secret();
+        $secret->revoke(new DateTimeImmutable('@1100'));
+
+        $this->expectException(RevokedSecret::class);
+
+        $secret->renew(new SealedSecret('k2', self::OTHER), null, new DateTimeImmutable('@1200'));
+    }
+
+    public function testARowIsOfItsOwnerAndNameByteForByte(): void
+    {
+        $secret = $this->secret();
+
+        self::assertTrue($secret->isOf(Owner::fromString('member-1')));
+        self::assertTrue($secret->isOf(Owner::fromString('member-1'), SecretName::fromString('github')));
+        self::assertFalse($secret->isOf(Owner::fromString('Member-1')));
+        self::assertFalse($secret->isOf(Owner::fromString('Member-1'), SecretName::fromString('github')));
+        self::assertFalse($secret->isOf(Owner::fromString('member-1'), SecretName::fromString('gitlab')));
+    }
+
     public function testARekeyChangesTheCiphertextButNotTheDate(): void
     {
         $secret = $this->secret();

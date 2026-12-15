@@ -34,6 +34,9 @@ one token could end the owner's connection. The bundle guards against it twice.
   that process's token if it is valid; otherwise it saves its own over the new row, at most
   `UserSecrets::REFRESH_ATTEMPTS` times, then fails with `RefreshConflict`. Without a lock, this keeps one token in the
   store, but both processes called the service.
+- **The consent.** When the owner stored a new credential meanwhile — they connected the service again —, the row
+  holds another consent: the token refreshed from the replaced credential is dropped, never saved over the new one,
+  and the new credential is used, or refreshed in its turn when it expires within the leeway.
 
 A token revoked or removed while it was being refreshed stays so: the refresh fails with `RevokedSecret` or
 `SecretNotFound`.
@@ -124,6 +127,6 @@ final readonly class ExampleRevoker implements TokenRevoker
 ```
 
 RFC 7009 has the service answer 200 for a token it no longer knows, so revoking twice is harmless. A revoker that throws
-is logged and audited, never thrown to the caller. The log keeps the exception's class and its message redacted, never
-the exception itself ([revocation at the service](secrets.md#revocation-at-the-service)); keep the token out of the
-message all the same, as the redaction recognizes the usual shapes of a credential, not every one.
+is logged and audited, never thrown to the caller. The log keeps the exception's class and its integer code — an HTTP
+status, for a client that puts it there —, never its message nor the exception itself
+([revocation at the service](secrets.md#revocation-at-the-service)).

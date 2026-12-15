@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c02468278d8b7d2da50c3f3fb59af210d0c70f090fe1d952f0623d3d8e0215c9 -->
+<!-- phil-dev source-sha256=5cef1773f0f192b3c3042c1793f4f291b649dc492fbe6b589f66259890d0500a -->
 # Installation
 
 ## Prérequis
@@ -85,7 +85,23 @@ bin/console doctrine:migrations:migrate
 ```
 
 La table `phil_user_secret` a pour clé `owner` et `name` ; elle contient `service`, `kind`, `key_id`, `ciphertext`,
-`format`, `expires_at`, `created_at`, `updated_at`, `last_used_at` et `revoked_at`.
+`format`, `expires_at`, `created_at`, `updated_at`, `last_used_at`, `revoked_at` et `consent`, l'identifiant du
+justificatif que le propriétaire a donné, qu'un nouvel enregistrement change et qu'une actualisation garde.
+
+Sur MySQL et MariaDB, dont les collations par défaut confondent la casse et les accents, `owner` et `name` prennent
+`utf8mb4_bin` : les propriétaires `Alice` et `alice` sont deux propriétaires. Les autres plateformes comparent déjà les
+chaînes exactement. Une ligne que le stockage rend pour un autre propriétaire est tout de même traitée comme absente :
+une table sous une autre collation ne confond jamais deux propriétaires.
+
+### Migrer depuis 0.2
+
+`bin/console doctrine:migrations:diff` ajoute la colonne facultative `consent` et, sur MySQL et MariaDB, change la
+collation de `owner` et de `name`. Sous l'ancienne collation, deux lignes ne pouvaient différer par la casse seule : le
+changement ne peut donc pas échouer sur un doublon. Un secret qu'un propriétaire différant par la casse a enregistré
+par-dessus la ligne d'un autre a été scellé pour celui qui l'a enregistré et ne s'ouvre plus : une rotation vers une
+nouvelle clé maîtresse ouvre chaque secret et liste ceux qui ne s'ouvrent pas, par propriétaire et par nom
+([rotation des clés](encryption.md)) ; demandez à leurs propriétaires de les enregistrer de nouveau. Une ligne sans
+consentement en prend un à son prochain enregistrement.
 
 ### Les instants en UTC
 

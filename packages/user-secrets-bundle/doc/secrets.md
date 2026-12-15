@@ -82,12 +82,10 @@ level, and a `service_revocation_failed` event goes to the auditors. A sealed va
 same way and wiped all the same.
 
 The log record has a fixed message and a context of identifiers: `owner`, `secret`, `service`, `exception_class`, and
-`reason`, the exception's message redacted. The exception itself stays out of the record, since its message and its
-trace may hold the token the revoker was sending. The reason is one line of at most 240 characters, without the
-secret's own access and refresh tokens, any URL shown by its origin alone, without its user information, path, query
-and fragment, without the value of a credential scheme (`Bearer …`) or of a field named like a credential
-(`access_token=…`, `"client_secret": …`), and without any run of 20 or more letters, digits, `-`, `_`, `+` or `=` that
-mixes letters and digits.
+`exception_code`, the exception's code when it is an integer — an HTTP status, for a client that puts it there —,
+`null` otherwise. Neither the exception's message nor the exception itself reaches the record: a connector's
+diagnostic may hold the token the revoker was sending, percent-encoded, escaped or cut, in forms no redaction foresees.
+The class and the code tell which connector failed and how; its own logs, or a debugger, tell the rest.
 
 API keys are not revoked at the service: few services offer an endpoint for it, and the owner revokes a key where they
 made it. A secret whose service no revoker serves is not opened when it goes. [OAuth tokens](oauth-tokens.md#writing-a-revoker)

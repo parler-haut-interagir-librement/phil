@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e973fbecc9cbf289ff039aea57813bc285c629f9146b6a8e8673370e720a5e5e -->
+<!-- phil-dev source-sha256=f6e077c938d6299315414f78545464c3466bf6601a5db176881f33548820bee0 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise.
@@ -54,7 +54,9 @@ du stockage que choisit `store`. Un stockage propre à l'application borne `toRe
 `$after`, par propriétaire et par nom, et compte ces mêmes secrets par clé dans `countToReseal()`, pour la rotation
 des clés ; lit la ligne là où elle est conservée dans `fresh()`, au-delà de tout cache ; et n'enregistre dans
 `replace()` que si la ligne détient encore la valeur scellée précédente et n'est pas révoquée — un seul `UPDATE`
-conditionnel —, ce sur quoi s'appuie l'actualisation d'un jeton.
+conditionnel —, ce sur quoi s'appuie l'actualisation d'un jeton. Il compare les propriétaires octet par octet ; une
+ligne qu'il rend pour un autre propriétaire, comme le ferait une collation qui confond la casse, est traitée comme
+absente.
 
 ### `EnvelopeCipher`
 

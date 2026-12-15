@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d4806dcf5f0f60c8ad6707b82ddf0b4ac4e53c2e15de687bf311e24cf46e916 -->
+<!-- phil-dev source-sha256=f8915575b7386aa3c028ccb83745ccab08b3ffb4caa831a19026c000e2abdd1f -->
 # Jetons OAuth
 
 ## Un jeton
@@ -38,6 +38,10 @@ propriétaire. Le bundle s'en garde de deux façons.
   bundle la relit et utilise le jeton de ce processus s'il est valide ; sinon, il enregistre le sien par-dessus la
   nouvelle ligne, au plus `UserSecrets::REFRESH_ATTEMPTS` fois, puis échoue avec `RefreshConflict`. Sans verrou, cela
   garde un seul jeton dans le stockage, mais les deux processus ont appelé le service.
+- **Le consentement.** Quand le propriétaire a enregistré un nouveau justificatif entre-temps — il a reconnecté le
+  service —, la ligne porte un autre consentement : le jeton actualisé à partir du justificatif remplacé est abandonné,
+  jamais enregistré par-dessus le nouveau, et le nouveau justificatif est utilisé, ou actualisé à son tour s'il expire
+  dans le délai de grâce.
 
 Un jeton révoqué ou supprimé pendant son actualisation le reste : l'actualisation échoue avec `RevokedSecret` ou
 `SecretNotFound`.
@@ -130,6 +134,5 @@ final readonly class ExampleRevoker implements TokenRevoker
 
 La RFC 7009 fait répondre 200 au service pour un jeton qu'il ne connaît plus : révoquer deux fois est donc sans
 conséquence. Un révocateur qui lève une exception est journalisé et audité, jamais levé jusqu'à l'appelant. Le journal garde
-la classe de l'exception et son message caviardé, jamais l'exception elle-même
-([révocation auprès du service](secrets.md#révocation-auprès-du-service)) ; gardez tout de même le jeton hors du
-message, car le caviardage reconnaît les formes usuelles d'un justificatif, pas toutes.
+la classe de l'exception et son code entier — un statut HTTP, pour un client qui l'y met —, jamais son message ni
+l'exception elle-même ([révocation auprès du service](secrets.md#révocation-auprès-du-service)).
