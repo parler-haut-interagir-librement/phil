@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ccd68d8ebeb62952c77ad784f46869d0436b3d167ea80c6347ab1943fbf57c1 -->
+<!-- phil-dev source-sha256=44228857b362fcc2717d81b2be412f763bf86e63960c4474887dc04bb5d6497d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/audio-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/media-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4 et de la 0.5.
 
 ## 0.1.4-alpha - 2026-12-11
 

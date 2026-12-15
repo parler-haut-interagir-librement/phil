@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e441679db09a77f1e8eba30b3d23eb83fc4aa5bdd62b12f511b0c4892ebaa87 -->
+<!-- phil-dev source-sha256=2ad44ce665728bbb6a76e973cca01796a22a45a51ded3d8c90a5a0637af30d97 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou redéfinit. Chaque port est un alias que remplace un service
@@ -119,6 +119,6 @@ Voir [Installation](installation.md).
 |---|---|
 | Images adaptatives | Les composants `Img` et `Picture`, leur `priority`, leur aperçu et son contrôleur Stimulus `placeholder` ; voir [Images adaptatives](images.md) |
 | Contenu d'usager | La politique de `phil/browser-security-bundle`, configurée là ; voir [Formats et URL](formats.md#sous-la-politique-contenu-dusager) |
-| L'explorateur de fichiers | Son `layout`, un gabarit de l'application avec un bloc `content` ; les gabarits du bundle redéfinis dans `templates/bundles/PhilMediaBundle/` ; voir [L'explorateur de fichiers](admin.md) |
+| L'explorateur de fichiers | Son `layout` hors d'un tableau de bord, un gabarit de l'application avec un bloc `content` ; les gabarits du bundle redéfinis dans `templates/bundles/PhilMediaBundle/` ; voir [L'explorateur de fichiers](admin.md) |
 | Le champ de sélection | `MediaPickerType` et sa `collection` ; son thème `@PhilMedia/form/media_picker.html.twig` ; ce qui peut être choisi limité par `MediaFile` |
-| EasyAdmin | Le champ de média et son configurateur, le lien de menu `MediaAdmin::menuItem()` ; voir [EasyAdmin](easyadmin.md) |
+| EasyAdmin | Le champ de média et son configurateur, l'explorateur greffé sur les tableaux de bord et son lien de menu `MediaAdmin::menuItem()` ; voir [EasyAdmin](easyadmin.md) |

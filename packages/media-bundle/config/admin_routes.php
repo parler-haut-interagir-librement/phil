@@ -14,13 +14,13 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  *         prefix: /admin/media
  */
 return static function (RoutingConfigurator $routes): void {
-    $id = ['id' => '[0-9a-f-]{36}'];
+    $id = ['id' => MediaAdminController::ID];
 
     $routes->add(MediaAdminController::INDEX_ROUTE, '/')->controller([MediaAdminController::class, 'index'])->methods(['GET']);
-    $routes->add('phil_media_admin_upload', '/upload')->controller([MediaAdminController::class, 'upload'])->methods(['POST']);
-    $routes->add('phil_media_admin_collection', '/collections')->controller([MediaAdminController::class, 'createCollection'])->methods(['POST']);
-    $routes->add('phil_media_admin_rename', '/{id}/rename')->controller([MediaAdminController::class, 'rename'])->requirements($id)->methods(['POST']);
-    $routes->add('phil_media_admin_move', '/{id}/move')->controller([MediaAdminController::class, 'move'])->requirements($id)->methods(['POST']);
-    $routes->add('phil_media_admin_attachments', '/{id}/attachments')->controller([MediaAdminController::class, 'attachments'])->requirements($id)->methods(['GET']);
-    $routes->add('phil_media_admin_delete', '/{id}/delete')->controller([MediaAdminController::class, 'delete'])->requirements($id)->methods(['POST']);
+    $routes->add(MediaAdminController::UPLOAD_ROUTE, '/upload')->controller([MediaAdminController::class, 'upload'])->methods(['POST']);
+    $routes->add(MediaAdminController::COLLECTION_ROUTE, '/collections')->controller([MediaAdminController::class, 'createCollection'])->methods(['POST']);
+    $routes->add(MediaAdminController::RENAME_ROUTE, '/{id}/rename')->controller([MediaAdminController::class, 'rename'])->requirements($id)->methods(['POST']);
+    $routes->add(MediaAdminController::MOVE_ROUTE, '/{id}/move')->controller([MediaAdminController::class, 'move'])->requirements($id)->methods(['POST']);
+    $routes->add(MediaAdminController::ATTACHMENTS_ROUTE, '/{id}/attachments')->controller([MediaAdminController::class, 'attachments'])->requirements($id)->methods(['GET']);
+    $routes->add(MediaAdminController::DELETE_ROUTE, '/{id}/delete')->controller([MediaAdminController::class, 'delete'])->requirements($id)->methods(['POST']);
 };

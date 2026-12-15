@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\MediaBundle\Tests\Unit;
 
+use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Phil\BrowserSecurityBundle\Application\UserContentPolicy;
 use Phil\MediaBundle\Application\Contract\DeclaredSourceType;
 use Phil\MediaBundle\Application\Contract\SvgPurifier;
@@ -49,6 +50,7 @@ use Phil\MediaBundle\PhilMediaBundle;
 use Phil\SvgSanitizer\SvgSanitizer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -120,6 +122,7 @@ final class PhilMediaBundleTest extends TestCase
         self::assertEquals([$repository, new Reference(MediaLibrary::class), new Reference('twig'), new Reference('router'), new Reference(ExplorerAccess::class), '@PhilMedia/admin/layout.html.twig', 48, 33_554_432], $admin->getArguments());
         self::assertTrue($admin->hasTag('controller.service_arguments'));
         self::assertTrue($admin->isPublic());
+        self::assertFalse($admin->hasTag('ea.admin_route_controller'), 'grafted on no dashboard without EasyAdminBundle');
         self::assertEquals([new Reference(MediaLibrary::class), new Reference(MediaExtension::class), $repository, new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(ResponsiveImages::class)->getArguments());
         self::assertEquals([$repository, new Reference(MediaLibrary::class)], $container->getDefinition(PlaceholdersCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(PlaceholdersCommand::class)->hasTag('console.command'));
@@ -262,6 +265,12 @@ final class PhilMediaBundleTest extends TestCase
         }
     }
 
+    public function testWithEasyAdminTheExplorerIsGraftedOnTheDashboards(): void
+    {
+        self::assertTrue($this->load([[]], ['EasyAdminBundle' => EasyAdminBundle::class])->getDefinition(MediaAdminController::class)->hasTag(EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER));
+        self::assertFalse($this->load([[]], ['TwigBundle' => TwigBundle::class])->getDefinition(MediaAdminController::class)->hasTag(EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER), 'another bundle');
+    }
+
     public function testInDebugTheProfilerSeesTheStorageAndTheRenderings(): void
     {
         foreach ([[[], FilesystemStorage::class], [[['filesystem' => 'media.storage']], FlysystemStorage::class]] as [$configs, $storage]) {
@@ -332,10 +341,16 @@ final class PhilMediaBundleTest extends TestCase
 
     /**
      * @param list<array<string, mixed>> $configs
+     * @param array<string, string>|null $bundles the `kernel.bundles` of the application, when it has any
      */
-    private function load(array $configs): ContainerBuilder
+    private function load(array $configs, ?array $bundles = null): ContainerBuilder
     {
         $container = new ContainerBuilder();
+
+        if (null !== $bundles) {
+            $container->setParameter('kernel.bundles', $bundles);
+        }
+
         $this->extension()->load($configs, $container);
 
         return $container;

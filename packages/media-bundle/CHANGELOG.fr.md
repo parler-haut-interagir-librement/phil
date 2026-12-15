@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22a50f70ac27eedfff8471b84831952c154cae8dc1262eea8155c2affb7308e6 -->
+<!-- phil-dev source-sha256=80d888cb7db71f1c091cdbe548f05c4dba9dfecf49bf8418b32cddc9476ed24e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,33 @@
 Tous les changements notables de `phil/media-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- L'explorateur de fichiers greffé sur chaque tableau de bord d'un back-office EasyAdmin quand EasyAdminBundle est
+  enregistré : `MediaAdminController` porte `#[AdminRoute]`, et le bundle ne lui ajoute l'étiquette
+  `ea.admin_route_controller` qu'alors. La liste, les pièces jointes d'un PDF et chaque formulaire répondent sous des
+  routes nommées d'après celle du tableau de bord (`admin_media_index` sous le tableau de bord `admin`), dans
+  `@PhilMedia/easyadmin/layout.html.twig`, la page de contenu d'EasyAdmin dont la page est le bloc principal ; leurs
+  liens, formulaires et redirections restent sur le même tableau de bord. L'attribut d'accès, la vérification de
+  l'origine et le jeton CSRF sans état sont demandés comme sur les routes propres de l'explorateur, qui restent telles
+  quelles, sans EasyAdmin.
+- `MediaAdmin::dashboardRoute()`, `MediaAdmin::routes()`, `MediaAdmin::ROUTES` et `MediaAdmin::LAYOUT` ; les
+  constantes de chaque route de l'explorateur sur `MediaAdminController`, et `MediaAdminController::ID`, l'exigence de
+  l'identifiant d'un média, partagée avec `config/admin_routes.php`.
+
+### Modifié
+
+- `MediaAdmin::menuItem()` mène à l'explorateur du tableau de bord qui rend le menu, par `MenuItem::linkTo()` sur
+  l'action `index`, la collection en paramètre de requête ; il rend un `ControllerMenuItem` au lieu d'un
+  `RouteMenuItem`. Un menu qui mène encore à `phil_media_admin` par `MenuItem::linkToRoute()` ouvre toujours sa
+  collection.
+- Les gabarits de l'explorateur mènent à ses pages par la variable `routes`, les routes du tableau de bord de la
+  requête ou celles du bundle ; une surcharge de l'application s'en sert aussi.
+- `phil_media.admin.layout` n'est plus que la mise en page hors d'un tableau de bord.
+- L'alias de la branche `main` est `0.6.x-dev`, la version mineure qu'ouvrent ces changements.
 
 ## 0.5.0-alpha - 2026-12-11
 

@@ -1,7 +1,11 @@
-<!-- phil-dev source-sha256=0cd788a8f7ece6ac5a1f78bd0d0b35bab08ea5d82e3ec219f5b18fa84eb04488 -->
+<!-- phil-dev source-sha256=409dda2b9e34ace6433c5bf32071b0ec2ed8b91e381a4d3be7a5b3d29cec443e -->
 # L'explorateur de fichiers
 
 ## Routes
+
+Dans un back-office EasyAdmin, l'explorateur répond sur les routes de chaque tableau de bord sans qu'on importe
+celles-ci : voir [EasyAdmin](easyadmin.md#lexplorateur-dans-linterface-dadministration). Importez-les pour l'explorateur
+hors d'un tableau de bord, et pour le sélecteur de `MediaPickerType`.
 
 ```yaml
 # config/routes/phil_media_admin.yaml
@@ -64,15 +68,18 @@ Le bundle ajoute le jeton aux `csrf_protection.stateless_token_ids` de Framework
 ```yaml
 phil_media:
     admin:
-        layout: '@PhilMedia/admin/layout.html.twig'   # a template with a "content" block
+        layout: '@PhilMedia/admin/layout.html.twig'   # outside a dashboard: "title", "stylesheets", "javascripts", "content"
         page_size: 48
         max_upload_bytes: 33554432                      # 32 MiB; PHP's upload_max_filesize must allow it
         attribute: ROLE_ADMIN                           # the role or voter attribute that opens the explorer
 ```
 
-La mise en page est celle de l'application : ses feuilles de style et l'application Stimulus y vont. Les gabarits du
-bundle sont du HTML simple avec des classes `phil-media-*`, et l'application peut redéfinir n'importe lequel sous
-`templates/bundles/PhilMediaBundle/`.
+La mise en page est celle de l'application, sur les routes propres de l'explorateur : ses feuilles de style et
+l'application Stimulus y vont. Sur les routes d'un tableau de bord EasyAdmin, les pages sont rendues dans la mise en
+page du tableau de bord, et `layout` ne sert pas : voir
+[EasyAdmin](easyadmin.md#lexplorateur-dans-linterface-dadministration). Les gabarits du bundle sont du HTML simple avec
+des classes `phil-media-*`, et l'application peut redéfinir n'importe lequel sous `templates/bundles/PhilMediaBundle/` ;
+ils mènent aux pages par la variable `routes`, les routes du tableau de bord de la requête ou celles du bundle.
 
 ## Les pièces jointes d'un PDF
 

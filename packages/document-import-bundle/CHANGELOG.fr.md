@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb09b3334291419a53cdc5e4a072663b98dd8ea4298a09e4709e431c5897aa98 -->
+<!-- phil-dev source-sha256=89e58a09b6720b8ebc67a947f2c5c2b6794ae61bc0c40e83eecc66242b118705 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ Développement seulement.
 
 - Les dépendances de développement acceptent `phil/media-bundle` 0.5, la version mineure de sa branche principale, en
   plus de la 0.4.
+- Les dépendances de développement acceptent `phil/media-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4 et de la 0.5.
 
 ## 0.1.1-alpha - 2026-12-08
 

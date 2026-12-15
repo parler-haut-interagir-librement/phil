@@ -6,6 +6,7 @@ namespace Phil\MediaBundle;
 
 use Doctrine\DBAL\Types\Type;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldConfiguratorInterface;
+use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Override;
 use Phil\BrowserSecurityBundle\Application\UserContentPolicy;
 use Phil\CreationDisclosure\DigitalSourceType;
@@ -76,8 +77,8 @@ use Twig\Attribute\AsTwigFunction;
  * as an IPTC digital source type with phil/creation-disclosure, kept in the XMP of their renderings; tiny previews,
  * SVG images purified by phil/svg-sanitizer and served as images; the `Img` and `Picture` components, a file explorer
  * and its picker behind a role and a stateless CSRF token, the `phil_media` column type and its deletion behaviours, an
- * EasyAdmin field, a profiler panel, and the `phil-media://default` provider of symfony/ux-image, each wired when what
- * it needs is installed.
+ * EasyAdmin field and the explorer grafted on its dashboards, a profiler panel, and the `phil-media://default` provider
+ * of symfony/ux-image, each wired when what it needs is installed.
  */
 final class PhilMediaBundle extends AbstractBundle
 {
@@ -179,7 +180,7 @@ final class PhilMediaBundle extends AbstractBundle
                     ->info('The file explorer and its picker, once their routes are imported.')
                     ->addDefaultsIfNotSet()
                     ->children()
-                        ->scalarNode('layout')->defaultValue('@PhilMedia/admin/layout.html.twig')->cannotBeEmpty()->end()
+                        ->scalarNode('layout')->info('The Twig layout the pages extend outside an EasyAdmin dashboard; it defines the "title", "stylesheets", "javascripts" and "content" blocks.')->defaultValue('@PhilMedia/admin/layout.html.twig')->cannotBeEmpty()->end()
                         ->integerNode('page_size')->min(1)->defaultValue(48)->end()
                         ->integerNode('max_upload_bytes')->min(1)->defaultValue(33_554_432)->end()
                         ->scalarNode('attribute')
@@ -358,6 +359,12 @@ final class PhilMediaBundle extends AbstractBundle
                 ->args([new Reference($port), new Reference(MediaLibrary::class), new Reference('twig'), new Reference('router'), new Reference(ExplorerAccess::class), $config['admin']['layout'], $config['admin']['page_size'], $config['admin']['max_upload_bytes']])
                 ->tag('controller.service_arguments')
                 ->public();
+
+            // The same explorer grafted on every dashboard of an EasyAdmin back office, through #[AdminRoute].
+            if ($this->isRegistered($builder, 'EasyAdminBundle') && class_exists(EasyAdminBundle::class)) {
+                $services->get(MediaAdminController::class)->tag(EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER);
+            }
+
             $services->set(ResponsiveImages::class)->args([new Reference(MediaLibrary::class), new Reference(MediaExtension::class), new Reference($port), new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
 
             // The library as a provider of symfony/ux-image, chosen by `ux_image.provider: 'phil-media://default'`.
@@ -378,6 +385,11 @@ final class PhilMediaBundle extends AbstractBundle
                     ->tag('twig.component', ['key' => 'PhilMedia:'.$name, 'template' => \sprintf('@PhilMedia/components/%s.html.twig', $name)]);
             }
         }
+    }
+
+    private function isRegistered(ContainerBuilder $builder, string $bundle): bool
+    {
+        return $builder->hasParameter('kernel.bundles') && \array_key_exists($bundle, (array) $builder->getParameter('kernel.bundles'));
     }
 
     /**

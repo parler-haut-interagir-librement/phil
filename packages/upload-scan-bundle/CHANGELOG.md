@@ -11,6 +11,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - Accepts `phil/monitoring-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
+- The development requirements accept `phil/media-bundle` 0.6, the minor version its main branch opens, as well as
+  0.4 and 0.5.
 
 ## 0.1.4-alpha - 2026-12-11
 

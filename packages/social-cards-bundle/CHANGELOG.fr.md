@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07967be5d552c0f1624cda5a26f2463f60eb5df02d1607417c8a147c6245e15a -->
+<!-- phil-dev source-sha256=7b6a4479393fffd5e66c3e8ba3edd4325b3e7aa70d4fbbddee0e175ae9a25255 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/social-cards-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/media-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4 et de la 0.5.
 
 ## 0.1.5-alpha - 2026-12-11
 

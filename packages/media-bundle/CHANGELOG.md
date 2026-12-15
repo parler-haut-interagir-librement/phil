@@ -6,6 +6,32 @@ All notable changes to `phil/media-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The file explorer grafted on every dashboard of an EasyAdmin back office when EasyAdminBundle is registered:
+  `MediaAdminController` carries `#[AdminRoute]`, and the bundle tags it `ea.admin_route_controller` only then. The
+  listing, the attachments of a PDF and every form answer under routes named after the dashboard's (`admin_media_index`
+  under the dashboard `admin`), in `@PhilMedia/easyadmin/layout.html.twig`, EasyAdmin's content page with the page as
+  its main block; their links, forms and redirections stay on the same dashboard. The access attribute, the origin
+  check and the stateless CSRF token are asked as on the explorer's own routes, which stay as they are, without
+  EasyAdmin.
+- `MediaAdmin::dashboardRoute()`, `MediaAdmin::routes()`, `MediaAdmin::ROUTES` and `MediaAdmin::LAYOUT`; the constants
+  of every route of the explorer on `MediaAdminController`, and `MediaAdminController::ID`, the requirement of a
+  medium's identifier, shared with `config/admin_routes.php`.
+
+### Changed
+
+- `MediaAdmin::menuItem()` links to the explorer of the dashboard that renders the menu, by `MenuItem::linkTo()` on
+  the `index` action, the collection as a query parameter; it returns a `ControllerMenuItem` instead of a
+  `RouteMenuItem`. A menu that still links to `phil_media_admin` by `MenuItem::linkToRoute()` keeps opening its
+  collection.
+- The templates of the explorer link to its pages through the `routes` variable, the routes of the request's
+  dashboard or the bundle's; an application's override of them uses it too.
+- `phil_media.admin.layout` is the layout outside a dashboard only.
+- The alias of the `main` branch is `0.6.x-dev`, the minor version these changes open.
+
 ## 0.5.0-alpha - 2026-12-11
 
 ### Security

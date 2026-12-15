@@ -40,13 +40,13 @@
 | `Infrastructure\Twig\Component\Img`, `Picture` | Twig components | `PhilMedia:Img`, `PhilMedia:Picture` |
 | `Infrastructure\Twig\ResponsiveImages`, `ImageCandidates` | service, value | Each file type's URL, `srcset` and size; the placeholder and its position; the preload of a priority image |
 | `Infrastructure\Console\PlaceholdersCommand` | console command | `phil:media:placeholders`: a tiny preview for the images kept without one |
-| `Infrastructure\Admin\MediaAdminController` | controller | The file explorer and its picker; `INDEX_ROUTE`, `VIEWS`, `OUTCOMES` |
+| `Infrastructure\Admin\MediaAdminController` | controller | The file explorer and its picker, grafted on EasyAdmin's dashboards by `#[AdminRoute]`; its routes (`INDEX_ROUTE` to `DELETE_ROUTE`), `ID`, `VIEWS`, `OUTCOMES` |
 | `Infrastructure\Admin\PageQuery` | value object | The page of a list, read from the query string by `#[MapQueryString]` within its bounds |
 | `Infrastructure\Admin\ExplorerAccess` | service | Who may use the explorer, by the configured attribute, and whether a form comes from it, by its origin and the stateless CSRF token `phil_media_explorer` |
 | `Infrastructure\DependencyInjection\CsrfProtectionPass` | compiler pass | Stops the container with a message that says what to change when `framework.csrf_protection` is false |
 | `Infrastructure\Form\MediaPickerType` | form type | The field that opens the picker |
 | `Infrastructure\EasyAdmin\MediaField`, `MediaFieldConfigurator` | EasyAdmin field | A medium in a CRUD controller |
-| `Infrastructure\EasyAdmin\MediaAdmin` | `final class` | The link of an EasyAdmin menu to the file explorer |
+| `Infrastructure\EasyAdmin\MediaAdmin` | `final class` | The file explorer in an EasyAdmin back office: `menuItem()`, `dashboardRoute()`, `routes()`, `ROUTES`, `LAYOUT` |
 | `Infrastructure\Profiler\MediaDataCollector`, `MediaTrace`, `MediaReport`, `TraceableMediaStorage`, `TraceableImageProcessor` | profiler | The media panel, in debug |
 | `Infrastructure\Http\MediaController` | controller | The signed URLs; `INLINE_TYPES`, the types a browser is let show without the policy of user content; purified SVG images as `image/svg+xml` |
 | `Infrastructure\Twig\MediaExtension` | Twig functions | `media_url()` — the file, a format, a narrower width —, `media_schema()`, `media_source()`; `signed()`, the URL of a version known by its identifier |

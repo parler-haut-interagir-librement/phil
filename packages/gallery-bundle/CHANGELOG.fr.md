@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35f58cace0bf78bb64f32ce6ac000aa099613f0ac8f2533ca35467a6fb0ce074 -->
+<!-- phil-dev source-sha256=99da9eef08aecb3c1359ab47af4b2d8b767e1657e3cbdead093f60f7b4196e58 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/gallery-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances acceptent `phil/media-bundle` 0.6, la version mineure qu'ouvre sa branche principale, en plus de
+  la 0.5.
 
 ## 0.1.0-alpha - 2026-12-11
 

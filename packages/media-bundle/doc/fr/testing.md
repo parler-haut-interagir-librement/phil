@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4df7f0f4abff5874b4faa52b6b63272c61142d84d5ff3fd593b12e1ab1d454b4 -->
+<!-- phil-dev source-sha256=445b90eb09096e94bbbac6f746c31d20622e38353333d7f7f1191426c7ec23dd -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -13,10 +13,11 @@
 | `MediaId`, `MediaType`, `DoctrineMediaReferences` | Identifiants refusés ; la colonne lue et écrite ; chaque colonne trouvée, objets intégrables et superclasses mappées compris, comptée, vidée ; chaque comportement d'une suppression |
 | `MediaFile` | Chaque violation et son code, les motifs, le média hors de toute collection, les valeurs refusées |
 | `ResponsiveImages`, `Img`, `Picture` | Les tailles selon le point focal, le `srcset`, les solutions de repli, les médias qui ne peuvent pas être rendus ou qui n'existent plus |
-| `MediaAdminController`, `ExplorerAccess`, `MediaPickerType` | Grille, liste, pages, sélecteur ; téléversements de plusieurs fichiers à la fois, trop gros, refusés ; collections, renommage, déplacement, suppression, un média utilisé ; formulaires venus d'un autre site, sans leur jeton CSRF ou avec un mauvais ; chaque liste et chaque changement refusés sans l'attribut, avec le sujet demandé ; les données et le widget du champ |
+| `MediaAdminController`, `ExplorerAccess`, `MediaPickerType` | Grille, liste, pages, sélecteur ; téléversements de plusieurs fichiers à la fois, trop gros, refusés ; collections, renommage, déplacement, suppression, un média utilisé ; formulaires venus d'un autre site, sans leur jeton CSRF ou avec un mauvais ; chaque liste et chaque changement refusés sans l'attribut, avec le sujet demandé ; les données et le widget du champ ; sur un tableau de bord, le `303` vers sa liste |
+| `MediaAdmin` | Le lien du menu et sa collection, les routes du bundle ou du tableau de bord de la requête |
 | `MediaField`, `MediaFieldConfigurator` | Les options du champ, le média trouvé à partir de chaque genre de valeur, la collection, le gabarit avec et sans média |
 | Le profileur | La trace de chaque opération, les succès de cache, le panneau rendu sur une mise en page de profileur de remplacement |
-| `PhilMediaBundle` | Les services, les valeurs par défaut, les réglages refusés, le mode débogage, les réglages ajoutés en tête pour Doctrine, Twig et AssetMapper |
+| `PhilMediaBundle` | Les services, les valeurs par défaut, les réglages refusés, l'étiquette des routes d'administration d'EasyAdmin seulement avec EasyAdminBundle, le mode débogage, les réglages ajoutés en tête pour Doctrine, Twig et AssetMapper |
 | `VipsImageProcessor`, `ImageProcessors` | Les commandes données à libvips pour chaque étape, l'alpha et le JPEG, la qualité et les métadonnées, ce qui ne l'atteint jamais, les échecs et le nettoyage, par des doublures de `vips` et `vipsheader` ; libvips lui-même quand il est installé |
 | Les aperçus | Un par version, calculé une fois, aucun sans format, pour un fichier qui n'est pas une image matricielle, qui ne peut pas être rendu ou dont l'aperçu est trop grand ; l'aperçu et sa position confiés aux composants, jamais un `style` ; `phil:media:placeholders` sur plusieurs pages et collections, sa limite, son essai à blanc, ses échecs et ses refus |
 | `priority` | `loading`, `decoding` et `fetchpriority`, ce qu'une valeur explicite garde ; le lien de préchargement d'un `Img`, de la première source d'un `Picture` et d'un fichier qui ne peut pas être rendu, à côté des liens déjà là, rien sans requête ou sans fournisseur qui évolue |
@@ -45,6 +46,11 @@ son témoin, que la réponse efface) et ouvert comme sélecteur. Dans son enviro
 `phil/browser-security-bundle` et les aperçus : les fichiers reviennent sous la politique « contenu d'usager », un SVG
 purifié et servi en `image/svg+xml`, les composants avec leur aperçu pour le contrôleur `placeholder` et les contrôleurs
 propres à l'image gardés ; le test est sauté sans le bundle. Les composants avec `priority` sont rendus aussi.
+
+Un second noyau est un back-office EasyAdmin, avec SecurityBundle, les extras de Twig et un tableau de bord sous
+`/admin`, et sans les routes propres de l'explorateur : les routes de l'explorateur greffées sur le tableau de bord, les
+liens du menu, une collection créée, un fichier téléversé, renommé et supprimé, chaque lien, formulaire et `303` sur
+les routes du tableau de bord, la page dans le bloc principal d'EasyAdmin, et le rôle et l'origine toujours demandés.
 
 La cible de fuzzing `tests/Fuzz/svg-purifier.php` nourrit le purificateur SVG de ce que personne n'a écrit : elle rend
 un élément SVG qui revient identique quand il est purifié de nouveau, ou lance `InvalidMedia`, et rien d'autre.

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\MediaBundle\Infrastructure\Admin;
 
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Exception\MediaInUse;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\Model\MediaCollection;
 use Phil\MediaBundle\Domain\Repository\MediaRepository;
+use Phil\MediaBundle\Infrastructure\EasyAdmin\MediaAdmin;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -31,11 +33,31 @@ use Twig\Environment;
  * controllers send them in the background, asking for JSON. Each listing and change is refused to a user the
  * application's security does not grant the configured attribute, and a form posted from another site is refused
  * ({@see ExplorerAccess}). The application puts the routes behind its firewall too.
+ *
+ * The pages answer on the bundle's routes, which the application imports, and, when EasyAdminBundle is registered, on
+ * the routes `#[AdminRoute]` grafts on each dashboard: there they render in `MediaAdmin::LAYOUT`, and their links and
+ * the `303` that follows a change go to the routes of the same dashboard.
  */
+#[AdminRoute(path: '/media', name: 'media')]
 final readonly class MediaAdminController
 {
-    /** The route of the listing, as `config/admin_routes.php` names it. */
+    /** The routes of `config/admin_routes.php`. */
     public const string INDEX_ROUTE = 'phil_media_admin';
+
+    public const string UPLOAD_ROUTE = 'phil_media_admin_upload';
+
+    public const string COLLECTION_ROUTE = 'phil_media_admin_collection';
+
+    public const string RENAME_ROUTE = 'phil_media_admin_rename';
+
+    public const string MOVE_ROUTE = 'phil_media_admin_move';
+
+    public const string ATTACHMENTS_ROUTE = 'phil_media_admin_attachments';
+
+    public const string DELETE_ROUTE = 'phil_media_admin_delete';
+
+    /** The identifier of a medium, as a route requirement. */
+    public const string ID = '[0-9a-f-]{36}';
 
     public const array VIEWS = ['grid', 'list'];
 
@@ -60,6 +82,7 @@ final readonly class MediaAdminController
     ) {
     }
 
+    #[AdminRoute(path: '/', name: 'index', options: ['methods' => ['GET']])]
     public function index(Request $request, #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
         $collection = $this->collection($this->listedCollection($request));
@@ -71,7 +94,8 @@ final readonly class MediaAdminController
         $picker = $request->query->getBoolean('picker');
 
         return new Response($this->twig->render($picker ? '@PhilMedia/admin/picker.html.twig' : '@PhilMedia/admin/index.html.twig', [
-            'layout' => $this->layout,
+            'layout' => $this->layout($request),
+            'routes' => MediaAdmin::routes($request),
             'collections' => $this->media->collections(),
             'collection' => $collection,
             'media' => \array_slice($media, 0, $this->pageSize),
@@ -85,6 +109,7 @@ final readonly class MediaAdminController
         ]));
     }
 
+    #[AdminRoute(path: '/upload', name: 'upload', options: ['methods' => ['POST']])]
     public function upload(Request $request): Response
     {
         $this->access->assertSentFromHere($request);
@@ -121,6 +146,7 @@ final readonly class MediaAdminController
         return $this->answer($request, $collection, 'uploaded', ['uploaded' => $uploaded, 'errors' => $errors], [] === $errors ? null : implode(' ', array_column($errors, 'message')));
     }
 
+    #[AdminRoute(path: '/collections', name: 'collection', options: ['methods' => ['POST']])]
     public function createCollection(Request $request): Response
     {
         $this->access->assertSentFromHere($request);
@@ -141,6 +167,7 @@ final readonly class MediaAdminController
         return $this->answer($request, $collection, 'created', ['key' => $collection->key]);
     }
 
+    #[AdminRoute(path: '/{id}/rename', name: 'rename', options: ['requirements' => ['id' => self::ID], 'methods' => ['POST']])]
     public function rename(Request $request, string $id): Response
     {
         $this->access->assertSentFromHere($request);
@@ -157,6 +184,7 @@ final readonly class MediaAdminController
         return $this->answer($request, $media->collection(), 'renamed', ['id' => $media->id, 'filename' => $media->file()->filename]);
     }
 
+    #[AdminRoute(path: '/{id}/move', name: 'move', options: ['requirements' => ['id' => self::ID], 'methods' => ['POST']])]
     public function move(Request $request, string $id): Response
     {
         $this->access->assertSentFromHere($request);
@@ -182,6 +210,7 @@ final readonly class MediaAdminController
      * The files a PDF document carries inside it, duplicates of a name marked: as a page, or as JSON. A medium that is not
      * a PDF document is a `404`.
      */
+    #[AdminRoute(path: '/{id}/attachments', name: 'attachments', options: ['requirements' => ['id' => self::ID], 'methods' => ['GET']])]
     public function attachments(Request $request, string $id): Response
     {
         $media = $this->found($id);
@@ -196,12 +225,14 @@ final readonly class MediaAdminController
         }
 
         return new Response($this->twig->render('@PhilMedia/admin/attachments.html.twig', [
-            'layout' => $this->layout,
+            'layout' => $this->layout($request),
+            'routes' => MediaAdmin::routes($request),
             'medium' => $media,
             'attachments' => $attachments,
         ]));
     }
 
+    #[AdminRoute(path: '/{id}/delete', name: 'delete', options: ['requirements' => ['id' => self::ID], 'methods' => ['POST']])]
     public function delete(Request $request, string $id): Response
     {
         $this->access->assertSentFromHere($request);
@@ -236,13 +267,18 @@ final readonly class MediaAdminController
             'error' => $error,
         ];
 
-        return new RedirectResponse($this->urls->generate('phil_media_admin', $query), Response::HTTP_SEE_OTHER);
+        return new RedirectResponse($this->urls->generate(MediaAdmin::routes($request)['index'], $query), Response::HTTP_SEE_OTHER);
+    }
+
+    private function layout(Request $request): string
+    {
+        return null === MediaAdmin::dashboardRoute($request) ? $this->layout : MediaAdmin::LAYOUT;
     }
 
     /**
-     * The key of the collection a listing opens on: the `collection` of the query string or, from the menu of an
-     * EasyAdmin dashboard (`MediaAdmin::menuItem()`), the one of its `routeParams`, which EasyAdmin does not hand to
-     * the controller of a route that has no such placeholder.
+     * The key of the collection a listing opens on: the `collection` of the query string or, from a
+     * `MenuItem::linkToRoute()` of an EasyAdmin dashboard, as `MediaAdmin::menuItem()` gave before 0.6, the one of its
+     * `routeParams`, which EasyAdmin does not hand to the controller of a route that has no such placeholder.
      */
     private function listedCollection(Request $request): string
     {
