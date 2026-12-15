@@ -37,6 +37,8 @@ the core; a change at once is prorated by an `OrderProcessor` before the core ta
 | Dunning stages per offer: every feature, some or none after so many days past due | Implemented and tested |
 | Delivery addresses: on the subscription, frozen in each order, erased after the last shipment, in access and erasure requests | Implemented and tested |
 | Price increases told ahead: current subscribers keep their price until told, then may refuse and cancel | Implemented and tested |
+| Events: started, renewed, payment failed, ended | Implemented and tested |
+| Pausing a subscription | Not started |
 | Storage on Doctrine | Implemented and tested |
 
 ## Documentation

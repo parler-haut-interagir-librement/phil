@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dfcfaff433268c54580c02bc1d19f8a327a7f9e870e8ffa4c6df999eb81cb2f4 -->
+<!-- phil-dev source-sha256=1bea9d2a78ad25d51f10766f2ac33e753bb51708df70d2b828ba53e6ee193fea -->
 # Valeur stockée
 
 Deux instruments gardent une valeur dans une devise : une **carte-cadeau**, connue par son code, au bénéfice de qui la
@@ -55,6 +55,30 @@ $giftCards->void('7KQ2-M9XA-3TFD-W8HC', $clock->now(), 'Reported stolen');
 ```
 
 Une carte annulée perd ce qu'elle contenait et ne sert plus.
+
+### Lots
+
+`GiftCardBatches` émet jusqu'à 1 000 cartes de même valeur d'un coup, sous une étiquette — les cartes d'une promotion
+distribuées à un salon, celles qu'une entreprise achète pour son personnel —, et les retrouve par elle, pour les lister
+ou annuler d'un coup celles encore actives :
+
+```php
+$issued = $batches->issue('Fair 2026', 200, Money::of(1_000, Currency::of('CAD')), $clock->now(), $clock->now()->modify('+90 days'), GiftCardOrigin::Given);
+
+foreach ($issued as $card) {
+    $pdfs[] = $printer->render($card);                                   // each code, known only now
+}
+
+$batches->cards('Fair 2026');                                            // whatever their state, oldest first
+$batches->void('Fair 2026', $clock->now(), 'Promotion over');            // the cards voided now
+```
+
+Un lot est payé sauf s'il est dit donné, et ses cartes suivent les règles de [Donnée ou payée](#donnée-ou-payée). Une
+étiquette compte de 1 à 64 caractères, sans espace autour, et **nomme un seul lot** : `issue()` la refuse avec
+`StoredValueRefused` dès que des cartes stockées la portent — l'étiquette est lue dans le stockage, donc deux lots émis
+sous la même étiquette dans une même unité de travail, ou par deux requêtes à la fois, ne sont pas distingués. `void()`
+refuse une étiquette qu'aucune carte ne porte, et laisse telles quelles les cartes déjà annulées. Rien n'est validé :
+l'application vide son unité de travail, puis imprime ou envoie les codes.
 
 ### Donnée ou payée
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0973c2bdbe7cf2caebd8d5f9e1a6f0ad2bda7fe88e599171677d1461cd221914 -->
+<!-- phil-dev source-sha256=1528a232077c7913323961f036880d997ac2133e66241d8b33f61a5c56417e0c -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application configure ou utilise. Les ports du
@@ -43,6 +43,12 @@ garde `findByCodes()` et `forSubscribers()` capables de lire plusieurs rangées 
 index, `holdsSeat()` qui compte les places attribuées avant celle du membre plutôt que de les lire, et
 `DeliveryAddressRepository::erase()` et `purge()` idempotents, qui écrivent sur-le-champ, chaque lot de purge étant
 borné par sa limite, et `PriceIncreaseRepository::awaitingPriceNotice()` borné par sa limite.
+
+## Événements
+
+`SubscriptionStarted`, `SubscriptionRenewed`, `SubscriptionPaymentFailed` et `SubscriptionEnded`, tous des
+`SubscriptionEvent`, répartis par leur classe — voir [Événements](subscriptions.md#événements). Un écouteur s'y
+abonne avec `#[AsEventListener]`.
 
 ## Configuration
 

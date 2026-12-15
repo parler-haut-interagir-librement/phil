@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d7adccc97b7f5bb7ce2c67fba8ebbc8106cd42b177bdc90f200cfb4c90974ff4 -->
+<!-- phil-dev source-sha256=a5f947a823886d43e28a6cfa952cdccb82c51e57245abd6e6907850bd859a008 -->
 # Installation
 
 ## Prérequis
@@ -83,6 +83,19 @@ bin/console doctrine:migrations:migrate
 
 Le module ne fournit aucune migration : l'application la génère à partir de la correspondance, comme pour ses propres
 entités.
+
+### Passer d'une version 0.2.3 ou antérieure
+
+La table des instruments gagne une colonne qui accepte `NULL`, `batch`, l'étiquette du lot où une carte-cadeau a été
+émise ([Lots](stored-value.md#lots)), et son index. `doctrine:migrations:diff` écrit la migration ; elle revient à ce
+qui suit, sur MySQL, MariaDB, PostgreSQL et SQLite.
+
+```sql
+ALTER TABLE phil_commerce_stored_value_instrument ADD batch VARCHAR(64) DEFAULT NULL;
+CREATE INDEX phil_commerce_stored_value_instrument_batch ON phil_commerce_stored_value_instrument (batch);
+```
+
+Les cartes existantes la laissent vide : elles n'appartiennent à aucun lot.
 
 ### Passer de la version 0.1
 

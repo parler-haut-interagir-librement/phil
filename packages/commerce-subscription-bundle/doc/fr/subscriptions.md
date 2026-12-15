@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92b4b78e187b722014f579888f7893315412cf47c006b6f0f0736ea61049b534 -->
+<!-- phil-dev source-sha256=01eb762a8920c5ccefbe839efc566f5660da2de031a748aaf179765fd906afbf -->
 # Abonnements
 
 Un abonnement lie un abonné à une offre. **Chaque période est payée par une commande du noyau** : le module passe la
@@ -86,6 +86,25 @@ qu'aucun argent ne soit prélevé pour rien : payé, la période est accordée �
 l'abonnement se termine à sa fin ; échoué, il se termine sur-le-champ. Le balayage ne met pas fin à un abonnement
 annulé tant qu'une commande est attendue. Une application qui ne veut aucun prélèvement annule le paiement de la
 commande par le noyau (`Payments::abandon()`, ou le processeur), puis appelle `paymentFailed()`.
+
+## Événements
+
+Avec un répartiteur d'événements — `event_dispatcher`, quand l'application en a un —, `Subscriptions`, `Gifts` et
+`PriceIncreases` répartissent un `Domain\Event\SubscriptionEvent` pour chacun de ces faits, par sa classe. Chacun
+porte l'identifiant de l'abonnement, l'abonné, le palier où il est et le moment ; un écouteur — un fil d'activité, un
+envoi de courriels, un programme de fidélité — lit ce qu'il lui faut d'autre dans son propre stockage.
+
+| Événement | Quand | Porte aussi |
+|---|---|---|
+| `SubscriptionStarted` | `subscribe()`, ou un cadeau échangé | `state` : en attente, à l'essai, ou actif quand il est gratuit ou offert |
+| `SubscriptionRenewed` | Une période ajoutée : payée par sa commande — la première aussi —, ou gratuite au balayage ; un changement de palier vers une autre période | `periodsPaid`, `periodEnd`, `orderNumber` (`null` quand elle est gratuite) |
+| `SubscriptionPaymentFailed` | Un paiement de période échoué ; pas celui d'un changement de palier, qui abandonne seulement le changement | `orderNumber`, `failedPayments` depuis le dernier paiement |
+| `SubscriptionEnded` | Annulé sur-le-champ, ou au balayage une fois la période payée finie ; paiements épuisés ; jamais payé | `reason` : `SubscriptionEnding::Cancelled`, `PaymentFailed` ou `Abandoned` |
+
+**Ils sont répartis avant que l'application vide son unité de travail** : un écouteur qui ne doit agir qu'une fois le
+changement stocké — envoyer un courriel — remet son travail à après la validation par l'application, par un message
+Messenger par exemple. Une étape que le balayage refuse ne répartit rien. Un abonnement ne peut pas encore être mis en
+pause : aucun événement ne dit une pause.
 
 ## Stockage
 

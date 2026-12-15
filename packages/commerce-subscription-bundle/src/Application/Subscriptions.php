@@ -9,12 +9,16 @@ use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceSubscriptionBundle\Domain\Event\SubscriptionEvent;
+use Phil\CommerceSubscriptionBundle\Domain\Event\SubscriptionStarted;
 use Phil\CommerceSubscriptionBundle\Domain\Exception\SubscriptionRefused;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Offer;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\OfferRepository;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\SubscriptionRepository;
+use Phil\CommerceSubscriptionBundle\Domain\Subscription\SubscriptionEnding;
 use Phil\CommerceSubscriptionBundle\Domain\Subscription\SubscriptionState;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Throwable;
 
 /**
@@ -32,6 +36,9 @@ use Throwable;
  *
  * Each order placed here freezes the subscription's delivery address, when it has one and `DeliveryAddresses` is
  * given: the order keeps that copy whatever the subscriber changes afterwards.
+ *
+ * Each subscription started, renewed, whose payment failed or that ended is told to the event dispatcher, when given,
+ * by a `SubscriptionEvent`.
  */
 final readonly class Subscriptions
 {
@@ -53,6 +60,7 @@ final readonly class Subscriptions
         private ?FeatureAccess $access = null,
         private bool $immediateDowngrades = false,
         private ?DeliveryAddresses $addresses = null,
+        private ?EventDispatcherInterface $dispatcher = null,
     ) {
     }
 
@@ -61,6 +69,7 @@ final readonly class Subscriptions
         $subscription = Subscription::start($this->offer($offerCode), $subscriber, $at);
         $this->subscriptions->add($subscription);
         $this->changed($subscription);
+        $this->tell([new SubscriptionStarted($subscription->id, $subscription->subscriber, $subscription->offerCode(), $subscription->state(), $at)]);
 
         return $subscription;
     }
@@ -146,20 +155,26 @@ final readonly class Subscriptions
 
     public function paid(Subscription $subscription, string $orderNumber, DateTimeImmutable $at): void
     {
+        $before = SubscriptionFacts::before($subscription);
         $subscription->paid($orderNumber, $this->offer($subscription->renewalOfferCode())->period, $at);
         $this->changed($subscription);
+        $this->tell($before->since($subscription, $at, $orderNumber));
     }
 
     public function paymentFailed(Subscription $subscription, string $orderNumber, DateTimeImmutable $at): void
     {
+        $before = SubscriptionFacts::before($subscription);
         $subscription->paymentFailed($orderNumber, $this->paymentAttempts, $at);
         $this->changed($subscription);
+        $this->tell($before->since($subscription, $at, $orderNumber));
     }
 
     public function cancel(Subscription $subscription, DateTimeImmutable $at): void
     {
+        $before = SubscriptionFacts::before($subscription);
         $subscription->cancel($at);
         $this->changed($subscription);
+        $this->tell($before->since($subscription, $at));
     }
 
     public function resume(Subscription $subscription): void
@@ -189,11 +204,11 @@ final readonly class Subscriptions
         $due = [];
 
         foreach ($this->subscriptions->pendingCreatedBefore($at->modify(\sprintf('-%d days', $this->abandonPendingAfterDays)), $limit) as $subscription) {
-            $this->attempt($subscription, $refused, static fn () => $subscription->abandon($at));
+            $this->attempt($subscription, $refused, $at, static fn () => $subscription->abandon($at), SubscriptionEnding::Abandoned);
         }
 
         foreach ($this->subscriptions->periodOverBy($at, $limit) as $subscription) {
-            $this->attempt($subscription, $refused, function () use ($subscription, $at, &$due): void {
+            $this->attempt($subscription, $refused, $at, function () use ($subscription, $at, &$due): void {
                 if ($subscription->expire($at) || !$subscription->isDue($at)) {
                     return;
                 }
@@ -207,7 +222,7 @@ final readonly class Subscriptions
                 }
 
                 $due[] = $subscription;
-            });
+            }, SubscriptionEnding::Cancelled);
         }
 
         foreach ($this->subscriptions->pendingWithoutOrder($limit) as $subscription) {
@@ -223,11 +238,14 @@ final readonly class Subscriptions
      * @param (callable(Subscription, SubscriptionRefused): void)|null $refused
      * @param callable(): mixed                                        $step
      */
-    private function attempt(Subscription $subscription, ?callable $refused, callable $step): void
+    private function attempt(Subscription $subscription, ?callable $refused, DateTimeImmutable $at, callable $step, SubscriptionEnding $ending): void
     {
+        $before = SubscriptionFacts::before($subscription);
+
         try {
             $step();
             $this->changed($subscription);
+            $this->tell($before->since($subscription, $at, null, $ending));
         } catch (SubscriptionRefused $subscriptionRefused) {
             if (null !== $refused) {
                 $refused($subscription, $subscriptionRefused);
@@ -258,6 +276,16 @@ final readonly class Subscriptions
     private function changed(Subscription $subscription): void
     {
         $this->access?->forget($subscription->subscriber);
+    }
+
+    /**
+     * @param list<SubscriptionEvent> $events
+     */
+    private function tell(array $events): void
+    {
+        foreach ($events as $event) {
+            $this->dispatcher?->dispatch($event);
+        }
     }
 
     private function offer(string $code): Offer

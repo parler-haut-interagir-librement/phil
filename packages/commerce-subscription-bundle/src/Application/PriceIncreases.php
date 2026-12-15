@@ -12,6 +12,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\OfferRepository;
 use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\Money\Money;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Raises the price of an offer without raising it on its subscribers unawares.
@@ -34,6 +35,7 @@ final readonly class PriceIncreases
         private int $maximumNoticeDays = 90,
         private int $refusalDays = 30,
         private ?FeatureAccess $access = null,
+        private ?EventDispatcherInterface $dispatcher = null,
     ) {
         if ($minimumNoticeDays < 0 || $maximumNoticeDays < $minimumNoticeDays || $refusalDays < 0) {
             throw InvalidValue::because('A price notice comes 0 days or more before the increase, at most as many days as its maximum, and its refusal lasts 0 days or more.');
@@ -103,7 +105,8 @@ final readonly class PriceIncreases
 
     /**
      * The subscriber refuses the increase they were told of: the subscription is cancelled at the end of its paid
-     * period, without charge, and is never renewed at the new price unless resumed.
+     * period, without charge, and is never renewed at the new price unless resumed. A subscription past due ends at
+     * once, as `Subscriptions::cancel()` ends it, and the event dispatcher, when given, is told by a `SubscriptionEnded`.
      */
     public function refuse(Subscription $subscription, DateTimeImmutable $at): void
     {
@@ -111,8 +114,13 @@ final readonly class PriceIncreases
             throw SubscriptionRefused::priceIncreaseNotRefusable($subscription->id);
         }
 
+        $before = SubscriptionFacts::before($subscription);
         $subscription->cancel($at);
         $this->access?->forget($subscription->subscriber);
+
+        foreach ($before->since($subscription, $at) as $event) {
+            $this->dispatcher?->dispatch($event);
+        }
     }
 
     private function raise(string $offerCode, Money $price, ?DateTimeImmutable $effectiveAt): int

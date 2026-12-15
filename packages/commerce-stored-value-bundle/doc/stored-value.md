@@ -52,6 +52,29 @@ $giftCards->void('7KQ2-M9XA-3TFD-W8HC', $clock->now(), 'Reported stolen');
 
 A voided card loses what it held and is used no more.
 
+### Batches
+
+`GiftCardBatches` issues up to 1,000 cards of the same value at once, under a label — the cards of a promotion handed
+out at a fair, those a company buys for its staff —, and finds them again by it, to list them or to void at once those
+still active:
+
+```php
+$issued = $batches->issue('Fair 2026', 200, Money::of(1_000, Currency::of('CAD')), $clock->now(), $clock->now()->modify('+90 days'), GiftCardOrigin::Given);
+
+foreach ($issued as $card) {
+    $pdfs[] = $printer->render($card);                                   // each code, known only now
+}
+
+$batches->cards('Fair 2026');                                            // whatever their state, oldest first
+$batches->void('Fair 2026', $clock->now(), 'Promotion over');            // the cards voided now
+```
+
+A batch is paid for unless said given, and its cards follow the rules of [Given or paid](#given-or-paid). A label is 1
+to 64 characters, without surrounding spaces, and **names one batch**: `issue()` refuses it with `StoredValueRefused`
+once cards stored carry it — the label is read from the store, so two batches issued under the same label in one unit
+of work, or by two requests at once, are not told apart. `void()` refuses a label no card carries, and leaves the cards
+already voided as they are. Nothing is committed: the application flushes, and prints or sends the codes then.
+
 ### Given or paid
 
 Every card knows where its value comes from, in `Instrument::$origin`:

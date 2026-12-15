@@ -94,6 +94,27 @@ final class DoctrineStoredValueRepositoryTest extends KernelTestCase
         self::assertSame([], $this->repository->cardsIssuedFor('A-3'));
     }
 
+    public function testTheCardsOfABatchAreListedInTheOrderTheyWereOpened(): void
+    {
+        $at = new DateTimeImmutable('2026-11-03 10:00 UTC');
+        $cards = [];
+
+        foreach (['AAAA-BBBB-CCCC-DDDD' => '+2 hours', 'EEEE-FFFF-GGGG-HHHH' => '+1 hour', 'JJJJ-KKKK-LLLL-MMMM' => '+3 hours'] as $code => $later) {
+            [$card, $issued] = Instrument::giftCard(GiftCardCode::fromString($code), $this->cad(1_000), $at->modify($later), null, null, GiftCardOrigin::Given, false, null, 'JJJJ-KKKK-LLLL-MMMM' === $code ? 'Salon B' : 'Salon A');
+            $this->repository->addInstrument($card);
+            $this->repository->addMovement($issued);
+            $cards[] = $card;
+        }
+
+        $this->card('NNNN-PPPP-QQQQ-RRRR', '2026-11-03 09:00', 'A-1');
+        $this->store();
+
+        self::assertSame([$cards[1]->id, $cards[0]->id], array_map(static fn (Instrument $card): string => $card->id, $this->repository->cardsInBatch('Salon A')));
+        self::assertSame('Salon A', $this->repository->cardsInBatch('Salon A')[0]->batch);
+        self::assertSame([$cards[2]->id], array_map(static fn (Instrument $card): string => $card->id, $this->repository->cardsInBatch('Salon B')));
+        self::assertSame([], $this->repository->cardsInBatch('Salon C'));
+    }
+
     public function testTheMovementsOfAnInstrumentAreListedInTheOrderTheyHappened(): void
     {
         $card = $this->card('AAAA-BBBB-CCCC-DDDD', '2026-11-03 12:00', 'A-1');

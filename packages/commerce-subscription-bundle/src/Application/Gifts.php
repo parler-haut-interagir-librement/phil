@@ -9,6 +9,7 @@ use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceSubscriptionBundle\Domain\Event\SubscriptionStarted;
 use Phil\CommerceSubscriptionBundle\Domain\Exception\GiftRefused;
 use Phil\CommerceSubscriptionBundle\Domain\Exception\SubscriptionRefused;
 use Phil\CommerceSubscriptionBundle\Domain\Gift\GiftRenewal;
@@ -19,6 +20,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Repository\GiftRepository;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\OfferRepository;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\SubscriptionRepository;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\StableIdentifier;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Subscriptions offered to someone else: the buyer pays, by an order of the core, and the code the payment issues
@@ -28,6 +30,8 @@ use Phil\CommerceSubscriptionBundle\Domain\ValueObject\StableIdentifier;
  * which returns the code to hand over — typed, or carried by a link the application builds —, or `paymentFailed()`.
  * The code is returned once and never stored; `reissueCode()` replaces a lost one. Nothing is committed here, and
  * the attempts at `redeem()` are the application's to limit, with Symfony's rate limiter.
+ *
+ * The subscription a redeemed gift starts is told to the event dispatcher, when given, by a `SubscriptionStarted`.
  */
 final readonly class Gifts
 {
@@ -41,6 +45,7 @@ final readonly class Gifts
         private OrderModifier $orders,
         private int $redeemWithinDays = 365,
         private ?FeatureAccess $access = null,
+        private ?EventDispatcherInterface $dispatcher = null,
     ) {
     }
 
@@ -125,6 +130,7 @@ final readonly class Gifts
         $gift->redeem($code, $identifier, $subscription, $at);
         $this->subscriptions->add($subscription);
         $this->access?->forget($subscription->subscriber);
+        $this->dispatcher?->dispatch(new SubscriptionStarted($subscription->id, $subscription->subscriber, $subscription->offerCode(), $subscription->state(), $at));
 
         return $subscription;
     }

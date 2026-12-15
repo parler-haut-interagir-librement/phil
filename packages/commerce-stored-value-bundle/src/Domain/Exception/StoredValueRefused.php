@@ -51,4 +51,14 @@ final class StoredValueRefused extends DomainException implements DomainError
     {
         return new self(\sprintf('The payment %s cannot go back to the stored value %s, voided or expired, and no customer is known to take it as store credit.', $payment, $instrument));
     }
+
+    public static function batchTaken(string $batch): self
+    {
+        return new self(\sprintf('Gift cards were already issued in the batch "%s": a new batch takes a label of its own.', $batch));
+    }
+
+    public static function unknownBatch(string $batch): self
+    {
+        return new self(\sprintf('No gift card was issued in the batch "%s".', $batch));
+    }
 }

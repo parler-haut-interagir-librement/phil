@@ -20,6 +20,12 @@ Every public type of the module.
 | `Domain\Gift\GiftState` | string-backed enum | Pending, paid, redeemed, cancelled |
 | `Domain\Offer\BillingUnit` | string-backed enum | Day, week, month, year |
 | `Domain\Subscription\SubscriptionState` | string-backed enum | Pending, trialing, active, past due, ended |
+| `Domain\Subscription\SubscriptionEnding` | string-backed enum | Why a subscription ended: cancelled, payment failed, abandoned |
+| `Domain\Event\SubscriptionEvent` | `abstract readonly class`, ddd-bundle's `DomainEvent` | A fact of a subscription: its id, the subscriber, the tier, the moment |
+| `Domain\Event\SubscriptionStarted` | `final readonly class` | A subscription taken out or a gift redeemed, and the state it starts in |
+| `Domain\Event\SubscriptionRenewed` | `final readonly class` | A period added, the periods paid, the new end, the order that paid it |
+| `Domain\Event\SubscriptionPaymentFailed` | `final readonly class` | A period's payment failed, and how many since the last payment |
+| `Domain\Event\SubscriptionEnded` | `final readonly class` | A subscription over, and why |
 | `Domain\Exception\SubscriptionRefused` | `final class`, `DomainError` | A subscription that cannot start, renew, change or end as asked, a seat refused, or a delivery address without the telephone number its carrier asks for |
 | `Domain\Exception\GiftRefused` | `final class`, `DomainError` | A gift that cannot be bought, paid, redeemed or cancelled as asked |
 | `Domain\Repository\OfferRepository` | interface | Finds and stores offers |

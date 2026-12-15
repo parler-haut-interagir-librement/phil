@@ -28,6 +28,7 @@ and stored only as its hash and its last four characters.
 | Part | State |
 |---|---|
 | Gift cards: sold, issued, given, loaded, voided; given or paid, expiry for given cards and specific services | Implemented and tested |
+| Gift cards issued and voided in batches, under a label | Implemented and tested |
 | A card printed as a PDF the size of a payment card | Implemented and tested |
 | Store credit: granted, balance | Implemented and tested |
 | Payment with either, split payments, refunds back to the instrument | Implemented and tested |

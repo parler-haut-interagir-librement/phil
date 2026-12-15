@@ -43,6 +43,12 @@ address through `DeliveryAddresses::of()` and `ofOrder()`, behind a port of its 
 `DeliveryAddressRepository::erase()` and `purge()` idempotent, writing at once, each purge batch bounded by its limit,
 and `PriceIncreaseRepository::awaitingPriceNotice()` bounded by its limit.
 
+## Events
+
+`SubscriptionStarted`, `SubscriptionRenewed`, `SubscriptionPaymentFailed` and `SubscriptionEnded`, all
+`SubscriptionEvent`s, dispatched by their class — see [Events](subscriptions.md#events). A listener subscribes to
+them with `#[AsEventListener]`.
+
 ## Configuration
 
 | Option | What it extends |

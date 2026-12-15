@@ -7,6 +7,7 @@ namespace Phil\CommerceStoredValueBundle;
 use LogicException;
 use Override;
 use Phil\CommerceStoredValueBundle\Application\Contract\GiftCardCodeSender;
+use Phil\CommerceStoredValueBundle\Application\GiftCardBatches;
 use Phil\CommerceStoredValueBundle\Application\GiftCardCodes;
 use Phil\CommerceStoredValueBundle\Application\GiftCards;
 use Phil\CommerceStoredValueBundle\Application\GiftCardSellables;
@@ -141,7 +142,7 @@ final class PhilCommerceStoredValueBundle extends AbstractBundle
 
         $services->set(StoredValueGateway::class)->autowire()->tag('phil_commerce.payment_gateway');
 
-        foreach ([GiftCards::class, StoreCredits::class, StoredValuePayments::class, StoredValueLiability::class] as $service) {
+        foreach ([GiftCards::class, GiftCardBatches::class, StoreCredits::class, StoredValuePayments::class, StoredValueLiability::class] as $service) {
             $services->set($service)->autowire()->public();
         }
 

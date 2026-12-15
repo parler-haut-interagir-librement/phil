@@ -44,6 +44,40 @@ final class InstrumentTest extends TestCase
             $issued->instrument, $issued->kind, $issued->amount->minorUnits, $issued->balanceAfter->minorUnits, $issued->amount->currency->code, $issued->occurredAt, $issued->orderNumber, $issued->payment, $issued->note,
         ]);
         self::assertSame([null, null], [$issued->issuedUnit, $issued->idempotencyKey]);
+        self::assertNull($card->batch);
+        self::assertNull(Instrument::storeCredit('ada', Currency::of('CAD'), $at)->batch);
+    }
+
+    /**
+     * A batch's label is 1 to 64 characters, without surrounding spaces, as its column keeps it.
+     */
+    #[DataProvider('batchLabels')]
+    public function testABatchLabelIsKeptAsGiven(string $batch, bool $kept): void
+    {
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
+
+        try {
+            [$card] = Instrument::giftCard(GiftCardCode::generate(), self::cad(5_000), $at, null, null, GiftCardOrigin::Paid, false, null, $batch);
+            self::assertTrue($kept, 'The label was refused.');
+            self::assertSame($batch, $card->batch);
+        } catch (InvalidValue $invalidValue) {
+            self::assertFalse($kept, 'The label was kept.');
+            self::assertSame('A batch of gift cards is labelled by 1 to 64 characters, without surrounding spaces.', $invalidValue->getMessage());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function batchLabels(): iterable
+    {
+        yield 'one character' => ['a', true];
+        yield 'sixty-four characters' => [str_repeat('é', 64), true];
+        yield 'inner spaces' => ['Salon 2026 — kiosque B', true];
+        yield 'empty' => ['', false];
+        yield 'sixty-five characters' => [str_repeat('é', 65), false];
+        yield 'leading space' => [' salon', false];
+        yield 'trailing space' => ['salon ', false];
     }
 
     public function testAnOrdersCardIsIssuedUnderItsRank(): void

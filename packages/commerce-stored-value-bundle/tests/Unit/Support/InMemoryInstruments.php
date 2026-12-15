@@ -6,6 +6,7 @@ namespace Phil\CommerceStoredValueBundle\Tests\Unit\Support;
 
 use DateTimeImmutable;
 use Override;
+use Phil\CommerceStoredValueBundle\Application\Contract\GiftCardBatchRepository;
 use Phil\CommerceStoredValueBundle\Application\Contract\StoredValueLedger;
 use Phil\CommerceStoredValueBundle\Application\InstrumentBalance;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\InstrumentKind;
@@ -18,7 +19,7 @@ use Phil\Money\Money;
 /**
  * Instruments and movements, in memory.
  */
-final class InMemoryInstruments implements InstrumentRepository, StoredValueLedger
+final class InMemoryInstruments implements InstrumentRepository, StoredValueLedger, GiftCardBatchRepository
 {
     /** @var array<string, Instrument> */
     public array $instruments = [];
@@ -105,6 +106,12 @@ final class InMemoryInstruments implements InstrumentRepository, StoredValueLedg
         }
 
         return $cards;
+    }
+
+    #[Override]
+    public function cardsInBatch(string $batch): array
+    {
+        return array_values(array_filter($this->instruments, static fn (Instrument $instrument): bool => $instrument->batch === $batch));
     }
 
     #[Override]
