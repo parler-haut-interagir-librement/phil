@@ -157,7 +157,7 @@ final class KitRenderingTest extends KernelTestCase
             ++$templates;
         }
 
-        self::assertSame(7, $templates);
+        self::assertSame(8, $templates);
     }
 
     private function boot(string $kit, string $subdirectory): void

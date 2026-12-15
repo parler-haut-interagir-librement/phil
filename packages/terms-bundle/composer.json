@@ -52,6 +52,7 @@
         "phil/ux-kit": ">=0.5.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
+        "symfony/browser-kit": "^8.2",
         "symfony/clock": "^8.2",
         "symfony/console": "^8.2",
         "symfony/css-selector": "^8.2",
@@ -62,11 +63,13 @@
         "symfony/messenger": "^8.2",
         "symfony/options-resolver": "^8.2",
         "symfony/scheduler": "^8.2",
+        "symfony/security-bundle": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-toolkit": "^3.9",
         "symfony/yaml": "^8.2",
+        "twig/extra-bundle": "^3.31",
         "twig/html-extra": "^3.31.1"
     },
     "conflict": {
@@ -74,7 +77,7 @@
     },
     "suggest": {
         "doctrine/orm": "To add the three tables to the schema the ORM generates, for doctrine:migrations:diff",
-        "easycorp/easyadmin-bundle": "For the links of the administration in an EasyAdmin back office",
+        "easycorp/easyadmin-bundle": "To graft the administration on the dashboards of an EasyAdmin back office",
         "phil/ip-anonymizer": "To keep the network of the address an acceptance came from, never the address itself",
         "phil/legal-notices-bundle": "For phil:terms:check-legal-links, the check that the legal links exist on the site",
         "phil/notifications-bundle": "To tell the members that a new version awaits their acceptance, and to remind them",
@@ -101,7 +104,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }

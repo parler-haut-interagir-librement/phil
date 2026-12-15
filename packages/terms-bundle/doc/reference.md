@@ -38,7 +38,7 @@
 | `Infrastructure\Http\AcceptanceGate` | Stops a member who has a version to accept |
 | `Infrastructure\Http\AcceptanceController` | The acceptance page |
 | `Infrastructure\Http\PolicyController` | The public pages and the changes |
-| `Infrastructure\Http\TermsAdminController` | The administration |
+| `Infrastructure\Http\TermsAdminController` | The administration; grafted on EasyAdmin's dashboards by `#[AdminRoute]` |
 | `Infrastructure\Http\Pages` | The templates, the token, the address to come back to |
 | `Infrastructure\Form\TermsAcceptanceTypeExtension` | The `terms_acceptance` option of a form |
 | `Infrastructure\Form\SignupAcceptances` | Keeps the acceptances of a signup form |
@@ -53,4 +53,4 @@
 | `Infrastructure\Text\PolicyTextRenderer` | The texts as HTML and their changes |
 | `Infrastructure\Twig\TermsTwig` | `phil_terms_kit()`, the name of a recipe of the kit, for the templates |
 | `Infrastructure\Twig\KitComponents` | The names under which the recipes of the kit are installed |
-| `Infrastructure\EasyAdmin\TermsAdmin` | The link of an EasyAdmin menu |
+| `Infrastructure\EasyAdmin\TermsAdmin` | The pages in an EasyAdmin back office: `menuItem()`, the dashboard of a request, the routes of each page, `LAYOUT` |

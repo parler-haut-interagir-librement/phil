@@ -66,7 +66,7 @@ phil_terms:
     admin:
         enabled: false
         role: ROLE_ADMIN
-        layout: '@PhilTerms/admin/layout.html.twig'
+        layout: '@PhilTerms/admin/layout.html.twig'   # outside an EasyAdmin dashboard
 
     # The notices of phil/notifications-bundle; the bundle declares both types.
     notifications:

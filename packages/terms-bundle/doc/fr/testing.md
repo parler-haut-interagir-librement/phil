@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe541d39e5170acf10fbebf9ce5b05f82a5321986c604a94060de8e90927bce1 -->
+<!-- phil-dev source-sha256=8d8b9d433a845b9e615fd254857716ee6f5c82e9269c4596894a53fd3689787e -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -11,9 +11,10 @@
 | La porte | Les pages, les API, les routes et chemins exemptés, les visiteurs et les sous-requêtes, le problème en deux langues |
 | Les pages | La page d'acceptation et son formulaire, les cibles, les pages publiques, les changements, les en-têtes de cache |
 | L'administration | La liste et ses moments dans le fuseau horaire de l'administration, le formulaire, chaque refus, le rôle et le jeton |
+| L'interface d'administration EasyAdmin | Un noyau avec EasyAdmin et un tableau de bord, sans les routes du bundle : les routes greffées, le lien du menu, les pages dans la mise en page du tableau de bord, une version publiée et la redirection sur le tableau de bord, le rôle ; l'élément de menu et les routes d'une requête |
 | Les kits | Chaque page publique et chaque page de l'administration rendues avec le kit PHIL UX, dans un sous-répertoire et à la racine, et avec le kit Shadcn du Symfony UX Toolkit : les mêmes titres, libellés et cellules d'en-tête, aucune propriété d'un kit écrite comme attribut par l'autre, aucun attribut en double ; aucun gabarit n'écrit un mot de sa main |
-| Le formulaire, la commande, les adaptateurs | La case à cocher d'inscription et ses vérifications ; `phil:terms:outstanding`, `phil:terms:check-legal-links` ; notifications, vie privée, réseau, sécurité, planificateur, EasyAdmin |
-| Le bundle | Le câblage et chaque borne de la configuration ; un noyau sur SQLite |
+| Le formulaire, la commande, les adaptateurs | La case à cocher d'inscription et ses vérifications ; `phil:terms:outstanding`, `phil:terms:check-legal-links` ; notifications, vie privée, réseau, sécurité, planificateur |
+| Le bundle | Le câblage et chaque borne de la configuration, les pages greffées sur EasyAdmin seulement quand il est enregistré ; un noyau sur SQLite |
 
 Infection maintient le bundle à 100 % de mutants couverts tués ; les mutants équivalents sont nommés dans
 `phil-dev.php` avec leurs raisons.

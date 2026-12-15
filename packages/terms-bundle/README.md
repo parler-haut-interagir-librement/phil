@@ -29,7 +29,7 @@ It is for any site that opens to the public and must show which terms each membe
 | Periodic renewal, reminders on a schedule, notices of a new version | Implemented and tested |
 | The licence of the contributions, chosen with a version and dated by its acceptance | Implemented and tested |
 | Public versioned pages and the changes between two versions | Implemented and tested |
-| The administration in Twig, in English and French, and the EasyAdmin menu | Implemented and tested |
+| The administration in Twig, in English and French, grafted on EasyAdmin's dashboards | Implemented, tested in a kernel with and without EasyAdmin |
 | The pages drawn by the recipes of the PHIL UX kit or the Shadcn kit, each rendered with both in the tests | Implemented and tested |
 | The moments kept in UTC, the administration showing them in its time zone | Implemented and tested |
 | `phil:terms:outstanding`, `phil:terms:check-legal-links`, the export and the erasure of the acceptances | Implemented and tested |
@@ -46,7 +46,7 @@ It is for any site that opens to the public and must show which terms each membe
 | [Renewal and reminders](doc/renewal-and-reminders.md) | Acceptances asked again, the reminders, the notices of a new version. |
 | [Contribution licence](doc/contribution-licence.md) | The licence of the members' contributions, chosen with a version and dated by its acceptance. |
 | [Public pages](doc/public-pages.md) | The versioned addresses, the changes, the cache, the recipes of the kit. |
-| [Administration](doc/administration.md) | Publishing a version, the role, the token, the layout, EasyAdmin. |
+| [Administration](doc/administration.md) | Publishing a version, the role, the token, the layout, the pages in an EasyAdmin back office. |
 | [Console](doc/console.md) | `phil:terms:outstanding` and `phil:terms:check-legal-links`. |
 | [Personal data](doc/personal-data.md) | What an acceptance keeps, the network, the export and the erasure. |
 | [Extension points](doc/extension-points.md) | The ports, services and options an application chooses or replaces. |

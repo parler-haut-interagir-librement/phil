@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\TermsBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Menu\RouteMenuItem;
 use LogicException;
 use Phil\IpAnonymizer\Truncation;
 use Phil\NotificationsBundle\Application\Handler\SendNotificationHandler;
@@ -18,8 +17,6 @@ use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\TermsBundle\Application\Message\SendTermsReminders;
 use Phil\TermsBundle\Domain\AcceptanceChannel;
 use Phil\TermsBundle\Domain\ValueObject\Acceptance;
-use Phil\TermsBundle\Infrastructure\EasyAdmin\TermsAdmin;
-use Phil\TermsBundle\Infrastructure\Http\TermsAdminController;
 use Phil\TermsBundle\Infrastructure\IpAnonymizer\NetworkMasker;
 use Phil\TermsBundle\Infrastructure\Notifications\NotificationsNotifier;
 use Phil\TermsBundle\Infrastructure\Notifications\OutstandingAudience;
@@ -39,7 +36,6 @@ use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use Symfony\Component\Translation\TranslatableMessage;
 
 #[CoversClass(TokenMemberResolver::class)]
 #[CoversClass(NetworkMasker::class)]
@@ -47,7 +43,6 @@ use Symfony\Component\Translation\TranslatableMessage;
 #[CoversClass(OutstandingAudience::class)]
 #[CoversClass(AcceptancesPrivacy::class)]
 #[CoversClass(TermsSchedule::class)]
-#[CoversClass(TermsAdmin::class)]
 final class AdaptersTest extends TestCase
 {
     public function testTheMemberIsTheUserOfTheToken(): void
@@ -161,17 +156,5 @@ final class AdaptersTest extends TestCase
         $context = new MessageContext('phil_terms', 'id', $trigger, new DateTimeImmutable());
         self::assertEquals([new SendTermsReminders()], [...$messages[0]->getMessages($context)]);
         self::assertSame('every 1 week', (string) new TermsSchedule()->getSchedule()->getRecurringMessages()[0]->getTrigger());
-    }
-
-    public function testTheMenuOfEasyAdmin(): void
-    {
-        $items = TermsAdmin::menuItems();
-
-        self::assertCount(1, $items);
-        self::assertInstanceOf(RouteMenuItem::class, $items[0]);
-        $dto = $items[0]->getAsDto();
-        self::assertEquals(new TranslatableMessage('menu.terms', [], 'phil_terms'), $dto->getLabel());
-        self::assertSame('fa fa-file-contract', $dto->getIcon());
-        self::assertSame(TermsAdminController::LIST_ROUTE, $dto->getRouteName());
     }
 }

@@ -10,9 +10,10 @@
 | The gate | Pages, APIs, exempt routes and paths, visitors and sub-requests, the problem in two languages |
 | The pages | The acceptance page and its form, the targets, the public pages, the changes, the cache headers |
 | The administration | The list and its moments in the time zone of the administration, the form, every refusal, the role and the token |
+| The EasyAdmin back office | A kernel with EasyAdmin and a dashboard, without the bundle's routes: the grafted routes, the menu's link, the pages in the dashboard's layout, a version published and the redirection on the dashboard, the role; the menu item and the routes of a request |
 | The kits | Every public page and every page of the administration rendered with the PHIL UX kit, in a subdirectory and at the root, and with the Shadcn kit of the Symfony UX Toolkit: the same headings, labels and header cells, no prop of one kit written as an attribute by the other, no attribute twice; no template writes a word of its own |
-| The form, the command, the adapters | The signup checkbox and its checks; `phil:terms:outstanding`, `phil:terms:check-legal-links`; notifications, privacy, network, security, scheduler, EasyAdmin |
-| The bundle | The wiring and every bound of the configuration; a kernel on SQLite |
+| The form, the command, the adapters | The signup checkbox and its checks; `phil:terms:outstanding`, `phil:terms:check-legal-links`; notifications, privacy, network, security, scheduler |
+| The bundle | The wiring and every bound of the configuration, the pages grafted on EasyAdmin only when it is registered; a kernel on SQLite |
 
 Infection holds the bundle at 100 % of covered mutants killed; the equivalent mutants are named in `phil-dev.php` with
 their reasons.

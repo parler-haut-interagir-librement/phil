@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be1f784335d71ca829e120fad1402426885b9913e9a395e5e778b2b52dd2f92f -->
+<!-- phil-dev source-sha256=3a36beeea1fe00e5e12b7db202cee1da7d10cc1a3a0acb1947875723845d813e -->
 # phil/terms-bundle
 
 **Des conditions d'utilisation versionnées pour Symfony : chaque version publiée une seule fois, chaque acceptation
@@ -32,7 +32,7 @@ Il s'adresse à tout site ouvert au public qui doit montrer quelles conditions c
 | Renouvellement périodique, rappels selon un horaire, avis d'une nouvelle version | Implémenté et testé |
 | La licence des contributions, choisie avec une version et datée par son acceptation | Implémenté et testé |
 | Pages publiques versionnées et changements entre deux versions | Implémenté et testé |
-| L'administration en Twig, en anglais et en français, et le menu EasyAdmin | Implémenté et testé |
+| L'administration en Twig, en anglais et en français, greffée sur les tableaux de bord d'EasyAdmin | Implémenté, testé dans un noyau avec et sans EasyAdmin |
 | Les pages dessinées par les recettes du kit PHIL UX ou du kit Shadcn, chacun rendu avec les deux dans les tests | Implémenté et testé |
 | Les moments gardés en UTC, l'administration les montrant dans son fuseau horaire | Implémenté et testé |
 | `phil:terms:outstanding`, `phil:terms:check-legal-links`, l'exportation et l'effacement des acceptations | Implémenté et testé |
@@ -49,7 +49,7 @@ Il s'adresse à tout site ouvert au public qui doit montrer quelles conditions c
 | [Renouvellement et rappels](doc/fr/renewal-and-reminders.md) | Les acceptations redemandées, les rappels, les avis d'une nouvelle version. |
 | [Licence des contributions](doc/fr/contribution-licence.md) | La licence des contributions des membres, choisie avec une version et datée par son acceptation. |
 | [Pages publiques](doc/fr/public-pages.md) | Les adresses versionnées, les changements, le cache, les recettes du kit. |
-| [Administration](doc/fr/administration.md) | Publier une version, le rôle, le jeton, la mise en page, EasyAdmin. |
+| [Administration](doc/fr/administration.md) | Publier une version, le rôle, le jeton, la mise en page, les pages dans une interface d'administration EasyAdmin. |
 | [Console](doc/fr/console.md) | `phil:terms:outstanding` et `phil:terms:check-legal-links`. |
 | [Renseignements personnels](doc/fr/personal-data.md) | Ce que conserve une acceptation, le réseau, l'exportation et l'effacement. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports, les services et les options qu'une application choisit ou remplace. |

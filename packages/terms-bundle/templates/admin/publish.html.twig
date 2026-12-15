@@ -11,7 +11,7 @@
 
 {% block content %}
     <h1>{{ ('policy.' ~ policy)|trans({}, domain) }} — {{ 'title.publish'|trans({'%version%': next}, domain) }}</h1>
-    <p><a href="{{ path('phil_terms_admin_list') }}">{{ 'title.admin'|trans({}, domain) }}</a></p>
+    <p><a href="{{ path(routes.list) }}">{{ 'title.admin'|trans({}, domain) }}</a></p>
 
     {% if error %}
         {% component (phil_terms_kit('Alert')) with {variant: 'destructive'} %}
