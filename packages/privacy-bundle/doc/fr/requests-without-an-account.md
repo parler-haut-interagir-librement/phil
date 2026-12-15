@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f17d9966febc80f0895b6e968310e10016e3d323e94ef001c9e033ffc389e3d -->
+<!-- phil-dev source-sha256=e62aa29e4f6ac4e0131f516d66df541d2052a4d769c7ce736c2ddbc5e930d280 -->
 # Demandes sans compte
 
 Une personne qui n'a pas de compte — abonnée à une infolettre, quelqu'un qui a écrit par un formulaire, l'acheteuse d'un
@@ -98,6 +98,13 @@ final readonly class Subscribers implements GuestSubjects
     }
 }
 ```
+
+Une adresse vérifiée prouve sa boîte aux lettres, et aucun compte : un module n'atteint par elle que les
+enregistrements des personnes sans compte, jamais un enregistrement conservé sous l'identifiant d'un compte qui porte
+cette adresse, comme le fait `phil/forms-bundle` pour le champ de courriel désigné des entrées. Quand les identifiants
+des comptes sont leurs adresses, le sujet par défaut est aussi celui du compte : une personne qui prouve la boîte aux
+lettres, qui permet de toute façon de réinitialiser le mot de passe du compte, en obtient les enregistrements. Une
+application qui sépare les deux nomme un `GuestSubjects` avec un préfixe à elle, comme celui ci-dessus.
 
 ## Le lien
 

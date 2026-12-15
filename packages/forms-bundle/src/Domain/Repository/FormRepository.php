@@ -36,8 +36,8 @@ interface FormRepository
     public function expired(DateTimeImmutable $now, int $limit): array;
 
     /**
-     * @return list<Entry> the entries about a person — by their identifier, or by the digest of their address —,
-     *                     oldest first
+     * @return list<Entry> the entries about a person — by their identifier, or by the digest of their address for
+     *                     the entries sent without one —, oldest first
      */
     public function about(string $subject, string $emailDigest): array;
 }

@@ -57,7 +57,7 @@ final class PrivacyTest extends TestCase
 
         self::assertSame('forms', $privacy->module()->value);
         self::assertSame([$known->id], $this->ids($privacy->export(DataSubject::fromString('member-7'))));
-        self::assertSame([$known->id, $byAddress->id], $this->ids($privacy->export(DataSubject::fromString('ada@example.com'))), 'every entry carrying the address, oldest first');
+        self::assertSame([$byAddress->id], $this->ids($privacy->export(DataSubject::fromString('ada@example.com'))), 'the entries sent without an account that carry the address');
         self::assertSame([], $privacy->export(DataSubject::fromString('nobody')));
 
         $entries = $privacy->export(DataSubject::fromString('ADA@example.com'))['entries'] ?? null;
@@ -70,20 +70,37 @@ final class PrivacyTest extends TestCase
             'delete_after' => '2026-12-02T10:00:00+00:00',
             'locale' => 'fr',
             'values' => $byAddress->values,
-        ], $entries[1] ?? null, 'the address found however it is written');
+        ], $entries[0] ?? null, 'the address found however it is written');
     }
 
     public function testErasingDeletesTheEntriesAndCanBeRunAgain(): void
     {
-        $this->entry(Forms::values(), '2026-11-01 10:00', 'member-7');
+        $member = $this->entry(Forms::values(), '2026-11-01 10:00', 'member-7');
         $this->entry(Forms::values(), '2026-11-02 10:00');
         $other = $this->entry(['email' => 'grace@example.com'] + Forms::values(), '2026-11-03 10:00');
         $privacy = new FormEntriesPrivacy($this->repository, $this->digester);
 
         $report = $privacy->erase(DataSubject::fromString('ada@example.com'));
         self::assertSame(['forms', ['phil_form_entry' => ErasureEffect::Deleted]], [$report->module->value, $report->effects]);
-        self::assertSame([$other->id], array_map(static fn (Entry $entry): string => $entry->id, $this->repository->entries($this->form)));
+        self::assertSame([$other->id, $member->id], array_map(static fn (Entry $entry): string => $entry->id, $this->repository->entries($this->form)));
         self::assertEquals($report, $privacy->erase(DataSubject::fromString('ada@example.com')), 'the same report once there is nothing left');
+    }
+
+    /**
+     * P-3 of the audit of 2026-12-13: proving a mailbox, as a request without an account does, gave the entries of
+     * every account that typed that address in the designated field, their sealed values opened.
+     */
+    public function testAnAddressNeverReachesTheEntriesOfAnAccount(): void
+    {
+        $ofAnAccount = $this->entry(['email' => 'victim@example.com'] + Forms::values(), '2026-11-01 10:00', 'member-8');
+        $ofAVisitor = $this->entry(['email' => 'victim@example.com'] + Forms::values(), '2026-11-02 10:00');
+        $privacy = new FormEntriesPrivacy($this->repository, $this->digester);
+        $address = DataSubject::fromString('victim@example.com');
+
+        self::assertSame([$ofAVisitor->id], $this->ids($privacy->export($address)));
+        $privacy->erase($address);
+        self::assertSame([$ofAnAccount->id], array_map(static fn (Entry $entry): string => $entry->id, $this->repository->entries($this->form)), 'the account keeps its entry');
+        self::assertSame([$ofAnAccount->id], $this->ids($privacy->export(DataSubject::fromString('member-8'))), 'which its own request still finds');
     }
 
     public function testTimesAreExportedInUtcWhateverTheDefaultZone(): void

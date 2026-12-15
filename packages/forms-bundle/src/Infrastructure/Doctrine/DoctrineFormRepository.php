@@ -183,7 +183,8 @@ final readonly class DoctrineFormRepository implements FormRepository, ChoicePla
             ->select('entry')
             ->from(Entry::class, 'entry')
             ->where('entry.subject = :subject')
-            ->orWhere('entry.emailDigest = :digest')
+            // An address proves only its mailbox: it never reaches an entry kept under an account's identifier.
+            ->orWhere('entry.subject IS NULL AND entry.emailDigest = :digest')
             ->setParameter('subject', $subject)
             ->setParameter('digest', $emailDigest)
             ->orderBy('entry.submittedAt', 'ASC')

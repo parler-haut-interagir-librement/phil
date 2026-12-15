@@ -21,8 +21,9 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
 /**
  * The forms' part of an access or erasure request: the entries about the person, found by the identifier they
  * were known by, or by the digest of the address in a form's designated email field — the request's subject
- * being then that address. The values kept sealed are exported opened; one that no longer opens is left out, its
- * field named under `unreadable`. Erasing deletes the entries.
+ * being then that address. An address reaches only the entries sent without an identifier: one that a signed-in
+ * person sent stays theirs, whatever address they typed. The values kept sealed are exported opened; one that no
+ * longer opens is left out, its field named under `unreadable`. Erasing deletes the entries.
  */
 final readonly class FormEntriesPrivacy implements PersonalDataExporter, PersonalDataEraser
 {

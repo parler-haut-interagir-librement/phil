@@ -95,6 +95,12 @@ final readonly class Subscribers implements GuestSubjects
 }
 ```
 
+A verified address proves its mailbox, and no account: a module reaches by it only the records of people without an
+account, never one kept under an account's identifier that happens to carry the address, as `phil/forms-bundle` does
+for the entries' designated email field. When the accounts' identifiers are their addresses, the default subject is
+also the account's: a person who proves the mailbox, which resets the account's password anyway, gets its records. An
+application that keeps the two apart names a `GuestSubjects` with a prefix of its own, like the one above.
+
 ## The link
 
 `MailerGuestLinkSender` renders `@PhilPrivacy/guest/email.txt.twig` — its block `subject` is the subject — and sends it

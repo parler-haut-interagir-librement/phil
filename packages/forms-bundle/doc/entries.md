@@ -29,16 +29,19 @@ keeps one of two things, or both:
   lower-cased, under a key derived from `phil_forms.digest_key` by HKDF-SHA256 for that usage alone
   (`phil_forms.email_digest`), so that the digests never match the pseudonyms another bundle keeps for the address. The address is found however it was written, and cannot be
   tried against the digests without the key. **Changing the key** loses the entries already kept to requests by
-  address, until their retention ends.
+  address, until their retention ends. The digest reaches only the entries sent without an identifier: an entry a
+  signed-in person sent is found by their identifier alone, whatever address they typed, since a request by address
+  proves only its mailbox.
 
 ```php
 $repository->about('member-7', $digester->digest('ada@example.com'));   // oldest first
 ```
 
 With `phil/privacy-bundle`, `FormEntriesPrivacy` is the module `forms` of its access and erasure answers: the
-request's subject is looked up both as an identifier and as an address. Exporting gives each entry's form, dates,
-language and values; erasing deletes the entries and reports the store `phil_form_entry` as `deleted`, the same
-report on a second run. The emails and webhooks already sent are outside the bundle.
+request's subject is looked up both as an identifier and as an address, the latter among the entries of visitors.
+Exporting gives each entry's form, dates, language and values; erasing deletes the entries and reports the store
+`phil_form_entry` as `deleted`, the same report on a second run. The emails and webhooks already sent are outside the
+bundle.
 
 ## Sensitive values
 

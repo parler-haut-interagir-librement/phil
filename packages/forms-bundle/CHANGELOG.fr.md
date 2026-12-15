@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d986553355a67566001d1ba258e48812eee1dd083ccbf54447e1fc9d581b01f -->
+<!-- phil-dev source-sha256=ccbb580babcb6451ed292a1b014ff1895b42f02b8e466fee422a463a44734fc5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/forms-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Une demande d'accès ou d'effacement par adresse n'atteint plus les entrées qu'une personne connectée a envoyées :
+  l'empreinte du champ de courriel désigné ne correspond plus qu'aux entrées conservées sans identifiant, celles déjà
+  conservées comprises. Avant, prouver une boîte aux lettres, comme le font les demandes sans compte de
+  `phil/privacy-bundle`, exportait les entrées de tout compte qui avait saisi cette adresse, leurs valeurs scellées
+  ouvertes, ou les effaçait (P-3 de l'audit du 2026-12-13).
 
 ## 0.4.0-alpha - 2026-12-11
 
