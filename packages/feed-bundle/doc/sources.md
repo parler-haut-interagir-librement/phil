@@ -80,8 +80,19 @@ phil_feed:
 
 The feed lists the contents of the kind that the locale publishes itself, with a slug, the most recently published
 first, less those whose SEO says `noindex`. Each entry has the title and the summary the content's page shows — the
-excerpt's, else the SEO's —, its HTML body, its absolute address and when it was last published; a content without an
-address, or never published, is left out. Its identifier is `tag:{tag_authority}:{reference}` with a tag authority,
+excerpt's, else the SEO's —, its absolute address and when it was last published; a content without an address, or
+never published, is left out.
+
+A feed is read by anyone and kept by shared caches, whatever the content's page asks of its readers: its HTML body is
+in the feed only by an explicit decision, `syndication`.
+
+| `syndication` | The entries |
+|---|---|
+| `summary` (default) | The title, the summary, the address and the date, without the body |
+| `full` | The HTML body too: only when anyone may read every content of the kind |
+| A service id | The service, which implements `Phil\FeedBundle\Infrastructure\Content\Contract\SyndicationPolicy`, decides for each content: `Syndication::Excluded` leaves it out, `Summary` shows it without its body, `Full` with it |
+
+A content the policy leaves out counts on its page as one left out by `noindex` does. Its identifier is `tag:{tag_authority}:{reference}` with a tag authority,
 else its address. A page belongs to the feed when its owner identifier is a reference of the kind and its language
 is the locale's. A page left out as `noindex` still counts on its page: a page of the feed may then hold fewer
 entries than the limit.

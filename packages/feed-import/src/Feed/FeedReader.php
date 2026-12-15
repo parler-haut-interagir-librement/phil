@@ -182,7 +182,11 @@ final readonly class FeedReader
         $enclosures = [];
 
         foreach ($this->children($item, null, 'enclosure') as $enclosure) {
-            $enclosures[] = $this->enclosure($enclosure->getAttribute('url'), $enclosure->getAttribute('type'), $enclosure->getAttribute('length'), $base);
+            $read = $this->enclosure($enclosure->getAttribute('url'), $enclosure->getAttribute('type'), $enclosure->getAttribute('length'), $base);
+
+            if ($read instanceof Enclosure && array_push($enclosures, $read) >= self::MAX_LIST) {
+                break;
+            }
         }
 
         return $this->entry(
@@ -219,7 +223,11 @@ final readonly class FeedReader
 
         foreach ($this->children($entry, self::ATOM, 'link') as $link) {
             if ('enclosure' === strtolower(trim($link->getAttribute('rel')))) {
-                $enclosures[] = $this->enclosure($link->getAttribute('href'), $link->getAttribute('type'), $link->getAttribute('length'), $this->base($link));
+                $read = $this->enclosure($link->getAttribute('href'), $link->getAttribute('type'), $link->getAttribute('length'), $this->base($link));
+
+                if ($read instanceof Enclosure && array_push($enclosures, $read) >= self::MAX_LIST) {
+                    break;
+                }
             }
         }
 
@@ -240,9 +248,9 @@ final readonly class FeedReader
     }
 
     /**
-     * @param list<?string>    $authors
-     * @param list<?string>    $categories
-     * @param list<?Enclosure> $enclosures
+     * @param list<?string>   $authors
+     * @param list<?string>   $categories
+     * @param list<Enclosure> $enclosures
      */
     private function entry(int $position, ?string $id, ?Url $link, ?string $title, ?string $summary, ?string $content, array $authors, ?DateTimeImmutable $published, ?DateTimeImmutable $updated, array $categories, array $enclosures, ?string $base): FeedEntry|RejectedEntry
     {
@@ -265,7 +273,7 @@ final readonly class FeedReader
             $published,
             $updated,
             $this->kept($categories),
-            \array_slice(array_filter($enclosures), 0, self::MAX_LIST),
+            $enclosures,
             $base,
         );
     }
@@ -314,8 +322,9 @@ final readonly class FeedReader
     }
 
     /**
-     * The addresses of the Atom links of a relation, those of an HTML page first for `alternate`, which is also the
-     * relation of a link that names none.
+     * The addresses of the first `MAX_LIST` Atom links of a relation, those of an HTML page first for `alternate`,
+     * which is also the relation of a link that names none. Only the links of the relation are resolved, and no more
+     * than are kept.
      *
      * @return list<Url>
      */
@@ -326,16 +335,27 @@ final readonly class FeedReader
 
         foreach ($this->children($parent, self::ATOM, 'link') as $link) {
             $relation = strtolower(trim($link->getAttribute('rel')));
+
+            if ($relation !== $rel && ('' !== $relation || 'alternate' !== $rel)) {
+                continue;
+            }
+
             $url = Links::web($link->getAttribute('href'), $this->base($link));
 
-            if (($relation === $rel || ('' === $relation && 'alternate' === $rel)) && $url instanceof Url) {
-                $type = strtolower(trim($link->getAttribute('type')));
+            if (!$url instanceof Url) {
+                continue;
+            }
 
-                if (\in_array($type, ['', 'text/html', 'application/xhtml+xml'], true)) {
-                    $pages[] = $url;
-                } else {
-                    $others[] = $url;
-                }
+            $type = strtolower(trim($link->getAttribute('type')));
+
+            if (\in_array($type, ['', 'text/html', 'application/xhtml+xml'], true)) {
+                $pages[] = $url;
+            } else {
+                $others[] = $url;
+            }
+
+            if (\count($pages) + \count($others) >= self::MAX_LIST) {
+                break;
             }
         }
 

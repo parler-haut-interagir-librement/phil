@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9bd9fbbd452fd554cc090913ef1cd46e8da08cf3ccb02ae5f8edc62982991855 -->
+<!-- phil-dev source-sha256=75ac1eea6debe05256d1aa348d98e12f28dde507f30f4307dceb8c51e03870d4 -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -35,6 +35,9 @@
 | `…\Infrastructure\WebSub\AnnounceFeedUpdateHandler` | handler | Avertit les concentrateurs |
 | `…\Infrastructure\WebSub\Exception\HubNotificationFailed` | `RuntimeException` | Un concentrateur n'a pas pris l'annonce ; Messenger réessaie |
 | `…\Infrastructure\Content\ContentFeedSource` | `FeedSource` | Un flux d'un type de `phil/content-bundle` dans une locale |
+| `…\Infrastructure\Content\Contract\SyndicationPolicy` | interface | Ce qu'un flux de contenus montre d'un contenu : `syndication($content)` |
+| `…\Infrastructure\Content\Syndication` | enum | `Excluded`, `Summary`, `Full` |
+| `…\Infrastructure\Content\FixedSyndication` | `SyndicationPolicy` | La même décision pour chaque contenu : `summary` et `full` |
 | `…\Infrastructure\DependencyInjection\FeedServices` | `final class` | Enregistre les services et les étiquettes |
 
 ## Services

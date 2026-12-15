@@ -16,7 +16,9 @@ use Phil\FeedBundle\Application\Writer\JsonFeedWriter;
 use Phil\FeedBundle\Application\Writer\RssWriter;
 use Phil\FeedBundle\Infrastructure\Content\ContentFeedSource;
 use Phil\FeedBundle\Infrastructure\Content\Contract\ContentEntries;
+use Phil\FeedBundle\Infrastructure\Content\FixedSyndication;
 use Phil\FeedBundle\Infrastructure\Content\PublishedContentEntries;
+use Phil\FeedBundle\Infrastructure\Content\Syndication;
 use Phil\FeedBundle\Infrastructure\DependencyInjection\FeedServices;
 use Phil\FeedBundle\Infrastructure\Http\FeedController;
 use Phil\FeedBundle\Infrastructure\Routing\RouterFeedUrls;
@@ -125,6 +127,24 @@ final class PhilFeedBundleTest extends TestCase
         self::assertSame(['fr_CA'], $locale->getArguments());
     }
 
+    public function testAContentFeedShowsNoBodyWithoutAnExplicitDecision(): void
+    {
+        $container = $this->load([['content' => [
+            'summary' => self::content(),
+            'full' => ['syndication' => 'full'] + self::content(),
+            'policy' => ['syndication' => 'app.syndication'] + self::content(),
+        ]]]);
+
+        foreach (['summary' => Syndication::Summary, 'full' => Syndication::Full] as $name => $syndication) {
+            $policy = $container->getDefinition('phil_feed.content.'.$name)->getArgument(7);
+            self::assertInstanceOf(Definition::class, $policy);
+            self::assertSame(FixedSyndication::class, $policy->getClass());
+            self::assertSame([$syndication], $policy->getArguments());
+        }
+
+        self::assertEquals(new Reference('app.syndication'), $container->getDefinition('phil_feed.content.policy')->getArgument(7));
+    }
+
     public function testTheServicesReadEachOther(): void
     {
         $container = $this->load([['allow_localhost' => true, 'websub' => ['hubs' => ['http://hub.localhost/']], 'content' => ['news' => self::content()]]]);
@@ -188,6 +208,7 @@ final class PhilFeedBundleTest extends TestCase
         yield 'locale' => [['content' => ['news' => ['locale' => 'fr-CA'] + self::content()]], 'is not a locale such as fr or fr_CA'];
         yield 'home page' => [['content' => ['news' => ['home_page' => '/fr'] + self::content()]], 'phil_feed.content.news.home_page'];
         yield 'tag authority' => [['content' => ['news' => ['tag_authority' => 'example.org'] + self::content()]], 'is not a tag authority'];
+        yield 'empty syndication' => [['content' => ['news' => ['syndication' => ''] + self::content()]], 'phil_feed.content.news.syndication'];
     }
 
     /**

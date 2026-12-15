@@ -452,4 +452,63 @@ final class FeedReaderTest extends TestCase
         self::assertSame('It\'s "x"', $entry->title);
         self::assertSame('He said &quot;it&apos;s&quot;', $entry->summary);
     }
+
+    public function testABaseLongerThanAnAddressIsNoBase(): void
+    {
+        $longest = 'https://example.org/'.str_repeat('a', Url::MAX_LENGTH - 21).'/';
+
+        self::assertSame(Url::MAX_LENGTH, \strlen($longest));
+        self::assertSame('https://example.org/page', Links::resolve('/page', $longest));
+        self::assertNull(Links::resolve('/page', $longest.'b'));
+        self::assertSame('https://example.org/page', Links::resolve('https://example.org/page', $longest.'b'));
+
+        $feed = new FeedReader()->read($this->atom('<entry xml:base="'.$longest.'b"><id>a</id><link href="/page"/></entry><entry xml:base="'.$longest.'b"><id>b</id><link href="https://example.org/b"/></entry>'));
+
+        self::assertNull($feed->entries[0]->link);
+        self::assertSame('https://example.org/b', $feed->entries[1]->link?->toString());
+    }
+
+    public function testEachBaseResolvesItsOwnAddresses(): void
+    {
+        self::assertSame('https://a.example/x', Links::resolve('x', 'https://a.example/'));
+        self::assertSame('https://b.example/x', Links::resolve('x', 'https://b.example/'));
+        self::assertSame('https://a.example/y', Links::resolve('y', 'https://a.example/'));
+        self::assertNull(Links::resolve('y', null));
+        self::assertSame('https://a.example/z', Links::resolve('z', 'https://a.example/'));
+    }
+
+    public function testAtomLinksPastTheBoundAreNotRead(): void
+    {
+        $hubs = '';
+        $enclosures = '';
+
+        for ($i = 0; $i < 25; ++$i) {
+            $hubs .= '<link rel="edit" href="https://example.org/edit/'.$i.'"/><link rel="hub" href="javascript:'.$i.'"/><link rel="hub" type="application/json" href="https://hub'.$i.'.example.net/"/>';
+            $enclosures .= '<link rel="enclosure" href="javascript:'.$i.'"/><link rel="enclosure" href="https://example.org/'.$i.'.mp3"/>';
+        }
+
+        $feed = new FeedReader()->read($this->atom('<entry><id>a</id>'.$enclosures.'<link rel="alternate" href="https://example.org/a"/></entry>', $hubs));
+        $kept = array_map(static fn (Url $hub): string => $hub->toString(), $feed->hubs);
+
+        self::assertCount(FeedReader::MAX_LIST, $kept);
+        self::assertSame('https://hub0.example.net/', $kept[0]);
+        self::assertSame('https://hub19.example.net/', $kept[FeedReader::MAX_LIST - 1]);
+        self::assertSame('https://example.org/a', $feed->entries[0]->link?->toString());
+        self::assertCount(FeedReader::MAX_LIST, $feed->entries[0]->enclosures);
+        self::assertSame('https://example.org/19.mp3', $feed->entries[0]->enclosures[FeedReader::MAX_LIST - 1]->url->toString());
+    }
+
+    public function testRssEnclosuresPastTheBoundAreNotRead(): void
+    {
+        $items = '';
+
+        for ($i = 0; $i < 25; ++$i) {
+            $items .= '<enclosure url="javascript:'.$i.'"/><enclosure url="https://example.org/'.$i.'.mp3"/>';
+        }
+
+        $entry = new FeedReader()->read($this->rss('<item><title>A</title>'.$items.'</item>'))->entries[0];
+
+        self::assertCount(FeedReader::MAX_LIST, $entry->enclosures);
+        self::assertSame('https://example.org/19.mp3', $entry->enclosures[FeedReader::MAX_LIST - 1]->url->toString());
+    }
 }

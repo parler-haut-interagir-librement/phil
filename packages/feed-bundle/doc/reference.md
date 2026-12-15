@@ -34,6 +34,9 @@
 | `…\Infrastructure\WebSub\AnnounceFeedUpdateHandler` | handler | Tells the hubs |
 | `…\Infrastructure\WebSub\Exception\HubNotificationFailed` | `RuntimeException` | A hub did not take the announcement; Messenger retries |
 | `…\Infrastructure\Content\ContentFeedSource` | `FeedSource` | A feed of a kind of `phil/content-bundle` in a locale |
+| `…\Infrastructure\Content\Contract\SyndicationPolicy` | interface | What a content feed shows of a content: `syndication($content)` |
+| `…\Infrastructure\Content\Syndication` | enum | `Excluded`, `Summary`, `Full` |
+| `…\Infrastructure\Content\FixedSyndication` | `SyndicationPolicy` | The same decision for every content: `summary` and `full` |
 | `…\Infrastructure\DependencyInjection\FeedServices` | `final class` | Registers the services and the tags |
 
 ## Services

@@ -16,13 +16,19 @@ use Uri\WhatWg\Url as WhatWgUrl;
  */
 final class Links
 {
+    /** The base parsed last: the links of a feed or an entry share it, and each would otherwise parse it again. */
+    private static ?string $lastBase = null;
+
+    private static ?WhatWgUrl $lastParsedBase = null;
+
     private function __construct()
     {
     }
 
     /**
      * The absolute form of an address, of any scheme, or null when it cannot be read: no base for a relative address,
-     * or longer than an address may be.
+     * or longer than an address may be. A base longer than an address may be is none: parsing it for each of many
+     * short links would make the work grow with the product of their lengths.
      */
     public static function resolve(string $address, ?string $base): ?string
     {
@@ -32,9 +38,21 @@ final class Links
             return null;
         }
 
-        $parsedBase = null === $base ? null : WhatWgUrl::parse($base);
+        return WhatWgUrl::parse($address, self::parsedBase($base))?->toAsciiString();
+    }
 
-        return WhatWgUrl::parse($address, $parsedBase)?->toAsciiString();
+    private static function parsedBase(?string $base): ?WhatWgUrl
+    {
+        if (null === $base || \strlen($base) > Url::MAX_LENGTH) {
+            return null;
+        }
+
+        if ($base !== self::$lastBase) {
+            self::$lastParsedBase = WhatWgUrl::parse($base);
+            self::$lastBase = $base;
+        }
+
+        return self::$lastParsedBase;
     }
 
     /**

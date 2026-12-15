@@ -20,6 +20,12 @@ and may hand it the inner writer. The formats are those of `FeedFormat`; a new f
 `Phil\FeedBundle\Application\Contract\FeedUrls` writes the address of a feed. The bundle's, `RouterFeedUrls`, uses the
 route `phil_feed`; an application that serves its feeds from another host replaces the alias.
 
+## Syndication of contents
+
+A service implementing `Phil\FeedBundle\Infrastructure\Content\Contract\SyndicationPolicy`, named by the
+`syndication` of a content feed, decides what the public feed shows of each content: an application whose pages
+restrict their readers answers `Excluded` or `Summary` for those contents, never `Full`.
+
 ## Configuration
 
 | Option | What it extends |

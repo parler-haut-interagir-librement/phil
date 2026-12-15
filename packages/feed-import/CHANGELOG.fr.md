@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3187fb0537fbd2aa771e4b194b7419b7d27a00bd34fbb9ebd8c5a0e96b6e741 -->
+<!-- phil-dev source-sha256=546bdd343d9e70be5bf72c6384174f7a3677ec1c461050a803e29e09228c7a8d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,13 @@ Tous les changements notables de `phil/feed-import` seront consignés dans ce fi
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Sécurité
+
+- Une longue base commune ne multiplie plus le travail de résolution de liens courts (audit P-73) : la base analysée
+  sert d'une adresse à la suivante, une base plus longue qu'une adresse ne peut l'être (`Url::MAX_LENGTH`) n'est pas
+  une base, le lecteur Atom vérifie la relation d'un lien avant de le résoudre, et il s'arrête à `MAX_LIST` liens d'une
+  relation et à `MAX_LIST` pièces jointes. `Feed::$hubs` contient désormais au plus `MAX_LIST` concentrateurs.
 
 ### Ajouté
 

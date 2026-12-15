@@ -48,6 +48,7 @@ phil_feed:
 | `title` | yes | The title of the feed |
 | `home_page` | yes | The absolute address of the page of the site the feed follows |
 | `description` | no | A sentence on the feed |
+| `syndication` | no | What the public feed shows of each content: `summary` (the default, no body), `full` (the HTML body too), or the id of a `SyndicationPolicy` service: see [Sources](sources.md#content-feeds) |
 | `tag_authority` | no | A domain and a date, as `example.org,2026`: each entry is then named `tag:example.org,2026:news:{id}`, which survives a change of slug. Without it, an entry is named by its address |
 
 ## What the configuration refuses

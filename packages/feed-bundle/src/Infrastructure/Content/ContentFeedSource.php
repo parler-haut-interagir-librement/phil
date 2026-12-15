@@ -17,16 +17,19 @@ use Phil\FeedBundle\Domain\ValueObject\FeedItem;
 use Phil\FeedBundle\Domain\ValueObject\FeedPage;
 use Phil\FeedBundle\Domain\ValueObject\FeedQuery;
 use Phil\FeedBundle\Infrastructure\Content\Contract\ContentEntries;
+use Phil\FeedBundle\Infrastructure\Content\Contract\SyndicationPolicy;
 use Phil\LocaleDimensions\Locale;
 use Phil\Publishing\Contract\PageEvent;
 use Phil\Url\Url;
 
 /**
  * A feed of the contents of one kind of `phil/content-bundle` in one locale: those the locale publishes itself, with a
- * slug, the most recently published first, less those whose SEO says `noindex`.
+ * slug, the most recently published first, less those whose SEO says `noindex` and those the syndication policy
+ * excludes.
  *
- * Each entry has the content's title and summary as its page shows them, its HTML body, its absolute address, and when
- * it was last published. Its identifier is `tag:{authority}:{reference}` when the feed has a tag authority — it then
+ * Each entry has the content's title and summary as its page shows them, its absolute address, and when it was last
+ * published; its HTML body only when the policy says `Full`, since the feed is public whatever the page asks of its
+ * readers. Its identifier is `tag:{authority}:{reference}` when the feed has a tag authority — it then
  * survives a change of slug —, else its address. A content without an address, or never published, is left out.
  *
  * A page belongs to the feed when its owner identifier is a reference of the kind and its language is the locale's.
@@ -43,6 +46,7 @@ final readonly class ContentFeedSource implements FeedSource
         private Channel $channel,
         private ?string $tagAuthority = null,
         private bool $allowLocalhost = false,
+        private SyndicationPolicy $syndication = new FixedSyndication(Syndication::Summary),
     ) {
     }
 
@@ -63,17 +67,28 @@ final readonly class ContentFeedSource implements FeedSource
     {
         $contents = $this->entries->latest($this->kind, $this->locale, $query->offset(), $query->limit + 1);
         $hasNextPage = \count($contents) > $query->limit;
-        $listed = array_values(array_filter(\array_slice($contents, 0, $query->limit), static fn (PublishedContent $content): bool => !$content->content instanceof SeoCapable || true !== $content->content->getSeoNoIndex()));
+        $listed = [];
+        $withBody = [];
+
+        foreach (\array_slice($contents, 0, $query->limit) as $content) {
+            $syndication = $this->syndicationOf($content);
+
+            if (Syndication::Excluded !== $syndication) {
+                $listed[] = $content;
+                $withBody[] = Syndication::Full === $syndication;
+            }
+        }
+
         $addresses = $this->entries->addresses($listed, $this->locale);
         $items = [];
 
-        foreach ($listed as $content) {
+        foreach ($listed as $position => $content) {
             $reference = $content->reference->toString();
             $address = $addresses[$reference] ?? null;
             $published = $content->publishedAt();
 
             if (null !== $address && $published instanceof DateTimeImmutable) {
-                $items[] = $this->item($content, $reference, Url::fromString($address, $this->allowLocalhost), $published);
+                $items[] = $this->item($content, $reference, Url::fromString($address, $this->allowLocalhost), $published, $withBody[$position]);
             }
         }
 
@@ -92,7 +107,16 @@ final readonly class ContentFeedSource implements FeedSource
         return $reference->resourceKey === $this->kind && $page->locale === $this->locale->toLanguageTag();
     }
 
-    private function item(PublishedContent $content, string $reference, Url $url, DateTimeImmutable $published): FeedItem
+    private function syndicationOf(PublishedContent $content): Syndication
+    {
+        if ($content->content instanceof SeoCapable && true === $content->content->getSeoNoIndex()) {
+            return Syndication::Excluded;
+        }
+
+        return $this->syndication->syndication($content);
+    }
+
+    private function item(PublishedContent $content, string $reference, Url $url, DateTimeImmutable $published, bool $withBody): FeedItem
     {
         $row = $content->content;
 
@@ -102,7 +126,7 @@ final readonly class ContentFeedSource implements FeedSource
             $url,
             $published,
             summary: $content->summary(),
-            contentHtml: $row instanceof BodyCapable ? $row->getBody()?->html : null,
+            contentHtml: $withBody && $row instanceof BodyCapable ? $row->getBody()?->html : null,
         );
     }
 }

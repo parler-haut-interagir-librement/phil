@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4c3141ecad8f94a9de6084ee7395bdc6f332fa02c6f05de6dd17f04626e22460 -->
+<!-- phil-dev source-sha256=2a44a243218aca404f379c7d274a6b21f532ccf3ddaf0aad3a8cb2cea755a447 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_feed` :
@@ -49,6 +49,7 @@ phil_feed:
 | `title` | oui | Le titre du flux |
 | `home_page` | oui | L'adresse absolue de la page du site que le flux suit |
 | `description` | non | Une phrase sur le flux |
+| `syndication` | non | Ce que le flux public montre de chaque contenu : `summary` (par défaut, sans corps), `full` (le corps HTML aussi), ou l'identifiant d'un service `SyndicationPolicy` : voir [Sources](sources.md#flux-de-contenus) |
 | `tag_authority` | non | Un domaine et une date, comme `example.org,2026` : chaque entrée se nomme alors `tag:example.org,2026:news:{id}`, ce qui survit à un changement de slug. Sans elle, une entrée est nommée par son adresse |
 
 ## Ce que la configuration refuse

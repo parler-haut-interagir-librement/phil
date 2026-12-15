@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=483496ae67043623489aff089df70f5cceeaff969a99ce1200119122044e623e -->
+<!-- phil-dev source-sha256=0d81db5f7288ead1db8a5c1d9c807d713a8539011c4d634c6ca897188f55fb01 -->
 # Lire des fils
 
 `Feed\FeedReader::read(string $xml, ?Url $base = null): Feed` lit un fil écrit par n'importe qui. `$base` est l'adresse
@@ -51,11 +51,13 @@ laissées comme l'appelant les avait.
   l'importateur s'en charge.
 - **Les adresses** sont résolues par rapport au `xml:base` de leur élément et de ses ancêtres, puis à `$base`. Un lien
   ou une pièce jointe qui n'est pas alors une adresse web publique, au sens de `phil/url`, est laissé de côté. Sans
-  `$base`, une adresse qui reste relative est aussi laissée de côté.
+  `$base`, une adresse qui reste relative est aussi laissée de côté, comme sous une base plus longue qu'une adresse ne
+  peut l'être (`Url::MAX_LENGTH`).
 - **Les dates** sont lues en UTC : RFC 3339 et le profil W3C d'ISO 8601, et RFC 822 avec ses écarts habituels — pas de
   nom de jour, une année à deux chiffres (`00` à `49` dans ce siècle), pas de seconde, un fuseau nommé ; un fuseau
   inconnu est lu comme UTC. Une date qu'aucune règle ne lit, ou qui n'existe pas, est null.
-- **Les listes** gardent chaque valeur une fois, `MAX_LIST` (20) au plus.
+- **Les listes** gardent chaque valeur une fois, `MAX_LIST` (20) au plus ; les concentrateurs aussi. Seuls les liens
+  Atom de la relation cherchée sont résolus, et pas plus qu'il n'en est gardé.
 - Une pièce jointe garde son type de média et sa longueur déclarés seulement s'ils sont bien formés.
 
 La clé d'une entrée, `key()`, la distingue des autres d'une lecture à l'autre : `id:` et son identifiant ; sinon

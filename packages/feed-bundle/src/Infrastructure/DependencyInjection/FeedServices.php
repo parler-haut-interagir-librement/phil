@@ -18,7 +18,9 @@ use Phil\FeedBundle\Application\Writer\RssWriter;
 use Phil\FeedBundle\Domain\ValueObject\Channel;
 use Phil\FeedBundle\Infrastructure\Content\ContentFeedSource;
 use Phil\FeedBundle\Infrastructure\Content\Contract\ContentEntries;
+use Phil\FeedBundle\Infrastructure\Content\FixedSyndication;
 use Phil\FeedBundle\Infrastructure\Content\PublishedContentEntries;
+use Phil\FeedBundle\Infrastructure\Content\Syndication;
 use Phil\FeedBundle\Infrastructure\Http\FeedController;
 use Phil\FeedBundle\Infrastructure\Routing\RouterFeedUrls;
 use Phil\FeedBundle\Infrastructure\Twig\FeedExtension;
@@ -43,7 +45,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
  * The services of the feeds: the sources, tagged, the writers of the formats served, the controller, the Twig
  * function, the WebSub announcements when a hub is configured, and a source per content feed.
  *
- * @phpstan-type ContentFeed array{kind: string, locale: string, title: string, home_page: string, description: ?string, tag_authority: ?string}
+ * @phpstan-type ContentFeed array{kind: string, locale: string, title: string, home_page: string, description: ?string, syndication: string, tag_authority: ?string}
  * @phpstan-type FeedConfig array{limit: int, formats: list<string>, allow_localhost: bool, cache: array{max_age: int, shared_max_age: ?int}, websub: array{hubs: list<string>, timeout: float, max_duration: float, user_agent: string}, content: array<string, ContentFeed>}
  */
 final class FeedServices
@@ -53,6 +55,10 @@ final class FeedServices
     public const string WRITER_TAG = 'phil_feed.writer';
 
     public const string WEBSUB_CLIENT = 'phil_feed.websub_client';
+
+    public const string SUMMARY = 'summary';
+
+    public const string FULL = 'full';
 
     /** The most a hub's answer is read: its status is what counts. */
     private const int HUB_ANSWER_BYTES = Limits::MIN_BYTES;
@@ -143,9 +149,18 @@ final class FeedServices
             ]);
 
             $container->register('phil_feed.content.'.$name, ContentFeedSource::class)
-                ->setArguments([new Reference(ContentEntries::class), $name, $feed['kind'], $locale, $channel, $feed['tag_authority'], $allowLocalhost])
+                ->setArguments([new Reference(ContentEntries::class), $name, $feed['kind'], $locale, $channel, $feed['tag_authority'], $allowLocalhost, self::syndication($feed['syndication'])])
                 ->addTag(self::SOURCE_TAG);
         }
+    }
+
+    private static function syndication(string $syndication): Definition|Reference
+    {
+        return match ($syndication) {
+            self::SUMMARY => new Definition(FixedSyndication::class, [Syndication::Summary]),
+            self::FULL => new Definition(FixedSyndication::class, [Syndication::Full]),
+            default => new Reference($syndication),
+        };
     }
 
     private static function url(string $url, bool $allowLocalhost): Definition
