@@ -13,6 +13,7 @@
 | `doctrine/doctrine-bundle` | ^3.4, optional | Only to register one type per identifier class and map the columns that name no type; versions below 3.4 are a declared `conflict` |
 | `symfony/http-kernel` | ^8.2, optional | Only for the controller argument resolver of identifiers, registered when it is installed; versions below 8.2 are a declared `conflict` |
 | `symfony/serializer` | ^8.2, optional | Only for the identifier normaliser, registered when it is installed; versions below 8.2 are a declared `conflict` |
+| `symfony/translation` | ^8.2, optional | Only to add the translations folder of each context to the translator paths, through its `translation` extension |
 | `symfony/maker-bundle` | ^1.68, optional, in `require-dev` | Only for the `make:ddd:*` commands, registered when it is installed; versions below 1.68 are a declared `conflict` |
 
 `Domain\` depends on `symfony/uid` alone. An application that restricts what its own `Domain` layer may import
@@ -97,6 +98,13 @@ services:
 
 A handler then only implements `CommandHandler` or `QueryHandler`; no `#[AsMessageHandler]` attribute and no
 `bus` option is needed. See [command-and-query-buses.md](command-and-query-buses.md).
+
+## Translations of the contexts
+
+Nothing to configure. With `symfony/translation`, each `src/<Context>/Infrastructure/translations/` folder is a
+translator path, next to the application's `translations/`; its catalogs are in the domain named after the context
+(see [maker.md](maker.md#translations)). An application that lists these paths itself, or keeps its contexts
+elsewhere, sets `context_translations` (see [configuration.md](configuration.md#context-translations)).
 
 ## Registering identifier column types
 

@@ -9,7 +9,7 @@ composer require --dev symfony/maker-bundle
 
 | Command | Arguments | Writes |
 |---|---|---|
-| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, and `Domain/`, `Application/`, `Infrastructure/`, each kept by an empty `.gitignore` |
+| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, and `Domain/`, `Application/`, `Infrastructure/` and `Infrastructure/translations/`, each kept by an empty `.gitignore` |
 | `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, an `Identifier` |
 | `make:ddd:command` | `<Context> <Name>` | `Application/<Name>Command.php`, a `Command`; `Application/<Name>Handler.php`, its `CommandHandler` |
 | `make:ddd:query` | `<Context> <Name>` | `Application/<Name>Query.php`, a `Query`; `Application/<Name>Handler.php`, its `QueryHandler` |
@@ -34,6 +34,8 @@ src/
     │   ├── FindProductQuery.php
     │   └── FindProductHandler.php
     └── Infrastructure/
+        └── translations/
+            └── catalog.en.yaml
 ```
 
 The namespace of `src/` is the root namespace of MakerBundle (`maker.root_namespace`, `App` by default), and each folder
@@ -66,6 +68,18 @@ services:
 
 The handlers are then services, and the bundle tags each one on its bus: see
 [Command and query buses](command-and-query-buses.md).
+
+## Translations
+
+Each context translates its own messages, in `Infrastructure/translations/` and in a translation domain of its own: the
+name of the context in snake_case. `Catalog` gives the `catalog` domain and the `catalog.en.yaml` catalog,
+`OrderManagement` gives `order_management`. The README the command writes names the domain;
+`DddSkeleton::translationDomain()` returns it.
+
+With the `translation` extension of `symfony/translation`, the bundle adds the folder of every context to the
+translator paths, as soon as it exists: no `framework.translator.paths` to write (see
+[configuration.md](configuration.md#context-translations)). The domain and the application carry codes and keys, never
+a sentence for people; the infrastructure translates them (see [errors.md](errors.md#messages-for-people)).
 
 ## Names
 
@@ -104,12 +118,14 @@ $ bin/console make:ddd:context Catalog
  created: src/Catalog/Domain/.gitignore
  created: src/Catalog/Application/.gitignore
  created: src/Catalog/Infrastructure/.gitignore
+ created: src/Catalog/Infrastructure/translations/.gitignore
 
   Success!
 
  Next: describe the context in src/Catalog/README.md, then, when it has Doctrine entities, add its
  mapping on src/Catalog/Infrastructure/Persistence/Doctrine/Entity in config/packages/doctrine.yaml,
  and add "Catalog" to the contexts of the Deptrac rules.
+ Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.
 
 $ bin/console make:ddd:identifier Catalog Product
 

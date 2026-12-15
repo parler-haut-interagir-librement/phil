@@ -6,6 +6,23 @@ All notable changes to `phil/ddd-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha: a new configuration key, `context_translations`.
+
+### Added
+
+- Translations in their context: `make:ddd:context` also writes `src/<Context>/Infrastructure/translations/`, kept by an
+  empty `.gitignore`, and the README it writes names the translation domain of the context — its name in snake_case,
+  `order_management` for `OrderManagement` —, which `DddSkeleton::translationDomain()` returns.
+- With the `translation` extension of `symfony/translation`, the bundle prepends the `Infrastructure/translations/`
+  folder of every context that has one to `translation.paths` (`framework.translator.paths`). The new
+  `context_translations` key switches it off, or sets `source_directory`, `%kernel.project_dir%/src` by default.
+  Nothing is added for an application without such a folder, and its own configuration still has the last word.
+- The documentation of messages for people: the domain carries codes and keys, and the infrastructure translates
+  them in the catalog of the context ([errors.md](doc/errors.md#messages-for-people)).
+- `symfony/translation` in the development requirements and in `suggest`.
+
 ## 0.3.0-alpha - 2026-12-01
 
 ### Added

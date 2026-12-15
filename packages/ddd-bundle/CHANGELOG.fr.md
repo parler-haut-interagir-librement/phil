@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb54839c4459856d654d63cd7b7d2bfde1a6b47d19d27bc1c2afe0a5e9b90400 -->
+<!-- phil-dev source-sha256=56b8af3737f1d4c02963befb8ff0a5086c7ea913926be4d84d68250264704f24 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.0-alpha.
+La prochaine version est la 0.4.0-alpha : une nouvelle clé de configuration, `context_translations`.
+
+### Ajouté
+
+- Les traductions dans leur contexte : `make:ddd:context` écrit aussi `src/<Context>/Infrastructure/translations/`,
+  conservé par un `.gitignore` vide, et le README qu'il écrit nomme le domaine de traduction du contexte — son nom en
+  snake_case, `order_management` pour `OrderManagement` —, que renvoie `DddSkeleton::translationDomain()`.
+- Avec l'extension `translation` de `symfony/translation`, le bundle ajoute en tête de `translation.paths`
+  (`framework.translator.paths`) le dossier `Infrastructure/translations/` de chaque contexte qui en a un. La nouvelle
+  clé `context_translations` le désactive, ou fixe `source_directory`, `%kernel.project_dir%/src` par défaut. Rien
+  n'est ajouté pour une application sans un tel dossier, et sa propre configuration garde le dernier mot.
+- La documentation des messages destinés aux personnes : le domaine porte des codes et des clés, et l'infrastructure
+  les traduit dans le catalogue du contexte ([errors.md](doc/fr/errors.md#messages-destinés-aux-personnes)).
+- `symfony/translation` dans les prérequis de développement et dans `suggest`.
+
+## 0.3.0-alpha - 2026-12-01
 
 ### Ajouté
 

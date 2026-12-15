@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=916a9bb5be496d14dff49b5480d037b69bf9090ede588f9513a1ae2b91c9f3df -->
+<!-- phil-dev source-sha256=c6a982758549ee8d680d2a213ff843e86347004fd8dd672e44f18d1b4a452beb -->
 # Installation
 
 ## Prérequis
@@ -14,6 +14,7 @@
 | `doctrine/doctrine-bundle` | ^3.4, facultatif | Seulement pour enregistrer un type par classe d'identifiant et associer les colonnes qui ne nomment aucun type ; les versions antérieures à 3.4 sont déclarées en `conflict` |
 | `symfony/http-kernel` | ^8.2, facultatif | Seulement pour le résolveur d'arguments de contrôleur des identifiants, enregistré quand il est installé ; les versions antérieures à 8.2 sont déclarées en `conflict` |
 | `symfony/serializer` | ^8.2, facultatif | Seulement pour le normaliseur des identifiants, enregistré quand il est installé ; les versions antérieures à 8.2 sont déclarées en `conflict` |
+| `symfony/translation` | ^8.2, facultatif | Seulement pour ajouter le dossier de traductions de chaque contexte aux chemins du traducteur, par son extension `translation` |
 | `symfony/maker-bundle` | ^1.68, facultatif, dans `require-dev` | Seulement pour les commandes `make:ddd:*`, enregistrées quand il est installé ; les versions antérieures à 1.68 sont déclarées en `conflict` |
 
 `Domain\` ne dépend que de `symfony/uid`. Une application qui restreint ce que sa propre couche `Domain` peut importer
@@ -99,6 +100,13 @@ services:
 
 Un *handler* n'a alors qu'à implémenter `CommandHandler` ou `QueryHandler` ; ni attribut `#[AsMessageHandler]` ni
 option `bus` n'est nécessaire. Voir [command-and-query-buses.md](command-and-query-buses.md).
+
+## Traductions des contextes
+
+Rien à configurer. Avec `symfony/translation`, chaque dossier `src/<Context>/Infrastructure/translations/` est un
+chemin du traducteur, à côté du `translations/` de l'application ; ses catalogues sont dans le domaine nommé d'après le
+contexte (voir [maker.md](maker.md#traductions)). Une application qui liste elle-même ces chemins, ou qui range ses
+contextes ailleurs, règle `context_translations` (voir [configuration.md](configuration.md#traductions-des-contextes)).
 
 ## Enregistrer les types de colonne des identifiants
 
