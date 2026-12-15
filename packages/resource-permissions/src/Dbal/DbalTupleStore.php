@@ -9,6 +9,7 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\ColumnEditor;
@@ -37,9 +38,12 @@ use UnexpectedValueException;
  * Every statement names the partition of the scope, asked for on each call: a tuple of one partition never matches,
  * lists, forgets or purges in another, and a scope without a partition fails the call before any statement. The
  * primary key, partition first, reads the tuples of an object — a check —, a second index the tuples of a subject — a
- * listing, or forgetting a member —, a third the expired tuples. Identifiers compare byte by byte: the columns take the
- * binary collation of MySQL and MariaDB and the `C` collation of PostgreSQL, so that `member:Ann` is never
- * `member:ann`. Every read leaves out the tuples that have expired by the clock; `purgeExpired()` deletes them.
+ * listing, or forgetting a member —, a third the expired tuples. Identifiers compare byte by byte: the columns take a
+ * binary collation without padding on MySQL and MariaDB and the `C` collation of PostgreSQL, so that `member:Ann` is
+ * never `member:ann` nor `member:Ann `. Every read keeps only the rows whose partition and identifiers are the ones it
+ * asked for, byte for byte, so that a table still under a collation that folds case or pads with spaces never applies a
+ * tuple to another resource; kinds and relations need no such check, a row whose names break their rule failing to be
+ * read. Every read leaves out the tuples that have expired by the clock; `purgeExpired()` deletes them.
  */
 final readonly class DbalTupleStore implements TupleStore
 {
@@ -47,7 +51,7 @@ final readonly class DbalTupleStore implements TupleStore
 
     public const int MAX_MATCHING = 256;
 
-    private const string COLUMNS = 'object_kind, object_id, relation, subject_kind, subject_id, subject_relation, expires_at';
+    private const string COLUMNS = 'scope, object_kind, object_id, relation, subject_kind, subject_id, subject_relation, expires_at';
 
     /** @var non-empty-string */
     private string $table;
@@ -114,7 +118,7 @@ final readonly class DbalTupleStore implements TupleStore
 
             foreach ($write as $tuple) {
                 $connection->executeStatement(
-                    \sprintf('INSERT INTO %s (scope, %s) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', $this->table, self::COLUMNS),
+                    \sprintf('INSERT INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', $this->table, self::COLUMNS),
                     [$partition, ...$this->key($tuple), $tuple->expiresAt?->getTimestamp()],
                     [...array_pad([], 7, ParameterType::STRING), null === $tuple->expiresAt ? ParameterType::NULL : ParameterType::INTEGER],
                 );
@@ -129,8 +133,9 @@ final readonly class DbalTupleStore implements TupleStore
             throw InvalidRelation::because(\sprintf('A match reads at most %d relations and %d subjects.', self::MAX_MATCHING, self::MAX_MATCHING));
         }
 
+        $partition = $this->partition();
         $conditions = [];
-        $parameters = [$this->partition(), $object->key, $object->id, $relations, $this->now()];
+        $parameters = [$partition, $object->key, $object->id, $relations, $this->now()];
         $types = [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ArrayParameterType::STRING, ParameterType::INTEGER];
 
         foreach ($subjects as $subject) {
@@ -143,38 +148,49 @@ final readonly class DbalTupleStore implements TupleStore
             $types[] = ParameterType::STRING;
         }
 
-        return $this->tuples(
+        $tuples = $this->tuples(
+            $partition,
             \sprintf('SELECT %s FROM %s WHERE scope = ? AND object_kind = ? AND object_id = ? AND relation IN (?) AND (expires_at IS NULL OR expires_at > ?) AND (%s) ORDER BY relation, subject_kind, subject_id, subject_relation', self::COLUMNS, $this->table, implode(' OR ', $conditions)),
             $parameters,
             $types,
         );
+
+        return array_values(array_filter($tuples, static fn (RelationTuple $tuple): bool => $tuple->object->equals($object) && [] !== array_filter($subjects, $tuple->subject->equals(...))));
     }
 
     #[Override]
     public function subjects(ResourceReference $object, string $relation, int $limit, bool $setsOnly = false): array
     {
-        return $this->tuples(
+        $partition = $this->partition();
+        $tuples = $this->tuples(
+            $partition,
             \sprintf(
                 'SELECT %s FROM %s WHERE scope = ? AND object_kind = ? AND object_id = ? AND relation = ? AND (expires_at IS NULL OR expires_at > ?)%s ORDER BY subject_kind, subject_id, subject_relation',
                 self::COLUMNS,
                 $this->table,
                 $setsOnly ? " AND subject_relation <> ''" : '',
             ),
-            [$this->partition(), $object->key, $object->id, $relation, $this->now()],
+            [$partition, $object->key, $object->id, $relation, $this->now()],
             [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER],
             $limit,
         );
+
+        return array_values(array_filter($tuples, static fn (RelationTuple $tuple): bool => $tuple->object->equals($object)));
     }
 
     #[Override]
     public function objects(string $kind, string $relation, Subject $subject, int $limit): array
     {
-        return $this->tuples(
+        $partition = $this->partition();
+        $tuples = $this->tuples(
+            $partition,
             \sprintf('SELECT %s FROM %s WHERE scope = ? AND subject_kind = ? AND subject_id = ? AND subject_relation = ? AND object_kind = ? AND relation = ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY object_id', self::COLUMNS, $this->table),
-            [$this->partition(), $subject->reference->key, $subject->reference->id, $subject->relation ?? '', $kind, $relation, $this->now()],
+            [$partition, $subject->reference->key, $subject->reference->id, $subject->relation ?? '', $kind, $relation, $this->now()],
             [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER],
             $limit,
         );
+
+        return array_values(array_filter($tuples, static fn (RelationTuple $tuple): bool => $tuple->subject->equals($subject)));
     }
 
     #[Override]
@@ -239,12 +255,14 @@ final readonly class DbalTupleStore implements TupleStore
     }
 
     /**
+     * The tuples of the rows read in `$partition`, byte for byte: a row another partition's name folds into is left out.
+     *
      * @param list<mixed>                            $parameters
      * @param list<ParameterType|ArrayParameterType> $types
      *
      * @return list<RelationTuple>
      */
-    private function tuples(string $sql, array $parameters, array $types, ?int $limit = null): array
+    private function tuples(string $partition, string $sql, array $parameters, array $types, ?int $limit = null): array
     {
         if (null !== $limit) {
             $sql = $this->connection->getDatabasePlatform()->modifyLimitQuery($sql, $limit);
@@ -253,6 +271,10 @@ final readonly class DbalTupleStore implements TupleStore
         $tuples = [];
 
         foreach ($this->connection->fetchAllAssociative($sql, $parameters, $types) as $row) {
+            if ($this->text($row['scope']) !== $partition) {
+                continue;
+            }
+
             $subject = ResourceReference::of($this->text($row['subject_kind']), $this->text($row['subject_id']));
             $relation = $this->text($row['subject_relation']);
             $expires = $row['expires_at'];
@@ -274,8 +296,10 @@ final readonly class DbalTupleStore implements TupleStore
 
     /**
      * A text column that compares byte by byte on the connection's platform. On MySQL and MariaDB, a column of names —
-     * kinds and relations, lowercase ASCII by their rule — takes the ASCII character set, a byte per character, so that
-     * the primary key stays within the 3,072 bytes an index key may hold; any other takes `utf8mb4`.
+     * kinds and relations, lowercase ASCII without spaces by their rule — takes the ASCII character set, a byte per
+     * character, so that the primary key stays within the 3,072 bytes an index key may hold; any other takes `utf8mb4`
+     * in a collation that does not pad: `utf8mb4_bin` compares `1` and `1 ` as equal. `utf8mb4_0900_bin` needs MySQL
+     * 8.0.17 or later.
      *
      * @param non-empty-string $name
      */
@@ -285,7 +309,11 @@ final readonly class DbalTupleStore implements TupleStore
         $platform = $this->connection->getDatabasePlatform();
 
         if ($platform instanceof AbstractMySQLPlatform) {
-            $column->setCharset($ascii ? 'ascii' : 'utf8mb4')->setCollation($ascii ? 'ascii_bin' : 'utf8mb4_bin');
+            $column->setCharset($ascii ? 'ascii' : 'utf8mb4')->setCollation(match (true) {
+                $ascii => 'ascii_bin',
+                $platform instanceof MariaDBPlatform => 'utf8mb4_nopad_bin',
+                default => 'utf8mb4_0900_bin',
+            });
         } elseif ($platform instanceof PostgreSQLPlatform) {
             $column->setCollation('C');
         }

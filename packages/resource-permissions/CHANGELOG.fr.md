@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2918ce37897c1638001ca2228dc0a31e52f1669638e2eb1712d6f92b14762e4d -->
+<!-- phil-dev source-sha256=ba36507056cb8903349f5ef020ee4275db86523a454b49c81095102a39da5ad7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,12 +11,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.2.1-alpha.
 
-Développement seulement.
-
 ### Modifié
 
 - Les dépendances de développement demandent la dernière mineure de chaque dépendance (`doctrine/orm` 3.8,
   `doctrine/dbal` 4.6).
+
+### Sécurité
+
+- Un tuple n'autorise plus une autre ressource dont l'identifiant diffère par des espaces finales ou, sur une table
+  restée sous une collation qui confond la casse, par la casse : `utf8mb4_bin` complète par des espaces, de sorte que
+  sur MySQL et MariaDB une permission sur `doc:1 ` donnait accès à `doc:1`, et qu'une partition `tenant ` lisait les
+  tuples de `tenant` (audit P-5). Les identifiants prennent `utf8mb4_0900_bin` sur MySQL 8 et `utf8mb4_nopad_bin` sur
+  MariaDB ; chaque lecture de `DbalTupleStore` ne garde que les lignes dont la partition et les identifiants sont ceux
+  demandés, octet par octet ; et `RelationChecker` ne suit ni n'accorde jamais rien par un tuple que le magasin rend
+  pour un autre objet ou une autre relation. Lancez `doctrine:migrations:diff`, ou `schemaUpdate()` : voir
+  [Mise à niveau depuis 0.2](doc/fr/storage.md#mise-à-niveau-depuis-02).
 
 ## 0.2.0-alpha - 2026-11-17
 

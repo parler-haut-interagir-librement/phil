@@ -19,6 +19,10 @@ use Phil\AiBundle\Domain\ValueObject\Subject;
 /**
  * The journal in the table `phil_ai_journal`, through the entity manager; each save and erasure is flushed. The totals
  * are one grouped query: the database sums, whatever the number of entries.
+ *
+ * An entry the database hands out for another subject — a collation that folds case gives `Alice`'s for `alice` — is
+ * never listed nor erased. The totals rely on the column's collation alone, which `ExactSubjectListener` makes exact
+ * on MySQL and MariaDB.
  */
 final readonly class DoctrineJournalRepository implements JournalRepository
 {
@@ -49,7 +53,7 @@ final readonly class DoctrineJournalRepository implements JournalRepository
             ->andWhere(Criteria::expr()->lt('startedAt', $before))
             ->orderBy(['startedAt' => Order::Ascending, 'id' => Order::Ascending]);
 
-        return [...$this->entityManager->getRepository(JournalEntry::class)->matching($criteria)];
+        return array_values(array_filter([...$this->entityManager->getRepository(JournalEntry::class)->matching($criteria)], static fn (JournalEntry $entry): bool => $entry->isOf($subject)));
     }
 
     #[Override]
@@ -73,7 +77,7 @@ final readonly class DoctrineJournalRepository implements JournalRepository
     #[Override]
     public function eraseSubject(Subject $subject): int
     {
-        $entries = $this->entityManager->getRepository(JournalEntry::class)->findBy(['subject' => $subject->value]);
+        $entries = array_filter($this->entityManager->getRepository(JournalEntry::class)->findBy(['subject' => $subject->value]), static fn (JournalEntry $entry): bool => $entry->isOf($subject));
 
         foreach ($entries as $entry) {
             $this->entityManager->remove($entry);

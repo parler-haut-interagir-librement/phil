@@ -29,6 +29,7 @@ final class JournalEntryTest extends TestCase
         self::assertSame('t-1', $entry->id());
         self::assertSame('draft.rewrite', $entry->kind()->value);
         self::assertSame('project-1', $entry->subject()->value);
+        self::assertSame([true, false, false], [$entry->isOf(Subject::fromString('project-1')), $entry->isOf(Subject::fromString('Project-1')), $entry->isOf(Subject::fromString('project-1 '))]);
         self::assertSame(['main', 'model-a'], [$entry->platform(), $entry->model()]);
         self::assertSame(KeySource::User, $entry->keySource());
         self::assertSame(Outcome::Succeeded, $entry->outcome());

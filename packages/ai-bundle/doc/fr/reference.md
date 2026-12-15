@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3c1d2b0da860d17a9f0d4942047e272266f35c9be8eb54f2c81b93ecaf2b42e -->
+<!-- phil-dev source-sha256=b1c7f4434253fdf6b4e94d5ccb8cbe2a9a8c1e618e3d07c1c707185b030b30b5 -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -56,5 +56,6 @@
 | `Phil\AiBundle\Infrastructure\Privacy\AiJournalPrivacy` | `final readonly class` | Le module du journal de `phil/privacy-bundle` |
 | `Phil\AiBundle\Infrastructure\UserSecrets\UserSecretsKeys` | `final readonly class` | Les clés de la personne dans `phil/user-secrets-bundle` |
 | `Phil\AiBundle\Infrastructure\Doctrine\DoctrineJournalRepository` | `final readonly class` | Le journal dans Doctrine |
+| `Phil\AiBundle\Infrastructure\Doctrine\ExactSubjectListener` | `final class` | Associe le sujet octet par octet sur MySQL et MariaDB |
 | `Phil\AiBundle\Infrastructure\Memory\InMemoryJournalRepository` | `final class` | Le journal dans un tableau |
 | `Phil\AiBundle\Infrastructure\DependencyInjection\AiServices` | `final class` | Le câblage des services |

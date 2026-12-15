@@ -187,6 +187,36 @@ abstract class TupleStoreTestCase extends TestCase
         self::assertCount(1, $store->matching(self::ref('doc:A'), ['viewer'], [Subject::fromString('member:Ann')]));
     }
 
+    /**
+     * The binary collations of MySQL and MariaDB that pad with spaces compare `doc:1` and `doc:1 ` as equal.
+     */
+    public function testIdentifiersDifferingByTrailingSpacesNeverMeet(): void
+    {
+        $store = $this->store();
+        $this->scope->partition = 'tenant ';
+        $store->update([], [$this->tuple('doc:1 ', 'viewer', 'member:ann '), $this->tuple('doc:2 ', 'viewer', 'group:g #member')]);
+        $ann = Subject::fromString('member:ann');
+
+        self::assertSame([], $store->matching(self::ref('doc:1'), ['viewer'], [Subject::fromString('member:ann ')]));
+        self::assertSame([], $store->matching(self::ref('doc:1 '), ['viewer'], [$ann]));
+        self::assertSame([], $store->subjects(self::ref('doc:1'), 'viewer', 10));
+        self::assertSame([], $store->subjects(self::ref('doc:2'), 'viewer', 10, true));
+        self::assertSame([], $store->objects('doc', 'viewer', $ann, 10));
+        self::assertSame([], $store->objects('doc', 'viewer', Subject::fromString('group:g#member'), 10));
+
+        $store->update([], [$this->tuple('doc:1', 'viewer', 'member:ann')]);
+        $store->update([$this->tuple('doc:1', 'viewer', 'member:ann')], []);
+
+        self::assertSame(['doc:1 #viewer@member:ann '], self::keys($store->subjects(self::ref('doc:1 '), 'viewer', 10)));
+        self::assertSame(0, $store->forget(self::ref('doc:1')));
+
+        $this->scope->partition = 'tenant';
+
+        self::assertSame([], $store->subjects(self::ref('doc:1 '), 'viewer', 10));
+        self::assertSame([], $store->objects('doc', 'viewer', Subject::fromString('member:ann '), 10));
+        self::assertSame(0, $store->forget(self::ref('doc:1 ')));
+    }
+
     public function testSetsAndEveryAreKeptApartFromOneObject(): void
     {
         $store = $this->store();

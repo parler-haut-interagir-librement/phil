@@ -8,7 +8,8 @@ reservations refused at each meter and given back, settlements above and below t
 own key, the semaphore on Symfony Lock's memory store —; `AiTasks` on a scripted model and a moving clock — keys by
 policy, failures given back, refusals, quotas, budgets and the ceiling, the cost bound with and without `max_tokens`,
 the places among the tasks running at once, streams read, failed, left or never read, outputs, decisions, totals,
-erasure —; one contract for both journals, run in memory and on Doctrine with SQLite in memory, totals included; the
+erasure —; one contract for both journals, run in memory and on Doctrine with SQLite in memory, totals and subjects told apart
+byte for byte included, and the Doctrine journal on a subject column under `NOCASE`; the
 Symfony AI adapter on Symfony AI's mock platform — messages, structured output, tools, images and speech, streams —; the
 Replicate adapter on Symfony's mock HTTP client; the notices on the shipped translations, the disclosure, the register
 and the privacy module; the secrets adapter on a real `UserSecrets`; and the configuration and wiring. The suite

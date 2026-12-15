@@ -16,6 +16,7 @@ use Phil\ResourcePermissions\Dbal\DbalTupleStore;
 use Phil\ResourcePermissions\Exception\InvalidRelation;
 use Phil\ResourcePermissions\RelationTuple;
 use Phil\ResourcePermissions\Subject;
+use Phil\ResourcePermissions\Tests\Fixtures\FoldingTupleTable;
 use Phil\ResourcePermissions\Tests\Fixtures\LegacyTupleTable;
 use Phil\ResourcePermissions\Tests\Unit\TupleStoreTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -85,6 +86,37 @@ final class DbalTupleStoreTest extends TupleStoreTestCase
         $this->scope->partition = 'tenant-a';
 
         self::assertSame([], $store->subjects(self::ref('doc:Ann-é'), 'viewer', 10));
+    }
+
+    public function testATableThatFoldsCaseNeverAppliesATupleToAnotherResource(): void
+    {
+        $connection = $this->connection();
+        FoldingTupleTable::create($connection);
+        $store = new DbalTupleStore($connection, $this->clock, scope: $this->scope);
+        $store->update([], [
+            $this->tuple('doc:A', 'viewer', 'member:ann'),
+            $this->tuple('doc:a', 'viewer', 'member:bob'),
+            $this->tuple('doc:a', 'viewer', 'member:Cy'),
+            $this->tuple('doc:0', 'viewer', 'member:Ann'),
+            $this->tuple('doc:b', 'viewer', 'member:ANN'),
+        ]);
+        $this->scope->partition = 'Main';
+        $store->update([], [$this->tuple('doc:z', 'viewer', 'member:zed')]);
+        $this->scope->partition = '';
+
+        self::assertSame(['doc:a#viewer@member:bob'], self::keys($store->matching(self::ref('doc:a'), ['viewer'], [Subject::fromString('member:ann'), Subject::fromString('member:bob')])));
+        self::assertSame([], $store->matching(self::ref('doc:a'), ['viewer'], [Subject::fromString('member:cy')]));
+        self::assertSame(['doc:a#viewer@member:bob', 'doc:a#viewer@member:Cy'], self::keys($store->subjects(self::ref('doc:a'), 'viewer', 10)));
+        self::assertSame(['doc:A#viewer@member:ann'], self::keys($store->objects('doc', 'viewer', Subject::fromString('member:ann'), 10)));
+
+        $this->scope->partition = 'main';
+        $store->update([], [$this->tuple('doc:z', 'viewer', 'member:zoe')]);
+
+        self::assertSame(['doc:z#viewer@member:zoe'], self::keys($store->subjects(self::ref('doc:z'), 'viewer', 10)));
+
+        $this->scope->partition = 'Main';
+
+        self::assertSame(['doc:z#viewer@member:zed'], self::keys($store->subjects(self::ref('doc:z'), 'viewer', 10)));
     }
 
     public function testATableNameAgainstTheRulesIsRefused(): void

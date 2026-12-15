@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d45e73f42d323b90e4020f909cccb23fc3a67ddf9318202c222e33cb7b285d9 -->
+<!-- phil-dev source-sha256=9e37df63446bc6231ed60879c7bbf4f79d11e01f1741a5b8aa334042366c2e72 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,16 @@ La prochaine version est la 0.1.3-alpha.
 
 - Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
   acceptées.
+- Exige `doctrine/dbal` 4.6, que `doctrine/orm` installait déjà : l'écouteur du journal lit ses plateformes.
+
+### Sécurité
+
+- Le journal compare les sujets octet par octet. Sur MySQL et MariaDB, dont les collations par défaut confondent casse
+  et accents et dont `utf8mb4_bin` complète par des espaces, le sujet `alice` listait, exportait, effaçait et
+  additionnait les tâches de `Alice` et de `alice ` (audit P-85) : `Doctrine\ExactSubjectListener` associe `subject` en
+  `utf8mb4_0900_bin` sur MySQL 8 et en `utf8mb4_nopad_bin` sur MariaDB, et une entrée que la base rend pour un autre
+  sujet n'est jamais listée, exportée ni effacée, quelle que soit la collation (`JournalEntry::isOf()`). Lancez
+  `doctrine:migrations:diff` : voir [Mise à niveau depuis 0.1](doc/fr/installation.md#mise-à-niveau-depuis-01).
 
 ## 0.1.2-alpha - 2026-12-01
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79926b70599622305b326850c07e6c02a8d148e3bdcb829a79f0ea2a0f07e21f -->
+<!-- phil-dev source-sha256=dc48937dc116ee2b16d79e4e88d14f10852776f5e45383d8e7a0c4cf90e90a4b -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -10,15 +10,16 @@ vendor/bin/phpunit --no-configuration tests
 
 La suite unitaire, sous `tests/Unit`, s'exécute sans réseau : les promesses du magasin forment un seul cas de test
 abstrait, `TupleStoreTestCase`, exécuté sur le magasin en mémoire et sur le magasin DBAL au-dessus de SQLite en
-mémoire. Dans le monodépôt, Infection maintient le paquet à 100 % des mutants couverts.
+mémoire. Une table sous `NOCASE` tient lieu d'une table dont la collation confond la casse, et un magasin qui rend les
+tuples d'un autre objet, du vérificateur. Dans le monodépôt, Infection maintient le paquet à 100 % des mutants couverts.
 
 Les promesses du magasin comprennent les partitions : deux locataires qui ont les mêmes identifiants ne se rencontrent
 jamais, une portée sans partition fait échouer chaque appel, et une vérification d'un locataire ne voit jamais les
 tuples d'un autre.
 
 La suite d'intégration, sous `tests/Integration`, exécute les mêmes promesses sur de vrais serveurs, avec la collation
-octet par octet, les identifiants et la partition les plus longs, une liste sur une longue liste, et la mise à niveau d'une table de
-0.1. Elle lit `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est ignorée sans elles.
+octet par octet, sans complément d'espaces, les identifiants et la partition les plus longs, une liste sur une longue
+liste, et la mise à niveau d'une table de 0.1. Elle lit `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est ignorée sans elles.
 
 ## Fuzzing et bancs d'essai
 

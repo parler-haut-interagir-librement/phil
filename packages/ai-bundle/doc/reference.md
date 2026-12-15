@@ -55,5 +55,6 @@
 | `Phil\AiBundle\Infrastructure\Privacy\AiJournalPrivacy` | `final readonly class` | The journal's module of `phil/privacy-bundle` |
 | `Phil\AiBundle\Infrastructure\UserSecrets\UserSecretsKeys` | `final readonly class` | The person's keys in `phil/user-secrets-bundle` |
 | `Phil\AiBundle\Infrastructure\Doctrine\DoctrineJournalRepository` | `final readonly class` | The journal in Doctrine |
+| `Phil\AiBundle\Infrastructure\Doctrine\ExactSubjectListener` | `final class` | Maps the subject byte for byte on MySQL and MariaDB |
 | `Phil\AiBundle\Infrastructure\Memory\InMemoryJournalRepository` | `final class` | The journal in an array |
 | `Phil\AiBundle\Infrastructure\DependencyInjection\AiServices` | `final class` | The service wiring |

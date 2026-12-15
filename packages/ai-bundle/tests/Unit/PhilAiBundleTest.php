@@ -23,6 +23,7 @@ use Phil\AiBundle\Domain\ValueObject\TaskKind;
 use Phil\AiBundle\Domain\ValueObject\Tokens;
 use Phil\AiBundle\Infrastructure\DependencyInjection\AiServices;
 use Phil\AiBundle\Infrastructure\Doctrine\DoctrineJournalRepository;
+use Phil\AiBundle\Infrastructure\Doctrine\ExactSubjectListener;
 use Phil\AiBundle\Infrastructure\Memory\InMemoryJournalRepository;
 use Phil\AiBundle\Infrastructure\Privacy\AiJournalPrivacy;
 use Phil\AiBundle\Infrastructure\Replicate\ReplicatePlatformFactory;
@@ -48,7 +49,7 @@ final class PhilAiBundleTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame('phil_ai', $this->extension()->getAlias());
-        self::assertSame(['service_container', TaskCatalog::class, PriceList::class, PromptTemplates::class, DoctrineJournalRepository::class, SymfonyAiCompletions::class, NoUserKeys::class, AiTasks::class, AiNotice::class, AiUsageRegister::class, AiJournalPrivacy::class, ReplicatePlatformFactory::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', TaskCatalog::class, PriceList::class, PromptTemplates::class, DoctrineJournalRepository::class, ExactSubjectListener::class, SymfonyAiCompletions::class, NoUserKeys::class, AiTasks::class, AiNotice::class, AiUsageRegister::class, AiJournalPrivacy::class, ReplicatePlatformFactory::class], array_keys($container->getDefinitions()));
         self::assertSame([AiServices::class, 'catalog'], $container->getDefinition(TaskCatalog::class)->getFactory());
         self::assertSame([['draft.rewrite' => ['platform' => 'main', 'model' => 'model-a', 'options' => [], 'reserve' => 1, 'output' => 'text', 'structure' => null, 'tools' => [], 'purpose' => '']]], $container->getDefinition(TaskCatalog::class)->getArguments());
         self::assertSame([AiServices::class, 'prices'], $container->getDefinition(PriceList::class)->getFactory());
@@ -56,6 +57,7 @@ final class PhilAiBundleTest extends TestCase
         self::assertEquals([new Reference('translator'), 'phil_ai'], $container->getDefinition(PromptTemplates::class)->getArguments());
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineJournalRepository::class)->getArguments());
         self::assertSame([DoctrineJournalRepository::class, true], [(string) $container->getAlias(JournalRepository::class), $container->getAlias(JournalRepository::class)->isPublic()]);
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(ExactSubjectListener::class)->getTags());
         self::assertEquals([['main' => new Reference('ai.platform.main')], []], $container->getDefinition(SymfonyAiCompletions::class)->getArguments());
         self::assertSame([SymfonyAiCompletions::class, true], [(string) $container->getAlias(Completions::class), $container->getAlias(Completions::class)->isPublic()]);
         self::assertSame([NoUserKeys::class, false], [(string) $container->getAlias(UserKeys::class), $container->getAlias(UserKeys::class)->isPublic()]);
@@ -111,6 +113,7 @@ final class PhilAiBundleTest extends TestCase
         self::assertSame('prompts', $container->getDefinition(PromptTemplates::class)->getArgument(1));
         self::assertTrue($container->hasDefinition(InMemoryJournalRepository::class));
         self::assertFalse($container->hasDefinition(DoctrineJournalRepository::class));
+        self::assertFalse($container->hasDefinition(ExactSubjectListener::class));
         self::assertSame([InMemoryJournalRepository::class, true], [(string) $container->getAlias(JournalRepository::class), $container->getAlias(JournalRepository::class)->isPublic()]);
         self::assertEquals([
             ['main' => new Reference('ai.platform.main'), 'eu-2' => new Reference('ai.platform.eu'), 'other' => new Reference('ai.platform.other')],
