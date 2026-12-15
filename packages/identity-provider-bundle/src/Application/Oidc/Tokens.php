@@ -132,14 +132,16 @@ final readonly class Tokens
             throw OAuthError::invalidGrant('The code is unknown.');
         }
 
+        // Checked before the code is spent: whoever holds an intercepted code without its verifier can neither spend it
+        // nor, by replaying it, revoke the tokens it gave.
+        if ($grant->isExpired($now) || $grant->redirectUri() !== $redirectUri || !$this->provesPkce($verifier, $grant->codeChallenge())) {
+            throw OAuthError::invalidGrant('The code expired, or its redirect address or PKCE verifier does not match.');
+        }
+
         if ($grant->isUsed() || !$this->grants->consumeCode($grant, $now)) {
             $this->revokeFamily($grant->family(), $grant->accountId(), $now);
 
             throw OAuthError::invalidGrant('The code was already used.');
-        }
-
-        if ($grant->isExpired($now) || $grant->redirectUri() !== $redirectUri || !$this->provesPkce($verifier, $grant->codeChallenge())) {
-            throw OAuthError::invalidGrant('The code expired, or its redirect address or PKCE verifier does not match.');
         }
 
         $account = $this->activeAccount($grant->accountId());

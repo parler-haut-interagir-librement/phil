@@ -240,8 +240,8 @@ final readonly class Accounts
 
     /**
      * Sets the password a reset link asked for, and verifies the address the link reached, once: only while the stored
-     * account still has the password the link was signed over — the one of the account given. Every session of the
-     * account is closed.
+     * account still has the address and the password the link was signed over — those of the account given. Every
+     * session of the account is closed.
      *
      * @return bool false when another use of the link, or another change of the password, came first
      *
@@ -253,13 +253,14 @@ final readonly class Accounts
             throw Refused::because(...$problems);
         }
 
+        $signedEmail = $account->email();
         $signedHash = $account->passwordHash();
         $signedAt = $account->passwordChangedAt()?->format('U.u');
         $hash = $this->hasher->hashPassword(new AccountUser($account), $new);
         $now = $this->clock->now();
         $verifies = !$account->isEmailVerified();
-        $applied = $this->accounts->apply($account, static function (Account $stored) use ($signedHash, $signedAt, $hash, $now): bool {
-            if ($stored->passwordHash() !== $signedHash || $stored->passwordChangedAt()?->format('U.u') !== $signedAt) {
+        $applied = $this->accounts->apply($account, static function (Account $stored) use ($signedEmail, $signedHash, $signedAt, $hash, $now): bool {
+            if ($stored->email() !== $signedEmail || $stored->passwordHash() !== $signedHash || $stored->passwordChangedAt()?->format('U.u') !== $signedAt) {
                 return false;
             }
 

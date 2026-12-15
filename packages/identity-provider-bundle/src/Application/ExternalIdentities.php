@@ -17,7 +17,8 @@ use Psr\Clock\ClockInterface;
  * External identities and the accounts they sign in, by these rules, in order:
  *
  * 1. an identity already linked signs its account in — and is refused when someone else is signed in;
- * 2. someone signed in links the identity to their own account;
+ * 2. someone signed in links the identity to their own account, only when the link was asked for from the account, after
+ *    a recent proof (`$linkAsked`) — refused with `external.link_unconfirmed` otherwise;
  * 3. an identity whose address an account already has is refused with `external.email_known`: the person signs in
  *    and links it from their account. Accounts are never merged on an address the provider did not verify, and on a
  *    verified one only when `link_verified_email` is on and the account verified it too;
@@ -39,9 +40,12 @@ final readonly class ExternalIdentities
     }
 
     /**
-     * @throws Refused when the identity is another account's, its address is known, or registration is closed
+     * @param bool $linkAsked whether the signed-in account asked to link an identity of this provider
+     *
+     * @throws Refused when the identity is another account's, a link was not asked for, its address is known, or
+     *                 registration is closed
      */
-    public function resolve(ExternalIdentity $identity, ?Account $current = null): ExternalSignIn
+    public function resolve(ExternalIdentity $identity, ?Account $current = null, bool $linkAsked = false): ExternalSignIn
     {
         $now = $this->clock->now();
         $linked = $this->identities->find($identity->provider, $identity->subject);
@@ -60,6 +64,10 @@ final readonly class ExternalIdentities
         }
 
         if ($current instanceof Account) {
+            if (!$linkAsked) {
+                throw Refused::because('external.link_unconfirmed');
+            }
+
             return new ExternalSignIn($this->link($current, $identity), linked: true);
         }
 

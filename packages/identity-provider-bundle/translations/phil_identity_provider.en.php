@@ -189,6 +189,7 @@ return [
     'error.phone.invalid_code' => 'The code is not right.',
     'error.external.email_known' => 'An account already has this address. Sign in to it, then link this account from your account page.',
     'error.external.linked_elsewhere' => 'This account is linked to someone else.',
+    'error.external.link_unconfirmed' => 'Link this account from your account page, after proving it is you.',
     'error.external.registration_closed' => 'Registration is closed.',
     'error.external.last' => 'This is your only way to sign in: add a password or a passkey before unlinking it.',
     'error.external.unknown' => 'This provider is unknown.',

@@ -72,7 +72,7 @@
 | `sessions` | `_sessions` `/account/sessions`, `_sessions_close`, `_sessions_close_others`, `_consent_withdraw` with `oidc` |
 | `step_up` | `_reauthenticate` `/reauthenticate` |
 | `activity` | `_activity` `/account/activity` |
-| `external` | `_external` `/account/identities`, `_external_unlink`, `_external_start` `/login/with/{provider}`, `_external_callback` `/login/with/{provider}/callback` |
+| `external` | `_external` `/account/identities`, `_external_unlink`, `_external_link` `/account/identities/link/{provider}` (POST), `_external_start` `/login/with/{provider}`, `_external_callback` `/login/with/{provider}/callback` |
 | `oidc` | `_oidc_discovery`, `_oidc_jwks`, `_oidc_authorize`, `_oidc_consent`, `_oidc_token`, `_oidc_revoke`, `_oidc_introspect`, `_oidc_userinfo`, `_oidc_end_session` |
 
 Every name starts with `phil_identity_provider`.

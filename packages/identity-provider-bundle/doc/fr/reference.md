@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2682e806fd519d131bc9b59d77c1c049338a073b2e7c05f9d7231e082a83adf -->
+<!-- phil-dev source-sha256=3ecf64668eeacd48389aa68b0891bc46b056bf4010b38d046479d5e6aaf9f3da -->
 # Référence
 
 ## Types publics
@@ -73,7 +73,7 @@
 | `sessions` | `_sessions` `/account/sessions`, `_sessions_close`, `_sessions_close_others`, `_consent_withdraw` avec `oidc` |
 | `step_up` | `_reauthenticate` `/reauthenticate` |
 | `activity` | `_activity` `/account/activity` |
-| `external` | `_external` `/account/identities`, `_external_unlink`, `_external_start` `/login/with/{provider}`, `_external_callback` `/login/with/{provider}/callback` |
+| `external` | `_external` `/account/identities`, `_external_unlink`, `_external_link` `/account/identities/link/{provider}` (POST), `_external_start` `/login/with/{provider}`, `_external_callback` `/login/with/{provider}/callback` |
 | `oidc` | `_oidc_discovery`, `_oidc_jwks`, `_oidc_authorize`, `_oidc_consent`, `_oidc_token`, `_oidc_revoke`, `_oidc_introspect`, `_oidc_userinfo`, `_oidc_end_session` |
 
 Chaque nom commence par `phil_identity_provider`.

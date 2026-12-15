@@ -417,6 +417,24 @@ final class AccountsTest extends TestCase
         }
     }
 
+    public function testAResetLinkSignedBeforeAChangeOfAddressSetsNoPassword(): void
+    {
+        $services = new Services();
+        $accounts = $services->accounts();
+        $id = $services->account()->id();
+        $link = $services->accounts->get($id);
+        $stored = $services->accounts->get($id);
+        self::assertNotNull($link);
+        self::assertNotNull($stored);
+        $stored->requestEmailChange('new@example.com');
+        $stored->confirmEmailChange($services->clock->now());
+
+        $services->accounts->save($stored);
+
+        self::assertFalse($accounts->resetPassword($link, 'violet staple horse battery correct'));
+        self::assertSame(Services::STRONG, $services->accounts->get($id)?->passwordHash());
+    }
+
     public function testAResetLinkGivesAPasswordToAnAccountThatHadNone(): void
     {
         $services = new Services();

@@ -220,7 +220,7 @@ final class ApplicationDetailsTest extends TestCase
         self::assertSame($now + 86_400, $verify['expires']);
         self::assertSame($now + 3_600, $reset['expires']);
 
-        foreach ([[SignedLinks::VERIFY, ['email', 'emailVerifiedAt'], $verify], [SignedLinks::RESET, ['password', 'passwordChangedAt'], $reset]] as [$purpose, $properties, $link]) {
+        foreach ([[SignedLinks::VERIFY, ['email', 'emailVerifiedAt'], $verify], [SignedLinks::RESET, ['email', 'password', 'passwordChangedAt'], $reset]] as [$purpose, $properties, $link]) {
             $hasher = new SignatureHasher(PropertyAccess::createPropertyAccessor(), $properties, hash_hmac('sha256', 'phil_identity_provider.'.$purpose, $secret)); // @phpstan-ignore phil.hmacSecretKey (the derivation SignedLinks makes)
             self::assertSame($hasher->computeSignatureHash(new AccountUser($account), $link['expires']), $link['signature']);
         }

@@ -91,7 +91,9 @@ final class ExternalIdentitiesTest extends TestCase
     {
         $account = $this->services->account();
         $bob = $this->services->account('bob@example.com');
-        $signIn = $this->identities()->resolve(new ExternalIdentity('google', 'sub-1', 'other@example.com'), $account);
+        $this->assertRefused('external.link_unconfirmed', fn (): ExternalSignIn => $this->identities()->resolve(new ExternalIdentity('google', 'sub-1', 'other@example.com'), $account));
+        self::assertSame([], $this->linked->forAccount($account->id()), 'A session alone links nothing.');
+        $signIn = $this->identities()->resolve(new ExternalIdentity('google', 'sub-1', 'other@example.com'), $account, linkAsked: true);
 
         self::assertEquals($account, $signIn->account);
         self::assertTrue($signIn->linked);
@@ -120,7 +122,7 @@ final class ExternalIdentitiesTest extends TestCase
         $this->assertRefused('external.unknown', fn () => $this->identities()->unlink($account, 'nope'));
         $this->assertRefused('external.last', fn () => $this->identities(passkeys: false)->unlink($account, $google->id()));
 
-        $this->identities()->resolve(new ExternalIdentity('github', 'g-1'), $account);
+        $this->identities()->resolve(new ExternalIdentity('github', 'g-1'), $account, linkAsked: true);
         $this->identities()->unlink($account, $google->id());
         self::assertCount(1, $this->identities()->of($account));
         self::assertSame([IdentityEventType::IdentityUnlinked->value, $account->id(), ['provider' => 'google']], array_last($this->services->audit->records));
@@ -134,7 +136,7 @@ final class ExternalIdentitiesTest extends TestCase
     public function testAnAccountWithAPasswordUnlinksItsLastIdentity(): void
     {
         $account = $this->services->account();
-        $this->identities()->resolve(new ExternalIdentity('google', 'sub-1'), $account);
+        $this->identities()->resolve(new ExternalIdentity('google', 'sub-1'), $account, linkAsked: true);
         [$google] = $this->identities()->of($account);
         $this->identities(passkeys: false)->unlink($account, $google->id());
 

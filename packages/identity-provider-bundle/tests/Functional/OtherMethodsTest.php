@@ -18,11 +18,13 @@ use Phil\IdentityProviderBundle\Infrastructure\Console\PurgeCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Console\ReplaceClientKeysCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Console\RotateKeysCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Federation\ExternalProviders;
+use Phil\IdentityProviderBundle\Infrastructure\Federation\LinkIntents;
 use Phil\IdentityProviderBundle\Infrastructure\Http\AuthenticatorRouteController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\ExternalController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\LoginLinkController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\PhoneController;
 use Phil\IdentityProviderBundle\Infrastructure\Security\ExternalAuthenticator;
+use Phil\IdentityProviderBundle\Infrastructure\Security\LoginLinkIntentListener;
 use Phil\IdentityProviderBundle\Infrastructure\Security\SemaphorePasswordHasher;
 use Phil\IdentityProviderBundle\Infrastructure\Security\SemaphorePasswordHasherFactory;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingSms;
@@ -41,6 +43,8 @@ use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 #[CoversClass(ExternalController::class)]
 #[CoversClass(ExternalAuthenticator::class)]
 #[CoversClass(ExternalProviders::class)]
+#[CoversClass(LinkIntents::class)]
+#[CoversClass(LoginLinkIntentListener::class)]
 #[CoversClass(AuthenticatorRouteController::class)]
 #[CoversClass(CreateClientCommand::class)]
 #[CoversClass(ListClientsCommand::class)]
@@ -85,14 +89,14 @@ final class OtherMethodsTest extends FunctionalTestCase
         self::assertSame('http://localhost/login/link/check', $form->getUri());
         $keys = array_keys($form->getValues());
         sort($keys);
-        self::assertSame(['expires', 'hash', 'user'], $keys, 'The parameters of the link only, and nothing malformed.');
+        self::assertSame(['_token', 'expires', 'hash', 'user'], $keys, 'The parameters of the link only, nothing malformed, and the token of the session.');
         $this->client->submit($form);
         self::assertResponseRedirects('/account', message: 'The POST signs in, back to the page asked before.');
         $this->client->request('GET', '/account');
         self::assertResponseIsSuccessful();
 
         $this->client->getCookieJar()->clear();
-        $this->client->submit($form);
+        $this->client->submit($this->client->request('GET', $url)->selectButton('Sign in')->form());
         self::assertResponseRedirects('/login', message: 'The link works once.');
         $this->client->request('GET', '/account');
         self::assertResponseRedirects();
@@ -119,6 +123,34 @@ final class OtherMethodsTest extends FunctionalTestCase
         self::assertResponseRedirects('/account');
         $this->client->request('GET', '/account');
         self::assertResponseIsSuccessful();
+    }
+
+    public function testALinkPostedByAnotherSiteOrFromAnotherSessionSignsNoOneIn(): void
+    {
+        $this->account();
+        $crawler = $this->client->request('GET', '/login/link');
+        $this->client->submit($crawler->selectButton('Send me a link')->form(['email' => 'ada@example.com']));
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
+        preg_match('#href="([^"]+)"#', (string) $email->getHtmlBody(), $link);
+        $url = html_entity_decode($link[1] ?? '');
+        parse_str((string) parse_url($url, \PHP_URL_QUERY), $parameters);
+
+        $this->client->request('POST', '/login/link/check', $parameters);
+        self::assertResponseStatusCodeSame(403, 'A form of another site carries no token of the session.');
+        $this->client->request('POST', '/login/link/check', $parameters + ['_token' => 'forged']);
+        self::assertResponseStatusCodeSame(403);
+
+        $form = $this->client->request('GET', $url.'&_token=carried')->selectButton('Sign in')->form();
+        self::assertNotSame('carried', $form->getValues()['_token'], 'The link cannot carry a token of its own.');
+        $this->client->getCookieJar()->clear();
+        $this->client->submit($form);
+        self::assertResponseStatusCodeSame(403, 'The page of one session confirms nothing in another.');
+        $this->client->request('GET', '/account');
+        self::assertResponseRedirects();
+
+        $this->client->submit($this->client->request('GET', $url)->selectButton('Sign in')->form());
+        self::assertResponseRedirects('/account', message: 'The refused posts left the link unused.');
     }
 
     public function testThePasswordsOfTheAccountsGoThroughTheSemaphore(): void
@@ -167,7 +199,7 @@ final class OtherMethodsTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/account/identities');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main ul', 'fake');
-        self::assertCount(1, $crawler->filter('a[href="/login/with/fake"]'));
+        self::assertCount(1, $crawler->filter('form[method="post"][action="/account/identities/link/fake"]'));
         $account = $this->accounts()->findByEmail('fake@example.com');
         self::assertNotNull($account);
         self::assertTrue($account->isEmailVerified());
@@ -189,8 +221,25 @@ final class OtherMethodsTest extends FunctionalTestCase
         $this->signIn();
         $this->client->request('GET', '/login/with/fake?sub=s-2');
         $this->client->followRedirect();
+        self::assertResponseRedirects('http://localhost/login', message: 'A session alone links nothing: a page that sends the person to the provider adds no identity.');
+        self::assertNull($this->service(LinkedIdentityRepository::class)->find('fake', 's-2'));
+        $this->client->request('GET', '/account');
+        self::assertResponseIsSuccessful('The refused link leaves the session as it was.');
+
+        $this->client->request('POST', '/account/identities/link/fake?sub=s-2');
+        self::assertResponseStatusCodeSame(403);
+        $token = (string) $this->client->request('GET', '/account/identities')->filter('form[action="/account/identities/link/fake"] input[name="_token"]')->attr('value');
+        $this->client->request('POST', '/account/identities/link/fake?sub=s-2', ['_token' => $token]);
+        self::assertResponseRedirects();
+        self::assertStringStartsWith('http://localhost/login/with/fake/callback?', $this->location());
+        $this->client->followRedirect();
         self::assertResponseRedirects('/home');
         self::assertNotNull($this->service(LinkedIdentityRepository::class)->find('fake', 's-2'));
+
+        $this->client->request('GET', '/login/with/fake?sub=s-3');
+        $this->client->followRedirect();
+        self::assertResponseRedirects('http://localhost/login', message: 'The intent links one identity, once.');
+        self::assertNull($this->service(LinkedIdentityRepository::class)->find('fake', 's-3'));
     }
 
     public function testTheCommands(): void

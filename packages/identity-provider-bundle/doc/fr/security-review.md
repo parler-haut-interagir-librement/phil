@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ebb8fa0ec6b65393b723c29a3cafaef0c62c1af7ffe623e430e20b15bc5a6d4 -->
+<!-- phil-dev source-sha256=c16bc45560651a3d5277c0fce8103bafed514d9ce5cb3482b3afabe41dee367c -->
 # Guide du réviseur
 
 Pour la personne qui revoit la sécurité du bundle avant son utilisation en production. Lisez d'abord le
@@ -35,7 +35,8 @@ L'entrée non fiable atteint le bundle à ces endroits ; chaque ligne nomme le p
 | `id_token_hint` | `/oidc/logout` | `Tokens::idTokenHint()`, puis `Jws::decode()` |
 | Enregistrement et assertion d'une clé d'accès | `/account/passkeys/register`, la connexion par clé d'accès | `Domain\WebAuthn\RelyingParty`, le `Verifier` de phil/webauthn |
 | Codes à usage unique | la deuxième étape, la réauthentification | `OneTimeCodeAuthenticator`, `Totp`, `RecoveryCodes` |
-| Liens signés | `/verify-email`, `/reset-password`, liens de connexion | `SignedLinks`, l'authentificateur `login_link` sur un POST seulement (`LoginLinkPostOnlyPass`) |
+| Liens signés | `/verify-email`, `/reset-password`, liens de connexion | `SignedLinks`, l'authentificateur `login_link` sur un POST seulement (`LoginLinkPostOnlyPass`), après le jeton CSRF de sa page (`LoginLinkIntentListener`) |
+| Le retour d'un fournisseur fédéré | `/login/with/{provider}/callback` | le `finish()` du fournisseur, puis `ExternalAuthenticator`, qui prend l'intention de `LinkIntents` pour un compte connecté |
 
 Où regarder d'abord dans la couche JOSE :
 

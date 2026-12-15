@@ -8,6 +8,26 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Security
+
+- A reset link is also signed over the address it was sent to, and `Accounts::resetPassword()` checks that address
+  under the lock of the account's row: a link still out at a former address no longer sets a password once the change
+  of address is confirmed (audit P-1). The reset links sent before the update stop working; the person asks again.
+- A federated identity is linked to a signed-in account only when the account asked for it: the form of
+  `/account/identities` posts to `phil_identity_provider_external_link` (`POST /account/identities/link/{provider}`),
+  after a recent proof (`PHIL_STEP_UP`) and with its CSRF token, which keeps the intent in the session for ten minutes
+  (`LinkIntents`); the callback takes it once, for that account and that provider. A session alone that reached the
+  callback used to add a way to sign in to the account. `ExternalIdentities::resolve()` takes `$linkAsked` and refuses
+  with `external.link_unconfirmed` otherwise; `ExternalAuthenticator` and `ExternalController` take `LinkIntents`
+  (audit P-2).
+- The confirmation page of a sign-in link carries a CSRF token of the session, `phil_identity_provider_login_link`,
+  that `LoginLinkIntentListener` checks before the `login_link` authenticator consumes the link: another site can no
+  longer post a link of its own account from a visitor's browser and sign them in to it. A `_token` among the
+  parameters of the link is dropped (audit P-24).
+- The token endpoint checks the expiry, the redirect address and the PKCE verifier of a code before marking it used:
+  whoever holds an intercepted code without its verifier neither spends it nor, by replaying it, revokes the tokens
+  it gave (audit P-100).
+
 ### Changed
 
 - `tests/Conformance/run.sh` plays the OpenID Foundation's conformance suite at `release-v5.3.5` by default. The Basic

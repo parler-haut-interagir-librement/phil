@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8aab41be0d91f0b11b54f1c3c95b35f7262a4361f4738bf910a5fd3e92c9def6 -->
+<!-- phil-dev source-sha256=bca20b68d2889cf2344c6cc6d92fe30a8383909fd44339f69776a663b739a176 -->
 # Comptes et mots de passe
 
 ## Comptes
@@ -246,13 +246,14 @@ phil_identity_provider:
 ## Le mot de passe oublié
 
 `/forgot-password` envoie un lien à l'adresse quand elle a un compte, et répond la même chose, dans le même temps, quand
-elle n'en a pas : l'adresse est cherchée, et le lien signé et envoyé, une fois la réponse partie. Le lien de `/reset-password` est signé sur l'empreinte du mot de passe et la date de son dernier changement : il cesse de
-fonctionner dès que le mot de passe change, ou après `links.reset_lifetime` secondes. Le suivre et choisir un mot de
+elle n'en a pas : l'adresse est cherchée, et le lien signé et envoyé, une fois la réponse partie. Le lien de `/reset-password` est signé sur l'adresse à laquelle il a été envoyé, l'empreinte du mot de passe et la date
+de son dernier changement : il cesse de fonctionner dès que le mot de passe ou l'adresse change — un lien encore en
+circulation à une ancienne adresse ne réinitialise rien —, ou après `links.reset_lifetime` secondes. Le suivre et choisir un mot de
 passe vérifie aussi l'adresse, ce que le lien a prouvé, et ferme toutes les sessions du compte.
 
 Le lien sert une fois même quand deux requêtes le présentent en même temps : `Accounts::resetPassword()` pose le mot de
 passe par `AccountRepository::apply()`, qui relit le compte sous un verrou de sa ligne, et seulement s'il a encore
-l'empreinte et la date sur lesquelles le lien a été signé. La requête qui arrive en second voit le lien comme déjà
+l'adresse, l'empreinte et la date sur lesquelles le lien a été signé. La requête qui arrive en second voit le lien comme déjà
 servi.
 
 Un mot de passe changé depuis la page du compte ferme les autres sessions du compte et garde celle où il a été changé.

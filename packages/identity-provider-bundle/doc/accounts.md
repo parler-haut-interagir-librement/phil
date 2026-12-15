@@ -235,13 +235,14 @@ phil_identity_provider:
 ## The forgotten password
 
 `/forgot-password` sends a link to the address when it has an account, and answers the same, in the same time, when it
-does not: the address is looked up, and the link signed and sent, once the response is out. The link of `/reset-password` is signed over the password hash and the date of its last change: it stops working once the
-password changes, or after `links.reset_lifetime` seconds. Following it and choosing a password also verifies the
+does not: the address is looked up, and the link signed and sent, once the response is out. The link of `/reset-password` is signed over the address it was sent to, the password hash and the date of its last
+change: it stops working once the password or the address changes — a link still out at a former address resets
+nothing —, or after `links.reset_lifetime` seconds. Following it and choosing a password also verifies the
 address, which the link proved, and closes every session of the account.
 
 The link is used once even when two requests present it at the same time: `Accounts::resetPassword()` sets the
 password through `AccountRepository::apply()`, which reads the account again under a lock of its row, and only while
-it still has the hash and the date the link was signed over. The request that comes second sees the link as used.
+it still has the address, the hash and the date the link was signed over. The request that comes second sees the link as used.
 
 A password changed from the account page closes the other sessions of the account and keeps the one it was changed
 in.
