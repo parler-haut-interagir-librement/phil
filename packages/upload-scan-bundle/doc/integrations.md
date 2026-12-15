@@ -9,6 +9,8 @@ With `phil/media-bundle`, `ScanningMediaStorage` decorates its `MediaStorage`: e
 the file explorer, a replacement, an image of an imported document — is inspected under the context `media` before it
 is stored. A file the policy does not keep is refused with `InvalidMedia`, which the explorer shows beside the file
 name, and nothing is written. What the library renders from an original — resized, converted — is not scanned again.
+The antivirus, `FileInfected` and the record of the quarantine get the name the original was sent under,
+`photo.php.jpg`, not the name it is stored under, `photo.bin`, which only says what its bytes are.
 
 ## The document importer
 

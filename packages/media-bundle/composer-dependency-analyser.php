@@ -14,11 +14,12 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * extensions are read by the SVG minifier only, wired with phil/svg-sanitizer, which requires them.
  *
  * `symfony/property-access` and `symfony/property-info` are never named by the code: the Serializer's `ObjectNormalizer`
- * needs them to read the query strings `#[MapQueryString]` maps.
+ * needs them to read the query strings `#[MapQueryString]` maps. `symfony/translation-contracts` is not named either:
+ * the `AsciiSlugger` of the safe file names refuses to load without it.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
-    ->ignoreErrorsOnPackages(['twig/twig', 'symfony/form', 'symfony/options-resolver', 'symfony/validator', 'symfony/asset-mapper', 'symfony/ux-twig-component', 'easycorp/easyadmin-bundle', 'symfony/translation-contracts', 'phil/browser-security-bundle', 'phil/creation-disclosure', 'phil/svg-sanitizer', 'symfony/web-link', 'psr/link', 'symfony/ux-image'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackages(['twig/twig', 'symfony/form', 'symfony/options-resolver', 'symfony/validator', 'symfony/asset-mapper', 'symfony/ux-twig-component', 'easycorp/easyadmin-bundle', 'phil/browser-security-bundle', 'phil/creation-disclosure', 'phil/svg-sanitizer', 'symfony/web-link', 'psr/link', 'symfony/ux-image'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreErrorsOnExtensions(['ext-dom', 'ext-libxml'], [ErrorType::SHADOW_DEPENDENCY])
-    ->ignoreErrorsOnPackages(['symfony/property-access', 'symfony/property-info'], [ErrorType::UNUSED_DEPENDENCY]);
+    ->ignoreErrorsOnPackages(['symfony/property-access', 'symfony/property-info', 'symfony/translation-contracts'], [ErrorType::UNUSED_DEPENDENCY]);

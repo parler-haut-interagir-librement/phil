@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da9c73647efe3754deaa531da3ca2ad3e220eec9357d46df89d2e4de50302612 -->
+<!-- phil-dev source-sha256=6628400ca6f2701f45882ebbc04e2f56822144ff27392032051c5b353640fa3c -->
 # Polices et médias
 
 ## Les polices de `phil/fonts-bundle`
@@ -29,8 +29,13 @@ style au même chemin, ce que la bibliothèque refuse.
 
 | Méthode | Retourne |
 |---|---|
-| `image(Media $media, ?string $path)` | Une ressource image du fichier du média, à `images/<id>-<file name>` par défaut |
+| `image(Media $media, ?string $path)` | Une ressource image du fichier du média, à `images/<id>-<name>.<extension>` par défaut |
 | `cover(Media $media, ?string $path)` | Une `Cover` de cette image avec le texte de remplacement du média ; un média qui n'en a pas lance l'`InvalidBook` de la bibliothèque |
-| `font(Media $media, bool $obfuscate, ?string $path)` | Une ressource police, à `fonts/<id>-<file name>` par défaut |
+| `font(Media $media, bool $obfuscate, ?string $path)` | Une ressource police, à `fonts/<id>-<name>.<extension>` par défaut |
 
-La bibliothèque vérifie le type de média de chaque fichier par rapport aux types de médias de base d'EPUB.
+La bibliothèque vérifie le type de média de chaque fichier par rapport aux types de médias de base d'EPUB. Le chemin par
+défaut prend l'extension du type trouvé dans les octets du fichier, jamais une extension du nom sous lequel il a été
+envoyé : `photo.php.jpg` qui contient une image PNG devient `images/<id>-photo.png`. Le nom est le nom sûr du média
+jusqu'à son premier point, un slug ASCII, `Été (1).svg` donnant `Ete-1`. Un chemin donné est vérifié par `phil/epub`,
+qui refuse un chemin absolu ou qui sort du dossier du paquet par `..` (zip slip) : aucune entrée du livre n'est écrite
+hors de lui, quel que soit le programme qui le décompresse.

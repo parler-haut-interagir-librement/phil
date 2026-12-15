@@ -7,9 +7,9 @@ iterable — to a stream, as CSV or as an XLSX workbook. It knows nothing of whe
 report or a console command hands it a generator and a stream.
 
 CSV follows RFC 4180, starts with a UTF-8 byte order mark, and keeps every text that a spreadsheet would run as a
-formula as plain text. XLSX is written with ext-zip and XML, its texts as inline strings that never run, its numbers,
-booleans and dates kept as such, its headings bold and frozen. Both write rows as they come: memory stays that of one
-row for CSV and of one chunk for XLSX, whatever the number of rows.
+formula as plain text. XLSX is written with ext-zip and XML, its texts as inline strings that never run, guarded the
+same way, its numbers, booleans and dates kept as such, its headings bold and frozen. Both write rows as they come:
+memory stays that of one row for CSV and of one chunk for XLSX, whatever the number of rows.
 
 ## Status
 

@@ -73,7 +73,7 @@ final class HttpTest extends TestCase
         self::assertSame(\sprintf('/index.php/media/%s/1/original?expires=%d&signature=%s', $media->id, $expires, $this->signer->signature(\sprintf('/media/%s/1/original', $media->id), $expires)), $url);
 
         $original = $this->controller()->original($this->request($url), $media->id, 1);
-        self::assertSame([Images::png(400, 200), 'image/png', 'inline; filename="une-f-te-.png"'], [$original->getContent(), $original->headers->get('Content-Type'), $original->headers->get('Content-Disposition')]);
+        self::assertSame([Images::png(400, 200), 'image/png', "inline; filename=une-fete.png; filename*=utf-8''une%20%22f%C3%AAte%22.png"], [$original->getContent(), $original->headers->get('Content-Type'), $original->headers->get('Content-Disposition')]);
         self::assertSame(['nosniff', 'sandbox'], [$original->headers->get('X-Content-Type-Options'), $original->headers->get('Content-Security-Policy')]);
         self::assertSame('immutable, max-age=3600, public', $original->headers->get('Cache-Control'));
 
@@ -144,11 +144,11 @@ final class HttpTest extends TestCase
         foreach ([[$svg, 'logo.svg'], [$html, 'page.html']] as [$media, $name]) {
             self::assertNotContains($media->file()->mimeType, MediaController::INLINE_TYPES, $name);
             $response = $this->controller()->original($this->request($extension->url($media)), $media->id, 1);
-            self::assertSame(['application/octet-stream', \sprintf('attachment; filename="%s"', $name), 'nosniff', 'sandbox'], [$response->headers->get('Content-Type'), $response->headers->get('Content-Disposition'), $response->headers->get('X-Content-Type-Options'), $response->headers->get('Content-Security-Policy')], $name);
+            self::assertSame(['application/octet-stream', 'attachment; filename='.$name, 'nosniff', 'sandbox'], [$response->headers->get('Content-Type'), $response->headers->get('Content-Disposition'), $response->headers->get('X-Content-Type-Options'), $response->headers->get('Content-Security-Policy')], $name);
         }
 
         $document = $this->controller()->original($this->request($extension->url($pdf)), $pdf->id, 1);
-        self::assertSame(['application/pdf', 'inline; filename="rapport.pdf"', 'nosniff', null], [$document->headers->get('Content-Type'), $document->headers->get('Content-Disposition'), $document->headers->get('X-Content-Type-Options'), $document->headers->get('Content-Security-Policy')]);
+        self::assertSame(['application/pdf', 'inline; filename=rapport.pdf', 'nosniff', null], [$document->headers->get('Content-Type'), $document->headers->get('Content-Disposition'), $document->headers->get('X-Content-Type-Options'), $document->headers->get('Content-Security-Policy')]);
     }
 
     public function testAnSvgImageIsServedPurifiedAsAnImageWhenTheLibraryPurifies(): void
@@ -160,7 +160,7 @@ final class HttpTest extends TestCase
         $controller = new MediaController($this->repository, $purifying, $this->signer, $this->clock);
 
         $response = $controller->original($this->request($extension->url($svg)), $svg->id, 1);
-        self::assertSame(['image/svg+xml', 'attachment; filename="le-logo-.svg"', 'nosniff', 'sandbox', 'immutable, max-age=31536000, public'], [$response->headers->get('Content-Type'), $response->headers->get('Content-Disposition'), $response->headers->get('X-Content-Type-Options'), $response->headers->get('Content-Security-Policy'), $response->headers->get('Cache-Control')]);
+        self::assertSame(['image/svg+xml', "attachment; filename=le-logo.svg; filename*=utf-8''le%20%22logo%22.svg", 'nosniff', 'sandbox', 'immutable, max-age=31536000, public'], [$response->headers->get('Content-Type'), $response->headers->get('Content-Disposition'), $response->headers->get('X-Content-Type-Options'), $response->headers->get('Content-Security-Policy'), $response->headers->get('Cache-Control')]);
         self::assertSame('<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>', $response->getContent());
 
         $purifying->replace($svg, Images::file('<svg xmlns="http://www.w3.org/2000/svg"><circle r="1" onload="x()"/></svg>'), 'logo.svg');

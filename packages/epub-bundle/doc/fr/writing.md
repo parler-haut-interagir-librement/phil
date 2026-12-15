@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44d3c92cd157765a1e12df099eb9b1b9c4c6118636b35a801f097b9045eaa922 -->
+<!-- phil-dev source-sha256=53f73c1e1033e886884a91b82bfecb0db5ca4fc2911c1a528c697577736144e2 -->
 # Écrire des livres
 
 ## `Epubs`
@@ -33,8 +33,8 @@ un nom sous lequel aucun n'est enregistré, avec les noms qu'il connaît dans le
 ## Le stockage
 
 `DirectoryStorage` conserve les livres sous leur chemin relatif dans `storage.directory` et retourne le chemin complet.
-Un chemin vide, absolu, ou qui contient `..` ou un octet nul lance `StorageFailed`, tout comme un fichier qui ne peut
-pas être écrit.
+Un chemin vide, absolu — un lecteur Windows comme `C:` compris —, ou qui contient `..` ou un octet nul lance
+`StorageFailed`, tout comme un fichier qui ne peut pas être écrit.
 
 `MediaLibraryStorage` téléverse chaque livre dans la médiathèque de `phil/media-bundle` comme un nouveau média nommé
 d'après le dernier segment du chemin, dans la collection `storage.media_collection` lorsqu'elle est définie, et retourne

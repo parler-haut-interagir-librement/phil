@@ -8,7 +8,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-Development only.
+The next version is 0.1.3-alpha.
+
+### Security
+
+- `MediaAssets` names an image or a font of the media library after the type found in its bytes,
+  `images/<id>-photo.png` for a PNG image sent as `photo.php.jpg`, never after the extension of the name it was sent
+  under, and its name is the medium's safe name up to its first dot. A path given is still checked by `phil/epub`,
+  which refuses one that is absolute or leaves the book through `..` (zip slip).
+- `DirectoryStorage` refuses a path on a Windows drive, `C:/books/book.epub` or `C:\book.epub`, as it refuses another
+  absolute path.
 
 ### Changed
 

@@ -27,8 +27,12 @@ the library refuses.
 
 | Method | Returns |
 |---|---|
-| `image(Media $media, ?string $path)` | An image asset of the medium's file, at `images/<id>-<file name>` by default |
+| `image(Media $media, ?string $path)` | An image asset of the medium's file, at `images/<id>-<name>.<extension>` by default |
 | `cover(Media $media, ?string $path)` | A `Cover` of that image with the medium's alternative text; a medium without one throws the library's `InvalidBook` |
-| `font(Media $media, bool $obfuscate, ?string $path)` | A font asset, at `fonts/<id>-<file name>` by default |
+| `font(Media $media, bool $obfuscate, ?string $path)` | A font asset, at `fonts/<id>-<name>.<extension>` by default |
 
-The library checks the media type of each file against the EPUB core media types.
+The library checks the media type of each file against the EPUB core media types. The default path takes the extension
+of the type found in the file's bytes, never one of the name it was sent under: `photo.php.jpg` holding a PNG image is
+`images/<id>-photo.png`. The name is the medium's safe name up to its first dot, an ASCII slug, `Été (1).svg` giving
+`Ete-1`. A path given is checked by `phil/epub`, which refuses one that is absolute or leaves the package directory
+through `..` (zip slip): no entry of the book is written outside it, whichever program unzips it.

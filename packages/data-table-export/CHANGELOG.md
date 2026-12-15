@@ -6,6 +6,22 @@ All notable changes to `phil/data-table-export` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Security
+
+- `XlsxWriter` keeps a text that starts as a formula — with `=`, `+`, `-`, `@`, a tab or a carriage return, after
+  spaces or not — as text with a leading apostrophe, through `FormulaGuard`, as `CsvWriter` does; a signed number
+  written as text stays as it is. An inline string never ran when the workbook opened, but a cell copied into another
+  sheet, or the workbook saved again as CSV, was read as typed (OWASP, CSV injection).
+
+### Added
+
+- `XlsxWriter`'s third argument, `guardFormulas`, `true` by default: `false` writes every text as it is, when every
+  cell comes from the application itself.
+
 ## 0.1.0-alpha - 2026-11-12
 
 ### Added

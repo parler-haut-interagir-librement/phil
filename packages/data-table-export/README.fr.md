@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76689f76a1ded45bd6c7ffd778972afcdaf1981481370a2efd33b2f084eb6bbc -->
+<!-- phil-dev source-sha256=a991307c798ebc0abe302d7ed61c6162d3a81c623d8a194dda8b7980e5114886 -->
 # phil/data-table-export
 
 **Des lignes écrites en fichiers CSV et XLSX à mesure qu'elles sont lues, en mémoire bornée.**
@@ -9,9 +9,9 @@ lignes : un tableau de données, un rapport ou une commande de console lui remet
 
 Le CSV suit la RFC 4180, commence par une marque d'ordre des octets UTF-8 et garde comme du texte simple tout texte
 qu'un tableur exécuterait comme une formule. Le XLSX est écrit avec ext-zip et du XML ; ses textes sont des chaînes en
-ligne qui ne s'exécutent jamais, ses nombres, booléens et dates restent ce qu'ils sont, ses en-têtes sont en gras et
-figés. Les deux écrivent les lignes à mesure qu'elles arrivent : la mémoire reste celle d'une ligne pour le CSV et d'un
-morceau pour le XLSX, quel que soit le nombre de lignes.
+ligne qui ne s'exécutent jamais, gardées de la même façon, ses nombres, booléens et dates restent ce qu'ils sont, ses
+en-têtes sont en gras et figés. Les deux écrivent les lignes à mesure qu'elles arrivent : la mémoire reste celle d'une
+ligne pour le CSV et d'un morceau pour le XLSX, quel que soit le nombre de lignes.
 
 ## État
 

@@ -80,7 +80,7 @@ final class Media
      */
     public function replace(FileInfo $file, DateTimeImmutable $at): MediaVersion
     {
-        $previous = MediaVersion::of($this, $this->version, FileInfo::of($this->filename, $this->mimeType, $this->size, $this->width, $this->height), $this->storageKey, $at);
+        $previous = MediaVersion::of($this, $this->version, FileInfo::recorded($this->filename, $this->mimeType, $this->size, $this->width, $this->height), $this->storageKey, $at);
         ++$this->version;
         $this->filename = $file->filename;
         $this->mimeType = $file->mimeType;
@@ -170,7 +170,7 @@ final class Media
 
     public function file(): FileInfo
     {
-        return FileInfo::of($this->filename, $this->mimeType, $this->size, $this->width, $this->height);
+        return FileInfo::recorded($this->filename, $this->mimeType, $this->size, $this->width, $this->height);
     }
 
     public function version(): int

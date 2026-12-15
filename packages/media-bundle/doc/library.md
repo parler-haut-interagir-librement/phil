@@ -12,6 +12,13 @@ The media type is read from the file's contents, not from its name; an image's d
 written under `originals/{id}/{version}/{stored name}`, its extension given by that type ([storage](storage.md)), and
 the medium saved. A file that cannot be read is refused with `InvalidMedia`.
 
+The name sent is kept as the medium's name, in its composed Unicode form (NFC), so that `é` is one character however
+it was typed. It is refused with `InvalidMedia` when it holds a control or format character — a null byte, a line
+break, a tab, a zero width space, a bidirectional mark such as U+202E, which shows `invoice`, U+202E, `fdp.exe` as
+`invoiceexe.pdf` — or when it starts with `=`, `+`, `-` or `@`, which a spreadsheet runs as a formula once the name
+is listed in an export (OWASP, CSV injection). A name renamed later follows the same rules; a name recorded before
+them is read back as it is.
+
 An SVG image is purified first, when `phil/svg-sanitizer` is installed and `svg.purify` is on, as it is by default:
 `SanitizingSvgPurifier` removes what could run, load or embed anything — scripts, event handlers, `foreignObject`,
 external references, CSS its policy refuses —, then `SvgMinifier` drops comments, processing instructions, `metadata`

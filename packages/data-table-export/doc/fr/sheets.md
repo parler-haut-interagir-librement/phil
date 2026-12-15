@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9beed1f4e2d60a25998ecb24e516010f73ed42d04ec09e523da1440f739f7089 -->
+<!-- phil-dev source-sha256=4dc12d4d9fb99bb2a76f752ec475ccbc38a6a99ea42a306a55e685e91557135c -->
 # Écrire une feuille
 
 ## La feuille
@@ -24,7 +24,7 @@ page ne garde qu'une page en mémoire, et l'écrivain une ligne (CSV) ou un morc
 | `true`, `false` | `1`, `0` | un booléen |
 | un `int` ou un `float` fini | le nombre, avec un point | un nombre |
 | `INF`, `-INF`, `NAN` | `INF`, `-INF`, `NAN` | la même chose, en texte |
-| une `string` | le texte, gardé contre les formules | une chaîne en ligne |
+| une `string` | le texte, gardé contre les formules | une chaîne en ligne, gardée contre les formules |
 | une `DateTimeInterface` | `2026-11-12`, ou `2026-11-12 14:30:00` quand elle a une heure | un numéro de série de date avec un format de date |
 | un `BackedEnum` | sa valeur | sa valeur, en texte ou en nombre |
 | un `Stringable` | sa chaîne | sa chaîne, en texte |

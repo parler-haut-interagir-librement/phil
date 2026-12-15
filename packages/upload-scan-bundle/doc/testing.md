@@ -10,10 +10,10 @@ sent with, its record and its failures, none leaving a file; its inventory — t
 record that cannot be read, identifiers that are not the quarantine's, a deletion with or without its file —; the
 administration page rendered through Twig, its pages, its escaping, its CSRF token, its role and its log, and the
 EasyAdmin menu link; the constraint through Symfony's validator; the media, document and monitoring adapters, an upload
-of the media library stored under its detected type behind the scanner; the retention, its pages, its bound, its dry run
-and its command; `FileRescanned`; and the wiring of the bundle, on the `ContainerBuilder` and on a compiled container,
-the inventory given or the page and the purge removed by its compiler pass, and the route of `RescanFile` added to
-Messenger's.
+of the media library stored under its detected type behind the scanner, and scanned under the name sent; the retention,
+its pages, its bound, its dry run and its command; `FileRescanned`; and the wiring of the bundle, on the
+`ContainerBuilder` and on a compiled container, the inventory given or the page and the purge removed by its compiler
+pass, and the route of `RescanFile` added to Messenger's.
 
 The suite `tests/Functional` boots a small application — FrameworkBundle, TwigBundle, Symfony Security with HTTP
 Basic — and follows a file the whole way: sent to an upload page that validates it with `#[CleanFile]`, refused and

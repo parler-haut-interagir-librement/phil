@@ -3,6 +3,7 @@
 | Area | What is covered |
 |---|---|
 | `FileInfo`, `Media`, `MediaVersion`, `MediaCollection` | Every check and bound; versions; descriptions, licenses, focal points; the tables and columns |
+| The names sent | Control and format characters refused, bidirectional marks and null bytes among them; names that start as a formula refused, those signs kept inside a name; NFC; a name recorded under older rules read back; the ASCII slug of accented, Greek and Japanese names; the original written with the name sent to a `NamedMediaStorage` |
 | `ImageFormat`, `RenderBox`, `UrlSigner` | Every rule; crops and fits, rounding, never enlarging; signatures and expiry |
 | The transformations, `Transformers` | Each step, the focal point carried through, rounding, `upscale`, positions and backgrounds, every definition refused |
 | `MediaLibrary`, `DoctrineMediaRepository` | Uploads, replacements, deletions that leave other media alone, renderings kept, collections a page at a time |

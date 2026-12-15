@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1178a2198e46d7a15af1217d204af62106c9063338e0052ce38b6fc3f0b924d -->
+<!-- phil-dev source-sha256=a0805039ec25c3f6624138cdaead82066b945019b69422055caf96c867cb042f -->
 # La médiathèque
 
 `MediaLibrary` est le service qu'appelle une application ; `MediaRepository` enregistre ce qu'il change.
@@ -12,6 +12,13 @@ $media = $library->upload($path, 'Été 2026.png', $collection);   // collection
 Le type de média est lu dans le contenu du fichier, pas dans son nom ; les dimensions d'une image sont lues aussi. Le
 fichier est écrit sous `originals/{id}/{version}/{stored name}`, son extension donnée par ce type
 ([stockage](storage.md)), et le média est enregistré. Un fichier qui ne peut pas être lu est refusé avec `InvalidMedia`.
+
+Le nom envoyé est gardé comme nom du média, sous sa forme Unicode composée (NFC), pour que `é` soit un seul caractère
+quelle que soit la façon dont il a été tapé. Il est refusé avec `InvalidMedia` quand il contient un caractère de
+contrôle ou de format — un octet nul, un saut de ligne, une tabulation, une espace de largeur nulle, une marque
+bidirectionnelle comme U+202E, qui affiche `invoice`, U+202E, `fdp.exe` comme `invoiceexe.pdf` — ou quand il commence
+par `=`, `+`, `-` ou `@`, qu'un tableur exécute comme une formule une fois le nom listé dans un export (OWASP, injection
+CSV). Un nom donné plus tard en renommant suit les mêmes règles ; un nom enregistré avant elles est relu tel quel.
 
 Une image SVG est d'abord purifiée, quand `phil/svg-sanitizer` est installé et que `svg.purify` est actif, comme par
 défaut : `SanitizingSvgPurifier` retire ce qui pourrait exécuter, charger ou intégrer quoi que ce soit (scripts,

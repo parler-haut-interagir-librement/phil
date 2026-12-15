@@ -1,12 +1,15 @@
-<!-- phil-dev source-sha256=9f2610dcc8af76e1d05916ea8a95c20173a390b2dfa60b0fe72c5c60dc6e1f6c -->
+<!-- phil-dev source-sha256=6dfb8daba339bf8d1b9dfd1eb8fa86c26d47f569befe5d5ce09383df1640a2d0 -->
 # Stockage
 
 Les fichiers sont gardés par clé : un original sous `originals/{id}/{version}/{stored name}`, un rendu sous
 `formats/{id}/{version}/…`. Le port est `MediaStorage` (`write()`, `read()`, `deletePrefix()`), avec deux adaptateurs.
 
 Le nom stocké est le nom sûr du fichier jusqu'à son premier point, suivi de l'extension du type trouvé dans ses octets,
-d'après `FileInfo::STORED_EXTENSIONS` : `photo.php.jpg` est stocké `photo.jpg` quand c'est un JPEG. Un type absent de
-cette liste (une page, un script, un document SVG ou XML, tout type inconnu) est stocké en `.bin`. Aucune extension du
+d'après `FileInfo::STORED_EXTENSIONS` : `photo.php.jpg` est stocké `photo.jpg` quand c'est un JPEG. Le nom sûr est le
+slug ASCII de chaque partie du nom entre ses points : `été.jpg` donne `ete.jpg` et `日本.png` donne `ri-ben.png`. La
+liste contient des images, des documents de bureautique, de l'audio, de la vidéo et des archives qui ne contiennent
+aucun programme ; un type absent de cette liste (une page, un script, un document SVG ou XML, une archive Java, un
+document à macros, tout type inconnu) est stocké en `.bin`. Aucune extension du
 nom envoyé n'atteint le stockage : un répertoire ou un compartiment qu'un serveur web sert par erreur ne garde aucun
 script qu'il exécuterait ni aucune page qu'un navigateur ouvrirait.
 
@@ -77,4 +80,6 @@ lisible, ou `null` s'il n'y en a pas. `FilesystemStorage` ouvre le fichier sur l
 
 Un service `MediaStorage` propre à l'application, aliasé à l'interface, remplace les deux adaptateurs. Implémenter aussi
 `StreamingMediaStorage` est facultatif : sans cela, la médiathèque lit un fichier en entier, puis le remet comme un
-flux.
+flux. `NamedMediaStorage` l'est aussi : un stockage qui l'implémente écrit chaque original par `writeOriginal()`, qui
+reçoit aussi le nom sous lequel le fichier a été envoyé, que sa clé ne porte plus ; `phil/upload-scan-bundle` donne ce
+nom à l'antivirus et à sa quarantaine.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19e05a33f88d1b2f1c8d6a40f97a8d1805cf5fab898f81a52df34fb799a8bd11 -->
+<!-- phil-dev source-sha256=93f83ba2401c6601059c4f281787f661be9d0e906bb7f81a7ad1a8f36965e0ee -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -22,6 +22,7 @@
 | `Application\MediaStorage`, `ImageProcessor` | interfaces | Où les fichiers sont gardés ; comment les images sont rendues |
 | `Application\Contract\SvgPurifier` | interface | Comment une image SVG est purifiée avant d'être gardée |
 | `Application\Contract\StreamingMediaStorage` | interface | Un stockage qui lit aussi un fichier comme un flux ; facultatif |
+| `Application\Contract\NamedMediaStorage` | interface | Un stockage à qui l'on donne le nom sous lequel chaque original a été envoyé ; facultatif |
 | `Application\Contract\DeclaredSourceType` | interface | Comment un média déclare comment il a été fait, comme l'adresse d'un type de source numérique de l'IPTC |
 | `Application\Xmp\SourceTypeXmp` | `final class` | Le paquet XMP d'un type de source numérique, écrit dans une image JPEG, PNG, WebP ou AVIF rendue ; `XMP_PROPERTY`, `XMP_NAMESPACE` |
 | `Infrastructure\CreationDisclosure\CreationDisclosureSourceType` | adaptateur | Le type déclaré avec `phil/creation-disclosure`, un type retiré comme son remplaçant |

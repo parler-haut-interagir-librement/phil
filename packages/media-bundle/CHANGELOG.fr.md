@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d039a72da40afa5e8c3606da7287771db46b356b6f4ab1a4cf35245070e99983 -->
+<!-- phil-dev source-sha256=51f341f67f9394137638c75b2c5c38d279fe283248d75c73f2b568ef7bdc3949 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,9 +30,22 @@ La prochaine version est la 0.6.0-alpha.
   ou XML, tout type inconnu — est stocké en `.bin`. Un stockage servi par un serveur web, un compartiment public ou un
   répertoire mal configuré, ne garde plus de fichier qu'il exécuterait ou qu'un navigateur ouvrirait comme une page. Le
   nom montré dans l'explorateur et donné au navigateur reste celui envoyé ; les fichiers déjà stockés gardent leur clé.
+- Un nom de fichier est refusé avec `InvalidMedia` quand il contient un caractère de contrôle ou de format — un octet
+  nul qui le coupe, un saut de ligne qui forge une ligne de journal, une espace de largeur nulle, une marque
+  bidirectionnelle comme U+202E qui affiche `invoice`, U+202E, `fdp.exe` comme `invoiceexe.pdf` — ou quand il commence
+  par `=`, `+`, `-` ou `@`, qu'un tableur exécute comme une formule une fois le nom listé dans un export (OWASP,
+  injection CSV). Il est gardé sous sa forme Unicode composée (NFC). Les règles valent pour un téléversement, un
+  remplacement et un renommage ; un nom enregistré avant elles est relu tel quel, par `FileInfo::recorded()`.
+- Le fichier est servi sous le nom sous lequel il a été envoyé, dans `filename*`, avec son slug ASCII dans `filename`,
+  tels que les écrit `HeaderUtils::makeDisposition()`, au lieu d'un nom construit à la main et protégé par
+  `addcslashes()`.
 
 ### Ajouté
 
+- `NamedMediaStorage`, facultatif, étend `MediaStorage` : un stockage à qui l'on donne le nom sous lequel chaque
+  original a été envoyé, que sa clé ne porte plus ; `MediaLibrary::upload()` et `replace()` écrivent un original par
+  `writeOriginal()` quand le stockage l'implémente.
+- `FileInfo::recorded()`, un fichier relu tel qu'il a été enregistré, sous les règles de son nom d'alors.
 - L'explorateur de fichiers greffé sur chaque tableau de bord d'un back-office EasyAdmin quand EasyAdminBundle est
   enregistré : `MediaAdminController` porte `#[AdminRoute]`, et le bundle ne lui ajoute l'étiquette
   `ea.admin_route_controller` qu'alors. La liste, les pièces jointes d'un PDF et chaque formulaire répondent sous des
@@ -47,6 +60,15 @@ La prochaine version est la 0.6.0-alpha.
 
 ### Modifié
 
+- Le nom sûr d'un fichier est le slug ASCII de chaque partie entre ses points, par l'`AsciiSlugger` de Symfony :
+  `été.jpg` donne `ete.jpg` et `Été 2026 (final).PNG` donne `Ete-2026-final.PNG`, là où une lettre hors ASCII devenait
+  un tiret (`-t-2026-final-.PNG`). La clé d'un nouvel original garde les lettres de son nom ; les fichiers déjà stockés
+  gardent la leur.
+- `FileInfo::STORED_EXTENSIONS` contient d'autres types courants qui n'exécutent rien : PowerPoint 97, les dessins
+  OpenDocument, RTF, EPUB, iCalendar, d'autres types audio (WAV, FLAC, AAC, M4A, WebM, AIFF, MIDI) et vidéo (M4V, AVI,
+  Matroska, MPEG, Ogg, 3GP), et les archives gzip, tar, bzip2, xz, Zstandard, 7-Zip et RAR. Une archive Java, un
+  document à macros, une page, un script, un document SVG ou XML restent en `.bin`.
+- Exige `symfony/string` et `symfony/translation-contracts`, dont son `AsciiSlugger` a besoin.
 - `MediaAdmin::menuItem()` mène à l'explorateur du tableau de bord qui rend le menu, par `MenuItem::linkTo()` sur
   l'action `index`, la collection en paramètre de requête ; il rend un `ControllerMenuItem` au lieu d'un
   `RouteMenuItem`. Un menu qui mène encore à `phil_media_admin` par `MenuItem::linkToRoute()` ouvre toujours sa

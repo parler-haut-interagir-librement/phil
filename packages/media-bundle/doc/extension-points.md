@@ -27,6 +27,17 @@ file as a stream. Both adapters implement it; a storage that does not is read wh
 |---|---|
 | `readStream(string $key): resource\|null` | The file as a readable stream at its start, or `null` when there is none; the caller closes it. A refused key or a failure of the storage is an `InvalidMedia` |
 
+### `NamedMediaStorage`
+
+`Phil\MediaBundle\Application\Contract\NamedMediaStorage` — optional, extends `MediaStorage`: a storage told the name
+each original was sent under, which its key no longer carries since the key takes the extension of the detected type.
+`MediaLibrary::upload()` and `replace()` write an original through it; a storage that does not implement it gets
+`write()`. `ScanningMediaStorage` of `phil/upload-scan-bundle` implements it. See [Storage](storage.md).
+
+| Method | Contract |
+|---|---|
+| `writeOriginal(string $key, string $contents, string $filename): void` | Keeps the original under the key; `$filename` is the name it was sent under, as the medium keeps it. A refused file or a failure of the storage is an `InvalidMedia` |
+
 ### `ImageProcessor`
 
 `Phil\MediaBundle\Application\ImageProcessor` — draws a format. `GdImageProcessor` draws with GD and hands WebP and AVIF

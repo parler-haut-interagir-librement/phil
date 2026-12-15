@@ -65,11 +65,24 @@ final class XlsxWriterTest extends TestCase
             '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>'
             .'<row r="1"><c r="A1" t="inlineStr" s="1"><is><t xml:space="preserve">Title</t></is></c><c r="B1" t="inlineStr" s="1"><is><t xml:space="preserve">Pages</t></is></c><c r="C1" t="inlineStr" s="1"><is><t xml:space="preserve">Read</t></is></c><c r="D1" t="inlineStr" s="1"><is><t xml:space="preserve">On</t></is></c></row>'
             .'<row r="2"><c r="A2" t="inlineStr"><is><t xml:space="preserve">Dune</t></is></c><c r="B2"><v>412</v></c><c r="C2" t="b"><v>1</v></c><c r="D2" s="2"><v>46338</v></c></row>'
-            .'<row r="3"><c r="A3" t="inlineStr"><is><t xml:space="preserve">=HYPERLINK(&quot;x&quot;)</t></is></c><c r="B3"><v>3.5</v></c></row>'
+            .'<row r="3"><c r="A3" t="inlineStr"><is><t xml:space="preserve">&apos;=HYPERLINK(&quot;x&quot;)</t></is></c><c r="B3"><v>3.5</v></c></row>'
             .'</sheetData></worksheet>',
             substr($parts['xl/worksheets/sheet1.xml'], (int) strpos($parts['xl/worksheets/sheet1.xml'], '<sheetViews>')),
         );
         self::assertSame([], glob($this->directory.'/*'), 'the temporary files are removed');
+    }
+
+    /**
+     * OWASP CSV injection: an inline string never runs, but a cell copied, or the sheet saved again as CSV, is read as
+     * typed; a text that starts as a formula keeps its apostrophe there too.
+     */
+    public function testItKeepsFormulasAsTextUnlessAskedNotTo(): void
+    {
+        $sheet = static fn (): Sheet => new Sheet('', ['=HEAD'], [['=1+1', '-3', '@x', "\tx", '+cmd|x']]);
+        $cells = static fn (string $xml): array => (preg_match_all('{<t xml:space="preserve">(.*?)</t>}s', $xml, $texts) > 0 ? $texts[1] : []);
+
+        self::assertSame(['&apos;=HEAD', '&apos;=1+1', '-3', '&apos;@x', "&apos;\tx", '&apos;+cmd|x'], $cells($this->parts($this->write($sheet()))['xl/worksheets/sheet1.xml']));
+        self::assertSame(['=HEAD', '=1+1', '-3', '@x', "\tx", '+cmd|x'], $cells($this->parts($this->write($sheet(), new XlsxWriter($this->directory, guardFormulas: false)))['xl/worksheets/sheet1.xml']));
     }
 
     public function testWithoutHeadingsNothingIsFrozen(): void
@@ -254,11 +267,11 @@ final class XlsxWriterTest extends TestCase
         return false === $files ? [] : $files;
     }
 
-    private function write(Sheet $sheet): string
+    private function write(Sheet $sheet, ?XlsxWriter $writer = null): string
     {
         $stream = fopen('php://memory', 'w+');
         self::assertIsResource($stream);
-        new XlsxWriter($this->directory)->write($sheet, $stream);
+        ($writer ?? new XlsxWriter($this->directory))->write($sheet, $stream);
         rewind($stream);
 
         return (string) stream_get_contents($stream);

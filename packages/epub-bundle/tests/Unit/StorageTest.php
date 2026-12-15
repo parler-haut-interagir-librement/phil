@@ -44,6 +44,9 @@ final class StorageTest extends TestCase
         yield 'absolute' => ['/etc/book.epub'];
         yield 'parent' => ['books/../../book.epub'];
         yield 'null byte' => ["book\0.epub"];
+        yield 'a Windows drive' => ['C:/books/book.epub'];
+        yield 'a Windows drive with a backslash' => ['C:\\book.epub'];
+        yield 'a parent with backslashes' => ['books\\..\\..\\book.epub'];
     }
 
     #[DataProvider('outside')]

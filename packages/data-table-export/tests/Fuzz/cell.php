@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 /*
- * The text of a cell, on bytes nobody wrote: in XLSX it always makes well-formed XML that reads back as a prefix of
- * its valid characters; in CSV it never starts with what a spreadsheet runs as a formula.
+ * The text of a cell, on bytes nobody wrote: in XLSX it always makes well-formed XML; in both formats it never starts
+ * with what a spreadsheet runs as a formula.
  *
  * Run by `phil-dev fuzz`, which sets PHIL_DEV_AUTOLOAD and gives this file the fuzzer's `$config`.
  */
@@ -29,15 +29,16 @@ $config->setTarget(static function (string $input): void {
         throw new LogicException('A cell made XML that is not well-formed.');
     }
 
-    $protected = FormulaGuard::protect($input);
-    $start = ltrim($protected, ' ');
+    foreach ([FormulaGuard::protect($input), $document->textContent] as $protected) {
+        $start = ltrim($protected, ' ');
 
-    if ('' !== $start && str_contains("=@\t\r", $start[0])) {
-        throw new LogicException('A protected text still starts as a formula.');
-    }
+        if ('' !== $start && str_contains("=@\t\r", $start[0])) {
+            throw new LogicException('A protected text still starts as a formula.');
+        }
 
-    if ('' !== $start && str_contains('+-', $start[0]) && 1 !== preg_match('/^[+-](\d+([.,]\d+)?|[.,]\d+)([eE][+-]?\d+)?$/D', $protected)) {
-        throw new LogicException('A protected text starts with a sign and is not a number.');
+        if ('' !== $start && str_contains('+-', $start[0]) && 1 !== preg_match('/^[+-](\d+([.,]\d+)?|[.,]\d+)([eE][+-]?\d+)?$/D', $protected)) {
+            throw new LogicException('A protected text starts with a sign and is not a number.');
+        }
     }
 });
 $config->setMaxLen(256);
