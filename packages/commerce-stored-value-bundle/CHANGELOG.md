@@ -13,10 +13,13 @@ The next version is 0.2.5-alpha.
 ### Added
 
 - Gift cards issued and voided in batches, under a label: `GiftCardBatches::issue()` issues 1 to 1,000 cards of the
-  same value, paid or given, each with its code; `cards()` lists them; `void()` voids those still active. A label is 1
-  to 64 characters and names one batch. It is kept on each card, `Instrument::$batch`, in the nullable column `batch`
-  of `phil_commerce_stored_value_instrument`, indexed: a migration adds them to an existing table without touching its
-  rows. The cards of a batch are read through the port `GiftCardBatchRepository`, which
+  same value, paid or given, each with its code, and stores the batch with its cards at once, all or none; `batch()`
+  finds it; `cards()` lists its cards; `void()` voids those still active. A label is 1 to 64 characters and names one
+  batch, unique in the new table `phil_commerce_stored_value_batch` beside the batch's moment and number of cards
+  (`GiftCardBatch`): a second batch under it is refused, whether in the same unit of work or from another request at
+  the same moment. Each card keeps the batch's identifier, `Instrument::$batch`, in the nullable column `batch` of
+  `phil_commerce_stored_value_instrument`, indexed: a migration creates the table and adds the column without touching
+  the existing rows. Batches are stored and read through the port `GiftCardBatchRepository`, which
   `DoctrineStoredValueRepository` implements.
 
 ## 0.2.4-alpha - 2026-12-11

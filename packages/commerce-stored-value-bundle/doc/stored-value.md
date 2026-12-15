@@ -65,15 +65,22 @@ foreach ($issued as $card) {
     $pdfs[] = $printer->render($card);                                   // each code, known only now
 }
 
+$batches->batch('Fair 2026');                                            // GiftCardBatch: label, issuedAt, cardCount
 $batches->cards('Fair 2026');                                            // whatever their state, oldest first
 $batches->void('Fair 2026', $clock->now(), 'Promotion over');            // the cards voided now
 ```
 
 A batch is paid for unless said given, and its cards follow the rules of [Given or paid](#given-or-paid). A label is 1
-to 64 characters, without surrounding spaces, and **names one batch**: `issue()` refuses it with `StoredValueRefused`
-once cards stored carry it — the label is read from the store, so two batches issued under the same label in one unit
-of work, or by two requests at once, are not told apart. `void()` refuses a label no card carries, and leaves the cards
-already voided as they are. Nothing is committed: the application flushes, and prints or sends the codes then.
+to 64 characters, without surrounding spaces, and **names one batch**: the store keeps it unique, in the table of
+batches, beside the moment of the batch and its number of cards. A second batch under a label already taken is refused
+with `StoredValueRefused`, and issues nothing, whether it comes in the same unit of work or from another request at the
+same moment. MySQL and MariaDB compare labels under the collation of the table: with their defaults, labels that
+differ only by case or accents are the same label.
+
+`issue()` stores the batch and its cards at once, all or none, as `issueFor()` stores an order's: in a transaction of
+its own, or nested in the caller's, which a refusal leaves usable. The codes can be printed or sent as soon as it
+returns. `void()` refuses a label no batch carries, and leaves the cards already voided as they are; its movements are
+flushed by the application.
 
 ### Given or paid
 

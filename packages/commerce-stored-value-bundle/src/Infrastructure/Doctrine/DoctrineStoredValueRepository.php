@@ -17,6 +17,7 @@ use Phil\CommerceStoredValueBundle\Application\InstrumentBalance;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\GiftCardOrigin;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\InstrumentKind;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\MovementKind;
+use Phil\CommerceStoredValueBundle\Domain\Model\GiftCardBatch;
 use Phil\CommerceStoredValueBundle\Domain\Model\Instrument;
 use Phil\CommerceStoredValueBundle\Domain\Model\Movement;
 use Phil\CommerceStoredValueBundle\Domain\Repository\InstrumentRepository;
@@ -24,10 +25,10 @@ use Phil\Money\Currency;
 use Phil\Money\Money;
 
 /**
- * Gift cards, store credits and their movements through Doctrine.
+ * Gift cards, their batches, store credits and their movements through Doctrine.
  *
- * The cards an order issues are stored by an entity manager of their own, on the same connection: a unique constraint
- * refusing them closes that manager only, and leaves the application's own, with what it holds, open — and the
+ * The cards an order issues, and a batch with its cards, are stored by an entity manager of their own, on the same
+ * connection: a unique constraint refusing them closes that manager only, and leaves the application's own, with what it holds, open — and the
  * connection usable, the refusal rolled back to a savepoint when the caller had begun a transaction.
  */
 final readonly class DoctrineStoredValueRepository implements InstrumentRepository, StoredValueLedger, GiftCardBatchRepository
@@ -71,22 +72,19 @@ final readonly class DoctrineStoredValueRepository implements InstrumentReposito
     #[Override]
     public function addIssuedCards(array $cards): bool
     {
-        // The application's listeners see these cards stored, as any other entity.
-        $events = $this->entityManager->getEventManager();
-        $own = new EntityManager($this->entityManager->getConnection(), $this->entityManager->getConfiguration(), $events instanceof EventManager ? $events : null);
+        return $this->storeAtOnce(array_merge(...$cards));
+    }
 
-        foreach ($cards as [$card, $movement]) {
-            $own->persist($card);
-            $own->persist($movement);
-        }
+    #[Override]
+    public function addBatch(GiftCardBatch $batch, array $cards): bool
+    {
+        return $this->storeAtOnce([$batch, ...array_merge(...$cards)]);
+    }
 
-        try {
-            $own->flush();
-        } catch (UniqueConstraintViolationException) {
-            return false;
-        }
-
-        return true;
+    #[Override]
+    public function batchLabelled(string $label): ?GiftCardBatch
+    {
+        return $this->entityManager->getRepository(GiftCardBatch::class)->findOneBy(['label' => $label]);
     }
 
     #[Override]
@@ -119,9 +117,9 @@ final readonly class DoctrineStoredValueRepository implements InstrumentReposito
     }
 
     #[Override]
-    public function cardsInBatch(string $batch): array
+    public function cardsInBatch(GiftCardBatch $batch): array
     {
-        return $this->entityManager->getRepository(Instrument::class)->findBy(['batch' => $batch], ['openedAt' => 'ASC', 'id' => 'ASC']);
+        return $this->entityManager->getRepository(Instrument::class)->findBy(['batch' => $batch->id], ['openedAt' => 'ASC', 'id' => 'ASC']);
     }
 
     #[Override]
@@ -158,5 +156,29 @@ final readonly class DoctrineStoredValueRepository implements InstrumentReposito
             $row['expiresAt'],
             Money::of((int) $row['balance'], Currency::of($row['currency'])),
         ), $rows);
+    }
+
+    /**
+     * Flushes the entities by a manager of their own: false, storing none, when a unique constraint refuses one.
+     *
+     * @param list<object> $entities
+     */
+    private function storeAtOnce(array $entities): bool
+    {
+        // The application's listeners see these entities stored, as any other.
+        $events = $this->entityManager->getEventManager();
+        $own = new EntityManager($this->entityManager->getConnection(), $this->entityManager->getConfiguration(), $events instanceof EventManager ? $events : null);
+
+        foreach ($entities as $entity) {
+            $own->persist($entity);
+        }
+
+        try {
+            $own->flush();
+        } catch (UniqueConstraintViolationException) {
+            return false;
+        }
+
+        return true;
     }
 }
