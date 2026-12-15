@@ -45,14 +45,46 @@ final class PhilDddBundleTest extends TestCase
 
     private const string SOURCE = self::PROJECT.'/src';
 
-    public function testTheDefaultsPointAtTheConventionalBusIds(): void
+    public function testTheDefaultCommandBusIsTheConventionalOne(): void
     {
         $container = $this->load([]);
 
         $this->assertBusArgument($container, MessengerCommandBus::class, 'command.bus');
-        $this->assertBusArgument($container, MessengerQueryBus::class, 'query.bus');
         $this->assertHandlerTag($container, CommandHandler::class, 'command.bus');
+    }
+
+    /**
+     * Off by default: a query handler is then a service called directly, and nothing can inject a query bus.
+     *
+     * @param array<string, null> $config
+     */
+    #[DataProvider('queryBusOff')]
+    public function testWithoutAQueryBusNothingOfItIsWired(array $config): void
+    {
+        $container = $this->load($config);
+
+        self::assertFalse($container->hasDefinition(MessengerQueryBus::class));
+        self::assertFalse($container->hasAlias(QueryBus::class));
+        self::assertArrayNotHasKey(QueryHandler::class, $container->getAutoconfiguredInstanceof());
+        self::assertArrayHasKey(CommandHandler::class, $container->getAutoconfiguredInstanceof());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, null>}>
+     */
+    public static function queryBusOff(): iterable
+    {
+        yield 'by default' => [[]];
+        yield 'set to null' => [['query_bus' => null]];
+    }
+
+    public function testNamingAQueryBusWiresIt(): void
+    {
+        $container = $this->load(['query_bus' => 'query.bus']);
+
+        $this->assertBusArgument($container, MessengerQueryBus::class, 'query.bus');
         $this->assertHandlerTag($container, QueryHandler::class, 'query.bus');
+        self::assertSame(MessengerQueryBus::class, (string) $container->getAlias(QueryBus::class));
     }
 
     public function testTheBusIdsAreConfigurable(): void
@@ -67,7 +99,7 @@ final class PhilDddBundleTest extends TestCase
 
     public function testThePortsAreAliasedToTheirAdapters(): void
     {
-        $container = $this->load([]);
+        $container = $this->load(['query_bus' => 'read.bus']);
 
         self::assertSame(MessengerCommandBus::class, (string) $container->getAlias(CommandBus::class));
         self::assertSame(MessengerQueryBus::class, (string) $container->getAlias(QueryBus::class));
@@ -325,7 +357,7 @@ final class PhilDddBundleTest extends TestCase
     }
 
     /**
-     * @param array<string, int|string> $config
+     * @param array<string, int|string|null> $config
      */
     private function load(array $config): ContainerBuilder
     {

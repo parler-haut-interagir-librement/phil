@@ -59,9 +59,9 @@ return [
 
 ## Declaring the Messenger buses
 
-**The bundle does not declare any Messenger bus.** It plugs into two buses the application declares, because
+**The bundle does not declare any Messenger bus.** It plugs into the buses the application declares, because
 the middleware of each bus is a decision of the application: a transaction around commands, none around
-queries. By default the bundle expects the service ids `command.bus` and `query.bus`:
+queries. By default the bundle expects the service id `command.bus`, and no query bus:
 
 ```yaml
 # config/packages/messenger.yaml
@@ -73,12 +73,14 @@ framework:
                 middleware:
                     - validation
                     - doctrine_transaction
-            query.bus: ~
 ```
+
+A query handler is then a service, called directly. An application that wants a query bus declares it, `query.bus: ~`
+under `buses`, and names it in `phil_ddd.query_bus` (see [configuration.md](configuration.md#without-a-query-bus)).
 
 - `doctrine_transaction` requires DoctrineBundle; without Doctrine, choose the middleware that gives commands
   their transaction in your persistence layer.
-- The query bus must stay synchronous: `QueryBus::ask()` reads the result of the one handler that ran, and a
+- A query bus must stay synchronous: `QueryBus::ask()` reads the result of the one handler that ran, and a
   query routed to a transport has not run yet when `ask()` returns (see
   [command-and-query-buses.md](command-and-query-buses.md)).
 - Other bus ids are fine: name them in `phil_ddd` (see [configuration.md](configuration.md)).
@@ -96,8 +98,8 @@ services:
         autoconfigure: true
 ```
 
-A handler then only implements `CommandHandler` or `QueryHandler`; no `#[AsMessageHandler]` attribute and no
-`bus` option is needed. See [command-and-query-buses.md](command-and-query-buses.md).
+A handler then only implements `CommandHandler`, or `QueryHandler` with a query bus; no `#[AsMessageHandler]`
+attribute and no `bus` option is needed. See [command-and-query-buses.md](command-and-query-buses.md).
 
 ## Translations of the contexts
 

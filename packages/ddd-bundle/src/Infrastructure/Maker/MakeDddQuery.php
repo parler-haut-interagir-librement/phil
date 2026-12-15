@@ -9,7 +9,8 @@ use Phil\DddBundle\Application\Maker\DddSkeleton;
 use Symfony\Component\Console\Input\InputInterface;
 
 /**
- * `make:ddd:query`: a query in the application layer of a context, and its handler on the query bus.
+ * `make:ddd:query`: a query in the application layer of a context, and its handler, a service called directly or, when
+ * `phil_ddd.query_bus` names one, on the query bus.
  *
  * ```console
  * $ bin/console make:ddd:query Catalog FindProduct
@@ -27,7 +28,7 @@ final class MakeDddQuery extends AbstractDddMaker
 
     public static function getCommandDescription(): string
     {
-        return 'Create a query of a bounded context, and its handler on the query bus';
+        return 'Create a query of a bounded context, and its handler';
     }
 
     #[Override]
@@ -51,6 +52,9 @@ final class MakeDddQuery extends AbstractDddMaker
     #[Override]
     protected function next(DddSkeleton $skeleton, InputInterface $input): array
     {
-        return ['Next: give the query its properties, and replace null by the type of its answer, in the query and in its handler.'];
+        return [
+            'Next: give the query its properties, and replace null by the type of its answer, in the query and in its handler.',
+            'Inject the handler where the answer is needed, and call it; or name a query bus in phil_ddd.query_bus, and ask it.',
+        ];
     }
 }

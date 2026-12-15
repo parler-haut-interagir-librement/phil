@@ -9,8 +9,8 @@ use Phil\DddBundle\Application\Maker\DddSkeleton;
 use Symfony\Component\Console\Input\InputInterface;
 
 /**
- * `make:ddd:context`: the three layers of a new bounded context, the `Model` folder of its domain, the translations
- * folder of its infrastructure, and its README.
+ * `make:ddd:context`: the three layers of a new bounded context, the `Model`, `ValueObject` and `Repository` folders of
+ * its domain, the translations folder of its infrastructure, and its README.
  *
  * ```console
  * $ bin/console make:ddd:context Catalog
@@ -54,7 +54,8 @@ final class MakeDddContext extends AbstractDddMaker
 
         return [
             \sprintf('Next: describe the context in src/%s/README.md. Its entities go in src/%s/Domain/Model, mapped', $context, $context),
-            'by Doctrine attributes: map that folder in config/packages/doctrine.yaml when it has one, and add',
+            'by Doctrine attributes, its values in Domain/ValueObject, and the interfaces of its repositories, named',
+            '*RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add',
             \sprintf('"%s" to the contexts of the Deptrac rules, whose Domain admits Doctrine\\ORM\\Mapping only.', $context),
             \sprintf('Its messages for people go in src/%s/Infrastructure/translations/, in the "%s" translation domain.', $context, $skeleton->translationDomain($context)),
         ];

@@ -4,7 +4,9 @@
 
 phil/ddd-bundle is the DDD/CQRS core of a Symfony application split into bounded contexts. It gives UUIDv7 aggregate
 identifiers that the caller generates, a domain event interface, domain errors, and command and query bus ports with
-their Messenger adapters. Handlers are autoconfigured onto the right bus. An optional Doctrine DBAL column type stores
+their Messenger adapters, the query bus optional and off by default. Command handlers are autoconfigured onto the
+command bus. Two attributes, `#[SharedContract]` and `#[IntegrationEvent]`, mark what a context shares with the others,
+and a PHPStan rule holds the flat shape of an integration event. An optional Doctrine DBAL column type stores
 identifiers in a native `uuid` column, or `BINARY(16)` where the platform has none; with DoctrineBundle, the bundle
 registers one type per identifier class, and a column typed with an identifier class names no type. When the application has them,
 a controller argument typed with an identifier class receives the route placeholder as that class, a 404 for any
@@ -33,13 +35,14 @@ behind them in the infrastructure layer.
 | `IdentifierType` (DBAL, optional), one type per identifier class with DoctrineBundle | Implemented; unit-tested on five platforms, integration-tested on MySQL 8 and PostgreSQL |
 | `IdentifierValueResolver` (controller arguments, optional), `IdentifierNormalizer` (Serializer, optional) | Implemented and tested |
 | `make:ddd:context`, `make:ddd:identifier`, `make:ddd:command`, `make:ddd:query`, `make:ddd:event` (MakerBundle, optional) | Implemented and tested |
+| `#[SharedContract]`, `#[IntegrationEvent]` and their PHPStan rules (`extension.neon`) | Implemented and tested |
 | Dispatching domain events after the Doctrine flush, inside the transaction | Not started |
 | Documented Messenger inbox configuration | Not started |
 
 ## Documentation
 
-- [Installation](doc/installation.md): requirements, installing, registering the bundle, and the two Messenger
-  buses the application declares.
+- [Installation](doc/installation.md): requirements, installing, registering the bundle, and the Messenger buses
+  the application declares.
 - [Configuration](doc/configuration.md): the `phil_ddd` keys with their defaults, the services and
   autoconfiguration rules the bundle registers, and the errors raised at build time.
 - [Identifiers](doc/identifiers.md): `Identifier` and its UUIDv7 rules, why the caller generates it, and equality
@@ -49,13 +52,15 @@ behind them in the infrastructure layer.
 - [Domain errors](doc/errors.md): `DomainError` and `InvalidValue`, and how value objects validate themselves.
 - [Command and query buses](doc/command-and-query-buses.md): commands, queries, handlers, why the markers decide
   the bus, how failures come out, and messages on a transport.
+- [Between contexts](doc/between-contexts.md): `#[SharedContract]` and `#[IntegrationEvent]`, the PHPStan rules
+  of an integration event, the Deptrac layers that let only them cross, and the routing to the outbox.
 - [Doctrine identifier type](doc/doctrine-identifier-type.md): `IdentifierType`, the column per platform, the
   conversions and their errors.
 - [Identifiers in controllers and the Serializer](doc/identifiers-in-controllers-and-serializer.md): the controller
   argument resolver, its 404 and how an argument opts out; the normaliser, its string form and its errors.
-- [Maker commands](doc/maker.md): the `make:ddd:*` commands, the layout and names they use, the Doctrine mapping
-  in attributes on the models of the domain and the Deptrac and PHPArkitect rules that hold it, what each class
-  holds, and an example session.
+- [Maker commands](doc/maker.md): the `make:ddd:*` commands, the layout and names they use — `Domain/Model`,
+  `Domain/ValueObject`, `Domain/Repository` —, the Doctrine mapping in attributes on the models of the domain and the
+  Deptrac and PHPArkitect rules that hold it, what each class holds, and an example session.
 - [Out of scope](doc/out-of-scope.md): what the bundle deliberately leaves out, and what is not started yet.
 - [Extension points](doc/extension-points.md): every class and interface the application extends or implements,
   with its contract and an example.
@@ -81,7 +86,6 @@ framework:
         buses:
             command.bus:
                 middleware: [validation, doctrine_transaction]
-            query.bus: ~
 ```
 
 ```php

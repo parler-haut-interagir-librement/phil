@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e176449c95d663505520f3aed2729f1a85404456ecfc54eb731fc9259f0da0f -->
+<!-- phil-dev source-sha256=e0cb9103c402ab586b01981daa78bc716b3ba4c55f5a6e5bddda8139e0021b3d -->
 # Bus de commandes et de requêtes
 
 Six types dans `Phil\DddBundle\Application\Bus`, et leurs deux adaptateurs Messenger dans
@@ -14,6 +14,10 @@ Six types dans `Phil\DddBundle\Application\Bus`, et leurs deux adaptateurs Messe
 | `QueryHandler` | marqueur d'autoconfiguration | Étiquette le *handler* sur le bus de requêtes |
 | `MessengerCommandBus` | adaptateur de `CommandBus` | Répartit sur le bus de commandes configuré |
 | `MessengerQueryBus` | adaptateur de `QueryBus` | Répartit sur le bus de requêtes configuré et retourne le résultat du *handler* |
+
+**Le bus de requêtes est facultatif, et désactivé par défaut.** `QueryBus`, l'étiquette de `QueryHandler` et
+`MessengerQueryBus` ne sont câblés que si `phil_ddd.query_bus` nomme un bus ; sinon, un *handler* de requête est un
+service appelé directement (voir [Requêtes](#requêtes)).
 
 ## Commandes
 
@@ -98,6 +102,14 @@ final readonly class FindOrderSummaryHandler implements QueryHandler
 }
 ```
 
+Sans bus de requêtes, le cas par défaut, le code qui a besoin de la réponse injecte le *handler* et l'appelle :
+
+```php
+$summary = ($this->findOrderSummary)(new FindOrderSummary($orderId)); // FindOrderSummaryHandler
+```
+
+Quand `phil_ddd.query_bus` nomme un bus, il interroge plutôt le bus :
+
 ```php
 $summary = $queryBus->ask(new FindOrderSummary($orderId)); // OrderSummary|null for PHPStan and Psalm
 ```
@@ -106,7 +118,7 @@ $summary = $queryBus->ask(new FindOrderSummary($orderId)); // OrderSummary|null 
   respecter un invariant, et une lecture n'en fait respecter aucun.
 - **Un seul *handler* par requête.** `ask()` retourne le résultat d'exactement un *handler* ; aucun ou plusieurs
   *handlers* donnent une `LogicException` de Messenger.
-- **Le bus de requêtes est synchrone et non transactionnel.** Ne routez jamais une requête vers un transport : `ask()`
+- **Un bus de requêtes est synchrone et non transactionnel.** Ne routez jamais une requête vers un transport : `ask()`
   ne trouverait aucun résultat et échouerait.
 
 ## Pourquoi les marqueurs décident du bus
@@ -114,8 +126,8 @@ $summary = $queryBus->ask(new FindOrderSummary($orderId)); // OrderSummary|null 
 Avec deux bus et de simples *handlers* `#[AsMessageHandler]`, un *handler* qui ne nomme aucun bus est enregistré sur
 tous les bus. Une commande peut alors être traitée par le bus de requêtes, hors de sa transaction, sans que rien ne le
 signale. Le bundle ferme cette porte : chaque classe qui implémente `CommandHandler` est étiquetée
-`messenger.message_handler` avec `bus: <command_bus>`, et chaque `QueryHandler` avec `bus: <query_bus>`. Le marqueur
-est le seul endroit où le choix se fait, et un réviseur le voit dans la déclaration de la classe.
+`messenger.message_handler` avec `bus: <command_bus>`, et chaque `QueryHandler` avec `bus: <query_bus>` quand il est
+défini. Le marqueur est le seul endroit où le choix se fait, et un réviseur le voit dans la déclaration de la classe.
 
 N'ajoutez pas `#[AsMessageHandler]` à une classe qui implémente déjà un marqueur : l'attribut enregistrerait une
 seconde définition de *handler*, avec ses propres options.

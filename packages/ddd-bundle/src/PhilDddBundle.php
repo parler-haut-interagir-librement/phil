@@ -38,6 +38,9 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 /**
  * The DDD/CQRS core: two bus ports, their Messenger adapters, and the markers that decide the bus.
  *
+ * **The query bus is optional, and off by default.** Without `query_bus`, a query handler is a service called
+ * directly: there is no `QueryBus` to inject, and `QueryHandler` adds no tag. Naming a bus wires both.
+ *
  * **The bundle does not declare the Messenger buses themselves.** Their middleware — `doctrine_transaction`
  * on commands, no transaction on queries — is a decision of the application, and it reads in the
  * application's `messenger.yaml`. The bundle only plugs into it through the configured service ids.
@@ -73,9 +76,8 @@ final class PhilDddBundle extends AbstractBundle
                     ->cannotBeEmpty()
                 ->end()
                 ->scalarNode('query_bus')
-                    ->info('Service id of the Messenger bus that carries queries; it must not be.')
-                    ->defaultValue('query.bus')
-                    ->cannotBeEmpty()
+                    ->info('Service id of the Messenger bus that carries queries, which must not be transactional; null, the default, leaves the query bus out.')
+                    ->defaultNull()
                 ->end()
                 ->arrayNode('context_translations')
                     ->info('Adds the Infrastructure/translations/ folder of each context to the translator paths.')
@@ -124,7 +126,6 @@ final class PhilDddBundle extends AbstractBundle
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $commandBus = $this->busId($config, 'command_bus');
-        $queryBus = $this->busId($config, 'query_bus');
 
         $services = $container->services();
 
@@ -132,16 +133,21 @@ final class PhilDddBundle extends AbstractBundle
             ->args([service($commandBus)]);
         $services->alias(CommandBus::class, MessengerCommandBus::class);
 
-        $services->set(MessengerQueryBus::class)
-            ->args([service($queryBus)]);
-        $services->alias(QueryBus::class, MessengerQueryBus::class);
-
         // The markers decide the bus. Without this, an untagged handler lands on the default bus, and a
         // command routed to the query bus loses its transaction — silently.
         $builder->registerForAutoconfiguration(CommandHandler::class)
             ->addTag('messenger.message_handler', ['bus' => $commandBus]);
-        $builder->registerForAutoconfiguration(QueryHandler::class)
-            ->addTag('messenger.message_handler', ['bus' => $queryBus]);
+
+        if (null !== $config['query_bus']) {
+            $queryBus = $this->busId($config, 'query_bus');
+
+            $services->set(MessengerQueryBus::class)
+                ->args([service($queryBus)]);
+            $services->alias(QueryBus::class, MessengerQueryBus::class);
+
+            $builder->registerForAutoconfiguration(QueryHandler::class)
+                ->addTag('messenger.message_handler', ['bus' => $queryBus]);
+        }
 
         $builder->registerForAutoconfiguration(Identifier::class)
             ->addResourceTag(IdentifierTypesPass::TAG);
@@ -204,7 +210,7 @@ final class PhilDddBundle extends AbstractBundle
     }
 
     /**
-     * A scalar node also accepts an integer or a boolean; a service id is only ever a string.
+     * A scalar node also accepts an integer or a boolean; a service id is only ever a non-empty string.
      *
      * @param array<array-key, mixed> $config
      */
@@ -212,7 +218,7 @@ final class PhilDddBundle extends AbstractBundle
     {
         $id = $config[$key] ?? null;
 
-        if (!\is_string($id)) {
+        if (!\is_string($id) || '' === $id) {
             throw new InvalidConfigurationException(\sprintf('"phil_ddd.%s" must be a service id.', $key));
         }
 

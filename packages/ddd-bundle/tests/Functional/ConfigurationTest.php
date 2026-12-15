@@ -51,8 +51,8 @@ final class ConfigurationTest extends KernelTestCase
     }
 
     /**
-     * The defaults, `command.bus` and `query.bus`, name no bus of this application: Messenger refuses the handler
-     * tags the markers added.
+     * The default, `command.bus`, names no bus of this application: Messenger refuses the handler tags the markers
+     * added.
      */
     public function testABusIdThatNamesNoServiceStopsTheKernel(): void
     {
@@ -60,6 +60,18 @@ final class ConfigurationTest extends KernelTestCase
         $this->expectExceptionMessageIsOrContains('bus "command.bus" specified on the tag "messenger.message_handler" does not exist');
 
         self::bootKernel(['configuration' => []]);
+    }
+
+    /**
+     * Without `query_bus`, the bundle declares no `QueryBus`: the service of this application that asks for one cannot
+     * be built. An application without a query bus calls its query handlers directly.
+     */
+    public function testWithoutAQueryBusNothingProvidesTheQueryBusPort(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('"Phil\\DddBundle\\Application\\Bus\\QueryBus"');
+
+        self::bootKernel(['configuration' => ['command_bus' => TestKernel::COMMAND_BUS]]);
     }
 
     #[Override]
