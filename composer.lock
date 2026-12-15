@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "80b5051e69a6dd20a6959ebbf64eebb3",
+    "content-hash": "d042fe3113595298ad26eb075d6e57bc",
     "packages": [],
     "packages-dev": [
         {
@@ -2434,16 +2434,16 @@
         },
         {
             "name": "easycorp/easyadmin-bundle",
-            "version": "v5.11.0",
+            "version": "v5.11.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/EasyCorp/EasyAdminBundle.git",
-                "reference": "a0f2086764dc011908483dd60e01f0151c41694c"
+                "reference": "5922771b7471244695f33fa0c24646f5e603c040"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/EasyCorp/EasyAdminBundle/zipball/a0f2086764dc011908483dd60e01f0151c41694c",
-                "reference": "a0f2086764dc011908483dd60e01f0151c41694c",
+                "url": "https://api.github.com/repos/EasyCorp/EasyAdminBundle/zipball/5922771b7471244695f33fa0c24646f5e603c040",
+                "reference": "5922771b7471244695f33fa0c24646f5e603c040",
                 "shasum": ""
             },
             "require": {
@@ -2532,7 +2532,7 @@
             ],
             "support": {
                 "issues": "https://github.com/EasyCorp/EasyAdminBundle/issues",
-                "source": "https://github.com/EasyCorp/EasyAdminBundle/tree/v5.11.0"
+                "source": "https://github.com/EasyCorp/EasyAdminBundle/tree/v5.11.2"
             },
             "funding": [
                 {
@@ -2540,8 +2540,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-10T20:41:51+00:00",
-            "published-time": "2026-12-10T20:42:59+00:00"
+            "time": "2026-12-15T07:49:04+00:00",
+            "published-time": "2026-12-15T07:50:10+00:00"
         },
         {
             "name": "egulias/email-validator",
@@ -4794,7 +4794,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/ux-kit",
-                "reference": "0fb4bd7376940f111d03f24e7ebebf2ece41f98b"
+                "reference": "8f7ee3264fba4c3c9d4f0ac2a30ed6ff4adae374"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -4849,7 +4849,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.8.x-dev"
+                    "dev-main": "0.9.x-dev"
                 }
             },
             "autoload": {
