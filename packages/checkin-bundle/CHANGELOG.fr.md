@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c243085df356ba554e5e336f8ce491aea08c81bcbab3d561846883f35e5a9c4 -->
+<!-- phil-dev source-sha256=18acc52630f13aba96752b3423f5aa5842693c92d499b6f1547e20fba68d7ab1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.3.0-alpha.
   relues dans l'ordre de leur lecture, pour le bilan des passes de plusieurs jours de `phil/checkin`. Avec
   `store: doctrine` ou `memory`, le registre est aussi l'alias d'`AdmissionHistory` ; le registre propre à une
   application en fait l'alias lui-même.
+
+### Modifié
+
+- Exige `phil/checkin` 0.2.0-alpha, publiée en même temps que cette version, pour `AdmissionHistory` ; les versions
+  antérieures ne sont plus acceptées.
 
 ## 0.2.1-alpha - 2026-12-08
 
