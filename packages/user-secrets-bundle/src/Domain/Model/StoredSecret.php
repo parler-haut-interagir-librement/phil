@@ -21,6 +21,10 @@ use Phil\UserSecretsBundle\Domain\ValueObject\ServiceName;
  * The format column repeats the first byte of the ciphertext when it names a known format, so the key rotation finds
  * in SQL the values of no known format; readers go by the byte itself.
  *
+ * The consent names the credential the owner gave: a new one at each store, the same through the refreshes of an OAuth
+ * token, so that a refresh started from a credential the owner has since replaced is told apart from one started from
+ * the same consent. Rows stored before it existed have none until their next store.
+ *
  * Only the ciphertext is secret; the rest is what the owner sees in the list of their secrets. A revoked secret
  * keeps its row, its ciphertext and key wiped, so the owner sees that it was revoked and when.
  */
@@ -29,6 +33,8 @@ use Phil\UserSecretsBundle\Domain\ValueObject\ServiceName;
 final class StoredSecret
 {
     public const string TABLE = 'phil_user_secret';
+
+    public const int CONSENT_LENGTH = 32;
 
     private function __construct(
         #[ORM\Id]
@@ -58,27 +64,50 @@ final class StoredSecret
         private ?DateTimeImmutable $lastUsedAt = null,
         #[ORM\Column(name: 'revoked_at', type: 'datetime_utc_immutable', nullable: true)]
         private ?DateTimeImmutable $revokedAt = null,
+        #[ORM\Column(name: 'consent', length: self::CONSENT_LENGTH, nullable: true)]
+        private ?string $consent = null,
     ) {
     }
 
     public static function seal(Owner $owner, SecretName $name, ServiceName $service, CredentialKind $kind, SealedSecret $sealed, ?DateTimeImmutable $expiresAt, DateTimeImmutable $now): self
     {
-        return new self($owner->value, $name->value, $service->value, $kind->value, $sealed->keyId, $sealed->ciphertext, $sealed->format()?->value, $expiresAt, $now, $now);
+        return new self($owner->value, $name->value, $service->value, $kind->value, $sealed->keyId, $sealed->ciphertext, $sealed->format()?->value, $expiresAt, $now, $now, consent: self::newConsent());
     }
 
     /**
-     * Takes a new value — for the same or another service and kind —, revoked or not before.
+     * Takes a new value — for the same or another service and kind —, revoked or not before, under a new consent.
      */
     public function reseal(ServiceName $service, CredentialKind $kind, SealedSecret $sealed, ?DateTimeImmutable $expiresAt, DateTimeImmutable $now): void
     {
         $this->service = $service->value;
         $this->kind = $kind->value;
+        $this->revokedAt = null;
+        $this->consent = self::newConsent();
+        $this->renew($sealed, $expiresAt, $now);
+    }
+
+    /**
+     * Takes the refreshed value of the same credential: the service, the kind and the consent stay.
+     *
+     * @throws RevokedSecret
+     */
+    public function renew(SealedSecret $sealed, ?DateTimeImmutable $expiresAt, DateTimeImmutable $now): void
+    {
+        $this->sealed();
         $this->keyId = $sealed->keyId;
         $this->ciphertext = $sealed->ciphertext;
         $this->format = $sealed->format()?->value;
         $this->expiresAt = $expiresAt;
         $this->updatedAt = $now;
-        $this->revokedAt = null;
+    }
+
+    /**
+     * Whether the row is the one of this owner and this name, compared byte for byte: a store whose collation folds
+     * case or accents may hand out the row of `Alice` for `alice`.
+     */
+    public function isOf(Owner $owner, ?SecretName $name = null): bool
+    {
+        return $this->owner === $owner->value && (!$name instanceof SecretName || $this->name === $name->value);
     }
 
     /**
@@ -166,5 +195,15 @@ final class StoredSecret
     public function revokedAt(): ?DateTimeImmutable
     {
         return $this->revokedAt;
+    }
+
+    public function consent(): ?string
+    {
+        return $this->consent;
+    }
+
+    private static function newConsent(): string
+    {
+        return sodium_bin2hex(random_bytes(self::CONSENT_LENGTH / 2));
     }
 }

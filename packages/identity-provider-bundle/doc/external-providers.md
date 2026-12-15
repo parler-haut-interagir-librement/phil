@@ -38,7 +38,8 @@ firewall's `ExternalAuthenticator` answers by calling `finish()`.
 
 1. an identity already linked signs its account in — and is refused with `external.linked_elsewhere` when someone else
    is signed in;
-2. someone signed in links the identity to their own account;
+2. someone signed in links the identity to their own account, only when they asked for it from their account page —
+   refused with `external.link_unconfirmed` otherwise;
 3. an identity whose address an account already has is refused with `external.email_known`: the person signs in to
    that account and links the identity from it. Accounts are never merged on an address the provider did not verify,
    and on a verified one only when `external.link_verified_email` is on and the account verified it too;
@@ -51,3 +52,9 @@ An external sign-in states no method: an account with an authenticator applicati
 
 `/account/identities` lists the identities linked to the account, offers the providers installed, and unlinks one after
 a recent proof — never the last way to sign in of an account without a password nor a passkey.
+
+A new identity is linked by the form of that page, `POST /account/identities/link/{provider}`, after a recent proof
+(`PHIL_STEP_UP`) and with its CSRF token: it keeps in the session the intent to link that provider to that account,
+for ten minutes (`LinkIntents`), then starts the provider. The callback takes the intent, once, and links only for the
+account and the provider it names. A session alone that reaches the callback — a page of another site that sends the
+signed-in person to a provider, with an identity of its own — links nothing.

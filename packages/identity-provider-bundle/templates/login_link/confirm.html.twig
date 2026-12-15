@@ -10,6 +10,7 @@
         {% for name, value in link %}
             <input type="hidden" name="{{ name }}" value="{{ value }}">
         {% endfor %}
+        <input type="hidden" name="_token" value="{{ csrf_token('phil_identity_provider_login_link') }}">
         {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.sign_in_link'|trans({}, d)}) }}
     </form>
 {% endblock %}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c0afd7e67f433111b5589f80da5917555087d49f99fc13b49a5aec78fe0c4b9 -->
+<!-- phil-dev source-sha256=4d4ac9dd810bc5c0302198b6df0e852f98d0a4e4a7c77935ddef84f72b9f2e3f -->
 # Fournisseurs fédérés
 
 Le module `external` lie aux comptes des identités de fournisseurs fédérés — Google, GitHub, un autre fournisseur
@@ -39,7 +39,8 @@ l'`ExternalAuthenticator` du pare-feu répond en appelant `finish()`.
 
 1. une identité déjà liée connecte son compte — et est refusée avec `external.linked_elsewhere` quand quelqu'un d'autre
    est connecté ;
-2. quelqu'un de connecté lie l'identité à son propre compte ;
+2. quelqu'un de connecté lie l'identité à son propre compte, seulement s'il l'a demandé depuis la page de son compte —
+   refusée avec `external.link_unconfirmed` sinon ;
 3. une identité dont un compte a déjà l'adresse est refusée avec `external.email_known` : la personne se connecte à ce
    compte et lui lie l'identité. Les comptes ne sont jamais fusionnés sur une adresse que le fournisseur n'a pas
    vérifiée, et sur une adresse vérifiée seulement quand `external.link_verified_email` est activé et que le compte l'a
@@ -54,3 +55,9 @@ code ensuite.
 
 `/account/identities` liste les identités liées au compte, offre les fournisseurs installés, et en délie une après une
 preuve récente — jamais la dernière façon de se connecter d'un compte sans mot de passe ni clé d'accès.
+
+Une nouvelle identité est liée par le formulaire de cette page, `POST /account/identities/link/{provider}`, après une
+preuve récente (`PHIL_STEP_UP`) et avec son jeton CSRF : il garde dans la session l'intention de lier ce fournisseur à ce
+compte, dix minutes (`LinkIntents`), puis lance le fournisseur. Le retour prend l'intention, une fois, et ne lie que pour
+le compte et le fournisseur qu'elle nomme. Une session seule qui atteint le retour — une page d'un autre site qui envoie
+la personne connectée chez un fournisseur, avec une identité à lui — ne lie rien.

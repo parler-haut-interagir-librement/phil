@@ -41,6 +41,7 @@
 | `Phil\UserSecretsBundle\Application\Exception\UnreadableSecret` | `final class` | A ciphertext that does not open, or one the KMS did not open |
 | `Phil\UserSecretsBundle\Application\Exception\SealingFailed` | `final class` | A value the KMS did not seal |
 | `Phil\UserSecretsBundle\Application\Exception\UnknownKey` | `final class` | A current key the KMS lacks |
+| `Phil\UserSecretsBundle\Infrastructure\Doctrine\BinaryKeysListener` | `final class` | The owner and the name in `utf8mb4_bin` on MySQL and MariaDB |
 | `Phil\UserSecretsBundle\Infrastructure\Doctrine\DoctrineStoredSecretRepository` | `final readonly class` | The secrets in Doctrine |
 | `Phil\UserSecretsBundle\Infrastructure\Memory\InMemoryStoredSecretRepository` | `final class` | The secrets in an array |
 | `Phil\UserSecretsBundle\Infrastructure\Lock\SymfonyRefreshLock` | `final readonly class` | The refresh lock over Symfony's Lock component |

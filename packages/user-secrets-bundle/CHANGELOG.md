@@ -6,6 +6,27 @@ All notable changes to `phil/user-secrets-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- `ext-mbstring` is no longer required.
+
+### Security
+
+- Owners are compared byte for byte. On MySQL and MariaDB, whose default collations fold case and accents, the owner
+  `alice` found, revealed, replaced, removed or erased the secrets of `Alice`: `BinaryKeysListener` maps `owner` and
+  `name` in `utf8mb4_bin`, and a row the store hands out for another owner or name is treated as absent, whatever the
+  store and its collation (audit P-4). Run `doctrine:migrations:diff`; [installation](doc/installation.md#upgrading-from-02)
+  tells how to find a secret an owner stored over another's row.
+- A failed revocation logs the exception's class and its integer code as `exception_code`, no longer its message
+  redacted as `reason`: a connector's diagnostic may carry the token percent-encoded, escaped or cut, which no redaction
+  foresees (audit P-69).
+- A refresh no longer brings back a credential the owner replaced meanwhile. Each store gives the row a new `consent`,
+  which refreshes keep; a token refreshed from a credential whose consent the row no longer holds is dropped, and the
+  new credential is used, or refreshed in its turn (audit P-77). `StoredSecret::renew()` takes a refreshed value under
+  the same consent.
+
 ## 0.2.2-alpha - 2026-12-08
 
 ### Changed

@@ -189,6 +189,7 @@ return [
     'error.phone.invalid_code' => 'Le code n’est pas le bon.',
     'error.external.email_known' => 'Un compte a déjà cette adresse. Connectez-vous-y, puis liez ce compte depuis la page de votre compte.',
     'error.external.linked_elsewhere' => 'Ce compte est lié à quelqu’un d’autre.',
+    'error.external.link_unconfirmed' => 'Liez ce compte depuis la page de votre compte, après avoir prouvé que c’est bien vous.',
     'error.external.registration_closed' => 'Les inscriptions sont fermées.',
     'error.external.last' => 'C’est votre seule façon de vous connecter : ajoutez un mot de passe ou une clé d’accès avant de le délier.',
     'error.external.unknown' => 'Ce fournisseur est inconnu.',

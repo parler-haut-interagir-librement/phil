@@ -22,8 +22,13 @@ parameters of the link to the same route, without script; the authenticator chec
 in. A mail scanner or a link preview that follows the link only reads that page, and the single use stays for the
 person. The bundle sets `check_post_only: true` on every `login_link` authenticator that checks
 `phil_identity_provider_login_link_check`, whatever the firewall says (`LoginLinkPostOnlyPass`). The page carries
-over the parameters of the link only — names of letters, digits, `_`, `.` and `-`, at most 16 —, sends no referrer
-(`Referrer-Policy: no-referrer`), and is kept out of caches and search engines.
+over the parameters of the link only — names of letters, digits, `_`, `.` and `-`, at most 16, never `_token` —, sends
+no referrer (`Referrer-Policy: no-referrer`), and is kept out of caches and search engines.
+
+Its form carries a CSRF token of the session, `phil_identity_provider_login_link`, which `LoginLinkIntentListener`
+checks on the POST, after the router and before the firewall, so before the authenticator consumes the link: a link
+that another site posts from the browser of someone else — to sign them in to an account of its own — or a page of
+another session is refused with a 403, and the link stays unused.
 
 The link is generated on `public_origin`, never on the host the request named: see
 [Where the links point](accounts.md#where-the-links-point).

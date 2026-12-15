@@ -88,6 +88,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Doctrine\DoctrineSecondFactorRepo
 use Phil\IdentityProviderBundle\Infrastructure\Doctrine\DoctrineSigningKeyRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Doctrine\DoctrineTransactions;
 use Phil\IdentityProviderBundle\Infrastructure\Federation\ExternalProviders;
+use Phil\IdentityProviderBundle\Infrastructure\Federation\LinkIntents;
 use Phil\IdentityProviderBundle\Infrastructure\Http\AccountController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\ActivityController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\AuthenticatorRouteController;
@@ -130,6 +131,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher;
 use Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserChecker;
 use Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserProvider;
 use Phil\IdentityProviderBundle\Infrastructure\Security\ExternalAuthenticator;
+use Phil\IdentityProviderBundle\Infrastructure\Security\LoginLinkIntentListener;
 use Phil\IdentityProviderBundle\Infrastructure\Security\LoginRateLimiter;
 use Phil\IdentityProviderBundle\Infrastructure\Security\OneTimeCodeAuthenticator;
 use Phil\IdentityProviderBundle\Infrastructure\Security\PasskeyAuthenticator;
@@ -800,8 +802,9 @@ final class IdentityProviderServices
             $container->register(ExternalIdentities::class, ExternalIdentities::class)
                 ->setArguments([new Reference(LinkedIdentityRepository::class), new Reference(AccountRepository::class), new Reference(PasskeyRepository::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(Accounts::class), $journal, $clock, $config['external']['link_verified_email'], $config['external']['register']])
                 ->setPublic(true);
+            $container->register(LinkIntents::class, LinkIntents::class)->setArguments([$clock]);
             $container->register(ExternalAuthenticator::class, ExternalAuthenticator::class)
-                ->setArguments([new Reference(ExternalProviders::class), new Reference(ExternalIdentities::class), new Reference('security.token_storage'), new Reference('router'), $config['default_target'], $config['login_route']]);
+                ->setArguments([new Reference(ExternalProviders::class), new Reference(ExternalIdentities::class), new Reference('security.token_storage'), new Reference('router'), new Reference(LinkIntents::class), $config['default_target'], $config['login_route']]);
         }
     }
 
@@ -927,6 +930,9 @@ final class IdentityProviderServices
 
         if (\in_array(Modules::LOGIN_LINK, $modules, true)) {
             self::controller($container, LoginLinkController::class, [$pages, new Reference(AccountRepository::class), new Reference(LoginLinkHandlerInterface::class), new Reference(Journal::class), $optional(AccountMailer::class), new Reference(LinkOrigin::class)]);
+            $container->register(LoginLinkIntentListener::class, LoginLinkIntentListener::class)
+                ->setArguments([$pages])
+                ->addTag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onRequest', 'priority' => LoginLinkIntentListener::PRIORITY]);
         }
 
         if (\in_array(Modules::SMS, $modules, true)) {
@@ -946,7 +952,7 @@ final class IdentityProviderServices
         }
 
         if (\in_array(Modules::EXTERNAL, $modules, true)) {
-            self::controller($container, ExternalController::class, [$pages, new Reference(ExternalProviders::class), new Reference(ExternalIdentities::class), new Reference('router')]);
+            self::controller($container, ExternalController::class, [$pages, new Reference(ExternalProviders::class), new Reference(ExternalIdentities::class), new Reference('router'), new Reference(LinkIntents::class)]);
         }
 
         if (class_exists(Command::class)) {

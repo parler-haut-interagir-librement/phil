@@ -72,6 +72,25 @@ final class LinksTest extends TestCase
         self::assertFalse($links->verify(SignedLinks::RESET, $account, $link['expires'], $link['signature']));
     }
 
+    public function testAResetLinkSentToTheFormerAddressStopsWorkingOnceTheAddressChanged(): void
+    {
+        $services = new Services($this->systemNow());
+
+        foreach (['signed' => new SignedLinks(self::SECRET, $services->clock), 'stored' => new SignedLinks(self::SECRET, $services->clock, tokens: new InMemoryLinkTokenRepository())] as $mode => $links) {
+            $confirmed = $services->account('ada@'.$mode.'.example');
+            $link = $links->sign(SignedLinks::RESET, $confirmed);
+            $confirmed->requestEmailChange('new@'.$mode.'.example');
+            self::assertTrue($links->verify(SignedLinks::RESET, $confirmed, $link['expires'], $link['signature']), 'A change that only waits leaves the link working.');
+            $confirmed->confirmEmailChange($services->clock->now());
+            self::assertFalse($links->verify(SignedLinks::RESET, $confirmed, $link['expires'], $link['signature']));
+
+            $changed = $services->account('bob@'.$mode.'.example');
+            $link = $links->sign(SignedLinks::RESET, $changed);
+            $changed->changeEmail('other@'.$mode.'.example');
+            self::assertFalse($links->verify(SignedLinks::RESET, $changed, $link['expires'], $link['signature']));
+        }
+    }
+
     public function testTheLinksSentByEmail(): void
     {
         $services = new Services($this->systemNow());

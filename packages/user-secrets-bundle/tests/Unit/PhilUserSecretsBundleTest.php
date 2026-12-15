@@ -20,6 +20,7 @@ use Phil\UserSecretsBundle\Infrastructure\Console\RotateKeysCommand;
 use Phil\UserSecretsBundle\Infrastructure\DependencyInjection\KmsPass;
 use Phil\UserSecretsBundle\Infrastructure\DependencyInjection\RefreshLockPass;
 use Phil\UserSecretsBundle\Infrastructure\DependencyInjection\UserSecretsServices;
+use Phil\UserSecretsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\UserSecretsBundle\Infrastructure\Doctrine\DoctrineStoredSecretRepository;
 use Phil\UserSecretsBundle\Infrastructure\KeyManagement\KeyManagementCipher;
 use Phil\UserSecretsBundle\Infrastructure\Lock\SymfonyRefreshLock;
@@ -51,12 +52,13 @@ final class PhilUserSecretsBundleTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame('phil_user_secrets', $this->extension()->getAlias());
-        self::assertSame(['service_container', KeyManagementCipher::class, Envelope::class, DoctrineStoredSecretRepository::class, AuditTrail::class, UserSecrets::class, KeyRotation::class, GenerateKeyCommand::class, RotateKeysCommand::class, UserSecretsPrivacy::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', KeyManagementCipher::class, Envelope::class, DoctrineStoredSecretRepository::class, BinaryKeysListener::class, AuditTrail::class, UserSecrets::class, KeyRotation::class, GenerateKeyCommand::class, RotateKeysCommand::class, UserSecretsPrivacy::class], array_keys($container->getDefinitions()));
         self::assertSame(DataKeyGeneratorInterface::class, $container->getParameter(UserSecretsServices::KMS_PARAMETER));
         self::assertEquals([new Reference(DataKeyGeneratorInterface::class)], $container->getDefinition(KeyManagementCipher::class)->getArguments());
         self::assertEquals([new Reference(KeyManagementCipher::class), 'k1'], $container->getDefinition(Envelope::class)->getArguments());
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineStoredSecretRepository::class)->getArguments());
         self::assertSame([DoctrineStoredSecretRepository::class, true], [(string) $container->getAlias(StoredSecretRepository::class), $container->getAlias(StoredSecretRepository::class)->isPublic()]);
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertEquals([new Reference('clock'), new TaggedIteratorArgument(UserSecretsServices::AUDITOR_TAG)], $container->getDefinition(AuditTrail::class)->getArguments());
         self::assertEquals([new Reference(StoredSecretRepository::class), new Reference(Envelope::class), new Reference(AuditTrail::class), new Reference('clock'), new TaggedIteratorArgument(UserSecretsServices::REFRESHER_TAG), 60, new TaggedIteratorArgument(UserSecretsServices::REVOKER_TAG), null, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(UserSecrets::class)->getArguments());
         self::assertEquals([new Reference(StoredSecretRepository::class), new Reference(Envelope::class), new Reference(AuditTrail::class)], $container->getDefinition(KeyRotation::class)->getArguments());
@@ -169,6 +171,7 @@ final class PhilUserSecretsBundleTest extends TestCase
         self::assertEquals([new Reference(KeyManagementCipher::class), 'k2'], $container->getDefinition(Envelope::class)->getArguments());
         self::assertTrue($container->hasDefinition(InMemoryStoredSecretRepository::class));
         self::assertFalse($container->hasDefinition(DoctrineStoredSecretRepository::class));
+        self::assertFalse($container->hasDefinition(BinaryKeysListener::class));
         self::assertSame([InMemoryStoredSecretRepository::class, true], [(string) $container->getAlias(StoredSecretRepository::class), $container->getAlias(StoredSecretRepository::class)->isPublic()]);
         self::assertSame(0, $container->getDefinition(UserSecrets::class)->getArgument(5));
         self::assertEquals([new Reference('logger')], $container->getDefinition(LoggerAuditor::class)->getArguments());

@@ -19,6 +19,9 @@ use SortDirection;
 
 /**
  * The secrets in the table `phil_user_secret`, through the entity manager; each save and removal is flushed.
+ *
+ * A row read by its owner is handed out only when its owner and name are the ones asked, byte for byte: a table
+ * created before {@see BinaryKeysListener}, or by hand, may still compare them under a collation that folds case.
  */
 final readonly class DoctrineStoredSecretRepository implements StoredSecretRepository
 {
@@ -30,13 +33,17 @@ final readonly class DoctrineStoredSecretRepository implements StoredSecretRepos
     #[Override]
     public function get(Owner $owner, SecretName $name): ?StoredSecret
     {
-        return $this->entityManager->find(StoredSecret::class, ['owner' => $owner->value, 'name' => $name->value]);
+        $secret = $this->entityManager->find(StoredSecret::class, ['owner' => $owner->value, 'name' => $name->value]);
+
+        return $secret instanceof StoredSecret && $secret->isOf($owner, $name) ? $secret : null;
     }
 
     #[Override]
     public function ofOwner(Owner $owner): array
     {
-        return $this->entityManager->getRepository(StoredSecret::class)->findBy(['owner' => $owner->value], ['name' => 'ASC']);
+        $secrets = $this->entityManager->getRepository(StoredSecret::class)->findBy(['owner' => $owner->value], ['name' => 'ASC']);
+
+        return array_values(array_filter($secrets, static fn (StoredSecret $secret): bool => $secret->isOf($owner)));
     }
 
     #[Override]

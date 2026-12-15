@@ -6,7 +6,6 @@ namespace Phil\UserSecretsBundle\Application;
 
 use DateTimeImmutable;
 use Phil\UserSecretsBundle\Application\Audit\AuditTrail;
-use Phil\UserSecretsBundle\Application\Audit\FailureReason;
 use Phil\UserSecretsBundle\Application\Audit\SecretEventKind;
 use Phil\UserSecretsBundle\Application\Contract\RefreshLock;
 use Phil\UserSecretsBundle\Application\Contract\TokenRefresher;
@@ -41,8 +40,11 @@ use Throwable;
  * A refresh runs under the refresh lock when there is one, and its token is saved by a compare-and-swap on the row,
  * so that two processes keep one refreshed token. An OAuth token revoked, removed or erased is revoked at its service
  * by the application's revoker once it is gone locally; a failure there is logged and audited, never thrown. A log
- * keeps the service, the class of the exception and its message redacted, never the exception itself: a connector's
- * diagnostic may carry the token it was sending.
+ * keeps the service, the class of the exception and its integer code, never its message nor the exception itself: a
+ * connector's diagnostic may carry the token it was sending, in a form no redaction can foresee.
+ *
+ * A row the store hands out for another owner or name — a collation that folds case gives `Alice`'s for `alice` — is
+ * treated as absent: never revealed, replaced, removed nor erased.
  */
 final readonly class UserSecrets
 {
@@ -76,7 +78,7 @@ final readonly class UserSecrets
     {
         $now = $this->clock->now();
         $sealed = $this->envelope->seal($owner, $name, $service, $credential);
-        $secret = $this->secrets->get($owner, $name);
+        $secret = $this->owned($this->secrets->get($owner, $name), $owner, $name);
 
         if (!$secret instanceof StoredSecret) {
             $secret = StoredSecret::seal($owner, $name, $service, $credential->kind(), $sealed, $credential->expiresAt(), $now);
@@ -177,7 +179,7 @@ final readonly class UserSecrets
      */
     public function remove(Owner $owner, SecretName $name): bool
     {
-        $secret = $this->secrets->get($owner, $name);
+        $secret = $this->owned($this->secrets->get($owner, $name), $owner, $name);
 
         if (!$secret instanceof StoredSecret) {
             return false;
@@ -199,7 +201,7 @@ final readonly class UserSecrets
      */
     public function eraseOwner(Owner $owner): int
     {
-        $secrets = $this->secrets->ofOwner($owner);
+        $secrets = array_filter($this->secrets->ofOwner($owner), static fn (StoredSecret $secret): bool => $secret->isOf($owner));
         $tokens = array_map($this->tokenToRevoke(...), $secrets);
         $this->secrets->remove(...$secrets);
 
@@ -216,7 +218,12 @@ final readonly class UserSecrets
 
     private function secret(Owner $owner, SecretName $name): StoredSecret
     {
-        return $this->secrets->get($owner, $name) ?? throw SecretNotFound::named($name->value);
+        return $this->owned($this->secrets->get($owner, $name), $owner, $name) ?? throw SecretNotFound::named($name->value);
+    }
+
+    private function owned(?StoredSecret $secret, Owner $owner, SecretName $name): ?StoredSecret
+    {
+        return $secret instanceof StoredSecret && $secret->isOf($owner, $name) ? $secret : null;
     }
 
     /**
@@ -243,7 +250,7 @@ final readonly class UserSecrets
      */
     private function refreshUnlessDone(Owner $owner, SecretName $name): array
     {
-        $secret = $this->secrets->fresh($owner, $name) ?? throw SecretNotFound::named($name->value);
+        $secret = $this->owned($this->secrets->fresh($owner, $name), $owner, $name) ?? throw SecretNotFound::named($name->value);
         $token = $this->tokenOf($secret);
 
         return $this->expiring($token) ? $this->refresh($secret, $token) : [$secret, $token, false];
@@ -252,18 +259,19 @@ final readonly class UserSecrets
     /**
      * Refreshes the token at its service and saves it by a compare-and-swap: when another process changed the row
      * meanwhile, its token is kept if it is fresh; otherwise this one is saved over the new row, a few times at most.
+     * A token refreshed from a credential the owner has replaced since — another consent on the row — is dropped, and
+     * the new credential refreshed in its place: saving it would bring back what the owner replaced.
      *
      * @return array{StoredSecret, OAuthToken, bool} the row, the token handed out, and whether this process refreshed it
      */
     private function refresh(StoredSecret $secret, OAuthToken $token): array
     {
-        $service = $secret->service();
-        $refresher = $this->refresherOf($secret, $token);
-        $fresh = $token->refreshedBy($refresher->refresh($service, $token));
+        $consent = $secret->consent();
+        $fresh = $this->refreshed($secret, $token);
 
         for ($attempt = 1;; ++$attempt) {
             $previous = $secret->sealed();
-            $secret->reseal($service, $fresh->kind(), $this->envelope->seal($secret->owner(), $secret->name(), $service, $fresh), $fresh->expiresAt, $this->clock->now());
+            $secret->renew($this->envelope->seal($secret->owner(), $secret->name(), $secret->service(), $fresh), $fresh->expiresAt, $this->clock->now());
 
             if ($this->secrets->replace($secret, $previous)) {
                 return [$secret, $fresh, true];
@@ -279,7 +287,20 @@ final readonly class UserSecrets
             if ($attempt >= self::REFRESH_ATTEMPTS) {
                 throw RefreshConflict::named($secret->name()->value, $attempt);
             }
+
+            if ($secret->consent() !== $consent) {
+                $consent = $secret->consent();
+                $fresh = $this->refreshed($secret, $current);
+            }
         }
+    }
+
+    /**
+     * @throws ExpiredToken
+     */
+    private function refreshed(StoredSecret $secret, OAuthToken $token): OAuthToken
+    {
+        return $token->refreshedBy($this->refresherOf($secret, $token)->refresh($secret->service(), $token));
     }
 
     /**
@@ -316,7 +337,7 @@ final readonly class UserSecrets
                 'secret' => $secret->name()->value,
                 'service' => $secret->service()->value,
                 'exception_class' => $unreadableSecret::class,
-                'reason' => FailureReason::of($unreadableSecret),
+                'exception_code' => $unreadableSecret->getCode(),
             ]);
 
             return null;
@@ -355,7 +376,7 @@ final readonly class UserSecrets
                 'secret' => $secret->name()->value,
                 'service' => $secret->service()->value,
                 'exception_class' => $throwable::class,
-                'reason' => FailureReason::of($throwable, $token->accessToken, $token->refreshToken),
+                'exception_code' => \is_int($throwable->getCode()) ? $throwable->getCode() : null,
             ]);
             $this->audit->record(SecretEventKind::ServiceRevocationFailed, $secret->owner(), $secret->name());
 

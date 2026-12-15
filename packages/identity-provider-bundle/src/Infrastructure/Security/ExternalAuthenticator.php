@@ -8,8 +8,10 @@ use Override;
 use Phil\IdentityProviderBundle\Application\AccountUser;
 use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\ExternalIdentities;
+use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Phil\IdentityProviderBundle\Infrastructure\Federation\Contract\ExternalProvider;
 use Phil\IdentityProviderBundle\Infrastructure\Federation\ExternalProviders;
+use Phil\IdentityProviderBundle\Infrastructure\Federation\LinkIntents;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -27,8 +29,9 @@ use Symfony\Component\Security\Http\Util\TargetPathTrait;
 /**
  * The callback of a federated provider, `phil_identity_provider_external_callback`: the provider's package reads the
  * identity, `ExternalIdentities` finds, links or creates its account, and the account is signed in — or, already
- * signed in, keeps its session with the identity linked. No method is stated: an external sign-in is not a second
- * factor, and an account with an authenticator application is asked its code next.
+ * signed in, keeps its session with the identity linked, only when the account page asked for that link (`LinkIntents`,
+ * taken once). No method is stated: an external sign-in is not a second factor, and an account with an authenticator
+ * application is asked its code next.
  */
 final class ExternalAuthenticator extends AbstractAuthenticator implements InteractiveAuthenticatorInterface
 {
@@ -41,6 +44,7 @@ final class ExternalAuthenticator extends AbstractAuthenticator implements Inter
         private readonly ExternalIdentities $identities,
         private readonly TokenStorageInterface $tokens,
         private readonly UrlGeneratorInterface $urls,
+        private readonly LinkIntents $intents,
         private readonly string $defaultTarget = '/',
         private readonly ?string $failureRoute = null,
     ) {
@@ -57,22 +61,25 @@ final class ExternalAuthenticator extends AbstractAuthenticator implements Inter
     {
         $name = $request->attributes->get('provider');
         $provider = \is_string($name) ? $this->providers->get($name) : null;
-        $current = $this->tokens->getToken()?->getUser();
+        $user = $this->tokens->getToken()?->getUser();
+        $current = $user instanceof AccountUser ? $user->account : null;
 
         if (!$provider instanceof ExternalProvider) {
             throw new CustomUserMessageAuthenticationException('external.unknown');
         }
 
+        $linkAsked = $current instanceof Account && $this->intents->take($request, $current, $provider->name());
+
         try {
             $identity = $provider->finish($request, $this->urls->generate(self::ROUTE, ['provider' => $provider->name()], UrlGeneratorInterface::ABSOLUTE_URL));
-            $signIn = $this->identities->resolve($identity, $current instanceof AccountUser ? $current->account : null);
+            $signIn = $this->identities->resolve($identity, $current, $linkAsked);
         } catch (Refused $refused) {
             throw new CustomUserMessageAuthenticationException($refused->reasons[0] ?? 'external.failed', [], 0, $refused);
         }
 
-        $user = new AccountUser($signIn->account);
+        $signedIn = new AccountUser($signIn->account);
 
-        return new SelfValidatingPassport(new UserBadge($user->getUserIdentifier(), static fn (): AccountUser => $user));
+        return new SelfValidatingPassport(new UserBadge($signedIn->getUserIdentifier(), static fn (): AccountUser => $signedIn));
     }
 
     #[Override]
