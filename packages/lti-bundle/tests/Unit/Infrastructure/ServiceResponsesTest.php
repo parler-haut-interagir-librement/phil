@@ -36,10 +36,11 @@ final class ServiceResponsesTest extends TestCase
 
     public function testOnlyAJsonObjectIsABody(): void
     {
-        foreach (['empty' => '', 'list' => '[1]', 'number' => '1', 'broken' => '{"a":', 'too deep' => str_repeat('{"a":', 17).'1'.str_repeat('}', 17)] as $name => $content) {
+        foreach (['empty' => '', 'list' => '[1]', 'number' => '1', 'broken' => '{"a":', 'too deep' => str_repeat('{"a":', 16).'1'.str_repeat('}', 16)] as $name => $content) {
             self::assertNull(ServiceResponses::body(Request::create('/', 'POST', content: $content)), $name);
         }
 
         self::assertSame(['a' => 1], ServiceResponses::body(Request::create('/', 'POST', content: '{"a":1}')));
+        self::assertIsArray(ServiceResponses::body(Request::create('/', 'POST', content: str_repeat('{"a":', 15).'1'.str_repeat('}', 15))), 'Fifteen objects deep is the deepest body.');
     }
 }

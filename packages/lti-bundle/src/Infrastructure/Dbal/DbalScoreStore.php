@@ -41,7 +41,7 @@ final readonly class DbalScoreStore implements ScoreStore
     public function record(string $lineItemId, Score $score): bool
     {
         $at = $this->moment($score->timestamp);
-        $payload = json_encode($score->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
+        $payload = $this->encode($score);
 
         if ($this->replace($lineItemId, $score->userId, $payload, $at)) {
             return true;
@@ -99,13 +99,12 @@ final readonly class DbalScoreStore implements ScoreStore
         $rows = $this->connection->fetchAllAssociative(
             \sprintf('SELECT line_item_id, user_id, payload, scored_at FROM %s WHERE scored_at > ?', $this->tables->scores),
             [$this->moment($latest)],
-            [ParameterType::INTEGER],
         );
         $clamped = 0;
 
         foreach ($rows as $row) {
             $score = self::read(Row::string($row, 'payload'));
-            $payload = json_encode(new Score($score->userId, $score->activityProgress, $score->gradingProgress, $now, $score->scoreGiven, $score->scoreMaximum, $score->comment)->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
+            $payload = $this->encode(new Score($score->userId, $score->activityProgress, $score->gradingProgress, $now, $score->scoreGiven, $score->scoreMaximum, $score->comment));
             $updated = $this->connection->executeStatement(
                 \sprintf('UPDATE %s SET payload = ?, scored_at = ? WHERE line_item_id = ? AND user_id = ? AND scored_at = ?', $this->tables->scores),
                 [$payload, $at, Row::string($row, 'line_item_id'), Row::string($row, 'user_id'), Row::int($row, 'scored_at')],
@@ -141,6 +140,11 @@ final readonly class DbalScoreStore implements ScoreStore
     private function moment(DateTimeImmutable $moment): int
     {
         return $moment->getTimestamp() * 1_000_000 + (int) $moment->format('u');
+    }
+
+    private function encode(Score $score): string
+    {
+        return json_encode($score->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
     }
 
     private static function read(string $payload): Score
