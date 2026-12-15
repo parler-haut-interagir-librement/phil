@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba5923a4c6cd57b482f7f045d96e50f76445559a529b54e87ba1a2211f858673 -->
+<!-- phil-dev source-sha256=40d5941218ca5e5e8546dbdff81c43a2c137772d8cbc9a0aa3613db3d3dab83d -->
 # Assignment and Grade Services
 
 Les Assignment and Grade Services permettent à l'outil de tenir des colonnes — les line items — dans le carnet de notes
@@ -71,7 +71,7 @@ $issued = new TokenEndpoint($tokenUrl, $tools, $accessTokens, $nonces, $verifier
 // answer $issued->toArray() as JSON, never cached
 
 $token = new ServiceGuard($accessTokens)->authorize($authorizationHeader, [Scope::SCORE]);
-$kept = new AgsService($roster, $lineItems, $scores)->score($token, $contextId, $lineItemId, Score::fromArray($body));
+$kept = new AgsService($roster, $lineItems, $scores, $clock)->score($token, $contextId, $lineItemId, Score::fromArray($body));
 ```
 
 `TokenEndpoint::issue()` vérifie le type d'autorisation et l'assertion — émise par un client enregistré pour
@@ -85,6 +85,10 @@ le line item est celui de l'outil. Une méthode qui ne trouve aucun contexte ou 
 false, de sorte que l'application répond 404. Une note plus ancienne que la dernière de l'apprenant sur le line item
 n'est pas gardée ; les résultats ramènent la dernière note à l'échelle du maximum du line item. L'application donne les
 adresses des line items et des résultats.
+
+Une note datée de plus de cinq minutes après l'horloge de la plateforme — `maxClockSkew`, 300 secondes par défaut — est
+refusée par une `InvalidData`, que l'application répond par 400 : gardée, elle rendrait toute correction de la note de
+l'apprenant plus ancienne qu'elle jusqu'à ce moment, et un outil pourrait bloquer une note pendant des années.
 
 `ScoreStore::record()` compare et écrit en une seule étape atomique et dit s'il a gardé la note : de deux notes d'un même
 apprenant écrites en même temps, la plus récente reste, quel que soit l'ordre d'arrivée, et `score()` répond false pour

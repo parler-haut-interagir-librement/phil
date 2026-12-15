@@ -99,6 +99,8 @@ service Phil\Lti\Platform\Ags\AgsService [private] class=Phil\Lti\Platform\Ags\A
     arg 0 = @Phil\Lti\Contract\Roster (behavior 1)
     arg 1 = @Phil\Lti\Contract\LineItemStore (behavior 1)
     arg 2 = @Phil\Lti\Contract\ScoreStore (behavior 1)
+    arg 3 = @clock (behavior 1)
+    arg 4 = 300
 service Phil\Lti\Platform\Ags\InMemoryLineItemStore [private] class=Phil\Lti\Platform\Ags\InMemoryLineItemStore
     tag kernel.reset [{"method":"reset"}]
 service Phil\Lti\Platform\Ags\InMemoryScoreStore [private] class=Phil\Lti\Platform\Ags\InMemoryScoreStore

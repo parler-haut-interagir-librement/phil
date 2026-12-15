@@ -25,14 +25,15 @@ final class InMemoryLoginStates implements LoginStates, ResetInterface
     #[Override]
     public function save(LoginState $state): void
     {
-        $this->states[$state->state] = $state;
+        $this->states[$this->key($state->state, $state->browserBinding)] = $state;
     }
 
     #[Override]
-    public function take(string $state): ?LoginState
+    public function take(string $state, string $browserBinding): ?LoginState
     {
-        $found = $this->states[$state] ?? null;
-        unset($this->states[$state]);
+        $key = $this->key($state, $browserBinding);
+        $found = $this->states[$key] ?? null;
+        unset($this->states[$key]);
 
         return null !== $found && $found->expiresAt > $this->clock->now() ? $found : null;
     }
@@ -41,5 +42,10 @@ final class InMemoryLoginStates implements LoginStates, ResetInterface
     public function reset(): void
     {
         $this->states = [];
+    }
+
+    private function key(string $state, string $browserBinding): string
+    {
+        return hash_hmac('sha256', $state, $browserBinding);
     }
 }

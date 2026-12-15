@@ -6,12 +6,16 @@ deployment, the scopes — apply as its security page describes. The bundle adds
 ## Routes and firewalls
 
 - The launch route verifies every launch with the authenticator before any code of the application runs; a refused
-  launch answers 401 with the reason, never the token.
+  launch answers 401 with the reason, never the token. The launch must come from the browser that started its login:
+  the cookie of `BrowserBinding`, set by the login route, holds the binding of the state.
 - The authorization endpoint of the platform answers only a member signed in, and only a registered client and redirect
   address; the application's `LaunchMessages` decides what the member may launch.
 - The token endpoint and the services take no cookie and no session: put them in a firewall with `security: false`.
   Each call carries a bearer token of its scope; the tokens are kept by hash.
-- The services read a body of 64 KiB at most and answer 404 for a context or a line item that is not the tool's.
+- The services read a body of 64 KiB at most — a longer one is refused once 64 KiB and one byte are read, never held
+  whole — and answer 404 for a context or a line item that is not the tool's.
+- A score dated more than `platform.score_clock_skew` seconds after the platform's clock, five minutes by default, is
+  refused with 400: it would hold back every correction of the learner's score until that moment.
 
 ## The page that posts a launch
 
@@ -48,8 +52,11 @@ framework:
         cookie_secure: true
 ```
 
-The login states of the bundle are kept in the table, not in a cookie: the launch itself does not depend on them.
-Where the browser blocks third-party cookies, open the tool in a window (`DocumentTarget::Window`).
+The login states of the bundle are kept in the table; the browser keeps only the binding of each state, in a cookie
+`__Host-phil_lti_…` that is `Secure`, `HttpOnly`, `SameSite=None` and `Partitioned`: in a frame, the partition is the
+platform's site, where the login and the launch both happen. Where the browser refuses even partitioned cookies, the
+launch is refused, as it must be when nothing ties it to the browser: open the tool in a window
+(`DocumentTarget::Window`).
 
 ## Keys
 

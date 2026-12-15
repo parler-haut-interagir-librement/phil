@@ -50,6 +50,7 @@ use Phil\LtiBundle\Application\Contract\PendingScores;
 use Phil\LtiBundle\Application\DeepLinkingHandler;
 use Phil\LtiBundle\Application\ScorePublisher;
 use Phil\LtiBundle\Infrastructure\Configuration\Registrations;
+use Phil\LtiBundle\Infrastructure\Console\ClampScoresCommand;
 use Phil\LtiBundle\Infrastructure\Console\PurgeCommand;
 use Phil\LtiBundle\Infrastructure\Console\RecoverScoresCommand;
 use Phil\LtiBundle\Infrastructure\Console\ResumeDeepLinkingCommand;
@@ -97,7 +98,7 @@ use Symfony\Component\DependencyInjection\Reference;
  * @phpstan-import-type ToolConfig from Registrations
  *
  * @phpstan-type KeysConfig array{source: string, kms: string, master_key: ?string, lifetime: int, overlap: int, bits: int, private_key: ?string, passphrase: ?string, key_id: ?string, retired_public_keys: list<string>}
- * @phpstan-type LtiConfig array{store: string, connection: string, table_prefix: string, clock: string, cache: string, http_client: ?string, message_bus: ?string, allow_localhost: bool, kit_subdirectory: ?string, keys: KeysConfig, tool: array{enabled: bool, state_lifetime: int, refused_score_retention: int, platforms: list<PlatformConfig>}, platform: array{enabled: bool, issuer: ?string, token_url: ?string, token_lifetime: int, deep_linking_retention: positive-int, tools: list<ToolConfig>}}
+ * @phpstan-type LtiConfig array{store: string, connection: string, table_prefix: string, clock: string, cache: string, http_client: ?string, message_bus: ?string, allow_localhost: bool, kit_subdirectory: ?string, keys: KeysConfig, tool: array{enabled: bool, state_lifetime: int, refused_score_retention: int, platforms: list<PlatformConfig>}, platform: array{enabled: bool, issuer: ?string, token_url: ?string, token_lifetime: int, deep_linking_retention: positive-int, score_clock_skew: int<0, 86400>, tools: list<ToolConfig>}}
  */
 final class LtiServices
 {
@@ -190,6 +191,12 @@ final class LtiServices
                     $config['tool']['refused_score_retention'],
                 ])
                 ->addTag('console.command');
+
+            if ($config['platform']['enabled']) {
+                $container->register(ClampScoresCommand::class, ClampScoresCommand::class)
+                    ->setArguments([new Reference(DbalScoreStore::class), $clock, $config['platform']['score_clock_skew']])
+                    ->addTag('console.command');
+            }
         }
     }
 
@@ -309,7 +316,7 @@ final class LtiServices
                 $config['platform']['token_lifetime'],
             ]);
         $container->register(ServiceGuard::class, ServiceGuard::class)->setArguments([new Reference(AccessTokens::class)]);
-        $container->register(AgsService::class, AgsService::class)->setArguments([new Reference(Roster::class), new Reference(LineItemStore::class), new Reference(ScoreStore::class)]);
+        $container->register(AgsService::class, AgsService::class)->setArguments([new Reference(Roster::class), new Reference(LineItemStore::class), new Reference(ScoreStore::class), $clock, $config['platform']['score_clock_skew']]);
         $container->register(NrpsService::class, NrpsService::class)->setArguments([new Reference(Roster::class)]);
 
         $container->register(PlatformLaunchController::class, PlatformLaunchController::class)

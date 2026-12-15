@@ -9,7 +9,8 @@ use Phil\Url\Url;
 
 /**
  * Where the tool sends the browser after a login initiation — the authorization endpoint of the platform with the
- * authentication request in its query —, and the state it remembered.
+ * authentication request in its query —, and the state it remembered. The browser binding of the state goes to the
+ * browser alone, never in the address.
  */
 final readonly class LoginRedirect
 {

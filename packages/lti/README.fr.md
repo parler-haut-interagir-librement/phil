@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=659b8665e1ce1f2970faa4da9172f2f2b6eec36b13147e5afa1ab353c1afc87e -->
+<!-- phil-dev source-sha256=16a963b22ff20a6605b626eeff5f8e56b9e1f5f2a9ce01f7ce60f2036e991b9a -->
 # phil/lti
 
 **LTI 1.3 en PHP pur, des deux côtés : un outil que les plateformes lancent, et une plateforme qui lance des outils,
@@ -11,8 +11,8 @@ renvoyer des notes. phil/lti l'implémente des deux côtés :
 - **l'outil** répond à l'initiation de connexion de la plateforme par une requête d'authentification OpenID Connect,
   puis vérifie l'`id_token` que la plateforme renvoie par POST : signé en `RS256` par une clé du jeu de clés de la
   plateforme, lu par `phil/safe-http` et gardé dans un cache ; `iss`, `aud`, `azp`, `exp` et `iat` vérifiés par une
-  horloge PSR-20 ; le `state` et le `nonce` employés une seule fois ; le déploiement enregistré ; chaque revendication
-  de LTI typée ;
+  horloge PSR-20 ; le `state` et le `nonce` employés une seule fois, par le navigateur qui a commencé la connexion ; le
+  déploiement enregistré ; chaque revendication de LTI typée ;
 - **la plateforme** démarre un lancement, répond à la requête d'authentification de l'outil par un `id_token` signé,
   publie son jeu de clés, émet des jetons d'accès, garde les line items et les notes, et liste les membres d'un
   contexte ;
@@ -38,7 +38,7 @@ mémoire ; `phil/lti-bundle` les amène à Symfony avec des tables de Doctrine D
 
 | Partie | État |
 |---|---|
-| Outil : initiation de connexion, lancement vérifié (`RS256` par jeu de clés, `iss`/`aud`/`azp`/`exp`/`iat`, `state` et `nonce` une fois, déploiement) | Implémenté et testé |
+| Outil : initiation de connexion, lancement vérifié (`RS256` par jeu de clés, `iss`/`aud`/`azp`/`exp`/`iat`, `state` et `nonce` une fois, liaison au navigateur, déploiement) | Implémenté et testé |
 | Plateforme : lancement démarré, requête d'authentification traitée par un `id_token` signé, jeu de clés | Implémenté et testé |
 | Messages `LtiResourceLinkRequest` et `LtiDeepLinkingRequest`, rôles typés, contexte, lien de ressource, présentation, plateforme, revendications personnalisées | Implémenté, testé et fuzzé |
 | Deep Linking 2.0 : réponse signée de l'outil, vérifiée par la plateforme, cinq types d'éléments de contenu | Implémenté, testé et fuzzé |
@@ -89,14 +89,17 @@ $platforms = new InMemoryPlatformRegistrations()->add(new PlatformRegistration(
     Url::fromString('https://lms.example.org/lti/jwks'),
 ), ['deployment-id']);
 
-// 1. The platform calls the login initiation: send the browser to the platform.
+// 1. The platform calls the login initiation: bind the browser, then send it to the platform.
 $redirect = new LoginInitiator($platforms, $states, $clock)
     ->initiate(LoginRequest::fromParameters($_REQUEST), Url::fromString('https://tool.example.com/lti/launch'));
+$cookie = 'lti_'.hash('sha256', $redirect->state->state);
+setcookie($cookie, $redirect->state->browserBinding, ['secure' => true, 'httponly' => true, 'samesite' => 'None', 'expires' => $redirect->state->expiresAt->getTimestamp()]);
 header('Location: '.$redirect->url->toString());
 
-// 2. The platform posts the id_token and the state to the launch address.
+// 2. The platform posts the id_token and the state to the launch address, from the browser that holds the binding.
 $verifier = new JwtVerifier(new CachedKeySetSource(new SafeHttpKeySetSource(), $cache, $clock), $clock);
-$launch = new LaunchValidator($platforms, $states, $nonces, $verifier)->validate($_POST['id_token'], $_POST['state']);
+$binding = $_COOKIE['lti_'.hash('sha256', $_POST['state'])] ?? '';
+$launch = new LaunchValidator($platforms, $states, $nonces, $verifier)->validate($_POST['id_token'], $_POST['state'], $binding);
 
 $launch->subject();                       // the person, for this platform and client
 $launch->roles()->isInstructor();

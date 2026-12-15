@@ -137,34 +137,34 @@ final class FlowEdgesTest extends TestCase
         $message = new LaunchMessage(MessageType::ResourceLink, Lti::DEPLOYMENT, Url::fromString(self::LOCAL, true), new Person('u'), Roles::of([]), new ResourceLink('l'));
         $token = $this->tokenOf($message);
 
-        $this->lti->states->save(new LoginState('s1', 'n1', Lti::ISSUER, Lti::CLIENT, self::LOCAL, $this->lti->clock->now()->modify('+1 minute')));
-        $allowed = new LaunchValidator($this->lti->platforms, $this->lti->states, $this->lti->nonces, $this->lti->verifier, true)->validate($token, 's1');
+        $this->lti->states->save(new LoginState('s1', 'n1', Lti::ISSUER, Lti::CLIENT, self::LOCAL, $this->lti->clock->now()->modify('+1 minute'), Lti::BINDING));
+        $allowed = new LaunchValidator($this->lti->platforms, $this->lti->states, $this->lti->nonces, $this->lti->verifier, true)->validate($token, 's1', Lti::BINDING);
         self::assertSame(self::LOCAL, $allowed->message->targetLinkUri->toString());
 
-        $this->lti->states->save(new LoginState('s2', 'n1', Lti::ISSUER, Lti::CLIENT, self::LOCAL, $this->lti->clock->now()->modify('+1 minute')));
+        $this->lti->states->save(new LoginState('s2', 'n1', Lti::ISSUER, Lti::CLIENT, self::LOCAL, $this->lti->clock->now()->modify('+1 minute'), Lti::BINDING));
         $this->lti->nonces->reset();
         $this->expectException(InvalidToken::class);
-        $this->lti->validator()->validate($token, 's2');
+        $this->lti->validator()->validate($token, 's2', Lti::BINDING);
     }
 
     public function testTheNonceOfALaunchIsKeptPerPlatform(): void
     {
         $nonces = new RecordingNonces($this->lti->nonces);
-        $this->lti->states->save(new LoginState('s1', 'n1', Lti::ISSUER, Lti::CLIENT, Lti::LAUNCH, $this->lti->clock->now()->modify('+1 minute')));
+        $this->lti->states->save(new LoginState('s1', 'n1', Lti::ISSUER, Lti::CLIENT, Lti::LAUNCH, $this->lti->clock->now()->modify('+1 minute'), Lti::BINDING));
 
-        new LaunchValidator($this->lti->platforms, $this->lti->states, $nonces, $this->lti->verifier)->validate($this->tokenOf(Lti::message()), 's1');
+        new LaunchValidator($this->lti->platforms, $this->lti->states, $nonces, $this->lti->verifier)->validate($this->tokenOf(Lti::message()), 's1', Lti::BINDING);
 
         self::assertSame([[LaunchValidator::NONCE_SCOPE, $this->lti->platform->key()."\nn1"]], $nonces->used);
     }
 
     public function testATokenForAnotherClientIsRefusedBeforeItsSignature(): void
     {
-        $this->lti->states->save(new LoginState('s1', 'n1', Lti::ISSUER, Lti::CLIENT, Lti::LAUNCH, $this->lti->clock->now()->modify('+1 minute')));
+        $this->lti->states->save(new LoginState('s1', 'n1', Lti::ISSUER, Lti::CLIENT, Lti::LAUNCH, $this->lti->clock->now()->modify('+1 minute'), Lti::BINDING));
         $now = $this->lti->clock->now()->getTimestamp();
         $token = JwtSigner::sign(['iss' => Lti::ISSUER, 'aud' => 'another-client', 'iat' => $now, 'exp' => $now + 60, 'nonce' => 'n1'] + Lti::message()->toClaims(), Keys::platform());
 
         $this->expectExceptionMessageIsOrContains('The token is not addressed to the client of the tool.');
-        $this->lti->validator()->validate($token, 's1');
+        $this->lti->validator()->validate($token, 's1', Lti::BINDING);
     }
 
     public function testAnExpiredTokenIsRefusedByTheVerifier(): void

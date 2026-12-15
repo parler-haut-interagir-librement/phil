@@ -136,6 +136,14 @@ A score older than the learner's latest answers 409. The comparison and the writ
 two scores of one learner sent at once, the more recent stays, whatever order they arrive in, and the other answers 409.
 A score of the same moment as the one kept replaces it.
 
+A score dated more than `platform.score_clock_skew` seconds after the platform's clock — 300 by default — answers 400:
+kept, it would make every correction older than it until that moment. A score of that kind kept by an earlier version
+is dated now by `phil:lti:clamp-scores`, once, after the upgrade:
+
+```bash
+bin/console phil:lti:clamp-scores
+```
+
 A score needs a token of the `score` scope and nothing more, as the tool's `AgsClient::publishScore()` asks for: the
 line item that `ScoreReceived` carries is read from the store once the score is kept, without the line item scopes.
 

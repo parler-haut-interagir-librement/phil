@@ -6,6 +6,34 @@ All notable changes to `phil/lti-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Security
+
+- A launch is bound to the browser that started its login (audit P-11): the login route gives the browser the binding
+  of the state in a cookie `__Host-phil_lti_…` of its own — `Secure`, `HttpOnly`, `SameSite=None`, `Partitioned`,
+  until the state expires —, and `LtiLaunchAuthenticator` hands it to `LaunchValidator`. A launch posted from a browser
+  that did not start the login is refused with 401; the launch route removes the cookie of the state it took. In a
+  frame, a browser that refuses even partitioned cookies has its launches refused: open the tool in a window there.
+  `DbalLoginStates` keeps a state by the HMAC-SHA-256 of the state under its binding, in the same column: the states
+  saved before the upgrade are no longer found, and expire within `tool.state_lifetime`.
+- The services of the platform refuse with 400 a score dated more than `platform.score_clock_skew` seconds after the
+  platform's clock, 300 by default (audit P-53). `phil:lti:clamp-scores` dates now the scores of that kind kept before
+  the upgrade, so that the tools can correct them again: run it once.
+- The services of the platform read the body of a call one byte past its 64 KiB at most, and refuse a longer one
+  without holding it whole (audit P-61); the body was read whole before its length was checked.
+
+### Added
+
+- `platform.score_clock_skew`, 0 to 86,400 seconds, and the command `phil:lti:clamp-scores`.
+
+### Changed
+
+- Requires the browser binding and the clock of the Assignment and Grade Services of `phil/lti` 0.3.0-alpha, released
+  beside this version.
+
 ## 0.2.4-alpha - 2026-12-11
 
 ### Security

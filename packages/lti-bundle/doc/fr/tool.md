@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9854695f4ed8b80482b3af01be05c00868a173e41db0edc7261539fd0f810192 -->
+<!-- phil-dev source-sha256=7ade7b6ec7af43c54b09b2a2ea681d1b16ddc8cbba631640782a3dd376c7a8d7 -->
 # L'outil
 
 ## Un lancement, étape par étape
@@ -6,11 +6,13 @@
 1. La plateforme appelle `phil_lti_login` (`/lti/login`) par GET ou POST. `ToolController::login()` vérifie l'initiation
    avec `LoginInitiator` — une plateforme et un déploiement enregistrés, une cible sur l'origine de l'application — et
    redirige le navigateur vers la plateforme avec la requête d'authentification. L'état et le nonce attendent dans la
-   table.
+   table ; le navigateur garde la liaison de l'état dans un témoin à lui, `__Host-phil_lti_…`.
 2. La plateforme envoie `id_token` et `state` par POST à `phil_lti_launch` (`/lti/launch`). `LtiLaunchAuthenticator`
-   vérifie le lancement avec `LaunchValidator`, trouve son utilisateur et le connecte avec un `LtiToken`.
+   vérifie le lancement avec `LaunchValidator` et la liaison de ce témoin, trouve son utilisateur et le connecte avec un
+   `LtiToken`. Un lancement envoyé depuis un navigateur qui n'a pas commencé la connexion — un formulaire où l'on a
+   recopié le lancement de quelqu'un d'autre — ne trouve aucun état et ne connecte personne.
 3. `ToolController::launch()` répartit `LaunchReceived`. Un écouteur répond au lancement ; sans réponse, le navigateur
-   est redirigé (303) vers la cible du lancement.
+   est redirigé (303) vers la cible du lancement. Le témoin de l'état est retiré dans les deux cas.
 
 Un lancement qui échoue à une vérification répond 401 avec la raison, en texte brut, jamais avec le jeton.
 

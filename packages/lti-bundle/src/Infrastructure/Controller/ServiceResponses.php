@@ -46,15 +46,16 @@ final class ServiceResponses
     }
 
     /**
-     * The JSON object of the body, 64 KiB at most; null when it is none.
+     * The JSON object of the body, 64 KiB at most; null when it is none. The stream is read one byte past the bound at
+     * most: a longer body is refused without being held whole.
      *
      * @return array<array-key, mixed>|null
      */
     public static function body(Request $request): ?array
     {
-        $content = $request->getContent();
+        $content = stream_get_contents($request->getContent(true), self::MAX_BODY + 1);
 
-        if (\strlen($content) > self::MAX_BODY) {
+        if (!\is_string($content) || \strlen($content) > self::MAX_BODY) {
             return null;
         }
 

@@ -26,6 +26,7 @@ use Phil\Lti\Service\Scope;
 use Phil\LtiBundle\Application\Contract\PendingScores;
 use Phil\LtiBundle\Application\PendingScore;
 use Phil\LtiBundle\Application\StoredDeepLinkingReturn;
+use Phil\LtiBundle\Infrastructure\Console\ClampScoresCommand;
 use Phil\LtiBundle\Infrastructure\Console\PurgeCommand;
 use Phil\LtiBundle\Infrastructure\Dbal\DbalAccessTokens;
 use Phil\LtiBundle\Infrastructure\Dbal\DbalDeepLinkingReturns;
@@ -78,6 +79,7 @@ use UnexpectedValueException;
 #[CoversClass(DbalLoginStates::class)]
 #[CoversClass(DbalAccessTokens::class)]
 #[CoversClass(PurgeCommand::class)]
+#[CoversClass(ClampScoresCommand::class)]
 #[CoversClass(KeyManagementSealer::class)]
 #[CoversClass(Row::class)]
 final class StoreEdgesTest extends TestCase
@@ -93,6 +95,22 @@ final class StoreEdgesTest extends TestCase
         $this->clock = new MockClock('2026-11-14 12:00:00 UTC');
         $this->tables = new LtiTables();
         $this->connection = Stores::sqlite($this->tables);
+    }
+
+    public function testTheRepairDatesNowTheScoresPastTheSkewOfTheClock(): void
+    {
+        $scores = new DbalScoreStore($this->connection, $this->tables);
+        $score = static fn (string $moment): Score => new Score('u', ActivityProgress::Completed, GradingProgress::FullyGraded, new DateTimeImmutable($moment), 1.0, 1.0);
+        $scores->record('ahead', $score('2026-11-14T12:01:00.000001+00:00'));
+        $scores->record('within', $score('2026-11-14T12:01:00+00:00'));
+
+        $output = new BufferedOutput();
+
+        self::assertSame(0, new ClampScoresCommand($scores, $this->clock, 60)(new SymfonyStyle(new ArrayInput([]), $output)));
+
+        self::assertStringContainsString('Dated now 1 scores dated after 2026-11-14T12:01:00+00:00.', (string) preg_replace('/\s+/', ' ', $output->fetch()));
+        self::assertEquals($this->clock->now(), $scores->latest('ahead', 'u')?->timestamp);
+        self::assertEquals(new DateTimeImmutable('2026-11-14T12:01:00+00:00'), $scores->latest('within', 'u')?->timestamp);
     }
 
     public function testARetiredKeyStaysPublishedForAWeekByDefault(): void
@@ -397,7 +415,7 @@ final class StoreEdgesTest extends TestCase
         $states = new DbalLoginStates($this->connection, $this->tables, $this->clock);
         $tokens = new DbalAccessTokens($this->connection, $this->tables, $this->clock);
         $nonces->use('s', 'v', new DateTimeImmutable('2026-11-14 12:00:01 UTC'));
-        $states->save(new LoginState('state', 'nonce', 'https://lms.example.org', 'client', 'https://tool.example.com/launch', new DateTimeImmutable('2026-11-14 12:00:01 UTC')));
+        $states->save(new LoginState('state', 'nonce', 'https://lms.example.org', 'client', 'https://tool.example.com/launch', new DateTimeImmutable('2026-11-14 12:00:01 UTC'), 'binding'));
         $tokens->save(new AccessToken('hash', 'client', [Scope::SCORE], new DateTimeImmutable('2026-11-14 12:00:01 UTC')));
         $pending = new DbalPendingScores($this->connection, $this->tables);
         $returns = new DbalDeepLinkingReturns($this->connection, $this->tables);

@@ -110,4 +110,5 @@ template of the application that loads its own importmap; a form already sent is
 Run `phil:lti:purge` daily, to remove the expired nonces, login states, access tokens and deep linking responses and the
 scores refused beyond their retention, and `phil:lti:rotate-keys --if-due` daily, to rotate the signing key once it
 reaches its lifetime. A tool also runs `phil:lti:recover-scores` every few minutes, to send again the scores whose
-message was never dispatched.
+message was never dispatched. A platform that kept scores before 0.3 runs `phil:lti:clamp-scores` once, to date now
+those dated too far after its clock.

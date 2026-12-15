@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd0137de7ce7b14f4d6f55fc89bac9b7fdf88cbb2edf5ffa9180c51c1f06a8db -->
+<!-- phil-dev source-sha256=a67fb631a1aeac6f76a74eb9f20d6bb0b70a963140722be6f2b09f061a4a00d6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,35 @@
 Tous les changements notables de `phil/lti-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Sécurité
+
+- Un lancement est lié au navigateur qui a commencé sa connexion (audit P-11) : la route de connexion donne au
+  navigateur la liaison de l'état dans un témoin `__Host-phil_lti_…` à lui — `Secure`, `HttpOnly`, `SameSite=None`,
+  `Partitioned`, jusqu'à l'expiration de l'état —, et `LtiLaunchAuthenticator` la remet à `LaunchValidator`. Un
+  lancement envoyé depuis un navigateur qui n'a pas commencé la connexion est refusé par 401 ; la route du lancement
+  retire le témoin de l'état qu'elle a pris. Dans un cadre, un navigateur qui refuse même les témoins partitionnés voit
+  ses lancements refusés : ouvrez-y l'outil dans une fenêtre. `DbalLoginStates` garde un état par le HMAC-SHA-256 de
+  l'état sous sa liaison, dans la même colonne : les états enregistrés avant la mise à niveau ne sont plus trouvés, et
+  expirent dans le délai de `tool.state_lifetime`.
+- Les services de la plateforme refusent par 400 une note datée de plus de `platform.score_clock_skew` secondes après
+  l'horloge de la plateforme, 300 par défaut (audit P-53). `phil:lti:clamp-scores` date de maintenant les notes de ce
+  genre gardées avant la mise à niveau, pour que les outils puissent de nouveau les corriger : exécutez-la une fois.
+- Les services de la plateforme lisent le corps d'un appel un octet au-delà de ses 64 Kio au plus, et refusent un corps
+  plus long sans le garder en entier (audit P-61) ; le corps était lu en entier avant que sa longueur soit vérifiée.
+
+### Ajouté
+
+- `platform.score_clock_skew`, de 0 à 86 400 secondes, et la commande `phil:lti:clamp-scores`.
+
+### Modifié
+
+- Exige la liaison au navigateur et l'horloge des Assignment and Grade Services de `phil/lti` 0.3.0-alpha, publiée à
+  côté de cette version.
 
 ## 0.2.4-alpha - 2026-12-11
 

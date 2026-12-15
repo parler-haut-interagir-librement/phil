@@ -8,6 +8,7 @@ use Phil\Lti\Exception\LtiException;
 use Phil\Lti\Tool\LoginInitiator;
 use Phil\Lti\Tool\LoginRequest;
 use Phil\LtiBundle\Application\Event\LaunchReceived;
+use Phil\LtiBundle\Infrastructure\Security\BrowserBinding;
 use Phil\LtiBundle\Infrastructure\Security\LtiLaunchAuthenticator;
 use Phil\LtiBundle\Infrastructure\Security\LtiToken;
 use Phil\Url\Url;
@@ -20,8 +21,9 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 
 /**
  * The two routes of the tool: the login initiation, which sends the browser to the platform with an authentication
- * request, and the launch, which the authenticator verified before: the application answers it through
- * `LaunchReceived`, or the browser goes to the target of the launch.
+ * request and gives it the cookie of `BrowserBinding`, and the launch, which the authenticator verified before: the
+ * application answers it through `LaunchReceived`, or the browser goes to the target of the launch; the cookie of the
+ * state taken is removed either way.
  */
 final readonly class ToolController
 {
@@ -47,7 +49,10 @@ final readonly class ToolController
             return $this->refused($ltiException->getMessage());
         }
 
-        return new RedirectResponse($redirect->url->toString(), Response::HTTP_FOUND, ['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
+        $response = new RedirectResponse($redirect->url->toString(), Response::HTTP_FOUND, ['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
+        $response->headers->setCookie(BrowserBinding::cookie($redirect->state));
+
+        return $response;
     }
 
     public function launch(Request $request): Response
@@ -60,8 +65,14 @@ final readonly class ToolController
 
         $event = new LaunchReceived($token->launch, $request);
         $this->events->dispatch($event);
+        $response = $event->response() ?? new RedirectResponse($token->launch->message->targetLinkUri->toString(), Response::HTTP_SEE_OTHER);
+        $state = $request->request->get('state');
 
-        return $event->response() ?? new RedirectResponse($token->launch->message->targetLinkUri->toString(), Response::HTTP_SEE_OTHER);
+        if (\is_string($state)) {
+            BrowserBinding::clear($response, $state);
+        }
+
+        return $response;
     }
 
     private function refused(string $reason): Response

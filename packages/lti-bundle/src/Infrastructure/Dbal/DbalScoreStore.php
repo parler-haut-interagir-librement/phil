@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\LtiBundle\Infrastructure\Dbal;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
@@ -39,8 +40,8 @@ final readonly class DbalScoreStore implements ScoreStore
     #[Override]
     public function record(string $lineItemId, Score $score): bool
     {
-        $at = $score->timestamp->getTimestamp() * 1_000_000 + (int) $score->timestamp->format('u');
-        $payload = json_encode($score->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
+        $at = $this->moment($score->timestamp);
+        $payload = $this->encode($score);
 
         if ($this->replace($lineItemId, $score->userId, $payload, $at)) {
             return true;
@@ -86,6 +87,39 @@ final readonly class DbalScoreStore implements ScoreStore
     }
 
     /**
+     * Brings back to `$now` the scores dated after `$latest`, kept before the platform refused a date too far ahead of
+     * its clock: such a score makes every correction of the learner's score older than it until that moment. A row is
+     * rewritten only while it still holds the moment read, so that a score written meanwhile stays.
+     *
+     * @return int the scores brought back
+     */
+    public function clampFuture(DateTimeImmutable $latest, DateTimeImmutable $now): int
+    {
+        $at = $this->moment($now);
+        $rows = $this->connection->fetchAllAssociative(
+            \sprintf('SELECT line_item_id, user_id, payload, scored_at FROM %s WHERE scored_at > ?', $this->tables->scores),
+            [$this->moment($latest)],
+        );
+        $clamped = 0;
+
+        foreach ($rows as $row) {
+            $score = self::read(Row::string($row, 'payload'));
+            $payload = $this->encode(new Score($score->userId, $score->activityProgress, $score->gradingProgress, $now, $score->scoreGiven, $score->scoreMaximum, $score->comment));
+            $updated = $this->connection->executeStatement(
+                \sprintf('UPDATE %s SET payload = ?, scored_at = ? WHERE line_item_id = ? AND user_id = ? AND scored_at = ?', $this->tables->scores),
+                [$payload, $at, Row::string($row, 'line_item_id'), Row::string($row, 'user_id'), Row::int($row, 'scored_at')],
+                [ParameterType::STRING, ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER],
+            );
+
+            if (0 < $updated) {
+                ++$clamped;
+            }
+        }
+
+        return $clamped;
+    }
+
+    /**
      * Replaces the score kept unless it is more recent, in one statement: the row is changed only when its moment is
      * not after the one given, so that no write ever replaces a score by an older one.
      *
@@ -98,6 +132,19 @@ final readonly class DbalScoreStore implements ScoreStore
             [$payload, $at, $lineItemId, $userId, $at],
             [ParameterType::STRING, ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER],
         );
+    }
+
+    /**
+     * The moment of a score in microseconds since the epoch, the order the table keeps.
+     */
+    private function moment(DateTimeImmutable $moment): int
+    {
+        return $moment->getTimestamp() * 1_000_000 + (int) $moment->format('u');
+    }
+
+    private function encode(Score $score): string
+    {
+        return json_encode($score->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
     }
 
     private static function read(string $payload): Score
