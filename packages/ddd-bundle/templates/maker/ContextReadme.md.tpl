@@ -4,11 +4,22 @@ The bounded context {{context}}: what it models, in a few sentences, and the wor
 
 | Layer | Namespace | Holds |
 |---|---|---|
-| `Domain` | `{{namespace}}\Domain` | Value objects, identifiers, entities of the model, domain events and ports: plain PHP, never services |
+| `Domain` | `{{namespace}}\Domain` | Value objects, identifiers, domain events and ports: plain PHP, never services |
+| `Domain\Model` | `{{namespace}}\Domain\Model` | The entities of the model, `final` but not `readonly`, mapped by Doctrine attributes |
 | `Application` | `{{namespace}}\Application` | Commands, queries and their handlers, on the buses of `phil/ddd-bundle` |
-| `Infrastructure` | `{{namespace}}\Infrastructure` | Controllers, adapters of the ports, Doctrine entities and types, and `translations/` |
+| `Infrastructure` | `{{namespace}}\Infrastructure` | Controllers, adapters of the ports, repositories, DBAL types in `Doctrine/Type`, and `translations/` |
 
 The context uses its own layers and those of `Shared`, never another context.
+
+## Doctrine mapping
+
+The entities of `Domain/Model` carry their mapping as `Doctrine\ORM\Mapping` attributes, the only Doctrine the domain
+admits: no Doctrine interface, no `EntityManager`, no `Collection`. An attribute is metadata the ORM reads by
+reflection, so the domain runs no Doctrine code and its tests run without it. A DBAL type of the context lives in
+`Infrastructure/Doctrine/Type` and a column names it by its string, never by its class. The identifiers name no type:
+`phil/ddd-bundle` maps them.
+
+`config/packages/doctrine.yaml` maps `src/{{context}}/Domain/Model`, with `type: attribute`.
 
 ## Translations
 

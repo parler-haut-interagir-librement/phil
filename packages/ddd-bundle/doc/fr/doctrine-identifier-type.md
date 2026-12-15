@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4c01572bccf55f8dc4b5b77adfa017a938474a701ea43ecc54a0a9c5e8387306 -->
+<!-- phil-dev source-sha256=198553d978076ffc003c88a326e103a7e58e4a89e91ef06f141d0ddbb33e56af -->
 # Le type d'identifiant Doctrine
 
 `Phil\DddBundle\Infrastructure\Doctrine\IdentifierType` est le type DBAL d'un identifiant : une classe d'identifiant
@@ -93,9 +93,12 @@ Type::getTypeRegistry()->register(OrderId::class, new IdentifierType(OrderId::cl
 private OrderId $id;
 ```
 
-Associez les entités et les objets intégrés par les attributs de Doctrine, dans la couche Infrastructure de leur
-contexte, jamais par des fichiers de correspondance XML ou YAML : les classes du domaine restent libres de Doctrine, et
-la correspondance se trouve à côté de l'entité qu'elle décrit.
+Associez les entités et les objets intégrés par les attributs de Doctrine, sur les modèles du domaine
+(`<Context>\Domain\Model`), jamais par des fichiers de correspondance XML ou YAML : `Doctrine\ORM\Mapping` est le seul
+Doctrine qu'admet le domaine, et la correspondance se trouve à côté du modèle qu'elle décrit. Un type DBAL de
+l'application vit dans `Infrastructure/Doctrine/Type` et une colonne le nomme par sa chaîne ; une classe d'identifiant
+est une classe du domaine, la nommer comme type n'ajoute donc aucune dépendance. Voir
+[Commandes Maker](maker.md#correspondance-doctrine).
 
 ## La colonne, plateforme par plateforme
 

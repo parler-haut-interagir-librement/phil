@@ -46,7 +46,7 @@ return [
             // propriété : une colonne d'identifiant sans type lui semble une chaîne.
             [
                 'identifier' => 'doctrine.columnType',
-                'path' => 'tests/Functional/Doctrine/App/Entity/Ticket.php',
+                'path' => 'tests/Functional/Doctrine/App/Domain/Model/Ticket.php',
                 'count' => 4,
             ],
             // à corriger : API dépréciée de Doctrine à remplacer.

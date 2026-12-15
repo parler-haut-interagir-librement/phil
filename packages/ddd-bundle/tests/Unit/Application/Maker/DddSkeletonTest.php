@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SkeletonFile::class)]
 final class DddSkeletonTest extends TestCase
 {
-    public function testAContextIsItsThreeLayersItsTranslationsAndItsReadme(): void
+    public function testAContextIsItsThreeLayersItsModelItsTranslationsAndItsReadme(): void
     {
         $files = new DddSkeleton()->context('Catalog');
 
@@ -23,6 +23,7 @@ final class DddSkeletonTest extends TestCase
             [
                 'src/Catalog/README.md',
                 'src/Catalog/Domain/.gitignore',
+                'src/Catalog/Domain/Model/.gitignore',
                 'src/Catalog/Application/.gitignore',
                 'src/Catalog/Infrastructure/.gitignore',
                 'src/Catalog/Infrastructure/translations/.gitignore',
@@ -37,6 +38,17 @@ final class DddSkeletonTest extends TestCase
         self::assertSame('', $files[2]->contents);
         self::assertSame('', $files[3]->contents);
         self::assertSame('', $files[4]->contents);
+        self::assertSame('', $files[5]->contents);
+    }
+
+    public function testTheReadmeMapsTheModelsOfTheDomainByDoctrineAttributes(): void
+    {
+        $readme = new DddSkeleton()->context('Catalog')[0]->contents;
+
+        self::assertStringContainsString('| `Domain\Model` | `App\Catalog\Domain\Model` | The entities of the model, `final` but not `readonly`, mapped by Doctrine attributes |', $readme);
+        self::assertStringContainsString('as `Doctrine\ORM\Mapping` attributes, the only Doctrine the domain', $readme);
+        self::assertStringContainsString('`config/packages/doctrine.yaml` maps `src/Catalog/Domain/Model`, with `type: attribute`.', $readme);
+        self::assertStringNotContainsString('Persistence', $readme);
     }
 
     public function testTheReadmeNamesTheTranslationDomainOfTheContext(): void

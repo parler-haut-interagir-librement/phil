@@ -89,8 +89,11 @@ Type::getTypeRegistry()->register(OrderId::class, new IdentifierType(OrderId::cl
 private OrderId $id;
 ```
 
-Map entities and embeddables with Doctrine attributes, in the Infrastructure layer of their context, never with XML or
-YAML mapping files: the domain classes stay free of Doctrine, and the mapping sits next to the entity that it describes.
+Map entities and embeddables with Doctrine attributes, on the models of the domain (`<Context>\Domain\Model`), never
+with XML or YAML mapping files: `Doctrine\ORM\Mapping` is the only Doctrine the domain admits, and the mapping sits
+next to the model that it describes. A DBAL type of the application lives in `Infrastructure/Doctrine/Type` and a
+column names it by its string; an identifier class is a domain class, so naming it as the type adds no dependency.
+See [Maker commands](maker.md#doctrine-mapping).
 
 ## The column, platform by platform
 

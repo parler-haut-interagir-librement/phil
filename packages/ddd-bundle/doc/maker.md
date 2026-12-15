@@ -9,7 +9,7 @@ composer require --dev symfony/maker-bundle
 
 | Command | Arguments | Writes |
 |---|---|---|
-| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, and `Domain/`, `Application/`, `Infrastructure/` and `Infrastructure/translations/`, each kept by an empty `.gitignore` |
+| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, and `Domain/`, `Domain/Model/`, `Application/`, `Infrastructure/` and `Infrastructure/translations/`, each kept by an empty `.gitignore` |
 | `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, an `Identifier` |
 | `make:ddd:command` | `<Context> <Name>` | `Application/<Name>Command.php`, a `Command`; `Application/<Name>Handler.php`, its `CommandHandler` |
 | `make:ddd:query` | `<Context> <Name>` | `Application/<Name>Query.php`, a `Query`; `Application/<Name>Handler.php`, its `QueryHandler` |
@@ -26,17 +26,23 @@ src/
     ├── README.md
     ├── Domain/
     │   ├── ProductId.php
-    │   └── Event/
-    │       └── ProductAdded.php
+    │   ├── Event/
+    │   │   └── ProductAdded.php
+    │   └── Model/
+    │       └── Product.php
     ├── Application/
     │   ├── AddProductCommand.php
     │   ├── AddProductHandler.php
     │   ├── FindProductQuery.php
     │   └── FindProductHandler.php
     └── Infrastructure/
+        ├── Doctrine/
+        │   └── Type/
         └── translations/
             └── catalog.en.yaml
 ```
+
+`Domain/Model/Product.php` is yours to write: no command writes an entity.
 
 The namespace of `src/` is the root namespace of MakerBundle (`maker.root_namespace`, `App` by default), and each folder
 below it is a namespace segment: `App\Catalog\Domain\ProductId`. An application whose `src/` maps to another namespace
@@ -68,6 +74,104 @@ services:
 
 The handlers are then services, and the bundle tags each one on its bus: see
 [Command and query buses](command-and-query-buses.md).
+
+## Doctrine mapping
+
+The entities of a context live in `Domain/Model`, and carry their own mapping as attributes of `Doctrine\ORM\Mapping`.
+That namespace is the only Doctrine the domain admits: no Doctrine interface implemented, no `EntityManager`, no
+`Collection`. An attribute is metadata the ORM reads by reflection; PHP builds it only when something reads it, so the
+domain runs no Doctrine code and its tests run without Doctrine. The cost is written rather than hidden: the name of
+Doctrine appears in the files of the domain, and the mapping is read next to the model instead of living in a second
+file that drifts.
+
+```php
+namespace App\Catalog\Domain\Model;
+
+use App\Catalog\Domain\ProductId;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity]
+#[ORM\Table(name: 'catalog_product')]
+final class Product
+{
+    public function __construct(
+        #[ORM\Id]
+        #[ORM\Column]
+        private ProductId $id,
+        #[ORM\Column(type: 'catalog_price')]
+        private Price $price,
+    ) {
+    }
+}
+```
+
+- **`final`, never `readonly`.** An entity changes its state in place, under the unit of work.
+- **The identifiers name no type**: the bundle maps a property typed with an identifier class to its own type (see
+  [Doctrine identifier type](doctrine-identifier-type.md)).
+- **The other DBAL types of the context** live in `Infrastructure/Doctrine/Type`, and a column names them by their
+  string, never by their class, which would make the domain depend on its infrastructure. The same goes for the
+  types of DBAL: `type: 'string'`, not `Types::STRING`.
+- **No XML or YAML mapping files.**
+
+`config/packages/doctrine.yaml` maps the `Domain/Model` folder of each context that has entities:
+
+```yaml
+# config/packages/doctrine.yaml
+doctrine:
+    orm:
+        mappings:
+            Catalog:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Catalog/Domain/Model'
+                prefix: 'App\Catalog\Domain\Model'
+```
+
+### The rules that hold it
+
+Two tools check the rule, since each sees only half of it. Deptrac checks the direction — what may reference what —:
+of Doctrine, the domain may reference `Doctrine\ORM\Mapping` and nothing else. An application that lists its contexts in
+its layers adds each new one, as the maker says; the collector below covers the domain of every context:
+
+```yaml
+# deptrac.yaml
+deptrac:
+    layers:
+        - name: Domain
+          collectors:
+              - { type: classLike, value: '^App\\[^\\]+\\Domain\\.*' }
+        - name: DoctrineMapping
+          collectors:
+              - { type: classLike, value: '^Doctrine\\ORM\\Mapping\\.*' }
+    ruleset:
+        Domain: [DoctrineMapping]
+```
+
+Deptrac sees no shape. PHPArkitect (`phparkitect/phparkitect`) checks that the classes of `Domain\Model` are `final`,
+and that the domain depends on no other Doctrine namespace:
+
+```php
+// arkitect.php
+use Arkitect\ClassSet;
+use Arkitect\CLI\Config;
+use Arkitect\Expression\ForClasses\IsFinal;
+use Arkitect\Expression\ForClasses\NotDependsOnTheseNamespaces;
+use Arkitect\Expression\ForClasses\ResideInOneOfTheseNamespaces;
+use Arkitect\Rules\Rule;
+
+return static function (Config $config): void {
+    $config->add(ClassSet::fromDir(__DIR__.'/src'),
+        Rule::allClasses()
+            ->that(new ResideInOneOfTheseNamespaces('App\*\Domain\Model'))
+            ->should(new IsFinal())
+            ->because('an entity of the model is final, and changes its state in place under the unit of work'),
+        Rule::allClasses()
+            ->that(new ResideInOneOfTheseNamespaces('App\*\Domain'))
+            ->should(new NotDependsOnTheseNamespaces(['Doctrine'], ['Doctrine\ORM\Mapping']))
+            ->because('the domain admits the Doctrine mapping attributes, and nothing else of Doctrine'),
+    );
+};
+```
 
 ## Translations
 
@@ -116,15 +220,16 @@ $ bin/console make:ddd:context Catalog
 
  created: src/Catalog/README.md
  created: src/Catalog/Domain/.gitignore
+ created: src/Catalog/Domain/Model/.gitignore
  created: src/Catalog/Application/.gitignore
  created: src/Catalog/Infrastructure/.gitignore
  created: src/Catalog/Infrastructure/translations/.gitignore
 
   Success!
 
- Next: describe the context in src/Catalog/README.md, then, when it has Doctrine entities, add its
- mapping on src/Catalog/Infrastructure/Persistence/Doctrine/Entity in config/packages/doctrine.yaml,
- and add "Catalog" to the contexts of the Deptrac rules.
+ Next: describe the context in src/Catalog/README.md. Its entities go in src/Catalog/Domain/Model, mapped
+ by Doctrine attributes: map that folder in config/packages/doctrine.yaml when it has one, and add
+ "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping only.
  Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.
 
 $ bin/console make:ddd:identifier Catalog Product

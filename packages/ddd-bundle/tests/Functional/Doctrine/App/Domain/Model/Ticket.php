@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Phil\DddBundle\Tests\Functional\Doctrine\App\Entity;
+namespace Phil\DddBundle\Tests\Functional\Doctrine\App\Domain\Model;
 
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\DddBundle\Tests\Functional\Doctrine\App\Domain\TicketId;
 use Phil\DddBundle\Tests\Functional\Doctrine\App\Domain\VenueId;
 
 /**
- * Two identifier columns that name no type, and a third that keeps the one it names.
+ * A model of the domain, mapped as an application maps its own: two identifier columns that name no type, and a third
+ * that keeps the one it names, by its string, since `Doctrine\ORM\Mapping` is the only Doctrine the domain admits.
  */
 #[ORM\Entity]
-class Ticket
+final class Ticket
 {
     public function __construct(
         #[ORM\Id]
@@ -21,7 +21,7 @@ class Ticket
         public TicketId $id,
         #[ORM\Column(nullable: true)]
         public ?VenueId $venue = null,
-        #[ORM\Column(type: Types::STRING, length: 36, nullable: true)]
+        #[ORM\Column(type: 'string', length: 36, nullable: true)]
         public ?string $note = null,
     ) {
     }
