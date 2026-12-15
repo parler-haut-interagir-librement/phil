@@ -366,6 +366,7 @@ rules a change follows.
 |---|---|
 | [`phil/accessibility-check`](https://github.com/parler-haut-interagir-librement/accessibility-check) | Check HTML or a UJO document for accessibility before it is published: contrast, headings, languages, images. |
 | [`phil/accessibility-statement`](https://github.com/parler-haut-interagir-librement/accessibility-statement) | An accessibility statement written from the report of a check, in English and in French. |
+| [`phil/accessibility-info`](https://github.com/parler-haut-interagir-librement/accessibility-info) | Publish what a venue or event offers for accessibility: measured entrances, toilets, supports, emergency exits, contacts and disruptions, per CAN-ASC-5.2.1. |
 | [`phil/creation-disclosure`](https://github.com/parler-haut-interagir-librement/creation-disclosure) | Say how a work was made, generative AI included, in the Digital Source Type vocabulary of the IPTC. |
 | [`phil/indexing-consent`](https://github.com/parler-haut-interagir-librement/indexing-consent) | Whether a member's page may be indexed: listed, unlisted or private, read by the sitemap and the structured data. |
 | [`phil/ip-anonymizer`](https://github.com/parler-haut-interagir-librement/ip-anonymizer) | IP addresses truncated, hashed under a key, or forgotten with their salt, before anything keeps them. |
@@ -405,6 +406,7 @@ rules a change follows.
 | [`phil/secrets-rotation`](https://github.com/parler-haut-interagir-librement/secrets-rotation) | Rotates an application's secrets in four replayable steps over ordered key rings: the current key signs, the others verify until retired or compromised. |
 | [`phil/api-keys-bundle`](https://github.com/parler-haut-interagir-librement/api-keys-bundle) | Access tokens for a public API: hashed and shown once, scoped, expiring, revocable and rotated, checked by Symfony Security. |
 | [`phil/guardian-consent`](https://github.com/parler-haut-interagir-librement/guardian-consent) | Parental consent for members under the age of consent: age brackets per jurisdiction, consent per feature by signed email link, dated proofs and withdrawal. |
+| [`phil/delegated-accounts`](https://github.com/parler-haut-interagir-librement/delegated-accounts) | Dated delegations between accounts, a parent for a minor or a colleague at the desk: exact rights checked when acting, and delegations that end during a shift. |
 | [`phil/webauthn-step-up`](https://github.com/parler-haut-interagir-librement/webauthn-step-up) | Passkey confirmation before a sensitive action for standalone sites, on Symfony 8.2's sudo mode. |
 | [`phil/webauthn`](https://github.com/parler-haut-interagir-librement/webauthn) | Passkey verification without a WebAuthn framework: ES256, RS256 and EdDSA keys, bounded CBOR, client and authenticator data, signatures and counters. |
 | [`phil/webauthn-fixtures`](https://github.com/parler-haut-interagir-librement/webauthn-fixtures) | Software authenticators and CBOR writers for testing passkey code: ES256, RS256 and EdDSA keys, registrations, sign-ins and tampered answers. |
