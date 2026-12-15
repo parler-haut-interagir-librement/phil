@@ -6,6 +6,17 @@ All notable changes to `phil/upload-scan` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- `ClamdScanner` took `stream: OK` for a clean file when a write had failed before clamd received the whole file —
+  the command, a chunk or the chunk of length zero that ends it —, and ignored the result of that last write: such an
+  answer is now an error result, `clamd answered clean before it received the whole file.`. An error or a detection
+  clamd answers early, such as when a file exceeds its `StreamMaxLength`, is kept.
+
 ## 0.1.1-alpha - 2026-11-20
 
 A scan that could not read the whole file, or the whole answer of clamd, is an error

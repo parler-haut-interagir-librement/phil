@@ -16,6 +16,7 @@ use Phil\UploadScan\Tests\Unit\Fixture\ScriptedClamd;
 use Phil\UploadScan\Tests\Unit\Fixture\SocketPairClamd;
 use Phil\UploadScan\Tests\Unit\Fixture\StallingStream;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ClamdScanner::class)]
@@ -81,7 +82,7 @@ final class ClamdScannerTest extends TestCase
 
         self::assertEquals(ScanResult::error('clamd closed the connection before the end of its answer.'), $scanner->scanStream(Files::stream('hello')));
         self::assertLessThan(0.9, (hrtime(true) - $start) / 1e9, 'A closed connection is not waited for.');
-        self::assertTrue(new ClamdScanner(new ClosingClamd("stream: OK\0"))->scanStream(Files::stream('hello'))->isClean());
+        self::assertEquals(ScanResult::error('clamd answered clean before it received the whole file.'), new ClamdScanner(new ClosingClamd("stream: OK\0"))->scanStream(Files::stream('hello')), 'A verdict given without the file is not clean.');
         self::assertFalse(new ClamdScanner(new ClosingClamd('PONG'))->ping());
     }
 
@@ -196,12 +197,33 @@ final class ClamdScannerTest extends TestCase
         self::assertSame(4, ftell($stream));
     }
 
-    public function testAConnectionClosedBeforeTheLastChunkStillReadsTheAnswer(): void
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function incompleteSends(): iterable
     {
-        $clamd = new ScriptedClamd("stream: OK\0", accepted: 16);
+        yield 'the command' => [0];
+        yield 'the command, in part' => [5];
+        yield 'a chunk' => [12];
+        yield 'the end' => [16];
+        yield 'the end, in part' => [18];
+    }
 
-        self::assertTrue(new ClamdScanner($clamd, chunkBytes: 2)->scanStream(Files::stream('he'))->isClean());
-        self::assertSame("zINSTREAM\0\0\0\0\2he", $clamd->sent);
+    #[DataProvider('incompleteSends')]
+    public function testACleanAnswerToAnIncompleteSendIsAnError(int $accepted): void
+    {
+        $clamd = new ScriptedClamd("stream: OK\0", accepted: $accepted);
+
+        self::assertEquals(ScanResult::error('clamd answered clean before it received the whole file.'), new ClamdScanner($clamd, chunkBytes: 2)->scanStream(Files::stream('he')));
+        self::assertSame(substr("zINSTREAM\0\0\0\0\2he\0\0\0\0", 0, $accepted), $clamd->sent);
+    }
+
+    #[DataProvider('incompleteSends')]
+    public function testADetectionAnsweredToAnIncompleteSendIsKept(int $accepted): void
+    {
+        $clamd = new ScriptedClamd("stream: Eicar FOUND\0", accepted: $accepted);
+
+        self::assertEquals(ScanResult::infected('Eicar'), new ClamdScanner($clamd, chunkBytes: 2)->scanStream(Files::stream('he')));
     }
 
     public function testAWriteAcceptedInPartsIsSentWhole(): void

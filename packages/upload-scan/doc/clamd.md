@@ -33,6 +33,11 @@ short is an error result, never read for what it holds, so that `stream: OK` wit
 
 `ping()` answers `false` and `version()` `null` for each of them.
 
+clamd may answer before it has received the whole file, such as when the file exceeds its `StreamMaxLength`, and
+close the connection: when a write fails, `ClamdScanner` stops sending and reads that answer. An error or a detection
+is kept; `stream: OK` is not, as clamd did not scan the whole file, and is the error result
+`clamd answered clean before it received the whole file.`.
+
 ## Addresses
 
 | Address | Where |

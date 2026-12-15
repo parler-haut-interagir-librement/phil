@@ -18,6 +18,7 @@ use Phil\UploadScanBundle\Tests\Unit\Fixture\CondemningScanner;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\RecordingDispatcher;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\RecordingLogger;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\RecordingQuarantine;
+use Phil\UploadScanBundle\Tests\Unit\Fixture\ShortBuffer;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\Temporary;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\ThrowingDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -118,6 +119,42 @@ final class UploadScannerTest extends TestCase
         self::assertEquals(new Inspection(ScanResult::error('clamd is down'), Decision::Flag), $inspection);
         self::assertSame([true, true, false], [$inspection->accepted(), $inspection->flagged(), $inspection->infected()]);
         self::assertEquals([new FileFlagged('book.docx', 'clamd is down', 'document_import')], $events->events);
+    }
+
+    public function testBytesThatCannotBeCopiedWholeAreRefusedWhateverThePolicy(): void
+    {
+        $events = new RecordingDispatcher();
+        $quarantine = new RecordingQuarantine();
+        $refused = new Inspection(ScanResult::error('The file could not be copied whole for the scan.'), Decision::Reject);
+        $before = \count(get_resources('stream'));
+
+        foreach ([ShortBuffer::keeping(3), ShortBuffer::keeping(0), ShortBuffer::closed()] as $buffer) {
+            $scanner = new UploadScanner(new FakeScanner(), new ScanPolicy(OnScanError::AcceptAndFlag), $quarantine, $events, contentsBuffer: $buffer);
+
+            self::assertEquals($refused, $scanner->inspectContents('a manuscript', 'book.odt'), $buffer);
+            self::assertEquals($refused, $scanner->inspectContents('a manuscript'.Temporary::eicar(), 'book.odt'), 'The scanner never reads the part that holds the threat.');
+        }
+
+        self::assertSame([], $events->events);
+        self::assertSame([], $quarantine->kept);
+        self::assertCount($before, get_resources('stream'), 'A buffer cut short is closed.');
+    }
+
+    public function testABufferThatDoesNotOpenRaisesNoWarning(): void
+    {
+        error_clear_last();
+        $this->expectOutputString('');
+
+        self::assertFalse(new UploadScanner(new FakeScanner(), contentsBuffer: ShortBuffer::closed())->inspectContents('x', 'x')->accepted());
+        self::assertNull(error_get_last());
+    }
+
+    public function testBytesCopiedWholeIntoTheBufferAreScanned(): void
+    {
+        $inspect = static fn (string $contents): Inspection => new UploadScanner(new FakeScanner(), contentsBuffer: ShortBuffer::keeping(\strlen(Temporary::eicar())))->inspectContents($contents, 'x');
+
+        self::assertTrue($inspect(Temporary::eicar())->infected());
+        self::assertEquals(new Inspection(ScanResult::clean(), Decision::Accept), $inspect(''));
     }
 
     public function testAFileThatCouldNotBeScannedIsRefusedByDefault(): void

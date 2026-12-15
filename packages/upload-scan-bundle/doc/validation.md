@@ -64,7 +64,7 @@ Outside a validated object, inject `Phil\UploadScanBundle\Application\UploadScan
 | Method | Scans |
 |---|---|
 | `inspectPath($path, $name, $context)` | A local file. A path that is not a readable file is an error result. |
-| `inspectContents($contents, $name, $context)` | A string, through a temporary stream. |
+| `inspectContents($contents, $name, $context)` | A string, through a copy in `php://temp`. A copy that cannot be made whole, such as on a full disk, is refused whatever the policy. |
 | `inspectStream($stream, $name, $context)` | A whole stream, rewound first when it was read before; an infected file is quarantined only from a seekable stream. |
 
 Each answers an `Inspection`:
