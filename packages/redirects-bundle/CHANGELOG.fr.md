@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2fe8fb0dccd5fc8215198f0a61553c1be90df0f83f1cde9ce7cb48dd65b23a79 -->
+<!-- phil-dev source-sha256=918c44ab4fb77f73e4a9059fe83b4ce5914dc0446bfeb4096fa50ee3c28dedba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,42 @@
 Tous les changements notables de `phil/redirects-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- L'administration dans une interface d'administration EasyAdmin : quand EasyAdminBundle 5.11 ou plus récent est
+  enregistré, `RedirectAdminController`, `NotFoundAdminController` et `TransferAdminController` sont greffés sur chaque
+  tableau de bord par `#[AdminRoute]` (`admin_redirects_list`, `admin_redirects_not_found_list`,
+  `admin_redirects_import` et les autres sous un tableau de bord dont la route est `admin`), avec les mêmes rôles, le
+  même jeton et les mêmes formulaires, rendus dans `@PhilRedirects/easyadmin/layout.html.twig` ; leurs liens et la
+  redirection après un changement restent sur le tableau de bord. Les routes propres du bundle fonctionnent comme
+  avant, sans EasyAdmin.
+- `RedirectsAdmin::routes()` et `RedirectsAdmin::dashboardRoute()`, les routes d'une requête, et
+  `RedirectsAdmin::LAYOUT`.
+- `RedirectAdminController::TOGGLE_ROUTE`, `DELETE_ROUTE` et `ID`, `NotFoundAdminController::DELETE_ROUTE` et
+  `TransferAdminController::EXPORT_ROUTE`, partagés par `config/routes/admin.php` et les routes d'un tableau de bord.
+- Les gabarits d'administration reçoivent `routes`, le nom de route de chaque page pour la requête.
+
+### Modifié
+
+- `RedirectsAdmin::menuItems()` pointe vers les contrôleurs (`MenuItem::linkTo()`) plutôt que vers les routes du bundle
+  (`MenuItem::linkToRoute()`) : les liens ouvrent les pages dans le tableau de bord.
+- `AdminGuard::render()` et `AdminGuard::seeOther()` prennent d'abord la requête ; `seeOther()` prend une page de
+  `RedirectsAdmin::ROUTES` plutôt qu'un nom de route.
+- Les gabarits d'administration font leurs liens par `routes` plutôt que par les noms de route du bundle ; une
+  application qui remplace une page devrait faire de même, pour que ses liens restent sur un tableau de bord EasyAdmin.
+- La section sur la mise en page de [la documentation d'administration](doc/fr/administration.md) décrit l'interface
+  d'administration EasyAdmin.
+
+### Corrigé
+
+- Une redirection enregistrée se modifie, s'active et se désactive de nouveau : la vérification d'une source déjà prise
+  comparait la redirection modifiée par objet plutôt que par identifiant, et refusait donc tout changement relu de la
+  base de données.
 
 ## 0.1.4-alpha - 2026-12-11
 

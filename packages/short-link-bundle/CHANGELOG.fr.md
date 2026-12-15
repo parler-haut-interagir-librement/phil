@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f4aa7f99b7a1ea5d9548fccc786cf17c3b237b2b6b419032b7183dafd76a81a -->
+<!-- phil-dev source-sha256=516dc36b27234c9ff5ef7d0bd01645fe040efcfcb0dde9e3cff45692340c0926 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+### Modifié
+
+- Accepte `phil/redirects-bundle` 0.2, la version mineure qu'ouvre sa branche principale, en plus de la 0.1.
+
+## 0.1.2-alpha - 2026-12-08
 
 ### Sécurité
 

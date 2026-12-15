@@ -32,6 +32,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Two nullable columns of `phil_commerce_catalog_product`, null for the existing rows: `audience` and `successor`;
   generate the migration with `doctrine:migrations:diff`.
 
+### Changed
+
+- Accepts `phil/redirects-bundle` 0.2, the minor version its main branch opens, as well as 0.1.
+
 ## 0.1.5-alpha - 2026-12-11
 
 ### Added

@@ -209,7 +209,8 @@ final readonly class Redirects
         $this->allowed($rule);
         $taken = $stored[$this->keyOf($rule)] ?? null;
 
-        if ($taken instanceof Redirect && $taken !== $replaced) {
+        // By id: the store reads the redirect being replaced again, as another object.
+        if ($taken instanceof Redirect && $taken->id() !== $replaced?->id()) {
             throw RedirectRefused::because('duplicate', 'A redirect from "%source%" already exists.', ['%source%' => $rule->source->path]);
         }
 
