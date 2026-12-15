@@ -1,8 +1,14 @@
-<!-- phil-dev source-sha256=f0c867e0729c802a009aafa23bcfd2db21c0578434e9539561e6497d08e5c3d2 -->
+<!-- phil-dev source-sha256=9f2610dcc8af76e1d05916ea8a95c20173a390b2dfa60b0fe72c5c60dc6e1f6c -->
 # Stockage
 
-Les fichiers sont gardés par clé : un original sous `originals/{id}/{version}/{safe name}`, un rendu sous
+Les fichiers sont gardés par clé : un original sous `originals/{id}/{version}/{stored name}`, un rendu sous
 `formats/{id}/{version}/…`. Le port est `MediaStorage` (`write()`, `read()`, `deletePrefix()`), avec deux adaptateurs.
+
+Le nom stocké est le nom sûr du fichier jusqu'à son premier point, suivi de l'extension du type trouvé dans ses octets,
+d'après `FileInfo::STORED_EXTENSIONS` : `photo.php.jpg` est stocké `photo.jpg` quand c'est un JPEG. Un type absent de
+cette liste (une page, un script, un document SVG ou XML, tout type inconnu) est stocké en `.bin`. Aucune extension du
+nom envoyé n'atteint le stockage : un répertoire ou un compartiment qu'un serveur web sert par erreur ne garde aucun
+script qu'il exécuterait ni aucune page qu'un navigateur ouvrirait.
 
 ## Un répertoire
 

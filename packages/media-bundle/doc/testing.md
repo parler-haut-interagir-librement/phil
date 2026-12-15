@@ -25,6 +25,7 @@
 | `getMany()` | The order asked, duplicates and unknown identifiers, one query per 500 |
 | How a medium was made | The AI disclosure from each kind of digital source type, retired types, schema.org |
 | `SourceTypeXmp`, `CreationDisclosureSourceType` | The packet and the addresses refused; each file type rendered by GD and by `cwebp` and `avifenc` with exactly the property and no EXIF, decoded to the same pixels; EXIF with a GPS position, XMP, IPTC, comments and text chunks dropped, the ICC profile kept; simple WebP made extended with its canvas and alpha; AVIF items and references, offsets moved; files the writer cannot read kept as they are; renderings of declared and undeclared media, keys of their own; `heif-info` and `exiftool` when they are installed |
+| Stored names | `photo.php.jpg`, `x.html`, `x.phtml`, `x.svg`, `x.PHP`, `x.php.`, `.htaccess` and others uploaded through the library and the explorer, then replaced: each stored under the extension of the type found in its bytes, `.bin` for a page, a script or an unknown type, never under one of the name sent; the list of stored extensions |
 | `BinaryKeysListener` | The keys in `utf8mb4_bin` in the schema generated for MySQL and MariaDB, the default collation on SQLite, the options a field already has kept |
 
 The suite `tests/Integration` runs `BinaryKeysListener` on a real MySQL 8.4 and PostgreSQL 17: four collection keys that differ only by case or accent are four collections, each found by its own key only, and on

@@ -16,6 +16,13 @@ The next version is 0.6.0-alpha.
   advisories on the versions up to 5.11.1, among them custom actions and nested forms that bypass
   `setEntityPermission()` or the `EA_ACCESS_ENTITY` voters, search, filters and sorting that read restricted fields, and
   uploaded files saved under an executable or HTML extension.
+- An original is stored under the extension of the type found in its bytes, never under the one of the name it was
+  sent with: `photo.php.jpg` is stored as `photo.jpg` when it is a JPEG and as `photo.bin` when it is a script, and
+  `x.html`, `x.phtml`, `x.svg`, `x.PHP` or `x.php.` never keep their extension. The name before its first dot is kept,
+  without the others. A type outside `FileInfo::STORED_EXTENSIONS` — a page, a script, an SVG or XML document,
+  anything unknown — is stored as `.bin`. A storage served by a web server, a public bucket or a misconfigured
+  directory, no longer holds a file it would run or a browser would open as a page. The name shown in the explorer and
+  given to the browser stays the one sent; files stored before keep their key.
 
 ### Added
 

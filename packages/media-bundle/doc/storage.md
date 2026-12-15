@@ -1,7 +1,13 @@
 # Storage
 
-Files are kept by key: an original under `originals/{id}/{version}/{safe name}`, a rendering under
+Files are kept by key: an original under `originals/{id}/{version}/{stored name}`, a rendering under
 `formats/{id}/{version}/…`. The port is `MediaStorage` — `write()`, `read()`, `deletePrefix()` —, with two adapters.
+
+The stored name is the safe name of the file up to its first dot, then the extension of the type found in its bytes,
+from `FileInfo::STORED_EXTENSIONS`: `photo.php.jpg` is stored as `photo.jpg` when it is a JPEG. A type left out of that
+list — a page, a script, an SVG or XML document, anything unknown — is stored as `.bin`. No extension of the name sent
+reaches the storage, so a directory or a bucket that a web server serves by mistake still holds no script it would run
+and no page a browser would open.
 
 ## A directory
 

@@ -54,6 +54,24 @@ final class FilesystemQuarantineTest extends TestCase
             JSON, file_get_contents($directory.'/'.$id.'.json'));
     }
 
+    /**
+     * Non-regression of GHSA-cvr9-v475-4f6g and GHSA-f535-mffv-3hgr of EasyAdmin: the name sent stays in the record.
+     */
+    public function testNoFileIsKeptUnderTheExtensionItWasSentWith(): void
+    {
+        $quarantine = new FilesystemQuarantine($this->root);
+        $sent = ['photo.php.jpg', 'x.html', 'x.phtml', 'x.svg', 'x.PHP', 'x.php.', '.htaccess'];
+
+        foreach ($sent as $name) {
+            $id = $quarantine->isolate($this->stream('<?php echo 1;'), $name, ScanResult::infected('Php.Webshell'));
+            self::assertSame($name, $quarantine->file($id)?->name);
+        }
+
+        $kept = array_diff((array) scandir($this->root), ['.', '..']);
+        self::assertCount(2 * \count($sent), $kept);
+        self::assertSame([], preg_grep('/^[0-9a-f]{32}\.(quarantine|json)$/D', $kept, \PREG_GREP_INVERT));
+    }
+
     public function testBothFilesArePrivateWhileTheyAreWrittenAndAppearWhole(): void
     {
         $seen = [];

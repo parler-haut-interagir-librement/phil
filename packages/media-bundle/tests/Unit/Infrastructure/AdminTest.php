@@ -182,6 +182,18 @@ final class AdminTest extends TestCase
         self::assertSame([Response::HTTP_OK, ['uploaded' => [['id' => $id, 'filename' => 'c.png']], 'errors' => [], 'error' => null]], [$json->getStatusCode(), json_decode((string) $json->getContent(), true)]);
     }
 
+    public function testAnUploadIsStoredUnderItsDetectedTypeNotTheNameItWasSentUnder(): void
+    {
+        $sent = ['photo.php.jpg' => '<?php echo 1;', 'x.html' => '<html><script>alert(1)</script></html>', 'x.svg' => '<svg xmlns="http://www.w3.org/2000/svg"/>', 'x.PHP' => 'plain text', 'cover.phtml.png' => Images::png(4, 4)];
+        $files = array_map($this->file(...), array_keys($sent), $sent);
+
+        $this->controller->upload($this->post('/admin/media/upload', [], ['files' => $files], json: true));
+
+        $stored = array_map(static fn (Media $medium): array => [$medium->file()->filename, basename($medium->storageKey())], $this->repository->inCollection(null));
+        usort($stored, static fn (array $a, array $b): int => $a[0] <=> $b[0]);
+        self::assertSame([['cover.phtml.png', 'cover.png'], ['photo.php.jpg', 'photo.bin'], ['x.PHP', 'x.txt'], ['x.html', 'x.bin'], ['x.svg', 'x.bin']], $stored);
+    }
+
     public function testAFileTooLargeOrRefusedIsReported(): void
     {
         $refused = $this->controller->upload($this->post('/admin/media/upload', [], ['files' => ['not a file', $this->file('big.bin', str_repeat('x', 1001)), $this->file('partial.png', 'x', \UPLOAD_ERR_PARTIAL), $this->file(str_repeat('n', 300).'.png', 'x'), $this->file('ok.txt', str_repeat('x', 1000))]], json: true));
