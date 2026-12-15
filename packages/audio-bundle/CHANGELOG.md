@@ -6,6 +6,13 @@ All notable changes to `phil/audio-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements accept `phil/media-bundle` 0.6, the minor version its main branch opens, as well as
+  0.4 and 0.5.
+
 ## 0.1.4-alpha - 2026-12-11
 
 ### Security

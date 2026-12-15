@@ -30,6 +30,6 @@
     </table>
     {%- endif %}
 
-    <p><a href="{{ path('phil_media_admin', {collection: medium.collection.key ?? null}) }}">Back to the media</a></p>
+    <p><a href="{{ path(routes.index, {collection: medium.collection.key ?? null}) }}">Back to the media</a></p>
 </main>
 {% endblock %}

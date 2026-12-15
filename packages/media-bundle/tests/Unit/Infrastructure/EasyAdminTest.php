@@ -6,7 +6,9 @@ namespace Phil\MediaBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Context\AdminContextInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
@@ -33,6 +35,7 @@ use ReflectionClass;
 use stdClass;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\FileLocator;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
 use Symfony\Component\Routing\RequestContext;
@@ -133,8 +136,7 @@ final class EasyAdminTest extends TestCase
     public function testTheMenuLinksToTheExplorer(): void
     {
         $item = MediaAdmin::menuItem()->getAsDto();
-        self::assertSame(['Media', 'fa fa-photo-film', 'phil_media_admin', []], [$item->getLabel(), $item->getIcon(), $item->getRouteName(), $item->getRouteParameters()]);
-        self::assertSame('phil_media_admin', MediaAdminController::INDEX_ROUTE);
+        self::assertSame(['Media', 'fa fa-photo-film', [EA::CRUD_CONTROLLER_FQCN => MediaAdminController::class, EA::CRUD_ACTION => 'index', EA::ENTITY_ID => null]], [$item->getLabel(), $item->getIcon(), $item->getRouteParameters()]);
 
         $label = new class implements TranslatableInterface {
             public function trans(TranslatorInterface $translator, ?string $locale = null): string
@@ -143,6 +145,42 @@ final class EasyAdminTest extends TestCase
             }
         };
         $covers = MediaAdmin::menuItem($label, null, 'covers')->getAsDto();
-        self::assertSame([$label, null, ['collection' => 'covers']], [$covers->getLabel(), $covers->getIcon(), $covers->getRouteParameters()]);
+        self::assertSame([$label, null, 'index', 'covers'], [$covers->getLabel(), $covers->getIcon(), $covers->getRouteParameters()[EA::CRUD_ACTION] ?? null, $covers->getRouteParameters()['collection'] ?? null]);
+    }
+
+    public function testOutsideADashboardThePagesKeepTheBundlesRoutes(): void
+    {
+        $request = new Request();
+        $request->attributes->set(MediaAdmin::CONTEXT_ATTRIBUTE, new stdClass());
+
+        self::assertNull(MediaAdmin::dashboardRoute($request), 'only an admin context names a dashboard');
+        self::assertSame([
+            'index' => 'phil_media_admin',
+            'upload' => 'phil_media_admin_upload',
+            'collection' => 'phil_media_admin_collection',
+            'rename' => 'phil_media_admin_rename',
+            'move' => 'phil_media_admin_move',
+            'attachments' => 'phil_media_admin_attachments',
+            'delete' => 'phil_media_admin_delete',
+        ], MediaAdmin::routes($request));
+    }
+
+    public function testOnADashboardThePagesTakeItsRoutes(): void
+    {
+        $context = self::createStub(AdminContextInterface::class);
+        $context->method('getDashboardRouteName')->willReturn('back_office');
+        $request = new Request();
+        $request->attributes->set(MediaAdmin::CONTEXT_ATTRIBUTE, $context);
+
+        self::assertSame('back_office', MediaAdmin::dashboardRoute($request));
+        self::assertSame([
+            'index' => 'back_office_media_index',
+            'upload' => 'back_office_media_upload',
+            'collection' => 'back_office_media_collection',
+            'rename' => 'back_office_media_rename',
+            'move' => 'back_office_media_move',
+            'attachments' => 'back_office_media_attachments',
+            'delete' => 'back_office_media_delete',
+        ], MediaAdmin::routes($request));
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0cd2702f6f47bce76a1071e5becac52118e40639892264bcb5aea834bf5ee98 -->
+<!-- phil-dev source-sha256=4beec88b4906e4507b6626d654953e54dff7b8f2a053fd60775829bd712832ad -->
 # phil/media-bundle
 
 **Des fichiers et des images téléversés, décrits, versionnés et servis à des URL signées dans les formats que vous
@@ -18,7 +18,7 @@ donne un aux images gardées avant ; une image SVG est purifiée et allégée av
 dimensionnées, en chargement différé et avec un `srcset`, ou récupérées en premier et préchargées pour l'image
 principale d'une page. Un explorateur de fichiers, derrière un rôle ou un *voter* et les jetons CSRF sans état de
 Symfony, les téléverse, les renomme, les déplace et les supprime, s'ouvre comme sélecteur pour un champ de formulaire ou
-un champ EasyAdmin, et est lié depuis un menu EasyAdmin ; une colonne `phil_media` permet à n'importe quelle entité de
+un champ EasyAdmin, et est greffé sur les tableaux de bord d'EasyAdmin ; une colonne `phil_media` permet à n'importe quelle entité de
 pointer vers un média, vérifiée par une contrainte. Le bundle ne décide pas de la façon dont
 la divulgation de l'IA est montrée aux visiteurs, et supprimer un média le retire pour de bon : le mettre à la corbeille
 est le choix de l'application, avec `phil/trash-bundle`.
@@ -56,7 +56,7 @@ quand on l'ouvre directement.
 | Le fournisseur `phil-media` de `symfony/ux-image` et `media_source()` | Implémentés et testés ; Symfony UX Image est expérimental |
 | Le type de colonne `phil_media`, `MediaFile`, les comportements à la suppression | Implémentés et testés |
 | L'explorateur de fichiers, `MediaPickerType`, les contrôleurs Stimulus | Implémentés et testés ; les contrôleurs vérifiés à la main |
-| Le champ EasyAdmin, `MediaField` ; le lien du menu vers l'explorateur, `MediaAdmin` | Implémentés et testés |
+| Le champ EasyAdmin, `MediaField` ; l'explorateur greffé sur les tableaux de bord, `MediaAdmin` | Implémentés et testés |
 | Le panneau du profileur | Implémenté et testé |
 | `VipsImageProcessor`, `ImageProcessors` : libvips par ses outils en ligne de commande | Implémenté et testé avec des doublures des outils ; rendu par libvips là où il est installé |
 | Les aperçus : un aperçu WebP minuscule par version, le contrôleur Stimulus `placeholder`, `phil:media:placeholders` | Implémentés et testés ; la peinture du contrôleur non vérifiée dans un navigateur |
@@ -80,7 +80,7 @@ quand on l'ouvre directement.
 | [Images adaptatives](doc/fr/images.md) | Les composants `Img` et `Picture` : tailles, `srcset`, types de fichiers, solutions de repli, priorité, aperçus ; le fournisseur de Symfony UX Image. |
 | [Enregistrements qui montrent des médias](doc/fr/doctrine.md) | Le type de colonne `phil_media`, la contrainte `MediaFile`, ce que fait une suppression. |
 | [L'explorateur de fichiers](doc/fr/admin.md) | Routes, liste, téléversements, les contrôleurs Stimulus, le sélecteur et son champ de formulaire. |
-| [EasyAdmin](doc/fr/easyadmin.md) | `MediaField` : un média dans un contrôleur CRUD, avec le sélecteur dans son formulaire ; l'explorateur dans le menu. |
+| [EasyAdmin](doc/fr/easyadmin.md) | `MediaField` : un média dans un contrôleur CRUD, avec le sélecteur dans son formulaire ; l'explorateur sur les tableaux de bord. |
 | [Le panneau du profileur](doc/fr/profiler.md) | Ce qu'une requête a rendu et lu, en mode débogage. |
 | [Exceptions](doc/fr/exceptions.md) | Ce que lance le bundle, et quand. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |

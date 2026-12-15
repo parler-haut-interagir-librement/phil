@@ -20,6 +20,8 @@ Development only.
 - The development requirements take `twig/twig` 3.31.1 or later, which fixes the advisories of its sandbox published on
   2026-11-24.
 - The development requirements accept `phil/media-bundle` 0.5, the minor version of its main branch, as well as 0.4.
+- The development requirements accept `phil/media-bundle` 0.6, the minor version its main branch opens, as well as
+  0.4 and 0.5.
 
 ## 0.1.1-alpha - 2026-11-18
 

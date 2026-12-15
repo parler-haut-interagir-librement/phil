@@ -2,6 +2,10 @@
 
 ## Routes
 
+In an EasyAdmin back office, the explorer answers on the routes of each dashboard without importing these: see
+[EasyAdmin](easyadmin.md#the-explorer-in-the-back-office). Import them for the explorer outside a dashboard, and for the
+picker of `MediaPickerType`.
+
 ```yaml
 # config/routes/phil_media_admin.yaml
 phil_media_admin:
@@ -60,15 +64,17 @@ With `csrf_protection: false`, the container stops with a `LogicException` that 
 ```yaml
 phil_media:
     admin:
-        layout: '@PhilMedia/admin/layout.html.twig'   # a template with a "content" block
+        layout: '@PhilMedia/admin/layout.html.twig'   # outside a dashboard: "title", "stylesheets", "javascripts", "content"
         page_size: 48
         max_upload_bytes: 33554432                      # 32 MiB; PHP's upload_max_filesize must allow it
         attribute: ROLE_ADMIN                           # the role or voter attribute that opens the explorer
 ```
 
-The layout is the application's: its stylesheets and the Stimulus application go there. The bundle's templates are
-plain HTML with `phil-media-*` classes, and the application may override any of them under
-`templates/bundles/PhilMediaBundle/`.
+The layout is the application's, on the explorer's own routes: its stylesheets and the Stimulus application go there.
+On the routes of an EasyAdmin dashboard, the pages render in the dashboard's layout instead, and `layout` is not used:
+see [EasyAdmin](easyadmin.md#the-explorer-in-the-back-office). The bundle's templates are plain HTML with `phil-media-*`
+classes, and the application may override any of them under `templates/bundles/PhilMediaBundle/`; they link to the
+pages through the `routes` variable, the routes of the request's dashboard or the bundle's.
 
 ## The attachments of a PDF
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a52e648cafd9009d9d9ca975d4ee8d34a0e483ef5e0bf8a1dfbaa78415d96370 -->
+<!-- phil-dev source-sha256=13b7af5cc9ec9b865e9ed13dd1c48dbbcae5e495757ac4b7b45a08bbfb59efb8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement acceptent `phil/settings-bundle` 0.3, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.2.
+- Les dépendances de développement acceptent `phil/media-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4 et de la 0.5.
 
 ## 0.1.3-alpha - 2026-12-11
 

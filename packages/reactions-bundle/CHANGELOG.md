@@ -12,6 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements accept `phil/settings-bundle` 0.3, the minor version its main branch opens, as well as
   0.2.
+- The development requirements accept `phil/media-bundle` 0.6, the minor version its main branch opens, as well as
+  0.4 and 0.5.
 
 ## 0.1.3-alpha - 2026-12-11
 

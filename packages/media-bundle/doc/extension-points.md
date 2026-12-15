@@ -117,6 +117,6 @@ See [Installation](installation.md).
 |---|---|
 | Responsive images | The `Img` and `Picture` components, their `priority`, their placeholder and its `placeholder` Stimulus controller — see [Responsive images](images.md) |
 | User content | The policy of `phil/browser-security-bundle`, configured there — see [Formats and URLs](formats.md#under-the-policy-of-user-content) |
-| The file explorer | Its `layout`, a template of the application's with a `content` block; the bundle's templates overridden in `templates/bundles/PhilMediaBundle/` — see [The file explorer](admin.md) |
+| The file explorer | Its `layout` outside a dashboard, a template of the application's with a `content` block; the bundle's templates overridden in `templates/bundles/PhilMediaBundle/` — see [The file explorer](admin.md) |
 | The picker field | `MediaPickerType` and its `collection`; its theme `@PhilMedia/form/media_picker.html.twig`; what may be chosen limited by `MediaFile` |
-| EasyAdmin | The media field and its configurator, the menu link `MediaAdmin::menuItem()` — see [EasyAdmin](easyadmin.md) |
+| EasyAdmin | The media field and its configurator, the explorer grafted on the dashboards and its menu link `MediaAdmin::menuItem()` — see [EasyAdmin](easyadmin.md) |

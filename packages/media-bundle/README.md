@@ -13,7 +13,7 @@ strict Content Security Policy would drop, and `phil:media:placeholders` gives o
 image is purified and made smaller before it is kept, when `phil/svg-sanitizer` is installed, and served as an image.
 The `Img` and `Picture` components print them sized, lazy and with a `srcset`, or fetched first and preloaded for the
 main image of a page; a file explorer, behind a role or a voter and Symfony's stateless CSRF tokens, uploads, renames, moves
-and deletes them, opens as a picker for a form field or an EasyAdmin field, and is linked from an EasyAdmin menu; a
+and deletes them, opens as a picker for a form field or an EasyAdmin field, and is grafted on the dashboards of EasyAdmin; a
 `phil_media` column lets any entity
 point at a medium, checked by a constraint. The bundle does not decide how the AI disclosure is shown to visitors, and
 deleting a medium removes it for good: moving it to a trash is the application's choice, with `phil/trash-bundle`.
@@ -49,7 +49,7 @@ downloaded rather than shown; a purified SVG image shows in an `<img>`, and is s
 | The `phil-media` provider of `symfony/ux-image` and `media_source()` | Implemented and tested; Symfony UX Image is experimental |
 | The `phil_media` column type, `MediaFile`, deletion behaviours | Implemented and tested |
 | The file explorer, `MediaPickerType`, the Stimulus controllers | Implemented and tested; the controllers checked by hand |
-| The EasyAdmin field, `MediaField`; the menu link to the explorer, `MediaAdmin` | Implemented and tested |
+| The EasyAdmin field, `MediaField`; the explorer grafted on the dashboards, `MediaAdmin` | Implemented and tested |
 | The profiler panel | Implemented and tested |
 | `VipsImageProcessor`, `ImageProcessors`: libvips through its command-line tools | Implemented and tested against stand-ins of the tools; rendered by libvips where it is installed |
 | Placeholders: a tiny WebP preview per version, the `placeholder` Stimulus controller, `phil:media:placeholders` | Implemented and tested; the controller's painting not checked in a browser |
@@ -73,7 +73,7 @@ downloaded rather than shown; a purified SVG image shows in an `<img>`, and is s
 | [Responsive images](doc/images.md) | The `Img` and `Picture` components: sizes, `srcset`, file types, fallbacks, priority, placeholders; the provider of Symfony UX Image. |
 | [Records that show media](doc/doctrine.md) | The `phil_media` column type, the `MediaFile` constraint, what a deletion does. |
 | [The file explorer](doc/admin.md) | Routes, listing, uploads, the Stimulus controllers, the picker and its form field. |
-| [EasyAdmin](doc/easyadmin.md) | `MediaField`: a medium in a CRUD controller, with the picker in its form; the explorer in the menu. |
+| [EasyAdmin](doc/easyadmin.md) | `MediaField`: a medium in a CRUD controller, with the picker in its form; the explorer on the dashboards. |
 | [The profiler panel](doc/profiler.md) | What a request rendered and read, in debug. |
 | [Exceptions](doc/exceptions.md) | What the bundle throws, and when. |
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
