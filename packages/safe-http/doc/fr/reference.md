@@ -10,6 +10,8 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\SafeHttp\Retries` | `final readonly class` | Quand une requête qui a échoué repart, et combien de temps attendre |
 | `Phil\SafeHttp\ReadRule` | `final readonly class` | L'en-tête `Accept`, les types de média lus, la marque d'arrêt |
 | `Phil\SafeHttp\SafeResponse` | `final readonly class` | La réponse : adresse, redirections, statut, en-têtes, corps |
+| `Phil\SafeHttp\HostResolver` | interface | Résout un hôte dans le temps qui reste : `resolve()` |
+| `Phil\SafeHttp\SystemResolver` | `final readonly class` | Le résolveur du système, par défaut |
 | `Phil\SafeHttp\AddressGuard` | `final class` | La vérification d'une première adresse et d'une redirection |
 | `Phil\SafeHttp\RequestBody` | `final class` | Le corps d'une requête reçue, lu jusqu'à un plafond : `read()` |
 | `Phil\SafeHttp\Exception\SafeHttpException` | interface | Toute exception du paquet |

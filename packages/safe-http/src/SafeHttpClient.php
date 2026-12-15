@@ -27,12 +27,16 @@ use Symfony\Contracts\Service\ResetInterface;
  * - the client is wrapped in Symfony's `NoPrivateNetworkHttpClient`, which refuses a host that is or resolves to a
  *   loopback, private, link-local or reserved address, a cloud metadata endpoint among them, and pins the address it
  *   resolved for the connection;
+ * - the host name is resolved by the `HostResolver` within the whole duration, before each request, and the address it
+ *   gives is pinned for the connection; a lookup that uses up the whole duration ends the read before any connection;
  * - no proxy is used, not even one of the environment's `http_proxy` or `https_proxy`, which would resolve the host
  *   again past the address checked;
  * - the redirects are followed here, one by one, each checked, up to the limits' count; a request with a body, or of
  *   a method other than `GET`, `HEAD` or `OPTIONS`, follows none: a redirect answered to it throws `RefusedRedirect`;
  * - the headers a request gives go to the scheme, host and port of its first address only: a redirect elsewhere
- *   carries none of them, an `Authorization` or a `Cookie` among them; no message of the client names their values;
+ *   carries none of them, an `Authorization` or a `Cookie` among them, nor the credentials the decorated client sets
+ *   by default (`auth_basic`, `auth_bearer`, `auth_ntlm`, and its default `Authorization` and `Cookie` headers); no
+ *   message of the client names their values;
  * - the silence of the host, and the whole duration of the read and its redirects, are bounded;
  * - the headers of an answer are counted as the transport reports them, by its progress, and once more when they are
  *   all in: past the limits' bytes or count of headers, the transfer is aborted;
@@ -59,10 +63,11 @@ final readonly class SafeHttpClient implements ResetInterface
     private NoPrivateNetworkHttpClient $client;
 
     /**
-     * @param array<string, string> $resolve fixed addresses for host names, as curl's `--resolve`; still checked
-     *                                       against the private networks
-     * @param ClockInterface|null   $clock   what waits between two attempts and dates a `Retry-After`; `Clock::get()`
-     *                                       when null, which a test freezes
+     * @param array<string, string> $resolve  fixed addresses for host names, as curl's `--resolve`; still checked
+     *                                        against the private networks
+     * @param ClockInterface|null   $clock    what waits between two attempts and dates a `Retry-After`; `Clock::get()`
+     *                                        when null, which a test freezes
+     * @param HostResolver          $resolver what resolves a host that `$resolve` does not fix
      */
     public function __construct(
         ?HttpClientInterface $client = null,
@@ -71,6 +76,7 @@ final readonly class SafeHttpClient implements ResetInterface
         private Retries $retries = new Retries(),
         private ?ClockInterface $clock = null,
         private Randomizer $random = new Randomizer(),
+        private HostResolver $resolver = new SystemResolver(),
     ) {
         $this->client = new NoPrivateNetworkHttpClient($client ?? HttpClient::create());
     }
@@ -160,7 +166,14 @@ final readonly class SafeHttpClient implements ResetInterface
             $address = $url->toString();
 
             try {
-                $response = $this->client->request($method, $address, $this->options($address, $remaining, $this->sameOrigin($url, $origin) ? $headers : [], $body, $rule));
+                $pinned = $this->pin($url, $remaining);
+                $remaining = ($deadline - hrtime(true)) / 1e9;
+
+                if ($remaining <= 0) {
+                    throw FetchFailed::outOfTime($address);
+                }
+
+                $response = $this->client->request($method, $address, $this->options($address, $remaining, $pinned, $this->sameOrigin($url, $origin), $headers, $body, $rule));
                 $status = $response->getStatusCode();
                 self::checkHeaders($response->getInfo('response_headers'), $this->limits, $address);
                 $answered = $response->getHeaders(false);
@@ -251,30 +264,59 @@ final readonly class SafeHttpClient implements ResetInterface
     /**
      * The options of one request to one address.
      *
-     * @param array<string, string> $headers the request's own headers, when the address is on the origin of the first
+     * @param array<string, string> $resolve the fixed addresses, the host of `$address` among them
+     * @param array<string, string> $headers the request's own headers, sent only on the origin of the first address
      *
      * @return array<string, mixed>
      */
-    private function options(string $address, float $remaining, array $headers, string $body, ReadRule $rule): array
+    private function options(string $address, float $remaining, array $resolve, bool $sameOrigin, array $headers, string $body, ReadRule $rule): array
     {
         $limits = $this->limits;
+        $headers = $sameOrigin ? $headers : [];
 
         return [
             'timeout' => min($limits->timeout, $remaining),
             'max_duration' => $remaining,
             'max_redirects' => 0,
             'buffer' => false,
-            'resolve' => $this->resolve,
+            'resolve' => $resolve,
             // A proxy of the environment would resolve the host itself, past the address the guard checked.
             'proxy' => null,
             'no_proxy' => '*',
             'headers' => [...$headers, 'Accept' => $rule->accept, 'User-Agent' => $limits->userAgent],
             'body' => $body,
+            // Symfony HttpClient then drops the credentials the decorated client sets by default, as on its own redirects.
+            'extra' => ['skip_default_credentials' => !$sameOrigin],
             // The headers as they arrive, before the transport has them all: thrown here, the transfer stops.
             'on_progress' => static function (int $downloaded, int $size, array $info) use ($limits, $address): void {
                 self::checkHeaders($info['response_headers'] ?? [], $limits, $address);
             },
         ];
+    }
+
+    /**
+     * The fixed addresses with the one of this host, resolved within what remains of the whole duration unless
+     * `$resolve` fixes it. The guard admits host names only, never an IP address.
+     *
+     * @return array<string, string>
+     *
+     * @throws FetchFailed when the host resolves to no address
+     */
+    private function pin(Url $url, float $remaining): array
+    {
+        $host = $url->host;
+
+        if (isset($this->resolve[$host])) {
+            return $this->resolve;
+        }
+
+        $ip = $this->resolver->resolve($host, $remaining);
+
+        if (null === $ip) {
+            throw FetchFailed::unresolved($url->toString());
+        }
+
+        return [$host => $ip] + $this->resolve;
     }
 
     /**

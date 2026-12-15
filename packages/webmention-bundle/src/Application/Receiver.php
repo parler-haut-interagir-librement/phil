@@ -58,12 +58,11 @@ final readonly class Receiver
             return $known;
         }
 
-        if ($this->store->countDue() >= $this->maxDue) {
+        $mention = $known?->resent() ?? Mention::received(sodium_bin2hex(random_bytes(16)), $sourceUrl, $targetUrl, $this->clock->now());
+
+        if (!$this->store->admit($mention, $this->maxDue)) {
             throw MentionRefused::queueFull();
         }
-
-        $mention = $known?->resent() ?? Mention::received(sodium_bin2hex(random_bytes(16)), $sourceUrl, $targetUrl, $this->clock->now());
-        $this->store->save($mention);
 
         return $mention;
     }

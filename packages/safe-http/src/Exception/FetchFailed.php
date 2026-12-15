@@ -28,6 +28,11 @@ final class FetchFailed extends RuntimeException implements SafeHttpException
         return new self(\sprintf('"%s" took longer than the whole duration allowed.', ShownAddress::of($address)));
     }
 
+    public static function unresolved(string $address): self
+    {
+        return new self(\sprintf('The host of "%s" resolves to no address.', ShownAddress::of($address)));
+    }
+
     public static function headersTooLarge(string $address, int $maxHeaderBytes, int $maxHeaders): self
     {
         return new self(\sprintf('"%s" sent headers past %d bytes or %d headers.', ShownAddress::of($address), $maxHeaderBytes, $maxHeaders));

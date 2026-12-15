@@ -9,6 +9,8 @@ Every public type of the package, with its role.
 | `Phil\SafeHttp\Retries` | `final readonly class` | When a failed request is sent again, and how long to wait |
 | `Phil\SafeHttp\ReadRule` | `final readonly class` | The `Accept`, the media types read, the stop mark |
 | `Phil\SafeHttp\SafeResponse` | `final readonly class` | The answer: address, redirects, status, headers, body |
+| `Phil\SafeHttp\HostResolver` | interface | Resolves a host within the time that remains: `resolve()` |
+| `Phil\SafeHttp\SystemResolver` | `final readonly class` | The system's resolver, the default |
 | `Phil\SafeHttp\AddressGuard` | `final class` | The check of a first address and of a redirect |
 | `Phil\SafeHttp\RequestBody` | `final class` | The body of an incoming request, read to a ceiling: `read()` |
 | `Phil\SafeHttp\Exception\SafeHttpException` | interface | Every exception of the package |
