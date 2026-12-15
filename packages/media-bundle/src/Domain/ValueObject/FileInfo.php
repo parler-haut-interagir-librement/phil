@@ -103,6 +103,6 @@ final readonly class FileInfo
      */
     public function storedFilename(): string
     {
-        return explode('.', $this->safeFilename(), 2)[0].'.'.(self::STORED_EXTENSIONS[$this->mimeType] ?? 'bin');
+        return explode('.', $this->safeFilename())[0].'.'.(self::STORED_EXTENSIONS[$this->mimeType] ?? 'bin');
     }
 }
