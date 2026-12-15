@@ -16,7 +16,8 @@
             ],
             "maxLength": 64,
             "choices": [],
-            "reference": null
+            "reference": null,
+            "missing": []
         },
         {
             "name": "type",
@@ -40,7 +41,8 @@
                 "cloze",
                 "essay"
             ],
-            "reference": null
+            "reference": null,
+            "missing": []
         },
         {
             "name": "stem",
@@ -56,7 +58,8 @@
             ],
             "maxLength": 10000,
             "choices": [],
-            "reference": null
+            "reference": null,
+            "missing": []
         },
         {
             "name": "choices",
@@ -73,7 +76,8 @@
             ],
             "maxLength": 20000,
             "choices": [],
-            "reference": null
+            "reference": null,
+            "missing": []
         },
         {
             "name": "correct",
@@ -90,7 +94,8 @@
             ],
             "maxLength": 10000,
             "choices": [],
-            "reference": null
+            "reference": null,
+            "missing": []
         },
         {
             "name": "tolerance",
@@ -104,7 +109,8 @@
             ],
             "maxLength": null,
             "choices": [],
-            "reference": null
+            "reference": null,
+            "missing": []
         },
         {
             "name": "unit",
@@ -117,7 +123,8 @@
             ],
             "maxLength": 3,
             "choices": [],
-            "reference": null
+            "reference": null,
+            "missing": []
         },
         {
             "name": "equivalent_units",
@@ -130,7 +137,8 @@
             ],
             "maxLength": null,
             "choices": [],
-            "reference": null
+            "reference": null,
+            "missing": []
         },
         {
             "name": "draw",
@@ -144,7 +152,8 @@
             ],
             "maxLength": null,
             "choices": [],
-            "reference": null
+            "reference": null,
+            "missing": []
         },
         {
             "name": "partial_credit",
@@ -164,7 +173,8 @@
                 "right_minus_wrong",
                 "transitions"
             ],
-            "reference": null
+            "reference": null,
+            "missing": []
         },
         {
             "name": "case_sensitive",
@@ -178,7 +188,8 @@
             ],
             "maxLength": null,
             "choices": [],
-            "reference": null
+            "reference": null,
+            "missing": []
         },
         {
             "name": "feedback",
@@ -193,7 +204,8 @@
             ],
             "maxLength": 10000,
             "choices": [],
-            "reference": null
+            "reference": null,
+            "missing": []
         },
         {
             "name": "stimulus",
@@ -207,7 +219,8 @@
             ],
             "maxLength": 64,
             "choices": [],
-            "reference": null
+            "reference": null,
+            "missing": []
         },
         {
             "name": "tags",
@@ -223,7 +236,8 @@
             ],
             "maxLength": 1500,
             "choices": [],
-            "reference": null
+            "reference": null,
+            "missing": []
         }
     ],
     "naturalKey": [
@@ -234,5 +248,7 @@
             "rule": "assessment-question"
         }
     ],
-    "mapping": null
+    "mapping": null,
+    "pivot": null,
+    "total": null
 }
