@@ -5472,7 +5472,7 @@
                     "template": {
                         "$ref": "#/$defs/types/scalar",
                         "default": "@PhilSettings/settings.html.twig",
-                        "description": "The template of the settings pages."
+                        "description": "The template of the settings pages outside an EasyAdmin dashboard."
                     },
                     "site_role": {
                         "$ref": "#/$defs/types/scalar",

@@ -67,7 +67,7 @@ final class PhilSettingsBundle extends AbstractBundle
                 ->defaultValue('default')
             ->end()
             ->scalarNode('current_user')->info("The CurrentUser service naming whose preferences a request shows; Symfony Security's user by default.")->defaultNull()->end()
-            ->scalarNode('template')->info('The template of the settings pages.')->cannotBeEmpty()->defaultValue(self::TEMPLATE)->end()
+            ->scalarNode('template')->info('The template of the settings pages outside an EasyAdmin dashboard.')->cannotBeEmpty()->defaultValue(self::TEMPLATE)->end()
             ->scalarNode('site_role')->info("The role that changes the site's settings that name none.")->cannotBeEmpty()->defaultValue('ROLE_ADMIN')->end()
             ->arrayNode('cookie')
                 ->info('The cookie of the preferences kept for visitors.')

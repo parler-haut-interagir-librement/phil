@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12232a6927fc2ce6273ee58481f294811951feae6ee6b5632fed493917c1a0fd -->
+<!-- phil-dev source-sha256=5d6a0ed4d01af7be2cf2732a622effbc3ff0c0ad57508c1df7fdfea64fc2c0cc -->
 # phil/settings-bundle
 
 **Des réglages que les gens changent eux-mêmes, pour Symfony.**
@@ -24,6 +24,7 @@ les requêtes média du système.
 | Les migrations des valeurs conservées — renommer, convertir, valeur par défaut changée, retirer —, versionnées, par une commande | Implémenté et testé |
 | L'aperçu d'une section avant l'enregistrement | Implémenté et testé |
 | Les réglages du site derrière SecurityBundle, dans la suite fonctionnelle | Implémenté et testé |
+| Les réglages du site greffés sur les tableaux de bord d'EasyAdmin, avec leur lien de menu | Implémenté, testé dans un noyau avec et sans EasyAdmin |
 | La recette Flex : le bundle, sa configuration et ses routes | Écrite dans `recipe/0.1`, pour le dépôt de recettes de PHIL |
 
 ## Documentation
@@ -33,7 +34,7 @@ les requêtes média du système.
 | [Installation](doc/fr/installation.md) | Les prérequis, la recette, les tables, les routes et l'élément racine. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Réglages](doc/fr/settings.md) | Déclarer, ordonner, lire, écrire, et les événements de changement. |
-| [Les pages de réglages](doc/fr/pages.md) | Les préférences et les réglages du site, leurs formulaires, leur aperçu et leur gabarit. |
+| [Les pages de réglages](doc/fr/pages.md) | Les préférences et les réglages du site, leurs formulaires, leur aperçu et leur gabarit, et les réglages du site dans une interface d'administration EasyAdmin. |
 | [Préférences d'affichage](doc/fr/display.md) | Thème, mouvement, contraste et taille du texte, sur la page et pour les visiteurs. |
 | [Notifications et vie privée](doc/fr/integrations.md) | Les préférences de notification, et l'exportation et l'effacement des réglages d'une personne. |
 | [Migrations](doc/fr/migrations.md) | Les renommages, les changements de type et les valeurs par défaut d'une déclaration qui a évolué, appliqués une fois par une commande. |

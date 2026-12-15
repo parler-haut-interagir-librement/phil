@@ -1,0 +1,13 @@
+{#
+    The site's settings inside an EasyAdmin back office: the part the bundle renders, in EasyAdmin's content page by an
+    embed, as its main block. The page keeps its own heading, as outside the back office, so EasyAdmin's content
+    header is left out. Given the variables of the template key, which the embed passes on.
+#}
+{% embed '@EasyAdmin/page/content.html.twig' %}
+    {% block page_title %}{{ ('phil_settings.title.' ~ scope)|trans({}, 'phil_settings') }}{% endblock %}
+    {% block content_header_wrapper %}{% endblock %}
+    {% block main %}
+        <h1>{{ ('phil_settings.title.' ~ scope)|trans({}, 'phil_settings') }}</h1>
+        {{ include('@PhilSettings/_settings.html.twig') }}
+    {% endblock %}
+{% endembed %}

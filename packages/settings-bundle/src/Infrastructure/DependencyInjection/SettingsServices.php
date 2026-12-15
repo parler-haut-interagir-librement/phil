@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SettingsBundle\Infrastructure\DependencyInjection;
 
+use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Phil\NotificationsBundle\Application\Contract\NotificationPreferences;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\PrivacyBundle\PhilPrivacyBundle;
@@ -255,7 +256,7 @@ final class SettingsServices
         $builder->register(SettingsForm::class, SettingsForm::class)
             ->setArguments([new Reference('form.factory'), new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
 
-        $builder->register(SettingsController::class, SettingsController::class)
+        $controller = $builder->register(SettingsController::class, SettingsController::class)
             ->setArguments([
                 new Reference(SettingCatalog::class),
                 new Reference(Settings::class),
@@ -272,9 +273,19 @@ final class SettingsServices
             ->addTag('controller.service_arguments')
             ->setPublic(true);
 
+        // The site's settings grafted on every dashboard of an EasyAdmin back office, through #[AdminRoute].
+        if (self::registered($builder, 'EasyAdminBundle') && class_exists(EasyAdminBundle::class)) {
+            $controller->addTag(EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER);
+        }
+
         $builder->register(SettingsExtension::class, SettingsExtension::class)
             ->setArguments([new Reference(Settings::class), new Reference(DocumentAttributes::class)])
             ->addTag('twig.extension');
+    }
+
+    private static function registered(ContainerBuilder $builder, string $bundle): bool
+    {
+        return $builder->hasParameter('kernel.bundles') && \array_key_exists($bundle, (array) $builder->getParameter('kernel.bundles'));
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ce66d9e8955db6687fa3614bf978ee00c57b6fa6a42d726f9fa09179c068143 -->
+<!-- phil-dev source-sha256=4d270a90be5b2594caf8f97a03f589ddb6eccc9ef7766a0b5ccccdc9882727bf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/onboarding-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/settings-bundle` 0.3, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.2.
 
 ## 0.2.3-alpha - 2026-12-11
 

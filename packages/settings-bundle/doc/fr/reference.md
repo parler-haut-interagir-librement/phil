@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b7e575cf74cc5887d7fc58064e74cb3a3d5dd572796861a8b18f01acbb5ac029 -->
+<!-- phil-dev source-sha256=dbb92957d253164435397727ae943b6dd810d2d138284eb67a44c04ee7b930a7 -->
 # Référence
 
 ## Domaine
@@ -39,7 +39,8 @@
 | `Doctrine\DbalSettingRepository`, `SettingTables`, `SettingSchemaListener` | Le stockage DBAL |
 | `Memory\InMemorySettingRepository` | Le stockage en mémoire, pour les tests |
 | `Security\SecurityCurrentUser` | L'utilisateur courant tiré de Symfony Security |
-| `Http\SettingsController`, `Http\PreferenceCookie`, `Http\Routes` | Les pages et le témoin |
+| `Http\SettingsController`, `Http\PreferenceCookie`, `Http\Routes` | Les pages et le témoin ; les réglages du site greffés sur les tableaux de bord d'EasyAdmin par `#[AdminRoute]` |
+| `EasyAdmin\SettingsAdmin` | Les réglages du site dans une interface d'administration EasyAdmin : `menuItem()`, le tableau de bord d'une requête, la route de la page, `LAYOUT` |
 | `Form\SettingsForm` | Le formulaire d'une section |
 | `Twig\SettingsExtension` | `phil_setting()` et `phil_document_attributes()` |
 | `Notifications\SettingsNotificationPreferences` | Les préférences du bundle des notifications |
@@ -53,5 +54,6 @@
 |---|---|
 | `config/routes.php`, `config/routes/site.php` | Les préférences et les réglages du site |
 | `templates/settings.html.twig`, `templates/_settings.html.twig` | La page et sa partie |
+| `templates/easyadmin/layout.html.twig` | La page dans un tableau de bord EasyAdmin |
 | `translations/phil_settings.en.php`, `phil_settings.fr.php` | Les textes, en anglais et en français |
 | `assets/src/document_controller.js` | Le contrôleur Stimulus des préférences d'affichage |

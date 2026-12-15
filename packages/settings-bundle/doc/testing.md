@@ -17,7 +17,10 @@ protection. A second application of the functional suite adds SecurityBundle, it
 Basic: the site's settings refused to a visitor and to a member, each setting shown to its role only, a field of
 another role refused, the preview that saves nothing, the preferences saved under the user Symfony Security names,
 and the migrations run from the console once. Each of its requests goes through the kernel as a worker serves it,
-terminated, then the services reset. The Node tests cover the Stimulus controller.
+terminated, then the services reset. A third application has EasyAdmin and a dashboard, without the bundle's route
+of the site's settings: the grafted route, the menu's link, the page in the dashboard's layout, a change saved and the
+redirections on the dashboard, each setting shown to its role, the preferences kept out of the back office. The Node
+tests cover the Stimulus controller.
 
 In the monorepo, the tests run on PHP 8.5 and 8.6, and Infection holds the package at 100 % of covered mutants.
 

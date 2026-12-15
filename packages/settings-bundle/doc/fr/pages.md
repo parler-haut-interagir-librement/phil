@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=844b960641eef277cbad82aab30d418d4a94f3f5136feaef9f0b00803871b06a -->
+<!-- phil-dev source-sha256=da37b397f202f510d1506e27fa184b869225439bb5bc63b4f9458daa0b76fdd8 -->
 # Les pages de réglages
 
 ## Les préférences et les réglages du site
@@ -9,6 +9,9 @@ Le bundle a deux pages, une section à la fois. Chacune est un formulaire produi
 |---|---|---|
 | `phil_settings_preferences` | Les réglages d'utilisateur de la section | L'utilisateur courant ; à un visiteur, les réglages conservés pour les visiteurs |
 | `phil_settings_site` | Les réglages du site de la section | Les utilisateurs du rôle de chaque réglage, `site_role` par défaut |
+
+Dans une interface d'administration EasyAdmin, les réglages du site sont aussi greffés sur ses tableaux de bord
+([plus bas](#dans-une-interface-dadministration-easyadmin)).
 
 Sans section, une page redirige vers sa première. Une section qu'elle n'affiche pas donne une `404`. Une page qui n'a
 rien à afficher donne un accès refusé, qui envoie un visiteur à la page de connexion. Un formulaire valide enregistre,
@@ -43,8 +46,9 @@ formulaires sont utilisés sans leur protection CSRF.
 
 ## Le gabarit
 
-`@PhilSettings/settings.html.twig` est une page autonome. Une application fournit le sien dans `template` : il étend
-sa mise en page et inclut la partie dont le bundle produit le rendu :
+Hors d'un tableau de bord EasyAdmin, les pages sont rendues par `template`. `@PhilSettings/settings.html.twig`, la
+valeur par défaut, est une page autonome ; une application fournit le sien, qui étend sa mise en page et inclut la
+partie dont le bundle produit le rendu :
 
 ```twig
 {# templates/settings.html.twig #}
@@ -68,3 +72,40 @@ sa mise en page et inclut la partie dont le bundle produit le rendu :
 
 La partie affiche les sections dans un `nav` dont le lien courant porte `aria-current="page"`, puis le titre et l'aide
 de la section, l'état une fois enregistré, l'aperçu sous forme de tableau, et le formulaire avec ses deux boutons.
+
+## Dans une interface d'administration EasyAdmin
+
+Quand EasyAdminBundle (5.11 ou plus récent) est enregistré, le bundle greffe la page des réglages du site sur chaque
+tableau de bord par `#[AdminRoute]`, avec les mêmes sections, les mêmes rôles, les mêmes refus, le même formulaire et
+le même aperçu. EasyAdmin nomme sa route d'après celle du tableau de bord :
+
+| Route sous le tableau de bord `admin` | Chemin sous celui du tableau de bord | Même page que |
+|---|---|---|
+| `admin_settings_site` | `/settings/{section}` | `phil_settings_site` |
+
+Sur cette route, la page est rendue dans `@PhilSettings/easyadmin/layout.html.twig`, avec le menu et le thème du
+tableau de bord, au lieu de `template` : le titre de la page devient celui de la page d'EasyAdmin, et la partie dont le
+bundle produit le rendu, sous son propre titre, le bloc `main` d'EasyAdmin ; l'en-tête de contenu d'EasyAdmin est omis.
+Les liens entre les sections et les redirections — vers la première section, après un enregistrement — restent sur la
+route du même tableau de bord. Importer `config/routes/site.php` devient alors facultatif : sans EasyAdmin, ou pour une
+page hors de l'interface d'administration, la route du bundle fonctionne comme avant. Les préférences ne sont pas
+greffées : elles appartiennent aux utilisateurs, et gardent leur route et `template`.
+
+Le menu du tableau de bord pointe vers la page :
+
+```php
+use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
+use Phil\SettingsBundle\Infrastructure\EasyAdmin\SettingsAdmin;
+
+public function configureMenuItems(): iterable
+{
+    yield MenuItem::section('Site');
+    yield SettingsAdmin::menuItem();
+}
+```
+
+`SettingsAdmin::menuItem()` est `MenuItem::linkTo(SettingsController::class)` sur l'action `site`, avec le libellé
+`phil_settings.title.site` du domaine `phil_settings` et l'icône `fa fa-sliders`, que ses arguments changent.
+`SettingsAdmin::menuItems()` donne le même lien dans une liste. Couvrez le chemin du tableau de bord par le pare-feu,
+comme pour toute page de l'interface d'administration ; chaque réglage n'est toujours montré qu'aux utilisateurs de son
+rôle.

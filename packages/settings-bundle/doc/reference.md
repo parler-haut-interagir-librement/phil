@@ -38,7 +38,8 @@
 | `Doctrine\DbalSettingRepository`, `SettingTables`, `SettingSchemaListener` | DBAL storage |
 | `Memory\InMemorySettingRepository` | Storage in memory, for tests |
 | `Security\SecurityCurrentUser` | The current user from Symfony Security |
-| `Http\SettingsController`, `Http\PreferenceCookie`, `Http\Routes` | The pages and the cookie |
+| `Http\SettingsController`, `Http\PreferenceCookie`, `Http\Routes` | The pages and the cookie; the site's settings grafted on EasyAdmin's dashboards by `#[AdminRoute]` |
+| `EasyAdmin\SettingsAdmin` | The site's settings in an EasyAdmin back office: `menuItem()`, the dashboard of a request, the route of the page, `LAYOUT` |
 | `Form\SettingsForm` | The form of a section |
 | `Twig\SettingsExtension` | `phil_setting()` and `phil_document_attributes()` |
 | `Notifications\SettingsNotificationPreferences` | The notifications bundle's preferences |
@@ -52,5 +53,6 @@
 |---|---|
 | `config/routes.php`, `config/routes/site.php` | The preferences and the site's settings |
 | `templates/settings.html.twig`, `templates/_settings.html.twig` | The page and its part |
+| `templates/easyadmin/layout.html.twig` | The page in an EasyAdmin dashboard |
 | `translations/phil_settings.en.php`, `phil_settings.fr.php` | The texts, in English and French |
 | `assets/src/document_controller.js` | The Stimulus controller of the display preferences |

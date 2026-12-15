@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6bddfe5ade74b0f0dcb1b251877f0aafabbda3cb81b8f538353387016a542c4d -->
+<!-- phil-dev source-sha256=a52e648cafd9009d9d9ca975d4ee8d34a0e483ef5e0bf8a1dfbaa78415d96370 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/reactions-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/settings-bundle` 0.3, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.2.
 
 ## 0.1.3-alpha - 2026-12-11
 
