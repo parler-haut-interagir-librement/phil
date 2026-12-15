@@ -44,6 +44,10 @@ Every public type of the module.
 | `Application\ListedProduct` | `final readonly class` | A product as a list shows it, read without its entity, with what a struck price reads (`pricedSince`, `referencePrice`) and whether its sale is `reserved`; `isFamily()`, `value()`, `named()`, `basePriceUntil()` |
 | `Application\ProductPage` | `final readonly class` | A page of products and the cursor of the next |
 | `Application\PriceBookPrices` | `final class`, the core's `UnitPriceResolver`, tagged `kernel.reset` | The price books' prices, the active books read and ordered once until `reset()` |
+| `Application\PriceRulePreview` | `final readonly class` | The unit prices of lines before and after a price book is changed, nothing written; `compare()` |
+| `Application\Rules\SaleFacts` | `final class` | The facts of a sale a rule reads, by constant; `of()`, `ofPricing()` |
+| `Application\Rules\SaleConditions` | `final class` | Reads and writes the stored conditions with the allowed types; `read()`, `canonical()`, `write()`, `reset()` |
+| `Application\Rules\RuledChoices` | `final class` | The payment or delivery methods a sale may choose; `eligible()`, `allows()`, `why()` |
 | `Application\PriceBookOrder` | `final class` | The order price books are tried in, from their `after` lists |
 | `Application\ProductSchema` | `final class` | A product as a schema.org `Product` with its `Offer`, a variant with its family, the attributes given, the price struck through |
 | `Application\StruckPrices` | `final readonly class` | The price a page strikes through beside the price it shows: a reference price charged long enough and recently enough, or none |

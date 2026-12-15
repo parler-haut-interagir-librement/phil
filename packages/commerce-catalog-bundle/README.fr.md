@@ -69,6 +69,7 @@ le type de référence `product`, les règles de prix sous `pay_what_you_want` �
 | [Variantes et produits composés](doc/fr/variants-and-composites.md) | Les familles et leurs variantes à un niveau ou à deux, l'héritage champ par champ, les options et les propriétés, les types de produit, les produits composés et leurs parties. |
 | [Noms et classement](doc/fr/names-and-classification.md) | Les noms traduits, les catégories et les étiquettes. |
 | [Grilles de prix](doc/fr/price-books.md) | Les conditions, les paliers, l'ordre des grilles, le prix que prend une ligne, le stockage, la migration depuis les grilles classées par numéro. |
+| [Règles de vente](doc/fr/sale-rules.md) | Les conditions de `phil/rules` sur les grilles de prix, les modes de paiement et de livraison ; les faits d'une vente ; l'aperçu avant et après. |
 | [Règles de prix](doc/fr/price-rules.md) | Payez ce que vous voulez, les copies communautaires, leur stockage. |
 | [Ventes réservées et produits retirés](doc/fr/reserved-sales.md) | Une vente réservée à une audience, ouverte par un lien d'invitation ; la page d'un produit retiré pour de bon renvoyée vers son successeur ou répondant 410. |
 | [Prix barrés](doc/fr/struck-prices.md) | Le prix de référence que garde un produit, quel prix une page barre et pourquoi, schema.org, le stockage. |

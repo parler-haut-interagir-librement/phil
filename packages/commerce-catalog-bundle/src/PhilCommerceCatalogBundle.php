@@ -19,6 +19,7 @@ use Phil\CommerceCatalogBundle\Application\Contract\ProductTypes;
 use Phil\CommerceCatalogBundle\Application\Contract\ShopperListing;
 use Phil\CommerceCatalogBundle\Application\Contract\UnitCosts;
 use Phil\CommerceCatalogBundle\Application\PriceBookPrices;
+use Phil\CommerceCatalogBundle\Application\PriceRulePreview;
 use Phil\CommerceCatalogBundle\Application\PriceRuleSellables;
 use Phil\CommerceCatalogBundle\Application\ProductAccess;
 use Phil\CommerceCatalogBundle\Application\ProductAvailability;
@@ -27,6 +28,8 @@ use Phil\CommerceCatalogBundle\Application\ProductTexts;
 use Phil\CommerceCatalogBundle\Application\ProductTypeChecks;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
 use Phil\CommerceCatalogBundle\Application\ReservedSales;
+use Phil\CommerceCatalogBundle\Application\Rules\RuledChoices;
+use Phil\CommerceCatalogBundle\Application\Rules\SaleConditions;
 use Phil\CommerceCatalogBundle\Application\StruckPrices;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
 use Phil\CommerceCatalogBundle\Infrastructure\CustomFields\CustomFieldsProductTypes;
@@ -122,6 +125,12 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
     /** The logistics module's tag, by its value: the catalogue names it without reading the module's bundle class. */
     private const string LINE_SHIPPING_TAG = 'phil_commerce_logistics.line_shipping';
 
+    /** The `RuledChoices` of the payment methods, from `rules.payment_methods`. */
+    public const string PAYMENT_CHOICES = 'phil_commerce_catalog.payment_choices';
+
+    /** The `RuledChoices` of the delivery methods, from `rules.delivery_methods`. */
+    public const string DELIVERY_CHOICES = 'phil_commerce_catalog.delivery_choices';
+
     #[Override]
     protected string $extensionAlias = 'phil_commerce_catalog';
 
@@ -178,6 +187,14 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
                             ->min(1)
                             ->defaultNull()
                         ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('rules')
+                    ->info('The conditions of phil/rules that offer a payment or delivery method, by its code: {payment_methods: {invoice: \'{"version": 1, "condition": {"type": "fact.equals", "operands": {"fact": "customer_group", "value": "wholesale"}}}\'}}; a method without one is always offered.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('payment_methods')->useAttributeAsKey('code')->normalizeKeys(false)->scalarPrototype()->cannotBeEmpty()->end()->end()
+                        ->arrayNode('delivery_methods')->useAttributeAsKey('code')->normalizeKeys(false)->scalarPrototype()->cannotBeEmpty()->end()->end()
                     ->end()
                 ->end()
                 ->arrayNode('struck_prices')
@@ -294,7 +311,7 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{translations: array{locales: array<string, list<string>>}, pay_what_you_want: array{default_maximum: ?int}, struck_prices: array{minimum_days: int, window_days: int}, product_feeds: array<string, array{path: string, format: string, title: string, link: string, description: string, channel: ?string, locale: ?string, product_link: string, image_link: ?string, attributes: array<string, string>, allow_localhost: bool, max_age: int}>, quick_order: array{gtin_attributes: list<string>}, redirects: array{product_path: ?string}, product_types: array{schema: string}} $config */
+        /** @var array{translations: array{locales: array<string, list<string>>}, pay_what_you_want: array{default_maximum: ?int}, struck_prices: array{minimum_days: int, window_days: int}, rules: array{payment_methods: array<string, string>, delivery_methods: array<string, string>}, product_feeds: array<string, array{path: string, format: string, title: string, link: string, description: string, channel: ?string, locale: ?string, product_link: string, image_link: ?string, attributes: array<string, string>, allow_localhost: bool, max_age: int}>, quick_order: array{gtin_attributes: list<string>}, redirects: array{product_path: ?string}, product_types: array{schema: string}} $config */
         $services = $container->services();
         $services->set(StruckPrices::class)->args([$config['struck_prices']['minimum_days'], $config['struck_prices']['window_days']])->public();
 
@@ -328,7 +345,11 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
             ->args([new Reference(ProductRepository::class), new Reference(CommunityCopyLedger::class), new Reference(OrderRepository::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->tag('kernel.event_listener', ['event' => OrderPurchased::class, 'method' => '__invoke'])
             ->public();
+        $services->set(SaleConditions::class)->public();
         $services->set(PriceBookPrices::class)->autowire()->autoconfigure()->tag('kernel.reset', ['method' => 'reset']);
+        $services->set(PriceRulePreview::class)->autowire()->public();
+        $services->set(self::PAYMENT_CHOICES, RuledChoices::class)->args([new Reference(SaleConditions::class), $config['rules']['payment_methods']])->public();
+        $services->set(self::DELIVERY_CHOICES, RuledChoices::class)->args([new Reference(SaleConditions::class), $config['rules']['delivery_methods']])->public();
         $services->set(ProductAvailability::class)->autowire()->autoconfigure();
         $services->set(ProductAccess::class)->autowire()->public();
         // Tagged as a `SellableStock` by the core's autoconfiguration: the cart's review checks the reserved sales.

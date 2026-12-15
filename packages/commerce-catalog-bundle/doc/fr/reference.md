@@ -45,6 +45,10 @@ Chaque type public du module.
 | `Application\ListedProduct` | `final readonly class` | Un produit comme le montre une liste, lu sans son entité, avec ce que lit un prix barré (`pricedSince`, `referencePrice`) et si sa vente est réservée (`reserved`) ; `isFamily()`, `value()`, `named()`, `basePriceUntil()` |
 | `Application\ProductPage` | `final readonly class` | Une page de produits et le curseur de la suivante |
 | `Application\PriceBookPrices` | `final class`, le `UnitPriceResolver` du noyau, étiqueté `kernel.reset` | Les prix des grilles, les grilles actives lues et classées une seule fois jusqu'à `reset()` |
+| `Application\PriceRulePreview` | `final readonly class` | Les prix unitaires de lignes avant et après le changement d'une grille, sans rien écrire ; `compare()` |
+| `Application\Rules\SaleFacts` | `final class` | Les faits d'une vente que lit une règle, par constante ; `of()`, `ofPricing()` |
+| `Application\Rules\SaleConditions` | `final class` | Lit et écrit les conditions enregistrées avec les types permis ; `read()`, `canonical()`, `write()`, `reset()` |
+| `Application\Rules\RuledChoices` | `final class` | Les modes de paiement ou de livraison qu'une vente peut choisir ; `eligible()`, `allows()`, `why()` |
 | `Application\PriceBookOrder` | `final class` | L'ordre dans lequel les grilles de prix sont essayées, à partir de leurs listes `after` |
 | `Application\ProductSchema` | `final class` | Un produit comme un `Product` de schema.org avec son `Offer`, une variante avec sa famille, les attributs donnés, le prix barré |
 | `Application\StruckPrices` | `final readonly class` | Le prix qu'une page barre à côté du prix qu'elle montre : un prix de référence demandé assez longtemps et assez récemment, ou aucun |

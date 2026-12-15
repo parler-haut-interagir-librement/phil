@@ -36,7 +36,8 @@ others is naming them, not renumbering the rest.
 1. the books not withdrawn, in the order of their `after` lists;
 2. those in the product's currency that apply: the buyer's customer group and the channel — both from the core's
    `PricingContext` —, and the moment, the start included and the end excluded; a condition left empty applies to
-   everyone, everywhere, always;
+   everyone, everywhere, always; a book's stored rule passes on the facts of the line — see
+   [Sale rules](sale-rules.md);
 3. the first that prices the SKU for the quantity wins, with the tier of the highest quantity reached;
 4. no book: the product's base price.
 
@@ -49,6 +50,7 @@ others is naming them, not renumbering the rest.
 | `startsAt`, `endsAt` | `null`, or the period; the end comes after the start |
 | `setPrice(PriceTier)`, `removePrice(sku, minQuantity)` | One price per SKU and quantity, in the book's currency |
 | `tiers()`, `priceFor(sku, quantity)`, `appliesTo(group, channel, at)` | Read the book |
+| `rule()`, `restrictTo(?json)` | The stored condition of `phil/rules`, as `SaleConditions::canonical()` gives it; `null` for none |
 | `withdraw()`, `restore()` | A withdrawn book applies to nothing |
 
 `PriceTier::of(sku, minQuantity, unitPrice)`: a SKU, from 1 unit, at zero or more.
@@ -77,6 +79,7 @@ With DoctrineBundle, a price book is one row of `phil_commerce_catalog_price_boo
 | `customer_group`, `channel` | `VARCHAR(64)`, nullable | The conditions |
 | `starts_at`, `ends_at` | `DATETIME` of type `datetime_utc_immutable`, nullable | The period, written and read back in UTC |
 | `tiers` | JSON | SKU, minimum quantity, unit price in minor units |
+| `sale_rule` | `TEXT`, nullable | The canonical JSON of the book's rule |
 | `active` | `BOOLEAN`, indexed by `phil_commerce_catalog_price_book_active` | `false` once withdrawn |
 
 The repository reads the active books by code on that index; `PriceBookOrder` orders them.

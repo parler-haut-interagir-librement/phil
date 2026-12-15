@@ -66,6 +66,7 @@ selections and offers answer `SellableAvailability`, and community copies listen
 | [Variants and composites](doc/variants-and-composites.md) | Families and their variants on one level or two, inheritance field by field, options and properties, product types, composite products and their parts. |
 | [Names and classification](doc/names-and-classification.md) | Translated names, categories and tags. |
 | [Price books](doc/price-books.md) | Conditions, tiers, the order of the books, which price a line takes, storage, the migration from books ordered by number. |
+| [Sale rules](doc/sale-rules.md) | Conditions of `phil/rules` on price books, payment and delivery methods; the facts of a sale; the preview before and after. |
 | [Price rules](doc/price-rules.md) | Pay what you want, community copies, their storage. |
 | [Reserved sales and withdrawn products](doc/reserved-sales.md) | A sale reserved to an audience, opened by an invitation link; the page of a product withdrawn for good sent to its successor or answering 410. |
 | [Struck prices](doc/struck-prices.md) | The reference price a product records, which price a page strikes through and why, schema.org, storage. |

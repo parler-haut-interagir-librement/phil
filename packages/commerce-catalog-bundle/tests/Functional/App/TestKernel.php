@@ -72,6 +72,10 @@ final class TestKernel extends Kernel
             $container->extension('phil_commerce', ['tax_rates' => ['goods' => ['QC' => ['GST' => '5', 'QST' => '9.975']]]]);
             $container->extension('phil_commerce_catalog', [
                 'pay_what_you_want' => ['default_maximum' => 5_000],
+                'rules' => [
+                    'payment_methods' => ['invoice' => '{"version": 1, "condition": {"type": "fact.equals", "operands": {"fact": "customer_group", "value": "wholesale"}}}'],
+                    'delivery_methods' => ['pickup' => '{"version": 1, "condition": {"type": "fact.equals", "operands": {"fact": "country", "value": "CA"}}}'],
+                ],
                 'translations' => ['locales' => ['fr' => ['en'], 'en' => []]],
                 'product_feeds' => ['google' => [
                     'path' => '%kernel.cache_dir%/google.xml',

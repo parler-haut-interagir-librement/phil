@@ -16,7 +16,8 @@ use Phil\Money\Money;
  * A list of unit prices other than the base prices, for whom and when it applies: a customer group, a channel — a
  * site, a point of sale —, a period, and quantity tiers per SKU.
  *
- * A condition left empty applies to everyone, everywhere, always. The books are tried by code, each one moved after
+ * A condition left empty applies to everyone, everywhere, always; a stored rule of `phil/rules` narrows the book further,
+ * on any fact of the sale. The books are tried by code, each one moved after
  * the books its `after` list names, so that their prices win over its own: among the books that apply, the first
  * that prices the SKU for the line's quantity wins; within a book, the tier of the highest quantity reached.
  */
@@ -47,6 +48,10 @@ final class PriceBook
     /** @var list<string> the books tried before this one, whose prices win over its own */
     #[ORM\Column(name: 'after_books', type: 'json')]
     private array $after = [];
+
+    /** The canonical JSON of a `phil/rules` condition the sale also meets, or `null` */
+    #[ORM\Column(name: 'sale_rule', type: 'text', nullable: true)]
+    private ?string $rule = null;
 
     private function __construct(
         #[ORM\Id]
@@ -128,6 +133,27 @@ final class PriceBook
         }
 
         $this->after = $after;
+    }
+
+    /**
+     * The stored condition of `phil/rules` the sale meets besides the group, the channel and the period; `null` for
+     * none. `Application\Rules\SaleConditions` reads it.
+     */
+    public function rule(): ?string
+    {
+        return $this->rule;
+    }
+
+    /**
+     * Sets the condition, as `SaleConditions::canonical()` or `write()` gives it; `null` removes it.
+     */
+    public function restrictTo(?string $rule): void
+    {
+        if (null !== $rule && '' === trim($rule)) {
+            throw InvalidValue::because(\sprintf('The condition of the price book %s is a rule, or none.', $this->code));
+        }
+
+        $this->rule = $rule;
     }
 
     public function isActive(): bool
