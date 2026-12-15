@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d85df48eeded4d10fb3506f5d649884b9f0afb44fdedcb46f6780160ac55fc85 -->
+<!-- phil-dev source-sha256=848056fc8b78f24ff3eff3999f5e4da6acc45207437949ae00f041aefa90884d -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -368,6 +368,7 @@ règles que suit un changement.
 |---|---|
 | [`phil/accessibility-check`](https://github.com/parler-haut-interagir-librement/accessibility-check) | Vérifier l'accessibilité d'un HTML ou d'un document UJO avant sa publication : contrastes, titres, langues, images. |
 | [`phil/accessibility-statement`](https://github.com/parler-haut-interagir-librement/accessibility-statement) | Une déclaration d'accessibilité écrite à partir du rapport d'une vérification, en anglais et en français. |
+| [`phil/accessibility-info`](https://github.com/parler-haut-interagir-librement/accessibility-info) | Publiez ce qu'un lieu ou un événement offre en accessibilité : entrées mesurées, toilettes, soutiens, sorties d'urgence, contacts et interruptions, selon CAN-ASC-5.2.1. |
 | [`phil/creation-disclosure`](https://github.com/parler-haut-interagir-librement/creation-disclosure) | Dire comment une œuvre a été faite, IA générative comprise, dans le vocabulaire Digital Source Type de l'IPTC. |
 | [`phil/indexing-consent`](https://github.com/parler-haut-interagir-librement/indexing-consent) | Si la page d'un membre peut être indexée : listée, non listée ou privée, lu par le plan du site et les données structurées. |
 | [`phil/ip-anonymizer`](https://github.com/parler-haut-interagir-librement/ip-anonymizer) | Des adresses IP tronquées, hachées sous une clé ou oubliées avec leur sel, avant que rien ne les garde. |
@@ -407,6 +408,7 @@ règles que suit un changement.
 | [`phil/secrets-rotation`](https://github.com/parler-haut-interagir-librement/secrets-rotation) | Fait tourner les secrets d'une application en quatre étapes rejouables sur des anneaux de clés ordonnés : la clé courante signe, les autres vérifient jusqu'à leur retrait ou leur compromission. |
 | [`phil/api-keys-bundle`](https://github.com/parler-haut-interagir-librement/api-keys-bundle) | Des jetons d'accès pour une API publique : conservés en empreinte et montrés une seule fois, à portée limitée, expirants, révocables et renouvelés, vérifiés par Symfony Security. |
 | [`phil/guardian-consent`](https://github.com/parler-haut-interagir-librement/guardian-consent) | Le consentement parental des membres sous l'âge du consentement : tranches d'âge par juridiction, consentement par fonction par lien courriel signé, preuves datées et retrait. |
+| [`phil/delegated-accounts`](https://github.com/parler-haut-interagir-librement/delegated-accounts) | Des délégations datées entre comptes, un parent pour un mineur ou un collègue à l'accueil : droits exacts vérifiés au moment d'agir, et délégations qui finissent pendant un quart. |
 | [`phil/webauthn-step-up`](https://github.com/parler-haut-interagir-librement/webauthn-step-up) | La clé d'accès redemandée avant une action sensible pour les sites autonomes, sur le mode sudo de Symfony 8.2. |
 | [`phil/webauthn`](https://github.com/parler-haut-interagir-librement/webauthn) | La vérification des clés d'accès sans cadriciel WebAuthn : clés ES256, RS256 et EdDSA, CBOR borné, données client et d'authentificateur, signatures et compteurs. |
 | [`phil/webauthn-fixtures`](https://github.com/parler-haut-interagir-librement/webauthn-fixtures) | Des authentificateurs logiciels et des écrivains CBOR pour tester le code des clés d'accès : clés ES256, RS256 et EdDSA, inscriptions, connexions et réponses altérées. |
