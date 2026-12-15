@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f69aa771862cde474501b9706a947b2ba97b73ac15a7fbf78598f8c2c36f4d83 -->
+<!-- phil-dev source-sha256=1f414659ac4e7c76a2351e8dbf54bf4dfa9243a199d76b82b8522b135f71debd -->
 # Validation
 
 ## `#[CleanFile]`
@@ -68,7 +68,7 @@ Hors d'un objet validé, injectez `Phil\UploadScanBundle\Application\UploadScann
 | Méthode | Analyse |
 |---|---|
 | `inspectPath($path, $name, $context)` | Un fichier local. Un chemin qui n'est pas un fichier lisible donne un résultat d'erreur. |
-| `inspectContents($contents, $name, $context)` | Une chaîne, par un flux temporaire. |
+| `inspectContents($contents, $name, $context)` | Une chaîne, par une copie dans `php://temp`. Une copie qui ne peut pas être faite entière, comme sur un disque plein, est refusée quelle que soit la politique. |
 | `inspectStream($stream, $name, $context)` | Un flux entier, rembobiné d'abord s'il a déjà été lu ; un fichier infecté n'est mis en quarantaine que depuis un flux où l'on peut se repositionner. |
 
 Chacune répond une `Inspection` :

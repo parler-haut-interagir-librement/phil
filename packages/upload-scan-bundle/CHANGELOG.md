@@ -12,6 +12,11 @@ The next version is 0.2.0-alpha.
 
 ### Security
 
+- `UploadScanner::inspectContents()`, through which `ScanningMediaStorage` and `phil/document-import-bundle` scan the
+  bytes they keep, did not check the copy it scans: a buffer that could not be opened, or a write cut short, such as
+  a temporary file on a full disk, let the scanner read fewer bytes than the file kept. Such bytes are now refused,
+  whatever the policy for files not scanned, with the error result `The file could not be copied whole for the scan.`.
+  The new constructor argument `contentsBuffer` names the buffer, `php://temp` by default.
 - Refuses `easycorp/easyadmin-bundle` before 5.11.2 when it is installed: the security release of 2026-12-15 fixes the
   advisories on the versions up to 5.11.1, among them custom actions and nested forms that bypass
   `setEntityPermission()` or the `EA_ACCESS_ENTITY` voters, search, filters and sorting that read restricted fields, and

@@ -21,12 +21,18 @@ use Psr\Log\LoggerInterface;
  */
 final readonly class UploadScanner
 {
+    private const string UNPREPARED = 'The file could not be copied whole for the scan.';
+
+    /**
+     * @param string $contentsBuffer the stream that `inspectContents()` copies the bytes into
+     */
     public function __construct(
         private Scanner $scanner,
         private ScanPolicy $policy = new ScanPolicy(),
         private ?Quarantine $quarantine = null,
         private ?EventDispatcherInterface $events = null,
         private ?LoggerInterface $logger = null,
+        private string $contentsBuffer = 'php://temp',
     ) {
     }
 
@@ -49,12 +55,18 @@ final readonly class UploadScanner
         }
     }
 
+    /**
+     * Inspects bytes through a copy in a buffer, `php://temp` by default, which spills to a temporary file past 2 MiB.
+     * A copy that cannot be made whole is refused whatever the policy: the scanner would read fewer bytes than the
+     * file kept.
+     */
     public function inspectContents(string $contents, string $name, string $context = 'upload'): Inspection
     {
-        $stream = fopen('php://temp', 'w+');
-        \assert(false !== $stream);
-        // The scanner reads the stream from its start, and the quarantine rewinds it again.
-        fwrite($stream, $contents);
+        $stream = $this->buffer($contents);
+
+        if (null === $stream) {
+            return new Inspection(ScanResult::error(self::UNPREPARED), Decision::Reject);
+        }
 
         try {
             return $this->inspectStream($stream, $name, $context);
@@ -73,6 +85,35 @@ final readonly class UploadScanner
     public function inspectStream(mixed $stream, string $name, string $context = 'upload'): Inspection
     {
         return $this->conclude($this->scanner->scanStream($stream), $stream, $name, $context);
+    }
+
+    /**
+     * The bytes copied whole into a new buffer, or `null` when the buffer cannot be opened or a write falls short.
+     *
+     * @return resource|null
+     */
+    private function buffer(string $contents): mixed
+    {
+        set_error_handler(static fn (): bool => true);
+
+        try {
+            $stream = fopen($this->contentsBuffer, 'w+');
+
+            if (false === $stream) {
+                return null;
+            }
+
+            // fwrite() already retries a write accepted in part, so a shorter count is a write that failed.
+            if (\strlen($contents) !== fwrite($stream, $contents)) {
+                fclose($stream);
+
+                return null;
+            }
+
+            return $stream;
+        } finally {
+            restore_error_handler();
+        }
     }
 
     /**

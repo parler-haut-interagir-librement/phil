@@ -32,6 +32,8 @@ final readonly class ClamdScanner implements Scanner, ScannerProbe
 
     public const int DEFAULT_CHUNK_BYTES = 65_536;
 
+    private const string INCOMPLETE = 'clamd answered clean before it received the whole file.';
+
     /**
      * @param float $timeoutSeconds how long each read or write on the connection may wait
      * @param int   $maxBytes       the largest file sent to clamd
@@ -127,7 +129,7 @@ final readonly class ClamdScanner implements Scanner, ScannerProbe
         $this->limit($socket);
 
         if (!$this->write($socket, "zINSTREAM\0")) {
-            return $this->answer($socket);
+            return $this->earlyAnswer($socket);
         }
 
         $sent = 0;
@@ -150,18 +152,19 @@ final readonly class ClamdScanner implements Scanner, ScannerProbe
             }
 
             if (!$this->write($socket, pack('N', \strlen($chunk)).$chunk)) {
-                return $this->answer($socket);
+                return $this->earlyAnswer($socket);
             }
         }
 
-        $this->write($socket, pack('N', 0));
+        if (!$this->write($socket, pack('N', 0))) {
+            return $this->earlyAnswer($socket);
+        }
 
         return $this->answer($socket);
     }
 
     /**
-     * What clamd answered, read up to its null byte; it may answer early, such as when a file exceeds its own limit,
-     * and close the connection, so a write that failed is followed by this read too.
+     * What clamd answered, read up to its null byte.
      *
      * @param resource $socket
      */
@@ -170,6 +173,20 @@ final readonly class ClamdScanner implements Scanner, ScannerProbe
         $answer = $this->read($socket);
 
         return $answer instanceof ScanResult ? $answer : ClamdResponse::scan($answer);
+    }
+
+    /**
+     * What clamd answered after a write failed: it may answer early and close the connection, such as when a file
+     * exceeds its own limit, so its error or detection is kept; a clean verdict is not, as clamd did not receive the
+     * whole file.
+     *
+     * @param resource $socket
+     */
+    private function earlyAnswer(mixed $socket): ScanResult
+    {
+        $result = $this->answer($socket);
+
+        return $result->isClean() ? ScanResult::error(self::INCOMPLETE) : $result;
     }
 
     /**
