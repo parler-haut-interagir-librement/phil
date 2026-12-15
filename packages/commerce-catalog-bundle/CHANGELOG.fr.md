@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8275f9ba49d9e87049a2be3125d55ded3d21ee3510eaf78b550039d611bbfab5 -->
+<!-- phil-dev source-sha256=83bd003fa66a46c6811a367c232b534132d4b070015859abecc94c8046cc35f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,6 +32,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - La cible de fuzzing `successor`, sur le successeur d'un produit retiré tel qu'une rangée le garde.
 - Deux colonnes de `phil_commerce_catalog_product`, nulles pour les rangées existantes : `audience` et `successor` ;
   générez la migration avec `doctrine:migrations:diff`.
+
+### Modifié
+
+- Accepte `phil/redirects-bundle` 0.2, la version mineure qu'ouvre sa branche principale, en plus de la 0.1.
 
 ## 0.1.5-alpha - 2026-12-11
 

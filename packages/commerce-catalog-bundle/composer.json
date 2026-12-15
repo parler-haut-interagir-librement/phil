@@ -44,7 +44,7 @@
         "phil/commerce-logistics-bundle": "^0.5@dev",
         "phil/commerce-quick-order-bundle": "^0.1@dev",
         "phil/product-feeds": "^0.1@dev",
-        "phil/redirects-bundle": "^0.1.4@dev",
+        "phil/redirects-bundle": "^0.1.4@dev || ^0.2@dev",
         "phil/resource": "^0.1@dev",
         "phil/taxonomy-bundle": "^0.2@dev",
         "phil/url": "^0.1.6@dev",
