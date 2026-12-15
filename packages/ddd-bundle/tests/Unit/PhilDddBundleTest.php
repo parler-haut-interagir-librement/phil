@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DddBundle\Tests\Unit;
 
+use Override;
 use Phil\DddBundle\Application\Bus\CommandBus;
 use Phil\DddBundle\Application\Bus\CommandHandler;
 use Phil\DddBundle\Application\Bus\QueryBus;
@@ -24,8 +25,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\Config\Resource\FileExistenceResource;
+use Symfony\Component\Config\Resource\GlobResource;
+use Symfony\Component\Config\Resource\ResourceInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
+use Symfony\Component\DependencyInjection\Extension\Extension;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
@@ -35,6 +41,10 @@ use Symfony\Component\DependencyInjection\Reference;
 #[CoversClass(PhilDddBundle::class)]
 final class PhilDddBundleTest extends TestCase
 {
+    private const string PROJECT = __DIR__.'/Fixture/Project';
+
+    private const string SOURCE = self::PROJECT.'/src';
+
     public function testTheDefaultsPointAtTheConventionalBusIds(): void
     {
         $container = $this->load([]);
@@ -140,6 +150,178 @@ final class PhilDddBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains(\sprintf('phil_ddd.%s', $key));
 
         $this->load([$key => '']);
+    }
+
+    /**
+     * `Billing` has a file named `translations`, `Shipping` no infrastructure: neither is a path.
+     */
+    public function testTheTranslationsFolderOfEachContextIsPrependedToTheTranslatorPaths(): void
+    {
+        $container = $this->prepend([]);
+
+        self::assertSame(
+            [['paths' => [self::SOURCE.'/Catalog/Infrastructure/translations', self::SOURCE.'/Ordering/Infrastructure/translations']]],
+            $container->getExtensionConfig('translation'),
+        );
+        self::assertContains(
+            (string) new GlobResource(self::SOURCE, '/*/Infrastructure/translations/*', false),
+            $this->resources($container),
+        );
+    }
+
+    /**
+     * The application's configuration is merged after the prepended paths, and keeps the last word.
+     */
+    public function testThePathsComeBeforeTheConfigurationOfTheApplication(): void
+    {
+        $container = $this->container();
+        $container->loadFromExtension('translation', ['enabled' => false]);
+        $this->prependOn($container, []);
+
+        self::assertSame(
+            [
+                ['paths' => [self::SOURCE.'/Catalog/Infrastructure/translations', self::SOURCE.'/Ordering/Infrastructure/translations']],
+                ['enabled' => false],
+            ],
+            $container->getExtensionConfig('translation'),
+        );
+    }
+
+    public function testTheSourceDirectoryIsConfigurable(): void
+    {
+        $container = $this->prepend(['context_translations' => ['source_directory' => '%kernel.project_dir%/src/Catalog/..']]);
+
+        self::assertSame(
+            [['paths' => [self::SOURCE.'/Catalog/../Catalog/Infrastructure/translations', self::SOURCE.'/Catalog/../Ordering/Infrastructure/translations']]],
+            $container->getExtensionConfig('translation'),
+        );
+    }
+
+    public function testTheContextTranslationsCanBeSwitchedOff(): void
+    {
+        self::assertSame([], $this->prepend(['context_translations' => false])->getExtensionConfig('translation'));
+    }
+
+    /**
+     * The last configuration wins, as when the extension loads.
+     */
+    public function testTheLastConfigurationDecides(): void
+    {
+        $container = $this->container();
+        $container->loadFromExtension('phil_ddd', ['context_translations' => false]);
+        $this->prependOn($container, ['context_translations' => true]);
+
+        self::assertCount(1, $container->getExtensionConfig('translation'));
+    }
+
+    /**
+     * A source directory created later rebuilds the container in debug.
+     */
+    public function testAMissingSourceDirectoryAddsNoPathButIsWatched(): void
+    {
+        $container = $this->prepend(['context_translations' => ['source_directory' => self::SOURCE.'/Missing']]);
+
+        self::assertSame([], $container->getExtensionConfig('translation'));
+        self::assertContains((string) new FileExistenceResource(self::SOURCE.'/Missing'), $this->resources($container));
+    }
+
+    public function testASourceDirectoryWithoutTranslationsAddsNoPath(): void
+    {
+        $container = $this->prepend(['context_translations' => ['source_directory' => self::SOURCE.'/Shipping']]);
+
+        self::assertSame([], $container->getExtensionConfig('translation'));
+    }
+
+    public function testASourceDirectoryThatIsNotAStringAddsNoPath(): void
+    {
+        $container = $this->container();
+        $container->setParameter('contexts', ['src']);
+        $this->prependOn($container, ['context_translations' => ['source_directory' => '%contexts%']]);
+
+        self::assertSame([], $container->getExtensionConfig('translation'));
+        self::assertSame([], $this->resources($container));
+    }
+
+    /**
+     * Without `symfony/translation`'s bundle, there is no `translation` extension to configure.
+     */
+    public function testNothingIsPrependedWithoutTheTranslationExtension(): void
+    {
+        $container = $this->container(translation: false);
+        $this->prependOn($container, []);
+
+        self::assertSame([], $container->getExtensionConfig('translation'));
+        self::assertSame([], $this->resources($container));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function prepend(array $config): ContainerBuilder
+    {
+        $container = $this->container();
+        $this->prependOn($container, $config);
+
+        return $container;
+    }
+
+    /**
+     * A container with the bundle's extension and, by default, a `translation` extension, the one
+     * `symfony/translation`'s bundle registers.
+     */
+    private function container(bool $translation = true): ContainerBuilder
+    {
+        $extension = new PhilDddBundle()->getContainerExtension();
+        self::assertNotNull($extension);
+
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.project_dir', self::PROJECT);
+        $container->registerExtension($extension);
+
+        if (!$translation) {
+            return $container;
+        }
+
+        $container->registerExtension(new class extends Extension {
+            public function load(array $configs, ContainerBuilder $container): void
+            {
+            }
+
+            #[Override]
+            public function getAlias(): string
+            {
+                return 'translation';
+            }
+        });
+
+        return $container;
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function prependOn(ContainerBuilder $container, array $config): void
+    {
+        $extension = $container->getExtension('phil_ddd');
+        self::assertInstanceOf(PrependExtensionInterface::class, $extension);
+
+        $container->loadFromExtension('phil_ddd', $config);
+        $extension->prepend($container);
+    }
+
+    /**
+     * The resources that watch the contexts.
+     *
+     * @return list<string>
+     */
+    private function resources(ContainerBuilder $container): array
+    {
+        $watching = array_filter(
+            $container->getResources(),
+            static fn (ResourceInterface $resource): bool => $resource instanceof GlobResource || $resource instanceof FileExistenceResource,
+        );
+
+        return array_values(array_map(static fn (ResourceInterface $resource): string => (string) $resource, $watching));
     }
 
     /**

@@ -1236,6 +1236,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * @psalm-type PhilDddConfig = array{
  *     command_bus?: scalar|Param|null, // Service id of the Messenger bus that carries commands; it must be transactional. // Default: "command.bus"
  *     query_bus?: scalar|Param|null, // Service id of the Messenger bus that carries queries; it must not be. // Default: "query.bus"
+ *     context_translations?: bool|array{ // Adds the Infrastructure/translations/ folder of each context to the translator paths.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         source_directory?: scalar|Param|null, // The directory that holds one folder per context; a path or a parameter, not an env var. // Default: "%kernel.project_dir%/src"
+ *     },
  * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
