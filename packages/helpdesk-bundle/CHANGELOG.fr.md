@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=65bc2145d55790bc10a585ece877f6f7c33a3a2cb73f73fb37061fa6a041e16b -->
+<!-- phil-dev source-sha256=b76c9f0f4a629a40ad120aa7eb2bac48188c73f9e718ceed22daa103593a1591 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/helpdesk-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `easycorp/easyadmin-bundle` avant la 5.11.2 quand il est installé : la version de sécurité du 2026-12-15
+  corrige les avis sur les versions jusqu'à la 5.11.1, dont des actions personnalisées et des formulaires imbriqués qui
+  passent outre `setEntityPermission()` ou les voteurs `EA_ACCESS_ENTITY`, la recherche, les filtres et le tri qui
+  lisent des champs restreints, et des fichiers téléversés enregistrés sous une extension exécutable ou HTML.
 
 ## 0.2.0-alpha - 2026-12-11
 

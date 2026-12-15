@@ -69,7 +69,7 @@ the status once saved, the preview as a table, and the form with its two buttons
 
 ## In an EasyAdmin back office
 
-With EasyAdminBundle (5.11 or later) registered, the bundle grafts the page of the site's settings on every dashboard
+With EasyAdminBundle (5.11.2 or later) registered, the bundle grafts the page of the site's settings on every dashboard
 through `#[AdminRoute]`, with the same sections, roles, refusals, form and preview. EasyAdmin names its route after
 the dashboard's:
 

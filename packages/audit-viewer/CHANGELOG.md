@@ -8,6 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Security
+
+- Requires `easycorp/easyadmin-bundle` 5.11.2 or later: the security release of 2026-12-15 fixes the advisories on the
+  versions up to 5.11.1, among them custom actions and nested forms that bypass `setEntityPermission()` or the
+  `EA_ACCESS_ENTITY` voters, search, filters and sorting that read restricted fields, and uploaded files saved under an
+  executable or HTML extension.
+
 ### Added
 
 - `record_reads: true` records each page that shows rows of the log as a read in the trail, in the export's segment:

@@ -44,7 +44,7 @@ links stay on the dashboard in a back office.
 
 ## In an EasyAdmin back office
 
-With EasyAdminBundle (5.11 or later) registered, the bundle grafts the same pages on every dashboard through
+With EasyAdminBundle (5.11.2 or later) registered, the bundle grafts the same pages on every dashboard through
 `#[AdminRoute]`, with the same role, token, refusals and forms. EasyAdmin names their routes after the dashboard's:
 
 | Route under the dashboard `admin` | Path under the dashboard's | Same page as |

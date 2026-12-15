@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=492b7e5dbf35727f5a5cd8bfaec6ffd1d3273dcf70afb601a33e45bf8b14f8b0 -->
+<!-- phil-dev source-sha256=886c867679d8ffd0444a78bacfe338c90c0a11bd0028f051c1f9f3f3de11d3f0 -->
 # phil/ux-easyadmin-bundle
 
 **L'administration EasyAdmin aux couleurs de PHIL UX, en clair et en sombre, sans restyler EasyAdmin.**
@@ -57,7 +57,7 @@ valeur dans sa propre feuille de style, écrite hors de toute couche :
 
 ## Prérequis
 
-PHP 8.5 ou plus récent ; EasyAdmin 5.11 ; AssetMapper, la configuration, l'injection de dépendances et le noyau HTTP
+PHP 8.5 ou plus récent ; EasyAdmin 5.11.2 ; AssetMapper, la configuration, l'injection de dépendances et le noyau HTTP
 de Symfony 8.2 ; phil/ux-css 0.5 ou plus récent.
 
 ## Contribuer

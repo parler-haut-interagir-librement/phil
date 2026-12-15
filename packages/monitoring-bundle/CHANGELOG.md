@@ -11,6 +11,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 The next version is 0.4.0-alpha. The page of the queues is grafted on the dashboards of EasyAdmin. See
 [Messenger queues](doc/queues.md#in-an-easyadmin-back-office).
 
+### Security
+
+- Refuses `easycorp/easyadmin-bundle` before 5.11.2 when it is installed: the security release of 2026-12-15 fixes the
+  advisories on the versions up to 5.11.1, among them custom actions and nested forms that bypass
+  `setEntityPermission()` or the `EA_ACCESS_ENTITY` voters, search, filters and sorting that read restricted fields, and
+  uploaded files saved under an executable or HTML extension.
+
 ### Added
 
 - The page of the queues in an EasyAdmin back office: with EasyAdminBundle 5.11 or later registered, `QueuesController`

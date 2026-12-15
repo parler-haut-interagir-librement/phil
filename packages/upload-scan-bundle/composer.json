@@ -37,7 +37,7 @@
         "symfony/validator": "^8.2"
     },
     "require-dev": {
-        "easycorp/easyadmin-bundle": "^5.11",
+        "easycorp/easyadmin-bundle": "^5.11.2",
         "phil/media-bundle": "^0.4@dev || ^0.5@dev || ^0.6@dev",
         "phil/monitoring-bundle": "^0.3@dev || ^0.4@dev",
         "phpunit/phpunit": "^13.4",
@@ -59,7 +59,7 @@
         "twig/twig": "^3.31.1"
     },
     "conflict": {
-        "easycorp/easyadmin-bundle": "<5.11"
+        "easycorp/easyadmin-bundle": "<5.11.2"
     },
     "suggest": {
         "easycorp/easyadmin-bundle": "For QuarantineAdmin, the link of an EasyAdmin menu to the quarantine",

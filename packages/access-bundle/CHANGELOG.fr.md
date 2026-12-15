@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f19d365cebac68d19a6164bfb420df17e2af73a9b87b9bd3b53d05d7e46bd06 -->
+<!-- phil-dev source-sha256=6f9598c1322390a8a6ffa023c9af1d912299ae6221188296b8a7f7167851cc7e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/access-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `easycorp/easyadmin-bundle` avant la 5.11.2 quand il est installé : la version de sécurité du 2026-12-15
+  corrige les avis sur les versions jusqu'à la 5.11.1, dont des actions personnalisées et des formulaires imbriqués qui
+  passent outre `setEntityPermission()` ou les voteurs `EA_ACCESS_ENTITY`, la recherche, les filtres et le tri qui
+  lisent des champs restreints, et des fichiers téléversés enregistrés sous une extension exécutable ou HTML.
 
 ## 0.2.3-alpha - 2026-12-11
 

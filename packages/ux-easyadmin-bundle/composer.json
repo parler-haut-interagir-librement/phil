@@ -23,7 +23,7 @@
     "require": {
         "php": ">=8.5",
         "composer-runtime-api": "^2.2",
-        "easycorp/easyadmin-bundle": "^5.11",
+        "easycorp/easyadmin-bundle": "^5.11.2",
         "phil/ux-css": ">=0.5.0-alpha <1.0",
         "symfony/asset-mapper": "^8.2",
         "symfony/config": "^8.2",

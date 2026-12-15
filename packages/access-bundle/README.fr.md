@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c8679205359606def8964893494afafaf554c441eee72aa3812f4758033afe9 -->
+<!-- phil-dev source-sha256=3fa2d60ad9741ed0f74a683eeab580113fcdf61d04eaca23dce8272bae465418 -->
 # phil/access-bundle
 
 **Qui voit et qui peut modifier chaque élément d'un site : visibilité, niveaux de partage, groupes d'accès, accès qui se
@@ -92,7 +92,7 @@ $sharing->share($page, 'edit', MemberId::of($editor->id), new DateTimeImmutable(
 
 PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente et Doctrine DBAL 4.5 ou une version plus
 récente ; SecurityBundle pour les voters, TwigBundle et Symfony UX Twig Component pour les fonctions et les
-composants, EasyAdmin 5.11 ou une version plus récente pour son voter.
+composants, EasyAdmin 5.11.2 ou une version plus récente pour son voter.
 
 ## Contribuer
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=045c6ac61e00b97ed8bc575d89857157a9e833091c0936ef60303d879b9822f6 -->
+<!-- phil-dev source-sha256=50b2b4c45a472aede31891a762da72a67b13f253b5557be463adffdcad2300ed -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,13 @@ Tous les changements notables de `phil/error-tracking-bundle` sont consignés da
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Sécurité
+
+- Refuse `easycorp/easyadmin-bundle` avant la 5.11.2 quand il est installé : la version de sécurité du 2026-12-15
+  corrige les avis sur les versions jusqu'à la 5.11.1, dont des actions personnalisées et des formulaires imbriqués qui
+  passent outre `setEntityPermission()` ou les voteurs `EA_ACCESS_ENTITY`, la recherche, les filtres et le tri qui
+  lisent des champs restreints, et des fichiers téléversés enregistrés sous une extension exécutable ou HTML.
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=547b5da7c2c0988070d3d46a6e75f614e94b39ce5e006287ef05368f57854fa4 -->
+<!-- phil-dev source-sha256=95e0a318acd63cca9ea7e100e57da2f70e13150fa61d8c90313f7b53a6d4f636 -->
 # Les écrans d'administration
 
 Des écrans HTML rendus côté serveur pour lister, examiner, basculer, créer et modifier des indicateurs. Ils sont activés
@@ -149,9 +149,9 @@ Les formulaires ne portent aucun jeton CSRF : la garde de même origine le rempl
 
 ## Dans une interface d'administration EasyAdmin
 
-Quand EasyAdminBundle (5.11 ou plus récent) est enregistré, le bundle greffe les mêmes écrans sur chaque tableau de bord
-par `#[AdminRoute]`, avec le même opérateur, la même garde, les mêmes refus et les mêmes formulaires. EasyAdmin nomme
-leurs routes d'après celle du tableau de bord :
+Quand EasyAdminBundle (5.11.2 ou plus récent) est enregistré, le bundle greffe les mêmes écrans sur chaque tableau de
+bord par `#[AdminRoute]`, avec le même opérateur, la même garde, les mêmes refus et les mêmes formulaires. EasyAdmin
+nomme leurs routes d'après celle du tableau de bord :
 
 | Route sous le tableau de bord `admin` | Chemin sous celui du tableau de bord | Même écran que |
 |---|---|---|

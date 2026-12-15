@@ -16,7 +16,7 @@
 | `symfony/scheduler` | `^8.2` | The beats of scheduled messages; cron jobs beat through the command without it. |
 | `twig/twig` | `^3.21` | The maintenance page and the page of the queues; the maintenance answer is plain text without it. |
 | `symfony/security-core`, `symfony/security-csrf` | `^8.2` | The roles of the maintenance mode, and the page of the queues and its actions. |
-| `easycorp/easyadmin-bundle` | `^5.11` | The page of the queues grafted on the dashboards of an EasyAdmin back office. |
+| `easycorp/easyadmin-bundle` | `^5.11.2` | The page of the queues grafted on the dashboards of an EasyAdmin back office. |
 
 ## Installing
 

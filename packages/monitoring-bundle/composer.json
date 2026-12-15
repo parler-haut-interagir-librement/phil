@@ -40,7 +40,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "easycorp/easyadmin-bundle": "^5.11",
+        "easycorp/easyadmin-bundle": "^5.11.2",
         "league/flysystem": "^3.36",
         "league/flysystem-memory": "^3.31",
         "phpunit/phpunit": "^13.4",
@@ -63,7 +63,7 @@
         "twig/twig": "^3.31.1"
     },
     "conflict": {
-        "easycorp/easyadmin-bundle": "<5.11"
+        "easycorp/easyadmin-bundle": "<5.11.2"
     },
     "suggest": {
         "doctrine/dbal": "To check DBAL connections",

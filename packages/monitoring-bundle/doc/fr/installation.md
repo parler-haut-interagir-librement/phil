@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6437659d9d3f6fb3eb6e2554f69999cf11afe97119a7698ca9918d100d0e515a -->
+<!-- phil-dev source-sha256=f5a726e90488a465570ec8307ea5f91f8285be48a9949d4036fbb1ffbc960817 -->
 # Installation
 
 ## Prérequis
@@ -17,7 +17,7 @@
 | `symfony/scheduler` | `^8.2` | Les battements des messages planifiés ; sans lui, les tâches cron émettent leur battement par la commande. |
 | `twig/twig` | `^3.21` | La page de maintenance et la page des files d'attente ; sans lui, la réponse de maintenance est du texte brut. |
 | `symfony/security-core`, `symfony/security-csrf` | `^8.2` | Les rôles du mode maintenance, ainsi que la page des files d'attente et ses actions. |
-| `easycorp/easyadmin-bundle` | `^5.11` | La page des files d'attente greffée sur les tableaux de bord d'une interface d'administration EasyAdmin. |
+| `easycorp/easyadmin-bundle` | `^5.11.2` | La page des files d'attente greffée sur les tableaux de bord d'une interface d'administration EasyAdmin. |
 
 ## Installer
 

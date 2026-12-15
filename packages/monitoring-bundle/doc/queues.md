@@ -73,7 +73,7 @@ so that they stay on the dashboard in a back office.
 
 ## In an EasyAdmin back office
 
-With EasyAdminBundle (5.11 or later) registered, the bundle grafts the same page on every dashboard through
+With EasyAdminBundle (5.11.2 or later) registered, the bundle grafts the same page on every dashboard through
 `#[AdminRoute]`, with the same role, token, answers and forms. EasyAdmin names its routes after the dashboard's:
 
 | Route under the dashboard `admin` | Path under the dashboard's | Same action as |

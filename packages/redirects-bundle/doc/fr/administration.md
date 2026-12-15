@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72c9fb70be2a6697f958924ba07c4e619099a1812f0ecda4551f89fad619095b -->
+<!-- phil-dev source-sha256=dace6bc24f2322c543fa437b79aefbfbf740d0d5e12638c91fc54f43bd9b0bcc -->
 # Administration
 
 L'administration est faite de quelques pages Twig sous les routes de `config/routes/admin.php` :
@@ -51,8 +51,8 @@ son propre fichier `translations/phil_redirects.<locale>.*`.
 
 ## Dans une interface d'administration EasyAdmin
 
-Quand EasyAdminBundle (5.11 ou plus récent) est enregistré, le bundle greffe les mêmes pages sur chaque tableau de bord
-par `#[AdminRoute]`, avec les mêmes rôles, le même jeton, les mêmes refus et les mêmes formulaires. EasyAdmin nomme
+Quand EasyAdminBundle (5.11.2 ou plus récent) est enregistré, le bundle greffe les mêmes pages sur chaque tableau de
+bord par `#[AdminRoute]`, avec les mêmes rôles, le même jeton, les mêmes refus et les mêmes formulaires. EasyAdmin nomme
 leurs routes d'après celle du tableau de bord :
 
 | Route sous le tableau de bord `admin` | Chemin sous celui du tableau de bord | Même page que |

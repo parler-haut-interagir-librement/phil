@@ -41,7 +41,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "easycorp/easyadmin-bundle": "^5.11",
+        "easycorp/easyadmin-bundle": "^5.11.2",
         "phil/ip-anonymizer": "^0.1@dev",
         "phil/legal-notices": "^0.1@dev || ^0.2@dev",
         "phil/legal-notices-bundle": "^0.2@dev",
@@ -73,7 +73,7 @@
         "twig/html-extra": "^3.31.1"
     },
     "conflict": {
-        "easycorp/easyadmin-bundle": "<5.11"
+        "easycorp/easyadmin-bundle": "<5.11.2"
     },
     "suggest": {
         "doctrine/orm": "To add the three tables to the schema the ORM generates, for doctrine:migrations:diff",
