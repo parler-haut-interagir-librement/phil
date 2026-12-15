@@ -26,6 +26,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
+use ValueError;
 
 #[CoversClass(IncidentNoticeCommand::class)]
 final class IncidentNoticeCommandTest extends TestCase
@@ -233,6 +234,19 @@ final class IncidentNoticeCommandTest extends TestCase
 
         self::assertSame([0o100600, 0o100600], $filesystem->modes, 'created 0600, and 0600 once the draft is in');
         self::assertFileEquals(NoticeFixtures::SNAPSHOTS.'/commission-complete.en.md', $file);
+    }
+
+    public function testTheUmaskIsGivenBackWhenTheFileCannotEvenBeOpened(): void
+    {
+        $tester = $this->tester($this->register(NoticeFixtures::complete()));
+        $umask = umask();
+
+        try {
+            $tester->execute(['incident' => NoticeFixtures::ID, '--to' => 'commission', '--output' => $this->directory."/notice\0.md"]);
+            self::fail('A path with a null byte opens no file.');
+        } catch (ValueError) {
+            self::assertSame($umask, umask());
+        }
     }
 
     public function testADraftThatCannotBePutInItsFileLeavesNoFile(): void

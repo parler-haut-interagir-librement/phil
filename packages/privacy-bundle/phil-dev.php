@@ -78,9 +78,11 @@ return [
             // can measure. And the 4 GiB limit of the plain ZIP format in
             // ZipFile::add(): a test would need more than 4 GiB in memory to reach it.
             // And the batch of a purge of the register of incidents, and the fallback of a correction's number, which a
-            // NOT NULL INTEGER column never reaches.
+            // NOT NULL INTEGER column never reaches. And the umask of a new file, 0o077: 0o076 leaves out only the others'
+            // bit of execution, which fopen() never asks for, creating 0666 at most.
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
+                    '\\$umask = umask\\(0o077\\);',
                     'private const int PURGE_BATCH = 500;',
                     'is_numeric\\(\\$row\\[\'sequence\'\\]\\) \\? \\(int\\) \\$row\\[\'sequence\'\\] : 0,',
                     '\\$salt \\?\\?= random_bytes\\(32\\);',
