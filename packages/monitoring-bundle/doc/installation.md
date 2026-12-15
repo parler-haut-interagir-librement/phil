@@ -16,6 +16,7 @@
 | `symfony/scheduler` | `^8.2` | The beats of scheduled messages; cron jobs beat through the command without it. |
 | `twig/twig` | `^3.21` | The maintenance page and the page of the queues; the maintenance answer is plain text without it. |
 | `symfony/security-core`, `symfony/security-csrf` | `^8.2` | The roles of the maintenance mode, and the page of the queues and its actions. |
+| `easycorp/easyadmin-bundle` | `^5.11` | The page of the queues grafted on the dashboards of an EasyAdmin back office. |
 
 ## Installing
 
@@ -51,6 +52,9 @@ phil_monitoring_queues:
 
 The endpoints need no session and no user: put them outside any firewall that would redirect a monitor to a login
 page, or in a stateless one.
+
+In an EasyAdmin back office, the page of the queues is grafted on every dashboard without its routes: importing
+`queues.php` is then optional. See [Messenger queues](queues.md#in-an-easyadmin-back-office).
 
 ## The stores
 

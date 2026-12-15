@@ -9,6 +9,7 @@ use LogicException;
 use Phil\MonitoringBundle\Application\Contract\QueueWaitReader;
 use Phil\MonitoringBundle\Application\Queue\Queues;
 use Phil\MonitoringBundle\Application\Queue\QueueWait;
+use Phil\MonitoringBundle\Infrastructure\EasyAdmin\MonitoringAdmin;
 use Phil\MonitoringBundle\Infrastructure\Http\QueuesController;
 use Phil\MonitoringBundle\Tests\Unit\Support\FakeReceiver;
 use Phil\MonitoringBundle\Tests\Unit\Support\FixedCsrfTokens;
@@ -18,12 +19,14 @@ use Phil\MonitoringBundle\Tests\Unit\Support\Pages;
 use Phil\MonitoringBundle\Tests\Unit\Support\PlainReceiver;
 use Phil\MonitoringBundle\Tests\Unit\Support\RecordingBus;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Bridge\Twig\Extension\RoutingExtension;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\Envelope;
@@ -32,12 +35,17 @@ use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
 use Symfony\Component\Messenger\Stamp\SentToFailureTransportStamp;
 use Symfony\Component\Messenger\Stamp\TransportMessageIdStamp;
 use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
+use Symfony\Component\Routing\Generator\UrlGenerator;
+use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 use Twig\Loader\ChainLoader;
 
 #[CoversClass(QueuesController::class)]
+#[UsesClass(MonitoringAdmin::class)]
 final class QueuesControllerTest extends TestCase
 {
     private FakeReceiver $failed;
@@ -55,7 +63,7 @@ final class QueuesControllerTest extends TestCase
 
     public function testThePageListsTheQueuesAndTheFailedMessagesWithoutTheirContent(): void
     {
-        $response = $this->controller(['ROLE_ADMIN'], limit: 1)->index();
+        $response = $this->controller(['ROLE_ADMIN'], limit: 1)->index(new Request());
         $html = (string) $response->getContent();
 
         self::assertSame(200, $response->getStatusCode());
@@ -81,9 +89,37 @@ final class QueuesControllerTest extends TestCase
         $twig = new Environment(new ChainLoader([new ArrayLoader(['custom.html.twig' => '[{% block title %}{% endblock %}]']), Pages::twig()->getLoader()]));
         $twig->addExtension(new RoutingExtension(Pages::urlGenerator()));
 
-        $response = $this->controller(['ROLE_ADMIN'], twig: $twig, layout: 'custom.html.twig')->index();
+        $response = $this->controller(['ROLE_ADMIN'], twig: $twig, layout: 'custom.html.twig')->index(new Request());
 
         self::assertSame('[Messenger queues]', $response->getContent());
+    }
+
+    public function testOnADashboardThePageRendersInItsLayoutAndStaysOnItsRoutes(): void
+    {
+        $routes = new RouteCollection();
+        $routes->add('back_office_queues_index', new Route('/back-office/queues'));
+        $routes->add('back_office_queues_retry', new Route('/back-office/queues/{transport}/{id}/retry'));
+        $routes->add('back_office_queues_remove', new Route('/back-office/queues/{transport}/{id}/remove'));
+
+        $urls = new UrlGenerator($routes, new RequestContext());
+        $twig = new Environment(new ChainLoader([new ArrayLoader([MonitoringAdmin::LAYOUT => '[{% block title %}{% endblock %}]{% block content %}{% endblock %}']), Pages::twig()->getLoader()]));
+        $twig->addExtension(new RoutingExtension($urls));
+
+        $receivers = new ServiceLocator(['failed' => fn (): ReceiverInterface => $this->failed]);
+        $controller = new QueuesController(new Queues($receivers, ['failed'], ['failed'], $this->bus), new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), $twig, $urls, 'ROLE_ADMIN', 50, 'unused.html.twig');
+
+        $html = (string) $controller->index(MonitoringAdminTest::onDashboard('back_office'))->getContent();
+
+        self::assertStringStartsWith('[Messenger queues]', $html);
+        self::assertStringContainsString('action="/back-office/queues/failed/7/retry"', $html);
+        self::assertStringContainsString('action="/back-office/queues/failed/7/remove"', $html);
+
+        $post = MonitoringAdminTest::onDashboard('back_office');
+        $post->setMethod('POST');
+        $post->request->set('_token', 'phil_monitoring_queues-token');
+
+        self::assertSame('/back-office/queues', $controller->remove($post, 'failed', '8')->getTargetUrl());
+        self::assertSame('/back-office/queues', $controller->retry($post, 'failed', '7')->getTargetUrl());
     }
 
     public function testThePageShowsTheWaitOfTheMeasuredTransports(): void
@@ -97,28 +133,28 @@ final class QueuesControllerTest extends TestCase
         ]);
         $queues = new Queues($receivers, ['async', 'mails', 'exports', 'reports', 'sync'], [], $this->bus, $readers);
         $controller = new QueuesController($queues, new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig(), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig');
-        $html = (string) $controller->index()->getContent();
+        $html = (string) $controller->index(new Request())->getContent();
 
         self::assertStringContainsString('<td>oldest sent 1 h 25 min ago, most overdue late by 1 min</td>', $html);
         self::assertStringContainsString('<td>oldest sent 59 s ago, most overdue late by 0 s</td>', $html);
         self::assertStringContainsString('<td>oldest sent 59 min ago, most overdue late by 2 min</td>', $html);
         self::assertStringContainsString('<td>no message due</td>', $html);
         self::assertStringContainsString('<td>not measured</td>', $html);
-        self::assertStringContainsString('<td colspan="3">', (string) new QueuesController(new Queues(new ServiceLocator([]), [], [], $this->bus), new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig(), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig')->index()->getContent());
+        self::assertStringContainsString('<td colspan="3">', (string) new QueuesController(new Queues(new ServiceLocator([]), [], [], $this->bus), new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig(), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig')->index(new Request())->getContent());
     }
 
     public function testThePageWithoutTransports(): void
     {
         $controller = new QueuesController(new Queues(new ServiceLocator([]), [], [], $this->bus), new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig(), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig');
 
-        self::assertStringContainsString('No transport.', (string) $controller->index()->getContent());
+        self::assertStringContainsString('No transport.', (string) $controller->index(new Request())->getContent());
     }
 
     public function testAFailureTransportWithoutFailedMessages(): void
     {
         $this->failed->envelopes = [];
 
-        self::assertStringContainsString('<p>None.</p>', (string) $this->controller(['ROLE_ADMIN'])->index()->getContent());
+        self::assertStringContainsString('<p>None.</p>', (string) $this->controller(['ROLE_ADMIN'])->index(new Request())->getContent());
     }
 
     public function testThePageAndItsActionsNeedTheRole(): void
@@ -126,7 +162,7 @@ final class QueuesControllerTest extends TestCase
         $grants = new Grants(['ROLE_USER']);
         $controller = $this->controller(grants: $grants, role: 'ROLE_OPS');
 
-        foreach ([$controller->index(...), fn (): RedirectResponse => $controller->retry($this->post('phil_monitoring_queues-token'), 'failed', '7'), fn (): RedirectResponse => $controller->remove($this->post('phil_monitoring_queues-token'), 'failed', '7')] as $action) {
+        foreach ([static fn (): Response => $controller->index(new Request()), fn (): RedirectResponse => $controller->retry($this->post('phil_monitoring_queues-token'), 'failed', '7'), fn (): RedirectResponse => $controller->remove($this->post('phil_monitoring_queues-token'), 'failed', '7')] as $action) {
             try {
                 $action();
                 self::fail('A user without the role was served.');

@@ -8,13 +8,15 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 /**
  * The bundle's declared dependencies, checked against the bundle installed on its own. The optional integrations —
  * DBAL and Flysystem for their checks, Scheduler for the heartbeats of scheduled messages, Routing, Security, CSRF and
- * Twig for the maintenance page and the page of the queues — are required in development only and suggested.
+ * Twig for the maintenance page and the page of the queues, EasyAdmin to graft that page on its dashboards — are
+ * required in development only and suggested.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
     ->ignoreErrorsOnPackages([
         'doctrine/dbal',
+        'easycorp/easyadmin-bundle',
         'league/flysystem',
         'symfony/routing',
         'symfony/scheduler',

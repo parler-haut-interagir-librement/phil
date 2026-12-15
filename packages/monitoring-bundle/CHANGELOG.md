@@ -6,6 +6,29 @@ All notable changes to `phil/monitoring-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha. The page of the queues is grafted on the dashboards of EasyAdmin. See
+[Messenger queues](doc/queues.md#in-an-easyadmin-back-office).
+
+### Added
+
+- The page of the queues in an EasyAdmin back office: with EasyAdminBundle 5.11 or later registered, `QueuesController`
+  is grafted on every dashboard through `#[AdminRoute]` (`admin_queues_index`, `admin_queues_retry` and
+  `admin_queues_remove` under a dashboard whose route is `admin`), with the same role, token and forms, rendered in
+  `@PhilMonitoring/easyadmin/layout.html.twig`; its forms and the redirection after an action stay on the dashboard.
+  The bundle's own routes work as before, without EasyAdmin.
+- `MonitoringAdmin::menuItem()`, a `MenuItem::linkTo()` on the page for a dashboard's menu, and
+  `MonitoringAdmin::routes()`, `MonitoringAdmin::dashboardRoute()` and `MonitoringAdmin::LAYOUT`.
+- The page of the queues receives `routes`, the route name of each action for the request.
+
+### Changed
+
+- `QueuesController::index()` takes the request.
+- The page of the queues posts its forms through `routes` instead of the bundle's route names; an application that
+  overrides the page should do the same, for its forms to stay on an EasyAdmin dashboard.
+- The section on the layout in [Messenger queues](doc/queues.md#its-layout) describes the EasyAdmin back office.
+
 ## 0.3.0-alpha - 2026-12-11
 
 A check is confirmed down only after consecutive failures, and up again only after consecutive successes. See

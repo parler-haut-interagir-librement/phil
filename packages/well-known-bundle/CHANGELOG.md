@@ -17,6 +17,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   rules of one location fail the container build (`TdmRep`, `TdmRepRule`).
 - The `tdmrep-rules` fuzz target: the rules are refused, or written as a JSON array of exactly the rules given.
 
+### Changed
+
+- Accepts `phil/monitoring-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
+
 ## 0.1.3-alpha - 2026-12-11
 
 ### Added

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f019b07b3e8fd2127fde7f783cb020d8f20e44f8109c6775c9768452b4ba7f6 -->
+<!-- phil-dev source-sha256=6437659d9d3f6fb3eb6e2554f69999cf11afe97119a7698ca9918d100d0e515a -->
 # Installation
 
 ## Prérequis
@@ -17,6 +17,7 @@
 | `symfony/scheduler` | `^8.2` | Les battements des messages planifiés ; sans lui, les tâches cron émettent leur battement par la commande. |
 | `twig/twig` | `^3.21` | La page de maintenance et la page des files d'attente ; sans lui, la réponse de maintenance est du texte brut. |
 | `symfony/security-core`, `symfony/security-csrf` | `^8.2` | Les rôles du mode maintenance, ainsi que la page des files d'attente et ses actions. |
+| `easycorp/easyadmin-bundle` | `^5.11` | La page des files d'attente greffée sur les tableaux de bord d'une interface d'administration EasyAdmin. |
 
 ## Installer
 
@@ -52,6 +53,10 @@ phil_monitoring_queues:
 
 Les points de terminaison n'ont besoin ni de session ni d'utilisateur. Placez-les hors de tout pare-feu qui redirigerait
 un moniteur vers une page de connexion, ou dans un pare-feu sans état.
+
+Dans une interface d'administration EasyAdmin, la page des files d'attente est greffée sur chaque tableau de bord sans
+ses routes : importer `queues.php` devient alors facultatif. Voir
+[Files d'attente Messenger](queues.md#dans-une-interface-dadministration-easyadmin).
 
 ## Les stockages
 

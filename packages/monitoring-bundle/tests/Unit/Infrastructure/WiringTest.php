@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\MonitoringBundle\Tests\Unit\Infrastructure;
 
+use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Phil\MonitoringBundle\Application\Check\HeartbeatsCheck;
 use Phil\MonitoringBundle\Application\Check\QueueWaitCheck;
 use Phil\MonitoringBundle\Application\Contract\MonitoringStatus;
@@ -135,7 +136,27 @@ final class WiringTest extends TestCase
             '@PhilMonitoring/layout.html.twig',
         ], $container->getDefinition(QueuesController::class)->getArguments());
         self::assertTrue($container->getDefinition(QueuesController::class)->hasTag('controller.service_arguments'));
+        self::assertFalse($container->getDefinition(QueuesController::class)->hasTag(EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER), "without EasyAdminBundle, the page keeps the bundle's routes only");
         self::assertSame([], $container->findTaggedServiceIds('phil_monitoring.health_check'));
+    }
+
+    public function testThePageOfTheQueuesIsGraftedOnTheDashboardsOfEasyAdminWhenItIsRegistered(): void
+    {
+        $container = $this->load([], ['EasyAdminBundle' => EasyAdminBundle::class]);
+
+        self::assertTrue($container->getDefinition(QueuesController::class)->hasTag(EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER));
+        self::assertTrue($container->getDefinition(QueuesController::class)->hasTag('controller.service_arguments'));
+        self::assertFalse($this->load(['queues' => ['enabled' => false]], ['EasyAdminBundle' => EasyAdminBundle::class])->hasDefinition(QueuesController::class));
+    }
+
+    public function testWithoutTheBundlesOfTheKernelThePageIsNotGrafted(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.environment', 'test');
+        $container->setParameter('kernel.build_dir', sys_get_temp_dir());
+        $this->extension()->load([[]], $container);
+
+        self::assertFalse($container->getDefinition(QueuesController::class)->hasTag(EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER));
     }
 
     public function testAnApplicationCheckIsTaggedByAutoconfiguration(): void
@@ -537,12 +558,13 @@ final class WiringTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $config
+     * @param array<string, mixed>        $config
+     * @param array<string, class-string> $bundles
      */
-    private function load(array $config): ContainerBuilder
+    private function load(array $config, array $bundles = []): ContainerBuilder
     {
         $container = new ContainerBuilder();
-        $container->setParameter('kernel.bundles', []);
+        $container->setParameter('kernel.bundles', $bundles);
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
         $this->extension()->load([$config], $container);
