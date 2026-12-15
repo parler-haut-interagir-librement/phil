@@ -40,7 +40,7 @@ final readonly class CompositeProducts
                 throw CatalogRefused::unknownPart($product->sku, $component->sku);
             }
 
-            if ($part->isFamily() || $part->isComposite()) {
+            if ($part->isChosenThroughVariants() || $part->isComposite()) {
                 throw CatalogRefused::nestedPart($product->sku, $component->sku);
             }
         }

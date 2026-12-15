@@ -83,10 +83,13 @@ return [
             // when it keys an array: the cast of the key only tells PHPStan the map is keyed by text. The listing reads
             // text columns only through `text()`, which SQLite, the unit suite's database, gives back as text whatever
             // a row holds: its cast only tells PHPStan so there, and MySQL and PostgreSQL run it in the integration suite.
+            // A variant always has a parent, its sub-family or its family: the cast of its SKU in the cascade only tells
+            // PHPStan so.
             'CastString' => [
                 'ignoreSourceCodeByRegex' => [
                     '\\$map\\[\\(string\\) \\$key\\] = \\(string\\) \\$value;',
                     'return \\\\is_scalar\\(\\$value\\) \\? \\(string\\) \\$value : \'\';',
+                    '\\$parent = \\$parents\\[\\(string\\) \\$variant->parentSku\\(\\)\\] \\?\\? \\$family;',
                 ],
             ],
         ],

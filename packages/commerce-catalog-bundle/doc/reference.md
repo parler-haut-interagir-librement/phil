@@ -4,8 +4,8 @@ Every public type of the module.
 
 | Type | Kind | Role |
 |---|---|---|
-| `PhilCommerceCatalogBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_catalog`, with `translations.locales`, `struck_prices`, `product_feeds` and `redirects`; refuses to load without `PhilCommerceBundle` |
-| `Domain\Model\Product` | `final class`, Doctrine entity, `Translatable` | A product: SKU, kind, name, base price, tax category, attributes, offer; a family and its axes, a variant and its values, a composite and its parts; serial numbers; its price rules; its suggested retail price; since when its base price is charged and its reference price; the audience its sale is reserved to; its successor once withdrawn for good |
+| `PhilCommerceCatalogBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_catalog`, with `translations.locales`, `struck_prices`, `product_feeds`, `quick_order`, `redirects` and `product_types`; refuses to load without `PhilCommerceBundle` |
+| `Domain\Model\Product` | `final class`, Doctrine entity, `Translatable` | A product: SKU, kind, name, base price, tax category, attributes, offer; a family and its axes on one level or two, a sub-family, a variant and its values, the fields it inherits or keeps its own, its properties and type, a composite and its parts; serial numbers; its price rules; its suggested retail price; since when its base price is charged and its reference price; the audience its sale is reserved to; its successor once withdrawn for good |
 | `Domain\ValueObject\ReferencePrice` | `final readonly class` | A price the shop actually charged, from a moment until another; `baseUntil()`, a base price until a reduction started |
 | `Domain\ValueObject\Audience` | `final readonly class` | The customer groups and customers a sale is reserved to, announced to the others or not; `admits()`, `restrict()` |
 | `Domain\ValueObject\Shopper` | `final readonly class` | Who looks: a customer or a guest, and their customer groups; `joining()` the groups an invitation opened |
@@ -13,17 +13,20 @@ Every public type of the module.
 | `Domain\Model\ProductTranslation` | `final class`, Doctrine entity, `Translation` | A product's name in one locale |
 | `Domain\ValueObject\ProductComponent` | `final readonly class` | A part of a composite product: a SKU and its units |
 | `Domain\Product\ProductKind` | string-backed enum | Physical, digital, service |
+| `Domain\Product\InheritedField` | string-backed enum | The fields a variant or a sub-family inherits: name, price, tax category, channels, serial numbers |
 | `Domain\Model\PriceBook` | `final class`, Doctrine entity | Unit prices per group, channel, period and quantity; the books it is tried after |
 | `Domain\Model\CommunityCopyFunding` | `final class`, Doctrine entity | What one order gave towards one product's community copies |
 | `Domain\Model\CommunityCopyClaim` | `final class`, Doctrine entity | A community copy claimed by one person |
 | `Domain\ValueObject\PriceTier` | `final readonly class` | The unit price of a SKU from a quantity |
-| `Domain\Exception\CatalogRefused` | `final class`, `DomainError` | A price in another currency, a SKU taken, a variant's values taken, a part unknown or nested, a category unknown, a community copy not offered, none left or already claimed |
+| `Domain\Exception\CatalogRefused` | `final class`, `DomainError` | A price in another currency, a SKU taken, a variant's values taken, a sub-family missing, a product type unknown, a part unknown or nested, a category unknown, a community copy not offered, none left or already claimed |
 | `Domain\Repository\ProductRepository` | interface | Finds and stores products |
-| `Application\Contract\ProductFamilies` | interface | Lists a family's variants |
+| `Application\Contract\ProductFamilies` | interface | Lists a family's variants and sub-families |
 | `Domain\Repository\PriceBookRepository` | interface | Finds and stores price books; the active ones by code |
 | `Application\Contract\CommunityCopyLedger` | interface | Keeps the funding and the claims of community copies, and locks a product for a claim |
-| `Application\ProductSellables` | `final readonly class`, the core's `SellableResolver` | Products sold under the type `product`, described in the buyer's locale; families never |
-| `Application\ProductVariants` | `final readonly class` | A family's variants: created, found by their values, the choices they offer, their attributes with the family's, what the family passes down, their range of prices, the combinations still missing |
+| `Application\ProductSellables` | `final readonly class`, the core's `SellableResolver` | Products sold under the type `product`, described in the buyer's locale; families and sub-families never |
+| `Application\ProductVariants` | `final readonly class` | A family's sub-families and variants: created, found by their values, the choices they offer, their attributes and properties with those above them, the fields passed down, their range of prices, the combinations still missing |
+| `Application\Contract\ProductTypes` | interface | The product types, and what each refuses in a product's attributes |
+| `Application\ProductTypeChecks` | `final readonly class` | A product's type, its family's for a variant, and what it refuses in the attributes the product shows |
 | `Application\PriceRuleSellables` | `final readonly class`, the core's `SellableResolver` and `SellableOptions` | A price the buyer chose, under `pay_what_you_want`, as the amount option `price`, and a community copy, under `community_copy` |
 | `Application\CommunityCopies` | `final readonly class`, a listener of the core's `OrderPurchased` | Community copies funded by paid orders, counted and claimed |
 | `Application\CompositeProducts` | `final readonly class` | Composite products: their parts checked, and read from an order line |
@@ -31,7 +34,7 @@ Every public type of the module.
 | `Application\ProductTexts` | `final readonly class` | Product names in a locale, from stored translations; writes a translation |
 | `Application\ProductTextSet` | `final readonly class` | The names read for a list of products |
 | `Application\Contract\ProductClassification` | interface | Products filed in categories and tags |
-| `Application\ProductAvailability` | `final readonly class`, the core's `SellableAvailability` | The channels' selections and the offers of products, a variant's made stricter by its family's; `of()` |
+| `Application\ProductAvailability` | `final readonly class`, the core's `SellableAvailability` | The channels' selections and the offers of products, a variant's made stricter by its family's and its sub-family's; `of()` |
 | `Application\Contract\ProductListing` | interface | The products a channel shows, page by page |
 | `Application\Contract\ShopperListing` | interface | The products a channel shows to one shopper, page by page |
 | `Application\ProductAccess` | `final readonly class` | What a shopper is offered of a product, its audiences and its family's included; `offerTo()`, `admits()`, `isReserved()` |
@@ -49,9 +52,10 @@ Every public type of the module.
 | `Infrastructure\Doctrine\DoctrinePriceBookRepository` | `final readonly class` | Price books through the entity manager |
 | `Infrastructure\Doctrine\DoctrineCommunityCopyLedger` | `final readonly class` | Community copies through the entity manager, summed and counted in SQL |
 | `Infrastructure\Doctrine\PriceBookOrderMigration` | `final class` | Moves a table of books ordered by `priority` to `after` lists, from an application's migration |
-| `Infrastructure\Doctrine\DbalProductListing` | `final readonly class` | `ProductListing` and `ShopperListing` on DBAL, by a cursor on the SKU |
+| `Infrastructure\Doctrine\DbalProductListing` | `final readonly class` | `ProductListing` and `ShopperListing` on DBAL, by a cursor on the SKU; sub-families left out |
 | `Infrastructure\Redirects\WithdrawnProductRedirects` | `final readonly class`, `RedirectProvider` of `phil/redirects-bundle` | A `301` from the page of a product withdrawn for good to its successor's, or a `410 Gone` |
 | `Infrastructure\Redirects\WithdrawalListener` | `final readonly class`, a Doctrine listener | Drops the table of redirects when a withdrawal changes |
+| `Infrastructure\CustomFields\CustomFieldsProductTypes` | `final readonly class`, `ProductTypes` | The product types as the kits of a schema of `phil/custom-fields-bundle`, checked by its validator |
 | `Infrastructure\Logistics\LogisticsLineShipping` | `final readonly class`, `LineShipping` of `phil/commerce-logistics-bundle` | Only a physical product ships; a line of another module, or of a product no longer in the catalogue, ships |
 | `Infrastructure\Logistics\LogisticsUnitCosts` | `final readonly class`, `UnitCosts` | The unit costs of `phil/commerce-logistics-bundle`'s costing |
 | `Infrastructure\QuickOrder\DbalGtinIndex` | `final readonly class`, `GtinIndex` of `phil/commerce-quick-order-bundle` | The products by the GTINs of their attributes, in `phil_commerce_catalog_gtin`; `index()`, `forget()`, `rebuild()` |

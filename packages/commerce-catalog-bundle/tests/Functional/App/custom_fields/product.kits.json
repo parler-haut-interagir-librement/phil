@@ -1,0 +1,30 @@
+{
+    "v": 1,
+    "kits": [
+        {
+            "name": "shirt",
+            "label": "T-shirt",
+            "categories": [],
+            "fields": [
+                {
+                    "key": "cut",
+                    "type": "choice",
+                    "label": "Cut",
+                    "required": true,
+                    "default": null,
+                    "choices": [
+                        "boxy",
+                        "fitted"
+                    ],
+                    "min": null,
+                    "max": null,
+                    "scale": 2,
+                    "formula": null,
+                    "visibility": "public",
+                    "permission": null,
+                    "section": null
+                }
+            ]
+        }
+    ]
+}

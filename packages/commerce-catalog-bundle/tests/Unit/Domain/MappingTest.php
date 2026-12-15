@@ -52,6 +52,12 @@ final class MappingTest extends TestCase
             'family' => ['family', 'string', 64, true, null],
             'axes' => ['axes', 'json', null, false, null],
             'options' => ['options', 'json', null, false, null],
+            'firstLevel' => ['first_level', 'json', null, true, null],
+            'subFamily' => ['sub_family', 'boolean', null, false, null],
+            'parentSku' => ['parent_sku', 'string', 64, true, null],
+            'ownFields' => ['own_fields', 'json', null, true, null],
+            'properties' => ['properties', 'json', null, true, null],
+            'type' => ['product_type', 'string', 64, true, null],
             'components' => ['components', 'json', null, false, null],
             'serialNumbers' => ['serial_numbers', 'boolean', null, false, null],
             'payWhatYouWant' => ['pay_what_you_want', 'boolean', null, false, null],
@@ -75,6 +81,7 @@ final class MappingTest extends TestCase
         self::assertSame(['default' => 'listed'], $metadata->fieldMappings['visibility']->options);
         self::assertSame(['default' => true], $metadata->fieldMappings['orderable']->options);
         self::assertSame(['default' => true], $metadata->fieldMappings['priceShown']->options);
+        self::assertSame(['default' => false], $metadata->fieldMappings['subFamily']->options);
     }
 
     public function testThePriceBookTable(): void
@@ -145,10 +152,12 @@ final class MappingTest extends TestCase
         $book = PriceBook::create(str_repeat('b', 64), str_repeat('n', 255), Currency::of('CAD'));
         $products = $this->metadata(Product::class)->fieldMappings;
         $books = $this->metadata(PriceBook::class)->fieldMappings;
+        $product->assignType(str_repeat('t', 64));
 
         self::assertSame($products['sku']->length, \strlen($product->sku));
         self::assertSame($products['name']->length, \strlen($product->name()));
         self::assertSame($products['taxCategory']->length, \strlen($product->taxCategory()));
+        self::assertSame($products['type']->length, \strlen((string) $product->type()));
         self::assertSame($books['code']->length, \strlen($book->code));
         self::assertSame($books['name']->length, \strlen($book->name));
     }

@@ -9,6 +9,7 @@ use Phil\CommerceBundle\Domain\Channel\Visibility;
 use Phil\CommerceCatalogBundle\Domain\Exception\CatalogRefused;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Model\ProductTranslation;
+use Phil\CommerceCatalogBundle\Domain\Product\AxisValues;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\ProductComponent;
 use Phil\DddBundle\Domain\Exception\InvalidValue;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * Families and their variants, composite products and their parts, and the translations of a product's name.
  */
 #[CoversClass(Product::class)]
+#[CoversClass(AxisValues::class)]
 #[CoversClass(ProductComponent::class)]
 #[CoversClass(ProductTranslation::class)]
 #[CoversClass(CatalogRefused::class)]

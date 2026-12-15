@@ -14,6 +14,9 @@ use Phil\Money\Money;
 /**
  * The variants of a family: each one a product of its own, which gives each axis of its family one value, and no two
  * of a family with the same values. What a buyer chooses among is read from the variants still sold.
+ *
+ * A family on two levels has sub-families first — one per colour —, each created before its variants. Each variant or
+ * sub-family inherits from the product above it, field by field, through `cascade()`.
  */
 final readonly class ProductVariants
 {
@@ -27,7 +30,8 @@ final readonly class ProductVariants
     }
 
     /**
-     * Creates and stores a variant of the family.
+     * Creates and stores a variant of the family; in a family on two levels, below the sub-family of its first values,
+     * which exists already.
      *
      * @param array<string, string> $options axis → value
      */
@@ -37,7 +41,14 @@ final readonly class ProductVariants
             throw CatalogRefused::taken($sku);
         }
 
-        $variant = Product::variant($family, $sku, $options, $price, $name);
+        $subFamily = null;
+
+        if ($family->hasTwoLevels()) {
+            $firstLevel = array_intersect_key($options, array_flip($family->firstLevelAxes()));
+            $subFamily = $this->subFamily($family, $firstLevel) ?? throw CatalogRefused::noSubFamily($family->sku, $firstLevel);
+        }
+
+        $variant = Product::variant($family, $sku, $options, $price, $name, $subFamily);
 
         if ($this->find($family, $variant->options(), withdrawn: true) instanceof Product) {
             throw CatalogRefused::sameOptions($family->sku, $variant->options());
@@ -49,11 +60,59 @@ final readonly class ProductVariants
     }
 
     /**
+     * Creates and stores a sub-family of a family on two levels: the values of its first level, which its variants
+     * share.
+     *
+     * @param array<string, string> $options first-level axis → value
+     */
+    public function createSubFamily(Product $family, string $sku, array $options, ?Money $price = null, ?string $name = null): Product
+    {
+        if ($this->products->find($sku) instanceof Product) {
+            throw CatalogRefused::taken($sku);
+        }
+
+        $subFamily = Product::subFamily($family, $sku, $options, $price, $name);
+
+        if ($this->subFamily($family, $subFamily->options()) instanceof Product) {
+            throw CatalogRefused::sameOptions($family->sku, $subFamily->options());
+        }
+
+        $this->products->add($subFamily);
+
+        return $subFamily;
+    }
+
+    /**
      * @return list<Product> the variants of the family, withdrawn ones included, by SKU
      */
     public function variantsOf(Product $family): array
     {
-        return $this->families->variantsOf($family->sku);
+        return array_values(array_filter($this->families->variantsOf($family->sku), static fn (Product $product): bool => !$product->isSubFamily()));
+    }
+
+    /**
+     * @return list<Product> the sub-families of a family on two levels, withdrawn ones included, by SKU
+     */
+    public function subFamiliesOf(Product $family): array
+    {
+        return array_values(array_filter($this->families->variantsOf($family->sku), static fn (Product $product): bool => $product->isSubFamily()));
+    }
+
+    /**
+     * The sub-family of these first-level values, whatever order they come in, withdrawn or not.
+     *
+     * @param array<string, string> $options first-level axis → value
+     */
+    public function subFamily(Product $family, array $options): ?Product
+    {
+        ksort($options, \SORT_STRING);
+
+        return array_find($this->subFamiliesOf($family), static function (Product $subFamily) use ($options): bool {
+            $own = $subFamily->options();
+            ksort($own, \SORT_STRING);
+
+            return $own === $options;
+        });
     }
 
     /**
@@ -154,42 +213,65 @@ final readonly class ProductVariants
     }
 
     /**
-     * The attributes a product shows: a variant's are its family's, with its own over them; another product's are its
-     * own.
+     * The attributes a product shows: a variant's are its family's, then its sub-family's, then its own, each over
+     * those above it; another product's are its own.
      *
      * @return array<string, string> attribute → value, by attribute
      */
     public function attributesOf(Product $product): array
     {
         $family = null === $product->family() ? null : $this->products->find($product->family());
-        $attributes = [...$family?->attributes() ?? [], ...$product->attributes()];
+        $subFamily = null === $product->subFamilySku() ? null : $this->products->find($product->subFamilySku());
+        $attributes = [...$family?->attributes() ?? [], ...$subFamily?->attributes() ?? [], ...$product->attributes()];
         ksort($attributes, \SORT_STRING);
 
         return $attributes;
     }
 
     /**
-     * Passes what a family decides for all its variants down to each of them: its tax category, its channels and
-     * whether its units carry serial numbers. Names, prices, attributes and options stay each variant's own.
+     * The properties a product shows, among its attributes: those its family — or itself, for a product of its own —
+     * names its properties, for a buyer to filter by. Its axes are never among them.
      *
-     * @return list<Product> the variants changed, by SKU
+     * @return array<string, string> property → value, by property
+     */
+    public function propertiesOf(Product $product): array
+    {
+        $owner = null === $product->family() ? $product : $this->products->find($product->family());
+
+        return array_intersect_key($this->attributesOf($product), array_flip($owner?->properties() ?? []));
+    }
+
+    /**
+     * Passes the fields a family's sub-families and variants inherit down to each of them, the sub-families first:
+     * the name, the price, the tax category, the channels, whether the units carry serial numbers — each unless the
+     * product keeps its own. Attributes and options stay each one's own.
+     *
+     * @return list<Product> the sub-families and variants changed, by SKU
      */
     public function cascade(Product $family): array
     {
+        $parents = [];
         $changed = [];
 
-        foreach ($this->variantsOf($family) as $variant) {
-            if ($variant->taxCategory() === $family->taxCategory() && $variant->channels() === $family->channels() && $variant->tracksSerialNumbers() === $family->tracksSerialNumbers()) {
-                continue;
-            }
+        foreach ($this->subFamiliesOf($family) as $subFamily) {
+            $parents[$subFamily->sku] = $subFamily;
 
-            $variant->classify($family->taxCategory());
-            $variant->sellThrough($family->channels());
-            $variant->trackSerialNumbers($family->tracksSerialNumbers());
-            $changed[] = $variant;
+            if ($subFamily->takeFrom($family)) {
+                $changed[$subFamily->sku] = $subFamily;
+            }
         }
 
-        return $changed;
+        foreach ($this->variantsOf($family) as $variant) {
+            $parent = $parents[(string) $variant->parentSku()] ?? $family;
+
+            if ($variant->takeFrom($parent)) {
+                $changed[$variant->sku] = $variant;
+            }
+        }
+
+        ksort($changed, \SORT_STRING);
+
+        return array_values($changed);
     }
 
     /**
