@@ -140,6 +140,15 @@ final class UploadScannerTest extends TestCase
         self::assertCount($before, get_resources('stream'), 'A buffer cut short is closed.');
     }
 
+    public function testABufferThatDoesNotOpenRaisesNoWarning(): void
+    {
+        error_clear_last();
+        $this->expectOutputString('');
+
+        self::assertFalse(new UploadScanner(new FakeScanner(), contentsBuffer: ShortBuffer::closed())->inspectContents('x', 'x')->accepted());
+        self::assertNull(error_get_last());
+    }
+
     public function testBytesCopiedWholeIntoTheBufferAreScanned(): void
     {
         $inspect = static fn (string $contents): Inspection => new UploadScanner(new FakeScanner(), contentsBuffer: ShortBuffer::keeping(\strlen(Temporary::eicar())))->inspectContents($contents, 'x');
