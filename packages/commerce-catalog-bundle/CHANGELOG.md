@@ -31,10 +31,36 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The fuzz target `successor`, on the successor of a withdrawn product as a row keeps it.
 - Two nullable columns of `phil_commerce_catalog_product`, null for the existing rows: `audience` and `successor`;
   generate the migration with `doctrine:migrations:diff`.
+- Families on two levels: `Product::defineAxes()` takes the first axes a family gives its sub-families — the colour,
+  holding the mockup —, the others going to their variants — the size, holding the SKU and the EAN.
+  `ProductVariants::createSubFamily()`, `subFamiliesOf()` and `subFamily()`; `create()` places a variant below the
+  sub-family of its first values, refused with `CatalogRefused::noSubFamily()` until it exists. A sub-family is never
+  sold, costed, made a part, nor listed, and makes its variants' offer stricter.
+- Inheritance field by field: a variant or a sub-family inherits its name, price — with its moment and its reference
+  price —, tax category, channels and serial numbers from the product above it until it keeps its own
+  (`InheritedField`, `Product::keepOwn()`, `inherit()`, `ownFields()`, `inherits()`, `takeFrom()`); its attributes are
+  read from each level by `attributesOf()`.
+- Options apart from properties: `Product::defineProperties()` names the attributes a family's variants share and a
+  buyer filters by, never an axis; `ProductVariants::propertiesOf()` reads them from each level.
+- Product types: `Product::assignType()`, the port `ProductTypes` and `ProductTypeChecks`, which checks the attributes a
+  product shows against its type. With `phil/custom-fields-bundle` registered, `CustomFieldsProductTypes` reads each
+  type as a kit of the schema `product_types.schema`, `product` by default, and checks the attributes with its
+  validator.
+- Six columns of `phil_commerce_catalog_product`, null or `false` for the existing rows: `first_level`, `sub_family`,
+  `parent_sku`, `own_fields`, `properties` and `product_type`; generate the migration with `doctrine:migrations:diff`.
 
 ### Changed
 
 - Accepts `phil/redirects-bundle` 0.2, the minor version its main branch opens, as well as 0.1.
+- A variant created without a name or a price now inherits them: `ProductVariants::cascade()` passes a family's new
+  name and price down to it, as it already passed the tax category, the channels and the serial numbers, and returns
+  the sub-families changed too. A variant stored before keeps its name and price.
+- `Product::describe()` refuses an attribute named after an axis of the family or an option of the variant; removing
+  one is still accepted.
+- `DbalProductListing` leaves the sub-families out, and lists a variant on two levels at the strictest offer of the
+  variant, its sub-family and its family.
+- `DbalProductListing` gives the options of a variant in the order of its family's axes; MySQL kept them shorter axis
+  first.
 
 ## 0.1.5-alpha - 2026-12-11
 

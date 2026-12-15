@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f2f23d7d7d7c69e33de82cc3c8e0f1fd5a657af8dbd2c75a93f4f75facdff319 -->
+<!-- phil-dev source-sha256=8423acdd6a888c405abdc0cb829dce13c08a6292bd46ac0e54f0de4369716f28 -->
 # Variantes et produits composés
 
 ## Familles et variantes
@@ -26,7 +26,7 @@ $variants->choices($shirt);                                      // ['size' => [
 |---|---|
 | Axes | Jusqu'à 5, chacun d'au plus 64 lettres minuscules, chiffres ou `_`, commençant par une lettre ; une variante ou un produit composé n'en nomme aucun |
 | Valeurs | Une par axe, de 1 à 64 caractères, pas vide ; aucune autre option |
-| Une variante prend | La nature, la catégorie de taxe et les canaux de sa famille ; son nom et son prix aussi, sauf s'ils sont donnés — le nom est celui de la famille suivi de ses valeurs |
+| Une variante prend | La nature et l'offre de sa famille ; son nom, son prix, sa catégorie de taxe, ses canaux et ses numéros de série sont hérités, champ par champ — le nom est celui de la famille suivi de ses valeurs : voir plus bas |
 | `ProductVariants::create()` | Refuse un *SKU* déjà pris et une seconde variante de la famille avec les mêmes valeurs, retirées comprises |
 | `ProductVariants::choices()` | Les valeurs des variantes encore vendues, axe par axe, chacune une fois, dans l'ordre des *SKU* des variantes |
 | `ProductVariants::missingCombinations()` | Les combinaisons de valeurs qu'aucune variante n'a encore, retirées comprises : voir plus bas |
@@ -56,17 +56,136 @@ $variants->missingCombinations($shirt, ['colour' => ['white']]);
 
 | Quoi | Comment |
 |---|---|
-| Attributs | `ProductVariants::attributesOf($variant)` : ceux de la famille, avec ceux de la variante par-dessus ; ce que montrent une page et `ProductSchema` |
-| Catégorie de taxe, canaux, numéros de série | Copiés à la création de la variante ; `ProductVariants::cascade($family)` les copie de nouveau à chaque variante et retourne les variantes changées |
-| Nom, prix, options | Ceux de la variante elle-même, une fois créée |
+| Attributs | `ProductVariants::attributesOf($variant)` : ceux de la famille, puis ceux de sa sous-famille, avec ceux de la variante par-dessus ; ce que montrent une page et `ProductSchema` |
+| Nom, prix, catégorie de taxe, canaux, numéros de série | Hérités champ par champ du produit au-dessus, jusqu'à ce qu'elle garde les siens : voir [L'héritage champ par champ](#lhéritage-champ-par-champ) |
+| Options | Les valeurs de la variante elle-même, une par axe |
 
 `ProductVariants::priceRange($family)` donne le prix de base le plus bas et le plus haut des variantes encore vendues,
 ou `null` quand il n'y en a aucune, pour une famille montrée avec une fourchette de prix.
 
 Une variante est stockée comme n'importe quel produit, avec le *SKU* de sa famille dans `family` et ses valeurs dans
 `options`. `ProductFamilies::variantsOf()`, que l'adaptateur Doctrine implémente à côté de `ProductRepository`, liste
-les variantes d'une famille par *SKU*. Un catalogue généré à partir de gabarits — le motif d'un t-shirt croisé avec ses
-tailles et ses couleurs — crée ses variantes par `ProductVariants`.
+par *SKU* les produits qui nomment une famille — ses variantes et ses sous-familles — ; `ProductVariants` les départage.
+Un catalogue généré à partir de gabarits — le motif d'un t-shirt croisé avec ses tailles et ses couleurs — crée ses
+variantes par `ProductVariants`.
+
+## Familles à deux niveaux
+
+Un t-shirt change de maquette et de nom de couleur d'une couleur à l'autre, et de *SKU* et d'EAN d'une taille à
+l'autre. Une famille à **deux niveaux** donne ses premiers axes à des **sous-familles** — une par couleur, qui porte ce
+que la couleur partage —, et les autres aux variantes de chaque sous-famille :
+
+```php
+$shirt->defineAxes(['colour', 'size'], firstLevel: ['colour']);
+
+$black = $variants->createSubFamily($shirt, 'TEE01-BLACK', ['colour' => 'black']);    // "T-shirt — black"
+$black->describe('mockup', 'tee01-black.png');
+$variants->create($shirt, 'TEE01-BLACK-M', ['colour' => 'black', 'size' => 'M']);     // "T-shirt — black / M"
+
+$variants->subFamiliesOf($shirt);                     // [TEE01-BLACK]
+$variants->subFamily($shirt, ['colour' => 'black']); // TEE01-BLACK
+```
+
+| Règle | |
+|---|---|
+| Premier niveau | Les premiers axes de la famille, dans l'ordre, en laissant au moins un axe au second niveau ; aucun pour une famille à un niveau |
+| Une sous-famille | Donne une valeur à chaque axe du premier niveau ; on la choisit par ses variantes et elle n'est jamais vendue, jamais partie d'un produit composé, jamais listée — ses variantes le sont |
+| `ProductVariants::createSubFamily()` | Refuse un *SKU* déjà pris et une seconde sous-famille avec les mêmes valeurs, retirées comprises |
+| `ProductVariants::create()` | À deux niveaux, place la variante sous la sous-famille de ses premières valeurs, refusée par `CatalogRefused::noSubFamily()` tant qu'elle n'existe pas |
+| Offres | Une variante est offerte selon la plus stricte de sa propre offre, de celle de sa sous-famille et de celle de sa famille |
+
+`variantsOf()`, `find()`, `choices()`, `missingCombinations()` et `priceRange()` ne lisent que les variantes, avec toutes
+leurs valeurs ; les sous-familles se lisent par `subFamiliesOf()`. Une variante garde le *SKU* de sa sous-famille dans
+`parent_sku`.
+
+## L'héritage champ par champ
+
+Une variante ou une sous-famille hérite cinq champs du produit au-dessus d'elle — sa sous-famille pour une variante à
+deux niveaux, sa famille sinon —, chacun jusqu'à ce qu'elle garde le sien (`Domain\Product\InheritedField`) :
+
+| Champ | Hérité comme |
+|---|---|
+| `Name` | Le nom au-dessus suivi des valeurs de son propre niveau : « T-shirt — black », puis « T-shirt — black / M » |
+| `Price` | Le prix de base au-dessus, avec le moment où il a été fixé et son prix de référence, pour qu'un prix barré se lise comme celui de son parent |
+| `TaxCategory`, `Channels`, `SerialNumbers` | La valeur au-dessus |
+
+```php
+$variant = $variants->create($shirt, 'TEE01-BLACK-XXL', ['colour' => 'black', 'size' => 'XXL'], Money::of(2_800, Currency::of('CAD')));
+$variant->ownFields();                           // [InheritedField::Price]: given at creation, it is its own
+
+$variant->keepOwn(InheritedField::TaxCategory);
+$variant->classify('children');                  // a child size, taxed otherwise
+$variant->inherit(InheritedField::Price);        // takes the price above again
+
+$variants->cascade($shirt);                      // the sub-families, then the variants, that changed
+```
+
+- Un nom ou un prix donné à la création est celui du produit ; tout autre champ est hérité.
+- Changer un champ ne rompt pas son héritage : `keepOwn()` le rompt, et `inherit()` le rétablit. Un champ changé sans
+  `keepOwn()` reprend la valeur au-dessus au prochain `cascade()`.
+- `ProductVariants::cascade($family)` transmet les champs hérités, aux sous-familles d'abord, puis à chaque variante
+  depuis sa sous-famille ou sa famille, et retourne par *SKU* les produits changés. `Product::takeFrom($parent)` le
+  fait pour un seul produit.
+- Un prix n'est hérité que dans sa propre devise, refusé par `CatalogRefused::currency()` sinon ; ni au-dessus du prix
+  suggéré ou du maximum d'une variante dont l'acheteur choisit le prix.
+- Les attributs ne sont pas des champs : chacun se lit dans la famille, la sous-famille et la variante, le plus bas
+  par-dessus les autres, par `attributesOf()`. L'offre non plus : chaque niveau la rend plus stricte, elle n'est jamais
+  recopiée.
+- Une variante stockée avant la 0.1.6-alpha n'a pas de liste de ses propres champs : elle garde son nom et son prix,
+  comme avant.
+
+## Options et propriétés
+
+Les **options** d'une famille sont ses axes : elles donnent à chaque variante son *SKU* — taille, couleur, langue,
+édition. Ses **propriétés** sont les faits que ses variantes partagent et par lesquels un acheteur filtre — la
+technique d'impression, la coupe —, parmi ses attributs :
+
+```php
+$shirt->defineProperties(['print', 'cut']);
+$shirt->describe('print', 'screen');
+
+$variants->propertiesOf($variant);   // ['cut' => 'boxy', 'print' => 'screen'], from every level
+```
+
+- Un axe n'est jamais une propriété, ni un attribut : `defineAxes()` et `defineProperties()` refusent un nom qui serait
+  les deux, et `describe()` refuse un attribut qui porte le nom d'un axe de la famille ou d'une option de la variante.
+- Une variante ou une sous-famille prend les propriétés de sa famille et n'en déclare aucune ; un produit à part
+  entière déclare les siennes.
+- 50 propriétés au plus, chacune nommée comme un attribut.
+- Les options d'une ligne qui ne font pas de *SKU* — un texte gravé, des dés choisis — sont les options de ligne du
+  noyau, pas celles du catalogue.
+
+## Types de produit
+
+Le **type** d'un produit nomme les attributs de ses produits, typés et vérifiés : un livre ses pages et son format, un
+jeu de dés ses faces. Avec `phil/custom-fields-bundle` enregistré, un type est une **trousse** du schéma
+`product_types.schema` — `product` par défaut —, et un produit de ce type a les champs propres du schéma et ceux de la
+trousse :
+
+```yaml
+phil_custom_fields:
+    schemas:
+        product:
+            fields: '%kernel.project_dir%/config/custom_fields/product.json'       # gtin, required
+            kits: '%kernel.project_dir%/config/custom_fields/product.kits.json'    # book: pages, format; dice: faces
+```
+
+```php
+$book->assignType('book');
+$checks->problemsOf($book);   // ['gtin' => 'required', 'pages' => 'invalid']: none when its attributes are accepted
+```
+
+- `Product::assignType()` prend un nom de trousse — lettres minuscules, chiffres, `_`, `-` et `.`, 64 au plus — ou `null`.
+  Une variante ou une sous-famille prend le type de sa famille.
+- `ProductTypeChecks::problemsOf()` vérifie les attributs que montre un produit, hérités compris, et donne par attribut
+  la raison de chaque refus : `required`, `invalid`, `not_a_choice`, `too_long` et les autres codes de
+  `phil/custom-fields`. Les attributs que le type ne nomme pas sont laissés au produit. Un type inconnu est refusé par
+  `CatalogRefused::unknownType()`.
+- Chaque attribut se lit comme le texte qu'envoie un formulaire ; un choix multiple porte ses choix séparés par des
+  virgules. Une formule est calculée, jamais lue dans les attributs.
+- Il ne lit ni n'écrit rien d'autre : une application vérifie un produit avant de l'enregistrer, ou liste les produits
+  d'un type à qui il manque un champ. Une famille est vérifiée avec ses propres attributs seulement.
+- Sans `phil/custom-fields-bundle`, `ProductTypes` est un port qu'une application implémente avec ses propres types.
 
 ## Produits composés
 

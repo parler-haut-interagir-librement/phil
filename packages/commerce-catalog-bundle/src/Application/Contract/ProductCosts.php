@@ -15,7 +15,7 @@ interface ProductCosts
 {
     /**
      * @return Money|null the cost of one unit; null when the cost of the product, or of one of its parts, is not known,
-     *                    or for a family, which is never sold itself
+     *                    or for a family or a sub-family, never sold itself
      */
     public function costOf(string $sku): ?Money;
 }

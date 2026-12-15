@@ -142,6 +142,45 @@ abstract class ProductListingTestCase extends TestCase
         self::assertEquals([$announced, $announced, $announced], \array_slice($this->offers($this->listing->page('fair', limit: 20)), 4, 3));
     }
 
+    /**
+     * A sub-family is never listed; its variants are, while it is active, sold through the channel and listed, with the
+     * strictest offer of the variant, its sub-family and its family.
+     */
+    public function testTheVariantsOfASubFamilyAreListedInItsStead(): void
+    {
+        $tee = $this->product('X-TEE', ['tees'], 'T-shirt');
+        $tee->defineAxes(['colour', 'size'], ['colour']);
+
+        $products = [$tee];
+
+        foreach (['black', 'white', 'red', 'blue', 'green'] as $colour) {
+            $subFamily = Product::subFamily($tee, 'X-TEE-'.strtoupper($colour), ['colour' => $colour]);
+            $products[] = $subFamily;
+            $products[] = Product::variant($tee, $subFamily->sku.'-M', ['colour' => $colour, 'size' => 'M'], subFamily: $subFamily);
+        }
+
+        [, , , $white, , $red, , $blue, , $green] = $products;
+        $white->changeOffer(Offer::of(Visibility::Listed, false));
+        $red->withdraw();
+        $blue->changeOffer(Offer::of(Visibility::Unlisted));
+        $green->sellThrough(['other']);
+
+        foreach ($products as $product) {
+            $this->entityManager->persist($product);
+        }
+
+        $this->entityManager->flush();
+        // As MySQL keeps them, the shorter key first: the list gives them back in the order of the family's axes.
+        $this->store('X-TEE-BLACK-M', 'options', '{"size":"M","colour":"black"}');
+        $page = $this->listing->page('tees', limit: 50);
+        $listed = array_values(array_filter($page->products, static fn (ListedProduct $product): bool => str_starts_with($product->sku, 'X-')));
+
+        self::assertSame(['X-TEE', 'X-TEE-BLACK-M', 'X-TEE-WHITE-M'], array_map(static fn (ListedProduct $product): string => $product->sku, $listed));
+        self::assertEquals([Offer::full(), Offer::full(), Offer::of(Visibility::Listed, false)], array_map(static fn (ListedProduct $product): Offer => $product->offer, $listed));
+        self::assertSame(['colour' => 'black', 'size' => 'M'], $listed[1]->options);
+        self::assertSame('T-shirt — black / M', $listed[1]->name);
+    }
+
     public function testAListedProductCarriesWhatAPageShows(): void
     {
         [$dice, $shirt, $medium] = $this->listing->page(null, limit: 3)->products;

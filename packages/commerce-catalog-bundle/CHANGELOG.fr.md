@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=83bd003fa66a46c6811a367c232b534132d4b070015859abecc94c8046cc35f1 -->
+<!-- phil-dev source-sha256=f2f0f0c82c0a05d1162315ee70ba30a1c360b223b96ea75a4c83d4090f2c3018 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,10 +32,39 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - La cible de fuzzing `successor`, sur le successeur d'un produit retiré tel qu'une rangée le garde.
 - Deux colonnes de `phil_commerce_catalog_product`, nulles pour les rangées existantes : `audience` et `successor` ;
   générez la migration avec `doctrine:migrations:diff`.
+- Les familles à deux niveaux : `Product::defineAxes()` prend les premiers axes qu'une famille donne à ses
+  sous-familles — la couleur, qui porte la maquette —, les autres allant à leurs variantes — la taille, qui porte le
+  *SKU* et l'EAN. `ProductVariants::createSubFamily()`, `subFamiliesOf()` et `subFamily()` ; `create()` place une
+  variante sous la sous-famille de ses premières valeurs, refusée par `CatalogRefused::noSubFamily()` tant qu'elle
+  n'existe pas. Une sous-famille n'est jamais vendue, ni chiffrée, ni partie d'un produit composé, ni listée, et rend
+  plus stricte l'offre de ses variantes.
+- L'héritage champ par champ : une variante ou une sous-famille hérite son nom, son prix — avec son moment et son prix
+  de référence —, sa catégorie de taxe, ses canaux et ses numéros de série du produit au-dessus d'elle, jusqu'à ce
+  qu'elle garde les siens (`InheritedField`, `Product::keepOwn()`, `inherit()`, `ownFields()`, `inherits()`,
+  `takeFrom()`) ; ses attributs se lisent à chaque niveau par `attributesOf()`.
+- Les options séparées des propriétés : `Product::defineProperties()` nomme les attributs que les variantes d'une
+  famille partagent et par lesquels un acheteur filtre, jamais un axe ; `ProductVariants::propertiesOf()` les lit à
+  chaque niveau.
+- Les types de produit : `Product::assignType()`, le port `ProductTypes` et `ProductTypeChecks`, qui vérifie les
+  attributs que montre un produit selon son type. Avec `phil/custom-fields-bundle` enregistré, `CustomFieldsProductTypes`
+  lit chaque type comme une trousse du schéma `product_types.schema`, `product` par défaut, et vérifie les attributs
+  avec son validateur.
+- Six colonnes de `phil_commerce_catalog_product`, nulles ou à `false` pour les rangées existantes : `first_level`,
+  `sub_family`, `parent_sku`, `own_fields`, `properties` et `product_type` ; générez la migration avec
+  `doctrine:migrations:diff`.
 
 ### Modifié
 
 - Accepte `phil/redirects-bundle` 0.2, la version mineure qu'ouvre sa branche principale, en plus de la 0.1.
+- Une variante créée sans nom ni prix les hérite désormais : `ProductVariants::cascade()` lui transmet le nouveau nom et
+  le nouveau prix d'une famille, comme il transmettait déjà la catégorie de taxe, les canaux et les numéros de série, et
+  retourne aussi les sous-familles changées. Une variante stockée avant garde son nom et son prix.
+- `Product::describe()` refuse un attribut qui porte le nom d'un axe de la famille ou d'une option de la variante ; en
+  retirer un reste accepté.
+- `DbalProductListing` laisse les sous-familles de côté, et liste une variante à deux niveaux selon l'offre la plus
+  stricte de la variante, de sa sous-famille et de sa famille.
+- `DbalProductListing` donne les options d'une variante dans l'ordre des axes de sa famille ; MySQL plaçait
+  d'abord l'axe le plus court.
 
 ## 0.1.5-alpha - 2026-12-11
 

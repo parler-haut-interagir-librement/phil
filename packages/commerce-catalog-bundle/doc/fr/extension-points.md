@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76e5d2e80a680435734654151e0a44e70ecf52e5d5e37d3d23186b3093bead92 -->
+<!-- phil-dev source-sha256=fbc844fa83f9cfbe1ae7393e80ae4cefc95d242eb7b832194f318add77cd8624 -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application étend ou remplace. Les ports du noyau
@@ -42,6 +42,7 @@ de ses propres services sous le même contrat.
 | `ProductSource` de `phil/product-feeds` | `CatalogProductSource`, un par flux, construit par `ProductFeeds` |
 | `LineShipping` de `phil/commerce-logistics-bundle` | `LogisticsLineShipping`, enregistré quand son bundle l'est : un produit numérique ou un service ne s'expédie pas et ne compte pas dans l'état des expéditions d'une commande |
 | `Application\Contract\ProductCosts` | `CompositeCosts`, un alias public : le coût d'une unité d'un produit, celui d'un produit composé étant la somme de celui de ses parties — voyez [Variantes et produits composés](variants-and-composites.md#le-coût-dun-produit-composé) |
+| `Application\Contract\ProductTypes` | `CustomFieldsProductTypes`, un alias public, sur les trousses d'un schéma de `phil/custom-fields-bundle`, enregistré quand son bundle l'est ; sinon, une application fait pointer le port vers ses propres types |
 | `Application\Contract\UnitCosts` | `LogisticsUnitCosts`, sur le calcul des coûts de `phil/commerce-logistics-bundle`, enregistré quand son bundle l'est ; sinon, une application fait pointer le port vers un de ses propres services |
 
 
@@ -49,7 +50,8 @@ de ses propres services sous le même contrat.
 
 | Service | Comment une application l'utilise |
 |---|---|
-| `ProductVariants` | Crée les variantes d'une famille, en trouve une par ses valeurs, liste les choix ; public — voyez [Variantes et produits composés](variants-and-composites.md) |
+| `ProductVariants` | Crée les sous-familles et les variantes d'une famille, en trouve une par ses valeurs, liste les choix, transmet les champs hérités ; public — voyez [Variantes et produits composés](variants-and-composites.md) |
+| `ProductTypeChecks` | Vérifie les attributs d'un produit selon son type ; public, enregistré avec `phil/custom-fields-bundle` — voyez [Variantes et produits composés](variants-and-composites.md#types-de-produit) |
 | `CompositeProducts` | Fait d'un produit un composé d'autres, et lit les parties d'une ligne de commande ; public |
 | `ProductTexts` | Lit les noms des produits dans une locale et écrit leurs traductions ; public — voyez [Noms et classement](names-and-classification.md) |
 | `ProductFeeds` | Publie un flux de la configuration par nom ; public — voyez [Flux de produits](product-feeds.md) |

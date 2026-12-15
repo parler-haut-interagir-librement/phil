@@ -41,8 +41,11 @@ final class CompositeCostsTest extends TestCase
         $shirt = $this->product('SHIRT');
         $shirt->defineAxes(['size']);
 
-        $this->products = new InMemoryProducts($box, $this->product('BOOK'), $this->product('DICE'), $shirt);
-        $this->known = ['BOOK' => $this->cad(1_250), 'DICE' => $this->cad(333), 'BOX' => $this->cad(9_999), 'SHIRT' => $this->cad(500)];
+        $tee = $this->product('TEE');
+        $tee->defineAxes(['colour', 'size'], ['colour']);
+
+        $this->products = new InMemoryProducts($box, $this->product('BOOK'), $this->product('DICE'), $shirt, $tee, Product::subFamily($tee, 'TEE-BLACK', ['colour' => 'black']));
+        $this->known = ['BOOK' => $this->cad(1_250), 'DICE' => $this->cad(333), 'BOX' => $this->cad(9_999), 'SHIRT' => $this->cad(500), 'TEE-BLACK' => $this->cad(500)];
     }
 
     public function testACompositeCostsTheSumOfItsParts(): void
@@ -71,6 +74,7 @@ final class CompositeCostsTest extends TestCase
     public function testAFamilyHasNoCost(): void
     {
         self::assertNull($this->costs()->costOf('SHIRT'));
+        self::assertNull($this->costs()->costOf('TEE-BLACK'));
         self::assertSame([], $this->asked);
     }
 

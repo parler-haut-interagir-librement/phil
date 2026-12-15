@@ -137,10 +137,17 @@ final class PriceRulesTest extends TestCase
         $gone->payWhatYouWant();
         $gone->withdraw();
 
+        $tee = Product::create('TEE', ProductKind::Physical, 'Tee', $this->cad(500), 'goods');
+        $tee->defineAxes(['colour', 'size'], ['colour']);
+
+        $black = Product::subFamily($tee, 'TEE-BLACK', ['colour' => 'black']);
+        $black->payWhatYouWant();
+
         $this->products->add($family);
         $this->products->add($gone);
+        $this->products->add($black);
 
-        foreach (['ZINE@1200', 'DICE', 'MEEPLE', 'SHIRT', 'GONE'] as $id) {
+        foreach (['ZINE@1200', 'DICE', 'MEEPLE', 'SHIRT', 'GONE', 'TEE-BLACK'] as $id) {
             self::assertNull($sellables->resolve(SellableReference::of('pay_what_you_want', $id)), $id);
         }
 

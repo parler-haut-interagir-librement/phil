@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c90676335d98929256e6284afa110be7c2b420055b7a19751c44244291e87ed2 -->
+<!-- phil-dev source-sha256=0aeaeb8b8b8a4191dd807f291699d2caef6c43a9a82237d18a708478eb7ccc85 -->
 # phil/commerce-catalog-bundle
 
 **Les produits, les variantes, les produits composés et les grilles de prix d'une boutique construite sur phil/commerce-bundle.**
@@ -38,7 +38,8 @@ le type de référence `product`, les règles de prix sous `pay_what_you_want` �
 | Partie | État |
 |---|---|
 | Les produits et les attributs | Implémenté et testé |
-| Les familles et les variantes, ce qu'une variante prend de sa famille | Implémenté et testé |
+| Les familles et les variantes, à un niveau ou à deux, héritées champ par champ | Implémenté et testé |
+| Les options séparées des propriétés ; les types de produit par `phil/custom-fields-bundle` | Implémenté et testé |
 | Les produits composés | Implémenté et testé |
 | Les noms traduits | Implémenté et testé |
 | Les catégories et les étiquettes, par `phil/taxonomy-bundle` | Implémenté et testé |
@@ -62,10 +63,10 @@ le type de référence `product`, les règles de prix sous `pay_what_you_want` �
 | Document | Ce qu'il couvre |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation et l'enregistrement du module à côté du noyau. |
-| [Configuration](doc/fr/configuration.md) | Les locales dans lesquelles les noms des produits sont traduits, les jours des prix barrés, et les flux de produits. |
+| [Configuration](doc/fr/configuration.md) | Les locales dans lesquelles les noms des produits sont traduits, les jours des prix barrés, les flux de produits, et le schéma des types de produit. |
 | [Produits](doc/fr/products.md) | Les produits, leurs natures, les attributs, les offres, les listes de produits, la vente par le noyau, le stockage, trouver un produit par son code-barres. |
 | [Flux de produits](doc/fr/product-feeds.md) | Le catalogue publié comme fichiers de flux, les champs lus, la commande, le message, le calendrier et la route qui les sert. |
-| [Variantes et produits composés](doc/fr/variants-and-composites.md) | Les familles et leurs variantes, les produits composés et leurs parties. |
+| [Variantes et produits composés](doc/fr/variants-and-composites.md) | Les familles et leurs variantes à un niveau ou à deux, l'héritage champ par champ, les options et les propriétés, les types de produit, les produits composés et leurs parties. |
 | [Noms et classement](doc/fr/names-and-classification.md) | Les noms traduits, les catégories et les étiquettes. |
 | [Grilles de prix](doc/fr/price-books.md) | Les conditions, les paliers, l'ordre des grilles, le prix que prend une ligne, le stockage, la migration depuis les grilles classées par numéro. |
 | [Règles de prix](doc/fr/price-rules.md) | Payez ce que vous voulez, les copies communautaires, leur stockage. |

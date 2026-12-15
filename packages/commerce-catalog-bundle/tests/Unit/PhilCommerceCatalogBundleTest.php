@@ -15,6 +15,7 @@ use Phil\CommerceCatalogBundle\Application\Contract\CommunityCopyLedger;
 use Phil\CommerceCatalogBundle\Application\Contract\ProductClassification;
 use Phil\CommerceCatalogBundle\Application\Contract\ProductCosts;
 use Phil\CommerceCatalogBundle\Application\Contract\ProductListing;
+use Phil\CommerceCatalogBundle\Application\Contract\ProductTypes;
 use Phil\CommerceCatalogBundle\Application\Contract\ShopperListing;
 use Phil\CommerceCatalogBundle\Application\Contract\UnitCosts;
 use Phil\CommerceCatalogBundle\Application\PriceBookPrices;
@@ -23,11 +24,13 @@ use Phil\CommerceCatalogBundle\Application\ProductAccess;
 use Phil\CommerceCatalogBundle\Application\ProductAvailability;
 use Phil\CommerceCatalogBundle\Application\ProductSellables;
 use Phil\CommerceCatalogBundle\Application\ProductTexts;
+use Phil\CommerceCatalogBundle\Application\ProductTypeChecks;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
 use Phil\CommerceCatalogBundle\Application\ReservedSales;
 use Phil\CommerceCatalogBundle\Application\StruckPrices;
 use Phil\CommerceCatalogBundle\Domain\Repository\PriceBookRepository;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
+use Phil\CommerceCatalogBundle\Infrastructure\CustomFields\CustomFieldsProductTypes;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DbalProductListing;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrineCommunityCopyLedger;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrinePriceBookRepository;
@@ -51,6 +54,9 @@ use Phil\CommerceLogisticsBundle\Application\Contract\InventoryValuation;
 use Phil\CommerceLogisticsBundle\PhilCommerceLogisticsBundle;
 use Phil\CommerceQuickOrderBundle\Application\Port\GtinIndex;
 use Phil\CommerceQuickOrderBundle\PhilCommerceQuickOrderBundle;
+use Phil\CustomFields\Validator;
+use Phil\CustomFieldsBundle\Application\Schemas;
+use Phil\CustomFieldsBundle\PhilCustomFieldsBundle;
 use Phil\DoctrineBehaviours\Translations;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\LocaleDimensions\Exception\InvalidLocaleDimension;
@@ -149,6 +155,38 @@ final class PhilCommerceCatalogBundleTest extends TestCase
         self::assertInstanceOf(Reference::class, $products);
         self::assertSame(ProductRepository::class, (string) $products);
         self::assertTrue($shipping->hasTag(PhilCommerceLogisticsBundle::LINE_SHIPPING_TAG));
+    }
+
+    public function testWithoutTheCustomFieldsNoProductHasAType(): void
+    {
+        $container = $this->load([]);
+
+        self::assertFalse($container->hasDefinition(CustomFieldsProductTypes::class));
+        self::assertFalse($container->hasAlias(ProductTypes::class));
+        self::assertFalse($container->hasDefinition(ProductTypeChecks::class));
+    }
+
+    public function testTheProductTypesAreTheKitsOfASchemaOfCustomFields(): void
+    {
+        $bundles = ['DoctrineBundle' => DoctrineBundle::class, 'PhilCustomFieldsBundle' => PhilCustomFieldsBundle::class];
+        $container = $this->load([], $bundles);
+        $arguments = $container->getDefinition(CustomFieldsProductTypes::class)->getArguments();
+
+        self::assertSame(CustomFieldsProductTypes::class, (string) $container->getAlias(ProductTypes::class));
+        self::assertTrue($container->getAlias(ProductTypes::class)->isPublic());
+        self::assertInstanceOf(Reference::class, $arguments[0]);
+        self::assertInstanceOf(Reference::class, $arguments[1]);
+        self::assertSame([Schemas::class, Validator::class, 'product'], [(string) $arguments[0], (string) $arguments[1], $arguments[2]]);
+        self::assertTrue($container->getDefinition(ProductTypeChecks::class)->isAutowired());
+        self::assertTrue($container->getDefinition(ProductTypeChecks::class)->isPublic());
+        self::assertSame('goods', $this->load(['product_types' => ['schema' => 'goods']], $bundles)->getDefinition(CustomFieldsProductTypes::class)->getArgument(2));
+    }
+
+    public function testTheSchemaOfTheProductTypesIsNamed(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load(['product_types' => ['schema' => '']]);
     }
 
     public function testWithoutTheQuickOrderNoGtinIsIndexed(): void

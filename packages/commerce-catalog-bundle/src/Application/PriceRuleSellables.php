@@ -30,8 +30,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *   not choose the price of, or without a maximum, sells nothing;
  * - `community_copy:<sku>`: one community copy of the product, funded at its copy price for someone who cannot pay.
  *
- * Both are described by the product's name in the buyer's locale, and taxed in its tax category. A withdrawn product
- * or a family sells neither. `reference()` and `configuration()` give what a line of a chosen price is added with.
+ * Both are described by the product's name in the buyer's locale, and taxed in its tax category. A withdrawn product,
+ * a family or a sub-family sells neither. `reference()` and `configuration()` give what a line of a chosen price is
+ * added with.
  *
  * It holds no state between two calls.
  */
@@ -171,7 +172,7 @@ final readonly class PriceRuleSellables implements SellableResolver, SellableOpt
     {
         $product = $this->products->find($sku);
 
-        return $product instanceof Product && $product->isActive() && !$product->isFamily() ? $product : null;
+        return $product instanceof Product && $product->isActive() && !$product->isChosenThroughVariants() ? $product : null;
     }
 
     private function name(Product $product): string

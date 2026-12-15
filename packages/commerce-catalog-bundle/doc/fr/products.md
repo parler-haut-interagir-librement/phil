@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14c7b1771b61fb4159b89dede23565315b00ea660d59ed7eea692be5e6537e52 -->
+<!-- phil-dev source-sha256=adba28a9202fb110a07a9b688d6016adaa6b85cea8611b907a51613397762620 -->
 # Produits
 
 Un produit est nommé par son *SKU* (unité de gestion de stock, ou *UGS*) et vendu au noyau sous le type de référence
@@ -138,6 +138,12 @@ Avec DoctrineBundle, un produit est une rangée de `phil_commerce_catalog_produc
 | `family` | `VARCHAR(64)`, nullable, indexé | Le *SKU* de la famille d'une variante |
 | `axes` | JSON | Les axes d'une famille, dans l'ordre |
 | `options` | JSON | Axe → valeur d'une variante |
+| `first_level` | JSON, nullable | Les axes qu'une famille à deux niveaux donne à ses sous-familles |
+| `sub_family` | `BOOLEAN`, `false` par défaut | S'il s'agit d'une sous-famille |
+| `parent_sku` | `VARCHAR(64)`, nullable | Le *SKU* de la sous-famille d'une variante |
+| `own_fields` | JSON, nullable | Les champs hérités qu'une variante ou une sous-famille garde à elle ; aucun pour une variante stockée avant la 0.1.6-alpha, qui garde son nom et son prix |
+| `properties` | JSON, nullable | Les attributs qui sont ses propriétés |
+| `product_type` | `VARCHAR(64)`, nullable | Son type, une trousse de champs personnalisés |
 | `components` | JSON | Les parties d'un produit composé : *SKU* et unités |
 | `serial_numbers` | `BOOLEAN` | Si chaque unité porte un numéro de série |
 | `pay_what_you_want` | `BOOLEAN` | Si l'acheteur choisit le prix |
@@ -152,9 +158,9 @@ Avec DoctrineBundle, un produit est une rangée de `phil_commerce_catalog_produc
 
 Une table créée pour 0.1.0-alpha gagne la colonne `suggested_retail_price`, et une table créée avant la 0.1.4-alpha les
 colonnes `priced_since`, `reference_price`, `reference_charged_from` et `reference_charged_until`, et une table créée
-avant la 0.1.6-alpha les colonnes `audience` et `successor`, nulles pour les rangées existantes, et rien d'autre ne
-change : générez la migration avec `doctrine:migrations:diff` de Doctrine, ou lisez-la d'abord avec
-`doctrine:schema:update --dump-sql`.
+avant la 0.1.6-alpha les colonnes `audience`, `successor`, `first_level`, `sub_family`, `parent_sku`, `own_fields`,
+`properties` et `product_type`, nulles ou à `false` pour les rangées existantes. Rien d'autre ne change : générez la
+migration avec `doctrine:migrations:diff` de Doctrine, ou lisez-la d'abord avec `doctrine:schema:update --dump-sql`.
 
 Le nom d'un produit dans les autres locales est une rangée de `phil_commerce_catalog_product_translation` par locale :
 voyez [Noms et classement](names-and-classification.md).

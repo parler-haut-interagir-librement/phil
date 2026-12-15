@@ -16,6 +16,10 @@ $fieldSet = $schema->fieldSet(categories: ['health/nursing', 'health'], chosen: 
 chosen, as `Kits::fieldSet()` of `phil/custom-fields` does. For a tree of categories, pass the record's category and
 its ancestors. Without categories nor chosen kits, it gives the schema's own field set.
 
+A kit chosen for each record can stand for the record's type: `phil/commerce-catalog-bundle` reads the kits of a
+`product` schema as its product types, so that a book has the schema's own fields — a GTIN — and those of the kit
+`book` — its pages, its format —, checked by the library's validator.
+
 | Exception | When |
 |---|---|
 | `UnknownSchema` | No source gives the name. |
