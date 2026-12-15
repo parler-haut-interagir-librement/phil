@@ -18,8 +18,10 @@ new Product('field-guide', [
         new Format('epub', 'books/field-guide-1.0.epub', 'application/epub+zip', 'field-guide.epub', 2_900_000),
     ]),
     new File('maps', 'The maps', '1', [new Format('zip', 'books/maps.zip', 'application/zip', 'maps.zip', 9_000_000)]),
-], watermark: true);
+]);
 ```
+
+A product handed out for free says so with `free: true`: `Giveaways` gives only those (see below).
 
 ## Granting and refunding
 
@@ -42,6 +44,39 @@ The right keeps the files the product sells at that moment. Later:
 | Adds a file with `forEarlierBuyers: false` | Do not get it: it is for later buyers |
 
 `owners()` gives the addresses that hold a product, to tell them of a new version.
+
+## Free files against an address
+
+`Giveaways` gives a product marked `free` to an address by double opt-in: the address asks, receives a link, and only
+opening the link grants the product. Nobody receives files, or the emails that follow, for an address they do not
+read.
+
+```php
+use Phil\DigitalDownloads\Doctrine\DbalClaimStore;
+use Phil\DigitalDownloads\Giveaways;
+
+$giveaways = new Giveaways($downloads, $catalog, new DbalClaimStore($connection), $clock);
+
+// The form: send the link only when there is a secret, and say the same thing either way.
+$secret = $giveaways->request($email, 'sample-chapter');
+
+// The page of the link shows what it gives, and a button: a GET changes nothing, since mail scanners open links.
+$claim = $giveaways->claim($secret);
+
+// The button.
+$right = $giveaways->confirm($secret, $name);
+```
+
+- `request()` keeps the SHA-256 of a secret of 256 bits, and returns the secret for the link; it returns `null` when
+  the same address asked for the same product less than a minute ago (`RESEND_AFTER`), so that a form sent again does
+  not flood a mailbox. A new request ends the link of the previous one.
+- `confirm()` works once, while the link works: a day by default, from 10 minutes to 7 days. It grants the product
+  under the order `orderOf($email)` — `free:` and 32 hexadecimal characters of the SHA-256 of the address —, so that
+  asking again grants once, and `revokeOrder(Giveaways::orderOf($email))` takes back every free product of the address.
+- `purge()` removes the requests never confirmed whose link has expired: run it every day.
+
+The right is an `Entitlement` like a sale's: it shows on the address's download page, and its links work the same.
+Subscribing the address to a newsletter is a separate consent, which the application asks in the form, unchecked.
 
 ## The download page
 
@@ -67,7 +102,12 @@ that the link no longer works, and send them back to their page.
 
 ## Serving the files
 
-A `Delivery` names the format to serve, and the mark to stamp when the product asks for one and the format is a PDF.
+A `Delivery` names the format to serve, and the mark to stamp when the product is stamped and the format is a PDF.
+
+Whether a product is stamped depends on how it is handed out: a free product is stamped by default, so that a copy
+shared further still names who asked for it; a product for sale is not, so that a buyer gets the clean file they paid
+for. `watermark: true` or `false` on the product overrides the default. The mark is the holder's name, or address, and
+the order: `Zoé Côté · A-1042` for a sale, `zoe@example.org · free:…` for a giveaway.
 
 Without a mark, serve the stored file without reading it in PHP. With FrankenPHP, or any server that honours
 `X-Sendfile`, a `BinaryFileResponse` hands the file to the server once the application trusts the header:

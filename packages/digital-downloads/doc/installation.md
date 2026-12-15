@@ -19,6 +19,10 @@ The package needs PHP 8.5 or later with the extensions `mbstring` and `sodium`, 
 | `clock` | A PSR-20 clock: Symfony's `clock` service, a `MockClock` in tests |
 | `lifetime` | How long a link works, in seconds: 900 by default, from 60 to 86 400 |
 
+`Giveaways` takes `Downloads`, the catalogue, a `Contract\ClaimStore` — `DbalClaimStore` on the same connection, or
+`InMemoryClaimStore` in tests —, the clock, and how long a confirmation link works: 86 400 seconds by default, from 600
+to 604 800.
+
 `FileContents` takes the application's `Contract\FileReader`, which reads the bytes of a storage key, and a
 `Watermarker` if the default line does not suit.
 
@@ -30,13 +34,16 @@ services:
         arguments:
             $signer: '@uri_signer'
             $lifetime: 900
+    Phil\DigitalDownloads\Doctrine\DbalClaimStore: ~
+    Phil\DigitalDownloads\Contract\ClaimStore: '@Phil\DigitalDownloads\Doctrine\DbalClaimStore'
+    Phil\DigitalDownloads\Giveaways: ~
     Phil\DigitalDownloads\FileContents: ~
 ```
 
 ## The tables
 
-`DownloadTables::configure()` adds the two tables the schema lacks — `phil_download_entitlements` and
-`phil_download_pages` — for the application's migrations. Give it the platform: on MySQL and MariaDB, the text columns
+`DownloadTables::configure()` adds the three tables the schema lacks — `phil_download_entitlements`,
+`phil_download_pages` and `phil_download_claims` — for the application's migrations. Give it the platform: on MySQL and MariaDB, the text columns
 take the `utf8mb4_bin` collation, so that they compare byte by byte, as PostgreSQL and SQLite compare them.
 
 ```php
@@ -46,4 +53,5 @@ DownloadTables::configure($schema, $connection->getDatabasePlatform());
 ```
 
 Dates are written in UTC, as text to the microsecond. A right is unique by order and product, so that an order paid
-twice grants once, whatever the isolation level.
+twice grants once, whatever the isolation level; a request for a free product is unique by address and product, and
+taken by its confirmation in one `DELETE`, so that a link confirmed twice grants once.

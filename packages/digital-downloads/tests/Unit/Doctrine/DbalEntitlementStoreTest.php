@@ -117,6 +117,7 @@ final class DbalEntitlementStoreTest extends EntitlementStoreContract
             'revoked_at' => [27, false],
         ], $columns(DownloadTables::ENTITLEMENTS));
         self::assertSame(['email' => [254, true], 'secret_hash' => [64, true], 'issued_at' => [27, true]], $columns(DownloadTables::PAGES));
+        self::assertSame(['email' => [254, true], 'product' => [128, true], 'secret_hash' => [64, true], 'requested_at' => [27, true]], $columns(DownloadTables::CLAIMS));
     }
 
     public function testTheTablesAreAddedOnceAndBinaryOnMysql(): void
@@ -130,6 +131,7 @@ final class DbalEntitlementStoreTest extends EntitlementStoreContract
 
         self::assertSame('utf8mb4_bin', $email->getCollation());
         self::assertNull($schema->getTable(DownloadTables::PAGES)->getColumn('email')->getCollation());
+        self::assertSame('utf8mb4_bin', $mysql->getTable(DownloadTables::CLAIMS)->getColumn('secret_hash')->getCollation());
     }
 
     #[Override]

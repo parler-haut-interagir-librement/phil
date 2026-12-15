@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e31baf304b703a7c0523414e4c49c8e229e896f87aa557fa8fdf7a81523eefa -->
+<!-- phil-dev source-sha256=fa02c445c4575fcf478078fd7e2b98f1832f70de459a4acde33f2bd84b8cb45b -->
 # Livraison
 
 ## Le catalogue
@@ -19,8 +19,10 @@ new Product('field-guide', [
         new Format('epub', 'books/field-guide-1.0.epub', 'application/epub+zip', 'field-guide.epub', 2_900_000),
     ]),
     new File('maps', 'The maps', '1', [new Format('zip', 'books/maps.zip', 'application/zip', 'maps.zip', 9_000_000)]),
-], watermark: true);
+]);
 ```
+
+Un produit remis gratuitement le dit par `free: true` : `Giveaways` ne donne que ceux-là (voir plus bas).
 
 ## L'octroi et le remboursement
 
@@ -44,6 +46,41 @@ Le droit garde les fichiers que le produit vend à ce moment. Plus tard :
 | Ajoute un fichier avec `forEarlierBuyers: false` | Ne l'obtiennent pas : il est pour les acheteurs suivants |
 
 `owners()` donne les adresses qui ont un produit, pour leur annoncer une nouvelle version.
+
+## Les fichiers gratuits contre une adresse
+
+`Giveaways` donne un produit marqué `free` à une adresse par double inscription : l'adresse le demande, reçoit un lien,
+et seule l'ouverture du lien accorde le produit. Personne ne reçoit de fichiers, ni les courriels qui suivent, pour une
+adresse qu'il ne lit pas.
+
+```php
+use Phil\DigitalDownloads\Doctrine\DbalClaimStore;
+use Phil\DigitalDownloads\Giveaways;
+
+$giveaways = new Giveaways($downloads, $catalog, new DbalClaimStore($connection), $clock);
+
+// The form: send the link only when there is a secret, and say the same thing either way.
+$secret = $giveaways->request($email, 'sample-chapter');
+
+// The page of the link shows what it gives, and a button: a GET changes nothing, since mail scanners open links.
+$claim = $giveaways->claim($secret);
+
+// The button.
+$right = $giveaways->confirm($secret, $name);
+```
+
+- `request()` garde le SHA-256 d'un secret de 256 bits, et rend le secret pour le lien ; elle rend `null` quand la
+  même adresse a demandé le même produit il y a moins d'une minute (`RESEND_AFTER`), pour qu'un formulaire renvoyé
+  n'inonde pas une boîte de courriel. Une nouvelle demande met fin au lien de la précédente.
+- `confirm()` fonctionne une fois, tant que le lien fonctionne : un jour par défaut, de 10 minutes à 7 jours. Elle
+  accorde le produit sous la commande `orderOf($email)` — `free:` et 32 caractères hexadécimaux du SHA-256 de
+  l'adresse —, pour qu'une nouvelle demande n'accorde qu'une fois, et que `revokeOrder(Giveaways::orderOf($email))`
+  reprenne tous les produits gratuits de l'adresse.
+- `purge()` retire les demandes jamais confirmées dont le lien a expiré : lancez-la chaque jour.
+
+Le droit est un `Entitlement` comme celui d'une vente : il paraît sur la page de téléchargement de l'adresse, et ses
+liens fonctionnent de même. Inscrire l'adresse à une infolettre est un consentement à part, que l'application demande
+dans le formulaire, case non cochée.
 
 ## La page de téléchargement
 
@@ -69,8 +106,12 @@ journaux : dites seulement à l'acheteur que le lien ne fonctionne plus, et renv
 
 ## Servir les fichiers
 
-Une `Delivery` nomme le format à servir, et la marque à apposer quand le produit en demande une et que le format est un
-PDF.
+Une `Delivery` nomme le format à servir, et la marque à apposer quand le produit est marqué et que le format est un PDF.
+
+Qu'un produit soit marqué dépend de la façon dont il est remis : un produit gratuit est marqué par défaut, pour qu'une
+copie partagée plus loin nomme encore qui l'a demandée ; un produit vendu ne l'est pas, pour que l'acheteur reçoive le
+fichier propre qu'il a payé. `watermark: true` ou `false` sur le produit remplace le défaut. La marque est le nom du
+détenteur, ou son adresse, et la commande : `Zoé Côté · A-1042` pour une vente, `zoe@example.org · free:…` pour un don.
 
 Sans marque, servez le fichier stocké sans le lire en PHP. Avec FrankenPHP, ou tout serveur qui honore `X-Sendfile`, une
 `BinaryFileResponse` confie le fichier au serveur une fois que l'application fait confiance à l'en-tête :
