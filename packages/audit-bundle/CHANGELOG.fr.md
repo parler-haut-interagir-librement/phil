@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9a2ae453e1a079f928a9c8f365273a483df89f784665dec61bbf903586a370c -->
+<!-- phil-dev source-sha256=2518507c6beedefa55a57a1c28d38de315a3ea28b3d94c62c6d1cc41e1637854 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,15 @@ Tous les changements notables de `phil/audit-bundle` sont consignés dans ce fic
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Sécurité
+
+- Le fichier JSON Lines de l'alimentation (`feed.json_lines`) est créé avec un mode à lui, quel que soit l'umask du
+  processus : `feed.json_lines_mode`, `'0600'` par défaut, `'0640'` ou `'0660'` pour un collecteur qui le lit par son
+  groupe. Un fichier trouvé ouvert à plus que ce mode, comme une rotation peut le recréer, ne reçoit rien : le lot
+  échoue et est renvoyé une fois le mode corrigé. Sous un umask de `0022`, le fichier était lisible par tous les
+  comptes locaux, avec les acteurs, les enregistrements, les locataires et les actions qu'il contient (audit P-95).
+  `JsonLinesFactExporter` prend le mode en deuxième argument.
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8b085897711c9c7aa6e651e5a605c174a6f838230a23ef38b795da5462d7f13 -->
+<!-- phil-dev source-sha256=cb3b7eaf2981ad63a8c45eb479d8e90e5e568a488f671492ebca89f9d22c64c8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Sécurité
 
+- Chaque ligne de l'historique d'un enregistrement est demandée pour `PHIL_AUDIT_HISTORY` avec son `AuditRow`, et une
+  ligne refusée est retirée, comme sur la page du journal : une `AuditAccessPolicy` qui restreint par site vaut
+  désormais aussi pour l'historique. Le `Subject` de l'enregistrement nomme un type et un identifiant, pas un site, de
+  sorte que dans un journal partagé entre sites, sans locataire courant, l'historique de `order 42` montrait les
+  actions, les acteurs et les champs de la commande 42 de chaque site (audit P-6). Une page d'historique peut contenir
+  moins de lignes que `page_size`; son lien vers la page suivante demeure.
 - Exige `easycorp/easyadmin-bundle` 5.11.2 ou plus récent : la version de sécurité du 2026-12-15 corrige les avis sur
   les versions jusqu'à la 5.11.1, dont des actions personnalisées et des formulaires imbriqués qui passent outre
   `setEntityPermission()` ou les voteurs `EA_ACCESS_ENTITY`, la recherche, les filtres et le tri qui lisent des champs

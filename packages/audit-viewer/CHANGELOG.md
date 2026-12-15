@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Security
 
+- Each row of the history of a record is asked for `PHIL_AUDIT_HISTORY` with its `AuditRow`, and a row refused is left
+  out, as on the log page: an `AuditAccessPolicy` that narrows by site now holds on the history too. The record's
+  `Subject` names a type and an id, not a site, so in a log shared between sites, without a current tenant, the history
+  of `order 42` showed the actions, actors and fields of every site's order 42 (audit P-6). A page of a history may hold
+  fewer rows than `page_size`; its link to the next page stays.
 - Requires `easycorp/easyadmin-bundle` 5.11.2 or later: the security release of 2026-12-15 fixes the advisories on the
   versions up to 5.11.1, among them custom actions and nested forms that bypass `setEntityPermission()` or the
   `EA_ACCESS_ENTITY` voters, search, filters and sorting that read restricted fields, and uploaded files saved under an

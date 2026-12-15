@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb32b0a1e1080a4d6d98421a5388daee8f028187407067a286201a465c9e5213 -->
+<!-- phil-dev source-sha256=f48fc84b4e499d6934d25ed69b6d9a1eab9b2535cbccd6ddd81eb84d3bdacb05 -->
 # Alimenter les tableaux de bord
 
 La piste est le registre; un tableau de bord en est une vue. L'alimentation envoie les faits de chaque ligne — où elle
@@ -16,7 +16,14 @@ Un exportateur par alimentation :
 phil_audit:
     feed:
         json_lines: '%kernel.logs_dir%/audit-facts.jsonl'     # or php://stdout in a container
+        json_lines_mode: '0640'                               # the collector reads it through its group
 ```
+
+Le fichier contient qui a fait quoi à quel enregistrement, et dans quel locataire : il est créé avec `json_lines_mode`,
+`'0600'` par défaut — au propriétaire seul —, `'0640'` ou `'0660'` pour un collecteur du groupe du fichier, quel que
+soit l'umask du processus. Un fichier trouvé ouvert à plus que ce mode, comme une rotation peut le recréer, ne reçoit
+rien : le lot échoue avec `ExportFailed` et est renvoyé une fois le mode corrigé. Une rotation qui recrée le fichier lui
+donne le même mode (`create 0640 www-data adm` avec logrotate), ou en laisse la création à l'exportateur (`nocreate`).
 
 ```yaml
 phil_audit:

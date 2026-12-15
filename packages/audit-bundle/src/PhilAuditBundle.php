@@ -97,13 +97,14 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
  *         connection: audit_purge             # an account that may delete; the trail's connection when null
  *     feed:                                   # the facts sent to dashboards, identifiers only
  *         json_lines: '%kernel.logs_dir%/audit-facts.jsonl'
+ *         json_lines_mode: '0640'             # created so, read by the collector's group; '0600' by default
  *         # or otlp: { endpoint: 'https://collector.internal:4318/v1/logs', service_name: shop }
  *         # or exporter: App\Audit\MyFactExporter
  * ```
  *
  * @phpstan-type SourcesConfig array{doctrine: array{enabled: bool, segment: string, ignore: list<string>, personal_values: ?string}, security: array{enabled: bool, segment: string}, console: array{enabled: bool, segment: string, exclude: list<string>}, messenger: array{enabled: bool, segment: string, exclude: list<class-string>}}
  * @phpstan-type PurgeConfig array{enabled: bool, older_than: ?string, segment: string, connection: ?string}
- * @phpstan-type FeedConfig array{name: string, batch: int, exporter: ?string, json_lines: ?string, otlp: array{endpoint: ?string, service_name: string, headers: array<string, string>, http_client: string}, checkpoints: ?string}
+ * @phpstan-type FeedConfig array{name: string, batch: int, exporter: ?string, json_lines: ?string, json_lines_mode: '0600'|'0640'|'0660', otlp: array{endpoint: ?string, service_name: string, headers: array<string, string>, http_client: string}, checkpoints: ?string}
  */
 final class PhilAuditBundle extends AbstractBundle
 {
@@ -235,6 +236,7 @@ final class PhilAuditBundle extends AbstractBundle
                         ->integerNode('batch')->info('The rows read and sent at once.')->defaultValue(DashboardFeed::DEFAULT_BATCH)->min(1)->max(AuditQuery::MAX_LIMIT)->end()
                         ->scalarNode('exporter')->info('Service id of a FactExporter of the application.')->defaultNull()->end()
                         ->scalarNode('json_lines')->info('A file — or a php:// stream — the facts are appended to, one JSON line each.')->defaultNull()->end()
+                        ->enumNode('json_lines_mode')->info("The mode the json_lines file is created with, quoted; a file found open to more is not written to. '0640' for a collector that reads it through its group.")->values(['0600', '0640', '0660'])->defaultValue('0600')->end()
                         ->arrayNode('otlp')
                             ->info('An OpenTelemetry collector the facts are sent to as log records, by OTLP over HTTP and JSON.')
                             ->addDefaultsIfNotSet()
@@ -423,7 +425,7 @@ final class PhilAuditBundle extends AbstractBundle
         $exporter = $feed['exporter'];
 
         if (null !== $feed['json_lines']) {
-            $services->set(JsonLinesFactExporter::class)->args([$feed['json_lines']]);
+            $services->set(JsonLinesFactExporter::class)->args([$feed['json_lines'], \intval($feed['json_lines_mode'], 8)]);
             $exporter = JsonLinesFactExporter::class;
         }
 

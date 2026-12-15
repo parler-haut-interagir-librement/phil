@@ -44,7 +44,8 @@ use Twig\Environment;
  *
  * What a page lists is asked for row by row too, so that an `AuditAccessPolicy` that narrows by record or by site
  * holds on every list: each row of a page of the log for `PHIL_AUDIT_VIEW` with its `AuditRow`, each segment of the
- * chain page for `PHIL_AUDIT_VIEW` with its name, each row of the export for `PHIL_AUDIT_EXPORT` with its `AuditRow`.
+ * chain page for `PHIL_AUDIT_VIEW` with its name, each row of a history for `PHIL_AUDIT_HISTORY` with its `AuditRow`,
+ * each row of the export for `PHIL_AUDIT_EXPORT` with its `AuditRow`.
  * A row refused is left out; a page may then hold fewer rows than its size, and its link to the next page stays.
  *
  * With `record_reads`, the pages that show rows of the log are recorded in the trail as reads, in the export's segment,
@@ -121,6 +122,10 @@ final readonly class AuditViewerController
         } catch (InvalidValue $invalidValue) {
             throw new BadRequestHttpException($invalidValue->getMessage(), $invalidValue);
         }
+
+        // The record's type and id do not say whose it is: in a log shared between sites, its rows are asked for one
+        // by one, so that a policy that narrows by site holds on the history too (audit P-6).
+        $page = new AuditPage(array_values(array_filter($page->rows, fn (AuditRow $row): bool => $this->authorization->isGranted(AuditViewerVoter::HISTORY, $row))), $page->next);
 
         $this->recordRead(Facts::read('audit.history', $subject, $this->actors?->current()), ['rows' => \count($page->rows)]);
 

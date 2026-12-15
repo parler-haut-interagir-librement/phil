@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9fa7947c25a724f4521cc18d8f59333d840bad0e4feff2aa306af1a55465c288 -->
+<!-- phil-dev source-sha256=d740450e47c64c4e035b4f73fa57921d338846241905bd13bde4794000ab06c1 -->
 # Accès et export
 
 ## Trois attributs
@@ -6,7 +6,7 @@
 | Attribut | Demandé par, avec quoi | Accordé par `AuditViewerVoter` à |
 |---|---|---|
 | `PHIL_AUDIT_VIEW` | chaque page; la page d'une ligne aussi avec l'`AuditRow`, la vérification avec le nom du segment; chaque ligne que le journal liste avec son `AuditRow`, chaque segment que la page de la chaîne liste avec son nom | les titulaires de `role`, `ROLE_AUDIT_VIEWER` par défaut |
-| `PHIL_AUDIT_HISTORY` | l'historique d'un enregistrement, avec son `Subject`; l'action « Historique », avec le `Subject` de l'enregistrement | les titulaires de `history_role` ou de `role` |
+| `PHIL_AUDIT_HISTORY` | l'historique d'un enregistrement, avec son `Subject`, puis chacune de ses lignes avec son `AuditRow`; l'action « Historique », avec le `Subject` de l'enregistrement | les titulaires de `history_role` ou de `role` |
 | `PHIL_AUDIT_EXPORT` | l'export, et son bouton sur le journal; chaque ligne que l'export lit, avec son `AuditRow` | les titulaires de `export_role`, le rôle du lecteur quand il vaut `null` |
 
 Le *voter* demande au gestionnaire de décision d'accès si le jeton détient le rôle : une hiérarchie de rôles

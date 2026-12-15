@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d9a627d465e462da09cd368eba68306c6d72ec76b1a3fd6b624a1db021100ad -->
+<!-- phil-dev source-sha256=c6533665e06234aab0e8cc62626437d069ea7c1d8e11012820b41ec4915556d2 -->
 # Configuration
 
 ```yaml
@@ -47,6 +47,7 @@ phil_audit:
 | `feed.batch` | `500` | Le nombre de lignes lues et envoyées à la fois, de 1 à 500 |
 | `feed.exporter` | `null` | L'identifiant de service d'un `FactExporter` de l'application |
 | `feed.json_lines` | `null` | Un fichier, ou un flux `php://`, auquel les faits sont ajoutés en JSON Lines |
+| `feed.json_lines_mode` | `'0600'` | Le mode avec lequel le fichier `json_lines` est créé, entre guillemets : `'0600'`, `'0640'` ou `'0660'`; un fichier trouvé ouvert à plus ne reçoit rien ([dashboards.md](dashboards.md)) |
 | `feed.otlp.endpoint` | `null` | Le point de terminaison des journaux d'un collecteur OpenTelemetry auquel les faits sont envoyés par POST, lu par `phil/url` : un nom d'hôte d'au moins deux étiquettes, ou `localhost`; une adresse refusée arrête la compilation ([dashboards.md](dashboards.md)) |
 | `feed.otlp.service_name` | `symfony` | Le `service.name` de la ressource |
 | `feed.otlp.headers` | `{}` | Les en-têtes envoyés avec chaque requête |

@@ -5,7 +5,7 @@
 | Attribute | Asked by, with what | Granted by `AuditViewerVoter` to |
 |---|---|---|
 | `PHIL_AUDIT_VIEW` | every page; the row page with the `AuditRow` too, the verification with the segment's name; each row the log lists with its `AuditRow`, each segment the chain page lists with its name | the holders of `role`, `ROLE_AUDIT_VIEWER` by default |
-| `PHIL_AUDIT_HISTORY` | the history of a record, with its `Subject`; the "History" action, with the record's `Subject` | the holders of `history_role` or of `role` |
+| `PHIL_AUDIT_HISTORY` | the history of a record, with its `Subject`, then each of its rows with its `AuditRow`; the "History" action, with the record's `Subject` | the holders of `history_role` or of `role` |
 | `PHIL_AUDIT_EXPORT` | the export, and its button on the log; each row the export reads, with its `AuditRow` | the holders of `export_role`, the viewer's role when it is `null` |
 
 The voter asks the access decision manager whether the token holds the role, so a role hierarchy applies, and gives
