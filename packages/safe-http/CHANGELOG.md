@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.5.0-alpha.
+
 ### Security
 
 - A redirect to another origin no longer carries the credentials the decorated client sets by default: its

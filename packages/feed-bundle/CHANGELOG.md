@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.3-alpha.
+
 ### Security
 
 - A content feed no longer shows the HTML body of its contents unless the application decides it (audit P-7): the
