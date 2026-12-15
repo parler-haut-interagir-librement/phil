@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.0-alpha. The page of the queues is grafted on the dashboards of EasyAdmin. See
+The next version is 0.4.0-alpha: the page of the queues is grafted on the dashboards of EasyAdmin. See
 [Messenger queues](doc/queues.md#in-an-easyadmin-back-office).
 
 ### Security

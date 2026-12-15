@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a73fd04baa05e3366650f063ee52b3cf79c559549da3a2fe7d25007a50a1e19 -->
+<!-- phil-dev source-sha256=62c7c0a67cd1d51cb6750fdb115e236943813617d67905dd26b510bb9769983e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/ujo` sont consignés dans ce fichier.
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 Le nettoyeur en ligne lit un fragment comme le lit l'analyseur lexical de HTML5, là où il en lisait une partie
 autrement : ce qu'un lecteur voit d'un texte stocké est ce qu'un navigateur affiche de ce qui a été écrit. Rien de ce

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.7.0-alpha.
+
 ### Security
 
 - A reset link is also signed over the address it was sent to, and `Accounts::resetPassword()` checks that address

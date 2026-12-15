@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
 ### Added
 
 - `HtmlReader` resolves the relative addresses of a page — links, images, files, the sources, tracks and poster of a

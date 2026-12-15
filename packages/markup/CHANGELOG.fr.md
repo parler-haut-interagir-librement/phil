@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ced8b1c464039a545e41c801d374cb0f8a8420285f0ffd8beb7a3cbc87b2ded -->
+<!-- phil-dev source-sha256=0b8a7edbd0f2fe0292e7168dc00255a6d5eb95e66f07603da0d6381cfaf633b6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/markup` sont consignés dans ce fichier.
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.4.0-alpha.
 
 ### Ajouté
 

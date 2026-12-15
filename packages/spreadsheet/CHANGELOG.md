@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - `CellType::Time` and `Cell::time()`: a time of day without a day, such as a delivery cut-off. XLSX writes it as the

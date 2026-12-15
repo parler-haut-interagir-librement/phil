@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5df0b489662b51dfd04aa8aa736181df5033725118397eefe889a5de8f4d9686 -->
+<!-- phil-dev source-sha256=c66d5e317fe156cd6fe9ed01391705aa707275acf3437a09bd8d10722057da3e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.0-alpha. La page des files d'attente est greffée sur les tableaux de bord d'EasyAdmin.
+La prochaine version est la 0.4.0-alpha : la page des files d'attente est greffée sur les tableaux de bord d'EasyAdmin.
 Voir [Files d'attente Messenger](doc/fr/queues.md#dans-une-interface-dadministration-easyadmin).
 
 ### Sécurité

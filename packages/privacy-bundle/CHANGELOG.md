@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.6.1-alpha.
+
 ### Security
 
 - `phil:privacy:incident-notice --output` creates the draft's file readable and writable by its owner only (`0600`)

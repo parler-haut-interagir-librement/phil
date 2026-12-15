@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - `/.well-known/tdmrep.json` (W3C TDMRep, final report of 2024-05-10), off by default: the `tdmrep` section lists the

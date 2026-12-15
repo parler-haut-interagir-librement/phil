@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d863ba4419d12d0eb54620e06bfe0e485827b0ace87f8ca504c27f10bd92eea9 -->
+<!-- phil-dev source-sha256=d82cb4fbc576e1f308157da2d30b625aba95e2d4ae50acede119dd70c84123a7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/well-known-bundle` sont consignés dans c
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 

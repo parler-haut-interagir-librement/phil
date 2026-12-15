@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - The soft close: `Preorders::scheduleLock()` sets, moves or clears the lock time of a release still open and dispatches

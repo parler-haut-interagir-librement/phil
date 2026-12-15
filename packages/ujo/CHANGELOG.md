@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 The inline sanitizer reads a fragment as the HTML5 tokenizer reads it, where it read some of it otherwise: what a
 reader sees of a stored text is what a browser shows of what was written. Nothing it writes is less safe; the
 differential trial against symfony/html-sanitizer keeps `InlineSanitizer`, without a dependency (question 109, F8).

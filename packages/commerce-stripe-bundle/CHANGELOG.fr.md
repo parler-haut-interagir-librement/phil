@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dca1d97ce39f3d62bda23cd313afacdc09763a7f7b1e8ee6b79e378ece4ad725 -->
+<!-- phil-dev source-sha256=dd970eb6fa86c6ad7a408bd2078ab7418d8bc520ddb429510ebe6cd8fdfabe2d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.3.0-alpha. Elle demande phil/commerce-bundle 0.5.7, pour `OffSessionGateway` et
+La prochaine version est la 0.3.0-alpha : elle demande phil/commerce-bundle 0.5.7, pour `OffSessionGateway` et
 `DeclaresCapabilities`.
 
 ### Ajouté

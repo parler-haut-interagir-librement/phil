@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.1-alpha.
+
 ### Security
 
 - An access or erasure request by address no longer reaches the entries a signed-in person sent: the digest of the

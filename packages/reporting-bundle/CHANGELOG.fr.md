@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a213219ea9d2376ebdcf38dc7759f03f9795c0b663453f9841cce3122effbae -->
+<!-- phil-dev source-sha256=72a7574d549518c9894b3d7731fed7d20185537a3facebde19307f6fc29e217b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/reporting-bundle` sont consignés dans ce
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.4.1-alpha.
 
 ### Sécurité
 

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Security
 
 - The JSON Lines file of the feed (`feed.json_lines`) is created with a mode of its own, whatever the umask of the

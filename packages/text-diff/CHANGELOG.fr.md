@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2850c772ed5180af6dd6889cf8c44032a3254b493bc55266d264a49bf4908af1 -->
+<!-- phil-dev source-sha256=a7190101fcfc42de2fb5f2ac24e3f15b9a76bb470a838d77159dc1896c875f6d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/text-diff` sont consignés dans ce fichie
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.0-alpha.
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ccbb580babcb6451ed292a1b014ff1895b42f02b8e466fee422a463a44734fc5 -->
+<!-- phil-dev source-sha256=0b2b7dc3104a8151549d12f753d73c8974f6c4c8309c47fc9cd7dbfd66cf62d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/forms-bundle` sont consignés dans ce fic
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.4.1-alpha.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b7994e993c9a6396739254f261e9e7af0400176697a8aa8e15b10f697bef852b -->
+<!-- phil-dev source-sha256=9d3f0b6848988c5640dcee0f46069a17ebb61e0cbca200bf30483a3d579dda9d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/privacy-bundle` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.6.1-alpha.
 
 ### Sécurité
 

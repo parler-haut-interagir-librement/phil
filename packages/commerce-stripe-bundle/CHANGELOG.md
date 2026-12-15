@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.0-alpha. It needs phil/commerce-bundle 0.5.7, for `OffSessionGateway` and
+The next version is 0.3.0-alpha: it needs phil/commerce-bundle 0.5.7, for `OffSessionGateway` and
 `DeclaresCapabilities`.
 
 ### Added
