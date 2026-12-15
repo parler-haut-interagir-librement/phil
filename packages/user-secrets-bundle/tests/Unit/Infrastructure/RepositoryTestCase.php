@@ -113,6 +113,19 @@ abstract class RepositoryTestCase extends TestCase
         self::assertNull($repository->get(Owner::fromString('member-1'), SecretName::fromString('github')));
     }
 
+    public function testOwnersThatDifferByTheirCaseOrAccentsAreKeptApart(): void
+    {
+        $repository = $this->repository();
+        $repository->save($this->secret('Alice', 'openai', 'k1'), $this->secret('alice', 'openai', 'k2'), $this->secret('alicé', 'openai', 'k3'), $this->secret('Alice', 'github', 'k1'));
+        $this->clear();
+
+        self::assertSame('k2', $repository->get(Owner::fromString('alice'), SecretName::fromString('openai'))?->sealed()->keyId);
+        self::assertSame('k3', $repository->fresh(Owner::fromString('alicé'), SecretName::fromString('openai'))?->sealed()->keyId);
+        self::assertNull($repository->get(Owner::fromString('alice'), SecretName::fromString('github')));
+        self::assertSame(['Alice/github', 'Alice/openai'], $this->keys($repository->ofOwner(Owner::fromString('Alice'))));
+        self::assertSame(['alice/openai'], $this->keys($repository->ofOwner(Owner::fromString('alice'))));
+    }
+
     public function testTheSecretsOfAnOwnerComeByName(): void
     {
         $repository = $this->repository();

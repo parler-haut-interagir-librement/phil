@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\UserSecretsBundle\Tests\Unit\Application;
 
+use Closure;
 use DateTimeImmutable;
 use Override;
 use Phil\UserSecretsBundle\Application\Audit\AuditTrail;
 use Phil\UserSecretsBundle\Application\Contract\RefreshLock;
+use Phil\UserSecretsBundle\Application\Contract\TokenRefresher;
 use Phil\UserSecretsBundle\Application\Exception\RefreshConflict;
 use Phil\UserSecretsBundle\Application\Exception\SecretNotFound;
 use Phil\UserSecretsBundle\Application\KeyRotation;
@@ -114,6 +116,69 @@ final class RefreshRaceTest extends TestCase
         self::assertSame('new', $this->stored()->accessToken->reveal());
         self::assertSame('k1', $this->repository->get($this->owner(), $this->secretName())?->sealed()->keyId, 'sealed again under the key of this process');
         self::assertSame(['refreshed member-1/github', 'revealed member-1/github a'], $this->auditor->lines());
+    }
+
+    public function testATokenRefreshedFromACredentialTheOwnerReplacedMeanwhileIsDropped(): void
+    {
+        $refresher = new FixedRefresher('github', OAuthToken::of('from-a', null, new DateTimeImmutable('@5000')), function (): void {
+            // The owner connects the service again; the new token expires within the leeway.
+            $this->process()->store($this->owner(), $this->secretName(), ServiceName::fromString('github'), OAuthToken::of('replaced', 'rt-new', new DateTimeImmutable('@1030')));
+        });
+
+        $token = $this->process($refresher)->accessToken($this->access('a'), $this->secretName());
+
+        self::assertSame(['old', 'replaced'], array_map(static fn (OAuthToken $refreshed): string => $refreshed->accessToken->reveal(), $refresher->refreshed));
+        self::assertSame('rt-new', $token->refreshToken?->reveal());
+        self::assertSame('rt-new', $this->stored()->refreshToken?->reveal(), 'the refresh token of the replaced credential is not brought back');
+        self::assertSame(['stored member-1/github', 'refreshed member-1/github', 'revealed member-1/github a'], $this->auditor->lines());
+    }
+
+    public function testARowRenewedUnderTheSameConsentDoesNotCallTheServiceAgain(): void
+    {
+        $meanwhile = [
+            function (): void {
+                $this->process()->store($this->owner(), $this->secretName(), ServiceName::fromString('github'), OAuthToken::of('replaced', 'rt-new', new DateTimeImmutable('@1030')));
+            },
+            function (): void {
+                // Another process of the same consent saves a token that expires within the leeway still.
+                $row = $this->repository->get($this->owner(), $this->secretName()) ?? self::fail('A row.');
+                $row->renew(Keys::envelope()->seal($this->owner(), $this->secretName(), ServiceName::fromString('github'), OAuthToken::of('by-b', 'rt-b', new DateTimeImmutable('@1010'))), new DateTimeImmutable('@1010'), $this->clock->now());
+
+                $this->repository->save($row);
+            },
+        ];
+        $refresher = new class($meanwhile) implements TokenRefresher {
+            public int $calls = 0;
+
+            /**
+             * @param list<Closure(): void> $meanwhile
+             */
+            public function __construct(
+                private readonly array $meanwhile,
+            ) {
+            }
+
+            #[Override]
+            public function supports(ServiceName $service): bool
+            {
+                return true;
+            }
+
+            #[Override]
+            public function refresh(ServiceName $service, OAuthToken $token): OAuthToken
+            {
+                ($this->meanwhile[$this->calls++] ?? static function (): void {})();
+
+                return OAuthToken::of('from-a', null, new DateTimeImmutable('@5000'));
+            }
+        };
+        $secrets = new UserSecrets($this->repository, Keys::envelope(), new AuditTrail($this->clock, [$this->auditor]), $this->clock, [$refresher]);
+
+        $token = $secrets->accessToken($this->access('a'), $this->secretName());
+
+        self::assertSame(2, $refresher->calls);
+        self::assertSame(['from-a', 'rt-new'], [$token->accessToken->reveal(), $token->refreshToken?->reveal()]);
+        self::assertSame('from-a', $this->stored()->accessToken->reveal());
     }
 
     public function testARowThatKeepsChangingStopsTheRefreshAfterAFewAttempts(): void

@@ -42,8 +42,25 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         self::assertSame([
             'owner' => [255, true], 'name' => [64, true], 'service' => [64, true], 'kind' => [16, true], 'key_id' => [32, true],
             'ciphertext' => [null, true], 'format' => [null, false], 'expires_at' => [null, false], 'created_at' => [null, true], 'updated_at' => [null, true],
-            'last_used_at' => [null, false], 'revoked_at' => [null, false],
+            'last_used_at' => [null, false], 'revoked_at' => [null, false], 'consent' => [32, false],
         ], array_merge(...array_map(static fn (Column $column): array => [$column->getName() => [$column->getLength(), $column->getNotnull()]], $table->getColumns())));
+    }
+
+    public function testATableWhoseCollationFoldsCaseNeverHandsOutTheRowOfAnotherOwner(): void
+    {
+        $repository = $this->repository(foldingCase: true);
+        $repository->save(
+            StoredSecret::seal(Owner::fromString('Alice'), SecretName::fromString('github'), ServiceName::fromString('github'), CredentialKind::ApiKey, new SealedSecret('k1', base64_encode("\3alice")), null, new DateTimeImmutable('@1000')),
+            StoredSecret::seal(Owner::fromString('Alice'), SecretName::fromString('openai'), ServiceName::fromString('openai'), CredentialKind::ApiKey, new SealedSecret('k1', base64_encode("\3alice")), null, new DateTimeImmutable('@1000')),
+            StoredSecret::seal(Owner::fromString('alice'), SecretName::fromString('zed'), ServiceName::fromString('zed'), CredentialKind::ApiKey, new SealedSecret('k1', base64_encode("\3alice")), null, new DateTimeImmutable('@1000')),
+        );
+        $this->clear();
+        self::assertEquals(3, $this->entityManager?->getConnection()->fetchOne('SELECT COUNT(*) FROM '.StoredSecret::TABLE." WHERE owner = 'ALICE'"), 'the table folds case');
+
+        self::assertNull($repository->get(Owner::fromString('alice'), SecretName::fromString('openai')));
+        self::assertNull($repository->fresh(Owner::fromString('alice'), SecretName::fromString('github')));
+        self::assertSame(['zed'], array_map(static fn (StoredSecret $secret): string => $secret->name()->value, $repository->ofOwner(Owner::fromString('alice'))));
+        self::assertSame('Alice', $repository->get(Owner::fromString('Alice'), SecretName::fromString('openai'))?->owner()->value);
     }
 
     public function testAFreshReadSeesWhatAnotherProcessWroteToAnEntityTheManagerHolds(): void
@@ -111,13 +128,21 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         return StoredSecret::seal(Owner::fromString('member-1'), SecretName::fromString('openai'), ServiceName::fromString('openai'), CredentialKind::ApiKey, new SealedSecret($keyId, $ciphertext), null, new DateTimeImmutable('@1000'));
     }
 
+    /**
+     * @param bool $foldingCase whether the owner compares as `NOCASE`, as a table under a collation that folds case
+     */
     #[Override]
-    protected function repository(): StoredSecretRepository
+    protected function repository(bool $foldingCase = false): StoredSecretRepository
     {
         $configuration = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 3).'/src/Domain/Model'], true);
         $configuration->enableNativeLazyObjects(true);
 
         $this->entityManager = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), $configuration);
+
+        if ($foldingCase) {
+            $this->entityManager->getClassMetadata(StoredSecret::class)->getFieldMapping('owner')->options = ['collation' => 'NOCASE'];
+        }
+
         new SchemaTool($this->entityManager)->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
 
         return new DoctrineStoredSecretRepository($this->entityManager);

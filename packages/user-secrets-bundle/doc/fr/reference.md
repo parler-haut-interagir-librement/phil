@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ac8a0cd956ea97ef3c3eeffa064307a52b7936dfca4a5c7399d0654302c5e41 -->
+<!-- phil-dev source-sha256=0f41d33f455ba08687efbb1a406d57bea667ad8984b9db855961a6edf917b630 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -42,6 +42,7 @@
 | `Phil\UserSecretsBundle\Application\Exception\UnreadableSecret` | `final class` | Un texte chiffré qui ne s'ouvre pas, ou que le KMS n'a pas ouvert |
 | `Phil\UserSecretsBundle\Application\Exception\SealingFailed` | `final class` | Une valeur que le KMS n'a pas scellée |
 | `Phil\UserSecretsBundle\Application\Exception\UnknownKey` | `final class` | Une clé courante qui manque au KMS |
+| `Phil\UserSecretsBundle\Infrastructure\Doctrine\BinaryKeysListener` | `final class` | Le propriétaire et le nom en `utf8mb4_bin` sur MySQL et MariaDB |
 | `Phil\UserSecretsBundle\Infrastructure\Doctrine\DoctrineStoredSecretRepository` | `final readonly class` | Les secrets dans Doctrine |
 | `Phil\UserSecretsBundle\Infrastructure\Memory\InMemoryStoredSecretRepository` | `final class` | Les secrets dans un tableau |
 | `Phil\UserSecretsBundle\Infrastructure\Lock\SymfonyRefreshLock` | `final readonly class` | Le verrou d'actualisation sur le composant Lock de Symfony |

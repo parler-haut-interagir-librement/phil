@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1563e8a8d443d1a36d2129c406054fe35fc256f2969c6a6cec6e282be0937cc2 -->
+<!-- phil-dev source-sha256=d6b5a3e7e36894b19af97684dde8860cea7865636c04db6c98701e155dd3564a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,27 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+### Modifié
+
+- `ext-mbstring` n'est plus exigée.
+
+### Sécurité
+
+- Les propriétaires sont comparés octet par octet. Sur MySQL et MariaDB, dont les collations par défaut confondent la
+  casse et les accents, le propriétaire `alice` trouvait, révélait, remplaçait, supprimait ou effaçait les secrets de
+  `Alice` : `BinaryKeysListener` associe `owner` et `name` en `utf8mb4_bin`, et une ligne que le stockage rend pour un
+  autre propriétaire ou un autre nom est traitée comme absente, quels que soient le stockage et sa collation (audit
+  P-4). Lancez `doctrine:migrations:diff` ; l'[installation](doc/fr/installation.md#migrer-depuis-02) dit comment
+  trouver un secret qu'un propriétaire a enregistré par-dessus la ligne d'un autre.
+- Une révocation échouée journalise la classe de l'exception et son code entier dans `exception_code`, et non plus son
+  message caviardé dans `reason` : le diagnostic d'un connecteur peut porter le jeton encodé, échappé ou tronqué, ce
+  qu'aucun caviardage ne prévoit (audit P-69).
+- Une actualisation ne ramène plus un justificatif que le propriétaire a remplacé entre-temps. Chaque enregistrement
+  donne à la ligne un nouveau `consent`, que les actualisations gardent ; un jeton actualisé à partir d'un justificatif
+  dont la ligne ne porte plus le consentement est abandonné, et le nouveau justificatif est utilisé, ou actualisé à son
+  tour (audit P-77). `StoredSecret::renew()` prend une valeur actualisée sous le même consentement.
+
+## 0.2.2-alpha - 2026-12-08
 
 ### Modifié
 

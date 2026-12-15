@@ -53,7 +53,8 @@ it is tagged `phil_user_secrets.auditor` by autoconfiguration; `LoggerAuditor` i
 owner and name, and counts the same secrets by key in `countToReseal()`, for the key rotation;
 reads the row from where it is kept in `fresh()`, past any cache; and saves in `replace()` only when the row still
 holds the previous sealed value and is not revoked — one conditional `UPDATE` —, which the refresh of a token relies
-on.
+on. It compares owners byte for byte; a row it hands out for another owner, as a collation that folds case would, is
+treated as absent.
 
 ### `EnvelopeCipher`
 
