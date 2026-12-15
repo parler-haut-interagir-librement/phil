@@ -14,6 +14,7 @@ use Phil\Lti\Contract\ScoreStore;
 use Phil\Lti\Http\SafeHttpServiceClient;
 use Phil\Lti\Key\InMemoryKeyStore;
 use Phil\Lti\Key\SafeHttpKeySetSource;
+use Phil\Lti\Platform\Ags\AgsService;
 use Phil\Lti\Platform\Ags\InMemoryLineItemStore;
 use Phil\Lti\Platform\Ags\InMemoryScoreStore;
 use Phil\Lti\Platform\Nrps\InMemoryRoster;
@@ -24,6 +25,7 @@ use Phil\Lti\Service\Scope;
 use Phil\LtiBundle\Application\Contract\LaunchMessages;
 use Phil\LtiBundle\Application\Contract\PendingScores;
 use Phil\LtiBundle\Infrastructure\Configuration\Registrations;
+use Phil\LtiBundle\Infrastructure\Console\ClampScoresCommand;
 use Phil\LtiBundle\Infrastructure\Console\PurgeCommand;
 use Phil\LtiBundle\Infrastructure\Console\RotateKeysCommand;
 use Phil\LtiBundle\Infrastructure\Console\SchemaCommand;
@@ -31,6 +33,7 @@ use Phil\LtiBundle\Infrastructure\Dbal\DbalAccessTokens;
 use Phil\LtiBundle\Infrastructure\Dbal\DbalKeyStore;
 use Phil\LtiBundle\Infrastructure\Dbal\DbalLoginStates;
 use Phil\LtiBundle\Infrastructure\Dbal\DbalNonces;
+use Phil\LtiBundle\Infrastructure\Dbal\DbalScoreStore;
 use Phil\LtiBundle\Infrastructure\Dbal\LtiSchemaListener;
 use Phil\LtiBundle\Infrastructure\DependencyInjection\DefaultsPass;
 use Phil\LtiBundle\Infrastructure\DependencyInjection\LtiServices;
@@ -123,6 +126,15 @@ final class PhilLtiBundleTest extends TestCase
         self::assertSame('', $container->getDefinition(KitComponents::class)->getArgument(0));
     }
 
+    public function testTheClockSkewOfTheScoresReachesTheServiceAndItsRepair(): void
+    {
+        $container = $this->load([['keys' => ['master_key' => 'k'], 'clock' => 'my.clock', 'platform' => ['issuer' => 'https://courses.example.com', 'token_url' => 'https://courses.example.com/token', 'score_clock_skew' => 60]]]);
+
+        self::assertEquals([new Reference('my.clock'), 60], \array_slice($container->getDefinition(AgsService::class)->getArguments(), 3));
+        self::assertEquals([new Reference(DbalScoreStore::class), new Reference('my.clock'), 60], $container->getDefinition(ClampScoresCommand::class)->getArguments());
+        self::assertFalse($this->load([['keys' => ['master_key' => 'k']]])->hasDefinition(ClampScoresCommand::class), "The repair is the platform's.");
+    }
+
     public function testThePlatformNeedsTheLaunchesOfTheApplication(): void
     {
         $container = $this->load([['store' => 'memory', 'platform' => ['issuer' => 'https://courses.example.com', 'token_url' => 'https://courses.example.com/token']]]);
@@ -186,6 +198,7 @@ final class PhilLtiBundleTest extends TestCase
             'token lifetime' => [static fn (int $value): array => ['keys' => $keys, 'platform' => $platform + ['token_lifetime' => $value]], 60, 86_400],
             'refused score retention' => [static fn (int $value): array => ['keys' => $keys, 'tool' => ['refused_score_retention' => $value]], 86_400, null],
             'deep linking retention' => [static fn (int $value): array => ['keys' => $keys, 'platform' => $platform + ['deep_linking_retention' => $value]], 600, 2_592_000],
+            'score clock skew' => [static fn (int $value): array => ['keys' => $keys, 'platform' => $platform + ['score_clock_skew' => $value]], 0, 86_400],
         ];
 
         foreach ($cases as $name => [$config, $min, $max]) {

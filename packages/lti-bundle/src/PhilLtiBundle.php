@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\LtiBundle;
 
 use Override;
+use Phil\Lti\Platform\Ags\AgsService;
 use Phil\Lti\Service\Scope;
 use Phil\LtiBundle\Infrastructure\Dbal\LtiTables;
 use Phil\LtiBundle\Infrastructure\DependencyInjection\DefaultsPass;
@@ -106,6 +107,7 @@ final class PhilLtiBundle extends AbstractBundle
                         ->scalarNode('token_url')->info('The address of the token endpoint, as the tools register it: the audience of their client assertions.')->defaultNull()->end()
                         ->integerNode('token_lifetime')->info('The seconds an access token lives.')->defaultValue(3600)->min(60)->max(86_400)->end()
                         ->integerNode('deep_linking_retention')->info('The seconds a verified deep linking response is kept, to be handled again when its handling failed.')->defaultValue(86_400)->min(600)->max(2_592_000)->end()
+                        ->integerNode('score_clock_skew')->info('The seconds a score sent by a tool may be dated after the clock of the platform; a later one is refused.')->defaultValue(AgsService::DEFAULT_MAX_CLOCK_SKEW)->min(0)->max(86_400)->end()
                         ->append($this->tools())
                     ->end()
                 ->end()

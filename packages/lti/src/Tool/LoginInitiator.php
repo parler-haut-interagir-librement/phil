@@ -18,7 +18,8 @@ use Psr\Clock\ClockInterface;
 /**
  * The first step of a launch on the tool: answers the platform's login initiation with an OpenID Connect authentication
  * request — `scope=openid`, `response_type=id_token`, `response_mode=form_post`, `prompt=none` —, a fresh `state` and
- * `nonce` remembered for the launch, for a few minutes.
+ * `nonce` remembered for the launch, for a few minutes, and a fresh browser binding that the application gives to the
+ * browser beside the redirect, a cookie for instance, and hands back to `LaunchValidator` with the launch.
  *
  * The platform must be registered, and its deployment when it names one; the target of the launch must be on the
  * origin of the tool's launch address, so that a forged initiation cannot send the person elsewhere.
@@ -60,7 +61,7 @@ final readonly class LoginInitiator
             throw InvalidRequest::because('The target of the launch is not on the origin of the tool.');
         }
 
-        $state = new LoginState(Random::token(), Random::token(), $platform->issuer, $platform->clientId, $target->toString(), $this->clock->now()->modify(\sprintf('+%d seconds', $this->stateLifetime)));
+        $state = new LoginState(Random::token(), Random::token(), $platform->issuer, $platform->clientId, $target->toString(), $this->clock->now()->modify(\sprintf('+%d seconds', $this->stateLifetime)), Random::token());
         $this->states->save($state);
 
         $parameters = [

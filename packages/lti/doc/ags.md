@@ -68,7 +68,7 @@ $issued = new TokenEndpoint($tokenUrl, $tools, $accessTokens, $nonces, $verifier
 // answer $issued->toArray() as JSON, never cached
 
 $token = new ServiceGuard($accessTokens)->authorize($authorizationHeader, [Scope::SCORE]);
-$kept = new AgsService($roster, $lineItems, $scores)->score($token, $contextId, $lineItemId, Score::fromArray($body));
+$kept = new AgsService($roster, $lineItems, $scores, $clock)->score($token, $contextId, $lineItemId, Score::fromArray($body));
 ```
 
 `TokenEndpoint::issue()` checks the grant, the assertion — issued by a registered client for itself, addressed to the
@@ -80,6 +80,10 @@ SHA-256, for an hour by default. A refusal is a `TokenRequestRefused` with the e
 line item is the tool's. A method that finds no context or line item of the tool answers null or false, so that the
 application answers 404. A score older than the learner's latest on the line item is not kept; results scale the latest
 score to the line item's maximum. The application gives the addresses of the line items and of the results.
+
+A score dated more than five minutes after the platform's clock — `maxClockSkew`, 300 seconds by default — is refused
+with an `InvalidData`, which the application answers with 400: kept, it would make every correction of the learner's
+score older than it until that moment, and a tool could hold a grade back for years.
 
 `ScoreStore::record()` compares and writes in one atomic step and says whether it kept the score: of two scores of one
 learner written at once, the more recent stays, whatever order they arrive in, and `score()` answers false for the

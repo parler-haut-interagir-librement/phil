@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\Lti\Tests\Unit\Tool;
 
 use DateTimeImmutable;
+use Override;
+use Phil\Lti\Contract\LoginStates;
 use Phil\Lti\Exception\InvalidRequest;
 use Phil\Lti\Exception\InvalidToken;
 use Phil\Lti\Exception\UnknownRegistration;
@@ -13,6 +15,7 @@ use Phil\Lti\Http\UrlQuery;
 use Phil\Lti\Jwt\Jwt;
 use Phil\Lti\Jwt\JwtSigner;
 use Phil\Lti\Key\KeySet;
+use Phil\Lti\Message\Launch;
 use Phil\Lti\Message\LaunchMessage;
 use Phil\Lti\Message\MessageType;
 use Phil\Lti\Message\Person;
@@ -51,6 +54,9 @@ final class LaunchFlowTest extends TestCase
 {
     private Lti $lti;
 
+    /** @var array<string, string> */
+    private array $bindings = [];
+
     protected function setUp(): void
     {
         $this->lti = new Lti();
@@ -59,7 +65,7 @@ final class LaunchFlowTest extends TestCase
     public function testAPlatformLaunchesTheTool(): void
     {
         $post = $this->launch();
-        $launch = $this->lti->validator()->validate($post->fields['id_token'], $post->fields['state']);
+        $launch = $this->validate($post->fields['id_token'], $post->fields['state']);
 
         self::assertSame(Lti::ISSUER, $launch->issuer);
         self::assertSame(Lti::CLIENT, $launch->clientId);
@@ -123,10 +129,13 @@ final class LaunchFlowTest extends TestCase
         ], $query);
         self::assertSame(43, \strlen($redirect->state->state));
         self::assertNotSame($redirect->state->state, $redirect->state->nonce);
+        self::assertSame(43, \strlen($redirect->state->browserBinding));
+        self::assertNotContains($redirect->state->browserBinding, [$redirect->state->state, $redirect->state->nonce]);
+        self::assertStringNotContainsString($redirect->state->browserBinding, $redirect->url->toString());
         self::assertSame(Lti::ISSUER, $redirect->state->issuer);
         self::assertSame(Lti::CLIENT, $redirect->state->clientId);
         self::assertEquals(new DateTimeImmutable('2026-11-14 12:10:00 UTC'), $redirect->state->expiresAt);
-        self::assertSame($redirect->state, $this->lti->states->take($redirect->state->state));
+        self::assertSame($redirect->state, $this->lti->states->take($redirect->state->state, $redirect->state->browserBinding));
     }
 
     public function testTheInitiationIsChecked(): void
@@ -263,14 +272,67 @@ final class LaunchFlowTest extends TestCase
         self::assertSame(LaunchIssuer::LIFETIME, 300);
     }
 
+    public function testALaunchPostedFromAnotherBrowserIsRefused(): void
+    {
+        $post = $this->launch();
+
+        foreach (['another browser' => 'binding-of-the-attacker', 'no cookie' => ''] as $name => $binding) {
+            try {
+                $this->lti->validator()->validate($post->fields['id_token'], $post->fields['state'], $binding);
+                self::fail($name);
+            } catch (InvalidRequest $invalidRequest) {
+                self::assertSame('The state of the launch is unknown, already used or expired, or its login was started in another browser.', $invalidRequest->getMessage(), $name);
+            }
+        }
+
+        self::assertSame('user-7', $this->validate($post->fields['id_token'], $post->fields['state'])->subject());
+    }
+
+    public function testAStateWithoutBindingIsNeverTaken(): void
+    {
+        $post = $this->launch();
+        $state = $this->lti->states->take($post->fields['state'], $this->bindings[$post->fields['state']]);
+        self::assertInstanceOf(LoginState::class, $state);
+        $this->lti->states->save(new LoginState($state->state, $state->nonce, $state->issuer, $state->clientId, $state->targetLinkUri, $state->expiresAt, ''));
+
+        $this->expectExceptionMessageIsOrContains('its login was started in another browser.');
+        $this->lti->validator()->validate($post->fields['id_token'], $post->fields['state'], '');
+    }
+
+    public function testTheBindingIsComparedEvenWhenTheStoreDoesNot(): void
+    {
+        $post = $this->launch();
+        $kept = $this->lti->states->take($post->fields['state'], $this->bindings[$post->fields['state']]);
+        self::assertInstanceOf(LoginState::class, $kept);
+        $lenient = new readonly class($kept) implements LoginStates {
+            public function __construct(private LoginState $kept)
+            {
+            }
+
+            #[Override]
+            public function save(LoginState $state): void
+            {
+            }
+
+            #[Override]
+            public function take(string $state, string $browserBinding): LoginState
+            {
+                return $this->kept;
+            }
+        };
+
+        $this->expectExceptionMessageIsOrContains('its login was started in another browser.');
+        new LaunchValidator($this->lti->platforms, $lenient, $this->lti->nonces, $this->lti->verifier)->validate($post->fields['id_token'], $post->fields['state'], 'binding-of-the-attacker');
+    }
+
     public function testAStateIsUsedOnce(): void
     {
         $post = $this->launch();
-        $this->lti->validator()->validate($post->fields['id_token'], $post->fields['state']);
+        $this->validate($post->fields['id_token'], $post->fields['state']);
 
         $this->expectException(InvalidRequest::class);
-        $this->expectExceptionMessageIsOrContains('The state of the launch is unknown, already used or expired.');
-        $this->lti->validator()->validate($post->fields['id_token'], $post->fields['state']);
+        $this->expectExceptionMessageIsOrContains('The state of the launch is unknown, already used or expired, or its login was started in another browser.');
+        $this->validate($post->fields['id_token'], $post->fields['state']);
     }
 
     public function testAnExpiredStateIsRefused(): void
@@ -278,20 +340,20 @@ final class LaunchFlowTest extends TestCase
         $post = $this->launch();
         $this->lti->clock->sleep(601);
 
-        $this->expectExceptionMessageIsOrContains('The state of the launch is unknown, already used or expired.');
-        $this->lti->validator()->validate($post->fields['id_token'], $post->fields['state']);
+        $this->expectExceptionMessageIsOrContains('The state of the launch is unknown, already used or expired, or its login was started in another browser.');
+        $this->validate($post->fields['id_token'], $post->fields['state']);
     }
 
     public function testANonceIsUsedOnce(): void
     {
         $post = $this->launch();
         $redirect = $this->initiate();
-        $copy = new LoginState($redirect->state->state, $this->nonceOf($post), Lti::ISSUER, Lti::CLIENT, Lti::LAUNCH, $redirect->state->expiresAt);
-        $this->lti->validator()->validate($post->fields['id_token'], $post->fields['state']);
+        $copy = new LoginState($redirect->state->state, $this->nonceOf($post), Lti::ISSUER, Lti::CLIENT, Lti::LAUNCH, $redirect->state->expiresAt, $redirect->state->browserBinding);
+        $this->validate($post->fields['id_token'], $post->fields['state']);
         $this->lti->states->save($copy);
 
         $this->expectExceptionMessageIsOrContains('The nonce of the token was already used.');
-        $this->lti->validator()->validate($post->fields['id_token'], $copy->state);
+        $this->validate($post->fields['id_token'], $copy->state);
     }
 
     public function testTheTokenMustMatchTheState(): void
@@ -300,7 +362,7 @@ final class LaunchFlowTest extends TestCase
         $other = $this->initiate();
 
         $this->expectExceptionMessageIsOrContains('The nonce of the token is not the one of the login.');
-        $this->lti->validator()->validate($post->fields['id_token'], $other->state->state);
+        $this->validate($post->fields['id_token'], $other->state->state);
     }
 
     public function testATokenOfAnotherPlatformKeyIsRefused(): void
@@ -309,7 +371,7 @@ final class LaunchFlowTest extends TestCase
         $this->lti->withPlatformKeys(new KeySet([Keys::tool()->publicKey]));
 
         $this->expectExceptionMessageIsOrContains('The key set does not hold the key "platform-1".');
-        $this->lti->validator()->validate($post->fields['id_token'], $post->fields['state']);
+        $this->validate($post->fields['id_token'], $post->fields['state']);
     }
 
     public function testTheAudienceIsChecked(): void
@@ -347,7 +409,7 @@ final class LaunchFlowTest extends TestCase
         $post = $this->lti->issuer()->authorize(AuthenticationRequest::fromParameters(['state' => $state->state, 'nonce' => $state->nonce] + $this->authentication()), 'hint-7', new LaunchMessage(MessageType::ResourceLink, 'deployment-2', Url::fromString(Lti::LAUNCH), new Person('u'), Roles::of([]), new ResourceLink('l')));
 
         try {
-            $this->lti->validator()->validate($post->fields['id_token'], $state->state);
+            $this->validate($post->fields['id_token'], $state->state);
             self::fail('An unregistered deployment was launched.');
         } catch (UnknownRegistration $unknownRegistration) {
             self::assertSame('The deployment "deployment-2" is not registered.', $unknownRegistration->getMessage());
@@ -357,16 +419,16 @@ final class LaunchFlowTest extends TestCase
         $post = $this->lti->issuer()->authorize(AuthenticationRequest::fromParameters(['state' => $state->state, 'nonce' => $state->nonce] + $this->authentication()), 'hint-7', Lti::message(target: 'https://tool.example.com/other'));
 
         $this->expectExceptionMessageIsOrContains('The target of the launch is not the one of the login.');
-        $this->lti->validator()->validate($post->fields['id_token'], $state->state);
+        $this->validate($post->fields['id_token'], $state->state);
     }
 
     public function testARegistrationRemovedBetweenTheStepsIsRefused(): void
     {
-        $state = new LoginState('s', 'n', 'https://gone.example.org', 'c', Lti::LAUNCH, $this->lti->clock->now()->modify('+1 minute'));
+        $state = new LoginState('s', 'n', 'https://gone.example.org', 'c', Lti::LAUNCH, $this->lti->clock->now()->modify('+1 minute'), Lti::BINDING);
         $this->lti->states->save($state);
 
         $this->expectException(UnknownRegistration::class);
-        $this->lti->validator()->validate('a.b.c', 's');
+        $this->validate('a.b.c', 's');
     }
 
     public function testTheStateLifetimeIsConfigurable(): void
@@ -390,7 +452,18 @@ final class LaunchFlowTest extends TestCase
      */
     private function initiate(array $parameters = []): LoginRedirect
     {
-        return $this->lti->initiator()->initiate(LoginRequest::fromParameters($parameters + ['iss' => Lti::ISSUER, 'login_hint' => 'hint-7', 'target_link_uri' => Lti::LAUNCH]), Url::fromString(Lti::LAUNCH));
+        $redirect = $this->lti->initiator()->initiate(LoginRequest::fromParameters($parameters + ['iss' => Lti::ISSUER, 'login_hint' => 'hint-7', 'target_link_uri' => Lti::LAUNCH]), Url::fromString(Lti::LAUNCH));
+        $this->bindings[$redirect->state->state] = $redirect->state->browserBinding;
+
+        return $redirect;
+    }
+
+    /**
+     * The launch as the browser that started its login posts it, with the binding the login gave it.
+     */
+    private function validate(string $idToken, string $state): Launch
+    {
+        return $this->lti->validator()->validate($idToken, $state, $this->bindings[$state] ?? Lti::BINDING);
     }
 
     private function launch(): FormPost

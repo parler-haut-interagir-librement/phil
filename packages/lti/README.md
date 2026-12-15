@@ -10,7 +10,7 @@ sides:
 - **the tool** answers the platform's login initiation with an OpenID Connect authentication request, then verifies
   the `id_token` the platform posts back: signed with `RS256` by a key of the platform's key set, read through
   `phil/safe-http` and kept in a cache; `iss`, `aud`, `azp`, `exp` and `iat` checked by a PSR-20 clock; the `state` and
-  the `nonce` used once; the deployment registered; every claim of LTI typed;
+  the `nonce` used once, by the browser that started the login; the deployment registered; every claim of LTI typed;
 - **the platform** starts a launch, answers the tool's authentication request with a signed `id_token`, publishes its
   key set, issues access tokens, keeps line items and scores, and lists the members of a context;
 - **Deep Linking 2.0**: the tool answers an `LtiDeepLinkingRequest` with a signed response of content items, and the
@@ -34,7 +34,7 @@ brings them to Symfony with tables of Doctrine DBAL.
 
 | Part | State |
 |---|---|
-| Tool: login initiation, launch verified (`RS256` by key set, `iss`/`aud`/`azp`/`exp`/`iat`, `state` and `nonce` once, deployment) | Implemented and tested |
+| Tool: login initiation, launch verified (`RS256` by key set, `iss`/`aud`/`azp`/`exp`/`iat`, `state` and `nonce` once, browser binding, deployment) | Implemented and tested |
 | Platform: launch started, authentication request answered with a signed `id_token`, key set | Implemented and tested |
 | Messages `LtiResourceLinkRequest` and `LtiDeepLinkingRequest`, typed roles, context, resource link, presentation, platform, custom claims | Implemented, tested and fuzzed |
 | Deep Linking 2.0: signed response of the tool, verified by the platform, five types of content items | Implemented, tested and fuzzed |
@@ -85,14 +85,17 @@ $platforms = new InMemoryPlatformRegistrations()->add(new PlatformRegistration(
     Url::fromString('https://lms.example.org/lti/jwks'),
 ), ['deployment-id']);
 
-// 1. The platform calls the login initiation: send the browser to the platform.
+// 1. The platform calls the login initiation: bind the browser, then send it to the platform.
 $redirect = new LoginInitiator($platforms, $states, $clock)
     ->initiate(LoginRequest::fromParameters($_REQUEST), Url::fromString('https://tool.example.com/lti/launch'));
+$cookie = 'lti_'.hash('sha256', $redirect->state->state);
+setcookie($cookie, $redirect->state->browserBinding, ['secure' => true, 'httponly' => true, 'samesite' => 'None', 'expires' => $redirect->state->expiresAt->getTimestamp()]);
 header('Location: '.$redirect->url->toString());
 
-// 2. The platform posts the id_token and the state to the launch address.
+// 2. The platform posts the id_token and the state to the launch address, from the browser that holds the binding.
 $verifier = new JwtVerifier(new CachedKeySetSource(new SafeHttpKeySetSource(), $cache, $clock), $clock);
-$launch = new LaunchValidator($platforms, $states, $nonces, $verifier)->validate($_POST['id_token'], $_POST['state']);
+$binding = $_COOKIE['lti_'.hash('sha256', $_POST['state'])] ?? '';
+$launch = new LaunchValidator($platforms, $states, $nonces, $verifier)->validate($_POST['id_token'], $_POST['state'], $binding);
 
 $launch->subject();                       // the person, for this platform and client
 $launch->roles()->isInstructor();

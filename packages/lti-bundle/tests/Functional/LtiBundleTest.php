@@ -50,6 +50,7 @@ use Phil\LtiBundle\Infrastructure\Dbal\LtiTables;
 use Phil\LtiBundle\Infrastructure\DependencyInjection\LtiServices;
 use Phil\LtiBundle\Infrastructure\Http\FormPostResponder;
 use Phil\LtiBundle\Infrastructure\Routing\PlatformUrls;
+use Phil\LtiBundle\Infrastructure\Security\BrowserBinding;
 use Phil\LtiBundle\Infrastructure\Security\LtiLaunchAuthenticator;
 use Phil\LtiBundle\Infrastructure\Security\LtiToken;
 use Phil\LtiBundle\Infrastructure\Security\LtiUser;
@@ -65,8 +66,10 @@ use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\BrowserKit\Cookie as BrowserKitCookie;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
@@ -86,6 +89,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 #[CoversClass(FormPostResponder::class)]
 #[CoversClass(PlatformUrls::class)]
 #[CoversClass(LtiLaunchAuthenticator::class)]
+#[CoversClass(BrowserBinding::class)]
 #[CoversClass(LtiToken::class)]
 #[CoversClass(LtiUser::class)]
 #[CoversClass(LtiUserProvider::class)]
@@ -163,6 +167,16 @@ final class LtiBundleTest extends WebTestCase
         $authorize = (string) $redirect->headers->get('Location');
         self::assertStringStartsWith('https://localhost/lti/platform/authorize?scope=openid&response_type=id_token&response_mode=form_post&prompt=none&client_id=client-42', $authorize);
         self::assertSame('no-store, private', $redirect->headers->get('Cache-Control'));
+        parse_str((string) parse_url($authorize, \PHP_URL_QUERY), $query);
+        self::assertIsString($query['state'] ?? null);
+        $bindings = $redirect->headers->getCookies();
+        self::assertCount(1, $bindings);
+        self::assertSame(BrowserBinding::cookieName($query['state']), $bindings[0]->getName());
+        self::assertMatchesRegularExpression('/^__Host-phil_lti_[0-9a-f]{32}$/D', $bindings[0]->getName());
+        self::assertSame(43, \strlen((string) $bindings[0]->getValue()));
+        self::assertStringNotContainsString((string) $bindings[0]->getValue(), $authorize);
+        self::assertSame(['/', null, true, true, 'none', true], [$bindings[0]->getPath(), $bindings[0]->getDomain(), $bindings[0]->isSecure(), $bindings[0]->isHttpOnly(), $bindings[0]->getSameSite(), $bindings[0]->isPartitioned()]);
+        self::assertGreaterThan(time(), $bindings[0]->getExpiresTime());
 
         $this->client->request('GET', $authorize, server: ['PHP_AUTH_USER' => 'ada', 'PHP_AUTH_PW' => 'ada']);
         $page = $this->client->getResponse();
@@ -182,10 +196,26 @@ final class LtiBundleTest extends WebTestCase
 
         self::assertSame(['id_token', 'state'], array_keys($fields));
 
+        // The same launch posted by a browser that did not start the login, as a forged form would: refused, and the
+        // state stays for the browser that did.
+        $jar = $this->client->getCookieJar();
+        $binding = $jar->get(BrowserBinding::cookieName($fields['state']), '/', 'localhost');
+        self::assertInstanceOf(BrowserKitCookie::class, $binding);
+        $jar->clear();
+        $this->client->request('POST', 'https://localhost/lti/launch', $fields);
+        self::assertSame(401, $this->client->getResponse()->getStatusCode());
+        self::assertSame('The launch is refused: The state of the launch is unknown, already used or expired, or its login was started in another browser.', $this->client->getResponse()->getContent());
+        $jar->set($binding);
+
         $this->client->request('POST', 'https://localhost/lti/launch', $fields);
         $launched = $this->client->getResponse();
         self::assertSame(303, $launched->getStatusCode(), (string) $launched->getContent());
         self::assertSame('https://localhost/course/1', $launched->headers->get('Location'));
+        $cleared = array_values(array_filter($launched->headers->getCookies(), static fn (Cookie $cookie): bool => str_starts_with($cookie->getName(), BrowserBinding::COOKIE_PREFIX)));
+        self::assertCount(1, $cleared, implode(', ', array_map(static fn (Cookie $cookie): string => $cookie->getName(), $launched->headers->getCookies())));
+        self::assertSame([BrowserBinding::cookieName($fields['state']), null, true, true, 'none', true], [$cleared[0]->getName(), $cleared[0]->getValue(), $cleared[0]->isSecure(), $cleared[0]->isHttpOnly(), $cleared[0]->getSameSite(), $cleared[0]->isPartitioned()]);
+        self::assertTrue($cleared[0]->isCleared());
+        $jar->set($binding);
 
         $storage = $this->service('security.token_storage');
         self::assertInstanceOf(TokenStorageInterface::class, $storage);
@@ -208,7 +238,7 @@ final class LtiBundleTest extends WebTestCase
 
         $this->client->request('POST', 'https://localhost/lti/launch', $fields);
         self::assertSame(401, $this->client->getResponse()->getStatusCode(), substr((string) $this->client->getResponse()->getContent(), -400));
-        self::assertSame('The launch is refused: The state of the launch is unknown, already used or expired.', $this->client->getResponse()->getContent());
+        self::assertSame('The launch is refused: The state of the launch is unknown, already used or expired, or its login was started in another browser.', $this->client->getResponse()->getContent());
     }
 
     public function testRefusedRequestsSayWhy(): void
@@ -356,6 +386,12 @@ final class LtiBundleTest extends WebTestCase
         $this->client->request('POST', $url.'/scores', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$this->token(Scope::SCORE)], content: $score);
 
         self::assertSame(204, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
+
+        // A score dated far ahead would hold back every correction until then (audit P-53).
+        $this->client->request('POST', $url.'/scores', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$this->token(Scope::SCORE)], content: str_replace('2026-11-14T12:00:00.000Z', '2099-01-01T00:00:00.000Z', $score));
+        self::assertSame(400, $this->client->getResponse()->getStatusCode());
+        self::assertSame('The score is refused: The timestamp of the score is more than 300 seconds after the clock of the platform.', $this->client->getResponse()->getContent());
+
         $received = array_values(array_filter($this->service(RecordingListener::class)->events, static fn (object $event): bool => $event instanceof ScoreReceived));
         self::assertCount(1, $received);
         self::assertSame('Quiz', $received[0]->lineItem->lineItem->label);

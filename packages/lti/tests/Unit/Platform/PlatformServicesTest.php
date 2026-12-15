@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\Lti\Contract\LineItemStore;
 use Phil\Lti\Contract\Roster;
 use Phil\Lti\Exception\AccessDenied;
+use Phil\Lti\Exception\InvalidData;
 use Phil\Lti\Message\Context;
 use Phil\Lti\Message\ContextRole;
 use Phil\Lti\Message\Roles;
@@ -28,6 +29,7 @@ use Phil\Lti\Service\Scope;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(AgsService::class)]
 #[CoversClass(NrpsService::class)]
@@ -43,8 +45,12 @@ final class PlatformServicesTest extends TestCase
 
     private InMemoryScoreStore $scores;
 
+    private MockClock $clock;
+
     protected function setUp(): void
     {
+        // In the default time zone, as the moments of the scores: the tests run in several.
+        $this->clock = new MockClock(new DateTimeImmutable('2026-11-14 12:05'));
         $members = [
             new Member('u1', Roles::of([ContextRole::Learner])),
             new Member('u2', Roles::of([ContextRole::Instructor])),
@@ -215,13 +221,45 @@ final class PlatformServicesTest extends TestCase
             {
             }
         };
-        $ags = new AgsService($this->roster, $store, $this->scores);
+        $ags = new AgsService($this->roster, $store, $this->scores, $this->clock);
         $token = self::token(Scope::ALL);
         $ags->lineItems($token, 'course-1');
         $ags->lineItems($token, 'course-1', limit: 7, offset: 3);
         $ags->lineItems($token, 'course-1', limit: 5000, offset: -2);
 
         self::assertSame([[101, 0], [8, 3], [1001, 0]], $store->asked);
+    }
+
+    public function testAScoreDatedTooFarAfterTheClockIsRefused(): void
+    {
+        $ags = $this->ags();
+        $token = self::token(Scope::ALL);
+        $item = $ags->create($token, 'course-1', new LineItem(10.0, 'Quiz'));
+        self::assertNotNull($item);
+
+        self::assertTrue($ags->score($token, 'course-1', $item->id, self::score('u1', 1.0, 10.0, '12:10:00')));
+
+        try {
+            $ags->score($token, 'course-1', $item->id, self::score('u1', 2.0, 10.0, '12:10:00.001'));
+            self::fail('A score dated after the bound was kept.');
+        } catch (InvalidData $invalidData) {
+            self::assertSame('The timestamp of the score is more than 300 seconds after the clock of the platform.', $invalidData->getMessage());
+        }
+
+        self::assertSame(1.0, $this->scores->latest($item->id, 'u1')?->scoreGiven);
+        self::assertTrue($ags->score($token, 'course-1', $item->id, self::score('u1', 3.0, 10.0, '12:10:00')));
+        self::assertSame(300, AgsService::DEFAULT_MAX_CLOCK_SKEW);
+
+        $strict = new AgsService($this->roster, $this->lineItems, $this->scores, $this->clock, 0);
+        self::assertTrue($strict->score($token, 'course-1', $item->id, self::score('u2', 1.0, 10.0, '12:05:00')));
+        $this->expectExceptionMessageIsOrContains('The timestamp of the score is more than 0 seconds after the clock of the platform.');
+        $strict->score($token, 'course-1', $item->id, self::score('u2', 1.0, 10.0, '12:05:00.001'));
+    }
+
+    public function testAScoreIsDatedAfterItsScopeIsChecked(): void
+    {
+        $this->expectException(AccessDenied::class);
+        $this->ags()->score(self::token([Scope::RESULT_READ_ONLY]), 'course-1', 'x', self::score('u1', 1.0, 10.0, '13:00'));
     }
 
     public function testTheMemoryStoreKeepsTheMostRecentScore(): void
@@ -365,7 +403,7 @@ final class PlatformServicesTest extends TestCase
 
     private function ags(): AgsService
     {
-        return new AgsService($this->roster, $this->lineItems, $this->scores);
+        return new AgsService($this->roster, $this->lineItems, $this->scores, $this->clock);
     }
 
     /**

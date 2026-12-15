@@ -138,7 +138,11 @@ final readonly class AgsController
                 return ServiceResponses::error('The body is not a score: '.$invalidData->getMessage());
             }
 
-            $kept = $this->ags->score($token, $context, $id, $score);
+            try {
+                $kept = $this->ags->score($token, $context, $id, $score);
+            } catch (InvalidData $invalidData) {
+                return ServiceResponses::error('The score is refused: '.$invalidData->getMessage());
+            }
         } catch (AccessDenied $accessDenied) {
             return ServiceResponses::denied($accessDenied);
         }

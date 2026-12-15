@@ -4,11 +4,14 @@
 
 1. The platform calls `phil_lti_login` (`/lti/login`) by GET or POST. `ToolController::login()` checks the initiation
    with `LoginInitiator` — a registered platform and deployment, a target on the application's origin — and redirects
-   the browser to the platform with the authentication request. The state and the nonce wait in the table.
+   the browser to the platform with the authentication request. The state and the nonce wait in the table; the browser
+   keeps the binding of the state in a cookie of its own, `__Host-phil_lti_…`.
 2. The platform posts `id_token` and `state` to `phil_lti_launch` (`/lti/launch`). `LtiLaunchAuthenticator` verifies
-   the launch with `LaunchValidator`, finds its user and signs it in with an `LtiToken`.
+   the launch with `LaunchValidator` and the binding of that cookie, finds its user and signs it in with an `LtiToken`.
+   A launch posted from a browser that did not start the login — a form that someone else's launch was copied into —
+   finds no state and signs no one in.
 3. `ToolController::launch()` dispatches `LaunchReceived`. A listener answers the launch; without an answer, the browser
-   is redirected (303) to the target of the launch.
+   is redirected (303) to the target of the launch. The cookie of the state is removed either way.
 
 A launch that fails a check answers 401 with the reason, as plain text, never with the token.
 

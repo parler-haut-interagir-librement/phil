@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c00094a0e72f72c59eb1b05373d93d8bcd7b73ec063b328f0e7d9cfe9f4815b2 -->
+<!-- phil-dev source-sha256=bf8f74940cf013043cfe108ac8de0b14e4169fe6f10996b2ed0d23d90d4bc583 -->
 # Configuration
 
 ```yaml
@@ -45,6 +45,7 @@ phil_lti:
         token_url: 'https://courses.example.com/lti/platform/token'
         token_lifetime: 3600
         deep_linking_retention: 86400
+        score_clock_skew: 300
         tools:
             - client_id: 'client-42'
               name: 'The quiz tool'
@@ -107,6 +108,7 @@ Avec le magasin `memory`, les clés viennent de la configuration, quelle que soi
 | `platform.token_url` | null | L'adresse du point de terminaison des jetons, telle que les outils l'enregistrent : l'audience de leurs assertions ; exigée. |
 | `platform.token_lifetime` | `3600` | Les secondes de vie d'un jeton d'accès, de 60 à 86 400. |
 | `platform.deep_linking_retention` | `86400` | Les secondes pendant lesquelles une réponse de Deep Linking vérifiée est gardée, pour être traitée de nouveau quand son traitement a échoué, de 600 à 2 592 000. |
+| `platform.score_clock_skew` | `300` | Les secondes dont une note envoyée par un outil peut être datée après l'horloge de la plateforme, de 0 à 86 400 ; une note plus tardive est refusée par 400. |
 | `platform.tools` | `[]` | Les outils enregistrés : client, nom, adresse de connexion, adresses de redirection, jeu de clés, adresse de Deep Linking, portées de LTI Advantage, déploiements. |
 
 Le côté plateforme a besoin des `LaunchMessages` de l'application ; le conteneur s'arrête avec un message qui le dit

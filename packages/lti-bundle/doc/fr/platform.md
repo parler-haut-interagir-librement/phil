@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e5292f43df11b0c4a762d964ca3f60cbf8273bda9b49e130183ea0b289973062 -->
+<!-- phil-dev source-sha256=2f584f5572ba4bcd6b91060b6718b0e349e591bb3eb005218306e3cdb0cc9982 -->
 # La plateforme
 
 ## Démarrer un lancement
@@ -142,6 +142,14 @@ de 1 000.
 Une note plus ancienne que la dernière de l'apprenant répond 409. La comparaison et l'écriture sont une seule étape
 atomique du magasin : de deux notes d'un même apprenant envoyées en même temps, la plus récente reste, quel que soit
 l'ordre d'arrivée, et l'autre répond 409. Une note du même moment que celle qui est gardée la remplace.
+
+Une note datée de plus de `platform.score_clock_skew` secondes après l'horloge de la plateforme — 300 par défaut —
+répond 400 : gardée, elle rendrait toute correction plus ancienne qu'elle jusqu'à ce moment. Une note de ce genre gardée
+par une version antérieure est datée de maintenant par `phil:lti:clamp-scores`, une fois, après la mise à niveau :
+
+```bash
+bin/console phil:lti:clamp-scores
+```
 
 Une note demande un jeton de la portée `score` et rien de plus, comme celui que demande `AgsClient::publishScore()` côté
 outil : le line item que porte `ScoreReceived` est lu dans le magasin une fois la note gardée, sans les portées des line

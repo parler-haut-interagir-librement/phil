@@ -7,7 +7,7 @@ seconds since the epoch, in UTC, but the moment of a score, in microseconds.
 | Table | Columns | What it keeps |
 |---|---|---|
 | `phil_lti_nonce` | `scope`, `value_hash`, `expires_at` | The values used once — the nonces of launches and deep linking responses, the `jti` of assertions —, by their SHA-256. The primary key makes the check and the write one step. |
-| `phil_lti_login_state` | `state_hash`, `nonce`, `issuer`, `client_id`, `target`, `expires_at` | The login states of the tool, by the SHA-256 of the state; a state is taken by deleting its row. |
+| `phil_lti_login_state` | `state_hash`, `nonce`, `issuer`, `client_id`, `target`, `expires_at` | The login states of the tool, by the HMAC-SHA-256 of the state under its browser binding; a state is taken by deleting its row. |
 | `phil_lti_access_token` | `token_hash`, `client_id`, `scopes`, `expires_at` | The access tokens of the platform, by the SHA-256 of their value only. |
 | `phil_lti_key` | `kid`, `sealed`, `created_at`, `retired_at` | The keys, each private key sealed by the KMS as the JSON of its private JSON Web Key. |
 | `phil_lti_line_item` | `id`, `client_id`, `context_id`, `score_maximum`, `label`, `resource_id`, `resource_link_id`, `tag`, `start_at`, `end_at`, `grades_released` | The line items of the platform. |

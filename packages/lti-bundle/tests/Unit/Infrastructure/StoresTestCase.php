@@ -89,17 +89,19 @@ abstract class StoresTestCase extends TestCase
     public function testAStateIsTakenOnce(): void
     {
         $states = new DbalLoginStates($this->connection(), $this->tables, $this->clock);
-        $state = new LoginState('state-1', 'nonce-1', 'https://lms.example.org', 'client', 'https://tool.example.com/launch', new DateTimeImmutable('2026-11-14 12:10:00 UTC'));
+        $state = new LoginState('state-1', 'nonce-1', 'https://lms.example.org', 'client', 'https://tool.example.com/launch', new DateTimeImmutable('2026-11-14 12:10:00 UTC'), 'binding-1');
         $states->save($state);
 
-        $taken = $states->take('state-1');
+        self::assertNull($states->take('state-1', 'another browser'));
+        self::assertNull($states->take('state-1', ''));
+        $taken = $states->take('state-1', 'binding-1');
         self::assertEquals($state, $taken);
-        self::assertNull($states->take('state-1'));
-        self::assertNull($states->take('other'));
+        self::assertNull($states->take('state-1', 'binding-1'));
+        self::assertNull($states->take('other', 'binding-1'));
 
         $states->save($state);
         $this->clock->sleep(600);
-        self::assertNull($states->take('state-1'));
+        self::assertNull($states->take('state-1', 'binding-1'));
         $states->save($state);
         self::assertSame(1, $states->purge());
     }
@@ -229,6 +231,42 @@ abstract class StoresTestCase extends TestCase
         $this->interleaving->before('BEGIN', $other($score('12:00:00', 9.0)));
         self::assertTrue($scores->record('item', $score('12:00:00', 5.0)), 'A score of the same moment written meanwhile is replaced.');
         self::assertSame(5.0, $this->given($scores, 'item'));
+    }
+
+    public function testTheScoresDatedTooFarAheadAreBroughtBackToNow(): void
+    {
+        $scores = new DbalScoreStore($this->connection(), $this->tables);
+        $score = static fn (string $user, string $moment, float $given): Score => new Score($user, ActivityProgress::Completed, GradingProgress::FullyGraded, new DateTimeImmutable($moment), $given, 10.0, 'Well done');
+        $scores->record('item', $score('u', '2099-01-01T00:00:00+00:00', 5.0));
+        $scores->record('item', $score('v', '2026-11-14T12:05:00+00:00', 3.0));
+        $scores->record('other', $score('u', '2026-11-14T12:05:00.000001+00:00', 4.0));
+
+        $now = $this->clock->now();
+
+        self::assertSame(2, $scores->clampFuture($now->modify('+300 seconds'), $now));
+
+        $clamped = $scores->latest('item', 'u');
+        self::assertInstanceOf(Score::class, $clamped);
+        self::assertEquals($now, $clamped->timestamp);
+        self::assertSame([5.0, 10.0, 'Well done'], [$clamped->scoreGiven, $clamped->scoreMaximum, $clamped->comment]);
+        self::assertEquals($now, $scores->latest('other', 'u')?->timestamp);
+        self::assertEquals(new DateTimeImmutable('2026-11-14T12:05:00+00:00'), $scores->latest('item', 'v')?->timestamp);
+        self::assertTrue($scores->record('item', $score('u', '2026-11-14T12:00:01+00:00', 6.0)), 'The tool can correct the score again.');
+        self::assertSame(0, $scores->clampFuture($now->modify('+300 seconds'), $now));
+    }
+
+    public function testAScoreWrittenWhileItIsBroughtBackStays(): void
+    {
+        $scores = new DbalScoreStore($this->connection(), $this->tables);
+        $scores->record('item', new Score('u', ActivityProgress::Completed, GradingProgress::FullyGraded, new DateTimeImmutable('2099-01-01T00:00:00+00:00'), 5.0, 10.0));
+
+        $table = $this->tables->scores;
+        $this->interleaving->before('UPDATE', static function (DriverConnection $connection) use ($table): void {
+            $connection->exec(\sprintf("UPDATE %s SET scored_at = scored_at + 1 WHERE line_item_id = 'item'", $table));
+        });
+
+        self::assertSame(0, $scores->clampFuture($this->clock->now(), $this->clock->now()));
+        self::assertEquals(new DateTimeImmutable('2099-01-01T00:00:00+00:00'), $scores->latest('item', 'u')?->timestamp);
     }
 
     public function testAScoreIsInsertedInASavepointOfTheTransactionOfTheCaller(): void

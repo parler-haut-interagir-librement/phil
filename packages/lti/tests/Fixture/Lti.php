@@ -44,6 +44,11 @@ final class Lti
 
     public const string LAUNCH = 'https://tool.example.com/lti/launch';
 
+    /**
+     * The browser binding of the login states a test saves itself.
+     */
+    public const string BINDING = 'binding-1';
+
     public MockClock $clock;
 
     public StaticKeySets $keySets;

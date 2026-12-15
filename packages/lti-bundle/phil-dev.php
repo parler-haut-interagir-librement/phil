@@ -18,7 +18,7 @@ return [
                 'ignoreSourceCodeByRegex' => [
                     'return !is_numeric\\(\\$created\\) \\|\\| \\(int\\) \\$created <=.*',
                     // A number of microseconds as text is added as the number it is.
-                    '\\$at = \\$score->timestamp->getTimestamp\\(\\) \\* 1_000_000 \\+ \\(int\\) \\$score->timestamp->format\\(.u.\\);',
+                    'return \\$moment->getTimestamp\\(\\) \\* 1_000_000 \\+ \\(int\\) \\$moment->format\\(.u.\\);',
                 ],
             ],
             // The configuration refuses, before the services are registered, a master key, an issuer and a token address

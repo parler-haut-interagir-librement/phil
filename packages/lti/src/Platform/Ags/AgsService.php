@@ -8,6 +8,7 @@ use Phil\Lti\Contract\LineItemStore;
 use Phil\Lti\Contract\Roster;
 use Phil\Lti\Contract\ScoreStore;
 use Phil\Lti\Exception\AccessDenied;
+use Phil\Lti\Exception\InvalidData;
 use Phil\Lti\Message\Context;
 use Phil\Lti\Platform\Token\AccessToken;
 use Phil\Lti\Security\Random;
@@ -15,11 +16,14 @@ use Phil\Lti\Service\Ags\LineItem;
 use Phil\Lti\Service\Ags\Result;
 use Phil\Lti\Service\Ags\Score;
 use Phil\Lti\Service\Scope;
+use Psr\Clock\ClockInterface;
 
 /**
  * The Assignment and Grade Services of the platform, for a tool whose access token grants the scope of each operation,
  * in a context where the tool is placed, on the line items that are its own. A score older than the learner's latest
  * on the line item is not kept, as the specification asks; results scale the latest score to the line item's maximum.
+ * A score dated more than `$maxClockSkew` seconds after the platform's clock is refused: kept, it would make every
+ * correction of the learner's score older than it until that moment.
  *
  * A method that finds no context, or no line item, of the tool answers null or false: the application answers 404.
  * The list of line items is paged as Names and Role Provisioning pages its members, with the offset of the next page.
@@ -30,10 +34,14 @@ final readonly class AgsService
 
     public const int MAX_LIMIT = 1000;
 
+    public const int DEFAULT_MAX_CLOCK_SKEW = 300;
+
     public function __construct(
         private Roster $roster,
         private LineItemStore $lineItems,
         private ScoreStore $scores,
+        private ClockInterface $clock,
+        private int $maxClockSkew = self::DEFAULT_MAX_CLOCK_SKEW,
     ) {
     }
 
@@ -129,10 +137,15 @@ final readonly class AgsService
      * The store compares and writes in one atomic step: of two scores sent at once, the more recent stays.
      *
      * @throws AccessDenied
+     * @throws InvalidData  when the score is dated too far after the platform's clock
      */
     public function score(AccessToken $token, string $contextId, string $lineItemId, Score $score): ?bool
     {
         $this->require($token, Scope::SCORE);
+
+        if ($score->timestamp > $this->clock->now()->modify(\sprintf('+%d seconds', $this->maxClockSkew))) {
+            throw InvalidData::because(\sprintf('The timestamp of the score is more than %d seconds after the clock of the platform.', $this->maxClockSkew));
+        }
 
         $stored = $this->placed($token, $contextId) ? $this->lineItems->find($token->clientId, $contextId, $lineItemId) : null;
 

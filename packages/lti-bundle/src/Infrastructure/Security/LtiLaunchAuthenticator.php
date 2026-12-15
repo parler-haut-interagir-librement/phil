@@ -22,9 +22,10 @@ use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPasspor
 
 /**
  * Turns a launch the tool verifies into a security token: on the launch route, a POST with an `id_token` and a `state`
- * is checked by `LaunchValidator`; its user is the application's, by `LaunchUsers`, or an `LtiUser`; the token is an
- * `LtiToken` that carries the launch. The request then goes on to the launch controller. A launch that fails a check
- * answers 401 with the reason, never with the token.
+ * is checked by `LaunchValidator`, with the browser binding of the state that the cookie of `BrowserBinding` holds, so
+ * that a launch posted from a browser that did not start the login signs no one in; its user is the application's, by
+ * `LaunchUsers`, or an `LtiUser`; the token is an `LtiToken` that carries the launch. The request then goes on to the
+ * launch controller. A launch that fails a check answers 401 with the reason, never with the token.
  */
 final class LtiLaunchAuthenticator extends AbstractAuthenticator
 {
@@ -55,7 +56,7 @@ final class LtiLaunchAuthenticator extends AbstractAuthenticator
         }
 
         try {
-            $launch = $this->validator->validate($idToken, $state);
+            $launch = $this->validator->validate($idToken, $state, BrowserBinding::of($request, $state));
         } catch (LtiException $ltiException) {
             throw new CustomUserMessageAuthenticationException($ltiException->getMessage(), [], 0, $ltiException);
         }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19288f1137adae1766e1352d8c4cb9b1ff23628f5abdb8f98e24e92d5c916999 -->
+<!-- phil-dev source-sha256=1869ddb2019ca47e24e2401beaa05873b93a7e0800e733d3b0614ceddfc9ba1a -->
 # Installation
 
 ## Prérequis
@@ -115,3 +115,5 @@ Exécutez `phil:lti:purge` chaque jour, pour retirer les nonces, les états de c
 réponses de Deep Linking expirés et les notes refusées au-delà de leur conservation, et `phil:lti:rotate-keys --if-due`
 chaque jour, pour renouveler la clé de signature une fois qu'elle atteint sa durée de vie. Un outil exécute aussi
 `phil:lti:recover-scores` toutes les quelques minutes, pour renvoyer les notes dont le message n'a jamais été envoyé.
+Une plateforme qui gardait des notes avant la 0.3 exécute `phil:lti:clamp-scores` une fois, pour dater de maintenant
+celles qui sont datées trop loin après son horloge.

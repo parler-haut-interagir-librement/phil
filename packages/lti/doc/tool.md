@@ -37,15 +37,22 @@ use Phil\Lti\Tool\LoginRequest;
 
 $initiator = new LoginInitiator($platforms, $states, $clock, stateLifetime: 600);
 $redirect = $initiator->initiate(LoginRequest::fromParameters($parameters), $launchUrl);
-// redirect the browser to $redirect->url
+// give the browser $redirect->state->browserBinding (a cookie), then redirect it to $redirect->url
 ```
 
 `initiate()` checks that the platform and its deployment are registered and that the target of the launch is on the
 origin of the launch address — scheme, host and port —, so that a forged initiation cannot send the person elsewhere
-after the launch. It makes a `state` and a `nonce` of 32 random bytes each, keeps them in `LoginStates` for ten minutes
-by default, and answers the address of the platform's authorization endpoint with the authentication request:
+after the launch. It makes a `state`, a `nonce` and a browser binding of 32 random bytes each, keeps them in
+`LoginStates` for ten minutes by default, and answers the address of the platform's authorization endpoint with the
+authentication request:
 `scope=openid`, `response_type=id_token`, `response_mode=form_post`, `prompt=none`, the client, the redirect address,
 the login hint, the message hint, the `state` and the `nonce`.
+
+The browser binding never goes in the address: the application gives it to the browser beside the redirect — a cookie
+of its own, `HttpOnly`, `Secure`, `SameSite=None` so that the platform's cross-site `form_post` carries it, and
+`Partitioned` when the platform frames the tool —, and reads it back at the launch. It ties the launch to the browser
+that started the login, as OpenID Connect asks of the `state`: a launch that an attacker started in their own browser,
+then had another person's browser post, signs no one in.
 
 ## The launch
 
@@ -56,11 +63,11 @@ use Phil\Lti\Jwt\JwtVerifier;
 use Phil\Lti\Tool\LaunchValidator;
 
 $validator = new LaunchValidator($platforms, $states, $nonces, new JwtVerifier($keySets, $clock));
-$launch = $validator->validate($idToken, $state);
+$launch = $validator->validate($idToken, $state, $browserBinding);
 ```
 
-`validate()` takes the state from its store — once: a second launch with the same state is refused — and then checks,
-in order:
+`validate()` takes the state from its store with the binding the browser holds — once: a second launch with the same
+state is refused, and so is a launch whose browser holds no binding, or another — and then checks, in order:
 
 1. the token is issued by the platform of the state and addressed to its client: `iss` equal, `aud` the client or a list
    that holds it, `azp` the client when present, required when `aud` lists several;

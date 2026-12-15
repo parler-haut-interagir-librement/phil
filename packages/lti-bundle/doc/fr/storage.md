@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1eda74a1b51e9ff0addf1cc2568511ddbbafca5f8c6c8aa8486bcc97c4e893d6 -->
+<!-- phil-dev source-sha256=cfaa7fe9e1f1bb8a451ea6751ad6e72ca11b1c6656f2a78cd709179f346359dc -->
 # Stockage
 
 Avec `store: dbal`, le bundle garde son état dans huit tables d'une même connexion DBAL, sous le préfixe
@@ -8,7 +8,7 @@ Les moments sont des entiers de secondes depuis l'epoch, en UTC, sauf le moment 
 | Table | Colonnes | Ce qu'elle garde |
 |---|---|---|
 | `phil_lti_nonce` | `scope`, `value_hash`, `expires_at` | Les valeurs employées une seule fois — les nonces des lancements et des réponses de Deep Linking, les `jti` des assertions —, par leur SHA-256. La clé primaire fait de la vérification et de l'écriture une seule étape. |
-| `phil_lti_login_state` | `state_hash`, `nonce`, `issuer`, `client_id`, `target`, `expires_at` | Les états de connexion de l'outil, par le SHA-256 de l'état ; un état est pris en supprimant sa ligne. |
+| `phil_lti_login_state` | `state_hash`, `nonce`, `issuer`, `client_id`, `target`, `expires_at` | Les états de connexion de l'outil, par le HMAC-SHA-256 de l'état sous sa liaison au navigateur ; un état est pris en supprimant sa ligne. |
 | `phil_lti_access_token` | `token_hash`, `client_id`, `scopes`, `expires_at` | Les jetons d'accès de la plateforme, par le SHA-256 de leur valeur seulement. |
 | `phil_lti_key` | `kid`, `sealed`, `created_at`, `retired_at` | Les clés, chaque clé privée scellée par le KMS comme le JSON de sa JSON Web Key privée. |
 | `phil_lti_line_item` | `id`, `client_id`, `context_id`, `score_maximum`, `label`, `resource_id`, `resource_link_id`, `tag`, `start_at`, `end_at`, `grades_released` | Les line items de la plateforme. |

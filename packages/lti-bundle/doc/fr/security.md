@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=448286c363142aff10961ea453b9781dfb0b0e80f6dc244d1180c22df9f5f4e7 -->
+<!-- phil-dev source-sha256=c6f94365d0b30aa0a1500069a593d5028f0c163efb6fb1667f6b038f3be7c8e2 -->
 # Sécurité
 
 Les vérifications de `phil/lti` — signatures par `RS256` seulement, émetteurs et audiences, heures, nonces et états
@@ -7,13 +7,16 @@ employés une seule fois, déploiement, portées — s'appliquent comme le décr
 ## Routes et pare-feu
 
 - La route du lancement vérifie chaque lancement avec l'authentificateur avant que tout code de l'application
-  s'exécute ; un lancement refusé répond 401 avec la raison, jamais le jeton.
+  s'exécute ; un lancement refusé répond 401 avec la raison, jamais le jeton. Le lancement doit venir du navigateur qui
+  a commencé sa connexion : le témoin de `BrowserBinding`, posé par la route de connexion, tient la liaison de l'état.
 - Le point de terminaison d'autorisation de la plateforme ne répond qu'à un membre connecté, et qu'à un client et une
   adresse de redirection enregistrés ; les `LaunchMessages` de l'application décident de ce que le membre peut lancer.
 - Le point de terminaison des jetons et les services ne prennent ni témoin ni session : mettez-les dans un pare-feu
   avec `security: false`. Chaque appel porte un jeton porteur de sa portée ; les jetons sont gardés par empreinte.
-- Les services lisent un corps de 64 Kio au plus et répondent 404 pour un contexte ou un line item qui n'est pas celui
-  de l'outil.
+- Les services lisent un corps de 64 Kio au plus — un corps plus long est refusé une fois 64 Kio et un octet lus, sans
+  jamais être gardé en entier — et répondent 404 pour un contexte ou un line item qui n'est pas celui de l'outil.
+- Une note datée de plus de `platform.score_clock_skew` secondes après l'horloge de la plateforme, cinq minutes par
+  défaut, est refusée par 400 : elle bloquerait toute correction de la note de l'apprenant jusqu'à ce moment.
 
 ## La page qui envoie un lancement par POST
 
@@ -51,8 +54,11 @@ framework:
         cookie_secure: true
 ```
 
-Les états de connexion du bundle sont gardés dans la table, non dans un témoin : le lancement lui-même n'en dépend
-pas. Là où le navigateur bloque les témoins tiers, ouvrez l'outil dans une fenêtre (`DocumentTarget::Window`).
+Les états de connexion du bundle sont gardés dans la table ; le navigateur ne garde que la liaison de chaque état, dans
+un témoin `__Host-phil_lti_…` `Secure`, `HttpOnly`, `SameSite=None` et `Partitioned` : dans un cadre, la partition est
+le site de la plateforme, où la connexion et le lancement se font tous deux. Là où le navigateur refuse même les témoins
+partitionnés, le lancement est refusé, comme il le doit quand rien ne l'attache au navigateur : ouvrez l'outil dans une
+fenêtre (`DocumentTarget::Window`).
 
 ## Clés
 

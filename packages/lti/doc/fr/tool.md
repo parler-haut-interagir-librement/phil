@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=34578de63b82f588e9ccf386adf178f8469cce1de11d9d796ea2ea9ecd27ba8d -->
+<!-- phil-dev source-sha256=08a030f15cbba35a6d47edbe2df8ecc6b1addd50ddfb210c48d5ad5b9ead93dc -->
 # L'outil
 
 Un outil est lancé par des plateformes. Chaque plateforme l'enregistre une fois — en lui donnant un identifiant de
@@ -40,16 +40,22 @@ use Phil\Lti\Tool\LoginRequest;
 
 $initiator = new LoginInitiator($platforms, $states, $clock, stateLifetime: 600);
 $redirect = $initiator->initiate(LoginRequest::fromParameters($parameters), $launchUrl);
-// redirect the browser to $redirect->url
+// give the browser $redirect->state->browserBinding (a cookie), then redirect it to $redirect->url
 ```
 
 `initiate()` vérifie que la plateforme et son déploiement sont enregistrés et que la cible du lancement se trouve sur
 l'origine de l'adresse de lancement — schéma, hôte et port —, de sorte qu'une initiation falsifiée ne puisse pas
-envoyer la personne ailleurs après le lancement. Elle fabrique un `state` et un `nonce` de 32 octets aléatoires chacun,
-les garde dans `LoginStates` pendant dix minutes par défaut, et répond l'adresse du point de terminaison d'autorisation
-de la plateforme avec la requête d'authentification : `scope=openid`, `response_type=id_token`,
-`response_mode=form_post`, `prompt=none`, le client, l'adresse de redirection, l'indice de connexion, l'indice de
-message, le `state` et le `nonce`.
+envoyer la personne ailleurs après le lancement. Elle fabrique un `state`, un `nonce` et une liaison au navigateur de 32
+octets aléatoires chacun, les garde dans `LoginStates` pendant dix minutes par défaut, et répond l'adresse du point de
+terminaison d'autorisation de la plateforme avec la requête d'authentification : `scope=openid`,
+`response_type=id_token`, `response_mode=form_post`, `prompt=none`, le client, l'adresse de redirection, l'indice de
+connexion, l'indice de message, le `state` et le `nonce`.
+
+La liaison au navigateur ne va jamais dans l'adresse : l'application la donne au navigateur à côté de la redirection —
+un témoin à elle, `HttpOnly`, `Secure`, `SameSite=None` pour que le `form_post` venu du site de la plateforme le porte,
+et `Partitioned` lorsque la plateforme encadre l'outil —, et la relit au lancement. Elle attache le lancement au
+navigateur qui a commencé la connexion, comme OpenID Connect le demande du `state` : un lancement qu'un attaquant a
+commencé dans son propre navigateur, puis fait envoyer par le navigateur d'une autre personne, ne connecte personne.
 
 ## Le lancement
 
@@ -60,11 +66,12 @@ use Phil\Lti\Jwt\JwtVerifier;
 use Phil\Lti\Tool\LaunchValidator;
 
 $validator = new LaunchValidator($platforms, $states, $nonces, new JwtVerifier($keySets, $clock));
-$launch = $validator->validate($idToken, $state);
+$launch = $validator->validate($idToken, $state, $browserBinding);
 ```
 
-`validate()` prend l'état dans son magasin — une seule fois : un second lancement avec le même état est refusé — puis
-vérifie, dans l'ordre :
+`validate()` prend l'état dans son magasin avec la liaison que tient le navigateur — une seule fois : un second
+lancement avec le même état est refusé, tout comme un lancement dont le navigateur ne tient aucune liaison, ou une
+autre — puis vérifie, dans l'ordre :
 
 1. le jeton est émis par la plateforme de l'état et adressé à son client : `iss` égal, `aud` le client ou une liste qui
    le contient, `azp` le client lorsqu'il est présent, exigé lorsque `aud` en liste plusieurs ;

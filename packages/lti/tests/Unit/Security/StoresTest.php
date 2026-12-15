@@ -52,20 +52,22 @@ final class StoresTest extends TestCase
     {
         $clock = new MockClock('2026-11-14 12:00:00 UTC');
         $states = new InMemoryLoginStates($clock);
-        $state = new LoginState('s', 'n', 'i', 'c', 't', new DateTimeImmutable('2026-11-14 12:01:00 UTC'));
+        $state = new LoginState('s', 'n', 'i', 'c', 't', new DateTimeImmutable('2026-11-14 12:01:00 UTC'), 'b');
         $states->save($state);
 
-        self::assertSame($state, $states->take('s'));
-        self::assertNull($states->take('s'));
+        self::assertNull($states->take('s', 'another browser'));
+        self::assertNull($states->take('s', ''));
+        self::assertSame($state, $states->take('s', 'b'));
+        self::assertNull($states->take('s', 'b'));
 
         $states->save($state);
         $clock->sleep(60);
-        self::assertNull($states->take('s'));
+        self::assertNull($states->take('s', 'b'));
         $states->save($state);
         $states->reset();
 
         $clock->sleep(-1);
-        self::assertNull($states->take('s'));
+        self::assertNull($states->take('s', 'b'));
     }
 
     public function testRandomValuesAreLongAndDistinct(): void

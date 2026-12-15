@@ -44,6 +44,7 @@ phil_lti:
         token_url: 'https://courses.example.com/lti/platform/token'
         token_lifetime: 3600
         deep_linking_retention: 86400
+        score_clock_skew: 300
         tools:
             - client_id: 'client-42'
               name: 'The quiz tool'
@@ -106,6 +107,7 @@ With the store `memory`, the keys come from the configuration whatever the sourc
 | `platform.token_url` | null | The address of the token endpoint, as the tools register it: the audience of their assertions; required. |
 | `platform.token_lifetime` | `3600` | The seconds an access token lives, 60 to 86,400. |
 | `platform.deep_linking_retention` | `86400` | The seconds a verified deep linking response is kept, to be handled again when its handling failed, 600 to 2,592,000. |
+| `platform.score_clock_skew` | `300` | The seconds a score sent by a tool may be dated after the clock of the platform, 0 to 86,400; a later one is refused with 400. |
 | `platform.tools` | `[]` | The tools registered: client, name, login address, redirect addresses, key set, deep linking address, scopes of LTI Advantage, deployments. |
 
 The platform side needs the application's `LaunchMessages`; the container stops with a message saying so when it is
