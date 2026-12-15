@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e5e8aa27e8153f33ace7ec31ed5315c45ab641dd0e89252b2cdde29164247ae9 -->
+<!-- phil-dev source-sha256=d7dc0c7c905c870f736fac3d5b236c25687a097547690adfef4f8bea2e0a38b0 -->
 # Fournisseur OpenID Connect
 
 Le module `oidc` fait du site un fournisseur OpenID Connect pour ses clients : d'autres sites et applications
@@ -146,8 +146,10 @@ de sorte que chaque façon de se connecter — le formulaire de l'application co
 Le code vit `oidc.code_lifetime` secondes et s'échange une seule fois, par son client, avec la même adresse de
 redirection et le vérificateur PKCE de son défi — et sans vérificateur quand la demande ne portait aucun défi, de sorte
 qu'on ne peut pas en ajouter après coup (RFC 9700, section 2.1.1) ; un deuxième échange révoque tous les jetons qui en
-sont issus. Le code est marqué utilisé par une seule écriture conditionnelle, de sorte que de deux requêtes qui le
-présentent en même temps, une seule reçoit des jetons ; l'autre est refusée comme une réutilisation. La réponse
+sont issus. L'expiration, l'adresse de redirection et le vérificateur sont vérifiés avant que le code soit marqué
+utilisé : qui détient un code intercepté sans son vérificateur ne le dépense pas et ne révoque pas, en le rejouant, les
+jetons qu'il a donnés. Le code est marqué utilisé par une seule écriture conditionnelle, de sorte que de deux requêtes
+qui le présentent en même temps, une seule reçoit des jetons ; l'autre est refusée comme une réutilisation. La réponse
 contient :
 
 - un jeton d'accès, un JSON Web Token de type `at+jwt` (RFC 9068) dont le `jti` a une ligne, de sorte qu'il peut être

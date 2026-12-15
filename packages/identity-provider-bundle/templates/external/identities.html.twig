@@ -22,7 +22,10 @@
     <ul>
         {% for provider in providers %}
             <li>
-                {% component (phil_identity_kit('Button')) with {as: 'a', variant: 'outline', href: path('phil_identity_provider_external_start', {provider: provider.name})} %}{% block content %}{{ 'external.link_with'|trans({'%provider%': provider.label}, d) }}{% endblock %}{% endcomponent %}
+                <form method="post" action="{{ path('phil_identity_provider_external_link', {provider: provider.name}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('phil_identity_provider') }}">
+                    {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'external.link_with'|trans({'%provider%': provider.label}, d), variant: 'outline'}) }}
+                </form>
             </li>
         {% endfor %}
     </ul>

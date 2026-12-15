@@ -308,12 +308,7 @@ final class ProviderTest extends TestCase
         $code = $issue();
         $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($other, $code, 'https://app.example/cb', self::VERIFIER));
         $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($client, $code, 'https://app.example/other', self::VERIFIER));
-        $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($client, $code, 'https://app.example/cb', self::VERIFIER));
-
-        $code = $issue();
         $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($client, $code, 'https://app.example/cb', str_repeat('a', 43)));
-
-        $code = $issue();
         $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($client, $code, 'https://app.example/cb', null));
 
         $code = $issue();
@@ -330,6 +325,28 @@ final class ProviderTest extends TestCase
         $account->disable($this->services->clock->now());
         $this->services->accounts->save($account);
         $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($client, $code, 'https://app.example/cb', self::VERIFIER));
+    }
+
+    public function testWhoeverHoldsACodeWithoutItsVerifierNeitherSpendsItNorRevokesItsTokens(): void
+    {
+        $account = $this->account();
+        [$client] = $this->registry()->register('spa', 'SPA', ['https://app.example/cb'], [], ['offline_access'], public: true);
+        $authorization = $this->authorization();
+        $tokens = $this->tokens();
+        $code = Query::get($authorization->issueCode($authorization->parse($this->query(['client_id' => 'spa', 'scope' => 'openid offline_access'])), $account, $this->services->clock->now(), [], null), 'code');
+
+        $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($client, $code, 'https://app.example/cb', null));
+        $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($client, $code, 'https://app.example/cb', str_repeat('a', 43)));
+        $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($client, $code, 'https://app.example/other', self::VERIFIER));
+        $response = $tokens->exchangeCode($client, $code, 'https://app.example/cb', self::VERIFIER);
+
+        $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($client, $code, 'https://app.example/cb', null));
+        $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($client, $code, 'https://app.example/cb', str_repeat('a', 43)));
+        self::assertSame('spa', $tokens->bearer((string) $response['access_token'])[2], 'A replay without the verifier revokes nothing.');
+        self::assertNotContains(IdentityEventType::TokenReuseDetected->value, $this->services->audit->actions());
+
+        $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($client, $code, 'https://app.example/cb', self::VERIFIER));
+        $this->assertOAuthError('invalid_token', static fn (): array => $tokens->bearer((string) $response['access_token']));
     }
 
     public function testACodeIssuedWithoutAChallengeTakesNoVerifier(): void

@@ -25,10 +25,15 @@ use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
  * The link itself is checked by that authenticator, on the route `phil_identity_provider_login_link_check`, by POST
  * only: `LoginLinkPostOnlyPass` sets its `check_post_only`. Following the link — a GET — shows a page with one button
  * that submits it, without script; a mail scanner or a link preview that follows it leaves its single use untouched.
+ * The form carries a CSRF token of the session, which `LoginLinkIntentListener` checks before the authenticator: a
+ * link posted by another site, or from another session, signs no one in.
  */
 final readonly class LoginLinkController
 {
     public const string CHECK = 'phil_identity_provider_login_link_check';
+
+    /** The CSRF token of the confirmation page, which `LoginLinkIntentListener` checks before the link is consumed. */
+    public const string CSRF_ID = 'phil_identity_provider_login_link';
 
     /**
      * The most query parameters the confirmation page carries over: the four of Symfony's link and a few signed ones.
@@ -74,7 +79,8 @@ final readonly class LoginLinkController
 
     /**
      * The page a followed link shows: a form that submits the parameters of the link by POST to the check route, which
-     * the authenticator answers. It consumes nothing, sends no referrer, and stays out of caches and search engines.
+     * the authenticator answers, with the token of the session; a `_token` of the link is dropped. It consumes nothing,
+     * sends no referrer, and stays out of caches and search engines.
      * A POST that reaches it means the authenticator is missing from the firewall.
      */
     public function confirm(Request $request): Response
@@ -93,7 +99,7 @@ final readonly class LoginLinkController
             // A numeric name is an integer key of PHP: it is read as the text it was.
             $name = \sprintf('%s', $name);
 
-            if (\is_string($value) && \strlen($value) <= self::PARAMETER_MAX_LENGTH && 1 === preg_match(self::PARAMETER_NAME, $name)) {
+            if ('_token' !== $name && \is_string($value) && \strlen($value) <= self::PARAMETER_MAX_LENGTH && 1 === preg_match(self::PARAMETER_NAME, $name)) {
                 $link[$name] = $value;
             }
         }

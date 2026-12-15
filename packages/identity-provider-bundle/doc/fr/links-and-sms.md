@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b490eeb6071808558f25f1046cc610f89f69f63a32ccffcc63ae085f8ebf65b -->
+<!-- phil-dev source-sha256=2b0da78ced0f00c02f7c3e199a4b2a0758dad928db22c7ed0896173cfa15a0cf -->
 # Liens de connexion et numéros de téléphone
 
 ## Liens de connexion
@@ -23,8 +23,13 @@ formulaire envoie les paramètres du lien à la même route, sans script ; l'aut
 personne. Un analyseur de courriel ou un aperçu de lien qui suit le lien ne fait que lire cette page, et l'usage unique
 reste à la personne. Le bundle active `check_post_only: true` sur chaque authentificateur `login_link` qui vérifie
 `phil_identity_provider_login_link_check`, quoi qu'en dise le pare-feu (`LoginLinkPostOnlyPass`). La page ne reporte que
-les paramètres du lien — des noms de lettres, de chiffres, de `_`, de `.` et de `-`, de 16 caractères au plus —, n'envoie
-aucun référent (`Referrer-Policy: no-referrer`) et reste hors des caches et des moteurs de recherche.
+les paramètres du lien — des noms de lettres, de chiffres, de `_`, de `.` et de `-`, 16 au plus, jamais `_token` —,
+n'envoie aucun référent (`Referrer-Policy: no-referrer`) et reste hors des caches et des moteurs de recherche.
+
+Son formulaire porte un jeton CSRF de la session, `phil_identity_provider_login_link`, que `LoginLinkIntentListener`
+vérifie sur le POST, après le routeur et avant le pare-feu, donc avant que l'authentificateur consomme le lien : un lien
+qu'un autre site envoie depuis le navigateur de quelqu'un d'autre — pour le connecter à un compte à lui — ou la page
+d'une autre session est refusé par un 403, et le lien reste inutilisé.
 
 Le lien est généré sur `public_origin`, jamais sur l'hôte que la requête a nommé : voir
 [Où mènent les liens](accounts.md#où-mènent-les-liens).

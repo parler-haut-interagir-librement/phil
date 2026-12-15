@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d87313a5a5d6b8e52a2c4b9913da70f756de7d26b43330538242b539114ae38 -->
+<!-- phil-dev source-sha256=c3763ca177ece321fadde4e6de5fefdc7164d2eca8426244c442fdb83da69746 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,27 @@ Tous les changements notables de `phil/identity-provider-bundle` seront consign�
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Sécurité
+
+- Un lien de réinitialisation est aussi signé sur l'adresse à laquelle il a été envoyé, et `Accounts::resetPassword()`
+  vérifie cette adresse sous le verrou de la ligne du compte : un lien encore en circulation à une ancienne adresse ne
+  pose plus de mot de passe une fois le changement d'adresse confirmé (audit P-1). Les liens de réinitialisation envoyés
+  avant la mise à jour cessent de fonctionner ; la personne en redemande un.
+- Une identité fédérée n'est liée à un compte connecté que si le compte l'a demandé : le formulaire de
+  `/account/identities` envoie à `phil_identity_provider_external_link` (`POST /account/identities/link/{provider}`),
+  après une preuve récente (`PHIL_STEP_UP`) et avec son jeton CSRF, ce qui garde l'intention dans la session dix minutes
+  (`LinkIntents`) ; le retour la prend une fois, pour ce compte et ce fournisseur. Une session seule qui atteignait le
+  retour ajoutait une façon de se connecter au compte. `ExternalIdentities::resolve()` prend `$linkAsked` et refuse
+  avec `external.link_unconfirmed` sinon ; `ExternalAuthenticator` et `ExternalController` prennent `LinkIntents`
+  (audit P-2).
+- La page de confirmation d'un lien de connexion porte un jeton CSRF de la session, `phil_identity_provider_login_link`,
+  que `LoginLinkIntentListener` vérifie avant que l'authentificateur `login_link` consomme le lien : un autre site ne
+  peut plus envoyer un lien de son propre compte depuis le navigateur d'un visiteur et le connecter à ce compte. Un
+  `_token` parmi les paramètres du lien est écarté (audit P-24).
+- Le point de jetons vérifie l'expiration, l'adresse de redirection et le vérificateur PKCE d'un code avant de le marquer
+  utilisé : qui détient un code intercepté sans son vérificateur ne le dépense pas et ne révoque pas, en le rejouant,
+  les jetons qu'il a donnés (audit P-100).
 
 ### Modifié
 

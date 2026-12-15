@@ -128,6 +128,7 @@ final class RouteLoader extends Loader
 
         if ($this->modules->has(Modules::EXTERNAL)) {
             $add(ExternalController::PAGE, '/account/identities', [ExternalController::class, 'page'], ['GET']);
+            $add(ExternalController::LINK, '/account/identities/link/{provider}', [ExternalController::class, 'link'], ['POST'], ['provider' => '[a-z][a-z0-9_.-]{0,63}']);
             $add('phil_identity_provider_external_unlink', '/account/identities/{id}/unlink', [ExternalController::class, 'unlink'], ['POST'], ['id' => '[0-9a-f]{64}']);
             $add('phil_identity_provider_external_start', '/login/with/{provider}', [ExternalController::class, 'start'], ['GET'], ['provider' => '[a-z][a-z0-9_.-]{0,63}']);
             $add('phil_identity_provider_external_callback', '/login/with/{provider}/callback', $authenticator, ['GET', 'POST'], ['provider' => '[a-z][a-z0-9_.-]{0,63}']);

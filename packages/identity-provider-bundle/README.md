@@ -29,7 +29,7 @@ people — no address of their connection, no token of a federated provider — 
 | Part | State |
 |---|---|
 | Accounts: registration without telling who has an account, limited per client and per address, identifiers from a generator (ULID or UUIDv7), canonical addresses, recovery and notice addresses, generic states, verified addresses by signed or stored links confirmed by a form, links of the emails on the canonical address of the site, a new address held until its link is followed and the former one told, the account page | Implemented and tested |
-| Passwords: Argon2id, strength and breach checks by `phil/passwords`, reset by a link signed over the password and used once, other sessions closed at each change, progressive lock that can be turned off, sign-in limiter per identifier for `login_throttling` | Implemented and tested |
+| Passwords: Argon2id, strength and breach checks by `phil/passwords`, reset by a link signed over the address and the password and used once, other sessions closed at each change, progressive lock that can be turned off, sign-in limiter per identifier for `login_throttling` | Implemented and tested |
 | Passkeys: registration, sign-in, rename, removal; the last way to sign in kept; AAGUID and backup flags recorded, `packed` attestation read against trusted roots, policy of makes and synced passkeys | Implemented and tested |
 | Authenticator application (TOTP), recovery codes, the second step of a sign-in | Implemented and tested |
 | Sign-in links by email (`login_link` of Symfony Security, confirmed by a button) | Implemented and tested |
@@ -37,7 +37,7 @@ people — no address of their connection, no token of a federated provider — 
 | Step-up on Symfony 8.2: `PHIL_STEP_UP`, `AuthenticationMethodBadge` proofs (RFC 8176), `requestReAuthentication()` | Implemented and tested |
 | Devices and sessions: list, one or all closed from another device, risky sign-in warned | Implemented and tested |
 | Recent activity: sign-ins, devices and sensitive changes of the account, read back from the audit trail | Implemented and tested |
-| Federated identities through the port `ExternalProvider`, linked without merging on an unverified address | Implemented and tested |
+| Federated identities through the port `ExternalProvider`, linked without merging on an unverified address, and to a signed-in account only from its page after a recent proof | Implemented and tested |
 | OpenID Connect provider: discovery, JWKS with rotation, signing keys from the database, files or a hardware security module, keys loaded once, code flow with PKCE, refresh rotation, userinfo, revocation, introspection, logout, back-channel logout, opaque and pairwise subjects, consent, the `act` claim (RFC 8693) of an account acting for another through the port `Delegations` | Implemented and tested |
 | Doctrine stores on SQLite, MySQL 8.4 and PostgreSQL 17; memory stores for tests | Implemented and tested |
 | Templates drawn with the recipes of the kit, Stimulus controllers for passkeys, their autofill and their signals | Implemented and tested |

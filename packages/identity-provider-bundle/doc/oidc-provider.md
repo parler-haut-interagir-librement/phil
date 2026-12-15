@@ -139,7 +139,9 @@ state and `iss`.
 
 The code lives `oidc.code_lifetime` seconds and is exchanged once, by its client, with the same redirect address and the
 PKCE verifier of its challenge — and without a verifier when the request carried no challenge, so that one cannot be
-added afterwards (RFC 9700, section 2.1.1); a second exchange revokes every token issued from it. The code is marked
+added afterwards (RFC 9700, section 2.1.1); a second exchange revokes every token issued from it. The expiry, the
+redirect address and the verifier are checked before the code is marked used: whoever holds an intercepted code without
+its verifier neither spends it nor, by replaying it, revokes the tokens it gave. The code is marked
 used by one conditional write, so that of two requests presenting it at the same time only one gets tokens; the other
 is refused as a reuse. The answer holds:
 
