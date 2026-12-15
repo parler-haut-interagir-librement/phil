@@ -40,7 +40,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "phil/block-editor-bundle": "^0.1@dev",
         "phil/comments-bundle": "^0.3@dev",
-        "phil/settings-bundle": "^0.2@dev",
+        "phil/settings-bundle": "^0.2@dev || ^0.3@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",

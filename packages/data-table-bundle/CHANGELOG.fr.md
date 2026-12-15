@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=415a3c018e9dad431701a4de30878cbcd9592e28e1b808f3da41bac0c342da31 -->
+<!-- phil-dev source-sha256=df11c3303ea9f216fa846ad1184a97719ae5673f7198d5f502c74aee00656362 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/data-table-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/settings-bundle` 0.3, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.2.
 
 ## 0.1.5-alpha - 2026-12-11
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbbea20c74ba8a12204d93b975f5aee2dcc2f2e4bd743a91316e0525ce98f7af -->
+<!-- phil-dev source-sha256=93e925160c68184ceae53959adbb9e36d232649f9ef82109d8d85a005b55956e -->
 # Tests
 
 ## Les tests du paquet
@@ -19,7 +19,11 @@ application de la suite fonctionnelle ajoute SecurityBundle, ses utilisateurs en
 les réglages du site refusés à un visiteur et à un membre, chaque réglage montré à son seul rôle, un champ d'un autre
 rôle refusé, l'aperçu qui n'enregistre rien, les préférences enregistrées sous l'utilisateur que nomme Symfony
 Security, et les migrations exécutées une fois depuis la console. Chacune de ses requêtes traverse le noyau comme le
-sert un *worker*, terminée, puis les services sont réinitialisés. Les tests Node couvrent le contrôleur Stimulus.
+sert un *worker*, terminée, puis les services sont réinitialisés. Une troisième application a EasyAdmin et un tableau
+de bord, sans la route du bundle pour les réglages du site : la route greffée, le lien du menu, la page dans la mise en
+page du tableau de bord, un changement enregistré et les redirections sur le tableau de bord, chaque réglage montré à
+son rôle, les préférences gardées hors de l'interface d'administration. Les tests Node couvrent le contrôleur
+Stimulus.
 
 Dans le monodépôt, les tests s'exécutent sur PHP 8.5 et 8.6, et Infection maintient le paquet à 100 % de mutants
 couverts.

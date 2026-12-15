@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SettingsBundle\Tests\Unit;
 
+use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Phil\PrivacyBundle\PhilPrivacyBundle;
 use Phil\SettingsBundle\Application\Contract\CurrentUser;
 use Phil\SettingsBundle\Application\Contract\VisitorPreferences;
@@ -39,6 +40,7 @@ use Phil\SettingsBundle\Infrastructure\Twig\SettingsExtension;
 use Phil\SettingsBundle\PhilSettingsBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -145,6 +147,22 @@ final class PhilSettingsBundleTest extends TestCase
         $command = $container->getDefinition(MigrateSettingsCommand::class);
         self::assertEquals([new Reference(SettingMigrator::class)], $command->getArguments());
         self::assertSame([['command' => 'phil:settings:migrate', 'description' => 'Applies the migrations of the stored settings not yet applied']], $command->getTag('console.command'));
+    }
+
+    public function testTheSiteSettingsAreGraftedOnEasyAdminOnlyWhenItIsRegistered(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', ['EasyAdminBundle' => EasyAdminBundle::class]);
+        $this->extension()->load([], $container);
+
+        self::assertSame(['controller.service_arguments' => [[]], EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER => [[]]], $container->getDefinition(SettingsController::class)->getTags());
+
+        $without = new ContainerBuilder();
+        $without->setParameter('kernel.bundles', ['FrameworkBundle' => FrameworkBundle::class]);
+        $this->extension()->load([], $without);
+
+        self::assertSame(['controller.service_arguments' => [[]]], $without->getDefinition(SettingsController::class)->getTags(), 'EasyAdmin installed but not registered grafts nothing');
+        self::assertSame(['controller.service_arguments' => [[]]], $this->load([])->getDefinition(SettingsController::class)->getTags(), 'nor does a container without its bundles');
     }
 
     public function testTheBuiltInDeclarations(): void

@@ -13,6 +13,7 @@ TwigBundle and Doctrine DBAL. Optional, each used when it is installed:
 | `phil/privacy-bundle` | Exporting and erasing a person's settings with their account |
 | `phil/ux-css` | Dressing the pages and applying the display preferences |
 | `symfony/stimulus-bundle`, `symfony/asset-mapper` | Applying a display preference as soon as it is chosen |
+| `easycorp/easyadmin-bundle` | The site's settings grafted on the dashboards of an EasyAdmin back office, and its menu link |
 
 ## Enabling the bundle
 
@@ -72,6 +73,9 @@ security:
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }
 ```
+
+In an EasyAdmin back office, the site's settings are grafted on its dashboards and their import is optional; see
+[The settings pages](pages.md#in-an-easyadmin-back-office).
 
 ## The page's root element
 

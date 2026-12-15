@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\SettingsBundle\Infrastructure\Http;
 
 use Closure;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Phil\SettingsBundle\Application\Contract\CurrentUser;
 use Phil\SettingsBundle\Application\SettingCatalog;
 use Phil\SettingsBundle\Application\SettingPreview;
@@ -13,6 +14,7 @@ use Phil\SettingsBundle\Domain\Setting\Scope;
 use Phil\SettingsBundle\Domain\Setting\SettingDefinition;
 use Phil\SettingsBundle\Domain\Setting\SettingType;
 use Phil\SettingsBundle\Domain\ValueObject\Subject;
+use Phil\SettingsBundle\Infrastructure\EasyAdmin\SettingsAdmin;
 use Phil\SettingsBundle\Infrastructure\Form\SettingsForm;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -36,7 +38,11 @@ use Twig\Environment;
  *
  * A valid form submitted by its preview button, named `phil_settings_preview`, saves nothing: the page shows the form
  * as submitted and, for each setting of the section, its value now and the value saving would give it.
+ *
+ * When EasyAdminBundle is registered, `#[AdminRoute]` also grafts the site's settings on each dashboard: there the
+ * page renders in `SettingsAdmin::LAYOUT`, and its links and redirections go to the route of the same dashboard.
  */
+#[AdminRoute(path: '/settings', name: 'settings')]
 final readonly class SettingsController
 {
     /** The name of the button that previews a form instead of saving it. */
@@ -70,6 +76,7 @@ final readonly class SettingsController
         );
     }
 
+    #[AdminRoute(path: '/{section}', name: 'site', options: ['requirements' => ['section' => Routes::SECTION], 'defaults' => ['section' => null], 'methods' => ['GET', 'POST']])]
     public function site(Request $request, ?string $section = null): Response
     {
         return $this->page(
@@ -86,7 +93,7 @@ final readonly class SettingsController
      */
     private function page(Request $request, Scope $scope, ?string $section, Closure $shown, ?Subject $subject): Response
     {
-        $route = Scope::Site === $scope ? Routes::SITE : Routes::PREFERENCES;
+        $route = Scope::Site === $scope ? SettingsAdmin::siteRoute($request) : Routes::PREFERENCES;
         $sections = [];
 
         foreach ($this->catalog->sections($scope) as $declared) {
@@ -135,7 +142,7 @@ final readonly class SettingsController
         }
 
         return new Response(
-            $this->twig->render($this->template, [
+            $this->twig->render(null === SettingsAdmin::dashboardRoute($request) ? $this->template : SettingsAdmin::LAYOUT, [
                 'form' => $form->createView(),
                 'sections' => $links,
                 'section' => $this->catalog->section($section),

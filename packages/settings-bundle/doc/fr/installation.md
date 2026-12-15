@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=382988e002b9476e47006d631f4c719fd64e57af52d3eb6257ae556e002402f0 -->
+<!-- phil-dev source-sha256=0e7968b3680eafb59c30fee1a0aa44aac4fe74bbb7b694b9f56b047c6199bb5f -->
 # Installation
 
 ## Prérequis
@@ -14,6 +14,7 @@ traducteur), TwigBundle et Doctrine DBAL. Facultatifs, chacun utilisé quand il 
 | `phil/privacy-bundle` | Exporter et effacer les réglages d'une personne avec son compte |
 | `phil/ux-css` | Habiller les pages et appliquer les préférences d'affichage |
 | `symfony/stimulus-bundle`, `symfony/asset-mapper` | Appliquer une préférence d'affichage dès qu'elle est choisie |
+| `easycorp/easyadmin-bundle` | Les réglages du site greffés sur les tableaux de bord d'une interface d'administration EasyAdmin, et leur lien de menu |
 
 ## Activer le bundle
 
@@ -74,6 +75,9 @@ security:
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }
 ```
+
+Dans une interface d'administration EasyAdmin, les réglages du site sont greffés sur ses tableaux de bord, et leur
+import devient facultatif ; voir [Les pages de réglages](pages.md#dans-une-interface-dadministration-easyadmin).
 
 ## L'élément racine de la page
 

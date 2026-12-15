@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20407e64eb55e8276f9cea4bf7d006a0af8c33bb9ffd63e5f06a5c0531941dfc -->
+<!-- phil-dev source-sha256=c51c059d9e114429e1bbd9c49f5f59759243b3e0b9a478e65263453f8ce75bf0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,27 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.3-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- Les réglages du site dans une interface d'administration EasyAdmin : quand EasyAdminBundle 5.11 ou plus récent est
+  enregistré, `SettingsController` greffe la page des réglages du site sur chaque tableau de bord par `#[AdminRoute]`
+  (`admin_settings_site` sous un tableau de bord dont la route est `admin`), avec les mêmes sections, les mêmes rôles,
+  le même formulaire et le même aperçu, rendue dans `@PhilSettings/easyadmin/layout.html.twig` ; les liens entre les
+  sections et les redirections restent sur le tableau de bord. Les routes propres du bundle et les préférences
+  fonctionnent comme avant, sans EasyAdmin.
+- `SettingsAdmin::menuItem()`, le lien du menu du tableau de bord vers les réglages du site (`MenuItem::linkTo()` sur
+  l'action `site`), `SettingsAdmin::siteRoute()` et `SettingsAdmin::dashboardRoute()`, les routes d'une requête.
+
+### Modifié
+
+- `template` est le gabarit des pages hors d'un tableau de bord EasyAdmin ; sur un tableau de bord, les réglages du
+  site sont rendus dans `SettingsAdmin::LAYOUT`.
+- [Les pages de réglages](doc/fr/pages.md) décrivent les réglages du site dans une interface d'administration
+  EasyAdmin.
+
+## 0.2.3-alpha - 2026-12-08
 
 ### Modifié
 

@@ -44,12 +44,16 @@
         "ext-pdo": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
+        "easycorp/easyadmin-bundle": "^5.11",
         "phil/notifications-bundle": "^0.5@dev || ^0.6@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/asset-mapper": "^8.2",
+        "symfony/browser-kit": "^8.2",
         "symfony/clock": "^8.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/security-bundle": "^8.2",
@@ -57,10 +61,16 @@
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
-        "symfony/yaml": "^8.2"
+        "symfony/ux-twig-component": "^3.9",
+        "symfony/yaml": "^8.2",
+        "twig/extra-bundle": "^3.31"
+    },
+    "conflict": {
+        "easycorp/easyadmin-bundle": "<5.11"
     },
     "suggest": {
         "doctrine/orm": "To add the table to the schema the ORM generates, for doctrine:migrations:diff",
+        "easycorp/easyadmin-bundle": "To graft the site's settings on the dashboards of an EasyAdmin back office",
         "phil/notifications-bundle": "To provide the notification preferences of its recipients from the preferences centre",
         "phil/privacy-bundle": "To export and erase a person's settings with the rest of their account",
         "phil/ux-css": "To dress the settings pages and to apply the display preferences the page's root element carries",
@@ -82,7 +92,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

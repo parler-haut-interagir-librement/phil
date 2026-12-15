@@ -6,6 +6,26 @@ All notable changes to `phil/settings-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- The site's settings in an EasyAdmin back office: with EasyAdminBundle 5.11 or later registered, `SettingsController`
+  grafts the page of the site's settings on every dashboard through `#[AdminRoute]` (`admin_settings_site` under a
+  dashboard whose route is `admin`), with the same sections, roles, form and preview, rendered in
+  `@PhilSettings/easyadmin/layout.html.twig`; the links between sections and the redirections stay on the dashboard.
+  The bundle's own routes and the preferences work as before, without EasyAdmin.
+- `SettingsAdmin::menuItem()`, the dashboard menu's link to the site's settings (`MenuItem::linkTo()` on the `site`
+  action), `SettingsAdmin::siteRoute()` and `SettingsAdmin::dashboardRoute()`, the routes of a request.
+
+### Changed
+
+- `template` is the template of the pages outside an EasyAdmin dashboard; on a dashboard, the site's settings render
+  in `SettingsAdmin::LAYOUT`.
+- [The settings pages](doc/pages.md) describe the site's settings in an EasyAdmin back office.
+
 ## 0.2.3-alpha - 2026-12-08
 
 ### Changed

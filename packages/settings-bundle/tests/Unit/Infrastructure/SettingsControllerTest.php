@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Phil\SettingsBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Context\AdminContextInterface;
 use Phil\SettingsBundle\Application\Settings;
 use Phil\SettingsBundle\Application\Visitor\PreferenceCookieFormat;
 use Phil\SettingsBundle\Domain\ValueObject\Subject;
+use Phil\SettingsBundle\Infrastructure\EasyAdmin\SettingsAdmin;
 use Phil\SettingsBundle\Infrastructure\Form\SettingsForm;
 use Phil\SettingsBundle\Infrastructure\Http\PreferenceCookie;
 use Phil\SettingsBundle\Infrastructure\Http\Routes;
@@ -152,6 +154,19 @@ final class SettingsControllerTest extends TestCase
         self::assertStringEndsWith('|site-motto=0,', (string) $this->controller('ROLE_OWNER')->site(Request::create('/admin/settings/site'), 'site')->getContent());
     }
 
+    public function testOnADashboardTheSiteSettingsStayOnItsRouteInItsLayout(): void
+    {
+        $first = $this->controller()->site($this->onDashboard(Request::create('/back-office/settings')));
+        self::assertSame('/back-office/settings/site', $first->headers->get('Location'));
+
+        $page = (string) $this->controller()->site($this->onDashboard(Request::create('/back-office/settings/site')), 'site')->getContent();
+        self::assertStringStartsWith('in the back office:site|site|site:section.site@messages:/back-office/settings/site:1,|', $page);
+
+        $saved = $this->controller()->site($this->onDashboard($this->post('/back-office/settings/site', [])), 'site');
+        self::assertSame('/back-office/settings/site?saved=1', $saved->headers->get('Location'));
+        self::assertSame(['site.open' => 'false'], $this->repository->values(Subject::site()));
+    }
+
     public function testThePreviewButtonShowsWhatSavingWouldDoAndSavesNothing(): void
     {
         $this->repository->save(Subject::user('ada'), ['author.signature' => '"Ada"', 'author.genres' => '["horror","science"]'], [], new DateTimeImmutable());
@@ -215,18 +230,28 @@ final class SettingsControllerTest extends TestCase
         return Request::create($path, 'POST', [SettingsForm::NAME => $fields]);
     }
 
+    private function onDashboard(Request $request): Request
+    {
+        $context = self::createStub(AdminContextInterface::class);
+        $context->method('getDashboardRouteName')->willReturn('back_office');
+        $request->attributes->set(SettingsAdmin::CONTEXT_ATTRIBUTE, $context);
+
+        return $request;
+    }
+
     private function controller(string $siteRole = 'ROLE_ADMIN', bool $authorization = true, string $page = self::PAGE): SettingsController
     {
         $routes = new RouteCollection();
         $routes->add(Routes::PREFERENCES, new Route('/preferences/{section}'));
         $routes->add(Routes::SITE, new Route('/admin/settings/{section}'));
+        $routes->add('back_office'.SettingsAdmin::SITE_ROUTE_SUFFIX, new Route('/back-office/settings/{section}'));
 
         return new SettingsController(
             Catalogs::sample(),
             $this->settings,
             new SettingsForm(Forms::factory()),
             new PreferenceCookie($this->requests, new PreferenceCookieFormat(Catalogs::sample())),
-            new Environment(new ArrayLoader(['page' => $page]), ['strict_variables' => true]),
+            new Environment(new ArrayLoader(['page' => $page, SettingsAdmin::LAYOUT => 'in the back office:'.$page]), ['strict_variables' => true]),
             new UrlGenerator($routes, new RequestContext()),
             new MockClock('@1000000'),
             $this->user,
