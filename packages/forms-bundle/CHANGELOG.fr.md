@@ -19,6 +19,10 @@ La prochaine version est la 0.4.1-alpha.
   `phil/privacy-bundle`, exportait les entrées de tout compte qui avait saisi cette adresse, leurs valeurs scellées
   ouvertes, ou les effaçait (P-3 de l'audit du 2026-12-13).
 
+### Modifié
+
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+
 ## 0.4.0-alpha - 2026-12-11
 
 ### Sécurité

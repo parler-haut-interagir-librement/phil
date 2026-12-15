@@ -15,6 +15,10 @@ The next version is 0.2.0-alpha.
 - `IcsUrlSource::create()` takes `resolve`, fixed addresses for host names, which `SafeHttpClient` still checks
   against the private networks.
 
+### Changed
+
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
+
 ## 0.1.4-alpha - 2026-12-11
 
 ### Changed

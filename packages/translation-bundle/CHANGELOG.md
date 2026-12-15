@@ -17,6 +17,10 @@ The next version is 0.2.4-alpha.
   `setEntityPermission()` or the `EA_ACCESS_ENTITY` voters, search, filters and sorting that read restricted fields, and
   uploaded files saved under an executable or HTML extension.
 
+### Changed
+
+- Accepts `phil/ujo` 0.2, the minor version its main branch opens, as well as 0.1.
+
 ## 0.2.3-alpha - 2026-12-11
 
 ### Security

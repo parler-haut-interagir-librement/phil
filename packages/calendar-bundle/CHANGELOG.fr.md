@@ -19,6 +19,10 @@ La prochaine version est la 0.3.0-alpha.
   `ICalendar::ofOccurrences()` et `ICalendarResponse`, pour le fichier propre à une application. Les rappels font partie
   de l'étiquette d'entité des deux flux.
 
+### Modifié
+
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+
 ## 0.2.3-alpha - 2026-12-11
 
 ### Sécurité

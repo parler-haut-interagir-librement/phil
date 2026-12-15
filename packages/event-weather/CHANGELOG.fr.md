@@ -18,6 +18,10 @@ La prochaine version est la 0.2.0-alpha.
   et le moment où la nuit tombe pendant celui-ci. Rien n'est sombre sous le soleil de minuit, tout l'est dans la nuit
   polaire ; un événement est lu sur 31 jours au plus, dans les années 1000 à 3000.
 
+### Modifié
+
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+
 ## 0.1.3-alpha - 2026-12-08
 
 ### Sécurité

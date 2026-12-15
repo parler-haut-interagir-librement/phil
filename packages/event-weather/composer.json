@@ -19,7 +19,7 @@
         "ext-mbstring": "*",
         "phil/almanac": "^0.2@dev",
         "phil/geo": "^0.1.2@dev",
-        "phil/url": "^0.1.6@dev",
+        "phil/url": "^0.1.6@dev || ^0.2@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
         "symfony/http-client-contracts": "^3.8"

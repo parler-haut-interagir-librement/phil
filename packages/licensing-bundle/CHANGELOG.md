@@ -26,6 +26,7 @@ migrations add.
 ### Changed
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
 
 ## 0.1.1-alpha - 2026-11-25
 

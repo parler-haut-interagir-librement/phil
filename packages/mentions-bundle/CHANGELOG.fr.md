@@ -19,6 +19,7 @@ La prochaine version est la 0.2.4-alpha.
 
 - Les dépendances de développement acceptent `phil/settings-bundle` 0.3, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.2.
+- Accepte `phil/ujo` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
 
 ## 0.2.3-alpha - 2026-12-08
 

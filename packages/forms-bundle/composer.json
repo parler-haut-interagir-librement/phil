@@ -28,7 +28,7 @@
         "phil/email-address": "^0.1@dev",
         "phil/spam-protection-bundle": "^0.3.2@dev || ^0.4@dev",
         "phil/standard-webhooks": "^0.1@dev",
-        "phil/url": "^0.1.6@dev",
+        "phil/url": "^0.1.6@dev || ^0.2@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
         "symfony/config": "^8.2",

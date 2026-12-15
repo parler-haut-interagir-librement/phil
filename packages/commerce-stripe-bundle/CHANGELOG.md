@@ -28,6 +28,10 @@ The next version is 0.3.0-alpha: it needs phil/commerce-bundle 0.5.7, for `OffSe
 - `StripeRequestFailed::$paymentIntent`, the PaymentIntent of a declined request, read from Stripe's error.
 - The test against Stripe's test mode saves `pm_card_visa` by a SetupIntent and charges it off session.
 
+### Changed
+
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
+
 ## 0.2.0-alpha - 2026-12-11
 
 It needs phil/commerce-bundle 0.5.6, for `CapturingGateway`.

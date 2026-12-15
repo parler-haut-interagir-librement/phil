@@ -17,6 +17,10 @@ The next version is 0.2.0-alpha.
   within it. Nothing is dark under the midnight sun, everything in the polar night; an event is read over 31 days at
   most, in the years 1000 to 3000.
 
+### Changed
+
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
+
 ## 0.1.3-alpha - 2026-12-08
 
 ### Security

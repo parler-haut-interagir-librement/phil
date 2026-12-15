@@ -17,6 +17,10 @@ The next version is 0.3.0-alpha.
   spellings, the old one in `tokens` and the new one in the new `newTokens`, with `newText()`; `Diff::new()`, the
   offsets of the changes and the HTML of the difference follow the new text.
 
+### Changed
+
+- Accepts `phil/ujo` 0.2, the minor version its main branch opens, as well as 0.1.
+
 ## 0.2.0-alpha - 2026-12-08
 
 ### Added

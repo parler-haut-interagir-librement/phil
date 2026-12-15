@@ -28,6 +28,11 @@ The next version is 0.4.0-alpha.
   bytes too, which cut the mark of the image in half. It is trimmed of the white space of HTML alone. Found by the
   fuzz target `markup-html`.
 
+### Changed
+
+- Accepts `phil/ujo` 0.2, the minor version its main branch opens, as well as 0.1.2.
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
+
 ## 0.3.2-alpha - 2026-12-08
 
 A row of a Markdown or HTML table keeps sixty-four cells, as in BBCode and the wikis, and no span of a table reaches

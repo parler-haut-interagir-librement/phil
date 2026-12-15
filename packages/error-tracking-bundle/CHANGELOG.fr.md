@@ -25,6 +25,7 @@ La prochaine version est la 0.2.0-alpha.
   liste sur le tableau de bord qui affiche le menu, et la méthode ne prend plus le nom de la route du tableau de bord.
   Elle rend un `ControllerMenuItem` au lieu d'un `RouteMenuItem`.
 - Accepte `phil/monitoring-bundle` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
 
 ## 0.1.5-alpha - 2026-12-11
 

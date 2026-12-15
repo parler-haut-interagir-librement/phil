@@ -29,6 +29,11 @@ La prochaine version est la 0.4.0-alpha.
   débarrassé des octets NUL, ce qui coupait en deux la marque de l'image. Il n'est plus débarrassé que des espaces du
   HTML. Trouvé par la cible de fuzz `markup-html`.
 
+### Modifié
+
+- Accepte `phil/ujo` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.2.
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+
 ## 0.3.2-alpha - 2026-12-08
 
 Une ligne de tableau Markdown ou HTML garde soixante-quatre cellules, comme en BBCode et dans les wikis, et aucune

@@ -24,6 +24,7 @@ The next version is 0.2.0-alpha.
   dashboard that renders the menu, and the method no longer takes the dashboard's route name. It returns a
   `ControllerMenuItem` instead of a `RouteMenuItem`.
 - Accepts `phil/monitoring-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
 
 ## 0.1.5-alpha - 2026-12-11
 

@@ -18,6 +18,10 @@ La prochaine version est la 0.2.2-alpha.
   passent outre `setEntityPermission()` ou les voteurs `EA_ACCESS_ENTITY`, la recherche, les filtres et le tri qui
   lisent des champs restreints, et des fichiers téléversés enregistrés sous une extension exécutable ou HTML.
 
+### Modifié
+
+- Accepte `phil/markup` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.2.
+
 ## 0.2.1-alpha - 2026-12-11
 
 ### Sécurité

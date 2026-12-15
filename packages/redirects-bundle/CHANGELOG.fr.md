@@ -43,6 +43,7 @@ La prochaine version est la 0.2.0-alpha.
   application qui remplace une page devrait faire de même, pour que ses liens restent sur un tableau de bord EasyAdmin.
 - La section sur la mise en page de [la documentation d'administration](doc/fr/administration.md) décrit l'interface
   d'administration EasyAdmin.
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
 
 ### Corrigé
 

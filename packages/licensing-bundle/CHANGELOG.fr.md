@@ -29,6 +29,7 @@ de l'application ajoutent.
 
 - Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
   acceptées.
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
 
 ## 0.1.1-alpha - 2026-11-25
 

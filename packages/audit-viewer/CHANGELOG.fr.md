@@ -23,6 +23,8 @@ La prochaine version est la 0.2.0-alpha.
   les versions jusqu'à la 5.11.1, dont des actions personnalisées et des formulaires imbriqués qui passent outre
   `setEntityPermission()` ou les voteurs `EA_ACCESS_ENTITY`, la recherche, les filtres et le tri qui lisent des champs
   restreints, et des fichiers téléversés enregistrés sous une extension exécutable ou HTML.
+- Exige `phil/audit-bundle` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ### Ajouté
 

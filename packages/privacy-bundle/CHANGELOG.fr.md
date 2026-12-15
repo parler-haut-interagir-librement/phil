@@ -19,6 +19,10 @@ La prochaine version est la 0.6.1-alpha.
   l'umask, `0644` le plus souvent, et ne passait à `0600` qu'ensuite, un instant où un autre compte local pouvait le
   lire (P-67 de l'audit du 2026-12-13).
 
+### Modifié
+
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+
 ## 0.6.0-alpha - 2026-12-11
 
 Pour mettre à jour : rien, sauf si le registre des anonymisations est activé ; sa table vient alors avec le prochain

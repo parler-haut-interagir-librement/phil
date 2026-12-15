@@ -17,6 +17,10 @@ The next version is 0.6.1-alpha.
   creation is refused too. Before, the draft was published with the mode the umask gives, `0644` most often, and made
   `0600` only after, a moment another local account could read it in (P-67 of the audit of 2026-12-13).
 
+### Changed
+
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
+
 ## 0.6.0-alpha - 2026-12-11
 
 To update: nothing, unless the register of anonymizations is turned on; its table then comes with the next

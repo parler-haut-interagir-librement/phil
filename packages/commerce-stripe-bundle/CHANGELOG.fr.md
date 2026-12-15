@@ -29,6 +29,10 @@ La prochaine version est la 0.3.0-alpha : elle demande phil/commerce-bundle 0.5
 - `StripeRequestFailed::$paymentIntent`, le PaymentIntent d'une requête refusée, lu dans l'erreur de Stripe.
 - Le test contre le mode test de Stripe enregistre `pm_card_visa` par un SetupIntent et le prélève hors session.
 
+### Modifié
+
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+
 ## 0.2.0-alpha - 2026-12-11
 
 Elle demande phil/commerce-bundle 0.5.6, pour `CapturingGateway`.

@@ -21,6 +21,7 @@ The next version is 0.2.0-alpha.
   versions up to 5.11.1, among them custom actions and nested forms that bypass `setEntityPermission()` or the
   `EA_ACCESS_ENTITY` voters, search, filters and sorting that read restricted fields, and uploaded files saved under an
   executable or HTML extension.
+- Requires `phil/audit-bundle` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ### Added
 

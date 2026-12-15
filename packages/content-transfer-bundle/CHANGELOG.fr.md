@@ -7,6 +7,12 @@ Tous les changements notables de `phil/content-transfer-bundle` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+### Modifié
+
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+
 ## 0.1.0-alpha - 2026-12-15
 
 ### Ajouté

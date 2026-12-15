@@ -17,6 +17,10 @@ The next version is 0.4.1-alpha.
   Before, proving a mailbox, as `phil/privacy-bundle`'s requests without an account do, exported the entries of every
   account that typed that address, their sealed values opened, or erased them (P-3 of the audit of 2026-12-13).
 
+### Changed
+
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
+
 ## 0.4.0-alpha - 2026-12-11
 
 ### Security

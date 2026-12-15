@@ -18,6 +18,10 @@ The next version is 0.3.0-alpha.
   `ICalendar::ofOccurrences()` and `ICalendarResponse`, for an application's own file. The reminders are in the entity
   tag of both feeds.
 
+### Changed
+
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
+
 ## 0.2.3-alpha - 2026-12-11
 
 ### Security

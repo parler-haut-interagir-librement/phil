@@ -37,6 +37,7 @@ La prochaine version est la 0.7.0-alpha.
 - `tests/Conformance/run.sh` joue la suite de conformité de l'OpenID Foundation en `release-v5.3.5` par défaut. Les
   plans Basic OP, Config OP et RP-Initiated Logout OP passent comme avant, avec les trois mêmes avertissements
   expliqués ; `doc/openid-conformance.md` nomme les écarts que les plans laissent de côté.
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
 
 ## 0.6.0-alpha - 2026-12-11
 

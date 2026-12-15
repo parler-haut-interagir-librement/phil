@@ -19,6 +19,10 @@ La prochaine version est la 0.3.0-alpha.
   nouveau `newTokens`, avec `newText()` ; `Diff::new()`, les positions des changements et le HTML de la différence
   suivent le nouveau texte.
 
+### Modifié
+
+- Accepte `phil/ujo` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
+
 ## 0.2.0-alpha - 2026-12-08
 
 ### Ajouté
