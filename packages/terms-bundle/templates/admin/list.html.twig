@@ -32,7 +32,7 @@
                 {% if policy.renewAfterDays is not null %}{{ 'admin.renewal'|trans({'%days%': policy.renewAfterDays}, domain) }}{% endif %}
             </p>
             <p>
-                {% component (phil_terms_kit('Button')) with {as: 'a', variant: 'outline', href: path('phil_terms_admin_publish', {policy: key})} %}{% block content %}{{ 'action.publish'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                {% component (phil_terms_kit('Button')) with {as: 'a', variant: 'outline', href: path(routes.publish, {policy: key})} %}{% block content %}{{ 'action.publish'|trans({}, domain) }}{% endblock %}{% endcomponent %}
             </p>
 
             {% if versions is empty %}

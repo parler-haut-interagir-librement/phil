@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ee8ac829adce523ce8ec349def3a3fc94973beaf7c3d5da8bd1fb2cdb8804f0 -->
+<!-- phil-dev source-sha256=470761653e3a835d6f35c7421aa49994fc35b82d9be67d23eb5c8f8d56bff6b1 -->
 # Installation
 
 ## Prérequis
@@ -30,7 +30,7 @@ Paquets facultatifs, chacun activant une partie :
 | `phil/privacy-bundle` | Les acceptations dans l'exportation et l'effacement des données d'une personne. |
 | `phil/text-diff` | Les changements entre deux versions sur les pages publiques. |
 | `phil/ujo` | Les textes écrits sous forme de documents UJO (Universal JSON Output). |
-| `easycorp/easyadmin-bundle` | Le lien de l'administration dans un menu EasyAdmin. |
+| `easycorp/easyadmin-bundle` | L'administration greffée sur les tableaux de bord d'une interface d'administration EasyAdmin, et son lien de menu. |
 
 ## Installer avec Composer
 

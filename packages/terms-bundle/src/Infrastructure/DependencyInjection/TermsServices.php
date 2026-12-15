@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\TermsBundle\Infrastructure\DependencyInjection;
 
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
+use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Phil\IpAnonymizer\Truncation;
 use Phil\LegalNoticesBundle\Infrastructure\Twig\FooterLinks;
 use Phil\NotificationsBundle\Application\Notifications;
@@ -327,7 +328,7 @@ final class TermsServices
         $admin = $config['admin'];
 
         if ($admin['enabled']) {
-            $container->register(TermsAdminController::class, TermsAdminController::class)
+            $controller = $container->register(TermsAdminController::class, TermsAdminController::class)
                 ->setArguments([
                     new Reference(Pages::class),
                     new Reference(Policies::class),
@@ -342,7 +343,17 @@ final class TermsServices
                 ])
                 ->setPublic(true)
                 ->addTag('controller.service_arguments');
+
+            // The same pages grafted on every dashboard of an EasyAdmin back office, through #[AdminRoute].
+            if (self::registered($container, 'EasyAdminBundle') && class_exists(EasyAdminBundle::class)) {
+                $controller->addTag(EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER);
+            }
         }
+    }
+
+    private static function registered(ContainerBuilder $container, string $bundle): bool
+    {
+        return $container->hasParameter('kernel.bundles') && \array_key_exists($bundle, (array) $container->getParameter('kernel.bundles'));
     }
 
     private static function integrations(ContainerBuilder $container, Reference $clock, string $layout): void

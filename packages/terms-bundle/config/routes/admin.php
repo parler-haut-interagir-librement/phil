@@ -20,6 +20,6 @@ return static function (RoutingConfigurator $routes): void {
 
     $routes->add(TermsAdminController::PUBLISH_ROUTE, '/{policy}/publish')
         ->controller([TermsAdminController::class, 'publish'])
-        ->requirements(['policy' => '[a-z][a-z0-9_-]{0,63}'])
+        ->requirements(['policy' => TermsAdminController::POLICY_KEY])
         ->methods(['GET', 'POST']);
 };

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f50ecf6f0c801232e5451d43c4407027505b8c510dd1e5377a55a7ada047e4eb -->
+<!-- phil-dev source-sha256=2025c9adccbb979b28a2bcd8d3815f358c136b16b21ef2e89b4e7695e2cfe136 -->
 # Référence
 
 | Type | Rôle |
@@ -39,7 +39,7 @@
 | `Infrastructure\Http\AcceptanceGate` | Arrête un membre qui a une version à accepter |
 | `Infrastructure\Http\AcceptanceController` | La page d'acceptation |
 | `Infrastructure\Http\PolicyController` | Les pages publiques et les changements |
-| `Infrastructure\Http\TermsAdminController` | L'administration |
+| `Infrastructure\Http\TermsAdminController` | L'administration ; greffée sur les tableaux de bord d'EasyAdmin par `#[AdminRoute]` |
 | `Infrastructure\Http\Pages` | Les gabarits, le jeton, l'adresse de retour |
 | `Infrastructure\Form\TermsAcceptanceTypeExtension` | L'option `terms_acceptance` d'un formulaire |
 | `Infrastructure\Form\SignupAcceptances` | Conserve les acceptations d'un formulaire d'inscription |
@@ -54,4 +54,4 @@
 | `Infrastructure\Text\PolicyTextRenderer` | Les textes en HTML et leurs changements |
 | `Infrastructure\Twig\TermsTwig` | `phil_terms_kit()`, le nom d'une recette du kit, pour les gabarits |
 | `Infrastructure\Twig\KitComponents` | Les noms sous lesquels les recettes du kit sont installées |
-| `Infrastructure\EasyAdmin\TermsAdmin` | Le lien d'un menu EasyAdmin |
+| `Infrastructure\EasyAdmin\TermsAdmin` | Les pages dans une interface d'administration EasyAdmin : `menuItem()`, le tableau de bord d'une requête, les routes de chaque page, `LAYOUT` |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e19d301e54dff520aba9b206e15e0283e172dcf17639228c6ab7675f7052c18 -->
+<!-- phil-dev source-sha256=45d980da3246f8c9d73246cef71ebb6de9c4fd98a17468d680e5975c84e8a853 -->
 # Configuration
 
 Chaque option de `phil_terms`, avec sa valeur par défaut :
@@ -67,7 +67,7 @@ phil_terms:
     admin:
         enabled: false
         role: ROLE_ADMIN
-        layout: '@PhilTerms/admin/layout.html.twig'
+        layout: '@PhilTerms/admin/layout.html.twig'   # outside an EasyAdmin dashboard
 
     # The notices of phil/notifications-bundle; the bundle declares both types.
     notifications:

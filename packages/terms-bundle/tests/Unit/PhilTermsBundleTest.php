@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TermsBundle\Tests\Unit;
 
+use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Phil\IpAnonymizer\Truncation;
 use Phil\LegalNoticesBundle\Infrastructure\Twig\FooterLinks;
 use Phil\NotificationsBundle\Application\Notifications;
@@ -54,6 +55,7 @@ use Phil\Ujo\Ujo;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -276,6 +278,21 @@ final class PhilTermsBundleTest extends TestCase
         self::assertSame('ROLE_ADMIN', $container->getDefinition(TermsAdminController::class)->getArgument(5));
         self::assertSame(PhilTermsBundle::ADMIN_LAYOUT, $container->getDefinition(TermsAdminController::class)->getArgument(6));
         self::assertSame('UTC', $container->getDefinition(TermsAdminController::class)->getArgument(8));
+    }
+
+    public function testTheAdministrationIsGraftedOnEasyAdminOnlyWhenItIsRegistered(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', ['EasyAdminBundle' => EasyAdminBundle::class]);
+        $this->extension()->load([['member_source' => 'app.members', 'stable_identifiers' => true, 'admin' => true]], $container);
+
+        self::assertSame(['controller.service_arguments' => [[]], EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER => [[]]], $container->getDefinition(TermsAdminController::class)->getTags());
+
+        $without = new ContainerBuilder();
+        $without->setParameter('kernel.bundles', ['FrameworkBundle' => FrameworkBundle::class]);
+        $this->extension()->load([['member_source' => 'app.members', 'stable_identifiers' => true, 'admin' => true]], $without);
+
+        self::assertSame(['controller.service_arguments' => [[]]], $without->getDefinition(TermsAdminController::class)->getTags(), 'EasyAdmin installed but not registered grafts nothing');
     }
 
     public function testANotifierOfTheApplicationSendsTheReminders(): void

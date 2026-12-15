@@ -29,7 +29,7 @@ Optional packages, each enabling one part:
 | `phil/privacy-bundle` | The acceptances in the export and the erasure of a person's data. |
 | `phil/text-diff` | The changes between two versions on the public pages. |
 | `phil/ujo` | Texts written as UJO (Universal JSON Output) documents. |
-| `easycorp/easyadmin-bundle` | The link of the administration in an EasyAdmin menu. |
+| `easycorp/easyadmin-bundle` | The administration grafted on the dashboards of an EasyAdmin back office, and its menu link. |
 
 ## Install with Composer
 

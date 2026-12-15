@@ -12,10 +12,10 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * bundle registers each only when its package is installed or its option enabled — phil/ip-anonymizer for the network
  * of an acceptance, phil/notifications-bundle for the notices, phil/privacy-bundle for the export and the erasure,
  * phil/text-diff and phil/ujo for the texts, the console for the command, the form component and its options resolver
- * for the signup checkbox, the scheduler for the reminders, the translation component and EasyAdmin for the menu. The
- * `service()` function of the container configurator is not seen as declared by `symfony/dependency-injection`
- * although that package defines it. `symfony/ux-twig-component` renders the recipes of the kit the templates call: only
- * the test applications name it.
+ * for the signup checkbox, the scheduler for the reminders, the translation component and EasyAdmin for the back
+ * office. The `service()` function of the container configurator is not seen as declared by
+ * `symfony/dependency-injection` although that package defines it. `symfony/ux-twig-component` renders the recipes of
+ * the kit the templates call: only the test applications name it.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)

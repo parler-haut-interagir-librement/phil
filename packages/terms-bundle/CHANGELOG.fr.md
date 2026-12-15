@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1dbaa1bd72ae665105784bcbec96e7e193f86a85b3f6cbb59aa9a9b2a25e0f30 -->
+<!-- phil-dev source-sha256=12a9b8f8b88ff3b6b2da102a59b13f65fe5ec6c2e96baaf90eb68439f2634d39 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/terms-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+### Ajouté
+
+- L'administration dans une interface d'administration EasyAdmin : quand EasyAdminBundle 5.11 ou plus récent est
+  enregistré, `TermsAdminController` est greffé sur chaque tableau de bord par `#[AdminRoute]` (`admin_terms_list` et
+  `admin_terms_publish` sous un tableau de bord dont la route est `admin`), avec le même rôle, le même jeton et le même
+  formulaire, rendus dans `@PhilTerms/easyadmin/layout.html.twig` ; leurs liens et la redirection après une
+  publication restent sur le tableau de bord. Les routes propres du bundle fonctionnent comme avant, sans EasyAdmin.
+- `TermsAdmin::menuItem()`, le lien du menu du tableau de bord vers la liste (`MenuItem::linkTo()` sur l'action
+  `list`), `TermsAdmin::routes()` et `TermsAdmin::dashboardRoute()`, les routes d'une requête.
+- `TermsAdminController::POLICY_KEY`, l'alphabet des clés de politique comme exigence de route.
+- Les gabarits d'administration reçoivent `routes`, le nom de route de chaque page pour la requête.
+
+### Modifié
+
+- `TermsAdmin::menuItems()` pointe vers le contrôleur (`MenuItem::linkTo()`) plutôt que vers la route
+  `phil_terms_admin_list` (`MenuItem::linkToRoute()`) : le lien ouvre la liste dans le tableau de bord.
+- Les gabarits d'administration font leurs liens par `routes` plutôt que par les noms de route du bundle ; une
+  application qui remplace une page devrait faire de même, pour que ses liens restent sur un tableau de bord EasyAdmin.
+- La section sur la mise en page de [la documentation d'administration](doc/fr/administration.md) décrit l'interface
+  d'administration EasyAdmin.
 
 ## 0.4.0-alpha - 2026-12-11
 

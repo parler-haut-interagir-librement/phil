@@ -6,6 +6,31 @@ All notable changes to `phil/terms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+### Added
+
+- The administration in an EasyAdmin back office: with EasyAdminBundle 5.11 or later registered, `TermsAdminController`
+  is grafted on every dashboard through `#[AdminRoute]` (`admin_terms_list` and `admin_terms_publish` under a
+  dashboard whose route is `admin`), with the same role, token and form, rendered in
+  `@PhilTerms/easyadmin/layout.html.twig`; their links and the redirection after a publication stay on the dashboard.
+  The bundle's own routes work as before, without EasyAdmin.
+- `TermsAdmin::menuItem()`, the dashboard menu's link to the list (`MenuItem::linkTo()` on the `list` action),
+  `TermsAdmin::routes()` and `TermsAdmin::dashboardRoute()`, the routes of a request.
+- `TermsAdminController::POLICY_KEY`, the policy-key alphabet as a route requirement.
+- The administration templates receive `routes`, the route name of each page for the request.
+
+### Changed
+
+- `TermsAdmin::menuItems()` links to the controller (`MenuItem::linkTo()`) instead of the route
+  `phil_terms_admin_list` (`MenuItem::linkToRoute()`): the link opens the list inside the dashboard.
+- The administration templates link through `routes` instead of the bundle's route names; an application that
+  overrides a page should do the same, for its links to stay on an EasyAdmin dashboard.
+- The section on the layout in [the administration documentation](doc/administration.md) describes the EasyAdmin back
+  office.
+
 ## 0.4.0-alpha - 2026-12-11
 
 A third table, `phil_terms_reminder`, notes the reminders of the day. See [Upgrading

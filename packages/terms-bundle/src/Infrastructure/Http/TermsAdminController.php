@@ -6,12 +6,14 @@ namespace Phil\TermsBundle\Infrastructure\Http;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Phil\TermsBundle\Application\Policies;
 use Phil\TermsBundle\Application\Terms;
 use Phil\TermsBundle\Application\VersionCatalog;
 use Phil\TermsBundle\Domain\Exception\InvalidTerms;
 use Phil\TermsBundle\Domain\TextFormat;
 use Phil\TermsBundle\Domain\ValueObject\Policy;
+use Phil\TermsBundle\Infrastructure\EasyAdmin\TermsAdmin;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -21,7 +23,12 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  * The administration of the terms: the policies with their versions, and the form that publishes a new version — its
  * text in each locale of the configuration, its format, the moment it takes effect in the time zone of the
  * configuration, and whether it is material, unticked by default. A version once published is never changed here.
+ *
+ * The pages answer on the bundle's routes, which the application imports, and, when EasyAdminBundle is registered, on
+ * the routes `#[AdminRoute]` grafts on each dashboard: there they render in `TermsAdmin::LAYOUT`, and their links and
+ * the redirection after a publication go to the routes of the same dashboard.
  */
+#[AdminRoute(path: '/terms', name: 'terms')]
 final readonly class TermsAdminController
 {
     public const string LIST_ROUTE = 'phil_terms_admin_list';
@@ -29,6 +36,9 @@ final readonly class TermsAdminController
     public const string PUBLISH_ROUTE = 'phil_terms_admin_publish';
 
     public const string MOMENT_FORMAT = 'Y-m-d\TH:i';
+
+    /** The policy-key alphabet of `Identifiers`, as a route requirement. */
+    public const string POLICY_KEY = '[a-z][a-z0-9_-]{0,63}';
 
     /**
      * @param list<string> $locales
@@ -47,6 +57,7 @@ final readonly class TermsAdminController
     ) {
     }
 
+    #[AdminRoute(path: '/', name: 'list', options: ['methods' => ['GET']])]
     public function list(Request $request): Response
     {
         $this->denyUnlessGranted();
@@ -55,15 +66,18 @@ final readonly class TermsAdminController
             'policies' => array_map(fn (Policy $policy): array => ['policy' => $policy, 'versions' => $this->catalog->versions($policy->key)], $this->policies->all()),
             'published' => 'published' === $request->query->getString('done'),
             'timezone' => $this->timezone,
-        ], layout: $this->layout);
+            'routes' => TermsAdmin::routes($request),
+        ], layout: $this->layout($request));
     }
 
+    #[AdminRoute(path: '/{policy}/publish', name: 'publish', options: ['requirements' => ['policy' => self::POLICY_KEY], 'methods' => ['GET', 'POST']])]
     public function publish(Request $request, string $policy): Response
     {
         $this->denyUnlessGranted();
+        $list = TermsAdmin::routes($request)['list'];
 
         if (!$this->policies->has($policy)) {
-            return $this->pages->seeOther(self::LIST_ROUTE);
+            return $this->pages->seeOther($list);
         }
 
         $draft = [
@@ -75,7 +89,7 @@ final readonly class TermsAdminController
         ];
 
         if (!$request->isMethod('POST')) {
-            return $this->form($policy, $draft, null);
+            return $this->form($request, $policy, $draft, null);
         }
 
         $this->pages->guardForm($request);
@@ -83,16 +97,16 @@ final readonly class TermsAdminController
         try {
             $this->terms->publish($policy, $draft['texts'], $this->format($draft['format']), $this->moment($draft['effective_at']), $draft['material'], '' === $draft['licence'] ? null : $draft['licence']);
         } catch (InvalidTerms $invalidTerms) {
-            return $this->form($policy, $draft, $invalidTerms);
+            return $this->form($request, $policy, $draft, $invalidTerms);
         }
 
-        return $this->pages->seeOther(self::LIST_ROUTE, ['done' => 'published']);
+        return $this->pages->seeOther($list, ['done' => 'published']);
     }
 
     /**
      * @param array{texts: array<string, string>, format: string, effective_at: string, material: bool, licence: string} $draft
      */
-    private function form(string $policy, array $draft, ?InvalidTerms $error): Response
+    private function form(Request $request, string $policy, array $draft, ?InvalidTerms $error): Response
     {
         return $this->pages->form('admin/publish', [
             'policy' => $policy,
@@ -103,7 +117,13 @@ final readonly class TermsAdminController
             'timezone' => $this->timezone,
             'next' => ($this->catalog->latest($policy)->number ?? 0) + 1,
             'error' => $error instanceof InvalidTerms ? ['reason' => $error->reason, 'parameters' => $error->parameters] : null,
-        ], $error instanceof InvalidTerms ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK, $this->layout);
+            'routes' => TermsAdmin::routes($request),
+        ], $error instanceof InvalidTerms ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK, $this->layout($request));
+    }
+
+    private function layout(Request $request): string
+    {
+        return null === TermsAdmin::dashboardRoute($request) ? $this->layout : TermsAdmin::LAYOUT;
     }
 
     private function denyUnlessGranted(): void
