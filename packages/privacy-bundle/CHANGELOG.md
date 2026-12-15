@@ -6,6 +6,15 @@ All notable changes to `phil/privacy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- `phil:privacy:incident-notice --output` creates the draft's file readable and writable by its owner only (`0600`)
+  from the start, whatever the umask, then puts the draft in it whole; a file that appears between the check and the
+  creation is refused too. Before, the draft was published with the mode the umask gives, `0644` most often, and made
+  `0600` only after, a moment another local account could read it in (P-67 of the audit of 2026-12-13).
+
 ## 0.6.0-alpha - 2026-12-11
 
 To update: nothing, unless the register of anonymizations is turned on; its table then comes with the next
