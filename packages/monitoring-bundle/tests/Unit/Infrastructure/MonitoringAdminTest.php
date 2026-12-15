@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Translation\TranslatableMessage;
 
 #[CoversClass(MonitoringAdmin::class)]
 final class MonitoringAdminTest extends TestCase
@@ -20,7 +21,7 @@ final class MonitoringAdminTest extends TestCase
     {
         $item = MonitoringAdmin::menuItem()->getAsDto();
 
-        self::assertSame('Messenger queues', $item->getLabel());
+        self::assertEquals(new TranslatableMessage('menu.queues', [], 'phil_monitoring'), $item->getLabel());
         self::assertSame('fa fa-layer-group', $item->getIcon());
         self::assertSame(QueuesController::class, $item->getRouteParameters()[EA::CRUD_CONTROLLER_FQCN] ?? null);
         self::assertSame('index', $item->getRouteParameters()[EA::CRUD_ACTION] ?? null);

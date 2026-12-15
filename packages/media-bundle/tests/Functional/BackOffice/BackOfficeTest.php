@@ -116,6 +116,17 @@ final class BackOfficeTest extends WebTestCase
         self::assertSelectorTextContains('.phil-media-done', 'The file was deleted.');
     }
 
+    public function testThePickerOfAFormOnTheDashboardOpensTheDashboardsExplorer(): void
+    {
+        $crawler = $this->client->request('GET', '/admin/cover', server: self::ADMIN);
+        self::assertResponseIsSuccessful();
+        self::assertSame('/admin/media?picker=1&collection=covers', $crawler->filter('[data-phil--media-bundle--picker-url-value]')->attr('data-phil--media-bundle--picker-url-value'), "the explorer's own routes are not imported");
+
+        $this->client->request('GET', '/admin/media?picker=1&collection=covers', server: self::ADMIN);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('.phil-media-picker');
+    }
+
     public function testTheExplorerKeepsItsAccessOnTheDashboard(): void
     {
         $this->client->request('GET', '/admin/media', server: ['HTTP_X_ROLES' => 'ROLE_EDITOR']);

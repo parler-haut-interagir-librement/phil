@@ -51,14 +51,6 @@ final class TermsAdmin
     }
 
     /**
-     * @return list<ControllerMenuItem>
-     */
-    public static function menuItems(): array
-    {
-        return [self::menuItem()];
-    }
-
-    /**
      * The route of the dashboard the request was routed through, or `null` outside a back office.
      */
     public static function dashboardRoute(Request $request): ?string

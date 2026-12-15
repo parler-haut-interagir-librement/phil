@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ErrorTrackingBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Context\AdminContextInterface;
 use Phil\ErrorTracking\CaptureContext;
 use Phil\ErrorTracking\ErrorEvent;
@@ -255,17 +256,17 @@ final class AdminControllerTest extends TestCase
         self::assertStringContainsString('<!DOCTYPE html>', (string) $controller->index($outside, new PageQuery())->getContent(), 'only a context of EasyAdmin counts');
     }
 
-    public function testTheMenuItemLinksToTheListUnderTheDashboard(): void
+    public function testTheMenuItemLinksToTheListOfTheController(): void
     {
-        $item = ErrorTrackingAdmin::menuItem('back')->getAsDto();
+        $item = ErrorTrackingAdmin::menuItem()->getAsDto();
         self::assertSame('Errors', $item->getLabel());
         self::assertSame('fa fa-bug', $item->getIcon());
-        self::assertSame('back_errors_groups', $item->getRouteName());
+        self::assertSame(AdminController::class, $item->getRouteParameters()[EA::CRUD_CONTROLLER_FQCN] ?? null);
+        self::assertSame('index', $item->getRouteParameters()[EA::CRUD_ACTION] ?? null);
 
-        $item = ErrorTrackingAdmin::menuItem(label: 'Bugs', icon: null)->getAsDto();
+        $item = ErrorTrackingAdmin::menuItem('Bugs', null)->getAsDto();
         self::assertSame('Bugs', $item->getLabel());
         self::assertNull($item->getIcon());
-        self::assertSame('admin_errors_groups', $item->getRouteName());
     }
 
     public function testTheRouteConstants(): void

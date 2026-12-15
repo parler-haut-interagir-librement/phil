@@ -31,8 +31,9 @@ The next version is 0.5.0-alpha.
 
 ### Changed
 
-- `TermsAdmin::menuItems()` links to the controller (`MenuItem::linkTo()`) instead of the route
-  `phil_terms_admin_list` (`MenuItem::linkToRoute()`): the link opens the list inside the dashboard.
+- `TermsAdmin::menuItems()` is removed: `TermsAdmin::menuItem()` gives the link alone, to the controller
+  (`MenuItem::linkTo()`) instead of the route `phil_terms_admin_list` (`MenuItem::linkToRoute()`), and opens the list
+  inside the dashboard. A dashboard that yielded from `menuItems()` yields `menuItem()` instead.
 - The administration templates link through `routes` instead of the bundle's route names; an application that
   overrides a page should do the same, for its links to stay on an EasyAdmin dashboard.
 - The section on the layout in [the administration documentation](doc/administration.md) describes the EasyAdmin back

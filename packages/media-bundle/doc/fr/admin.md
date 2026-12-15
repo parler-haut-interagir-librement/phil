@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=409dda2b9e34ace6433c5bf32071b0ec2ed8b91e381a4d3be7a5b3d29cec443e -->
+<!-- phil-dev source-sha256=010eb92db5805424b1ca1499f296b4e6244851a86d6410fd5204ae058fc2a122 -->
 # L'explorateur de fichiers
 
 ## Routes
 
 Dans un back-office EasyAdmin, l'explorateur répond sur les routes de chaque tableau de bord sans qu'on importe
 celles-ci : voir [EasyAdmin](easyadmin.md#lexplorateur-dans-linterface-dadministration). Importez-les pour l'explorateur
-hors d'un tableau de bord, et pour le sélecteur de `MediaPickerType`.
+hors d'un tableau de bord, et pour le sélecteur d'un `MediaPickerType` montré hors d'un tableau de bord.
 
 ```yaml
 # config/routes/phil_media_admin.yaml
@@ -120,7 +120,8 @@ $builder->add('cover', MediaPickerType::class, ['collection' => 'covers']);
 
 Avec `symfony/form`, `MediaPickerType` est un champ caché qui contient l'identifiant du média, ses données étant un
 `MediaId`. Il est montré avec le nom et la vignette du fichier choisi, un bouton qui ouvre le sélecteur (la liste sans
-la mise en page, chaque média étant un bouton), et un bouton qui vide le champ. `collection` ouvre le sélecteur sur une
-collection ; une valeur qui n'est pas un identifiant est un échec de transformation, `This is not a medium.`. Le bundle
+la mise en page, chaque média étant un bouton), et un bouton qui vide le champ. Le sélecteur est l'explorateur du
+tableau de bord de la requête sur une page d'une interface d'administration EasyAdmin, `phil_media_admin` partout
+ailleurs. `collection` ouvre le sélecteur sur une collection ; une valeur qui n'est pas un identifiant est un échec de transformation, `This is not a medium.`. Le bundle
 ajoute son thème de formulaire, `@PhilMedia/form/media_picker.html.twig`, à ceux de Twig. Associez le champ à la
 contrainte `MediaFile` pour limiter ce qui peut être choisi : le sélecteur montre toutes les collections.

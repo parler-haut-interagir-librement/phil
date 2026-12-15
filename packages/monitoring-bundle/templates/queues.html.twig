@@ -3,9 +3,11 @@
     have waited, then the failed messages of each failure
     transport with the forms that retry or remove one. An application gives its own layout through
     phil_monitoring.queues.layout; the layout defines the "title" and "content" blocks. The forms post to the routes of
-    "routes", the bundle's or those of the EasyAdmin dashboard the page is shown in.
+    "routes", the bundle's or those of the EasyAdmin dashboard the page is shown in. Its texts are in the
+    phil_monitoring domain.
 #}
 {% extends layout %}
+{% trans_default_domain 'phil_monitoring' %}
 
 {% macro duration(seconds) %}
     {%- if seconds >= 3600 %}{{ (seconds / 3600)|round(0, 'floor') }} h {{ (seconds % 3600 / 60)|round(0, 'floor') }} min
@@ -13,47 +15,47 @@
     {%- else %}{{ seconds }} s{% endif -%}
 {% endmacro %}
 
-{% block title %}Messenger queues{% endblock %}
+{% block title %}{{ 'queues.title'|trans }}{% endblock %}
 
 {% block content %}
-    <h1>Messenger queues</h1>
+    <h1>{{ 'queues.title'|trans }}</h1>
 
     <table>
         <thead>
-            <tr><th scope="col">Transport</th><th scope="col">Messages</th><th scope="col">Wait</th></tr>
+            <tr><th scope="col">{{ 'queues.transport'|trans }}</th><th scope="col">{{ 'queues.messages'|trans }}</th><th scope="col">{{ 'queues.wait'|trans }}</th></tr>
         </thead>
         <tbody>
             {% for queue in queues %}
                 <tr>
-                    <td>{{ queue.transport }}{% if queue.failure %} (failure){% endif %}</td>
-                    <td>{{ queue.messages ?? 'not counted' }}</td>
+                    <td>{% if queue.failure %}{{ 'queues.failure_transport'|trans({'%transport%': queue.transport}) }}{% else %}{{ queue.transport }}{% endif %}</td>
+                    <td>{{ queue.messages ?? 'queues.not_counted'|trans }}</td>
                     <td>
-                        {%- if not queue.waitMeasured %}not measured
-                        {%- elseif queue.wait is null %}no message due
-                        {%- else %}oldest sent {{ _self.duration(queue.wait.oldestAge) }} ago, most overdue late by {{ _self.duration(queue.wait.longestDelay) }}{% endif -%}
+                        {%- if not queue.waitMeasured %}{{ 'queues.not_measured'|trans }}
+                        {%- elseif queue.wait is null %}{{ 'queues.none_due'|trans }}
+                        {%- else %}{{ 'queues.waited'|trans({'%age%': _self.duration(queue.wait.oldestAge), '%delay%': _self.duration(queue.wait.longestDelay)}) }}{% endif -%}
                     </td>
                 </tr>
             {% else %}
-                <tr><td colspan="3">No transport.</td></tr>
+                <tr><td colspan="3">{{ 'queues.no_transport'|trans }}</td></tr>
             {% endfor %}
         </tbody>
     </table>
 
     {% for transport, messages in failed %}
-        <h2>Failed messages in {{ transport }}</h2>
+        <h2>{{ 'failed.title'|trans({'%transport%': transport}) }}</h2>
         {% if messages is empty %}
-            <p>None.</p>
+            <p>{{ 'failed.none'|trans }}</p>
         {% else %}
             <table>
                 <thead>
                     <tr>
-                        <th scope="col">Id</th>
-                        <th scope="col">Message</th>
-                        <th scope="col">Error</th>
-                        <th scope="col">Failed on</th>
-                        <th scope="col">Retries</th>
-                        <th scope="col">Failed at</th>
-                        <th scope="col">Actions</th>
+                        <th scope="col">{{ 'failed.id'|trans }}</th>
+                        <th scope="col">{{ 'failed.message'|trans }}</th>
+                        <th scope="col">{{ 'failed.error'|trans }}</th>
+                        <th scope="col">{{ 'failed.original_transport'|trans }}</th>
+                        <th scope="col">{{ 'failed.retries'|trans }}</th>
+                        <th scope="col">{{ 'failed.failed_at'|trans }}</th>
+                        <th scope="col">{{ 'failed.actions'|trans }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -68,11 +70,11 @@
                             <td>
                                 <form method="post" action="{{ path(routes.retry, {transport: transport, id: message.id}) }}">
                                     <input type="hidden" name="_token" value="{{ csrf_token }}">
-                                    <button type="submit">Retry</button>
+                                    <button type="submit">{{ 'failed.retry'|trans }}</button>
                                 </form>
                                 <form method="post" action="{{ path(routes.remove, {transport: transport, id: message.id}) }}">
                                     <input type="hidden" name="_token" value="{{ csrf_token }}">
-                                    <button type="submit">Remove</button>
+                                    <button type="submit">{{ 'failed.remove'|trans }}</button>
                                 </form>
                             </td>
                         </tr>

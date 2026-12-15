@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=445b90eb09096e94bbbac6f746c31d20622e38353333d7f7f1191426c7ec23dd -->
+<!-- phil-dev source-sha256=e6d11a4f3155bc20ca8afaaa30bee00b9ec64c63bd0c1ece870163266f3de0f0 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -13,7 +13,7 @@
 | `MediaId`, `MediaType`, `DoctrineMediaReferences` | Identifiants refusés ; la colonne lue et écrite ; chaque colonne trouvée, objets intégrables et superclasses mappées compris, comptée, vidée ; chaque comportement d'une suppression |
 | `MediaFile` | Chaque violation et son code, les motifs, le média hors de toute collection, les valeurs refusées |
 | `ResponsiveImages`, `Img`, `Picture` | Les tailles selon le point focal, le `srcset`, les solutions de repli, les médias qui ne peuvent pas être rendus ou qui n'existent plus |
-| `MediaAdminController`, `ExplorerAccess`, `MediaPickerType` | Grille, liste, pages, sélecteur ; téléversements de plusieurs fichiers à la fois, trop gros, refusés ; collections, renommage, déplacement, suppression, un média utilisé ; formulaires venus d'un autre site, sans leur jeton CSRF ou avec un mauvais ; chaque liste et chaque changement refusés sans l'attribut, avec le sujet demandé ; les données et le widget du champ ; sur un tableau de bord, le `303` vers sa liste |
+| `MediaAdminController`, `ExplorerAccess`, `MediaPickerType` | Grille, liste, pages, sélecteur ; téléversements de plusieurs fichiers à la fois, trop gros, refusés ; collections, renommage, déplacement, suppression, un média utilisé ; formulaires venus d'un autre site, sans leur jeton CSRF ou avec un mauvais ; chaque liste et chaque changement refusés sans l'attribut, avec le sujet demandé ; les données et le widget du champ, son sélecteur sur le tableau de bord de la requête ; sur un tableau de bord, le `303` vers sa liste |
 | `MediaAdmin` | Le lien du menu et sa collection, les routes du bundle ou du tableau de bord de la requête |
 | `MediaField`, `MediaFieldConfigurator` | Les options du champ, le média trouvé à partir de chaque genre de valeur, la collection, le gabarit avec et sans média |
 | Le profileur | La trace de chaque opération, les succès de cache, le panneau rendu sur une mise en page de profileur de remplacement |
@@ -50,7 +50,8 @@ propres à l'image gardés ; le test est sauté sans le bundle. Les composants a
 Un second noyau est un back-office EasyAdmin, avec SecurityBundle, les extras de Twig et un tableau de bord sous
 `/admin`, et sans les routes propres de l'explorateur : les routes de l'explorateur greffées sur le tableau de bord, les
 liens du menu, une collection créée, un fichier téléversé, renommé et supprimé, chaque lien, formulaire et `303` sur
-les routes du tableau de bord, la page dans le bloc principal d'EasyAdmin, et le rôle et l'origine toujours demandés.
+les routes du tableau de bord, la page dans le bloc principal d'EasyAdmin, le sélecteur d'un formulaire du tableau de
+bord qui ouvre l'explorateur de ce tableau de bord, et le rôle et l'origine toujours demandés.
 
 La cible de fuzzing `tests/Fuzz/svg-purifier.php` nourrit le purificateur SVG de ce que personne n'a écrit : elle rend
 un élément SVG qui revient identique quand il est purifié de nouveau, ou lance `InvalidMedia`, et rien d'autre.

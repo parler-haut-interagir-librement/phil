@@ -68,9 +68,10 @@ use Phil\ErrorTrackingBundle\Infrastructure\EasyAdmin\ErrorTrackingAdmin;
 public function configureMenuItems(): iterable
 {
     yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
-    yield ErrorTrackingAdmin::menuItem('admin');
+    yield ErrorTrackingAdmin::menuItem();
 }
 ```
 
-`ErrorTrackingAdmin::menuItem()` takes the dashboard's route name, a label (`Errors`) and an icon (`fa fa-bug`). Cover
-the dashboard's path with the firewall, as for any page of the back office.
+`ErrorTrackingAdmin::menuItem()` is `MenuItem::linkTo(AdminController::class)` on the `index` action, labelled
+`Errors` with the icon `fa fa-bug`, both of which it takes as arguments; the link opens the list on the dashboard that
+renders the menu. Cover the dashboard's path with the firewall, as for any page of the back office.

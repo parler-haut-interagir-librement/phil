@@ -34,7 +34,8 @@
         "symfony/http-kernel": "^8.2",
         "symfony/lock": "^8.2",
         "symfony/messenger": "^8.2",
-        "symfony/notifier": "^8.2"
+        "symfony/notifier": "^8.2",
+        "symfony/translation-contracts": "^3.8"
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
@@ -56,6 +57,7 @@
         "symfony/security-bundle": "^8.2",
         "symfony/security-core": "^8.2",
         "symfony/security-csrf": "^8.2",
+        "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9",
@@ -73,6 +75,7 @@
         "symfony/scheduler": "To beat a task each time its scheduled message runs",
         "symfony/security-core": "For the roles of the maintenance mode and of the page of the queues",
         "symfony/security-csrf": "For the actions of the page of the queues",
+        "symfony/translation": "For the page of the queues in English and French",
         "twig/twig": "For the maintenance page and the page of the queues"
     },
     "minimum-stability": "dev",

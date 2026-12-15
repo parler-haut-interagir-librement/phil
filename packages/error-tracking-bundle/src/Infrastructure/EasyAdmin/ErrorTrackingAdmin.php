@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ErrorTrackingBundle\Infrastructure\EasyAdmin;
 
-use EasyCorp\Bundle\EasyAdminBundle\Config\Menu\RouteMenuItem;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Menu\ControllerMenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Context\AdminContextInterface;
 use Phil\ErrorTrackingBundle\Infrastructure\Http\AdminController;
@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
  *
  *     public function configureMenuItems(): iterable
  *     {
- *         yield ErrorTrackingAdmin::menuItem('admin');
+ *         yield ErrorTrackingAdmin::menuItem();
  *     }
  */
 final class ErrorTrackingAdmin
@@ -41,11 +41,11 @@ final class ErrorTrackingAdmin
     }
 
     /**
-     * The link to the list of the groups under the dashboard whose route is given.
+     * The link to the list of the groups, on the dashboard that renders the menu.
      */
-    public static function menuItem(string $dashboardRoute = 'admin', string $label = 'Errors', ?string $icon = 'fa fa-bug'): RouteMenuItem
+    public static function menuItem(string $label = 'Errors', ?string $icon = 'fa fa-bug'): ControllerMenuItem
     {
-        return MenuItem::linkToRoute($label, $icon, $dashboardRoute.self::ROUTES[AdminController::INDEX_ROUTE]);
+        return MenuItem::linkTo(AdminController::class, $label, $icon)->setAction('index');
     }
 
     /**

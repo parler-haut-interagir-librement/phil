@@ -73,5 +73,5 @@ public function configureMenuItems(): iterable
 
 `TermsAdmin::menuItem()` is `MenuItem::linkTo(TermsAdminController::class)` on the `list` action, labelled
 `menu.terms` of the `phil_terms` domain, with the icon `fa fa-file-contract`; its arguments change both.
-`TermsAdmin::menuItems()` gives the same link in a list. Cover the dashboard's path with the firewall, as for any page
-of the back office; every page still checks `admin.role`.
+Cover the dashboard's path with the firewall, as for any page of the back office; every page still checks
+`admin.role`.

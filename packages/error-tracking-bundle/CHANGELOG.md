@@ -17,6 +17,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
+- `ErrorTrackingAdmin::menuItem()` links to the controller (`MenuItem::linkTo()` on the `index` action) instead of the
+  route of a dashboard (`MenuItem::linkToRoute()`), as the other bundles' links do: the link opens the list on the
+  dashboard that renders the menu, and the method no longer takes the dashboard's route name. It returns a
+  `ControllerMenuItem` instead of a `RouteMenuItem`.
 - Accepts `phil/monitoring-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ## 0.1.5-alpha - 2026-12-11

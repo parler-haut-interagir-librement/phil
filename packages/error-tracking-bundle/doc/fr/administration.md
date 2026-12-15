@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d40e4194a948d37178f814ac3e0766339fbf46a131f5ce98d541fe2cc65ec5f3 -->
+<!-- phil-dev source-sha256=6b52ccb3a471ab07cb6d8236b4cfa2097106348b55921a2c8feeeee8bebde355 -->
 # Administration
 
 Les pages sont désactivées, sauf si `admin` est activé, avec `admin: true` ou l'une de ses clés et `enabled: true`.
@@ -73,10 +73,11 @@ use Phil\ErrorTrackingBundle\Infrastructure\EasyAdmin\ErrorTrackingAdmin;
 public function configureMenuItems(): iterable
 {
     yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
-    yield ErrorTrackingAdmin::menuItem('admin');
+    yield ErrorTrackingAdmin::menuItem();
 }
 ```
 
-`ErrorTrackingAdmin::menuItem()` prend le nom de la route du tableau de bord, un libellé (`Errors`) et une icône
-(`fa fa-bug`). Couvrez le chemin du tableau de bord par le pare-feu, comme pour toute page de l'interface
+`ErrorTrackingAdmin::menuItem()` est `MenuItem::linkTo(AdminController::class)` sur l'action `index`, avec le libellé
+`Errors` et l'icône `fa fa-bug`, qu'il prend tous deux en arguments ; le lien ouvre la liste sur le tableau de bord
+qui affiche le menu. Couvrez le chemin du tableau de bord par le pare-feu, comme pour toute page de l'interface
 d'administration.

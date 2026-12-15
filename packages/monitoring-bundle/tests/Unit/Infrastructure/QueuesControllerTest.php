@@ -88,6 +88,7 @@ final class QueuesControllerTest extends TestCase
     {
         $twig = new Environment(new ChainLoader([new ArrayLoader(['custom.html.twig' => '[{% block title %}{% endblock %}]']), Pages::twig()->getLoader()]));
         $twig->addExtension(new RoutingExtension(Pages::urlGenerator()));
+        $twig->addExtension(Pages::translation());
 
         $response = $this->controller(['ROLE_ADMIN'], twig: $twig, layout: 'custom.html.twig')->index(new Request());
 
@@ -104,6 +105,7 @@ final class QueuesControllerTest extends TestCase
         $urls = new UrlGenerator($routes, new RequestContext());
         $twig = new Environment(new ChainLoader([new ArrayLoader([MonitoringAdmin::LAYOUT => '[{% block title %}{% endblock %}]{% block content %}{% endblock %}']), Pages::twig()->getLoader()]));
         $twig->addExtension(new RoutingExtension($urls));
+        $twig->addExtension(Pages::translation());
 
         $receivers = new ServiceLocator(['failed' => fn (): ReceiverInterface => $this->failed]);
         $controller = new QueuesController(new Queues($receivers, ['failed'], ['failed'], $this->bus), new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), $twig, $urls, 'ROLE_ADMIN', 50, 'unused.html.twig');
@@ -141,6 +143,23 @@ final class QueuesControllerTest extends TestCase
         self::assertStringContainsString('<td>no message due</td>', $html);
         self::assertStringContainsString('<td>not measured</td>', $html);
         self::assertStringContainsString('<td colspan="3">', (string) new QueuesController(new Queues(new ServiceLocator([]), [], [], $this->bus), new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig(), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig')->index(new Request())->getContent());
+    }
+
+    public function testThePageIsTranslatedInTheMonitoringDomain(): void
+    {
+        $receivers = new ServiceLocator(['async' => static fn (): ReceiverInterface => new PlainReceiver(), 'failed' => fn (): ReceiverInterface => $this->failed]);
+        $readers = new ServiceLocator(['async' => static fn (): QueueWaitReader => new FixedQueueWait(new QueueWait(125, 61))]);
+        $queues = new Queues($receivers, ['async', 'failed', 'sync'], ['failed'], $this->bus, $readers);
+        $controller = new QueuesController($queues, new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig('fr'), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig');
+        $html = (string) $controller->index(new Request())->getContent();
+
+        self::assertStringContainsString('<title>Files d’attente Messenger</title>', $html);
+        self::assertStringContainsString('<th scope="col">Attente</th>', $html);
+        self::assertStringContainsString('<td>failed (échecs)</td>', $html);
+        self::assertStringContainsString('<td>le plus ancien envoyé il y a 2 min, le plus en retard de 1 min</td>', $html);
+        self::assertStringContainsString('<td>non mesurée</td>', $html);
+        self::assertStringContainsString('<h2>Messages en échec dans failed</h2>', $html);
+        self::assertStringContainsString('<button type="submit">Réessayer</button>', $html);
     }
 
     public function testThePageWithoutTransports(): void

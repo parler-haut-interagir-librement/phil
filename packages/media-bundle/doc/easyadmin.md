@@ -19,10 +19,10 @@ public function configureFields(string $pageName): iterable
 | New and edit | `MediaPickerType`: the chosen file, a button that opens the explorer's picker in a dialog, and one that empties the field |
 
 `setCollection()` opens the picker on a collection, unless the field's form options already name one. The picker is
-the explorer's listing: import its routes, behind the same firewall as the dashboard, and load the bundle's Stimulus
-controllers on the dashboard's pages — with AssetMapper, add the importmap entry of the application's Stimulus
-bootstrap to the dashboard through `configureAssets()`. Pair the property with the `MediaFile` constraint to limit what
-may be chosen.
+the listing of the explorer grafted on the dashboard the page belongs to, whose routes need no import: load the
+bundle's Stimulus controllers on the dashboard's pages — with AssetMapper, add the importmap entry of the
+application's Stimulus bootstrap to the dashboard through `configureAssets()`. Pair the property with the `MediaFile`
+constraint to limit what may be chosen.
 
 ## The explorer in the back office
 
@@ -61,7 +61,8 @@ public function configureAssets(): Assets
 ```
 
 The explorer's own routes stay as they are, without EasyAdmin: import them only where the explorer answers outside a
-dashboard, and for `MediaPickerType`, whose picker opens on `phil_media_admin` — see [The file explorer](admin.md).
+dashboard, and for a `MediaPickerType` shown outside one, whose picker opens on `phil_media_admin` — see
+[The file explorer](admin.md).
 The dashboard's firewall protects its routes, and the explorer still asks for `phil_media.admin.attribute`.
 
 The integration is optional: without EasyAdmin, nothing of it is wired and nothing of it is loaded.

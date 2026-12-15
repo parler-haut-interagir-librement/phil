@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de40ba1ef827e1a552a6c332d8968f358a3e6bc1c4bf790a52d279e86cf0df16 -->
+<!-- phil-dev source-sha256=5df0b489662b51dfd04aa8aa736181df5033725118397eefe889a5de8f4d9686 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,6 +30,9 @@ Voir [Files d'attente Messenger](doc/fr/queues.md#dans-une-interface-dadministra
 - `MonitoringAdmin::menuItem()`, un `MenuItem::linkTo()` vers la page pour le menu d'un tableau de bord, ainsi que
   `MonitoringAdmin::routes()`, `MonitoringAdmin::dashboardRoute()` et `MonitoringAdmin::LAYOUT`.
 - La page des files d'attente reçoit `routes`, le nom de route de chaque action pour la requête.
+- Le domaine de traduction `phil_monitoring`, en anglais et en français : les textes de la page des files d'attente et
+  le libellé de `MonitoringAdmin::menuItem()`, qui prend un libellé traduisible aussi bien qu'une chaîne. Voir
+  [Files d'attente Messenger](doc/fr/queues.md#sa-langue).
 
 ### Modifié
 
