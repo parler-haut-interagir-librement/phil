@@ -19,15 +19,20 @@ use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
 use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
+use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceCatalogBundle\Application\CommunityCopies;
 use Phil\CommerceCatalogBundle\Application\CompositeProducts;
 use Phil\CommerceCatalogBundle\Application\Contract\CommunityCopyLedger;
+use Phil\CommerceCatalogBundle\Application\PriceRulePreview;
 use Phil\CommerceCatalogBundle\Application\PriceRuleSellables;
 use Phil\CommerceCatalogBundle\Application\ProductAccess;
 use Phil\CommerceCatalogBundle\Application\ProductTexts;
 use Phil\CommerceCatalogBundle\Application\ProductTypeChecks;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
+use Phil\CommerceCatalogBundle\Application\Rules\RuledChoices;
+use Phil\CommerceCatalogBundle\Application\Rules\SaleConditions;
+use Phil\CommerceCatalogBundle\Application\Rules\SaleFacts;
 use Phil\CommerceCatalogBundle\Domain\Model\CommunityCopyClaim;
 use Phil\CommerceCatalogBundle\Domain\Model\PriceBook;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
@@ -138,6 +143,48 @@ final class CatalogFlowTest extends KernelTestCase
     /**
      * The active price books only, by code; their `after` lists are read back as they were stored.
      */
+    public function testABookRuleIsStoredAndNarrowsThePriceAndThePreview(): void
+    {
+        $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
+        $books = $this->service(PriceBookRepository::class, PriceBookRepository::class);
+        $conditions = $this->service(SaleConditions::class, SaleConditions::class);
+        $bulk = PriceBook::create('bulk', 'Bulk', Currency::of('CAD'));
+        $bulk->setPrice(PriceTier::of('DICE', 1, Money::of(1_200, Currency::of('CAD'))));
+        $bulk->restrictTo($conditions->canonical('{"version": 1, "condition": {"type": "fact.compare", "operands": {"fact": "quantity", "operator": "gte", "value": 10}}}'));
+
+        $books->add($bulk);
+
+        $entityManager->flush();
+        $entityManager->clear();
+
+        self::assertSame($bulk->rule(), $books->find('bulk')?->rule());
+
+        $modifier = $this->service(OrderModifier::class, OrderModifier::class);
+        $order = Order::open('B', Currency::of('CAD'));
+        $modifier->add($order, SellableReference::of('product', 'DICE'), 10, PricingContext::of(10, new DateTimeImmutable()));
+        self::assertSame(12_000, $order->total()->minorUnits);
+
+        // The proposal is a book apart: the managed one, changed in place, would already price as changed.
+        $withdrawn = PriceBook::create('bulk', 'Bulk', Currency::of('CAD'));
+        $withdrawn->withdraw();
+
+        $dice = Sellable::of(SellableReference::of('product', 'DICE'), 'Dice', Money::of(2_000, Currency::of('CAD')), 'goods');
+        $rows = $this->service(PriceRulePreview::class, PriceRulePreview::class)->compare($withdrawn, [[$dice, PricingContext::of(10, new DateTimeImmutable())]]);
+        self::assertSame([1_200, 2_000], [$rows[0]['before']->minorUnits, $rows[0]['after']->minorUnits]);
+    }
+
+    public function testPaymentAndDeliveryMethodsFollowTheirConditions(): void
+    {
+        $payments = $this->service(PhilCommerceCatalogBundle::PAYMENT_CHOICES, RuledChoices::class);
+        $deliveries = $this->service(PhilCommerceCatalogBundle::DELIVERY_CHOICES, RuledChoices::class);
+        $now = new DateTimeImmutable();
+
+        self::assertSame(['card'], $payments->eligible(['card', 'invoice'], SaleFacts::of($now, 'retail')));
+        self::assertSame(['card', 'invoice'], $payments->eligible(['card', 'invoice'], SaleFacts::of($now, 'wholesale')));
+        self::assertTrue($deliveries->allows('pickup', SaleFacts::of($now, country: 'ca')));
+        self::assertFalse($deliveries->allows('pickup', SaleFacts::of($now, country: 'FR')));
+    }
+
     public function testTheActiveBooksComeByCode(): void
     {
         $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);

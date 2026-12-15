@@ -37,7 +37,8 @@ numéro ne classe une grille : en ajouter une entre deux autres, c'est les nomme
 1. les grilles non retirées, dans l'ordre de leurs listes `after` ;
 2. celles dans la devise du produit qui s'appliquent : le groupe de clients de l'acheteur et le canal — tous deux tirés
    du `PricingContext` du noyau —, et le moment, début compris et fin exclue ; une condition laissée vide s'applique à
-   tous, partout, toujours ;
+   tous, partout, toujours ; la règle enregistrée d'une grille passe sur les faits de la ligne — voyez
+   [Règles de vente](sale-rules.md) ;
 3. la première qui donne un prix au *SKU* pour la quantité l'emporte, avec le palier de la plus haute quantité
    atteinte ;
 4. aucune grille : le prix de base du produit.
@@ -51,6 +52,7 @@ numéro ne classe une grille : en ajouter une entre deux autres, c'est les nomme
 | `startsAt`, `endsAt` | `null`, ou la période ; la fin vient après le début |
 | `setPrice(PriceTier)`, `removePrice(sku, minQuantity)` | Un prix par *SKU* et par quantité, dans la devise de la grille |
 | `tiers()`, `priceFor(sku, quantity)`, `appliesTo(group, channel, at)` | Lisent la grille |
+| `rule()`, `restrictTo(?json)` | La condition enregistrée de `phil/rules`, telle que la rend `SaleConditions::canonical()` ; `null` sans condition |
 | `withdraw()`, `restore()` | Une grille retirée ne s'applique à rien |
 
 `PriceTier::of(sku, minQuantity, unitPrice)` : un *SKU*, à partir d'une unité, à zéro ou plus.
@@ -81,6 +83,7 @@ colonne JSON.
 | `customer_group`, `channel` | `VARCHAR(64)`, nullable | Les conditions |
 | `starts_at`, `ends_at` | `DATETIME` de type `datetime_utc_immutable`, nullable | La période, écrite et relue en UTC |
 | `tiers` | JSON | Le *SKU*, la quantité minimale, le prix unitaire en unités mineures |
+| `sale_rule` | `TEXT`, nullable | Le JSON canonique de la règle de la grille |
 | `active` | `BOOLEAN`, indexé par `phil_commerce_catalog_price_book_active` | `false` une fois retirée |
 
 Le dépôt lit les grilles actives par code sur cet index ; `PriceBookOrder` les classe.

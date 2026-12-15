@@ -29,6 +29,7 @@
         "phil/doctrine-behaviours": "^0.4@dev",
         "phil/locale-dimensions": "^0.1@dev",
         "phil/money": "^0.1@dev",
+        "phil/rules": "^0.1@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",

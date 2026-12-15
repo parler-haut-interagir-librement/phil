@@ -10,6 +10,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Added
 
+- Sale rules on `phil/rules`: `PriceBook::restrictTo()` stores a condition a sale meets besides the group, the channel
+  and the period, in the new nullable column `sale_rule` (an application's migration adds it); a book whose rule fails
+  is passed over. `SaleFacts` names the facts of a sale — moment, customer group, channel, customer, groups, quantity,
+  subtotal with its currency, country — the same for price books, promotions, payment and delivery methods, leaving
+  out what the sale does not know. `SaleConditions` reads them once, writes them canonically and checks a submitted
+  one. `rules.payment_methods` and `rules.delivery_methods` give a payment or delivery method a condition, answered by
+  the `RuledChoices` services `phil_commerce_catalog.payment_choices` and `.delivery_choices`, with the trace of why.
+- `PriceRulePreview` shows the unit prices of lines before and after a price book is added, edited, restricted or
+  withdrawn, through `PriceBookPrices::withBook()`, so that the preview never differs from what the cart charges.
 - Reserved sales: `Product::reserveFor()` reserves a product's sale to an `Audience` of customer groups and customers
   named one by one, never empty, 50 groups and 500 customers at most; a variant answers to its family's audience as
   well. Anyone else is not offered it — its page answers 404 and the lists leave it out —, or, when the audience is

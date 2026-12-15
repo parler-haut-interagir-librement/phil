@@ -11,6 +11,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Ajouté
 
+- Règles de vente sur `phil/rules` : `PriceBook::restrictTo()` enregistre une condition que la vente remplit en plus du
+  groupe, du canal et de la période, dans la nouvelle colonne nullable `sale_rule` (une migration de l'application
+  l'ajoute) ; une grille dont la règle échoue est sautée. `SaleFacts` nomme les faits d'une vente — moment, groupe de
+  clients, canal, client, groupes, quantité, sous-total avec sa devise, pays — les mêmes pour les grilles, les
+  promotions, les modes de paiement et de livraison, en omettant ce que la vente ne connaît pas. `SaleConditions` les
+  lit une fois, les écrit sous forme canonique et vérifie une condition soumise. `rules.payment_methods` et
+  `rules.delivery_methods` donnent une condition à un mode de paiement ou de livraison, à laquelle répondent les
+  services `RuledChoices` `phil_commerce_catalog.payment_choices` et `.delivery_choices`, avec la trace du pourquoi.
+- `PriceRulePreview` montre les prix unitaires de lignes avant et après l'ajout, la modification, la restriction ou le
+  retrait d'une grille, par `PriceBookPrices::withBook()`, pour que l'aperçu ne diffère jamais de ce que facture le
+  panier.
 - Les ventes réservées : `Product::reserveFor()` réserve la vente d'un produit à une `Audience` de groupes de clients et
   de clients nommés un à un, jamais vide, 50 groupes et 500 clients au plus ; une variante répond aussi à l'audience de
   sa famille. Aux autres, il n'est pas offert — sa page répond 404 et les listes l'omettent —, ou, quand l'audience est

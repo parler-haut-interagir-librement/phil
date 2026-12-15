@@ -95,6 +95,7 @@ final class MappingTest extends TestCase
             'active' => ['active', 'boolean', null, false, null],
             'tiers' => ['tiers', 'json', null, false, null],
             'after' => ['after_books', 'json', null, false, null],
+            'rule' => ['sale_rule', 'text', null, true, null],
             'code' => ['code', 'string', 64, false, null],
             'name' => ['name', 'string', 255, false, null],
             'currencyCode' => ['currency', 'string', 3, false, true],

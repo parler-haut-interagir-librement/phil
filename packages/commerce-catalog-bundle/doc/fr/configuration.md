@@ -9,6 +9,9 @@ son propre nom, aucun flux n'est publié, et un produit sans maximum propre n'es
 phil_commerce_catalog:
     pay_what_you_want:
         default_maximum: 50000      # 500.00 in the product's currency
+    rules:
+        payment_methods:
+            invoice: '{"version": 1, "condition": {"type": "fact.equals", "operands": {"fact": "customer_group", "value": "wholesale"}}}'
     struck_prices:
         minimum_days: 180
         window_days: 365
@@ -28,6 +31,7 @@ phil_commerce_catalog:
 | Option | Valeur par défaut | Ce qu'elle fait |
 |---|---|---|
 | `pay_what_you_want.default_maximum` | `null` | Le prix le plus haut qu'un acheteur peut choisir pour un produit sans maximum propre, en unités mineures de la devise du produit, 1 ou plus. Sans lui, un tel produit n'est pas vendu à un prix choisi — voyez [Règles de prix](price-rules.md). |
+| `rules.payment_methods`, `rules.delivery_methods` | `{}` | La condition de `phil/rules` qui offre un mode de paiement ou de livraison, par le code du mode ; un mode sans condition est toujours offert — voyez [Règles de vente](sale-rules.md) |
 | `struck_prices.minimum_days` | `180` | Combien de temps la boutique a demandé un prix de référence, au moins, dans la fenêtre, pour qu'une page le barre ; 1 ou plus — voyez [Prix barrés](struck-prices.md) |
 | `struck_prices.window_days` | `365` | Combien de jours avant le prix montré comptent pour les jours minimaux ; `minimum_days` ou plus. Les défauts suivent le Bureau de la concurrence : six mois dans les douze qui précèdent |
 | `quick_order.gtin_attributes` | `[gtin]` | Les attributs d'un produit qui contiennent son GTIN, UPC, EAN ou ISBN, lus par l'index des GTIN de `phil/commerce-quick-order-bundle` quand il est enregistré ; un au moins. Lancez `phil:commerce-catalog:rebuild-gtin-index` après les avoir changés — voyez [Produits](products.md#trouver-un-produit-par-son-code-barres) |
