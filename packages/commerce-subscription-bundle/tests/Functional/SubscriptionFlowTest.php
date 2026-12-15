@@ -12,6 +12,9 @@ use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceSubscriptionBundle\Application\FeatureAccess;
 use Phil\CommerceSubscriptionBundle\Application\PriceIncreases;
 use Phil\CommerceSubscriptionBundle\Application\Subscriptions;
+use Phil\CommerceSubscriptionBundle\Domain\Event\SubscriptionEvent;
+use Phil\CommerceSubscriptionBundle\Domain\Event\SubscriptionRenewed;
+use Phil\CommerceSubscriptionBundle\Domain\Event\SubscriptionStarted;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Offer;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
 use Phil\CommerceSubscriptionBundle\Domain\Offer\BillingUnit;
@@ -29,6 +32,7 @@ use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\EventDispatcher\Debug\TraceableEventDispatcher;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
 /**
@@ -71,6 +75,15 @@ final class SubscriptionFlowTest extends KernelTestCase
 
     public function testASubscriptionIsOrderedPaidAndRenewed(): void
     {
+        $heard = [];
+        $dispatcher = $this->service('event_dispatcher', TraceableEventDispatcher::class);
+
+        foreach ([SubscriptionStarted::class, SubscriptionRenewed::class] as $event) {
+            $dispatcher->addListener($event, static function (SubscriptionEvent $event) use (&$heard): void {
+                $heard[] = $event;
+            });
+        }
+
         $subscriptions = $this->service(Subscriptions::class, Subscriptions::class);
         $subscription = $subscriptions->subscribe('account-1', 'pro', new DateTimeImmutable('2026-01-31T10:00:00+00:00'));
         $this->entityManager->flush();
@@ -110,6 +123,7 @@ final class SubscriptionFlowTest extends KernelTestCase
         self::assertSame(3, $renewed->version());
         self::assertSame([$subscription->id], array_map(static fn (Subscription $held): string => $held->id, $repository->forSubscriber('account-1')));
         self::assertSame([], $repository->forSubscriber('account-2'));
+        self::assertSame([SubscriptionStarted::class, SubscriptionRenewed::class, SubscriptionRenewed::class], array_map(static fn (SubscriptionEvent $event): string => $event::class, $heard));
     }
 
     /**

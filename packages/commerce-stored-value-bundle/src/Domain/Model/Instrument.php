@@ -22,14 +22,17 @@ use Symfony\Component\Uid\Uuid;
  *
  * A gift card is given or paid for. A given card may expire; a paid card never does, unless it is for a specific
  * service and marked so. **Whether even that is allowed is the law's**, which each shop checks where it sells. A voided
- * instrument loses what it held, and is used no more.
+ * instrument loses what it held, and is used no more. A gift card issued in a batch keeps the batch's label.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_stored_value_instrument')]
 #[ORM\UniqueConstraint(columns: ['code_hash'])]
 #[ORM\UniqueConstraint(columns: ['holder', 'currency'])]
+#[ORM\Index(name: 'phil_commerce_stored_value_instrument_batch', columns: ['batch'])]
 final class Instrument
 {
+    public const int BATCH_LENGTH = 64;
+
     public Money $balance {
         get => Money::of($this->balanceMinorUnits, Currency::of($this->currencyCode));
     }
@@ -66,6 +69,8 @@ final class Instrument
         public readonly ?GiftCardOrigin $origin = null,
         #[ORM\Column(name: 'specific_service', options: ['default' => false])]
         public readonly bool $specificService = false,
+        #[ORM\Column(name: 'batch', length: self::BATCH_LENGTH, nullable: true)]
+        public readonly ?string $batch = null,
     ) {
     }
 
@@ -73,13 +78,19 @@ final class Instrument
      * A new gift card and its first value; the code is shown once, to whoever receives the card. A card is paid for
      * unless said given; a paid card takes an expiry only when it is for a specific service.
      *
-     * @param int|null $issuedUnit the rank of the card among the cards its order issues, from 0: an order issues each
-     *                             rank once
+     * @param int|null    $issuedUnit the rank of the card among the cards its order issues, from 0: an order issues
+     *                                each rank once
+     * @param string|null $batch      the label of the batch the card is issued in: 1 to 64 characters, without
+     *                                surrounding spaces
      *
      * @return array{self, Movement}
      */
-    public static function giftCard(GiftCardCode $code, Money $value, DateTimeImmutable $at, ?DateTimeImmutable $expiresAt = null, ?string $orderNumber = null, GiftCardOrigin $origin = GiftCardOrigin::Paid, bool $specificService = false, ?int $issuedUnit = null): array
+    public static function giftCard(GiftCardCode $code, Money $value, DateTimeImmutable $at, ?DateTimeImmutable $expiresAt = null, ?string $orderNumber = null, GiftCardOrigin $origin = GiftCardOrigin::Paid, bool $specificService = false, ?int $issuedUnit = null, ?string $batch = null): array
     {
+        if (null !== $batch && ('' === $batch || trim($batch) !== $batch || mb_strlen($batch) > self::BATCH_LENGTH)) {
+            throw InvalidValue::because(\sprintf('A batch of gift cards is labelled by 1 to %d characters, without surrounding spaces.', self::BATCH_LENGTH));
+        }
+
         if (null !== $issuedUnit && (null === $orderNumber || $issuedUnit < 0)) {
             throw InvalidValue::because('A gift card is issued under a rank, from 0, among the cards of its order only.');
         }
@@ -94,7 +105,7 @@ final class Instrument
             }
         }
 
-        $card = new self(Uuid::v7()->toRfc4122(), InstrumentKind::GiftCard, $code->hash(), $code->lastFour(), null, $value->currency->code, $at, $expiresAt, $origin, $specificService);
+        $card = new self(Uuid::v7()->toRfc4122(), InstrumentKind::GiftCard, $code->hash(), $code->lastFour(), null, $value->currency->code, $at, $expiresAt, $origin, $specificService, $batch);
 
         $card->add($value, $at);
 

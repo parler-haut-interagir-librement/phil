@@ -82,6 +82,19 @@ bin/console doctrine:migrations:migrate
 
 The module ships no migration: the application generates it from the mapping, as for its own entities.
 
+### Upgrading from 0.2.3 or earlier
+
+The instruments table gains a nullable column, `batch`, the label of the batch a gift card was issued in
+([Batches](stored-value.md#batches)), and its index. `doctrine:migrations:diff` writes the migration; it amounts to
+the following, on MySQL, MariaDB, PostgreSQL and SQLite alike.
+
+```sql
+ALTER TABLE phil_commerce_stored_value_instrument ADD batch VARCHAR(64) DEFAULT NULL;
+CREATE INDEX phil_commerce_stored_value_instrument_batch ON phil_commerce_stored_value_instrument (batch);
+```
+
+The existing cards keep it empty: they belong to no batch.
+
 ### Upgrading from 0.1
 
 The movements table gains two nullable columns and two unique constraints, which keep value from being created twice

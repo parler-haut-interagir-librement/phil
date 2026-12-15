@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8dc43e126b83dc4d0e9bc342e413161acee3f33f35366c16b71844230140d8c -->
+<!-- phil-dev source-sha256=48b5651f6a3df958f3901aaf3f06aeb1ce0af2910036ed3bab1aa8f48e620eb6 -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application implémente, configure ou utilise. Les
@@ -51,6 +51,13 @@ mouvements de chaque instrument jusqu'au moment, inclus, en une seule lecture :
 |---|---|
 | `balancesAt(DateTimeImmutable $at): list<InstrumentBalance>` | Chaque instrument dont les mouvements jusqu'à `$at` laissent un solde autre que zéro, avec sa sorte, son origine et son échéance |
 
+`GiftCardBatchRepository` est un alias public du même adaptateur ; un stockage propre à l'application trouve les
+cartes d'un lot par son étiquette :
+
+| Méthode | Contrat |
+|---|---|
+| `cardsInBatch(string $batch): list<Instrument>` | Les cartes-cadeaux stockées sous l'étiquette, quel que soit leur état, de la plus ancienne à la plus récente |
+
 ## Configuration
 
 | Option | Ce qu'elle étend |
@@ -62,6 +69,6 @@ mouvements de chaque instrument jusqu'au moment, inclus, en une seule lecture :
 
 ## Services
 
-`GiftCards`, `StoreCredits`, `StoredValuePayments` et `StoredValueLiability` émettent, rechargent, dépensent et lisent ;
-publics — voir [Valeur stockée](stored-value.md). `GiftCardCodes`, public, envoie les codes quand `code_mail` est
+`GiftCards`, `GiftCardBatches`, `StoreCredits`, `StoredValuePayments` et `StoredValueLiability` émettent, rechargent,
+dépensent et lisent ; publics — voir [Valeur stockée](stored-value.md). `GiftCardCodes`, public, envoie les codes quand `code_mail` est
 activé.

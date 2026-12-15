@@ -11,6 +11,7 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use Override;
+use Phil\CommerceStoredValueBundle\Application\Contract\GiftCardBatchRepository;
 use Phil\CommerceStoredValueBundle\Application\Contract\StoredValueLedger;
 use Phil\CommerceStoredValueBundle\Application\InstrumentBalance;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\GiftCardOrigin;
@@ -29,7 +30,7 @@ use Phil\Money\Money;
  * refusing them closes that manager only, and leaves the application's own, with what it holds, open — and the
  * connection usable, the refusal rolled back to a savepoint when the caller had begun a transaction.
  */
-final readonly class DoctrineStoredValueRepository implements InstrumentRepository, StoredValueLedger
+final readonly class DoctrineStoredValueRepository implements InstrumentRepository, StoredValueLedger, GiftCardBatchRepository
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -115,6 +116,12 @@ final readonly class DoctrineStoredValueRepository implements InstrumentReposito
         );
 
         return $this->entityManager->getRepository(Instrument::class)->findBy(['id' => $ids], ['openedAt' => 'ASC', 'id' => 'ASC']);
+    }
+
+    #[Override]
+    public function cardsInBatch(string $batch): array
+    {
+        return $this->entityManager->getRepository(Instrument::class)->findBy(['batch' => $batch], ['openedAt' => 'ASC', 'id' => 'ASC']);
     }
 
     #[Override]

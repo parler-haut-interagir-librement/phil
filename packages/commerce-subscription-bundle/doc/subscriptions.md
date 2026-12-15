@@ -84,6 +84,24 @@ subscription ends at its end; failed, it ends at once. The sweep does not end a 
 order is awaited. An application that wants no charge at all cancels the order's payment through the core
 (`Payments::abandon()`, or the processor), then calls `paymentFailed()`.
 
+## Events
+
+With an event dispatcher — `event_dispatcher`, when the application has one —, `Subscriptions`, `Gifts` and
+`PriceIncreases` dispatch a `Domain\Event\SubscriptionEvent` for each of these facts, by its class. Each carries the
+subscription's id, the subscriber, the tier it is at and the moment; a listener — an activity feed, a mailing, a
+loyalty programme — reads what else it needs from its own store.
+
+| Event | When | Also carries |
+|---|---|---|
+| `SubscriptionStarted` | `subscribe()`, or a gift redeemed | `state`: pending, trialing, or active when free or given |
+| `SubscriptionRenewed` | A period added: paid by its order — the first one too —, or free at the sweep; a change of tier to another period | `periodsPaid`, `periodEnd`, `orderNumber` (`null` when free) |
+| `SubscriptionPaymentFailed` | A failed payment of a period; not that of a change of tier, which only gives the change up | `orderNumber`, `failedPayments` since the last payment |
+| `SubscriptionEnded` | Cancelled now, or at the sweep once the period paid is over; payments exhausted; never paid | `reason`: `SubscriptionEnding::Cancelled`, `PaymentFailed` or `Abandoned` |
+
+**They are dispatched before the application flushes**: a listener that must act only once the change is stored —
+sending an email — defers its work until the application has committed, by a Messenger message for instance. A step
+the sweep refuses dispatches nothing. A subscription cannot be paused yet, so no event tells a pause.
+
 ## Storage
 
 With DoctrineBundle, a subscription is one row of `phil_commerce_subscription`.

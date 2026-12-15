@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d9884c5f73db2c3982fb7d1b3c2b7a2d3e2b3cccc06e51652149fd6796600a1 -->
+<!-- phil-dev source-sha256=19469fcc9fae357f2d8ab08b4a657e37c75eff88b710c985293da20d43abe72a -->
 # phil/commerce-subscription-bundle
 
 **Des offres récurrentes en paliers, avec essais, renouvellement, relances, calcul au prorata, cadeaux et les
@@ -42,6 +42,8 @@ noyau le taxe. L'application lit `FeatureAccess` pour ouvrir ou fermer une fonct
 | Les étapes de relance par offre : toutes les fonctionnalités, quelques-unes ou aucune après un certain nombre de jours de retard | Implémenté et testé |
 | Les adresses de livraison : sur l'abonnement, figées dans chaque commande, effacées après le dernier envoi, dans les demandes d'accès et d'effacement | Implémenté et testé |
 | Les hausses de prix annoncées d'avance : les abonnés actuels gardent leur prix jusqu'à l'avis, puis peuvent refuser et annuler | Implémenté et testé |
+| Les événements : commencé, renouvelé, paiement échoué, terminé | Implémenté et testé |
+| La pause d'un abonnement | Pas commencé |
 | Le stockage sur Doctrine | Implémenté et testé |
 
 ## Documentation

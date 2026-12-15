@@ -207,11 +207,13 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
             ->arg('$access', service(FeatureAccess::class))
             ->arg('$immediateDowngrades', $config['immediate_downgrades'])
             ->arg('$addresses', service(DeliveryAddresses::class))
+            ->arg('$dispatcher', service('event_dispatcher')->nullOnInvalid())
             ->public();
         $services->set(Gifts::class)
             ->autowire()
             ->arg('$redeemWithinDays', $config['gift_redeem_within_days'])
             ->arg('$access', service(FeatureAccess::class))
+            ->arg('$dispatcher', service('event_dispatcher')->nullOnInvalid())
             ->public();
         $services->set(PriceIncreases::class)
             ->autowire()
@@ -219,6 +221,7 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
             ->arg('$maximumNoticeDays', $config['price_increases']['maximum_notice_days'])
             ->arg('$refusalDays', $config['price_increases']['refusal_days'])
             ->arg('$access', service(FeatureAccess::class))
+            ->arg('$dispatcher', service('event_dispatcher')->nullOnInvalid())
             ->public();
         $services->set(Seats::class)->autowire()->arg('$access', service(FeatureAccess::class))->public();
         // The application's membership of organizations, when it declares one.

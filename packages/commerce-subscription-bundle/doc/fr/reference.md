@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74f3dabb38dbec575cb4c526361d86cfd259f5990d1ac6d64a4c002478f6b549 -->
+<!-- phil-dev source-sha256=53b6bc9f0834966cb850b5ecbb0f199f05b303bea5d6d833238efeaec3a836b7 -->
 # Référence
 
 Chaque type public du module.
@@ -21,6 +21,12 @@ Chaque type public du module.
 | `Domain\Gift\GiftState` | énumération adossée à une chaîne | En attente, payé, échangé, annulé |
 | `Domain\Offer\BillingUnit` | énumération adossée à une chaîne | Jour, semaine, mois, année |
 | `Domain\Subscription\SubscriptionState` | énumération adossée à une chaîne | En attente, à l'essai, actif, en souffrance, terminé |
+| `Domain\Subscription\SubscriptionEnding` | énumération adossée à une chaîne | Pourquoi un abonnement s'est terminé : annulé, paiement échoué, abandonné |
+| `Domain\Event\SubscriptionEvent` | `abstract readonly class`, `DomainEvent` de ddd-bundle | Un fait d'un abonnement : son identifiant, l'abonné, le palier, le moment |
+| `Domain\Event\SubscriptionStarted` | `final readonly class` | Un abonnement souscrit ou un cadeau échangé, et l'état où il commence |
+| `Domain\Event\SubscriptionRenewed` | `final readonly class` | Une période ajoutée, les périodes payées, la nouvelle fin, la commande qui l'a payée |
+| `Domain\Event\SubscriptionPaymentFailed` | `final readonly class` | Le paiement d'une période a échoué, et combien depuis le dernier paiement |
+| `Domain\Event\SubscriptionEnded` | `final readonly class` | Un abonnement terminé, et pourquoi |
 | `Domain\Exception\SubscriptionRefused` | `final class`, `DomainError` | Un abonnement qui ne peut pas démarrer, se renouveler, changer ou se terminer comme demandé, une place refusée, ou une adresse de livraison sans le numéro de téléphone que son transporteur demande |
 | `Domain\Exception\GiftRefused` | `final class`, `DomainError` | Un cadeau qui ne peut pas être acheté, payé, échangé ou annulé comme demandé |
 | `Domain\Repository\OfferRepository` | interface | Trouve et enregistre les offres |

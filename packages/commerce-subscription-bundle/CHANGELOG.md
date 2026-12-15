@@ -6,6 +6,19 @@ All notable changes to `phil/commerce-subscription-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.3-alpha.
+
+### Added
+
+- Events of a subscription's life, dispatched by their class when `Subscriptions`, `Gifts` and `PriceIncreases` are
+  given an event dispatcher — the bundle gives them `event_dispatcher` when there is one: `SubscriptionStarted`, with
+  the state it starts in; `SubscriptionRenewed`, for each period added, paid or free, the first one too;
+  `SubscriptionPaymentFailed`, with the failures since the last payment; `SubscriptionEnded`, with its
+  `SubscriptionEnding` — cancelled, payment failed, abandoned. Each is a `SubscriptionEvent`, ddd-bundle's
+  `DomainEvent`, carrying identifiers only. `symfony/event-dispatcher-contracts` is required.
+
 ## 0.3.2-alpha - 2026-12-11
 
 ### Added

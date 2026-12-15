@@ -49,6 +49,13 @@ movements up to the moment, included, in one read:
 |---|---|
 | `balancesAt(DateTimeImmutable $at): list<InstrumentBalance>` | Each instrument whose movements up to `$at` leave a balance other than zero, with its kind, origin and expiry |
 
+`GiftCardBatchRepository` is a public alias of the same adapter; a store of the application's own finds the cards of a
+batch by its label:
+
+| Method | Contract |
+|---|---|
+| `cardsInBatch(string $batch): list<Instrument>` | The gift cards stored under the label, whatever their state, oldest first |
+
 ## Configuration
 
 | Option | What it extends |
@@ -60,5 +67,6 @@ movements up to the moment, included, in one read:
 
 ## Services
 
-`GiftCards`, `StoreCredits`, `StoredValuePayments` and `StoredValueLiability` issue, load, spend and read; public — see
-[Stored value](stored-value.md). `GiftCardCodes`, public, sends the codes when `code_mail` is enabled.
+`GiftCards`, `GiftCardBatches`, `StoreCredits`, `StoredValuePayments` and `StoredValueLiability` issue, load, spend and
+read; public — see [Stored value](stored-value.md). `GiftCardCodes`, public, sends the codes when `code_mail` is
+enabled.

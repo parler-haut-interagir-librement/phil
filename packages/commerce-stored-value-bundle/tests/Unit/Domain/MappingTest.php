@@ -40,10 +40,13 @@ final class MappingTest extends TestCase
             'expiresAt' => ['expires_at', 'datetime_immutable', null, true, null],
             'origin' => ['origin', 'string', 16, true, null],
             'specificService' => ['specific_service', 'boolean', null, false, null],
+            'batch' => ['batch', 'string', 64, true, null],
         ]], $this->table(Instrument::class));
         self::assertSame(GiftCardOrigin::class, $this->metadata(Instrument::class)->fieldMappings['origin']->enumType);
         self::assertFalse($this->metadata(Instrument::class)->fieldMappings['specificService']->options['default'] ?? null);
         self::assertSame([['columns' => ['code_hash']], ['columns' => ['holder', 'currency']]], array_values($this->metadata(Instrument::class)->table['uniqueConstraints'] ?? []));
+        self::assertSame(['phil_commerce_stored_value_instrument_batch' => ['columns' => ['batch']]], $this->metadata(Instrument::class)->table['indexes'] ?? []);
+        self::assertSame(Instrument::BATCH_LENGTH, $this->metadata(Instrument::class)->fieldMappings['batch']->length);
         self::assertTrue($this->metadata(Instrument::class)->isVersioned);
 
         $credit = Instrument::storeCredit(str_repeat('h', 255), Currency::of('CAD'), new DateTimeImmutable());

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2dec5389eaf7afede0765021f75e003ecb6f7ae3206f4a38d8d7f01fa23658ee -->
+<!-- phil-dev source-sha256=84845a3cd27feedf28109e8916c899dcb164ec885dada6a12930c02f0d64c453 -->
 # phil/commerce-stored-value-bundle
 
 **Des cartes-cadeaux numériques et du crédit en magasin, vendus, rechargés et dépensés comme paiements d'une
@@ -33,6 +33,7 @@ qu'une personne tape, et n'est enregistré que sous forme d'empreinte et de ses 
 | Partie | État |
 |---|---|
 | Les cartes-cadeaux : vendues, émises, données, rechargées, annulées ; données ou payées, expiration des cartes données et des services précis | Implémenté et testé |
+| Les cartes-cadeaux émises et annulées en lot, sous une étiquette | Implémenté et testé |
 | Une carte imprimée en PDF de la taille d'une carte de paiement | Implémenté et testé |
 | Le crédit en magasin : accordé, solde | Implémenté et testé |
 | Le paiement avec l'un ou l'autre, les paiements partagés, les remboursements vers l'instrument | Implémenté et testé |

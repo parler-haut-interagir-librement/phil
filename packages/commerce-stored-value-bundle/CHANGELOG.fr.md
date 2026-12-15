@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81918030621b6f12739905566815436b186dbcba926ceb6f8b8a31a44a3573d3 -->
+<!-- phil-dev source-sha256=560ea0795642f92c370a085c3ef801e9f7db342216e533d82579c797b3364fdc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/commerce-stored-value-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.5-alpha.
+
+### Ajouté
+
+- Les cartes-cadeaux émises et annulées en lot, sous une étiquette : `GiftCardBatches::issue()` émet de 1 à 1 000 cartes
+  de même valeur, payées ou données, chacune avec son code ; `cards()` les liste ; `void()` annule celles encore
+  actives. Une étiquette compte de 1 à 64 caractères et nomme un seul lot. Elle est gardée sur chaque carte,
+  `Instrument::$batch`, dans la colonne `batch` de `phil_commerce_stored_value_instrument`, qui accepte `NULL` et est
+  indexée : une migration les ajoute à une table existante sans toucher à ses lignes. Les cartes d'un lot sont lues par
+  le port `GiftCardBatchRepository`, que `DoctrineStoredValueRepository` implémente.
 
 ## 0.2.4-alpha - 2026-12-11
 

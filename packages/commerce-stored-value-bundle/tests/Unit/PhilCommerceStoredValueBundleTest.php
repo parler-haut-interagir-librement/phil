@@ -6,8 +6,10 @@ namespace Phil\CommerceStoredValueBundle\Tests\Unit;
 
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use LogicException;
+use Phil\CommerceStoredValueBundle\Application\Contract\GiftCardBatchRepository;
 use Phil\CommerceStoredValueBundle\Application\Contract\GiftCardCodeSender;
 use Phil\CommerceStoredValueBundle\Application\Contract\StoredValueLedger;
+use Phil\CommerceStoredValueBundle\Application\GiftCardBatches;
 use Phil\CommerceStoredValueBundle\Application\GiftCardCodes;
 use Phil\CommerceStoredValueBundle\Application\GiftCards;
 use Phil\CommerceStoredValueBundle\Application\GiftCardSellables;
@@ -43,7 +45,7 @@ final class PhilCommerceStoredValueBundleTest extends TestCase
 
         self::assertSame('phil_commerce_stored_value', $this->extension()->getAlias());
 
-        foreach ([GiftCards::class, StoreCredits::class, StoredValuePayments::class, StoredValueLiability::class] as $service) {
+        foreach ([GiftCards::class, GiftCardBatches::class, StoreCredits::class, StoredValuePayments::class, StoredValueLiability::class] as $service) {
             self::assertTrue($container->getDefinition($service)->isPublic(), $service);
             self::assertTrue($container->getDefinition($service)->isAutowired(), $service);
         }
@@ -98,7 +100,7 @@ final class PhilCommerceStoredValueBundleTest extends TestCase
     {
         $container = $this->load([]);
 
-        foreach ([InstrumentRepository::class, StoredValueLedger::class] as $port) {
+        foreach ([InstrumentRepository::class, StoredValueLedger::class, GiftCardBatchRepository::class] as $port) {
             self::assertSame(DoctrineStoredValueRepository::class, (string) $container->getAlias($port));
             self::assertTrue($container->getAlias($port)->isPublic());
         }
@@ -181,7 +183,7 @@ final class PhilCommerceStoredValueBundleTest extends TestCase
 
         self::assertTrue($container->hasDefinition(GiftCardSellables::class));
 
-        foreach ([GiftCards::class, StoreCredits::class, StoredValuePayments::class, StoredValueLiability::class, StoredValueGateway::class, DoctrineStoredValueRepository::class] as $service) {
+        foreach ([GiftCards::class, GiftCardBatches::class, StoreCredits::class, StoredValuePayments::class, StoredValueLiability::class, StoredValueGateway::class, DoctrineStoredValueRepository::class] as $service) {
             self::assertFalse($container->hasDefinition($service), $service);
         }
 
