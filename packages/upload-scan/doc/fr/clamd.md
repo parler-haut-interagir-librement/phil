@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6deeff741be7ba13b74ed4dade90548b10b3729f5655dee783a4a2e8d14f4d7 -->
+<!-- phil-dev source-sha256=4ff4f80cdaf1a211b198a32c409283505a2f3deca59e8da19245a50b9e7ed2e4 -->
 # clamd
 
 `ClamdScanner` analyse par clamd, le démon de ClamAV, selon le protocole que documente clamd. La bibliothèque le parle
@@ -34,6 +34,11 @@ ne soit pas un fichier sain :
 | N'a rien envoyé de plus dans le délai d'attente | `clamd did not answer within N seconds.` |
 
 `ping()` répond `false` et `version()` `null` pour chacun d'eux.
+
+clamd peut répondre avant d'avoir reçu le fichier entier, comme quand le fichier dépasse son `StreamMaxLength`, puis
+fermer la connexion : quand une écriture échoue, `ClamdScanner` cesse l'envoi et lit cette réponse. Une erreur ou une
+détection est conservée ; `stream: OK` ne l'est pas, puisque clamd n'a pas analysé le fichier entier, et devient le
+résultat d'erreur `clamd answered clean before it received the whole file.`.
 
 ## Adresses
 

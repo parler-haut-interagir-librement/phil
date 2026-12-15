@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca8cae92ca60b205c7602f8e43bedc9a7647d06ceaae133b68040fe8dfe5d3d4 -->
+<!-- phil-dev source-sha256=2b2e1eb58f663a327724ca0314f03267d019b5cc6ca45cbdfaf15ab207fc7012 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
+- `UploadScanner::inspectContents()`, par lequel `ScanningMediaStorage` et `phil/document-import-bundle` analysent les
+  octets qu'ils conservent, ne vérifiait pas la copie qu'il analyse : un tampon qui ne s'ouvrait pas, ou une écriture
+  écourtée, comme un fichier temporaire sur un disque plein, laissait l'antivirus lire moins d'octets que le fichier
+  conservé. Ces octets sont désormais refusés, quelle que soit la politique des fichiers non analysés, avec le résultat
+  d'erreur `The file could not be copied whole for the scan.`. Le nouvel argument de constructeur `contentsBuffer`
+  nomme le tampon, `php://temp` par défaut.
 - Refuse `easycorp/easyadmin-bundle` avant la 5.11.2 quand il est installé : la version de sécurité du 2026-12-15
   corrige les avis sur les versions jusqu'à la 5.11.1, dont des actions personnalisées et des formulaires imbriqués qui
   passent outre `setEntityPermission()` ou les voteurs `EA_ACCESS_ENTITY`, la recherche, les filtres et le tri qui
