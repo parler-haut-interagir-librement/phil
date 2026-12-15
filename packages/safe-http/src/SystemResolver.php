@@ -18,14 +18,16 @@ final readonly class SystemResolver implements HostResolver
     #[Override]
     public function resolve(string $host, float $timeout): ?string
     {
+        // gethostbynamel() answers false, or a list of one address at least.
         $ipv4 = gethostbynamel($host);
 
-        if (false !== $ipv4 && [] !== $ipv4) {
+        if (false !== $ipv4) {
             return $ipv4[0];
         }
 
-        $ipv6 = @dns_get_record($host, \DNS_AAAA);
+        $records = @dns_get_record($host, \DNS_AAAA);
+        $ipv6 = \is_array($records) ? $records[0]['ipv6'] ?? null : null;
 
-        return \is_array($ipv6) && \is_string($ipv6[0]['ipv6'] ?? null) ? $ipv6[0]['ipv6'] : null;
+        return \is_string($ipv6) ? $ipv6 : null;
     }
 }

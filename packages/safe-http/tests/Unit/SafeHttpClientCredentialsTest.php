@@ -132,6 +132,25 @@ final class SafeHttpClientCredentialsTest extends TestCase
         self::assertFalse($connected);
     }
 
+    public function testARedirectPastTheWholeDurationIsNeitherResolvedNorRead(): void
+    {
+        $resolver = new FixedResolver('93.184.215.16');
+        $decorated = new MockHttpClient(static function (): MockResponse {
+            usleep(150_000);
+
+            return new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'https://news.example.net/']]);
+        });
+
+        try {
+            new SafeHttpClient($decorated, new Limits(maxDuration: 0.1), self::RESOLVE, resolver: $resolver)->get('https://example.com/');
+            self::fail('The read should have ended.');
+        } catch (FetchFailed $fetchFailed) {
+            self::assertSame(FetchFailed::outOfTime('https://news.example.net/')->getMessage(), $fetchFailed->getMessage());
+        }
+
+        self::assertSame([], $resolver->hosts);
+    }
+
     public function testALookupThatUsesUpTheWholeDurationIsNotRetried(): void
     {
         $resolver = new FixedResolver('93.184.215.16', 0.15);
@@ -148,7 +167,7 @@ final class SafeHttpClientCredentialsTest extends TestCase
     {
         $resolver = new SystemResolver();
 
-        self::assertContains($resolver->resolve('localhost', 1.0), ['127.0.0.1', '::1']);
+        self::assertSame('127.0.0.1', $resolver->resolve('localhost', 1.0));
         self::assertNull($resolver->resolve('no-such-host.invalid', 1.0));
     }
 }
