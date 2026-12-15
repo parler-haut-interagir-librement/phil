@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8076017832e7d8135bae4f7d71a2b86f626aa86ac89e0c3b97d57f5f5e78096 -->
+<!-- phil-dev source-sha256=a1178a2198e46d7a15af1217d204af62106c9063338e0052ce38b6fc3f0b924d -->
 # La médiathèque
 
 `MediaLibrary` est le service qu'appelle une application ; `MediaRepository` enregistre ce qu'il change.
@@ -10,8 +10,8 @@ $media = $library->upload($path, 'Été 2026.png', $collection);   // collection
 ```
 
 Le type de média est lu dans le contenu du fichier, pas dans son nom ; les dimensions d'une image sont lues aussi. Le
-fichier est écrit sous `originals/{id}/{version}/{safe name}` et le média est enregistré. Un fichier qui ne peut pas
-être lu est refusé avec `InvalidMedia`.
+fichier est écrit sous `originals/{id}/{version}/{stored name}`, son extension donnée par ce type
+([stockage](storage.md)), et le média est enregistré. Un fichier qui ne peut pas être lu est refusé avec `InvalidMedia`.
 
 Une image SVG est d'abord purifiée, quand `phil/svg-sanitizer` est installé et que `svg.purify` est actif, comme par
 défaut : `SanitizingSvgPurifier` retire ce qui pourrait exécuter, charger ou intégrer quoi que ce soit (scripts,

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4ef5e916ebeecb12985f994a4b0f679b76f33ce6d0e9719e8c197683e7b4138 -->
+<!-- phil-dev source-sha256=5320e8fa0d32df053508be6e03c08e4b429894e7e364b186b6f2fc4fd1946fdb -->
 # Commandes Maker
 
 Avec `symfony/maker-bundle` installé, le bundle ajoute cinq commandes qui écrivent le squelette d'un contexte délimité et
@@ -10,7 +10,7 @@ composer require --dev symfony/maker-bundle
 
 | Commande | Arguments | Écrit |
 |---|---|---|
-| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, et `Domain/`, `Application/`, `Infrastructure/`, chacun conservé par un `.gitignore` vide |
+| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, et `Domain/`, `Domain/Model/`, `Application/`, `Infrastructure/` et `Infrastructure/translations/`, chacun conservé par un `.gitignore` vide |
 | `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, un `Identifier` |
 | `make:ddd:command` | `<Context> <Name>` | `Application/<Name>Command.php`, une `Command` ; `Application/<Name>Handler.php`, son `CommandHandler` |
 | `make:ddd:query` | `<Context> <Name>` | `Application/<Name>Query.php`, une `Query` ; `Application/<Name>Handler.php`, son `QueryHandler` |
@@ -27,15 +27,23 @@ src/
     ├── README.md
     ├── Domain/
     │   ├── ProductId.php
-    │   └── Event/
-    │       └── ProductAdded.php
+    │   ├── Event/
+    │   │   └── ProductAdded.php
+    │   └── Model/
+    │       └── Product.php
     ├── Application/
     │   ├── AddProductCommand.php
     │   ├── AddProductHandler.php
     │   ├── FindProductQuery.php
     │   └── FindProductHandler.php
     └── Infrastructure/
+        ├── Doctrine/
+        │   └── Type/
+        └── translations/
+            └── catalog.en.yaml
 ```
+
+`Domain/Model/Product.php` vous revient : aucune commande n'écrit d'entité.
 
 L'espace de noms de `src/` est l'espace de noms racine de MakerBundle (`maker.root_namespace`, `App` par défaut), et
 chaque dossier en dessous est un segment d'espace de noms : `App\Catalog\Domain\ProductId`. Une application dont `src/`
@@ -68,6 +76,118 @@ services:
 
 Les *handlers* sont alors des services, et le bundle étiquette chacun sur son bus : voir
 [Bus de commandes et de requêtes](command-and-query-buses.md).
+
+## Correspondance Doctrine
+
+Les entités d'un contexte vivent dans `Domain/Model` et portent leur propre correspondance, en attributs de
+`Doctrine\ORM\Mapping`. Cet espace de noms est le seul Doctrine qu'admet le domaine : aucune interface de Doctrine
+implémentée, aucun `EntityManager`, aucune `Collection`. Un attribut est une métadonnée que l'ORM lit par réflexion ; PHP
+ne la construit que si quelque chose la lit, donc le domaine n'exécute aucun code Doctrine et ses tests tournent sans
+Doctrine. Le coût est écrit plutôt que caché : le nom de Doctrine apparaît dans les fichiers du domaine, et la
+correspondance se lit à côté du modèle au lieu de vivre dans un second fichier qui dérive.
+
+```php
+namespace App\Catalog\Domain\Model;
+
+use App\Catalog\Domain\ProductId;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity]
+#[ORM\Table(name: 'catalog_product')]
+final class Product
+{
+    public function __construct(
+        #[ORM\Id]
+        #[ORM\Column]
+        private ProductId $id,
+        #[ORM\Column(type: 'catalog_price')]
+        private Price $price,
+    ) {
+    }
+}
+```
+
+- **`final`, jamais `readonly`.** Une entité change d'état en place, sous l'unité de travail.
+- **Les identifiants ne nomment aucun type** : le bundle associe une propriété typée par une classe d'identifiant à son
+  propre type (voir [Type d'identifiant Doctrine](doctrine-identifier-type.md)).
+- **Les autres types DBAL du contexte** vivent dans `Infrastructure/Doctrine/Type`, et une colonne les nomme par leur
+  chaîne, jamais par leur classe, ce qui rendrait le domaine dépendant de son infrastructure. Il en va de même des
+  types de DBAL : `type: 'string'`, pas `Types::STRING`.
+- **Aucun fichier de correspondance XML ou YAML.**
+
+`config/packages/doctrine.yaml` associe le dossier `Domain/Model` de chaque contexte qui a des entités :
+
+```yaml
+# config/packages/doctrine.yaml
+doctrine:
+    orm:
+        mappings:
+            Catalog:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Catalog/Domain/Model'
+                prefix: 'App\Catalog\Domain\Model'
+```
+
+### Les règles qui la tiennent
+
+Deux outils vérifient la règle, puisque chacun n'en voit que la moitié. Deptrac vérifie la direction — qui peut
+référencer qui — : de Doctrine, le domaine peut référencer `Doctrine\ORM\Mapping` et rien d'autre. Une application qui
+énumère ses contextes dans ses couches ajoute chaque nouveau, comme le dit le *maker* ; le collecteur ci-dessous couvre
+le domaine de chaque contexte :
+
+```yaml
+# deptrac.yaml
+deptrac:
+    layers:
+        - name: Domain
+          collectors:
+              - { type: classLike, value: '^App\\[^\\]+\\Domain\\.*' }
+        - name: DoctrineMapping
+          collectors:
+              - { type: classLike, value: '^Doctrine\\ORM\\Mapping\\.*' }
+    ruleset:
+        Domain: [DoctrineMapping]
+```
+
+Deptrac ne voit aucune forme. PHPArkitect (`phparkitect/phparkitect`) vérifie que les classes de `Domain\Model` sont
+`final`, et que le domaine ne dépend d'aucun autre espace de noms de Doctrine :
+
+```php
+// arkitect.php
+use Arkitect\ClassSet;
+use Arkitect\CLI\Config;
+use Arkitect\Expression\ForClasses\IsFinal;
+use Arkitect\Expression\ForClasses\NotDependsOnTheseNamespaces;
+use Arkitect\Expression\ForClasses\ResideInOneOfTheseNamespaces;
+use Arkitect\Rules\Rule;
+
+return static function (Config $config): void {
+    $config->add(ClassSet::fromDir(__DIR__.'/src'),
+        Rule::allClasses()
+            ->that(new ResideInOneOfTheseNamespaces('App\*\Domain\Model'))
+            ->should(new IsFinal())
+            ->because('an entity of the model is final, and changes its state in place under the unit of work'),
+        Rule::allClasses()
+            ->that(new ResideInOneOfTheseNamespaces('App\*\Domain'))
+            ->should(new NotDependsOnTheseNamespaces(['Doctrine'], ['Doctrine\ORM\Mapping']))
+            ->because('the domain admits the Doctrine mapping attributes, and nothing else of Doctrine'),
+    );
+};
+```
+
+## Traductions
+
+Chaque contexte traduit ses propres messages, dans `Infrastructure/translations/` et dans un domaine de traduction bien
+à lui : le nom du contexte en snake_case. `Catalog` donne le domaine `catalog` et le catalogue `catalog.en.yaml`,
+`OrderManagement` donne `order_management`. Le README qu'écrit la commande nomme le domaine ;
+`DddSkeleton::translationDomain()` le renvoie.
+
+Avec l'extension `translation` de `symfony/translation`, le bundle ajoute le dossier de chaque contexte aux chemins du
+traducteur, dès qu'il existe : aucun `framework.translator.paths` à écrire (voir
+[configuration.md](configuration.md#traductions-des-contextes)). Le domaine et l'application portent des codes et des
+clés, jamais une phrase destinée aux personnes ; l'infrastructure les traduit (voir
+[errors.md](errors.md#messages-destinés-aux-personnes)).
 
 ## Les noms
 
@@ -105,14 +225,17 @@ $ bin/console make:ddd:context Catalog
 
  created: src/Catalog/README.md
  created: src/Catalog/Domain/.gitignore
+ created: src/Catalog/Domain/Model/.gitignore
  created: src/Catalog/Application/.gitignore
  created: src/Catalog/Infrastructure/.gitignore
+ created: src/Catalog/Infrastructure/translations/.gitignore
 
   Success!
 
- Next: describe the context in src/Catalog/README.md, then, when it has Doctrine entities, add its
- mapping on src/Catalog/Infrastructure/Persistence/Doctrine/Entity in config/packages/doctrine.yaml,
- and add "Catalog" to the contexts of the Deptrac rules.
+ Next: describe the context in src/Catalog/README.md. Its entities go in src/Catalog/Domain/Model, mapped
+ by Doctrine attributes: map that folder in config/packages/doctrine.yaml when it has one, and add
+ "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping only.
+ Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.
 
 $ bin/console make:ddd:identifier Catalog Product
 

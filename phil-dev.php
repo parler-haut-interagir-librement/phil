@@ -70,9 +70,11 @@ return [
             ],
             // Replacing a column type's name by a constant of `Doctrine\DBAL\Types\Types` would bring DBAL into a
             // `Domain` layer, where only the mapping attributes are admitted: the shared configuration skips the rule
-            // under its former name, and this skips it under the name the current Rector gives it.
+            // under its former name, and this skips it under the name the current Rector gives it. The domain models of
+            // the test applications are mapped the same way.
             ColumnTypeToTypesConstantRector::class => [
                 'packages/*/src/Domain/*',
+                'packages/*/tests/*/Domain/*',
             ],
         ],
     ],

@@ -28,9 +28,10 @@
         "php": ">=8.5",
         "ext-sodium": "*",
         "doctrine/collections": "^3.1",
+        "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/creation-disclosure": "^0.1@dev",
-        "phil/url": "^0.1.6@dev",
+        "phil/url": "^0.1.6@dev || ^0.2@dev",
         "phil/usage-meter": "^0.1@dev",
         "psr/clock": "^1.0",
         "symfony/ai-platform": "^0.15",
@@ -41,7 +42,6 @@
         "symfony/uid": "^8.2"
     },
     "require-dev": {
-        "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "phil/privacy-bundle": "^0.6@dev",
         "phil/user-secrets-bundle": "^0.2@dev",

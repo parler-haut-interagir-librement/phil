@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6d11a4f3155bc20ca8afaaa30bee00b9ec64c63bd0c1ece870163266f3de0f0 -->
+<!-- phil-dev source-sha256=6ebeb8468e297816d3821cda600fba2335b9dbf647f0a0d8a072f9dd2042c83e -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -26,6 +26,7 @@
 | `getMany()` | L'ordre demandé, les doublons et les identifiants inconnus, une requête par 500 |
 | Comment un média a été fait | La divulgation de l'IA selon chaque sorte de type de source numérique, les types retirés, schema.org |
 | `SourceTypeXmp`, `CreationDisclosureSourceType` | Le paquet et les adresses refusées ; chaque type de fichier rendu par GD et par `cwebp` et `avifenc` avec exactement la propriété et sans EXIF, décodé aux mêmes pixels ; EXIF avec une position GPS, XMP, IPTC, commentaires et blocs de texte retirés, le profil ICC gardé ; WebP simple rendu étendu avec son canevas et son alpha ; éléments et références AVIF, décalages déplacés ; fichiers que l'écrivain ne sait pas lire gardés tels quels ; rendus de médias déclarés et non déclarés, clés propres ; `heif-info` et `exiftool` quand ils sont installés |
+| Noms stockés | `photo.php.jpg`, `x.html`, `x.phtml`, `x.svg`, `x.PHP`, `x.php.`, `.htaccess` et d'autres téléversés par la médiathèque et l'explorateur, puis remplacés : chacun stocké sous l'extension du type trouvé dans ses octets, `.bin` pour une page, un script ou un type inconnu, jamais sous une extension du nom envoyé ; la liste des extensions stockées |
 | `BinaryKeysListener` | Les clés en `utf8mb4_bin` dans le schéma généré pour MySQL et MariaDB, la collation par défaut sur SQLite, les options qu'un champ a déjà conservées |
 
 La suite `tests/Integration` exécute `BinaryKeysListener` sur un vrai MySQL 8.4 et un vrai PostgreSQL 17 : quatre clés de

@@ -105,6 +105,25 @@ abstract class RepositoryTestCase extends TestCase
         self::assertSame(0, $journal->eraseSubject(Subject::fromString('project-1')));
     }
 
+    public function testSubjectsDifferingByCaseOrTrailingSpacesAreKeptApart(): void
+    {
+        $journal = $this->repository();
+        $journal->save($this->entry('t-1', 'Alice', '2026-11-06 10:00:00'));
+        $journal->save($this->entry('t-2', 'alice', '2026-11-06 11:00:00'));
+        $journal->save($this->entry('t-3', 'alice ', '2026-11-06 12:00:00'));
+        $this->clear();
+        $alice = Subject::fromString('alice');
+        $from = new DateTimeImmutable('2026-01-01 UTC');
+        $before = new DateTimeImmutable('2027-01-01 UTC');
+
+        self::assertSame(['t-2'], array_map(static fn (JournalEntry $entry): string => $entry->id(), $journal->ofSubject($alice, $from, $before)));
+        self::assertSame(1, $journal->totals($alice, $from, $before)->tasks);
+        self::assertSame(1, $journal->eraseSubject($alice));
+        $this->clear();
+
+        self::assertSame(['t-1', null, 't-3'], [$journal->get('t-1')?->id(), $journal->get('t-2'), $journal->get('t-3')?->id()]);
+    }
+
     abstract protected function repository(): JournalRepository;
 
     /**

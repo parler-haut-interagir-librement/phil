@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ebd153e8f8d48d69f6675a2d4b31f432b4d82a4580121ac244196ce61bd307ab -->
+<!-- phil-dev source-sha256=f84ead24e9d06ff09a541f5f7fefe9dc6aa3a169451c432fd1ef45294ee2dfbc -->
 # Erreurs du domaine
 
 Deux types dans `Phil\DddBundle\Domain\Exception`.
@@ -76,7 +76,38 @@ final readonly class Quantity
   l'échec est binaire et l'objet ne doit pas exister. Validez si vous le voulez les saisies de l'utilisateur avec
   `symfony/validator` à la périphérie, et laissez le dernier mot à l'objet-valeur.
 - Le message est la seule charge utile. Écrivez-le pour le développeur qui lit le journal ; un message destiné à
-  l'utilisateur est la traduction de l'application.
+  l'utilisateur est une traduction du contexte, plus bas.
 
 `Identifier::fromString()`, du bundle lui-même, lève `InvalidValue`, et `IdentifierType` la joint comme exception
 précédente d'une erreur de conversion DBAL (voir [doctrine-identifier-type.md](doctrine-identifier-type.md)).
+
+## Messages destinés aux personnes
+
+Le domaine nomme ce qui a échoué par un code ou une clé, jamais par une phrase destinée aux personnes : il ne connaît ni
+langue ni traducteur. La phrase vit dans le catalogue du contexte, `src/<Context>/Infrastructure/translations/`, dans le
+domaine nommé d'après le contexte (voir [maker.md](maker.md#traductions)), et l'infrastructure — un contrôleur, un
+gabarit, un formulaire — traduit la clé :
+
+```php
+namespace App\Ordering\Domain\Exception;
+
+final class OrderAlreadyShipped extends DomainException implements DomainError
+{
+    public const string KEY = 'order.already_shipped';
+}
+```
+
+```yaml
+# src/Ordering/Infrastructure/translations/ordering.en.yaml
+order.already_shipped: The order has already shipped; it can no longer be cancelled.
+```
+
+```php
+// src/Ordering/Infrastructure/Http/CancelOrderController.php
+} catch (OrderAlreadyShipped) {
+    $this->addFlash('error', $translator->trans(OrderAlreadyShipped::KEY, domain: 'ordering'));
+}
+```
+
+Le bundle ajoute le dossier `translations/` de chaque contexte aux chemins du traducteur : voir
+[configuration.md](configuration.md#traductions-des-contextes).

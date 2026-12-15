@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e52ee65e1b51f6d79320239aa7902928df5d972a8554d2b00effa66b1ee997a9 -->
+<!-- phil-dev source-sha256=d039a72da40afa5e8c3606da7287771db46b356b6f4ab1a4cf35245070e99983 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,7 +16,20 @@ La prochaine version est la 0.6.0-alpha.
 - Refuse `easycorp/easyadmin-bundle` avant la 5.11.2 quand il est installé : la version de sécurité du 2026-12-15
   corrige les avis sur les versions jusqu'à la 5.11.1, dont des actions personnalisées et des formulaires imbriqués qui
   passent outre `setEntityPermission()` ou les voteurs `EA_ACCESS_ENTITY`, la recherche, les filtres et le tri qui
-  lisent des champs restreints, et des fichiers téléversés enregistrés sous une extension exécutable ou HTML.
+  lisent des champs restreints, et des fichiers téléversés enregistrés sous une extension exécutable ou HTML. Les 22
+  avis du 2026-12-15, tous corrigés par la 5.11.2 : `GHSA-6f79-wg5c-74vr` et `GHSA-cvr9-v475-4f6g` (élevés) ;
+  `GHSA-3cr4-466w-9j8g`, `GHSA-3mpj-pg6f-9x92`, `GHSA-56hr-3hgv-4vhj`, `GHSA-5gf3-4xf8-c4gv`, `GHSA-7cqh-6xmc-mc82`,
+  `GHSA-7jxc-c45j-363w`, `GHSA-8g6j-953x-4wh6`, `GHSA-8p36-cxcp-xg24`, `GHSA-f535-mffv-3hgr`, `GHSA-gv25-jrv5-cqj3`,
+  `GHSA-hrrm-67rx-mcwv`, `GHSA-hv2m-4qpv-pj6g`, `GHSA-qgg8-6wx2-m7vw`, `GHSA-rh3m-7xvp-gfxc`, `GHSA-w7f5-c3qg-37r8`,
+  `GHSA-wp2c-2c4w-fhmv` et `GHSA-xhhj-2rrf-xx5c` (moyens) ; `GHSA-2jh6-r7qp-8fg4`, `GHSA-3rf5-v82h-xgqv` et
+  `GHSA-84qg-g3px-fp77` (faibles).
+- Un original est stocké sous l'extension du type trouvé dans ses octets, jamais sous celle du nom sous lequel il a été
+  envoyé : `photo.php.jpg` est stocké `photo.jpg` quand c'est un JPEG et `photo.bin` quand c'est un script, et
+  `x.html`, `x.phtml`, `x.svg`, `x.PHP` ou `x.php.` ne gardent jamais leur extension. Le nom est gardé jusqu'à son
+  premier point, sans les autres. Un type absent de `FileInfo::STORED_EXTENSIONS` — une page, un script, un document SVG
+  ou XML, tout type inconnu — est stocké en `.bin`. Un stockage servi par un serveur web, un compartiment public ou un
+  répertoire mal configuré, ne garde plus de fichier qu'il exécuterait ou qu'un navigateur ouvrirait comme une page. Le
+  nom montré dans l'explorateur et donné au navigateur reste celui envoyé ; les fichiers déjà stockés gardent leur clé.
 
 ### Ajouté
 

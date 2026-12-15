@@ -9,8 +9,8 @@ $media = $library->upload($path, 'Été 2026.png', $collection);   // collection
 ```
 
 The media type is read from the file's contents, not from its name; an image's dimensions are read too. The file is
-written under `originals/{id}/{version}/{safe name}` and the medium saved. A file that cannot be read is refused with
-`InvalidMedia`.
+written under `originals/{id}/{version}/{stored name}`, its extension given by that type ([storage](storage.md)), and
+the medium saved. A file that cannot be read is refused with `InvalidMedia`.
 
 An SVG image is purified first, when `phil/svg-sanitizer` is installed and `svg.purify` is on, as it is by default:
 `SanitizingSvgPurifier` removes what could run, load or embed anything — scripts, event handlers, `foreignObject`,

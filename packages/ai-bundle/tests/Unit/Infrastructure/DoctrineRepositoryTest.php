@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Phil\AiBundle\Tests\Unit\Infrastructure;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\AiBundle\Domain\Journal\KeySource;
 use Phil\AiBundle\Domain\Model\JournalEntry;
 use Phil\AiBundle\Domain\Repository\JournalRepository;
+use Phil\AiBundle\Domain\ValueObject\Subject;
+use Phil\AiBundle\Domain\ValueObject\TaskKind;
 use Phil\AiBundle\Infrastructure\Doctrine\DoctrineJournalRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -42,13 +46,38 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         self::assertSame(['subject', 'started_at'], $table->getIndex('phil_ai_journal_subject_started')->getColumns());
     }
 
+    public function testATableThatFoldsCaseNeverListsNorErasesAnotherSubject(): void
+    {
+        $journal = $this->repository(foldingCase: true);
+        $entry = static fn (string $id, string $subject, string $startedAt): JournalEntry => JournalEntry::failed($id, TaskKind::fromString('k'), Subject::fromString($subject), 'main', 'm', KeySource::Application, 'USD', new DateTimeImmutable($startedAt.' UTC'), 30);
+        $journal->save($entry('t-1', 'Alice', '2026-11-06 10:00:00'));
+        $journal->save($entry('t-2', 'alice', '2026-11-06 11:00:00'));
+        $journal->save($entry('t-3', 'ALICE', '2026-11-06 12:00:00'));
+        $this->clear();
+        $alice = Subject::fromString('alice');
+
+        self::assertSame([0 => 't-2'], array_map(static fn (JournalEntry $entry): string => $entry->id(), $journal->ofSubject($alice, new DateTimeImmutable('2026-01-01 UTC'), new DateTimeImmutable('2027-01-01 UTC'))));
+        self::assertSame(1, $journal->eraseSubject($alice));
+        $this->clear();
+
+        self::assertSame(['t-1', null, 't-3'], [$journal->get('t-1')?->id(), $journal->get('t-2'), $journal->get('t-3')?->id()]);
+    }
+
+    /**
+     * @param bool $foldingCase whether the subject compares as `NOCASE`, as a table under a collation that folds case
+     */
     #[Override]
-    protected function repository(): JournalRepository
+    protected function repository(bool $foldingCase = false): JournalRepository
     {
         $configuration = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 3).'/src/Domain/Model'], true);
         $configuration->enableNativeLazyObjects(true);
 
         $this->entityManager = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), $configuration);
+
+        if ($foldingCase) {
+            $this->entityManager->getClassMetadata(JournalEntry::class)->getFieldMapping('subject')->options = ['collation' => 'NOCASE'];
+        }
+
         new SchemaTool($this->entityManager)->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
 
         return new DoctrineJournalRepository($this->entityManager);

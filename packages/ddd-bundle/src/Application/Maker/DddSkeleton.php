@@ -13,8 +13,10 @@ use InvalidArgumentException;
  * src/<Context>/
  * ├── README.md
  * ├── Domain/          # <Name>Id, Event/<Name>
+ * │   └── Model/       # the entities, mapped by Doctrine attributes, the only Doctrine the domain admits
  * ├── Application/     # <Name>Command, <Name>Query, <Name>Handler
  * └── Infrastructure/
+ *     └── translations/ # <context>.<locale>.<format>, the context's own translation domain
  * ```
  *
  * The files are rendered from the templates of `templates/maker/`, by replacing their placeholders: nothing in a
@@ -58,7 +60,8 @@ final readonly class DddSkeleton
     }
 
     /**
-     * The three layers of a new context, each kept by an empty `.gitignore`, and its README.
+     * The three layers of a new context, the `Model` folder of its domain and the translations folder of its
+     * infrastructure, each kept by an empty `.gitignore`, and its README.
      *
      * @return list<SkeletonFile>
      *
@@ -66,18 +69,35 @@ final readonly class DddSkeleton
      */
     public function context(string $context): array
     {
-        $this->name($context, 'context');
+        // First: it refuses a name that is not a PascalCase word.
+        $domain = $this->translationDomain($context);
         $directory = $this->directory($context);
 
         return [
             new SkeletonFile($directory.'/README.md', $this->render('ContextReadme.md.tpl', [
                 'context' => $context,
                 'namespace' => $this->namespace($context),
+                'domain' => $domain,
             ])),
             new SkeletonFile($directory.'/Domain/.gitignore', ''),
+            new SkeletonFile($directory.'/Domain/Model/.gitignore', ''),
             new SkeletonFile($directory.'/Application/.gitignore', ''),
             new SkeletonFile($directory.'/Infrastructure/.gitignore', ''),
+            new SkeletonFile($directory.'/Infrastructure/translations/.gitignore', ''),
         ];
+    }
+
+    /**
+     * The translation domain of a context, its name in snake_case: `Catalog` as `catalog`, `OrderManagement` as
+     * `order_management`, `ISBNRegistry` as `isbn_registry`. Its catalogs are `<domain>.<locale>.<format>`.
+     *
+     * @throws InvalidArgumentException when the name is not a PascalCase word
+     */
+    public function translationDomain(string $context): string
+    {
+        $this->name($context, 'context');
+
+        return strtolower(implode('_', $this->split($context)));
     }
 
     /**

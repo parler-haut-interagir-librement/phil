@@ -1,7 +1,7 @@
-<!-- phil-dev source-sha256=110567b97a76ac9283a474cad255fb421610448881bde4f26f00763cd254d77b -->
+<!-- phil-dev source-sha256=66072c5be6c48c0e4ba83ce6a553bd895bc2e5ec89317320e5530fc3b47924af -->
 # Référence de la configuration
 
-La configuration se trouve sous la clé `phil_ddd`. Elle a deux clés, toutes deux facultatives.
+La configuration se trouve sous la clé `phil_ddd`. Elle a trois clés, toutes facultatives.
 
 ## Référence complète
 
@@ -16,14 +16,56 @@ phil_ddd:
     # Service id of the Messenger bus that carries queries. It must not be transactional.
     # Type: string, not empty. Default: query.bus
     query_bus: query.bus
+
+    # Adds the Infrastructure/translations/ folder of each context to the translator paths.
+    # false switches it off.
+    context_translations:
+        enabled: true
+        # The directory that holds one folder per context; a path or a parameter, not an env var.
+        # Type: string, not empty. Default: '%kernel.project_dir%/src'
+        source_directory: '%kernel.project_dir%/src'
 ```
 
 | Clé | Type | Valeur par défaut | Effet |
 |---|---|---|---|
 | `command_bus` | chaîne non vide, un identifiant de service | `command.bus` | Le bus vers lequel `MessengerCommandBus` répartit, et le bus sur lequel chaque `CommandHandler` est étiqueté |
 | `query_bus` | chaîne non vide, un identifiant de service | `query.bus` | Le bus vers lequel `MessengerQueryBus` répartit, et le bus sur lequel chaque `QueryHandler` est étiqueté |
+| `context_translations.enabled` | booléen | `true` | Si le dossier de traductions de chaque contexte est un chemin du traducteur |
+| `context_translations.source_directory` | chaîne non vide, un chemin | `%kernel.project_dir%/src` | Le répertoire dont les dossiers sont les contextes |
 
-Sans fichier `phil_ddd.yaml`, les deux valeurs par défaut s'appliquent.
+Sans fichier `phil_ddd.yaml`, les valeurs par défaut s'appliquent.
+
+## Traductions des contextes
+
+Avec l'extension `translation` — le `TranslationBundle` de `symfony/translation` 8.2, que FrameworkBundle enregistre
+quand le composant est installé —, le bundle ajoute en tête de `translation.paths` (`framework.translator.paths`)
+chaque dossier `<source_directory>/*/Infrastructure/translations` qui existe :
+
+```yaml
+# What the bundle prepends, as absolute paths, for src/Catalog and src/Ordering
+translation:
+    paths:
+        - '%kernel.project_dir%/src/Catalog/Infrastructure/translations'
+        - '%kernel.project_dir%/src/Ordering/Infrastructure/translations'
+```
+
+- **Ajouté en tête, pas imposé.** La configuration `translation` ou `framework.translator` de l'application est
+  fusionnée après : ses chemins s'ajoutent, et `enabled: false` éteint toujours le traducteur.
+- **Seulement les dossiers qui existent.** Le traducteur refuse un chemin qui n'est pas un répertoire : un contexte sans
+  le dossier est laissé de côté, et une application qui n'en a aucun ne reçoit aucune configuration. Sans l'extension
+  `translation`, rien n'est ajouté.
+- **Trouvés à la construction du conteneur.** En mode débogage, un nouveau `source_directory`, ou un nouveau catalogue
+  dans un contexte, reconstruit le conteneur ; ailleurs, videz le cache après avoir ajouté un contexte.
+- L'ajout lit la configuration `phil_ddd` avant le chargement de l'extension : `source_directory` prend donc un chemin
+  ou un paramètre, pas une variable d'environnement.
+
+Désactivez-le pour lister vous-même les chemins :
+
+```yaml
+# config/packages/phil_ddd.yaml
+phil_ddd:
+    context_translations: false
+```
 
 ## Ce que le bundle câble
 
@@ -66,6 +108,7 @@ chaque gestionnaire d'entités ([doctrine-identifier-type.md](doctrine-identifie
 |---|---|
 | `command_bus: ''` ou `query_bus: ''`, ou `~` | `InvalidConfigurationException` : le chemin `phil_ddd.<key>` ne peut pas contenir de valeur vide |
 | Une valeur qui n'est pas une chaîne, comme `5` ou `true` | `InvalidConfigurationException` : `"phil_ddd.<key>" must be a service id.` |
+| `context_translations: { source_directory: '' }` | `InvalidConfigurationException` : le chemin `phil_ddd.context_translations.source_directory` ne peut pas contenir de valeur vide |
 | Toute autre clé sous `phil_ddd` | `InvalidConfigurationException` : option non reconnue |
 | Un identifiant de bus qui ne nomme aucun service | Symfony refuse de compiler le conteneur : l'adaptateur référence un service qui n'existe pas, et Messenger refuse une étiquette de *handler* qui nomme un bus inconnu |
 

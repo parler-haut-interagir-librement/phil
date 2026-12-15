@@ -117,6 +117,14 @@ final class JournalEntry
         return Subject::fromString($this->subject);
     }
 
+    /**
+     * Whether the entry was charged to `$subject`, byte for byte.
+     */
+    public function isOf(Subject $subject): bool
+    {
+        return $this->subject === $subject->value;
+    }
+
     public function platform(): string
     {
         return $this->platform;

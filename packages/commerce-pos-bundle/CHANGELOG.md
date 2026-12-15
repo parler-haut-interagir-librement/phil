@@ -27,6 +27,10 @@ The next version is 0.3.0-alpha: `RegisterSaleRepository` has four new methods, 
   its options, discounts and note, the taxes added or included, the total, the payments, the cash rounding, the change
   and "You save", every amount whole on its item's first line. Its words and decimal separator are `receipt`'s.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
+
 ## 0.2.0-alpha - 2026-12-11
 
 `RegisterSaleRepository` has a new method, and four tables new columns.

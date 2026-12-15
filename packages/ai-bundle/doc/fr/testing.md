@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e17b49371406c0f097ea25095c03f615d3a1b1e8d495ac85910863065770fe07 -->
+<!-- phil-dev source-sha256=0af7cfb60a9991c0f37b8497c86b7722bf085e5f19d9109b517e07bc5d4d0793 -->
 # Tests
 
 ## Les tests du bundle
@@ -10,7 +10,7 @@ réservation, rejeux, clé personnelle de la personne, sémaphore sur le magasin
 sur un modèle scénarisé et une horloge qui avance (clés selon la politique, échecs rendus, refus, quotas, budgets et
 plafond, borne de coût avec et sans `max_tokens`, places parmi les tâches en cours en même temps, flux lus, échoués, quittés ou jamais lus, sorties, décisions, totaux,
 effacement) ; un même contrat pour les deux journaux, exécuté en mémoire et sur Doctrine avec SQLite en mémoire, totaux
-compris ; l'adaptateur Symfony AI sur la plateforme simulée de Symfony AI (messages, sortie structurée, outils, images
+et sujets distingués octet par octet compris, et le journal Doctrine sur une colonne de sujet sous `NOCASE` ; l'adaptateur Symfony AI sur la plateforme simulée de Symfony AI (messages, sortie structurée, outils, images
 et parole, flux) ; l'adaptateur Replicate sur le client HTTP simulé de Symfony ; les avis sur les traductions fournies,
 la divulgation, le registre et le module de vie privée ; l'adaptateur des secrets sur un vrai `UserSecrets` ; et la
 configuration et le câblage. La suite `tests/Functional` démarre une petite application avec FrameworkBundle et son

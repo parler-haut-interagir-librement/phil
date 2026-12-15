@@ -17,6 +17,7 @@ use Phil\ResourcePermissions\Model\TypeDefinition;
 use Phil\ResourcePermissions\RelationChecker;
 use Phil\ResourcePermissions\RelationTuple;
 use Phil\ResourcePermissions\Subject;
+use Phil\ResourcePermissions\Tests\Fixtures\MisreadingTupleStore;
 use Phil\ResourcePermissions\Tests\Unit\Model\ModelTest;
 use Phil\ResourcePermissions\Traversal;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -49,6 +50,30 @@ final class RelationCheckerTest extends TestCase
         self::assertFalse($checker->check($this->ref('member:ann'), 'viewer', $this->ref('doc:2')));
         self::assertSame(['doc:1#viewer@member:ann'], $checker->explain($this->ref('member:ann'), 'viewer', $this->ref('doc:1'))?->lines());
         self::assertNull($checker->explain($this->ref('member:bob'), 'viewer', $this->ref('doc:1')));
+    }
+
+    public function testATupleOfAnotherObjectOrRelationNeverGrants(): void
+    {
+        $this->write('doc:a#viewer@member:ann', 'doc:b#viewer@group:g#member', 'group:g#member@member:bob');
+        $model = new Model(
+            TypeDefinition::of('member'),
+            TypeDefinition::of('group', ['member' => Rewrite::direct('member')]),
+            TypeDefinition::of('doc', ['viewer' => Rewrite::direct('member', 'group#member'), 'editor' => Rewrite::direct('member', 'group#member')]),
+        );
+        $misreads = [
+            'doc:A#viewer' => [$this->ref('doc:a'), 'viewer'],
+            'doc:a#editor' => [$this->ref('doc:a'), 'viewer'],
+            'doc:B#viewer' => [$this->ref('doc:b'), 'viewer'],
+            'doc:b#editor' => [$this->ref('doc:b'), 'viewer'],
+        ];
+        $checker = new RelationChecker($model, new MisreadingTupleStore($this->store, $misreads));
+
+        self::assertTrue($checker->check($this->ref('member:ann'), 'viewer', $this->ref('doc:a')));
+        self::assertTrue($checker->check($this->ref('member:bob'), 'viewer', $this->ref('doc:b')));
+        self::assertFalse($checker->check($this->ref('member:ann'), 'viewer', $this->ref('doc:A')));
+        self::assertFalse($checker->check($this->ref('member:ann'), 'editor', $this->ref('doc:a')));
+        self::assertFalse($checker->check($this->ref('member:bob'), 'viewer', $this->ref('doc:B')));
+        self::assertFalse($checker->check($this->ref('member:bob'), 'editor', $this->ref('doc:b')));
     }
 
     public function testEveryObjectOfAKind(): void

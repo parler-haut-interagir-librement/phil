@@ -7,16 +7,18 @@ namespace Phil\AiBundle\Tests\Integration;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Events;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\AiBundle\Domain\Repository\JournalRepository;
 use Phil\AiBundle\Infrastructure\Doctrine\DoctrineJournalRepository;
+use Phil\AiBundle\Infrastructure\Doctrine\ExactSubjectListener;
 use Phil\AiBundle\Tests\Unit\Infrastructure\RepositoryTestCase;
 
 /**
- * The Doctrine journal on a real server read from the environment: its table created from the mapping, the totals
- * summed by the server's grouped query, the erasure.
+ * The Doctrine journal on a real server read from the environment: its table created from the mapping as the bundle
+ * adjusts it, the totals summed by the server's grouped query, the erasure, subjects told apart byte for byte.
  */
 abstract class ServerRepositoryTestCase extends RepositoryTestCase
 {
@@ -46,6 +48,7 @@ abstract class ServerRepositoryTestCase extends RepositoryTestCase
         $configuration->enableNativeLazyObjects(true);
 
         $this->entityManager = new EntityManager(DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url)), $configuration);
+        $this->entityManager->getEventManager()->addEventListener(Events::loadClassMetadata, new ExactSubjectListener());
         $tool = new SchemaTool($this->entityManager);
         $metadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
         $tool->dropSchema($metadata);

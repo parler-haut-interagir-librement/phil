@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3fa2d60ad9741ed0f74a683eeab580113fcdf61d04eaca23dce8272bae465418 -->
+<!-- phil-dev source-sha256=51c257f2a200997863cd6f2af87c75ba364308a1296a90e7552b0adb16312813 -->
 # phil/access-bundle
 
 **Qui voit et qui peut modifier chaque élément d'un site : visibilité, niveaux de partage, groupes d'accès, accès qui se
@@ -56,7 +56,7 @@ recettes du kit PHIL UX.
 | [Groupes d'accès](doc/fr/access-groups.md) | Groupes, points d'entrée, adhésions, groupes par défaut. |
 | [Voir comme ce membre](doc/fr/view-as.md) | Qui peut, ce que cela montre, la limite et son garde, la fin d'une vue, le journal et les événements, la bannière. |
 | [Locataires](doc/fr/tenants.md) | Les tuples de chaque locataire dans une partition à part, l'échec par fermeture, la purge de tous les locataires, la mise à niveau depuis 0.1. |
-| [Vérifier l'accès](doc/fr/checking.md) | Les voters, les fonctions Twig, lister ce qu'un membre voit, et pourquoi. |
+| [Vérifier l'accès](doc/fr/checking.md) | Les voters, les fonctions Twig, lister ce qu'un membre voit, et pourquoi, le nommage AuthZEN. |
 | [EasyAdmin](doc/fr/easyadmin.md) | Le voter sur les permissions d'EasyAdmin, le contrôleur CRUD à portée déclarée, le filtre de locataire. |
 | [Rendu](doc/fr/rendering.md) | La bannière et le résumé, dessinés avec les recettes du kit. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services à remplacer, les étiquettes à compléter, et quand c'est stable. |

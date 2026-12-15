@@ -15,12 +15,19 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SkeletonFile::class)]
 final class DddSkeletonTest extends TestCase
 {
-    public function testAContextIsItsThreeLayersAndItsReadme(): void
+    public function testAContextIsItsThreeLayersItsModelItsTranslationsAndItsReadme(): void
     {
         $files = new DddSkeleton()->context('Catalog');
 
         self::assertSame(
-            ['src/Catalog/README.md', 'src/Catalog/Domain/.gitignore', 'src/Catalog/Application/.gitignore', 'src/Catalog/Infrastructure/.gitignore'],
+            [
+                'src/Catalog/README.md',
+                'src/Catalog/Domain/.gitignore',
+                'src/Catalog/Domain/Model/.gitignore',
+                'src/Catalog/Application/.gitignore',
+                'src/Catalog/Infrastructure/.gitignore',
+                'src/Catalog/Infrastructure/translations/.gitignore',
+            ],
             array_map(static fn (SkeletonFile $file): string => $file->path, $files),
         );
         self::assertStringStartsWith("# Catalog\n\nThe bounded context Catalog: ", $files[0]->contents);
@@ -30,6 +37,51 @@ final class DddSkeletonTest extends TestCase
         self::assertSame('', $files[1]->contents);
         self::assertSame('', $files[2]->contents);
         self::assertSame('', $files[3]->contents);
+        self::assertSame('', $files[4]->contents);
+        self::assertSame('', $files[5]->contents);
+    }
+
+    public function testTheReadmeMapsTheModelsOfTheDomainByDoctrineAttributes(): void
+    {
+        $readme = new DddSkeleton()->context('Catalog')[0]->contents;
+
+        self::assertStringContainsString('| `Domain\Model` | `App\Catalog\Domain\Model` | The entities of the model, `final` but not `readonly`, mapped by Doctrine attributes |', $readme);
+        self::assertStringContainsString('as `Doctrine\ORM\Mapping` attributes, the only Doctrine the domain', $readme);
+        self::assertStringContainsString('`config/packages/doctrine.yaml` maps `src/Catalog/Domain/Model`, with `type: attribute`.', $readme);
+        self::assertStringNotContainsString('Persistence', $readme);
+    }
+
+    public function testTheReadmeNamesTheTranslationDomainOfTheContext(): void
+    {
+        $readme = new DddSkeleton()->context('OrderManagement')[0]->contents;
+
+        self::assertStringContainsString('in the `order_management` translation', $readme);
+        self::assertStringContainsString('`order_management.en.yaml`, `order_management.fr.xlf`', $readme);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function translationDomains(): iterable
+    {
+        yield 'one word' => ['Catalog', 'catalog'];
+        yield 'two words' => ['OrderManagement', 'order_management'];
+        yield 'an acronym first' => ['ISBNRegistry', 'isbn_registry'];
+        yield 'a digit' => ['Order2Line', 'order2_line'];
+    }
+
+    #[DataProvider('translationDomains')]
+    public function testTheTranslationDomainIsTheContextInSnakeCase(string $context, string $domain): void
+    {
+        self::assertSame($domain, new DddSkeleton()->translationDomain($context));
+    }
+
+    public function testTheTranslationDomainOfABadContextNameIsRefused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('The context name "catalog" is not a PascalCase word');
+
+        new DddSkeleton()->translationDomain('catalog');
     }
 
     public function testAnIdentifierIsItsClassAlone(): void

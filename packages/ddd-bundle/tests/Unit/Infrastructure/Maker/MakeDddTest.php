@@ -113,13 +113,16 @@ final class MakeDddTest extends TestCase
         $output = $this->generate(new MakeDddContext(), ['context' => ' Catalog ']);
 
         self::assertFileExists($this->directory.'/src/Catalog/Domain/.gitignore');
+        self::assertFileExists($this->directory.'/src/Catalog/Domain/Model/.gitignore');
         self::assertFileExists($this->directory.'/src/Catalog/Application/.gitignore');
         self::assertFileExists($this->directory.'/src/Catalog/Infrastructure/.gitignore');
+        self::assertFileExists($this->directory.'/src/Catalog/Infrastructure/translations/.gitignore');
         self::assertStringStartsWith('# Catalog', (string) file_get_contents($this->directory.'/src/Catalog/README.md'));
         self::assertStringContainsString('Success!', $output);
-        self::assertStringContainsString('Next: describe the context in src/Catalog/README.md', $output);
-        self::assertStringContainsString('mapping on src/Catalog/Infrastructure/Persistence/Doctrine/Entity in config/packages/doctrine.yaml,', $output);
-        self::assertStringContainsString('add "Catalog" to the contexts of the Deptrac rules.', $output);
+        self::assertStringContainsString('Next: describe the context in src/Catalog/README.md. Its entities go in src/Catalog/Domain/Model, mapped', $output);
+        self::assertStringContainsString('by Doctrine attributes: map that folder in config/packages/doctrine.yaml when it has one, and add', $output);
+        self::assertStringContainsString('"Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping only.', $output);
+        self::assertStringContainsString('Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.', $output);
     }
 
     public function testMakeIdentifierWritesTheClassAloneAndShowsTheResourceInYaml(): void

@@ -22,7 +22,8 @@ use Phil\ResourcePermissions\Tests\Unit\TupleStoreTestCase;
 
 /**
  * Every promise of a store, on a real server read from the environment: the byte-by-byte collation of its dialect,
- * the primary key's length within the server's limit, and a listing over a long list.
+ * without padding, brought to an older table by the schema update, the primary key's length within the server's
+ * limit, and a listing over a long list.
  */
 abstract class ServerTupleStoreTestCase extends TupleStoreTestCase
 {
@@ -63,6 +64,12 @@ abstract class ServerTupleStoreTestCase extends TupleStoreTestCase
         self::assertSame([], $store->schemaUpdate());
         self::assertSame(['doc:Ann-é#viewer@member:ann'], self::keys($store->subjects(ResourceReference::of('doc', 'Ann-é'), 'viewer', 10)));
         self::assertSame([], $store->subjects(ResourceReference::of('doc', 'ann-é'), 'viewer', 10));
+
+        $padded = new RelationTuple(ResourceReference::of('doc', 'Ann-é '), 'viewer', Subject::fromString('member:ann'));
+        $store->update([], [$padded]);
+
+        self::assertSame(['doc:Ann-é#viewer@member:ann'], self::keys($store->subjects(ResourceReference::of('doc', 'Ann-é'), 'viewer', 10)));
+        self::assertSame([$padded->key()], self::keys($store->subjects($padded->object, 'viewer', 10)));
 
         $this->scope->partition = 'tenant-a';
 

@@ -53,7 +53,8 @@ behind them in the infrastructure layer.
   conversions and their errors.
 - [Identifiers in controllers and the Serializer](doc/identifiers-in-controllers-and-serializer.md): the controller
   argument resolver, its 404 and how an argument opts out; the normaliser, its string form and its errors.
-- [Maker commands](doc/maker.md): the `make:ddd:*` commands, the layout and names they use, what each class
+- [Maker commands](doc/maker.md): the `make:ddd:*` commands, the layout and names they use, the Doctrine mapping
+  in attributes on the models of the domain and the Deptrac and PHPArkitect rules that hold it, what each class
   holds, and an example session.
 - [Out of scope](doc/out-of-scope.md): what the bundle deliberately leaves out, and what is not started yet.
 - [Extension points](doc/extension-points.md): every class and interface the application extends or implements,

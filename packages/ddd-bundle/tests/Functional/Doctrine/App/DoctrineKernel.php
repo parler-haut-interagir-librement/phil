@@ -53,8 +53,8 @@ final class DoctrineKernel extends Kernel
                     'App' => [
                         'type' => 'attribute',
                         'is_bundle' => false,
-                        'dir' => __DIR__.'/Entity',
-                        'prefix' => 'Phil\DddBundle\Tests\Functional\Doctrine\App\Entity',
+                        'dir' => __DIR__.'/Domain/Model',
+                        'prefix' => 'Phil\DddBundle\Tests\Functional\Doctrine\App\Domain\Model',
                     ],
                 ],
             ],

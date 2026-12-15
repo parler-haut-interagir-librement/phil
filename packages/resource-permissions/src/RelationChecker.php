@@ -27,6 +27,9 @@ use Phil\ResourcePermissions\Model\SubjectType;
  * A listing walks the same rewrites backwards from the subject to gather candidates — at most the budget's
  * candidates —, then checks each one, so that it never lists an object that `check()` would refuse.
  *
+ * A tuple the store hands out for another object or relation than the one asked for — a database collation that folds
+ * case or pads with spaces gives `doc:1 `'s for `doc:1` — is never followed and never grants.
+ *
  * Nothing is kept between calls.
  */
 final readonly class RelationChecker implements RelationCheck
@@ -147,7 +150,7 @@ final readonly class RelationChecker implements RelationCheck
         $traversal->read();
 
         foreach ($this->store->matching($object, [$relation], $candidates) as $tuple) {
-            if ($tuple->subject->reaches($subject)) {
+            if (self::isOn($tuple, $object, $relation) && $tuple->subject->reaches($subject)) {
                 return [$tuple];
             }
         }
@@ -252,7 +255,7 @@ final readonly class RelationChecker implements RelationCheck
     /**
      * The tuples to follow behind a relation, at most the budget's fan-out.
      *
-     * @return list<RelationTuple>
+     * @return array<RelationTuple>
      */
     private function follow(Traversal $traversal, ResourceReference $object, string $relation, bool $setsOnly): array
     {
@@ -263,7 +266,12 @@ final readonly class RelationChecker implements RelationCheck
             throw TraversalBudgetExceeded::fanOut($relation, $traversal->fanOut());
         }
 
-        return $tuples;
+        return array_filter($tuples, static fn (RelationTuple $tuple): bool => self::isOn($tuple, $object, $relation));
+    }
+
+    private static function isOn(RelationTuple $tuple, ResourceReference $object, string $relation): bool
+    {
+        return $tuple->relation === $relation && $tuple->object->equals($object);
     }
 
     /**

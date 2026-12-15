@@ -21,8 +21,12 @@ use Phil\DddBundle\Infrastructure\Messenger\MessengerCommandBus;
 use Phil\DddBundle\Infrastructure\Messenger\MessengerQueryBus;
 use Phil\DddBundle\Infrastructure\Serializer\IdentifierNormalizer;
 use Symfony\Bundle\MakerBundle\Maker\AbstractMaker;
+use Symfony\Component\Config\Definition\Configuration;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\Config\Definition\Processor;
+use Symfony\Component\Config\Resource\FileExistenceResource;
+use Symfony\Component\Config\Resource\GlobResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -44,9 +48,17 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  *
  * **Every subclass of `Identifier` the container scans is a resource, never a service.** It carries the
  * `phil_ddd.identifier` resource tag, which `IdentifierTypesPass` reads to register its Doctrine type.
+ *
+ * **Each context translates its own messages.** With the `translation` extension of `symfony/translation`, the
+ * `Infrastructure/translations/` folder of every context under the source directory is prepended to its `paths`
+ * (`framework.translator.paths`): the application's own configuration is merged after it, and can switch it off.
  */
 final class PhilDddBundle extends AbstractBundle
 {
+    private const string TRANSLATION = 'translation';
+
+    private const string CONTEXT_TRANSLATIONS = '/*/Infrastructure/translations';
+
     #[Override]
     protected string $extensionAlias = 'phil_ddd';
 
@@ -65,7 +77,36 @@ final class PhilDddBundle extends AbstractBundle
                     ->defaultValue('query.bus')
                     ->cannotBeEmpty()
                 ->end()
+                ->arrayNode('context_translations')
+                    ->info('Adds the Infrastructure/translations/ folder of each context to the translator paths.')
+                    ->canBeDisabled()
+                    ->children()
+                        ->scalarNode('source_directory')
+                            ->info('The directory that holds one folder per context; a path or a parameter, not an env var.')
+                            ->defaultValue('%kernel.project_dir%/src')
+                            ->cannotBeEmpty()
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
+    }
+
+    /**
+     * Prepended, so that the application's `translation` configuration still decides, `enabled: false` included.
+     * Nothing is prepended when no context has the folder: an application without one sees no change.
+     */
+    #[Override]
+    public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        if (!$builder->hasExtension(self::TRANSLATION)) {
+            return;
+        }
+
+        $paths = $this->contextTranslationPaths($builder);
+
+        if ([] !== $paths) {
+            $builder->prependExtensionConfig(self::TRANSLATION, ['paths' => $paths]);
+        }
     }
 
     #[Override]
@@ -122,6 +163,44 @@ final class PhilDddBundle extends AbstractBundle
                     ->tag('maker.command');
             }
         }
+    }
+
+    /**
+     * The folders that exist: `translation` refuses a path that is not a directory. The resources rebuild the
+     * container in debug when the source directory, or a catalog of a context, appears.
+     *
+     * @return list<string>
+     */
+    private function contextTranslationPaths(ContainerBuilder $builder): array
+    {
+        // Processed again here: the extension processes it only when it loads, after every prepend.
+        /** @var array{context_translations: array{enabled: bool, source_directory: string}} $config */
+        $config = new Processor()->processConfiguration(
+            new Configuration($this, $builder, $this->extensionAlias),
+            $builder->getExtensionConfig($this->extensionAlias),
+        );
+
+        if (!$config['context_translations']['enabled']) {
+            return [];
+        }
+
+        $directory = $builder->getParameterBag()->resolveValue($config['context_translations']['source_directory']);
+
+        if (!\is_string($directory)) {
+            return [];
+        }
+
+        if (!is_dir($directory)) {
+            $builder->addResource(new FileExistenceResource($directory));
+
+            return [];
+        }
+
+        $builder->addResource(new GlobResource($directory, self::CONTEXT_TRANSLATIONS.'/*', false));
+
+        $folders = glob($directory.self::CONTEXT_TRANSLATIONS);
+
+        return false === $folders ? [] : array_values(array_filter($folders, is_dir(...)));
     }
 
     /**

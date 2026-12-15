@@ -74,8 +74,39 @@ final readonly class Quantity
 - **No validator in the domain.** A validator produces a list of violations meant for a form; here failure is
   binary and the object must not exist. Validate user input with `symfony/validator` at the edge if you like,
   and let the value object have the last word.
-- The message is the only payload. Write it for the developer reading the log; a user-facing message is the
-  application's translation.
+- The message is the only payload. Write it for the developer reading the log; a user-facing message is a
+  translation of the context, below.
 
 The bundle's own `Identifier::fromString()` throws `InvalidValue`, and `IdentifierType` attaches it as the previous
 exception of a DBAL conversion error (see [doctrine-identifier-type.md](doctrine-identifier-type.md)).
+
+## Messages for people
+
+The domain names what went wrong with a code or a key, never with a sentence for people: it knows no locale and no
+translator. The sentence lives in the catalog of the context, `src/<Context>/Infrastructure/translations/`, in the
+domain named after the context (see [maker.md](maker.md#translations)), and the infrastructure — a controller, a
+template, a form — translates the key:
+
+```php
+namespace App\Ordering\Domain\Exception;
+
+final class OrderAlreadyShipped extends DomainException implements DomainError
+{
+    public const string KEY = 'order.already_shipped';
+}
+```
+
+```yaml
+# src/Ordering/Infrastructure/translations/ordering.en.yaml
+order.already_shipped: The order has already shipped; it can no longer be cancelled.
+```
+
+```php
+// src/Ordering/Infrastructure/Http/CancelOrderController.php
+} catch (OrderAlreadyShipped) {
+    $this->addFlash('error', $translator->trans(OrderAlreadyShipped::KEY, domain: 'ordering'));
+}
+```
+
+The bundle adds the `translations/` folder of every context to the translator paths: see
+[configuration.md](configuration.md#context-translations).

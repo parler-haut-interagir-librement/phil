@@ -6741,6 +6741,35 @@
                         "$ref": "#/$defs/types/scalar",
                         "default": "query.bus",
                         "description": "Service id of the Messenger bus that carries queries; it must not be."
+                    },
+                    "context_translations": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "enabled": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": true
+                                    },
+                                    "source_directory": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "%kernel.project_dir%/src",
+                                        "description": "The directory that holds one folder per context; a path or a parameter, not an env var."
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": [
+                                    "boolean"
+                                ]
+                            }
+                        ],
+                        "default": {
+                            "enabled": true,
+                            "source_directory": "%kernel.project_dir%/src"
+                        },
+                        "description": "Adds the Infrastructure/translations/ folder of each context to the translator paths."
                     }
                 },
                 "additionalProperties": false

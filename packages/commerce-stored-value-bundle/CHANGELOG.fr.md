@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80d07702d937cf70331959e05666ac84989f01c87c8e38f26abec81d7eda3b9e -->
+<!-- phil-dev source-sha256=6a610b7e5b6c7369b67ef4a8ba4ba99a4427b79ceba5ec208d9e97d71e3a8e83 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,10 @@ La prochaine version est la 0.2.5-alpha.
   `Instrument::$batch`, dans la colonne `batch` de `phil_commerce_stored_value_instrument`, qui accepte `NULL` et est
   indexée : une migration crée la table et ajoute la colonne sans toucher aux lignes existantes. Les lots sont stockés
   et lus par le port `GiftCardBatchRepository`, que `DoctrineStoredValueRepository` implémente.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.2.4-alpha - 2026-12-11
 

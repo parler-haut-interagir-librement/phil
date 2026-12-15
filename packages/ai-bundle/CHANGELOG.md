@@ -13,6 +13,17 @@ The next version is 0.1.3-alpha.
 ### Changed
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
+- Requires `doctrine/dbal` 4.6, which `doctrine/orm` installed already: the journal's listener reads its platforms.
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
+
+### Security
+
+- The journal compares subjects byte for byte. On MySQL and MariaDB, whose default collations fold case and accents
+  and whose `utf8mb4_bin` pads with spaces, the subject `alice` listed, exported, erased and summed the tasks of
+  `Alice` and `alice ` (audit P-85): `Doctrine\ExactSubjectListener` maps `subject` in `utf8mb4_0900_bin` on MySQL 8
+  and `utf8mb4_nopad_bin` on MariaDB, and an entry the database hands out for another subject is never listed,
+  exported nor erased, whatever the collation (`JournalEntry::isOf()`). Run `doctrine:migrations:diff`: see
+  [Upgrading from 0.1](doc/installation.md#upgrading-from-01).
 
 ## 0.1.2-alpha - 2026-12-01
 

@@ -10,6 +10,16 @@ use Phil\AccessBundle\Infrastructure\Security\AccessVoter;
  */
 return [
     'paths' => ['src', 'tests'],
+    'phpstan' => [
+        // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
+        'excludePaths' => ['tests/Fuzz/*'],
+    ],
+    'fuzz' => [
+        // The AuthZEN evaluation request, from the seeds of tests/Fuzz/corpus/<target>.
+        'targets' => [
+            'authzen-evaluation' => 'tests/Fuzz/authzen-evaluation.php',
+        ],
+    ],
     'infection' => [
         'mutators' => [
             // The tuples read for one visibility marker, one owner or one space: the first of one or two is the same

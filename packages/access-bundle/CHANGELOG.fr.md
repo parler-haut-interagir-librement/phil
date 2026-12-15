@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=788348fed869b6efcfa83dc58f582f2012812a50d763082120eb7f77e52c3160 -->
+<!-- phil-dev source-sha256=f8b76f43fe8e10117fae4f132e33881cdada67d99e799fcf9f0b4f1e4bb55a20 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,12 +11,26 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.2.4-alpha.
 
+### Ajouté
+
+- `Application\AuthZenEvaluation` répond à une demande d'évaluation d'accès d'OpenID AuthZEN Authorization API 1.0 —
+  sujet, action, ressource, contexte — par sa `decision`, tirée des tuples ; la page `doc/checking.md` fait correspondre
+  les noms d'AuthZEN à ceux du bundle. Rien de ce qui existait n'est renommé.
+
 ### Sécurité
 
 - Refuse `easycorp/easyadmin-bundle` avant la 5.11.2 quand il est installé : la version de sécurité du 2026-12-15
   corrige les avis sur les versions jusqu'à la 5.11.1, dont des actions personnalisées et des formulaires imbriqués qui
   passent outre `setEntityPermission()` ou les voteurs `EA_ACCESS_ENTITY`, la recherche, les filtres et le tri qui
-  lisent des champs restreints, et des fichiers téléversés enregistrés sous une extension exécutable ou HTML.
+  lisent des champs restreints, et des fichiers téléversés enregistrés sous une extension exécutable ou HTML. Les 22
+  avis du 2026-12-15, tous corrigés par la 5.11.2 : `GHSA-6f79-wg5c-74vr` et `GHSA-cvr9-v475-4f6g` (élevés) ;
+  `GHSA-3cr4-466w-9j8g`, `GHSA-3mpj-pg6f-9x92`, `GHSA-56hr-3hgv-4vhj`, `GHSA-5gf3-4xf8-c4gv`, `GHSA-7cqh-6xmc-mc82`,
+  `GHSA-7jxc-c45j-363w`, `GHSA-8g6j-953x-4wh6`, `GHSA-8p36-cxcp-xg24`, `GHSA-f535-mffv-3hgr`, `GHSA-gv25-jrv5-cqj3`,
+  `GHSA-hrrm-67rx-mcwv`, `GHSA-hv2m-4qpv-pj6g`, `GHSA-qgg8-6wx2-m7vw`, `GHSA-rh3m-7xvp-gfxc`, `GHSA-w7f5-c3qg-37r8`,
+  `GHSA-wp2c-2c4w-fhmv` et `GHSA-xhhj-2rrf-xx5c` (moyens) ; `GHSA-2jh6-r7qp-8fg4`, `GHSA-3rf5-v82h-xgqv` et
+  `GHSA-84qg-g3px-fp77` (faibles).
+- Exige `phil/resource-permissions` 0.2.1-alpha, publiée en même temps que cette version avec son correctif de sécurité
+  (identifiants comparés octet par octet) ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.3-alpha - 2026-12-11
 

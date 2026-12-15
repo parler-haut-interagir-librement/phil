@@ -64,6 +64,14 @@ bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
 
+On MySQL and MariaDB, `subject` compares byte for byte ([The journal](journal.md#subjects-compare-byte-for-byte)).
+
+### Upgrading from 0.1
+
+On MySQL and MariaDB, `doctrine:migrations:diff` changes the collation of `subject`. The change cannot fail: the column
+has no unique index. Rows of subjects that differ only by case, accents or trailing spaces stay apart, each with the
+subject it was charged to.
+
 ## Next steps
 
 - [Configuration](configuration.md) for every option.

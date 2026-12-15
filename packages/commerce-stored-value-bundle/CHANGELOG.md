@@ -22,6 +22,10 @@ The next version is 0.2.5-alpha.
   the existing rows. Batches are stored and read through the port `GiftCardBatchRepository`, which
   `DoctrineStoredValueRepository` implements.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
+
 ## 0.2.4-alpha - 2026-12-11
 
 ### Added

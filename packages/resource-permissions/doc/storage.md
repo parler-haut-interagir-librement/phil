@@ -37,10 +37,14 @@ orders them, each partition apart. They are lost with the object.
 
 The table is `phil_relation_tuple`, or the constructor's third argument: up to 63 lowercase letters, digits or `_`,
 not starting with a digit. The fourth argument, `scope`, is the `TupleScope`; `SinglePartition` by default.
-**Identifiers compare byte by byte**: the text columns take a binary collation — `utf8mb4_bin` on MySQL and MariaDB,
-`ascii_bin` for the names of kinds and relations, which their rule keeps in lowercase ASCII — and the `C` collation on
-PostgreSQL, so `member:Ann` is never `member:ann`. On MySQL the primary key holds at most 2,808 bytes, within the
-3,072 an index key may hold.
+**Identifiers compare byte by byte**: the text columns take a binary collation that does not pad with spaces —
+`utf8mb4_0900_bin` on MySQL 8, `utf8mb4_nopad_bin` on MariaDB, `ascii_bin` for the names of kinds and relations, which
+their rule keeps in lowercase ASCII without spaces — and the `C` collation on PostgreSQL, so `member:Ann` is never
+`member:ann` nor `member:Ann `; `utf8mb4_0900_bin` needs MySQL 8.0.17 or later. Every read also
+keeps only the rows whose partition and identifiers are the ones asked for, byte for byte, so that a table left under a
+collation that folds case or pads never applies a tuple to another resource; a write or a deletion on such a table
+still meets the identifiers it folds, until the table is upgraded. On MySQL the primary key holds at most 2,808 bytes,
+within the 3,072 an index key may hold.
 
 Every statement starts with `scope = ?`, the partition of the call. An update is one transaction: each tuple deleted
 or written is deleted by its key, then each written one inserted. `matching()` reads at most 256 relations and 256
@@ -53,6 +57,13 @@ subjects. Every read adds `expires_at IS NULL OR expires_at > ?`, the clock's se
 `doctrine:migrations:diff` writes the migration that creates it, or that brings an older table to this version.
 Without the ORM, `schemaUpdate()` gives the statements that create the table, alter an older one, or nothing when it is
 current. See [Upgrading from 0.1](partitions.md#upgrading-from-01).
+
+### Upgrading from 0.2
+
+On MySQL and MariaDB, the migration, or `schemaUpdate()`, changes the collation of `scope`, `object_id` and
+`subject_id` from `utf8mb4_bin` to the one above. Under `utf8mb4_bin` no two keys could differ by trailing spaces alone,
+so the change cannot fail on duplicates. A grant written for `doc:1 ` while one for `doc:1` was there replaced it, and
+the other way round: list the rows whose identifiers end with a space, and write again the grants their owners meant.
 
 ## The purge
 

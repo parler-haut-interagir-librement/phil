@@ -10,12 +10,25 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.4-alpha.
 
+### Added
+
+- `Application\AuthZenEvaluation` answers an OpenID AuthZEN Authorization API 1.0 access evaluation request — subject,
+  action, resource, context — with its `decision`, from the tuples; the `doc/checking.md` page maps the AuthZEN names to
+  the bundle's own. Nothing that existed is renamed.
+
 ### Security
 
 - Refuses `easycorp/easyadmin-bundle` before 5.11.2 when it is installed: the security release of 2026-12-15 fixes the
   advisories on the versions up to 5.11.1, among them custom actions and nested forms that bypass
   `setEntityPermission()` or the `EA_ACCESS_ENTITY` voters, search, filters and sorting that read restricted fields, and
-  uploaded files saved under an executable or HTML extension.
+  uploaded files saved under an executable or HTML extension. The 22 advisories of 2026-12-15, all fixed in 5.11.2:
+  `GHSA-6f79-wg5c-74vr` and `GHSA-cvr9-v475-4f6g` (high); `GHSA-3cr4-466w-9j8g`, `GHSA-3mpj-pg6f-9x92`,
+  `GHSA-56hr-3hgv-4vhj`, `GHSA-5gf3-4xf8-c4gv`, `GHSA-7cqh-6xmc-mc82`, `GHSA-7jxc-c45j-363w`, `GHSA-8g6j-953x-4wh6`,
+  `GHSA-8p36-cxcp-xg24`, `GHSA-f535-mffv-3hgr`, `GHSA-gv25-jrv5-cqj3`, `GHSA-hrrm-67rx-mcwv`, `GHSA-hv2m-4qpv-pj6g`,
+  `GHSA-qgg8-6wx2-m7vw`, `GHSA-rh3m-7xvp-gfxc`, `GHSA-w7f5-c3qg-37r8`, `GHSA-wp2c-2c4w-fhmv` and `GHSA-xhhj-2rrf-xx5c`
+  (moderate); `GHSA-2jh6-r7qp-8fg4`, `GHSA-3rf5-v82h-xgqv` and `GHSA-84qg-g3px-fp77` (low).
+- Requires `phil/resource-permissions` 0.2.1-alpha, released beside this version with its security fix (identifiers
+  compared byte for byte); earlier versions are no longer accepted.
 
 ## 0.2.3-alpha - 2026-12-11
 

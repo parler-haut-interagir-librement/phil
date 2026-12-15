@@ -6,6 +6,36 @@ All notable changes to `phil/ddd-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha: a new configuration key, `context_translations`.
+
+### Added
+
+- Translations in their context: `make:ddd:context` also writes `src/<Context>/Infrastructure/translations/`, kept by an
+  empty `.gitignore`, and the README it writes names the translation domain of the context — its name in snake_case,
+  `order_management` for `OrderManagement` —, which `DddSkeleton::translationDomain()` returns.
+- With the `translation` extension of `symfony/translation`, the bundle prepends the `Infrastructure/translations/`
+  folder of every context that has one to `translation.paths` (`framework.translator.paths`). The new
+  `context_translations` key switches it off, or sets `source_directory`, `%kernel.project_dir%/src` by default.
+  Nothing is added for an application without such a folder, and its own configuration still has the last word.
+- The documentation of messages for people: the domain carries codes and keys, and the infrastructure translates
+  them in the catalog of the context ([errors.md](doc/errors.md#messages-for-people)).
+- `symfony/translation` in the development requirements and in `suggest`.
+
+### Changed
+
+- The Doctrine mapping is in attributes on the models of the domain, as `make:ddd:context` now teaches: the entities of
+  a context live in `Domain/Model`, `final` but not `readonly`, and `Doctrine\ORM\Mapping` is the only Doctrine the
+  domain admits — no interface, no `EntityManager`, no `Collection`. The DBAL types of the context stay in
+  `Infrastructure/Doctrine/Type`, named by their string, and `config/packages/doctrine.yaml` maps
+  `src/<Context>/Domain/Model`. The command writes `Domain/Model/`, kept by an empty `.gitignore`; the README it writes
+  and its closing advice no longer mention `Infrastructure/Persistence/Doctrine/Entity`. Nothing changes for a context
+  already written.
+- The documentation of the Deptrac rule (the domain admits `Doctrine\ORM\Mapping` and nothing else of Doctrine) and
+  of the PHPArkitect rules (the classes of `Domain\Model` are `final`, the domain depends on no other Doctrine
+  namespace), in [maker.md](doc/maker.md#doctrine-mapping).
+
 ## 0.3.0-alpha - 2026-12-01
 
 ### Added

@@ -29,6 +29,10 @@ The next version is 0.3.0-alpha.
 - An **Audit trail** panel in the Symfony profiler, in debug: the rows recorded during the request, their facts and
   hashes, never their payload (`AuditDataCollector`).
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
+
 ## 0.2.0-alpha - 2026-12-11
 
 ### Added
