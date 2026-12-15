@@ -27,6 +27,11 @@ The next version is 0.2.0-alpha.
 - The table `phil_preorders_preorders` gains the columns `reminded_at` and `reminders_stopped`: generate a migration
   (`doctrine:migrations:diff`).
 
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.7-alpha, released beside this version, which requires the security release of
+  `phil/safe-http`; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

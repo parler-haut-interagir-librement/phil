@@ -23,6 +23,11 @@ The next version is 0.3.3-alpha.
 
 - Accepts `phil/ddd-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
 
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.7-alpha, released beside this version, which requires the security release of
+  `phil/safe-http`; earlier versions are no longer accepted.
+
 ## 0.3.2-alpha - 2026-12-11
 
 ### Added

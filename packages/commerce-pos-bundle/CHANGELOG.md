@@ -36,6 +36,8 @@ The next version is 0.3.0-alpha: `RegisterSaleRepository` has four new methods, 
 - Requires `phil/safe-http` 0.5.0-alpha, released beside this version with its security fixes (credentials kept on the
   first origin across redirects, host lookup bounded by the timeout); earlier versions are no longer accepted. A host
   that resolves to no address now fails as unreachable rather than refused.
+- Requires `phil/commerce-bundle` 0.5.7-alpha, released beside this version, which requires the security release of
+  `phil/safe-http`; earlier versions are no longer accepted.
 
 ## 0.2.0-alpha - 2026-12-11
 

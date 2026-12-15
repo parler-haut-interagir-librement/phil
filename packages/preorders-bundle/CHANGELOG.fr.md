@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=267580333b403f326ab091bb6f7e28ae99f1d5cf97dd3d00c42381a2c5dcc648 -->
+<!-- phil-dev source-sha256=a5800fdac430720c1fd58bafacfb0db9d609a7acdd21443081670592e188674e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,11 @@ La prochaine version est la 0.2.0-alpha.
 - `PreorderStore` gagne `remindablePreorders()` : un magasin à vous l'implémente.
 - La table `phil_preorders_preorders` gagne les colonnes `reminded_at` et `reminders_stopped` : générez une migration
   (`doctrine:migrations:diff`).
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.7-alpha, publiée en même temps que cette version, qui exige la version de sécurité de
+  `phil/safe-http` ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-12-11
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ad6288166923833f9780495d17d37a01a7b29920c2163575c039664514ccd72 -->
+<!-- phil-dev source-sha256=d9df714ce863025e059cf703cb0588463a5fd228e214e5fa580e7a87455b8cc5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -39,6 +39,8 @@ La prochaine version est la 0.3.0-alpha : elle demande phil/commerce-bundle 0.5
 - Exige `phil/safe-http` 0.5.0-alpha, publiée en même temps que cette version avec ses correctifs de sécurité
   (identifiants gardés sur la première origine d'une redirection, résolution du nom bornée par le délai) ; les versions
   antérieures ne sont plus acceptées. Un hôte sans adresse échoue maintenant comme injoignable plutôt que refusé.
+- Exige `phil/commerce-bundle` 0.5.7-alpha, publiée en même temps que cette version, qui exige la version de sécurité de
+  `phil/safe-http` ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-11
 

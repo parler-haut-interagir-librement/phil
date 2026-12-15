@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=279b7b79215cdd8383028bae06c85d2314a8ddd513c0e99be3c986f125fb4843 -->
+<!-- phil-dev source-sha256=ef61f9911466fc8fd0497d39b76749046d87c736df92110efd547d3deb8c0464 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -39,6 +39,8 @@ La prochaine version est 0.3.0-alpha : `RegisterSaleRepository` a quatre nouvell
 - Exige `phil/safe-http` 0.5.0-alpha, publiée en même temps que cette version avec ses correctifs de sécurité
   (identifiants gardés sur la première origine d'une redirection, résolution du nom bornée par le délai) ; les versions
   antérieures ne sont plus acceptées. Un hôte sans adresse échoue maintenant comme injoignable plutôt que refusé.
+- Exige `phil/commerce-bundle` 0.5.7-alpha, publiée en même temps que cette version, qui exige la version de sécurité de
+  `phil/safe-http` ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-11
 
