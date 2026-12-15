@@ -7,6 +7,7 @@ namespace Phil\WebmentionBundle\Application;
 use Phil\SafeHttp\Exception\SafeHttpException;
 use Phil\SafeHttp\ReadRule;
 use Phil\SafeHttp\SafeHttpClient;
+use Phil\Url\Url;
 use Phil\WebmentionBundle\Application\Contract\ApprovalPolicy;
 use Phil\WebmentionBundle\Application\Source\SourcePage;
 use Phil\WebmentionBundle\Domain\Contract\MentionStore;
@@ -92,6 +93,16 @@ final readonly class Verifier
 
         $facts = $page->facts($mention->target);
 
-        return $mention->verified($facts->kind, $facts->author, $facts->content, $facts->published, $this->approval->approves($mention), $this->clock->now(), $facts->replyTo);
+        return $mention->verified($facts->kind, $facts->author, $facts->content, $facts->published, $this->approves($mention, $response->url), $this->clock->now(), $facts->replyTo);
+    }
+
+    /**
+     * The facts come from the address that answered, after the redirects: the policy approves the mention only if it
+     * would approve one sent from that address too, so that a trusted source redirecting elsewhere is not trusted.
+     */
+    private function approves(Mention $mention, Url $answered): bool
+    {
+        return $this->approval->approves($mention)
+            && ($answered->equals($mention->source) || $this->approval->approves(Mention::received($mention->id, $answered, $mention->target, $mention->receivedAt)));
     }
 }

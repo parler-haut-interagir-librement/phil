@@ -7,6 +7,29 @@ Tous les changements notables de `phil/safe-http` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+### Sécurité
+
+- Une redirection vers une autre origine ne porte plus les identifiants que le client décoré pose par défaut : ses
+  en-têtes `Authorization` et `Cookie`, `auth_basic`, `auth_bearer` et `auth_ntlm` restent sur le schéma, l’hôte et le
+  port de la première adresse, comme les en-têtes de la requête déjà (audit P-8). Le guide d’installation laisse
+  `SafeHttpClient` construire son transport, plutôt que le `http_client` de l’application, qui peut poser des
+  identifiants sur chaque requête.
+- La résolution d’un hôte compte désormais dans la durée totale : chaque hôte est résolu par un `HostResolver` avant sa
+  requête, avec le temps qui reste, son adresse est vérifiée contre les réseaux privés et épinglée pour la connexion, et
+  une résolution qui épuise la durée totale met fin à la lecture avant toute connexion (audit P-18).
+
+### Ajouté
+
+- `HostResolver`, `SystemResolver` et l’argument `resolver` de `SafeHttpClient` : le résolveur du système par défaut, ou
+  un résolveur qui s’arrête au délai qu’il reçoit.
+- `FetchFailed::unresolved()`, levée quand un hôte ne se résout en aucune adresse.
+
+### Modifié
+
+- Un hôte qui ne se résout en aucune adresse lève `FetchFailed`, là où il levait `RefusedAddress`.
+
 ## 0.4.0-alpha - 2026-12-11
 
 ### Ajouté

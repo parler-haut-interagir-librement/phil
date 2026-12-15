@@ -35,6 +35,14 @@ interface MentionStore
     public function countDue(): int;
 
     /**
+     * Saves the mention, due, only while the mentions due are fewer than `$maxDue`, in one operation that concurrent
+     * admissions cannot both pass; says whether it was saved.
+     *
+     * @param positive-int $maxDue
+     */
+    public function admit(Mention $mention, int $maxDue): bool;
+
+    /**
      * The mentions of a target in these statuses, the oldest received first.
      *
      * @param non-empty-list<MentionStatus> $statuses

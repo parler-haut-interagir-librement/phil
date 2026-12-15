@@ -51,8 +51,14 @@ return [
             ],
             // Symfony's NoPrivateNetworkHttpClient reads this option to follow redirects itself, then hands 0 to the
             // client it wraps: the mock only ever sees 0, and the redirects followed here are counted by the tests.
+            // The IPv6 lookup of SystemResolver: no host resolves to an IPv6 address alone without a network, so its
+            // first record cannot be told from the second by a unit test.
             'IncrementInteger' => [
-                'ignoreSourceCodeByRegex' => ["'max_redirects' => 0,"],
+                'ignoreSourceCodeByRegex' => ["'max_redirects' => 0,", '\\$ipv6 = \\\\is_array\\(\\$records\\) .*'],
+            ],
+            // The same lookup: only an IPv6 answer tells the address from null.
+            'Ternary' => [
+                'ignoreSourceCodeByRegex' => ['\\$ipv6 = \\\\is_array\\(\\$records\\) .*', 'return \\\\is_string\\(\\$ipv6\\) \\? \\$ipv6 : null;'],
             ],
             // Symfony's NoPrivateNetworkHttpClient answers with an AsyncResponse, which keeps this option for itself and
             // always hands `false` to the client it wraps: the body is read here chunk by chunk, so whether that response

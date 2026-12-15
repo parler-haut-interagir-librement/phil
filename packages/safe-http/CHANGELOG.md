@@ -6,6 +6,28 @@ All notable changes to `phil/safe-http` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- A redirect to another origin no longer carries the credentials the decorated client sets by default: its
+  `Authorization` and `Cookie` headers, `auth_basic`, `auth_bearer` and `auth_ntlm` stay on the scheme, host and port of
+  the first address, as the request's own headers already did (audit P-8). The installation guide builds the transport
+  of `SafeHttpClient` itself, rather than the application's `http_client`, which may set credentials for every request.
+- The lookup of a host now counts against the whole duration: each host is resolved by a `HostResolver` before its
+  request, with the time that remains, its address is checked against the private networks and pinned for the
+  connection, and a lookup that uses up the whole duration ends the read before any connection (audit P-18).
+
+### Added
+
+- `HostResolver`, `SystemResolver` and the `resolver` argument of `SafeHttpClient`: the system's resolver by default,
+  or one that stops at the timeout it is given.
+- `FetchFailed::unresolved()`, thrown when a host resolves to no address.
+
+### Changed
+
+- A host that resolves to no address throws `FetchFailed`, where it threw `RefusedAddress`.
+
 ## 0.4.0-alpha - 2026-12-11
 
 ### Added

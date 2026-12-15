@@ -51,14 +51,7 @@ final readonly class DbalMentionStore implements MentionStore
     #[Override]
     public function save(Mention $mention): void
     {
-        $row = [
-            'pair_hash' => $this->pairHash($mention->source, $mention->target),
-            'target_hash' => hash('sha256', $mention->target->toString()),
-            'status' => $mention->status->value,
-            'due' => $mention->due ? 1 : 0,
-            'received_at' => $mention->receivedAt,
-            'mention' => json_encode($mention->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
-        ];
+        $row = $this->row($mention);
         $types = ['received_at' => Types::DATETIME_IMMUTABLE];
 
         $this->connection->transactional(function () use ($mention, $row, $types): void {
@@ -66,6 +59,21 @@ final readonly class DbalMentionStore implements MentionStore
                 $this->connection->insert(MentionTables::MENTIONS, ['id' => $mention->id, ...$row], $types);
             }
         });
+    }
+
+    /**
+     * @return array<string, mixed> the columns of the mention but its identifier
+     */
+    private function row(Mention $mention): array
+    {
+        return [
+            'pair_hash' => $this->pairHash($mention->source, $mention->target),
+            'target_hash' => hash('sha256', $mention->target->toString()),
+            'status' => $mention->status->value,
+            'due' => $mention->due ? 1 : 0,
+            'received_at' => $mention->receivedAt,
+            'mention' => json_encode($mention->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
+        ];
     }
 
     #[Override]
@@ -78,6 +86,35 @@ final readonly class DbalMentionStore implements MentionStore
     public function countDue(): int
     {
         return \count($this->connection->fetchFirstColumn('SELECT id FROM '.MentionTables::MENTIONS.' WHERE due = 1'));
+    }
+
+    /**
+     * One statement checks the queue and writes the mention: the count is a derived table, which MySQL and MariaDB
+     * materialize before writing the same table, and which their InnoDB locks against a concurrent admission.
+     */
+    #[Override]
+    public function admit(Mention $mention, int $maxDue): bool
+    {
+        $columns = $this->row($mention);
+        $row = ['id' => $mention->id, ...$columns];
+        $types = ['received_at' => Types::DATETIME_IMMUTABLE];
+        $room = 'SELECT due_count FROM (SELECT COUNT(*) AS due_count FROM '.MentionTables::MENTIONS.' WHERE due = 1) queue';
+
+        $updated = $this->connection->executeStatement(
+            'UPDATE '.MentionTables::MENTIONS.' SET '.implode(', ', array_map(static fn (string $column): string => $column.' = :'.$column, array_keys($columns))).' WHERE id = :id AND ('.$room.') < :max_due',
+            [...$row, 'max_due' => $maxDue],
+            [...$types, 'max_due' => ParameterType::INTEGER],
+        );
+
+        if (0 < $updated) {
+            return true;
+        }
+
+        return 0 < $this->connection->executeStatement(
+            'INSERT INTO '.MentionTables::MENTIONS.' ('.implode(', ', array_keys($row)).') SELECT '.implode(', ', array_map(static fn (string $column): string => ':'.$column, array_keys($row))).' FROM ('.$room.') room WHERE room.due_count < :max_due',
+            [...$row, 'max_due' => $maxDue],
+            [...$types, 'max_due' => ParameterType::INTEGER],
+        );
     }
 
     #[Override]

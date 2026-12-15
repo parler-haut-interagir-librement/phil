@@ -27,6 +27,7 @@ final class Web
 
     public const array RESOLVE = [
         'source.example' => '93.184.215.14',
+        'www.source.example' => '93.184.215.14',
         'example.com' => '93.184.215.15',
         'endpoint.example' => '93.184.215.16',
         'friend.example' => '93.184.215.17',

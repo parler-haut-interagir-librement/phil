@@ -70,6 +70,40 @@ final class VerifierTest extends TestCase
         self::assertSame(MentionStatus::Approved, $verified->status);
     }
 
+    public function testATrustedSourceRedirectingToAnotherDomainIsHeld(): void
+    {
+        $client = Web::client([
+            new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'https://other.example/notes/1']]),
+            Web::html(self::LINKING),
+        ]);
+
+        $verified = $this->verifier($client, new TrustedSources(['source.example']))->verify(Web::mention());
+
+        self::assertSame(MentionStatus::Held, $verified->status);
+        self::assertSame(Web::SOURCE, $verified->source->toString());
+        self::assertSame('Hello', $verified->content);
+    }
+
+    public function testATrustedSourceRedirectingWithinItsDomainIsApproved(): void
+    {
+        $client = Web::client([
+            new MockResponse('', ['http_code' => 301, 'response_headers' => ['Location' => 'https://www.source.example/notes/1']]),
+            Web::html(self::LINKING),
+        ]);
+
+        self::assertSame(MentionStatus::Approved, $this->verifier($client, new TrustedSources(['source.example']))->verify(Web::mention())->status);
+    }
+
+    public function testAnUntrustedSourceRedirectingToATrustedDomainIsHeld(): void
+    {
+        $client = Web::client([
+            new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'https://source.example/notes/1']]),
+            Web::html(self::LINKING),
+        ]);
+
+        self::assertSame(MentionStatus::Held, $this->verifier($client, new TrustedSources(['source.example']))->verify(Web::mention('https://other.example/notes/1'))->status);
+    }
+
     public function testAPlainTextSourceIsRead(): void
     {
         $verified = $this->verifier(Web::client([new MockResponse('See https://example.com/post', ['response_headers' => ['Content-Type' => 'text/plain']])]))->verify(Web::mention());

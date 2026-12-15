@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Security
+
+- The approval policy now judges the address that answered too: a mention whose source redirects to another address is
+  approved at once only if the policy approves a mention sent from that address, so that a trusted domain redirecting
+  elsewhere no longer shows another site's words unmoderated (audit P-12).
+- A new mention is admitted in one operation that checks the queue and writes it: mentions sent at the same time can
+  no longer push the mentions due past `max_due` (audit P-99). `MentionStore::admit()` is new: a store of the
+  application implements it.
+
 ### Added
 
 - Threads of replies: `SourcePage` reads the parent of an h-entry, its first `u-in-reply-to` that is neither the

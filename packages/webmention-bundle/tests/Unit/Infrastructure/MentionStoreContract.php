@@ -49,6 +49,38 @@ abstract class MentionStoreContract extends TestCase
         self::assertNull($store->findPair(Web::url(Web::SOURCE), Web::url('https://example.com/other')));
     }
 
+    public function testAMentionIsAdmittedWhileTheQueueHasRoom(): void
+    {
+        $store = $this->store();
+        $first = Web::mention('https://source.example/1', id: str_repeat('a', 32));
+        $second = Web::mention('https://source.example/2', id: str_repeat('b', 32));
+
+        self::assertTrue($store->admit($first, 2));
+        self::assertTrue($store->admit($second, 2));
+        self::assertFalse($store->admit(Web::mention('https://source.example/3', id: str_repeat('c', 32)), 2));
+
+        self::assertEquals($first, $store->find(str_repeat('a', 32)));
+        self::assertEquals($second, $store->find(str_repeat('b', 32)));
+        self::assertNull($store->find(str_repeat('c', 32)));
+        self::assertSame(2, $store->countDue());
+    }
+
+    public function testAMentionSentAgainIsAdmittedInItsOwnRowOnlyWhileTheQueueHasRoom(): void
+    {
+        $store = $this->store();
+        $verified = Web::mention()->verified(MentionKind::Reply, null, 'Hello', null, false, Web::at('2026-12-05 11:00:00'));
+        $store->save($verified);
+        $store->save(Web::mention('https://source.example/2', id: str_repeat('b', 32)));
+
+        self::assertFalse($store->admit($verified->resent(), 1));
+        self::assertFalse($store->find(Web::ID)?->due);
+
+        self::assertTrue($store->admit($verified->resent(), 2));
+        self::assertEquals($verified->resent(), $store->find(Web::ID));
+        self::assertSame(2, $store->countDue());
+        self::assertCount(2, $store->due(10));
+    }
+
     public function testTheMentionsDueTheOldestFirst(): void
     {
         $store = $this->store();

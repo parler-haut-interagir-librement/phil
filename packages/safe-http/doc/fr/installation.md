@@ -19,6 +19,18 @@ avec la méthode `reset` :
 
 ```php
 $services->set('app.feed_client', SafeHttpClient::class)
-    ->args([service('http_client')->nullOnInvalid(), inline_service(Limits::class)->args([5.0, 20.0, 4_194_304, 3, 'ExampleBot/1.0 (+https://example.com/bot)'])])
+    ->args([null, inline_service(Limits::class)->args([5.0, 20.0, 4_194_304, 3, 'ExampleBot/1.0 (+https://example.com/bot)'])])
     ->tag('kernel.reset', ['method' => 'reset']);
 ```
+
+Avec `null`, le client construit son propre transport, qui ne porte aucun identifiant. Un transport passé à sa place ne
+doit pas en porter non plus : le `http_client` de l’application, ou un client délimité, peut poser un `Authorization`,
+un `Cookie` ou une autre clé sur chaque requête. `SafeHttpClient` garde les en-têtes de la requête, ainsi que
+l’`Authorization`, le `Cookie`, `auth_basic`, `auth_bearer` et `auth_ntlm` que le transport pose par défaut, sur
+l’origine de la première adresse, mais il ne peut connaître les autres en-têtes d’un transport : ceux-là iraient à chaque
+hôte lu.
+
+Chaque hôte est résolu par un `HostResolver`, dans la durée totale de la lecture, et son adresse est vérifiée puis
+épinglée pour la connexion. `SystemResolver`, par défaut, interroge le système, que PHP ne peut interrompre : bornez-le
+par les options du système (`options timeout:1 attempts:2` dans `resolv.conf`), ou passez un résolveur qui s’arrête au
+délai qu’il reçoit. Une résolution qui épuise la durée totale met fin à la lecture avant toute connexion.

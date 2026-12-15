@@ -56,6 +56,18 @@ final class InMemoryMentionStore implements MentionStore
     }
 
     #[Override]
+    public function admit(Mention $mention, int $maxDue): bool
+    {
+        if ($this->countDue() >= $maxDue) {
+            return false;
+        }
+
+        $this->save($mention);
+
+        return true;
+    }
+
+    #[Override]
     public function forTarget(Url $target, array $statuses): array
     {
         return $this->sorted(static fn (Mention $mention): bool => $mention->target->equals($target) && \in_array($mention->status, $statuses, true));

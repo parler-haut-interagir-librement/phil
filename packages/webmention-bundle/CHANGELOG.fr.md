@@ -9,6 +9,15 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+### Sécurité
+
+- La politique d’approbation juge aussi l’adresse qui a répondu : une mention dont la source redirige vers une autre
+  adresse n’est approuvée d’emblée que si la politique approuverait une mention envoyée de cette adresse, de sorte
+  qu’un domaine de confiance qui redirige ailleurs ne montre plus sans modération les mots d’un autre site (audit P-12).
+- Une nouvelle mention est admise en une seule opération qui vérifie la file et l’écrit : des envois simultanés ne
+  peuvent plus porter les mentions dues au-delà de `max_due` (audit P-99). `MentionStore::admit()` est nouvelle : un
+  dépôt de l’application l’implémente.
+
 ### Ajouté
 
 - Les fils de réponses : `SourcePage` lit le parent d'un h-entry, son premier `u-in-reply-to` qui n'est ni la cible ni
