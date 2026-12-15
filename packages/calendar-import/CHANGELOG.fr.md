@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be75e02ac4ef376b835cd6726d36bd212f1beb2ebe62d2b369a695535dff596b -->
+<!-- phil-dev source-sha256=c76157676de8ee37c0043e58288cd5bcccaca4ee8057ae8e7ac4d1ec5ed5b1f6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,12 @@ La prochaine version est la 0.2.0-alpha.
 ### Modifié
 
 - Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+
+### Sécurité
+
+- Exige `phil/safe-http` 0.5.0-alpha, publiée en même temps que cette version avec ses correctifs de sécurité
+  (identifiants gardés sur la première origine d'une redirection, résolution du nom bornée par le délai) ; les versions
+  antérieures ne sont plus acceptées. Un hôte sans adresse échoue maintenant comme injoignable plutôt que refusé.
 
 ## 0.1.4-alpha - 2026-12-11
 

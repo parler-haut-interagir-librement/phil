@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c33121b3653994555780802223dd1d78ee95b0177012223fd93b9b84fac0ba48 -->
+<!-- phil-dev source-sha256=279b7b79215cdd8383028bae06c85d2314a8ddd513c0e99be3c986f125fb4843 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,12 @@ La prochaine version est 0.3.0-alpha : `RegisterSaleRepository` a quatre nouvell
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+
+### Sécurité
+
+- Exige `phil/safe-http` 0.5.0-alpha, publiée en même temps que cette version avec ses correctifs de sécurité
+  (identifiants gardés sur la première origine d'une redirection, résolution du nom bornée par le délai) ; les versions
+  antérieures ne sont plus acceptées. Un hôte sans adresse échoue maintenant comme injoignable plutôt que refusé.
 
 ## 0.2.0-alpha - 2026-12-11
 

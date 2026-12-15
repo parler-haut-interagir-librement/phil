@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa705049139b4ff1d956d314a434efbe329accac38260e1d933909ac375926fa -->
+<!-- phil-dev source-sha256=83e8bbab09caa4624f5e0b240c461ec757dcb0aac63682c5d2d6df888579196c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,7 @@ La prochaine version est la 0.5.0-alpha.
 ### Modifié
 
 - Un hôte qui ne se résout en aucune adresse lève `FetchFailed`, là où il levait `RefusedAddress`.
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
 
 ## 0.4.0-alpha - 2026-12-11
 

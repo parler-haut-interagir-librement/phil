@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0bb3abfbd37d02bfdd81451b004277bb04c4bb8e6b0c479e8611e95bca954632 -->
+<!-- phil-dev source-sha256=cf0486f73c3708c894238349d4743926dd223ccfafba03e4ec7a5ff8eaba7211 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -55,6 +55,12 @@ La prochaine version est la 0.5.7-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+
+### Sécurité
+
+- Exige `phil/safe-http` 0.5.0-alpha, publiée en même temps que cette version avec ses correctifs de sécurité
+  (identifiants gardés sur la première origine d'une redirection, résolution du nom bornée par le délai) ; les versions
+  antérieures ne sont plus acceptées. Un hôte sans adresse échoue maintenant comme injoignable plutôt que refusé.
 
 ## 0.5.6-alpha - 2026-12-11
 

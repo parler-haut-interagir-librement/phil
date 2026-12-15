@@ -29,6 +29,7 @@ The next version is 0.5.0-alpha.
 ### Changed
 
 - A host that resolves to no address throws `FetchFailed`, where it threw `RefusedAddress`.
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
 
 ## 0.4.0-alpha - 2026-12-11
 

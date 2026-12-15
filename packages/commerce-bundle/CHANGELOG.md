@@ -54,6 +54,12 @@ The next version is 0.5.7-alpha.
 
 - Accepts `phil/ddd-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
 
+### Security
+
+- Requires `phil/safe-http` 0.5.0-alpha, released beside this version with its security fixes (credentials kept on the
+  first origin across redirects, host lookup bounded by the timeout); earlier versions are no longer accepted. A host
+  that resolves to no address now fails as unreachable rather than refused.
+
 ## 0.5.6-alpha - 2026-12-11
 
 ### Added

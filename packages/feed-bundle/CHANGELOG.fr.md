@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2489795ddba1736ff254725f8599ed32f586bf7c3efafe1e8dcbfd160e3cce0f -->
+<!-- phil-dev source-sha256=49824e93a03756bd68b11f396266a4994e3b8fffccba0861dd224addc82a9fb3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,13 @@ La prochaine version est la 0.1.3-alpha.
   clé `syndication` d'un flux de contenus vaut `summary` par défaut — le titre, le résumé, l'adresse et la date —,
   `full` pour ajouter le corps, ou l'identifiant d'un service qui implémente `SyndicationPolicy` et décide pour chaque
   contenu : `Excluded`, `Summary` ou `Full`. Un flux qui montrait les corps passe `syndication: full` pour les garder.
+- Exige `phil/safe-http` 0.5.0-alpha, publiée en même temps que cette version avec ses correctifs de sécurité
+  (identifiants gardés sur la première origine d'une redirection, résolution du nom bornée par le délai) ; les versions
+  antérieures ne sont plus acceptées. Un hôte sans adresse échoue maintenant comme injoignable plutôt que refusé.
+
+### Modifié
+
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
 
 ## 0.1.2-alpha - 2026-12-11
 

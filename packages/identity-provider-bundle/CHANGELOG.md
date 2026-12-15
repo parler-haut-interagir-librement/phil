@@ -29,6 +29,9 @@ The next version is 0.7.0-alpha.
 - The token endpoint checks the expiry, the redirect address and the PKCE verifier of a code before marking it used:
   whoever holds an intercepted code without its verifier neither spends it nor, by replaying it, revokes the tokens
   it gave (audit P-100).
+- Requires `phil/safe-http` 0.5.0-alpha, released beside this version with its security fixes (credentials kept on the
+  first origin across redirects, host lookup bounded by the timeout); earlier versions are no longer accepted. A host
+  that resolves to no address now fails as unreachable rather than refused.
 
 ### Changed
 

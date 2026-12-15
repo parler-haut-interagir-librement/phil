@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=330225adb6706542604f0b92484f7691eeaa6ad1c336293fa54a94933c30c2e6 -->
+<!-- phil-dev source-sha256=dee08be1ba16d0e8c45cae6386b3cd52d9129349de3a289fc234f5fea875ca50 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,9 @@ La prochaine version est la 0.7.0-alpha.
 - Le point de jetons vérifie l'expiration, l'adresse de redirection et le vérificateur PKCE d'un code avant de le marquer
   utilisé : qui détient un code intercepté sans son vérificateur ne le dépense pas et ne révoque pas, en le rejouant,
   les jetons qu'il a donnés (audit P-100).
+- Exige `phil/safe-http` 0.5.0-alpha, publiée en même temps que cette version avec ses correctifs de sécurité
+  (identifiants gardés sur la première origine d'une redirection, résolution du nom bornée par le délai) ; les versions
+  antérieures ne sont plus acceptées. Un hôte sans adresse échoue maintenant comme injoignable plutôt que refusé.
 
 ### Modifié
 
