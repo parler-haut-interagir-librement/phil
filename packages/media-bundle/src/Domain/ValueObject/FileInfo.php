@@ -12,6 +12,42 @@ use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 final readonly class FileInfo
 {
     /**
+     * The extension an original is stored under, by the type found in its bytes. A type left out — a page, a script,
+     * an SVG or XML document, anything unknown — is stored as `bin`, which no web server runs and no browser opens as
+     * a page.
+     */
+    public const array STORED_EXTENSIONS = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/gif' => 'gif',
+        'image/webp' => 'webp',
+        'image/avif' => 'avif',
+        'image/bmp' => 'bmp',
+        'image/tiff' => 'tif',
+        'image/heic' => 'heic',
+        'application/pdf' => 'pdf',
+        'text/plain' => 'txt',
+        'text/csv' => 'csv',
+        'application/json' => 'json',
+        'application/zip' => 'zip',
+        'application/msword' => 'doc',
+        'application/vnd.ms-excel' => 'xls',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
+        'application/vnd.oasis.opendocument.text' => 'odt',
+        'application/vnd.oasis.opendocument.spreadsheet' => 'ods',
+        'application/vnd.oasis.opendocument.presentation' => 'odp',
+        'audio/mpeg' => 'mp3',
+        'audio/ogg' => 'ogg',
+        'audio/x-wav' => 'wav',
+        'audio/flac' => 'flac',
+        'video/mp4' => 'mp4',
+        'video/webm' => 'webm',
+        'video/quicktime' => 'mov',
+    ];
+
+    /**
      * @param int<0, max>      $size
      * @param int<1, max>|null $width
      * @param int<1, max>|null $height
@@ -58,5 +94,15 @@ final readonly class FileInfo
         $safe = trim($safe, '-.');
 
         return '' === $safe ? 'file' : $safe;
+    }
+
+    /**
+     * The name an original is stored under: the safe name up to its first dot, then the extension of the type found
+     * in its bytes. The name sent never gives the extension, and no other dot is kept, since Apache runs
+     * `photo.php.jpg` as PHP when a handler is mapped to `.php` anywhere in the name.
+     */
+    public function storedFilename(): string
+    {
+        return explode('.', $this->safeFilename(), 2)[0].'.'.(self::STORED_EXTENSIONS[$this->mimeType] ?? 'bin');
     }
 }

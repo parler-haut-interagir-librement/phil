@@ -244,7 +244,7 @@ final class Media
 
     private static function keyOf(string $id, int $version, FileInfo $file): string
     {
-        return \sprintf('originals/%s/%d/%s', $id, $version, $file->safeFilename());
+        return \sprintf('originals/%s/%d/%s', $id, $version, $file->storedFilename());
     }
 
     private function text(?string $text, int $length, string $what): ?string

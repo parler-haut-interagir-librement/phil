@@ -9,7 +9,7 @@ monorepo, [ASVS 5.0: what the application keeps](https://github.com/parler-haut-
 | Requirement | Level | How | Shown by |
 |---|---|---|---|
 | 5.3.1 Uploaded files never served from a public folder | 1 | The quarantine is refused under `public/` when the container is built, as written and once symbolic links are followed; no route serves it | `PhilUploadScanBundleTest::testTheQuarantineIsNeverUnderPublic`, `testTheQuarantineIsNeverUnderPublicThroughASymbolicLink` |
-| 5.3.2 File paths from generated data, never from names sent | 1 | Each quarantined file is named by 32 random hexadecimal digits; the name sent is only stored in its record | `FilesystemQuarantineTest` |
+| 5.3.2 File paths from generated data, never from names sent | 1 | Each quarantined file is named by 32 random hexadecimal digits; the name sent is only stored in its record. An original of `phil/media-bundle` scanned on its way is stored under the extension of the type found in its bytes, never under one of the name sent (`photo.php.jpg`, `x.html`, `x.svg`) | `FilesystemQuarantineTest`, `IntegrationsTest::testAScannedUploadIsStoredUnderItsDetectedType` |
 | 16.4.1 Data encoded against injection | 2 | The name sent is kept without its control characters and cut to 255 bytes | `FilesystemQuarantineTest`, the fuzz target |
 | 16.5.3 Failing securely | 2 | A file that cannot be scanned is refused under `on_error: reject`; a quarantine that cannot keep a file still refuses it | `UploadScannerTest`, `CleanFileValidatorTest` |
 | 3.5.1 Requests that change state checked for their origin | 1 | The deletions of the administration page need a CSRF token | [CSRF](csrf.md) and its tests |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e52ee65e1b51f6d79320239aa7902928df5d972a8554d2b00effa66b1ee997a9 -->
+<!-- phil-dev source-sha256=8e7d467ae13fdbe345ebded4d5dab52d19f5fac86f7215ba19683936b8cdf338 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,13 @@ La prochaine version est la 0.6.0-alpha.
   corrige les avis sur les versions jusqu'à la 5.11.1, dont des actions personnalisées et des formulaires imbriqués qui
   passent outre `setEntityPermission()` ou les voteurs `EA_ACCESS_ENTITY`, la recherche, les filtres et le tri qui
   lisent des champs restreints, et des fichiers téléversés enregistrés sous une extension exécutable ou HTML.
+- Un original est stocké sous l'extension du type trouvé dans ses octets, jamais sous celle du nom sous lequel il a été
+  envoyé : `photo.php.jpg` est stocké `photo.jpg` quand c'est un JPEG et `photo.bin` quand c'est un script, et
+  `x.html`, `x.phtml`, `x.svg`, `x.PHP` ou `x.php.` ne gardent jamais leur extension. Le nom est gardé jusqu'à son
+  premier point, sans les autres. Un type absent de `FileInfo::STORED_EXTENSIONS` — une page, un script, un document SVG
+  ou XML, tout type inconnu — est stocké en `.bin`. Un stockage servi par un serveur web, un compartiment public ou un
+  répertoire mal configuré, ne garde plus de fichier qu'il exécuterait ou qu'un navigateur ouvrirait comme une page. Le
+  nom montré dans l'explorateur et donné au navigateur reste celui envoyé ; les fichiers déjà stockés gardent leur clé.
 
 ### Ajouté
 

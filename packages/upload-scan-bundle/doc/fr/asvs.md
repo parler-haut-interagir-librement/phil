@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23e14cbddd4283c4fb2264ffd719876fdb26ce76d81dd9bf69c2956f1c0ca770 -->
+<!-- phil-dev source-sha256=194a7a80f94967ef7e9724b5b897dab0d4e252796cbcb846d69855153d92fcdf -->
 # Correspondance avec ASVS 5.0
 
 Les exigences d'[OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0/5.0/en) que le bundle satisfait, à côté de
@@ -12,7 +12,7 @@ rassemble ce que chaque paquet laisse.
 | Exigence | Niveau | Comment | Démontrée par |
 |---|---|---|---|
 | 5.3.1 Fichiers téléversés jamais servis depuis un dossier public | 1 | La quarantaine est refusée sous `public/` à la construction du conteneur, telle qu'écrite et une fois les liens symboliques suivis ; aucune route ne la sert | `PhilUploadScanBundleTest::testTheQuarantineIsNeverUnderPublic`, `testTheQuarantineIsNeverUnderPublicThroughASymbolicLink` |
-| 5.3.2 Chemins de fichiers tirés de données générées, jamais des noms envoyés | 1 | Chaque fichier en quarantaine est nommé par 32 chiffres hexadécimaux aléatoires ; le nom envoyé n'est que stocké dans son enregistrement | `FilesystemQuarantineTest` |
+| 5.3.2 Chemins de fichiers tirés de données générées, jamais des noms envoyés | 1 | Chaque fichier en quarantaine est nommé par 32 chiffres hexadécimaux aléatoires ; le nom envoyé n'est que stocké dans son enregistrement. Un original de `phil/media-bundle` analysé en chemin est stocké sous l'extension du type trouvé dans ses octets, jamais sous une extension du nom envoyé (`photo.php.jpg`, `x.html`, `x.svg`) | `FilesystemQuarantineTest`, `IntegrationsTest::testAScannedUploadIsStoredUnderItsDetectedType` |
 | 16.4.1 Données encodées contre l'injection | 2 | Le nom envoyé est conservé sans ses caractères de contrôle et coupé à 255 octets | `FilesystemQuarantineTest`, la cible de fuzzing |
 | 16.5.3 Échouer de façon sûre | 2 | Un fichier qui ne peut être analysé est refusé sous `on_error: reject` ; une quarantaine qui ne peut conserver un fichier le refuse quand même | `UploadScannerTest`, `CleanFileValidatorTest` |
 | 3.5.1 Requêtes qui changent l'état vérifiées quant à leur origine | 1 | Les suppressions de la page d'administration exigent un jeton CSRF | [CSRF](csrf.md) et ses tests |
