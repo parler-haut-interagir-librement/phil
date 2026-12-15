@@ -12,6 +12,7 @@ use Phil\CommerceStoredValueBundle\Application\InstrumentBalance;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\GiftCardOrigin;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\InstrumentKind;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\MovementKind;
+use Phil\CommerceStoredValueBundle\Domain\Model\GiftCardBatch;
 use Phil\CommerceStoredValueBundle\Domain\Model\Instrument;
 use Phil\CommerceStoredValueBundle\Domain\Model\Movement;
 use Phil\CommerceStoredValueBundle\Domain\ValueObject\GiftCardCode;
@@ -97,22 +98,40 @@ final class DoctrineStoredValueRepositoryTest extends KernelTestCase
     public function testTheCardsOfABatchAreListedInTheOrderTheyWereOpened(): void
     {
         $at = new DateTimeImmutable('2026-11-03 10:00 UTC');
+        $batches = ['Salon A' => GiftCardBatch::issue('Salon A', 2, $at), 'Salon B' => GiftCardBatch::issue('Salon B', 1, $at)];
         $cards = [];
 
         foreach (['AAAA-BBBB-CCCC-DDDD' => '+2 hours', 'EEEE-FFFF-GGGG-HHHH' => '+1 hour', 'JJJJ-KKKK-LLLL-MMMM' => '+3 hours'] as $code => $later) {
-            [$card, $issued] = Instrument::giftCard(GiftCardCode::fromString($code), $this->cad(1_000), $at->modify($later), null, null, GiftCardOrigin::Given, false, null, 'JJJJ-KKKK-LLLL-MMMM' === $code ? 'Salon B' : 'Salon A');
-            $this->repository->addInstrument($card);
-            $this->repository->addMovement($issued);
-            $cards[] = $card;
+            $cards[] = Instrument::giftCard(GiftCardCode::fromString($code), $this->cad(1_000), $at->modify($later), null, null, GiftCardOrigin::Given, false, null, $batches['JJJJ-KKKK-LLLL-MMMM' === $code ? 'Salon B' : 'Salon A']);
         }
 
+        self::assertTrue($this->repository->addBatch($batches['Salon A'], [$cards[0], $cards[1]]));
+        self::assertTrue($this->repository->addBatch($batches['Salon B'], [$cards[2]]));
         $this->card('NNNN-PPPP-QQQQ-RRRR', '2026-11-03 09:00', 'A-1');
         $this->store();
 
-        self::assertSame([$cards[1]->id, $cards[0]->id], array_map(static fn (Instrument $card): string => $card->id, $this->repository->cardsInBatch('Salon A')));
-        self::assertSame('Salon A', $this->repository->cardsInBatch('Salon A')[0]->batch);
-        self::assertSame([$cards[2]->id], array_map(static fn (Instrument $card): string => $card->id, $this->repository->cardsInBatch('Salon B')));
-        self::assertSame([], $this->repository->cardsInBatch('Salon C'));
+        $salonA = $this->repository->batchLabelled('Salon A');
+        self::assertInstanceOf(GiftCardBatch::class, $salonA);
+        self::assertSame([$batches['Salon A']->id, 'Salon A', 2], [$salonA->id, $salonA->label, $salonA->cardCount]);
+        self::assertNull($this->repository->batchLabelled('Salon C'));
+        self::assertSame([$cards[1][0]->id, $cards[0][0]->id], array_map(static fn (Instrument $card): string => $card->id, $this->repository->cardsInBatch($salonA)));
+        self::assertSame([$cards[2][0]->id], array_map(static fn (Instrument $card): string => $card->id, $this->repository->cardsInBatch($batches['Salon B'])));
+        self::assertSame([], $this->repository->cardsInBatch(GiftCardBatch::issue('Salon C', 1, $at)));
+    }
+
+    public function testASecondBatchUnderALabelIsRefusedAndStoresNothing(): void
+    {
+        $at = new DateTimeImmutable('2026-11-03 10:00 UTC');
+        $first = GiftCardBatch::issue('Salon A', 1, $at);
+        self::assertTrue($this->repository->addBatch($first, [Instrument::giftCard(GiftCardCode::generate(), $this->cad(1_000), $at, batch: $first)]));
+
+        $second = GiftCardBatch::issue('Salon A', 1, $at);
+        self::assertFalse($this->repository->addBatch($second, [Instrument::giftCard(GiftCardCode::generate(), $this->cad(1_000), $at, batch: $second)]));
+
+        $this->entityManager->clear();
+        self::assertSame($first->id, $this->repository->batchLabelled('Salon A')?->id);
+        self::assertSame([], $this->repository->cardsInBatch($second));
+        self::assertCount(1, $this->entityManager->getRepository(Instrument::class)->findAll());
     }
 
     public function testTheMovementsOfAnInstrumentAreListedInTheOrderTheyHappened(): void
