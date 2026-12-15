@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39e57a87be50c580b3d168622e25b231f00cd9dc9d10d1e22b9b39d048aea12b -->
+<!-- phil-dev source-sha256=cd202cbbc1e270c39c6ecdb146d9bf05a492494685fd616484520b45fbc458e7 -->
 # Administration
 
 Avec `admin.enabled`, les routes de `config/routes/admin.php` — ou, dans une interface d'administration EasyAdmin,
@@ -80,5 +80,5 @@ public function configureMenuItems(): iterable
 
 `TermsAdmin::menuItem()` est `MenuItem::linkTo(TermsAdminController::class)` sur l'action `list`, avec le libellé
 `menu.terms` du domaine `phil_terms` et l'icône `fa fa-file-contract`, que ses arguments changent.
-`TermsAdmin::menuItems()` donne le même lien dans une liste. Couvrez le chemin du tableau de bord par le pare-feu, comme
-pour toute page de l'interface d'administration ; chaque page vérifie toujours `admin.role`.
+Couvrez le chemin du tableau de bord par le pare-feu, comme pour toute page de l'interface d'administration ; chaque
+page vérifie toujours `admin.role`.

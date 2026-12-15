@@ -4,7 +4,7 @@
 
 In an EasyAdmin back office, the explorer answers on the routes of each dashboard without importing these: see
 [EasyAdmin](easyadmin.md#the-explorer-in-the-back-office). Import them for the explorer outside a dashboard, and for the
-picker of `MediaPickerType`.
+picker of a `MediaPickerType` shown outside one.
 
 ```yaml
 # config/routes/phil_media_admin.yaml
@@ -113,7 +113,8 @@ $builder->add('cover', MediaPickerType::class, ['collection' => 'covers']);
 
 With `symfony/form`, `MediaPickerType` is a hidden field holding the medium's identifier, its data a `MediaId`, shown
 with the chosen file's name and thumbnail, a button that opens the picker — the listing without the layout, each
-medium a button —, and one that empties the field. `collection` opens the picker on a collection; a value that is no
+medium a button —, and one that empties the field. The picker is the explorer of the request's dashboard on a page
+of an EasyAdmin back office, `phil_media_admin` anywhere else. `collection` opens the picker on a collection; a value that is no
 identifier is a transformation failure, `This is not a medium.`. The bundle adds its form theme,
 `@PhilMedia/form/media_picker.html.twig`, to Twig's. Pair the field with the `MediaFile` constraint to limit what may
 be chosen: the picker shows every collection.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=50b2b4c45a472aede31891a762da72a67b13f253b5557be463adffdcad2300ed -->
+<!-- phil-dev source-sha256=26c7b4609e9b69a2e18094c27510b9623d9e2d310bcd10937aa64d8c917bb70f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- `ErrorTrackingAdmin::menuItem()` pointe vers le contrôleur (`MenuItem::linkTo()` sur l'action `index`) plutôt que
+  vers la route d'un tableau de bord (`MenuItem::linkToRoute()`), comme les liens des autres bundles : le lien ouvre la
+  liste sur le tableau de bord qui affiche le menu, et la méthode ne prend plus le nom de la route du tableau de bord.
+  Elle rend un `ControllerMenuItem` au lieu d'un `RouteMenuItem`.
 - Accepte `phil/monitoring-bundle` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ## 0.1.5-alpha - 2026-12-11

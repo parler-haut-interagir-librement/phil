@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=567119bdd53592c23ed8af7dadfb23e6dbff62a4bb45b0163045a79ee9cc006b -->
+<!-- phil-dev source-sha256=b47da6f3856268f4dbb8de3baac03c9e2205f916d610852ea41288d301b5d7d6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,8 +32,9 @@ La prochaine version est la 0.5.0-alpha.
 
 ### Modifié
 
-- `TermsAdmin::menuItems()` pointe vers le contrôleur (`MenuItem::linkTo()`) plutôt que vers la route
-  `phil_terms_admin_list` (`MenuItem::linkToRoute()`) : le lien ouvre la liste dans le tableau de bord.
+- `TermsAdmin::menuItems()` est retiré : `TermsAdmin::menuItem()` donne le lien seul, vers le contrôleur
+  (`MenuItem::linkTo()`) plutôt que vers la route `phil_terms_admin_list` (`MenuItem::linkToRoute()`), et ouvre la liste
+  dans le tableau de bord. Un tableau de bord qui reprenait `menuItems()` reprend `menuItem()` à la place.
 - Les gabarits d'administration font leurs liens par `routes` plutôt que par les noms de route du bundle ; une
   application qui remplace une page devrait faire de même, pour que ses liens restent sur un tableau de bord EasyAdmin.
 - La section sur la mise en page de [la documentation d'administration](doc/fr/administration.md) décrit l'interface

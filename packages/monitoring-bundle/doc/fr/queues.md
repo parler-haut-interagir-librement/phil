@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=edc1454b48e3b0197a40f8443b6fd7f63af22785102a4b7d04a46121690c5975 -->
+<!-- phil-dev source-sha256=a92441f1604f821168b0f44cfb7306c8c1a9ec3f4c9c8460abfcf0775be121af -->
 # Files d'attente Messenger
 
 ## La page
@@ -80,6 +80,13 @@ La page reçoit aussi `routes`, le nom de route de chaque action par `index`, `r
 celui du tableau de bord. Une page que l'application remplace dans `templates/bundles/PhilMonitoringBundle/` envoie ses
 formulaires par elle, pour qu'ils restent sur le tableau de bord dans une interface d'administration.
 
+## Sa langue
+
+Les textes de la page et le libellé de son lien de menu sont dans le domaine `phil_monitoring`, en anglais et en
+français ; le traducteur les donne dans la langue de la requête. Une application les traduit dans une autre langue par
+un catalogue `translations/phil_monitoring.<langue>.php` qui lui est propre, ou en change un en redéfinissant sa clé.
+Sans le composant de traduction, la page affiche les clés.
+
 ## Dans une interface d'administration EasyAdmin
 
 Quand EasyAdminBundle (5.11.2 ou plus récent) est enregistré, le bundle greffe la même page sur chaque tableau de bord
@@ -111,6 +118,6 @@ public function configureMenuItems(): iterable
 ```
 
 `MonitoringAdmin::menuItem()` donne un `MenuItem::linkTo()` sur l'action `index` du contrôleur, avec le libellé
-`Messenger queues` et l'icône `fa fa-layer-group`, sauf si d'autres sont donnés. Couvrez le chemin du tableau de bord
+`menu.queues` du domaine `phil_monitoring` et l'icône `fa fa-layer-group`, sauf si d'autres sont donnés. Couvrez le chemin du tableau de bord
 par le pare-feu, comme pour toute page de l'interface d'administration ; la page et ses actions vérifient toujours
 `queues.role`.

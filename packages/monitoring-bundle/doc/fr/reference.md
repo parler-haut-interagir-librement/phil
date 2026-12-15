@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2f7bf7f8747d3535a301aaea6efc33d1ab152e3e261d0191de8d40583fe8447 -->
+<!-- phil-dev source-sha256=e8792bb1b02614e606faf8a99d949557a06adf122295346d53896b342d7f9495 -->
 # Référence
 
 ## Classes
@@ -102,3 +102,9 @@ Quand EasyAdminBundle est enregistré, `#[AdminRoute]` ajoute `<dashboard>_queue
 | `@PhilMonitoring/queues.html.twig` | La page des files d'attente ; étend `layout` |
 | `@PhilMonitoring/layout.html.twig` | Une mise en page simple avec les blocs `title` et `content` |
 | `@PhilMonitoring/easyadmin/layout.html.twig` | La mise en page de la page sur un tableau de bord EasyAdmin : son `title` et son `content` dans la page de contenu d'EasyAdmin |
+
+## Traductions
+
+| Domaine | Ce qu'il contient |
+|---|---|
+| `phil_monitoring` | Les textes de la page des files d'attente et le libellé de son lien de menu, en anglais et en français |

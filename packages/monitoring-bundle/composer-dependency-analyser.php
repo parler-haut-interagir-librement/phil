@@ -8,8 +8,8 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 /**
  * The bundle's declared dependencies, checked against the bundle installed on its own. The optional integrations —
  * DBAL and Flysystem for their checks, Scheduler for the heartbeats of scheduled messages, Routing, Security, CSRF and
- * Twig for the maintenance page and the page of the queues, EasyAdmin to graft that page on its dashboards — are
- * required in development only and suggested.
+ * Twig for the maintenance page and the page of the queues, the translation component for the label of its menu
+ * link, EasyAdmin to graft that page on its dashboards — are required in development only and suggested.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -22,5 +22,6 @@ return new Configuration()
         'symfony/scheduler',
         'symfony/security-core',
         'symfony/security-csrf',
+        'symfony/translation',
         'twig/twig',
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);

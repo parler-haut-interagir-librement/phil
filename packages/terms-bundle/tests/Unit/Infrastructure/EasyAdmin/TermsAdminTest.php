@@ -29,8 +29,6 @@ final class TermsAdminTest extends TestCase
         $named = TermsAdmin::menuItem('Legal', null)->getAsDto();
         self::assertSame('Legal', $named->getLabel());
         self::assertNull($named->getIcon());
-
-        self::assertEquals([TermsAdmin::menuItem()], TermsAdmin::menuItems());
     }
 
     public function testOutsideADashboardTheBundlesRoutesAreUsed(): void

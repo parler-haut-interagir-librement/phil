@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Phil\MediaBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Context\AdminContextInterface;
 use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\UrlSigner;
 use Phil\MediaBundle\Domain\ValueObject\MediaId;
+use Phil\MediaBundle\Infrastructure\Admin\MediaAdminController;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
+use Phil\MediaBundle\Infrastructure\EasyAdmin\MediaAdmin;
 use Phil\MediaBundle\Infrastructure\Form\MediaPickerType;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
 use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
@@ -30,10 +33,13 @@ use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormRenderer;
 use Symfony\Component\Form\Forms;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
 use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Twig\Environment;
 use Twig\RuntimeLoader\FactoryRuntimeLoader;
@@ -112,6 +118,18 @@ final class MediaPickerTypeTest extends TestCase
         self::assertSame(2, substr_count($this->twig->createTemplate('{{ form_widget(form.cover) }}')->render(['form' => $disabled->createView()]), ' disabled>'));
     }
 
+    public function testThePickerFollowsTheDashboardOfTheRequest(): void
+    {
+        self::assertSame('/media-admin/?picker=1', $this->pickerUrl(null), 'without a request');
+        self::assertSame('/media-admin/?picker=1', $this->pickerUrl(new Request()), 'outside a back office');
+
+        $context = self::createStub(AdminContextInterface::class);
+        $context->method('getDashboardRouteName')->willReturn('back');
+        $onDashboard = new Request();
+        $onDashboard->attributes->set(MediaAdmin::CONTEXT_ATTRIBUTE, $context);
+        self::assertSame('/back/media?picker=1&collection=covers', $this->pickerUrl($onDashboard, 'covers'));
+    }
+
     public function testTheDataIsShownAsItsIdentifier(): void
     {
         $media = $this->library->upload(Images::file('%PDF-1.4'), 'rapport.pdf');
@@ -129,5 +147,19 @@ final class MediaPickerTypeTest extends TestCase
 
         $this->expectException(InvalidOptionsException::class);
         $this->forms->create(MediaPickerType::class, null, ['collection' => 3]);
+    }
+
+    /**
+     * The address the picker opens for a field shown during the request, or outside any.
+     */
+    private function pickerUrl(?Request $request, ?string $collection = null): mixed
+    {
+        $routes = new RouteCollection();
+        $routes->add(MediaAdminController::INDEX_ROUTE, new Route('/media-admin/'));
+        $routes->add('back_media_index', new Route('/back/media'));
+
+        $type = new MediaPickerType($this->repository, new UrlGenerator($routes, new RequestContext()), new RequestStack($request instanceof Request ? [$request] : []));
+
+        return Forms::createFormFactoryBuilder()->addType($type)->getFormFactory()->create(MediaPickerType::class, null, ['collection' => $collection])->createView()->vars['picker_url'];
     }
 }

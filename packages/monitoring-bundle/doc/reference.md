@@ -101,3 +101,9 @@ With EasyAdminBundle registered, `#[AdminRoute]` adds `<dashboard>_queues_index`
 | `@PhilMonitoring/queues.html.twig` | The page of the queues; extends `layout` |
 | `@PhilMonitoring/layout.html.twig` | A plain layout with the blocks `title` and `content` |
 | `@PhilMonitoring/easyadmin/layout.html.twig` | The layout of the page on an EasyAdmin dashboard: its `title` and `content` in EasyAdmin's content page |
+
+## Translations
+
+| Domain | What it holds |
+|---|---|
+| `phil_monitoring` | The texts of the page of the queues and the label of its menu link, in English and French |

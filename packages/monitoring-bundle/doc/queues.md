@@ -71,6 +71,13 @@ The page also receives `routes`, the route name of each action by `index`, `retr
 dashboard's. A page the application overrides in `templates/bundles/PhilMonitoringBundle/` posts its forms through it,
 so that they stay on the dashboard in a back office.
 
+## Its language
+
+The page's texts and the label of its menu link are in the `phil_monitoring` domain, in English and French; the
+translator gives them in the request's locale. An application translates them into another language with a catalog
+`translations/phil_monitoring.<locale>.php` of its own, or changes one of them by redefining its key. Without the
+translation component, the page shows the keys.
+
 ## In an EasyAdmin back office
 
 With EasyAdminBundle (5.11.2 or later) registered, the bundle grafts the same page on every dashboard through
@@ -99,6 +106,6 @@ public function configureMenuItems(): iterable
 }
 ```
 
-`MonitoringAdmin::menuItem()` gives a `MenuItem::linkTo()` on the controller's `index` action, labelled
-`Messenger queues` with the icon `fa fa-layer-group` unless given others. Cover the dashboard's path with the firewall,
+`MonitoringAdmin::menuItem()` gives a `MenuItem::linkTo()` on the controller's `index` action, labelled `menu.queues`
+of the `phil_monitoring` domain with the icon `fa fa-layer-group` unless given others. Cover the dashboard's path with the firewall,
 as for any page of the back office; the page and its actions still check `queues.role`.

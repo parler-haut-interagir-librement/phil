@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33259cd385b910936441f4385f365b9f512830c1a0eb0762d90988a1ffeae9b7 -->
+<!-- phil-dev source-sha256=f883506bcc2a5fd8a08b82135b68ea7d3b5c5fd7bf3e2e8a1349bf3ab844e1eb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -39,6 +39,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Les gabarits de l'explorateur mènent à ses pages par la variable `routes`, les routes du tableau de bord de la
   requête ou celles du bundle ; une surcharge de l'application s'en sert aussi.
 - `phil_media.admin.layout` n'est plus que la mise en page hors d'un tableau de bord.
+- Sur une page d'un tableau de bord EasyAdmin, le sélecteur de `MediaPickerType`, et donc de `MediaField`, ouvre
+  l'explorateur greffé sur ce tableau de bord au lieu de `phil_media_admin` : un CRUD avec un `MediaField` n'a plus
+  besoin des routes propres de l'explorateur. `MediaPickerType` prend la pile de requêtes en troisième argument,
+  facultatif.
 - L'alias de la branche `main` est `0.6.x-dev`, la version mineure qu'ouvrent ces changements.
 
 ## 0.5.0-alpha - 2026-12-11

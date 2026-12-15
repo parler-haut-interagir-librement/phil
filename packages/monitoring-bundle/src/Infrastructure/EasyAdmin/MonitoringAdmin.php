@@ -9,6 +9,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Context\AdminContextInterface;
 use Phil\MonitoringBundle\Infrastructure\Http\QueuesController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 /**
  * The page of the Messenger queues inside an EasyAdmin back office. When EasyAdminBundle is registered, the bundle
@@ -41,11 +43,12 @@ final class MonitoringAdmin
     }
 
     /**
-     * The link to the page of the queues, on the dashboard that renders the menu.
+     * The link to the page of the queues, on the dashboard that renders the menu; labelled in the `phil_monitoring`
+     * domain unless a label is given.
      */
-    public static function menuItem(string $label = 'Messenger queues', ?string $icon = 'fa fa-layer-group'): ControllerMenuItem
+    public static function menuItem(TranslatableInterface|string|null $label = null, ?string $icon = 'fa fa-layer-group'): ControllerMenuItem
     {
-        return MenuItem::linkTo(QueuesController::class, $label, $icon)->setAction('index');
+        return MenuItem::linkTo(QueuesController::class, $label ?? new TranslatableMessage('menu.queues', [], 'phil_monitoring'), $icon)->setAction('index');
     }
 
     /**

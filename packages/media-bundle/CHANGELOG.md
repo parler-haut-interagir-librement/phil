@@ -37,6 +37,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The templates of the explorer link to its pages through the `routes` variable, the routes of the request's
   dashboard or the bundle's; an application's override of them uses it too.
 - `phil_media.admin.layout` is the layout outside a dashboard only.
+- On a page of an EasyAdmin dashboard, the picker of `MediaPickerType`, and so of `MediaField`, opens the explorer
+  grafted on that dashboard instead of `phil_media_admin`: a CRUD with a `MediaField` no longer needs the explorer's
+  own routes. `MediaPickerType` takes the request stack as its third argument, optional.
 - The alias of the `main` branch is `0.6.x-dev`, the minor version these changes open.
 
 ## 0.5.0-alpha - 2026-12-11

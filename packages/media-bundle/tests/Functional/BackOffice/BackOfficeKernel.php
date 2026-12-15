@@ -16,8 +16,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 /**
  * An EasyAdmin back office as small as the explorer needs: FrameworkBundle, SecurityBundle with an open firewall,
  * TwigBundle with the Twig components and extras EasyAdmin's layout uses, DoctrineBundle on an SQLite file, EasyAdmin
- * with the dashboard `Dashboard` under `/admin`, and the bundle. The media routes are imported, the explorer's are not:
- * it answers only on the dashboard. The roles come from `X-Roles`.
+ * with the dashboard `Dashboard` under `/admin` and its page `CoverPage`, and the bundle. The media routes are imported,
+ * the explorer's are not: it answers only on the dashboard. The roles come from `X-Roles`.
  */
 final class BackOfficeKernel extends Kernel
 {
@@ -75,6 +75,7 @@ final class BackOfficeKernel extends Kernel
         $services->set('logger', NullLogger::class);
         $services->set('security.authorization_checker', BackOfficeChecker::class)->args([service('request_stack')])->public();
         $services->set(Dashboard::class)->autowire()->autoconfigure();
+        $services->set(CoverPage::class)->autowire()->tag('ea.admin_route_controller')->tag('controller.service_arguments')->public();
     }
 
     private function configureRoutes(RoutingConfigurator $routes): void

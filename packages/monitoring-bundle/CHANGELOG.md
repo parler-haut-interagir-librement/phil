@@ -28,6 +28,9 @@ The next version is 0.4.0-alpha. The page of the queues is grafted on the dashbo
 - `MonitoringAdmin::menuItem()`, a `MenuItem::linkTo()` on the page for a dashboard's menu, and
   `MonitoringAdmin::routes()`, `MonitoringAdmin::dashboardRoute()` and `MonitoringAdmin::LAYOUT`.
 - The page of the queues receives `routes`, the route name of each action for the request.
+- The `phil_monitoring` translation domain, in English and French: the texts of the page of the queues and the label of
+  `MonitoringAdmin::menuItem()`, which takes a translatable label as well as a string. See
+  [Messenger queues](doc/queues.md#its-language).
 
 ### Changed
 

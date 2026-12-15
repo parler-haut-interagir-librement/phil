@@ -12,7 +12,7 @@
 | `MediaId`, `MediaType`, `DoctrineMediaReferences` | Identifiers refused; the column read and written; every column found, embeddables and mapped superclasses included, counted, emptied; each behaviour of a deletion |
 | `MediaFile` | Each violation and its code, patterns, the medium outside every collection, values refused |
 | `ResponsiveImages`, `Img`, `Picture` | Sizes from the focal point, the `srcset`, fallbacks, media that cannot be rendered or no longer exist |
-| `MediaAdminController`, `ExplorerAccess`, `MediaPickerType` | Grid, list, pages, picker; uploads several at once, too large, refused; collections, renaming, moving, deleting, a medium in use; forms from another site, without their CSRF token or with a wrong one; every listing and change refused without the attribute, the subject asked about; the field's data and widget; on a dashboard, the `303` to its listing |
+| `MediaAdminController`, `ExplorerAccess`, `MediaPickerType` | Grid, list, pages, picker; uploads several at once, too large, refused; collections, renaming, moving, deleting, a medium in use; forms from another site, without their CSRF token or with a wrong one; every listing and change refused without the attribute, the subject asked about; the field's data and widget, its picker on the request's dashboard; on a dashboard, the `303` to its listing |
 | `MediaAdmin` | The menu link and its collection, the routes of the bundle or of the request's dashboard |
 | `MediaField`, `MediaFieldConfigurator` | The field's options, the medium found from each kind of value, the collection, the template with and without a medium |
 | The profiler | The trace of each operation, hits, the panel rendered over a stand-in profiler layout |
@@ -48,7 +48,8 @@ image's own controllers kept; the test is skipped without the bundle. The compon
 A second kernel is an EasyAdmin back office, with SecurityBundle, the Twig extras and a dashboard under `/admin`, and
 without the explorer's own routes: the explorer's routes grafted on the dashboard, the menu's links, a collection
 created, a file uploaded, renamed and deleted, each link, form and `303` on the dashboard's routes, the page in
-EasyAdmin's main block, and the role and the origin still asked.
+EasyAdmin's main block, the picker of a form on the dashboard opening the dashboard's explorer, and the role and the
+origin still asked.
 
 The fuzz target `tests/Fuzz/svg-purifier.php` feeds the SVG purifier with what nobody wrote: it returns an SVG element
 that comes back the same when purified again, or throws `InvalidMedia`, and nothing else.
