@@ -7,20 +7,28 @@ namespace Phil\DigitalDownloads;
 use Phil\DigitalDownloads\Exception\InvalidDownload;
 
 /**
- * What a sale grants: the files of a product, as the application's catalogue describes them now. Whether its PDF are
- * stamped with the buyer's name is chosen per product, and off unless chosen.
+ * What a sale or a giveaway grants: the files of a product, as the application's catalogue describes them now.
+ *
+ * Whether its PDF are stamped depends on how the product is handed out, unless the product says: a free product,
+ * given against a confirmed address, is stamped by default, so that a copy shared further still names who asked for
+ * it; a product for sale is not, so that a buyer gets the clean file they paid for.
  */
 final readonly class Product
 {
+    /** Whether its PDF are stamped with the name or the address of the holder and the order or giveaway. */
+    public bool $watermark;
+
     /**
      * @param string     $id        the application's identifier of the product
      * @param list<File> $files     each of its own identifier
-     * @param bool       $watermark whether its PDF are stamped with the buyer's name and order number
+     * @param bool|null  $watermark whether its PDF are stamped; `null` for the default of how it is handed out
+     * @param bool       $free      whether it is given against a confirmed address, by `Giveaways`
      */
     public function __construct(
         public string $id,
         public array $files,
-        public bool $watermark = false,
+        ?bool $watermark = null,
+        public bool $free = false,
     ) {
         Identifier::check($id, 'a product');
         $ids = array_map(static fn (File $file): string => $file->id, $files);
@@ -28,6 +36,8 @@ final readonly class Product
         if (\count(array_unique($ids)) !== \count($ids)) {
             throw InvalidDownload::because(\sprintf('Product %s has two files of the same identifier.', $id));
         }
+
+        $this->watermark = $watermark ?? $free;
     }
 
     public function file(string $id): ?File
@@ -36,7 +46,7 @@ final readonly class Product
     }
 
     /**
-     * The files a sale made now grants: every file not withdrawn.
+     * The files a sale or a giveaway made now grants: every file not withdrawn.
      *
      * @return list<string>
      */

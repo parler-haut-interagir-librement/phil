@@ -6,6 +6,25 @@ All notable changes to `phil/digital-downloads` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Added
+
+- `Giveaways`: a product marked `free` given against an address by double opt-in. `request()` keeps the SHA-256 of a
+  secret of 256 bits for the confirmation link, and sends nothing for the same address and product within a minute;
+  `claim()` shows what a live link gives; `confirm()` grants once, under the order `orderOf()` of the address, while the
+  link works (a day by default, from 10 minutes to 7 days); `purge()` removes the requests never confirmed.
+- `Claim`, `Contract\ClaimStore`, `Memory\InMemoryClaimStore` and `Doctrine\DbalClaimStore`, with the table
+  `phil_download_claims` added by `DownloadTables::configure()`, and the abstract test `ClaimStoreContract`.
+- `Product::$free`.
+
+### Changed
+
+- The stamp of a product's PDF depends on how it is handed out: `watermark` defaults to `null`, which stamps free
+  products and leaves products for sale unstamped, as before; `true` or `false` still decides for the product.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

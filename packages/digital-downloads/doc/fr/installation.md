@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4863861efbba556e9bd2bbdf5f854fef03a83379d30fa6cde12edc5d73c167c0 -->
+<!-- phil-dev source-sha256=3d4726ffbe544735ef60b534e2df9d399179129811b052582424fd55f1eff2cc -->
 # Installation
 
 ```sh
@@ -20,6 +20,10 @@ Le paquet demande PHP 8.5 ou une version plus récente avec les extensions `mbst
 | `clock` | Une horloge PSR-20 : le service `clock` de Symfony, une `MockClock` dans les tests |
 | `lifetime` | Combien de temps un lien fonctionne, en secondes : 900 par défaut, de 60 à 86 400 |
 
+`Giveaways` prend `Downloads`, le catalogue, un `Contract\ClaimStore` — `DbalClaimStore` sur la même connexion, ou
+`InMemoryClaimStore` dans les tests —, l'horloge, et combien de temps un lien de confirmation fonctionne : 86 400
+secondes par défaut, de 600 à 604 800.
+
 `FileContents` prend le `Contract\FileReader` de l'application, qui lit les octets d'une clé de stockage, et un
 `Watermarker` si la ligne par défaut ne convient pas.
 
@@ -31,13 +35,16 @@ services:
         arguments:
             $signer: '@uri_signer'
             $lifetime: 900
+    Phil\DigitalDownloads\Doctrine\DbalClaimStore: ~
+    Phil\DigitalDownloads\Contract\ClaimStore: '@Phil\DigitalDownloads\Doctrine\DbalClaimStore'
+    Phil\DigitalDownloads\Giveaways: ~
     Phil\DigitalDownloads\FileContents: ~
 ```
 
 ## Les tables
 
-`DownloadTables::configure()` ajoute les deux tables qui manquent au schéma — `phil_download_entitlements` et
-`phil_download_pages` — pour les migrations de l'application. Donnez-lui la plateforme : sur MySQL et MariaDB, les
+`DownloadTables::configure()` ajoute les trois tables qui manquent au schéma — `phil_download_entitlements`,
+`phil_download_pages` et `phil_download_claims` — pour les migrations de l'application. Donnez-lui la plateforme : sur MySQL et MariaDB, les
 colonnes de texte prennent la collation `utf8mb4_bin`, pour qu'elles se comparent octet par octet, comme PostgreSQL et
 SQLite les comparent.
 
@@ -48,4 +55,6 @@ DownloadTables::configure($schema, $connection->getDatabasePlatform());
 ```
 
 Les dates sont écrites en UTC, en texte à la microseconde. Un droit est unique par commande et produit, pour qu'une
-commande payée deux fois n'accorde qu'une fois, quel que soit le niveau d'isolation.
+commande payée deux fois n'accorde qu'une fois, quel que soit le niveau d'isolation ; une demande de produit gratuit
+est unique par adresse et produit, et prise par sa confirmation en un seul `DELETE`, pour qu'un lien confirmé deux fois
+n'accorde qu'une fois.
