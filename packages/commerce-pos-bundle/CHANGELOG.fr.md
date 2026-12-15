@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d6f61f4fe9a440a8ab12f506d17749c106cfd89a39e9d275214fe86e4177b66 -->
+<!-- phil-dev source-sha256=c33121b3653994555780802223dd1d78ee95b0177012223fd93b9b84fac0ba48 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,10 @@ La prochaine version est 0.3.0-alpha : `RegisterSaleRepository` a quatre nouvell
   article avec ses options, ses remises et sa note, les taxes ajoutées ou comprises, le total, les paiements,
   l'arrondi des espèces, la monnaie et « Vous économisez », chaque montant entier sur la première ligne de son article.
   Ses mots et son séparateur décimal sont ceux de `receipt`.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.2.0-alpha - 2026-12-11
 

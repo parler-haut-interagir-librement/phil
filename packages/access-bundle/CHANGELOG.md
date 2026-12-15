@@ -27,6 +27,8 @@ The next version is 0.2.4-alpha.
   `GHSA-8p36-cxcp-xg24`, `GHSA-f535-mffv-3hgr`, `GHSA-gv25-jrv5-cqj3`, `GHSA-hrrm-67rx-mcwv`, `GHSA-hv2m-4qpv-pj6g`,
   `GHSA-qgg8-6wx2-m7vw`, `GHSA-rh3m-7xvp-gfxc`, `GHSA-w7f5-c3qg-37r8`, `GHSA-wp2c-2c4w-fhmv` and `GHSA-xhhj-2rrf-xx5c`
   (moderate); `GHSA-2jh6-r7qp-8fg4`, `GHSA-3rf5-v82h-xgqv` and `GHSA-84qg-g3px-fp77` (low).
+- Requires `phil/resource-permissions` 0.2.1-alpha, released beside this version with its security fix (identifiers
+  compared byte for byte); earlier versions are no longer accepted.
 
 ## 0.2.3-alpha - 2026-12-11
 

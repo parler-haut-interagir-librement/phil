@@ -19,6 +19,10 @@ The next version is 0.3.3-alpha.
   `SubscriptionEnding` — cancelled, payment failed, abandoned. Each is a `SubscriptionEvent`, ddd-bundle's
   `DomainEvent`, carrying identifiers only. `symfony/event-dispatcher-contracts` is required.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
+
 ## 0.3.2-alpha - 2026-12-11
 
 ### Added

@@ -34,6 +34,10 @@ The next version is 0.2.0-alpha.
   the log with its filters (`read.audit.log`), one row (`read.audit.row`) and the history of a record
   (`read.audit.history`), with the actor; without an `AuditTrail`, such a page is refused rather than shown unrecorded.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
+
 ## 0.1.4-alpha - 2026-12-11
 
 ### Security

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2381b686cce1fa71e210a14a2cd4e809f6cae7e53bc7a389c3e2dbb411cd06fb -->
+<!-- phil-dev source-sha256=e4a9082ba946dff1b403ab17aead231f1b69825c5dda28b8f85ed6406b31cfc5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,7 @@ La prochaine version est la 0.4.3-alpha.
 - Accepte `phil/markup` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.2.
 - Accepte `phil/ujo` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.2.
 - Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+- Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.4.2-alpha - 2026-12-11
 

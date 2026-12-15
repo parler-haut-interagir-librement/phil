@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=935b3d728946443cea539d57f412d709e483b5a1c7faf388a90e65fc2e6611a9 -->
+<!-- phil-dev source-sha256=0bb3abfbd37d02bfdd81451b004277bb04c4bb8e6b0c479e8611e95bca954632 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -51,6 +51,10 @@ La prochaine version est la 0.5.7-alpha.
 - Trois colonnes JSON nullables de `phil_commerce_channel` : `payment_methods`, `delivery_methods` et
   `document_issuer` ; générez leur migration par `doctrine:migrations:diff`. Un problème de la colonne `issues` de
   `phil_commerce_order` porte maintenant `delivery_method` ; un problème gardé avant est lu sans lui.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.5.6-alpha - 2026-12-11
 

@@ -27,6 +27,7 @@ The next version is 0.4.3-alpha.
 - Accepts `phil/markup` 0.4, the minor version its main branch opens, as well as 0.3.2.
 - Accepts `phil/ujo` 0.2, the minor version its main branch opens, as well as 0.1.2.
 - Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
+- Accepts `phil/ddd-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ## 0.4.2-alpha - 2026-12-11
 

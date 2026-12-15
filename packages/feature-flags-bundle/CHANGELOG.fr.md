@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0cb5c80775f2c65db67b7e192a6603127c0e85480b34f7db79f7ab6b216cbf9 -->
+<!-- phil-dev source-sha256=706fcbf5de408d4abcecfc02bceaaf42ab004d81afe0ac4aee1d81795ba3933d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -44,6 +44,7 @@ La prochaine version est la 0.2.0-alpha.
 - `FlagAdminController::list()` reçoit la requête.
 - La section sur la mise en page de [la documentation d'administration](doc/fr/admin.md) décrit l'interface
   d'administration EasyAdmin.
+- Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.1.5-alpha - 2026-12-11
 

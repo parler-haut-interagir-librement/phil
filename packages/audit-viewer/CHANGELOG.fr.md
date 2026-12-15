@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e198fcdbdf97e8f46fe4fd256289d6e5c5e8d8d87f2b5705f2a2a46c49e557bd -->
+<!-- phil-dev source-sha256=5aba2e9252a0dcdcde5dc1769f9ad9dc6e0b72b4c6ef98af305ec6169918f01b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -37,6 +37,10 @@ La prochaine version est la 0.2.0-alpha.
   segment de l'export : le journal avec ses filtres (`read.audit.log`), une ligne (`read.audit.row`) et l'historique
   d'un enregistrement (`read.audit.history`), avec l'acteur ; sans `AuditTrail`, une telle page est refusée plutôt que
   montrée sans être consignée.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.1.4-alpha - 2026-12-11
 

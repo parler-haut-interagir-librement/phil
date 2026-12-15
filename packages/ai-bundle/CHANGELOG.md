@@ -14,6 +14,7 @@ The next version is 0.1.3-alpha.
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
 - Requires `doctrine/dbal` 4.6, which `doctrine/orm` installed already: the journal's listener reads its platforms.
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
 
 ### Security
 

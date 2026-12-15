@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0f7a16f360a813ea000c8a2fe80d772161f65d4e7bb50a638ed23c5099f78da -->
+<!-- phil-dev source-sha256=7a9186cca6b7c4995906cee1a4dc1050fa1ca92997a5cb5cfa4acaf701c58d57 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -78,6 +78,7 @@ La prochaine version est la 0.2.0-alpha.
   stricte de la variante, de sa sous-famille et de sa famille.
 - `DbalProductListing` donne les options d'une variante dans l'ordre des axes de sa famille ; MySQL plaçait
   d'abord l'axe le plus court.
+- Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.1.5-alpha - 2026-12-11
 

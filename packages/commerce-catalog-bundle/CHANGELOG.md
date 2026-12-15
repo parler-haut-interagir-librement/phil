@@ -72,6 +72,7 @@ The next version is 0.2.0-alpha.
   variant, its sub-family and its family.
 - `DbalProductListing` gives the options of a variant in the order of its family's axes; MySQL kept them shorter axis
   first.
+- Accepts `phil/ddd-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ## 0.1.5-alpha - 2026-12-11
 

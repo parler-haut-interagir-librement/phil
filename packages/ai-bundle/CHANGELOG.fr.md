@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e37df63446bc6231ed60879c7bbf4f79d11e01f1741a5b8aa334042366c2e72 -->
+<!-- phil-dev source-sha256=41767dab1144976a98e9ef95f7d79127c1c3e74bcddf3815a0520fe37b3d49e3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,7 @@ La prochaine version est la 0.1.3-alpha.
 - Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
   acceptées.
 - Exige `doctrine/dbal` 4.6, que `doctrine/orm` installait déjà : l'écouteur du journal lit ses plateformes.
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
 
 ### Sécurité
 

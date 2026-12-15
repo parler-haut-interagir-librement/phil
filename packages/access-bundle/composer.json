@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "doctrine/dbal": "^4.6",
         "phil/resource": "^0.1@dev",
-        "phil/resource-permissions": "^0.2@dev",
+        "phil/resource-permissions": "^0.2.1@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0",

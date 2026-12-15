@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de847d7902433a0d935d2d9c9ab908efd895550f497e3d58060f3e51b49e1ce5 -->
+<!-- phil-dev source-sha256=33c72565c03740a6083f2e21a42f74945750104328345f893f171309c2840973 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,6 +30,10 @@ La prochaine version est la 0.3.0-alpha.
   au besoin.
 - Un panneau **Audit trail** dans le profileur de Symfony, en débogage : les lignes enregistrées pendant la requête,
   leurs faits et leurs hashes, jamais leur charge (`AuditDataCollector`).
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.2.0-alpha - 2026-12-11
 

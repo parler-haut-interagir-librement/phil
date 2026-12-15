@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a96d37e1a0a05209d558dc63347345be3e7e0d5f850913ec96a71e79b8d13a9 -->
+<!-- phil-dev source-sha256=a918cee03a6b6d1b0eff2251e3231eb996e7de4b33cac9963bc2463686671f0b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,10 @@ La prochaine version est la 0.3.3-alpha.
   `SubscriptionEnded`, avec son `SubscriptionEnding` — annulé, paiement échoué, abandonné. Chacun est un
   `SubscriptionEvent`, le `DomainEvent` de ddd-bundle, qui ne porte que des identifiants.
   `symfony/event-dispatcher-contracts` est exigé.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.3.2-alpha - 2026-12-11
 

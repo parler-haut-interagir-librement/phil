@@ -50,6 +50,10 @@ The next version is 0.5.7-alpha.
   generate their migration with `doctrine:migrations:diff`. An issue of the `issues` column of `phil_commerce_order`
   now holds `delivery_method`; one kept before it is read without it.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
+
 ## 0.5.6-alpha - 2026-12-11
 
 ### Added
