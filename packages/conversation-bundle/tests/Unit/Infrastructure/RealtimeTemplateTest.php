@@ -42,7 +42,7 @@ final class RealtimeTemplateTest extends TestCase
         ]);
 
         self::assertSame(
-            'data-controller="phil--conversation-bundle--thread" data-phil--conversation-bundle--thread-hub-value="https://hub.test/.well-known/mercure?topic=urn%3Aphil%3Aconversation%3Aada" data-phil--conversation-bundle--thread-conversation-value="0192f0c1-5c5e-7a3b-9e1d-0123456789ab" data-phil--conversation-bundle--thread-url-value="/phil_conversation_messages/0192f0c1-5c5e-7a3b-9e1d-0123456789ab"',
+            'data-phil--conversation-bundle--thread-hub-value="https://hub.test/.well-known/mercure?topic=urn%3Aphil%3Aconversation%3Aada" data-phil--conversation-bundle--thread-conversation-value="0192f0c1-5c5e-7a3b-9e1d-0123456789ab" data-phil--conversation-bundle--thread-url-value="/phil_conversation_messages/0192f0c1-5c5e-7a3b-9e1d-0123456789ab"',
             $html,
         );
         self::assertSame([['urn:phil:conversation:ada', ['subscribe' => 'urn:phil:conversation:ada']]], $asked);

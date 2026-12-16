@@ -32,6 +32,10 @@ return static function (RoutingConfigurator $routes): void {
         ->controller([ConversationController::class, 'messages'])
         ->requirements($uuid)
         ->methods(['GET']);
+    $routes->add(ConversationController::READ_ROUTE, '/{id}/read')
+        ->controller([ConversationController::class, 'read'])
+        ->requirements($uuid)
+        ->methods(['POST']);
     $routes->add(ConversationController::REPLY_ROUTE, '/{id}/reply')
         ->controller([ConversationController::class, 'reply'])
         ->requirements($uuid)

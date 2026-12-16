@@ -23,18 +23,21 @@ use Phil\ModerationBundle\Application\ScreeningVerdict;
 use Phil\ModerationBundle\Application\Submissions;
 use Phil\ModerationBundle\Application\TargetView;
 use Phil\ModerationBundle\Application\TemporaryHides;
+use Phil\ModerationBundle\Domain\Exception\InvalidModeration;
 use Phil\ModerationBundle\Domain\Status\DecisionAction;
 use Phil\ModerationBundle\Domain\Status\ReportSource;
 use Phil\ModerationBundle\Domain\ValueObject\Decision;
 use Phil\ModerationBundle\Domain\ValueObject\MemberId;
 use Phil\ModerationBundle\Domain\ValueObject\MemberNote;
 use Phil\ModerationBundle\Domain\ValueObject\QueueItem;
+use Phil\ModerationBundle\Domain\ValueObject\Report;
 use Phil\ModerationBundle\Domain\ValueObject\TargetReference;
 use Phil\ModerationBundle\Tests\Fixture\Refusals;
 use Phil\ModerationBundle\Tests\Fixture\ScriptedWords;
 use Phil\ModerationBundle\Tests\Fixture\Stage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 #[CoversClass(Reports::class)]
 #[CoversClass(Decisions::class)]
@@ -325,6 +328,36 @@ final class ModerationTest extends TestCase
         $stage->decisions->decide($target, DecisionAction::Restore);
 
         self::assertSame([['7', DecisionAction::Hide], ['7', DecisionAction::Restore]], $stage->comments->applied);
+    }
+
+    public function testATemporaryHideWithATooLongCommentNeitherHidesNorQueues(): void
+    {
+        $stage = new Stage();
+        $target = TargetReference::of('comment', '7');
+        $stage->people->signIn('m-1');
+        $stage->people->trusted = ['m-1'];
+
+        self::assertRefused(InvalidModeration::class, 'A comment has at most 1000 characters.', static fn (): mixed => $stage->hides->hide($target, str_repeat('x', Report::MAX_COMMENT_LENGTH + 1)));
+
+        self::assertSame([], $stage->comments->applied);
+        self::assertSame([], $stage->reportRepository->openOn($target));
+        self::assertSame([], $stage->events->of(ContentHiddenByMember::class));
+    }
+
+    public function testATemporaryHideIsQueuedBeforeTheContentIsHidden(): void
+    {
+        $stage = new Stage();
+        $target = TargetReference::of('comment', '7');
+        $stage->people->signIn('m-1');
+        $stage->people->trusted = ['m-1'];
+        $stage->comments->failure = new RuntimeException('The comments are not reachable.');
+
+        self::assertRefused(RuntimeException::class, 'The comments are not reachable.', static fn (): mixed => $stage->hides->hide($target, 'Doxxing'));
+
+        $open = $stage->reportRepository->openOn($target);
+        self::assertCount(1, $open);
+        self::assertSame(ReportSource::TrustedHide, $open[0]->source);
+        self::assertSame([], $stage->events->of(ContentHiddenByMember::class));
     }
 
     public function testTheNotesOnAMember(): void

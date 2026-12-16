@@ -6,6 +6,17 @@ All notable changes to `phil/moderation-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.6-alpha.
+
+### Security
+
+- A temporary hide can no longer leave a content hidden outside the moderation queue. `TemporaryHides::hide()` hid the
+  content before filing its report, so a comment the report refused, or a report that could not be saved, left the
+  content hidden with no report for a moderator to review. The report is now built and queued first, then the content
+  hidden: a refused comment changes nothing, and a hide that fails leaves an open report on a content still shown.
+
 ## 0.3.5-alpha - 2026-12-15
 
 ### Security

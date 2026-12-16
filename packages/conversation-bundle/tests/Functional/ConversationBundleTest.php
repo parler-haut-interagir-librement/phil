@@ -77,7 +77,14 @@ final class ConversationBundleTest extends WebTestCase
         self::assertSelectorExists('textarea[data-slot="textarea"][name="body"]');
 
         $this->client->request('GET', '/messages/', server: ['HTTP_X_USER' => 'bob']);
+        self::assertSelectorTextContains('.phil-conversation__summary', 'One unread conversation');
+
+        $this->client->submit($crawler->filter('form.phil-conversation__read')->form(), [], ['HTTP_X_USER' => 'bob', 'HTTP_ACCEPT' => 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8'] + self::SAME_SITE);
+        self::assertResponseRedirects($thread, 303);
+        $this->client->request('GET', '/messages/', server: ['HTTP_X_USER' => 'bob']);
         self::assertSelectorTextContains('.phil-conversation__summary', 'No unread conversation');
+        $this->client->request('GET', $thread, server: ['HTTP_X_USER' => 'bob']);
+        self::assertSelectorExists('form.phil-conversation__read[hidden]');
 
         $form = $crawler->filter('form.phil-conversation__reply')->form(['body' => 'Yes!']);
         $this->client->submit($form, [], ['HTTP_X_USER' => 'bob'] + self::SAME_SITE);
@@ -115,6 +122,7 @@ final class ConversationBundleTest extends WebTestCase
         foreach ([
             ['GET', '/messages/'.$id],
             ['GET', '/messages/'.$id.'/messages'],
+            ['POST', '/messages/'.$id.'/read'],
             ['POST', '/messages/'.$id.'/reply'],
             ['POST', '/messages/'.$id.'/mute'],
             ['POST', '/messages/'.$id.'/leave'],
@@ -138,6 +146,38 @@ final class ConversationBundleTest extends WebTestCase
         $this->client->request('POST', '/messages/'.$id.'/reply', ['_token' => 'csrf-token', 'body' => 'Cross'], server: ['HTTP_X_USER' => 'ada', 'HTTP_ORIGIN' => 'https://evil.test', 'HTTP_SEC_FETCH_SITE' => 'cross-site']);
         self::assertResponseStatusCodeSame(400);
         self::assertCount(1, $this->conversations()->thread(ConversationId::fromString($id), ParticipantId::fromString('ada')));
+    }
+
+    public function testReadingAConversationChangesNothingUntilThePageConfirmsIt(): void
+    {
+        $id = $this->direct('ada', 'bob', 'Hi');
+        $this->conversations()->reply(ConversationId::fromString($id), ParticipantId::fromString('ada'), 'Still there?');
+
+        $this->client->request('GET', '/messages/'.$id, server: ['HTTP_X_USER' => 'bob', 'HTTP_SEC_FETCH_SITE' => 'cross-site']);
+        self::assertResponseIsSuccessful();
+        $this->client->request('GET', '/messages/'.$id.'/messages', server: ['HTTP_X_USER' => 'bob', 'HTTP_SEC_FETCH_SITE' => 'cross-site']);
+        self::assertResponseIsSuccessful();
+        self::assertSame(1, $this->conversations()->unreadConversations(ParticipantId::fromString('bob')));
+
+        $this->client->request('POST', '/messages/'.$id.'/read', ['up_to' => '2'], server: ['HTTP_X_USER' => 'bob'] + self::SAME_SITE);
+        self::assertResponseStatusCodeSame(400);
+        $this->client->request('POST', '/messages/'.$id.'/read', ['_token' => 'csrf-token', 'up_to' => '2'], server: ['HTTP_X_USER' => 'bob', 'HTTP_ORIGIN' => 'https://evil.test', 'HTTP_SEC_FETCH_SITE' => 'cross-site']);
+        self::assertResponseStatusCodeSame(400);
+        $this->client->request('GET', '/messages/'.$id.'/read', server: ['HTTP_X_USER' => 'bob']);
+        self::assertResponseStatusCodeSame(405);
+        self::assertSame(1, $this->conversations()->unreadConversations(ParticipantId::fromString('bob')));
+
+        $this->client->request('POST', '/messages/'.$id.'/read', ['_token' => 'csrf-token', 'up_to' => '1'], server: ['HTTP_X_USER' => 'bob', 'HTTP_ACCEPT' => '*/*'] + self::SAME_SITE);
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame('', (string) $this->client->getResponse()->getContent());
+        $this->client->request('GET', '/messages/', server: ['HTTP_X_USER' => 'bob']);
+        self::assertSelectorTextContains('.phil-conversation__entry.is-unread [data-slot="badge"]', 'One new');
+
+        $this->client->request('POST', '/messages/'.$id.'/read', ['_token' => 'csrf-token', 'up_to' => '99'], server: ['HTTP_X_USER' => 'bob', 'HTTP_ACCEPT' => '*/*'] + self::SAME_SITE);
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame(0, $this->conversations()->unreadConversations(ParticipantId::fromString('bob')));
+        $this->conversations()->reply(ConversationId::fromString($id), ParticipantId::fromString('ada'), 'Hello?');
+        self::assertSame(1, $this->conversations()->unreadConversations(ParticipantId::fromString('bob')));
     }
 
     public function testAMemberMutesBlocksAndLeaves(): void

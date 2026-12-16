@@ -61,13 +61,14 @@ $message = $conversations->reply($direct->id, $bob, 'It is!');
 
 $page = $conversations->thread($direct->id, $ada);                  // the latest messages, oldest first
 $older = $conversations->thread($direct->id, $ada, 20, $page[0]->sequence());
-$conversations->markRead($direct->id, $ada);
+$conversations->markRead($direct->id, $ada, end($page)->sequence()); // read up to the last message shown
 ```
 
 Only the active participants of a conversation read and write it; anyone else, and a conversation that does not exist,
 meet `NotAParticipant`, the same for both. Each message has a sequence, given when it is kept, which orders the
 conversation and serves as the cursor of the pages. A message whose author's data was erased keeps its place with a
-null author and body.
+null author and body. `markRead()` reads up to the sequence given, never past the last message, or up to the last
+message without one: a message that came after the page shown stays unread.
 
 ## The inbox
 
@@ -115,15 +116,18 @@ With the routes imported, the bundle serves, for the participant signed in:
 |---|---|---|
 | `phil_conversation_inbox` | `/` | The inbox, its unread count and the link to the older conversations |
 | `phil_conversation_start` | `/new/{participant}` | The form that writes to a member, their direct conversation started or taken up again |
-| `phil_conversation_thread` | `/{id}` | A conversation, read as it is shown, its reply form, and the forms that mute or leave it and block the others |
+| `phil_conversation_thread` | `/{id}` | A conversation, its reply form, the form that marks it read, and the forms that mute or leave it and block the others |
 | `phil_conversation_messages` | `/{id}/messages` | The latest messages alone, which the real time loads again |
+| `phil_conversation_read` | `/{id}/read` | Posted by the form that marks it read, up to the message `up_to` the page showed |
 | `phil_conversation_reply` | `/{id}/reply` | Posted by the reply form |
 | `phil_conversation_mute` | `/{id}/mute` | Posted by the form that mutes |
 | `phil_conversation_leave` | `/{id}/leave` | Posted by the form that leaves |
 | `phil_conversation_settings` | `/settings` | The reception settings, and the forms that change them and unblock |
 
 A link to a member's profile writes to them through `path('phil_conversation_start', {participant: member.id})`. Every
-form is posted with Symfony's stateless CSRF token `phil_conversation`; a request a browser says comes from another
-site is refused. A refused message is said on the page, with the status 422; a conversation the participant does not
-take part in is not found. The pages are not cached. Their labels come in English and French, in the translation domain
-`phil_conversation`.
+form is posted with Symfony's stateless CSRF token `phil_conversation`; a request a browser says comes from another site
+is refused. Showing a conversation does not mark it read, since a page a request from another site loads must not change
+anything: the Stimulus controller `phil--conversation-bundle--thread` posts the form that marks it read when the page
+opens, and the form stays as a button without JavaScript. A refused message is said on the page, with the status 422; a
+conversation the participant does not take part in is not found. The pages are not cached. Their labels come in English
+and French, in the translation domain `phil_conversation`.

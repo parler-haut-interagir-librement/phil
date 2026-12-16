@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=332dff09fddaaebe370986512f1a4f26e183826ab254441068085bda3b3134ef -->
+<!-- phil-dev source-sha256=3278f2a6f8125817e8c5b040a04c277bafbc238f0515133c74c25313c0bdb004 -->
 # Notifications, temps réel et vie privée
 
 ## Notifications
@@ -27,8 +27,9 @@ jour privée, sur les sujets de son auteur et de chaque destinataire actif — `
 La mise à jour nomme le message, jamais son corps. La page d'une conversation s'abonne au sujet propre au lecteur, par
 la fonction `mercure()` de MercureBundle, qui donne aussi au navigateur le témoin qui l'autorise ; le contrôleur
 Stimulus `phil--conversation-bundle--thread` charge alors les derniers messages depuis la page du bundle, qui vérifie de
-nouveau que le lecteur participe à la conversation, quand une mise à jour de cette conversation arrive. Une mise à jour
-d'une autre conversation est ignorée, et un chargement qui échoue laisse les messages tels qu'ils étaient.
+nouveau que le lecteur participe à la conversation, quand une mise à jour de cette conversation arrive, puis soumet le
+formulaire qui la marque comme lue jusqu'à ce message, avec son jeton CSRF. Une mise à jour d'une autre conversation est
+ignorée, et un chargement qui échoue laisse les messages tels qu'ils étaient.
 
 L'application autorise chaque participant à s'abonner à son seul sujet. Un hub injoignable — ou le hub intégré de
 FrankenPHP hors d'une requête qu'il sert, dans une commande ou un consommateur Messenger — est journalisé comme un

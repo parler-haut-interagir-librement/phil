@@ -23,16 +23,29 @@ class FakeEventSource {
     }
 }
 
-const controller = ({ hub = 'https://hub.test/.well-known/mercure?topic=urn', target = true } = {}) => {
+const readForm = (hidden = false) => ({
+    action: '/messages/c1/read',
+    hidden,
+    elements: { _token: { value: 'csrf' }, up_to: { value: '1' } },
+});
+
+const controller = ({ hub = 'https://hub.test/.well-known/mercure?topic=urn', target = true, read = null } = {}) => {
     const instance = new ThreadController();
     instance.hubValue = hub;
     instance.conversationValue = 'c1';
     instance.urlValue = '/messages/c1/messages';
     instance.hasMessagesTarget = target;
     instance.messagesTarget = { innerHTML: '<ol>old</ol>' };
+    instance.hasReadTarget = null !== read;
+    instance.readTarget = read;
 
     return instance;
 };
+
+const posted = () =>
+    fetched
+        .filter(([, options]) => 'POST' === options.method)
+        .map(([url, options]) => [url, options.body.toString(), options.headers, options.credentials]);
 
 beforeEach(() => {
     sources.length = 0;
@@ -112,4 +125,50 @@ test('a failed load leaves the messages as they were', async () => {
     assert.equal(fetched.length, 2);
     assert.equal(instance.messagesTarget.innerHTML, '<ol>old</ol>');
     assert.deepEqual(instance.dispatched, []);
+});
+
+test('an unread conversation is marked read by posting its form, a read one is left alone', async () => {
+    const form = readForm();
+    await controller({ hub: '', read: form }).markRead();
+
+    assert.deepEqual(posted(), [['/messages/c1/read', '_token=csrf&up_to=1', { Accept: '*/*' }, 'same-origin']]);
+    assert.equal(form.hidden, true);
+
+    fetched.length = 0;
+    controller({ hub: '', read: readForm() }).connect();
+    controller({ hub: '', read: readForm(true) }).connect();
+    controller({ hub: '' }).connect();
+    assert.equal(posted().length, 1);
+});
+
+test('a refused or failed confirmation leaves the form shown', async () => {
+    const form = readForm();
+    responses = [{ ok: false, text: '' }, new Error('offline')];
+
+    await controller({ hub: '', read: form }).markRead();
+    await controller({ hub: '', read: form }).markRead();
+
+    assert.equal(posted().length, 2);
+    assert.equal(form.hidden, false);
+});
+
+test('an update marks the conversation read up to its message, once loaded', async () => {
+    const form = readForm(true);
+    const instance = controller({ read: form });
+
+    await instance.received({ data: JSON.stringify({ conversation: 'c1', message: 'm2', sequence: 2 }) });
+
+    assert.equal(fetched[0][0], '/messages/c1/messages');
+    assert.deepEqual(posted(), [['/messages/c1/read', '_token=csrf&up_to=2', { Accept: '*/*' }, 'same-origin']]);
+    assert.equal(form.hidden, true);
+
+    fetched.length = 0;
+    responses = [{ ok: false, text: 'Not found' }, new Error('offline')];
+    await instance.received({ data: JSON.stringify({ conversation: 'c1', message: 'm3', sequence: 3 }) });
+    await instance.received({ data: JSON.stringify({ conversation: 'c1', message: 'm4', sequence: 4 }) });
+    await instance.received({ data: JSON.stringify({ conversation: 'c1', message: 'm5', sequence: '5' }) });
+    await controller().received({ data: JSON.stringify({ conversation: 'c1', message: 'm6', sequence: 6 }) });
+
+    assert.equal(posted().length, 0);
+    assert.equal(form.elements.up_to.value, '2');
 });

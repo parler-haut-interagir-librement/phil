@@ -407,6 +407,25 @@ final class ConversationsTest extends TestCase
         self::assertCount(1, $this->conversations->inbox(Store::id('bob')));
     }
 
+    public function testAReaderMarksReadUpToTheMessageThePageShowed(): void
+    {
+        $conversation = $this->conversations->startDirect(Store::id('ada'), Store::id('bob'), 'One');
+        $shown = $this->conversations->reply($conversation->id, Store::id('ada'), 'Two');
+        $this->conversations->reply($conversation->id, Store::id('ada'), 'Three');
+        $unread = fn (): int => $this->conversations->inbox(Store::id('bob'))[0]->unread;
+
+        $this->conversations->markRead($conversation->id, Store::id('bob'), $shown->sequence());
+        self::assertSame(1, $unread(), 'a message that came after the page stays unread');
+
+        $this->conversations->markRead($conversation->id, Store::id('bob'), \PHP_INT_MAX - 1);
+        self::assertSame(0, $unread());
+        $this->conversations->reply($conversation->id, Store::id('ada'), 'Four');
+        self::assertSame(1, $unread(), 'never read past the last message');
+
+        $this->conversations->markRead($conversation->id, Store::id('bob'), 0);
+        self::assertSame(1, $unread());
+    }
+
     public function testAThreadIsReadByPages(): void
     {
         $group = $this->conversations->startGroup(Store::id('ada'), [Store::id('bob')], null, 'm1');

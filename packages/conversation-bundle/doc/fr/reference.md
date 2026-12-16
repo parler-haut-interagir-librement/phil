@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=797b6b94a18fd1f9e731b32796a389aab4a70e62aeca67f50361eef46b53884a -->
+<!-- phil-dev source-sha256=7fda57afa6d66bab6078d064ef77073b3dd1d5dc177e923cc00a06567e3eb1cc -->
 # Référence
 
 ## Bundle
@@ -77,4 +77,4 @@
 | `templates/_realtime.html.twig` | Les attributs du contrôleur du temps réel |
 | `translations/phil_conversation.en.php`, `phil_conversation.fr.php` | Les libellés |
 | `translations/phil_conversation+intl-icu.en.php`, `phil_conversation+intl-icu.fr.php` | Les libellés qui suivent un nombre, en ICU MessageFormat |
-| `assets/src/thread_controller.js` | Le contrôleur Stimulus qui charge les nouveaux messages |
+| `assets/src/thread_controller.js` | Le contrôleur Stimulus qui marque une conversation comme lue et charge les nouveaux messages |
