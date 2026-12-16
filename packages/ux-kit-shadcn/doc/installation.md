@@ -32,7 +32,7 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 of the application's `ux_toolkit` configuration. With a subdirectory, `ui` for instance, the Toolkit prefixes the
 identifiers of the kit's controllers wherever a template names them, `data-controller="ui--carousel"` and
 `data-ui--carousel-target`, including the `data-controller` written in a Twig hash, which 3.7.1 is the first version
-to rewrite; the controllers of a bundle, such as the autosave controller of `phil/forms-autosave`, keep their
+to rewrite; the controllers of a bundle, such as the autosave controller of `phil/forms-autosave-bundle`, keep their
 identifiers. `ux:install` reads a kit from GitHub or among the Toolkit's own kits, never from a local path.
 
 The Shadcn kit and this kit can both be installed in one application: the Shadcn recipes come from the Toolkit's

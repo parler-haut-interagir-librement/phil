@@ -312,7 +312,7 @@ final class ShadcnKitTest extends KitTestCase
     public function testAnAutosaveStatus(): void
     {
         $html = $this->render('<twig:AutosaveStatus dismissLabel="Garder" />');
-        $c = 'phil--forms-autosave--autosave';
+        $c = 'phil--forms-autosave-bundle--autosave';
 
         self::assertStringStartsWith('<div data-slot="autosave-status" class="grid gap-2"><p class="min-h-5 text-sm text-muted-foreground" role="status" aria-live="polite" data-'.$c.'-target="status"></p>', $html);
         self::assertStringContainsString('role="group" hidden data-'.$c.'-target="notice">', $html);

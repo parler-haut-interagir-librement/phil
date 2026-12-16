@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=038a6384a11675eab7a8eadc6dd8693755662ae638b78b25a8f021619b49961b -->
+<!-- phil-dev source-sha256=b8c997ec9cb56eeaf18b04ccc2a153c0df9d4323e6b70248145234b84c70a830 -->
 # phil/ux-kit-shadcn
 
 **Des versions Tailwind, dans le style du kit Shadcn, des recettes supplémentaires de PHIL UX, pour `ux:install --kit`.**
@@ -30,7 +30,7 @@ le champ de date natif du kit PHIL UX n'est pas repris ici.
 | [Video](video/README.md) | composant | Une vidéo avec les commandes du navigateur qui ne joue jamais d'elle-même : rien de demandé avant la lecture, son affiche, ses sous-titres et sa transcription | Implémenté et testé |
 | [Figure](figure/README.md) | composant | Plusieurs images en grille sous une seule légende, un crédit et une licence | Implémenté et testé |
 | [QrCode](qr-code/README.md) | composant | Un code QR dessiné sur le serveur par `phil/qr-code-bundle`, dans une figure avec ce qu'il contient écrit à côté | Implémenté et testé |
-| [AutosaveStatus](autosave-status/README.md) | composant | La région active et l'avis du brouillon d'un formulaire, pour le contrôleur d'enregistrement automatique de `phil/forms-autosave` | Implémenté et testé |
+| [AutosaveStatus](autosave-status/README.md) | composant | La région active et l'avis du brouillon d'un formulaire, pour le contrôleur d'enregistrement automatique de `phil/forms-autosave-bundle` | Implémenté et testé |
 | [ReactionButton](reaction-button/README.md) | composant | Une réaction de `phil/reactions-bundle` : un bouton qui dit s'il est enfoncé, ou du texte simple ; une cible assez large et haute pour un doigt | Implémenté et testé |
 | [ReactionPicker](reaction-picker/README.md) | composant | Les autres réactions de `phil/reactions-bundle` : un dévoilement de simples boutons, pour le contrôleur de sélection du bundle | Implémenté et testé |
 | [ColorPicker](color-picker/README.md) | composant | Le sélecteur de couleur du navigateur, sa valeur hexadécimale et des pastilles parmi lesquelles choisir. Le sélecteur est le champ : il fonctionne seul, sans script. | Implémenté et testé |

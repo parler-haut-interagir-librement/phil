@@ -73,8 +73,8 @@ final class SubdirectoryInstallTest extends KernelTestCase
         $this->install('autosave-status');
 
         $status = $this->read('templates/components/ui/AutosaveStatus.html.twig');
-        self::assertStringContainsString('data-phil--forms-autosave--autosave-target="status"', $status);
-        self::assertStringContainsString('data-action="phil--forms-autosave--autosave#discard"', $status);
+        self::assertStringContainsString('data-phil--forms-autosave-bundle--autosave-target="status"', $status);
+        self::assertStringContainsString('data-action="phil--forms-autosave-bundle--autosave#discard"', $status);
         self::assertStringNotContainsString('ui--phil', $status);
     }
 

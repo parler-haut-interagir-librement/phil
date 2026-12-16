@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c28b9bad01774bc23120c35aa90d63fe8239932a2079807caab91aca7e798f83 -->
+<!-- phil-dev source-sha256=383f5e118db2ed84ffaf7ea055042adef4667d5aaaab7a8d0c17f18e7030fa68 -->
 # phil/ux-kit
 
 **Le kit PHIL UX pour le Symfony UX Toolkit : les mêmes recettes que le kit Shadcn, habillées par phil-ux, installées
@@ -28,7 +28,7 @@ noms et props, sont le kit [`phil/ux-kit-shadcn`](https://github.com/parler-haut
 | [Hero](hero/README.md) | composant | Une image sur toute la boîte qui reste une vraie image, l'image principale de la page par défaut, et les mots de la page par-dessus sur un voile | Implémenté et testé |
 | [Video](video/README.md) | composant | Une vidéo avec les commandes du navigateur qui ne joue jamais d'elle-même : rien de demandé avant la lecture, son affiche, ses sous-titres et sa transcription | Implémenté et testé |
 | [Figure](figure/README.md) | composant | Plusieurs images en grille sous une seule légende, un crédit et une licence | Implémenté et testé |
-| [AutosaveStatus](autosave-status/README.md) | composant | La région active et l'avis du brouillon d'un formulaire, pour le contrôleur d'enregistrement automatique de `phil/forms-autosave` | Implémenté et testé |
+| [AutosaveStatus](autosave-status/README.md) | composant | La région active et l'avis du brouillon d'un formulaire, pour le contrôleur d'enregistrement automatique de `phil/forms-autosave-bundle` | Implémenté et testé |
 | [ReactionButton](reaction-button/README.md) | composant | Une réaction de `phil/reactions-bundle` : un bouton qui dit s'il est enfoncé, ou du texte simple ; une cible assez large et haute pour un doigt | Implémenté et testé |
 | [ReactionPicker](reaction-picker/README.md) | composant | Les autres réactions de `phil/reactions-bundle` : un dévoilement de simples boutons, pour le contrôleur de sélection du bundle | Implémenté et testé |
 | [ComingSoon](coming-soon/README.md) | bloc | Une page pleine hauteur en deux parties : logo, surtitre, titre animé, paragraphes, illustration ; empilées sur les petits écrans | Implémenté et testé |

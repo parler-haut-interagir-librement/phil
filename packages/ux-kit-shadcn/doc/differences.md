@@ -10,7 +10,7 @@ everything else is the same for each of them. Another recipe the Shadcn kit alre
 | The recipes and their manifests | `logo`, `animated-headline`, `illustration`, `image`, `gallery`, `lightbox`, `hotspots`, `hero`, `video`, `figure`, `qr-code`, `autosave-status`, `reaction-button`, `reaction-picker`, `coming-soon`, `color-picker`, `copy-button`, `celebration`, `seasonal-decor`, `podium`, `scratch-card`, `animated-button`, `stepper`, `activity-calendar`, `tree`, `rating`, `number-input`, `file-input`, `tag`, `relative-time`, `progress-ring`, `sparkline`, `before-after`, `carousel`, `login-form`, `signup-form`, `chart`, `chart-js` |
 | The props, their types, their defaults | The `{% props %}` declarations are identical |
 | The blocks | `content` in `ComingSoon`, `LoginForm` and `SignupForm` |
-| The controller of `phil/forms-autosave` | The targets `status`, `notice`, `message`, `useServer`, `discard` and `dismiss`, and the actions of the three buttons, in `AutosaveStatus` |
+| The controller of `phil/forms-autosave-bundle` | The targets `status`, `notice`, `message`, `useServer`, `discard` and `dismiss`, and the actions of the three buttons, in `AutosaveStatus` |
 | The controller of `phil/reactions-bundle` | The targets `summary`, `search`, `status`, `empty`, `group` and `option`, and the actions of the search, in `ReactionPicker` |
 | The lightbox's controller | `lightbox_controller.js` is the same file, target `dialog`, actions `open`, `close` and `closeOnClickOutside` |
 | The preview's controller | `image_preview_controller.js` is the same file, value `src` |

@@ -27,7 +27,7 @@ either kit, and adds recipes of its own. Their Tailwind versions, under the same
 | [Hero](hero/README.md) | component | An image across the whole box that stays a real image, the main one of the page by default, and the words of the page over it on a veil | Implemented and tested |
 | [Video](video/README.md) | component | A video with the controls of the browser that never plays on its own: nothing fetched before it is played, its poster, captions and transcript | Implemented and tested |
 | [Figure](figure/README.md) | component | Several images in a grid under one caption, credit and license | Implemented and tested |
-| [AutosaveStatus](autosave-status/README.md) | component | The live region and the notice of a form's draft, for the autosave controller of `phil/forms-autosave` | Implemented and tested |
+| [AutosaveStatus](autosave-status/README.md) | component | The live region and the notice of a form's draft, for the autosave controller of `phil/forms-autosave-bundle` | Implemented and tested |
 | [ReactionButton](reaction-button/README.md) | component | One reaction of `phil/reactions-bundle`: a button that says it is pressed, or plain text; a target wide and tall enough for a finger | Implemented and tested |
 | [ReactionPicker](reaction-picker/README.md) | component | The other reactions of `phil/reactions-bundle`: a disclosure of plain buttons, for the picker controller of the bundle | Implemented and tested |
 | [ComingSoon](coming-soon/README.md) | block | A full-height split page: logo, eyebrow, animated headline, paragraphs, illustration; stacked on small screens | Implemented and tested |

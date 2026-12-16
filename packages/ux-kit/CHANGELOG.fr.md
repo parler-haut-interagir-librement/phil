@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4cc52e922474b67c178f8208456cfba24d8c1bde2d29a0ff1d7851390fa62c5a -->
+<!-- phil-dev source-sha256=ab96ee026aed8919ce86e7d4002e2021c702701e02fa253bf6354a5d502f3ef7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/ux-kit` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.10.0-alpha.
+
+### Modifié
+
+- `AutosaveStatus` vise le contrôleur `phil--forms-autosave-bundle--autosave` de `phil/forms-autosave-bundle`,
+  le nouveau nom de `phil/forms-autosave`.
 
 ## 0.9.1-alpha - 2026-12-16
 

@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 #[CoversNothing]
 final class AutosaveStatusTest extends KitTestCase
 {
-    private const string C = 'phil--forms-autosave--autosave';
+    private const string C = 'phil--forms-autosave-bundle--autosave';
 
     public function testTheLiveRegionAndTheHiddenNoticeWithItsButtons(): void
     {

@@ -339,10 +339,10 @@ controller shows it; each button works without it. Of the `attributes` of an opt
 ## AutosaveStatus
 
 `<twig:AutosaveStatus>`: a block of class `isStack`, inside a form whose tag carries the controller
-`phil--forms-autosave--autosave` of `phil/forms-autosave`. It holds a paragraph of class `isMuted`, `role="status"`
-and `aria-live="polite"`, the target `status`; and the notice, of class `isCluster`, `role="group"` and `hidden`, the
-target `notice`, with its paragraph `message` and three buttons, targets and actions `useServer` (hidden), `discard`
-and `dismiss`. The controller writes the messages and shows the buttons each notice needs.
+`phil--forms-autosave-bundle--autosave` of `phil/forms-autosave-bundle`. It holds a paragraph of class `isMuted`,
+`role="status"` and `aria-live="polite"`, the target `status`; and the notice, of class `isCluster`, `role="group"` and
+`hidden`, the target `notice`, with its paragraph `message` and three buttons, targets and actions `useServer` (hidden),
+`discard` and `dismiss`. The controller writes the messages and shows the buttons each notice needs.
 
 | Prop | Default | |
 |---|---|---|

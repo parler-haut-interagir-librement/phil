@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=215ae99b0270b29b9295c52fc9d501d72dd472793d908203b5638a444298858f -->
+<!-- phil-dev source-sha256=e65e117231b00a953e7a96ea734a6aeb1bd4e18326be466f86dc1a8c84b877f7 -->
 # Installation
 
 ## Tailwind et le kit Shadcn
@@ -33,8 +33,8 @@ la configuration `ux_toolkit` de l'application. Avec un sous-répertoire, `ui` p
 identifiants des contrôleurs du kit partout où un gabarit les nomme, `data-controller="ui--carousel"` et
 `data-ui--carousel-target`, y compris le `data-controller` écrit dans une table Twig, que la 3.7.1 est la première
 version à réécrire ; les contrôleurs d'un bundle, comme le contrôleur d'enregistrement automatique de
-`phil/forms-autosave`, gardent leurs identifiants. `ux:install` lit un kit depuis GitHub ou parmi les kits propres au
-Toolkit, jamais depuis un chemin local.
+`phil/forms-autosave-bundle`, gardent leurs identifiants. `ux:install` lit un kit depuis GitHub ou parmi les kits
+propres au Toolkit, jamais depuis un chemin local.
 
 Le kit Shadcn et ce kit-ci peuvent être installés tous deux dans une application : les recettes Shadcn viennent du kit
 `shadcn` du Toolkit, les autres de celui-ci. Un nom de recette que les deux kits contiennent, `Carousel`, écrit les
