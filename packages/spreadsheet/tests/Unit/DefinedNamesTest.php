@@ -8,6 +8,7 @@ use Phil\Spreadsheet\CellRange;
 use Phil\Spreadsheet\DefinedName;
 use Phil\Spreadsheet\DefinedNames;
 use Phil\Spreadsheet\Exception\ReadRefused;
+use Phil\Spreadsheet\ReadLimits;
 use Phil\Spreadsheet\Tests\Support\TemporaryFiles;
 use Phil\Spreadsheet\Tests\Support\Workbooks;
 use Phil\Spreadsheet\Xlsx\XlsxReader;
@@ -110,6 +111,18 @@ final class DefinedNamesTest extends TestCase
         $this->expectExceptionMessageIsOrContains('gives the name "'.str_repeat('é', 100).'" to a sheet');
 
         new XlsxReader()->definedNames($path);
+    }
+
+    public function testTheNamesOfAWorkbookAreBounded(): void
+    {
+        $path = $this->template('<definedName name="Adresse">Livraison!$B$6</definedName><definedName name="Total">Facturation!$C$9</definedName>');
+
+        self::assertCount(2, new XlsxReader(new ReadLimits(maxDefinedNames: 2))->definedNames($path));
+
+        $this->expectException(ReadRefused::class);
+        $this->expectExceptionMessageIsOrContains('The number of defined names goes over the limit of 1.');
+
+        new XlsxReader(new ReadLimits(maxDefinedNames: 1))->definedNames($path);
     }
 
     public function testAWorkbookWithoutNamesHasNone(): void

@@ -67,7 +67,7 @@ Two more reads of `XlsxReader`, outside the contract the formats share:
 - `mergedCells(string $path, ?string $sheet = null)`: the blocks of merged cells of a sheet, a list of `CellRange`.
   Their value is that of their top left cell, which `rows()` gives; their other cells are empty. A catalogue whose
   category `Papeterie` spans `A2:A4` can so propose it for rows 2 to 4, and for those only. The blocks count against
-  `maxCells`.
+  `maxMergedBlocks` and `maxCells`.
 - `definedNames(string $path)`: the names of the workbook, a `DefinedNames` of `DefinedName`s — `name`, `reference`
   as the workbook writes it, `sheet` it belongs to (null for the whole workbook), `hidden`; `referencedSheet()` and
   `range()` give the cells it refers to, null for a formula, several ranges or `#REF!`.
@@ -97,6 +97,8 @@ $cell = $delivery?->range();                        // row 6, column 1
 | `maxRows` | 1,048,576 | the highest number of a row with a cell |
 | `maxColumns` | 16,384 | the columns of a row |
 | `maxCells` | 50,000,000 | the cells given by one read, the empty ones inside the rows included |
+| `maxMergedBlocks` | 100,000 | the blocks of merged cells of a sheet, which `mergedCells()` keeps in memory |
+| `maxDefinedNames` | 100,000 | the names of an XLSX workbook, which every read of it keeps in memory |
 
 Lower them for the files people upload: an import of a few thousand rows needs a few megabytes, not 256.
 

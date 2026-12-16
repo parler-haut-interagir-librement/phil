@@ -7,6 +7,16 @@ Tous les changements notables de `phil/commerce-pos-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- Le reçu thermique imprime chaque caractère de contrôle d'un texte comme une espace : un ESC ou un GS dans un nom de
+  produit, un libellé ou une ligne d'en-tête atteignait l'imprimante comme une commande ESC/POS, ouvrant le
+  tiroir-caisse ou coupant le rouleau. Un octet qui n'est pas de l'UTF-8 s'imprime comme un point d'interrogation.
+
 ## 0.3.0-alpha - 2026-12-15
 
 `RegisterSaleRepository` a quatre nouvelles méthodes, et la table

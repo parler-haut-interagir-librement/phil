@@ -212,8 +212,7 @@ final readonly class ThermalReceipt
     }
 
     /**
-     * Breaks a text at its spaces into parts of at most a width; a word wider than it is cut. A text is
-     * expected on one line.
+     * Breaks a text at its spaces into parts of at most a width; a word wider than it is cut.
      *
      * @return non-empty-list<string>
      */
@@ -222,7 +221,9 @@ final readonly class ThermalReceipt
         $parts = [];
         $current = '';
 
-        foreach (explode(' ', $text) as $word) {
+        // Every text reaches the printer as it is: an ESC or GS from a product name or a label would be an ESC/POS
+        // command, opening the cash drawer or cutting the roll, and a line feed would break the width of the roll.
+        foreach (explode(' ', (string) preg_replace('/\p{Cc}/u', ' ', mb_scrub($text, 'UTF-8'))) as $word) {
             if ('' === $word) {
                 continue;
             }

@@ -6,6 +6,16 @@ All notable changes to `phil/commerce-pos-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Security
+
+- The thermal receipt prints every control character of a text as a space: an ESC or a GS in a product name, a
+  label or a header line reached the printer as an ESC/POS command, opening the cash drawer or cutting the roll. A
+  byte that is not UTF-8 is printed as a question mark.
+
 ## 0.3.0-alpha - 2026-12-15
 
 `RegisterSaleRepository` has four new methods, and the table

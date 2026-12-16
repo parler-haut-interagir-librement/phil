@@ -19,7 +19,7 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes ne fon
 | `RowRange` | Les lignes de données écrites : `first` (à partir de 1), `last` (null pour toutes les lignes). |
 | `WriteOptions` | `headings` (`Labels`), `range` (toutes les lignes), `guardFormulas` (true). |
 | `Row` | Une ligne lue : `number` (à partir de 1), `cells` sans les vides à la fin ; `cell(int)`, `values()`. |
-| `ReadLimits` | `maxFileBytes`, `maxEntries`, `maxPartBytes`, `maxSharedStringsBytes`, `maxRows`, `maxColumns`, `maxCells`, chacune de 1 ou plus. |
+| `ReadLimits` | `maxFileBytes`, `maxEntries`, `maxPartBytes`, `maxSharedStringsBytes`, `maxRows`, `maxColumns`, `maxCells`, `maxMergedBlocks`, `maxDefinedNames`, chacune de 1 ou plus. |
 | `Format` | `Csv`, `Xlsx`, `Ods` : `extension()`, `mediaType()` ; `detect(string)` d'après une extension, un nom de fichier ou un type de média. |
 | `Spreadsheets` | `writer(Format\|string)`, `reader(Format\|string)` et `writeFile(Workbook, string $path, ?Format, WriteOptions)`, avec les limites, le dialecte CSV et le répertoire temporaire qu'on lui a donnés. |
 
