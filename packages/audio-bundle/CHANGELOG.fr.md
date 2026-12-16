@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1686f983b05c35af071f0de59d6fc37ae91223e970e6bd90004b51aaf099d3fd -->
+<!-- phil-dev source-sha256=5a53c9025d375c4c95efeec1a042cbb099309ecf53ad566b67b9d9cc035bce9a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,7 @@ La prochaine version est la 0.1.5-alpha.
   avec `phil/audio` 0.2.0-alpha, le fichier est en outre lisible par son propriétaire seul, comme les échantillons d'une
   forme d'onde. Un répertoire qui ne peut être créé échoue comme toute erreur, sous la stratégie de nouvel essai du
   transport.
+- Exige `phil/audio` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 
