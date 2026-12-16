@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c46365bac9f22c82cd1e9beee28d80ec3418011a77053f7f9fde602b3a68bfa -->
+<!-- phil-dev source-sha256=e96bd13f45e012bf282eb6355e3be19839cd23af70725a78a56c38fb14c28552 -->
 # Points d'extension
 
 ## `Contract\IdempotencyStore`
@@ -17,6 +17,10 @@ Un stockage à soi — une autre base de données, un service clé-valeur — im
 le jeton de `$reservation`, et lèvent `ReservationLost` sinon — quand une autre exécution a réservé la clé depuis, ou
 que la clé a été libérée ou oubliée. Une mise à jour conditionnelle, un comparer-et-écrire ou un verrou donne cette
 étape. Libérer une clé inconnue ne fait rien. Gardez l'empreinte, jamais la charge.
+
+**Une écriture est confirmée ou levée.** Un stockage qui ne peut dire s'il a écrit la clé lève `WriteNotConfirmed` :
+`reserve()` ne renvoie jamais une réservation qu'il n'a pas écrite, puisque l'appelant s'exécuterait sans rien pour
+arrêter un doublon.
 
 Le test de contrat de la bibliothèque s'exécute contre n'importe quel stockage : étendez
 `Phil\Idempotency\Tests\Unit\Store\IdempotencyStoreTestCase` depuis les tests du paquet et retournez votre stockage

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ecf7218b10dd60c750ccf9ff4ed27bf0a44de6e972cfefb2c295d393e6c27116 -->
+<!-- phil-dev source-sha256=2c7705f41cf74f30d3fbaa76dd531f3ba8cc371be0548e9564917c0b7d3c1f64 -->
 # La garde
 
 `IdempotencyGuard` exécute la séquence du stockage : trouver, décider, réserver, puis terminer ou échouer. Elle ne
@@ -30,6 +30,8 @@ public function run(IdempotencyScope $scope, IdempotencyKey $key, PayloadFingerp
 |---|---|
 | `Proceed` | Exécute `$operation`, garde sa réponse, la retourne avec `replayed: false`. Une exception marque la clé échouée et est relancée. |
 | `Proceed`, terminée après qu'une autre exécution a réservé la clé | Lève `ReservationLost` et ne garde rien : l'autre exécution garde la clé. Une exception de l'opération est relancée telle quelle. |
+| `Proceed`, réservation non confirmée par le stockage | Lève `WriteNotConfirmed` sans exécuter `$operation` : rien n'arrêterait son doublon. |
+| `Proceed`, réponse non confirmée par le stockage | Renvoie la réponse avec `replayed: false`. La clé reste réservée jusqu'à l'expiration de sa réservation et refuse un doublon d'ici là ; une exception pousserait l'appelant à relancer une opération déjà exécutée. Une exception de l'opération dont l'échec n'a pas été confirmé est relancée telle quelle. |
 | `Replay` | Retourne la réponse stockée avec `replayed: true`, sans rien exécuter. |
 | `Reused` | Lève `IdempotencyKeyReused`. |
 | `InProgress` | Lève `RequestInProgress`, dont `retryAfter` donne les secondes qui restent à la réservation. |
@@ -59,6 +61,11 @@ $guard->fail($decision->reservation);
 requête par exemple. `complete()` et `fail()` n'écrivent que tant que la clé est encore tenue sous ce jeton ; quand la
 réservation a expiré et qu'une autre exécution a réservé la clé depuis, elles lèvent `ReservationLost` et laissent
 l'enregistrement de l'autre exécution tranquille.
+
+Un stockage qui ne confirme pas une écriture lève `WriteNotConfirmed` : depuis `begin()`, il n'y a pas de réservation
+et l'appelant ne doit pas s'exécuter ; depuis `complete()` ou `fail()`, la clé garde sa réservation jusqu'à son
+expiration. Un appelant qui s'est déjà exécuté répond avec son propre résultat plutôt qu'une erreur, qui inviterait la
+nouvelle tentative que la clé doit absorber.
 
 Quand une autre exécution prend la clé entre la lecture et la réservation, elle relit
 et décide selon ce qui l'a prise — un rejeu, une réutilisation, une exécution en cours. Après trois réservations

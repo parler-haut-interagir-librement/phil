@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\Idempotency\Contract\IdempotencyStore;
 use Phil\Idempotency\Exception\ReservationLost;
+use Phil\Idempotency\Exception\WriteNotConfirmed;
 use Phil\Idempotency\IdempotencyKey;
 use Phil\Idempotency\IdempotencyRecord;
 use Phil\Idempotency\IdempotencyReservation;
@@ -16,8 +17,9 @@ use Phil\Idempotency\PayloadFingerprint;
 use Phil\Idempotency\StoredResponse;
 
 /**
- * Keys in memory, for the listener's tests; each call is written down, and each key keeps the token of the
- * reservation that holds it, which a test changes to take the key over.
+ * Keys in memory, for the listener's tests; each call is written down, each key keeps the token of the
+ * reservation that holds it, which a test changes to take the key over, and the writes named in `$unconfirmed` throw
+ * without writing.
  */
 final class InMemoryIdempotencyStore implements IdempotencyStore
 {
@@ -28,6 +30,9 @@ final class InMemoryIdempotencyStore implements IdempotencyStore
     public array $calls = [];
 
     public bool $reserves = true;
+
+    /** @var list<'reserve'|'complete'|'fail'> */
+    public array $unconfirmed = [];
 
     /** @var array<string, string> the token that holds each key */
     public array $tokens = [];
@@ -55,6 +60,10 @@ final class InMemoryIdempotencyStore implements IdempotencyStore
     {
         $this->calls[] = 'reserve '.$scope->value.'|'.$key->value;
         $this->expiresAt = $expiresAt;
+
+        if (\in_array('reserve', $this->unconfirmed, true)) {
+            throw WriteNotConfirmed::byStore();
+        }
 
         if (!$this->reserves) {
             return null;
@@ -97,6 +106,10 @@ final class InMemoryIdempotencyStore implements IdempotencyStore
 
         if (($this->tokens[$name] ?? null) !== $reservation->token) {
             throw ReservationLost::toAnotherRun();
+        }
+
+        if (\in_array($call, $this->unconfirmed, true)) {
+            throw WriteNotConfirmed::byStore();
         }
 
         return $name;

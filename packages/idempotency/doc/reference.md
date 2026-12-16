@@ -28,3 +28,4 @@ All types live under `Phil\Idempotency`.
 | `Exception\IdempotencyKeyReused` | final class | The key was used with another payload; `withAnotherRequest()`. |
 | `Exception\RequestInProgress` | final class | The first run is still going; `$retryAfter`, `retryAfter()`. |
 | `Exception\ReservationLost` | final class | Another run holds the key since the reservation expired; `toAnotherRun()`. |
+| `Exception\WriteNotConfirmed` | final class | The store did not confirm a write of the key; `byStore()`. |

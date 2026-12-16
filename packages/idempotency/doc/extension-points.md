@@ -17,6 +17,9 @@ A store of your own — another database, a key-value service — implements fiv
 released or forgotten. A conditional update, a compare-and-set or a lock gives that step. Releasing an unknown key
 does nothing. Keep the fingerprint, never the payload.
 
+**A write is confirmed or thrown.** A store that cannot tell whether it wrote the key throws `WriteNotConfirmed`:
+`reserve()` never returns a reservation it did not write, since the caller would run with nothing to stop a duplicate.
+
 The library's contract test runs against any store: extend `Phil\Idempotency\Tests\Unit\Store\IdempotencyStoreTestCase`
 from the package's tests and return your store from `createStore(MockClock $clock)`.
 

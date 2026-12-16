@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12be3df135f026e45f5ad9913eb33ac1d7b976c701e524d8432b931fcdeba703 -->
+<!-- phil-dev source-sha256=6784de3cb2e85a9d0a3b9cc63e0e0917da8f9298505cc9aa5d823cd56e43d9c8 -->
 # Configuration
 
 ```yaml
@@ -57,8 +57,9 @@ phil_api_contract:
 `idempotency.ttl: 0` et `idempotency.reservation_ttl: 0` sont refusés à la construction du conteneur, tout comme une clé
 que le bundle ne connaît pas, un `idempotency.anonymous` autre que `refuse` ou `ip`, un `verification.level` ou un
 `verification.fail_on` hors de ses valeurs, et `idempotency.messenger.tenant_scope: true` sans `PhilTenancyBundle` ;
-`#[Idempotent(ttl: 0)]`, un `ttl` négatif, ou un `#[Idempotent(anonymous: …)]` autre que `refuse` ou `ip`, l'est aussi à
-la lecture de l'attribut. Un identifiant de `verification.skip` qu'aucune règle ne porte fait échouer la construction du vérificateur.
+`#[Idempotent(ttl: 0)]`, un `ttl` négatif, un `#[Idempotent(anonymous: …)]` autre que `refuse` ou `ip`, ou un
+`#[Idempotent(access: …)]` qui n'est pas un nom de méthode, l'est aussi à la lecture de l'attribut. Un identifiant de
+`verification.skip` qu'aucune règle ne porte fait échouer la construction du vérificateur.
 
 ## Les services
 

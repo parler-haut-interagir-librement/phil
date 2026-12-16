@@ -73,7 +73,7 @@ final class TestKernel extends Kernel
             'providers' => ['users' => ['memory' => ['users' => ['ada' => ['password' => 'ada', 'roles' => ['ROLE_USER']], 'grace' => ['password' => 'grace', 'roles' => ['ROLE_USER']]]]]],
             'firewalls' => ['api' => ['pattern' => '^/api/', 'stateless' => true, 'http_basic' => true, 'access_token' => ['token_handler' => RefusingAccessTokenHandler::class], 'entry_point' => 'http_basic']],
         ]);
-        $container->services()->set(ApiController::class)->public()->tag('controller.service_arguments');
+        $container->services()->set(ApiController::class)->autowire()->public()->tag('controller.service_arguments');
         $container->services()->set(RefusingAccessTokenHandler::class);
         $container->services()->set(OrderVoter::class)->public()->tag('security.voter');
         $container->services()->set(HostTenant::class);
@@ -85,6 +85,7 @@ final class TestKernel extends Kernel
     {
         $routes->add('orders', '/api/orders')->controller([ApiController::class, 'createOrder'])->methods(['POST']);
         $routes->add('guarded_orders', '/api/guarded-orders')->controller([ApiController::class, 'createGuardedOrder'])->methods(['POST']);
+        $routes->add('account_orders', '/api/accounts/{account}/orders')->controller([ApiController::class, 'createAccountOrder'])->methods(['POST']);
         $routes->add('guest_orders', '/api/guest-orders')->controller([ApiController::class, 'createGuestOrder'])->methods(['POST']);
         $routes->add('failing', '/api/failing')->controller([ApiController::class, 'failing'])->methods(['POST']);
         $routes->add('missing', '/api/missing')->controller([ApiController::class, 'missing']);

@@ -15,9 +15,11 @@ use Phil\ApiContractBundle\Infrastructure\Http\IdempotencyListener;
 use Phil\ApiContractBundle\Infrastructure\Http\IdempotencyReservation;
 use Phil\ApiContractBundle\Infrastructure\Http\Idempotent;
 use Phil\ApiContractBundle\Infrastructure\Http\ProblemException;
+use Phil\ApiContractBundle\Tests\Unit\Infrastructure\Fixture\AccountOrders;
 use Phil\Idempotency\Exception\InvalidIdempotencyValue;
 use Phil\Idempotency\Exception\RequestInProgress;
 use Phil\Idempotency\Exception\ReservationLost;
+use Phil\Idempotency\Exception\WriteNotConfirmed;
 use Phil\Idempotency\IdempotencyKey;
 use Phil\Idempotency\IdempotencyRecord;
 use Phil\Idempotency\IdempotencyReservation as Reservation;
@@ -29,6 +31,7 @@ use Phil\SafeHttp\Exception\RequestBodyTooLarge;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
+use RuntimeException;
 use stdClass;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Clock\NativeClock;
@@ -433,6 +436,126 @@ final class IdempotencyListenerTest extends TestCase
         self::assertSame(['order-1'], $event->getArguments());
     }
 
+    /**
+     * A replay never runs the action: the check the action would make on its resource is the `access` method, run
+     * with the arguments it names on every request, before the key is read.
+     */
+    public function testTheAccessMethodRunsBeforeEveryReplayWithTheArgumentsItNames(): void
+    {
+        $store = new InMemoryIdempotencyStore();
+        $listener = self::listener($store);
+        $orders = new AccountOrders();
+        $request = self::request('k1');
+        $listener->onControllerArguments(self::action($request, $orders, 'create', new Idempotent(access: 'mayOrderFor')));
+        $listener->onResponse($this->response($request, new Response('acme:2', Response::HTTP_CREATED)));
+
+        $replay = self::action(self::request('k1'), $orders, 'create', new Idempotent(access: 'mayOrderFor'));
+        $listener->onControllerArguments($replay);
+        self::assertSame('acme:2', self::answer($replay)->getContent());
+        self::assertSame([['account' => 'acme'], ['account' => 'acme']], $orders->checks);
+
+        $orders->granted = [];
+        $this->assertProblem(403, IdempotencyListener::ACCESS_DENIED, static fn () => $listener->onControllerArguments(self::action(self::request('k1'), $orders, 'create', new Idempotent(access: 'mayOrderFor'))));
+        self::assertSame('Access to this resource is denied.', IdempotencyListener::ACCESS_DENIED);
+
+        $this->assertProblem(403, IdempotencyListener::ACCESS_DENIED, static fn () => $listener->onControllerArguments(self::action(self::request('k2'), $orders, 'create', new Idempotent(access: 'mayOrderFor'))));
+        self::assertSame(['reserve ip:10.0.0.1|k1', 'complete ip:10.0.0.1|k1'], $store->calls, 'A refused request reserved its key.');
+    }
+
+    public function testAnAccessMethodThatReturnsNothingOrThrowsDecidesByItsException(): void
+    {
+        $store = new InMemoryIdempotencyStore();
+        $orders = new AccountOrders();
+
+        self::listener($store)->onControllerArguments(self::action(self::request('k1'), $orders, 'create', new Idempotent(access: 'noOpinion')));
+        self::assertSame([['quantity' => 2, 'account' => 'acme']], $orders->checks);
+
+        try {
+            self::listener($store)->onControllerArguments(self::action(self::request('k2'), $orders, 'create', new Idempotent(access: 'denyUnlessAdmin')));
+            self::fail('The exception of the access method was lost.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('Admins only.', $runtimeException->getMessage());
+        }
+
+        self::assertSame(['reserve ip:10.0.0.1|k1'], $store->calls);
+    }
+
+    public function testTheAccessMethodIsAPublicMethodOfTheController(): void
+    {
+        $listener = self::listener(new InMemoryIdempotencyStore());
+
+        foreach (['missing' => 'Phil\\ApiContractBundle\\Tests\\Unit\\Infrastructure\\Fixture\\AccountOrders has no public method "missing"', 'hidden' => 'AccountOrders has no public method "hidden"'] as $method => $message) {
+            try {
+                $listener->onControllerArguments(self::action(self::request('k1'), new AccountOrders(), 'create', new Idempotent(access: $method)));
+                self::fail(\sprintf('The method "%s" was called.', $method));
+            } catch (LogicException $logicException) {
+                self::assertStringContainsString($message, $logicException->getMessage());
+            }
+        }
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessageIsOrContains('The access of #[Idempotent] names a public method of the controller; Closure has no public method "bindTo".');
+        $listener->onControllerArguments(self::controller(self::request('k1'), new Idempotent(access: 'bindTo')));
+    }
+
+    public function testTheAccessOfTheAttributeIsAMethodName(): void
+    {
+        self::assertNull(new Idempotent()->access);
+        self::assertSame('mayOrderFor', new Idempotent(access: 'mayOrderFor')->access);
+        self::assertSame('_check2', new Idempotent(access: '_check2')->access);
+
+        foreach (['', '2check', 'may order', 'Order::check', "check\n"] as $access) {
+            try {
+                new Idempotent(access: $access);
+                self::fail(\sprintf('The access "%s" was accepted.', $access));
+            } catch (InvalidContractValue $invalidContractValue) {
+                self::assertSame(\sprintf('The access of #[Idempotent] is the name of a method of the controller; "%s" is not.', $access), $invalidContractValue->getMessage());
+            }
+        }
+    }
+
+    public function testAReservationTheStoreDidNotConfirmIsUnavailableAndRunsNothing(): void
+    {
+        $store = new InMemoryIdempotencyStore();
+        $store->unconfirmed = ['reserve'];
+
+        $request = self::request('k1');
+
+        try {
+            self::listener($store)->onControllerArguments(self::controller($request, new Idempotent()));
+            self::fail('A reservation the store did not confirm was taken.');
+        } catch (ProblemException $problemException) {
+            self::assertSame([503, 'The Idempotency-Key could not be reserved: try again later.'], [$problemException->problem->status, $problemException->problem->title]);
+            self::assertSame(IdempotencyListener::STORE_UNAVAILABLE, $problemException->problem->title);
+            self::assertInstanceOf(WriteNotConfirmed::class, $problemException->getPrevious());
+        }
+
+        self::assertFalse($request->attributes->has(IdempotencyListener::RESERVED));
+    }
+
+    /**
+     * The controller ran: its answer reaches the client, who has no reason to retry, and the reservation still
+     * refuses a duplicate until it expires.
+     */
+    public function testAnAnswerTheStoreDidNotConfirmIsSentAsItIsAndTheKeyStaysReserved(): void
+    {
+        foreach ([[Response::HTTP_CREATED, 'complete'], [Response::HTTP_BAD_GATEWAY, 'fail']] as [$status, $write]) {
+            $store = new InMemoryIdempotencyStore();
+            $listener = self::listener($store);
+            $request = self::request('k1');
+            $listener->onControllerArguments(self::controller($request, new Idempotent()));
+            $store->unconfirmed = [$write];
+            $event = $this->response($request, new Response('{"id":1}', $status));
+
+            $listener->onResponse($event);
+
+            self::assertSame([$status, '{"id":1}'], [$event->getResponse()->getStatusCode(), $event->getResponse()->getContent()]);
+            self::assertSame(['reserve ip:10.0.0.1|k1', $write.' ip:10.0.0.1|k1'], $store->calls);
+            self::assertSame(IdempotencyState::InProgress, $store->records['ip:10.0.0.1|k1']->state);
+            $this->assertProblem(409, 'A request with this Idempotency-Key is in progress.', static fn () => $listener->onControllerArguments(self::controller(self::request('k1'), new Idempotent())));
+        }
+    }
+
     public function testItRunsAfterTheListenersOfTheControllerAttributes(): void
     {
         self::assertSame(-10_100, IdempotencyListener::PRIORITY);
@@ -483,6 +606,28 @@ final class IdempotencyListenerTest extends TestCase
         $event->setController($event->getController(), array_values($attribute instanceof Idempotent ? [$attribute, ...$others] : $others));
 
         return new ControllerArgumentsEvent($kernel, $event, ['order-1'], $request, HttpKernelInterface::MAIN_REQUEST);
+    }
+
+    /**
+     * The `create` action of a controller object, with the arguments `$account` and `$quantity` resolved.
+     */
+    private static function action(Request $request, object $controller, string $method, Idempotent $attribute): ControllerArgumentsEvent
+    {
+        $kernel = self::createStub(HttpKernelInterface::class);
+        $action = [$controller, $method];
+        self::assertIsCallable($action);
+        $event = new ControllerEvent($kernel, $action, $request, HttpKernelInterface::MAIN_REQUEST);
+        $event->setController($event->getController(), [$attribute]);
+
+        return new ControllerArgumentsEvent($kernel, $event, ['acme', 2], $request, HttpKernelInterface::MAIN_REQUEST);
+    }
+
+    private static function answer(ControllerArgumentsEvent $event): Response
+    {
+        $response = ($event->getController())(...$event->getArguments());
+        self::assertInstanceOf(Response::class, $response);
+
+        return $response;
     }
 
     private function response(Request $request, Response $response): ResponseEvent

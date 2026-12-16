@@ -6,6 +6,34 @@ All notable changes to `phil/api-contract-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.6-alpha.
+
+### Added
+
+- `#[Idempotent(access: …)]`: a public method of the controller that checks the caller's access to the resource, run
+  with the action's arguments it names before every request, a replay included. It refuses by throwing, or by
+  returning false: a `403` problem, `IdempotencyListener::ACCESS_DENIED`.
+- `IdempotencyListener::STORE_UNAVAILABLE` and `IdempotencyListener::ACCESS_DENIED`, the titles of the new problems.
+
+### Changed
+
+- Requires `phil/idempotency` 0.3.2-alpha, for `WriteNotConfirmed`.
+
+### Security
+
+- A replay of an `#[Idempotent]` action skipped the access check the action made in its body, and answered a caller who
+  had lost access since the first request with the stored response. The listener cannot run a check it does not see:
+  the documentation now requires every endpoint whose access depends on the resource to declare its check as an
+  attribute, or as the `access` method of `#[Idempotent]`, which runs before every replay and reserves no key when it
+  refuses.
+- A reservation the store did not confirm writing — a cache pool whose `save()` failed — let the controller run with
+  nothing to stop a retry from running it again: it is now a `503` problem, `IdempotencyListener::STORE_UNAVAILABLE`,
+  and the controller does not run. A response the store does not confirm keeping, or a failure it does not confirm
+  marking, is sent as it is rather than turned into a `500` that would invite the retry; the key stays reserved until
+  its reservation expires.
+
 ## 0.3.5-alpha - 2026-12-11
 
 ### Changed

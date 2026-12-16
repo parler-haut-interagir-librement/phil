@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a3d05ae6172be2164e84c14a262387e73bf02afe1b73a62179ba14a780673ce -->
+<!-- phil-dev source-sha256=52f99495ae53d9838db98e2f52ae7ec769a37bb01f0263d6d7fa37080dfd802e -->
 # Stockages
 
 Un stockage implémente `Contract\IdempotencyStore`. La bibliothèque en fournit deux ; les deux gardent l'empreinte,
@@ -53,6 +53,9 @@ font qu'une étape.
   sa clé, et tant qu'une écriture se termine dans les 10 secondes de ce verrou.
 - Une réservation passée son expiration peut déjà avoir quitté le pool, contrairement à une ligne de la table : sa
   terminaison est alors perdue elle aussi, et signalée comme telle.
+- **Une écriture que le pool ne confirme pas est levée** : quand `save()` renvoie false — un stockage plein, en
+  lecture seule ou injoignable —, le stockage lève `WriteNotConfirmed`. Une réservation n'est jamais renvoyée sans
+  avoir été écrite ; une terminaison ou un échec non écrit laisse la réservation en place jusqu'à son expiration.
 
 ## Lequel choisir
 

@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\Idempotency\Contract\IdempotencyStore;
 use Phil\Idempotency\Exception\ReservationLost;
+use Phil\Idempotency\Exception\WriteNotConfirmed;
 use Phil\Idempotency\IdempotencyKey;
 use Phil\Idempotency\IdempotencyRecord;
 use Phil\Idempotency\IdempotencyReservation;
@@ -16,8 +17,9 @@ use Phil\Idempotency\PayloadFingerprint;
 use Phil\Idempotency\StoredResponse;
 
 /**
- * Keys in memory, for the tests of the guard; each call is written down, `reserve()` can be made to lose, and a
- * reservation can be taken over by changing its token in `$tokens`.
+ * Keys in memory, for the tests of the guard; each call is written down, `reserve()` can be made to lose, a
+ * reservation can be taken over by changing its token in `$tokens`, and the writes named in `$unconfirmed` throw
+ * without writing.
  */
 final class RecordingStore implements IdempotencyStore
 {
@@ -39,6 +41,9 @@ final class RecordingStore implements IdempotencyStore
 
     public ?DateTimeImmutable $keptUntil = null;
 
+    /** @var list<'reserve'|'complete'|'fail'> */
+    public array $unconfirmed = [];
+
     #[Override]
     public function find(IdempotencyScope $scope, IdempotencyKey $key): ?IdempotencyRecord
     {
@@ -52,6 +57,7 @@ final class RecordingStore implements IdempotencyStore
     {
         $this->calls[] = 'reserve';
         $this->reservedUntil = $expiresAt;
+        $this->confirm('reserve');
 
         if ($this->losses > 0) {
             --$this->losses;
@@ -74,6 +80,7 @@ final class RecordingStore implements IdempotencyStore
     public function complete(IdempotencyReservation $reservation, StoredResponse $response, DateTimeImmutable $expiresAt): void
     {
         $this->calls[] = 'complete';
+        $this->confirm('complete');
         $existing = $this->held($reservation);
         $this->keptUntil = $expiresAt;
         $this->records[$reservation->scope->value.'|'.$reservation->key->value] = IdempotencyRecord::completed($existing->fingerprint, $response, $expiresAt);
@@ -83,6 +90,7 @@ final class RecordingStore implements IdempotencyStore
     public function fail(IdempotencyReservation $reservation, DateTimeImmutable $expiresAt): void
     {
         $this->calls[] = 'fail';
+        $this->confirm('fail');
         $existing = $this->held($reservation);
         $this->keptUntil = $expiresAt;
         $this->records[$reservation->scope->value.'|'.$reservation->key->value] = IdempotencyRecord::failed($existing->fingerprint, $expiresAt);
@@ -93,6 +101,16 @@ final class RecordingStore implements IdempotencyStore
     {
         $this->calls[] = 'release';
         unset($this->records[$scope->value.'|'.$key->value], $this->tokens[$scope->value.'|'.$key->value]);
+    }
+
+    /**
+     * @param 'reserve'|'complete'|'fail' $write
+     */
+    private function confirm(string $write): void
+    {
+        if (\in_array($write, $this->unconfirmed, true)) {
+            throw WriteNotConfirmed::byStore();
+        }
     }
 
     private function held(IdempotencyReservation $reservation): IdempotencyRecord

@@ -6,6 +6,25 @@ All notable changes to `phil/idempotency` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Added
+
+- `Exception\WriteNotConfirmed`: the store did not confirm a write of the key.
+
+### Security
+
+- `CacheIdempotencyStore` ignored the result of the pool's `save()`: when the pool did not write the reservation — a
+  full, read-only or unreachable backend —, `reserve()` still returned it, the operation ran, and a later request
+  with the same key could run it again. A write the pool does not confirm now throws `WriteNotConfirmed`, and a
+  reservation is never returned unwritten.
+- `IdempotencyGuard::run()` keeps the exclusion when the outcome is not written: a response the store did not confirm
+  is returned all the same, the key staying reserved until its reservation expires, rather than an exception that
+  would have the caller — a Messenger retry — run the operation again. A failure not written lets the operation's own
+  throwable through.
+
 ## 0.3.1-alpha - 2026-11-27
 
 ### Changed

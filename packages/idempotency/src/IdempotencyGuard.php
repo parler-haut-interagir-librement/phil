@@ -11,6 +11,7 @@ use Phil\Idempotency\Exception\IdempotencyKeyReused;
 use Phil\Idempotency\Exception\InvalidIdempotencyValue;
 use Phil\Idempotency\Exception\RequestInProgress;
 use Phil\Idempotency\Exception\ReservationLost;
+use Phil\Idempotency\Exception\WriteNotConfirmed;
 use Psr\Clock\ClockInterface;
 use Throwable;
 
@@ -46,6 +47,8 @@ final readonly class IdempotencyGuard
      * `complete()` or `fail()`.
      *
      * @param ?int $retention the seconds an answered key is kept, instead of the guard's
+     *
+     * @throws WriteNotConfirmed when the store did not confirm the reservation: the caller must not run
      */
     public function begin(IdempotencyScope $scope, IdempotencyKey $key, PayloadFingerprint $fingerprint, ?int $retention = null): IdempotencyDecision
     {
@@ -72,7 +75,8 @@ final readonly class IdempotencyGuard
     }
 
     /**
-     * @throws ReservationLost when another run holds the key since the reservation expired
+     * @throws ReservationLost   when another run holds the key since the reservation expired
+     * @throws WriteNotConfirmed when the store did not confirm the response: the key stays reserved until it expires
      */
     public function complete(IdempotencyReservation $reservation, StoredResponse $response, ?int $retention = null): void
     {
@@ -80,7 +84,8 @@ final readonly class IdempotencyGuard
     }
 
     /**
-     * @throws ReservationLost when another run holds the key since the reservation expired
+     * @throws ReservationLost   when another run holds the key since the reservation expired
+     * @throws WriteNotConfirmed when the store did not confirm the failure: the key stays reserved until it expires
      */
     public function fail(IdempotencyReservation $reservation, ?int $retention = null): void
     {
@@ -95,11 +100,16 @@ final readonly class IdempotencyGuard
      * `ReservationLost` is thrown. A throwable of the operation is thrown as it is, whether or not its failure could
      * be written: the key then stays with the other run.
      *
+     * A reservation the store did not confirm throws `WriteNotConfirmed` before `$operation` runs. A response the
+     * store did not confirm is returned all the same: the key stays reserved until its reservation expires, while an
+     * exception would have the caller retry an operation that already ran.
+     *
      * @param Closure(): StoredResponse $operation
      *
      * @throws IdempotencyKeyReused when the key was used with another payload
      * @throws RequestInProgress    when the first run is still in progress
      * @throws ReservationLost      when the run ended after another run took its key
+     * @throws WriteNotConfirmed    when the store did not confirm the reservation
      */
     public function run(IdempotencyScope $scope, IdempotencyKey $key, PayloadFingerprint $fingerprint, Closure $operation, ?int $retention = null): IdempotentRun
     {
@@ -139,14 +149,18 @@ final readonly class IdempotencyGuard
         } catch (Throwable $throwable) {
             try {
                 $this->fail($reservation, $retention);
-            } catch (ReservationLost) {
+            } catch (ReservationLost|WriteNotConfirmed) {
                 // The operation's own failure is what its caller handles; the key stays with the run that holds it.
             }
 
             throw $throwable;
         }
 
-        $this->complete($reservation, $response, $retention);
+        try {
+            $this->complete($reservation, $response, $retention);
+        } catch (WriteNotConfirmed) {
+            // The operation ran: its reservation still holds off duplicates, an exception would invite a retry.
+        }
 
         return new IdempotentRun($response, false);
     }

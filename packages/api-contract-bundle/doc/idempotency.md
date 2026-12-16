@@ -21,6 +21,8 @@ public function create(Request $request): Response
 | A key whose first request is still running | `409` problem with `Retry-After`: the seconds left on its reservation |
 | A new key whose request ended after its reservation expired and another request reserved the key | `409` problem in place of the controller's answer, which is not kept: the key answers for the other request. A `5xx` of the controller is left as it is |
 | A key whose first request failed, with the same request | The controller runs again |
+| A new key the store does not confirm reserving — a cache pool whose `save()` fails | `503` problem titled `IdempotencyListener::STORE_UNAVAILABLE`; the controller does not run |
+| A response the store does not confirm keeping | The controller's response, as it is: the key stays reserved, refusing a duplicate with `409` until its reservation expires |
 
 Every refusal is an RFC 9457 problem, `application/problem+json`. The two refusals follow the IETF draft of the header:
 `422` for a key reused with another request, a mistake the client must correct, since retrying it never succeeds;
@@ -56,6 +58,35 @@ arguments, such as an entity loaded under the tenant's filter. They decide on ev
   stored body;
 - a request refused by an access check reads no key and reserves none: once granted, the same key runs the
   controller.
+
+### A check the action makes itself
+
+A replay never runs the action: a check it makes in its body — `denyAccessUnlessGranted('EDIT', $order)`, an owner
+compared with the user — is skipped, and a caller who lost access since the first request reads the stored body.
+**Every endpoint whose access depends on the resource declares its check where the listener runs it**: as an attribute,
+`#[IsGranted('EDIT', subject: 'order')]`, or, for a check an attribute cannot say, as a public method of the
+controller that `#[Idempotent(access: …)]` names.
+
+```php
+#[Route('/api/accounts/{account}/orders', methods: ['POST'])]
+#[Idempotent(access: 'mayOrderFor')]
+public function create(Account $account, Request $request): Response
+{
+    // …the order, without checking access again: the listener did, before any key was read.
+}
+
+public function mayOrderFor(Account $account): bool
+{
+    return $this->isGranted('ORDER_CREATE', $account) && !$account->isClosed();
+}
+```
+
+The method runs on every request, a replay included, after the access checks of the attributes and before any key is
+read. It takes the action's arguments it names, by name, as the value resolvers resolved them. It refuses by throwing
+— an `AccessDeniedException`, a `ProblemException` — or by returning `false`, a `403` problem titled
+`IdempotencyListener::ACCESS_DENIED`; any other return lets the request through. A refused request reserves no key. A
+name that is not a public method of the controller is a `LogicException`, and a name that is not a method name is
+refused when the attribute is read.
 
 A replay takes the controller's place with the original's attributes, so that the listeners of the response that read
 them — `#[Cache]`, the deprecation of `#[DeprecatedEndpoint]` — still apply, and the profiler names the real
@@ -216,6 +247,8 @@ or under the name `idempotency.client_attribute` gives. An application whose cli
 | A caller replays another caller's response by guessing or reusing its key | The scope holds the tenant, the client and the user: a key is never shared across them |
 | A tenant's client is answered with another tenant's response on a shared store | The verified tenant is in the scope; the fingerprint covers the method, path, query and body, never the host, so the tenant must come from the scope |
 | A user who lost a permission reads the stored body by replaying the key | The access checks of the controller and of its arguments run before every replay |
+| An action checks access in its body, which a replay skips | The check is declared as an attribute or as the `access` method of `#[Idempotent]`, which runs before every replay |
+| A cache pool fails to write the reservation, and a retry runs the operation again | A reservation the store does not confirm is a `503`, before the controller runs |
 | A refused request blocks the key for the permitted retry | A refused request reserves no key |
 | Two keys differing only by case or accent name one row on MySQL or MariaDB | The schema listener builds the table for the connection's platform: `scope` and `idempotency_key` in `utf8mb4_bin` |
 | Anonymous callers behind one address share keys | Refused by default; `anonymous: ip`, in the configuration or on one endpoint, is an explicit choice |
@@ -245,6 +278,10 @@ phil_api_contract:
     idempotency:
         cache_pool: cache.idempotency
 ```
+
+A reservation the pool does not confirm writing is a `503` problem, `IdempotencyListener::STORE_UNAVAILABLE`, and the
+controller does not run: nothing would stop a retry from running it again. A response the pool does not confirm
+keeping goes to the client as it is, and the key stays reserved until its reservation expires.
 
 Without a store — no DoctrineBundle, no cache pool and no alias of `IdempotencyStore` —, an `#[Idempotent]`
 controller fails with a `LogicException` that says so.

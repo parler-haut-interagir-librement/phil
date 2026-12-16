@@ -49,6 +49,9 @@ Symfony Lock component, for at most 10 seconds: the read and the write of a rese
   and as long as a write ends within the 10 seconds of that lock.
 - A reservation past its expiry may already be gone from the pool, unlike a row of the table: its completion is then
   lost too, and reported as such.
+- **A write the pool does not confirm is thrown**: when `save()` returns false — a full, read-only or unreachable
+  backend —, the store throws `WriteNotConfirmed`. A reservation is never returned unwritten; a completion or a
+  failure not written leaves the reservation in place until it expires.
 
 ## Which one
 
