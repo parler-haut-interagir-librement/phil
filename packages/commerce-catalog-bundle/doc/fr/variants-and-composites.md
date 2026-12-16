@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8423acdd6a888c405abdc0cb829dce13c08a6292bd46ac0e54f0de4369716f28 -->
+<!-- phil-dev source-sha256=a66ffb325c83e91267dba4bc3d4048174c8a28ec55a49030fcd24a2615b8a8ea -->
 # Variantes et produits composés
 
 ## Familles et variantes
@@ -37,9 +37,9 @@ Un formulaire qui crée des variantes en lot n'offre que les combinaisons qui ma
 
 ```php
 $variants->missingCombinations($shirt, ['size' => ['S', 'M', 'L'], 'colour' => ['black', 'white']]);
-// [['size' => 'S', 'colour' => 'black'], ['size' => 'S', 'colour' => 'white'], ...], sans M / black, qui existe
+// [['size' => 'S', 'colour' => 'black'], ['size' => 'S', 'colour' => 'white'], ...], without M / black, which exists
 $variants->missingCombinations($shirt, ['colour' => ['white']]);
-// les tailles des variantes encore vendues, croisées avec white
+// the sizes of the variants still sold, crossed with white
 ```
 
 - Les valeurs données pour chaque axe sont croisées dans l'ordre des axes de la famille, le dernier axe changeant en
@@ -131,7 +131,7 @@ $variants->cascade($shirt);                      // the sub-families, then the v
 - Les attributs ne sont pas des champs : chacun se lit dans la famille, la sous-famille et la variante, le plus bas
   par-dessus les autres, par `attributesOf()`. L'offre non plus : chaque niveau la rend plus stricte, elle n'est jamais
   recopiée.
-- Une variante stockée avant la 0.1.6-alpha n'a pas de liste de ses propres champs : elle garde son nom et son prix,
+- Une variante stockée avant la 0.2.0-alpha n'a pas de liste de ses propres champs : elle garde son nom et son prix,
   comme avant.
 
 ## Options et propriétés

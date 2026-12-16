@@ -18,6 +18,8 @@ The next version is 0.7.0-alpha.
 - Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
 - The development requirements take `phil/standard-webhooks-bundle` 0.5, the minor version published on 2026-12-11, and
   no earlier one.
+- The development requirements accept `phil/standard-webhooks-bundle` 0.6, the minor version its main branch opens, as
+  well as 0.5, and accept `phil/standard-webhooks` 0.2, which `RemoteNotificationController` needs, as well as 0.1.
 
 ### Security
 

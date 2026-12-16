@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79b638429e9a3f910c6591467c3430b6fb9dbde7c6e6e1d3f04b1cfd122c6b8b -->
+<!-- phil-dev source-sha256=c4ef7489fba7314bdb958f5e3ecbcc74064a3c0855ba0377b9efb102fad88585 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ un abonné, et `BounceMailbox` gagne une méthode.
 - Accepte `phil/standard-webhooks` 0.2, la version mineure publiée le 2026-12-16, comme la 0.1.
 - Les dépendances de développement prennent `phil/privacy-bundle` 0.6 et `phil/standard-webhooks-bundle` 0.5, les
   versions mineures publiées le 2026-12-11, et aucune plus ancienne.
+- Les dépendances de développement acceptent `phil/standard-webhooks-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, comme la 0.5.
 
 ### Sécurité
 
