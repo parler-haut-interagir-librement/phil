@@ -21,6 +21,8 @@ use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
+use Stringable;
 
 #[CoversClass(DoctrineSyndicationRepository::class)]
 #[CoversClass(FedSkuIndex::class)]
@@ -237,6 +239,24 @@ final class DoctrineRepositoryTest extends TestCase
         $this->entityManager->clear();
 
         self::assertSame(['RET-2', 'RET-1'], $this->entityManager->wrapInTransaction(fn (): array => array_map(static fn (PartnerReturn $return): string => $return->returnNumber, $this->repository->lockReturnsOf('supplier', 'A-1'))));
+
+        // SQLite locks the whole database and has no FOR UPDATE: the statement on the order's own entry is what is seen.
+        $logger = new class extends AbstractLogger {
+            /** @var list<array<array-key, mixed>> */
+            public array $ledgerReads = [];
+
+            public function log(mixed $level, string|Stringable $message, array $context = []): void
+            {
+                $sql = $context['sql'] ?? '';
+
+                if (\is_string($sql) && str_starts_with($sql, 'SELECT') && str_contains($sql, 'FROM phil_commerce_syndication_ledger')) {
+                    $this->ledgerReads[] = \is_array($context['params'] ?? null) ? $context['params'] : [];
+                }
+            }
+        };
+        $logged = Database::entityManager($logger);
+        $logged->wrapInTransaction(static fn (): array => new DoctrineSyndicationRepository($logged)->lockReturnsOf('supplier', 'A-1'));
+        self::assertSame([[1 => 'supplier', 2 => 'A-1', 3 => '']], $logger->ledgerReads);
 
         $this->expectException(TransactionRequiredException::class);
 
