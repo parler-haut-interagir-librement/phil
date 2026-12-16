@@ -81,6 +81,20 @@ final class ImapTest extends TestCase
         self::assertSame(['A1 LOGIN "u" "p"', 'A2 SELECT "INBOX"', 'A3 UID SEARCH UNSEEN', 'A4 UID FETCH 5 BODY.PEEK[]', 'A5 UID STORE 5 +FLAGS.SILENT (\Seen \Deleted)', 'A6 EXPUNGE', 'A7 LOGOUT'], $this->sent($server));
     }
 
+    public function testAMessageSetAsideIsFlaggedAndNeverDeleted(): void
+    {
+        [$client, $server] = $this->connection(implode("\r\n", ['* PREAUTH ready', 'A1 OK', 'A2 OK', '* SEARCH 5', 'A3 OK', '* 1 FETCH (BODY[] {1}', 'x)', 'A4 OK', 'A5 OK', 'A6 OK', 'A7 OK', '']));
+        $mailbox = new ImapBounceMailbox($client, 'u', 'p', delete: true);
+
+        foreach ($mailbox->unread(10) as $id => $raw) {
+            $mailbox->setAside((string) $id);
+            $mailbox->setAside('not-a-uid');
+        }
+
+        $mailbox->setAside('5');
+        self::assertSame(['A1 LOGIN "u" "p"', 'A2 SELECT "INBOX"', 'A3 UID SEARCH UNSEEN', 'A4 UID FETCH 5 BODY.PEEK[]', 'A5 UID STORE 5 +FLAGS.SILENT (\Seen \Flagged)', 'A6 EXPUNGE', 'A7 LOGOUT'], $this->sent($server));
+    }
+
     #[DataProvider('failures')]
     public function testTheClientRefusesWhatIsOutsideTheProtocol(string $script, string $message): void
     {

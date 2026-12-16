@@ -8,9 +8,12 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Bounces\BounceHandler` | `final readonly class` | What a bounce does to the subscriber it is about, whether it came back to the bounce mailbox — read by `phil/bounce-parser` |
 | `Phil\NewsletterBundle\Application\Bounces\BounceOutcome` | enum | What a bounce did to a subscriber |
 | `Phil\NewsletterBundle\Application\Campaigns` | `final readonly class` | Approving a campaign, sending it now or later under a send run, cancelling it, and what it gave |
+| `Phil\NewsletterBundle\Application\Content\BudgetedExpression` | `final class` | An expression whose value passes through `RenderBudget::charge()` or `RenderBudget::iterate()` when it is computed |
 | `Phil\NewsletterBundle\Application\Content\ContentRenderer` | `final readonly class` | Turns what an editor wrote into a message |
 | `Phil\NewsletterBundle\Application\Content\LinkRewriter` | `final readonly class` | Rewrites the links of a message's body for click tracking |
 | `Phil\NewsletterBundle\Application\Content\RangeRefusal` | `final readonly class` | Refuses, when a sandboxed template compiles, the range operator `1..1000000` |
+| `Phil\NewsletterBundle\Application\Content\RenderBudget` | `final class` | What one render of a sandboxed template may spend, checked while it runs |
+| `Phil\NewsletterBundle\Application\Content\RenderBudgetVisitor` | `final readonly class` | Wraps, when a sandboxed template compiles, what can grow in `RenderBudget`'s checks |
 | `Phil\NewsletterBundle\Application\Content\RenderedMessage` | `final readonly class` | A message ready to send |
 | `Phil\NewsletterBundle\Application\Content\SandboxedTemplates` | `final class` | Renders the templates administrators and members write, never with the application's Twig |
 | `Phil\NewsletterBundle\Application\Content\TextPart` | `final class` | Writes the text part of a message from its HTML, the address of each link after its words |

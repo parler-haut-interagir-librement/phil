@@ -9,7 +9,6 @@ use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
 use Symfony\Contracts\Service\ResetInterface;
 use Twig\Environment;
 use Twig\Error\Error;
-use Twig\Extension\AbstractExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Sandbox\Sandbox;
 use Twig\Sandbox\SecurityPolicy;
@@ -18,8 +17,9 @@ use Twig\TemplateWrapper;
 /**
  * Renders the templates administrators and members write, never with the application's Twig: in a `Twig\Sandbox\Sandbox`
  * on an environment of its own, whose strict security policy allows a short list of tags and filters, no function,
- * no method and no property. The range operator is refused when a template compiles, and the output is cut at a
- * megabyte, so that a template can neither reach the application nor make a worker loop.
+ * no method and no property. The range operator is refused when a template compiles; `RenderBudget` bounds, while it
+ * renders, each string, all of them together and the items its loops walk; the output is refused past a megabyte. So
+ * a template can neither reach the application nor exhaust a worker's memory or time.
  *
  * The context holds strings, numbers, lists and `Twig\Markup` — the body of a campaign, already purified. Compiled
  * templates are kept for the next message; past 64 sources, or on `reset()`, the environment is built again, so that a
@@ -37,18 +37,28 @@ final class SandboxedTemplates implements ResetInterface
 
     private ?Sandbox $sandbox = null;
 
+    private readonly RenderBudget $budget;
+
     /** @var array<string, TemplateWrapper> */
     private array $compiled = [];
+
+    public function __construct()
+    {
+        $this->budget = new RenderBudget();
+    }
 
     /**
      * @param array<string, mixed> $context
      *
-     * @throws InvalidNewsletterValue when the template does not compile, breaks the policy, fails or writes too much
+     * @throws InvalidNewsletterValue when the template does not compile, breaks the policy, fails, spends past its budget
+     *                                or writes too much
      */
     public function render(string $source, array $context): string
     {
         try {
-            $output = $this->template($source)->render($context);
+            $template = $this->template($source);
+            $this->budget->start();
+            $output = $template->render($context);
         } catch (Error $error) {
             throw InvalidNewsletterValue::because('The template cannot be rendered: '.$error->getRawMessage());
         }
@@ -103,13 +113,8 @@ final class SandboxedTemplates implements ResetInterface
         }
 
         $environment = new Environment(new ArrayLoader(), ['autoescape' => 'html', 'cache' => false, 'strict_variables' => false]);
-        $environment->addExtension(new class extends AbstractExtension {
-            #[Override]
-            public function getNodeVisitors(): array
-            {
-                return [new RangeRefusal()];
-            }
-        });
+        $environment->addExtension($this->budget);
+
         $policy = new SecurityPolicy(self::TAGS, self::FILTERS);
         $policy->setStrict(true);
 

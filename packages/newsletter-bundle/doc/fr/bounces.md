@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d31296fcd7cec1ceaa241566a30f421cd1ba2e5e5e505e98de83327d795e74c -->
+<!-- phil-dev source-sha256=e9c852b9d501aefe50f04004146bde279c7bd512c526dd9af1a6bd79311f25bb -->
 # Rebonds
 
 Un rebond change l'abonné dont il s'agit :
@@ -11,6 +11,10 @@ Un rebond change l'abonné dont il s'agit :
 | Une demande de départ | L'abonné est désinscrit |
 | Une réponse automatique, tout le reste | Rien |
 
+Un message de la boîte des rebonds ne change un abonné que s'il nomme un envoi par une étiquette VERP signée (voir
+plus bas) ; un événement de fournisseur, publié sur un webhook signé, retrouve son envoi ou son abonné comme le dit la
+dernière section.
+
 Une adresse supprimée est gardée dans `phil_newsletter_suppression` comme un HMAC du site et de l'adresse sous la clé du
 bundle : elle survit à l'effacement de l'abonné sans garder l'adresse. Chaque changement est annoncé par un événement
 `AudienceChanged`, `bounced` ou `complained`.
@@ -21,7 +25,8 @@ Avec `bounces.imap`, la planification `newsletter` lit la boîte toutes les cinq
 `phil:newsletter:fetch-bounces` la lit tout de suite. Le client IMAP du bundle se connecte en TLS implicite, le
 certificat vérifié, lit chaque message non lu sans le marquer, le remet à `phil/bounce-parser` — notifications d'état de
 livraison, rapports d'abus, rebonds écrits en texte, réponses automatiques —, puis le marque comme lu, ou supprimé avec
-`delete: true`. Chaque ligne et chaque message lu est borné.
+`delete: true`. Un message laissé à la revue est marqué lu et `\Flagged`, jamais supprimé, pour qu'un opérateur le
+trouve dans le dossier. Chaque ligne et chaque message lu est borné.
 
 Le client ne parle que le TLS implicite, sur le port 993 par défaut, comme le recommande la RFC 8314 : la connexion est
 chiffrée dès son premier octet, et rien n'est jamais envoyé en clair. Il ne parle pas STARTTLS sur le port 143, qu'un
@@ -30,8 +35,15 @@ le port 993. Une boîte qui n'offre que STARTTLS est lue par un `BounceMailbox` 
 [Points d'extension](extension-points.md)).
 
 Avec `bounces.verp`, le chemin de retour de chaque message est `bounces+<delivery>.<signature>@example.com` : le rebond
-nomme son envoi, signé pour que personne ne puisse faire rebondir un autre abonné, et l'abonné est retrouvé même quand le
-rapport nomme une autre adresse. Sans lui, l'abonné est retrouvé par l'adresse en échec sur le site courant.
+nomme son envoi, signé sous la clé du bundle pour que personne ne puisse faire rebondir un autre abonné, et l'abonné est
+retrouvé même quand le rapport nomme une autre adresse. L'étiquette est lue dans l'adresse à laquelle le rapport est
+arrivé, sinon dans le chemin de retour du message que renvoie un rapport d'abus.
+
+N'importe qui peut écrire à la boîte des rebonds, et l'adresse que nomme un rapport est écrite par qui l'envoie : un
+rapport qui ne nomme aucun envoi par une étiquette signée valide — sans `bounces.verp`, tout rapport — ne change rien.
+`BounceHandler` répond `BounceOutcome::Review` et le message est mis de côté pour un opérateur, comme ceux que
+`phil/bounce-parser` laisse à la revue, tel un rapport d'abus dont son `ReportAuthenticator` ne se porte pas garant.
+Activez `bounces.verp` avec `bounces.imap`.
 
 ## Les webhooks des fournisseurs
 

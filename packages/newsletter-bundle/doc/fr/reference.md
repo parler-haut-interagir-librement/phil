@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4c59db6dd22c87ca4b656fc30645610154621c91f6513b15c427154821fddbf6 -->
+<!-- phil-dev source-sha256=eb2613237a2903e1709bbeaa39ff41dc5c4c876968347f92f441cd59a0937d08 -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.
@@ -9,9 +9,12 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Application\Bounces\BounceHandler` | `final readonly class` | Ce qu'un rebond fait à l'abonné dont il s'agit, qu'il soit revenu dans la boîte des rebonds — lue par `phil/bounce-parser` |
 | `Phil\NewsletterBundle\Application\Bounces\BounceOutcome` | enum | Ce qu'un rebond a fait à un abonné |
 | `Phil\NewsletterBundle\Application\Campaigns` | `final readonly class` | Approuver une campagne, l'envoyer maintenant ou plus tard sous une exécution d'envoi, l'annuler, et ce qu'elle a donné |
+| `Phil\NewsletterBundle\Application\Content\BudgetedExpression` | `final class` | Une expression dont la valeur passe par `RenderBudget::charge()` ou `RenderBudget::iterate()` quand elle est calculée |
 | `Phil\NewsletterBundle\Application\Content\ContentRenderer` | `final readonly class` | Transforme ce qu'un éditeur a écrit en message |
 | `Phil\NewsletterBundle\Application\Content\LinkRewriter` | `final readonly class` | Réécrit les liens du corps d'un message pour le suivi des clics |
 | `Phil\NewsletterBundle\Application\Content\RangeRefusal` | `final readonly class` | Refuse, quand un gabarit en bac à sable se compile, l'opérateur d'intervalle `1..1000000` |
+| `Phil\NewsletterBundle\Application\Content\RenderBudget` | `final class` | Ce qu'un rendu d'un gabarit en bac à sable peut dépenser, vérifié pendant qu'il s'exécute |
+| `Phil\NewsletterBundle\Application\Content\RenderBudgetVisitor` | `final readonly class` | Enveloppe, quand un gabarit en bac à sable se compile, ce qui peut grandir dans les vérifications de `RenderBudget` |
 | `Phil\NewsletterBundle\Application\Content\RenderedMessage` | `final readonly class` | Un message prêt à envoyer |
 | `Phil\NewsletterBundle\Application\Content\SandboxedTemplates` | `final class` | Produit les gabarits qu'écrivent les administrateurs et les membres, jamais avec le Twig de l'application |
 | `Phil\NewsletterBundle\Application\Content\TextPart` | `final class` | Écrit la partie texte d'un message à partir de son HTML, l'adresse de chaque lien après ses mots |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d65c4b770977f08400cbf3bdefbea1c8df76e1ebd7c10b1c8338af687b71f6fa -->
+<!-- phil-dev source-sha256=e543ff5e804fa4cfc3e4988702ed0a9eeee8801adefeaf4f172668a47b24414a -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -12,7 +12,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | `Phil\NewsletterBundle\Application\Contract\SegmentResolver` | `recipients(Campaign, DateTimeImmutable): iterable<string>`, les identifiants des abonnés, chacun une fois | `ListRecipients`, la liste entière |
 | `Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle` | `allowsConfirmation(string $subscriberId): bool`, une place prise pour une confirmation, ou `false` dans le délai | `SubscriptionRateLimiter`, avec `subscription.rate_limit` |
 | `Phil\NewsletterBundle\Application\Contract\SendThrottle` | `wait(SenderProfile, string $domain): int`, 0 et une place prise, ou les secondes à attendre | `RateLimiterSendThrottle` |
-| `Phil\NewsletterBundle\Application\Contract\BounceMailbox` | `unread(int $limit)`, les messages bruts par identifiant ; `acknowledge(string $id)` | `ImapBounceMailbox`, avec `bounces.imap` |
+| `Phil\NewsletterBundle\Application\Contract\BounceMailbox` | `unread(int $limit)`, les messages bruts par identifiant ; `acknowledge(string $id)` ; `setAside(string $id)`, traité mais gardé pour la revue, jamais supprimé | `ImapBounceMailbox`, avec `bounces.imap` |
 | `Phil\NewsletterBundle\Application\Contract\AudienceWebhookSender` | `send(string $url, string $body, string $id)`, qui lève `WebhookNotDelivered` | `StandardWebhooksAudienceSender`, avec `webhooks` |
 | `Phil\EmailAddress\EmailValidator` | Le validateur d'adresses pendant la requête ; celui de l'application quand elle en définit un | La syntaxe, les domaines de premier niveau et les domaines jetables, pas de DNS |
 | `phil_newsletter.mail_domains` | Le `Phil\EmailAddress\Contract\MailDomainResolver` que le worker de confirmation interroge, avec `check_mail_domain` | `DnsGetRecordResolver` ; celui de l'application en décorant le service |

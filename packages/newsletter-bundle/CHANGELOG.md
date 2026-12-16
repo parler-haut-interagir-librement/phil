@@ -8,6 +8,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.7.0-alpha: a report of the bounce mailbox that names no signed delivery no longer changes a
+subscriber, and `BounceMailbox` gains a method.
+
 ### Security
 
 - Requires `symfony/http-foundation`, `symfony/mailer`, `symfony/mime`, `symfony/routing` and `symfony/security-core`
@@ -18,6 +21,23 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `CVE-2026-149605` (high), `CVE-2026-149606` (high), `CVE-2026-149607` and `CVE-2026-149608`; `symfony/routing`
   `CVE-2026-149619`, `CVE-2026-149620` and `CVE-2026-149621`; `symfony/security-core` `CVE-2026-149612`,
   `CVE-2026-151742` and `CVE-2026-149627`.
+- A message of the bounce mailbox changes a subscriber only when it names, by a VERP tag signed under the bundle's key,
+  a delivery the bundle sent. Anyone can mail that mailbox: a delivery status notification or an abuse report naming a
+  subscriber's address suppressed it, stopped every message to it and announced it `bounced` or `complained`. A report
+  that names no such delivery — without `bounces.verp`, every report — now changes nothing: `BounceHandler` answers
+  the new `BounceOutcome::Review`, also for the messages `phil/bounce-parser` leaves to review, and
+  `FetchBouncesHandler` sets the message aside through the new `BounceMailbox::setAside()`, which an implementation of
+  the application's own adds; `ImapBounceMailbox` flags it read and `\Flagged`, never deleted, even with
+  `delete: true`. The tag is read from the address the report came to, else from the return path of the message an
+  abuse report returns. A provider's event, posted to a signed webhook, is handled as before. Turn `bounces.verp` on
+  with `bounces.imap`. See [Bounces](doc/bounces.md).
+- A sandboxed template can no longer exhaust the memory or the time of a worker before its output is measured: a
+  string doubled by `set` a few dozen times, a `replace` or a `join` that multiplies its input, or loops nested over
+  long lists ran unbounded until the output was cut at a megabyte. `RenderBudget`, an extension of the sandbox's own
+  environment, checks while the template renders each string a concatenation, a filter or an output produces, captured
+  blocks included (1 MiB), all of them together (16 MiB) and the items the loops walk (10,000); `replace` and `join`
+  measure their result before building it. A template past its budget throws `InvalidNewsletterValue`. See
+  [Templates of administrators and members](doc/campaigns.md#templates-of-administrators-and-members).
 
 ## 0.6.0-alpha - 2026-12-11
 

@@ -20,4 +20,9 @@ interface BounceMailbox
      * Marks a message as handled, so that it is not read again.
      */
     public function acknowledge(string $id): void;
+
+    /**
+     * Marks a message as handled but keeps it for an operator to review: never deleted.
+     */
+    public function setAside(string $id): void;
 }
