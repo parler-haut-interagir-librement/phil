@@ -6,6 +6,20 @@ All notable changes to `phil/pwa-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Security
+
+- The service worker no longer keeps a precached answer meant for one person. Installing used `cache.addAll()`, which
+  keeps any success, so a precached path answering with `Cache-Control: private` or `no-store` — a page that reads the
+  session, from a `PrecacheProvider` — stayed in the cache for whoever used the device next. Installing now fetches
+  the list past the HTTP cache and keeps each answer under the rule of every other request: a success of the site
+  itself whose `Cache-Control` has neither `no-store` nor `private`. A failed answer still fails the installation. The
+  code of the worker has a new address, so its version changes: once active, the new worker deletes the caches of the
+  previous versions, with the private answers they precached.
+
 ## 0.1.3-alpha - 2026-12-11
 
 ### Security

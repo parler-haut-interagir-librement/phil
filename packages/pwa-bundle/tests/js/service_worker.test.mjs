@@ -46,12 +46,8 @@ class MemoryCache {
         this.entries.set(this.key(request), answer);
     }
 
-    async addAll(requests) {
-        this.added = requests;
-
-        for (const request of requests) {
-            this.entries.set(request.url, response(`precached ${request.url}`));
-        }
+    async addAll() {
+        assert.fail('addAll() keeps any answer, a private one included');
     }
 }
 
@@ -130,20 +126,69 @@ test('the script starts by itself only inside a registered worker', () => {
 });
 
 test('installing caches the precache list in the cache of the version, past the HTTP cache', async () => {
-    const { caches, listeners } = worker();
+    const requested = [];
+    const { caches, listeners } = worker({
+        network: async (request) => {
+            requested.push([request.url, request.cache]);
+
+            return response(`precached ${request.url}`, { cacheControl: 'public, max-age=60' });
+        },
+    });
     const event = { waitUntil: (promise) => (event.promise = promise) };
 
     listeners.install(event);
     await event.promise;
 
+    assert.deepEqual(requested, [
+        ['https://example.org/offline', 'reload'],
+        ['https://example.org/assets/app-1234.css', 'reload'],
+    ]);
     const cache = caches.get('phil-pwa-v2');
-    assert.deepEqual(
-        cache.added.map((request) => [request.url, request.cache]),
-        [
-            ['https://example.org/offline', 'reload'],
-            ['https://example.org/assets/app-1234.css', 'reload'],
-        ],
-    );
+    assert.deepEqual([...cache.entries.keys()], ['https://example.org/offline', 'https://example.org/assets/app-1234.css']);
+    assert.equal(await (await cache.match('https://example.org/offline')).text(), 'precached https://example.org/offline');
+});
+
+test('installing keeps no precached answer meant for one person or from elsewhere', async () => {
+    const answers = {
+        'https://example.org/offline': () => response('offline'),
+        'https://example.org/assets/app-1234.css': () => response('mine', { cacheControl: 'private, max-age=60' }),
+    };
+
+    for (const answer of [
+        () => response('mine', { cacheControl: 'private, max-age=60' }),
+        () => response('mine', { cacheControl: 'no-store' }),
+        () => response('opaque', { type: 'opaque' }),
+    ]) {
+        answers['https://example.org/assets/app-1234.css'] = answer;
+        const { caches, listeners } = worker({ network: async (request) => answers[request.url]() });
+        const event = { waitUntil: (promise) => (event.promise = promise) };
+
+        listeners.install(event);
+        await event.promise;
+
+        assert.deepEqual([...caches.get('phil-pwa-v2').entries.keys()], ['https://example.org/offline']);
+    }
+});
+
+test('a precached path that fails fails the installation, the worker in place staying in charge', async () => {
+    for (const [failing, status] of [
+        ['https://example.org/offline', 500],
+        ['https://example.org/assets/app-1234.css', 404],
+    ]) {
+        const { caches, listeners } = worker({
+            network: async (request) =>
+                request.url === failing ? response('failed', { status }) : response('precached'),
+        });
+        const event = { waitUntil: (promise) => (event.promise = promise) };
+
+        listeners.install(event);
+
+        await assert.rejects(event.promise, {
+            name: 'TypeError',
+            message: `The precached path ${failing} answered ${status}.`,
+        });
+        assert.equal(caches.get('phil-pwa-v2'), undefined);
+    }
 });
 
 test('activating deletes the caches of the other versions of the prefix only, then takes over the pages', async () => {
@@ -225,25 +270,24 @@ test('a page meant for one person, an error or a page of another origin is not k
 test('offline, a navigation falls back on the cached page, then on the offline page', async () => {
     let online = true;
     const { listeners } = worker({
-        network: async () => {
+        network: async (request) => {
             if (!online) {
                 throw new TypeError('Failed to fetch');
             }
 
-            return response('fresh');
+            return response(request.url.endsWith('/offline') ? 'offline page' : 'fresh');
         },
     });
+    const install = { waitUntil: (promise) => (install.promise = promise) };
+    listeners.install(install);
+    await install.promise;
     await fetchEvent(listeners, 'https://example.org/news', { mode: 'navigate' });
     online = false;
 
     assert.equal(await (await fetchEvent(listeners, 'https://example.org/news', { mode: 'navigate' })).text(), 'fresh');
-
-    const install = { waitUntil: (promise) => (install.promise = promise) };
-    listeners.install(install);
-    await install.promise;
     assert.equal(
         await (await fetchEvent(listeners, 'https://example.org/never-seen', { mode: 'navigate' })).text(),
-        'precached https://example.org/offline',
+        'offline page',
     );
 });
 

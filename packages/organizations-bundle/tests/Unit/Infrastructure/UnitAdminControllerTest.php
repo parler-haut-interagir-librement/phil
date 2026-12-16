@@ -152,19 +152,23 @@ final class UnitAdminControllerTest extends TestCase
 
     public function testThePagesAreForTheMembersSignedIn(): void
     {
-        foreach ([
-            [null, 'The units are shown to the members signed in.'],
-            ['ann@example.org', 'The units are shown to the members signed in.'],
-            ['zed', 'The units are shown to the members of the organization.'],
-        ] as [$user, $message]) {
+        foreach ([null, 'ann@example.org'] as $user) {
             null === $user ? $this->tokens->setToken(null) : $this->as($user);
 
-            foreach ([fn (): Response => $this->controller()->tree($this->acme->id->value), fn (): Response => $this->controller()->show($this->east->id->value)] as $page) {
+            // Asked before the organization or the unit is looked up: the answer is the same whether it exists or not.
+            foreach ([
+                fn (): Response => $this->controller()->tree($this->acme->id->value),
+                fn (): Response => $this->controller()->tree('nowhere'),
+                fn (): Response => $this->controller()->show($this->east->id->value),
+                fn (): Response => $this->controller()->show('nowhere'),
+                fn (): Response => $this->controller()->create($this->post(['name' => 'Mine']), 'nowhere'),
+                fn (): Response => $this->controller()->rename($this->post(['name' => 'Mine']), 'nowhere'),
+            ] as $page) {
                 try {
                     $page();
                     self::fail('A page showed.');
                 } catch (AccessDeniedException $accessDeniedException) {
-                    self::assertSame($message, $accessDeniedException->getMessage());
+                    self::assertSame('The units are shown to the members signed in.', $accessDeniedException->getMessage());
                 }
             }
         }
@@ -194,6 +198,41 @@ final class UnitAdminControllerTest extends TestCase
         }
 
         self::assertSame([], $this->rendered);
+    }
+
+    public function testTheOrganizationsAndUnitsOfOthersAreNotFoundLikeUnknownOnes(): void
+    {
+        $this->as('zed');
+
+        foreach ([
+            ['No such organization.', fn (): Response => $this->controller()->tree($this->acme->id->value)],
+            ['No such organization.', fn (): Response => $this->controller()->tree('nowhere')],
+            ['No such organization.', fn (): Response => $this->controller()->create($this->post(['name' => 'Mine']), $this->acme->id->value)],
+            ['No such organization.', fn (): Response => $this->controller()->create($this->post(['name' => 'Mine']), 'nowhere')],
+            ['No such unit.', fn (): Response => $this->controller()->show($this->east->id->value)],
+            ['No such unit.', fn (): Response => $this->controller()->show('nowhere')],
+            ['No such unit.', fn (): Response => $this->controller()->rename($this->post(['name' => 'Mine']), $this->sales->id->value)],
+            ['No such unit.', fn (): Response => $this->controller()->rename($this->post(['name' => 'Mine']), 'nowhere')],
+            ['No such unit.', fn (): Response => $this->controller()->removeMember($this->post([]), $this->sales->id->value, 'cam')],
+        ] as [$message, $call]) {
+            try {
+                $call();
+                self::fail('The organization of others was found.');
+            } catch (NotFoundHttpException $notFoundHttpException) {
+                self::assertSame($message, $notFoundHttpException->getMessage());
+            }
+        }
+
+        // The token is checked only once the organization is known to be the member's.
+        try {
+            $this->controller()->rename($this->post(['name' => 'Mine'], 'forged'), $this->sales->id->value);
+            self::fail('The unit of others was found.');
+        } catch (NotFoundHttpException) {
+        }
+
+        self::assertSame([], $this->rendered);
+        self::assertSame('Sales', $this->stage->tree->get($this->sales->id)->name->value);
+        self::assertCount(2, $this->stage->tree->units($this->acme->id));
     }
 
     public function testChangesGoBackToThePage(): void

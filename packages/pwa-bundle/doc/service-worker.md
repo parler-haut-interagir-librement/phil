@@ -24,7 +24,9 @@ The precache list holds, each once and 200 at most:
 
 The `version` is a hash of every setting, these addresses included. A deployment that changes an asset, a path or a
 rule changes the version: the browser sees a new `/sw.js`, installs the new worker, which caches the list in
-`<cache>-<version>`, fetched past the HTTP cache. Once active, it deletes the caches `<cache>-…` of other versions and
+`<cache>-<version>`, fetched past the HTTP cache and kept under the same rule as any other answer (below): a precached
+path answering `private` is fetched but not kept. One failed answer fails the installation, the worker in place
+staying in charge. Once active, it deletes the caches `<cache>-…` of other versions and
 takes over the open pages. A new worker waits while pages use the old one, until the page asks it to take over — the
 `update` action of the controller.
 

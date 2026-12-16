@@ -46,10 +46,11 @@ use Twig\Environment;
  * rename, move, archive or restore it and add or remove a member.
  *
  * The pages show to every member of the organization; each change is made by `Units` in the name of the member signed
- * in, which checks their permissions. A change refused for its content — a cycle, an archived unit, a member already
- * there, an unknown role — shows the page again with the reason and a `422`; a change the member may not make is a
- * `403`, an unknown unit a `404`. Every form is posted with Symfony's stateless CSRF token `phil_organizations_units`
- * from this site, and every change answers with a `303` to the page.
+ * in, which checks their permissions. A guest is refused before any lookup, and an organization or a unit of which the
+ * member is not a member is a `404`, as an unknown one: neither tells whether it exists. A change refused for its
+ * content — a cycle, an archived unit, a member already there, an unknown role — shows the page again with the reason
+ * and a `422`; a change the member may not make is a `403`. Every form is posted with Symfony's stateless CSRF token
+ * `phil_organizations_units` from this site, and every change answers with a `303` to the page.
  */
 final readonly class UnitAdminController
 {
@@ -82,13 +83,15 @@ final readonly class UnitAdminController
 
     public function tree(string $organization): Response
     {
-        return $this->treePage($this->organization($organization), $this->member());
+        $member = $this->member();
+
+        return $this->treePage($this->organization($organization, $member), $member);
     }
 
     public function create(Request $request, string $organization): Response
     {
         $member = $this->member();
-        $organizationModel = $this->organization($organization);
+        $organizationModel = $this->organization($organization, $member);
         $this->trust($request);
         $parent = $request->request->getString('parent');
 
@@ -101,7 +104,9 @@ final readonly class UnitAdminController
 
     public function show(string $unit): Response
     {
-        return $this->unitPage($this->unit($unit), $this->member());
+        $member = $this->member();
+
+        return $this->unitPage($this->unit($unit, $member), $member);
     }
 
     public function rename(Request $request, string $unit): Response
@@ -148,12 +153,12 @@ final readonly class UnitAdminController
     private function onUnit(Request $request, string $unit, Closure $work): Response
     {
         $member = $this->member();
-        $model = $this->unit($unit);
+        $model = $this->unit($unit, $member);
         $this->trust($request);
 
         return $this->change(
             static fn (): mixed => $work($model, $member),
-            fn (string $error): Response => $this->unitPage($this->unit($unit), $member, $error),
+            fn (string $error): Response => $this->unitPage($this->unit($unit, $member), $member, $error),
             fn (): string => $this->urls->generate(self::UNIT_ROUTE, ['unit' => $model->id->value]),
         );
     }
@@ -194,7 +199,6 @@ final readonly class UnitAdminController
 
     private function treePage(Organization $organization, MemberId $member, ?string $error = null): Response
     {
-        $this->view($organization->id, $member);
         $units = $this->tree->units($organization->id, true);
         $branches = [];
 
@@ -213,8 +217,7 @@ final readonly class UnitAdminController
 
     private function unitPage(Unit $unit, MemberId $member, ?string $error = null): Response
     {
-        $organization = $this->organization($unit->organizationId->value);
-        $this->view($organization->id, $member);
+        $organization = $this->organization($unit->organizationId->value, $member);
         $parentId = $unit->parentId();
         $managesParent = $parentId instanceof UnitId ? $this->unitAccess->can($parentId, $member, Permission::UNIT_MANAGE) : $this->access->can($organization->id, $member, Permission::UNITS);
 
@@ -245,16 +248,6 @@ final readonly class UnitAdminController
     }
 
     /**
-     * @throws AccessDeniedException when the member is not a member of the organization
-     */
-    private function view(OrganizationId $organizationId, MemberId $member): void
-    {
-        if (!$this->access->can($organizationId, $member, Permission::VIEW)) {
-            throw new AccessDeniedException('The units are shown to the members of the organization.');
-        }
-    }
-
-    /**
      * @throws AccessDeniedException when nobody is signed in, or the user is no member
      */
     private function member(): MemberId
@@ -275,22 +268,32 @@ final readonly class UnitAdminController
         }
     }
 
-    private function organization(string $id): Organization
+    /**
+     * @throws NotFoundHttpException when there is none, or the member may not see it
+     */
+    private function organization(string $id, MemberId $member): Organization
     {
         try {
-            return $this->access->organization(OrganizationId::fromString($id));
+            $organization = $this->access->organization(OrganizationId::fromString($id));
         } catch (InvalidOrganization|UnknownOrganization $exception) {
             throw new NotFoundHttpException('No such organization.', $exception);
         }
+
+        return $this->access->can($organization->id, $member, Permission::VIEW) ? $organization : throw new NotFoundHttpException('No such organization.');
     }
 
-    private function unit(string $id): Unit
+    /**
+     * @throws NotFoundHttpException when there is none, or the member may not see its organization
+     */
+    private function unit(string $id, MemberId $member): Unit
     {
         try {
-            return $this->tree->get($this->unitId($id));
+            $unit = $this->tree->get($this->unitId($id));
         } catch (UnknownUnit $unknownUnit) {
             throw new NotFoundHttpException('No such unit.', $unknownUnit);
         }
+
+        return $this->access->can($unit->organizationId, $member, Permission::VIEW) ? $unit : throw new NotFoundHttpException('No such unit.');
     }
 
     private function unitId(string $id): UnitId

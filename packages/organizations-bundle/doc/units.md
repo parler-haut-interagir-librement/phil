@@ -163,7 +163,9 @@ The recipe of the bundle imports their routes under `/admin/organizations`:
 They need Twig, the router, the CSRF protection of FrameworkBundle and the token storage of Symfony Security. Every
 member of the organization signed in sees the pages; each form shows to those who may use it, and each change goes
 through `Units`, which checks the permissions again. A refusal for the content of a change shows the page again with its
-reason and a `422`; a change the member may not make is a `403`; an unknown unit or organization a `404`. The forms
+reason and a `422`; a change the member may not make is a `403`. A guest is refused before any lookup, and a unit or an
+organization of which the signed-in user is not a member is a `404`, as an unknown one, so that neither tells whether
+it exists. The forms
 carry Symfony's stateless CSRF token `phil_organizations_units`, which the bundle declares, and a form sent from another
 site is refused with a `400`.
 
