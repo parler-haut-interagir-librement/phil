@@ -6,6 +6,31 @@ All notable changes to `phil/backup` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- The files of an encrypted set are bound to each other: each is encrypted with a `BackupManifest`, authenticated with
+  every chunk, that states the set's random identifier, the file's role and whether the set holds a media archive.
+  `restore()` and `verify()` refuse, before anything is written, a media archive in the place of the database file or
+  the other way round, a database file and a media archive of two sets, and a set whose media archive is gone, unless
+  its database is restored alone with `media: false`. Anyone able to write to the backup storage could rename files
+  so that a restore paired a dump with another set's archive, or skipped its media without a word. Files encrypted
+  before, without a manifest, are read only beside one another.
+- A restored media file is written to a temporary file of its directory, readable by its owner alone, given its mode,
+  which is checked, then renamed to its path in one step. It was written in place with the process's default mode
+  before its own was given, so that other users of the machine could read a private file while it was restored; a
+  file system that ignores the mode now fails the restore instead of leaving the file open.
+- The restore keeps the restrictions of the media directories: the named directory is archived with its own mode
+  instead of `0755`, a directory the restore creates is created readable by its owner alone then given its archived
+  mode, and one that exists is narrowed to that mode, never widened. Directories were created `0755` whatever they
+  were, so that a private directory became readable by every user of the machine.
+
+### Added
+
+- `BackupManifest` and `BackupComponent`: `BackupCipher::encrypt()` takes a manifest as its third argument and writes
+  it in format version 3; `decrypt()` gives it back, null for a file of version 1 or 2.
+
 ## 0.2.0-alpha - 2026-12-11
 
 ### Added

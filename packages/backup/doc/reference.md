@@ -12,7 +12,9 @@ Every type under `Phil\Backup\`. "Implemented" means implemented and covered by 
 | `Database\CommandRunner` | `find($candidates)`, `run($command, $environment, $input)` | Port |
 | `Database\SqliteClient`, `MysqlClient`, `PostgresqlClient` | The client of each platform | Implemented |
 | `Encryption\BackupKey` | `fromBase64()`, `generate()`, `toBase64()`, `$bytes` | Implemented |
-| `Encryption\BackupCipher` | `__construct($key, $tightenOpenDirectory = true)`; `encrypt($source, $target)`, `decrypt($source, $target)`, each through a temporary file readable by its owner alone; `EXTENSION` | Implemented |
+| `Encryption\BackupCipher` | `__construct($key, $tightenOpenDirectory = true)`; `encrypt($source, $target, $manifest = null)`, `decrypt($source, $target)`, which gives the manifest back, each through a temporary file readable by its owner alone; `EXTENSION` | Implemented |
+| `Encryption\BackupManifest` | `create($withMedia)`, the database file's of a new set; `of($component)`; `encode()`, `decode($bytes)`; `set`, `component`, `withMedia` | Implemented |
+| `Encryption\BackupComponent` | `Database`, `Media`; `describe()` | Implemented |
 | `Media\MediaArchive` | constructor `($directories, $requireManifest = false)`; `isEmpty()`, `write()`, `verify()`, `extract()`, `prune()` | Implemented |
 | `Media\MediaInventory` | `$files`, `$vanished`, `$manifest`; `inventoried()` | Implemented |
 | `Media\TarWriter` | `create()`, `addDirectory()`, `addFile()` (null for a file gone, else its SHA-256), `addStream()`, `close()`, `discard()` | Implemented |

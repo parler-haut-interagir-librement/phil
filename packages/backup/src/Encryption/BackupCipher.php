@@ -11,10 +11,11 @@ use Phil\Backup\Exception\BackupFailed;
  * Encrypts and decrypts backup files with libsodium's secret stream (XChaCha20-Poly1305), chunk by chunk, so that a
  * backup of any size passes through a fixed amount of memory.
  *
- * The file is the magic `PHILBAK`, one byte of format version, one byte of {@see BackupAlgorithm}, the stream header,
- * then each chunk as its length on four bytes, big-endian, and its ciphertext. Every chunk is authenticated, with the
- * magic, the version and the algorithm as additional data, and the last one carries the stream's final tag: a file
- * altered, reordered, cut short or extended is refused, as is one encrypted with another key. Files of version 1,
+ * The file is the magic `PHILBAK`, one byte of format version, one byte of {@see BackupAlgorithm}, from version 3 the
+ * {@see BackupManifest} of its set, the stream header, then each chunk as its length on four bytes, big-endian, and its
+ * ciphertext. Every chunk is authenticated, with everything before the stream header as additional data, and the last
+ * one carries the stream's final tag: a file altered, reordered, cut short or extended is refused, as is one encrypted
+ * with another key. A file is written in version 3 when given a manifest, else in version 2; files of version 1,
  * written before the algorithm byte, still decrypt: their algorithm is the secret stream.
  *
  * The target is written as a temporary file of its directory, readable by its owner from the moment it exists, then
@@ -29,7 +30,10 @@ final readonly class BackupCipher
 
     private const string MAGIC = 'PHILBAK';
 
-    /** The version every file is written in. */
+    /** The version a file given a manifest is written in. */
+    private const int MANIFEST_VERSION = 3;
+
+    /** The version a file without a manifest is written in. */
     private const int VERSION = 2;
 
     /** The version before the algorithm byte, read and never written: the secret stream is implied. */
@@ -44,24 +48,28 @@ final readonly class BackupCipher
     }
 
     /**
-     * Writes the encrypted copy of the source to the target, readable by its owner alone.
+     * Writes the encrypted copy of the source to the target, readable by its owner alone, with the manifest of its set
+     * when one is given.
      */
-    public function encrypt(string $source, string $target): void
+    public function encrypt(string $source, string $target, ?BackupManifest $manifest = null): void
     {
         $in = $this->open($source);
+        $prefix = $manifest instanceof BackupManifest
+            ? self::MAGIC.\chr(self::MANIFEST_VERSION).\chr(BackupAlgorithm::current()->value).$manifest->encode()
+            : self::MAGIC.\chr(self::VERSION).\chr(BackupAlgorithm::current()->value);
 
         // On a failure, the source closes as the method exits: PHP frees a local resource with its last reference.
-        $this->into($target, function ($out, string $file) use ($in): void {
+        $this->into($target, function ($out, string $file) use ($in, $prefix): void {
             $pushed = sodium_crypto_secretstream_xchacha20poly1305_init_push($this->key->bytes);
             $state = \is_string($pushed[0] ?? null) ? $pushed[0] : '';
             $header = \is_string($pushed[1] ?? null) ? $pushed[1] : '';
-            $this->write($out, $file, $this->prefix().$header);
+            $this->write($out, $file, $prefix.$header);
             $chunk = $this->read($in, self::CHUNK);
 
             do {
                 $next = $this->read($in, self::CHUNK);
                 $final = '' === $next;
-                $cipher = sodium_crypto_secretstream_xchacha20poly1305_push($state, $chunk, $this->prefix(), $final ? \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL : \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_MESSAGE);
+                $cipher = sodium_crypto_secretstream_xchacha20poly1305_push($state, $chunk, $prefix, $final ? \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL : \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_MESSAGE);
                 $this->write($out, $file, pack('N', \strlen($cipher)).$cipher);
                 $chunk = $next;
             } while (!$final);
@@ -72,14 +80,16 @@ final readonly class BackupCipher
 
     /**
      * Writes the decrypted copy of the source to the target, readable by its owner alone, once every chunk is
-     * authenticated: a file that fails leaves the target as it was.
+     * authenticated: a file that fails leaves the target as it was. Gives the manifest of its set back, null for a
+     * file written without one.
      */
-    public function decrypt(string $source, string $target): void
+    public function decrypt(string $source, string $target): ?BackupManifest
     {
         $in = $this->open($source);
+        $manifest = null;
 
-        $this->into($target, function ($out, string $file) use ($in, $source): void {
-            $prefix = $this->readPrefix($in, $source);
+        $this->into($target, function ($out, string $file) use ($in, $source, &$manifest): void {
+            [$prefix, $manifest] = $this->readPrefix($in, $source);
 
             $header = $this->read($in, \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES);
 
@@ -108,6 +118,8 @@ final readonly class BackupCipher
         });
 
         fclose($in);
+
+        return $manifest;
     }
 
     /**
@@ -202,17 +214,15 @@ final readonly class BackupCipher
         return $temporary;
     }
 
-    private function prefix(): string
-    {
-        return self::MAGIC.\chr(self::VERSION).\chr(BackupAlgorithm::current()->value);
-    }
-
     /**
-     * The magic, the version and, from version 2, the algorithm: the additional data every chunk is authenticated with.
+     * The magic, the version, from version 2 the algorithm and from version 3 the manifest: the additional data every
+     * chunk is authenticated with, and the manifest.
      *
      * @param resource $in
+     *
+     * @return array{string, ?BackupManifest}
      */
-    private function readPrefix($in, string $source): string
+    private function readPrefix($in, string $source): array
     {
         $prefix = $this->read($in, \strlen(self::MAGIC) + 1);
 
@@ -223,10 +233,10 @@ final readonly class BackupCipher
         $version = \ord(substr($prefix, -1)[0]);
 
         if (self::LEGACY_VERSION === $version) {
-            return $prefix;
+            return [$prefix, null];
         }
 
-        if (self::VERSION !== $version) {
+        if (self::VERSION !== $version && self::MANIFEST_VERSION !== $version) {
             throw BackupFailed::because(\sprintf('%s is encrypted in a format this version does not read.', $source));
         }
 
@@ -236,7 +246,13 @@ final readonly class BackupCipher
             throw BackupFailed::because(\sprintf('%s is encrypted with an algorithm this version does not read.', $source));
         }
 
-        return $prefix.$algorithm;
+        if (self::VERSION === $version) {
+            return [$prefix.$algorithm, null];
+        }
+
+        $encoded = $this->read($in, BackupManifest::LENGTH);
+
+        return [$prefix.$algorithm.$encoded, BackupManifest::decode($encoded) ?? throw $this->damaged($source)];
     }
 
     private function damaged(string $file): BackupFailed

@@ -15,6 +15,7 @@ use Phil\Backup\Media\MediaTree;
 use Phil\Backup\Media\TarEntry;
 use Phil\Backup\Media\TarReader;
 use Phil\Backup\Media\TarWriter;
+use Phil\Backup\Tests\Unit\Fixture\Chmods;
 use Phil\Backup\Tests\Unit\Fixture\Files;
 use Phil\Backup\Tests\Unit\Fixture\Vanishing;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -25,6 +26,7 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 
 require_once __DIR__.'/../Fixture/stat.php';
+require_once __DIR__.'/../Fixture/chmod.php';
 require_once __DIR__.'/../Fixture/scandir.php';
 
 /**
@@ -50,6 +52,7 @@ final class MediaArchiveTest extends TestCase
     protected function tearDown(): void
     {
         Vanishing::reset();
+        Chmods::reset();
         Files::remove($this->directory);
     }
 
@@ -288,6 +291,169 @@ final class MediaArchiveTest extends TestCase
         self::assertSame(0o664, fileperms($this->directory.'/target/open') & 0o7777);
         self::assertSame(0o775, fileperms($this->directory.'/target/script') & 0o7777);
         self::assertSame(0o775, fileperms($this->directory.'/target/special') & 0o7777);
+    }
+
+    public function testTheDirectoriesKeepTheirRestrictionsWhenTheyAreRestored(): void
+    {
+        $source = $this->directory.'/source';
+        mkdir($source.'/private/inner', 0o700, true);
+        mkdir($source.'/shared', 0o755);
+        file_put_contents($source.'/private/inner/a.txt', 'a');
+        chmod($source.'/private', 0o700);
+        chmod($source.'/shared', 0o755);
+        chmod($source, 0o750);
+        new MediaArchive(['media' => $source])->write($this->directory.'/media.tar');
+
+        $modes = [];
+        new TarReader($this->directory.'/media.tar')->read(static function (TarEntry $entry) use (&$modes): void {
+            $modes[$entry->name] = $entry->mode;
+        });
+        self::assertSame(0o750, $modes['media/'], 'The media directory is archived with its own mode.');
+
+        $new = $this->directory.'/new';
+        self::assertSame(1, new MediaArchive(['media' => $new])->extract($this->directory.'/media.tar'));
+        self::assertSame([0o750, 0o700, 0o700, 0o755], [$this->mode($new), $this->mode($new.'/private'), $this->mode($new.'/private/inner'), $this->mode($new.'/shared')]);
+
+        $existing = $this->directory.'/existing';
+        mkdir($existing.'/private', 0o777, true);
+        mkdir($existing.'/shared', 0o700);
+        chmod($existing, 0o777);
+        chmod($existing.'/private', 0o1777);
+        chmod($existing.'/shared', 0o700);
+        self::assertSame(1, new MediaArchive(['media' => $existing])->extract($this->directory.'/media.tar'));
+        self::assertSame([0o750, 0o1700, 0o700], [$this->mode($existing), $this->mode($existing.'/private'), $this->mode($existing.'/shared')], 'An existing directory is narrowed, never widened.');
+    }
+
+    public function testADirectoryArchivedWithoutItsOwnerRightsIsRestoredWithThem(): void
+    {
+        $writer = TarWriter::create($this->directory.'/media.tar');
+        $writer->addDirectory('media', 0o7555, 0);
+        $writer->addDirectory('media/locked', 0o050, 0);
+        $writer->close();
+
+        new MediaArchive(['media' => $this->directory.'/target'])->extract($this->directory.'/media.tar');
+
+        self::assertSame([0o755, 0o750], [$this->mode($this->directory.'/target'), $this->mode($this->directory.'/target/locked')]);
+    }
+
+    #[RunInSeparateProcess]
+    public function testARestoredFileIsReadableByItsOwnerAloneUntilItHasItsMode(): void
+    {
+        $previous = umask(0o022);
+        file_put_contents($this->directory.'/secret', 'secret');
+        file_put_contents($this->directory.'/public', 'public');
+        $writer = TarWriter::create($this->directory.'/media.tar');
+        $writer->addFile('media/private.txt', $this->directory.'/secret', 0o600, 0);
+        $writer->addFile('media/public.txt', $this->directory.'/public', 0o644, 0);
+        $writer->close();
+
+        $target = $this->directory.'/target';
+        mkdir($target);
+        file_put_contents($target.'/private.txt', 'old');
+        chmod($target.'/private.txt', 0o644);
+        $seen = [];
+        Chmods::$before = static function () use ($target, &$seen): void {
+            foreach (Files::entries($target) as $name) {
+                clearstatcache();
+                $seen[] = [$name, file_get_contents($target.'/'.$name), fileperms($target.'/'.$name) & 0o777];
+            }
+        };
+
+        try {
+            self::assertSame(2, new MediaArchive(['media' => $target])->extract($this->directory.'/media.tar'));
+        } finally {
+            umask($previous);
+        }
+
+        self::assertNotSame([], $seen);
+
+        foreach ($seen as [$name, $content, $mode]) {
+            self::assertTrue('secret' !== $content || 0o600 === $mode, \sprintf('%s holds the secret with mode %04o.', $name, $mode));
+        }
+
+        self::assertSame(['private.txt', 'public.txt'], Files::entries($target), 'No temporary file is left.');
+        self::assertSame([0o600, 0o644], [$this->mode($target.'/private.txt'), $this->mode($target.'/public.txt')]);
+        self::assertSame('secret', file_get_contents($target.'/private.txt'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAFileThatDoesNotTakeItsModeIsNotRestored(): void
+    {
+        file_put_contents($this->directory.'/a', 'a');
+        $writer = TarWriter::create($this->directory.'/media.tar');
+        $writer->addFile('media/a.txt', $this->directory.'/a', 0o644, 0);
+        $writer->close();
+        mkdir($this->directory.'/target');
+        Chmods::$instead = static fn (): bool => true;
+
+        try {
+            new MediaArchive(['media' => $this->directory.'/target'])->extract($this->directory.'/media.tar');
+            self::fail('The mode was not given.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame(\sprintf('The media file %s/target/a.txt cannot be given its mode 0644.', $this->directory), $backupFailed->getMessage());
+        }
+
+        self::assertSame([], Files::entries($this->directory.'/target'), 'Neither the file nor its temporary copy is left.');
+    }
+
+    #[RunInSeparateProcess]
+    public function testADirectoryThatCannotBeGivenItsModeIsNamed(): void
+    {
+        $writer = TarWriter::create($this->directory.'/media.tar');
+        $writer->addDirectory('media', 0o700, 0);
+        $writer->close();
+        mkdir($this->directory.'/target', 0o755);
+        chmod($this->directory.'/target', 0o755);
+        Chmods::$instead = static fn (): bool => false;
+
+        try {
+            new MediaArchive(['media' => $this->directory.'/target'])->extract($this->directory.'/media.tar');
+            self::fail('The mode was refused.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame(\sprintf('The media directory %s/target cannot be given its mode 0700.', $this->directory), $backupFailed->getMessage());
+        }
+    }
+
+    public function testAFileThatCannotTakeItsPlaceLeavesNoTemporaryFile(): void
+    {
+        file_put_contents($this->directory.'/a', 'a');
+        $writer = TarWriter::create($this->directory.'/media.tar');
+        $writer->addFile('media/a.txt', $this->directory.'/a', 0o644, 0);
+        $writer->close();
+        mkdir($this->directory.'/target/a.txt/in', 0o755, true);
+
+        try {
+            new MediaArchive(['media' => $this->directory.'/target'])->extract($this->directory.'/media.tar');
+            self::fail('A directory holds the path.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame(\sprintf('The media file %s/target/a.txt cannot be written.', $this->directory), $backupFailed->getMessage());
+        }
+
+        self::assertSame(['a.txt'], Files::entries($this->directory.'/target'));
+        self::assertDirectoryExists($this->directory.'/target/a.txt/in');
+    }
+
+    public function testAFileIsNeverWrittenOutsideItsDirectory(): void
+    {
+        file_put_contents($this->directory.'/a', 'a');
+        $writer = TarWriter::create($this->directory.'/media.tar');
+        $writer->addFile('media/a.txt', $this->directory.'/a', 0o644, 0);
+        $writer->close();
+        mkdir($this->directory.'/target', 0o555);
+        chmod($this->directory.'/target', 0o555);
+        $before = Files::glob(sys_get_temp_dir().'/.phil-media-*');
+
+        try {
+            new MediaArchive(['media' => $this->directory.'/target'])->extract($this->directory.'/media.tar');
+            self::fail('The directory cannot be written.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame(\sprintf('The media file %s/target/a.txt cannot be written.', $this->directory), $backupFailed->getMessage());
+        } finally {
+            chmod($this->directory.'/target', 0o755);
+        }
+
+        self::assertSame($before, Files::glob(sys_get_temp_dir().'/.phil-media-*'), 'The temporary file the system gave elsewhere is removed.');
+        self::assertSame([], Files::entries($this->directory.'/target'));
     }
 
     public function testAColonAfterTheFirstLetterIsNotADriveLetter(): void
@@ -753,5 +919,12 @@ final class MediaArchiveTest extends TestCase
         });
 
         return $manifest;
+    }
+
+    private function mode(string $path): int
+    {
+        clearstatcache();
+
+        return fileperms($path) & 0o7777;
     }
 }

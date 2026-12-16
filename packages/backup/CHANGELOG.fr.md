@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=939ede2bdbc2486937d2467cb60626bb1e85805624bd2c23526dcb2d78c755cb -->
+<!-- phil-dev source-sha256=c767b3082a06698dec6a173ad6dfd0e80277778751dc657950cdd313c7a23b43 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,34 @@
 Tous les changements notables de `phil/backup` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Les fichiers d'un jeu chiffré sont liés entre eux : chacun est chiffré avec un `BackupManifest`, authentifié avec
+  chaque bloc, qui donne l'identifiant aléatoire du jeu, le rôle du fichier et si le jeu contient une archive des
+  médias. `restore()` et `verify()` refusent, avant d'écrire quoi que ce soit, une archive des médias à la place du
+  fichier de base de données ou l'inverse, un fichier de base de données et une archive des médias de deux jeux, et un
+  jeu dont l'archive des médias a disparu, à moins que sa base de données soit restaurée seule avec `media: false`.
+  Quiconque peut écrire dans le stockage des sauvegardes pouvait renommer des fichiers pour qu'une restauration apparie
+  un vidage à l'archive d'un autre jeu, ou saute ses médias sans un mot. Les fichiers chiffrés avant, sans manifeste, ne
+  se lisent qu'entre eux.
+- Un fichier de médias restauré est écrit dans un fichier temporaire de son répertoire, lisible par son seul
+  propriétaire, qui reçoit son mode, vérifié, puis est renommé à son chemin en une étape. Il était écrit sur place avec
+  le mode par défaut du processus avant de recevoir le sien, si bien que les autres utilisateurs de la machine
+  pouvaient lire un fichier privé pendant sa restauration ; un système de fichiers qui ignore le mode fait maintenant
+  échouer la restauration au lieu de laisser le fichier ouvert.
+- La restauration garde les restrictions des répertoires de médias : le répertoire nommé est archivé avec son propre
+  mode au lieu de `0755`, un répertoire que la restauration crée l'est lisible par son seul propriétaire puis reçoit
+  son mode archivé, et un répertoire qui existe est restreint à ce mode, jamais élargi. Les répertoires étaient créés
+  en `0755` quels qu'ils soient, si bien qu'un répertoire privé devenait lisible par tous les utilisateurs de la
+  machine.
+
+### Ajouté
+
+- `BackupManifest` et `BackupComponent` : `BackupCipher::encrypt()` prend un manifeste en troisième argument et l'écrit
+  dans la version 3 du format ; `decrypt()` le rend, null pour un fichier de version 1 ou 2.
 
 ## 0.2.0-alpha - 2026-12-11
 

@@ -82,7 +82,7 @@ final readonly class MediaArchive
         $manifest = MediaManifest::create();
 
         foreach ($this->directories as $name => $directory) {
-            $writer->addDirectory($name, 0o755, is_dir($directory) ? (int) filemtime($directory) : 0);
+            $writer->addDirectory($name, is_dir($directory) ? fileperms($directory) & 0o7777 : 0o755, is_dir($directory) ? (int) filemtime($directory) : 0);
 
             foreach (MediaTree::entries($directory) as $relative => $entry) {
                 $path = $name.'/'.$relative;
@@ -172,6 +172,11 @@ final readonly class MediaArchive
     /**
      * Writes the files of the archive into their directories, over the files of the same path, once the whole archive
      * is verified; files the archive does not hold are left. Gives the number of files back.
+     *
+     * A file is written into a temporary file of its directory, readable by its owner alone, given its mode, which is
+     * then checked, and only then its path, in one step: no other user reads it while it is written, even when its
+     * mode is wider. A directory is created readable by its owner alone, then given its mode; one that exists is
+     * narrowed to its mode, never widened.
      */
     public function extract(string $file): int
     {
@@ -186,11 +191,12 @@ final readonly class MediaArchive
             [$base, $relative] = $this->target($entry->name);
             $target = '' === $relative ? $base : $base.'/'.$relative;
             $parent = $entry->directory ? $target : \dirname($target);
+            $created = !is_dir($parent);
 
-            if (!is_dir($parent)) {
+            if ($created) {
                 $this->confine($entry->name, $base, $this->existingAncestor($base, $parent));
 
-                if (!@mkdir($parent, 0o755, true)) {
+                if (!@mkdir($parent, 0o700, true)) {
                     throw BackupFailed::because(\sprintf('The media directory %s cannot be created.', $parent));
                 }
             }
@@ -198,16 +204,12 @@ final readonly class MediaArchive
             $this->confine($entry->name, $base, $parent);
 
             if ($entry->directory) {
+                $this->restrict($target, $entry->mode, $created);
+
                 return;
             }
 
-            if (is_link($target)) {
-                unlink($target);
-            }
-
-            $copy($target);
-            chmod($target, $entry->mode & self::RESTORED_MODE_MASK);
-            touch($target, $entry->modified);
+            $this->publish($target, $entry, $copy);
             ++$files;
         });
 
@@ -255,6 +257,74 @@ final readonly class MediaArchive
         }
 
         return $removed;
+    }
+
+    /**
+     * Gives a directory the mode it was archived with when it was just created, or narrows its group's and other
+     * users' bits to that mode when it already existed: a restore never opens a directory wider than it is. Its owner
+     * keeps every right, so that the restore writes what the directory holds.
+     */
+    private function restrict(string $directory, int $mode, bool $created): void
+    {
+        clearstatcache(true, $directory);
+        $current = fileperms($directory) & 0o7777;
+        $wanted = $created ? ($mode & self::RESTORED_MODE_MASK) | 0o700 : $current & ~(0o077 & ~$mode);
+
+        if ($wanted !== $current && !@chmod($directory, $wanted)) {
+            throw BackupFailed::because(\sprintf('The media directory %s cannot be given its mode %04o.', $directory, $wanted));
+        }
+    }
+
+    /**
+     * Copies the entry into a temporary file of the target's directory, created readable by its owner alone, gives
+     * it its mode and modification time, checks the mode, then renames it to the target, replacing a file or a link of
+     * that name. The temporary file never outlives a failure.
+     *
+     * @param Closure(string|resource): void $copy
+     */
+    private function publish(string $target, TarEntry $entry, Closure $copy): void
+    {
+        $directory = (string) realpath(\dirname($target));
+        // tempnam() falls back to the system's directory when it cannot write in this one: a file elsewhere is refused.
+        $temporary = @tempnam($directory, '.phil-media-');
+
+        if (false === $temporary || \dirname($temporary) !== $directory) {
+            if (\is_string($temporary)) {
+                unlink($temporary);
+            }
+
+            throw BackupFailed::because(\sprintf('The media file %s cannot be written.', $target));
+        }
+
+        try {
+            $out = @fopen($temporary, 'w');
+
+            if (false === $out) {
+                throw BackupFailed::because(\sprintf('The media file %s cannot be written.', $target));
+            }
+
+            $copy($out);
+            fclose($out);
+
+            $mode = $entry->mode & self::RESTORED_MODE_MASK;
+            @chmod($temporary, $mode);
+            clearstatcache(true, $temporary);
+
+            // Windows keeps no permission bits to check.
+            if ('Windows' !== \PHP_OS_FAMILY && (fileperms($temporary) & 0o7777) !== $mode) {
+                throw BackupFailed::because(\sprintf('The media file %s cannot be given its mode %04o.', $target, $mode));
+            }
+
+            touch($temporary, $entry->modified);
+
+            if (!@rename($temporary, $target)) {
+                throw BackupFailed::because(\sprintf('The media file %s cannot be written.', $target));
+            }
+        } finally {
+            if (is_file($temporary)) {
+                unlink($temporary);
+            }
+        }
     }
 
     /**
