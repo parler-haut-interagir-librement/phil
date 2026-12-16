@@ -1,0 +1,7 @@
+# The elections of phil/elections-bundle: see vendor/phil/elections-bundle/doc/installation.md for the tables and the
+# schedule, and vendor/phil/elections-bundle/doc/configuration.md for every option.
+phil_elections:
+    # Without a policy, every member may stand and vote; the members who manage and scrutinize every election, by their
+    # identifier, until a policy is named.
+    # managers: ['member-1']
+    # scrutineers: ['member-2', 'member-3']

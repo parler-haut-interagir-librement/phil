@@ -1,0 +1,51 @@
+{#
+ # One transfer: its resource, who gave it to whom, the role the former owner keeps, its status; while it waits, the
+ # buttons that accept or decline it for its recipient and the one that cancels it for its author.
+ #
+ # Variables: transfer, pending, is_recipient, is_author, refusal, token.
+ #}
+{% extends ownership_transfer_layout %}
+{%- set domain = 'phil_ownership_transfer' -%}
+{% block title %}{{ 'offer.title'|trans({'%resource%': transfer.resource.key()}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-ownership-transfer isStack">
+    <h1>{{ 'offer.title'|trans({'%resource%': transfer.resource.key()}, domain) }}</h1>
+    {{ include('@PhilOwnershipTransfer/_refusal.html.twig') }}
+    <dl>
+        <dt>{{ 'offer.status'|trans({}, domain) }}</dt>
+        <dd>{{ ('status.' ~ transfer.status.value)|trans({}, domain) }}</dd>
+        <dt>{{ 'offer.from'|trans({}, domain) }}</dt>
+        <dd>{{ transfer.from ?? 'transfer.nobody'|trans({}, domain) }}</dd>
+        <dt>{{ 'offer.to'|trans({}, domain) }}</dt>
+        <dd>{{ transfer.to ?? 'transfer.nobody'|trans({}, domain) }}</dd>
+        <dt>{{ 'offer.kept_role'|trans({}, domain) }}</dt>
+        <dd>{{ transfer.keptRole is null ? 'offer.no_role'|trans({}, domain) : ('role.' ~ transfer.keptRole)|trans({}, domain) }}</dd>
+        {%- if transfer.expiresAt is not null and pending %}
+        <dt>{{ 'offer.expires_at'|trans({}, domain) }}</dt>
+        <dd><time datetime="{{ transfer.expiresAt|date('c') }}">{{ transfer.expiresAt|date('Y-m-d H:i') }}</time></dd>
+        {%- endif %}
+        {%- if transfer.reason is not null %}
+        <dt>{{ 'offer.reason'|trans({}, domain) }}</dt>
+        <dd>{{ transfer.reason }}</dd>
+        {%- endif %}
+    </dl>
+    {%- if pending and is_recipient %}
+    <p>{{ 'offer.explain'|trans({}, domain) }}</p>
+    <form method="post" action="{{ path('phil_ownership_transfer_accept', {transfer: transfer.id}) }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <button type="submit">{{ 'offer.accept'|trans({}, domain) }}</button>
+    </form>
+    <form method="post" action="{{ path('phil_ownership_transfer_decline', {transfer: transfer.id}) }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <button type="submit">{{ 'offer.decline'|trans({}, domain) }}</button>
+    </form>
+    {%- endif %}
+    {%- if pending and is_author %}
+    <form method="post" action="{{ path('phil_ownership_transfer_cancel', {transfer: transfer.id}) }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <button type="submit">{{ 'offer.cancel'|trans({}, domain) }}</button>
+    </form>
+    {%- endif %}
+    <p><a href="{{ path('phil_ownership_transfer_index') }}">{{ 'offer.back'|trans({}, domain) }}</a></p>
+</section>
+{% endblock %}

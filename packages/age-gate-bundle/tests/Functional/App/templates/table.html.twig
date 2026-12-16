@@ -1,0 +1,10 @@
+{% set decision = phil_age_gate(minimum_age) %}
+<main data-decision="{{ decision }}">
+    {% if decision == 'allowed' %}
+        <p id="content">The table opens.</p>
+    {% elseif decision == 'refused' %}
+        <p id="refused">This table is not open to you.</p>
+    {% else %}
+        {{ phil_age_gate_form() }}
+    {% endif %}
+</main>

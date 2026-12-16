@@ -1,0 +1,4 @@
+# The answer to the age form, posted by it.
+phil_age_gate:
+    resource: '@PhilAgeGateBundle/config/routes.php'
+    prefix: /age

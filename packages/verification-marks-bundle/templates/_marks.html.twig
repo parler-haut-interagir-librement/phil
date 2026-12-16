@@ -1,0 +1,27 @@
+{#
+ # The standing marks of one subject, each saying what it proves and who gave it, never "verified" alone; nothing when
+ # it holds none. An application includes it beside a name, or writes its own from the same marks.
+ #
+ # Variables: marks, the list `verification_marks()` gives.
+ #}
+{%- set domain = 'phil_verification_marks' -%}
+{%- if marks is not empty %}
+<ul class="phil-verification-marks">
+    {%- for mark in marks %}
+    <li class="phil-verification-mark" data-kind="{{ mark.kind.value }}">
+        {%- if mark.kind.value == 'link' -%}
+        {{ 'mark.link'|trans({}, domain) }} <a href="{{ mark.claim }}" rel="me nofollow noopener">{{ mark.claim }}</a>
+        {%- elseif mark.kind.value == 'domain' -%}
+        {{ 'mark.domain'|trans({'%domain%': mark.claim}, domain) }}
+        {%- elseif mark.kind.value == 'granted' -%}
+        {{ (mark.issuer is null ? 'mark.granted_by_former' : 'mark.granted')|trans({'%statement%': mark.claim, '%verifier%': mark.issuer ?? ''}, domain) }}
+        {%- elseif mark.kind.value == 'membership' -%}
+        {{ 'mark.membership'|trans({'%organization%': mark.claim}, domain) }}
+        {%- else -%}
+        {{ 'mark.automated'|trans({}, domain) }}
+        {%- endif -%}
+        {{- ' ' -}}<time datetime="{{ mark.issuedAt|date('c') }}">{{ 'mark.since'|trans({'%date%': mark.issuedAt|date('Y-m-d')}, domain) }}</time>
+    </li>
+    {%- endfor %}
+</ul>
+{%- endif %}

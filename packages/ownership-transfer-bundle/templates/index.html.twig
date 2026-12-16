@@ -1,0 +1,39 @@
+{#
+ # The offers of the member signed in: those waiting for their answer, and those they made that still wait.
+ #
+ # Variables: offers_to, offers_from.
+ #}
+{% extends ownership_transfer_layout %}
+{%- set domain = 'phil_ownership_transfer' -%}
+{% block title %}{{ 'index.title'|trans({}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-ownership-transfer isStack">
+    <h1>{{ 'index.title'|trans({}, domain) }}</h1>
+    <h2>{{ 'index.offers_to'|trans({}, domain) }}</h2>
+    {%- if offers_to is empty %}
+    <p>{{ 'index.none_to'|trans({}, domain) }}</p>
+    {%- else %}
+    <ul>
+        {%- for transfer in offers_to %}
+        <li>
+            <a href="{{ path('phil_ownership_transfer_show', {transfer: transfer.id}) }}">{{ transfer.resource.key() }}</a>
+            {{ 'index.offered_by'|trans({'%member%': transfer.from, '%date%': transfer.expiresAt|date('Y-m-d H:i')}, domain) }}
+        </li>
+        {%- endfor %}
+    </ul>
+    {%- endif %}
+    <h2>{{ 'index.offers_from'|trans({}, domain) }}</h2>
+    {%- if offers_from is empty %}
+    <p>{{ 'index.none_from'|trans({}, domain) }}</p>
+    {%- else %}
+    <ul>
+        {%- for transfer in offers_from %}
+        <li>
+            <a href="{{ path('phil_ownership_transfer_show', {transfer: transfer.id}) }}">{{ transfer.resource.key() }}</a>
+            {{ 'index.offered_to'|trans({'%member%': transfer.to, '%date%': transfer.expiresAt|date('Y-m-d H:i')}, domain) }}
+        </li>
+        {%- endfor %}
+    </ul>
+    {%- endif %}
+</section>
+{% endblock %}

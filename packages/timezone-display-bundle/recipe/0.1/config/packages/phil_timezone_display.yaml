@@ -1,0 +1,5 @@
+# The times of phil/timezone-display-bundle: see vendor/phil/timezone-display-bundle/doc/installation.md for the table
+# and vendor/phil/timezone-display-bundle/doc/configuration.md for every option.
+phil_timezone_display:
+    # The zone a time is written in for a visitor whose account has none: the site's own, UTC until it is set.
+    # site_time_zone: America/Toronto

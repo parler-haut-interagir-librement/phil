@@ -1,0 +1,8 @@
+# The lodging of phil/lodging-bundle: see vendor/phil/lodging-bundle/doc/installation.md for the tables and the
+# inventory, and vendor/phil/lodging-bundle/doc/configuration.md for every option.
+phil_lodging:
+    # The application's service that lists the rooms, their beds and the blocks of an event, a RoomInventory: write it,
+    # then name it here. An empty inventory until it is set.
+    # inventory: App\Lodging\HotelRooms
+    # The needs a stay may declare, each asked on purpose: none until they are set.
+    # needs: [no_upper_bunk, step_free]

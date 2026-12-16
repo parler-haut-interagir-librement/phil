@@ -1,0 +1,7 @@
+# The marks of phil/verification-marks-bundle: see vendor/phil/verification-marks-bundle/doc/installation.md for the
+# tables and vendor/phil/verification-marks-bundle/doc/configuration.md for every option.
+phil_verification_marks:
+    recheck:
+        # A batch of links and domains checked again every hour, by Symfony Scheduler.
+        schedule:
+            enabled: true

@@ -1,0 +1,15 @@
+{#- A time LocalTimeFormatter wrote, which the local-time controller rewrites in the browser's zone: the date and time,
+    the zone's short name, and for an in-person event the venue's city and the visitor's time, hidden while it is the
+    same. -#}
+{%- set target = 'data-' ~ controller ~ '-target' -%}
+<time{% for name, value in time.attributes %} {{ name }}="{{ value }}"{% endfor %}>
+    <span {{ target }}="text">{{ time.shown.text }}</span>
+    <abbr {{ target }}="abbreviation">{{ time.shown.abbreviation }}</abbr>
+    {%- if in_person %}
+        {%- if time.shown.city is not null %} {{ 'time.at_venue'|trans({'%city%': time.shown.city}, 'phil_timezone_display') }}{% endif -%}
+        <span {{ target }}="visitor"{% if time.visitor is null %} hidden{% endif %}>,
+            <span {{ target }}="visitorText">{{ time.visitor.text ?? '' }}</span>
+            <abbr {{ target }}="visitorAbbreviation">{{ time.visitor.abbreviation ?? '' }}</abbr>
+            {{ 'time.for_visitor'|trans({}, 'phil_timezone_display') }}</span>
+    {%- endif %}
+</time>

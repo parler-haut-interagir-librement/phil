@@ -1,0 +1,80 @@
+{
+    "name": "phil/digital-downloads-bundle",
+    "description": "phil/digital-downloads in Symfony: stores, download page, free products against a confirmed address, routes, emails, and phil/commerce-bundle purchases.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "downloads",
+        "digital-products",
+        "commerce",
+        "double-opt-in"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/digital-downloads": "^0.1@dev",
+        "phil/pdf-watermark": "^0.1@dev",
+        "psr/log": "^3.0",
+        "symfony/cache-contracts": "^3.8",
+        "symfony/config": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/filesystem": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/mailer": "^8.2.2",
+        "symfony/mime": "^8.2.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/translation-contracts": "^3.8",
+        "twig/twig": "^3.31.1"
+    },
+    "require-dev": {
+        "phil/commerce-bundle": "^0.5@dev",
+        "phil/money": "^0.2@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/cache": "^8.2.2",
+        "symfony/clock": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2"
+    },
+    "suggest": {
+        "phil/commerce-bundle": "To grant the downloads of an order when it is paid, and revoke them when it is refunded or cancelled"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\DigitalDownloadsBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\DigitalDownloadsBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

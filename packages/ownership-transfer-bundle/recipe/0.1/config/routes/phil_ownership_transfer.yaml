@@ -1,0 +1,4 @@
+# The pages of the transfers: the offers of the member signed in, and the page of each resource for its owner.
+phil_ownership_transfer:
+    resource: '@PhilOwnershipTransferBundle/config/routes.php'
+    prefix: /transfers

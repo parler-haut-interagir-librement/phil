@@ -1,0 +1,46 @@
+{#
+ # The forms of a verifier and of a member who speaks for an organization: grant a mark, recognize a member, revoke a
+ # mark. Whoever the policy does not trust is refused when they post.
+ #
+ # Variables: refusal, done, token.
+ #}
+{% extends verification_marks_layout %}
+{%- set domain = 'phil_verification_marks' -%}
+{% block title %}{{ 'verify.title'|trans({}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-verification-marks isStack">
+    <h1>{{ 'verify.title'|trans({}, domain) }}</h1>
+    {{ include('@PhilVerificationMarks/_refusal.html.twig') }}
+    {%- if done is not null %}
+    <p class="isAlert isSuccess" role="status">{{ ('verify.done.' ~ done)|trans({}, domain) }}</p>
+    {%- endif %}
+    <h2>{{ 'verify.grant.title'|trans({}, domain) }}</h2>
+    <p>{{ 'verify.grant.explain'|trans({}, domain) }}</p>
+    <form method="post" action="{{ path('phil_verification_marks_grant') }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <label for="grant-member">{{ 'verify.member'|trans({}, domain) }}</label>
+        <input id="grant-member" name="member" required maxlength="191">
+        <label for="grant-statement">{{ 'verify.grant.statement'|trans({}, domain) }}</label>
+        <input id="grant-statement" name="statement" required maxlength="200">
+        <button type="submit">{{ 'verify.grant.submit'|trans({}, domain) }}</button>
+    </form>
+    <h2>{{ 'verify.recognize.title'|trans({}, domain) }}</h2>
+    <form method="post" action="{{ path('phil_verification_marks_recognize') }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <label for="recognize-member">{{ 'verify.member'|trans({}, domain) }}</label>
+        <input id="recognize-member" name="member" required maxlength="191">
+        <label for="recognize-organization">{{ 'verify.recognize.organization'|trans({}, domain) }}</label>
+        <input id="recognize-organization" name="organization" required maxlength="224">
+        <button type="submit">{{ 'verify.recognize.submit'|trans({}, domain) }}</button>
+    </form>
+    <h2>{{ 'verify.revoke.title'|trans({}, domain) }}</h2>
+    <form method="post" action="{{ path('phil_verification_marks_verify_revoke') }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <label for="revoke-mark">{{ 'verify.revoke.mark'|trans({}, domain) }}</label>
+        <input id="revoke-mark" name="mark" required minlength="26" maxlength="26" autocapitalize="characters" spellcheck="false">
+        <label for="revoke-reason">{{ 'verify.revoke.reason'|trans({}, domain) }}</label>
+        <input id="revoke-reason" name="reason" required maxlength="200">
+        <button type="submit">{{ 'verify.revoke.submit'|trans({}, domain) }}</button>
+    </form>
+</section>
+{% endblock %}

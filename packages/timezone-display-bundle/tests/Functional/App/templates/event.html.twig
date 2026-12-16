@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head><title>Event</title></head>
+    <body>
+        <p id="zone">{{ phil_time_zone() }}</p>
+        <p id="posted">{{ phil_local_time(posted) }}</p>
+        <p id="starts">{{ phil_event_time(starts, 'America/Toronto') }}</p>
+        {{ phil_time_zone_offer() }}
+    </body>
+</html>

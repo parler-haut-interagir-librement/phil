@@ -1,0 +1,9 @@
+{% extends downloads_layout %}
+{% trans_default_domain 'phil_digital_downloads' %}
+{% block title %}{{ 'downloads.sent.title'|trans }}{% endblock %}
+{% block downloads %}
+<section class="isCard" role="status">
+    <h1>{{ 'downloads.sent.title'|trans }}</h1>
+    <p>{{ 'downloads.sent.body'|trans({'%email%': email}) }}</p>
+</section>
+{% endblock %}

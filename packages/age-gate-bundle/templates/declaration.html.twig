@@ -1,0 +1,16 @@
+{#- The neutral age form: the same brackets whatever the page asks, none checked in advance. -#}
+<form method="post" action="{{ action }}" class="phil-age-gate">
+    <fieldset>
+        <legend>{{ 'form.question'|trans({}, 'phil_age_gate') }}</legend>
+        {% for bracket in brackets %}
+            <label>
+                <input type="radio" name="{{ fields.bracket }}" value="{{ bracket.key }}" required>
+                {{ bracket.message|trans(bracket.parameters, 'phil_age_gate') }}
+            </label>
+        {% endfor %}
+    </fieldset>
+    <p>{{ 'form.privacy'|trans({}, 'phil_age_gate') }}</p>
+    <input type="hidden" name="{{ fields.target }}" value="{{ target_path }}">
+    <input type="hidden" name="{{ fields.token }}" value="{{ token }}">
+    <button type="submit">{{ 'form.submit'|trans({}, 'phil_age_gate') }}</button>
+</form>

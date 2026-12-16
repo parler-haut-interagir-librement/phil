@@ -1,0 +1,30 @@
+{
+    "name": "@phil/timezone-display",
+    "description": "The local time controller rewrites a time in the browser's zone, the venue's kept for an in-person event; the browser time zone controller fills in the zone offered to an account",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/local_time_controller.js",
+    "symfony": {
+        "controllers": {
+            "local-time": {
+                "main": "src/local_time_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            },
+            "browser-time-zone": {
+                "main": "src/browser_time_zone_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}

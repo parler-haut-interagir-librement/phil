@@ -1,0 +1,66 @@
+{
+    "name": "phil/lodging-bundle",
+    "description": "Event lodging in Symfony: rooms and beds as reservation resources, mutual roommates, room blocks released on date, a reduced rooming list, stays purged after.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "event",
+        "lodging",
+        "privacy",
+        "rooming-list",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "phil/assignment": "^0.1@dev",
+        "phil/reservation": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/orm": "^3.8",
+        "phil/privacy-bundle": "^0.6@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/cache": "^8.2.2",
+        "symfony/console": "^8.2",
+        "symfony/messenger": "^8.2",
+        "symfony/scheduler": "^8.2"
+    },
+    "suggest": {
+        "doctrine/orm": "To add the lodging tables to the schema the ORM generates, so that a migration creates them",
+        "phil/privacy-bundle": "For a guest's stays and beds in the export and the erasure of their data",
+        "symfony/console": "For the command phil:lodging:purge",
+        "symfony/messenger": "To purge the ended events by message",
+        "symfony/scheduler": "To purge the ended events on a schedule"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\LodgingBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\LodgingBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

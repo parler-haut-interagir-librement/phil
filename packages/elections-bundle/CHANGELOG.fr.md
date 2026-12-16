@@ -1,0 +1,50 @@
+<!-- phil-dev source-sha256=e7e61a18bc2e65168adce7434ffffdf94cab7a2bc3b25145803b05f8499bb49e -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/elections-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-18
+
+### Ajouté
+
+- `PhilElectionsBundle` et sa configuration `phil_elections` : le stockage (`doctrine` ou `memory`), la connexion, la
+  politique ou les gestionnaires, gestionnaires de portée et scrutateurs configurés, le type de membre, les candidatures
+  qu'une élection garde au plus, la décoration de la politique de phil/poll-bundle et le remplaçant d'un membre effacé.
+- Des élections d'une portée pourvoyant de 1 à 20 sièges, créées en brouillon, révisées et reprogrammées jusqu'à
+  l'ouverture de leurs candidatures, annoncées, annulées avec un motif public, supprimées en brouillon, annoncées ou
+  terminées ; un calendrier de quatre instants UTC sur un an au plus, avec une primaire au besoin.
+- `ElectionCycle`, qui fait passer les élections par leurs phases — candidatures, questionnaire, primaire, scrutin,
+  dépouillement — une seule fois même avec deux workers, les plus en retard d'abord ; la commande
+  `phil:elections:advance`, qui l'applique depuis une planification.
+- La primaire, tenue quand plus de candidats sont en lice que ses finalistes : un sondage de phil/poll-bundle où les
+  membres approuvent les candidats qu'ils veulent au scrutin ; les finalistes les plus approuvés restent, avec tous ceux
+  à égalité pour la dernière place, et les autres sont éliminés dans la même écriture qui ouvre le scrutin ; son
+  dépouillement est à tous une fois fermée.
+- Des candidatures déposées sous un nom avec une déclaration, révisées, répondant à jusqu'à dix questions, retirées,
+  disqualifiées avec un motif public ; un membre qui s'est porté candidat ne gère ni ne scrute l'élection.
+- Le scrutin comme sondage de phil/poll-bundle : classé, dépouillé au vote unique transférable de Meek sur les sièges,
+  anonyme avec un reçu par défaut, se fermant de lui-même, les candidats dans un ordre tiré au sort ; l'acclamation
+  quand il n'y a pas plus de candidats que de sièges.
+- `Ballots`, qui dépose, modifie et retire les bulletins, avec la participation ; `ElectionPages`, qui lit les
+  élections, les candidatures, le bulletin, le dépouillement — pour les scrutateurs une fois le scrutin fermé, pour tous
+  une fois publié — et le résultat.
+- `ElectionPollPolicy`, le décorateur de la politique de phil/poll-bundle : le sondage d'une élection n'est géré que par
+  l'élection.
+- Le journal de chaque élection : chaque décision de ses gestionnaires, de ses scrutateurs et de son calendrier, écrite
+  avec l'élection, avec sa candidature et son motif public ; les membres qui ont décidé montrés aux gestionnaires et aux
+  scrutateurs seulement.
+- Chaque écriture conditionnelle à la révision de l'élection lue, `ElectionChanged` sinon ; des événements PSR-14 qui ne
+  portent que des identifiants.
+- Le stockage Doctrine DBAL, ses trois tables ajoutées au schéma que génère l'ORM, et un stockage en mémoire ; les tests
+  de contrat d'un stockage.
+- `ElectionMaintenance::forget()`, qui donne au remplaçant les élections, les candidatures et les décisions d'un membre
+  effacé.
+- Des tests unitaires et d'intégration, une cible de fuzz des valeurs tapées, et la documentation dans `doc/` avec son
+  miroir français.
+- La recette Flex dans `recipe/0.1` : le bundle enregistré et `config/packages/phil_elections.yaml`, ses
+  gestionnaires et ses scrutateurs en commentaire.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

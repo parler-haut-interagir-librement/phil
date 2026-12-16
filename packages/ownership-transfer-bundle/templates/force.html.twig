@@ -1,0 +1,32 @@
+{#
+ # The form an administrator moves a resource with, without an offer: the recipient, the reason, the role the former
+ # owner keeps.
+ #
+ # Variables: resource, owner, administrator, kept_roles, refusal, token.
+ #}
+{% extends ownership_transfer_layout %}
+{%- set domain = 'phil_ownership_transfer' -%}
+{% block title %}{{ 'force.title'|trans({'%resource%': resource.key()}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-ownership-transfer isStack">
+    <h1>{{ 'force.title'|trans({'%resource%': resource.key()}, domain) }}</h1>
+    {{ include('@PhilOwnershipTransfer/_refusal.html.twig') }}
+    <p>{{ owner is null ? 'force.no_owner'|trans({}, domain) : 'force.owner'|trans({'%member%': owner}, domain) }}</p>
+    <form method="post" action="{{ path('phil_ownership_transfer_force', {type: resource.type, id: resource.id}) }}" class="isStack">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <label for="phil-ownership-transfer-recipient">{{ 'resource.recipient'|trans({}, domain) }}</label>
+        <input id="phil-ownership-transfer-recipient" name="recipient" required maxlength="191" autocomplete="off">
+        <label for="phil-ownership-transfer-reason">{{ 'force.reason'|trans({}, domain) }}</label>
+        <textarea id="phil-ownership-transfer-reason" name="reason" required maxlength="500"></textarea>
+        <label for="phil-ownership-transfer-role">{{ 'resource.kept_role'|trans({}, domain) }}</label>
+        <select id="phil-ownership-transfer-role" name="kept_role">
+            <option value="">{{ 'offer.no_role'|trans({}, domain) }}</option>
+            {%- for role in kept_roles %}
+            <option value="{{ role }}">{{ ('role.' ~ role)|trans({}, domain) }}</option>
+            {%- endfor %}
+        </select>
+        <p>{{ 'force.explain'|trans({}, domain) }}</p>
+        <button type="submit">{{ 'force.submit'|trans({}, domain) }}</button>
+    </form>
+</section>
+{% endblock %}
