@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88f7c567b0b5ba5c67c8432ea03eb98c083443d0173931240e23f7838bd00d97 -->
+<!-- phil-dev source-sha256=14862bf121aad028393c06eed32fa309512b64433af1b725205918a8787d1d04 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -16,7 +16,7 @@ Chaque type public du paquet, avec son rôle.
 | `Gs1\ApplicationIdentifiers` | La table des identifiants connus : `find()`, `at()`, `all()`. |
 | `Gs1\ValueFormat` | Ce que contient une valeur : des chiffres, des caractères GS1, une date, une date et une heure. |
 | `Gs1\Element` | Un identifiant et sa valeur vérifiée ; sa légende, sa valeur décimale, sa devise. |
-| `Gs1\ElementString` | Les éléments d'un code, lus depuis une légende ou des données avec FNC1 et écrits vers elles ; `legendMatches()`. |
+| `Gs1\ElementString` | Les éléments d'un code, lus depuis une légende ou des données avec FNC1 et écrits vers elles ; `legendMatches()` ; `suspectedLostSeparators()`. |
 | `Gs1\DigitalLink` | Un lien numérique GS1 lu depuis une adresse Web : son URL, ses éléments, son GTIN. |
 | `VariableMeasure\Layout` | L'endroit où un magasin écrit une valeur dans ses propres codes : préfixes, masque, genre, décimales. |
 | `VariableMeasure\MeasureKind` | Prix, poids, quantité ou rabais. |

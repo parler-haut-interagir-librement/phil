@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 /*
  * The GS1 readers on bytes nobody wrote: the input is read as data, as a legend, as a Digital Link and as a scan;
- * each refuses it with InvalidBarcode or reads elements whose data and legend read back to the same elements, and
- * that a GS1-128 holds or refuses with InvalidBarcode.
+ * each refuses it with InvalidBarcode or reads elements whose data and legend read back to the same elements, whose
+ * suspected lost separators are elements of variable length, and that a GS1-128 holds or refuses with InvalidBarcode.
  *
  * Run by `phil-dev fuzz`, which sets PHIL_DEV_AUTOLOAD and gives this file the fuzzer's `$config`.
  */
@@ -46,6 +46,12 @@ $config->setTarget(static function (string $input): void {
 
         if (!ElementString::fromData($elements->data())->sameElementsAs($elements) || !ElementString::fromHumanReadable($elements->humanReadable())->sameElementsAs($elements)) {
             throw new LogicException('The elements do not read back from their data and their legend.');
+        }
+
+        foreach ($elements->suspectedLostSeparators() as $code) {
+            if ($elements->element($code)?->identifier->isPredefinedLength() ?? true) {
+                throw new LogicException('A lost separator is suspected after an element that needs none.');
+            }
         }
 
         try {

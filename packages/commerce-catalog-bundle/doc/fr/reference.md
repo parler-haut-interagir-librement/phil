@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4930834470f71f64ecb5c96726e5a3b061e4132d7430a4b3272333127ff7dca1 -->
+<!-- phil-dev source-sha256=1c0e20a11d4d5a182f643181746a8074f060b3f7f19ffb7f485e74bbd54c3e67 -->
 # Référence
 
 Chaque type public du module.
@@ -10,6 +10,10 @@ Chaque type public du module.
 | `Domain\ValueObject\ReferencePrice` | `final readonly class` | Un prix que la boutique a vraiment demandé, d'un moment jusqu'à un autre ; `baseUntil()`, un prix de base jusqu'au début d'une réduction |
 | `Domain\ValueObject\Audience` | `final readonly class` | Les groupes de clients et les clients auxquels une vente est réservée, annoncée aux autres ou non ; `admits()`, `restrict()` |
 | `Domain\ValueObject\Shopper` | `final readonly class` | Celui qui regarde : un client ou un invité, et ses groupes de clients ; `joining()` les groupes qu'une invitation a ouverts |
+| `Domain\ValueObject\ProductCode` | `final readonly class` | Un EAN, un UPC ou un ISBN, vérifié par `phil/barcode` : sa sorte, son texte et son GTIN |
+| `Domain\Product\ProductCodeKind` | `enum` | `Ean`, `Upc`, `Isbn` |
+| `Domain\ValueObject\SafetyInformation` | `final readonly class` | Le fabricant, la personne responsable et les avertissements par locale que le RSGP demande à un produit de montrer ; `warningsIn()` |
+| `Domain\ValueObject\EconomicOperator` | `final readonly class` | Un fabricant ou une personne responsable : nom, adresse postale, adresse électronique |
 | `Domain\ValueObject\Successor` | `final readonly class` | Vers où renvoie la page d'un produit retiré pour de bon : un produit, un chemin, ou aucun pour `410 Gone` |
 | `Domain\Model\ProductTranslation` | `final class`, entité Doctrine, `Translation` | Le nom d'un produit dans une locale |
 | `Domain\ValueObject\ProductComponent` | `final readonly class` | Une partie d'un produit composé : un *SKU* et ses unités |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9de66080e89c173ae0c06ee7a736e837f5e5148f0ca46b916372720ec794250c -->
+<!-- phil-dev source-sha256=52213955529fe1c39e30a16f35f3a3615029e98133919a17938a755f61f75cb4 -->
 # GS1
 
 ## Éléments et identifiants d'application
@@ -49,6 +49,18 @@ $elements->gtin()?->value;
 `ElementString::legendMatches()` vérifie une légende imprimée contre les données des barres : les mêmes éléments avec
 les mêmes valeurs, dans n'importe quel ordre, de sorte qu'un lot déplacé de la fin vers le milieu concorde encore, et
 qu'une légende qui dit un autre lot ne concorde pas.
+
+`suspectedLostSeparators()` nomme les éléments de longueur variable qui ont peut-être avalé ceux d'après, leur FNC1
+perdu en chemin — une douchette réglée pour taire le séparateur de groupe, des données tapées à la main : la fin de la
+valeur se lit comme des éléments absents du code, et ce qui reste est encore une valeur de son identifiant. Il avertit
+sans refuser : un lot `ABC17261231` est valide, et seule la personne qui l'a lu sait si une date limite s'y cache.
+
+```php
+$lost = ElementString::fromData('010950600013435210ABC17261231');
+
+$lost->get('10');                       // "ABC17261231"
+$lost->suspectedLostSeparators();       // ["10"] : montrer le code avant de s'en servir
+```
 
 ## Liens numériques
 

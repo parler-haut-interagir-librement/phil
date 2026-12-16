@@ -160,6 +160,27 @@ final readonly class ElementString
     }
 
     /**
+     * The identifiers whose value of variable length may have swallowed the elements after it, their FNC1 lost on
+     * the way — a scanner set to drop the group separator, data typed by hand —: the end of the value reads as elements
+     * of identifiers the code lacks, and what remains is still a value of its own identifier. A warning to show
+     * before the code is used, never a refusal: the batch `ABC17261231` is as valid as `ABC` followed by `(17)261231`.
+     *
+     * @return list<string> the identifiers' digits, in the order of the elements
+     */
+    public function suspectedLostSeparators(): array
+    {
+        $suspects = [];
+
+        foreach ($this->elements as $element) {
+            if (!$element->identifier->isPredefinedLength() && $this->hidesElements($element)) {
+                $suspects[] = $element->code();
+            }
+        }
+
+        return $suspects;
+    }
+
+    /**
      * The data the bars carry, without the leading FNC1 of the symbol: an FNC1 after each element of variable length
      * that another follows.
      */
@@ -241,6 +262,24 @@ final readonly class ElementString
         ksort($map, \SORT_STRING);
 
         return $map;
+    }
+
+    private function hidesElements(Element $element): bool
+    {
+        for ($split = 1, $length = \strlen($element->value); $split < $length; ++$split) {
+            try {
+                $element->identifier->check(substr($element->value, 0, $split));
+                $hidden = self::fromData(substr($element->value, $split));
+            } catch (InvalidBarcode) {
+                continue;
+            }
+
+            if (array_all($hidden->elements, fn (Element $found): bool => !$this->element($found->code()) instanceof Element)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function checkLength(string $text): void

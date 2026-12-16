@@ -25,6 +25,7 @@ use Phil\Barcode\Gtin;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Model\ProductTranslation;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\ProductCode;
 use Phil\CommerceCatalogBundle\Infrastructure\QuickOrder\DbalGtinIndex;
 use Phil\CommerceCatalogBundle\Infrastructure\QuickOrder\GtinIndexListener;
 use Phil\CommerceCatalogBundle\Infrastructure\QuickOrder\RebuildGtinIndexCommand;
@@ -123,6 +124,28 @@ abstract class GtinIndexTestCase extends TestCase
         self::assertSame(['BOOK', 'ZINE'], $this->index->skusOf(Gtin::fromString(self::ISBN_GTIN)));
     }
 
+    public function testTheCodesOfAProductAreIndexedBesideItsAttributes(): void
+    {
+        $product = $this->product('BOOK', ['gtin' => self::EAN]);
+        $product->identifyBy(ProductCode::isbn(self::ISBN), ProductCode::upc(self::UPC));
+
+        $this->entityManager->persist($product);
+        $this->entityManager->flush();
+
+        self::assertSame(['BOOK'], $this->index->skusOf(Gtin::fromString(self::EAN)));
+        self::assertSame(['BOOK'], $this->index->skusOf(Gtin::fromString(self::ISBN_GTIN)));
+        self::assertSame(['BOOK'], $this->index->skusOf(Gtin::fromString(self::UPC)));
+
+        $product->identifyBy(ProductCode::ean(self::ISBN_GTIN));
+        $this->entityManager->flush();
+        self::assertSame([], $this->index->skusOf(Gtin::fromString(self::UPC)));
+
+        $this->connection->executeStatement('DELETE FROM '.DbalGtinIndex::TABLE);
+        self::assertSame(1, $this->index->rebuild());
+        self::assertSame(['BOOK'], $this->index->skusOf(Gtin::fromString(self::ISBN_GTIN)));
+        self::assertSame([], $this->index->skusOf(Gtin::fromString(self::UPC)));
+    }
+
     public function testAGtinGivenTwiceIsIndexedOnce(): void
     {
         $this->store('BOOK', ['gtin' => self::ISBN_GTIN, 'isbn' => self::ISBN]);
@@ -202,6 +225,10 @@ abstract class GtinIndexTestCase extends TestCase
             $this->entityManager->persist($this->product(\sprintf('P%04d', $number), ['gtin' => self::EAN]));
         }
 
+        $coded = $this->product('Q-CODED', ['colour' => 'red']);
+        $coded->identifyBy(ProductCode::isbn(self::ISBN));
+
+        $this->entityManager->persist($coded);
         $this->entityManager->persist($this->product('Q-NONE', ['colour' => 'red']));
         $this->entityManager->persist($this->product('Q-SECOND', ['colour' => 'red', 'gtin' => self::UPC]));
         $this->entityManager->flush();
@@ -210,12 +237,12 @@ abstract class GtinIndexTestCase extends TestCase
         $this->connection->executeStatement('DELETE FROM '.DbalGtinIndex::TABLE);
         $this->connection->insert(DbalGtinIndex::TABLE, ['gtin' => Gtin::fromString(self::ISBN_GTIN)->value, 'sku' => 'GONE']);
 
-        self::assertSame(502, $this->index->rebuild());
+        self::assertSame(503, $this->index->rebuild());
         $skus = $this->index->skusOf(Gtin::fromString(self::EAN));
         self::assertCount(501, $skus);
         self::assertSame(['P0001', 'P0500', 'P0501'], [$skus[0], $skus[499], $skus[500]]);
         self::assertSame(['Q-SECOND'], $this->index->skusOf(Gtin::fromString(self::UPC)));
-        self::assertSame([], $this->index->skusOf(Gtin::fromString(self::ISBN_GTIN)));
+        self::assertSame(['Q-CODED'], $this->index->skusOf(Gtin::fromString(self::ISBN_GTIN)));
     }
 
     public function testTheCommandRebuildsTheIndex(): void

@@ -45,6 +45,18 @@ $elements->gtin()?->value;
 values, in whatever order, so that a lot moved from the end to the middle still matches, and a legend that says another
 lot does not.
 
+`suspectedLostSeparators()` names the elements of variable length that may have swallowed the ones after them, their
+FNC1 lost on the way — a scanner set to drop the group separator, data typed by hand: the end of the value reads as
+elements the code lacks, and what remains is still a value of its identifier. It warns, it does not refuse: a batch
+`ABC17261231` is valid, and only the person who scanned it knows whether a best-before date hides in it.
+
+```php
+$lost = ElementString::fromData('010950600013435210ABC17261231');
+
+$lost->get('10');                       // "ABC17261231"
+$lost->suspectedLostSeparators();       // ["10"]: show the code before using it
+```
+
 ## Digital Links
 
 A GS1 Digital Link carries GS1 elements in a web address that a QR code holds, as tills move to two-dimensional codes:

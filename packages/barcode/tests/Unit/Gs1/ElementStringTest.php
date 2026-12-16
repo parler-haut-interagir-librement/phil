@@ -64,6 +64,43 @@ final class ElementStringTest extends TestCase
         self::assertSame('010950600013435217261231', $elements->data());
     }
 
+    public function testABatchThatSwallowedTheNextElementIsSuspected(): void
+    {
+        $lost = ElementString::fromData('010950600013435210ABC17261231');
+
+        self::assertSame('ABC17261231', $lost->get('10'));
+        self::assertSame(['10'], $lost->suspectedLostSeparators());
+        self::assertSame(['10'], ElementString::fromData('10A17261231')->suspectedLostSeparators(), 'a value of one character');
+        self::assertSame(['253'], ElementString::fromData('253950600013435217261231')->suspectedLostSeparators(), 'what remains is read from the start of the value');
+    }
+
+    public function testEveryVariableValueIsLookedAtNotOnlyTheLast(): void
+    {
+        $lost = ElementString::fromData('10ABC21S1'.self::GS.'17261231');
+
+        self::assertSame('ABC21S1', $lost->get('10'));
+        self::assertSame(['10'], $lost->suspectedLostSeparators());
+        self::assertSame(['21', '10'], ElementString::fromData('21S117261231'.self::GS.'10ABC15261231')->suspectedLostSeparators());
+    }
+
+    public function testCodesWithTheirSeparatorsRaiseNoSuspicion(): void
+    {
+        self::assertSame([], ElementString::fromData('010950600013435210ABC'.self::GS.'17261231')->suspectedLostSeparators());
+        self::assertSame([], ElementString::fromData('01095060001343521726123110ABC123')->suspectedLostSeparators());
+    }
+
+    public function testAnEndThatRepeatsAnIdentifierOfTheCodeIsNoLostElement(): void
+    {
+        self::assertSame([], ElementString::fromData('1726123110ABC17261231')->suspectedLostSeparators());
+    }
+
+    public function testAnEndThatIsNoElementOrLeavesNoValueIsNoLostElement(): void
+    {
+        self::assertSame([], ElementString::fromData('10ABC99')->suspectedLostSeparators());
+        self::assertSame([], ElementString::fromData('10ABC1799')->suspectedLostSeparators(), 'a date of two digits is no (17)');
+        self::assertSame([], ElementString::fromData('2531000217261231')->suspectedLostSeparators(), 'a GDTI starts with thirteen digits');
+    }
+
     public function testParseChoosesTheForm(): void
     {
         self::assertSame('ABC', ElementString::parse('  (10)ABC')->get('10'));
