@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54b16510aef1f65a51614448bb1331754acb05b5dc837ccc74568fe1dc027a19 -->
+<!-- phil-dev source-sha256=4ac781c1c9e27ad78bc77a27d6baf11b808434dd77865300f348786e0e0e7507 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,32 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+`BlockStore` gagne `descendants()`. Voir [Les blocs qui portent des blocs](doc/fr/blocks.md#les-blocs-qui-portent-des-blocs).
+
+### Ajouté
+
+- `EditLocks::whileHolding()` reçoit, en quatrième argument, les autres parties qu'une écriture modifie, lues dans la
+  réclamation : l'écriture est refusée par `LeaseHeld` tant qu'un autre détenteur détient l'une d'elles.
+
+### Modifié
+
+- `BlockStore::descendants(string $resource, string $blockId): array` nomme les blocs que le magasin conserve dans un
+  bloc, à toute profondeur ; chaque magasin de blocs l'implémente.
+
+### Sécurité
+
+- Le bail d'un bloc qui porte des blocs — une bascule, des colonnes — ne permet plus à son détenteur de remplacer ou de
+  retirer les blocs qu'un autre détenteur détient à l'intérieur. Le bail était vérifié sur le seul identifiant du bloc,
+  alors que l'enregistrement, ou le retrait, emportait chaque bloc imbriqué : un rédacteur pouvait écraser un bloc
+  qu'un autre rédacteur modifiait, dans le magasin de blocs et dans l'éditeur des autres. `BlockSaves` refuse désormais
+  l'enregistrement par `LeaseHeld`, dans la réclamation qui vérifie le bail, quand un autre détenteur détient un bloc
+  imbriqué dans le bloc enregistré ou un bloc que le magasin conserve à l'intérieur, et le retrait quand un autre
+  détenteur détient un bloc que le magasin conserve à l'intérieur. Le contrôleur de collaboration écarte
+  l'enregistrement ou le retrait d'un bloc qui porte le bloc où se trouve son rédacteur.
+
+## 0.2.2-alpha - 2026-12-08
 
 Documentation seulement.
 

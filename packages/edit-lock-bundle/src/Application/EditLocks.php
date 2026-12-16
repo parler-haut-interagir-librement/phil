@@ -173,25 +173,34 @@ final readonly class EditLocks
      * The write receives the fence of the claim, for a store that also refuses, by a conditional write, a write older
      * than the last one it accepted.
      *
+     * A write on a part may change other parts too — a block saved or removed with the blocks it holds: `$alsoWrites`
+     * names them, read within the claim, and the write is refused while another holder holds one of them.
+     *
      * @template T
      *
-     * @param Closure(Fence): T $write
+     * @param Closure(Fence): T              $write
+     * @param (Closure(): list<string>)|null $alsoWrites the other parts the write changes
      *
      * @return T what the write returned
      *
      * @throws EditRefused when the policy does not let the holder edit the resource
      * @throws LeaseLost   when the holder does not hold the key, or the whole resource, at the moment of the write
-     * @throws LeaseHeld   when the store gave up waiting for another claim on the resource; nothing was written
+     * @throws LeaseHeld   when another holder holds one of the other parts the write changes, or the store gave up
+     *                     waiting for another claim on the resource; nothing was written
      */
-    public function whileHolding(LeaseKey $key, Holder $holder, Closure $write): mixed
+    public function whileHolding(LeaseKey $key, Holder $holder, Closure $write, ?Closure $alsoWrites = null): mixed
     {
         if (!$this->policy->mayEdit($holder, $key->resource)) {
             throw EditRefused::edit($key);
         }
 
-        $done = $this->store->exclusively($key->resource, function () use ($key, $holder, $write): array {
+        $done = $this->store->exclusively($key->resource, function () use ($key, $holder, $write, $alsoWrites): array {
             if (!$this->holds($key, $holder)) {
                 throw LeaseLost::of($key);
+            }
+
+            if ($alsoWrites instanceof Closure) {
+                $this->refuseHeldByOthers($key->resource, $holder, $alsoWrites());
             }
 
             return [$write(Fence::of($key, $holder, $this->store->fence($key->resource)))];
@@ -305,6 +314,20 @@ final readonly class EditLocks
             $this->active($key->resource, $now),
             static fn (Lease $lease): bool => !$lease->isHeldBy($holder) && $lease->key()->overlaps($key),
         );
+    }
+
+    /**
+     * @param list<string> $parts
+     *
+     * @throws LeaseHeld when another holder holds one of the parts
+     */
+    private function refuseHeldByOthers(string $resource, Holder $holder, array $parts): void
+    {
+        foreach ($this->active($resource, $this->clock->now()) as $lease) {
+            if (!$lease->isHeldBy($holder) && \in_array($lease->key()->part, $parts, true)) {
+                throw LeaseHeld::by($lease);
+            }
+        }
     }
 
     /**

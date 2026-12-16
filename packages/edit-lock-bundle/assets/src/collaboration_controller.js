@@ -15,7 +15,7 @@ import { Controller } from '@hotwired/stimulus';
 import { translator } from './lib/i18n.js';
 import { LeaseClient } from './lib/leases.js';
 import { active, locks, roster, sameLocks, withDeadlines } from './lib/presence.js';
-import { changes, parseBlocks, snapshot } from './lib/snapshot.js';
+import { changes, encloses, parseBlocks, snapshot } from './lib/snapshot.js';
 import { readStreams } from './lib/streams.js';
 
 const EDITOR = 'phil--block-editor-bundle--editor';
@@ -207,14 +207,21 @@ export default class extends Controller {
         }
     }
 
-    /** A message from the hub: presence, or a block another writer saved or removed. */
+    /**
+     * A message from the hub: presence, or a block another writer saved or removed. A save or a removal of a block
+     * that holds the block this writer is in is left out: it would replace or drop what the writer is typing. The
+     * server refuses it while the lease is held, except for the blocks no block store tells it of.
+     */
     receive(data) {
         const root = new DOMParser().parseFromString(String(data), 'text/html').body;
 
         for (const action of readStreams(root)) {
             if ('presence' === action.kind) {
                 this.present(action.items);
-            } else if (action.holder !== this.me) {
+            } else if (
+                action.holder !== this.me &&
+                !encloses(this.known, 'save' === action.kind ? action.block.id : action.id, this.held)
+            ) {
                 this.editor.dispatchEvent(
                     new CustomEvent('save' === action.kind ? 'phil-block-editor:apply' : 'phil-block-editor:remove', {
                         detail: action,

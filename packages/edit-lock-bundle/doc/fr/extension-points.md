@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5bdb2ef7740eb3f9a3151cd62715b882f6aa38e7d41b70c80faec702f2228a8a -->
+<!-- phil-dev source-sha256=b5fecb209657bc09a34d9f3e32dec5d693bf472628af4fe984d9b969de072667 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure ou utilise. Les blocs sont lus dans des documents UJO (Universal JSON
@@ -37,6 +37,7 @@ magasin, les enregistrements sont seulement communiqués aux autres rédacteurs.
 |---|---|
 | `save(string $resource, Block $block, string $list, ?string $after, Holder $holder, Fence $fence): void` | Place le bloc dans le brouillon de la ressource, à la place de sa copie ou après `$after` dans `$list` ; appelée dans la revendication qui a vérifié le bail, avant que l'enregistrement soit communiqué aux autres |
 | `remove(string $resource, string $blockId, Holder $holder, Fence $fence): void` | Retire le bloc du brouillon, dans la revendication qui a vérifié le bail |
+| `descendants(string $resource, string $blockId): array` | Les identifiants des blocs que le magasin conserve dans le bloc, à toute profondeur ; lue dans la revendication, avant `save()` ou `remove()`, refusées tant qu'un autre détenteur détient l'un d'eux ([Les blocs qui portent des blocs](blocks.md#les-blocs-qui-portent-des-blocs)) |
 
 Un magasin qui écrit sur la connexion des baux Doctrine écrit dans la transaction de la revendication. Un magasin qui
 peut appliquer une écriture plus tard conserve `$fence->number` avec le bloc et refuse une écriture dont le numéro n'est

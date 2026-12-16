@@ -66,6 +66,18 @@ final readonly class WikiBlockStore implements BlockStore
         $this->pages->autosave($pageId, $holder->id, static fn (Document $content): Document => BlockPlacement::remove($content, $blockId));
     }
 
+    #[Override]
+    public function descendants(string $resource, string $blockId): array
+    {
+        $pageId = $this->pageId($resource);
+
+        if (null === $pageId) {
+            return $this->next?->descendants($resource, $blockId) ?? [];
+        }
+
+        return $this->pages->nestedBlocks($pageId, $blockId);
+    }
+
     private function pageId(string $resource): ?string
     {
         return str_starts_with($resource, $this->prefix) ? substr($resource, \strlen($this->prefix)) : null;

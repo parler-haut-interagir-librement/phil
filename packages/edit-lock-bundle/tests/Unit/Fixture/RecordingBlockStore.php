@@ -12,7 +12,8 @@ use Phil\EditLockBundle\Domain\ValueObject\Holder;
 use Phil\Ujo\Block;
 
 /**
- * Notes each write with the number of its fence; `$during` runs inside each write, before it is noted.
+ * Notes each write with the number of its fence; `$during` runs inside each write, before it is noted. `$tree` gives
+ * the blocks kept inside a block, and each reading of it is noted in `$asked`.
  */
 final class RecordingBlockStore implements BlockStore
 {
@@ -21,6 +22,12 @@ final class RecordingBlockStore implements BlockStore
 
     /** @var list<Fence> */
     public array $fences = [];
+
+    /** @var array<string, list<string>> */
+    public array $tree = [];
+
+    /** @var list<string> */
+    public array $asked = [];
 
     /**
      * @param (Closure(): void)|null $during
@@ -42,6 +49,14 @@ final class RecordingBlockStore implements BlockStore
     {
         $this->run($fence);
         $this->kept[] = 'remove '.$resource.' '.$blockId.' '.$holder->id.' #'.$fence->number;
+    }
+
+    #[Override]
+    public function descendants(string $resource, string $blockId): array
+    {
+        $this->asked[] = $resource.' '.$blockId;
+
+        return $this->tree[$blockId] ?? [];
     }
 
     private function run(Fence $fence): void

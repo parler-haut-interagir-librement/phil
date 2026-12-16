@@ -22,6 +22,19 @@ Its place in the document is given as the block editor names it:
 
 A block that holds others — a toggle, columns — is saved with the blocks it holds.
 
+## Blocks that hold blocks
+
+A save of a block replaces the blocks nested in it, and a removal drops them, so the lease of the block covers them
+only while no other holder holds one of them. Within the claim that checks the lease, `BlockSaves` refuses with
+`LeaseHeld`, naming the other holder's lease:
+
+- a save, when another holder holds a block nested in the saved block, or one the block store keeps inside it;
+- a removal, when another holder holds a block the block store keeps inside it.
+
+The block store names the blocks it keeps inside a block with `descendants()`. Without a store, nothing is kept: only
+the blocks of the save are checked, and the collaboration controller of each writer leaves out a save or a removal of a
+block that holds the block it is in.
+
 ## The application's block store
 
 Without a store, saves are only told to the other writers: the document is written when one of them submits the
@@ -48,6 +61,11 @@ final readonly class DraftBlocks implements BlockStore
     public function remove(string $resource, string $blockId, Holder $holder, Fence $fence): void
     {
         // take the block out of the draft
+    }
+
+    public function descendants(string $resource, string $blockId): array
+    {
+        // the identifiers of the blocks nested in the block of the draft, at any depth
     }
 }
 ```

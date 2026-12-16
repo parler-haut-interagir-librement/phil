@@ -42,4 +42,10 @@ final readonly class DbalBlockStore implements BlockStore
         $this->inner->remove($resource, $blockId, $holder, $fence);
         $this->connection->executeStatement('DELETE FROM edit_lock_test_block WHERE id = ? AND fence < ?', [$blockId, $fence->number]);
     }
+
+    #[Override]
+    public function descendants(string $resource, string $blockId): array
+    {
+        return $this->inner->descendants($resource, $blockId);
+    }
 }

@@ -10,11 +10,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.0-alpha.
 
+### Added
+
+- `Pages::nestedBlocks()`: the identifiers of the blocks nested in a block of a page's latest revision, at any depth.
+
 ### Changed
 
 - `WikiRepositoryInterface::wanted()` takes the identifiers of the pages whose links it counts, after the wiki, and the
   interface gains `wantedSources()`, the pages that link to a wanted title, and `bySlug()`, the pages in slug order. A
   repository of the application implements both and the new argument.
+- `WikiBlockStore` implements `BlockStore::descendants()` with `Pages::nestedBlocks()`, and passes it to the next
+  store for any other resource; it needs `phil/edit-lock-bundle` 0.3.
 
 ### Security
 
@@ -29,6 +35,9 @@ The next version is 0.3.0-alpha.
   against the titles of every page of the wiki, so its proposals gave away the title and slug of a private page, and
   `apply()` wrote them into the content. Both now match only the titles of the pages the reader, or the member applying,
   may read.
+- A writer holding the lease of a toggle or of columns can no longer replace or remove, with it, a block another writer
+  holds inside it. `WikiBlockStore` now tells `phil/edit-lock-bundle` the blocks a page keeps inside a block, which
+  refuses the save or the removal while another holder holds one of them.
 
 ## 0.2.0-alpha - 2026-12-11
 
