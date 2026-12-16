@@ -8,7 +8,24 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- `signing_key_secret`: the name of a secret of Symfony's vault (`framework.secrets`) that holds the signing keys,
+  separated by spaces or line breaks, the current one first; `SymfonySecretSigningKeys` reveals it from
+  `secrets.vault` once per `signing_key_lifetime`, so that a running worker sees a new value without a restart. One
+  of `signing_keys`, `signing_key_source` and `signing_key_secret` at most; several are refused at build time.
+- `signing_key_grace`, 900 seconds by default: when the store of `signing_key_source` or `signing_key_secret` fails,
+  the last keys it gave keep signing for that long past their lifetime, the store being asked again once per lifetime
+  meanwhile; 0 fails at once.
+- `DeliveryFailed::unsigned()`: past the grace, or when the store has never answered, `WebhookSender::send()` and the
+  signer of `webhook.transport` throw a retryable `DeliveryFailed` without a status, the store's exception named by
+  its class in `cause` and kept out of the chain.
+
 ### Changed
+
+- A `RuntimeException` of the store of the signing keys no longer reaches the caller of `WebhookSender::send()` as it
+  is: it becomes a retryable `DeliveryFailed`, so that the application's retry schedule covers it like an unanswered
+  delivery. Other exceptions, such as a malformed key, still reach the caller as they are.
 
 - `ProcessedRetention` no longer has the public property `$interval`: `before()` subtracts `$seconds`, the duration
   checked against the tolerance.
