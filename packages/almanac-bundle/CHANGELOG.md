@@ -16,6 +16,7 @@ The next version is 0.2.1-alpha.
   `doctrine/doctrine-bundle` 3.4, `twig/twig` 3.31, …).
 - The development requirements take `twig/twig` 3.31.1 or later, which fixes the advisories of its sandbox published on
   2026-11-24.
+- Requires `phil/almanac` 0.2, the minor version published on 2026-12-08, and no earlier one.
 
 ### Security
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26d24f908803459e18f412fb019b07a20e1a683439bd45c13ac548d0d7fcfcef -->
+<!-- phil-dev source-sha256=a68fb3820be077eeeaf7ddc5edc057f528741e2dd8a18883e1f28f18219c53ea -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,7 @@ La prochaine version est la 0.2.1-alpha.
   `doctrine/dbal` 4.6, `doctrine/doctrine-bundle` 3.4, `twig/twig` 3.31, …).
 - Les dépendances de développement prennent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à
   sable publiés le 2026-11-24.
+- Exige `phil/almanac` 0.2, la version mineure publiée le 2026-12-08, et aucune plus ancienne.
 
 ### Sécurité
 
