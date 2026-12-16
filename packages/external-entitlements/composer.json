@@ -1,0 +1,50 @@
+{
+    "name": "phil/external-entitlements",
+    "description": "Dated entitlements from supporter platforms, kept locally and reread from the platform; a supporter who cancels keeps the paid period. Patreon, Ko-fi, GitHub Sponsors and Open Collective adapters.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "entitlements",
+        "github-sponsors",
+        "ko-fi",
+        "membership",
+        "open-collective",
+        "patreon",
+        "supporters",
+        "webhooks"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "symfony/http-client-contracts": "^3.8"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/http-client": "^8.2.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ExternalEntitlements\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ExternalEntitlements\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
