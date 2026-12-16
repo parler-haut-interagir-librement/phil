@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d459128e207c1a6286e73127296c9524e4fd44eca900a24736022872c8ac1c9 -->
+<!-- phil-dev source-sha256=62acac75fb157e5926f7d153b0ed4cbbe91b52af34de13331da2451627405d53 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/identity-provider-google-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `web-token/jwt-library` 4.3.1 ou plus récente, comme `phil/identity-provider-bundle` déjà : la version de
+  sécurité 4.3.1 est celle avec laquelle le paquet est testé, et les versions 4.2 ne sont plus acceptées.
 
 ## 0.2.2-alpha - 2026-12-16
 
