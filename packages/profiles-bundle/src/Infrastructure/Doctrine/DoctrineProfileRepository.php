@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\ProfilesBundle\Infrastructure\Doctrine;
 
+use DateTimeImmutable;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\ProfilesBundle\Domain\Contract\ProfileRepositoryInterface;
@@ -32,6 +34,30 @@ final readonly class DoctrineProfileRepository implements ProfileRepositoryInter
     {
         $this->entityManager->persist($profile);
         $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function markVerified(string $member, array $verified, DateTimeImmutable $at): ?Profile
+    {
+        return $this->entityManager->wrapInTransaction(function () use ($member, $verified, $at): ?Profile {
+            // The identity map holds the profile as read before the fetches: flushed, its stale links would come back.
+            // Forgotten, it is read again from its row, locked until the commit so that no change slips in between.
+            $known = $this->entityManager->getUnitOfWork()->tryGetById($member, Profile::class);
+
+            if ($known instanceof Profile) {
+                $this->entityManager->detach($known);
+            }
+
+            $profile = $this->entityManager->find(Profile::class, $member, LockMode::PESSIMISTIC_WRITE);
+
+            if (!$profile instanceof Profile) {
+                return null;
+            }
+
+            $profile->markVerified($verified, $at);
+
+            return $profile;
+        });
     }
 
     #[Override]

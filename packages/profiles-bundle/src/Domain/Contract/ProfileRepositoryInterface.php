@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ProfilesBundle\Domain\Contract;
 
+use DateTimeImmutable;
 use Phil\ProfilesBundle\Domain\Enum\Audience;
 use Phil\ProfilesBundle\Domain\Model\DisplayNameChange;
 use Phil\ProfilesBundle\Domain\Model\Profile;
@@ -17,6 +18,16 @@ interface ProfileRepositoryInterface
     public function find(string $member): ?Profile;
 
     public function save(Profile $profile): void;
+
+    /**
+     * Marks verified the links of the profile as it is stored now, read and written in one atomic step: a verification
+     * that took its time never writes back links changed or removed meanwhile.
+     *
+     * @param list<string> $verified the canonical addresses found to link back
+     *
+     * @return Profile|null the profile as written, or null when it is gone
+     */
+    public function markVerified(string $member, array $verified, DateTimeImmutable $at): ?Profile;
 
     /**
      * Removes the member's profile, its fields and its history of names; nothing when there is none.

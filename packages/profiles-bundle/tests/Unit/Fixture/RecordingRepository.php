@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ProfilesBundle\Tests\Unit\Fixture;
 
+use DateTimeImmutable;
 use Override;
 use Phil\ProfilesBundle\Domain\Contract\ProfileRepositoryInterface;
 use Phil\ProfilesBundle\Domain\Model\DisplayNameChange;
@@ -47,6 +48,14 @@ final class RecordingRepository implements ProfileRepositoryInterface
     {
         $this->count(__FUNCTION__);
         $this->inner->save($profile);
+    }
+
+    #[Override]
+    public function markVerified(string $member, array $verified, DateTimeImmutable $at): ?Profile
+    {
+        $this->count(__FUNCTION__);
+
+        return $this->inner->markVerified($member, $verified, $at);
     }
 
     #[Override]

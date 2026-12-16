@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ProfilesBundle\Infrastructure\Memory;
 
+use DateTimeImmutable;
 use Override;
 use Phil\ProfilesBundle\Domain\Contract\ProfileRepositoryInterface;
 use Phil\ProfilesBundle\Domain\Enum\Audience;
@@ -37,6 +38,15 @@ final class InMemoryProfileRepository implements ProfileRepositoryInterface
     public function save(Profile $profile): void
     {
         $this->profiles[$profile->member()] = $profile;
+    }
+
+    #[Override]
+    public function markVerified(string $member, array $verified, DateTimeImmutable $at): ?Profile
+    {
+        $profile = $this->profiles[$member] ?? null;
+        $profile?->markVerified($verified, $at);
+
+        return $profile;
     }
 
     #[Override]

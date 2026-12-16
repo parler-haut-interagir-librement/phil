@@ -10,14 +10,21 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\ProfilesBundle\Application\LinkVerifier;
 use Phil\ProfilesBundle\Domain\Contract\ProfileRepositoryInterface;
+use Phil\ProfilesBundle\Domain\Enum\Audience;
 use Phil\ProfilesBundle\Domain\Model\DisplayNameChange;
 use Phil\ProfilesBundle\Domain\Model\Profile;
 use Phil\ProfilesBundle\Domain\Model\ProfileField;
 use Phil\ProfilesBundle\Infrastructure\Doctrine\DoctrineProfileRepository;
+use Phil\ProfilesBundle\Tests\Unit\Fixture\FakeChecker;
+use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(DoctrineProfileRepository::class)]
+#[UsesClass(LinkVerifier::class)]
 final class DoctrineRepositoryTest extends RepositoryContract
 {
     private EntityManager $entityManager;
@@ -66,5 +73,65 @@ final class DoctrineRepositoryTest extends RepositoryContract
         $store->addNameChange(new DisplayNameChange(\sprintf('01JKPXFX%018d', 1004), 'ana', 'A1004', $at), 1);
 
         self::assertCount(4, $store->nameChanges('ana', 5000));
+    }
+
+    public function testAVerificationDoesNotBringBackALinkRemovedByAnotherProcess(): void
+    {
+        $this->savedWithLinks(['https://blog.example/', 'https://old.example/']);
+        $connection = $this->entityManager->getConnection();
+        $back = '<a rel="me" href="https://site.example/members/ana">Me</a>';
+        $checker = new FakeChecker(
+            ['https://blog.example/' => $back, 'https://old.example/' => $back],
+            static function (Url $page) use ($connection): void {
+                if ('https://old.example/' === $page->toString()) {
+                    $connection->update('phil_profiles_profile', ['links' => '[{"url":"https://blog.example/","verified_at":null}]'], ['member' => 'ana']);
+                }
+            },
+        );
+        $verifier = new LinkVerifier($this->store(), $checker, new MockClock('2026-12-02 12:00:00+00:00'));
+
+        self::assertSame(['https://blog.example/'], $verifier->verify('ana', Url::fromString('https://site.example/members/ana')));
+        $this->refresh();
+        $links = $this->store()->find('ana')?->links() ?? [];
+        self::assertSame(['https://blog.example/'], array_column($links, 'url'));
+        self::assertNotNull($links[0]['verified_at']);
+    }
+
+    public function testTheMarksAreWrittenOnTheStoredLinks(): void
+    {
+        $this->savedWithLinks(['https://blog.example/', 'https://old.example/']);
+        $stale = $this->store()->find('ana');
+        $this->entityManager->getConnection()->update('phil_profiles_profile', ['links' => '[{"url":"https://new.example/","verified_at":null},{"url":"https://blog.example/","verified_at":null}]'], ['member' => 'ana']);
+
+        $profile = $this->store()->markVerified('ana', ['https://blog.example/', 'https://old.example/'], new DateTimeImmutable('2026-12-02 12:00:00+00:00'));
+
+        self::assertNotSame($stale, $profile);
+        self::assertSame(['https://new.example/', 'https://blog.example/'], array_column($profile?->links() ?? [], 'url'));
+        $this->refresh();
+        $links = $this->store()->find('ana')?->links() ?? [];
+        self::assertSame(['https://new.example/', 'https://blog.example/'], array_column($links, 'url'));
+        self::assertSame([null, '2026-12-02T12:00:00+00:00'], array_map(static fn (?DateTimeImmutable $at): ?string => $at?->format(\DATE_ATOM), array_column($links, 'verified_at')));
+    }
+
+    public function testNoMarksOnAProfileErasedByAnotherProcess(): void
+    {
+        $this->savedWithLinks(['https://blog.example/']);
+        $this->store()->find('ana');
+        $this->entityManager->getConnection()->delete('phil_profiles_profile', ['member' => 'ana']);
+
+        self::assertNull($this->store()->markVerified('ana', ['https://blog.example/'], new DateTimeImmutable()));
+        self::assertNull($this->store()->markVerified('bo', [], new DateTimeImmutable()));
+        $this->refresh();
+        self::assertNull($this->store()->find('ana'));
+    }
+
+    /**
+     * @param list<string> $links
+     */
+    private function savedWithLinks(array $links): void
+    {
+        $profile = new Profile('ana', 'Ana', new DateTimeImmutable('2026-12-02 10:00:00'), Audience::Public);
+        $profile->changeLinks($links, Audience::Public, new DateTimeImmutable('2026-12-02 11:00:00'));
+        $this->store()->save($profile);
     }
 }

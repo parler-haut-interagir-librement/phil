@@ -21,8 +21,10 @@ clock, and takes the mark off the others. It returns the links verified. Each pa
 handler of the application, never during a request — a message that carries the member's identifier, the handler
 building the address of the profile's page.
 
-The profile is read again once every page is checked: a link the member removed meanwhile is not brought back, and a
-profile erased meanwhile stays erased.
+The marks are written on the profile as it is stored once every page is checked, through
+`ProfileRepositoryInterface::markVerified()`, in one atomic step: a link the member removed meanwhile is not brought
+back, and a profile erased meanwhile stays erased. The Doctrine repository reads the row again under a write lock, in
+the transaction that writes the marks; a repository of the application gives the same guarantee its own way.
 
 ## What is read
 
@@ -32,10 +34,13 @@ The bundle's `HttpLinkChecker` fetches each page with Symfony's HTTP client:
   local address;
 - a `GET` asking for HTML, three redirections at most, five seconds to answer and ten in all;
 - a page that answers 200 with `text/html` or `application/xhtml+xml`, read up to 512 KiB; any other answer, or a
-  failure, does not link back.
+  failure, does not link back;
+- a page served, after the redirections, from another origin than the link's — another host, port or scheme — does not
+  link back either: its links prove nothing of the address the member gave. Only an upgrade from `http` to `https` on
+  the same host is followed.
 
 The HTML is parsed by the DOM extension of PHP as a browser parses it. The `<a>` and `<link>` elements whose `rel`
-holds the token `me`, without case, give their `href`, resolved against the page's address; an address that is not a
+holds the token `me`, without case, give their `href`, resolved against the address the page was served from, after the redirections; an address that is not a
 web address on a public host is skipped, and 500 links at most are kept. The target is compared with `phil/url`, on the
 canonical form of both addresses.
 

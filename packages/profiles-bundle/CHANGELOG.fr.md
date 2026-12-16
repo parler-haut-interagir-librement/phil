@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=342cb854ef936a1dc430313d1f4632ce15efad093715284ba04b7ee256c63c7f -->
+<!-- phil-dev source-sha256=e2857b933ce0293b48190bad43e2f1783612161be68af9046125b9d8756cd805 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,28 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- `ProfileRepositoryInterface::markVerified()` : marque vérifiés les liens du profil tel qu'il est gardé maintenant,
+  lu et écrit en une seule étape atomique, et le rend, ou null quand il n'existe plus ; un dépôt de l'application
+  l'implémente. `LinkVerifier` écrit ses marques par elle, et non plus par `save()`.
+- Exige `doctrine/dbal` 4.6 directement, pour le mode de verrou de cette lecture ; `doctrine/orm` l'apportait déjà.
+
+### Sécurité
+
+- Une vérification de liens ne ramène plus un lien retiré pendant ses requêtes. `LinkVerifier` relisait le profil
+  après les requêtes, mais Doctrine répondait de sa carte d'identité, avec les liens d'avant, et l'enregistrement les
+  réécrivait : un lien public que le membre venait de retirer revenait sur sa page. Le dépôt Doctrine relit
+  maintenant la ligne sous un verrou d'écriture, dans la transaction qui écrit les marques.
+- Une redirection ne prête plus sa preuve au lien donné. `HttpLinkChecker` suivait jusqu'à trois redirections, puis
+  attribuait à l'adresse donnée par le membre les liens `rel="me"` de la page où il aboutissait, où qu'elle soit, et
+  résolvait ses liens relatifs à partir de l'adresse donnée. Une page servie depuis une autre origine que celle du
+  lien — hôte, port ou schéma — ne renvoie maintenant vers rien ; seul le passage de `http` à `https` sur le même hôte
+  est suivi. Ses liens relatifs sont résolus à partir de l'adresse d'où elle est servie.
+
+## 0.1.1-alpha - 2026-12-08
 
 ### Ajouté
 

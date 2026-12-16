@@ -18,8 +18,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * Verifies a profile's links as Mastodon does: a link is verified when its page links back to the profile's page by a
  * `rel="me"` link. Each page is fetched, so the verification belongs in a message handler, never in a request.
  *
- * The profile is read again after the fetches: a link the member removed meanwhile is not brought back, and a link
- * whose page no longer links back loses its mark.
+ * The marks are written on the profile as it is stored after the fetches, in one atomic step: a link the member removed
+ * meanwhile is not brought back, and a link whose page no longer links back loses its mark.
  */
 final readonly class LinkVerifier
 {
@@ -50,26 +50,14 @@ final readonly class LinkVerifier
             }
         }
 
-        $profile = $this->current($member);
+        $profile = $this->repository->markVerified($member, $verified, $this->clock->now());
 
         if (!$profile instanceof Profile) {
             return [];
         }
 
-        $profile->markVerified($verified, $this->clock->now());
-        $this->repository->save($profile);
         $this->events?->dispatch(new ProfileUpdated($member));
 
         return array_values(array_intersect($verified, array_column($profile->links(), 'url')));
-    }
-
-    /**
-     * The profile as it is now, read again after the fetches: it may have changed, or be gone.
-     *
-     * @phpstan-impure
-     */
-    private function current(string $member): ?Profile
-    {
-        return $this->repository->find($member);
     }
 }
