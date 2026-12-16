@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ef701a7ffee46abf5dd8939777894053d7172b34c74c6f22b30537ca4b8759b -->
+<!-- phil-dev source-sha256=8aa2c441c179dce2c67160668420f532b36e987ee7de937fb92145ab3b8f217f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,8 @@ propriétaire seul.
   fichier qui ne peut être écrit ne laisse rien. Donnez le stockage au compte qui fait tourner les *workers*, et servez
   les fichiers par l'application. Voir
   [Le stockage et l'événement](doc/fr/messenger.md#le-stockage-des-fichiers-et-lévénement).
+- Exige `phil/paged-media` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.2-alpha - 2026-12-01
 

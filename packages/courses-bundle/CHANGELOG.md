@@ -13,6 +13,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Requires `phil/safe-http` 0.5 and `phil/url` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
 - The development requirements take `phil/audit-bundle` 0.3 and `phil/money` 0.2, the minor versions published on
   2026-12-15, and no earlier ones.
+- The development requirements take `phil/privacy-bundle` 0.6, `phil/reporting-bundle` 0.4 and `phil/ux-kit` 0.9, the
+  minor versions published on 2026-12-11, and no earlier ones.
 
 ### Security
 
@@ -24,6 +26,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and `CVE-2026-151743`; `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` and `CVE-2026-149621`; `symfony/serializer` `CVE-2026-149609` (high), `CVE-2026-149611` (high),
   `CVE-2026-149613` (high), `CVE-2026-149614` (high), `CVE-2026-151725` (high), `CVE-2026-149615` and `CVE-2026-149636`.
+- Requires `phil/safe-http` 0.5.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.7.0-alpha - 2026-12-11
 

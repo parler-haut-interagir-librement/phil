@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=17c84f65f7b30680a9d4171da458146bd4adb39e3d6379036d4fd8b9ff9f1485 -->
+<!-- phil-dev source-sha256=f9746e9b542ea5b75a0c9fc72e3aff822e05c24d785612ca3eb61ec05ebeab27 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `phil/markup` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Exige `phil/newsletter-bundle` 0.6, la version mineure publiée le 2026-12-11, et aucune plus ancienne.
 
 ### Sécurité
 
@@ -24,6 +25,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/serializer` `CVE-2026-149609` (élevé),
   `CVE-2026-149611` (élevé), `CVE-2026-149613` (élevé), `CVE-2026-149614` (élevé), `CVE-2026-151725` (élevé),
   `CVE-2026-149615` et `CVE-2026-149636`.
+- Exige `phil/markup` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/newsletter-bundle` 0.7.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.2-alpha - 2026-12-08
 

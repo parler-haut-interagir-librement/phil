@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8106e2d68876502a483d45a01fc4d825f6dbb2f6e117251f6368261267c36a57 -->
+<!-- phil-dev source-sha256=f2cd16736786c227a0272affe3391357ee5b048dcf832760137b24a7b37bb464 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+### Modifié
+
+- Exige `phil/spam-protection-bundle` 0.4, la version mineure publiée le 2026-12-11, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/spam-protection` 0.2, la version mineure publiée le 2026-12-08, et
+  aucune plus ancienne.
+
 ### Sécurité
 
 - Exige `symfony/form`, `symfony/http-foundation`, `symfony/mailer`, `symfony/mime` et `symfony/validator` en 8.2.2 :
@@ -18,6 +24,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733` ;
   `symfony/mime` `CVE-2026-149604` (élevé), `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et
   `CVE-2026-149608` ; `symfony/validator` `CVE-2026-151738` (élevé).
+- Exige `phil/email-address` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/spam-protection-bundle` 0.4.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.2.1-alpha - 2026-12-08
 

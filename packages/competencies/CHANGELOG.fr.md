@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8e6e4044b9f35bb97b959f6ae0fe817013008ae98cf7e030f8cdd2b286411cd -->
+<!-- phil-dev source-sha256=29a478ba95ad5fe59a777eee81b681ad514315b3229ba130cb3a9b1deb5c9ede -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ### Modifié
 
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Exige `phil/import-wizard` 0.3, la version mineure publiée le 2026-12-11, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/import-wizard` 0.3.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.2-alpha - 2026-12-08
 

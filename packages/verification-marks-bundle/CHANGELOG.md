@@ -6,6 +6,12 @@ All notable changes to `phil/verification-marks-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/safe-http` 0.5.1-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added

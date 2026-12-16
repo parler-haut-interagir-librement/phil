@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89131f32ec8f87e49e7077542cdb0d00826e43baac29d0738fe6af65d783789a -->
+<!-- phil-dev source-sha256=e08890091d8dc414af097fb5e55cf54510b3a1bde87f93dd94753e94937d5eb5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/qr-code` 0.1.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-12-11
 

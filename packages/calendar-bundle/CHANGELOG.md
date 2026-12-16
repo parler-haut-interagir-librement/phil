@@ -18,6 +18,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `CVE-2026-150267`; `symfony/ux-live-component` `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`,
   `CVE-2026-152727`, `CVE-2026-152733`, `CVE-2026-152734` and `CVE-2026-153407`; `symfony/validator` `CVE-2026-151738`
   (high); `symfony/workflow` `CVE-2026-151742`.
+- Requires `phil/recurrence-bundle` 0.2.2-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.3.0-alpha - 2026-12-15
 

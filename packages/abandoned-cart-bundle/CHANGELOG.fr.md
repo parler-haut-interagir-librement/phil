@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=abc2f1973d0ad45bf3bdba1d6f67c51cac3d1d32f599c0daa03acfddf08d9691 -->
+<!-- phil-dev source-sha256=0dd0dd7e6554af0612279f73a09688b2bb23f827f0aaec90f5a6f938ea3931b0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,13 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 - Les dépendances de développement prennent `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
   ancienne.
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, la version mineure publiée le 2026-12-11, et
+  aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.8-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-11
 

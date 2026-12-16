@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa45bce51e43b31e16464c8d05c245035583cdf199272a37419b5a85b0cfbc5c -->
+<!-- phil-dev source-sha256=b33766b027c4b52b7429db2776d72480083048b197e91d1e33cf536ed54a18d3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/reviews-bundle` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, `phil/spam-protection-bundle` 0.4 et
+  `phil/ux-kit` 0.9, les versions mineures publiées le 2026-12-11, et aucune plus ancienne.
 
 ### Sécurité
 

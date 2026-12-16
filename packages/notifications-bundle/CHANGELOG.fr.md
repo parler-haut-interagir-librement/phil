@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4eaf0ae29c29e15a190a85213a02b317c50f574b200d631607a6da1df8112c9 -->
+<!-- phil-dev source-sha256=044d1defd15f86e3b182f0cbcf87a3ac49a260412e921d4050cfb9b0d851aaa4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.7.0-alpha.
   prend cette table en troisième argument, et demande `phil/standard-webhooks` 0.2, pour
   `VerifiedWebhook::isSignedByAnyOf()`.
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/standard-webhooks-bundle` 0.5, la version mineure publiée le
+  2026-12-11, et aucune plus ancienne.
 
 ### Sécurité
 

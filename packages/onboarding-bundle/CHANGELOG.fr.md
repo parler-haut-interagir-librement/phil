@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ad2f14a38c772fc05d8b62f1c9cbc368143b74be936f1abb70031c5849179d8 -->
+<!-- phil-dev source-sha256=2d21bd1e70c51ef5bcfe66c2fed6d0afb56bae00ebdf531f043398df01188d9a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement acceptent `phil/settings-bundle` 0.3, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.2.
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, la version mineure publiée le 2026-12-11, et
+  aucune plus ancienne.
 
 ### Sécurité
 

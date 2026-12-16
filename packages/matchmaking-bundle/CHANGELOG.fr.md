@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce2923d2249d1d75f6ba66db198adfdfe30808b9cdfd184e5d7699d033009b60 -->
+<!-- phil-dev source-sha256=9194e088305c4b245db2dac169736c9393dea9f330d4e9bd8a60713e4314aeae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
   (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
   `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
+- Exige `phil/guardian-consent` 0.1.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-11
 

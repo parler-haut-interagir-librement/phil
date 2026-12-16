@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de38ce20567c886b99a3a3c04a2c21154d2d35e6250c8d8fe05f56388859a231 -->
+<!-- phil-dev source-sha256=2bf850777a9d5d6e6dc29266dc772def7f300ec70f31a582e9d4946a440d9197 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/ddd-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.5-alpha - 2026-12-08
 

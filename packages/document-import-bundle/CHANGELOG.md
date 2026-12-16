@@ -28,6 +28,7 @@ The next version is 0.2.0-alpha: `FilesystemPendingImports` refuses a directory 
   `async.directory` mode 0700. See [Where the files wait](doc/worker.md#where-the-files-wait).
 - A file whose name is not UTF-8 no longer leaves its bytes in the directory of the pending imports: its name and
   format are encoded before any write, and a write that fails removes what was written.
+- Requires `phil/document-import` 0.1.3-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-12-08
 

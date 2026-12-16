@@ -19,6 +19,9 @@ The next version is 0.5.8-alpha.
   the advisories on the earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation`
   `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`,
   `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`; `symfony/workflow` `CVE-2026-151742`.
+- Requires `phil/ddd-bundle` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/paged-media` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/safe-http` 0.5.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.5.7-alpha - 2026-12-15
 

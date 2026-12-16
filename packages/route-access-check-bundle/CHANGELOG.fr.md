@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=27b9e05a84c0f111df69cbe7d363195fe404017ad78348e99c9142a6f5ec3c18 -->
+<!-- phil-dev source-sha256=76fa14344dbdd380f822f161b3660dcc6655186f5a0546fcfeee1bb9cf4f1a18 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
   `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/routing`
   `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/route-access-check` 0.3.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.0-alpha - 2026-12-11
 

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Security
 
 - The files of an encrypted set are bound to each other: each is encrypted with a `BackupManifest`, authenticated with

@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- Requires `phil/spam-protection-bundle` 0.4, the minor version published on 2026-12-11, and no earlier one.
+- The development requirements take `phil/spam-protection` 0.2, the minor version published on 2026-12-08, and no
+  earlier one.
+
 ### Security
 
 - Requires `symfony/form`, `symfony/http-foundation`, `symfony/mailer`, `symfony/mime` and `symfony/validator` 8.2.2:
@@ -17,6 +23,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`; `symfony/mailer` `CVE-2026-149610` and `CVE-2026-151733`;
   `symfony/mime` `CVE-2026-149604` (high), `CVE-2026-149605` (high), `CVE-2026-149606` (high), `CVE-2026-149607` and
   `CVE-2026-149608`; `symfony/validator` `CVE-2026-151738` (high).
+- Requires `phil/email-address` 0.1.1-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/spam-protection-bundle` 0.4.2-alpha, its latest security release; earlier versions are no longer
+  accepted.
 
 ## 0.2.1-alpha - 2026-12-08
 

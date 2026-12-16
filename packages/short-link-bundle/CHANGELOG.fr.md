@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53120d66a7a5a372db60e7ba4fcd5a672866ec1c3d4580d282c9f6ccbae6ed85 -->
+<!-- phil-dev source-sha256=40b33574a377bf6d278d48e5dbf39547701168a2f3a64f072e37508967cf4b28 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/serializer` `CVE-2026-149609`
   (élevé), `CVE-2026-149611` (élevé), `CVE-2026-149613` (élevé), `CVE-2026-149614` (élevé), `CVE-2026-151725` (élevé),
   `CVE-2026-149615` et `CVE-2026-149636`.
+- Exige `phil/redirects-bundle` 0.2.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/qr-code` 0.1.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-08
 

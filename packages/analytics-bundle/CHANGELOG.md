@@ -28,6 +28,7 @@ The next version is 0.3.0-alpha.
   earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603`
   (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
   `CVE-2026-151222` and `CVE-2026-150267`.
+- Requires `phil/ddd-bundle` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.2.4-alpha - 2026-12-08
 

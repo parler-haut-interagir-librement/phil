@@ -14,6 +14,9 @@ subscriber, and `BounceMailbox` gains a method.
 ### Changed
 
 - Requires `phil/markup` 0.4 and `phil/url` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
+- Accepts `phil/standard-webhooks` 0.2, the minor version published on 2026-12-16, as well as 0.1.
+- The development requirements take `phil/privacy-bundle` 0.6 and `phil/standard-webhooks-bundle` 0.5, the minor
+  versions published on 2026-12-11, and no earlier ones.
 
 ### Security
 
@@ -42,6 +45,8 @@ subscriber, and `BounceMailbox` gains a method.
   blocks included (1 MiB), all of them together (16 MiB) and the items the loops walk (10,000); `replace` and `join`
   measure their result before building it. A template past its budget throws `InvalidNewsletterValue`. See
   [Templates of administrators and members](doc/campaigns.md#templates-of-administrators-and-members).
+- Requires `phil/email-address` 0.1.1-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/markup` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.6.0-alpha - 2026-12-11
 

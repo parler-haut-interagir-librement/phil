@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4060edb4f6c90481c51eaadb02194f7621fa0b47d968fbe0c133207ad5958d2c -->
+<!-- phil-dev source-sha256=8e1273575d62537164bdbf6aafd0bbf92c85aeab1092e50d36ca53f2fd49d2cd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/commerce-stored-value-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.8-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/ddd-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/paged-media` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.5-alpha - 2026-12-15
 

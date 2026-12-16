@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b678d63c373d1d0daf880f443627452b64d75047a58f6d7d829a253bc097335f -->
+<!-- phil-dev source-sha256=50427d827e96159a57c8703fc2588de1f4d8317f527dc2de6d250adf5b5b2ded -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/serializer`
   `CVE-2026-149609` (élevé), `CVE-2026-149611` (élevé), `CVE-2026-149613` (élevé), `CVE-2026-149614` (élevé),
   `CVE-2026-151725` (élevé), `CVE-2026-149615` et `CVE-2026-149636` ; `symfony/workflow` `CVE-2026-151742`.
+- Exige `phil/conversation-bundle` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.1-alpha - 2026-12-15
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=289c20a734ce3d73a7d69bef2fbd43e1bc49cd1d1f7ed32282a907ca2d4e5a2f -->
+<!-- phil-dev source-sha256=ae00f70533be2c24d05d5abfee7a090e194497433a993cbc06f7d5547547ee40 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.7-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Modifié
 
@@ -20,6 +20,7 @@ La prochaine version est la 0.1.7-alpha.
   `EntityManagerInterface::wrapInTransaction()`, vidée et validée, ou annulée quand le message est refusé.
 - Exige `phil/ddd-bundle` 0.4, `phil/money` 0.2, `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées
   le 2026-12-15, et aucune plus ancienne.
+- Accepte `phil/standard-webhooks` 0.2, la version mineure publiée le 2026-12-16, comme la 0.1.
 
 ### Sécurité
 
@@ -33,6 +34,11 @@ La prochaine version est la 0.1.7-alpha.
   les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
   (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
   `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
+- Exige `phil/commerce-bundle` 0.5.8-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/ddd-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.6-alpha - 2026-12-11
 

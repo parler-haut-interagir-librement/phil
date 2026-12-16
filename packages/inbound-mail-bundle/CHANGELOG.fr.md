@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=58001d12662296ad0d01105fbd7c13282dbbbcc139ff0786fb41dbee39b01447 -->
+<!-- phil-dev source-sha256=7d41b6768079ec9d0e38645a958e3889627bb6b19d2efa8c52f80871e06acc3e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/inbound-mail-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/upload-scan` 0.1.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-18
 

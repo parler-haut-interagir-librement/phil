@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d7312cd9e7324cee09fd30006e63b5e3f6fd563d31c2ddacbb8b02d6b0f4991 -->
+<!-- phil-dev source-sha256=159610fa87da9011a816260dc7c77b8b3f74b9c30bdd4744c0dd16fb0ccc3bc9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Accepte `phil/standard-webhooks` 0.2, la version mineure publiée le 2026-12-16, comme la 0.1.
 
 ### Sécurité
 

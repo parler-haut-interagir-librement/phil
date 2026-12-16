@@ -11,6 +11,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- Requires `phil/forms-bundle` 0.4 and `phil/import-wizard` 0.3, the minor versions published on 2026-12-11, and no
+  earlier ones.
+- The development requirements take `phil/privacy-bundle` 0.6, the minor version published on 2026-12-11, and no earlier
+  one.
 
 ### Security
 
@@ -21,6 +25,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `symfony/http-kernel` `CVE-2026-149617` (high), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and `CVE-2026-151743`; `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` and `CVE-2026-149621`.
+- Requires `phil/forms-bundle` 0.4.2-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/import-wizard` 0.3.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.3.2-alpha - 2026-12-08
 

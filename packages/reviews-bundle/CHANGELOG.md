@@ -8,6 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- The development requirements take `phil/privacy-bundle` 0.6, `phil/spam-protection-bundle` 0.4 and `phil/ux-kit` 0.9,
+  the minor versions published on 2026-12-11, and no earlier ones.
+
 ### Security
 
 - Requires `symfony/http-foundation`, `symfony/http-kernel` and `symfony/serializer` 8.2.2: the security releases of

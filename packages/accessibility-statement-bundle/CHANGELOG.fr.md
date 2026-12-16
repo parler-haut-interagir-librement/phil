@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5d5c875879a07c3e36899e97fb1369a180bb3305d0879c406e52af1a236f7bb -->
+<!-- phil-dev source-sha256=6d3ed503fb49153674355ddf06cc376ae493b1a77d8251b3025d45356de0b061 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+### Modifié
+
+- Les dépendances de développement prennent `phil/legal-notices-bundle` 0.2, la version mineure publiée le 2026-12-11,
+  et aucune plus ancienne.
+
 ### Sécurité
 
 - Exige `symfony/http-foundation`, `symfony/http-kernel` et `symfony/routing` en 8.2.2 : les versions de sécurité de
@@ -18,6 +23,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/accessibility-statement` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-11
 

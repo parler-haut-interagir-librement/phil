@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=491e939acd78769ac5352337d9711f8898b239e932ff085cff07b37b31d958cc -->
+<!-- phil-dev source-sha256=36016826716a6d85cd571c744b4ef52bba25e462e2cd6a5b7e80cb439a6211d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/open-badges` sont consignés dans ce fich
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.5.2-alpha.
 
 ### Modifié
 
@@ -19,6 +21,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   titre est ses chaînes `validFrom` et `validUntil` : une expiration signée sous l'IRI complet de la propriété, sous un
   alias d'un contexte local ou en objet de valeur échappait à la vérification de la période, si bien qu'un titre expiré
   se vérifiait.
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.5.1-alpha - 2026-12-11
 

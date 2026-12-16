@@ -7,6 +7,13 @@ Tous les changements notables de `phil/mentions-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+### Sécurité
+
+- Exige `phil/notifications-bundle` 0.7.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+
 ## 0.2.4-alpha - 2026-12-15
 
 ### Sécurité

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbf5bd007661238172744ea6b37b55c0f2b756767432dc051d5ffbe83965a039 -->
+<!-- phil-dev source-sha256=97cc9ee7fd2b47a06fc2a9b7e73b431265939c76f3f44e95e94ed3033d5d9805 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-subscription-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.8-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/ddd-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.3-alpha - 2026-12-15
 

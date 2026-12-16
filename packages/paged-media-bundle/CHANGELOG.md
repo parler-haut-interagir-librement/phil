@@ -22,6 +22,7 @@ The next version is 0.2.0-alpha: `DirectoryStorage` creates its directories and 
   could see a file half written. A directory that already exists keeps its mode; a file that cannot be written leaves
   nothing behind. Give the storage to the account that runs the workers, and serve the files through the application.
   See [The storage and the event](doc/messenger.md#the-storage-and-the-event).
+- Requires `phil/paged-media` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.2-alpha - 2026-12-01
 

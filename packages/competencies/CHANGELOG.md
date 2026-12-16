@@ -11,6 +11,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- Requires `phil/import-wizard` 0.3, the minor version published on 2026-12-11, and no earlier one.
+
+### Security
+
+- Requires `phil/import-wizard` 0.3.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.2-alpha - 2026-12-08
 

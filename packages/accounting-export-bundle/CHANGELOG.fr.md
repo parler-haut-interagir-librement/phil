@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71815338a33ef107799e1af39c80adba671f149a68002a763c3b93a4209a347e -->
+<!-- phil-dev source-sha256=76b05ff21e3925eaae8590e956afd3fbdf4a9d708bff6cefd268cec0527f2d56 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ### Modifié
 
 - Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.8-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-11
 

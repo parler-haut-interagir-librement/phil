@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5773a5d8e09897def5752de7a666f0fe404c8e1dc8c78504bd2f0be87b794a39 -->
+<!-- phil-dev source-sha256=4196725118a8f214c9b5395ba69f15dd679469b0c34d18cd6bc04d36ebfe1cb5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/markup` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/paged-media` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/ujo-bundle` 0.1.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.5-alpha - 2026-12-11
 

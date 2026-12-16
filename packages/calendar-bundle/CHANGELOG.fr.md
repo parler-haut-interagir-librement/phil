@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40043a27b46862b2473d6cdeaeeb5cef563ed4580ab63d12bd9b155a12f7c9a2 -->
+<!-- phil-dev source-sha256=22ab6364157ba26b078a56733a917bd4b8658ab9efde0efb8698040ed9e7e5bd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/ux-live-component` `CVE-2026-152708`, `CVE-2026-152709`,
   `CVE-2026-152722`, `CVE-2026-152727`, `CVE-2026-152733`, `CVE-2026-152734` et `CVE-2026-153407` ; `symfony/validator`
   `CVE-2026-151738` (élevé) ; `symfony/workflow` `CVE-2026-151742`.
+- Exige `phil/recurrence-bundle` 0.2.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.0-alpha - 2026-12-15
 

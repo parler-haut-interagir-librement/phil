@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e7a30facf591ab42bcc42139b5f159673d8a0b2da24b1261e1f6114ebeb7cab -->
+<!-- phil-dev source-sha256=23afc5797f9923545e16541fe06e6c984edcfdc7f623931cab96a96c0d0f5b8a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Exige `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 - Les dépendances de développement prennent `phil/audit-bundle` 0.3 et `phil/money` 0.2, les versions mineures publiées
   le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, `phil/reporting-bundle` 0.4 et `phil/ux-kit` 0.9,
+  les versions mineures publiées le 2026-12-11, et aucune plus ancienne.
 
 ### Sécurité
 
@@ -26,6 +28,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/serializer` `CVE-2026-149609` (élevé),
   `CVE-2026-149611` (élevé), `CVE-2026-149613` (élevé), `CVE-2026-149614` (élevé), `CVE-2026-151725` (élevé),
   `CVE-2026-149615` et `CVE-2026-149636`.
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.7.0-alpha - 2026-12-11
 

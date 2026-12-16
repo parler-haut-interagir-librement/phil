@@ -11,6 +11,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - Requires `phil/ddd-bundle` 0.4, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements take `phil/privacy-bundle` 0.6, the minor version published on 2026-12-11, and no earlier
+  one.
 
 ### Security
 
@@ -24,6 +26,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `CVE-2026-149620` and `CVE-2026-149621`; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and
   `CVE-2026-149627`; `symfony/serializer` `CVE-2026-149609` (high), `CVE-2026-149611` (high), `CVE-2026-149613` (high),
   `CVE-2026-149614` (high), `CVE-2026-151725` (high), `CVE-2026-149615` and `CVE-2026-149636`.
+- Requires `phil/address-bundle` 0.2.3-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/contact-bundle` 0.2.2-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/content-bundle` 0.4.4-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/ddd-bundle` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/geo-bundle` 0.2.1-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/contact` 0.1.3-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.3.3-alpha - 2026-12-11
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef636d9319b9c4bc6c517cd3a35034484648998e6dd37f83140be7f80cc139c0 -->
+<!-- phil-dev source-sha256=928dc543fc7db1576e0b728ec7c4233d74e073be849b2c759defac3106ee00c5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Exige `phil/forms-bundle` 0.4 et `phil/import-wizard` 0.3, les versions mineures publiées le 2026-12-11, et aucune
+  plus ancienne.
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, la version mineure publiée le 2026-12-11, et
+  aucune plus ancienne.
 
 ### Sécurité
 
@@ -22,6 +26,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/forms-bundle` 0.4.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/import-wizard` 0.3.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.2-alpha - 2026-12-08
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d25c3a7462af863e60cb88777b2918eb668b8d19e61890428541070d8949073 -->
+<!-- phil-dev source-sha256=669221eca1d2eb4acf057b8e707d8d5ce27c32ec89e2cb189615201042f94662 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Exige `phil/markup` 0.4 et `phil/ujo` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 - Les dépendances de développement prennent `phil/typography` 0.3, la version mineure publiée le 2026-12-15, et aucune
   plus ancienne.
+
+### Sécurité
+
+- Exige `phil/markup` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.4-alpha - 2026-12-08
 

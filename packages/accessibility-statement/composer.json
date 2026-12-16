@@ -24,7 +24,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "phil/accessibility-check": "^0.1@dev",
-        "phil/email-address": "^0.1@dev",
+        "phil/email-address": "^0.1.1@dev",
         "phil/url": "^0.2@dev"
     },
     "require-dev": {

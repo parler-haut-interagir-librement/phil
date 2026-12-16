@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5ca59a69547f7ef57ef4938e79d92163f0b50797a3409e6f6906bf40ef4cebe -->
+<!-- phil-dev source-sha256=79b638429e9a3f910c6591467c3430b6fb9dbde7c6e6e1d3f04b1cfd122c6b8b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,9 @@ un abonné, et `BounceMailbox` gagne une méthode.
 ### Modifié
 
 - Exige `phil/markup` 0.4 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
+- Accepte `phil/standard-webhooks` 0.2, la version mineure publiée le 2026-12-16, comme la 0.1.
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6 et `phil/standard-webhooks-bundle` 0.5, les
+  versions mineures publiées le 2026-12-11, et aucune plus ancienne.
 
 ### Sécurité
 
@@ -45,6 +48,9 @@ un abonné, et `BounceMailbox` gagne une méthode.
   ensemble (16 Mio) et les éléments que parcourent les boucles (10 000) ; `replace` et `join` mesurent leur résultat
   avant de le construire. Un gabarit qui dépasse son budget lève `InvalidNewsletterValue`. Voir
   [Les gabarits des administrateurs et des membres](doc/fr/campaigns.md#les-gabarits-des-administrateurs-et-des-membres).
+- Exige `phil/email-address` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/markup` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.6.0-alpha - 2026-12-11
 

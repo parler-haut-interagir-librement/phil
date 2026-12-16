@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a6a4238001874d6c9d9adde3acc567010f6ac40b0939f093997fc243480e7d6 -->
+<!-- phil-dev source-sha256=ddaeb65b3e96b38017164c6c98a869314634a45fcfc7e1e979cb770b1796c0c6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `phil/spreadsheet` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/spreadsheet` 0.2.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-08
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3c837478176947fc21d9486e308b2103d40bfe6da0c0191c947a66c27ac678e -->
+<!-- phil-dev source-sha256=978a488f7138bdf5ccb72e5486e9da3f479b3839fc97a8b0f15c56b295ce3ec4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+### Modifié
+
+- Accepte `phil/standard-webhooks` 0.2, la version mineure publiée le 2026-12-16, comme la 0.1.
+
 ### Sécurité
 
 - Exige `symfony/form`, `symfony/http-foundation` et `symfony/http-kernel` en 8.2.2 : les versions de sécurité de
@@ -17,6 +21,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
   `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`,
   `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743`.
+- Exige `phil/email-address` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/spam-protection-bundle` 0.4.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.4.1-alpha - 2026-12-15
 

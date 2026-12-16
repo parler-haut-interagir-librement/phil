@@ -16,6 +16,8 @@ The next version is 0.7.0-alpha.
   `{events: ['whpk_...']}`; the list of names of 0.6 is refused at build time. `RemoteNotificationController` takes
   this map as its third argument, and needs `phil/standard-webhooks` 0.2, for `VerifiedWebhook::isSignedByAnyOf()`.
 - Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements take `phil/standard-webhooks-bundle` 0.5, the minor version published on 2026-12-11, and
+  no earlier one.
 
 ### Security
 

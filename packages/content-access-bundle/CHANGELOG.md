@@ -27,6 +27,7 @@ Development only.
   `symfony/http-kernel` `CVE-2026-149617` (high), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and `CVE-2026-151743`; `symfony/security-core`
   `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.
+- Requires `phil/content-access` 0.1.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.0-alpha - 2026-11-29
 

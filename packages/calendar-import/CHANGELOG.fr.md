@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1f0751abc46f7dc92f2f8b81727df4451490bf695439a1fd18d37974f6bd9cc -->
+<!-- phil-dev source-sha256=d22ac614bb0a6ccf957797a11e2272c91ab43606f6b664e91c51935f9b6124cb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/calendar-import` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-15
 

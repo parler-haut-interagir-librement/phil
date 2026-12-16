@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23503091389f01b25e857455d85fc826a037d89d8c849a6f0d2a22e98b9496a2 -->
+<!-- phil-dev source-sha256=9a3bc012492b65be6206a9c19c327f0d76d4d8b2ea740bfbb941966869337fb1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/preorders-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.8-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.0-alpha - 2026-12-15
 

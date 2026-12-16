@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53856926225e1702c41ea8a570e416b200f3cde7395bdb076e9305ae333cfdcd -->
+<!-- phil-dev source-sha256=2d2b91dcf1adebafd73eda3e0ef0b667d17eff363e69ff762450b9e6f8966927 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/legal-notices` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/email-address` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.0-alpha - 2026-12-11
 

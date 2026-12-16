@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=533ca774ec14bcd73150f622f46ed9b053e53af452a79d889cb6c85b274fc191 -->
+<!-- phil-dev source-sha256=526aa9febab71d70e5013e5bdda0a0681557ca8e9c7f2caa30a1ff10c373b04c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,8 @@ Développement seulement.
   `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
   `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743`.
+- Exige `phil/rate-limit-bundle` 0.3.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.2-alpha - 2026-11-29
 

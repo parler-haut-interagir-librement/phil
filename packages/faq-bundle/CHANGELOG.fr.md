@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc3fa222cc67ae829878e2a387b238a67aa4d99ceb5f3dea7e8c04bdbc8c8a0d -->
+<!-- phil-dev source-sha256=fbd3b2564a94380b1057f8d8948d1e307125ec15e0bbfb9b3018af38513ef0af -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/markup` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.2-alpha - 2026-12-15
 

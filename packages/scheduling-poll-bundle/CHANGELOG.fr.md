@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff7d03184f583bf2a037ab014b8f643b493450e16bdbff179335c3e2e662c492 -->
+<!-- phil-dev source-sha256=de0d1cf787f27b54efcbf174111829929ed4b89893ce549675ee0028491ac8b7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6 et `phil/ux-kit` 0.9, les versions mineures
+  publiées le 2026-12-11, et aucune plus ancienne.
 
 ### Sécurité
 
@@ -23,6 +25,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/mailer` `CVE-2026-149610` et
   `CVE-2026-151733` ; `symfony/mime` `CVE-2026-149604` (élevé), `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé),
   `CVE-2026-149607` et `CVE-2026-149608`.
+- Exige `phil/access-links` 0.2.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/calendar-sync` 0.1.5-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/email-address` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.1-alpha - 2026-12-11
 

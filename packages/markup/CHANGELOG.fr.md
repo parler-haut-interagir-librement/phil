@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c110764d178255cbe3c277d0de6d07fac1df8d5f3fd7963c91f07536c046cc5c -->
+<!-- phil-dev source-sha256=b355e0f6f169ca062a2a7db86da21fe1a6188963c87e6877be57bc4f5ed1e4bb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Exige `symfony/html-sanitizer` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
   versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/html-sanitizer` `CVE-2026-151736`
   (élevé), `CVE-2026-149645`, `CVE-2026-151727`, `CVE-2026-151731` et `CVE-2026-151732`.
+- Exige `phil/email-address` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.4.0-alpha - 2026-12-15
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0afe0458a8b7b3cdc2b34b8ffa0ee0c1e598f25c001410fc5567a83e376d977f -->
+<!-- phil-dev source-sha256=b1b3fe1b4740f4abec858229d0c6395538ac7b50d25936d99bbb82c755e15058 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `phil/shifts` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, la version mineure publiée le 2026-12-11, et
+  aucune plus ancienne.
 
 ### Sécurité
 

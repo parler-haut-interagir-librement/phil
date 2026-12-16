@@ -25,6 +25,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `symfony/security-bundle` `CVE-2026-149632` (high), `CVE-2026-149612` and `CVE-2026-149650`; `symfony/security-core`
   `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`; `symfony/security-http` `CVE-2026-149632` (high),
   `CVE-2026-149629`, `CVE-2026-151728` and `CVE-2026-151739`.
+- Requires `phil/safe-http` 0.5.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.7.0-alpha - 2026-12-15
 

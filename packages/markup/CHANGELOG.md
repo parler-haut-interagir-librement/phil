@@ -13,6 +13,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Requires `symfony/html-sanitizer` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the
   earlier versions, which are no longer accepted. The advisories fixed: `symfony/html-sanitizer` `CVE-2026-151736`
   (high), `CVE-2026-149645`, `CVE-2026-151727`, `CVE-2026-151731` and `CVE-2026-151732`.
+- Requires `phil/email-address` 0.1.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.4.0-alpha - 2026-12-15
 

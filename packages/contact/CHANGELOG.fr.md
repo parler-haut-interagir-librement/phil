@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=919548362cbce09734c82ae745cd6f30c4d0a6f72b269e8eefee0f338dcd6160 -->
+<!-- phil-dev source-sha256=768a542495a861415416b97c7f7c980ac7bd2e8d6975e4e708bb927700fdb31a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/email-address` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.2-alpha - 2026-12-08
 
