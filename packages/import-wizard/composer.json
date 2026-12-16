@@ -26,7 +26,7 @@
         "phil/email-address": "^0.1@dev"
     },
     "require-dev": {
-        "phil/spreadsheet": "^0.1@dev",
+        "phil/spreadsheet": "^0.2@dev",
         "phpunit/phpunit": "^13.4"
     },
     "suggest": {

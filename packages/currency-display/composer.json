@@ -28,7 +28,7 @@
         "ext-intl": "*",
         "ext-libxml": "*",
         "ext-zip": "*",
-        "phil/money": "^0.1@dev",
+        "phil/money": "^0.2@dev",
         "psr/clock": "^1.0",
         "symfony/cache-contracts": "^3.8",
         "symfony/clock": "^8.2",

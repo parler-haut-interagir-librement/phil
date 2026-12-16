@@ -21,13 +21,13 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "phil/typography": "^0.2@dev",
+        "phil/typography": "^0.3@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/translation-contracts": "^3.8"
     },
     "require-dev": {
-        "phil/ujo": "^0.1@dev",
+        "phil/ujo": "^0.2@dev",
         "phil/ujo-bundle": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",

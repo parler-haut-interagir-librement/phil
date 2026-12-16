@@ -22,8 +22,8 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "phil/text-diff": "^0.2@dev",
-        "phil/ujo": "^0.1@dev",
+        "phil/text-diff": "^0.3@dev",
+        "phil/ujo": "^0.2@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2"
     },

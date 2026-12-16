@@ -50,7 +50,7 @@
         "phil/redirects-bundle": "^0.1.4@dev || ^0.2@dev",
         "phil/resource": "^0.1@dev",
         "phil/taxonomy-bundle": "^0.2@dev",
-        "phil/url": "^0.1.6@dev",
+        "phil/url": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/console": "^8.2",
         "symfony/event-dispatcher": "^8.2",
@@ -91,7 +91,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

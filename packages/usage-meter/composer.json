@@ -28,7 +28,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/commerce-subscription-bundle": "^0.3@dev",
-        "phil/money": "^0.1@dev",
+        "phil/money": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2"
     },

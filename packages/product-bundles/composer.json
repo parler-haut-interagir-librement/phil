@@ -22,7 +22,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "phil/money": "^0.1@dev",
+        "phil/money": "^0.2@dev",
         "phil/pricing": "^0.1@dev"
     },
     "require-dev": {

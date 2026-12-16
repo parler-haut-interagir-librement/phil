@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "ext-intl": "*",
         "ext-mbstring": "*",
-        "phil/money": "^0.1@dev",
+        "phil/money": "^0.2@dev",
         "phil/qr-code": "^0.1.2@dev"
     },
     "require-dev": {

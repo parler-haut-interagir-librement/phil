@@ -33,7 +33,7 @@
         "symfony/lock": "^8.2"
     },
     "require-dev": {
-        "phil/money": "^0.1@dev",
+        "phil/money": "^0.2@dev",
         "phil/notifications-bundle": "^0.5@dev || ^0.6@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phpunit/phpunit": "^13.4",

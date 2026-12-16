@@ -28,7 +28,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/commerce-bundle": "^0.5.5@dev",
-        "phil/money": "^0.1@dev",
+        "phil/money": "^0.2@dev",
         "phil/tax": "^0.1@dev",
         "psr/clock": "^1.0",
         "symfony/clock": "^8.2",
@@ -38,7 +38,7 @@
         "symfony/uid": "^8.2"
     },
     "require-dev": {
-        "phil/ddd-bundle": "^0.3@dev",
+        "phil/ddd-bundle": "^0.4@dev",
         "phpunit/phpunit": "^13.4"
     },
     "minimum-stability": "dev",

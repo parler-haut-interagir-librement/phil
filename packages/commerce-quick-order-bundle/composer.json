@@ -26,17 +26,17 @@
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/barcode": "^0.1@dev",
+        "phil/barcode": "^0.2@dev",
         "phil/commerce-bundle": "^0.5.5@dev",
-        "phil/commerce-catalog-bundle": "^0.1.4@dev",
+        "phil/commerce-catalog-bundle": "^0.2@dev",
         "phil/rate-limit-bundle": "^0.2@dev || ^0.3@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/http-foundation": "^8.2"
     },
     "require-dev": {
-        "phil/ddd-bundle": "^0.3@dev",
-        "phil/money": "^0.1@dev",
+        "phil/ddd-bundle": "^0.4@dev",
+        "phil/money": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/rate-limiter": "^8.2"
     },

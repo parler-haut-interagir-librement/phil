@@ -36,7 +36,7 @@
     "require-dev": {
         "ext-exif": "*",
         "ext-gd": "*",
-        "phil/calendar-bundle": "^0.2@dev",
+        "phil/calendar-bundle": "^0.3@dev",
         "phil/moderation-bundle": "^0.3@dev",
         "phil/resource": "^0.1@dev",
         "phil/slug": "^0.1@dev",

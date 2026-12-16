@@ -17,7 +17,7 @@
         "ext-dom": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",
-        "phil/money": "^0.1@dev",
+        "phil/money": "^0.2@dev",
         "symfony/mime": "^8.2"
     },
     "require-dev": {
