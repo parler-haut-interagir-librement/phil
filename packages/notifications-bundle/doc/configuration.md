@@ -75,7 +75,7 @@ phil_notifications:
     remote:
         enabled: false
         receiver: ~                  # a RemoteNotificationReceiver; by default delivered as this site's own
-        origins: []                  # the origins taken; any other is refused
+        origins: {}                  # the origins taken, each with its keys: {events: ['whpk_...']}; any other is refused
 
     web_push:
         enabled: false

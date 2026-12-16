@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b537abff50a2532384f25b71a5bf716e58c3b9ccc27d3b9811bc4d32cd159e6f -->
+<!-- phil-dev source-sha256=c1650a8b3170299e71d0ad6a4157e2abdde963c2ac27185bfd8f519927160224 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/standard-webhooks-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.1-alpha.
+
+### Sécurité
+
+- La purge quotidienne n'oublie plus un identifiant traité tant qu'un rejeu de sa livraison est encore accepté.
+  `processed_retention` était comparée à deux fois la tolérance en secondes, un mois comptant pour 31 jours, mais la
+  purge la soustrayait au calendrier : un mois depuis le 1er mars faisait 28 jours, et un jour qui traverse un
+  changement de décalage horaire, 23 heures. La purge oublie maintenant les identifiants plus vieux que le même nombre
+  de secondes.
 
 ## 0.5.0-alpha - 2026-12-11
 

@@ -6,6 +6,17 @@ All notable changes to `phil/standard-webhooks-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.1-alpha.
+
+### Security
+
+- The daily purge no longer forgets a processed id while a replay of its delivery is still accepted.
+  `processed_retention` was checked against twice the tolerance in seconds, a month counted as 31 days, but the purge
+  subtracted it on the calendar: a month from March 1st was 28 days, and a day across a change of offset 23 hours.
+  The purge now forgets the ids older than the same number of seconds.
+
 ## 0.5.0-alpha - 2026-12-11
 
 ### Added

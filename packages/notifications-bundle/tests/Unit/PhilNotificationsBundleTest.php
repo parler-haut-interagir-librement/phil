@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NotificationsBundle\Tests\Unit;
 
+use InvalidArgumentException;
 use Phil\NotificationsBundle\Application\CheckedCurrentRecipient;
 use Phil\NotificationsBundle\Application\Contract\AudienceProvider;
 use Phil\NotificationsBundle\Application\Contract\CurrentRecipient;
@@ -268,6 +269,9 @@ final class PhilNotificationsBundleTest extends TestCase
         self::assertSame('app.unsubscriber', (string) $container->getAlias(DigestUnsubscriber::class));
         self::assertNull($container->getDefinition(DigestLinks::class)->getArgument(2));
 
+        $overDbal = $this->load([['preferences' => 'dbal', 'digest' => ['unsubscriber' => 'app.unsubscriber']]]);
+        self::assertSame('app.unsubscriber', (string) $overDbal->getAlias(DigestUnsubscriber::class));
+
         $none = $this->load([['preferences' => 'app.preferences']]);
         self::assertFalse($none->hasDefinition(DigestLinks::class));
         self::assertNull($none->getDefinition(MailerDigestSender::class)->getArgument(7));
@@ -378,19 +382,36 @@ final class PhilNotificationsBundleTest extends TestCase
 
     public function testTheRemoteReceiving(): void
     {
-        $container = $this->load([['remote' => ['origins' => ['events', 'shop']]]]);
+        $container = $this->load([['remote' => ['origins' => ['events' => ['whpk_events'], 'shop' => ['whsec_shop', 'whsec_next']]]]]);
 
         self::assertSame(ForwardingRemoteReceiver::class, (string) $container->getAlias(RemoteNotificationReceiver::class));
         self::assertEquals([new Reference(Notifications::class)], $container->getDefinition(ForwardingRemoteReceiver::class)->getArguments());
         $controller = $container->getDefinition(RemoteNotificationController::class);
         self::assertTrue($controller->isPublic());
         self::assertTrue($controller->hasTag('controller.service_arguments'));
-        self::assertEquals([new Reference(RemoteNotificationReceiver::class), new Reference('clock'), ['events', 'shop'], new Reference(ProcessedWebhookRepository::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $controller->getArguments());
+        self::assertEquals([new Reference(RemoteNotificationReceiver::class), new Reference('clock'), ['events' => ['whpk_events'], 'shop' => ['whsec_shop', 'whsec_next']], new Reference(ProcessedWebhookRepository::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $controller->getArguments());
 
         $own = $this->load([['remote' => ['receiver' => 'app.receiver']]]);
         self::assertSame('app.receiver', (string) $own->getAlias(RemoteNotificationReceiver::class));
         self::assertFalse($own->hasDefinition(ForwardingRemoteReceiver::class));
         self::assertSame([], $own->getDefinition(RemoteNotificationController::class)->getArgument(2));
+    }
+
+    public function testAnOriginIsConfiguredWithItsKeys(): void
+    {
+        foreach ([
+            [['events', 'shop'], 'Each origin names the keys its deliveries are signed with, such as {events: ["whpk_..."]}'],
+            [['events' => []], 'should have at least 1 element(s) defined'],
+            [['events' => ['']], 'cannot contain an empty value'],
+            ['events', 'Invalid type for path "phil_notifications.remote.origins". Expected "array", but got "string"'],
+        ] as [$origins, $message]) {
+            try {
+                $this->load([['remote' => ['origins' => $origins]]]);
+                self::fail($message);
+            } catch (InvalidArgumentException|InvalidConfigurationException $exception) {
+                self::assertStringContainsString($message, $exception->getMessage());
+            }
+        }
     }
 
     public function testTheBoundsOfTheConfiguration(): void

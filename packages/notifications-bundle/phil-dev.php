@@ -49,6 +49,14 @@ return [
             'Coalesce' => [
                 'ignoreSourceCodeByRegex' => ['.*\\$outgoing->asChatMessage\\(\\$contact \\?\\? new NoRecipient\\(\\), \\$transport\\).*'],
             ],
+            // symfony/rate-limiter is installed wherever the tests run: the refusal is tested on the guard itself.
+            'MethodCallRemoval' => [
+                'ignoreSourceCodeByRegex' => ['.*RateLimitGuard::requireComponent\\(interface_exists.*'],
+            ],
+            // The declared length is digits only: compared as a string, it is compared as the number it writes.
+            'CastInt' => [
+                'ignoreSourceCodeByRegex' => ['.*\\(int\\) \\$declared > PushSubscription::MAX_JSON.*'],
+            ],
             // The tree has checked the pool before: the cast narrows the mixed value for PHPStan.
             'CastString' => [
                 'ignoreSourceCodeByRegex' => ['.*\\$pool = \\(string\\) \\$delivery\\[\'dedupe\'\\]\\[\'cache_pool\'\\];.*'],

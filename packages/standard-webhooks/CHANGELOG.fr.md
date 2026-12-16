@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=452e879473afe5b3e74a55c15ed928915b72ed7aa2b451c6d32144845a83f3b3 -->
+<!-- phil-dev source-sha256=b01d2db4e6c8009fd83233367386a19c926a28d13998975a861cbd9ab390b66f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/standard-webhooks` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `VerifiedWebhook` garde la `?SignatureList $signatures` avec laquelle il a été reçu, quatrième argument de son
+  constructeur, et `isSignedByAnyOf(iterable $keys)` dit si l'une de ces clés l'a signé : un récepteur que partagent
+  plusieurs expéditeurs vérifie que l'expéditeur nommé par la charge utile a signé la livraison. Un `VerifiedWebhook`
+  construit sans ses signatures n'est signé par aucune clé.
 
 ## 0.1.1-alpha - 2026-11-17
 

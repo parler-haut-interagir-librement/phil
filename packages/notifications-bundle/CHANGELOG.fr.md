@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7259c163df236870980b15962c69ef88e11d1a58fca12cbb4c4be77aaeee4ff8 -->
+<!-- phil-dev source-sha256=7892b453457828651ee30e685a89d6d38ba746d1034f2a2294c06856e302cc3a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,30 @@
 Tous les changements notables de `phil/notifications-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.0-alpha.
+
+### Modifié
+
+- `remote.origins` nomme chaque origine avec les clés `whpk_` ou `whsec_` qui signent ses livraisons, comme
+  `{events: ['whpk_...']}` ; la liste de noms de la 0.6 est refusée à la construction. `RemoteNotificationController`
+  prend cette table en troisième argument, et demande `phil/standard-webhooks` 0.2, pour
+  `VerifiedWebhook::isSignedByAnyOf()`.
+
+### Sécurité
+
+- Un site d'un réseau ne peut plus envoyer de notifications sous l'origine d'un autre. phil/standard-webhooks-bundle
+  accepte une livraison signée par la clé de n'importe quel expéditeur, et `RemoteNotificationController` croyait
+  ensuite sur parole l'origine que nommait sa charge utile : un site dont la clé était vérifiée pouvait livrer sous
+  n'importe quelle origine de `remote.origins`. La livraison est maintenant refusée par un `422` si aucune clé de
+  l'origine qu'elle nomme ne l'a signée.
+- Les points de terminaison de Web Push ne lisent plus en entier un corps plus long qu'un abonnement. Ils refusaient un
+  corps sur son seul `Content-Length` déclaré, puis le lisaient en entier : un corps découpé (chunked), qui n'en déclare
+  aucun, ou une longueur fausse, passait en mémoire en entier avant que la limite de 4096 octets s'applique. Le corps
+  est maintenant lu jusqu'à un octet au-delà de la limite, et répondu `413` au-delà, quelle que soit sa longueur
+  déclarée.
 
 ## 0.6.0-alpha - 2026-12-11
 
