@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=663c375ab9a827b7fe815f075374e0d6c6a91ed8897de7c9f871b023184346dd -->
+<!-- phil-dev source-sha256=e10c32bc25363d85ceddae11dfd177df8f8bc134cc63a75250d67d3bd9282ad2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ La prochaine version est la 0.2.0-alpha.
   `GHSA-hrrm-67rx-mcwv`, `GHSA-hv2m-4qpv-pj6g`, `GHSA-qgg8-6wx2-m7vw`, `GHSA-rh3m-7xvp-gfxc`, `GHSA-w7f5-c3qg-37r8`,
   `GHSA-wp2c-2c4w-fhmv` et `GHSA-xhhj-2rrf-xx5c` (moyens) ; `GHSA-2jh6-r7qp-8fg4`, `GHSA-3rf5-v82h-xgqv` et
   `GHSA-84qg-g3px-fp77` (faibles).
+- Exige `phil/error-tracking` 0.1.3-alpha, publiée en même temps que cette version avec son correctif de sécurité (audit
+  P-52) ; les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 
