@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The kit as the Toolkit reads it: the manifests, the files they copy, the recipes they depend on, the controllers the
- * templates name, and the archive ux:install downloads, which holds the recipes alone.
+ * templates name, and the archive ux:install downloads, which holds the recipes and the tests.
  */
 #[CoversNothing]
 final class KitTest extends TestCase
@@ -17,9 +17,14 @@ final class KitTest extends TestCase
     private const string KIT = __DIR__.'/../..';
 
     /**
-     * The directories of the package that are not recipes, left out of the archive by `.gitattributes`.
+     * The directories of the package that are not recipes.
      */
     private const array PACKAGE_DIRECTORIES = ['doc', 'src', 'tests'];
+
+    /**
+     * The directories of the package the archive leaves out; `tests/` stays, which the autoload-dev names.
+     */
+    private const array LEFT_OUT = ['doc', 'src'];
 
     private const array RECIPES = [
         'activity-calendar' => ['component', 'ActivityCalendar'],
@@ -34,6 +39,7 @@ final class KitTest extends TestCase
         'color-picker' => ['component', 'ColorPicker'],
         'coming-soon' => ['block', 'ComingSoon'],
         'copy-button' => ['component', 'CopyButton'],
+        'error-summary' => ['component', 'ErrorSummary'],
         'figure' => ['component', 'Figure'],
         'file-input' => ['component', 'FileInput'],
         'floating-label' => ['component', 'FloatingLabel'],
@@ -80,7 +86,7 @@ final class KitTest extends TestCase
         self::assertFileExists(self::KIT.'/'.$manifest['icon']);
     }
 
-    public function testEveryDirectoryIsARecipeOrLeftOutOfTheArchive(): void
+    public function testEveryDirectoryIsARecipeOrLeftOutOfTheArchiveButTheTests(): void
     {
         $directories = glob(self::KIT.'/*', \GLOB_ONLYDIR);
         self::assertIsArray($directories);
@@ -91,9 +97,11 @@ final class KitTest extends TestCase
 
         $attributes = (string) file_get_contents(self::KIT.'/.gitattributes');
 
-        foreach (self::PACKAGE_DIRECTORIES as $directory) {
+        foreach (self::LEFT_OUT as $directory) {
             self::assertStringContainsString('/'.$directory.' export-ignore', $attributes);
         }
+
+        self::assertStringNotContainsString('/tests export-ignore', $attributes);
     }
 
     public function testEachRecipeManifestCopiesFilesThatExistIntoTheToolkitDirectories(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e50561b624784b5e7e0f510286703868005d093f74c46d7a2e817f5aac90e5f6 -->
+<!-- phil-dev source-sha256=13fe9a95b69e2036ac30245d37c2aa1b59880e71550148c20463c6689cb486c2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,8 +11,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.6.0-alpha.
 
+### Ajouté
+
+- La recette `ErrorSummary` en Tailwind, jumelle de celle du kit PHIL UX : les erreurs d'un formulaire réunies
+  au-dessus de lui, chacune un lien vers son contrôle, avec le focus une fois affiché, dans la couleur destructive avec
+  un anneau de focus ; son contrôleur `error-summary` est le même fichier. La page des tests navigateur la montre,
+  auditée par axe-core dans chaque mode.
+- `NumberInput`, `ColorPicker` et `FileInput` prennent l'identifiant, le `aria-describedby` et le `aria-invalid` qu'un
+  composant fournit dans `field.control`, comme le fait le `Field` du kit PHIL UX, leur propre `id` l'emportant ; le
+  `Field` du kit Shadcn ne fournit rien, rien ne change donc sous lui.
+
 ### Modifié
 
+- L'archive garde `tests/`, que nomme l'autoload-dev de `composer.json`, comme l'exige `phil-dev check-packages` ; le
+  README montre le badge OpenSSF Scorecard.
 - `AutosaveStatus` vise le contrôleur `phil--forms-autosave-bundle--autosave` de `phil/forms-autosave-bundle`,
   le nouveau nom de `phil/forms-autosave`.
 

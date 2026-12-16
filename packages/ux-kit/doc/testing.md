@@ -2,7 +2,7 @@
 
 | Area | What is covered |
 |---|---|
-| The kit | The kit's manifest and icon, every directory a recipe or left out of the archive, each recipe's manifest, type, name, README and copied files, the recipes it depends on, the controllers its templates name, every prop documented as the Toolkit asks |
+| The kit | The kit's manifest and icon, every directory a recipe or left out of the archive but `src/` and `tests/`, each recipe's manifest, type, name, README and copied files, the recipes it depends on, the controllers its templates name, every prop documented as the Toolkit asks |
 | `Logo` | Through `Picture`: an image alone, a WebP source with its fallback linked home, AVIF then WebP by density, size and loading, the theme and the locale replaced in every URL, escaping, a refused URL left out, `alt` required |
 | `AnimatedHeadline` | One word, one word with `loop` and no button, several with text around them, the pause button and its labels, the label and the separator, the level kept a heading, escaping |
 | `Illustration` | The seed choosing, negative seeds, every candidate drawn without a seed, one URL, sizes, a caption, no candidate |
@@ -23,7 +23,7 @@
 | The recipes of the Shadcn kit | Each one rendered whole: its elements, its classes, its roles and `aria` attributes, its Stimulus attributes, its variants and sizes, its parts, a tag or a colour refused, the texts as props |
 | The manifests | Every template's props and blocks documented, no word written in a template, the names of components and controllers literal, as the Toolkit rewrites them for a subdirectory; a controller named by a template shipped by its recipe or one it depends on |
 | The recipes of the kit of its own | `CopyButton`, `AnimatedButton`, `Stepper`, `ActivityCalendar`, `Tree`, `Rating`, `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `ProgressRing`, `Sparkline`, `BeforeAfter`, `ColorPicker`, `DatePicker` and its range of two native fields: rendered whole, their props, limits and escaping |
-| The recipes of the Shadcn kit on native elements | `AlertDialog` without a dismissal on the backdrop, `AspectRatio` refusing anything but a number or a quotient, `Collapsible`, `Field` and its errors, its parts tied to its control and to each native control, `ErrorSummary` and its links, `Item`, `Kbd`, `NativeSelect`, `Progress` kept within its bounds, `RadioGroup`, `ScrollArea` a region only when named, `Toggle` and `ToggleGroup` on checkboxes and radio buttons: rendered whole |
+| The recipes of the Shadcn kit on native elements | `AlertDialog` without a dismissal on the backdrop, `AspectRatio` refusing anything but a number or a quotient, `Collapsible`, `Field` and its errors, its parts tied to its control, to each native control and to the fields of `NumberInput`, `ColorPicker`, `FileInput`, `DatePicker` and its range, the trigger of `Select` and the radio buttons of `RadioGroup`, `ErrorSummary` and its links, `Item`, `Kbd`, `NativeSelect`, `Progress` kept within its bounds, `RadioGroup`, `ScrollArea` a region only when named, `Toggle` and `ToggleGroup` on checkboxes and radio buttons: rendered whole |
 | The charts | `Chart`: the scale in plain steps from the smallest values to the largest, its decimals, a flat chart, bars sharing their band, a line broken at a missing value, a dot alone, the legend, the table shown or read by screen readers alone, the labels and series bounded; `ChartJs`: its figure and its table read from the chart's data, `render_chart` given by a stub |
 | The blocks `LoginForm` and `SignupForm` | Rendered whole, alone and after a refused submission: the field names, the autocompletion, the error tied to the fields, the CSRF field, the links written only with their address and text, a password never written back |
 | The controller `image-preview` | A tiny raster image inline alone kept, its blur drawn in an inline SVG at the ratio of the image, painted through the CSSOM and taken away at the load, the error or the disconnection, an image already loaded or failed left alone; under Node's test runner |
@@ -62,7 +62,9 @@ only a browser does: the top layer of the popover API and of `dialog`, the place
 arrows, a click on the backdrop of a dialog and of an alert dialog. axe-core audits the images of the page, the gallery,
 a lightbox open and the picture with its variants, against the rules of WCAG 2.2 A and AA, in each mode, the range of
 `DatePicker` closed, open and halfway through a choice, and the picture with its variant for forced colours, its
-placeholder and its description, the image with its preview and the deferred gallery, a lightbox of it open. The suite
+placeholder and its description, the image with its preview and the deferred gallery, a lightbox of it open, and an
+`ErrorSummary` over a field of each control `for` ties, whose links focus the first radio button of a group and the
+trigger of a select. The suite
 checks that a deferred gallery keeps its figures off screen at their ratio and its focus ring whole, that a preview is
 painted until its image arrives, and that a picture shows its variant where colours are forced. axe-core also audits
 what 0.5 adds, in each mode: a caption over its image, a gallery laid out as a carousel, an image with its points, a

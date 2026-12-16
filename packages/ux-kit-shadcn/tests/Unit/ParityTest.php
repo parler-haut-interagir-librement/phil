@@ -42,6 +42,7 @@ final class ParityTest extends TestCase
         'color-picker',
         'coming-soon',
         'copy-button',
+        'error-summary',
         'figure',
         'file-input',
         'floating-label',
@@ -228,7 +229,7 @@ final class ParityTest extends TestCase
      */
     private function stimulus(string $template): array
     {
-        preg_match_all("/data-(?:animated-headline|before-after|carousel|celebration|color-picker|copy-button|file-input|lightbox|number-input|podium|relative-time|scratch-card|seasonal-decor|sticky-header|tag|theme-switcher|tree)-[a-z-]+|data-phil--forms-autosave-bundle--autosave-target=\"[A-Za-z]+\"|data-phil--reactions-bundle--picker-target=\"[A-Za-z]+\"|data-action=\"[^\"]+\"|'data-controller': '[a-z-]+'/", $template, $attributes);
+        preg_match_all("/data-(?:animated-headline|before-after|carousel|celebration|color-picker|copy-button|error-summary|file-input|lightbox|number-input|podium|relative-time|scratch-card|seasonal-decor|sticky-header|tag|theme-switcher|tree)-[a-z-]+|data-phil--forms-autosave-bundle--autosave-target=\"[A-Za-z]+\"|data-phil--reactions-bundle--picker-target=\"[A-Za-z]+\"|data-action=\"[^\"]+\"|'data-controller': '[a-z-]+'/", $template, $attributes);
 
         return $attributes[0];
     }

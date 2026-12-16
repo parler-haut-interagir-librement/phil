@@ -354,6 +354,7 @@ final class ShadcnKitTest extends KitTestCase
     public static function ownRecipes(): iterable
     {
         yield 'copy button' => ['<twig:CopyButton text="x" />', 'copy-button'];
+        yield 'error summary' => ['<twig:ErrorSummary title="T" :errors="{a: \'M\'}" />', 'error-summary'];
         yield 'celebration' => ['<twig:Celebration message="Won" :autoplay="true"><button type="button">Go</button></twig:Celebration>', 'celebration'];
         yield 'animated button' => ['<twig:AnimatedButton effect="arrow">Go</twig:AnimatedButton>', 'animated-button'];
         yield 'stepper' => ['<twig:Stepper><twig:Stepper:Item state="done">A</twig:Stepper:Item><twig:Stepper:Item state="current">B</twig:Stepper:Item></twig:Stepper>', 'stepper'];
@@ -448,6 +449,33 @@ final class ShadcnKitTest extends KitTestCase
 
         self::assertStringContainsString('<div class="grid gap-2" data-invalid="true"><label class="text-sm font-medium" for="signup-email">Email</label>', $signup);
         self::assertStringContainsString('<ul id="signup-email-error" class="m-0 list-none p-0 text-sm text-destructive"><li>Taken</li></ul></div><div class="grid gap-2"><label', $signup);
+    }
+
+    public function testAnErrorSummaryInTheDestructiveColourWithAFocusRing(): void
+    {
+        self::assertSame(
+            '<div id="error-summary" tabindex="-1" aria-labelledby="error-summary-title" data-slot="error-summary" data-error-summary-focus-value="true" class="mb-4 w-full rounded-lg border border-destructive/50 bg-card px-4 py-3 text-sm text-destructive outline-none focus:ring-3 focus:ring-ring/50" data-controller="error-summary"><div role="alert" class="grid gap-2">'
+            .'<h2 id="error-summary-title" class="font-medium">Problem</h2>'
+            .'<ul class="grid gap-1"><li><a href="#email" class="font-medium underline underline-offset-3 hover:text-foreground" data-action="error-summary#follow">Enter &lt;one&gt;</a></li></ul>'
+            .'</div></div>',
+            $this->render('<twig:ErrorSummary title="Problem" :errors="{email: \'Enter <one>\'}" />'),
+        );
+        self::assertSame('', $this->render('<twig:ErrorSummary title="T" />'));
+    }
+
+    /**
+     * The twins of the controls the PHIL UX kit ties to its `Field`: under a component that provides `field.control`,
+     * as that field does, each takes the identifier and the description, its own `id` winning.
+     */
+    public function testTheControlsTakeWhatAFieldProvides(): void
+    {
+        $control = ['id' => 'f', 'aria-describedby' => 'f-error', 'aria-invalid' => 'true'];
+
+        self::assertStringContainsString(' id="f" aria-describedby="f-error" aria-invalid="true" name="n"', $this->renderInField('<twig:NumberInput name="n" />', $control));
+        self::assertStringContainsString(' id="own" aria-describedby="f-error" aria-invalid="true" name="n"', $this->renderInField('<twig:NumberInput id="own" name="n" />', $control));
+        self::assertStringContainsString(' id="f" aria-describedby="f-error" aria-invalid="true" data-color-picker-target="well"', $this->renderInField('<twig:ColorPicker label="C" />', $control));
+        self::assertStringContainsString(' name="p" id="f" aria-describedby="f-error" aria-invalid="true" data-file-input-target="input"', $this->renderInField('<twig:FileInput name="p" label="Add" />', $control));
+        self::assertStringNotContainsString('aria-describedby', $this->render('<twig:NumberInput name="n" />'));
     }
 
     public function testACaptionOverItsImageStandsInTheSameCellOnAVeil(): void

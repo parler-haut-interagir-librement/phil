@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b8c997ec9cb56eeaf18b04ccc2a153c0df9d4323e6b70248145234b84c70a830 -->
+<!-- phil-dev source-sha256=5ed6972ffbc55372e2eb4cb381ebf5cb0147051c141a7a3035b365d7e34eb664 -->
 # phil/ux-kit-shadcn
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-shadcn/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-shadcn)
 
 **Des versions Tailwind, dans le style du kit Shadcn, des recettes supplémentaires de PHIL UX, pour `ux:install --kit`.**
 
@@ -35,6 +37,7 @@ le champ de date natif du kit PHIL UX n'est pas repris ici.
 | [ReactionPicker](reaction-picker/README.md) | composant | Les autres réactions de `phil/reactions-bundle` : un dévoilement de simples boutons, pour le contrôleur de sélection du bundle | Implémenté et testé |
 | [ColorPicker](color-picker/README.md) | composant | Le sélecteur de couleur du navigateur, sa valeur hexadécimale et des pastilles parmi lesquelles choisir. Le sélecteur est le champ : il fonctionne seul, sans script. | Implémenté et testé |
 | [CopyButton](copy-button/README.md) | composant | Un bouton qui copie un texte, donné ou lu dans un autre élément, et le dit. | Implémenté et testé |
+| [ErrorSummary](error-summary/README.md) | composant | Les erreurs d'un formulaire réunies au-dessus de lui, chacune un lien vers son contrôle, avec le focus une fois affiché. | Implémenté et testé |
 | [Celebration](celebration/README.md) | composant | Un message dit dans une région active, et un effet dessiné sur la page dans un canvas pendant quelques secondes, aux jetons `--primary` et `--chart-*` : confettis, feux d'artifice, jeu de lasers, ballons, une vague à travers la page, un roulement de tambour, une pluie de réactions, les formes et la mascotte du site et onze autres ; le message seul là où le mouvement est réduit ou quand la personne n'en a choisi aucun, moins de pièces quand l'effet est discret ou la personne lasse ; des sons produits sur l'appareil une fois que la personne les active, une vibration avec `vibrate`. Jouée d'emblée, sur un événement, par un bouton ou par un Turbo Stream. | Implémenté et testé |
 | [SeasonalDecor](seasonal-decor/README.md) | composant | Un décor pour les fêtes, choisi par le site et éteint par défaut, dessiné sur la page pendant quelques secondes, une image fixe là où le mouvement est réduit, un coquelicot fixe pour un jour du souvenir, une chasse aux œufs et un code secret ; la fête du jour vient de `seasonal_decor()` de phil/ux-kit. | Implémenté et testé |
 | [Podium](podium/README.md) | composant | Les trois premiers d'un classement qui montent sur leurs marches, le gagnant en dernier, puis dits ; debout dès le départ là où le mouvement est réduit. | Implémenté et testé |
@@ -87,7 +90,7 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 Tailwind CSS 4 avec la feuille de style du kit Shadcn et tw-animate-css, comme le kit Shadcn les installe ; Symfony UX
 Twig Component 3.7 ou plus récent ; Symfony UX Toolkit 3.7.1 ou plus récent pour installer les recettes ; le
 StimulusBundle pour les recettes dotées d'un contrôleur (`AnimatedHeadline`, `Carousel`, `Celebration`, `Lightbox`,
-`ColorPicker`, `CopyButton`, `Tree`, `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `BeforeAfter`, `ThemeSwitcher`,
+`ColorPicker`, `CopyButton`, `ErrorSummary`, `Tree`, `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `BeforeAfter`, `ThemeSwitcher`,
 `StickyHeader`, `SeasonalDecor`, `Podium`, `ScratchCard`) et l'aperçu flou d'`Image` ; `twig/extra-bundle`, `twig/html-extra`,
 `symfony/web-link` et `phil/ux-kit`, dont le bundle liste les hôtes dont une page peut montrer les images, pour
 `Image` ; les jetons `--chart-1` à `--chart-5` du kit Shadcn pour `Chart` ; Symfony UX Chart.js pour `ChartJs`.

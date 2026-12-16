@@ -919,7 +919,7 @@ Components: `<twig:Select>`, `<twig:Select:Content>`, `<twig:Select:Group>`, `<t
 
 | Prop | Default | |
 |---|---|---|
-| `id` | `required` | Unique identifier set on the trigger, so a `<label for>` can point at it, and used to generate the internal Select IDs. |
+| `id` | `null` | Unique identifier set on the trigger, so a `<label for>` can point at it, and used to generate the internal Select IDs; the `for` of a `Field` around it when null, else `select`. |
 | `name` | `null` | Name of the form field carrying the selected value. |
 | `value` | `''` | The value selected on initial render. |
 | `disabled` | `false` | Whether the select is disabled. |
@@ -1171,8 +1171,12 @@ Components: `<twig:Field>`, `<twig:Field:Content>`, `<twig:Field:Description>`, 
 With `for`, a `Field:Label` points at the control, a `Field:Description` and a `Field:Error` take the identifiers
 `<for>-description` and `<for>-error`, and an `Input`, a `Textarea`, a `NativeSelect`, a `Checkbox` or a `Switch` inside
 takes the identifier, `aria-describedby` naming the description when `described` is set and the error while `invalid`,
-and `aria-invalid="true"` while `invalid` (WCAG 1.3.1, 3.3.1). What the application writes on them wins. A field links
-one control; a field inside another links nothing of the outer one.
+and `aria-invalid="true"` while `invalid` (WCAG 1.3.1, 3.3.1). So does the field of a `NumberInput`, a `ColorPicker`,
+a `FileInput` or a `DatePicker`, both fields of a range alike, and the trigger of a `Select`, unless their `id` is
+given. A `RadioGroup` takes `aria-describedby` and `aria-invalid`, and each of its radio buttons without an `id` takes
+`<for>-<value>`: the first one's is the key of an `ErrorSummary`. Name such a group with a `Field:Set` and its
+`Field:Legend` around the field rather than a `Field:Label`, which points at a single control. What the application
+writes on them wins. A field links one control; a field inside another links nothing of the outer one.
 
 `<twig:Field:Error>`: a live alert, written only when there is an error: a paragraph for one, a list for several, its
 block in place of `errors`.
@@ -1191,7 +1195,8 @@ block in place of `errors`.
 
 The errors of a form gathered above it, each a link to its control, written only when there is one; its block is a
 text between the title and the list. It takes the focus once shown, and its alert is announced. A link focuses its
-control and scrolls the legend of its set, or else its label, into view.
+control and scrolls the legend of its set, or else its label, into view. The summary carries the `isErrorSummary` class
+of phil-ux, its title `isErrorSummaryTitle`.
 
 Component: `<twig:ErrorSummary>`. Controller: `error-summary`.
 
@@ -1339,7 +1344,7 @@ php bin/console ux:install clipboard --kit=common
 | Prop | Default | |
 |---|---|---|
 | `label` | required | The name the colour well is read by |
-| `id` | `null` | The identifier of the field |
+| `id` | `null` | The identifier of the field; the `for` of a `Field` around it when null |
 | `name` | `null` | The name of the field |
 | `value` | `#000000` | The colour, as `#rrggbb`; anything else is black |
 | `swatches` | `[]` | The colours to choose from: `#rrggbb`, or maps of `value` and `label` |
@@ -1364,7 +1369,7 @@ the server.
 
 | Prop | Default | |
 |---|---|---|
-| `id` | required | The identifier of the field, from which those of the panel are made |
+| `id` | `null` | The identifier of the field, from which those of the panel are made; the `for` of a `Field` around it when null, else `date-picker` |
 | `name` | `null` | The name of the field |
 | `value` | `null` | The date, as `YYYY-MM-DD` |
 | `min` | `null` | The first date that can be chosen |
@@ -1600,7 +1605,7 @@ and `refresh`.
 
 | Prop | Default | |
 |---|---|---|
-| `id` | `null` | The identifier of the field, for a `label` beside it |
+| `id` | `null` | The identifier of the field, for a `label` beside it; the `for` of a `Field` around it when null |
 | `name` | `null` | The name of the field |
 | `value` | `null` | The value |
 | `min` | `null` | The lowest value |
@@ -1622,7 +1627,7 @@ and `clear`, the classes `item` and `dragging`. Its limits serve the reader; the
 | `name` | required | The name of the field |
 | `label` | required | What the zone says |
 | `hint` | `null` | A second line in the zone: the types and the size expected |
-| `id` | `null` | The identifier of the field |
+| `id` | `null` | The identifier of the field; the `for` of a `Field` around it when null |
 | `accept` | `null` | The types taken, as the attribute `accept` writes them |
 | `multiple` | `false` | Whether several files can be given |
 | `maxSize` | `0` | The largest file taken, in bytes; 0 for no limit |

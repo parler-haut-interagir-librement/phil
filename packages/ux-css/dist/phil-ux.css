@@ -2491,6 +2491,47 @@
         grid-column: 2;
     }
 
+    /*
+     * The errors of a form gathered above it, in the tone of danger, one link to each control. The summary takes the focus
+     * from a script, which `:focus-visible` would not always show after a click: the ring follows `:focus` (WCAG 2.4.7).
+     */
+    .isErrorSummary {
+        --phil-tone-fill-quiet: var(--phil-color-danger-fill-quiet);
+        --phil-tone-border-quiet: var(--phil-color-danger-border-quiet);
+        --phil-tone-border-loud: var(--phil-color-danger-border-loud);
+        --phil-tone-on-quiet: var(--phil-color-danger-on-quiet);
+
+        margin-block-end: var(--phil-space-md);
+        padding: var(--phil-space-md);
+        color: var(--phil-tone-on-quiet);
+        background-color: var(--phil-tone-fill-quiet);
+        border: var(--phil-border-sm) solid var(--phil-tone-border-quiet);
+        border-inline-start: var(--phil-border-lg) solid var(--phil-tone-border-loud);
+        border-radius: var(--phil-radius-md);
+    }
+
+    .isErrorSummary:focus {
+        outline: var(--phil-focus-width) solid var(--phil-color-focus);
+        outline-offset: var(--phil-focus-offset);
+    }
+
+    .isErrorSummaryTitle {
+        margin-block: 0 var(--phil-space-2xs);
+    }
+
+    .isErrorSummary :is(ul, p) {
+        margin-block: 0 var(--phil-space-2xs);
+    }
+
+    .isErrorSummary :is(ul, p):last-child {
+        margin-block-end: 0;
+    }
+
+    .isErrorSummary a {
+        font-weight: var(--phil-weight-medium);
+        color: inherit;
+    }
+
     /* A surface of its own: media first, a body, a header and a footer. An `isCardLink` covers the whole card. */
     .isCard {
         position: relative;

@@ -2,10 +2,12 @@
  # The date field of the browser, which works alone, and a button opening a month on a grid, in a popover, with the
  # keyboard of the date picker of WAI-ARIA. The script writes the days, in the language of the page. With `range`, two
  # date fields, the start and the end, and two months side by side.
+ # Inside a `Field` with `for`, the control takes that identifier, unless `id` is given, and the field's
+ # `aria-describedby` and `aria-invalid`, both fields of a range alike.
  #}
 {%- props
-    ## string The identifier of the field, from which those of the panel are made.
-    id,
+    ## string|null The identifier of the field, from which those of the panel are made; the `for` of a `Field` around it when null.
+    id = null,
     ## string|null The name of the field.
     name = null,
     ## string|null The date, as `YYYY-MM-DD`.
@@ -45,10 +47,12 @@
     ## string What the name of the last day of the range ends with.
     rangeEndLabel = 'end of the range'
 -%}
+{%- set _control = inject('field.control', {}) -%}
+{%- set id = id ?? _control.id ?? 'date-picker' -%}
 {%- if range -%}
 <div data-date-picker-locale-value="{{ locale ?? '' }}" data-date-picker-first-day-value="{{ firstDay ?? -1 }}" data-date-picker-range-start-label-value="{{ rangeStartLabel }}" data-date-picker-range-end-label-value="{{ rangeEndLabel }}" data-date-picker-day-class="isDatePickerDay" data-date-picker-weekday-class="isDatePickerWeekday"{{ attributes.defaults({class: 'isDatePicker hasRange', 'data-controller': 'date-picker', role: 'group'}) }}{% if label is not null %} aria-label="{{ label }}"{% endif %}>
-    <label class="isDatePickerPart" for="{{ id }}"><span>{{ startLabel }}</span><input class="isDatePickerField" type="date" id="{{ id }}"{% if name is not null %} name="{{ name }}"{% endif %}{% if value is not null %} value="{{ value }}"{% endif %}{% if min is not null %} min="{{ min }}"{% endif %}{% if max is not null %} max="{{ max }}"{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %} data-date-picker-target="input" data-action="date-picker#limit"></label>
-    <label class="isDatePickerPart" for="{{ id }}-end"><span>{{ endLabel }}</span><input class="isDatePickerField" type="date" id="{{ id }}-end"{% if endName is not null %} name="{{ endName }}"{% endif %}{% if endValue is not null %} value="{{ endValue }}"{% endif %}{% if (value ?? min) is not null %} min="{{ value ?? min }}"{% endif %}{% if max is not null %} max="{{ max }}"{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %} data-date-picker-target="end"></label>
+    <label class="isDatePickerPart" for="{{ id }}"><span>{{ startLabel }}</span><input class="isDatePickerField" type="date" id="{{ id }}"{% if name is not null %} name="{{ name }}"{% endif %}{% if value is not null %} value="{{ value }}"{% endif %}{% if min is not null %} min="{{ min }}"{% endif %}{% if max is not null %} max="{{ max }}"{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %}{% for _name, _value in _control|filter((_value, _name) => _name != 'id') %} {{ _name }}="{{ _value }}"{% endfor %} data-date-picker-target="input" data-action="date-picker#limit"></label>
+    <label class="isDatePickerPart" for="{{ id }}-end"><span>{{ endLabel }}</span><input class="isDatePickerField" type="date" id="{{ id }}-end"{% if endName is not null %} name="{{ endName }}"{% endif %}{% if endValue is not null %} value="{{ endValue }}"{% endif %}{% if (value ?? min) is not null %} min="{{ value ?? min }}"{% endif %}{% if max is not null %} max="{{ max }}"{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %}{% for _name, _value in _control|filter((_value, _name) => _name != 'id') %} {{ _name }}="{{ _value }}"{% endfor %} data-date-picker-target="end"></label>
     <button type="button" class="isDatePickerTrigger" hidden popovertarget="{{ id }}-panel" aria-label="{{ openLabel }}" aria-haspopup="dialog" aria-expanded="false"{% if disabled %} disabled{% endif %} data-date-picker-target="trigger"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="11" rx="1"></rect><path d="M2 7h12M5 1.5v3M11 1.5v3"></path></svg></button>
     <div class="isDatePickerPanel" id="{{ id }}-panel" popover role="dialog" aria-labelledby="{{ id }}-heading {{ id }}-heading-end" data-date-picker-target="panel" data-action="toggle->date-picker#toggled keydown->date-picker#navigate click->date-picker#choose mouseover->date-picker#hover">
         <div class="isDatePickerHeader">
@@ -68,7 +72,7 @@
 </div>
 {%- else -%}
 <div data-date-picker-locale-value="{{ locale ?? '' }}" data-date-picker-first-day-value="{{ firstDay ?? -1 }}" data-date-picker-day-class="isDatePickerDay" data-date-picker-weekday-class="isDatePickerWeekday"{{ attributes.defaults({class: 'isDatePicker', 'data-controller': 'date-picker'}) }}>
-    <input class="isDatePickerField" type="date" id="{{ id }}"{% if name is not null %} name="{{ name }}"{% endif %}{% if value is not null %} value="{{ value }}"{% endif %}{% if min is not null %} min="{{ min }}"{% endif %}{% if max is not null %} max="{{ max }}"{% endif %}{% if label is not null %} aria-label="{{ label }}"{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %} data-date-picker-target="input">
+    <input class="isDatePickerField" type="date" id="{{ id }}"{% if name is not null %} name="{{ name }}"{% endif %}{% if value is not null %} value="{{ value }}"{% endif %}{% if min is not null %} min="{{ min }}"{% endif %}{% if max is not null %} max="{{ max }}"{% endif %}{% if label is not null %} aria-label="{{ label }}"{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %}{% for _name, _value in _control|filter((_value, _name) => _name != 'id') %} {{ _name }}="{{ _value }}"{% endfor %} data-date-picker-target="input">
     <button type="button" class="isDatePickerTrigger" hidden popovertarget="{{ id }}-panel" aria-label="{{ openLabel }}" aria-haspopup="dialog" aria-expanded="false"{% if disabled %} disabled{% endif %} data-date-picker-target="trigger"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="11" rx="1"></rect><path d="M2 7h12M5 1.5v3M11 1.5v3"></path></svg></button>
     <div class="isDatePickerPanel" id="{{ id }}-panel" popover role="dialog" aria-labelledby="{{ id }}-heading" data-date-picker-target="panel" data-action="toggle->date-picker#toggled keydown->date-picker#navigate click->date-picker#choose">
         <div class="isDatePickerHeader">

@@ -184,6 +184,23 @@ final class InteractiveRecipesTest extends BrowserTestCase
         self::assertSame('Three', $this->read('(() => { const v = document.querySelector("#slides [data-carousel-target=viewport]").getBoundingClientRect(), s = document.querySelector("#slide-three").getBoundingClientRect(); return Math.abs(v.left - s.left) <= 1 ? document.querySelector("#slide-three").textContent : ""; })()'), 'the last slide in view');
     }
 
+    /**
+     * axe-core on the error summary in Tailwind, in clear, in dark and right to left; a link of the summary focuses its
+     * control.
+     */
+    #[DataProvider('modes')]
+    public function testAnErrorSummaryPassesAxeAndLeadsToItsControls(string $page): void
+    {
+        $this->open($page);
+        $this->perform((string) file_get_contents(__DIR__.'/node_modules/axe-core/axe.min.js'));
+        $this->browser()->manage()->timeouts()->setScriptTimeout(30);
+
+        self::assertSame([], $this->browser()->executeAsyncScript('const done = arguments[arguments.length - 1]; axe.run(document.querySelector("#errors"), {runOnly: {type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]}}).then((result) => done(result.violations.map((violation) => violation.id + ": " + violation.nodes.map((node) => node.target.join(" ")).join(", "))), (error) => done(["axe: " + error]));'));
+
+        $this->click('#errors-summary a[href="#guests-input"]');
+        $this->waitForFocus('#guests-input');
+    }
+
     #[DataProvider('modes')]
     public function testANumberInputStopsAtItsLimits(string $page): void
     {

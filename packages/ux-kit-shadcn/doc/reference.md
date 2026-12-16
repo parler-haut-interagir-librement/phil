@@ -4,7 +4,7 @@
 |---|---|
 | `manifest.json` | The kit: name, description, licence, homepage, colour, icon, dependencies |
 | `icon.svg` | The kit's icon |
-| `.gitattributes` | Leaves the package's own files out of the archive `ux:install` downloads |
+| `.gitattributes` | Leaves the package's own files out of the archive `ux:install` downloads, but `tests/`, which the autoload-dev of `composer.json` names |
 | `logo/templates/components/Logo.html.twig` | The `Logo` component |
 | `animated-headline/templates/components/AnimatedHeadline.html.twig` | The `AnimatedHeadline` component |
 | `animated-headline/assets/controllers/animated_headline_controller.js` | The Stimulus controller `animated-headline` |
@@ -20,6 +20,8 @@
 | `reaction-picker/templates/components/ReactionPicker.html.twig` | The `ReactionPicker` component |
 | `color-picker/templates/components/` | The `ColorPicker` component |
 | `copy-button/templates/components/` | The `CopyButton` component |
+| `error-summary/manifest.json`, `error-summary/README.md`, `error-summary/templates/components/` | The `ErrorSummary` recipe and component |
+| `error-summary/assets/controllers/` | The Stimulus controller `error-summary`, the same file as in the PHIL UX kit |
 | `celebration/templates/components/` | The `Celebration` component |
 | `celebration/assets/controllers/` | The Stimulus controller `celebration`, its effects and its painter, the same files as in the PHIL UX kit |
 | `seasonal-decor/manifest.json`, `seasonal-decor/README.md`, `seasonal-decor/templates/components/` | The `SeasonalDecor` recipe and component |

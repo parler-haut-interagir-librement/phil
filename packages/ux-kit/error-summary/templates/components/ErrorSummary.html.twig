@@ -5,7 +5,7 @@
 {%- props
     ## string The title of the summary, such as "There is a problem".
     title,
-    ## array<string,string|list<string>> The|list<string>> The messages by identifier of the control each leads to; for a group of radios or checkboxes, the first of them.
+    ## array<string,string|list<string>> The messages by identifier of the control each leads to; for a group of radios or checkboxes, the first of them.
     errors = {},
     ## string The identifier of the summary, from which that of its title derives.
     id = 'error-summary',
@@ -16,8 +16,8 @@
 -%}
 {%- set _level = level in [2, 3, 4, 5, 6] ? level : 2 -%}
 {%- if errors is not empty -%}
-<div id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title" data-slot="error-summary" data-error-summary-focus-value="{{ focus ? 'true' : 'false' }}"{{ attributes.defaults({class: 'isAlert isDanger', 'data-controller': 'error-summary'}) }}><div role="alert">
-<h{{ _level }} id="{{ id }}-title" class="isAlertTitle">{{ title }}</h{{ _level }}>
+<div id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title" data-slot="error-summary" data-error-summary-focus-value="{{ focus ? 'true' : 'false' }}"{{ attributes.defaults({class: 'isErrorSummary', 'data-controller': 'error-summary'}) }}><div role="alert">
+<h{{ _level }} id="{{ id }}-title" class="isErrorSummaryTitle">{{ title }}</h{{ _level }}>
 {##- A text between the title and the list, such as what to do. -#}
 {%- block content %}{% endblock -%}
 <ul>{% for _control, _messages in errors %}{% for _message in _messages is iterable ? _messages : [_messages] %}<li><a href="#{{ _control|url_encode }}" data-action="error-summary#follow">{{ _message }}</a></li>{% endfor %}{% endfor %}</ul>

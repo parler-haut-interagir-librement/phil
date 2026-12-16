@@ -41,4 +41,14 @@ abstract class KitTestCase extends KernelTestCase
 
         return (string) preg_replace(['/>\s+</', '/\s+/'], ['><', ' '], trim($twig->createTemplate($template)->render($context)));
     }
+
+    /**
+     * Renders a template inside a component that provides `field.control`, as the `Field` of the PHIL UX kit does.
+     *
+     * @param array<string, string> $control
+     */
+    protected function renderInField(string $template, array $control): string
+    {
+        return $this->render('<twig:FieldControl :control="control">'.$template.'</twig:FieldControl>', ['control' => $control]);
+    }
 }

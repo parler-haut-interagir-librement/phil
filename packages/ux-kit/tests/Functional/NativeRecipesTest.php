@@ -117,6 +117,54 @@ final class NativeRecipesTest extends KitTestCase
         self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" class="isField"><select data-slot="native-select" data-size="default" id="n"></select></div>', $this->render('<twig:Field for="n"><twig:NativeSelect /></twig:Field>'));
     }
 
+    public function testEachRecipeControlTakesItsFieldsLinksItsOwnIdentifierWinning(): void
+    {
+        self::assertStringContainsString(' step="1" id="g" aria-describedby="g-description g-error" aria-invalid="true" name="g"', $this->render('<twig:Field for="g" :described="true" :invalid="true"><twig:NumberInput name="g" /></twig:Field>'));
+        self::assertStringContainsString(' step="1" id="own" aria-describedby="g-error" aria-invalid="true" data-number-input-target', $this->render('<twig:Field for="g" :invalid="true"><twig:NumberInput id="own" /></twig:Field>'));
+        self::assertStringContainsString(' aria-label="C" id="c" aria-describedby="c-error" aria-invalid="true" data-color-picker-target="well"', $this->render('<twig:Field for="c" :invalid="true"><twig:ColorPicker label="C" /></twig:Field>'));
+        self::assertStringContainsString(' name="p" id="p" aria-describedby="p-error" aria-invalid="true" data-file-input-target="input"', $this->render('<twig:Field for="p" :invalid="true"><twig:FileInput name="p" label="Add" /></twig:Field>'));
+        self::assertStringNotContainsString('aria-describedby', $this->render('<twig:Field><twig:NumberInput /><twig:ColorPicker label="C" /><twig:FileInput name="p" label="Add" /></twig:Field>'));
+    }
+
+    public function testADatePickerTakesItsFieldsIdentifierAndBothFieldsOfARangeItsLinks(): void
+    {
+        $single = $this->render('<twig:Field for="d" :invalid="true"><twig:DatePicker /></twig:Field>');
+
+        self::assertStringContainsString('<input class="isDatePickerField" type="date" id="d" aria-describedby="d-error" aria-invalid="true" data-date-picker-target="input">', $single);
+        self::assertStringContainsString('popovertarget="d-panel"', $single);
+        self::assertStringContainsString(' id="own" aria-describedby="d-error" aria-invalid="true" data-date-picker-target="input"', $this->render('<twig:Field for="d" :invalid="true"><twig:DatePicker id="own" /></twig:Field>'));
+        self::assertStringContainsString('<input class="isDatePickerField" type="date" id="date-picker" data-date-picker-target="input">', $this->render('<twig:DatePicker />'));
+
+        $range = $this->render('<twig:Field for="r" :described="true"><twig:DatePicker :range="true" /></twig:Field>');
+
+        self::assertStringContainsString(' id="r" aria-describedby="r-description" data-date-picker-target="input"', $range);
+        self::assertStringContainsString(' id="r-end" aria-describedby="r-description" data-date-picker-target="end"', $range);
+    }
+
+    public function testASelectTriggerTakesItsFieldsIdentifierAndLinks(): void
+    {
+        $html = $this->render('<twig:Field for="s" :invalid="true"><twig:Select><twig:Select:Trigger><twig:Select:Value /></twig:Select:Trigger><twig:Select:Content /></twig:Select></twig:Field>');
+
+        self::assertStringContainsString('<button type="button" role="combobox" id="s" popovertarget="select-s-content"', $html);
+        self::assertStringContainsString(' aria-expanded="false" aria-describedby="s-error" aria-invalid="true" class="isSelectTrigger"', $html);
+        self::assertStringContainsString(' aria-labelledby="s" ', $html);
+        self::assertStringContainsString(' role="combobox" id="own" ', $this->render('<twig:Field for="s"><twig:Select id="own"><twig:Select:Trigger /></twig:Select></twig:Field>'));
+        self::assertStringContainsString(' aria-invalid="false" class="isSelectTrigger"', $this->render('<twig:Field for="s" :invalid="true"><twig:Select><twig:Select:Trigger aria-invalid="false" /></twig:Select></twig:Field>'));
+        self::assertStringContainsString(' role="combobox" id="select" ', $this->render('<twig:Select><twig:Select:Trigger /></twig:Select>'));
+    }
+
+    public function testARadioGroupTakesItsFieldsLinksAndItsRadiosTheirIdentifiers(): void
+    {
+        self::assertSame(
+            '<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><div role="radiogroup" data-slot="radio-group" data-orientation="vertical" aria-describedby="plan-error" aria-invalid="true" class="isRadioGroup">'
+            .'<input type="radio" data-slot="radio-group-item" name="plan" value="monthly" id="plan-monthly">'
+            .'<input type="radio" data-slot="radio-group-item" name="plan" value="yearly" id="mine">'
+            .'</div></div>',
+            $this->render('<twig:Field for="plan" :invalid="true"><twig:RadioGroup name="plan"><twig:RadioGroup:Item value="monthly" /><twig:RadioGroup:Item value="yearly" id="mine" /></twig:RadioGroup></twig:Field>'),
+        );
+        self::assertStringNotContainsString(' id=', $this->render('<twig:RadioGroup name="plan"><twig:RadioGroup:Item value="monthly" /></twig:RadioGroup>'));
+    }
+
     public function testAFieldWithoutItsControlLinksNothingNotEvenInsideALinkedField(): void
     {
         self::assertSame(

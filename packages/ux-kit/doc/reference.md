@@ -4,7 +4,7 @@
 |---|---|
 | `manifest.json` | The kit: name, description, licence, homepage, colour, icon, dependencies |
 | `icon.svg` | The kit's icon |
-| `.gitattributes` | Leaves the package's own files out of the archive `ux:install` downloads, but `src/` |
+| `.gitattributes` | Leaves the package's own files out of the archive `ux:install` downloads, but `src/` and `tests/`, which the autoload-dev of `composer.json` names |
 | `src/PhilUxKitBundle.php` | `Phil\UxKit\PhilUxKitBundle`: the bundle, `phil_ux_kit.image.hosts`, `allow_localhost` and `check`, the tag `phil_ux_kit.picture_props`, and the Twig functions of the image recipes |
 | `src/Application/ImageOrigin.php` | `Phil\UxKit\Application\ImageOrigin`: where the image at an address, or every candidate of a `srcset`, comes from, read by `phil/url`: `local`, `external` or `refused` |
 | `src/Application/ImageSources.php` | `Phil\UxKit\Application\ImageSources`: the props of a `Picture` from the files of one image among the assets of AssetMapper |

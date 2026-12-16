@@ -10,8 +10,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.6.0-alpha.
 
+### Added
+
+- The `ErrorSummary` recipe in Tailwind, the twin of that of the PHIL UX kit: the errors of a form gathered above it,
+  each a link to its control, focused once shown, in the destructive colour with a focus ring; its `error-summary`
+  controller is the same file. The page of the browser tests shows it, audited by axe-core in each mode.
+- `NumberInput`, `ColorPicker` and `FileInput` take the identifier, `aria-describedby` and `aria-invalid` a component
+  provides in `field.control`, as the `Field` of the PHIL UX kit does, their own `id` winning; the `Field` of the
+  Shadcn kit provides nothing, so nothing changes under it.
+
 ### Changed
 
+- The archive keeps `tests/`, which the autoload-dev of `composer.json` names, as `phil-dev check-packages` requires; the
+  README shows the OpenSSF Scorecard badge.
 - `AutosaveStatus` targets the controller `phil--forms-autosave-bundle--autosave` of `phil/forms-autosave-bundle`,
   the new name of `phil/forms-autosave`.
 

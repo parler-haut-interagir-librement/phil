@@ -10,10 +10,31 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.10.0-alpha.
 
+### Added
+
+- The `for` of `Field` ties the field of a `NumberInput`, a `ColorPicker`, a `FileInput` or a `DatePicker`, both fields
+  of a range alike, and the trigger of a `Select`: each takes the identifier, unless its `id` is given, and the
+  field's `aria-describedby` and `aria-invalid`. A `RadioGroup` takes `aria-describedby` and `aria-invalid`, and each of
+  its radio buttons without an `id` takes `<for>-<value>`, the first one's being the key of an `ErrorSummary`.
+- The page of the browser tests shows an `ErrorSummary` over a field of each control `for` ties, which axe-core audits
+  in each mode; its links focus the first radio button of a group and the trigger of a select.
+
 ### Changed
 
+- `ErrorSummary` carries the `isErrorSummary` class of phil-ux, its title `isErrorSummaryTitle`, instead of
+  `isAlert isDanger` and `isAlertTitle`: the summary keeps the tone of danger and shows its focus ring once a script
+  focuses it, even after a click.
+- The `id` of `DatePicker` and of `Select` is optional: the `for` of a `Field` around it, else `date-picker` and
+  `select`.
+- The archive keeps `tests/`, which the autoload-dev of `composer.json` names, as `phil-dev check-packages` requires; the
+  README shows the OpenSSF Scorecard badge.
 - `AutosaveStatus` targets the controller `phil--forms-autosave-bundle--autosave` of `phil/forms-autosave-bundle`,
   the new name of `phil/forms-autosave`.
+
+### Fixed
+
+- `manifest.json` requires `phil/ux-css:^0.6.3@dev`, the version that brings `isErrorSummary`: `^0.5@dev` held the
+  kit to the 0.5 versions of phil-ux, without the classes of the recipes added since, such as `isSeasonalDecor`.
 
 ## 0.9.1-alpha - 2026-12-16
 

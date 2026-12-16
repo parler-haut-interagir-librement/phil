@@ -1,6 +1,8 @@
 {#-
  # A file field that also takes a drop: the input stays the field, its label the zone. What the browser picked is
  # listed with its size; what the props refuse is left out and said aloud. The server decides in the end.
+ # Inside a `Field` with `for`, the control takes that identifier, unless `id` is given, and the field's
+ # `aria-describedby` and `aria-invalid`.
  #}
 {%- props
     ## string The name of the field.
@@ -26,9 +28,11 @@
     ## bool Whether the field cannot be changed for now.
     disabled = false
 -%}
+{%- set _control = inject('field.control', {}) -%}
+{%- set _id = id ?? _control.id ?? null -%}
 <div data-file-input-max-size-value="{{ maxSize }}" data-file-input-rejected-label-value="{{ rejectedLabel }}" data-file-input-item-class="isFileInputItem" data-file-input-dragging-class="isDragging" data-action="dragover->file-input#over dragleave->file-input#leave drop->file-input#drop"{{ attributes.defaults({class: 'isFileInput', 'data-controller': 'file-input'}) }}>
     <label class="isFileInputZone" data-file-input-target="zone">
-        <input class="isFileInputField" type="file" name="{{ name }}"{% if id is not null %} id="{{ id }}"{% endif %}{% if accept is not null %} accept="{{ accept }}"{% endif %}{% if multiple %} multiple{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %} data-file-input-target="input" data-action="change->file-input#list">
+        <input class="isFileInputField" type="file" name="{{ name }}"{% if _id is not null %} id="{{ _id }}"{% endif %}{% for _name, _value in _control|filter((_value, _name) => _name != 'id') %} {{ _name }}="{{ _value }}"{% endfor %}{% if accept is not null %} accept="{{ accept }}"{% endif %}{% if multiple %} multiple{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %} data-file-input-target="input" data-action="change->file-input#list">
         <span class="isFileInputLabel">{{ label }}</span>
         {%- if hint is not null -%}<span class="isFileInputHint">{{ hint }}</span>{%- endif -%}
     </label>

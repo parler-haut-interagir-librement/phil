@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=383f5e118db2ed84ffaf7ea055042adef4667d5aaaab7a8d0c17f18e7030fa68 -->
+<!-- phil-dev source-sha256=12cd02f43466ce797af0dd3043100f025067bb8e1ca05c51a526f36fea4d2198 -->
 # phil/ux-kit
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit)
 
 **Le kit PHIL UX pour le Symfony UX Toolkit : les mêmes recettes que le kit Shadcn, habillées par phil-ux, installées
 avec `ux:install --kit`.**

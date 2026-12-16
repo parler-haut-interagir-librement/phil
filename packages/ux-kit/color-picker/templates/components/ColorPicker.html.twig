@@ -1,6 +1,8 @@
 {#-
  # The colour well of the browser, the hexadecimal value beside it and swatches to choose from. The well is the field:
  # it works alone without a script, which only adds the rest.
+ # Inside a `Field` with `for`, the control takes that identifier, unless `id` is given, and the field's
+ # `aria-describedby` and `aria-invalid`.
  #}
 {%- props
     ## string The name the colour well is read by.
@@ -20,9 +22,11 @@
     ## bool Whether the field cannot be changed for now.
     disabled = false
 -%}
+{%- set _control = inject('field.control', {}) -%}
+{%- set _id = id ?? _control.id ?? null -%}
 {%- set _value = value matches '/^#[0-9a-fA-F]{6}$/' ? value|lower : '#000000' -%}
 <div{{ attributes.defaults({class: 'isColorPicker', 'data-controller': 'color-picker'}) }}>
-    <input class="isColorPickerWell" type="color" value="{{ _value }}" aria-label="{{ label }}"{% if id is not null %} id="{{ id }}"{% endif %}{% if name is not null %} name="{{ name }}"{% endif %}{% if disabled %} disabled{% endif %} data-color-picker-target="well" data-action="input->color-picker#pick">
+    <input class="isColorPickerWell" type="color" value="{{ _value }}" aria-label="{{ label }}"{% if _id is not null %} id="{{ _id }}"{% endif %}{% for _name, _value in _control|filter((_value, _name) => _name != 'id') %} {{ _name }}="{{ _value }}"{% endfor %}{% if name is not null %} name="{{ name }}"{% endif %}{% if disabled %} disabled{% endif %} data-color-picker-target="well" data-action="input->color-picker#pick">
     <input class="isColorPickerValue" type="text" hidden value="{{ _value }}" aria-label="{{ valueLabel }}" maxlength="7" spellcheck="false" autocomplete="off"{% if disabled %} disabled{% endif %} data-color-picker-target="text" data-action="change->color-picker#type">
     {%- if swatches is not empty -%}
         <div class="isColorPickerSwatches" role="group" aria-label="{{ swatchesLabel }}">

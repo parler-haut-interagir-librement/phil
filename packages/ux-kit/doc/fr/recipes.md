@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7aad2687f2c2e918661686b2378b8b28ad17fa840ba9fb9ed72bc19f8389bd7b -->
+<!-- phil-dev source-sha256=f1f73faec614bb9713744e40a9cd50165c6e2739ea7d4103ed1307402a75edbc -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -928,7 +928,7 @@ Composants : `<twig:Select>`, `<twig:Select:Content>`, `<twig:Select:Group>`, `<
 
 | Prop | Par défaut | |
 |---|---|---|
-| `id` | requis | L'identifiant unique posé sur le déclencheur, pour qu'un `<label for>` puisse le désigner, et qui sert à produire les identifiants internes de Select. |
+| `id` | `null` | L'identifiant unique posé sur le déclencheur, pour qu'un `<label for>` puisse le désigner, et qui sert à produire les identifiants internes de Select ; le `for` d'un `Field` autour quand il est nul, sinon `select`. |
 | `name` | `null` | Le nom du champ de formulaire qui porte la valeur choisie. |
 | `value` | `''` | La valeur choisie au premier rendu. |
 | `disabled` | `false` | Si la liste est désactivée. |
@@ -1184,8 +1184,13 @@ Composants : `<twig:Field>`, `<twig:Field:Content>`, `<twig:Field:Description>`,
 Avec `for`, un `Field:Label` pointe vers le contrôle, un `Field:Description` et un `Field:Error` prennent les
 identifiants `<for>-description` et `<for>-error`, et un `Input`, un `Textarea`, un `NativeSelect`, un `Checkbox` ou un
 `Switch` à l'intérieur prend l'identifiant, `aria-describedby` nommant la description quand `described` est vrai et
-l'erreur tant que `invalid`, et `aria-invalid="true"` tant que `invalid` (WCAG 1.3.1, 3.3.1). Ce que l'application y
-écrit l'emporte. Un champ relie un contrôle ; un champ dans un autre ne relie rien de celui qui l'entoure.
+l'erreur tant que `invalid`, et `aria-invalid="true"` tant que `invalid` (WCAG 1.3.1, 3.3.1). Le champ d'un
+`NumberInput`, d'un `ColorPicker`, d'un `FileInput` ou d'un `DatePicker`, les deux champs d'une plage de même, et le
+déclencheur d'un `Select` font pareil, sauf si leur `id` est donné. Un `RadioGroup` prend `aria-describedby` et
+`aria-invalid`, et chacun de ses boutons radio sans `id` prend `<for>-<value>` : celui du premier est la clé d'un
+`ErrorSummary`. Nommez un tel groupe par un `Field:Set` et sa `Field:Legend` autour du champ plutôt que par un
+`Field:Label`, qui pointe vers un seul contrôle. Ce que l'application y écrit l'emporte. Un champ relie un contrôle ; un
+champ dans un autre ne relie rien de celui qui l'entoure.
 
 `<twig:Field:Error>` : une alerte active, écrite seulement quand il y a une erreur : un paragraphe pour une, une liste
 pour plusieurs, son bloc à la place de `errors`.
@@ -1205,6 +1210,7 @@ pour plusieurs, son bloc à la place de `errors`.
 Les erreurs d'un formulaire réunies au-dessus de lui, chacune un lien vers son contrôle, écrites seulement quand il y en
 a une ; son bloc est un texte entre le titre et la liste. Il prend le focus une fois affiché, et son alerte est
 annoncée. Un lien met le focus sur son contrôle et fait défiler jusqu'à la légende de son ensemble, sinon son libellé.
+Le résumé porte la classe `isErrorSummary` de phil-ux, son titre `isErrorSummaryTitle`.
 
 Composant : `<twig:ErrorSummary>`. Contrôleur : `error-summary`.
 
@@ -1353,7 +1359,7 @@ Contrôleur `color-picker` : les actions `pick`, `type` et `choose`, les cibles 
 | Prop | Par défaut | |
 |---|---|---|
 | `label` | requis | Le nom par lequel le sélecteur de couleur est lu |
-| `id` | `null` | L'identifiant du champ |
+| `id` | `null` | L'identifiant du champ ; le `for` d'un `Field` autour quand il est nul |
 | `name` | `null` | Le nom du champ |
 | `value` | `#000000` | La couleur, en `#rrggbb` ; tout le reste donne du noir |
 | `swatches` | `[]` | Les couleurs parmi lesquelles choisir : `#rrggbb`, ou des tableaux de `value` et `label` |
@@ -1378,7 +1384,7 @@ serveur.
 
 | Prop | Par défaut | |
 |---|---|---|
-| `id` | requis | L'identifiant du champ, d'où sont faits ceux du panneau |
+| `id` | `null` | L'identifiant du champ, d'où sont faits ceux du panneau ; le `for` d'un `Field` autour quand il est nul, sinon `date-picker` |
 | `name` | `null` | Le nom du champ |
 | `value` | `null` | La date, en `YYYY-MM-DD` |
 | `min` | `null` | La première date qui peut être choisie |
@@ -1619,7 +1625,7 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 
 | Prop | Par défaut | |
 |---|---|---|
-| `id` | `null` | L'identifiant du champ, pour un `label` à côté |
+| `id` | `null` | L'identifiant du champ, pour un `label` à côté ; le `for` d'un `Field` autour quand il est nul |
 | `name` | `null` | Le nom du champ |
 | `value` | `null` | La valeur |
 | `min` | `null` | La plus petite valeur |
@@ -1641,7 +1647,7 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 | `name` | requis | Le nom du champ |
 | `label` | requis | Ce que dit la zone |
 | `hint` | `null` | Une seconde ligne dans la zone : les types et la taille attendus |
-| `id` | `null` | L'identifiant du champ |
+| `id` | `null` | L'identifiant du champ ; le `for` d'un `Field` autour quand il est nul |
 | `accept` | `null` | Les types acceptés, tels que l'attribut `accept` les écrit |
 | `multiple` | `false` | Si plusieurs fichiers peuvent être donnés |
 | `maxSize` | `0` | Le plus gros fichier accepté, en octets ; 0 pour aucune limite |

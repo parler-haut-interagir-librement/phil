@@ -1,5 +1,7 @@
 # phil/ux-css
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-css/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-css)
+
 **phil-ux, the CSS framework of PHIL: real, mostly classless CSS with `--phil-*` tokens, light and dark.**
 
 phil-ux dresses the HTML elements without a class first — the page, its typography, forms as Symfony renders them,
