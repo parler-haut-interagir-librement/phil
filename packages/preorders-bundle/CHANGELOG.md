@@ -26,6 +26,7 @@ The next version is 0.2.0-alpha.
 - `PreorderStore` gains `remindablePreorders()`: a store of your own implements it.
 - The table `phil_preorders_preorders` gains the columns `reminded_at` and `reminders_stopped`: generate a migration
   (`doctrine:migrations:diff`).
+- Accepts `phil/money` 0.2, the minor version its main branch opens, as well as 0.1.
 
 ### Security
 

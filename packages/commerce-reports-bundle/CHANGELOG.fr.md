@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e558b28a185aca1c17b4c83d10cb5bb6c0c9caa6537d3900e882219ca31c13d2 -->
+<!-- phil-dev source-sha256=11884a693fc5d2cc0b039a9453abbf3ca419fde02677f4c7270ed2c635a521dc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,15 @@ La prochaine version est la 0.2.0-alpha.
   et son dernier jour compris, à part du stock en main à sa clôture.
 - Le port `AddedProducts`, son objet-valeur `AddedProduct` et son adaptateur en mémoire `InMemoryAddedProducts`, la
   valeur par défaut tant que l'application ne date pas les produits qu'elle ajoute.
+
+### Modifié
+
+- Accepte `phil/money` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.7-alpha et `phil/reporting-bundle` 0.4.1-alpha, leurs versions de sécurité ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-08
 

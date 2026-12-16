@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89cb1bc7c950002924898ff495d39e157cee6974f08e8cf75053ad46a38b35c6 -->
+<!-- phil-dev source-sha256=2703b5744b712fa4da9d45ddecfc8df036dc46086e617c0458b14f2280c27f4d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,7 @@ La prochaine version est la 0.2.5-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+- Accepte `phil/money` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
 
 ### Sécurité
 

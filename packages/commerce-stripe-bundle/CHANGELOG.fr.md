@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d9df714ce863025e059cf703cb0588463a5fd228e214e5fa580e7a87455b8cc5 -->
+<!-- phil-dev source-sha256=2fa55d081dd96356994ef672967fdb46f90af9e6456096812059a619d952bb55 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,7 @@ La prochaine version est la 0.3.0-alpha : elle demande phil/commerce-bundle 0.5
 
 - Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
 - Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+- Accepte `phil/money` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.1.
 
 ### Sécurité
 

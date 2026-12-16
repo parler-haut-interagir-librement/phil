@@ -17,6 +17,15 @@ The next version is 0.2.0-alpha.
 - The port `AddedProducts`, its value object `AddedProduct` and its memory adapter `InMemoryAddedProducts`, the
   default until the application dates the products it adds.
 
+### Changed
+
+- Accepts `phil/money` 0.2, the minor version its main branch opens, as well as 0.1.
+
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.7-alpha and `phil/reporting-bundle` 0.4.1-alpha, their security releases; earlier
+  versions are no longer accepted.
+
 ## 0.1.2-alpha - 2026-12-08
 
 ### Security

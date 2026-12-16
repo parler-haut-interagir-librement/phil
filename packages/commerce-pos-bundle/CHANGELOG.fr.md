@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef61f9911466fc8fd0497d39b76749046d87c736df92110efd547d3deb8c0464 -->
+<!-- phil-dev source-sha256=90663bed3bd39cf02ffcdc42f9c8b14723086c0ce69cda9d7ae9893577058add -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,7 @@ La prochaine version est 0.3.0-alpha : `RegisterSaleRepository` a quatre nouvell
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+- Accepte `phil/money` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
 
 ### Sécurité
 

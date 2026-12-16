@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a603c02020373553f13651ef6d5ee151c1da710edf88c0eddcc3bd83159a56dc -->
+<!-- phil-dev source-sha256=afd4b608c224efddb7fda8a6c8b41a219d9cfe41e3fccb9dd5ce5d3867b28149 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -89,6 +89,7 @@ La prochaine version est la 0.2.0-alpha.
   d'abord l'axe le plus court.
 - Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 - Accepte `phil/barcode` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
+- Accepte `phil/money` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
 
 ### Sécurité
 
