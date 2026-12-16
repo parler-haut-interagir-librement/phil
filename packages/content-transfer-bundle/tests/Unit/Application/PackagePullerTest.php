@@ -21,6 +21,7 @@ use Phil\SafeHttp\Exception\RefusedAddress;
 use Phil\SafeHttp\Limits;
 use Phil\SafeHttp\SafeHttpClient;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -122,6 +123,40 @@ final class PackagePullerTest extends TestCase
         }
     }
 
+    public function testATokenIsNeverSentOverHttpToAPublicHost(): void
+    {
+        try {
+            $this->puller([], 'http://site-a.example/export', allowLocalhost: true)->pull('site-a', [new ItemRef('page', '42')]);
+            self::fail('The token was sent in clear.');
+        } catch (PullFailed $pullFailed) {
+            self::assertSame('The export of the source site "site-a" is not on HTTPS: its token is not sent in clear.', $pullFailed->getMessage());
+        }
+
+        self::assertSame([], $this->requests);
+    }
+
+    /**
+     * @return iterable<string, array{mixed, bool, bool}>
+     */
+    public static function exports(): iterable
+    {
+        yield 'https' => ['https://site-a.example/export', false, true];
+        yield 'http' => ['http://site-a.example/export', false, false];
+        yield 'http with leave for localhost' => ['http://site-a.example/export', true, false];
+        yield 'http on localhost' => ['http://localhost:8000/export', true, true];
+        yield 'http under .localhost' => ['http://site-a.localhost/export', true, true];
+        yield 'http on localhost without leave' => ['http://localhost:8000/export', false, false];
+        yield 'https with a fragment' => ['https://site-a.example/export#top', false, false];
+        yield 'not an address' => ['/export', false, false];
+        yield 'not text' => [42, false, false];
+    }
+
+    #[DataProvider('exports')]
+    public function testTheTokenTravelsOverHttpsOrToALoopbackName(mixed $url, bool $allowLocalhost, bool $safe): void
+    {
+        self::assertSame($safe, PackageSource::carriesTokenSafely($url, $allowLocalhost));
+    }
+
     public function testAPackageOfAnotherSiteIsRefused(): void
     {
         $this->expectException(ForeignPackage::class);
@@ -139,7 +174,7 @@ final class PackagePullerTest extends TestCase
     /**
      * @param list<MockResponse> $responses
      */
-    private function puller(array $responses, string $url = 'https://site-a.example/content-transfer/export', Limits $limits = new Limits()): PackagePuller
+    private function puller(array $responses, string $url = 'https://site-a.example/content-transfer/export', Limits $limits = new Limits(), bool $allowLocalhost = false): PackagePuller
     {
         $client = new MockHttpClient(function (string $method, string $url, array $options) use (&$responses): MockResponse {
             /** @var list<string> $headers */
@@ -150,6 +185,6 @@ final class PackagePullerTest extends TestCase
         });
         $transfers = new ContentTransfers($this->receipts, new MemorySite(), new InMemoryIdentityMap(), new MockClock(), Rules::defaults(), true);
 
-        return new PackagePuller([new PackageSource('site-a', $url, 'site-a.example', self::TOKEN, false)], $transfers, new SafeHttpClient($client, $limits, self::RESOLVE));
+        return new PackagePuller([new PackageSource('site-a', $url, 'site-a.example', self::TOKEN, $allowLocalhost)], $transfers, new SafeHttpClient($client, $limits, self::RESOLVE));
     }
 }

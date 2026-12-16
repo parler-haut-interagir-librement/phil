@@ -10,11 +10,10 @@ use Phil\ContentTransfer\Exporter;
 use Phil\ContentTransfer\Identifier;
 use Phil\ContentTransfer\Origin;
 use Phil\ContentTransfer\Strategy;
+use Phil\ContentTransferBundle\Application\PackageSource;
 use Phil\ContentTransferBundle\Infrastructure\DependencyInjection\ContentTransferServices;
 use Phil\ContentTransferBundle\Infrastructure\DependencyInjection\RequirementsPass;
 use Phil\SafeHttp\Limits;
-use Phil\Url\Exception\UrlException;
-use Phil\Url\Url;
 use Symfony\Component\Config\Definition\Builder\NodeBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -122,9 +121,9 @@ final class PhilContentTransferBundle extends AbstractBundle
                         ->normalizeKeys(false)
                         ->validate()->ifTrue(static fn (array $sources): bool => [] !== array_filter(array_keys($sources), static fn (int|string $name): bool => 1 !== preg_match(self::SOURCE_NAME, (string) $name)))->thenInvalid('The name of a source is 1 to 100 lowercase letters, digits, ".", "_" or "-"; %s holds another.')->end()
                         ->arrayPrototype()
-                            ->validate()->ifTrue(static fn (array $source): bool => !self::isHttpUrl($source['url'] ?? null, true === ($source['allow_localhost'] ?? null)))->thenInvalid('The export of a source is an absolute http or https address on a public host, without a fragment: %s.')->end()
+                            ->validate()->ifTrue(static fn (array $source): bool => !PackageSource::carriesTokenSafely($source['url'] ?? null, true === ($source['allow_localhost'] ?? null)))->thenInvalid('The export of a source is an absolute https address on a public host, without a fragment; http only on localhost, with allow_localhost: %s.')->end()
                             ->children()
-                                ->scalarNode('url')->info("The address of the source site's export.")->isRequired()->end()
+                                ->scalarNode('url')->info("The address of the source site's export, on https: the token goes with each pull.")->isRequired()->end()
                                 ->scalarNode('origin')
                                     ->info('The identifier of the source site, which every package pulled from it must carry.')
                                     ->isRequired()
@@ -184,15 +183,6 @@ final class PhilContentTransferBundle extends AbstractBundle
 
         /** @var array{id: string, bases: list<string>, allow_localhost: bool} $origin as the tree above types it */
         return self::isValid(static fn (): Origin => new Origin($origin['id'], $origin['bases'], $origin['allow_localhost']));
-    }
-
-    private static function isHttpUrl(mixed $url, bool $allowLocalhost): bool
-    {
-        try {
-            return \is_string($url) && null === Url::fromString($url, $allowLocalhost)->fragment;
-        } catch (UrlException) {
-            return false;
-        }
     }
 
     /**

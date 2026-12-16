@@ -36,8 +36,12 @@ final class PackageJson
 
     /**
      * An item reference is written as its public properties, `{"kind": …, "id": …}`.
+     *
+     * @param int $maxBytes the largest document written, 64 MiB by default: one larger would be refused by its reader
+     *
+     * @throws InvalidTransfer when the document is larger
      */
-    public static function encode(TransferPackage $package): string
+    public static function encode(TransferPackage $package, int $maxBytes = self::MAX_BYTES): string
     {
         $items = [];
 
@@ -63,7 +67,7 @@ final class PackageJson
             $media->{$sha256} = sodium_bin2base64($bytes, \SODIUM_BASE64_VARIANT_ORIGINAL);
         }
 
-        return json_encode([
+        $json = json_encode([
             'format' => self::FORMAT,
             'version' => TransferPackage::FORMAT_VERSION,
             'origin' => ['id' => $package->origin->id, 'bases' => $package->origin->bases],
@@ -72,6 +76,12 @@ final class PackageJson
             'items' => $items,
             'media' => $media,
         ], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION);
+
+        if (\strlen($json) > $maxBytes) {
+            throw InvalidTransfer::because(\sprintf('A package is %d bytes at most.', $maxBytes));
+        }
+
+        return $json;
     }
 
     /**

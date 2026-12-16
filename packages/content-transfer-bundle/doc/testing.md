@@ -13,7 +13,7 @@ commands, the configuration and the recipe. In the monorepo, Infection holds the
 
 A test that needs a real server reads its URL from an environment variable and is skipped without it:
 `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL` run the tables on MySQL 8.4 and PostgreSQL 17 — identifiers apart
-by case and accent, a package of several megabytes, a transfer imported then received again as updates.
+by case, accent and trailing spaces, a package of several megabytes, a transfer imported then received again as updates.
 
 ## Testing an application
 

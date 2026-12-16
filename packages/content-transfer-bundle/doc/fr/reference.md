@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48385b360c06aed83d89a17c8ab2002b842d8943dc53b9d5a10c7883622ac54f -->
+<!-- phil-dev source-sha256=5ae1f627f51fd4fd1df034552240aa2b76238b36825224544e86ef716c861599 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -8,7 +8,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\ContentTransferBundle\PhilContentTransferBundle` | Le bundle : sa configuration `phil_content_transfer` et ses services. |
 | `Phil\ContentTransferBundle\Application\ContentTransfers` | Reçoit un paquet, le prévisualise et l'importe. |
 | `Phil\ContentTransferBundle\Application\PackagePuller` | Tire un paquet d'un site source configuré. |
-| `Phil\ContentTransferBundle\Application\PackageSource` | Un site source : son export, son identifiant, son jeton. |
+| `Phil\ContentTransferBundle\Application\PackageSource` | Un site source : son export, son identifiant, son jeton ; `carriesTokenSafely()`, si son jeton peut aller à une adresse. |
 | `Phil\ContentTransferBundle\Application\Receipt` | Un paquet reçu, et le résultat de son import. |
 | `Phil\ContentTransferBundle\Application\Contract\ReceiptStoreInterface` | Les paquets reçus, chacun avec son document jusqu'à l'import. |
 | `Phil\ContentTransferBundle\Application\InMemoryReceiptStore` | Les reçus en mémoire. |
@@ -17,6 +17,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\ContentTransferBundle\Application\Exception\ForeignPackage` | Un paquet nomme un autre site que celui attendu. |
 | `Phil\ContentTransferBundle\Application\Exception\ReceiptNotFound` | Aucun paquet à importer sous cet identifiant. |
 | `Phil\ContentTransferBundle\Application\Exception\StoredReceiptUnreadable` | Une ligne des reçus que le bundle n'a jamais écrite. |
+| `Phil\ContentTransferBundle\Application\Exception\IdentityCollision` | La table des correspondances compare l'identifiant comme égal à celui d'un autre, dans une collation qui complète. |
 | `Phil\ContentTransferBundle\Infrastructure\Doctrine\DbalIdentityMap` | La table des correspondances sur Doctrine DBAL. |
 | `Phil\ContentTransferBundle\Infrastructure\Doctrine\DbalReceiptStore` | Les reçus sur Doctrine DBAL. |
 | `Phil\ContentTransferBundle\Infrastructure\Doctrine\ContentTransferTables` | Les deux tables, décrites une fois. |

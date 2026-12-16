@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32449ca99f8f0f2fc7e6c717eb19b1da2e11b920a000d0935d8e174f501f3bcf -->
+<!-- phil-dev source-sha256=be0e6337a57f581a297884104301c4aeea34567fb1471dcae1404b70a62f6508 -->
 # Transferts
 
 Un transfert a trois temps : le site source exporte un paquet, le site cible en prévisualise l'import, puis
@@ -38,7 +38,9 @@ permette, en développement et dans ses tests.
 éléments vers lesquels elles pointent, niveau par niveau, jusqu'à la profondeur demandée — 3 par défaut, 10 au plus, 0
 pour les racines seules —, chacun une fois, avec les octets de leurs fichiers médias. Une racine que le site source ne
 donne pas est refusée ; une référence qu'il ne donne pas est laissée de côté. L'export s'arrête, refusé, au-delà de sa
-limite d'éléments : 10 000 par défaut, et au plus.
+limite d'éléments, 10 000 par défaut et au plus, ou de son budget d'octets, 64 Mio par défaut et au plus : les fichiers
+médias en base 64, tels que le document les porte. Chaque fichier est compté à sa taille déclarée avant d'être lu, et
+`bytesOf()` n'en lit pas plus, pour qu'un gros export ne remplisse jamais la mémoire du site source.
 
 Un `TransferPackage` refuse les parties qui ne s'accordent pas : de 1 à 10 000 éléments, chacun une fois ; des racines
 parmi eux, chacune une fois ; chaque adresse sur le site source et tenue par un seul élément ; les octets de chaque
@@ -46,7 +48,8 @@ fichier média présents et conformes à sa taille et à son SHA-256 ; aucun oct
 référence à un élément que le paquet ne contient pas est permise.
 
 `PackageJson::encode()` écrit un paquet en un seul document JSON, format `phil-content-transfer`, version 1, les
-octets des fichiers médias en base 64. `PackageJson::decode()` en lit un sans lui faire confiance : 64 Mio au plus par
+octets des fichiers médias en base 64, et refuse celui que son lecteur ne lirait pas : 64 Mio par défaut.
+`PackageJson::decode()` en lit un sans lui faire confiance : 64 Mio au plus par
 défaut, imbriqué sur 21 niveaux au plus, de ce format et de cette version, chaque partie vérifiée comme le paquet
 vérifie ce que l'application lui donne. Tout le reste lève `InvalidPackage`, dont le message dit ce qui est refusé.
 

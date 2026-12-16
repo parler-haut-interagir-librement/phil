@@ -4,7 +4,7 @@ Every public type of the package, with its role.
 
 | Type | Role |
 |---|---|
-| `Exporter` | On the source site: `export()` builds a package from roots, to a depth and an item limit. |
+| `Exporter` | On the source site: `export()` builds a package from roots, to a depth, an item limit and a byte budget. |
 | `Planner` | On the target site: `plan()` previews an import by the rules, writing nothing. |
 | `Importer` | On the target site: `apply()` carries out a plan in two passes and gives a report. |
 | `PackageJson` | `encode()` and `decode()`: a package as one JSON document, read without trust. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7abe18d6271ee97e70955f1789b3024047fede9dac27eab9fb97504a446b7c4d -->
+<!-- phil-dev source-sha256=d087b132d5fa62245da25a651392a06040e5f3b2339b958ae8de50d47321951a -->
 # Tests
 
 ## Les tests du paquet
@@ -15,7 +15,7 @@ mutants couverts.
 
 Un test qui a besoin d'un vrai serveur lit son URL dans une variable d'environnement et est sauté sans elle :
 `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` font tourner les tables sur MySQL 8.4 et PostgreSQL 17 —
-identifiants distincts par la casse et l'accent, un paquet de plusieurs mégaoctets, un transfert importé puis reçu de
+identifiants distincts par la casse, l'accent et les espaces finaux, un paquet de plusieurs mégaoctets, un transfert importé puis reçu de
 nouveau en mises à jour.
 
 ## Tester une application

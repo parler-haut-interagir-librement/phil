@@ -9,7 +9,7 @@ change them, and its CHANGELOG says how.
 | Build the target site's records | Implement `Contract\TargetSiteInterface` and pass it to `Planner` and `Importer`. |
 | Remember what the target site received | Implement `Contract\IdentityMapInterface` and pass it to `Planner` and `Importer`. |
 | Choose what comes along | Pass `Rules` to `Planner::plan()`: a strategy by kind, by item, by default; keep what was received before. |
-| Bound an export | Pass the depth, 0 to 10, and the item limit, 1 to 10 000, to `Exporter::export()`. |
+| Bound an export | Pass the depth, 0 to 10, the item limit, 1 to 10 000, and the byte budget of the media files in base 64, 64 MiB at most, to `Exporter::export()`. |
 | Bound what is read | Pass the largest document, in bytes, to `PackageJson::decode()`. |
 | Transfer between sites in development | Build `Origin`, or call `PackageJson::decode()`, with `allowLocalhost: true`. |
 | Freeze time | Pass a PSR-20 clock to `Exporter`. |
@@ -23,7 +23,9 @@ change them, and its CHANGELOG says how.
   ISO 8601, the slugs. Its references name every item it points to — media, author, terms, linked pages —, so that the
   export follows them and the target site wires them. Its address is its public address on the source site.
 - A media item carries a `MediaFile`, built with `MediaFile::of()` from its bytes; `bytesOf()` gives those bytes again
-  when the export asks for them.
+  when the export asks for them, reading no further than the bound it is given, the size the file declares: read a
+  stream with `stream_get_contents($stream, $maxBytes)`, never a whole file. Bytes cut short are refused by their
+  SHA-256, and more bytes than asked stop the export.
 
 ## Implementing the target site
 

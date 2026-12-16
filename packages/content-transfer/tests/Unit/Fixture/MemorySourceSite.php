@@ -29,6 +29,14 @@ final class MemorySourceSite implements SourceSiteInterface
      */
     public array $loaded = [];
 
+    /**
+     * @var list<array{string, int}> the item and the bound of each read of bytes
+     */
+    public array $read = [];
+
+    /** Whether the bound of a read is ignored, as a careless source site would. */
+    public bool $unbounded = false;
+
     public function add(Item $item, ?string $bytes = null): void
     {
         $this->items[$item->ref->key()] = $item;
@@ -55,8 +63,11 @@ final class MemorySourceSite implements SourceSiteInterface
     }
 
     #[Override]
-    public function bytesOf(Item $item): string
+    public function bytesOf(Item $item, int $maxBytes): string
     {
-        return $this->bytes[$item->ref->key()] ?? '';
+        $this->read[] = [$item->ref->key(), $maxBytes];
+        $bytes = $this->bytes[$item->ref->key()] ?? '';
+
+        return $this->unbounded ? $bytes : substr($bytes, 0, $maxBytes);
     }
 }

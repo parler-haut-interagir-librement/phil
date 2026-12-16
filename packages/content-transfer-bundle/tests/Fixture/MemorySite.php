@@ -53,9 +53,9 @@ final class MemorySite implements SourceSiteInterface, TargetSiteInterface
     }
 
     #[Override]
-    public function bytesOf(Item $item): string
+    public function bytesOf(Item $item, int $maxBytes): string
     {
-        return $this->bytes[$item->ref->key()] ?? '';
+        return substr($this->bytes[$item->ref->key()] ?? '', 0, $maxBytes);
     }
 
     #[Override]

@@ -29,7 +29,7 @@ phil_content_transfer:
         sources:
             # A name of 1 to 100 lowercase letters, digits, ".", "_" or "-".
             site-a:
-                # The export of the source site: http or https, a public host, no fragment.
+                # The export of the source site: https, a public host, no fragment; http only on localhost, with allow_localhost.
                 url: 'https://site-a.example/content-transfer/export'
                 # The identifier every package pulled from it must carry.
                 origin: site-a.example

@@ -6,6 +6,7 @@ namespace Phil\ContentTransferBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\Index\IndexType;
@@ -20,9 +21,11 @@ use Phil\ContentTransfer\PackageJson;
  * The two tables of the bundle: the identity map, one row per item of a source site that the target site holds, and
  * the receipts, one row per package received, with its document until it is imported.
  *
- * On MySQL and MariaDB the identifiers are stored with the `utf8mb4_bin` collation, so that they compare byte by byte,
- * as PostgreSQL and SQLite compare them: two items that differ by case or accent stay two items. The document's
- * column is sized for the largest package, which MySQL stores as `LONGTEXT`; its `max_allowed_packet` must let it in.
+ * On MySQL and MariaDB the identifiers are stored in a binary collation that does not pad, `utf8mb4_0900_bin` (MySQL
+ * 8.0.17 or later) or `utf8mb4_nopad_bin` (MariaDB), so that they compare byte by byte, as PostgreSQL and SQLite compare
+ * them: two items that differ by case, accent or trailing spaces stay two items. `utf8mb4_bin` pads: `42` and `42 `
+ * were one item. The document's column is sized for the largest package, which MySQL stores as `LONGTEXT`; its
+ * `max_allowed_packet` must let it in.
  */
 final class ContentTransferTables
 {
@@ -43,7 +46,11 @@ final class ContentTransferTables
      */
     public static function configure(Schema $schema, ?AbstractPlatform $platform = null): Schema
     {
-        $binary = $platform instanceof AbstractMySQLPlatform;
+        $binary = match (true) {
+            $platform instanceof MariaDBPlatform => 'utf8mb4_nopad_bin',
+            $platform instanceof AbstractMySQLPlatform => 'utf8mb4_0900_bin',
+            default => null,
+        };
         $editor = $schema->edit();
 
         if (!$schema->hasTable(self::IDENTITIES)) {
@@ -57,7 +64,10 @@ final class ContentTransferTables
         return $editor->create();
     }
 
-    private static function identities(bool $binary): Table
+    /**
+     * @param ?non-empty-string $binary
+     */
+    private static function identities(?string $binary): Table
     {
         return Table::editor()
             ->setUnquotedName(self::IDENTITIES)
@@ -72,7 +82,10 @@ final class ContentTransferTables
             ->create();
     }
 
-    private static function receipts(bool $binary): Table
+    /**
+     * @param ?non-empty-string $binary
+     */
+    private static function receipts(?string $binary): Table
     {
         return Table::editor()
             ->setUnquotedName(self::RECEIPTS)
@@ -109,14 +122,15 @@ final class ContentTransferTables
     }
 
     /**
-     * @param non-empty-string $name
+     * @param non-empty-string  $name
+     * @param ?non-empty-string $binary the collation of MySQL or MariaDB; null on the platforms that compare exactly
      */
-    private static function string(string $name, int $length, bool $binary, bool $nullable = false): Column
+    private static function string(string $name, int $length, ?string $binary, bool $nullable = false): Column
     {
         $column = Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->setNotNull(!$nullable);
 
-        if ($binary) {
-            $column->setCharset('utf8mb4')->setCollation('utf8mb4_bin');
+        if (null !== $binary) {
+            $column->setCharset('utf8mb4')->setCollation($binary);
         }
 
         return $column->create();

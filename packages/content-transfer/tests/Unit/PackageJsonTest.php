@@ -64,6 +64,16 @@ final class PackageJsonTest extends TestCase
         PackageJson::decode($json, false, \strlen($json) - 1);
     }
 
+    public function testADocumentLargerThanItsReaderReadsIsNeverWritten(): void
+    {
+        $json = PackageJson::encode(Samples::package());
+        self::assertSame($json, PackageJson::encode(Samples::package(), \strlen($json)));
+
+        $this->expectExceptionObject(InvalidTransfer::because('A package is '.(\strlen($json) - 1).' bytes at most.'));
+
+        PackageJson::encode(Samples::package(), \strlen($json) - 1);
+    }
+
     public function testTheDefaultLimitIsSixtyFourMebibytes(): void
     {
         $this->expectException(InvalidPackage::class);

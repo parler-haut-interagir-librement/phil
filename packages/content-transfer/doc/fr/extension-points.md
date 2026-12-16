@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e706d93ab62ace9d7d40fbf0cf35e177a51ec706ff282a92e1d4d83a535ed7e -->
+<!-- phil-dev source-sha256=9459beefa16cc75150c8ec7a7b19429057649adeb9e68f43afa13c9331a99999 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -10,7 +10,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | Bâtir les enregistrements du site cible | Implémentez `Contract\TargetSiteInterface` et passez-la à `Planner` et `Importer`. |
 | Retenir ce que le site cible a reçu | Implémentez `Contract\IdentityMapInterface` et passez-la à `Planner` et `Importer`. |
 | Choisir ce qui vient avec | Passez des `Rules` à `Planner::plan()` : une stratégie par type, par élément, par défaut ; garder ce qui a déjà été reçu. |
-| Borner un export | Passez la profondeur, de 0 à 10, et la limite d'éléments, de 1 à 10 000, à `Exporter::export()`. |
+| Borner un export | Passez la profondeur, de 0 à 10, la limite d'éléments, de 1 à 10 000, et le budget d'octets des fichiers médias en base 64, 64 Mio au plus, à `Exporter::export()`. |
 | Borner ce qui est lu | Passez le plus gros document, en octets, à `PackageJson::decode()`. |
 | Transférer entre des sites en développement | Construisez `Origin`, ou appelez `PackageJson::decode()`, avec `allowLocalhost: true`. |
 | Figer le temps | Passez une horloge PSR-20 à `Exporter`. |
@@ -25,7 +25,9 @@ version mineure peut les changer, et son CHANGELOG dit comment.
   médias, auteur, termes, pages liées —, pour que l'export les suive et que le site cible les relie. Son adresse est
   son adresse publique sur le site source.
 - Un élément média porte un `MediaFile`, construit par `MediaFile::of()` à partir de ses octets ; `bytesOf()` redonne
-  ces octets quand l'export les demande.
+  ces octets quand l'export les demande, sans lire au-delà de la borne reçue, la taille que le fichier déclare : lisez
+  un flux par `stream_get_contents($stream, $maxBytes)`, jamais un fichier entier. Des octets tronqués sont refusés par
+  leur SHA-256, et plus d'octets que demandé arrêtent l'export.
 
 ## Implémenter le site cible
 

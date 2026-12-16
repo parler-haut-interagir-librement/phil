@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6007308e986f3fd85da6a5fee75652aae46f3a6ecac193fafffb0f31ff068f38 -->
+<!-- phil-dev source-sha256=1528c930e37b5aa1d2510467f8eacde671fb02eb53f6f2f17c2470d450e6376e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
   `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/routing`
   `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
+
+### Sécurité
+
+- Le jeton d'une source n'est plus envoyé en clair. L'export d'une source est une adresse `https` : la configuration
+  refuse `http`, et `PackagePuller` le vérifie de nouveau juste avant l'envoi, par `PullFailed`, sauf pour `localhost`
+  et les noms sous `.localhost` d'une source avec `allow_localhost`, qui ne traversent aucun réseau (audit P-25).
+- Deux identifiants qui diffèrent par des espaces finaux sont deux éléments. Sur MySQL et MariaDB, `utf8mb4_bin`
+  complète par des espaces, si bien qu'importer `42 ` mettait à jour, ou reliait, l'enregistrement importé pour `42` :
+  les identifiants prennent `utf8mb4_0900_bin` sur MySQL et `utf8mb4_nopad_bin` sur MariaDB. `DbalIdentityMap` compare
+  chaque identifiant octet par octet quelle que soit la collation, n'oublie jamais la ligne d'un autre élément, et
+  refuse par `IdentityCollision` un élément qu'une table encore en `utf8mb4_bin` ne peut pas garder à côté d'un autre
+  (audit P-65). Lancez `doctrine:migrations:diff` ; le [stockage](doc/fr/storage.md#migrer-depuis-01) dit comment
+  trouver les éléments qu'une table qui complète a pu confondre.
+- L'export répond `400` à un paquet dont les fichiers médias dépassent 64 Mio en base 64, comptés avant la lecture de
+  chaque fichier, au lieu de remplir la mémoire du site source (audit P-54). Le `SourceSiteInterface` de l'application
+  prend le nouveau `$maxBytes` de `phil/content-transfer`.
 
 ## 0.1.0-alpha - 2026-12-15
 

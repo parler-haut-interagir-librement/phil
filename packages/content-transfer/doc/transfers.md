@@ -34,14 +34,17 @@ development and in its tests.
 `Exporter::export()` builds a package from the roots chosen: it loads each from the source site, then the items they
 point to, level by level, to the depth asked — 3 by default, 10 at most, 0 for the roots alone —, each once, with the
 bytes of their media files. A root the source site does not give is refused; a reference it does not give is left
-out. The export stops, refused, past its item limit: 10 000 by default, and at most.
+out. The export stops, refused, past its item limit, 10 000 by default and at most, or past its byte budget, 64 MiB
+by default and at most: the media files in base 64, as the document carries them. Each file is counted at its declared
+size before it is read, and `bytesOf()` is asked for that many bytes at most, so that a large export never fills the
+memory of the source site.
 
 A `TransferPackage` refuses parts that disagree: 1 to 10 000 items, each once; roots among them, each once; every
 address on the source site and held by one item; the bytes of every media file present and matching its size and
 SHA-256; no bytes that no file declares. A reference to an item the package does not hold is allowed.
 
 `PackageJson::encode()` writes a package as one JSON document, format `phil-content-transfer`, version 1, the bytes of
-the media files in base 64. `PackageJson::decode()` reads one without trusting it: 64 MiB at most by default, nested
+the media files in base 64, and refuses one larger than its reader would read: 64 MiB by default. `PackageJson::decode()` reads one without trusting it: 64 MiB at most by default, nested
 21 deep at most, of that format and version, every part checked as the package checks what the application gives it.
 Anything else throws `InvalidPackage`, whose message says what was refused.
 

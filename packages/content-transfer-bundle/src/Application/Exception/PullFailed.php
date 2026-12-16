@@ -8,7 +8,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * A package could not be pulled from a source site: the source is not configured, the site refused or did not
+ * A package could not be pulled from a source site: the source is not configured or not on HTTPS, the site refused or did not
  * answer, or what it answered is not a package of the site it claims to be. Nothing was kept.
  */
 final class PullFailed extends RuntimeException implements ContentTransferBundleExceptionInterface
@@ -16,6 +16,11 @@ final class PullFailed extends RuntimeException implements ContentTransferBundle
     public static function unknownSource(string $source): self
     {
         return new self(\sprintf('No source site is configured under the name "%s".', $source));
+    }
+
+    public static function insecure(string $source): self
+    {
+        return new self(\sprintf('The export of the source site "%s" is not on HTTPS: its token is not sent in clear.', $source));
     }
 
     public static function unreachable(string $source, Throwable $previous): self
