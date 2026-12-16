@@ -96,8 +96,7 @@ final readonly class RedirectAdminController
         $draft = $this->submitted($request);
 
         try {
-            $this->assertRegexAllowed($draft);
-            $this->redirects->create($draft->rule($this->redirects->regexMaxLength(), $this->redirects->allowLocalhost()), $draft->enabled);
+            $this->redirects->create($draft->rule($this->redirects->regexMaxLength(), $this->redirects->allowLocalhost()), $draft->enabled, $this->guard->mayWriteRegex());
         } catch (InvalidRedirect|RedirectRefused $refused) {
             return $this->form($request, $draft, null, $from, $refused);
         }
@@ -123,8 +122,7 @@ final readonly class RedirectAdminController
         $draft = $this->submitted($request);
 
         try {
-            $this->assertRegexAllowed($draft, MatchKind::Regex === $redirect->rule()->source->kind);
-            $this->redirects->update($id, $draft->rule($this->redirects->regexMaxLength(), $this->redirects->allowLocalhost()), $draft->enabled);
+            $this->redirects->update($id, $draft->rule($this->redirects->regexMaxLength(), $this->redirects->allowLocalhost()), $draft->enabled, $this->guard->mayWriteRegex());
         } catch (InvalidRedirect|RedirectRefused $refused) {
             return $this->form($request, $draft, $id, null, $refused);
         }
@@ -139,7 +137,7 @@ final readonly class RedirectAdminController
         $enabled = '1' === $request->request->getString('enabled');
 
         try {
-            $this->redirects->enable($id, $enabled);
+            $this->redirects->enable($id, $enabled, $this->guard->mayWriteRegex());
         } catch (RedirectNotFound $redirectNotFound) {
             throw new NotFoundHttpException($redirectNotFound->getMessage(), $redirectNotFound);
         } catch (RedirectRefused $refused) {
@@ -177,16 +175,6 @@ final readonly class RedirectAdminController
             'queries' => array_map(static fn (QueryPolicy $query): string => $query->value, QueryPolicy::cases()),
             'error' => null === $refused ? null : ['reason' => $refused->reason, 'parameters' => $refused->parameters],
         ], null === $refused ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY);
-    }
-
-    /**
-     * @throws RedirectRefused
-     */
-    private function assertRegexAllowed(RedirectDraft $draft, bool $wasRegex = false): void
-    {
-        if (($wasRegex || MatchKind::Regex->value === trim($draft->kind)) && !$this->guard->mayWriteRegex()) {
-            throw RedirectRefused::because('regex_role', 'Writing a regular expression needs a role you do not have.');
-        }
     }
 
     private function redirect(int $id): Redirect

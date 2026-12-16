@@ -17,10 +17,11 @@ It needs Twig, the translator, `security.authorization_checker` and `security.cs
 
 ## Role and token
 
-Every page checks `admin.role`. Writing or changing a regular expression needs `admin.regex_role` on top, and
-regular expressions must be enabled. Every form carries a CSRF token of id `phil_redirects_admin`; a form without a
-valid one is refused with a `400`. Every save goes through `Redirects`: a refusal — a loop, a chain, a source already
-taken, a host not allowed — is shown on the form, in the user's language, with a `422`.
+Every page checks `admin.role`. Writing, changing or enabling a regular expression needs `admin.regex_role` on top,
+checked by `Redirects` on the redirect it saves, and regular expressions must be enabled; disabling one does not.
+Every form carries a CSRF token of id `phil_redirects_admin`; a form without a valid one is refused with a `400`.
+Every save goes through `Redirects`: a refusal — a loop, a chain, a source already taken, a host not allowed — is
+shown on the form, in the user's language, with a `422`.
 
 ## Layout
 

@@ -12,6 +12,10 @@ The next version is 0.2.0-alpha.
 
 ### Security
 
+- Enabling a regular expression from the list of the administration no longer skips its role: the button of a
+  disabled regular expression turned it on for anyone with the role of the administration, without
+  `admin.regex_role`. `Redirects::create()`, `update()` and `enable()` take whether the author holds that role and
+  check it on the redirect they save; disabling one stays open to the administration.
 - Refuses `easycorp/easyadmin-bundle` before 5.11.2 when it is installed: the security release of 2026-12-15 fixes the
   advisories on the versions up to 5.11.1, among them custom actions and nested forms that bypass
   `setEntityPermission()` or the `EA_ACCESS_ENTITY` voters, search, filters and sorting that read restricted fields, and

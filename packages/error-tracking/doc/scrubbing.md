@@ -12,7 +12,7 @@
 | The request's address, `Referer`, `Origin` | the segment after a declared token path prefix | `[Filtered]` |
 | `Referer`, `Origin` | every value of the query, and the fragment | as for the request's address |
 | Every text | an e-mail address | `[email]` |
-| Every text | the credentials of an address, `scheme://user:password@` | `scheme://[Filtered]@` |
+| Every text | the credentials of an address, with or without a password, up to the last `@` of its authority: `scheme://user:password@`, `scheme://token@` | `scheme://[Filtered]@` |
 | Every text | a `Bearer`, `Basic` or `Token` credential | `Bearer [Filtered]` |
 | Every text | a `name=value` or `name: value` pair with a sensitive name | `name=[Filtered]` |
 
