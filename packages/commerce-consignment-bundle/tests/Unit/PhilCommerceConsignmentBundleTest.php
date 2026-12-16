@@ -143,7 +143,7 @@ final class PhilCommerceConsignmentBundleTest extends TestCase
         self::assertFalse($this->load([])->hasDefinition(ReturnsRestocking::class));
         self::assertFalse($this->load([], doctrine: false, returns: true)->hasDefinition(ReturnsRestocking::class));
 
-        foreach (['', ' returns', str_repeat('r', 65), 12] as $location) {
+        foreach (['', ' returns', "returns\n", str_repeat('r', 65), 12] as $location) {
             try {
                 $this->load([['returns_restocking' => ['location' => $location]]], returns: true);
                 self::fail((string) $location);
@@ -153,6 +153,7 @@ final class PhilCommerceConsignmentBundleTest extends TestCase
         }
 
         self::assertSame(str_repeat('r', 64), $this->load([['returns_restocking' => ['location' => str_repeat('r', 64)]]], returns: true)->getDefinition(ReturnsRestocking::class)->getArgument('$location'));
+        self::assertSame(str_repeat('é', 64), $this->load([['returns_restocking' => ['location' => str_repeat('é', 64)]]], returns: true)->getDefinition(ReturnsRestocking::class)->getArgument('$location'));
         self::assertSame('a', $this->load([['returns_restocking' => ['location' => 'a']]], returns: true)->getDefinition(ReturnsRestocking::class)->getArgument('$location'));
     }
 

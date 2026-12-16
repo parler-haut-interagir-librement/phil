@@ -13,6 +13,8 @@ use Phil\CommerceConsignmentBundle\Application\ConsignmentStock;
 use Phil\CommerceConsignmentBundle\Domain\Service\Ledger;
 use Phil\CommerceConsignmentBundle\Domain\Stock\IssueOrder;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\OwnerQuantity;
+use Phil\CommerceConsignmentBundle\Domain\ValueObject\Receipt;
+use Phil\CommerceConsignmentBundle\Domain\ValueObject\ReceiptLine;
 use Phil\CommerceConsignmentBundle\Infrastructure\Logistics\LogisticsStockMovements;
 use Phil\CommerceConsignmentBundle\Infrastructure\Memory\InMemoryLedgerRepository;
 use Phil\CommerceConsignmentBundle\Infrastructure\Returns\ReturnsRestocking;
@@ -21,6 +23,7 @@ use Phil\CommerceConsignmentBundle\Tests\Unit\Support\LogisticsMemory;
 use Phil\CommerceConsignmentBundle\Tests\Unit\Support\ReturnsMemory;
 use Phil\CommerceLogisticsBundle\Application\Purchasing;
 use Phil\CommerceLogisticsBundle\Application\Stock;
+use Phil\CommerceLogisticsBundle\Domain\Exception\StockRefused;
 use Phil\CommerceLogisticsBundle\Domain\Model\Location;
 use Phil\CommerceLogisticsBundle\Domain\Model\StockMovement;
 use Phil\CommerceLogisticsBundle\Domain\Stock\MovementKind;
@@ -45,6 +48,8 @@ final class ReturnsRestockingTest extends TestCase
 
     private ConsignmentStock $consignment;
 
+    private Stock $stock;
+
     private string $return;
 
     #[Override]
@@ -54,8 +59,8 @@ final class ReturnsRestockingTest extends TestCase
         $this->memory->addLocation(Location::of(Fixtures::SHELF, 'Store', 10));
         $this->memory->addLocation(Location::of(Fixtures::BACK, 'Back room'));
 
-        $stock = new Stock($this->memory, $this->memory);
-        $movements = new LogisticsStockMovements($stock, $this->memory, new Purchasing($this->memory, $this->memory, $stock), $this->memory);
+        $this->stock = new Stock($this->memory, $this->memory);
+        $movements = new LogisticsStockMovements($this->stock, $this->memory, new Purchasing($this->memory, $this->memory, $this->stock), $this->memory);
         $this->consignment = new ConsignmentStock(new Ledger(new InMemoryLedgerRepository()), $movements, new ConfiguredIssueOrder(IssueOrder::ConsignedFirst, []));
         $this->consignment->receive(Fixtures::mixedReceipt(), Fixtures::at(9));
 
@@ -63,8 +68,8 @@ final class ReturnsRestockingTest extends TestCase
         $order->add(Sellable::of(SellableReference::of('product', Fixtures::BOOK), 'Book', Fixtures::cad(2000), 'goods'), 3, Fixtures::cad(2000));
         $order->place(Fixtures::at(10));
 
-        $stock->reserve($order, Fixtures::at(10));
-        $stock->ship('A-1', Fixtures::at(11));
+        $this->stock->reserve($order, Fixtures::at(10));
+        $this->stock->ship('A-1', Fixtures::at(11));
 
         $this->returns = new ReturnsMemory();
         $return = ReturnRequest::request('A-1', Currency::of('CAD'), [ReturnLine::of('product:'.Fixtures::BOOK, 3, ReturnReason::ChangedMind, 6_000, 3)], 0, Fixtures::at(12));
@@ -105,13 +110,58 @@ final class ReturnsRestockingTest extends TestCase
         self::assertSame([[Fixtures::SHELF, 3, 'A-1']], $this->returned());
     }
 
+    public function testOnceTheUnitsOfOneLocationAreBackTheNextGoBackWhereTheRestLeftFrom(): void
+    {
+        $this->consignment->receive(Receipt::of('DN-2', Fixtures::BACK, [ReceiptLine::purchased(Fixtures::BOOK, 1, Fixtures::cad(1200))]), Fixtures::at(9));
+        $order = Order::open('B-1', Currency::of('CAD'));
+        $order->add(Sellable::of(SellableReference::of('product', Fixtures::BOOK), 'Book', Fixtures::cad(2000), 'goods'), 8, Fixtures::cad(2000));
+        $order->place(Fixtures::at(10));
+
+        $this->stock->reserve($order, Fixtures::at(10));
+        $this->stock->ship('B-1', Fixtures::at(11));
+
+        $return = ReturnRequest::request('B-1', Currency::of('CAD'), [ReturnLine::of('product:'.Fixtures::BOOK, 8, ReturnReason::ChangedMind, 16_000, 8)], 0, Fixtures::at(12));
+        $this->returns->addReturn($return);
+
+        // The store gave seven, the back room one: once the store's seven are back, the last goes to the back room.
+        $this->restocking()->restock(SellableReference::of('product', Fixtures::BOOK), 7, $return->id, Fixtures::at(13));
+        $this->restocking()->restock(SellableReference::of('product', Fixtures::BOOK), 1, $return->id, Fixtures::at(13));
+
+        self::assertSame([[Fixtures::SHELF, 7, 'B-1'], [Fixtures::BACK, 1, 'B-1']], $this->returned());
+    }
+
+    public function testOnceEveryUnitIsBackTheStockRefusesMore(): void
+    {
+        $this->stock->receive('TEA', Fixtures::SHELF, 1, Fixtures::at(9));
+        $order = Order::open('C-1', Currency::of('CAD'));
+
+        foreach (['TEA', Fixtures::BOOK] as $sku) {
+            $order->add(Sellable::of(SellableReference::of('product', $sku), $sku, Fixtures::cad(2000), 'goods'), 1, Fixtures::cad(2000));
+        }
+
+        $order->place(Fixtures::at(10));
+        $this->stock->reserve($order, Fixtures::at(10));
+        $this->stock->ship('C-1', Fixtures::at(11));
+
+        $return = ReturnRequest::request('C-1', Currency::of('CAD'), [ReturnLine::of('product:'.Fixtures::BOOK, 1, ReturnReason::ChangedMind, 2_000, 1)], 0, Fixtures::at(12));
+        $this->returns->addReturn($return);
+        $this->restocking()->restock(SellableReference::of('product', Fixtures::BOOK), 1, $return->id, Fixtures::at(13));
+
+        // The book's reservation, second of the order, has no unit out any more: the stock is asked, and refuses.
+        $this->expectException(StockRefused::class);
+        $this->restocking()->restock(SellableReference::of('product', Fixtures::BOOK), 1, $return->id, Fixtures::at(13));
+    }
+
     public function testAnotherSellableOrAnUntrackedSkuPutsNothingBack(): void
     {
+        $movements = \count($this->memory->movements);
         $restocking = $this->restocking(Fixtures::BACK);
         $restocking->restock(SellableReference::of('offer', Fixtures::BOOK), 1, 'nowhere', Fixtures::at(13));
         $restocking->restock(SellableReference::of('product', 'TEA'), 1, $this->return, Fixtures::at(13));
+        $this->restocking()->restock(SellableReference::of('product', 'TEA'), 1, $this->return, Fixtures::at(13));
 
-        self::assertSame([], $this->returned());
+        self::assertCount($movements, $this->memory->movements);
+        self::assertSame([['', 5], [Fixtures::AUTHOR, 5]], $this->split(Fixtures::SHELF));
     }
 
     public function testAnUnknownReturnIsRefused(): void
