@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d355161f002d29cbb1314aed7ad5ce5ac9dc57b5bf1c73bb50446ce53c0f9f2a -->
+<!-- phil-dev source-sha256=fe1dbd47a39114f7a847ea6ca1fdfda99419fec8aa438af934d063303d7eb973 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/translation-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.4-alpha.
+## 0.2.4-alpha - 2026-12-15
 
 ### Sécurité
 

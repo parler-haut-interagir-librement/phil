@@ -6,9 +6,9 @@ All notable changes to `phil/commerce-stripe-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.3.0-alpha - 2026-12-15
 
-The next version is 0.3.0-alpha: it needs phil/commerce-bundle 0.5.7, for `OffSessionGateway` and
+It needs phil/commerce-bundle 0.5.7, for `OffSessionGateway` and
 `DeclaresCapabilities`.
 
 ### Added

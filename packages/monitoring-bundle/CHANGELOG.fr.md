@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4adcae31b6f6c8d8d959774f08ba76754220d0a41fd8f5689ece11556b77e667 -->
+<!-- phil-dev source-sha256=889a4fa237840bce9d1e07b3c64e5f6ded8e8c3ce9e63739bf4ebe8598900ac0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/monitoring-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.4.0-alpha - 2026-12-15
 
-La prochaine version est la 0.4.0-alpha : la page des files d'attente est greffée sur les tableaux de bord d'EasyAdmin.
+La page des files d'attente est greffée sur les tableaux de bord d'EasyAdmin.
 Voir [Files d'attente Messenger](doc/fr/queues.md#dans-une-interface-dadministration-easyadmin).
 
 ### Sécurité

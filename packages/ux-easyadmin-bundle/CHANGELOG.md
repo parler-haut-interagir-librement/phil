@@ -6,7 +6,7 @@ All notable changes to `phil/ux-easyadmin-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.3-alpha - 2026-12-15
 
 ### Security
 

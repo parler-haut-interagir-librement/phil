@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90663bed3bd39cf02ffcdc42f9c8b14723086c0ce69cda9d7ae9893577058add -->
+<!-- phil-dev source-sha256=6e8633a538cbc911875203d9e35b6853ae8aefc94020dfac65833926a02fba7a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/commerce-pos-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.0-alpha - 2026-12-15
 
-La prochaine version est 0.3.0-alpha : `RegisterSaleRepository` a quatre nouvelles méthodes, et la table
+`RegisterSaleRepository` a quatre nouvelles méthodes, et la table
 `phil_commerce_pos_line_note` est nouvelle.
 
 ### Ajouté

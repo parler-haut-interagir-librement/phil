@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=413ba05b6b69f840d920e9bfefefdfd8a90beaeb7cc94f5e2779fa956e9d2522 -->
+<!-- phil-dev source-sha256=e586f0f13e2ce5936bb70589a75863e94e4a2e985065eab4a59ddacc3e7fd9e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/upload-scan` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-15
 
 ### Sécurité
 

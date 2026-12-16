@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c76157676de8ee37c0043e58288cd5bcccaca4ee8057ae8e7ac4d1ec5ed5b1f6 -->
+<!-- phil-dev source-sha256=c1f0751abc46f7dc92f2f8b81727df4451490bf695439a1fd18d37974f6bd9cc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/calendar-import` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-15
 
 ### Ajouté
 

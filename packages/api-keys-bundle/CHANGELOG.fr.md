@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4429479bea39683b87d9284e0a7d93821c1f86483c4fa03e3688f5b13d79ce2 -->
+<!-- phil-dev source-sha256=8d6d721afea6431d85a7733a098bea2a99dc2b89b42679a0cdb1bf34e45b807d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/api-keys-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.5-alpha.
+## 0.2.5-alpha - 2026-12-15
 
 ### Ajouté
 

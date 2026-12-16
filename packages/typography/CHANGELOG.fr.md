@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c9405b9e8e48c189473b9987438558f1e46bb7fb7dfc5701aa0335ee09b8921 -->
+<!-- phil-dev source-sha256=45941004672a2712716445d8c4b299a04925f4c09e4d509ea84c965f3ea65219 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/typography` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-15
 
 ### Ajouté
 

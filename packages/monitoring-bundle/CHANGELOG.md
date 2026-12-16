@@ -6,9 +6,9 @@ All notable changes to `phil/monitoring-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.4.0-alpha - 2026-12-15
 
-The next version is 0.4.0-alpha: the page of the queues is grafted on the dashboards of EasyAdmin. See
+The page of the queues is grafted on the dashboards of EasyAdmin. See
 [Messenger queues](doc/queues.md#in-an-easyadmin-back-office).
 
 ### Security

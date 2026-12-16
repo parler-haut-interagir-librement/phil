@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d86c6f963dacc2280c03f81d6d6e1f05cc4e965b1f9eec37acfdc7276c41ad11 -->
+<!-- phil-dev source-sha256=9b7bbab6f0e43ebe15152aba6e4c777763c1ec6719b176ac641b176611d402ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/user-secrets-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-15
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=545df5b1daf824ba3770bbe8f0f8a720258fb6ca1d34047dd4d414b0ad2ec60f -->
+<!-- phil-dev source-sha256=4b9b8cd6ea9ab946d0a868f503cca760cd18f79dddec5fd71489bfe3e2124d68 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/barcode` seront consignés dans ce fichie
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-15
 
 ### Ajouté
 

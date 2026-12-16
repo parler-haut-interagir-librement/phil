@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13bfd819458cfdf7a6b1c85647d6f8ba4e1bede3e870b2f75b18f25c129b07eb -->
+<!-- phil-dev source-sha256=b8e37edabd829a69d1002aa74de9a95557cab11f145054639f8a9b95aea79863 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/shifts` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-15
 
 ### Ajouté
 

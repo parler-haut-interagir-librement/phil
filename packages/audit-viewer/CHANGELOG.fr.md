@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5aba2e9252a0dcdcde5dc1769f9ad9dc6e0b72b4c6ef98af305ec6169918f01b -->
+<!-- phil-dev source-sha256=27a789915dc963af6deeb8d3555477ef70f7cf1b130da684264961b8ca35e05a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/audit-viewer` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-15
 
 ### Sécurité
 

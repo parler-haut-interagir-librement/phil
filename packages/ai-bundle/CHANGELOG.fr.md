@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=41767dab1144976a98e9ef95f7d79127c1c3e74bcddf3815a0520fe37b3d49e3 -->
+<!-- phil-dev source-sha256=426a36aad93cf076fc67c3fdc17b548a26d01b2b98cdadcfff536247dbc20b9e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ai-bundle` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.3-alpha.
+## 0.1.3-alpha - 2026-12-15
 
 ### Modifié
 

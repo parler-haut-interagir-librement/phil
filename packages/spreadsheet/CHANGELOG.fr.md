@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a277503770a6619192b3b7b13a36a9d8785e3ba9f142322a0a69950068e367b9 -->
+<!-- phil-dev source-sha256=7cc947acf9631865690d1018a867dd7f6d8d3441ba833d6e1f862854a9f37291 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/spreadsheet` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-15
 
 ### Ajouté
 

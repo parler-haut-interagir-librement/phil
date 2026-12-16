@@ -7,9 +7,7 @@ Tous les changements notables de `phil/mentions-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.4-alpha.
+## 0.2.4-alpha - 2026-12-15
 
 ### Sécurité
 

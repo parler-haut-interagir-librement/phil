@@ -7,9 +7,9 @@ Tous les changements notables de `phil/licensing-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-15
 
-La prochaine version est la 0.2.0-alpha : la table `phil_licensing_declaration` prend trois colonnes, que les migrations
+La table `phil_licensing_declaration` prend trois colonnes, que les migrations
 de l'application ajoutent.
 
 ### Ajouté

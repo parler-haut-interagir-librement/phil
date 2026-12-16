@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=356b914044f2432de456692ed54d5170985ff3fd555d295165925591bb744274 -->
+<!-- phil-dev source-sha256=1aee39b1868602db76190e60e0fe90b618de0c920a39d6181e859e3231e4c40a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/waitlist-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-15
 
 ### Ajouté
 

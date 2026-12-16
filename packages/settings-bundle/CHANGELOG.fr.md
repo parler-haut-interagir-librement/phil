@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11c8cbfb5cb1ec6e772fedbdce990f595fa895968c55e7c137a60e208afe56d7 -->
+<!-- phil-dev source-sha256=5820f6548d97899428ca20925a4f5190ac0eb60534f23ca92aa71214ab00da6e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/settings-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-15
 
 ### Sécurité
 

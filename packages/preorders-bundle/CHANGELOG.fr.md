@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ade57cae3bd95019ea41cbdab80ea6b535274dbdc708170d0abe0922eec86453 -->
+<!-- phil-dev source-sha256=23503091389f01b25e857455d85fc826a037d89d8c849a6f0d2a22e98b9496a2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/preorders-bundle` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-15
 
 ### Ajouté
 

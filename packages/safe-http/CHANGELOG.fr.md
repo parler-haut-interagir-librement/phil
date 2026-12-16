@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=83e8bbab09caa4624f5e0b240c461ec757dcb0aac63682c5d2d6df888579196c -->
+<!-- phil-dev source-sha256=2aec6d2c0e673be12e87429700c7ada38f2b72f4d60c943b222b9b2c6148c511 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/safe-http` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-15
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b60f320012d617fcf199afd1437f9f4d276d914998a86da99de033c826beafc -->
+<!-- phil-dev source-sha256=e87726080f1ae58fcf156257bf06af961348766e80716033e59d616216ba71b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/ddd-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.4.0-alpha - 2026-12-15
 
-La prochaine version est la 0.4.0-alpha : une nouvelle clé de configuration, `context_translations`, et le bus de
+Une nouvelle clé de configuration, `context_translations`, et le bus de
 requêtes désactivé par défaut.
 
 ### Ajouté

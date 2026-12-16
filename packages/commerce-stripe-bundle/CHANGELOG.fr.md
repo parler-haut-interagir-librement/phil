@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2fa55d081dd96356994ef672967fdb46f90af9e6456096812059a619d952bb55 -->
+<!-- phil-dev source-sha256=fc9d8b94081a3ee91541a89773e07ba71dbae51e4dd222c5fd6d305445a7f491 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/commerce-stripe-bundle` seront consignés
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.0-alpha - 2026-12-15
 
-La prochaine version est la 0.3.0-alpha : elle demande phil/commerce-bundle 0.5.7, pour `OffSessionGateway` et
+Elle demande phil/commerce-bundle 0.5.7, pour `OffSessionGateway` et
 `DeclaresCapabilities`.
 
 ### Ajouté

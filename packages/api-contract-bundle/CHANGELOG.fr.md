@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa8a4d8baa198c1fb1e2c75b70694c92fa2481382b06ec6107415a7cfda1f55d -->
+<!-- phil-dev source-sha256=1adceed356b29e5c640e7fbf8f69034d0c7d1e6c8eac7b9d1036907e9a8c45ef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/api-contract-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.6-alpha.
+## 0.3.6-alpha - 2026-12-15
 
 ### Ajouté
 
