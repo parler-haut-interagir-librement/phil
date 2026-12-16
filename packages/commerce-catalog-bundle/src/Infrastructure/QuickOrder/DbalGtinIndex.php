@@ -127,7 +127,7 @@ final readonly class DbalGtinIndex implements GtinIndex
 
                 foreach ($rows as $row) {
                     $after = $row['sku'];
-                    $indexed += $this->insert($row['sku'], $this->decoded($row['attributes']), array_values($this->decoded($row['codes'] ?? '{}'))) > 0 ? 1 : 0;
+                    $indexed += $this->insert($row['sku'], $this->decoded($row['attributes']), $this->decoded($row['codes'] ?? '{}')) > 0 ? 1 : 0;
                 }
             } while (self::BATCH === \count($rows));
 
@@ -137,7 +137,7 @@ final readonly class DbalGtinIndex implements GtinIndex
 
     /**
      * @param array<array-key, string> $attributes
-     * @param list<string>             $codes
+     * @param array<array-key, string> $codes
      *
      * @return int the GTINs written
      */

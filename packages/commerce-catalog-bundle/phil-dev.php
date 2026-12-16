@@ -60,6 +60,19 @@ return [
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => ['.*\\$line->unitPrice->minorUnits \\+ \\(int\\) \\$chosen.*'],
             ],
+            // The pattern of an electronic address refuses every space and line feed, so the address may be checked for
+            // control characters with or without the line feeds a postal address keeps, and its `$` needs no `D`.
+            'FalseValue' => [
+                'ignoreSourceCodeByRegex' => ['.*self::MAX_CONTACT, false\);.*'],
+            ],
+            'PregMatchRemoveFlags' => [
+                'ignoreSourceCodeByRegex' => ['.*\$electronicAddress\)\) \{.*'],
+            ],
+            // Anything but an array reads no manufacturer, and so no information: the guard only tells PHPStan the
+            // stored value is an array.
+            'ReturnRemoval' => [
+                'ignore' => ['Phil\\CommerceCatalogBundle\\Domain\\ValueObject\\SafetyInformation::fromArray'],
+            ],
             // SQLite drops the indexes of a column it drops, so only the integration tests on MySQL and PostgreSQL, which
             // compare the table with the mapping, see the index that stays.
             'MethodCallRemoval' => [

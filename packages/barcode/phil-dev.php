@@ -68,7 +68,9 @@ return [
             'AssignCoalesce' => ['ignoreSourceCodeByRegex' => ['.*\$table \?\?= array_map\(.*']],
             // Every character a caller gives is ASCII or FNC1: 128 is never one. A barcode has a start, a stop and data
             // between, dozens of modules wide: a PNG one pixel wide is never asked for.
-            'LessThan' => ['ignoreSourceCodeByRegex' => ['.*\$c >= 32 && \$c < 128\);.*', '.*if \(\$width < 1 \|\| \$width > self::MAX_WIDTH\) \{.*']],
+            // A split at the end of a value leaves no data, which `fromData()` refuses: the loop may run to it or stop
+            // before.
+            'LessThan' => ['ignoreSourceCodeByRegex' => ['.*\$c >= 32 && \$c < 128\);.*', '.*if \(\$width < 1 \|\| \$width > self::MAX_WIDTH\) \{.*', '.*\$split < \$length; \+\+\$split\) \{.*']],
         ],
     ],
     'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['GDTI', 'GRAI', 'GSIN', 'GSRN', 'ITIP', 'SSCC', 'symbologies', 'Symbologies']],

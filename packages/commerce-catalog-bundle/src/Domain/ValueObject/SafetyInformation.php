@@ -49,7 +49,7 @@ final readonly class SafetyInformation
      */
     public function warningsIn(string $locale): ?string
     {
-        return $this->warnings[$locale] ?? $this->warnings[explode('-', $locale, 2)[0]] ?? null;
+        return $this->warnings[$locale] ?? $this->warnings[explode('-', $locale)[0]] ?? null;
     }
 
     /**

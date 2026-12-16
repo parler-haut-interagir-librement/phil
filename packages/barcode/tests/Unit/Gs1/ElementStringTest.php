@@ -70,6 +70,8 @@ final class ElementStringTest extends TestCase
 
         self::assertSame('ABC17261231', $lost->get('10'));
         self::assertSame(['10'], $lost->suspectedLostSeparators());
+        self::assertSame(['10'], ElementString::fromData('10A17261231')->suspectedLostSeparators(), 'a value of one character');
+        self::assertSame(['253'], ElementString::fromData('253950600013435217261231')->suspectedLostSeparators(), 'what remains is read from the start of the value');
     }
 
     public function testEveryVariableValueIsLookedAtNotOnlyTheLast(): void

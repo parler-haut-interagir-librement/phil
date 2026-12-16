@@ -24,7 +24,7 @@ final class ProductCodeTest extends TestCase
     {
         $ean = ProductCode::ean(' 400-638-133-393-1 ');
         $ean8 = ProductCode::ean('96385074');
-        $upc = ProductCode::upc('0 36000 29145 2');
+        $upc = ProductCode::upc("\t0 36000 29145 2\n");
         $upcE = ProductCode::upc('04252614');
         $isbn = ProductCode::isbn('ISBN 0-306-40615-2');
 

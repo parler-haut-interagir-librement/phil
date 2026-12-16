@@ -133,6 +133,7 @@ final class SafetyInformationTest extends TestCase
         yield 'an email without a domain' => [static fn (): EconomicOperator => new EconomicOperator('Dés inc.', 'Montréal', 'info@example'), 'is no electronic address'];
         yield 'an email with a space' => [static fn (): EconomicOperator => new EconomicOperator('Dés inc.', 'Montréal', 'in fo@example.ca'), 'is no electronic address'];
         yield 'two at signs' => [static fn (): EconomicOperator => new EconomicOperator('Dés inc.', 'Montréal', 'a@b@example.ca'), 'is no electronic address'];
+        yield 'a word after the email' => [static fn (): EconomicOperator => new EconomicOperator('Dés inc.', 'Montréal', 'info@example.ca now'), 'is no electronic address'];
         yield 'text after the email' => [static fn (): EconomicOperator => new EconomicOperator('Dés inc.', 'Montréal', "info@example.ca\n"), 'The electronic address of'];
         yield 'too many locales' => [static fn (): SafetyInformation => new SafetyInformation($operator, null, array_fill_keys(array_map(static fn (int $n): string => 'x'.\chr(97 + intdiv($n, 26)).\chr(97 + $n % 26), range(0, 30)), 'Text')), 'Safety warnings take 30 locales at most.'];
         yield 'no locale' => [static fn (): SafetyInformation => new SafetyInformation($operator, null, ['French' => 'Text']), '"French" is no locale: a language of two or three letters, then its subtags.'];
