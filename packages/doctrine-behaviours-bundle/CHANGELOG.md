@@ -6,6 +6,15 @@ All notable changes to `phil/doctrine-behaviours-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- `versions.former_ciphers` names the `VersionCipher` services of the algorithms the versions were sealed with
+  before `versions.cipher`, given to `Versions` as its `formerCiphers`: they open and never seal, whatever
+  `versions.personal_fields` says, so that a new algorithm does not leave the versions sealed before it unopened. A
+  service named twice, or also as `versions.cipher` while `personal_fields` is `encrypt`, is refused.
+
 ## 0.3.2-alpha - 2026-12-11
 
 ### Changed

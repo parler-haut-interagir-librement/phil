@@ -407,7 +407,7 @@ final class PhilDoctrineBehavioursBundleTest extends TestCase
         self::assertSame(SecurityVersionRestoreGuard::class, $container->getDefinition(VersionRestoreGuard::class)->getClass());
         self::assertEquals([new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE), 'ROLE_EDITOR_IN_CHIEF'], $container->getDefinition(VersionRestoreGuard::class)->getArguments());
         self::assertSame([['event' => 'onFlush']], $container->getDefinition(VersionListener::class)->getTag('doctrine.event_listener'));
-        self::assertEquals([new Reference('doctrine.orm.entity_manager'), new Reference('clock'), new Reference(VersionRestoreGuard::class), new Reference(PersonalFields::class), PersonalFieldPolicy::Exclude, null], $container->getDefinition(Versions::class)->getArguments());
+        self::assertEquals([new Reference('doctrine.orm.entity_manager'), new Reference('clock'), new Reference(VersionRestoreGuard::class), new Reference(PersonalFields::class), PersonalFieldPolicy::Exclude, null, []], $container->getDefinition(Versions::class)->getArguments());
         self::assertSame(PersonalDataFields::class, $container->getDefinition(PersonalFields::class)->getClass());
         self::assertEquals([new Reference('doctrine'), new Reference(PersonalFields::class), new Reference('clock')], $container->getDefinition(VersionEraser::class)->getArguments());
         self::assertTrue($container->getDefinition(VersionEraser::class)->isPublic());
@@ -423,11 +423,49 @@ final class PhilDoctrineBehavioursBundleTest extends TestCase
     public function testTheVersionsSealWithTheCipherNamed(): void
     {
         $container = $this->load(['versions' => ['personal_fields' => 'encrypt', 'cipher' => 'app.version_cipher']]);
-        self::assertEquals([PersonalFieldPolicy::Encrypt, new Reference('app.version_cipher')], \array_slice($container->getDefinition(Versions::class)->getArguments(), 4));
+        self::assertEquals([PersonalFieldPolicy::Encrypt, new Reference('app.version_cipher'), []], \array_slice($container->getDefinition(Versions::class)->getArguments(), 4));
 
         $keeping = $this->load(['versions' => ['personal_fields' => 'keep', 'cipher' => 'app.version_cipher']]);
-        self::assertEquals([PersonalFieldPolicy::Keep, null], \array_slice($keeping->getDefinition(Versions::class)->getArguments(), 4), 'the cipher only seals');
+        self::assertEquals([PersonalFieldPolicy::Keep, null, []], \array_slice($keeping->getDefinition(Versions::class)->getArguments(), 4), 'the cipher only seals');
         self::assertFalse($this->load(['versions' => false, 'blame' => true])->hasDefinition(VersionsPrivacy::class));
+    }
+
+    public function testTheFormerCiphersOpenWhateverThePolicy(): void
+    {
+        $sealing = $this->load(['versions' => ['personal_fields' => 'encrypt', 'cipher' => 'app.cipher_2026', 'former_ciphers' => ['app.cipher_2024', 'app.cipher_2025']]]);
+        self::assertEquals([new Reference('app.cipher_2026'), [new Reference('app.cipher_2024'), new Reference('app.cipher_2025')]], \array_slice($sealing->getDefinition(Versions::class)->getArguments(), 5));
+        $formerCiphers = $sealing->getDefinition(Versions::class)->getArgument(6);
+        self::assertIsArray($formerCiphers);
+        self::assertContainsOnlyInstancesOf(Reference::class, $formerCiphers, 'a service, not its name');
+
+        $excluding = $this->load(['versions' => ['former_ciphers' => ['app.cipher_2025']]]);
+        self::assertEquals([PersonalFieldPolicy::Exclude, null, [new Reference('app.cipher_2025')]], \array_slice($excluding->getDefinition(Versions::class)->getArguments(), 4), 'the versions sealed before still open');
+    }
+
+    public function testAFormerCipherIsNamedOnce(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('phil_doctrine_behaviours.versions.former_ciphers names each service once, not "app.cipher_2025" twice.');
+        $this->load(['versions' => ['former_ciphers' => ['app.cipher_2024', 'app.cipher_2025', 'app.cipher_2025']]]);
+    }
+
+    public function testTheCipherThatSealsIsNoFormerCipher(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('phil_doctrine_behaviours.versions.former_ciphers names "app.cipher_2026", the service of versions.cipher');
+        $this->load(['versions' => ['personal_fields' => 'encrypt', 'cipher' => 'app.cipher_2026', 'former_ciphers' => ['app.cipher_2024', 'app.cipher_2026']]]);
+    }
+
+    public function testTheCipherThatNoLongerSealsIsAFormerCipher(): void
+    {
+        $keeping = $this->load(['versions' => ['personal_fields' => 'keep', 'cipher' => 'app.cipher_2026', 'former_ciphers' => ['app.cipher_2026']]]);
+        self::assertEquals([null, [new Reference('app.cipher_2026')]], \array_slice($keeping->getDefinition(Versions::class)->getArguments(), 5));
+    }
+
+    public function testAFormerCipherIsNamed(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->load(['versions' => ['former_ciphers' => ['']]]);
     }
 
     public function testSealingNeedsACipher(): void

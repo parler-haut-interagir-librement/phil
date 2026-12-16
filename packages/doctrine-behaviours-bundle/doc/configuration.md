@@ -30,6 +30,7 @@ phil_doctrine_behaviours:
         restore_right: PHIL_VERSION_RESTORE
         personal_fields: exclude       # exclude, encrypt or keep
         cipher: null                   # a VersionCipher service, required by encrypt
+        former_ciphers: []             # the VersionCipher services of earlier algorithms
     dated_identifier:
         enabled: false
     privacy:
@@ -64,6 +65,7 @@ shortcut reads `owner: false`, `publication: true`, and so on.
 | `versions.restore_right` | `PHIL_VERSION_RESTORE` | The Symfony Security attribute needed to go back to a past version |
 | `versions.personal_fields` | `exclude` | What a frozen version keeps of the `#[PersonalData]` fields of its record: `exclude` leaves them out, `encrypt` seals them with `versions.cipher`, `keep` keeps them until an erasure redacts them |
 | `versions.cipher` | `null` | The service of a `VersionCipher`, required by `encrypt` |
+| `versions.former_ciphers` | `[]` | The services of the `VersionCipher` of each algorithm the versions were sealed with before `versions.cipher`: they open those versions, and never seal, whatever `versions.personal_fields` says; each named once, and never the one of `versions.cipher` while `personal_fields` is `encrypt` |
 | `dated_identifier` | off | `DatedIdentifierListener` on `prePersist`; needs `symfony/uid` |
 | `privacy` | on | `BlamePrivacy` with `blame`, `OwnerPrivacy` with `owner`, `VersionsPrivacy` with `versions`, tagged for `phil/privacy-bundle` when it is installed; `false` switches them off |
 | `privacy.blame_replacement` | `null` | The pseudonym that takes an erased name's place in the blame, 1 to 255 bytes; `null` leaves the blame empty |
@@ -319,6 +321,10 @@ A frozen version leaves out the properties of its record declared `#[PersonalDat
 default: going back keeps the values the record holds for them. `versions.personal_fields: encrypt` seals them with the
 `VersionCipher` service `versions.cipher` names, bound to the record, the version and the field; `keep` keeps them in
 plain, until an erasure redacts them. Without `phil/privacy-bundle`, no field is personal and every field is kept.
+
+A new algorithm takes a new `VersionCipher` under `versions.cipher`; the former one moves to `versions.former_ciphers`,
+which open the versions sealed under their name and never seal. They still open once `personal_fields` no longer
+encrypts. A version that names an algorithm no cipher given carries is refused with `InvalidVersionedState`.
 
 Going back to a version an erasure redacted, or to an older one of the same record, is refused with `VersionErased`.
 

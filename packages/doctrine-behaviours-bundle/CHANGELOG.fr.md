@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d94f205d97b2d433c4f94839e878ae84936f6ed1dd73c0e82d0f456786dbff3 -->
+<!-- phil-dev source-sha256=771d9fb2cfed98d026ee41d9b31b7a9d6b46e294301d4f0ca91e45dcd6a167e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/doctrine-behaviours-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- `versions.former_ciphers` nomme les services `VersionCipher` des algorithmes qui ont scellé les versions avant
+  `versions.cipher`, donnés à `Versions` comme ses `formerCiphers` : ils ouvrent et ne scellent jamais, quoi que dise
+  `versions.personal_fields`, pour qu'un nouvel algorithme ne laisse pas fermées les versions scellées avant lui. Un
+  service nommé deux fois, ou aussi comme `versions.cipher` tant que `personal_fields` vaut `encrypt`, est refusé.
 
 ## 0.3.2-alpha - 2026-12-11
 

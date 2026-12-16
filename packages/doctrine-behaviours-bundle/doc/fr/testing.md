@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=331445a530f3d5fa0288d7972602ac071bf07f3d3a5da4d9b23b480c5ac44f49 -->
+<!-- phil-dev source-sha256=725a76e66ab5f0d8363241f2ae633d4c57039a9ea8eac825dbbd0cefde73bf4f -->
 # Tests
 
 | Domaine | Ce qui est couvert |
 |---|---|
-| `PhilDoctrineBehavioursBundle`, `BehaviourServices` | Chaque comportement activé par défaut, chacun désactivé, les étiquettes d'événement, la priorité de la suppression douce, les services et leurs arguments, les outils d'effacement sur le registre `doctrine`, `kernel.reset` sur `TreeListener` et `BlameSuspension`, la politique des champs personnels et son chiffrement, les filtres ajoutés comme le disent les configurations, rien sans DoctrineBundle, les erreurs pour ce qui manque à un comportement |
+| `PhilDoctrineBehavioursBundle`, `BehaviourServices` | Chaque comportement activé par défaut, chacun désactivé, les étiquettes d'événement, la priorité de la suppression douce, les services et leurs arguments, les outils d'effacement sur le registre `doctrine`, `kernel.reset` sur `TreeListener` et `BlameSuspension`, la politique des champs personnels et son chiffrement, les anciens chiffrements quelle que soit la politique et chacun nommé une fois, les filtres ajoutés comme le disent les configurations, rien sans DoctrineBundle, les erreurs pour ce qui manque à un comportement |
 | `SuspendBlameDuringErasurePass`, `SuspendBlame`, `SuspendBlameWithExport` | Chaque outil d'effacement décoré, un outil qui exporte resté un exportateur, une classe donnée par un paramètre, rien de décoré avec la suspension désactivée ; l'effacement exécuté avec l'auteur suspendu, le module et l'export transmis |
 | `SecurityBlameResolver` | Personne sans jeton ou sans le bundle de sécurité, l'identifiant de l'utilisateur avec un jeton, l'usurpateur sous `switch_user`, la méthode que nomme `blame.user_method` |
 | `SecurityOwnerResolver` | Personne sans jeton, la méthode nommée, le compte incarné sous `switch_user`, une adresse courriel refusée |
