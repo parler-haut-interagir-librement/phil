@@ -188,6 +188,16 @@
         <twig:AspectRatio id="odd-ratio" ratio="2.5" class="demoRatio"><div class="demoTeal"></div></twig:AspectRatio>
         <twig:Collapsible><twig:Collapsible:Trigger>More</twig:Collapsible:Trigger><twig:Collapsible:Content>Hidden</twig:Collapsible:Content></twig:Collapsible>
     </section>
+    <section id="errors" class="isStack">
+        <twig:ErrorSummary id="errors-summary" title="There is a problem" :focus="false" :errors="{'errors-email': 'Enter an email address', 'errors-plan-monthly': 'Choose a plan', 'errors-guests': 'Choose three guests at most', 'errors-colour': 'Choose a colour', 'errors-start': 'Choose a date', 'errors-fruit': 'Choose a fruit', 'errors-photo': 'Add a photo'}"><p>Correct these fields, then send the form again.</p></twig:ErrorSummary>
+        <twig:Field for="errors-email" :described="true" :invalid="true"><twig:Field:Label>Email</twig:Field:Label><twig:Input type="email" name="email" /><twig:Field:Description>The address we write to.</twig:Field:Description><twig:Field:Error :errors="['Enter an email address']" /></twig:Field>
+        <twig:Field:Set><twig:Field:Legend>Plan</twig:Field:Legend><twig:Field for="errors-plan" :invalid="true"><twig:RadioGroup name="errors-plan"><twig:RadioGroup:Item value="monthly" /><twig:Label for="errors-plan-monthly">Monthly</twig:Label><twig:RadioGroup:Item value="yearly" /><twig:Label for="errors-plan-yearly">Yearly</twig:Label></twig:RadioGroup><twig:Field:Error :errors="['Choose a plan']" /></twig:Field></twig:Field:Set>
+        <twig:Field for="errors-guests" :invalid="true"><twig:Field:Label>Guests</twig:Field:Label><twig:NumberInput name="guests-wanted" :value="4" :min="1" :max="3" /><twig:Field:Error :errors="['Choose three guests at most']" /></twig:Field>
+        <twig:Field for="errors-colour" :invalid="true"><twig:ColorPicker label="Colour" name="colour" /><twig:Field:Error :errors="['Choose a colour']" /></twig:Field>
+        <twig:Field for="errors-start" :invalid="true"><twig:Field:Label>Start</twig:Field:Label><twig:DatePicker name="starts" locale="en" /><twig:Field:Error :errors="['Choose a date']" /></twig:Field>
+        <twig:Field for="errors-fruit" :invalid="true"><twig:Field:Label>Fruit</twig:Field:Label><twig:Select name="favourite"><twig:Select:Trigger><twig:Select:Value placeholder="Pick" /></twig:Select:Trigger><twig:Select:Content position="popper"><twig:Select:Item value="a">Apple</twig:Select:Item><twig:Select:Item value="b">Banana</twig:Select:Item></twig:Select:Content></twig:Select><twig:Field:Error :errors="['Choose a fruit']" /></twig:Field>
+        <twig:Field for="errors-photo" :invalid="true"><twig:FileInput name="photo" label="Add a photo" hint="PNG" accept=".png" /><twig:Field:Error :errors="['Add a photo']" /></twig:Field>
+    </section>
     <section id="blocks" class="isStack">
         <twig:Chart id="bars" label="Visits" :labels="['Jan', 'Feb', 'Mar']" :series="[{label: 'Visits', values: [12, 30, 21]}, {label: 'Sign-ups', values: [2, 5, 4]}]" tableLabel="Values" />
         <twig:Chart id="lines" type="line" label="Trend" :labels="['Jan', 'Feb', 'Mar']" :series="[{label: 'A', values: [1, 3, 2]}, {label: 'B', values: [2, null, 1]}]" />

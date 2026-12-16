@@ -1,5 +1,7 @@
 # phil/ux-kit-shadcn
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-shadcn/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-shadcn)
+
 **Tailwind versions, in the style of the Shadcn kit, of the extra PHIL UX recipes, for `ux:install --kit`.**
 
 The PHIL UX kit takes the recipes of the Shadcn kit of the Symfony UX Toolkit and adds recipes of its own, which
@@ -33,6 +35,7 @@ kit is not repeated here.
 | [ReactionPicker](reaction-picker/README.md) | component | The other reactions of `phil/reactions-bundle`: a disclosure of plain buttons, for the picker controller of the bundle | Implemented and tested |
 | [ColorPicker](color-picker/README.md) | component | The colour well of the browser, its hexadecimal value and swatches to choose from. The well is the field: it works alone without a script. | Implemented and tested |
 | [CopyButton](copy-button/README.md) | component | A button that copies a text, given or read from another element, and says so. | Implemented and tested |
+| [ErrorSummary](error-summary/README.md) | component | The errors of a form gathered above it, each a link to its control, focused once shown. | Implemented and tested |
 | [Celebration](celebration/README.md) | component | A message said in a live region, and an effect drawn over the page on a canvas for a few seconds, in the `--primary` and `--chart-*` tokens: confetti, fireworks, a laser show, balloons, a wave through the page, a drum roll, a rain of reactions, the shapes and the mascot of the site and eleven more; the message alone where motion is reduced or the person chose none, fewer pieces when discreet or tired; sounds made on the device once the person turns them on, a vibration with `vibrate`. Played at once, on an event, by a button or by a Turbo Stream. | Implemented and tested |
 | [SeasonalDecor](seasonal-decor/README.md) | component | A decor for the holidays, chosen by the site and off by default, drawn over the page for a few seconds, a still picture where motion is reduced, a fixed poppy for a day of remembrance, an egg hunt and a secret code; the holiday of the day from `seasonal_decor()` of phil/ux-kit. | Implemented and tested |
 | [Podium](podium/README.md) | component | The first three of a ranking rising on their steps, the winner last, then said; standing from the start where motion is reduced. | Implemented and tested |
@@ -83,7 +86,7 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 ## Requirements
  Tailwind CSS 4 with the Shadcn kit's stylesheet and tw-animate-css, as the Shadcn kit installs them; Symfony UX Twig
 Component 3.7 or later; Symfony UX Toolkit 3.7.1 or later to install the recipes; the StimulusBundle for the recipes
-with a controller (`AnimatedHeadline`, `Carousel`, `Celebration`, `Lightbox`, `ColorPicker`, `CopyButton`, `Tree`,
+with a controller (`AnimatedHeadline`, `Carousel`, `Celebration`, `Lightbox`, `ColorPicker`, `CopyButton`, `ErrorSummary`, `Tree`,
 `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `BeforeAfter`, `ThemeSwitcher`, `StickyHeader`, `SeasonalDecor`,
 `Podium`, `ScratchCard`) and the blurred preview of `Image`; `twig/extra-bundle`, `twig/html-extra`, `symfony/web-link`
 and `phil/ux-kit`, whose bundle lists the hosts whose images a page may show, for `Image`; the `--chart-1` to

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f2800d8cc7afa7fe0dcfd31718cf87aa1daa29bf81b0423271b9de3067f64f0 -->
+<!-- phil-dev source-sha256=d45ab9763572993609b43b37667ef310f8531e58b289c27131988e37e0b32c7a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/ux-css` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.3-alpha.
+
+### Ajouté
+
+- `css/layers/components.css` : le résumé des erreurs, `isErrorSummary`, les erreurs d'un formulaire réunies au-dessus
+  de lui dans la tonalité du danger, quelle que soit la classe de tonalité qu'il porte, son anneau de focus sur `:focus`
+  puisqu'un script lui donne le focus, et son titre, `isErrorSummaryTitle`, au-dessus de la liste de ses liens.
+
+### Modifié
+
+- Le README montre le badge OpenSSF Scorecard.
 
 ## 0.6.2-alpha - 2026-12-11
 

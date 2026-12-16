@@ -71,7 +71,8 @@ final class TestKernel extends Kernel
         ]);
         $container->extension('phil_ux_kit', ['image' => ['hosts' => ['images.example.com']]]);
         $container->extension('ux_image', ['provider' => 'query://local', 'resolutions' => [640]]);
-        $container->extension('twig', ['strict_variables' => true, 'paths' => array_fill_keys(self::recipeTemplates(), null)]);
+        // templates/ holds `FieldControl`, which provides `field.control` as the `Field` of the PHIL UX kit does.
+        $container->extension('twig', ['strict_variables' => true, 'paths' => array_fill_keys([...self::recipeTemplates(), __DIR__.'/templates'], null)]);
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
         $container->services()->set('logger', NullLogger::class);
         $container->services()->set(ChartjsStubExtension::class)->tag('twig.extension');

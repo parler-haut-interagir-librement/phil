@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=27b8836903530aebec9bbc3a2faa01ac576f429c7522368eab12ef4c4fe2ddc9 -->
+<!-- phil-dev source-sha256=7c42479801b8d197b479f22f62006f5c81c5703a7f2c0825f4b63da1e4a255c8 -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -66,6 +66,21 @@ dans une colonne.
 <div class="isAlert isWarning hasIcon" role="status">
     <svg aria-hidden="true">…</svg>
     <p>The payment is late.</p>
+</div>
+```
+
+`isErrorSummary` : les erreurs d'un formulaire réunies au-dessus de lui, dans la tonalité du danger quelle que soit la
+classe de tonalité qu'il porte, son `isErrorSummaryTitle` au-dessus d'une liste de liens, un vers chaque contrôle. Un
+script lui donne le focus dès qu'il paraît : son anneau de focus suit donc `:focus`, pas seulement `:focus-visible`,
+qu'un navigateur peut taire après un clic. Il lui faut `tabindex="-1"` et un `role="alert"` intérieur, qu'écrit la
+recette `ErrorSummary` du kit PHIL UX.
+
+```html
+<div class="isErrorSummary" id="error-summary" tabindex="-1" aria-labelledby="error-summary-title">
+    <div role="alert">
+        <h2 class="isErrorSummaryTitle" id="error-summary-title">There is a problem</h2>
+        <ul><li><a href="#email">Enter an email address</a></li></ul>
+    </div>
 </div>
 ```
 

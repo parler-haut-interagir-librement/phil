@@ -64,6 +64,20 @@ gives it the `role` it needs, `status` or `alert`. `isLoud` makes it solid; `has
 </div>
 ```
 
+`isErrorSummary`: the errors of a form gathered above it, in the tone of danger whatever tone class it carries, its
+`isErrorSummaryTitle` above a list of links, one to each control. It takes the focus from a script once shown, so its
+focus ring follows `:focus`, not only `:focus-visible`, which a browser may leave off after a click. It needs
+`tabindex="-1"` and an inner `role="alert"`, which the `ErrorSummary` recipe of the PHIL UX kit writes.
+
+```html
+<div class="isErrorSummary" id="error-summary" tabindex="-1" aria-labelledby="error-summary-title">
+    <div role="alert">
+        <h2 class="isErrorSummaryTitle" id="error-summary-title">There is a problem</h2>
+        <ul><li><a href="#email">Enter an email address</a></li></ul>
+    </div>
+</div>
+```
+
 ## Cards and empty states
 
 `isCard`: a surface with a border and a shadow. Its `isCardMedia` image takes the ratio of `--phil-card-media-ratio`

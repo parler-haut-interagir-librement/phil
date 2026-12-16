@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab96ee026aed8919ce86e7d4002e2021c702701e02fa253bf6354a5d502f3ef7 -->
+<!-- phil-dev source-sha256=306525ede074d279256512f59f98cfed935ffcfc1c3be91bcd97c18ddd9fbc6a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,10 +11,32 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.10.0-alpha.
 
+### Ajouté
+
+- Le `for` de `Field` relie le champ d'un `NumberInput`, d'un `ColorPicker`, d'un `FileInput` ou d'un `DatePicker`, les
+  deux champs d'une plage de même, et le déclencheur d'un `Select` : chacun prend l'identifiant, sauf si son `id` est
+  donné, et le `aria-describedby` et le `aria-invalid` du champ. Un `RadioGroup` prend `aria-describedby` et
+  `aria-invalid`, et chacun de ses boutons radio sans `id` prend `<for>-<value>`, celui du premier étant la clé d'un
+  `ErrorSummary`.
+- La page des tests navigateur montre un `ErrorSummary` au-dessus d'un champ de chaque contrôle que `for` relie,
+  qu'axe-core audite dans chaque mode ; ses liens mettent le focus sur le premier bouton radio d'un groupe et sur le
+  déclencheur d'un select.
+
 ### Modifié
 
+- `ErrorSummary` porte la classe `isErrorSummary` de phil-ux, son titre `isErrorSummaryTitle`, au lieu de
+  `isAlert isDanger` et de `isAlertTitle` : le résumé garde la tonalité du danger et montre son anneau de focus dès
+  qu'un script lui donne le focus, même après un clic.
+- L'`id` de `DatePicker` et de `Select` est facultatif : le `for` d'un `Field` autour, sinon `date-picker` et `select`.
+- L'archive garde `tests/`, que nomme l'autoload-dev de `composer.json`, comme l'exige `phil-dev check-packages` ; le
+  README montre le badge OpenSSF Scorecard.
 - `AutosaveStatus` vise le contrôleur `phil--forms-autosave-bundle--autosave` de `phil/forms-autosave-bundle`,
   le nouveau nom de `phil/forms-autosave`.
+
+### Corrigé
+
+- `manifest.json` exige `phil/ux-css:^0.6.3@dev`, la version qui apporte `isErrorSummary` : `^0.5@dev` tenait le kit
+  aux versions 0.5 de phil-ux, sans les classes des recettes ajoutées depuis, comme `isSeasonalDecor`.
 
 ## 0.9.1-alpha - 2026-12-16
 

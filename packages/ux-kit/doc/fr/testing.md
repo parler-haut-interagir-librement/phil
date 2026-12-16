@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=a7d35250bcb5a0910907d416163db0b9077966b71417a5d4c64cb774aabc8e04 -->
+<!-- phil-dev source-sha256=4d41e579143c37588f1ef70dd658ad279a071b4e8ac337e729213e4d6a2a1594 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
 |---|---|
-| Le kit | Le manifeste et l'icône du kit, chaque dossier une recette ou laissé hors de l'archive, le manifeste, le type, le nom, le README et les fichiers copiés de chaque recette, les recettes dont elle dépend, les contrôleurs que ses gabarits nomment, chaque prop documentée comme le demande le Toolkit |
+| Le kit | Le manifeste et l'icône du kit, chaque dossier une recette ou laissé hors de l'archive sauf `src/` et `tests/`, le manifeste, le type, le nom, le README et les fichiers copiés de chaque recette, les recettes dont elle dépend, les contrôleurs que ses gabarits nomment, chaque prop documentée comme le demande le Toolkit |
 | `Logo` | Par `Picture` : une image seule, une source WebP avec son repli et un lien vers l'accueil, l'AVIF puis le WebP par densité, la taille et le chargement, le thème et la locale remplacés dans chaque URL, l'échappement, une URL refusée laissée de côté, `alt` requis |
 | `AnimatedHeadline` | Un mot, un mot avec `loop` et sans bouton, plusieurs avec du texte autour, le bouton de pause et ses libellés, le libellé et le séparateur, le niveau gardé un titre, l'échappement |
 | `Illustration` | Le germe qui choisit, les germes négatifs, chaque candidate tirée sans germe, une URL, les tailles, une légende, aucune candidate |
@@ -24,7 +24,7 @@
 | Les recettes du kit Shadcn | Chacune produite en entier : ses éléments, ses classes, ses rôles et ses attributs `aria`, ses attributs Stimulus, ses variantes et ses tailles, ses parties, une balise ou une couleur refusée, les textes en props |
 | Les manifestes | Les props et les blocs de chaque gabarit documentés, aucun mot écrit dans un gabarit, les noms des composants et des contrôleurs littéraux, comme le Toolkit les réécrit pour un sous-dossier ; un contrôleur nommé par un gabarit fourni par sa recette ou par une recette dont elle dépend |
 | Les recettes propres au kit | `CopyButton`, `AnimatedButton`, `Stepper`, `ActivityCalendar`, `Tree`, `Rating`, `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `ProgressRing`, `Sparkline`, `BeforeAfter`, `ColorPicker`, `DatePicker` et sa plage de deux champs natifs : produites en entier, leurs props, leurs limites et l'échappement |
-| Les recettes du kit Shadcn sur des éléments natifs | `AlertDialog` sans fermeture par l'arrière-plan, `AspectRatio` qui refuse tout sauf un nombre ou un quotient, `Collapsible`, `Field` et ses erreurs, ses parties reliées à son contrôle et à chaque contrôle natif, `ErrorSummary` et ses liens, `Item`, `Kbd`, `NativeSelect`, `Progress` tenu dans ses bornes, `RadioGroup`, `ScrollArea` une région seulement quand elle est nommée, `Toggle` et `ToggleGroup` sur des cases à cocher et des boutons radio : produites en entier |
+| Les recettes du kit Shadcn sur des éléments natifs | `AlertDialog` sans fermeture par l'arrière-plan, `AspectRatio` qui refuse tout sauf un nombre ou un quotient, `Collapsible`, `Field` et ses erreurs, ses parties reliées à son contrôle, à chaque contrôle natif et aux champs de `NumberInput`, `ColorPicker`, `FileInput`, `DatePicker` et sa plage, au déclencheur de `Select` et aux boutons radio de `RadioGroup`, `ErrorSummary` et ses liens, `Item`, `Kbd`, `NativeSelect`, `Progress` tenu dans ses bornes, `RadioGroup`, `ScrollArea` une région seulement quand elle est nommée, `Toggle` et `ToggleGroup` sur des cases à cocher et des boutons radio : produites en entier |
 | Les graphiques | `Chart` : l'échelle en pas simples des plus petites valeurs aux plus grandes, ses décimales, un graphique plat, des barres qui partagent leur bande, une ligne coupée à une valeur absente, un point seul, la légende, le tableau affiché ou lu par les lecteurs d'écran seulement, les étiquettes et les séries bornées ; `ChartJs` : sa figure et son tableau lu dans les données du graphique, `render_chart` fourni par un bouchon |
 | Les blocs `LoginForm` et `SignupForm` | Produits en entier, seuls et après une soumission refusée : les noms des champs, l'autocomplétion, l'erreur liée aux champs, le champ CSRF, les liens écrits seulement avec leur adresse et leur texte, un mot de passe jamais réécrit |
 | Le contrôleur `image-preview` | Seule une toute petite image matricielle en ligne gardée, son flou dessiné dans un SVG en ligne au rapport de l'image, peint par le CSSOM et retiré au chargement, à l'erreur ou à la déconnexion, une image déjà chargée ou en échec laissée tranquille ; sous l'exécuteur de tests de Node |
@@ -63,7 +63,9 @@ seul un navigateur fait : la couche supérieure de l'API popover et de `dialog`,
 les flèches, un clic sur l'arrière-plan d'un dialogue et d'un dialogue d'alerte. axe-core audite les images de la page,
 la galerie, une visionneuse ouverte et l'image avec ses variantes, selon les règles WCAG 2.2 A et AA, dans chaque mode, la
 plage de `DatePicker` fermée, ouverte et à mi-chemin d'un choix, et l'image avec sa variante des couleurs forcées, sa couleur d'attente et sa description, l'image avec son aperçu et la
-galerie différée, une de ses visionneuses ouverte. La suite vérifie qu'une galerie différée garde ses figures hors de
+galerie différée, une de ses visionneuses ouverte, et un `ErrorSummary` au-dessus d'un champ de chaque contrôle que
+`for` relie, dont les liens mettent le focus sur le premier bouton radio d'un groupe et sur le déclencheur d'un select.
+La suite vérifie qu'une galerie différée garde ses figures hors de
 l'écran à leur rapport et son anneau de focus entier, qu'un aperçu est peint jusqu'à l'arrivée de son image, et qu'une
 image montre sa variante là où les couleurs sont forcées. axe-core audite aussi ce qu'ajoute la 0.5, dans chaque mode :
 une légende sur son image, une galerie en carrousel, une image avec ses points, un héros, une vidéo avec ses sous-titres

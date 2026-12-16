@@ -6,6 +6,20 @@ All notable changes to `phil/ux-css` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.3-alpha.
+
+### Added
+
+- `css/layers/components.css`: the error summary, `isErrorSummary`, the errors of a form gathered above it in the tone
+  of danger, whatever tone class it carries, its focus ring on `:focus` since a script focuses it, and its title,
+  `isErrorSummaryTitle`, above the list of its links.
+
+### Changed
+
+- The README shows the OpenSSF Scorecard badge.
+
 ## 0.6.2-alpha - 2026-12-11
 
 ### Fixed

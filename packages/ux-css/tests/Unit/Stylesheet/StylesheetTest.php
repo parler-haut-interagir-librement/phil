@@ -40,7 +40,7 @@ final class StylesheetTest extends TestCase
         'isRelativeTime', 'isProgressRing', 'isSparkline', 'isBeforeAfter', 'isColorPicker', 'isDatePicker', 'isDatePickerDay',
         'hasRange', 'isDatePickerPart', 'isDatePickerMonths', 'isDatePickerCalendar',
         'isThemeSwitcher', 'isStickyHeader', 'hasHideOnScroll', 'isTimeline', 'isTimelineItem', 'isTimelineDate',
-        'isTimelineContent', 'hasFloatingLabel',
+        'isTimelineContent', 'hasFloatingLabel', 'isErrorSummary', 'isErrorSummaryTitle',
     ];
 
     public function testTheEntryImportsEachFileIntoItsLayerInOrder(): void

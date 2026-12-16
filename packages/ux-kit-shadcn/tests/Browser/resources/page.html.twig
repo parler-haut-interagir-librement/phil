@@ -28,6 +28,7 @@
         <twig:Tree:Item id="photos" label="Photos" />
     </twig:Tree>
     <twig:Rating id="note" label="Your note" name="note" :value="3" clearLabel="No note" />
+    <div id="errors"><twig:ErrorSummary id="errors-summary" title="There is a problem" :focus="false" :errors="{'guests-input': 'Choose three guests at most', 'photos-field': 'Add a photo'}"><p>Correct these fields, then send the form again.</p></twig:ErrorSummary></div>
     <twig:NumberInput id="guests-input" label="Guests" name="guests" :value="2" :min="1" :max="3" />
     <twig:FileInput id="photos-field" name="photos" label="Add photos" hint="PNG" accept=".png" :multiple="true" />
     <div id="tags" class="flex flex-wrap gap-2"><twig:Tag id="tag-one" label="One" :removable="true" /><twig:Tag id="tag-two" label="Two" :removable="true" /><twig:Tag label="Fixed" /></div>

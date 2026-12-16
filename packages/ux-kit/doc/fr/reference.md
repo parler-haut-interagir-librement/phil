@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=a2410270ff612a94112e9c162f95439b5704f382fd86751323c8f96cde84a6ab -->
+<!-- phil-dev source-sha256=a87125344f04f44a5f18b72166d98011673271fc94b3beea95eee5991f84c753 -->
 # Référence
 
 | Fichier | Ce que c'est |
 |---|---|
 | `manifest.json` | Le kit : nom, description, licence, page d'accueil, couleur, icône, dépendances |
 | `icon.svg` | L'icône du kit |
-| `.gitattributes` | Laisse les fichiers propres au paquet hors de l'archive que télécharge `ux:install`, sauf `src/` |
+| `.gitattributes` | Laisse les fichiers propres au paquet hors de l'archive que télécharge `ux:install`, sauf `src/` et `tests/`, que nomme l'autoload-dev de `composer.json` |
 | `src/PhilUxKitBundle.php` | `Phil\UxKit\PhilUxKitBundle` : le bundle, `phil_ux_kit.image.hosts`, `allow_localhost` et `check`, la balise `phil_ux_kit.picture_props`, et les fonctions Twig des recettes d'images |
 | `src/Application/ImageOrigin.php` | `Phil\UxKit\Application\ImageOrigin` : d'où vient l'image d'une adresse, ou chaque candidate d'un `srcset`, lue par `phil/url` : `local`, `external` ou `refused` |
 | `src/Application/ImageSources.php` | `Phil\UxKit\Application\ImageSources` : les props d'une `Picture` d'après les fichiers d'une image parmi les ressources d'AssetMapper |

@@ -1,6 +1,10 @@
+{#-
+ # Inside a `Field` with `for`, the trigger takes that identifier, unless `id` is given, and the field's
+ # `aria-describedby` and `aria-invalid`.
+ #}
 {%- props
-    ## string Unique identifier set on the trigger, so a `<label for>` can point at it, and used to generate the internal Select IDs.
-    id,
+    ## string|null Unique identifier set on the trigger, so a `<label for>` can point at it, and used to generate the internal Select IDs; the `for` of a `Field` around it when null.
+    id = null,
     ## string|null Name of the form field carrying the selected value.
     name = null,
     ## string The value selected on initial render.
@@ -12,6 +16,9 @@
     ## bool Whether the select is open on initial render.
     open = false
 -%}
+{%- set _control = inject('field.control', {}) -%}
+{%- set id = id ?? _control.id ?? 'select' -%}
+{%- do provide('select.control', _control|filter((_value, _name) => _name != 'id')) -%}
 {%- do provide('select.value', value) -%}
 {%- do provide('select.open', open) -%}
 {%- do provide('select.disabled', disabled) -%}

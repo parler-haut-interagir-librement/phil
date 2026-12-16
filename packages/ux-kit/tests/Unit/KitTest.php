@@ -21,15 +21,15 @@ final class KitTest extends TestCase
     private const string KIT = __DIR__.'/../..';
 
     /**
-     * The directories of the package that are not recipes, left out of the archive by `.gitattributes`.
+     * The directories of the package that are not recipes.
      */
     private const array PACKAGE_DIRECTORIES = ['doc', 'src', 'tests'];
 
     /**
      * The directories of the package the archive leaves out; `src/` stays, for Composer to install the browser test
-     * classes other kits reuse.
+     * classes other kits reuse, and `tests/`, which the autoload-dev names.
      */
-    private const array LEFT_OUT = ['doc', 'tests'];
+    private const array LEFT_OUT = ['doc'];
 
     /**
      * The recipes older than the convention of the Toolkit on documented blocks, their blocks described in their header.
@@ -157,6 +157,7 @@ final class KitTest extends TestCase
         }
 
         self::assertStringNotContainsString('/src export-ignore', $attributes);
+        self::assertStringNotContainsString('/tests export-ignore', $attributes);
         $tests = glob(self::KIT.'/src/Test/*');
         self::assertIsArray($tests);
         self::assertSame(['BrowserTestCase.php', 'RecipesPage.php', 'Screenshots.php'], array_map(basename(...), $tests));

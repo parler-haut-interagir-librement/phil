@@ -7,11 +7,13 @@ everything else is the same for each of them. Another recipe the Shadcn kit alre
 
 | Same in both kits | |
 |---|---|
-| The recipes and their manifests | `logo`, `animated-headline`, `illustration`, `image`, `gallery`, `lightbox`, `hotspots`, `hero`, `video`, `figure`, `qr-code`, `autosave-status`, `reaction-button`, `reaction-picker`, `coming-soon`, `color-picker`, `copy-button`, `celebration`, `seasonal-decor`, `podium`, `scratch-card`, `animated-button`, `stepper`, `activity-calendar`, `tree`, `rating`, `number-input`, `file-input`, `tag`, `relative-time`, `progress-ring`, `sparkline`, `before-after`, `carousel`, `login-form`, `signup-form`, `chart`, `chart-js` |
+| The recipes and their manifests | `logo`, `animated-headline`, `illustration`, `image`, `gallery`, `lightbox`, `hotspots`, `hero`, `video`, `figure`, `qr-code`, `autosave-status`, `reaction-button`, `reaction-picker`, `coming-soon`, `color-picker`, `copy-button`, `error-summary`, `celebration`, `seasonal-decor`, `podium`, `scratch-card`, `animated-button`, `stepper`, `activity-calendar`, `tree`, `rating`, `number-input`, `file-input`, `tag`, `relative-time`, `progress-ring`, `sparkline`, `before-after`, `carousel`, `login-form`, `signup-form`, `chart`, `chart-js` |
 | The props, their types, their defaults | The `{% props %}` declarations are identical |
 | The blocks | `content` in `ComingSoon`, `LoginForm` and `SignupForm` |
 | The controller of `phil/forms-autosave-bundle` | The targets `status`, `notice`, `message`, `useServer`, `discard` and `dismiss`, and the actions of the three buttons, in `AutosaveStatus` |
 | The controller of `phil/reactions-bundle` | The targets `summary`, `search`, `status`, `empty`, `group` and `option`, and the actions of the search, in `ReactionPicker` |
+| The error summary's controller | `error_summary_controller.js` is the same file, value `focus`, action `follow` |
+| The controls a `Field` ties | `NumberInput`, `ColorPicker` and `FileInput` take what a component provides in `field.control`, as the `Field` of the PHIL UX kit does; the `Field` of the Shadcn kit provides nothing |
 | The lightbox's controller | `lightbox_controller.js` is the same file, target `dialog`, actions `open`, `close` and `closeOnClickOutside` |
 | The preview's controller | `image_preview_controller.js` is the same file, value `src` |
 | The celebration's controller | `celebration_controller.js` and the modules beside it, `celebration_effects.js`, `celebration_sounds.js` and `celebration_worker.js`, are the same files, values `message`, `messages`, `effect`, `autoplay`, `duration`, `colors`, `focus`, `reaction`, `shapes`, `mascot` and `vibrate`, targets `message`, `stage` and `sound`, actions `play` and `toggleSound`, the DOM event `celebrate` and the Turbo Stream action `celebrate` |

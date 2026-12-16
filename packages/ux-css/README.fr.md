@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=3bf4ffdfe814dd7ad71ad6f1b00fd3e2a69d961d86a28393ddbe5d2de5f8f020 -->
+<!-- phil-dev source-sha256=759a6350c00c0cff34815eedcb69de336f4210d42510dfa43b72f20339bbd451 -->
 # phil/ux-css
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-css/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-css)
 
 **phil-ux, le cadriciel CSS de PHIL : du vrai CSS, presque sans classes, avec des jetons `--phil-*`, clair et sombre.**
 

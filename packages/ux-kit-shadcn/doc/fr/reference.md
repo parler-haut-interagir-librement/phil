@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=5c9271a3f6f1578f021c48ad90d405be9d2941009763c835228ac390d6611b10 -->
+<!-- phil-dev source-sha256=bd1845e4010d9bb8846a592f15f143791632a235ced70c88355dc76153ca39fb -->
 # Référence
 
 | Fichier | Ce que c'est |
 |---|---|
 | `manifest.json` | Le kit : nom, description, licence, page d'accueil, couleur, icône, dépendances |
 | `icon.svg` | L'icône du kit |
-| `.gitattributes` | Laisse les fichiers propres au paquet hors de l'archive que télécharge `ux:install` |
+| `.gitattributes` | Laisse les fichiers propres au paquet hors de l'archive que télécharge `ux:install`, sauf `tests/`, que nomme l'autoload-dev de `composer.json` |
 | `logo/templates/components/Logo.html.twig` | Le composant `Logo` |
 | `animated-headline/templates/components/AnimatedHeadline.html.twig` | Le composant `AnimatedHeadline` |
 | `animated-headline/assets/controllers/animated_headline_controller.js` | Le contrôleur Stimulus `animated-headline` |
@@ -21,6 +21,8 @@
 | `reaction-picker/templates/components/ReactionPicker.html.twig` | Le composant `ReactionPicker` |
 | `color-picker/templates/components/` | Le composant `ColorPicker` |
 | `copy-button/templates/components/` | Le composant `CopyButton` |
+| `error-summary/manifest.json`, `error-summary/README.md`, `error-summary/templates/components/` | La recette et le composant `ErrorSummary` |
+| `error-summary/assets/controllers/` | Le contrôleur Stimulus `error-summary`, le même fichier que dans le kit PHIL UX |
 | `celebration/templates/components/` | Le composant `Celebration` |
 | `celebration/assets/controllers/` | Le contrôleur Stimulus `celebration`, ses effets et son peintre, les mêmes fichiers que dans le kit PHIL UX |
 | `seasonal-decor/manifest.json`, `seasonal-decor/README.md`, `seasonal-decor/templates/components/` | La recette et le composant `SeasonalDecor` |

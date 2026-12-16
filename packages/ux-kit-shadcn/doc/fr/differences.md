@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43dfb70c76454847a17397a707ce5dc2f76e516c57f227d6f553d637ae898e27 -->
+<!-- phil-dev source-sha256=b18ff9970c69789f0aca6dced59a68f50a5d8e0dc28f6dca3d3b1d1d0823e4fe -->
 # Différences avec le kit PHIL UX
 
 Ce kit contient les recettes que le kit Shadcn du Toolkit n'offre pas, et un `Carousel` sur l'accrochage de défilement
@@ -8,11 +8,13 @@ le `DatePicker` du kit PHIL UX, dont le nom est celui du `DatePicker` du kit Sha
 
 | Identique dans les deux kits | |
 |---|---|
-| Les recettes et leurs manifestes | `logo`, `animated-headline`, `illustration`, `image`, `gallery`, `lightbox`, `hotspots`, `hero`, `video`, `figure`, `qr-code`, `autosave-status`, `reaction-button`, `reaction-picker`, `celebration`, `seasonal-decor`, `podium`, `scratch-card`, `animated-button`, `stepper`, `activity-calendar`, `tree`, `rating`, `number-input`, `file-input`, `tag`, `relative-time`, `progress-ring`, `sparkline`, `before-after`, `carousel`, `login-form`, `signup-form`, `chart`, `chart-js` |
+| Les recettes et leurs manifestes | `logo`, `animated-headline`, `illustration`, `image`, `gallery`, `lightbox`, `hotspots`, `hero`, `video`, `figure`, `qr-code`, `autosave-status`, `reaction-button`, `reaction-picker`, `coming-soon`, `color-picker`, `copy-button`, `error-summary`, `celebration`, `seasonal-decor`, `podium`, `scratch-card`, `animated-button`, `stepper`, `activity-calendar`, `tree`, `rating`, `number-input`, `file-input`, `tag`, `relative-time`, `progress-ring`, `sparkline`, `before-after`, `carousel`, `login-form`, `signup-form`, `chart`, `chart-js` |
 | Les propriétés, leurs types, leurs valeurs par défaut | Les déclarations `{% props %}` sont identiques |
 | Les blocs | `content` dans `ComingSoon`, `LoginForm` et `SignupForm` |
 | Le contrôleur de `phil/forms-autosave-bundle` | Les cibles `status`, `notice`, `message`, `useServer`, `discard` et `dismiss`, et les actions des trois boutons, dans `AutosaveStatus` |
 | Le contrôleur de `phil/reactions-bundle` | Les cibles `summary`, `search`, `status`, `empty`, `group` et `option`, et les actions de la recherche, dans `ReactionPicker` |
+| Le contrôleur du résumé des erreurs | `error_summary_controller.js` est le même fichier, avec la valeur `focus` et l'action `follow` |
+| Les contrôles qu'un `Field` relie | `NumberInput`, `ColorPicker` et `FileInput` prennent ce qu'un composant fournit dans `field.control`, comme le fait le `Field` du kit PHIL UX ; le `Field` du kit Shadcn ne fournit rien |
 | Le contrôleur de la visionneuse | `lightbox_controller.js` est le même fichier, avec la cible `dialog` et les actions `open`, `close` et `closeOnClickOutside` |
 | Le contrôleur de l'aperçu | `image_preview_controller.js` est le même fichier, avec la valeur `src` |
 | Le contrôleur de la célébration | `celebration_controller.js` et les modules à côté, `celebration_effects.js`, `celebration_sounds.js` et `celebration_worker.js`, sont les mêmes fichiers, avec les valeurs `message`, `messages`, `effect`, `autoplay`, `duration`, `colors`, `focus`, `reaction`, `shapes`, `mascot` et `vibrate`, les cibles `message`, `stage` et `sound`, les actions `play` et `toggleSound`, l'événement DOM `celebrate` et l'action de Turbo Stream `celebrate` |

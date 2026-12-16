@@ -482,6 +482,27 @@ final class InteractiveRecipesTest extends BrowserTestCase
         self::assertSame([], $this->axe('#range'));
     }
 
+    /**
+     * axe-core on an error summary over a field of each control the `for` of `Field` ties to it, in clear, in dark and
+     * right to left; a link of the summary focuses its control, the first radio button of a group, the trigger of a
+     * select.
+     */
+    #[DataProvider('modes')]
+    public function testAnErrorSummaryAndTheFieldsItLeadsToPassAxe(string $page): void
+    {
+        $this->open($page);
+        $this->perform((string) file_get_contents(__DIR__.'/node_modules/axe-core/axe.min.js'));
+
+        self::assertSame([], $this->axe('#errors'));
+        self::assertSame('errors-guests-error', $this->read('document.querySelector("#errors-guests").getAttribute("aria-describedby")'));
+        self::assertSame('true', $this->read('document.querySelector("#errors-fruit").getAttribute("aria-invalid")'));
+
+        $this->click('#errors-summary a[href="#errors-plan-monthly"]');
+        $this->waitForFocus('#errors-plan-monthly');
+        $this->click('#errors-summary a[href="#errors-fruit"]');
+        $this->waitForFocus('#errors-fruit');
+    }
+
     #[DataProvider('modes')]
     public function testANumberInputStopsAtItsLimits(string $page): void
     {
