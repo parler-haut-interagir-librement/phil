@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71f96ca13cde9bf739c8bef52b48a79987b36149db92a266197ac6dd3ff14b80 -->
+<!-- phil-dev source-sha256=a517caa41a772801a889dd2176d5862360bc45de826379373abed0ae4ca5ccb5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/guardian-consent` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est 0.1.3-alpha.
+
+### Sécurité
+
+- Un lien envoyé avant un retrait n'accorde plus de nouveau la fonctionnalité. `revoke()` enregistrait le retrait mais
+  laissait les demandes en attente, si bien que répondre à une demande envoyée plus tôt — un lien encore dans la boîte
+  du tuteur — accordait de nouveau la fonctionnalité. Un retrait retire maintenant, par un seul appel à
+  `Transactions::run()`, les demandes en attente qui portent sur la fonctionnalité, en entier : le membre redemande ses
+  autres fonctionnalités. `decide()` vérifie en plus, dans la transaction qui épuise le jeton, qu'aucun tuteur n'a
+  retiré une des fonctionnalités de la demande à l'instant où elle a été envoyée ou après, et sinon épuise la demande
+  sans preuve et lève `InvalidToken`, pour une demande écrite au même moment que le retrait.
 
 ## 0.1.2-alpha - 2026-11-29
 

@@ -22,9 +22,13 @@ request, and a copy of the store opens no link. Hashes are compared with `hash_e
 A token is used once: `decide()` removes the request through `RequestStore::consume()`, which a shared store does
 atomically, so that two answers racing get one proof. The request is removed and every proof of the answer written in
 one call to `Transactions::run()`: when a write fails, the transaction rolls back, the request is back and its link
-answers again, instead of a used token over an answer half recorded. A forged verifier leaves the request untouched. Every refusal
-reads the same, so that it tells nothing of which check failed; only an expired request says so, once the verifier has
-matched.
+answers again, instead of a used token over an answer half recorded. A forged verifier leaves the request untouched.
+Every refusal reads the same, so that it tells nothing of which check failed; only an expired request says so, once the
+verifier has matched.
+
+A withdrawal is bounded: `revoke()` drops the requests still waiting that ask the feature, and `decide()` refuses, in
+the transaction that uses the token up, a request sent at or before a guardian's withdrawal of any of its features. A
+link sent before the withdrawal never grants the feature again; a new request does.
 
 The key is 32 bytes at least. To rotate it, pass the new key first and the old one after: links issued under the old
 one keep working until it is dropped, after the longest lifetime of a request.

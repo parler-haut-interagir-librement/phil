@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5beca58121692c7d0b2551206ee7915735696a3bc5b977d866e7caecbbe76632 -->
+<!-- phil-dev source-sha256=c13b3d081233d4bf12808ab700683c200e348ba80fa19f94823a09ca38c91cf7 -->
 # Concepts
 
 ## Membres et tuteurs
@@ -69,7 +69,8 @@ qui appelle `decide($token, $granted)` : les fonctionnalités accordées, les au
 
 `decide()` épuise le jeton, enregistre une preuve par fonctionnalité de la demande et répartit `ConsentDecided`. Un
 jeton mal formé, inconnu, déjà utilisé ou falsifié lève `InvalidToken`, avec le même message dans tous les cas ; le
-jeton d'une demande expirée lève `ExpiredRequest`. Une demande dont la réponse arrive après que le membre a atteint
+jeton d'une demande expirée lève `ExpiredRequest` ; une demande envoyée avant qu'un tuteur retire une de ses
+fonctionnalités lève aussi `InvalidToken` (voir plus bas). Une demande dont la réponse arrive après que le membre a atteint
 l'âge du consentement est épuisée sans preuve, et `ConsentNotRequired` est levée.
 
 ## Retrait
@@ -79,8 +80,15 @@ l'âge du consentement est épuisée sans preuve, et `ConsentNotRequired` est le
 membre, ou quand le lien de tuteur le nomme comme gérant le compte du membre ; toute autre personne obtient
 `NotAGuardian`. L'application authentifie le tuteur avant de l'appeler.
 
+Un retrait retire les demandes encore en attente qui portent sur la fonctionnalité, en entier, leurs autres
+fonctionnalités comprises : sinon, un lien envoyé avant le retrait accorderait de nouveau la fonctionnalité. Le membre
+redemande les autres fonctionnalités. Une demande qui a échappé au retrait — écrite au même moment par un autre
+processus — est refusée tout de même : `decide()` vérifie, dans la transaction qui épuise le jeton, qu'aucun tuteur n'a
+retiré une des fonctionnalités de la demande à l'instant où elle a été envoyée ou après, et sinon épuise la demande
+sans preuve et lève `InvalidToken`. Le retrait s'exécute lui aussi dans un appel à `Transactions::run()`.
+
 Une nouvelle demande peut être envoyée après un refus ou un retrait : la fonctionnalité est `Pending` pendant
-l'attente.
+l'attente, et la réponse du tuteur à cette demande s'applique.
 
 ## Preuves
 

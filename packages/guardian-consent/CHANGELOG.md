@@ -6,6 +6,20 @@ All notable changes to `phil/guardian-consent` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Security
+
+- A link sent before a withdrawal no longer grants the feature again. `revoke()` recorded the withdrawal but left the
+  requests still waiting, so that answering one sent earlier — a link still in the guardian's mailbox — granted the
+  feature again. A withdrawal now drops, in one call to `Transactions::run()`, the waiting requests that ask the
+  feature, whole: the member asks again for their other features. `decide()` checks besides, in the transaction that
+  uses the token up, that no guardian withdrew any of the request's features at or after the instant it was sent, and
+  otherwise uses the request up without a proof and throws `InvalidToken`, for a request written at the same time as
+  the withdrawal.
+
 ## 0.1.2-alpha - 2026-11-29
 
 A guardian's answer is written whole: a write that fails no longer uses the link up over an answer half recorded.

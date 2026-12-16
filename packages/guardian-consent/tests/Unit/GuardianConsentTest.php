@@ -556,6 +556,126 @@ final class GuardianConsentTest extends TestCase
         $this->consent->revoke($this->kid, $this->messages, $this->parent->id);
     }
 
+    public function testAWithdrawalDropsTheWaitingRequestsThatAskTheFeature(): void
+    {
+        $this->register();
+        $this->consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
+        $this->consent->decide($this->notifier->lastToken(), [$this->messages]);
+
+        $both = $this->consent->request($this->kid, $this->parent, [$this->messages, $this->profile], $this->notice);
+        $staleToken = $this->notifier->lastToken();
+        $profileOnly = $this->consent->request($this->kid, $this->parent, [$this->profile], $this->notice);
+        $this->clock->modify('+1 hour');
+
+        $this->consent->revoke($this->kid, $this->messages, $this->parent->id);
+
+        self::assertNull($this->requests->get($both->id));
+        self::assertSame($profileOnly, $this->requests->get($profileOnly->id));
+
+        try {
+            $this->consent->decide($staleToken, [$this->messages]);
+            self::fail('A link sent before the withdrawal granted the feature again.');
+        } catch (InvalidToken) {
+        }
+
+        self::assertSame(ConsentStatus::Refused, $this->consent->status($this->kid, $this->messages));
+    }
+
+    public function testARequestSentBeforeAWithdrawalCannotGrantTheFeature(): void
+    {
+        $this->register();
+        $consent = $this->consent(link: new FixedGuardianLink('guardian-1', 'member-1'));
+        $request = $consent->request($this->kid, $this->parent, [$this->messages, $this->profile], $this->notice);
+        $token = $this->notifier->lastToken();
+        // A request written by another process, still uncommitted when the withdrawal listed the waiting ones.
+        $this->requests->consume($request->id);
+        $consent->revoke($this->kid, $this->messages, $this->parent->id);
+        $this->requests->save($request);
+        $this->events->events = [];
+
+        try {
+            $consent->decide($token, [$this->profile]);
+            self::fail('A request sent before the withdrawal was answered.');
+        } catch (InvalidToken) {
+        }
+
+        self::assertNull($this->requests->get($request->id), 'A request that can no longer be answered is used up.');
+        self::assertSame(ConsentStatus::Refused, $consent->status($this->kid, $this->messages));
+        self::assertSame(ConsentStatus::Refused, $consent->status($this->kid, $this->profile));
+        self::assertCount(1, $this->proofs->ofMember($this->kid));
+        self::assertSame([], $this->events->events);
+    }
+
+    public function testAWithdrawalByAnotherGuardianBoundsTheRequest(): void
+    {
+        $this->register();
+        $consent = $this->consent(link: new FixedGuardianLink('guardian-9', 'member-1'));
+        $request = $consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
+        $token = $this->notifier->lastToken();
+        $this->requests->consume($request->id);
+        $this->clock->modify('+1 minute');
+        $consent->revoke($this->kid, $this->messages, new GuardianId('guardian-9'));
+        $this->requests->save($request);
+
+        $this->expectException(InvalidToken::class);
+
+        $consent->decide($token, [$this->messages]);
+    }
+
+    public function testARequestSentAfterAWithdrawalGrantsTheFeature(): void
+    {
+        $this->register();
+        $this->consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
+        $this->consent->decide($this->notifier->lastToken(), [$this->messages]);
+        $this->consent->revoke($this->kid, $this->messages, $this->parent->id);
+
+        $this->clock->modify('+1 second');
+        $this->consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
+
+        $this->consent->decide($this->notifier->lastToken(), [$this->messages]);
+
+        self::assertSame(ConsentStatus::Granted, $this->consent->status($this->kid, $this->messages));
+    }
+
+    public function testAWithdrawalOfAnotherMemberOrByTheMemberDoesNotBoundTheRequest(): void
+    {
+        $this->register();
+        $other = new MemberId('member-2');
+        $this->consent->register($other, CalendarDate::fromString('2013-01-01'));
+        $this->consent->request($other, $this->parent, [$this->messages], $this->notice);
+        $this->consent->decide($this->notifier->lastToken(), [$this->messages]);
+        $this->consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
+
+        $token = $this->notifier->lastToken();
+        $this->consent->revoke($other, $this->messages, $this->parent->id);
+        $this->proofs->append(new ConsentProof(str_repeat('a', 21).'A', $this->kid, $this->messages, Decision::Revoked, Actor::Member, null, $this->notice, null, $this->clock->now()));
+        $this->proofs->append(new ConsentProof(str_repeat('b', 21).'A', $this->kid, $this->messages, Decision::Refused, Actor::Guardian, $this->parent->id, $this->notice, null, $this->clock->now()));
+        $this->proofs->append(new ConsentProof(str_repeat('c', 21).'A', $this->kid, $this->profile, Decision::Revoked, Actor::Guardian, $this->parent->id, null, null, $this->clock->now()));
+
+        $this->consent->decide($token, [$this->messages]);
+
+        self::assertSame(ConsentStatus::Granted, $this->consent->status($this->kid, $this->messages));
+    }
+
+    public function testAFailedWithdrawalKeepsTheWaitingRequests(): void
+    {
+        $proofs = new FailingProofStore($this->proofs);
+        $transactions = new RollbackTransactions($this->requests, $this->proofs);
+        $consent = new GuardianConsent($this->minors, $this->requests, $proofs, $this->notifier, new TokenHasher(self::KEY), $this->clock, link: new FixedGuardianLink('guardian-1', 'member-1'), transactions: $transactions);
+        $this->register();
+        $request = $consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
+        $proofs->failFrom = 1;
+
+        try {
+            $consent->revoke($this->kid, $this->messages, $this->parent->id);
+            self::fail('A write that failed was not reported.');
+        } catch (RuntimeException) {
+        }
+
+        self::assertSame(1, $transactions->rollbacks);
+        self::assertInstanceOf(ConsentRequest::class, $this->requests->get($request->id));
+    }
+
     public function testANewRequestAfterARefusalIsPending(): void
     {
         $this->register();

@@ -232,7 +232,8 @@ final readonly class GuardianConsent
      *
      * @return non-empty-list<ConsentProof>
      *
-     * @throws InvalidToken       when the token is malformed, unknown, used, or not the one issued
+     * @throws InvalidToken       when the token is malformed, unknown, used, or not the one issued, or the request was sent
+     *                            before a guardian withdrew one of its features
      * @throws ExpiredRequest     when the request may no longer be answered
      * @throws InvalidConsent     when a feature granted is not one the request asks, or is given twice
      * @throws ConsentNotRequired when the member is no longer kept as a minor, or has reached the age of consent
@@ -260,9 +261,16 @@ final readonly class GuardianConsent
         $now = $this->now();
 
         // The request is used up and every proof written in one transaction: a write that fails gives the request back.
-        $proofs = $this->transactions->run(function () use ($request, $grantedNames, $now): array {
+        $proofs = $this->transactions->run(function () use ($request, $grantedNames, $now): ?array {
             if (!$this->requests->consume($request->id)) {
                 throw InvalidToken::rejected();
+            }
+
+            // A withdrawal drops the waiting requests, but one written concurrently may have escaped it: a link sent
+            // before the withdrawal of any of its features never answers. Returned, not thrown, so that its removal
+            // commits.
+            if ($this->isWithdrawnSince($request)) {
+                return null;
             }
 
             $proofs = [];
@@ -274,13 +282,19 @@ final readonly class GuardianConsent
             return $proofs;
         });
 
+        if (null === $proofs) {
+            throw InvalidToken::rejected();
+        }
+
         $this->events?->dispatch(new ConsentDecided($request->id, $request->member->value));
 
         return $proofs;
     }
 
     /**
-     * Withdraws a consent, at the guardian's request: the feature is refused from now on.
+     * Withdraws a consent, at the guardian's request: the feature is refused from now on. The requests still waiting
+     * that ask the feature are dropped whole, their other features included: a link sent before the withdrawal would
+     * otherwise grant the feature again.
      *
      * @throws ConsentNotRequired when the member is not kept as a minor, or has reached the age of consent
      * @throws NotAGuardian       when the guardian never decided on the member's consents, and the link does not name them
@@ -293,7 +307,19 @@ final readonly class GuardianConsent
             throw NotAGuardian::create();
         }
 
-        $proof = $this->record($member, $feature, Decision::Revoked, Actor::Guardian, $guardian, null, null, $this->now());
+        $now = $this->now();
+
+        // Removing a request races an answer on its atomic `consume()`: either the answer is refused, or its proofs are
+        // written before the withdrawal's, which supersedes them.
+        $proof = $this->transactions->run(function () use ($member, $feature, $guardian, $now): ConsentProof {
+            foreach ($this->requests->ofMember($member) as $request) {
+                if ($request->covers($feature)) {
+                    $this->requests->consume($request->id);
+                }
+            }
+
+            return $this->record($member, $feature, Decision::Revoked, Actor::Guardian, $guardian, null, null, $now);
+        });
         $this->events?->dispatch(new ConsentRevoked($member->value, $feature->name));
 
         return $proof;
@@ -426,6 +452,21 @@ final readonly class GuardianConsent
     private function hasDecided(GuardianId $guardian, MemberId $member): bool
     {
         return array_any($this->proofs->ofGuardian($guardian), static fn (ConsentProof $proof): bool => $proof->member->equals($member));
+    }
+
+    /**
+     * Whether a guardian withdrew one of the request's features at or after the instant it was sent: the same instant
+     * counts, since the order within it is unknown.
+     */
+    private function isWithdrawnSince(ConsentRequest $request): bool
+    {
+        return array_any(
+            $this->proofs->ofMember($request->member),
+            static fn (ConsentProof $proof): bool => Decision::Revoked === $proof->decision
+                && Actor::Guardian === $proof->actor
+                && $proof->recordedAt >= $request->requestedAt
+                && $request->covers($proof->feature),
+        );
     }
 
     private function latest(MemberId $member, Feature $feature, Actor $actor): ?ConsentProof
