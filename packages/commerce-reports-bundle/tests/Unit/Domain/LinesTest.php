@@ -7,6 +7,7 @@ namespace Phil\CommerceReportsBundle\Tests\Unit\Domain;
 use Closure;
 use DateTimeImmutable;
 use Phil\CommerceReportsBundle\Domain\Exception\InvalidFigure;
+use Phil\CommerceReportsBundle\Domain\ValueObject\AddedProduct;
 use Phil\CommerceReportsBundle\Domain\ValueObject\ReturnedLine;
 use Phil\CommerceReportsBundle\Domain\ValueObject\SoldLine;
 use Phil\CommerceReportsBundle\Domain\ValueObject\StockedSku;
@@ -22,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ReturnedLine::class)]
 #[CoversClass(StockFigure::class)]
 #[CoversClass(StockedSku::class)]
+#[CoversClass(AddedProduct::class)]
 #[CoversClass(Text::class)]
 #[CoversClass(Units::class)]
 final class LinesTest extends TestCase
@@ -80,6 +82,9 @@ final class LinesTest extends TestCase
         yield 'a stocked SKU without its SKU' => [static fn (): StockedSku => new StockedSku('', 'A'), 'a SKU is not empty'];
         yield 'a stocked SKU without its product' => [static fn (): StockedSku => new StockedSku('A', ''), 'a product is not empty'];
         yield 'a stocked SKU with an empty category' => [static fn (): StockedSku => new StockedSku('A', 'A', ''), 'a category is not empty'];
+        yield 'an added product without its SKU' => [static fn (): AddedProduct => new AddedProduct('', 'A', null, new DateTimeImmutable('2026-11-01T00:00:00Z')), 'a SKU is not empty'];
+        yield 'an added product without its product' => [static fn (): AddedProduct => new AddedProduct('A', '', null, new DateTimeImmutable('2026-11-01T00:00:00Z')), 'a product is not empty'];
+        yield 'an added product with an empty category' => [static fn (): AddedProduct => new AddedProduct('A', 'A', '', new DateTimeImmutable('2026-11-01T00:00:00Z')), 'a category is not empty'];
     }
 
     /**
@@ -104,6 +109,14 @@ final class LinesTest extends TestCase
         self::assertSame(0, $low->received);
         self::assertSame(Units::MAX, $high->received);
         self::assertNotNull($high->lastSoldAt);
+    }
+
+    public function testAnAddedProductKeepsItsMoment(): void
+    {
+        $at = new DateTimeImmutable('2026-11-15T10:30:00-05:00');
+        $product = new AddedProduct('A', 'Apple', 'fruit', $at);
+
+        self::assertSame(['A', 'Apple', 'fruit', $at], [$product->sku, $product->product, $product->category, $product->addedAt]);
     }
 
     public function testAStockedSkuHasNoCategoryByDefault(): void

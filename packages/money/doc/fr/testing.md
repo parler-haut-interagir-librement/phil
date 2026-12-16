@@ -1,13 +1,14 @@
-<!-- phil-dev source-sha256=0ac61f7c7e4c3557c003295205e702344f9abfbab0938f4ea497f7ad42033cdd -->
+<!-- phil-dev source-sha256=d19f30ad464b551df12bfcc18c1a6ffe0319b2c9bef43cee32522c9696dff44c -->
 # Tests
 
 ## Les tests de la bibliothèque
 
-`tests/Unit` contient `CurrencyTest`, `MoneyTest` et `SchemaOrgTest` : les codes connus et refusés, la précision, les
-noms et les symboles localisés ; l'arithmétique et la comparaison dans une devise, et leur refus entre deux devises ;
-chaque dépassement, `PHP_INT_MIN` compris ; les décimaux lus et écrits pour des devises à 0, 2 et 3 décimales, jusqu'au
-plus grand montant ; les répartitions avec restes, égalités, proportions nulles et montants négatifs ; le
-`MonetaryAmount` et le prix d'`Offer` de schema.org, les décimales étant gardées sous forme de texte.
+`tests/Unit` contient `CurrencyTest`, `MoneyTest` et `SchemaOrgTest` : les codes connus et refusés, les codes
+numériques lus, réattribués, inconnus et mal formés, la précision, les noms et les symboles localisés ; l'arithmétique
+et la comparaison dans une devise, et leur refus entre deux devises ; chaque dépassement, `PHP_INT_MIN` compris ; les
+décimaux lus et écrits pour des devises à 0, 2 et 3 décimales, jusqu'au plus grand montant ; les répartitions avec
+restes, égalités, proportions nulles et montants négatifs ; le `MonetaryAmount` et le prix d'`Offer` de schema.org,
+les décimales étant gardées sous forme de texte.
 
 Depuis la racine du monodépôt :
 

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\Money;
 
+use Phil\Money\Exception\InvalidCurrencyCode;
 use Phil\Money\Exception\UnknownCurrency;
 use Stringable;
 use Symfony\Component\Intl\Currencies;
+use Symfony\Component\Intl\Exception\MissingResourceException;
 
 /**
  * An ISO 4217 alphabetic currency code that the Unicode CLDR data knows, always explicit.
@@ -35,6 +37,43 @@ final class Currency implements Stringable
     public static function of(string $code): self
     {
         return self::$known[$code] ??= self::known($code);
+    }
+
+    /**
+     * The currency of an ISO 4217 numeric code, as a payment terminal or a bank file writes it: `124` for the Canadian
+     * dollar, `008` for the Albanian lek.
+     *
+     * The code is text, its leading zeros kept: `8` and `0008` are refused, not padded. A numeric code ISO reassigned
+     * from a former currency to its successor (`008`, once the old lek `ALK`) names the one in use in some country
+     * today; one shared only by former currencies names none.
+     *
+     * @throws InvalidCurrencyCode when the code is not three digits
+     * @throws UnknownCurrency     when no currency, or only former ones, has that numeric code
+     */
+    public static function ofNumericCode(string $numericCode): self
+    {
+        if (1 !== preg_match('/^\d{3}$/D', $numericCode)) {
+            throw InvalidCurrencyCode::numeric($numericCode);
+        }
+
+        try {
+            // symfony/intl types its table as a bare array: only its strings are codes.
+            $codes = array_values(array_filter(Currencies::forNumericCode((int) $numericCode), \is_string(...)));
+        } catch (MissingResourceException) {
+            throw UnknownCurrency::numericCode($numericCode);
+        }
+
+        if (1 === \count($codes)) {
+            return self::of($codes[0]);
+        }
+
+        foreach ($codes as $code) {
+            if (Currencies::isValidInAnyCountry($code)) {
+                return self::of($code);
+            }
+        }
+
+        throw UnknownCurrency::formerNumericCode($numericCode, $codes);
     }
 
     /**

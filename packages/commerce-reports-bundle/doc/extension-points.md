@@ -9,13 +9,14 @@ change them, and its CHANGELOG says how.
 | Count the returns | Alias `ReturnedLines` to your own service |
 | Read the stock elsewhere | Alias `StockFigures` to your own service |
 | List the SKUs in stock | Alias `StockedSkus` to your own service |
+| Date the products added to the catalogue | Alias `AddedProducts` to your own service |
 
 An alias or a service the application defines under a port's name is kept; `PortsPass` fills only the ports left
 alone. A port yields what it reads one item at a time: the reports never hold the lines.
 
 ## The ports
 
-All four live in `Phil\CommerceReportsBundle\Application\Port`.
+All five live in `Phil\CommerceReportsBundle\Application\Contract`.
 
 | Port | Method | What it gives |
 |---|---|---|
@@ -23,6 +24,7 @@ All four live in `Phil\CommerceReportsBundle\Application\Port`.
 | `ReturnedLines` | `between(Period): iterable<ReturnedLine>` | The lines returned in the period: the same dimensions, quantity, the amount given back without taxes, moment of the return. |
 | `StockFigures` | `of(string $sku, Period): StockFigure` | The units on hand at the period's start, received during it, available now, and the moment of the last sale; zeros and no sale for an unknown SKU. |
 | `StockedSkus` | `all(): iterable<StockedSku>`, `find(string $sku): ?StockedSku` | The SKUs in stock, each once, with their names and categories. |
+| `AddedProducts` | `between(Period): iterable<AddedProduct>` | The SKUs whose catalogue records were created in the period, in that order: SKU, product, category, moment of the creation. |
 
 A dimension a module does not know — a sale without a cashier, a product without a category — is `null`. The value
 objects refuse an empty text, a text longer than 200 characters, a quantity outside 1 to a billion and a negative
@@ -34,7 +36,7 @@ amount, with `InvalidFigure`.
 |---|---|---|
 | `PosSoldLines` | `SoldLines` | The cash sessions closed in the period (`CashSessionRepository::closedBetween()`), their sales (`RegisterSaleRepository::salesOf()`), each sale's register (`RegisterRepository::findRegister()`) and order (`OrderRepository::find()`). |
 | `LogisticsStockFigures` | `StockFigures` | The levels of the SKU (`StockRepository::levelsOf()`) and the journal of each (`StockRepository::journal()`). |
-| `InMemorySoldLines`, `InMemoryReturnedLines`, `InMemoryStockFigures`, `InMemoryStockedSkus` | each its port | The items given to their constructor: for tests, and the default of a port without a module. |
+| `InMemorySoldLines`, `InMemoryReturnedLines`, `InMemoryStockFigures`, `InMemoryStockedSkus`, `InMemoryAddedProducts` | each its port | The items given to their constructor: for tests, and the default of a port without a module. |
 
 `PosSoldLines` counts a sale once its cash session is closed, in the period it was rung in; the gross amount of a
 line is its subtotal with its options, less the taxes its prices include; its discounts are its promotions and its
@@ -59,3 +61,5 @@ do:
   those authorized before a moment;
 - neither the catalogue nor the logistics module lists the SKUs it keeps: `ProductRepository` and `StockRepository`
   find a SKU, or the levels of SKUs already named.
+- the catalogue does not date its records: `ProductRepository` keeps no moment of creation, so `AddedProducts` is
+  empty until the application dates the products it adds.

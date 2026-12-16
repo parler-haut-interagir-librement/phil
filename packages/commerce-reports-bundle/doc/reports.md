@@ -89,6 +89,22 @@ sold.
 | Last sale | The day of its last sale, empty when it never sold. |
 | Days without a sale | The whole days from the last sale to now, empty when it never sold. |
 
+## Products added: `commerce_products_added`
+
+The SKUs that `AddedProducts` dates in the period, in the order it gives them: the products the catalogue started to
+offer, by the creation of their records, whatever their stock. It is not the stock on hand when the period closes.
+
+- the period holds its first moment and stops before its end: a product added on the first day of November, one in
+  the middle and one at 23:59:59 on its last day are the three products added in November;
+- the report has no parameter.
+
+| Column | What it holds |
+|---|---|
+| SKU | The SKU. |
+| Product | Its name. |
+| Category | Its category, empty without one. |
+| Added on | The day its record was created, in the time zone of the moment the port gives. |
+
 ## Bounds
 
 A period gives at most 50 000 totals of sales and reads at most 100 000 SKUs for its sell-through; beyond, the report

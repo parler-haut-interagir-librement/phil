@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd03fa00ec9c8ce20bb65bc18f7b50ac6574e2366fbaa372c43ea0a1525821ac -->
+<!-- phil-dev source-sha256=b4fc0e5df8b7e377c6b1f79726f52d8cdc07f65650b08040dbe7f5cb2e92092f -->
 # phil/money
 
 **Des montants d'argent sous forme d'entiers exacts dans une devise connue, sans aucun nombre à virgule flottante.**
@@ -26,7 +26,7 @@ opération entre deux devises lance une exception au lieu de deviner.
 
 | Partie | État |
 |---|---|
-| `Currency` : codes ISO 4217 connus des données CLDR, précision, nom et symbole localisés | Implémenté et testé |
+| `Currency` : codes ISO 4217 connus des données CLDR, lus de leurs lettres ou de leur code numérique, précision, nom et symbole localisés | Implémenté et testé |
 | `Money` : arithmétique entière, comparaison, lecture et écriture des décimaux | Implémenté et testé |
 | Répartition selon des proportions et en parts égales | Implémenté et testé |
 | `SchemaOrg` : `MonetaryAmount` et prix d'`Offer` de schema.org | Implémenté et testé |
@@ -37,7 +37,7 @@ opération entre deux devises lance une exception au lieu de deviner.
 | Document | Contenu |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis et l'installation. |
-| [Devises](doc/fr/currencies.md) | `Currency` : les codes acceptés, la précision, le nom et le symbole. |
+| [Devises](doc/fr/currencies.md) | `Currency` : les codes acceptés, les codes numériques, la précision, le nom et le symbole. |
 | [Montants](doc/fr/amounts.md) | `Money` : la création, les décimaux, l'arithmétique, la comparaison et l'intervalle des entiers. |
 | [Répartition](doc/fr/allocation.md) | `allocate()` et `split()` : comment les unités restantes sont distribuées. |
 | [Exceptions](doc/fr/exceptions.md) | `MoneyException` et les trois exceptions, avec leurs messages. |

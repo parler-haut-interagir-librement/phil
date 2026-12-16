@@ -12,7 +12,8 @@ The unit suite, under `tests/Unit`, runs without a kernel, a database or a netwo
 - each formula — the sell-through and its rounding, a stock of zero, the dead stock threshold to the second — on its
   own;
 - the sales totals with several currencies, returns larger than the sales of a period, and lines without a value;
-- the three reports on the memory adapters;
+- the four reports on the memory adapters, the products added on the first and the last day of a period
+  included;
 - `PosSoldLines` on the entities of the point of sale and the commerce core, behind memory repositories;
 - `LogisticsStockFigures` on the levels and the journal of the logistics module, behind a memory repository;
 - the configuration, the tags and the aliases the bundle registers.

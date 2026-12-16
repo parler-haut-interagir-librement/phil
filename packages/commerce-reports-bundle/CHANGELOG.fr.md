@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b8029f8de8d7658e608f7224e8624b0d2ffad9453d73956157a61886bdc798d8 -->
+<!-- phil-dev source-sha256=5eb7c6355692e8e2de471b99f66ffbbd3a3cc2720711146cc971af24d0239d17 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+### Ajouté
+
+- Le rapport `commerce_products_added` : les UGS dont la fiche du catalogue a été créée pendant la période, son premier
+  et son dernier jour compris, à part du stock en main à sa clôture.
+- Le port `AddedProducts`, son objet-valeur `AddedProduct` et son adaptateur en mémoire `InMemoryAddedProducts`, la
+  valeur par défaut tant que l'application ne date pas les produits qu'elle ajoute.
+
+## 0.1.2-alpha - 2026-12-08
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.1-alpha - 2026-12-01
 
 ### Sécurité
 
@@ -19,8 +33,6 @@ La prochaine version est la 0.1.1-alpha.
 - Exige `phil/commerce-bundle` 0.5.4-alpha, qui borne le corps d'un webhook de paiement lu avant que la passerelle le
   vérifie, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions antérieures ne sont plus
   acceptées.
-- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
-  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-24
 

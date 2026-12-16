@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
 /**
- * The three reports found by their keys among the reports of a booted kernel, and exported as CSV.
+ * The four reports found by their keys among the reports of a booted kernel, and exported as CSV.
  */
 #[CoversClass(PhilCommerceReportsBundle::class)]
 final class CommerceReportsBundleTest extends KernelTestCase
@@ -38,7 +38,7 @@ final class CommerceReportsBundleTest extends KernelTestCase
 
     public function testTheReportsAreRegistered(): void
     {
-        self::assertSame(['commerce_dead_stock', 'commerce_sales', 'commerce_sell_through'], array_values(array_filter($this->reports()->keys(), static fn (string $key): bool => str_starts_with($key, 'commerce_'))));
+        self::assertSame(['commerce_dead_stock', 'commerce_products_added', 'commerce_sales', 'commerce_sell_through'], array_values(array_filter($this->reports()->keys(), static fn (string $key): bool => str_starts_with($key, 'commerce_'))));
     }
 
     public function testTheSalesExportedAsCsv(): void
@@ -68,6 +68,17 @@ final class CommerceReportsBundleTest extends KernelTestCase
             "SKU,Product,Category,\"Units available\",\"Last sale\",\"Days without a sale\"\r\n"
             ."BOOK-2,\"Second book\",books,4,2026-05-01,203\r\n",
             $this->export('commerce_dead_stock'),
+        );
+    }
+
+    public function testTheProductsAddedExportedAsCsv(): void
+    {
+        self::assertSame(
+            "SKU,Product,Category,\"Added on\"\r\n"
+            ."BOOK-2,\"Second book\",books,2026-11-01\r\n"
+            ."GAME-1,\"A game\",games,2026-11-15\r\n"
+            ."GIFT-1,\"A gift card\",,2026-11-30\r\n",
+            $this->export('commerce_products_added'),
         );
     }
 

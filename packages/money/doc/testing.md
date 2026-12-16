@@ -2,11 +2,11 @@
 
 ## The library's tests
 
-`tests/Unit` holds `CurrencyTest`, `MoneyTest` and `SchemaOrgTest`: known and refused codes, precision, localized
-names and symbols; arithmetic and comparison in one currency and refused across two; every overflow, `PHP_INT_MIN`
-included; decimals read and printed for currencies of 0, 2 and 3 digits, up to the largest amount; allocations with
-remainders, ties, zero ratios and negative amounts; the schema.org `MonetaryAmount` and `Offer` price, decimals kept
-as text.
+`tests/Unit` holds `CurrencyTest`, `MoneyTest` and `SchemaOrgTest`: known and refused codes, numeric codes read,
+reassigned, unknown and malformed, precision, localized names and symbols; arithmetic and comparison in one currency
+and refused across two; every overflow, `PHP_INT_MIN` included; decimals read and printed for currencies of 0, 2 and 3
+digits, up to the largest amount; allocations with remainders, ties, zero ratios and negative amounts; the schema.org
+`MonetaryAmount` and `Offer` price, decimals kept as text.
 
 From the root of the monorepo:
 

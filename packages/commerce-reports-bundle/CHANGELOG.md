@@ -6,6 +6,15 @@ All notable changes to `phil/commerce-reports-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The report `commerce_products_added`: the SKUs whose catalogue records were created in the period, the first and the
+  last day of the period included, apart from the stock on hand when it closes.
+- The port `AddedProducts`, its value object `AddedProduct` and its memory adapter `InMemoryAddedProducts`, the
+  default until the application dates the products it adds.
+
 ## 0.1.2-alpha - 2026-12-08
 
 ### Security

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Phil\CommerceReportsBundle;
 
 use Override;
+use Phil\CommerceReportsBundle\Application\Contract\AddedProducts;
 use Phil\CommerceReportsBundle\Application\Contract\ReturnedLines;
 use Phil\CommerceReportsBundle\Application\Contract\SoldLines;
 use Phil\CommerceReportsBundle\Application\Contract\StockedSkus;
 use Phil\CommerceReportsBundle\Application\Contract\StockFigures;
+use Phil\CommerceReportsBundle\Application\Report\AddedProductsReport;
 use Phil\CommerceReportsBundle\Application\Report\DeadStockReport;
 use Phil\CommerceReportsBundle\Application\Report\SalesReport;
 use Phil\CommerceReportsBundle\Application\Report\SellThroughReport;
@@ -16,6 +18,7 @@ use Phil\CommerceReportsBundle\Application\Sales\SalesLedger;
 use Phil\CommerceReportsBundle\Domain\Formula\Dormancy;
 use Phil\CommerceReportsBundle\Infrastructure\DependencyInjection\PortsPass;
 use Phil\CommerceReportsBundle\Infrastructure\Logistics\LogisticsStockFigures;
+use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryAddedProducts;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryReturnedLines;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemorySoldLines;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryStockedSkus;
@@ -30,7 +33,7 @@ use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * The sales and stock reports of a shop, registered among the reports of the reporting bundle: gross and net sales,
- * sell-through and dead stock, read from the commerce modules through the bundle's ports.
+ * sell-through, dead stock and the products added, read from the commerce modules through the bundle's ports.
  *
  * ```yaml
  * phil_commerce_reports:
@@ -74,7 +77,7 @@ final class PhilCommerceReportsBundle extends AbstractBundle
         /** @var int $days */
         $days = $config['dead_stock_days'];
 
-        foreach ([InMemorySoldLines::class, InMemoryReturnedLines::class, InMemoryStockFigures::class, InMemoryStockedSkus::class] as $adapter) {
+        foreach ([InMemorySoldLines::class, InMemoryReturnedLines::class, InMemoryStockFigures::class, InMemoryStockedSkus::class, InMemoryAddedProducts::class] as $adapter) {
             $builder->register($adapter, $adapter);
         }
 
@@ -93,5 +96,8 @@ final class PhilCommerceReportsBundle extends AbstractBundle
         $builder->register(DeadStockReport::class, DeadStockReport::class)
             ->setArguments([new Reference(StockFigures::class), new Reference(StockedSkus::class), new Reference(ClockInterface::class), $days])
             ->addTag(self::REPORT_TAG, ['key' => DeadStockReport::key()]);
+        $builder->register(AddedProductsReport::class, AddedProductsReport::class)
+            ->setArguments([new Reference(AddedProducts::class)])
+            ->addTag(self::REPORT_TAG, ['key' => AddedProductsReport::key()]);
     }
 }

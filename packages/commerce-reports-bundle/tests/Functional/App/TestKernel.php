@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceReportsBundle\Tests\Functional\App;
 
 use Override;
+use Phil\CommerceReportsBundle\Application\Contract\AddedProducts;
 use Phil\CommerceReportsBundle\Application\Contract\ReturnedLines;
 use Phil\CommerceReportsBundle\Application\Contract\SoldLines;
 use Phil\CommerceReportsBundle\Application\Contract\StockedSkus;
@@ -60,10 +61,12 @@ final class TestKernel extends Kernel
         $services->set('clock', MockClock::class)->args(['2026-11-20T12:00:00Z']);
         $services->set(Shop::class);
         $services->set(Returns::class);
+        $services->set(Catalogue::class);
         $services->alias(SoldLines::class, Shop::class);
         $services->alias(StockFigures::class, Shop::class);
         $services->alias(StockedSkus::class, Shop::class);
         $services->alias(ReturnedLines::class, Returns::class);
+        $services->alias(AddedProducts::class, Catalogue::class);
         $services->alias('test.reports', Reports::class)->public();
     }
 }

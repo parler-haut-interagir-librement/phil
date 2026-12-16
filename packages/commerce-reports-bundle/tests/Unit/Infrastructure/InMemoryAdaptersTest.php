@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\CommerceReportsBundle\Tests\Unit\Infrastructure;
 
+use DateTimeImmutable;
+use Phil\CommerceReportsBundle\Domain\ValueObject\AddedProduct;
 use Phil\CommerceReportsBundle\Domain\ValueObject\ReturnedLine;
 use Phil\CommerceReportsBundle\Domain\ValueObject\SoldLine;
 use Phil\CommerceReportsBundle\Domain\ValueObject\StockedSku;
 use Phil\CommerceReportsBundle\Domain\ValueObject\StockFigure;
+use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryAddedProducts;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryReturnedLines;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemorySoldLines;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryStockedSkus;
@@ -20,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(InMemoryReturnedLines::class)]
 #[CoversClass(InMemoryStockFigures::class)]
 #[CoversClass(InMemoryStockedSkus::class)]
+#[CoversClass(InMemoryAddedProducts::class)]
 final class InMemoryAdaptersTest extends TestCase
 {
     public function testTheLinesSoldInsideThePeriod(): void
@@ -66,5 +70,18 @@ final class InMemoryAdaptersTest extends TestCase
         self::assertSame($last, $skus->find('A'));
         self::assertNull($skus->find('C'));
         self::assertSame([], iterator_to_array(new InMemoryStockedSkus()->all(), false));
+    }
+
+    public function testTheProductsAddedInsideThePeriod(): void
+    {
+        $products = new InMemoryAddedProducts([
+            new AddedProduct('BEFORE', 'Before', null, new DateTimeImmutable('2026-10-31T23:59:59Z')),
+            new AddedProduct('START', 'Start', null, new DateTimeImmutable('2026-11-01T00:00:00Z')),
+            new AddedProduct('LAST', 'Last', null, new DateTimeImmutable('2026-11-30T23:59:59Z')),
+            new AddedProduct('END', 'End', null, new DateTimeImmutable('2026-12-01T00:00:00Z')),
+        ]);
+
+        self::assertSame(['START', 'LAST'], array_map(static fn (AddedProduct $product): string => $product->sku, iterator_to_array($products->between(Lines::period()), false)));
+        self::assertSame([], iterator_to_array(new InMemoryAddedProducts()->between(Lines::period()), false));
     }
 }

@@ -10,11 +10,13 @@ use Phil\CommerceLogisticsBundle\Domain\Repository\StockRepository;
 use Phil\CommercePosBundle\Domain\Repository\CashSessionRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterSaleRepository;
+use Phil\CommerceReportsBundle\Application\Contract\AddedProducts;
 use Phil\CommerceReportsBundle\Application\Contract\ReturnedLines;
 use Phil\CommerceReportsBundle\Application\Contract\SoldLines;
 use Phil\CommerceReportsBundle\Application\Contract\StockedSkus;
 use Phil\CommerceReportsBundle\Application\Contract\StockFigures;
 use Phil\CommerceReportsBundle\Infrastructure\Logistics\LogisticsStockFigures;
+use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryAddedProducts;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryReturnedLines;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemorySoldLines;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryStockedSkus;
@@ -27,8 +29,8 @@ use Symfony\Component\DependencyInjection\Reference;
 /**
  * Each port the application left alone, aliased to the adapter of the module that reads it, or to its empty memory
  * adapter when the module is not there: the point of sale for the lines sold, the logistics module for the stock
- * figures. The returned lines and the stocked SKUs have no module that lists them, and stay empty until the
- * application aliases them.
+ * figures. The returned lines, the stocked SKUs and the added products have no module that lists them, and stay empty
+ * until the application aliases them.
  */
 final class PortsPass implements CompilerPassInterface
 {
@@ -64,6 +66,7 @@ final class PortsPass implements CompilerPassInterface
         $this->alias($container, StockFigures::class, $logistics ? LogisticsStockFigures::class : InMemoryStockFigures::class);
         $this->alias($container, ReturnedLines::class, InMemoryReturnedLines::class);
         $this->alias($container, StockedSkus::class, InMemoryStockedSkus::class);
+        $this->alias($container, AddedProducts::class, InMemoryAddedProducts::class);
     }
 
     /**
