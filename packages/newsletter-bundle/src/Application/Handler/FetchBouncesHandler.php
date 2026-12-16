@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle\Application\Handler;
 
 use Phil\NewsletterBundle\Application\Bounces\BounceHandler;
+use Phil\NewsletterBundle\Application\Bounces\BounceOutcome;
 use Phil\NewsletterBundle\Application\Contract\BounceMailbox;
 use Phil\NewsletterBundle\Application\Message\FetchBounces;
 use Symfony\Component\Lock\LockFactory;
@@ -12,7 +13,8 @@ use Symfony\Component\Lock\LockInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
- * Reads the bounce mailbox: each unread message handled, then marked so that it is not read again.
+ * Reads the bounce mailbox: each unread message handled, then marked so that it is not read again — set aside, never
+ * deleted, when it is left for an operator to review.
  *
  * With a `LockFactory`, the mailbox is read under a lock: a reading while another holds it — the command next to the
  * schedule, a message delivered again to a second worker — handles nothing, since both would read the same unread
@@ -56,8 +58,11 @@ final readonly class FetchBouncesHandler
 
         foreach ($this->mailbox->unread($limit) as $id => $raw) {
             $lock?->refresh();
-            $this->bounces->handleMessage($raw);
-            $this->mailbox->acknowledge((string) $id);
+            if (\in_array(BounceOutcome::Review, $this->bounces->handleMessage($raw), true)) {
+                $this->mailbox->setAside((string) $id);
+            } else {
+                $this->mailbox->acknowledge((string) $id);
+            }
             ++$handled;
         }
 

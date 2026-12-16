@@ -7,6 +7,7 @@ namespace Phil\NewsletterBundle\Application\Bounces;
 use Phil\BounceParser\BounceAction;
 use Phil\BounceParser\BounceKind;
 use Phil\BounceParser\BounceParser;
+use Phil\BounceParser\BounceReport;
 use Phil\BounceParser\Verp;
 use Phil\NewsletterBundle\Application\Contract\CurrentSite;
 use Phil\NewsletterBundle\Application\SendRuns;
@@ -27,10 +28,16 @@ use SensitiveParameter;
  * `phil/bounce-parser`: delivery status notifications, abuse reports, bounces written as text, automatic replies —
  * or from a provider's webhook.
  *
- * The delivery is found by the signed VERP tag of the return path, else the subscriber by the failed address on the
- * current site. A hard bounce or a complaint suppresses the address; soft bounces are counted, and the address is
- * suppressed at the threshold; a request to leave unsubscribes; anything else changes nothing. The bounce or complaint
- * of a delivery is counted once in its send run, for the run's circuit breaker.
+ * A message of the mailbox changes a subscriber only when it names, by a VERP tag signed under the bundle's key, a
+ * delivery the bundle sent: the address a report names is written by whoever sends it, and anyone can mail the bounce
+ * mailbox. The tag is read from the address that received the report, else from the return path of the message it
+ * returns. A report that names no such delivery, or that the parser leaves to review, changes nothing and is left for
+ * an operator to review. A provider's event, posted through its signed webhook, finds the delivery by the metadata of
+ * the message, else the subscriber by the address on the current site.
+ *
+ * A hard bounce or a complaint suppresses the address; soft bounces are counted, and the address is suppressed at the
+ * threshold; a request to leave unsubscribes; anything else changes nothing. The bounce or complaint of a delivery is
+ * counted once in its send run, for the run's circuit breaker.
  */
 final readonly class BounceHandler
 {
@@ -51,7 +58,7 @@ final readonly class BounceHandler
     }
 
     /**
-     * @return list<BounceOutcome> what the message did to each subscriber it names
+     * @return list<BounceOutcome> what the message did to the subscriber its delivery names
      */
     public function handleMessage(string $raw): array
     {
@@ -63,24 +70,17 @@ final readonly class BounceHandler
             BounceAction::Ignore, BounceAction::Review => null,
         };
 
-        if (null === $kind) {
+        if (BounceAction::Ignore === $report->action) {
             return [BounceOutcome::Ignored];
         }
 
-        $deliveryId = $this->verp instanceof Verp ? $this->verp->decodeSigned($report->verpTag, $this->verpKey) : null;
-        $delivery = null === $deliveryId ? null : $this->deliveries->get($deliveryId);
+        $delivery = null === $kind ? null : $this->signedDelivery($report);
 
-        if ($delivery instanceof Delivery) {
-            return [$this->apply($kind, $this->subscribers->get($delivery->subscriberId), $delivery)];
+        if (null === $kind || !$delivery instanceof Delivery) {
+            return [BounceOutcome::Review];
         }
 
-        $outcomes = [];
-
-        foreach ($report->addresses() as $address) {
-            $outcomes[] = $this->apply($kind, $this->subscribers->byEmail($this->site->site(), Subscriber::keyOf($address)), null);
-        }
-
-        return [] === $outcomes ? [BounceOutcome::Ignored] : $outcomes;
+        return [$this->apply($kind, $this->subscribers->get($delivery->subscriberId), $delivery)];
     }
 
     /**
@@ -92,6 +92,23 @@ final readonly class BounceHandler
         $subscriber = $delivery instanceof Delivery ? $this->subscribers->get($delivery->subscriberId) : $this->subscribers->byEmail($this->site->site(), Subscriber::keyOf($email));
 
         return $this->apply($kind, $subscriber, $delivery);
+    }
+
+    /**
+     * The delivery named by the signed tag of the address the report came to, else of the returned message's return
+     * path — the envelope sender an abuse report keeps.
+     */
+    private function signedDelivery(BounceReport $report): ?Delivery
+    {
+        if (!$this->verp instanceof Verp) {
+            return null;
+        }
+
+        $returnPath = $report->original?->header('Return-Path');
+        $tag = $report->verpTag ?? (null === $returnPath ? null : $this->verp->decode($returnPath));
+        $deliveryId = $this->verp->decodeSigned($tag, $this->verpKey);
+
+        return null === $deliveryId ? null : $this->deliveries->get($deliveryId);
     }
 
     private function apply(BounceKind $kind, ?Subscriber $subscriber, ?Delivery $delivery): BounceOutcome

@@ -12,8 +12,8 @@ use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * The bounce mailbox on an IMAP server: the unread messages of a folder, each read without being marked, then marked
- * read — and deleted, when `$delete` is set — once handled. The connection lasts one reading; `reset()` closes one a
- * worker left open.
+ * read — and deleted, when `$delete` is set — once handled; a message left for review is flagged and never deleted.
+ * The connection lasts one reading; `reset()` closes one a worker left open.
  */
 final readonly class ImapBounceMailbox implements BounceMailbox, ResetInterface
 {
@@ -80,16 +80,33 @@ final readonly class ImapBounceMailbox implements BounceMailbox, ResetInterface
     #[Override]
     public function acknowledge(string $id): void
     {
-        if (!$this->client->isOpen() || 1 !== preg_match('/^[1-9][0-9]{0,9}$/D', $id)) {
-            return;
-        }
+        $this->flag($id, ...($this->delete ? ['\\Seen', '\\Deleted'] : ['\\Seen']));
+    }
 
-        $this->client->flag((int) $id, ...($this->delete ? ['\\Seen', '\\Deleted'] : ['\\Seen']));
+    /**
+     * Flags the message read and `\Flagged`, never deleted, for an operator to find in the folder.
+     */
+    #[Override]
+    public function setAside(string $id): void
+    {
+        $this->flag($id, '\\Seen', '\\Flagged');
     }
 
     #[Override]
     public function reset(): void
     {
         $this->client->close();
+    }
+
+    /**
+     * Flags a message of the reading still open, by the UID `unread()` gave it.
+     */
+    private function flag(string $id, string ...$flags): void
+    {
+        if (!$this->client->isOpen() || 1 !== preg_match('/^[1-9][0-9]{0,9}$/D', $id)) {
+            return;
+        }
+
+        $this->client->flag((int) $id, ...$flags);
     }
 }

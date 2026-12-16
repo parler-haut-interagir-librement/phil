@@ -8,12 +8,15 @@ use Override;
 use Phil\NewsletterBundle\Application\Contract\BounceMailbox;
 
 /**
- * A mailbox of the messages it is given, that keeps what was acknowledged.
+ * A mailbox of the messages it is given, that keeps what was acknowledged and what was set aside.
  */
 final class ScriptedMailbox implements BounceMailbox
 {
     /** @var list<string> */
     public array $acknowledged = [];
+
+    /** @var list<string> */
+    public array $setAside = [];
 
     public int $limit = 0;
 
@@ -37,5 +40,11 @@ final class ScriptedMailbox implements BounceMailbox
     public function acknowledge(string $id): void
     {
         $this->acknowledged[] = $id;
+    }
+
+    #[Override]
+    public function setAside(string $id): void
+    {
+        $this->setAside[] = $id;
     }
 }

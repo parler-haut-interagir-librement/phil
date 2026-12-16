@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74cbbb4dc891ab34374a7f0205c649d67154906eb84cda9829f111cffdd506fd -->
+<!-- phil-dev source-sha256=9f8739ed5e960b27586114c22c8f962b5265f87359eb92df6d94f5d026b0b4b4 -->
 # Tests
 
 ## Les tests du bundle
@@ -8,8 +8,9 @@ d'envoi à travers les fuseaux horaires — ; les abonnements, les liens signés
 vérifications à l'envoi, fenêtres, rythme, échecs de transport, confirmations —, l'approbation des campagnes et sa règle
 des quatre yeux, les exécutions d'envoi, leurs comptes, leur disjoncteur sur chacun de ses seuils et un *worker* qui perd
 une course pour l'état d'une exécution, les gabarits en bac à sable contre les fonctions, les méthodes, les propriétés,
-les balises, les filtres, l'opérateur d'intervalle et les grandes sorties, la réécriture des liens, le suivi des clics,
-les rebonds à partir de vraies notifications d'état de livraison, le client IMAP sur une paire de sockets, le limiteur
+les balises, les filtres, l'opérateur d'intervalle, les grandes sorties et chaque budget d'un rendu, la réécriture des
+liens, le suivi des clics, les rebonds à partir de vraies notifications d'état de livraison, le client IMAP sur une
+paire de sockets, le limiteur
 sur le limiteur de débit de Symfony, les événements du fournisseur, les déclencheurs et les actions des automatisations,
 le module de vie privée et son effacement relu dans les lignes brutes par `AssertsRawErasure`, les webhooks d'audience, le tout sur SQLite en mémoire, une horloge figée et un mailer qui
 garde ses messages ; le conteneur du bundle sous plusieurs configurations ; et la recette Flex, dont la configuration est

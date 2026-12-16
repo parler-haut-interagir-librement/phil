@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ad51aa8f50c38c98ab39ce72b96170ac9423b88ae195f981dbc9d2a058b97ff -->
+<!-- phil-dev source-sha256=493f1605f870d6289898a0500dc96b703243bf189232ea370362845b2a3a6502 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,9 @@ Tous les changements notables de `phil/newsletter-bundle` sont consignés dans c
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est 0.7.0-alpha : un rapport de la boîte des rebonds qui ne nomme aucun envoi signé ne change plus
+un abonné, et `BounceMailbox` gagne une méthode.
 
 ### Sécurité
 
@@ -19,6 +22,25 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   (élevé), `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et `CVE-2026-149608` ;
   `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-core`
   `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627`.
+- Un message de la boîte des rebonds ne change un abonné que s'il nomme, par une étiquette VERP signée sous la clé du
+  bundle, un envoi que le bundle a fait. N'importe qui peut écrire à cette boîte : une notification d'état de livraison
+  ou un rapport d'abus qui nommait l'adresse d'un abonné la supprimait, arrêtait tout message vers elle et l'annonçait
+  `bounced` ou `complained`. Un rapport qui ne nomme aucun tel envoi — sans `bounces.verp`, tout rapport — ne change
+  plus rien : `BounceHandler` répond le nouveau `BounceOutcome::Review`, aussi pour les messages que
+  `phil/bounce-parser` laisse à la revue, et `FetchBouncesHandler` met le message de côté par la nouvelle méthode
+  `BounceMailbox::setAside()`, qu'une implémentation propre à l'application ajoute ; `ImapBounceMailbox` le marque lu
+  et `\Flagged`, jamais supprimé, même avec `delete: true`. L'étiquette est lue dans l'adresse à laquelle le rapport
+  est arrivé, sinon dans le chemin de retour du message que renvoie un rapport d'abus. Un événement de fournisseur,
+  publié sur un webhook signé, est traité comme avant. Activez `bounces.verp` avec `bounces.imap`. Voir
+  [Rebonds](doc/fr/bounces.md).
+- Un gabarit en bac à sable ne peut plus épuiser la mémoire ni le temps d'un *worker* avant que sa sortie soit mesurée :
+  une chaîne doublée par `set` quelques dizaines de fois, un `replace` ou un `join` qui multiplie son entrée, ou des
+  boucles imbriquées sur de longues listes s'exécutaient sans borne jusqu'à ce que la sortie soit coupée à un
+  mégaoctet. `RenderBudget`, une extension de l'environnement propre au bac à sable, vérifie pendant le rendu chaque
+  chaîne que produit une concaténation, un filtre ou une sortie, blocs capturés compris (1 Mio), toutes ces chaînes
+  ensemble (16 Mio) et les éléments que parcourent les boucles (10 000) ; `replace` et `join` mesurent leur résultat
+  avant de le construire. Un gabarit qui dépasse son budget lève `InvalidNewsletterValue`. Voir
+  [Les gabarits des administrateurs et des membres](doc/fr/campaigns.md#les-gabarits-des-administrateurs-et-des-membres).
 
 ## 0.6.0-alpha - 2026-12-11
 

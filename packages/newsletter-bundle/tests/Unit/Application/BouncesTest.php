@@ -7,6 +7,9 @@ namespace Phil\NewsletterBundle\Tests\Unit\Application;
 use Override;
 use Phil\BounceParser\BounceKind;
 use Phil\BounceParser\BounceParser;
+use Phil\BounceParser\Contract\ReportAuthenticator;
+use Phil\BounceParser\FeedbackReport;
+use Phil\BounceParser\Mime\Part;
 use Phil\BounceParser\Verp;
 use Phil\NewsletterBundle\Application\Bounces\BounceHandler;
 use Phil\NewsletterBundle\Application\Bounces\BounceOutcome;
@@ -61,19 +64,44 @@ final class BouncesTest extends TestCase
         self::assertSame(AudienceEventType::Bounced, $event->type);
     }
 
-    public function testABounceWithoutReturnPathIsFoundByItsAddress(): void
+    /**
+     * Anyone can mail the bounce mailbox a report naming a subscriber's address: only a delivery the bundle signed
+     * changes the subscriber.
+     */
+    public function testAReportThatNamesNoSignedDeliveryIsLeftForReview(): void
     {
         $ada = $this->subscriber('ada@example.org');
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $this->newsletter->clock->now()));
+        $this->newsletter->events->events = [];
 
-        self::assertSame([BounceOutcome::Bounced], $this->handler()->handleMessage($this->dsn('ada@example.org', '5.1.1', 'bounces@example.com')));
-        self::assertSame(SubscriberStatus::Bounced, $this->newsletter->subscribers->get($ada->id)?->status);
-        self::assertSame([BounceOutcome::Ignored], $this->handler()->handleMessage($this->dsn('nobody@example.org', '5.1.1', 'bounces@example.com')));
+        $signed = $this->verp->encodeSigned('d1', self::KEY);
+
+        foreach (['bounces@example.com', 'bounces+d1@example.com', str_replace('+d1.', '+d2.', $signed), $this->verp->encodeSigned('d1', 'another-key-of-sixteen-bytes'), $this->verp->encodeSigned('d2', self::KEY)] as $deliveredTo) {
+            self::assertSame([BounceOutcome::Review], $this->handler()->handleMessage($this->dsn('ada@example.org', '5.1.1', $deliveredTo)), $deliveredTo);
+        }
+
+        self::assertSame([BounceOutcome::Review], $this->handler()->handleMessage($this->complaint('ada@example.org', null)));
+        self::assertSame([BounceOutcome::Review], $this->handler(false)->handleMessage($this->dsn('ada@example.org', '5.1.1', $signed)));
+        self::assertSame(SubscriberStatus::Active, $this->newsletter->subscribers->get($ada->id)?->status);
+        self::assertSame(DeliveryStatus::Queued, $this->newsletter->deliveries->get('d1')?->status);
+        self::assertFalse($this->newsletter->suppressions->isSuppressed(Site::default(), 'ada@example.org'));
+        self::assertSame([], $this->newsletter->events->events);
+    }
+
+    public function testAnAbuseReportFindsItsDeliveryByTheReturnPathOfTheMessageItReturns(): void
+    {
+        $ada = $this->subscriber('ada@example.org');
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $this->newsletter->clock->now()));
+
+        self::assertSame([BounceOutcome::Unsubscribed], $this->handler()->handleMessage($this->complaint('someone-else@example.org', '<'.$this->verp->encodeSigned('d1', self::KEY).'>')));
+        self::assertSame(SubscriberStatus::Unsubscribed, $this->newsletter->subscribers->get($ada->id)?->status);
     }
 
     public function testSoftBouncesAreCountedToTheThreshold(): void
     {
         $ada = $this->subscriber('ada@example.org');
-        $soft = $this->dsn('ada@example.org', '4.2.2', 'bounces@example.com');
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $this->newsletter->clock->now()));
+        $soft = $this->dsn('ada@example.org', '4.2.2', $this->verp->encodeSigned('d1', self::KEY));
         $this->newsletter->events->events = [];
 
         self::assertSame([BounceOutcome::Counted], $this->handler()->handleMessage($soft));
@@ -89,7 +117,7 @@ final class BouncesTest extends TestCase
         $this->subscriber('ada@example.org');
 
         self::assertSame([BounceOutcome::Ignored], $this->handler()->handleMessage("From: ada@example.org\r\nTo: bounces@example.com\r\nSubject: Out of office\r\nAuto-Submitted: auto-replied\r\n\r\nI am away."));
-        self::assertSame([BounceOutcome::Ignored], $this->handler()->handleMessage('not a message'));
+        self::assertSame([BounceOutcome::Review], $this->handler()->handleMessage('not a message'));
     }
 
     public function testProviderEvents(): void
@@ -113,13 +141,20 @@ final class BouncesTest extends TestCase
         self::assertSame(['subscribed', 'confirmed', 'subscribed', 'confirmed', 'subscribed', 'confirmed', 'complained', 'bounced', 'unsubscribed'], $events);
     }
 
-    public function testTheMailboxIsReadAndEachMessageAcknowledged(): void
+    public function testTheMailboxIsReadAndEachMessageAcknowledgedOrSetAsideForReview(): void
     {
-        $this->subscriber('ada@example.org');
-        $mailbox = new ScriptedMailbox(['7' => $this->dsn('ada@example.org', '5.1.1', 'bounces@example.com'), '9' => 'nothing']);
+        $ada = $this->subscriber('ada@example.org');
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $this->newsletter->clock->now()));
+        $mailbox = new ScriptedMailbox([
+            '7' => $this->dsn('ada@example.org', '5.1.1', $this->verp->encodeSigned('d1', self::KEY)),
+            '8' => $this->dsn('ada@example.org', '5.1.1', 'bounces@example.com'),
+            '9' => 'nothing',
+            '10' => "From: ada@example.org\r\nSubject: Out of office\r\nAuto-Submitted: auto-replied\r\n\r\nI am away.",
+        ]);
 
-        self::assertSame(2, new FetchBouncesHandler($mailbox, $this->handler())(new FetchBounces(5)));
-        self::assertSame(['7', '9'], $mailbox->acknowledged);
+        self::assertSame(4, new FetchBouncesHandler($mailbox, $this->handler())(new FetchBounces(5)));
+        self::assertSame(['7', '10'], $mailbox->acknowledged);
+        self::assertSame(['8', '9'], $mailbox->setAside);
         self::assertSame(5, $mailbox->limit);
         self::assertSame(0, new FetchBouncesHandler(new ScriptedMailbox([]), $this->handler())(new FetchBounces(0)));
     }
@@ -130,7 +165,7 @@ final class BouncesTest extends TestCase
         $mailbox = new ScriptedMailbox(['7' => 'nothing', '9' => 'nothing']);
 
         self::assertSame(2, new FetchBouncesHandler($mailbox, $this->handler(), new LockFactory($store))(new FetchBounces(5)));
-        self::assertSame(['7', '9'], $mailbox->acknowledged);
+        self::assertSame(['7', '9'], $mailbox->setAside);
         self::assertSame([FetchBouncesHandler::LOCK], $store->resources);
         self::assertSame([300.0, 300.0, 300.0], $store->ttls);
         self::assertSame(1, $store->deleted);
@@ -145,11 +180,11 @@ final class BouncesTest extends TestCase
         $handler = new FetchBouncesHandler($mailbox, $this->handler(), $locks);
 
         self::assertSame(0, $handler(new FetchBounces(5)));
-        self::assertSame([], $mailbox->acknowledged);
+        self::assertSame([], $mailbox->setAside);
 
         $held->release();
         self::assertSame(1, $handler(new FetchBounces(5)));
-        self::assertSame(['7'], $mailbox->acknowledged);
+        self::assertSame(['7'], $mailbox->setAside);
     }
 
     public function testTheLockIsReleasedWhenTheMailboxFails(): void
@@ -168,6 +203,12 @@ final class BouncesTest extends TestCase
             {
                 throw new RuntimeException('The mailbox is gone.');
             }
+
+            #[Override]
+            public function setAside(string $id): void
+            {
+                throw new RuntimeException('The mailbox is gone.');
+            }
         };
 
         try {
@@ -181,9 +222,53 @@ final class BouncesTest extends TestCase
         self::assertTrue($locks->createLock(FetchBouncesHandler::LOCK)->acquire());
     }
 
-    private function handler(): BounceHandler
+    private function handler(bool $withVerp = true): BounceHandler
     {
-        return new BounceHandler(new BounceParser(verp: $this->verp), $this->newsletter->subscribers, $this->newsletter->deliveries, $this->newsletter->suppressions, $this->newsletter->subscriptions, new ConfiguredSite(), $this->newsletter->clock, $this->verp, self::KEY);
+        $authentic = new class implements ReportAuthenticator {
+            #[Override]
+            public function isAuthentic(Part $message, FeedbackReport $report): bool
+            {
+                return true;
+            }
+        };
+
+        return new BounceHandler(new BounceParser(verp: $this->verp, authenticator: $authentic), $this->newsletter->subscribers, $this->newsletter->deliveries, $this->newsletter->suppressions, $this->newsletter->subscriptions, new ConfiguredSite(), $this->newsletter->clock, $withVerp ? $this->verp : null, self::KEY);
+    }
+
+    /**
+     * An abuse report, vouched for, sent to the plain bounce address, about a message with this return path.
+     */
+    private function complaint(string $recipient, ?string $returnPath): string
+    {
+        return implode("\r\n", [
+            'From: <feedback@fbl.example.net>',
+            'To: <bounces@example.com>',
+            'Subject: Abuse report',
+            'MIME-Version: 1.0',
+            'Content-Type: multipart/report; report-type=feedback-report; boundary="b"',
+            '',
+            '--b',
+            'Content-Type: text/plain',
+            '',
+            'An abuse report.',
+            '--b',
+            'Content-Type: message/feedback-report',
+            '',
+            'Feedback-Type: abuse',
+            'Version: 1',
+            'Original-Rcpt-To: <'.$recipient.'>',
+            '',
+            '--b',
+            'Content-Type: text/rfc822-headers',
+            '',
+            ...(null === $returnPath ? [] : ['Return-Path: '.$returnPath]),
+            'From: news@example.com',
+            'To: '.$recipient,
+            'Subject: November news',
+            '',
+            '--b--',
+            '',
+        ]);
     }
 
     private function subscriber(string $email): Subscriber

@@ -107,21 +107,21 @@ final class ApplicationEdgesTest extends TestCase
 
     public function testARuleThatSuppressesABounceIsAHardBounceOrAComplaint(): void
     {
-        $this->subscriber('ada@example.org');
-        $this->subscriber('bob@example.org');
-        $hard = new BounceParser(new Rules(Rule::containing('blocked', Field::Diagnostic, 'No such user', BounceKind::Hard, BounceAction::Suppress, RuleScope::Always)));
-        $complaint = new BounceParser(new Rules(Rule::containing('spam', Field::Diagnostic, 'No such user', BounceKind::Complaint, BounceAction::Suppress, RuleScope::Always)));
+        $ada = $this->delivered('ada@example.org', 'd1');
+        $bob = $this->delivered('bob@example.org', 'd2');
+        $hard = new BounceParser(new Rules(Rule::containing('blocked', Field::Diagnostic, 'No such user', BounceKind::Hard, BounceAction::Suppress, RuleScope::Always)), verp: $this->verp());
+        $complaint = new BounceParser(new Rules(Rule::containing('spam', Field::Diagnostic, 'No such user', BounceKind::Complaint, BounceAction::Suppress, RuleScope::Always)), verp: $this->verp());
 
-        self::assertSame([BounceOutcome::Bounced], $this->bounces($hard)->handleMessage($this->dsn('ada@example.org')));
-        self::assertSame([BounceOutcome::Complained], $this->bounces($complaint)->handleMessage($this->dsn('bob@example.org')));
+        self::assertSame([BounceOutcome::Bounced], $this->bounces($hard)->handleMessage($this->dsn('ada@example.org', $ada)));
+        self::assertSame([BounceOutcome::Complained], $this->bounces($complaint)->handleMessage($this->dsn('bob@example.org', $bob)));
         self::assertSame(SubscriberStatus::Bounced, $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.org')?->status);
         self::assertSame(SubscriberStatus::Complained, $this->newsletter->subscribers->byEmail(Site::default(), 'bob@example.org')?->status);
     }
 
     public function testAnAuthenticComplaintUnsubscribesTheAddress(): void
     {
-        $this->subscriber('grace@example.com');
-        $parser = new BounceParser(authenticator: new class implements ReportAuthenticator {
+        $grace = $this->delivered('grace@example.com', 'd1');
+        $parser = new BounceParser(verp: $this->verp(), authenticator: new class implements ReportAuthenticator {
             #[Override]
             public function isAuthentic(Part $message, FeedbackReport $report): bool
             {
@@ -129,6 +129,7 @@ final class ApplicationEdgesTest extends TestCase
             }
         });
         $arf = implode("\r\n", [
+            'Delivered-To: '.$grace,
             'From: <feedback@fbl.example.com>',
             'To: <abuse@example.net>',
             'Subject: FW: November news',
@@ -158,24 +159,23 @@ final class ApplicationEdgesTest extends TestCase
     {
         $parser = new BounceParser(new Rules(Rule::containing('blocked', Field::Body, 'blocked by policy', BounceKind::Hard)));
 
-        self::assertSame([BounceOutcome::Ignored], $this->bounces($parser)->handleMessage("From: x@example.net\r\nSubject: Notice\r\n\r\nThe message was blocked by policy."));
+        self::assertSame([BounceOutcome::Review], $this->bounces($parser)->handleMessage("From: x@example.net\r\nSubject: Notice\r\n\r\nThe message was blocked by policy."));
     }
 
     public function testTheMailboxIsReadForAtLeastOneMessageAndEachMessageIsHandled(): void
     {
-        $this->subscriber('ada@example.org');
-        $mailbox = new ScriptedMailbox(['1' => $this->dsn('ada@example.org')]);
+        $mailbox = new ScriptedMailbox(['1' => $this->dsn('ada@example.org', $this->delivered('ada@example.org', 'd1'))]);
 
-        self::assertSame(1, new FetchBouncesHandler($mailbox, $this->bounces(new BounceParser()))(new FetchBounces(-3)));
+        self::assertSame(1, new FetchBouncesHandler($mailbox, $this->bounces(new BounceParser(verp: $this->verp())))(new FetchBounces(-3)));
         self::assertSame(1, $mailbox->limit);
         self::assertSame(SubscriberStatus::Bounced, $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.org')?->status);
 
         $mailbox = new ScriptedMailbox([]);
-        new FetchBouncesHandler($mailbox, $this->bounces(new BounceParser()))(new FetchBounces(0));
+        new FetchBouncesHandler($mailbox, $this->bounces(new BounceParser(verp: $this->verp())))(new FetchBounces(0));
         self::assertSame(1, $mailbox->limit);
-        new FetchBouncesHandler($mailbox, $this->bounces(new BounceParser()))(new FetchBounces(1));
+        new FetchBouncesHandler($mailbox, $this->bounces(new BounceParser(verp: $this->verp())))(new FetchBounces(1));
         self::assertSame(1, $mailbox->limit);
-        new FetchBouncesHandler($mailbox, $this->bounces(new BounceParser()))(new FetchBounces(2));
+        new FetchBouncesHandler($mailbox, $this->bounces(new BounceParser(verp: $this->verp())))(new FetchBounces(2));
         self::assertSame(2, $mailbox->limit);
     }
 
@@ -593,9 +593,9 @@ final class ApplicationEdgesTest extends TestCase
         return \count($value);
     }
 
-    private function dsn(string $recipient): string
+    private function dsn(string $recipient, string $deliveredTo): string
     {
-        return implode("\r\n", ['From: MAILER-DAEMON@mx.example.org', 'To: bounces@example.com', 'Subject: Undelivered', 'MIME-Version: 1.0', 'Content-Type: multipart/report; report-type=delivery-status; boundary="b"', '', '--b', 'Content-Type: text/plain', '', 'Failed.', '--b', 'Content-Type: message/delivery-status', '', 'Reporting-MTA: dns; mx.example.org', '', 'Final-Recipient: rfc822; '.$recipient, 'Action: failed', 'Status: 5.1.1', 'Diagnostic-Code: smtp; 550 5.1.1 No such user', '', '--b--', '']);
+        return implode("\r\n", ['Delivered-To: '.$deliveredTo, 'From: MAILER-DAEMON@mx.example.org', 'To: bounces@example.com', 'Subject: Undelivered', 'MIME-Version: 1.0', 'Content-Type: multipart/report; report-type=delivery-status; boundary="b"', '', '--b', 'Content-Type: text/plain', '', 'Failed.', '--b', 'Content-Type: message/delivery-status', '', 'Reporting-MTA: dns; mx.example.org', '', 'Final-Recipient: rfc822; '.$recipient, 'Action: failed', 'Status: 5.1.1', 'Diagnostic-Code: smtp; 550 5.1.1 No such user', '', '--b--', '']);
     }
 
     private function forge(string $payload): string
@@ -607,7 +607,12 @@ final class ApplicationEdgesTest extends TestCase
 
     private function bounces(BounceParser $parser): BounceHandler
     {
-        return new BounceHandler($parser, $this->newsletter->subscribers, $this->newsletter->deliveries, $this->newsletter->suppressions, $this->newsletter->subscriptions, new ConfiguredSite(), $this->newsletter->clock, new Verp('bounces', 'example.com'), self::VERP_KEY);
+        return new BounceHandler($parser, $this->newsletter->subscribers, $this->newsletter->deliveries, $this->newsletter->suppressions, $this->newsletter->subscriptions, new ConfiguredSite(), $this->newsletter->clock, $this->verp(), self::VERP_KEY);
+    }
+
+    private function verp(): Verp
+    {
+        return new Verp('bounces', 'example.com');
     }
 
     private function subscribe(MailingList $list, string $email): Subscriber
@@ -622,6 +627,16 @@ final class ApplicationEdgesTest extends TestCase
     private function subscriber(string $email): Subscriber
     {
         return $this->subscribe($this->newsletter->list('news', false), $email);
+    }
+
+    /**
+     * The signed return path of a delivery to a new subscriber.
+     */
+    private function delivered(string $email, string $deliveryId): string
+    {
+        $this->newsletter->deliveries->create(new Delivery($deliveryId, $this->subscriber($email)->id, 'c1', null, $this->newsletter->clock->now()));
+
+        return $this->verp()->encodeSigned($deliveryId, self::VERP_KEY);
     }
 
     private function subscriberId(string $email): string

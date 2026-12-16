@@ -69,10 +69,21 @@ environment of its own with nothing registered, under a strict `SecurityPolicy`:
 | Functions, methods, properties | none |
 
 The context holds strings, numbers, lists and the purified body. The range operator `1..1000000` is refused when a
-template compiles, so that no template loops more times than its data has items; the output is cut at a megabyte; a
-source holds at most 64 KiB. A template that breaks the policy throws `InvalidNewsletterValue`; `check()` tells an
-editor before the template is saved. The compiled templates are kept for the next message, up to 64, and forgotten on
-`reset()`.
+template compiles, so that no template loops more times than its data has items; a source holds at most 64 KiB.
+`RenderBudget` bounds what one render spends while it runs, before the output is measured, so that a template exhausts
+neither the memory nor the time of a worker — a string doubled twenty times by `set`, a `replace` or a `join` that
+multiplies its input, loops nested over long lists:
+
+| Budget of one render | |
+|---|---|
+| Each string a concatenation, a filter or an output produces, captured blocks included | 1 MiB |
+| All those strings together | 16 MiB |
+| Items the loops walk, all loops together | 10,000 |
+| The output | 1 MiB |
+
+`replace` and `join` measure their result before building it. A template past its budget, or that breaks the policy,
+throws `InvalidNewsletterValue`; `check()` tells an editor before the template is saved. The compiled templates are kept
+for the next message, up to 64, and forgotten on `reset()`.
 
 The bundle requires Twig 3.31.1 or later: before it, `join`, `first` and `last` could read the public properties of an
 object of the context that is not iterable, and an assignment, a test or a spread argument could call `__toString()`

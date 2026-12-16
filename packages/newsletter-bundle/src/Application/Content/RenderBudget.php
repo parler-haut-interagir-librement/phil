@@ -1,0 +1,178 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\NewsletterBundle\Application\Content;
+
+use Countable;
+use IteratorIterator;
+use LimitIterator;
+use Override;
+use Stringable;
+use Traversable;
+use Twig\Error\RuntimeError;
+use Twig\Extension\AbstractExtension;
+use Twig\Markup;
+use Twig\TwigFilter;
+
+/**
+ * What one render of a sandboxed template may spend, checked while it runs, so that a template exhausts neither the
+ * memory nor the time of the worker before its output is measured: each string a concatenation, a filter or an output
+ * produces holds at most a megabyte, all of them together at most 16 megabytes, and loops walk at most 10 000 items in
+ * all. `replace` and `join` measure their result before building it, since one call can multiply its input.
+ *
+ * `RenderBudgetVisitor` wraps the template's expressions in these checks when it compiles; `start()` opens the budget
+ * of each render.
+ */
+final class RenderBudget extends AbstractExtension
+{
+    public const int MAX_VALUE_BYTES = 1_048_576;
+
+    public const int MAX_SPENT_BYTES = 16_777_216;
+
+    public const int MAX_ITERATIONS = 10_000;
+
+    private int $spent = 0;
+
+    private int $iterations = 0;
+
+    public function start(): void
+    {
+        $this->spent = 0;
+        $this->iterations = 0;
+    }
+
+    /**
+     * @throws RuntimeError when the value, or all the values produced so far, are too long
+     */
+    public function charge(mixed $value): mixed
+    {
+        $this->spend($this->bytes($value));
+
+        return $value;
+    }
+
+    /**
+     * The sequence of a loop, counted; a traversable that cannot count is read into a list, at most up to the budget.
+     *
+     * @throws RuntimeError when the loops of the render walk too many items
+     */
+    public function iterate(mixed $sequence): mixed
+    {
+        if ($sequence instanceof Traversable && !$sequence instanceof Countable) {
+            $sequence = iterator_to_array(new LimitIterator(new IteratorIterator($sequence), 0, self::MAX_ITERATIONS - $this->iterations + 1));
+        }
+
+        if (\is_array($sequence) || ($sequence instanceof Traversable && $sequence instanceof Countable)) {
+            $this->iterations += \count($sequence);
+        }
+
+        if ($this->iterations > self::MAX_ITERATIONS) {
+            throw new RuntimeError(\sprintf('The loops of a template walk at most %d items.', self::MAX_ITERATIONS));
+        }
+
+        return $sequence;
+    }
+
+    /**
+     * Twig's `replace`, refused before `strtr()` runs when its result could exceed a value's budget.
+     *
+     * @throws RuntimeError when the result could be too long, or a value cannot be written as text
+     */
+    public function replace(mixed $subject, mixed $from): string
+    {
+        if (!is_iterable($from)) {
+            throw new RuntimeError(\sprintf('The "replace" filter expects a sequence or a mapping, got "%s".', get_debug_type($from)));
+        }
+
+        $text = $this->text($subject);
+        $pairs = [];
+        $bound = \strlen($text);
+
+        // Each search string matches at most as often as `substr_count()` finds it, and grows the text by at most the
+        // length its replacement adds. `strtr()` ignores an empty one.
+        foreach ($from as $search => $replacement) {
+            $search = $this->text($search);
+
+            if ('' !== $search) {
+                $pairs[$search] = $this->text($replacement);
+                $bound += substr_count($text, $search) * max(0, \strlen($pairs[$search]) - \strlen($search));
+            }
+        }
+
+        $this->refuseLongerThanAValue($bound);
+
+        return strtr($text, $pairs);
+    }
+
+    /**
+     * Twig's `join`, refused before `implode()` runs when its result could exceed a value's budget.
+     *
+     * @throws RuntimeError when the result could be too long, or a value cannot be written as text
+     */
+    public function join(mixed $value, mixed $glue = '', mixed $and = null): string
+    {
+        $items = array_map($this->text(...), match (true) {
+            $value instanceof Traversable => iterator_to_array($value, false),
+            \is_array($value) => $value,
+            default => [$value],
+        });
+        $glue = $this->text($glue);
+        $and = null === $and ? $glue : $this->text($and);
+        $this->refuseLongerThanAValue(array_sum(array_map(strlen(...), $items)) + (\count($items) - 1) * max(\strlen($glue), \strlen($and)));
+        $last = array_pop($items);
+
+        return ([] === $items ? '' : implode($glue, $items).$and).$last;
+    }
+
+    #[Override]
+    public function getFilters(): array
+    {
+        return [new TwigFilter('replace', $this->replace(...)), new TwigFilter('join', $this->join(...))];
+    }
+
+    #[Override]
+    public function getNodeVisitors(): array
+    {
+        return [new RangeRefusal(), new RenderBudgetVisitor()];
+    }
+
+    /**
+     * The bytes of a string, a number or a `Markup`; an object is never cast here, where the sandbox does not check it.
+     */
+    private function bytes(mixed $value): int
+    {
+        return \is_scalar($value) || $value instanceof Markup ? \strlen((string) $value) : 0;
+    }
+
+    /**
+     * A value as `strtr()` and `implode()` write it.
+     *
+     * @throws RuntimeError when it is an object that cannot be written
+     */
+    private function text(mixed $value): string
+    {
+        if (null === $value || \is_scalar($value) || $value instanceof Stringable) {
+            return (string) $value;
+        }
+
+        throw new RuntimeError(\sprintf('A value of type "%s" cannot be written as text.', get_debug_type($value)));
+    }
+
+    private function spend(int $bytes): void
+    {
+        $this->refuseLongerThanAValue($bytes);
+        $this->spent += $bytes;
+
+        if ($this->spent > self::MAX_SPENT_BYTES) {
+            throw new RuntimeError(\sprintf('A template produces at most %d bytes in all.', self::MAX_SPENT_BYTES));
+        }
+    }
+
+    private function refuseLongerThanAValue(int $bytes): void
+    {
+        if ($bytes > self::MAX_VALUE_BYTES) {
+            throw new RuntimeError(\sprintf('A value of a template holds at most %d bytes.', self::MAX_VALUE_BYTES));
+        }
+    }
+}
