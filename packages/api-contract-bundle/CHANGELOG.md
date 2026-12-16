@@ -33,6 +33,8 @@ The next version is 0.3.6-alpha.
   and the controller does not run. A response the store does not confirm keeping, or a failure it does not confirm
   marking, is sent as it is rather than turned into a `500` that would invite the retry; the key stays reserved until
   its reservation expires.
+- Requires `phil/safe-http` 0.5.0-alpha, released beside this version with its security fixes (credentials kept on the
+  first origin across redirects, host lookup bounded by the timeout); earlier versions are no longer accepted.
 
 ## 0.3.5-alpha - 2026-12-11
 

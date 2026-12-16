@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82d4bb5e43061a5bab2b621753768c202105a25bf9bc12c05a19b2d3673ac02c -->
+<!-- phil-dev source-sha256=fa8a4d8baa198c1fb1e2c75b70694c92fa2481382b06ec6107415a7cfda1f55d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,6 +35,9 @@ La prochaine version est la 0.3.6-alpha.
   stockage ne confirme pas la conservation, ou un échec dont il ne confirme pas la marque, est envoyé tel quel plutôt
   que changé en `500` qui inviterait la nouvelle tentative ; la clé reste réservée jusqu'à l'expiration de sa
   réservation.
+- Exige `phil/safe-http` 0.5.0-alpha, publiée en même temps que cette version avec ses correctifs de sécurité
+  (identifiants gardés sur la première origine d'une redirection, résolution du nom bornée par le délai) ; les versions
+  antérieures ne sont plus acceptées.
 
 ## 0.3.5-alpha - 2026-12-11
 
