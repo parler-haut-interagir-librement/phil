@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8364324c73a132098d18256bfffc8727a6fe6da2ff67004d7029423a496a74ad -->
+<!-- phil-dev source-sha256=3a39e41e1e189d2c164f9ebea33f13955378fe8f2c84b5090130745ab259922c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
   ancienne.
+
+### Sécurité
+
+- Exige `phil/ddd-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.0-alpha - 2026-12-15
 

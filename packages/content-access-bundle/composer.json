@@ -21,7 +21,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "phil/content-access": "^0.1@dev",
+        "phil/content-access": "^0.1.1@dev",
         "phil/rules": "^0.1@dev",
         "psr/clock": "^1.0",
         "symfony/config": "^8.2",

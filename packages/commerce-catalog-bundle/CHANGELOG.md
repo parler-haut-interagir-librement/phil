@@ -12,6 +12,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.8-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/ddd-bundle` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.2.0-alpha - 2026-12-15
 
 ### Added

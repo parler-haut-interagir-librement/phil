@@ -25,6 +25,13 @@ The next version is 0.2.0-alpha.
 ### Changed
 
 - Requires `phil/money` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- Requires `phil/commerce-logistics-bundle` 0.5, the minor version published on 2026-12-11, and no earlier one.
+
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.8-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/commerce-logistics-bundle` 0.5.1-alpha, its latest security release; earlier versions are no longer
+  accepted.
 
 ## 0.1.3-alpha - 2026-12-08
 

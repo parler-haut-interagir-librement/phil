@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f0d6a548d711eab1be19758dc842bc4da3615a1c34b2b01cca1fe0b014694ff -->
+<!-- phil-dev source-sha256=fd3cd586f2b2a97e27c5f06da8aae8c7cbc79b426037f77a3a580f3aeb841d01 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   la 0.5.
 - Les dépendances de développement prennent `phil/calendar-bundle` 0.3, la version mineure publiée le 2026-12-15, et
   aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/media-bundle` 0.6.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-11
 

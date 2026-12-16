@@ -14,6 +14,8 @@ The next version is 0.3.3-alpha.
 
 - The development requirements take `phil/access-bundle` 0.3, the minor version published on 2026-12-15, and no earlier
   one.
+- The development requirements take `phil/privacy-bundle` 0.6 and `phil/reporting-bundle` 0.4, the minor versions
+  published on 2026-12-11, and no earlier ones.
 
 ### Security
 
@@ -22,6 +24,7 @@ The next version is 0.3.3-alpha.
   unknown identifier and a `403` for a real one, and a signed-in stranger a `404` or a `403` likewise. The member is now
   identified first, so a guest is refused the same way for any identifier, and an organization or a unit of which the
   user is not a member answers a `404` exactly as an unknown one, before the CSRF token of a form is read.
+- Requires `phil/access-links` 0.2.2-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.3.2-alpha - 2026-12-11
 

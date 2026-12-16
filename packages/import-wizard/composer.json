@@ -23,7 +23,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "phil/email-address": "^0.1@dev"
+        "phil/email-address": "^0.1.1@dev"
     },
     "require-dev": {
         "phil/spreadsheet": "^0.2@dev",

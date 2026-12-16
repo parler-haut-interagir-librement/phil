@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6be0e0dcdd7933414d88ad2814107a5d42d68ba2bad85863af5fa9558470537c -->
+<!-- phil-dev source-sha256=309048c739dd48868d0f1fe27aaeb4e86374ed38aa622e9a2ca41ce6d62d4fb1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,15 @@ La prochaine version est la 0.3.5-alpha.
   `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/serializer` `CVE-2026-149609` (élevé),
   `CVE-2026-149611` (élevé), `CVE-2026-149613` (élevé), `CVE-2026-149614` (élevé), `CVE-2026-151725` (élevé),
   `CVE-2026-149615` et `CVE-2026-149636`.
+- Exige `phil/open-badges` 0.5.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/open-badges-bundle` 0.1.9-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/paged-media` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/paged-media-bundle` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/qr-code` 0.1.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.4-alpha - 2026-12-08
 

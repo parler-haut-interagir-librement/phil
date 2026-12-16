@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=deca475cc455006494ab0781fe440ddf39687f69ffe8d82a9695b347461d730b -->
+<!-- phil-dev source-sha256=3fa0b5d824da74f7a47936c1e3102fa9a3d5dad3850db925a6c92f418347cdcb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,10 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ### Modifié
 
 - Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/qr-code` 0.1.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-12-11
 

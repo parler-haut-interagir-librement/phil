@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8894b60716cb8e805f306a414d9576e4b45d7f5f1ed45578255c47dd3e3c5f90 -->
+<!-- phil-dev source-sha256=a417eed9f1f80c1aa4365f74382e7f4f3df8749bf0a2d8fe8498196309dee2b8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
   `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/validator`
   `CVE-2026-151738` (élevé).
+- Exige `phil/email-address` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-11-25
 

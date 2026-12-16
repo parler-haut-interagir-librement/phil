@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82a5899786b151ed24b7af9b606cdc3b8ddecb4522f840f2918454c459339d11 -->
+<!-- phil-dev source-sha256=cab4ae36e921434b50b6332b16e70f7fe679fc6794d7c680fcf089e7f5641608 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,14 @@ La prochaine version est la 0.2.0-alpha.
 ### Modifié
 
 - Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Exige `phil/commerce-logistics-bundle` 0.5, la version mineure publiée le 2026-12-11, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.8-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/commerce-logistics-bundle` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.1.3-alpha - 2026-12-08
 

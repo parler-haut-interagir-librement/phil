@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.5.2-alpha.
+
 ### Changed
 
 - Requires `phil/safe-http` 0.5 and `phil/url` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
@@ -18,6 +20,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   is its `validFrom` and `validUntil` strings: an expiry signed under the full IRI of the property, under an alias of
   a local context or as a value object was left out of the check of the period, so that an expired credential
   verified.
+- Requires `phil/safe-http` 0.5.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.5.1-alpha - 2026-12-11
 

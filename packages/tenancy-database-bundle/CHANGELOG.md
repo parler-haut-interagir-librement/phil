@@ -18,6 +18,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   versions, which are no longer accepted. The advisories fixed: `symfony/http-kernel` `CVE-2026-149617` (high),
   `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and
   `CVE-2026-151743`.
+- Requires `phil/ddd-bundle` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/tenancy-bundle` 0.2.6-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.9-alpha - 2026-12-11
 

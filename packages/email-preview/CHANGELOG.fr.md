@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16702c666223f1de0a7330d5609631d3f5b3bed8a7a952e25b9a35fda0dd3238 -->
+<!-- phil-dev source-sha256=08acd6b161702ee3e6fbf3685ba11215f457f348e977dcbff2818b41092c125f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Exige `symfony/mime` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/mime` `CVE-2026-149604` (élevé),
   `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et `CVE-2026-149608`.
+- Exige `phil/email-templates-bundle` 0.2.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-08
 

@@ -12,6 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/audit-bundle` 0.3, the minor version published on 2026-12-15, and no earlier
   one.
+- The development requirements take `phil/privacy-bundle` 0.6, the minor version published on 2026-12-11, and no earlier
+  one.
 
 ### Security
 

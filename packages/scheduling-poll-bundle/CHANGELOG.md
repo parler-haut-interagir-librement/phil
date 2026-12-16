@@ -11,6 +11,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements take `phil/privacy-bundle` 0.6 and `phil/ux-kit` 0.9, the minor versions published on
+  2026-12-11, and no earlier ones.
 
 ### Security
 
@@ -22,6 +24,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and `CVE-2026-151743`; `symfony/mailer` `CVE-2026-149610` and
   `CVE-2026-151733`; `symfony/mime` `CVE-2026-149604` (high), `CVE-2026-149605` (high), `CVE-2026-149606` (high),
   `CVE-2026-149607` and `CVE-2026-149608`.
+- Requires `phil/access-links` 0.2.2-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/calendar-sync` 0.1.5-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/email-address` 0.1.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.2.1-alpha - 2026-12-11
 

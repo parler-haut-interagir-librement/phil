@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9693159b54007d6fec96dcdceaf43f8e621e0ed2dea685f768fccf1f487cb887 -->
+<!-- phil-dev source-sha256=1c33aa074e5dec16f50db9f70f4c66f8578c1cb26670b3db622eb483d5ff7873 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-client` `CVE-2026-151740` (élevé),
   `CVE-2026-149624`, `CVE-2026-149625`, `CVE-2026-149634`, `CVE-2026-149651`, `CVE-2026-149652`, `CVE-2026-151737`,
   `CVE-2026-151741` et `CVE-2026-149626`.
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-11
 

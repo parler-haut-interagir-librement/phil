@@ -17,7 +17,7 @@
         "ext-mbstring": "*",
         "ext-sodium": "*",
         "monolog/monolog": "^3.13",
-        "phil/email-address": "^0.1@dev",
+        "phil/email-address": "^0.1.1@dev",
         "phil/url": "^0.1.6@dev || ^0.2@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",

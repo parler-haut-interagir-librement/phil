@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c31d31676e881718442b5b7112953d42dde8d85c78bbf911bb6bf858f0fd13c -->
+<!-- phil-dev source-sha256=4f52327e34c8cdcea5d85cb7b87d8cd0a822ee9ede8b2256b8993f1dcddfa6fd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/digital-downloads-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/digital-downloads` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-18
 

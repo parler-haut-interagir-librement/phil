@@ -6,6 +6,12 @@ All notable changes to `phil/preorders-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.8-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.2.0-alpha - 2026-12-15
 
 ### Added

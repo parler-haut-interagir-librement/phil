@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f04e618a2471677eba0741935c145f1d924edee63ffb43b51b4fc98c913458b1 -->
+<!-- phil-dev source-sha256=9a428717842e56aaeed78c5179b717e55162156eae2378f446154c1adfa8ba3a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,11 @@ La prochaine version est la 0.3.1-alpha.
   les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
   (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
   `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
+- Exige `phil/commerce-bundle` 0.5.8-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/ddd-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-15
 

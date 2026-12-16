@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd09ddbcd6bb928a56b45c02bdebe47dd6b1d137a41899a885371804ce99749d -->
+<!-- phil-dev source-sha256=9cbe1bfc6ce4a0ecd41b06d528418de6e0e675e178c274cdeea843fe44fd8426 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.4-alpha.
+
 ### Modifié
 
 - Exige `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
@@ -18,6 +20,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Le `validUntil` des métadonnées d'un fournisseur d'identité est le plus proche de l'`EntitiesDescriptor` qui porte
   l'entité, de l'entité et de son `IDPSSODescriptor` : l'expiration d'un agrégat de fédération était ignorée, si bien
   que le chargeur se fiait encore aux certificats et aux services d'un agrégat expiré.
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-12-11
 

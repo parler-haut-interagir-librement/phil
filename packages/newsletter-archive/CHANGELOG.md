@@ -11,6 +11,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - Requires `phil/markup` 0.4, the minor version published on 2026-12-15, and no earlier one.
+- Requires `phil/newsletter-bundle` 0.6, the minor version published on 2026-12-11, and no earlier one.
 
 ### Security
 
@@ -22,6 +23,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and `CVE-2026-151743`; `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` and `CVE-2026-149621`; `symfony/serializer` `CVE-2026-149609` (high), `CVE-2026-149611` (high),
   `CVE-2026-149613` (high), `CVE-2026-149614` (high), `CVE-2026-151725` (high), `CVE-2026-149615` and `CVE-2026-149636`.
+- Requires `phil/markup` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/newsletter-bundle` 0.7.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.2-alpha - 2026-12-08
 

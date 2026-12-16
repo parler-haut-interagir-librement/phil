@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=339ecd0b4a81b8b4c9ea0582efbb4a8ef9c5249d6fcde5f7b77b9ae6f98632fb -->
+<!-- phil-dev source-sha256=f09a2fb0b3a949181203f6e7d8c93d1833970fc7cbc79f7b10fe672905ef094c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,11 +13,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Exige `phil/ddd-bundle` 0.4 et `phil/money` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus
   ancienne.
+- Les dépendances de développement prennent `phil/commerce-logistics-bundle` 0.5, la version mineure publiée le
+  2026-12-11, et aucune plus ancienne.
 
 ### Sécurité
 
 - Exige `symfony/validator` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
   versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/validator` `CVE-2026-151738` (élevé).
+- Exige `phil/commerce-bundle` 0.5.8-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/ddd-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.5-alpha - 2026-12-08
 

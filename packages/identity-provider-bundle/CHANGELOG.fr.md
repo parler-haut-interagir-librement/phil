@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b501bb1427e25781af42be36764f35373fc73ced2c54fadf717acb2820d60733 -->
+<!-- phil-dev source-sha256=984801293650002ca9607705d692bca7c642b0b63f8eaf7f1e6f262681fa8d64 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-bundle` `CVE-2026-149632` (élevé), `CVE-2026-149612` et
   `CVE-2026-149650` ; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627` ;
   `symfony/security-http` `CVE-2026-149632` (élevé), `CVE-2026-149629`, `CVE-2026-151728` et `CVE-2026-151739`.
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.7.0-alpha - 2026-12-15
 

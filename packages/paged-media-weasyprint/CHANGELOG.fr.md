@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a97de8ce5406bbf2fa58b49b2c79f728ed1744f9e754a159cfc96088373f24e2 -->
+<!-- phil-dev source-sha256=8c0ecf54355876f9a440033fbe5acb0e3612f7883d325611552406f092094186 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+### Sécurité
+
+- Exige `phil/paged-media-bundle` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+
+## 0.1.1-alpha - 2026-12-01
 
 ### Sécurité
 

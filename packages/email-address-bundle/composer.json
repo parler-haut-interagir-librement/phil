@@ -22,7 +22,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "phil/bounce-parser": "^0.1@dev",
-        "phil/email-address": "^0.1@dev",
+        "phil/email-address": "^0.1.1@dev",
         "psr/cache": "^3.0",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",

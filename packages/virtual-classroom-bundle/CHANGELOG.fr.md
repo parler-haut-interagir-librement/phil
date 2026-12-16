@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7dc2cd683caf2ec15e59b9f530930282d4bc0f99c080f3e48d1d606f11718754 -->
+<!-- phil-dev source-sha256=20659c57cc61bb02da88ec8294ec85fed10a713cb9b1c8e9ba515759ab650053 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ### Modifié
 
 - Exige `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/courses-bundle` 0.7 et `phil/privacy-bundle` 0.6, les versions
+  mineures publiées le 2026-12-11, et aucune plus ancienne.
 
 ### Sécurité
 
@@ -22,6 +24,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.5-alpha - 2026-12-11
 

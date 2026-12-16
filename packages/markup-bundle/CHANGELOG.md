@@ -14,6 +14,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The development requirements take `phil/typography` 0.3, the minor version published on 2026-12-15, and no earlier
   one.
 
+### Security
+
+- Requires `phil/markup` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.4-alpha - 2026-12-08
 
 ### Security

@@ -14,6 +14,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   the advisories on the earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation`
   `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`,
   `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`; `symfony/validator` `CVE-2026-151738` (high).
+- Requires `phil/email-address` 0.1.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-11-25
 

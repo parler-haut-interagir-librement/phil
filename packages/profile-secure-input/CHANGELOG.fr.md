@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4870082abc0d8231306e54389f1294149a11a30e307048f68dec0da65d0c7a27 -->
+<!-- phil-dev source-sha256=4d2c20c57d41b39e3319dd070af5a2cd916125dc45e5307eb53731737d2c5fbd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Exige `phil/safe-http` 0.5 et `phil/upload-scan-bundle` 0.2, les versions mineures publiées le 2026-12-15, et aucune
   plus ancienne.
+
+### Sécurité
+
+- Exige `phil/rate-limit-bundle` 0.3.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/spam-protection-bundle` 0.4.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
+- Exige `phil/upload-scan-bundle` 0.2.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/url-bundle` 0.2.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.5-alpha - 2026-12-11
 

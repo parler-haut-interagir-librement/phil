@@ -13,6 +13,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Requires `phil/commerce-catalog-bundle` 0.2, `phil/ddd-bundle` 0.4 and `phil/money` 0.2, the minor versions published
   on 2026-12-15, and no earlier ones.
 
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.8-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/ddd-bundle` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/commerce-catalog-bundle` 0.2.1-alpha, its latest security release; earlier versions are no longer
+  accepted.
+
 ## 0.1.4-alpha - 2026-12-08
 
 ### Changed

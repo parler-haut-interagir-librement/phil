@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5940e8eb6343f8f50e3cf7097ee9ee0d808ec932b7dd23a17c27e038d75e16c1 -->
+<!-- phil-dev source-sha256=6fa032e17d1331960ee1db551a756b7328bd34d049b5f2e66d52ac772b51962b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,11 @@ La prochaine version est la 0.5.8-alpha.
   `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
   `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/workflow`
   `CVE-2026-151742`.
+- Exige `phil/ddd-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/paged-media` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.5.7-alpha - 2026-12-15
 

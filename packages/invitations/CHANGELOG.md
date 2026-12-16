@@ -23,6 +23,7 @@ The next version is 0.2.0-alpha.
   place or decline the invitation after `resend()` had replaced it. Both stores now write only where the invitation
   still has that link, in the same conditional `UPDATE` as the other conditions, and a member who accepted is told so
   again only through the current link.
+- Requires `phil/access-links` 0.2.2-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.0-alpha - 2026-12-08
 

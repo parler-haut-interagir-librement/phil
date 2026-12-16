@@ -19,6 +19,11 @@ The next version is 0.2.0-alpha.
   unread, and the Stimulus controller `phil--conversation-bundle--thread`, now on every page of a conversation, posts
   it when the page opens and after each message the real time loads.
 
+### Changed
+
+- The development requirements take `phil/privacy-bundle` 0.6 and `phil/ux-kit` 0.9, the minor versions published on
+  2026-12-11, and no earlier ones.
+
 ### Security
 
 - Reading a conversation no longer changes its read state without a CSRF check. The pages `phil_conversation_thread`

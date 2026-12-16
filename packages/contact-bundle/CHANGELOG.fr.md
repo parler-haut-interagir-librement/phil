@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=345569ef81d48209d2a29238c53fa49e93c10dbb2c7695dca060854c4d870449 -->
+<!-- phil-dev source-sha256=b8c0168ec8d0eec86b53af212eddd9f940964d9f9d5dd48edb7653e0daf8b1e4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Exige `symfony/form` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616`.
+- Exige `phil/instant-messenger-bundle` 0.1.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
+- Exige `phil/phone-bundle` 0.2.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/url-bundle` 0.2.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/contact` 0.1.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.1-alpha - 2026-12-08
 

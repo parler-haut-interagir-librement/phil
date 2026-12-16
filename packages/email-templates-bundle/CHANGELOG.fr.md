@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a76fe188774eb34d2b60ebeeb6b173f0c53bdf3e71f6e9b8f38c7e3b93c13b4 -->
+<!-- phil-dev source-sha256=85d6dcd2be91ae74ccc7aa0854fd3ef038518a87cc41f1a10582bc04f325d7f2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Exige `symfony/mime` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/mime` `CVE-2026-149604` (élevé),
   `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et `CVE-2026-149608`.
+- Exige `phil/content-bundle` 0.4.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/email-address` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/markup` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.2-alpha - 2026-12-11
 

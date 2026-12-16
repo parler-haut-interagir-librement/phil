@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84af0c444c9ded2102b19ed7502be5438c9d61e2326484c2131d3547bd79ee8c -->
+<!-- phil-dev source-sha256=b5a3790808ec3484244d52232fa3977aeb271efc5deb8abdd12c716dfa15409c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/lti` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-15
 

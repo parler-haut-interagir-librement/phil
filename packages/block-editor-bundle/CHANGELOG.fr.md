@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76c7810537e33245564e8f88dbc5afbfcea2e7f4faea0b416c729c840536bd59 -->
+<!-- phil-dev source-sha256=a39b55e1159e795eccc9c288b69377e7762202f8c0d2b25c5f3010f881869470 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,8 @@ Développement seulement.
   `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
   `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et
   `CVE-2026-149627`.
+- Exige `phil/ujo-bundle` 0.1.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-11-20
 

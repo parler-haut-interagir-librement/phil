@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e42c485de58dc3a529a507afc621e4a4a1b9a556477a31dee84cbda426888f9a -->
+<!-- phil-dev source-sha256=1ad2000db44dd738fcf31270e92fb42e431d12ac44b69b2bfc97d9f1a68574f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Exige `phil/commerce-catalog-bundle` 0.2, `phil/ddd-bundle` 0.4 et `phil/money` 0.2, les versions mineures publiées le
   2026-12-15, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.8-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/ddd-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/commerce-catalog-bundle` 0.2.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.1.4-alpha - 2026-12-08
 

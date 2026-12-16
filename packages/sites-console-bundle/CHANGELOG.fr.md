@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9745c05645aa60e79281ed921faf24082d4274f3f8d08e61c48ac082e9ec325 -->
+<!-- phil-dev source-sha256=cb17b9d68752a168a88c4fb1ec0877e533b1675b0570f0340b194dad11d2a742 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing`
   `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-core` `CVE-2026-149612`,
   `CVE-2026-151742` et `CVE-2026-149627`.
+- Exige `phil/idempotency` 0.3.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.2-alpha - 2026-12-11
 

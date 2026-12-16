@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa228d1018705e6f969b778e573544e8f3962f7cca98b304886fb6d2c0546e46 -->
+<!-- phil-dev source-sha256=dfe4d8a9e9c77f677cd52461cb87fd8de3edd32ae79022f4968927d3cf549c1c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est 0.3.3-alpha.
 
 - Les dépendances de développement prennent `phil/access-bundle` 0.3, la version mineure publiée le 2026-12-15, et
   aucune plus ancienne.
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6 et `phil/reporting-bundle` 0.4, les versions
+  mineures publiées le 2026-12-11, et aucune plus ancienne.
 
 ### Sécurité
 
@@ -24,6 +26,8 @@ La prochaine version est 0.3.3-alpha.
   membre est maintenant identifié d'abord, si bien qu'un invité est refusé de la même façon quel que soit
   l'identifiant, et une organisation ou une unité dont l'utilisateur n'est pas membre répond un `404` exactement comme
   une inconnue, avant la lecture du jeton CSRF d'un formulaire.
+- Exige `phil/access-links` 0.2.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.2-alpha - 2026-12-11
 

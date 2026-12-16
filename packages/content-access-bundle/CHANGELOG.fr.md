@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0362ca87aca645e934cd42edbfd0816efdcc1a9474ec363d7c3ab6056cc91b95 -->
+<!-- phil-dev source-sha256=0d744e11be5febf3a521894982d045ecc1779b72b37da1847870265b4aba033a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,8 @@ Développement seulement.
   `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/security-core`
   `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627`.
+- Exige `phil/content-access` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-11-29
 

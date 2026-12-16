@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=08e05470122087f257f6731709da5a4116f4972f27c3e9d49201551f77b0d901 -->
+<!-- phil-dev source-sha256=4f6d7f99b9381ec5f7c1e2e283dcd5f2cab80e7fd8fecfacd8f33aa94b228d53 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,8 @@ La prochaine version est 0.2.0-alpha : `FilesystemPendingImports` refuse un rép
   [Où les fichiers attendent](doc/fr/worker.md#où-les-fichiers-attendent).
 - Un fichier dont le nom n'est pas en UTF-8 ne laisse plus ses octets dans le répertoire des importations en attente :
   son nom et son format sont encodés avant toute écriture, et une écriture qui échoue retire ce qui a été écrit.
+- Exige `phil/document-import` 0.1.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-08
 

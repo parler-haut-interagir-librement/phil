@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=46990696445d517978e24873e08fde21db9915aa8721b8fccd5731041ee858bc -->
+<!-- phil-dev source-sha256=796ce92157a85c9ed893f08bf5c5355ba87efef0a7a1259eec344d627fe7663c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/audit-bundle` 0.3, la version mineure publiée le 2026-12-15, et aucune
   plus ancienne.
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, la version mineure publiée le 2026-12-11, et
+  aucune plus ancienne.
 
 ### Sécurité
 

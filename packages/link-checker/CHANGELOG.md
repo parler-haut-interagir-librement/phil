@@ -18,6 +18,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   versions, which are no longer accepted. The advisories fixed: `symfony/http-client` `CVE-2026-151740` (high),
   `CVE-2026-149624`, `CVE-2026-149625`, `CVE-2026-149634`, `CVE-2026-149651`, `CVE-2026-149652`, `CVE-2026-151737`,
   `CVE-2026-151741` and `CVE-2026-149626`.
+- Requires `phil/safe-http` 0.5.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.2-alpha - 2026-12-11
 

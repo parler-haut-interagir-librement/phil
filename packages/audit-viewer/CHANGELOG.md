@@ -18,6 +18,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and `CVE-2026-151743`; `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` and `CVE-2026-149621`; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and
   `CVE-2026-149627`.
+- Requires `phil/ddd-bundle` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/audit-bundle` 0.3.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.2.0-alpha - 2026-12-15
 

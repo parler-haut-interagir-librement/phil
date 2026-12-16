@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=abba2c33cb378afe1705a4af032d4d4626292ef2946f29532a65be898cba472a -->
+<!-- phil-dev source-sha256=c499e87e4bc24225c0e28270282cf4275f83aa7a525ac434d18b38bb7d182877 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/spreadsheet` 0.2, la version mineure publiée le 2026-12-15, et aucune
   plus ancienne.
+
+### Sécurité
+
+- Exige `phil/email-address` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.0-alpha - 2026-12-11
 

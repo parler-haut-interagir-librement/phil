@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c9f5722481c508d87a42baf21acf2715e8a3e6332e5869bf9eba82f007429c4 -->
+<!-- phil-dev source-sha256=bf40c917615c1bdb489d31ba45c9517dbdf665a29b1ca5b2f90f6b6bf702a274 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/page-protection` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/content-access` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-08
 

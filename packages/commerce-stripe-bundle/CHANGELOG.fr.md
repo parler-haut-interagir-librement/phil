@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2bea3932851589d2dd27cfc8b3faa9607c7cf5734f32fa6ea559f640d7ee90b7 -->
+<!-- phil-dev source-sha256=ec06b3ea150992e26cd234e9c865b19e9398ddbe3aae1037ecd59e723d709fc8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,14 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 - Les dépendances de développement prennent `phil/commerce-pos-bundle` 0.3, la version mineure publiée le 2026-12-15, et
   aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.8-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/ddd-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-15
 

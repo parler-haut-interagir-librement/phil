@@ -13,6 +13,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Requires `phil/safe-http` 0.5 and `phil/upload-scan-bundle` 0.2, the minor versions published on 2026-12-15, and no
   earlier ones.
 
+### Security
+
+- Requires `phil/rate-limit-bundle` 0.3.1-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/safe-http` 0.5.1-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/spam-protection-bundle` 0.4.2-alpha, its latest security release; earlier versions are no longer
+  accepted.
+- Requires `phil/upload-scan-bundle` 0.2.1-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/url-bundle` 0.2.1-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.5-alpha - 2026-12-11
 
 ### Changed

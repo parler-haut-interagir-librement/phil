@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4256f1d1c995e5864ddf451ce4de02488553bdbc5f2be8d73f6cce0642ea2ee3 -->
+<!-- phil-dev source-sha256=8764c55776be3a6f865d537c9f07a1400d9e727eb7df50ee122b6996717c52e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ;
   `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627` ; `symfony/security-http`
   `CVE-2026-149632` (élevé), `CVE-2026-149629`, `CVE-2026-151728` et `CVE-2026-151739`.
+- Exige `phil/identity-provider-bundle` 0.7.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-11
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8cd3eb9e9d096db10ab350c63c9f922955b3265d3ead5153eb14f36a8548ff04 -->
+<!-- phil-dev source-sha256=01cf911c3dd75b09e5f8ddf0aa6fda12d401193b10b738c003621158035f6d92 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,8 @@ La prochaine version est la 0.3.0-alpha.
   les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
   (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
   `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
+- Exige `phil/ddd-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.4-alpha - 2026-12-08
 

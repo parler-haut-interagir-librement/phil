@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.7-alpha.
+The next version is 0.2.0-alpha.
 
 ### Changed
 
@@ -19,6 +19,7 @@ The next version is 0.1.7-alpha.
   `EntityManagerInterface::wrapInTransaction()`, flushed and committed, or rolled back when it is refused.
 - Requires `phil/ddd-bundle` 0.4, `phil/money` 0.2, `phil/safe-http` 0.5 and `phil/url` 0.2, the minor versions
   published on 2026-12-15, and no earlier ones.
+- Accepts `phil/standard-webhooks` 0.2, the minor version published on 2026-12-16, as well as 0.1.
 
 ### Security
 
@@ -31,6 +32,9 @@ The next version is 0.1.7-alpha.
   earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603`
   (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
   `CVE-2026-151222` and `CVE-2026-150267`.
+- Requires `phil/commerce-bundle` 0.5.8-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/ddd-bundle` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/safe-http` 0.5.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.6-alpha - 2026-12-11
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0fe167c4abd16ba331a17114a230f494fb9983c3f6da617d9a71c2ad578f4c6 -->
+<!-- phil-dev source-sha256=954db40c4eaada3e9c13d3d3167128e67827cc227f3c2723ca8eed88a63ef2a6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `phil/ddd-bundle` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, la version mineure publiée le 2026-12-11, et
+  aucune plus ancienne.
 
 ### Sécurité
 
@@ -25,6 +27,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et
   `CVE-2026-149627` ; `symfony/serializer` `CVE-2026-149609` (élevé), `CVE-2026-149611` (élevé), `CVE-2026-149613`
   (élevé), `CVE-2026-149614` (élevé), `CVE-2026-151725` (élevé), `CVE-2026-149615` et `CVE-2026-149636`.
+- Exige `phil/address-bundle` 0.2.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/contact-bundle` 0.2.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/content-bundle` 0.4.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/ddd-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/geo-bundle` 0.2.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/contact` 0.1.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.3-alpha - 2026-12-11
 

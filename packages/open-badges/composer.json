@@ -29,7 +29,7 @@
         "ext-openssl": "*",
         "ext-sodium": "*",
         "ext-zlib": "*",
-        "phil/safe-http": "^0.5@dev",
+        "phil/safe-http": "^0.5.1@dev",
         "phil/url": "^0.2@dev",
         "psr/clock": "^1.0",
         "symfony/clock": "^8.2",

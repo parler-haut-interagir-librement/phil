@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e3a0996cb2fd8a10c23f2e21ec1cfab477aa38cfc95a08532a9785eb4871441 -->
+<!-- phil-dev source-sha256=3d51d8551b5c91387ee74cdca0086f8a3415badffb3bf9dc6ccaa583ae2d9a1c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,7 +10,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+### Sécurité
+
+- Exige `phil/email-address` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+
+## 0.1.2-alpha - 2026-12-08
 
 ### Sécurité
 

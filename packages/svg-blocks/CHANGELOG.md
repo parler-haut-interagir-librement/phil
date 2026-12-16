@@ -12,6 +12,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - Requires `phil/ujo` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
+### Security
+
+- Requires `phil/qr-code` 0.1.3-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.2-alpha - 2026-12-08
 
 ### Security

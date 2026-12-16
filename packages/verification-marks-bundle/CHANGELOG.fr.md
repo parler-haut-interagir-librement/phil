@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=307c9bd726146a86a7ce0b55bfb716014eca914c9c4f7bd5b4dfafc05cc3682d -->
+<!-- phil-dev source-sha256=03987105c414c4966582c8451142488e6a60a341e2ca1de71f3487c4dc7c9331 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/verification-marks-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/safe-http` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-12-18
 

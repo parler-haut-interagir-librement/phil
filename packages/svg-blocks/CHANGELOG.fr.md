@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=afab80e76e7067ef90a3fdbadca316239c9036c80af78aa0dd6c958d09b89765 -->
+<!-- phil-dev source-sha256=a84093dc7197b91f61231cae97749c0e3827d23fa6be820b460dbffede44df94 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/qr-code` 0.1.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-08
 

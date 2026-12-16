@@ -6,6 +6,12 @@ All notable changes to `phil/paged-media-weasyprint` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/paged-media-bundle` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Security

@@ -11,11 +11,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - Requires `phil/ddd-bundle` 0.4 and `phil/money` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
+- The development requirements take `phil/commerce-logistics-bundle` 0.5, the minor version published on 2026-12-11, and
+  no earlier one.
 
 ### Security
 
 - Requires `symfony/validator` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the earlier
   versions, which are no longer accepted. The advisories fixed: `symfony/validator` `CVE-2026-151738` (high).
+- Requires `phil/commerce-bundle` 0.5.8-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/ddd-bundle` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.5-alpha - 2026-12-08
 

@@ -24,7 +24,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "phil/standard-webhooks": "^0.1@dev",
+        "phil/standard-webhooks": "^0.1@dev || ^0.2@dev",
         "phil/url": "^0.2@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",

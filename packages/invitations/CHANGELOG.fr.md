@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e524509fab2faeecadf569c5945913610c79b31047b6d2b360673ed7aca95d9 -->
+<!-- phil-dev source-sha256=536fca0201d442fd119ecaf0542edd31fac37b3d7f0d0121046f125e5fb4d183 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.2.0-alpha.
   pouvait encore prendre une place ou décliner l'invitation après que `resend()` l'avait remplacé. Les deux magasins
   n'écrivent plus que là où l'invitation a encore ce lien, dans le même `UPDATE` conditionnel que les autres
   conditions, et un membre qui a accepté ne se le fait redire que par le lien courant.
+- Exige `phil/access-links` 0.2.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-08
 

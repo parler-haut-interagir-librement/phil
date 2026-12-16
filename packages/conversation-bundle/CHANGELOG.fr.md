@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5dd741f14e106c4493df915ac1a215a6e17e60f4cd233e2a1c6d622479593658 -->
+<!-- phil-dev source-sha256=45cee54d3de4c2c8ac3082cf98c66ded01933bdb6badc6e85cbfeab872b768e3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,11 @@ La prochaine version est 0.2.0-alpha.
   le jeton CSRF des formulaires. La page d'une conversation montre son formulaire sur les derniers messages, masqué quand
   rien n'est non lu, et le contrôleur Stimulus `phil--conversation-bundle--thread`, désormais sur toute page d'une
   conversation, le soumet à l'ouverture de la page et après chaque message que le temps réel charge.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6 et `phil/ux-kit` 0.9, les versions mineures
+  publiées le 2026-12-11, et aucune plus ancienne.
 
 ### Sécurité
 
