@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9d7ca76d634d4fadf4e79417e36ee55d8f8dad0b9f996fc4d04578e4311c9cc -->
+<!-- phil-dev source-sha256=c9caf160b489ae10a48883725aef0eb31a3c7fb0eaa0712f5b1877e2bbe2e74c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/faq-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Sécurité
+
+- Exige `symfony/ux-twig-component` en 3.9.1 : la version de sécurité de Symfony UX du 2026-12-16 l'associe au
+  `symfony/ux-live-component` corrigé, qui l'exige, et les versions antérieures ne sont plus acceptées.
+  `symfony/ux-twig-component` n'a pas d'avis propre ; les avis de `symfony/ux-live-component` qu'il accompagne :
+  `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`, `CVE-2026-152733`, `CVE-2026-152734` et
+  `CVE-2026-153407`.
 
 ## 0.2.3-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f04e5bebe36969b07a81805378609a49c306010c3419002fcd01b60f5d17dfa3 -->
+<!-- phil-dev source-sha256=17c3918b9089ee8de405a27d0cc8b5a335454e696a130abf0447204707dfc2b9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.7-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/paged-media-bundle` 0.2, la version mineure publiée le 2026-12-16, et
   aucune plus ancienne.
+
+### Sécurité
+
+- Exige `symfony/ux-twig-component` en 3.9.1 : la version de sécurité de Symfony UX du 2026-12-16 l'associe au
+  `symfony/ux-live-component` corrigé, qui l'exige, et les versions antérieures ne sont plus acceptées.
+  `symfony/ux-twig-component` n'a pas d'avis propre ; les avis de `symfony/ux-live-component` qu'il accompagne :
+  `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`, `CVE-2026-152733`, `CVE-2026-152734` et
+  `CVE-2026-153407`.
 
 ## 0.1.6-alpha - 2026-12-16
 

@@ -36,7 +36,7 @@
         "symfony/dependency-injection": "^8.2",
         "symfony/service-contracts": "^3.8",
         "symfony/uid": "^8.2",
-        "symfony/ux-twig-component": "^3.9"
+        "symfony/ux-twig-component": "^3.9.1"
     },
     "require-dev": {
         "ext-intl": "*",

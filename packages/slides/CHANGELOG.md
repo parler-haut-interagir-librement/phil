@@ -8,10 +8,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.7-alpha.
+
 ### Changed
 
 - The development requirements take `phil/paged-media-bundle` 0.2, the minor version published on 2026-12-16, and no
   earlier one.
+
+### Security
+
+- Requires `symfony/ux-twig-component` 3.9.1: the security release of Symfony UX of 2026-12-16 pairs it with the patched
+  `symfony/ux-live-component`, which requires it, and earlier versions are no longer accepted.
+  `symfony/ux-twig-component` has no advisory of its own; the advisories of `symfony/ux-live-component` it goes with:
+  `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`, `CVE-2026-152733`, `CVE-2026-152734` and
+  `CVE-2026-153407`.
 
 ## 0.1.6-alpha - 2026-12-16
 

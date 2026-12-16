@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "73c1c0d13cc6b7eb150990c7afeff508",
+    "content-hash": "1a7fa3b6ca0d293ffea576590198b10a",
     "packages": [],
     "packages-dev": [
         {
@@ -4794,7 +4794,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/ux-kit",
-                "reference": "0fa3090ecd2e2c830f0a1bd4c03dfc787ab70376"
+                "reference": "8fd549273202d2545dd746b4f9fe8d6c6dd030cb"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -4827,7 +4827,7 @@
                 "symfony/routing": "^8.2.2",
                 "symfony/twig-bundle": "^8.2",
                 "symfony/ux-image": "^3.9",
-                "symfony/ux-twig-component": "^3.9",
+                "symfony/ux-twig-component": "^3.9.1",
                 "symfony/web-link": "^8.2",
                 "symfony/yaml": "^8.2",
                 "twig/extra-bundle": "^3.31",
