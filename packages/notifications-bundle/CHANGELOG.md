@@ -11,7 +11,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - The development requirements accept `phil/standard-webhooks-bundle` 0.6, the minor version its main branch opens, as
-  well as 0.5, and accept `phil/standard-webhooks` 0.2, which `RemoteNotificationController` needs, as well as 0.1.
+  well as 0.5.
+- Requires `phil/standard-webhooks` 0.2, for the `isSignedByAnyOf()` that `RemoteNotificationController` calls; 0.1 is
+  no longer accepted.
 
 ## 0.7.0-alpha - 2026-12-16
 

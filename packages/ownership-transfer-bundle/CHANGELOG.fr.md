@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed13c4484aee5fc55a8921c92839f7f3b5564b495bfcb4a66a7b70fa2fc06fb6 -->
+<!-- phil-dev source-sha256=0da4d661862983b761e600e7e6d0111c9ddca79858e4f015756e2d2b43b8b839 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/ownership-transfer-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- La recette Flex dit d'écrire le registre des propriétaires qu'elle nomme, sans lequel le conteneur ne se construit
+  pas.
 
 ## 0.1.0-alpha - 2026-12-16
 

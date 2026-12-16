@@ -1,6 +1,6 @@
 {
     "name": "phil/fraud-signals",
-    "description": "Fraud signals for an order or a sign-up: country mismatches, card attempts, velocity by keyed digest, listed IPs and email domains, an explained accept, review or hold, and an observe option.",
+    "description": "Fraud signals for an order or a sign-up: country mismatches, card attempts, velocity, listed IPs and email domains, and an explained accept, review or hold.",
     "license": "MIT",
     "type": "library",
     "keywords": [

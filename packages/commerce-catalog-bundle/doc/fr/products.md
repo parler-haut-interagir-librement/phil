@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4fefa5f157797d038ca5f4ee19edb5a1a000c59896157f47fdf25d8199ab446b -->
+<!-- phil-dev source-sha256=2c5668438a421b08fe0783b589d657d110711fb34eb471f9821da5585cbfddd5 -->
 # Produits
 
 Un produit est nommé par son *SKU* (unité de gestion de stock, ou *UGS*) et vendu au noyau sous le type de référence
@@ -193,9 +193,9 @@ Un produit écrit dans la table sans l'ORM — une importation en SQL — est in
 ## Codes commerciaux
 
 Outre son SKU, un produit est connu par un EAN, un UPC et un ISBN au plus, chacun un `ProductCode` lu et vérifié par
-`phil/barcode`. Le catalogue garde la forme que les gens voient — les 13 ou 8 chiffres d'un EAN, l'UPC-A d'un UPC-E,
-l'ISBN-13 d'un ISBN-10 — et compare par les quatorze chiffres du GTIN, de sorte que l'EAN-13 et l'UPC-A d'un même
-article soient un seul code. Une variante a ses propres codes, jamais ceux de sa famille.
+`phil/barcode` 0.2.0-alpha ou plus récent. Le catalogue garde la forme que les gens voient — les 13 ou 8 chiffres d'un
+EAN, l'UPC-A d'un UPC-E, l'ISBN-13 d'un ISBN-10 — et compare par les quatorze chiffres du GTIN, de sorte que l'EAN-13 et
+l'UPC-A d'un même article soient un seul code. Une variante a ses propres codes, jamais ceux de sa famille.
 
 ```php
 use Phil\CommerceCatalogBundle\Domain\Product\ProductCodeKind;

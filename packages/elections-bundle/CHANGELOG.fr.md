@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1ed615237c3a53afd7ca10f62228e41c11a8b02605fa8464c79e906c7bc14133 -->
+<!-- phil-dev source-sha256=6852783d57c3db6aabc87c8f2e5820b0f726d771350a484c5daf9962456c1e87 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,13 +6,6 @@
 Tous les changements notables de `phil/elections-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
-
-## Non publié
-
-### Sécurité
-
-- Exige `phil/poll-bundle` 0.4.3-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
-  acceptées.
 
 ## 0.1.0-alpha - 2026-12-18
 
@@ -55,3 +48,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - La recette Flex dans `recipe/0.1` : le bundle enregistré et `config/packages/phil_elections.yaml`, ses
   gestionnaires et ses scrutateurs en commentaire.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Sécurité
+
+- Exige `phil/poll-bundle` 0.4.3-alpha ou plus récent, sa dernière version de sécurité.

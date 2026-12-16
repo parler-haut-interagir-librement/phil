@@ -6,12 +6,6 @@ All notable changes to `phil/elections-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-### Security
-
-- Requires `phil/poll-bundle` 0.4.3-alpha, its latest security release; earlier versions are no longer accepted.
-
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added
@@ -52,3 +46,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The Flex recipe in `recipe/0.1`: the bundle registered and `config/packages/phil_elections.yaml`, its managers and
   scrutineers commented.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Security
+
+- Requires `phil/poll-bundle` 0.4.3-alpha or later, its latest security release.

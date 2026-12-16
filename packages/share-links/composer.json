@@ -1,6 +1,6 @@
 {
     "name": "phil/share-links",
-    "description": "Named, revocable links to a resource or its subtree, before or after it goes live: keyed tokens in the path, optional password, expiry by default, visits counted without keeping addresses, and an alert past a threshold.",
+    "description": "Named, revocable links to a resource or its subtree: keyed tokens in the path, optional password, expiry by default, visits counted without keeping addresses.",
     "license": "MIT",
     "type": "library",
     "keywords": [

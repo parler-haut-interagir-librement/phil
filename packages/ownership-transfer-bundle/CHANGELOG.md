@@ -6,6 +6,12 @@ All notable changes to `phil/ownership-transfer-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The Flex recipe says to write the owner registry it names, without which the container does not build.
+
 ## 0.1.0-alpha - 2026-12-16
 
 ### Added

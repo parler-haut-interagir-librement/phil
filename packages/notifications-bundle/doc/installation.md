@@ -2,8 +2,9 @@
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later with FrameworkBundle, Symfony Notifier, Doctrine DBAL and phil/rate-limit,
-which tells a store local to each server from a shared one. Optional, each used when it is installed:
+PHP 8.5 or later, Symfony 8.2 or later with FrameworkBundle, Symfony Notifier, Doctrine DBAL, phil/rate-limit,
+which tells a store local to each server from a shared one, and phil/standard-webhooks 0.2. Optional, each used when
+it is installed:
 
 | Package | For |
 |---|---|
