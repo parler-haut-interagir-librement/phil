@@ -18,6 +18,7 @@ The next version is 0.1.5-alpha.
   private recording while it was transcoded. This holds whatever the version of `phil/audio`; with `phil/audio`
   0.2.0-alpha, the file is also readable by its owner only, as are the samples of a waveform. A directory that cannot be
   made fails as any error, under the retry strategy of the transport.
+- Requires `phil/audio` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ### Changed
 
