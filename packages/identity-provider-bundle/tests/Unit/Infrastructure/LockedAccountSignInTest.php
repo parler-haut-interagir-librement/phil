@@ -8,6 +8,7 @@ use Override;
 use Phil\IdentityProviderBundle\Application\AccountUser;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserProvider;
+use Phil\IdentityProviderBundle\Infrastructure\Security\Exception\DisabledAccountException;
 use Phil\IdentityProviderBundle\Infrastructure\Security\Exception\LockedAccountException;
 use Phil\IdentityProviderBundle\Infrastructure\Security\PasswordSignInListener;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\CountingHasher;
@@ -114,6 +115,9 @@ final class LockedAccountSignInTest extends TestCase
 
         $this->listener->onLoginFailure($this->failure(new LockedAccountException(), $passport));
         self::assertSame(5, $this->failures($account));
+
+        $this->listener->onLoginFailure($this->failure(new DisabledAccountException(), $passport));
+        self::assertSame(5, $this->failures($account), 'nor does the refusal of a disabled account');
 
         $this->listener->onLoginFailure($this->failure(new BadCredentialsException(), $passport));
         self::assertSame(6, $this->failures($account), 'a wrong password still counts');

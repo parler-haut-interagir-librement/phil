@@ -6,6 +6,7 @@ namespace Phil\IdentityProviderBundle\Application\Oidc;
 
 use DateTimeImmutable;
 use Phil\IdentityProviderBundle\Application\Contract\Delegations;
+use Phil\IdentityProviderBundle\Application\Contract\Signer;
 use Phil\IdentityProviderBundle\Application\Contract\SigningKeySource;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\Exception\OAuthError;
@@ -60,16 +61,26 @@ use Symfony\Component\Uid\Ulid;
  *   access token for one of its resources, whose `sub` is the client, without an ID token nor a refresh token. Every
  *   grant may name a `resource` (RFC 8707) the client registered: the access token is for it, its `aud`, and no longer
  *   reads userinfo.
+ * - With `tokenExchange`, a confidential client exchanges an access token it holds — issued to it, or for one of its
+ *   resources — for another (RFC 8693): about the same account, for the resource it names among its own, with the
+ *   scopes of the token or fewer, living no longer than the token, in its family and its session, so that whatever
+ *   ends the token ends the new one. An actor token, an access token of the person who acts, names that person in
+ *   `act`, checked as a delegation is; a subject token that already names actors takes none. Only access tokens are
+ *   exchanged and issued, never a refresh token nor an ID token.
  * - Revocation (RFC 7009) answers the same whether the token was known or not; introspection (RFC 7662) answers
  *   `active: false` for any token that is not the asking client's, and for the tokens of a disabled account.
  * - A grant whose account another acts for names its actors in the `act` claim (RFC 8693, section 4.1) of the access
- *   token, of the ID token and of introspection, each by its `sub` for the client. The chain is checked again at each
+ *   token, of the ID token, of introspection and of userinfo, each by its `sub` for the client. The chain is checked again at each
  *   issuance, refresh, introspection and userinfo request: an actor disabled, a delegation the application no longer
  *   allows, or more actors than the limit, and the grant is refused — a refresh revoking its family — or the token
  *   inactive.
  */
 final readonly class Tokens
 {
+    public const string TOKEN_EXCHANGE = 'urn:ietf:params:oauth:grant-type:token-exchange';
+
+    public const string ACCESS_TOKEN_TYPE = ExchangeRules::ACCESS_TOKEN;
+
     private Actors $actors;
 
     public function __construct(
@@ -269,6 +280,66 @@ final readonly class Tokens
     }
 
     /**
+     * The token-exchange grant (RFC 8693, section 2), as the class says.
+     *
+     * @return array<string, int|string>
+     *
+     * @throws OAuthError `unsupported_grant_type` while the provider does not exchange tokens, `unauthorized_client`
+     *                    for a public client, `invalid_request` for a token of another type or that is not valid,
+     *                    `invalid_grant` for a token the client may not exchange or a delegation that no longer holds,
+     *                    `invalid_scope`, `invalid_target`
+     */
+    public function exchangeToken(Client $client, #[SensitiveParameter] string $subjectToken, string $subjectTokenType, #[SensitiveParameter] ?string $actorToken, ?string $actorTokenType, ?string $requestedTokenType, ?string $scope, ?string $resource): array
+    {
+        if (!$this->settings->tokenExchange) {
+            throw OAuthError::unsupportedGrantType();
+        }
+
+        if ($client->isPublic()) {
+            throw OAuthError::unauthorizedClient('A public client exchanges no token.');
+        }
+
+        ExchangeRules::checkTypes($subjectTokenType, null !== $actorToken, $actorTokenType, $requestedTokenType);
+
+        $now = $this->clock->now();
+        $audience = $this->audience($client, $resource);
+        [$subject, $accountId] = $this->exchangeable($client, $subjectToken, 'subject');
+        $actors = $subject->actors();
+        $expires = min($now->modify(\sprintf('+%d seconds', $this->settings->accessTokenLifetime)), $subject->expiresAt());
+
+        if (null !== $actorToken) {
+            if ([] !== $actors) {
+                throw OAuthError::invalidRequest('A subject token that already names actors takes no actor token.');
+            }
+
+            [$actor, $actorId] = $this->exchangeable($client, $actorToken, 'actor');
+            $actors = [$actorId, ...$actor->actors()];
+            $expires = min($expires, $actor->expiresAt());
+        }
+
+        $account = $this->activeAccount($accountId);
+
+        if (!$this->actorsHold($accountId, $actors, $now)) {
+            throw OAuthError::invalidGrant('The delegation no longer holds.');
+        }
+
+        $scopes = ExchangeRules::scopes($subject->scopes(), $scope);
+
+        [$row, $accessToken] = $this->accessTokenFor($this->keys->active(), $client, $accountId, $scopes, $subject->family(), $subject->sessionId(), $subject->authTime(), $subject->methods(), $now, $expires, $audience, $actors);
+        $this->grants->saveToken($row);
+
+        $this->journal->record(IdentityEventType::TokensIssued, $account->id(), array_filter(['client' => $client->id(), 'family' => $subject->family(), 'grant' => 'token_exchange', 'actor' => $actors[0] ?? null], static fn (?string $value): bool => null !== $value));
+
+        return array_filter([
+            'access_token' => $accessToken,
+            'issued_token_type' => self::ACCESS_TOKEN_TYPE,
+            'token_type' => 'Bearer',
+            'expires_in' => $expires->getTimestamp() - $now->getTimestamp(),
+            'scope' => implode(' ', $scopes),
+        ], static fn (int|string $value): bool => '' !== $value);
+    }
+
+    /**
      * Revokes a token of the client, access or refresh; a refresh token takes its family with it.
      */
     public function revoke(Client $client, #[SensitiveParameter] string $token): void
@@ -328,7 +399,8 @@ final readonly class Tokens
      * The account and scopes of a bearer access token, for userinfo; refused once its account or its client is disabled,
      * once its delegation no longer holds, and for a token of another resource or of the `client_credentials` grant.
      *
-     * @return array{Account, list<string>, string} the account, the scopes and the client of the token
+     * @return array{Account, list<string>, string, array<string, mixed>|null} the account, the scopes and the client of
+     *                                                                         the token, and its `act` claim
      *
      * @throws OAuthError `invalid_token`
      */
@@ -348,7 +420,7 @@ final readonly class Tokens
             throw OAuthError::invalidToken();
         }
 
-        return [$account, $issued->scopes(), $issued->clientId()];
+        return [$account, $issued->scopes(), $issued->clientId(), $this->actClaim($issued->actors(), $client)];
     }
 
     /**
@@ -398,6 +470,33 @@ final readonly class Tokens
         }
 
         return $issued;
+    }
+
+    /**
+     * An access token of an account the client may exchange: active, its client still enabled, and issued to the
+     * client or for one of its resources.
+     *
+     * @return array{IssuedToken, string} the token and its account
+     *
+     * @throws OAuthError `invalid_request` for a token that is not valid, `invalid_grant` for one the client may not
+     *                    exchange
+     */
+    private function exchangeable(Client $client, string $token, string $role): array
+    {
+        try {
+            $issued = $this->accessToken($token);
+        } catch (OAuthError) {
+            throw OAuthError::invalidRequest(\sprintf('The %s token is not a valid access token of the provider.', $role));
+        }
+
+        $accountId = $issued->accountId();
+        $issuer = $this->clients->get($issued->clientId());
+
+        if (null === $accountId || !$issuer instanceof Client || $issuer->isDisabled() || !$client->holds($issued)) {
+            throw OAuthError::invalidGrant(\sprintf('The %s token is about no account, or was neither issued to the client nor meant for one of its resources.', $role));
+        }
+
+        return [$issued, $accountId];
     }
 
     /**
@@ -553,6 +652,33 @@ final readonly class Tokens
     }
 
     /**
+     * A new access token, its row to save and the token signed.
+     *
+     * @param list<string> $scopes
+     * @param list<string> $methods
+     * @param list<string> $actors  the nearest first
+     *
+     * @return array{IssuedToken, string}
+     */
+    private function accessTokenFor(Signer $key, Client $client, string $accountId, array $scopes, string $family, ?string $sessionId, DateTimeImmutable $authTime, array $methods, DateTimeImmutable $now, DateTimeImmutable $expires, ?string $audience, array $actors): array
+    {
+        $jti = Base64Url::encode(random_bytes(24));
+
+        return [IssuedToken::issue($jti, TokenKind::Access, $family, $client->id(), $accountId, $scopes, $sessionId, $authTime, $methods, $now, $expires, $audience, $actors), Jws::encode(array_filter([
+            'iss' => $this->settings->issuer,
+            'sub' => new Subjects($this->settings)->of($accountId, $client),
+            'aud' => $audience ?? $this->settings->issuer,
+            'client_id' => $client->id(),
+            'scope' => implode(' ', $scopes),
+            'jti' => $jti,
+            'iat' => $now->getTimestamp(),
+            'exp' => $expires->getTimestamp(),
+            'auth_time' => $authTime->getTimestamp(),
+            'act' => $this->actClaim($actors, $client),
+        ], static fn (mixed $value): bool => '' !== $value && null !== $value), $key, ['typ' => 'at+jwt'])];
+    }
+
+    /**
      * @param list<string> $scopes
      * @param list<string> $methods
      * @param list<string> $actors  the nearest first
@@ -562,24 +688,9 @@ final readonly class Tokens
     private function issue(Client $client, Account $account, array $scopes, string $family, ?string $sessionId, DateTimeImmutable $authTime, array $methods, ?string $nonce, DateTimeImmutable $now, ?string $audience, array $actors): array
     {
         $key = $this->keys->active();
-        $jti = Base64Url::encode(random_bytes(24));
-        $accessExpires = $now->modify(\sprintf('+%d seconds', $this->settings->accessTokenLifetime));
-        $rows = [IssuedToken::issue($jti, TokenKind::Access, $family, $client->id(), $account->id(), $scopes, $sessionId, $authTime, $methods, $now, $accessExpires, $audience, $actors)];
-
         $subject = new Subjects($this->settings)->of($account->id(), $client);
-        $act = $this->actClaim($actors, $client);
-        $accessToken = Jws::encode(array_filter([
-            'iss' => $this->settings->issuer,
-            'sub' => $subject,
-            'aud' => $audience ?? $this->settings->issuer,
-            'client_id' => $client->id(),
-            'scope' => implode(' ', $scopes),
-            'jti' => $jti,
-            'iat' => $now->getTimestamp(),
-            'exp' => $accessExpires->getTimestamp(),
-            'auth_time' => $authTime->getTimestamp(),
-            'act' => $act,
-        ], static fn (mixed $value): bool => '' !== $value && null !== $value), $key, ['typ' => 'at+jwt']);
+        [$row, $accessToken] = $this->accessTokenFor($key, $client, $account->id(), $scopes, $family, $sessionId, $authTime, $methods, $now, $now->modify(\sprintf('+%d seconds', $this->settings->accessTokenLifetime)), $audience, $actors);
+        $rows = [$row];
 
         $hash = hash('sha256', $accessToken, true);
         $idToken = Jws::encode(array_filter([
@@ -596,7 +707,7 @@ final readonly class Tokens
             'acr' => $this->settings->acr,
             'idp' => $this->settings->idp,
             'session_start' => $this->settings->sessionStart ? $this->sessionStart($sessionId) : null,
-            'act' => $act,
+            'act' => $this->actClaim($actors, $client),
         ], static fn (mixed $value): bool => null !== $value), $key);
 
         $response = [

@@ -262,11 +262,15 @@ abstract class RepositoryTestCase extends TestCase
         $revoked->revoke($now);
 
         $foreign = IssuedToken::issue('jti-3', TokenKind::Access, 'FAMILY0000000000000000000B', 'app', self::BOB, [], null, $now, [], $now, $now->modify('+10 minutes'));
-        $this->grants()->saveToken($access, $revoked, $foreign);
+        // Ada acted for Bob: the code and the token that name her go with her; those that name another actor stay.
+        $this->grants()->saveCode(AuthorizationCode::issue('acted', 'app', self::BOB, 'https://a/cb', ['openid'], null, null, $now, [], null, 'FAMILY0000000000000000000C', $now->modify('+60 seconds'), [self::ADA]));
+        $acted = IssuedToken::issue('jti-4', TokenKind::Access, 'FAMILY0000000000000000000C', 'app', self::BOB, ['openid'], null, $now, [], $now, $now->modify('+10 minutes'), null, [self::ADA]);
+        $otherActor = IssuedToken::issue('jti-5', TokenKind::Access, 'FAMILY0000000000000000000D', 'app', self::BOB, ['openid'], null, $now, [], $now, $now->modify('+10 minutes'), null, ['01JCZ6Q7Y3W0000000000000CC']);
+        $this->grants()->saveToken($access, $revoked, $foreign, $acted, $otherActor);
         $this->grants()->revokeFamily('FAMILY0000000000000000000A', $now, $now->modify('+1 hour'));
         $this->clear();
 
-        self::assertSame(3, $this->grants()->forget(self::ADA));
+        self::assertSame(5, $this->grants()->forget(self::ADA));
         $this->clear();
         self::assertNull($this->grants()->code(AuthorizationCode::idOf('ada')));
         self::assertNull($this->grants()->token('jti-1'));
@@ -274,6 +278,9 @@ abstract class RepositoryTestCase extends TestCase
         self::assertTrue($this->grants()->isFamilyRevoked('FAMILY0000000000000000000A'), 'the mark, which names no account, stays');
         self::assertNotNull($this->grants()->code(AuthorizationCode::idOf('bob')));
         self::assertNotNull($this->grants()->token('jti-3'));
+        self::assertNull($this->grants()->code(AuthorizationCode::idOf('acted')));
+        self::assertNull($this->grants()->token('jti-4'));
+        self::assertNotNull($this->grants()->token('jti-5'));
         self::assertSame(0, $this->grants()->forget(self::ADA));
     }
 

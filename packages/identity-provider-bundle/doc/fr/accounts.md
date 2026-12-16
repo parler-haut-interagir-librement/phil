@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bca20b68d2889cf2344c6cc6d92fe30a8383909fd44339f69776a663b739a176 -->
+<!-- phil-dev source-sha256=3b83f977b6d45f23991ff86c4c4f01ec41fa2d84fda9c7f7d3248319575518d8 -->
 # Comptes et mots de passe
 
 ## Comptes
@@ -20,8 +20,11 @@ sont : une session ouverte avant que le mot de passe change ou soit retiré est 
 session où le changement est fait porte la nouvelle empreinte et reste ouverte ; les lignes des autres sessions, et les
 jetons émis dans celles-ci, sont fermés aussi (voir [Appareils et sessions](sessions.md)).
 
-`AccountUserChecker` refuse un compte qui n'est pas actif, par n'importe quelle méthode, avec `account.disabled` et, avec
-`require_verified_email`, un compte dont l'adresse n'est pas vérifiée, avec `account.unverified`.
+`AccountUserChecker` refuse un compte qui n'est pas actif, par n'importe quelle méthode, comme un mauvais mot de passe
+(`DisabledAccountException`, `Invalid credentials.`) : une connexion par mot de passe vérifie d'abord son empreinte
+gardée, si bien que ni le temps ni le message ne disent que l'adresse a un compte, et le refus ne compte pas pour le
+verrou. Avec `require_verified_email`, il refuse un compte dont l'adresse n'est pas vérifiée, avec
+`account.unverified`, une fois la preuve passée.
 
 ### Identifiants
 
@@ -90,8 +93,10 @@ jamais l'adresse. Les courriels du bundle vont à l'adresse de connexion ; un `A
 un compte ne crée rien et la page répond la même chose — « vérifiez votre courriel » —, de sorte que le formulaire ne
 dit à personne qui a un compte ; l'événement `identity.account.registration_for_known_email` permet à l'application
 d'avertir le titulaire. Un nouveau compte reçoit un lien qui vérifie son adresse. La page répond aussi dans le même
-temps : le mot de passe est haché dans les deux cas, et le courriel, l'événement d'une adresse connue et celui d'un
-nouveau compte, `identity.account.registered`, attendent que la réponse soit partie — voir [Après la
+temps : l'adresse, le mot de passe et le nom sont vérifiés avant la réponse, et le reste — la recherche de l'adresse,
+le hachage, la ligne d'un nouveau compte, son courriel, et les événements d'une adresse connue et d'un nouveau compte,
+`identity.account.registered` — attend que la réponse soit partie (`Accounts::registerAfterResponse()`), si bien que
+ni un hachage ni une écriture ne distinguent une adresse connue d'une neuve — voir [Après la
 réponse](#après-la-réponse).
 
 ### Limiter les inscriptions
@@ -211,11 +216,13 @@ Passwords, interrogé par k-anonymat. Une source de fuites qui ne répond pas ne
 raisons reviennent sous forme de clés de traduction : `password.too_short`, `password.too_long`, `password.too_weak`,
 `password.breached`.
 
-Pour montrer la force pendant la saisie, surchargez `account/register.html.twig`, `account/reset.html.twig` et
-`account/account.html.twig` et enveloppez le champ dans la recette `password-strength` du kit commun du Symfony UX
-Toolkit, comme [`phil/passwords` le montre](../../../passwords/doc/fr/strength.md#dans-le-navigateur) : le `low` de la
-jauge réglé sur `password.min_score`, et aucun `minScore`. La recette suit l'entropie de symfony/validator, pas
-l'estimateur que le bundle vérifie : sa note n'est qu'une indication, et le serveur reste juge.
+Pour montrer la force pendant la saisie, installez la recette `password-strength` du kit commun du Symfony UX Toolkit
+(`php bin/console ux:install password-strength --kit=common`) et allumez `password.strength_meter` : les pages
+d'inscription, de réinitialisation et du compte placent le champ dans la recette, comme [`phil/passwords` le
+montre](../../../passwords/doc/fr/strength.md#dans-le-navigateur), le `low` de la jauge réglé sur
+`password.min_score`, aucun `minScore`, et les libellés `password.strength.0` à `password.strength.4`. L'option est
+éteinte par défaut. La recette suit l'entropie de symfony/validator, pas l'estimateur que le bundle vérifie : sa note
+n'est qu'une indication, et le serveur reste juge.
 
 Les mots de passe sont hachés par le hacheur de mots de passe de Symfony Security : le bundle préconfigure `sodium` —
 Argon2id — pour `AccountUser`, et l'application peut l'ajuster dans `security.password_hashers`.
@@ -294,7 +301,8 @@ qui en envoie un répond aussi vite qu'une page qui n'en envoie aucun. `AfterRes
 `AccountMailer`, celui du bundle ou celui de l'application, et garde chaque message dans
 `Application\Contract\AfterResponse` ; `TerminateAfterResponse` les exécute au `kernel.terminate`, au
 `console.terminate` pour une commande, et à la remise à zéro des services entre deux requêtes d'un worker. Une
-réinitialisation demandée pour une adresse, et les événements d'une inscription, attendent de la même façon. Tout
+réinitialisation ou un lien de connexion demandés pour une adresse — leur recherche, leur signature et leur événement —
+et toute une inscription sauf ses vérifications attendent de la même façon. Tout
 s'exécute dans le même processus, dans la langue de la requête : rien n'attend dans une file. Une erreur du transport
 ne paraît plus sur la page, qui a déjà dit « vérifiez votre courriel » : elle est levée après le départ des autres
 messages, pour que le gestionnaire d'erreurs de l'application la journalise.

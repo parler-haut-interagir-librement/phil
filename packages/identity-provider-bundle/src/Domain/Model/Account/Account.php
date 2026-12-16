@@ -428,7 +428,12 @@ final class Account
         $this->changeState(AccountState::Active, $now);
     }
 
-    private static function normalizeName(?string $name): ?string
+    /**
+     * The display name trimmed, null when empty.
+     *
+     * @throws InvalidValue past NAME_MAX_LENGTH characters
+     */
+    public static function normalizeName(?string $name): ?string
     {
         $name = null === $name ? '' : trim($name);
 

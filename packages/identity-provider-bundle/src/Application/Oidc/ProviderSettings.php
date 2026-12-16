@@ -57,6 +57,8 @@ final readonly class ProviderSettings
      * @param int                    $actorChainLimit          the most actors a token names, nested in its `act`
      *                                                         claim (RFC 8693, section 4.1): 1 lets an account act for
      *                                                         another, not for one that already acts for a third
+     * @param bool                   $tokenExchange            whether a confidential client may exchange an access
+     *                                                         token for another (RFC 8693)
      */
     public function __construct(
         public string $issuer,
@@ -82,6 +84,7 @@ final readonly class ProviderSettings
         public bool $legacyAssertionAudiences = false,
         public bool $nonceWithoutPkce = true,
         public int $actorChainLimit = 1,
+        public bool $tokenExchange = false,
     ) {
         if ('' === $issuer || str_ends_with($issuer, '/') || str_contains($issuer, '?') || str_contains($issuer, '#')) {
             throw InvalidValue::because('The issuer is an https address without a trailing slash, query or fragment.');

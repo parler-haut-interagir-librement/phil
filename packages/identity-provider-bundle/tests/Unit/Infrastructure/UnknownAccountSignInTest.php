@@ -6,13 +6,16 @@ namespace Phil\IdentityProviderBundle\Tests\Unit\Infrastructure;
 
 use Override;
 use Phil\IdentityProviderBundle\Application\AccountUser;
+use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserProvider;
+use Phil\IdentityProviderBundle\Infrastructure\Security\Exception\DisabledAccountException;
 use Phil\IdentityProviderBundle\Infrastructure\Security\PasswordSignInListener;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\CountingHasher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\PasswordHasher\PasswordHasherInterface;
+use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
@@ -69,6 +72,27 @@ final class UnknownAccountSignInTest extends TestCase
         $this->listener->onUnknownAccount($this->event('ada@example.com', new PasswordCredentials('guess')));
 
         self::assertSame([], $this->hasher->hashed);
+    }
+
+    public function testADisabledAccountChecksItsHashThenIsRefusedAsAWrongPassword(): void
+    {
+        $account = $this->services->accounts->findByEmail('ada@example.com');
+        self::assertInstanceOf(Account::class, $account);
+        $account->disable($this->services->clock->now());
+        $this->services->accounts->save($account);
+
+        foreach (['guess', Services::STRONG] as $password) {
+            try {
+                $this->listener->onUnknownAccount($this->event('ada@example.com', new PasswordCredentials($password)));
+                self::fail('The disabled account is refused.');
+            } catch (DisabledAccountException $disabledAccountException) {
+                self::assertInstanceOf(BadCredentialsException::class, $disabledAccountException);
+                self::assertSame('Invalid credentials.', $disabledAccountException->getMessageKey());
+            }
+        }
+
+        self::assertSame([(string) $account->passwordHash(), (string) $account->passwordHash()], array_column($this->hasher->verified, 0));
+        self::assertSame(['guess', Services::STRONG], array_column($this->hasher->verified, 1));
     }
 
     public function testCredentialsAlreadyCheckedAreLeftAlone(): void

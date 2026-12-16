@@ -6,6 +6,7 @@ namespace Phil\IdentityProviderBundle\Infrastructure\Security;
 
 use Phil\IdentityProviderBundle\Application\Accounts;
 use Phil\IdentityProviderBundle\Application\AccountUser;
+use Phil\IdentityProviderBundle\Infrastructure\Security\Exception\DisabledAccountException;
 use Phil\IdentityProviderBundle\Infrastructure\Security\Exception\LockedAccountException;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -29,6 +30,9 @@ use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
  * - an unknown address has its password hashed by the hasher of `AccountUser`, so that it takes as long to refuse as a
  *   wrong password: Symfony's own `UserNotFoundPasswordCheckListener` asks for the hasher of the provider's user
  *   class, which a provider named by `id` leaves at `PasswordAuthenticatedUserInterface`, configured for no one;
+ * - a disabled account has its stored hash checked and the answer thrown away, then is refused as a wrong password
+ *   is, before the user checker would refuse it at once: neither the time nor the message tells it from a wrong
+ *   password;
  * - before the password is checked, a locked account is refused, so that guessing goes on against nothing: its stored
  *   hash is checked all the same and the answer thrown away, and the refusal is the one of a wrong password, so that
  *   neither the time nor the message tells a guesser that the lock is on — or that the address has an account; the
@@ -46,7 +50,10 @@ final readonly class PasswordSignInListener
     ) {
     }
 
-    /** Above the 257 of Symfony's listener, which then never hashes the same password a second time. */
+    /**
+     * Above the 257 of Symfony's listener, which then never hashes the same password a second time, and the 256 of the
+     * user checker, which would refuse a disabled account without checking its hash.
+     */
     #[AsEventListener(event: CheckPassportEvent::class, priority: 258)]
     public function onUnknownAccount(CheckPassportEvent $event): void
     {
@@ -58,7 +65,7 @@ final readonly class PasswordSignInListener
         }
 
         try {
-            $passport->getUser();
+            $user = $passport->getUser();
         } catch (UserNotFoundException $userNotFoundException) {
             try {
                 $this->hashers->getPasswordHasher(AccountUser::class)->hash($badge->getPassword());
@@ -67,6 +74,12 @@ final readonly class PasswordSignInListener
             }
 
             throw $userNotFoundException;
+        }
+
+        if ($user instanceof AccountUser && $user->account->isDisabled()) {
+            $this->checkAndForget($user, $badge);
+
+            throw new DisabledAccountException();
         }
     }
 
@@ -99,7 +112,7 @@ final readonly class PasswordSignInListener
 
         $exception = $event->getException();
 
-        if ($user instanceof AccountUser && $exception instanceof BadCredentialsException && !$exception instanceof LockedAccountException) {
+        if ($user instanceof AccountUser && $exception instanceof BadCredentialsException && !$exception instanceof LockedAccountException && !$exception instanceof DisabledAccountException) {
             $this->accounts->recordFailedSignIn($user->account);
         }
     }

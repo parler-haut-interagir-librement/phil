@@ -11,7 +11,11 @@ namespace Phil\IdentityProviderBundle\Application\Contract;
 interface LogoutNotifier
 {
     /**
-     * @param list<string> $clientIds the clients the provider issued tokens to in the session, each once
+     * @param list<string>                               $clientIds the clients the provider issued tokens to in the
+     *                                                              session, each once
+     * @param array<string, array{string, list<string>}> $acting    by client, for those whose tokens were about another
+     *                                                              account the person acted for: that account, and its
+     *                                                              actors, the nearest first
      */
-    public function sessionEnded(string $sessionId, string $accountId, array $clientIds): void;
+    public function sessionEnded(string $sessionId, string $accountId, array $clientIds, array $acting = []): void;
 }

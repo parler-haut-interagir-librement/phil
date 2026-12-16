@@ -90,6 +90,7 @@ phil_identity_provider:
 |---|---|---|
 | `password.min_score` | `2` | The lowest score of the strength estimator of `phil/passwords`, 0 to 4. |
 | `password.breach_check` | `false` | Whether a new password is looked up in Pwned Passwords, by k-anonymity: only five characters of its SHA-1 leave the server. |
+| `password.strength_meter` | `false` | Whether the forms that choose a password show the meter of the `password-strength` recipe of the Symfony UX Toolkit, which the application installs; a hint that never refuses. See [Accounts](accounts.md). |
 | `password.http_client` | `http_client` | The HTTP client of the breach check. |
 | `password.semaphore.enabled` | `true` | Caps the password hashes and checks of the accounts computed at once on each server; `semaphore: false` turns the cap off. See [The cap on password checks](accounts.md#the-cap-on-password-checks). |
 | `password.semaphore.slots` | `4` | How many hashes run at once, 1 to 256: about the number of processor cores. |
@@ -155,6 +156,7 @@ phil_identity_provider:
 | `oidc.client_authentication.assertion_max_lifetime` | `300` | The furthest ahead, in seconds, the expiry of a client assertion may be, 1 to 3600; its `jti` is kept that long. |
 | `oidc.client_authentication.legacy_assertion_audiences` | `false` | Whether a client assertion may also name the token endpoint at the issuer's origin, and its audiences in an array; off, its `aud` is the issuer, as a string (draft-ietf-oauth-rfc7523bis). |
 | `oidc.actor_chain_limit` | `1` | The most actors a token names in its `act` claim (RFC 8693), each nested in the one it acts through, 1 to 5; a longer chain is refused. See [Who acts for whom](oidc-provider.md#who-acts-for-whom). |
+| `oidc.token_exchange` | `false` | Whether a confidential client may exchange an access token it holds for another, by the token-exchange grant (RFC 8693). See [Token exchange](oidc-provider.md#token-exchange). |
 | `oidc.require_nonce_without_pkce` | `true` | Whether an authorization request without a PKCE challenge, from a client registered with `--pkce-optional`, must carry a `nonce` (RFC 9700, section 2.1.1); `false` only for a test suite that plays such a client without one. |
 | `oidc.refresh_token_bound_to_session` | `true` | Whether a refresh token issued in a session is refused once the session is closed, past `sessions.idle_timeout` or `sessions.max_age` — the refresh closing it then —, or older than `oidc.session_max_age`, its family revoked; a refresh counts as the activity of the session. |
 | `oidc.session_max_age` | `null` | Seconds after a session opened past which its refresh tokens are no longer issued nor accepted; null for no bound but the end of the session. |

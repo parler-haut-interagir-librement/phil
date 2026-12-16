@@ -52,7 +52,7 @@
             <h2 id="phil-identity-password-heading">{{ 'account.password'|trans({}, d) }}</h2>
             <form method="post" action="{{ path('phil_identity_provider_account_password') }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('phil_identity_provider') }}">
-                {{ include('@PhilIdentityProvider/_field.html.twig', {id: 'phil-identity-password', name: 'password', type: 'password', label: 'field.new_password'|trans({}, d), autocomplete: 'new-password', description: 'field.password_help'|trans({}, d)}) }}
+                {{ include('@PhilIdentityProvider/_new_password.html.twig', {label: 'field.new_password'|trans({}, d)}) }}
                 {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.change_password'|trans({}, d)}) }}
             </form>
         </section>

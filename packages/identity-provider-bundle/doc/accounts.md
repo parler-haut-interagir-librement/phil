@@ -17,8 +17,11 @@ roles, state and password hash are: a session signed in before the password chan
 its next request. The session the change is made in holds the new hash and stays; the rows of the other sessions, and
 the tokens issued in them, are closed too (see [Devices and sessions](sessions.md)).
 
-`AccountUserChecker` refuses an account that is not active, by any method, with `account.disabled`, and, with
-`require_verified_email`, an account whose address is not verified, with `account.unverified`.
+`AccountUserChecker` refuses an account that is not active, by any method, as a wrong password is refused
+(`DisabledAccountException`, `Invalid credentials.`): a password sign-in checks its stored hash first, so that neither
+the time nor the message tells that the address has an account, and the refusal does not count towards the lock. With
+`require_verified_email`, it refuses an account whose address is not verified, with `account.unverified`, once the
+proof passed.
 
 ### Identifiers
 
@@ -85,9 +88,11 @@ the address. The emails of the bundle go to the sign-in address; an `AccountMail
 `/register` takes the address, a name, and the password when the module `password` is on. An address that already
 has an account creates nothing and the page answers the same — "check your email" —, so that the form tells nobody
 who has an account; the event `identity.account.registration_for_known_email` lets the application warn the owner.
-A new account receives a link that verifies its address. The page also answers in the same time: the password is
-hashed in both cases, and the email, the event of a known address and the one of a new account,
-`identity.account.registered`, wait until the response is out — see [After the response](#after-the-response).
+A new account receives a link that verifies its address. The page also answers in the same time: the address, the
+password and the name are checked before the answer, and the rest — the lookup of the address, the hash, the row of
+a new account, its email, and the events of a known address and of a new account, `identity.account.registered` —
+waits until the response is out (`Accounts::registerAfterResponse()`), so that neither a hash nor a write tells a
+known address from a new one — see [After the response](#after-the-response).
 
 ### Limiting the registrations
 
@@ -202,11 +207,12 @@ attacker's first guesses, and, with `password.breach_check`, be absent from Pwne
 breach source that does not answer does not refuse the password. The reasons go back as translation keys:
 `password.too_short`, `password.too_long`, `password.too_weak`, `password.breached`.
 
-To show the strength while it is typed, override `account/register.html.twig`, `account/reset.html.twig` and
-`account/account.html.twig` and wrap the field in the `password-strength` recipe of the common kit of the Symfony UX
-Toolkit, as [`phil/passwords` shows](../../passwords/doc/strength.md#in-the-browser): the meter's `low` set to
-`password.min_score`, and no `minScore`. The recipe follows the entropy of symfony/validator, not the estimator the
-bundle checks, so its score is only a hint; the server stays the judge.
+To show the strength while it is typed, install the `password-strength` recipe of the common kit of the Symfony UX
+Toolkit (`php bin/console ux:install password-strength --kit=common`) and turn on `password.strength_meter`: the
+registration, reset and account pages wrap the field in the recipe, as [`phil/passwords`
+shows](../../passwords/doc/strength.md#in-the-browser), the meter's `low` set to `password.min_score`, no `minScore`,
+and the labels `password.strength.0` to `password.strength.4`. It is off by default. The recipe follows the entropy of
+symfony/validator, not the estimator the bundle checks, so its score is only a hint; the server stays the judge.
 
 Passwords are hashed by the password hasher of Symfony Security: the bundle prepends `sodium` — Argon2id — for
 `AccountUser`, and the application may tune it in `security.password_hashers`.
@@ -279,7 +285,8 @@ handed to the transport at `kernel.terminate`, once PHP-FPM has sent the respons
 answers as fast as a page that sends none. `AfterResponseAccountMailer` decorates `AccountMailer`, the bundle's or the
 application's, and keeps each message in `Application\Contract\AfterResponse`; `TerminateAfterResponse` runs them at
 `kernel.terminate`, at `console.terminate` for a command, and at the reset of the services between two requests of a
-worker. A reset asked for an address, and the events of a registration, wait the same way. Everything runs in the same
+worker. A reset or a sign-in link asked for an address — its lookup, its signature and its event — and all of a
+registration but its checks wait the same way. Everything runs in the same
 process, in the locale of the request: nothing waits in a queue. An error of the transport no longer shows on the page,
 which already said "check your email": it is thrown after the other messages left, for the error handler of the
 application to log.

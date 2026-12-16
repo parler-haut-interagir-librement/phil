@@ -277,6 +277,7 @@ final class ModelsTest extends TestCase
         }
 
         self::assertSame(180, mb_strlen(Account::normalizeEmail(str_repeat('a', 174).'@b.cde')));
+        self::assertSame([null, 'Ada'], [Account::normalizeName(' '), Account::normalizeName(' Ada ')], 'checked before the account is built');
         self::assertSame(str_repeat('a', 36), Account::register(str_repeat('a', 36), 'ada@example.com', $now)->id());
     }
 

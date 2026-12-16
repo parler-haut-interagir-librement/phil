@@ -41,7 +41,7 @@ final readonly class SendLogoutTokenHandler
 
         try {
             $status = $this->http->request('POST', $address, [
-                'body' => ['logout_token' => $this->tokens->issue($client, $message->accountId, $message->sessionId)],
+                'body' => ['logout_token' => $this->tokens->issue($client, $message->accountId, $message->sessionId, $message->actors)],
                 'max_redirects' => 0,
                 'timeout' => $this->timeout,
                 'max_duration' => $this->timeout,

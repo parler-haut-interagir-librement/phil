@@ -25,6 +25,7 @@ use Phil\IdentityProviderBundle\Domain\Model\Oidc\UsedAssertion;
 use Phil\IdentityProviderBundle\Domain\Model\Session\AccountSession;
 use Phil\IdentityProviderBundle\Domain\Oidc\ClientAuthMethod;
 use Phil\IdentityProviderBundle\Domain\Oidc\Pkce;
+use Phil\IdentityProviderBundle\Infrastructure\Http\Oidc\TokenController;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryAccountSessionRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryClientRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryGrantRepository;
@@ -35,8 +36,14 @@ use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
+use Symfony\Component\Routing\Generator\UrlGenerator;
+use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouteCollection;
 
 /**
  * Client assertions (`private_key_jwt`), the `client_credentials` grant, the resource of a token, refresh tokens bound
@@ -48,6 +55,7 @@ use Symfony\Component\Lock\Store\InMemoryStore;
 #[CoversClass(ClientRegistry::class)]
 #[CoversClass(OAuthError::class)]
 #[CoversClass(UsedAssertion::class)]
+#[CoversClass(TokenController::class)]
 final class ClientGrantsTest extends TestCase
 {
     private const string ISSUER = 'https://id.example';
@@ -419,6 +427,52 @@ final class ClientGrantsTest extends TestCase
         $this->services->clock->modify('+1 second');
         $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->refresh($client, (string) $refreshed['refresh_token'], null));
         self::assertArrayNotHasKey('refresh_token', $tokens->exchangeCode($client, $this->code($account, 'openid offline_access', $session->id()), 'https://app.example/cb', self::VERIFIER));
+    }
+
+    public function testTheTokenEndpointReadsEachGrantAndItsParameters(): void
+    {
+        $account = $this->services->account();
+        [, $secret] = $this->registry()->register('app', 'App', ['https://app.example/cb'], [], ['offline_access']);
+        $this->keyClient();
+        $this->settings = new ProviderSettings(self::ISSUER, SigningAlgorithm::ES256, scopes: [...ProviderSettings::SCOPES, 'events:read', 'events:write'], legacyAssertionAudiences: true);
+        $routes = new RouteCollection();
+        $routes->add(TokenController::TOKEN, new Route(self::PATH));
+
+        $controller = new TokenController($this->tokens(), new UrlGenerator($routes, new RequestContext()));
+        $basic = ['PHP_AUTH_USER' => 'app', 'PHP_AUTH_PW' => (string) $secret];
+        $post = static fn (array $body, array $server = []): Request => Request::create('/token', 'POST', $body, server: $server);
+        $answer = static function (JsonResponse $response): array {
+            $answer = json_decode((string) $response->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+            self::assertIsArray($answer);
+
+            return $answer;
+        };
+
+        $code = ['grant_type' => 'authorization_code', 'redirect_uri' => 'https://app.example/cb', 'code_verifier' => self::VERIFIER];
+        $issued = $answer($controller->token($post($code + ['code' => $this->code($account, 'openid offline_access', $this->session($account)->id())], $basic)));
+        self::assertIsString($issued['refresh_token'] ?? null);
+        self::assertArrayHasKey('access_token', $answer($controller->token($post(['grant_type' => 'refresh_token', 'refresh_token' => $issued['refresh_token']], $basic))));
+        self::assertSame('unsupported_grant_type', $answer($controller->token($post(['grant_type' => 'password'], $basic)))['error'] ?? null);
+        self::assertSame('invalid_grant', $answer($controller->token($post($code + ['code' => str_repeat('c', 4096)], $basic)))['error'] ?? null, 'a parameter of 4096 bytes is read');
+        self::assertSame('The parameter "code" is required.', $answer($controller->token($post($code + ['code' => str_repeat('c', 4097)], $basic)))['error_description'] ?? null);
+
+        $assertion = static fn (string $assertion): array => ['grant_type' => 'client_credentials', 'client_assertion_type' => 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer', 'client_assertion' => $assertion];
+        $machine = $answer($controller->token($post($assertion($this->assertion(['aud' => self::ISSUER.self::PATH])) + ['scope' => 'events:read'])));
+        self::assertSame('events:read', $machine['scope'] ?? null, 'an assertion for the token endpoint, the scope asked');
+        self::assertSame('events:read events:write', $answer($controller->token($post($assertion($this->assertion()) + ['scope' => ''])))['scope'] ?? null);
+        self::assertSame('events:read events:write', $answer($controller->token($post($assertion($this->assertion()) + ['scope' => ['events:read']])))['scope'] ?? null);
+        self::assertSame('invalid_scope', $answer($controller->token($post($assertion($this->assertion()) + ['scope' => str_repeat('s', 4096)])))['error'] ?? null);
+        self::assertSame('The parameter "scope" is too long.', $answer($controller->token($post($assertion($this->assertion()) + ['scope' => str_repeat('s', 4097)])))['error_description'] ?? null);
+        self::assertSame('invalid_client', $answer(new TokenController($this->tokens())->token($post($assertion($this->assertion(['aud' => self::ISSUER.self::PATH])))))['error'] ?? null, 'without a router, the issuer alone');
+
+        $refused = $controller->token($post(['grant_type' => 'client_credentials', 'client_id' => 'machine', 'client_assertion_type' => 'urn:other', 'client_assertion' => 'x']));
+        self::assertSame([401, null], [$refused->getStatusCode(), $refused->headers->get('WWW-Authenticate')]);
+
+        foreach ([['an array'], '', str_repeat('r', 2049)] as $resource) {
+            self::assertSame('The request names one resource, an absolute address.', $answer($controller->token($post($assertion($this->assertion()) + ['resource' => $resource])))['error_description'] ?? null);
+        }
+
+        self::assertNotSame('The request names one resource, an absolute address.', $answer($controller->token($post($assertion($this->assertion()) + ['resource' => 'https://api.example/'.str_repeat('r', 2028)])))['error_description'] ?? null);
     }
 
     public function testRefreshTokensOutliveTheSessionWhenTheProviderDoesNotBindThem(): void

@@ -267,6 +267,32 @@ exchanged and at each refresh — else `invalid_grant`, the refresh revoking the
 userinfo request — else `active: false` and `invalid_token`. A delegation that ends thus ends the tokens issued under
 it. The event `identity.oidc.tokens_issued` is recorded for the account acted for, with the nearest actor in `actor`.
 
+Both consent: the person who acts, on the consent page as for their own account, and the account acted for, which
+must have consented to the client itself — else the client gets `consent_required`. A first-party client asks
+neither. The userinfo answer carries the `act` claim too, and so does the logout token of a session in which the person
+acted for another account: its `sub` is the account acted for, as in the tokens. Discovery lists `act` in
+`claims_supported` once a `Delegations` service is wired. The erasure of an actor deletes the codes and tokens that name
+it.
+
+### Token exchange
+
+With `oidc.token_exchange: true`, a confidential client exchanges an access token it holds for another (RFC 8693), at
+the token endpoint, with `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`, the token in `subject_token`
+and `subject_token_type=urn:ietf:params:oauth:token-type:access_token`. A resource server passing a person's request on
+to another service is the case it serves.
+
+- The token is one the client may exchange: issued to it, or for one of the resources it registered; its client still
+  enabled, its account active. Otherwise `invalid_grant`; a token that is not one of the provider's access tokens is
+  `invalid_request`.
+- The new token is for the resource the client names among its own — `resource`, or `audience`, not both — or for the
+  provider; with the scopes of the token, or fewer by `scope`, never `offline_access`. It lives no longer than the token
+  exchanged, in its family and its session: revoking the family, or closing the session, ends both.
+- An `actor_token`, with `actor_token_type` of the same type, is the access token of the person who acts: the new token
+  names them in `act`, after the chain is checked as a delegation is. A subject token that already names actors takes
+  none.
+- Only access tokens are issued (`issued_token_type`); never a refresh token nor an ID token. A public client gets
+  `unauthorized_client`; the grant off, `unsupported_grant_type`. Discovery lists the grant once it is on.
+
 ## JSON Web Signatures
 
 Every token the provider reads back — its own and the client assertions — goes through `web-token/jwt-library`:

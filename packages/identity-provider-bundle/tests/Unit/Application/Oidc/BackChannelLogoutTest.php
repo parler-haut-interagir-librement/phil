@@ -13,10 +13,13 @@ use Phil\IdentityProviderBundle\Application\Oidc\ClientRegistry;
 use Phil\IdentityProviderBundle\Application\Oidc\LogoutTokens;
 use Phil\IdentityProviderBundle\Application\Oidc\ProviderSettings;
 use Phil\IdentityProviderBundle\Application\Oidc\SigningKeys;
+use Phil\IdentityProviderBundle\Application\Oidc\Subjects;
 use Phil\IdentityProviderBundle\Application\Sessions;
 use Phil\IdentityProviderBundle\Domain\Encoding\Base64Url;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
+use Phil\IdentityProviderBundle\Domain\Model\Oidc\Client;
 use Phil\IdentityProviderBundle\Domain\Model\Oidc\IssuedToken;
+use Phil\IdentityProviderBundle\Domain\Oidc\SubjectType;
 use Phil\IdentityProviderBundle\Domain\Oidc\TokenKind;
 use Phil\IdentityProviderBundle\Infrastructure\Http\Oidc\MetadataController;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryAccountSessionRepository;
@@ -78,13 +81,13 @@ final class BackChannelLogoutTest extends TestCase
     {
         $grants = new InMemoryGrantRepository();
         $notifier = new class implements LogoutNotifier {
-            /** @var list<array{string, string, list<string>}> */
+            /** @var list<array{string, string, list<string>, array<string, array{string, list<string>}>}> */
             public array $told = [];
 
             #[Override]
-            public function sessionEnded(string $sessionId, string $accountId, array $clientIds): void
+            public function sessionEnded(string $sessionId, string $accountId, array $clientIds, array $acting = []): void
             {
-                $this->told[] = [$sessionId, $accountId, $clientIds];
+                $this->told[] = [$sessionId, $accountId, $clientIds, $acting];
             }
         };
         $account = $this->services->account();
@@ -95,13 +98,15 @@ final class BackChannelLogoutTest extends TestCase
             IssuedToken::issue('a1', TokenKind::Access, 'FAMILY0000000000000000000A', 'app', $account->id(), [], $session->id(), $now, [], $now, $now->modify('+1 hour')),
             IssuedToken::issue('a2', TokenKind::Access, 'FAMILY0000000000000000000A', 'app', $account->id(), [], $session->id(), $now, [], $now, $now->modify('+1 hour')),
             IssuedToken::issue('b1', TokenKind::Access, 'FAMILY0000000000000000000B', 'other', $account->id(), [], $session->id(), $now, [], $now, $now->modify('+1 hour')),
+            IssuedToken::issue('c1', TokenKind::Access, 'FAMILY0000000000000000000C', 'school', 'CHILD', [], $session->id(), $now, [], $now, $now->modify('+1 hour'), null, [$account->id()]),
+            IssuedToken::issue('c2', TokenKind::Access, 'FAMILY0000000000000000000C', 'school', 'CHILD', [], $session->id(), $now, [], $now, $now->modify('+1 hour'), null, [$account->id()]),
         );
         $quiet = $sessions->open($account, 'Safari', ['pwd']);
 
         self::assertTrue($sessions->close($account, $session->id()));
         self::assertTrue($sessions->close($account, $quiet->id()));
 
-        self::assertSame([[$session->id(), $account->id(), ['app', 'other']]], $notifier->told, 'A session without tokens tells nobody.');
+        self::assertSame([[$session->id(), $account->id(), ['app', 'other', 'school'], ['school' => ['CHILD', [$account->id()]]]]], $notifier->told, 'A session without tokens tells nobody.');
     }
 
     public function testTheNotifierDispatchesOneMessageOfIdentifiersPerClient(): void
@@ -120,9 +125,15 @@ final class BackChannelLogoutTest extends TestCase
         };
 
         new MessengerLogoutNotifier($bus)->sessionEnded('sid', 'account', ['app', 'other']);
+        new MessengerLogoutNotifier($bus)->sessionEnded('sid', 'parent', ['app', 'school'], ['school' => ['child', ['parent']]]);
 
-        self::assertEquals([new SendLogoutToken('app', 'account', 'sid'), new SendLogoutToken('other', 'account', 'sid')], $bus->messages);
-        self::assertSame(['clientId', 'accountId', 'sessionId'], array_keys(get_object_vars($bus->messages[0])));
+        self::assertEquals([
+            new SendLogoutToken('app', 'account', 'sid'),
+            new SendLogoutToken('other', 'account', 'sid'),
+            new SendLogoutToken('app', 'parent', 'sid'),
+            new SendLogoutToken('school', 'child', 'sid', ['parent']),
+        ], $bus->messages);
+        self::assertSame(['clientId', 'accountId', 'sessionId', 'actors'], array_keys(get_object_vars($bus->messages[0])));
     }
 
     public function testTheHandlerPostsASignedLogoutToken(): void
@@ -155,6 +166,38 @@ final class BackChannelLogoutTest extends TestCase
         self::assertStringContainsString('"events":{"http://schemas.openid.net/event/backchannel-logout":{}}', Base64Url::decode(explode('.', $form['logout_token'])[1]));
         self::assertIsString($claims['jti']);
         self::assertMatchesRegularExpression('/^[A-Za-z0-9_-]{32}$/D', $claims['jti']);
+    }
+
+    public function testTheLogoutTokenOfADelegatedSessionNamesTheAccountActedForAndItsActors(): void
+    {
+        $this->registry()->register('app', 'App', ['https://app.example/cb'], backchannelLogoutUri: 'https://app.example/logout');
+        $bodies = [];
+        $http = new MockHttpClient(static function (string $method, string $url, array $options) use (&$bodies): MockResponse {
+            $bodies[] = $options['body'] ?? null;
+
+            return new MockResponse('', ['http_code' => 200]);
+        });
+
+        $this->handler($http)(new SendLogoutToken('app', 'CHILD', 'SESSION', ['PARENT', 'GUARDIAN']));
+
+        self::assertIsString($bodies[0] ?? null);
+        parse_str($bodies[0], $form);
+        self::assertIsString($form['logout_token']);
+        $claims = Jws::decode($form['logout_token'], $this->keys()->publicKey(...));
+        self::assertSame('CHILD', $claims['sub']);
+        self::assertSame(['sub' => 'PARENT', 'act' => ['sub' => 'GUARDIAN']], $claims['act']);
+
+        $this->settings = new ProviderSettings(self::ISSUER, SigningAlgorithm::ES256, subjectType: SubjectType::Opaque, subjectSalt: str_repeat('s', 32));
+        $subjects = new Subjects($this->settings);
+        $client = $this->clients->get('app');
+        self::assertInstanceOf(Client::class, $client);
+        $this->handler($http)(new SendLogoutToken('app', 'CHILD', 'SESSION', ['PARENT']));
+
+        self::assertIsString($bodies[1] ?? null);
+        parse_str($bodies[1], $form);
+        self::assertIsString($form['logout_token']);
+        $claims = Jws::decode($form['logout_token'], $this->keys()->publicKey(...));
+        self::assertSame(['sub' => $subjects->of('PARENT', $client)], $claims['act'], 'each actor by its subject for the client');
     }
 
     public function testTheHandlerAccepts204AndFailsOtherwiseSoThatMessengerTriesAgain(): void

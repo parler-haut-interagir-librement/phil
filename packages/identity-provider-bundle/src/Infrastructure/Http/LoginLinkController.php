@@ -7,6 +7,7 @@ namespace Phil\IdentityProviderBundle\Infrastructure\Http;
 use LogicException;
 use Phil\IdentityProviderBundle\Application\AccountUser;
 use Phil\IdentityProviderBundle\Application\Contract\AccountMailer;
+use Phil\IdentityProviderBundle\Application\Contract\AfterResponse;
 use Phil\IdentityProviderBundle\Application\Contract\LinkOrigin;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\Journal;
@@ -14,13 +15,16 @@ use Phil\IdentityProviderBundle\Domain\Contract\AccountRepository;
 use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
 
 /**
  * The request of a sign-in link: the address typed, a link from the `login_link` authenticator of Symfony Security
- * sent to it, and the same answer whether the address has an account or not. The link is generated on the canonical
- * origin by `LinkOrigin`, without the request, so that its `Host` header never chooses where the link goes.
+ * sent to it, and the same answer whether the address has an account or not. With `AfterResponse`, the address is
+ * looked up, and the link signed, sent and journaled, once the response is out, so that the page also answers in the
+ * same time. The link is generated on the canonical origin by `LinkOrigin`, without the request, so that its `Host`
+ * header never chooses where the link goes.
  *
  * The link itself is checked by that authenticator, on the route `phil_identity_provider_login_link_check`, by POST
  * only: `LoginLinkPostOnlyPass` sets its `check_post_only`. Following the link — a GET — shows a page with one button
@@ -51,6 +55,8 @@ final readonly class LoginLinkController
         private Journal $journal,
         private ?AccountMailer $mailer = null,
         private ?LinkOrigin $origin = null,
+        private ?AfterResponse $afterResponse = null,
+        private ?RequestStack $requests = null,
     ) {
     }
 
@@ -61,17 +67,12 @@ final readonly class LoginLinkController
         }
 
         $this->pages->checkCsrf($request);
+        $email = $request->request->getString('email');
 
-        try {
-            $account = $this->accounts->findByEmail(Account::normalizeEmail($request->request->getString('email')));
-        } catch (InvalidValue) {
-            $account = null;
-        }
-
-        if ($account instanceof Account && !$account->isDisabled()) {
-            $generate = fn (): string => $this->links->createLoginLink(new AccountUser($account))->getUrl();
-            $this->mailer?->sendLoginLink($account, $this->origin?->link($generate) ?? $generate());
-            $this->journal->record(IdentityEventType::LoginLinkSent, $account->id());
+        if ($this->afterResponse instanceof AfterResponse) {
+            $this->afterResponse->defer(fn () => $this->sendFor($request, $email));
+        } else {
+            $this->send($email);
         }
 
         return $this->pages->render('login_link/sent');
@@ -109,5 +110,43 @@ final readonly class LoginLinkController
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
         return $response;
+    }
+
+    /**
+     * The link handler of Symfony Security picks the firewall by the main request, gone from the stack once the
+     * response is out: the request that asked is put back while the link is made.
+     */
+    private function sendFor(Request $request, string $email): void
+    {
+        if (!$this->requests instanceof RequestStack || $this->requests->getMainRequest() instanceof Request) {
+            $this->send($email);
+
+            return;
+        }
+
+        $this->requests->push($request);
+
+        try {
+            $this->send($email);
+        } finally {
+            $this->requests->pop();
+        }
+    }
+
+    private function send(string $email): void
+    {
+        try {
+            $account = $this->accounts->findByEmail(Account::normalizeEmail($email));
+        } catch (InvalidValue) {
+            return;
+        }
+
+        if (!$account instanceof Account || $account->isDisabled()) {
+            return;
+        }
+
+        $generate = fn (): string => $this->links->createLoginLink(new AccountUser($account))->getUrl();
+        $this->mailer?->sendLoginLink($account, $this->origin?->link($generate) ?? $generate());
+        $this->journal->record(IdentityEventType::LoginLinkSent, $account->id());
     }
 }

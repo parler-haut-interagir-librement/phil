@@ -65,9 +65,9 @@ services:
       CONFORMANCE_DEV_MODE: "1"
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
-      - ${PHIL_CONFORMANCE_WORK:?run.sh sets the work directory}/suite:/suite:ro
-      - ${PHIL_CONFORMANCE_WORK}/results:/results
-      - ${PHIL_CONFORMANCE_WORK}/plan:/plan:ro
+      - ${PHIL_CONFORMANCE_WORK:-../../../../var/conformance}/suite:/suite:ro
+      - ${PHIL_CONFORMANCE_WORK:-../../../../var/conformance}/results:/results
+      - ${PHIL_CONFORMANCE_WORK:-../../../../var/conformance}/plan:/plan:ro
       - .:/expected:ro
     depends_on:
       - nginx

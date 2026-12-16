@@ -315,6 +315,16 @@ final class Client
         return \in_array($resource, $this->resources ?? [], true);
     }
 
+    /**
+     * Whether the client holds the token rightfully, to exchange it: issued to it, or for one of its resources.
+     */
+    public function holds(IssuedToken $token): bool
+    {
+        $audience = $token->audience();
+
+        return $token->clientId() === $this->id || (null !== $audience && $this->allowsResource($audience));
+    }
+
     public function verifySecret(#[SensitiveParameter] string $secret): bool
     {
         return null !== $this->secretHash && hash_equals($this->secretHash, self::hash($secret));

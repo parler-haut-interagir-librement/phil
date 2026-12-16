@@ -10,4 +10,5 @@
         {{ include('@PhilIdentityProvider/_field.html.twig', {id: 'phil-identity-email', name: 'email', type: 'email', label: 'field.email'|trans({}, d), autocomplete: 'email'}) }}
         {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.send_link'|trans({}, d)}) }}
     </form>
+    {{ include('@PhilIdentityProvider/passkey/_invitation.html.twig') }}
 {% endblock %}

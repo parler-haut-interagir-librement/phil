@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d066653f7fdee7398eda751b4ccf82a64a64b60e9caa718d254029986cf645c -->
+<!-- phil-dev source-sha256=c5796b55639f1381da061ddc0ff8f21d66c45deeffecd551a0da8e169ec41515 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,60 @@
 Tous les changements notables de `phil/identity-provider-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `password.strength_meter`, éteinte par défaut : les formulaires qui choisissent un mot de passe — inscription,
+  réinitialisation, page du compte — placent le champ dans la recette `password-strength` du Symfony UX Toolkit, dont
+  la jauge quitte le rouge à `password.min_score` et dont les libellés sont traduits (`password.strength.0` à
+  `password.strength.4`). C'est une indication, jamais un barrage : la recette n'a pas de `minScore`, et le serveur
+  reste juge. L'application installe d'abord la recette.
+- L'octroi d'échange de jetons (RFC 8693), éteint par défaut (`oidc.token_exchange`) : un client confidentiel échange
+  un jeton d'accès qu'il détient — émis pour lui, ou pour une de ses ressources — contre un autre, pour la ressource
+  qu'il nomme parmi les siennes (`resource`, ou `audience`), avec les portées du jeton ou moins, jamais
+  `offline_access`. Le nouveau jeton ne vit pas plus longtemps que celui échangé, dans sa famille et sa session, si
+  bien que ce qui met fin à l'un met fin à l'autre. Un jeton d'acteur, le jeton d'accès de la personne qui agit, la
+  nomme dans `act`, vérifié comme une délégation. La découverte annonce l'octroi une fois allumé.
+- La revendication `act` aussi dans la réponse de userinfo et dans le jeton de déconnexion d'une session où la personne
+  a agi pour un autre compte ; ce jeton de déconnexion nomme le compte représenté dans `sub`, comme les jetons.
+  `claims_supported` annonce `act` dès que l'application branche un service `Delegations`.
+- `passkey/_invitation.html.twig`, une invitation à se connecter avec une clé d'accès, la même pour tous, montrée sur
+  les pages du mot de passe oublié et du lien de connexion avec le module `passkeys`, et offerte au formulaire de
+  connexion de l'application.
+
+### Modifié
+
+- Quand une personne agit pour un autre compte, le code n'est émis qu'une fois que ce compte a consenti lui-même au
+  client, comme la personne qui agit l'a fait sur la page de consentement ; sinon l'autorisation répond
+  `consent_required`. Un client de première partie ne demande ni l'un ni l'autre.
+- `LogoutNotifier::sessionEnded()` prend un quatrième argument, `$acting`, le compte dont parlaient les jetons de chaque
+  client et ses acteurs ; `SendLogoutToken` porte `$actors`, et `LogoutTokens::issue()` les prend.
+- `Tokens::bearer()` rend la revendication `act` du jeton en quatrième élément.
+- `GrantRepository::forget()` retire aussi les codes et les jetons qui nomment le compte parmi leurs acteurs.
+
+### Sécurité
+
+- Une inscription par le formulaire cherche l'adresse, hache le mot de passe, écrit le nouveau compte et envoie son
+  lien une fois la réponse partie (`Accounts::registerAfterResponse()`) : une adresse connue et une neuve répondent dans
+  le même temps, sans que l'écriture de plus d'un nouveau compte les distingue. L'adresse, le mot de passe et le nom
+  sont encore vérifiés avant la réponse.
+- La demande d'un lien de connexion cherche l'adresse, signe le lien, l'envoie et le journalise une fois la réponse
+  partie, comme une réinitialisation.
+- Un compte désactivé est refusé comme un mauvais mot de passe, par toute méthode : `DisabledAccountException` porte le
+  message `Invalid credentials.`, et une connexion par mot de passe vérifie d'abord l'empreinte gardée, si bien que ni
+  le temps ni le message ne disent que l'adresse a un compte. La clé `account.disabled` n'est plus montrée, et le refus
+  ne compte pas pour le verrou.
+- L'effacement d'un compte supprime les codes et les jetons émis pendant qu'il agissait pour un autre compte, qui le
+  nomment.
+
+### Corrigé
+
+- `passkey/_sign_in.html.twig` avec `{conditional: false}` éteint la médiation conditionnelle : le filtre `default`
+  lisait `false` comme vide et la gardait allumée.
+- `tests/Conformance/compose.yaml` prend `var/conformance` à la racine du dépôt comme défaut de
+  `PHIL_CONFORMANCE_WORK`, comme `run.sh`, si bien que `docker compose` fonctionne sans le script.
 
 ## 0.7.1-alpha - 2026-12-16
 

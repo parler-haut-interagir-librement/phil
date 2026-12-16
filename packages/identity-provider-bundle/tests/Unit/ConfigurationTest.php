@@ -66,6 +66,7 @@ final class ConfigurationTest extends TestCase
         'password' => [
             'min_score' => 2,
             'breach_check' => false,
+            'strength_meter' => false,
             'http_client' => 'http_client',
             'semaphore' => ['enabled' => true, 'slots' => 4, 'wait' => 3.0, 'lock_factory' => null],
         ],
@@ -155,6 +156,7 @@ final class ConfigurationTest extends TestCase
             ],
             'require_nonce_without_pkce' => true,
             'actor_chain_limit' => 1,
+            'token_exchange' => false,
             'refresh_token_bound_to_session' => true,
             'session_max_age' => null,
             'id_token' => [
