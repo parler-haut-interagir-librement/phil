@@ -15,7 +15,7 @@ Every public type of the package, with its role.
 | `Shelf` | What a download page shows: the address and its purchases. |
 | `Holding` | One purchase on a page: the right, its product and the files the buyer may download. |
 | `Delivery` | What a valid link delivers: the right, the file, the format and the mark; `cacheKey()`. |
-| `Email` | Normalizes an address: trimmed, lowercased, of the form name@domain, 254 bytes at most. |
+| `Email` | Normalizes an address: trimmed, its domain lowercased and its local part kept as received, of the form name@domain, 254 bytes at most. |
 | `Identifier` | Checks an identifier of an order, a product or a file: up to 128 letters, digits, `_`, `.`, `:` or `-`. |
 | `Contract\Catalog` | The application's products, by identifier. |
 | `Contract\EntitlementStore` | Where the rights and the download pages are kept. |

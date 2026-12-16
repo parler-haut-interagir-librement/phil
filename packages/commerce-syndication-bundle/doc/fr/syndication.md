@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37073f17998f329a68962f20b4270f9a5fefe9d1388e2fcf0043ec6b7b97dfbf -->
+<!-- phil-dev source-sha256=cc4d79afe07de73cb0deeff5adca683654c727f3f6a6dfa42c2e47bf80804195 -->
 # Syndication
 
 Deux applications, chacune avec sa propre base de données, chacune avec ce module : un **fournisseur**, qui détient le
@@ -128,8 +128,8 @@ final readonly class TellTheBuyer implements PartnerShipmentHandler
 Un acheteur renvoie des marchandises au revendeur, qui les renvoie au fournisseur de la commande :
 
 ```php
-// On the reseller.
-$returns->request('tea-house', 'R-2026-0412', 'RET-31', ['OOLONG-100G' => 1], $clock->now(), 'Canada Post', 'CP987654321CA');
+// On the reseller, in the transaction that records the return.
+$entityManager->wrapInTransaction(fn () => $returns->request('tea-house', 'R-2026-0412', 'RET-31', ['OOLONG-100G' => 1], $clock->now(), 'Canada Post', 'CP987654321CA'));
 
 // On the supplier, once the parcel arrived: every unit announced, or those accepted.
 $returns->receive('corner-shop', 'RET-31', ['OOLONG-100G' => 1], $clock->now());
@@ -137,7 +137,11 @@ $returns->receive('corner-shop', 'RET-31', ['OOLONG-100G' => 1], $clock->now());
 
 1. `request()` refuse plus d'unités d'une UGS que la commande n'en contient moins ce que ses retours antérieurs ont
    annoncé, et met `return.requested` en file. Le fournisseur enregistre le retour, vérifie la même borne contre son
-   propre registre, et le remet aux services `PartnerReturnHandler` (`requested()`), qui attendent le colis.
+   propre registre, et le remet aux services `PartnerReturnHandler` (`requested()`), qui attendent le colis. Des deux
+   côtés, la commande est verrouillée avant que ses retours antérieurs soient comptés : deux retours de la commande
+   admis en même temps ne prennent jamais plus qu'elle n'en contient, le second attend la transaction du premier, puis
+   le compte. Appelez `request()` dans une transaction, comme ci-dessus ; le contrôleur des webhooks applique chaque
+   message dans une transaction qui lui est propre.
 2. `receive()` prend les unités acceptées — jamais plus que ce qui a été annoncé —, **les crédite aux coûts unitaires de
    l'écriture de la commande dans son propre registre**, et met `return.received` en file avec le crédit.
 3. Le revendeur calcule le crédit à partir de son propre registre : un crédit qui diffère est refusé — `400` —, et rien

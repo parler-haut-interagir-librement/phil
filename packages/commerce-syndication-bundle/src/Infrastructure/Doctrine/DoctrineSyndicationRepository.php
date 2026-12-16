@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceSyndicationBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
@@ -287,6 +288,30 @@ final readonly class DoctrineSyndicationRepository implements PartnerRepository,
     public function returnsOf(string $partner, string $orderNumber): array
     {
         return $this->entityManager->getRepository(PartnerReturn::class)->findBy(['partner' => $partner, 'orderNumber' => $orderNumber], ['requestedAt' => 'ASC', 'returnNumber' => 'ASC']);
+    }
+
+    /**
+     * The order's own entry is locked for writing — `SELECT … FOR UPDATE` —, so a second return of the order waits for
+     * the first one's transaction. The returns are then read by a locking read, which sees what other transactions
+     * committed even under the repeatable reads of MySQL, where a plain `SELECT` keeps the snapshot of the
+     * transaction's first read. Outside a transaction, Doctrine throws `TransactionRequiredException`.
+     */
+    #[Override]
+    public function lockReturnsOf(string $partner, string $orderNumber): array
+    {
+        $this->entityManager->createQuery(\sprintf('SELECT e.id FROM %s e WHERE e.partner = :partner AND e.orderNumber = :order AND e.returnKey = :order_entry', LedgerEntry::class))
+            ->setParameter('partner', $partner)
+            ->setParameter('order', $orderNumber)
+            ->setParameter('order_entry', '')
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getResult();
+
+        /** @var list<PartnerReturn> */
+        return $this->entityManager->createQuery(\sprintf('SELECT r FROM %s r WHERE r.partner = :partner AND r.orderNumber = :order ORDER BY r.requestedAt ASC, r.returnNumber ASC', PartnerReturn::class))
+            ->setParameter('partner', $partner)
+            ->setParameter('order', $orderNumber)
+            ->setLockMode(LockMode::PESSIMISTIC_READ)
+            ->getResult();
     }
 
     private function prices(string $currency): QueryBuilder

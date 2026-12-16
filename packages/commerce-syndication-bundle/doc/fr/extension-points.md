@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=471f7f74a3a8eee593ba6a387ea09dd7336628461ddecf0abf2b3b0b484785a0 -->
+<!-- phil-dev source-sha256=f8f4e87815c30dccb28d5a8263f46ecfc0dd21b3c65d8c8e71dde18023b004ea -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application implémente, configure ou utilise. Les
@@ -66,7 +66,9 @@ point de terminaison est écrit par qui inscrit le partenaire.
 `SyndicatedProductRepository`, `PartnerShipmentRepository` et `PartnerReturnRepository` sont des alias publics de
 `DoctrineSyndicationRepository`. `LedgerRepository::findEntry()` donne l'écriture de la commande elle-même, jamais celle
 d'un retour, et `entriesOf()` les donne toutes. Un stockage propre à l'application garde `MessageRepository::claim()` atomique, pour que deux livraisons n'envoient jamais un même message,
-et `due()` borné par sa limite.
+et `due()` borné par sa limite ; son `PartnerReturnRepository::lockReturnsOf()` verrouille la commande jusqu'à la fin de
+la transaction et lit les retours que les autres transactions ont validés, pour que deux retours d'une commande admis en
+même temps ne prennent jamais plus qu'elle n'en contient.
 
 ## Configuration
 

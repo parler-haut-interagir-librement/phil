@@ -122,8 +122,8 @@ final readonly class TellTheBuyer implements PartnerShipmentHandler
 A buyer sends goods back to the reseller, which sends them on to the supplier of the order:
 
 ```php
-// On the reseller.
-$returns->request('tea-house', 'R-2026-0412', 'RET-31', ['OOLONG-100G' => 1], $clock->now(), 'Canada Post', 'CP987654321CA');
+// On the reseller, in the transaction that records the return.
+$entityManager->wrapInTransaction(fn () => $returns->request('tea-house', 'R-2026-0412', 'RET-31', ['OOLONG-100G' => 1], $clock->now(), 'Canada Post', 'CP987654321CA'));
 
 // On the supplier, once the parcel arrived: every unit announced, or those accepted.
 $returns->receive('corner-shop', 'RET-31', ['OOLONG-100G' => 1], $clock->now());
@@ -131,7 +131,10 @@ $returns->receive('corner-shop', 'RET-31', ['OOLONG-100G' => 1], $clock->now());
 
 1. `request()` refuses more units of a SKU than the order holds less what its earlier returns announced, and queues
    `return.requested`. The supplier records the return, checks the same bound against its own ledger, and hands it to
-   the `PartnerReturnHandler` services (`requested()`), which expect the parcel.
+   the `PartnerReturnHandler` services (`requested()`), which expect the parcel. On both sides the order is locked
+   before its earlier returns are counted, so two returns of the order admitted at once never take more than it
+   holds: the second waits for the first's transaction, then counts it. Call `request()` inside a transaction, as
+   above; the webhook controller applies each message in one of its own.
 2. `receive()` takes the units accepted — never more than announced —, **credits them at the unit costs of the
    order's entry in its own ledger**, and queues `return.received` with the credit.
 3. The reseller computes the credit from its own ledger: a credit that differs is refused — `400` —, and nothing is

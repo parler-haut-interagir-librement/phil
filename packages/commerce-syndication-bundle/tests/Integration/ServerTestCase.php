@@ -6,6 +6,9 @@ namespace Phil\CommerceSyndicationBundle\Tests\Integration;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\DriverException;
+use Doctrine\DBAL\Exception\LockWaitTimeoutException;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
@@ -25,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The module's mapping and queries on a real server, read from the environment: moments written and compared in UTC
  * from a process on another zone, the claim of a message, the purge, the prices in effect, the ledger's entries of an
- * order and of its returns, the parcels and returns read back.
+ * order and of its returns, the parcels and returns read back, the lock that admits one return of an order at a time.
  */
 abstract class ServerTestCase extends TestCase
 {
@@ -34,6 +37,8 @@ abstract class ServerTestCase extends TestCase
     private DoctrineSyndicationRepository $repository;
 
     private string $zone;
+
+    private string $url;
 
     /**
      * The variable of the server's URL.
@@ -51,11 +56,8 @@ abstract class ServerTestCase extends TestCase
 
         $this->zone = date_default_timezone_get();
         date_default_timezone_set('America/Toronto');
-        $configuration = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2).'/src/Domain/Model'], true);
-        $configuration->enableNativeLazyObjects(true);
-
-        $parameters = new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url);
-        $this->entityManager = new EntityManager(DriverManager::getConnection($parameters), $configuration);
+        $this->url = $url;
+        $this->entityManager = $this->entityManager();
         $tool = new SchemaTool($this->entityManager);
         $metadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
         $tool->dropSchema($metadata);
@@ -74,6 +76,50 @@ abstract class ServerTestCase extends TestCase
         if (isset($this->entityManager)) {
             $this->entityManager->getConnection()->close();
         }
+    }
+
+    public function testAReturnSeesTheReturnsCommittedMeanwhileAndWaitsForTheOrderLockedByAnother(): void
+    {
+        $reseller = Partners::reseller();
+        $cad = Currency::of('CAD');
+        $at = new DateTimeImmutable('2026-11-12 22:30:00 UTC');
+        $this->repository->addPartner($reseller);
+        $this->repository->record(LedgerEntry::of($reseller, 'R-77', Money::of(1_400, $cad), $at, [['sku' => 'TEA-1', 'quantity' => 2, 'unit_cost' => 700]]));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $other = $this->entityManager();
+        $otherRepository = new DoctrineSyndicationRepository($other);
+        $other->getConnection()->executeStatement($this->shortLockWait());
+        $other->getConnection()->beginTransaction();
+        // The other transaction reads first: under MySQL's repeatable reads, its plain reads keep this snapshot.
+        self::assertSame([], $otherRepository->returnsOf('reseller', 'R-77'));
+
+        $this->entityManager->wrapInTransaction(function () use ($reseller, $cad, $at): void {
+            self::assertSame([], $this->repository->lockReturnsOf('reseller', 'R-77'));
+            $this->repository->addReturn(PartnerReturn::request($reseller, 'RET-1', 'R-77', $cad, ['TEA-1' => 2], $at));
+        });
+
+        self::assertSame([['RET-1', ['TEA-1' => 2]]], array_map(static fn (PartnerReturn $return): array => [$return->returnNumber, $return->requested], $otherRepository->lockReturnsOf('reseller', 'R-77')));
+        $other->getConnection()->rollBack();
+        $other->clear();
+
+        $this->entityManager->wrapInTransaction(function () use ($other, $otherRepository): void {
+            $this->repository->lockReturnsOf('reseller', 'R-77');
+            $other->getConnection()->beginTransaction();
+
+            try {
+                $otherRepository->lockReturnsOf('reseller', 'R-77');
+                self::fail('Two transactions locked the same order at once.');
+            } catch (DriverException $driverException) {
+                // MySQL's lock wait timeout, or PostgreSQL's lock_not_available, which DBAL does not convert.
+                self::assertTrue($driverException instanceof LockWaitTimeoutException || '55P03' === $driverException->getSQLState());
+            } finally {
+                $other->getConnection()->rollBack();
+            }
+        });
+
+        $other->getConnection()->close();
     }
 
     public function testMessagesAreClaimedAndPurgedInUtc(): void
@@ -124,5 +170,19 @@ abstract class ServerTestCase extends TestCase
         self::assertSame([['SH-1', ['TEA-1' => 2], '2026-11-13 03:30 UTC']], array_map(static fn (PartnerShipment $shipment): array => [$shipment->shipment, $shipment->lines, $shipment->shippedAt->format('Y-m-d H:i T')], $this->repository->shipmentsOf('reseller', 'R-77')));
         self::assertSame([['RET-1', 700, ['TEA-1' => 1]]], array_map(static fn (PartnerReturn $return): array => [$return->returnNumber, $return->credit?->minorUnits, $return->received()], $this->repository->returnsOf('reseller', 'R-77')));
         self::assertNull($this->repository->findReturn('reseller', 'RET-2'));
+    }
+
+    private function entityManager(): EntityManager
+    {
+        $configuration = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2).'/src/Domain/Model'], true);
+        $configuration->enableNativeLazyObjects(true);
+        $parameters = new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($this->url);
+
+        return new EntityManager(DriverManager::getConnection($parameters), $configuration);
+    }
+
+    private function shortLockWait(): string
+    {
+        return $this->entityManager->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform ? "SET lock_timeout = '1s'" : 'SET SESSION innodb_lock_wait_timeout = 1';
     }
 }

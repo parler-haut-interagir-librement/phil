@@ -6,6 +6,19 @@ All notable changes to `phil/digital-downloads` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- `Email::normalize()` lowercases only the domain of an address and keeps the case of its local part, which may tell
+  two mailboxes apart (RFC 5321, section 2.4): `Zoe@example.org` and `zoe@example.org` no longer share one download
+  page, nor one order of `Giveaways::orderOf()`. Rights, pages and requests recorded before were keyed on the address
+  wholly in lowercase: a buyer whose address has capitals in its local part no longer finds them on the page of that
+  address. Before moving them to the address as the shop received it, or issuing a page again, check that no two
+  mailboxes of the shop share the lowercase key.
+
 ## 0.1.1-alpha - 2026-12-15
 
 ### Added

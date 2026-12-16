@@ -215,6 +215,17 @@ final class InMemorySyndication implements PartnerRepository, MessageRepository,
     /** @var array<string, PartnerReturn> */
     public array $returns = [];
 
+    /**
+     * Returns another transaction committed after this one's first read: a plain read misses them, a locking read
+     * sees them.
+     *
+     * @var list<PartnerReturn>
+     */
+    public array $committedMeanwhile = [];
+
+    /** @var list<string> partner@order, each time an order is locked */
+    public array $locks = [];
+
     #[Override]
     public function findShipment(string $partner, string $shipment): ?PartnerShipment
     {
@@ -249,6 +260,14 @@ final class InMemorySyndication implements PartnerRepository, MessageRepository,
     public function returnsOf(string $partner, string $orderNumber): array
     {
         return array_values(array_filter($this->returns, static fn (PartnerReturn $return): bool => $return->partner === $partner && $return->orderNumber === $orderNumber));
+    }
+
+    #[Override]
+    public function lockReturnsOf(string $partner, string $orderNumber): array
+    {
+        $this->locks[] = $partner.'@'.$orderNumber;
+
+        return [...$this->returnsOf($partner, $orderNumber), ...array_values(array_filter($this->committedMeanwhile, static fn (PartnerReturn $return): bool => $return->partner === $partner && $return->orderNumber === $orderNumber))];
     }
 
     #[Override]

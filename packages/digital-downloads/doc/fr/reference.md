@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa531edb0bb1c0b5c0e3a3591a4cf5ca4b7cd42801238913faaece2e599831d7 -->
+<!-- phil-dev source-sha256=4257122fb21db5dbcdcaa0c3cc7ffc84c8288470c4a21be33af0372fe170c07a -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -16,7 +16,7 @@ Chaque type public du paquet, avec son rôle.
 | `Shelf` | Ce qu'une page de téléchargement montre : l'adresse et ses achats. |
 | `Holding` | Un achat sur une page : le droit, son produit et les fichiers que l'acheteur peut télécharger. |
 | `Delivery` | Ce qu'un lien valide livre : le droit, le fichier, le format et la marque ; `cacheKey()`. |
-| `Email` | Normalise une adresse : rognée, en minuscules, de la forme nom@domaine, de 254 octets au plus. |
+| `Email` | Normalise une adresse : rognée, son domaine en minuscules et sa partie locale telle que reçue, de la forme nom@domaine, de 254 octets au plus. |
 | `Identifier` | Vérifie un identifiant de commande, de produit ou de fichier : jusqu'à 128 lettres, chiffres, `_`, `.`, `:` ou `-`. |
 | `Contract\Catalog` | Les produits de l'application, par identifiant. |
 | `Contract\EntitlementStore` | Là où les droits et les pages de téléchargement sont gardés. |

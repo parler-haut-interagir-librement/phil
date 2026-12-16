@@ -58,11 +58,11 @@ final class ValuesTest extends TestCase
         Identifier::check(str_repeat('a', 200), 'a product');
     }
 
-    #[TestWith([' Zoé@Example.ORG ', 'zoé@example.org'])]
-    #[TestWith(['ZOÉ@EXAMPLE.ORG', 'zoé@example.org'])]
+    #[TestWith([' Zoé@Example.ORG ', 'Zoé@example.org'])]
+    #[TestWith(['ZOÉ@EXAMPLE.ÇA', 'ZOÉ@example.ça'])]
     #[TestWith(['a@b', 'a@b'])]
-    #[TestWith(['"a@b"@c', '"a@b"@c'])]
-    public function testAnAddressIsTrimmedAndLowercased(string $email, string $normalized): void
+    #[TestWith(['"A@B"@C', '"A@B"@c'])]
+    public function testAnAddressIsTrimmedAndOnlyItsDomainLowercased(string $email, string $normalized): void
     {
         self::assertSame($normalized, Email::normalize($email));
     }
@@ -91,6 +91,17 @@ final class ValuesTest extends TestCase
         $this->expectException(InvalidDownload::class);
 
         Email::normalize($email.'b');
+    }
+
+    public function testADomainLongerOnceLowercasedCountsItsLowercaseBytes(): void
+    {
+        // "İ" takes 2 bytes, and 3 in lowercase: the address is measured as it is kept.
+        $email = str_repeat('a', 64).'@'.str_repeat('b', 187).'İ';
+        self::assertSame(254, \strlen($email));
+
+        $this->expectException(InvalidDownload::class);
+
+        Email::normalize($email);
     }
 
     public function testAFormatKnowsWhetherItIsAPdf(): void

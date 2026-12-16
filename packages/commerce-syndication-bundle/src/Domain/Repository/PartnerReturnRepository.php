@@ -16,4 +16,13 @@ interface PartnerReturnRepository
      * @return list<PartnerReturn> the returns of the order with the partner, oldest first
      */
     public function returnsOf(string $partner, string $orderNumber): array;
+
+    /**
+     * Locks the order with the partner against any other return until the transaction ends, then reads its returns as
+     * committed: of two returns of the same order admitted at once, the second sees the first. It is called inside a
+     * transaction, which also records the return.
+     *
+     * @return list<PartnerReturn> the returns of the order with the partner, oldest first
+     */
+    public function lockReturnsOf(string $partner, string $orderNumber): array;
 }

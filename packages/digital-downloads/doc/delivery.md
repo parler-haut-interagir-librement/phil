@@ -85,6 +85,9 @@ the address of the page it sends by email — `/downloads/{secret}` — and neve
 SHA-256. A new page ends the previous one, so a buyer who lost the email asks for a new one by their address, and the
 application sends it to that address only.
 
+An address is the same whatever the case of its domain, but its local part is kept as the shop received it:
+`Zoe@example.org` and `zoe@example.org` may be two mailboxes, and each has its own page.
+
 `shelf()` gives what the page shows: every purchase of the address that is not revoked and whose product is still in
 the catalogue, newest first, each with the files the buyer may download. It gives `null` for a secret no page has: the
 application answers 404, and offers to send a new page.

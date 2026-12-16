@@ -421,6 +421,31 @@ final class TrackingTest extends TestCase
         $returns->request('supplier', 'R-77', 'RET-3', ['TEA-1' => 1], $this->at);
     }
 
+    public function testAReturnCommittedMeanwhileCountsAgainstWhatIsLeft(): void
+    {
+        $this->resellerSide->committedMeanwhile[] = PartnerReturn::request(Partners::supplier(), 'RET-1', 'R-77', Currency::of('CAD'), ['TEA-1' => 2], $this->at);
+        $this->supplierSide->committedMeanwhile[] = PartnerReturn::request(Partners::reseller(), 'RET-1', 'R-77', Currency::of('CAD'), ['MUG' => 1], $this->at);
+
+        try {
+            $this->returns($this->resellerSide)->request('supplier', 'R-77', 'RET-2', ['TEA-1' => 1], $this->at);
+            self::fail('A return committed meanwhile was not counted.');
+        } catch (SyndicationRefused $syndicationRefused) {
+            self::assertSame('1 of TEA-1 cannot be returned against R-77: 0 are left.', $syndicationRefused->getMessage());
+        }
+
+        try {
+            $this->receive($this->supplierSide, 'reseller', Partners::resellerKey(), 'msg_1', 'return.requested', ['order' => 'R-77', 'return' => 'RET-2', 'currency' => 'CAD', 'lines' => [['sku' => 'MUG', 'quantity' => 1]]]);
+            self::fail('A return committed meanwhile was not counted.');
+        } catch (SyndicationRefused $syndicationRefused) {
+            self::assertSame('1 of MUG cannot be returned against R-77: 0 are left.', $syndicationRefused->getMessage());
+        }
+
+        self::assertSame(['supplier@R-77'], $this->resellerSide->locks);
+        self::assertSame(['reseller@R-77'], $this->supplierSide->locks);
+        self::assertSame([], $this->resellerSide->returns);
+        self::assertSame([], $this->supplierSide->returns);
+    }
+
     public function testANumericSkuTravelsAsText(): void
     {
         $lines = [['sku' => '1001', 'quantity' => 2, 'unit_cost' => 300]];

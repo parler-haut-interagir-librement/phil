@@ -64,7 +64,8 @@ partner.
 `DoctrineSyndicationRepository`. `LedgerRepository::findEntry()` gives the entry of the order itself, never that of a
 return, and `entriesOf()` all of them. A store of the application's own
 keeps `MessageRepository::claim()` atomic, so that two deliveries never send one message, and `due()` bounded by its
-limit.
+limit; its `PartnerReturnRepository::lockReturnsOf()` locks the order until the transaction ends and reads the
+returns other transactions committed, so that two returns of an order admitted at once never take more than it holds.
 
 ## Configuration
 
