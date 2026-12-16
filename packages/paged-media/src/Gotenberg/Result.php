@@ -6,6 +6,7 @@ namespace Phil\PagedMedia\Gotenberg;
 
 use Phil\PagedMedia\Gotenberg\Exception\InvalidRequest;
 use Phil\PagedMedia\Gotenberg\Exception\ServiceUnavailable;
+use SplFileObject;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
@@ -88,21 +89,45 @@ final readonly class Result
     }
 
     /**
-     * Writes the result to a file as it arrives, without holding it whole in memory.
+     * Writes the result to a file as it arrives, without holding it whole in memory. The file is created anew,
+     * readable and writable by its owner only, before its first byte: a file already at the path is replaced.
      */
     public function saveTo(string $path): void
     {
-        if (false === @file_put_contents($path, '')) {
-            throw InvalidRequest::because(\sprintf('The file "%s" cannot be written.', $path));
-        }
+        $file = $this->create($path);
 
         try {
             foreach ($this->client->stream($this->response) as $chunk) {
-                file_put_contents($path, $chunk->getContent(), \FILE_APPEND);
+                $file->fwrite($chunk->getContent());
             }
         } catch (ExceptionInterface $exception) {
             throw ServiceUnavailable::unreachable($this->url(), $exception);
         }
+    }
+
+    /**
+     * tempnam() creates the file with mode 0600 whatever the umask; it is opened before it is renamed into place, so
+     * the bytes go to that file even if the path is swapped meanwhile.
+     */
+    private function create(string $path): SplFileObject
+    {
+        $directory = realpath(\dirname($path));
+        $temporary = false === $directory ? false : @tempnam($directory, '.gotenberg-');
+
+        // tempnam() falls back on the system's temporary directory when it cannot create the file here.
+        if (false !== $temporary && \dirname($temporary) === $directory) {
+            $file = new SplFileObject($temporary, 'w');
+
+            if (@rename($temporary, $path)) {
+                return $file;
+            }
+        }
+
+        if (\is_string($temporary)) {
+            @unlink($temporary);
+        }
+
+        throw InvalidRequest::because(\sprintf('The file "%s" cannot be written.', $path));
     }
 
     private function url(): string

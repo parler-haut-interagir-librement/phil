@@ -8,12 +8,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha: `Result::saveTo()` replaces the file at its path by a new one, readable by its owner
+only.
+
 ### Changed
 
 - Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
 ### Security
 
+- `Result::saveTo()` creates the file readable and writable by its owner only (mode 0600) under a temporary name of its
+  directory, then renames it to the path before its first byte: a file already at the path is replaced, a symbolic link
+  there is no longer followed. Before, a new file was created with the mode of the umask, often readable by every
+  local account, and a file in the system's temporary directory could be read by them while Gotenberg's answer was
+  written to it. A file that cannot be created leaves nothing behind, in its directory or in the system's.
 - Requires `symfony/mime` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the earlier
   versions, which are no longer accepted. The advisories fixed: `symfony/mime` `CVE-2026-149604` (high),
   `CVE-2026-149605` (high), `CVE-2026-149606` (high), `CVE-2026-149607` and `CVE-2026-149608`.

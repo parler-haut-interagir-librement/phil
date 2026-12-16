@@ -20,6 +20,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
+use Symfony\Contracts\HttpClient\ResponseStreamInterface;
 use ZipArchive;
 
 #[CoversClass(GotenbergPreviewGenerator::class)]
@@ -194,6 +197,63 @@ final class GotenbergPreviewGeneratorTest extends TestCase
         $generator->generate($this->file, DocumentFormat::Pdf, new ThumbnailOptions());
 
         self::assertSame($before, $this->temporaryCopies());
+    }
+
+    public function testTheTemporaryCopyOfTheZipIsPrivateWhateverTheUmask(): void
+    {
+        $responses = [
+            $this->info(2),
+            new MockResponse($this->zip(['document_1.png' => Images::png(1, 1), 'document_2.png' => Images::png(1, 1)]), ['response_headers' => ['content-type' => 'application/zip']]),
+        ];
+        $before = $this->temporaryCopies();
+        $modes = [];
+        // The modes are read while the answer is streamed to the copy, before its first bytes.
+        $client = new readonly class(new MockHttpClient(static function () use (&$responses): MockResponse {
+            return array_shift($responses) ?? throw new LogicException('No answer left.');
+        }), function () use ($before, &$modes): void {
+            foreach (array_diff($this->temporaryCopies(), $before) as $copy) {
+                $modes[] = fileperms($copy) & 0o777;
+            }
+        }) implements HttpClientInterface {
+            public function __construct(private HttpClientInterface $client, private Closure $streaming)
+            {
+            }
+
+            /**
+             * @param array<mixed> $options
+             */
+            #[Override]
+            public function request(string $method, string $url, array $options = []): ResponseInterface
+            {
+                return $this->client->request($method, $url, $options);
+            }
+
+            #[Override]
+            public function stream(iterable|ResponseInterface $responses, ?float $timeout = null): ResponseStreamInterface
+            {
+                ($this->streaming)();
+
+                return $this->client->stream($responses, $timeout);
+            }
+
+            /**
+             * @param array<mixed> $options
+             */
+            #[Override]
+            public function withOptions(array $options): static
+            {
+                return $this;
+            }
+        };
+        $umask = umask(0);
+
+        try {
+            new GotenbergPreviewGenerator(new Gotenberg($client, 'http://gotenberg:3000'))->generate($this->file, DocumentFormat::Pdf, new ThumbnailOptions());
+        } finally {
+            umask($umask);
+        }
+
+        self::assertSame([0o600], $modes);
     }
 
     public function testADocumentThatCannotBeReadIsNeverSent(): void

@@ -6,6 +6,17 @@ All notable changes to `phil/document-preview` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- `GotenbergPreviewGenerator` keeps the ZIP of page images Gotenberg sends in a file `tempnam()` creates readable by
+  its owner only (mode 0600) before the first byte, whatever the umask and the version of `phil/paged-media`. Before,
+  the copy in the system's temporary directory took the mode of the umask, and another local account could read the
+  pages of a private document while they were unpacked.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

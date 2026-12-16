@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20c31a4894a67cfe113a155db219f8029030b26114aa916c5785163fe392d175 -->
+<!-- phil-dev source-sha256=fb186db54896d92ffcd82e52f81a17219150b7e46723d34e16abab252f666779 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/document-preview` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est 0.1.1-alpha.
+
+### Sécurité
+
+- `GotenbergPreviewGenerator` garde le ZIP des images de pages qu'envoie Gotenberg dans un fichier que `tempnam()` crée
+  lisible par son propriétaire seul (mode 0600) avant le premier octet, quels que soient le masque (*umask*) et la
+  version de `phil/paged-media`. Avant, la copie dans le répertoire temporaire du système prenait le mode du masque, et
+  un autre compte local pouvait lire les pages d'un document privé pendant qu'elles étaient extraites.
 
 ## 0.1.0-alpha - 2026-12-11
 
