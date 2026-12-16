@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59aa7433066500fb12d25d2aa786db0aad95dccd6c462a05d4d3e685dd5eaaa6 -->
+<!-- phil-dev source-sha256=13704369468e7d96d6771b16abd4aff92548ad0dce22999540b414b0b7fd29ae -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -9,8 +9,8 @@
 | `Infrastructure\Http\ProblemDetailsResponse` | réponse | Un problème, `application/problem+json` |
 | `Infrastructure\Http\ProblemDetailsListener` | écouteur de `kernel.exception` | Les exceptions sous forme de problèmes ; une requête que traite API Platform lui est laissée, sauf pour une `ProblemException` |
 | `Infrastructure\Http\ApiPlatformRequests` | `final class`, statique | `handles()` : si une requête porte `_api_resource_class` ou `_api_operation` ; constantes `RESOURCE_CLASS`, `OPERATION` |
-| `Infrastructure\Http\Idempotent` | attribut | Un contrôleur qui exige un `Idempotency-Key` ; sa rétention, `ttl`, et sa politique pour les appelants anonymes, `anonymous` |
-| `Infrastructure\Http\IdempotencyListener` | écouteur | La garde de `phil/idempotency` autour d'un tel contrôleur, après ses contrôles d'accès, jamais sur une requête que traite API Platform ; constantes `REPLAYED_HEADER`, `RESERVED`, `ANONYMOUS_CALLERS`, `PRIORITY`, `RESERVATION_LOST`, `KEY_FORMAT` |
+| `Infrastructure\Http\Idempotent` | attribut | Un contrôleur qui exige un `Idempotency-Key` ; sa rétention, `ttl`, sa politique pour les appelants anonymes, `anonymous`, et la méthode du contrôleur qui contrôle l'accès avant chaque rejeu, `access` |
+| `Infrastructure\Http\IdempotencyListener` | écouteur | La garde de `phil/idempotency` autour d'un tel contrôleur, après ses contrôles d'accès, jamais sur une requête que traite API Platform ; constantes `REPLAYED_HEADER`, `RESERVED`, `ANONYMOUS_CALLERS`, `PRIORITY`, `MAX_BODY_BYTES`, `BODY_TOO_LARGE`, `RESERVATION_LOST`, `STORE_UNAVAILABLE`, `ACCESS_DENIED`, `KEY_FORMAT` |
 | `Infrastructure\Http\IdempotencyReservation` | valeur | La réservation qu'une requête a prise, venue de `phil/idempotency`, et la rétention de sa réponse |
 | `Infrastructure\Http\IdempotencyScopeResolver` | interface | Qui a envoyé une requête |
 | `Infrastructure\Http\CallerScopeResolver` | résolveur | Le locataire, le client et l'utilisateur, hachés ; les appelants anonymes refusés ou rattachés à leur adresse, selon la politique du point de terminaison ou celle de la configuration ; constante `ANONYMOUS` |

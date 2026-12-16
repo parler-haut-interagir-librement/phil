@@ -8,9 +8,12 @@ use ArrayObject;
 use Override;
 use Phil\Idempotency\Contract\IdempotencyStore;
 use Phil\Idempotency\Exception\ReservationLost;
+use Phil\Idempotency\Exception\WriteNotConfirmed;
 use Phil\Idempotency\IdempotencyReservation;
+use Phil\Idempotency\IdempotencyState;
 use Phil\Idempotency\Store\CacheIdempotencyStore;
 use Phil\Idempotency\StoredResponse;
+use Phil\Idempotency\Tests\Unit\Fixture\RefusingPool;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
@@ -19,6 +22,7 @@ use Symfony\Component\Lock\SharedLockInterface;
 use Symfony\Component\Lock\Store\InMemoryStore;
 
 #[CoversClass(CacheIdempotencyStore::class)]
+#[CoversClass(WriteNotConfirmed::class)]
 final class CacheIdempotencyStoreTest extends IdempotencyStoreTestCase
 {
     private ArrayAdapter $pool;
@@ -160,6 +164,54 @@ final class CacheIdempotencyStoreTest extends IdempotencyStoreTestCase
                 self::fail('An entry without a fingerprint was written.');
             } catch (ReservationLost) {
             }
+        }
+    }
+
+    public function testAReservationThePoolDidNotSaveIsNeverReturned(): void
+    {
+        [$scope, $key, $fingerprint] = $this->key();
+        $pool = new RefusingPool();
+        $pool->refuses = true;
+
+        $store = new CacheIdempotencyStore($pool, new LockFactory($this->locks), $this->clock);
+
+        try {
+            $store->reserve($scope, $key, $fingerprint, $this->at('2026-11-11 12:05'));
+            self::fail('A reservation the pool did not save was returned.');
+        } catch (WriteNotConfirmed) {
+        }
+
+        self::assertNull($store->find($scope, $key));
+        $lock = new LockFactory($this->locks)->createLock('phil_idempotency.'.hash('sha256', '8:user:adak1'));
+        self::assertTrue($lock->acquire(false), 'The refused reservation left its lock behind.');
+        $lock->release();
+    }
+
+    /**
+     * An outcome the pool did not save leaves the reservation in place: it still refuses a duplicate until it expires.
+     */
+    public function testAnOutcomeThePoolDidNotSaveIsThrownAndTheKeyStaysReserved(): void
+    {
+        [$scope, $key, $fingerprint] = $this->key();
+        $pool = new RefusingPool(new ArrayAdapter(clock: $this->clock));
+        $this->store = new CacheIdempotencyStore($pool, new LockFactory($this->locks), $this->clock);
+        $reservation = $this->reserve($scope, $key, $fingerprint, $this->at('2026-11-11 12:05'));
+        $pool->refuses = true;
+
+        foreach (['complete', 'fail'] as $outcome) {
+            try {
+                if ('complete' === $outcome) {
+                    $this->store->complete($reservation, StoredResponse::of(201, [], 'made'), $this->at('2026-11-12 12:00'));
+                } else {
+                    $this->store->fail($reservation, $this->at('2026-11-12 12:00'));
+                }
+
+                self::fail(\sprintf('A %s the pool did not save was taken for written.', $outcome));
+            } catch (WriteNotConfirmed) {
+            }
+
+            self::assertSame(IdempotencyState::InProgress, $this->store->find($scope, $key)?->state);
+            self::assertNull($this->store->reserve($scope, $key, $fingerprint, $this->at('2026-11-11 12:05')));
         }
     }
 }

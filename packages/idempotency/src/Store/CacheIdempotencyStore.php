@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\Idempotency\Contract\IdempotencyStore;
 use Phil\Idempotency\Exception\ReservationLost;
+use Phil\Idempotency\Exception\WriteNotConfirmed;
 use Phil\Idempotency\IdempotencyKey;
 use Phil\Idempotency\IdempotencyRecord;
 use Phil\Idempotency\IdempotencyReservation;
@@ -33,6 +34,9 @@ use Symfony\Component\Lock\LockFactory;
  * holds as long as every writer of the pool takes these locks, and a write ends within the lifetime of its lock.
  * A reservation past its expiry may already be gone from the pool, unlike a row of `DbalIdempotencyStore`: its
  * completion is then lost too.
+ *
+ * A write the pool does not confirm — `save()` returns false — throws `WriteNotConfirmed`: a reservation never
+ * returned unwritten, which would let the operation run with nothing to stop its duplicate.
  */
 final readonly class CacheIdempotencyStore implements IdempotencyStore
 {
@@ -182,6 +186,9 @@ final readonly class CacheIdempotencyStore implements IdempotencyStore
         }
 
         $item = $this->pool->getItem($name);
-        $this->pool->save($item->set($entry)->expiresAt($record->expiresAt));
+
+        if (!$this->pool->save($item->set($entry)->expiresAt($record->expiresAt))) {
+            throw WriteNotConfirmed::byStore();
+        }
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f581958cbedf73f84d4fff0417bf4ec98f79b36a944d90320041b27068a5f1f -->
+<!-- phil-dev source-sha256=bac72f7257e48ed2ef457d9dfb64b252a4bffe5792736f95af607f39f6796ecf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/idempotency` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Ajouté
+
+- `Exception\WriteNotConfirmed` : le stockage n'a pas confirmé une écriture de la clé.
+
+### Sécurité
+
+- `CacheIdempotencyStore` ignorait le résultat du `save()` du pool : quand le pool n'écrivait pas la réservation — un
+  stockage plein, en lecture seule ou injoignable —, `reserve()` la renvoyait tout de même, l'opération s'exécutait, et
+  une requête ultérieure avec la même clé pouvait l'exécuter de nouveau. Une écriture que le pool ne confirme pas lève
+  désormais `WriteNotConfirmed`, et une réservation n'est jamais renvoyée sans avoir été écrite.
+- `IdempotencyGuard::run()` préserve l'exclusion quand l'issue n'est pas écrite : une réponse que le stockage n'a pas
+  confirmée est renvoyée quand même, la clé restant réservée jusqu'à l'expiration de sa réservation, plutôt qu'une
+  exception qui pousserait l'appelant — une nouvelle tentative de Messenger — à exécuter l'opération de nouveau. Un
+  échec non écrit laisse passer l'exception de l'opération elle-même.
 
 ## 0.3.1-alpha - 2026-11-27
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ee9906bfee8b89a64390b26df4066706b28a630bcb4ece201a5fe33eab4a180 -->
+<!-- phil-dev source-sha256=34994c34a8d46cf072a92eb572125c49ebf2c5e3ccdb93be343338280291a083 -->
 # Référence
 
 Tous les types vivent sous `Phil\Idempotency`.
@@ -29,3 +29,4 @@ Tous les types vivent sous `Phil\Idempotency`.
 | `Exception\IdempotencyKeyReused` | final class | La clé a servi avec une autre charge ; `withAnotherRequest()`. |
 | `Exception\RequestInProgress` | final class | La première exécution se poursuit ; `$retryAfter`, `retryAfter()`. |
 | `Exception\ReservationLost` | final class | Une autre exécution tient la clé depuis l'expiration de la réservation ; `toAnotherRun()`. |
+| `Exception\WriteNotConfirmed` | final class | Le stockage n'a pas confirmé une écriture de la clé ; `byStore()`. |

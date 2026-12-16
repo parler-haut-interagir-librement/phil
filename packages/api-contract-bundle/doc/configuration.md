@@ -56,8 +56,8 @@ phil_api_contract:
 `idempotency.ttl: 0` and `idempotency.reservation_ttl: 0` are refused when the container is built, as is a key the
 bundle does not know, an `idempotency.anonymous` other than `refuse` or `ip`, and a `verification.level` or
 `verification.fail_on` outside its values, and `idempotency.messenger.tenant_scope: true` without `PhilTenancyBundle`;
-so is `#[Idempotent(ttl: 0)]` or a negative one, or an `#[Idempotent(anonymous: …)]` other than `refuse` or `ip`, when
-the attribute is read.
+so is `#[Idempotent(ttl: 0)]` or a negative one, an `#[Idempotent(anonymous: …)]` other than `refuse` or `ip`, or an
+`#[Idempotent(access: …)]` that is not a method name, when the attribute is read.
 A `verification.skip` id that no rule has fails when the verifier is built.
 
 ## The services

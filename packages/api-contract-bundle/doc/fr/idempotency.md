@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c1707fb6ebe3546db62d8bfc356ef6a46338b160a176855c91d960e2b03b487 -->
+<!-- phil-dev source-sha256=017eb8bc6efbb3c5338354ad481a55bcda2b1f21cd08872a64b0bbbfe81ac8fa -->
 # Idempotence
 
 Un contrôleur marqué `#[Idempotent]` exige un en-tête `Idempotency-Key` et s'exécute une fois par clé : une nouvelle
@@ -22,6 +22,8 @@ public function create(Request $request): Response
 | Une clé dont la première requête s'exécute encore | Problème `409` avec `Retry-After` : les secondes qui restent à sa réservation |
 | Une clé nouvelle dont la requête s'est terminée après l'expiration de sa réservation et la réservation de la clé par une autre requête | Problème `409` à la place de la réponse du contrôleur, qui n'est pas conservée : la clé répond pour l'autre requête. Un `5xx` du contrôleur est laissé tel quel |
 | Une clé dont la première requête a échoué, avec la même requête | Le contrôleur s'exécute de nouveau |
+| Une clé nouvelle dont le stockage ne confirme pas la réservation — un pool de cache dont `save()` échoue | Problème `503` intitulé `IdempotencyListener::STORE_UNAVAILABLE` ; le contrôleur ne s'exécute pas |
+| Une réponse dont le stockage ne confirme pas la conservation | La réponse du contrôleur, telle quelle : la clé reste réservée et refuse un doublon avec `409` jusqu'à l'expiration de sa réservation |
 
 Chaque refus est un problème RFC 9457, `application/problem+json`. Les deux refus suivent le brouillon IETF de
 l'en-tête : `422` pour une clé réutilisée avec une autre requête, une erreur que le client doit corriger, puisque la
@@ -61,6 +63,35 @@ entité chargée sous le filtre du locataire. Ils décident à chaque requête, 
   servi avec le corps conservé ;
 - une requête refusée par un contrôle d'accès ne lit aucune clé et n'en réserve aucune : une fois autorisée, la même
   clé exécute le contrôleur.
+
+### Un contrôle que fait l'action elle-même
+
+Un rejeu n'exécute jamais l'action : un contrôle qu'elle fait dans son corps — `denyAccessUnlessGranted('EDIT',
+$order)`, un propriétaire comparé à l'utilisateur — est sauté, et un appelant qui a perdu l'accès depuis la première
+requête lit le corps conservé. **Chaque point de terminaison dont l'accès dépend de la ressource déclare son contrôle
+là où l'écouteur l'exécute** : comme attribut, `#[IsGranted('EDIT', subject: 'order')]`, ou, pour un contrôle qu'un
+attribut ne sait pas dire, comme méthode publique du contrôleur que nomme `#[Idempotent(access: …)]`.
+
+```php
+#[Route('/api/accounts/{account}/orders', methods: ['POST'])]
+#[Idempotent(access: 'mayOrderFor')]
+public function create(Account $account, Request $request): Response
+{
+    // …the order, without checking access again: the listener did, before any key was read.
+}
+
+public function mayOrderFor(Account $account): bool
+{
+    return $this->isGranted('ORDER_CREATE', $account) && !$account->isClosed();
+}
+```
+
+La méthode s'exécute à chaque requête, un rejeu compris, après les contrôles d'accès des attributs et avant qu'une clé
+soit lue. Elle reçoit, par leur nom, les arguments de l'action qu'elle nomme, tels que les résolveurs de valeur les ont
+résolus. Elle refuse en levant une exception — une `AccessDeniedException`, une `ProblemException` — ou en renvoyant
+`false`, un problème `403` intitulé `IdempotencyListener::ACCESS_DENIED` ; tout autre retour laisse passer la requête.
+Une requête refusée ne réserve aucune clé. Un nom qui n'est pas une méthode publique du contrôleur est une
+`LogicException`, et un nom qui n'est pas un nom de méthode est refusé à la lecture de l'attribut.
 
 Un rejeu prend la place du contrôleur avec les attributs de l'original, pour que les écouteurs de réponse qui les
 lisent — `#[Cache]`, l'obsolescence de `#[DeprecatedEndpoint]` — s'appliquent encore, et que le profileur nomme le vrai
@@ -228,6 +259,8 @@ l'alias à `IdempotencyClientResolver` ; celle qui nomme ses appelants tout autr
 | Un appelant rejoue la réponse d'un autre en devinant ou en réutilisant sa clé | La portée contient le locataire, le client et l'utilisateur : une clé n'est jamais partagée entre eux |
 | Le client d'un locataire reçoit la réponse d'un autre locataire sur un stockage partagé | Le locataire vérifié est dans la portée ; l'empreinte couvre la méthode, le chemin, la requête et le corps, jamais l'hôte, le locataire doit donc venir de la portée |
 | Un utilisateur qui a perdu une permission lit le corps conservé en rejouant la clé | Les contrôles d'accès du contrôleur et de ses arguments s'exécutent avant chaque rejeu |
+| Une action contrôle l'accès dans son corps, qu'un rejeu saute | Le contrôle est déclaré comme attribut ou comme méthode `access` de `#[Idempotent]`, qui s'exécute avant chaque rejeu |
+| Un pool de cache n'écrit pas la réservation, et une nouvelle tentative exécute l'opération de nouveau | Une réservation que le stockage ne confirme pas est un `503`, avant que le contrôleur s'exécute |
 | Une requête refusée bloque la clé pour la nouvelle tentative autorisée | Une requête refusée ne réserve aucune clé |
 | Deux clés qui ne diffèrent que par la casse ou l'accent nomment une seule ligne sur MySQL ou MariaDB | L'écouteur de schéma construit la table pour la plateforme de la connexion : `scope` et `idempotency_key` en `utf8mb4_bin` |
 | Des appelants anonymes derrière une même adresse partagent leurs clés | Refusés par défaut ; `anonymous: ip`, dans la configuration ou sur un point de terminaison, est un choix explicite |
@@ -258,6 +291,11 @@ phil_api_contract:
     idempotency:
         cache_pool: cache.idempotency
 ```
+
+Une réservation dont le pool ne confirme pas l'écriture est un problème `503`, `IdempotencyListener::STORE_UNAVAILABLE`,
+et le contrôleur ne s'exécute pas : rien n'empêcherait une nouvelle tentative de l'exécuter de nouveau. Une réponse
+dont le pool ne confirme pas la conservation part au client telle quelle, et la clé reste réservée jusqu'à
+l'expiration de sa réservation.
 
 Sans stockage — ni DoctrineBundle, ni pool de cache, ni alias de `IdempotencyStore` —, un contrôleur `#[Idempotent]`
 échoue avec une `LogicException` qui le dit.

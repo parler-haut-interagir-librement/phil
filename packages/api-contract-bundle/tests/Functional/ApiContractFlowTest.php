@@ -180,6 +180,29 @@ final class ApiContractFlowTest extends FunctionalTestCase
     }
 
     /**
+     * The controller checks the account in a method of its own, named by `#[Idempotent(access: …)]`: the replay runs it
+     * again and is refused once the permission is revoked, and a refused request holds no key.
+     */
+    public function testAnAccessMethodOfTheControllerRunsBeforeEveryReplay(): void
+    {
+        $first = $this->post('/api/accounts/acme/orders', '{"item":"a"}', 'key-21');
+        self::assertSame([201, null], [$first->getStatusCode(), $first->headers->get('Idempotent-Replayed')]);
+
+        $again = $this->post('/api/accounts/acme/orders', '{"item":"a"}', 'key-21');
+        self::assertSame([201, 'true', $first->getContent()], [$again->getStatusCode(), $again->headers->get('Idempotent-Replayed'), $again->getContent()]);
+
+        $this->service(OrderVoter::class, OrderVoter::class)->revoked = ['ada'];
+        $revoked = $this->post('/api/accounts/acme/orders', '{"item":"a"}', 'key-21');
+
+        self::assertSame([403, null], [$revoked->getStatusCode(), $revoked->headers->get('Idempotent-Replayed')]);
+        self::assertStringNotContainsString('only for the permitted', (string) $revoked->getContent());
+        self::assertSame(1, $this->controller()->orders);
+
+        self::assertSame(403, $this->post('/api/accounts/acme/orders', '{}', 'key-22')->getStatusCode());
+        self::assertSame(1, $this->keys());
+    }
+
+    /**
      * A request refused by an access check holds no key: once granted, the same key runs the controller.
      */
     public function testARefusedRequestTakesNoKey(): void

@@ -26,6 +26,8 @@ public function run(IdempotencyScope $scope, IdempotencyKey $key, PayloadFingerp
 |---|---|
 | `Proceed` | Runs `$operation`, keeps its response, returns it with `replayed: false`. A throwable marks the key failed and is thrown again. |
 | `Proceed`, ended after another run reserved the key | Throws `ReservationLost` and keeps nothing: the other run keeps the key. A throwable of the operation is thrown as it is. |
+| `Proceed`, reservation not confirmed by the store | Throws `WriteNotConfirmed` without running `$operation`: nothing would stop its duplicate. |
+| `Proceed`, response not confirmed by the store | Returns the response with `replayed: false`. The key stays reserved until its reservation expires, refusing a duplicate meanwhile; an exception would have the caller retry an operation that already ran. A throwable of the operation whose failure was not confirmed is thrown as it is. |
 | `Replay` | Returns the stored response with `replayed: true`, without running anything. |
 | `Reused` | Throws `IdempotencyKeyReused`. |
 | `InProgress` | Throws `RequestInProgress`, whose `retryAfter` is the seconds left on the reservation. |
@@ -54,6 +56,10 @@ $guard->fail($decision->reservation);
 `IdempotencyReservation` with the scope, the key and a random token. Keep it until the end of the run, on the request
 for instance. `complete()` and `fail()` write only while the key is still held under that token; when the reservation
 expired and another run reserved the key since, they throw `ReservationLost` and leave the other run's record alone.
+
+A store that does not confirm a write throws `WriteNotConfirmed`: from `begin()`, there is no reservation and the
+caller must not run; from `complete()` or `fail()`, the key keeps its reservation until it expires. A caller that has
+already run answers with its own result rather than an error, which would invite the retry the key exists to absorb.
 
 When another run takes the key between the read and the reservation, `begin()` reads again and decides on what took
 it — a replay, a reuse, a run in progress. After three lost reservations it answers `InProgress`.

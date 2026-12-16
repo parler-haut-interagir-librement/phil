@@ -11,15 +11,22 @@ use Phil\ApiContractBundle\Infrastructure\Http\ProblemException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The endpoints of the tests: an order created once per key, one that needs a permission, one a guest may send, scoped
- * by address, a request that fails, a missing resource, an old one, and an old one that takes an idempotency key.
+ * The endpoints of the tests: an order created once per key, one that needs a permission, one whose access the
+ * controller checks on the account it names, one a guest may send, scoped by address, a request that fails, a missing
+ * resource, an old one, and an old one that takes an idempotency key.
  */
 final class ApiController
 {
     public int $orders = 0;
+
+    public function __construct(
+        private readonly AuthorizationCheckerInterface $authorization,
+    ) {
+    }
 
     #[Idempotent]
     public function createOrder(): JsonResponse
@@ -36,6 +43,19 @@ final class ApiController
         ++$this->orders;
 
         return new JsonResponse(['order' => $this->orders, 'secret' => 'only for the permitted'], Response::HTTP_CREATED);
+    }
+
+    #[Idempotent(access: 'mayOrderFor')]
+    public function createAccountOrder(string $account): JsonResponse
+    {
+        ++$this->orders;
+
+        return new JsonResponse(['account' => $account, 'order' => $this->orders, 'secret' => 'only for the permitted'], Response::HTTP_CREATED);
+    }
+
+    public function mayOrderFor(string $account): bool
+    {
+        return $this->authorization->isGranted(OrderVoter::CREATE, $account);
     }
 
     #[Idempotent(anonymous: 'ip')]

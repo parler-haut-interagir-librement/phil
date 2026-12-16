@@ -9,6 +9,7 @@ use Phil\Idempotency\Exception\IdempotencyKeyReused;
 use Phil\Idempotency\Exception\InvalidIdempotencyValue;
 use Phil\Idempotency\Exception\RequestInProgress;
 use Phil\Idempotency\Exception\ReservationLost;
+use Phil\Idempotency\Exception\WriteNotConfirmed;
 use Phil\Idempotency\IdempotencyDecision;
 use Phil\Idempotency\IdempotencyGuard;
 use Phil\Idempotency\IdempotencyKey;
@@ -33,6 +34,7 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(RequestInProgress::class)]
 #[CoversClass(InvalidIdempotencyValue::class)]
 #[CoversClass(ReservationLost::class)]
+#[CoversClass(WriteNotConfirmed::class)]
 #[CoversClass(IdempotencyReservation::class)]
 final class IdempotencyGuardTest extends TestCase
 {
@@ -290,5 +292,52 @@ final class IdempotencyGuardTest extends TestCase
     private function fingerprint(): PayloadFingerprint
     {
         return PayloadFingerprint::ofRequest('POST', '/api/things', '{"a":1}');
+    }
+
+    public function testAReservationTheStoreDidNotConfirmNeverRuns(): void
+    {
+        $this->store->unconfirmed = ['reserve'];
+
+        try {
+            $this->guard()->run($this->scope, $this->key, $this->fingerprint(), static fn (): StoredResponse => throw new RuntimeException('Ran without a reservation.'));
+            self::fail('A reservation the store did not confirm was run.');
+        } catch (WriteNotConfirmed $writeNotConfirmed) {
+            self::assertSame('The store did not confirm the write of this idempotency key.', $writeNotConfirmed->getMessage());
+        }
+
+        self::assertSame(['find', 'reserve'], $this->store->calls);
+    }
+
+    /**
+     * The operation ran: its caller gets its response, and the reservation still refuses a duplicate until it expires.
+     */
+    public function testAResponseTheStoreDidNotConfirmIsReturnedAndItsKeyStaysReserved(): void
+    {
+        $this->store->unconfirmed = ['complete'];
+        $guard = $this->guard();
+
+        $run = $guard->run($this->scope, $this->key, $this->fingerprint(), static fn (): StoredResponse => StoredResponse::of(201, [], 'made'));
+
+        self::assertFalse($run->replayed);
+        self::assertSame('made', $run->response->body);
+        self::assertSame(IdempotencyState::InProgress, $this->store->find($this->scope, $this->key)?->state);
+
+        $this->expectException(RequestInProgress::class);
+        $guard->run($this->scope, $this->key, $this->fingerprint(), static fn (): StoredResponse => throw new RuntimeException('Ran twice.'));
+    }
+
+    public function testAFailedRunWhoseFailureTheStoreDidNotConfirmThrowsItsOwnFailure(): void
+    {
+        $this->store->unconfirmed = ['fail'];
+        $failure = new RuntimeException('Card declined.');
+
+        try {
+            $this->guard()->run($this->scope, $this->key, $this->fingerprint(), static fn (): StoredResponse => throw $failure);
+            self::fail('The failure of the run was not thrown.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($failure, $runtimeException);
+        }
+
+        self::assertSame(IdempotencyState::InProgress, $this->store->find($this->scope, $this->key)?->state);
     }
 }

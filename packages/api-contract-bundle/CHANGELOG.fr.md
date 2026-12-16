@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b987ef197d7764f6275801c4d8518aa8d17004993b1ba0f77a25f8c115b93553 -->
+<!-- phil-dev source-sha256=82d4bb5e43061a5bab2b621753768c202105a25bf9bc12c05a19b2d3673ac02c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,35 @@
 Tous les changements notables de `phil/api-contract-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.6-alpha.
+
+### Ajouté
+
+- `#[Idempotent(access: …)]` : une méthode publique du contrôleur qui contrôle l'accès de l'appelant à la ressource,
+  exécutée avec les arguments de l'action qu'elle nomme avant chaque requête, un rejeu compris. Elle refuse en levant
+  une exception, ou en renvoyant false : un problème `403`, `IdempotencyListener::ACCESS_DENIED`.
+- `IdempotencyListener::STORE_UNAVAILABLE` et `IdempotencyListener::ACCESS_DENIED`, les titres des nouveaux problèmes.
+
+### Modifié
+
+- Exige `phil/idempotency` 0.3.2-alpha, pour `WriteNotConfirmed`.
+
+### Sécurité
+
+- Un rejeu d'une action `#[Idempotent]` sautait le contrôle d'accès que l'action faisait dans son corps, et servait la
+  réponse conservée à un appelant qui avait perdu l'accès depuis la première requête. L'écouteur ne peut exécuter un
+  contrôle qu'il ne voit pas : la documentation exige désormais que chaque point de terminaison dont l'accès dépend de
+  la ressource déclare son contrôle comme attribut, ou comme méthode `access` de `#[Idempotent]`, qui s'exécute avant
+  chaque rejeu et ne réserve aucune clé quand elle refuse.
+- Une réservation dont le stockage ne confirmait pas l'écriture — un pool de cache dont `save()` échouait — laissait
+  le contrôleur s'exécuter sans rien pour empêcher une nouvelle tentative de l'exécuter de nouveau : c'est désormais un
+  problème `503`, `IdempotencyListener::STORE_UNAVAILABLE`, et le contrôleur ne s'exécute pas. Une réponse dont le
+  stockage ne confirme pas la conservation, ou un échec dont il ne confirme pas la marque, est envoyé tel quel plutôt
+  que changé en `500` qui inviterait la nouvelle tentative ; la clé reste réservée jusqu'à l'expiration de sa
+  réservation.
 
 ## 0.3.5-alpha - 2026-12-11
 

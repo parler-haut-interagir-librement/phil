@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\ApiContractBundle\Infrastructure\Http;
 
+use Closure;
 use LogicException;
 use Phil\ApiContract\Problem\ProblemDetails;
 use Phil\Idempotency\Contract\IdempotencyStore;
 use Phil\Idempotency\Exception\InvalidIdempotencyValue;
 use Phil\Idempotency\Exception\MissingIdempotencyKey;
 use Phil\Idempotency\Exception\ReservationLost;
+use Phil\Idempotency\Exception\WriteNotConfirmed;
 use Phil\Idempotency\IdempotencyGuard;
 use Phil\Idempotency\IdempotencyKey;
 use Phil\Idempotency\IdempotencyOutcome;
@@ -19,6 +21,8 @@ use Phil\Idempotency\StoredResponse;
 use Phil\SafeHttp\Exception\RequestBodyTooLarge;
 use Phil\SafeHttp\RequestBody;
 use Psr\Clock\ClockInterface;
+use ReflectionMethod;
+use ReflectionParameter;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ControllerArgumentsEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
@@ -27,7 +31,9 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
  * Runs the idempotency guard of `phil/idempotency` around a controller marked `#[Idempotent]`, once its arguments are
  * resolved and the listeners of its attributes have run: `#[IsGranted]`, `#[IsCsrfTokenValid]`, `#[IsSignatureValid]`
  * and the value resolvers of its arguments decide on every request, a replay included, before any key is read. A
- * caller who lost access since the first request is refused, never answered with the stored response.
+ * caller who lost access since the first request is refused, never answered with the stored response. A check the
+ * action makes in its body is skipped by a replay: `#[Idempotent(access: …)]` names the method that makes it instead,
+ * run here with the arguments it names.
  *
  * No key is a `400`; a key used with another request a `422`, as the IETF draft of the header answers; a key whose
  * first request is still running a `409` with `Retry-After`, the seconds left on its reservation; a key already
@@ -39,6 +45,10 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
  * A controller that outlived its reservation, after which another request reserved the key, never overwrites that
  * request's outcome: its answer is replaced by a `409` problem, since the key now answers for the other request, and a
  * `5xx` of its own is left as it is.
+ *
+ * A store that does not confirm the reservation is a `503` problem, and the controller does not run. One that does
+ * not confirm the response leaves it as it is: the key stays reserved until its reservation expires, while an error
+ * would have the client retry a request that already ran.
  *
  * The body is fingerprinted once read to `$maxBodyBytes` and no further: a longer one is a `413` problem, before a byte
  * is read when its `Content-Length` says so, and no key is reserved.
@@ -75,6 +85,12 @@ final readonly class IdempotencyListener
 
     /** The title of the `409` of a request that ended after another request took its key. */
     public const string RESERVATION_LOST = 'Another request with this Idempotency-Key took over: this response was not kept.';
+
+    /** The title of the `503` of a key the store did not confirm reserving. */
+    public const string STORE_UNAVAILABLE = 'The Idempotency-Key could not be reserved: try again later.';
+
+    /** The title of the `403` of an `access` method that returned false. */
+    public const string ACCESS_DENIED = 'Access to this resource is denied.';
 
     /** The `detail` of an unreadable key: fixed, never the exception's message. */
     public const string KEY_FORMAT = 'An idempotency key is 1 to 255 printable ASCII characters, without quotes, backslashes or surrounding spaces.';
@@ -114,6 +130,8 @@ final readonly class IdempotencyListener
             throw new LogicException('An #[Idempotent] controller needs an IdempotencyStore: set phil_api_contract.idempotency.connection or cache_pool, or alias the port to a store of the application.');
         }
 
+        $this->checkAccess($event, $attributes[0]);
+
         try {
             $key = IdempotencyKey::fromHeader($request->headers->get(IdempotencyKey::HEADER));
         } catch (MissingIdempotencyKey $missingIdempotencyKey) {
@@ -135,7 +153,12 @@ final readonly class IdempotencyListener
         $scope = $this->scopes->scope($request);
         $ttl = $attributes[0]->ttl ?? $this->ttl;
         $fingerprint = PayloadFingerprint::ofRequest($request->getMethod(), $request->getRequestUri(), $body);
-        $decision = $this->guard->begin($scope, $key, $fingerprint, $ttl);
+
+        try {
+            $decision = $this->guard->begin($scope, $key, $fingerprint, $ttl);
+        } catch (WriteNotConfirmed $writeNotConfirmed) {
+            throw ProblemException::of(Response::HTTP_SERVICE_UNAVAILABLE, self::STORE_UNAVAILABLE, previous: $writeNotConfirmed);
+        }
 
         if (IdempotencyOutcome::Reused === $decision->outcome) {
             throw ProblemException::of(Response::HTTP_UNPROCESSABLE_ENTITY, 'This Idempotency-Key was used with another request.');
@@ -173,7 +196,7 @@ final readonly class IdempotencyListener
         if (false === $content || $response->getStatusCode() >= Response::HTTP_INTERNAL_SERVER_ERROR) {
             try {
                 $this->guard->fail($reserved->reservation, $reserved->ttl);
-            } catch (ReservationLost) {
+            } catch (ReservationLost|WriteNotConfirmed) {
                 // The response is already a failure; the key stays with the request that holds it.
             }
 
@@ -194,6 +217,34 @@ final readonly class IdempotencyListener
             $this->guard->complete($reserved->reservation, StoredResponse::of($response->getStatusCode(), $headers, $content), $reserved->ttl);
         } catch (ReservationLost $reservationLost) {
             throw ProblemException::of(Response::HTTP_CONFLICT, self::RESERVATION_LOST, previous: $reservationLost);
+        } catch (WriteNotConfirmed) {
+            // The controller ran: its reservation still holds off a duplicate, an error would invite the retry.
+        }
+    }
+
+    /**
+     * Calls the controller's `access` method with the arguments of the action it names, before any key is read.
+     */
+    private function checkAccess(ControllerArgumentsEvent $event, Idempotent $idempotent): void
+    {
+        if (null === $idempotent->access) {
+            return;
+        }
+
+        $controller = $event->getController();
+        $target = \is_array($controller) ? $controller[0] : $controller;
+
+        // A closure is an object too, whose methods are the Closure class's, never the application's.
+        $check = \is_object($target) && !$target instanceof Closure && method_exists($target, $idempotent->access) ? new ReflectionMethod($target, $idempotent->access) : null;
+
+        if (!$check instanceof ReflectionMethod || !$check->isPublic()) {
+            throw new LogicException(\sprintf('The access of #[Idempotent] names a public method of the controller; %s has no public method "%s".', get_debug_type($target), $idempotent->access));
+        }
+
+        $arguments = array_intersect_key($event->getNamedArguments(), array_flip(array_map(static fn (ReflectionParameter $parameter): string => $parameter->name, $check->getParameters())));
+
+        if (false === $check->invokeArgs($target, $arguments)) {
+            throw ProblemException::of(Response::HTTP_FORBIDDEN, self::ACCESS_DENIED);
         }
     }
 

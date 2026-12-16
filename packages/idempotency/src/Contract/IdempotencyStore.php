@@ -6,6 +6,7 @@ namespace Phil\Idempotency\Contract;
 
 use DateTimeImmutable;
 use Phil\Idempotency\Exception\ReservationLost;
+use Phil\Idempotency\Exception\WriteNotConfirmed;
 use Phil\Idempotency\IdempotencyKey;
 use Phil\Idempotency\IdempotencyRecord;
 use Phil\Idempotency\IdempotencyReservation;
@@ -32,6 +33,9 @@ use Phil\Idempotency\StoredResponse;
  * **Two expiries.** The expiry given to `reserve()` bounds the wait after a crash between `reserve()` and
  * `complete()`, and is meant to be short: longer than the slowest run, far shorter than the key's retention.
  * `complete()` and `fail()` then give the key its retention.
+ *
+ * **A write is confirmed or thrown.** A store that cannot tell whether it wrote the key throws `WriteNotConfirmed`:
+ * `reserve()` never returns a reservation it did not write.
  */
 interface IdempotencyStore
 {
@@ -44,6 +48,8 @@ interface IdempotencyStore
      * Records the key as in progress under a new reservation, **atomically**: returns `null` if an unexpired record
      * for this scope and key is in progress or completed, which is the concurrent duplicate `find()` alone cannot
      * see. An expired record, or a failed one, is replaced.
+     *
+     * @throws WriteNotConfirmed when the store did not confirm the reservation
      */
     public function reserve(IdempotencyScope $scope, IdempotencyKey $key, PayloadFingerprint $fingerprint, DateTimeImmutable $expiresAt): ?IdempotencyReservation;
 
@@ -51,7 +57,8 @@ interface IdempotencyStore
      * Attaches the response to the reservation, and keeps the key until `$expiresAt`, its retention, whatever
      * expiry the reservation had.
      *
-     * @throws ReservationLost when the key is no longer held under this reservation
+     * @throws ReservationLost   when the key is no longer held under this reservation
+     * @throws WriteNotConfirmed when the store did not confirm the response
      */
     public function complete(IdempotencyReservation $reservation, StoredResponse $response, DateTimeImmutable $expiresAt): void;
 
@@ -59,7 +66,8 @@ interface IdempotencyStore
      * Marks the reservation failed until `$expiresAt`: a retry with the same payload runs again, another payload
      * is still refused.
      *
-     * @throws ReservationLost when the key is no longer held under this reservation
+     * @throws ReservationLost   when the key is no longer held under this reservation
+     * @throws WriteNotConfirmed when the store did not confirm the failure
      */
     public function fail(IdempotencyReservation $reservation, DateTimeImmutable $expiresAt): void;
 
