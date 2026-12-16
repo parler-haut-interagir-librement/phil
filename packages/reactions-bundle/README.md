@@ -51,8 +51,8 @@ services hold nothing between two requests of a worker.
 
 ```sh
 composer require phil/reactions-bundle
-php bin/console ux:install reaction-button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install reaction-picker --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install reaction-button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install reaction-picker --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

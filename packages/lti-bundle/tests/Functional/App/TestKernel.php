@@ -101,9 +101,9 @@ final class TestKernel extends Kernel implements CompilerPassInterface
     {
         $target = $this->root().'/templates/components/ui';
         $kit = array_find(
-            [__DIR__.'/../../../../ux-kit', __DIR__.'/../../../../../vendor/phil/ux-kit'],
+            [__DIR__.'/../../../../ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle'],
             static fn (string $directory): bool => is_file($directory.'/manifest.json'),
-        ) ?? __DIR__.'/../../../vendor/phil/ux-kit';
+        ) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
         $source = $kit.'/button/templates/components';
 
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS)) as $file) {

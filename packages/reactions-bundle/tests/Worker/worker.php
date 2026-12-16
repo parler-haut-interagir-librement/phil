@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 $autoload = dirname(__DIR__, 2).'/vendor/autoload.php';
 require is_file($autoload) ? $autoload : dirname(__DIR__, 4).'/vendor/autoload.php';
 
-$kernel = new TestKernel('test', false, 'ux-kit', 'ui');
+$kernel = new TestKernel('test', false, 'ux-kit-bundle', 'ui');
 $kernel->boot();
 $kernel->resetDatabase();
 

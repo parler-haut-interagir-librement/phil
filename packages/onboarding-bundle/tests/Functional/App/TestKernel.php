@@ -66,9 +66,9 @@ final class TestKernel extends Kernel
         }
 
         $kit = array_find(
-            [__DIR__.'/../../../../ux-kit', __DIR__.'/../../../../../vendor/phil/ux-kit'],
+            [__DIR__.'/../../../../ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle'],
             static fn (string $directory): bool => is_file($directory.'/manifest.json'),
-        ) ?? __DIR__.'/../../../vendor/phil/ux-kit';
+        ) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
 
         if (!copy($kit.'/button/templates/components/Button.html.twig', $target.'/Button.html.twig')) {
             throw new RuntimeException(\sprintf('The recipe Button of the kit cannot be copied from %s.', $kit));

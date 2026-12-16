@@ -124,7 +124,7 @@ The pages draw their parts with recipes of the PHIL UX kit, installed in the app
 
 ```sh
 for recipe in alert badge button checkbox field input native-select table textarea; do
-    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 

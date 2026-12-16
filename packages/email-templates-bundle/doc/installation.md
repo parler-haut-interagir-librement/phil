@@ -123,7 +123,7 @@ Symfony UX Toolkit; nothing is rendered from `vendor/`:
 
 ```sh
 for recipe in alert badge button field input native-select table textarea; do
-    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 

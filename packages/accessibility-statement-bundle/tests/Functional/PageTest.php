@@ -40,7 +40,7 @@ final class PageTest extends KernelTestCase
     #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
-        return new TestKernel('test', true, 'ux-kit', self::$subdirectory);
+        return new TestKernel('test', true, 'ux-kit-bundle', self::$subdirectory);
     }
 
     #[Override]

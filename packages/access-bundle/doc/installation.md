@@ -47,8 +47,8 @@ turn; see [Tenants](tenants.md#purging-every-tenant).
 The banner and the summary draw the recipes `Alert`, `Badge`, `Button` and `Table`:
 
 ```sh
-php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```

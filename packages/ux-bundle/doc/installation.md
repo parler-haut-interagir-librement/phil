@@ -64,11 +64,11 @@ Without AssetMapper, the application imports `vendor/phil/ux-css/dist/phil-ux.cs
 
 ## The components
 
-The bundle installs no component. The Twig components of PHIL UX are recipes of phil/ux-kit, which the Symfony UX
+The bundle installs no component. The Twig components of PHIL UX are recipes of phil/ux-kit-bundle, which the Symfony UX
 Toolkit copies into the application:
 
 ```sh
-php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ## The back-office

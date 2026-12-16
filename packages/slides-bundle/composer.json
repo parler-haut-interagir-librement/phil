@@ -39,7 +39,7 @@
     },
     "require-dev": {
         "phil/paged-media-bundle": "^0.2@dev",
-        "phil/ux-kit": ">=0.5.0-alpha <1.0",
+        "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "phil/ux-kit-shadcn": ">=0.1.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
@@ -60,7 +60,7 @@
     },
     "suggest": {
         "phil/paged-media-bundle": "For DeckPdf, the PDF of a deck through the configured print engine",
-        "phil/ux-kit": "For the recipe Button the templates draw their buttons and links with, through the Symfony UX Toolkit; or the Button of the Shadcn kit, with phil/ux-kit-shadcn",
+        "phil/ux-kit-bundle": "For the recipe Button the templates draw their buttons and links with, through the Symfony UX Toolkit; or the Button of the Shadcn kit, with phil/ux-kit-shadcn",
         "symfony/asset-mapper": "For the Stimulus controllers and the stylesheet, served without a build step",
         "symfony/security-bundle": "For the role the presenter routes ask for; without an authorization checker they are refused to everyone",
         "symfony/stimulus-bundle": "For the controllers registered from assets/controllers.json",

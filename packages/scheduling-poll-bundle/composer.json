@@ -49,7 +49,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.3",
         "phil/privacy-bundle": "^0.6@dev",
-        "phil/ux-kit": "^0.9@dev",
+        "phil/ux-kit-bundle": "^0.9@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/cache": "^8.2.2",
@@ -70,7 +70,7 @@
     "suggest": {
         "doctrine/doctrine-bundle": "To keep the polls, their respondents and their links in the application's database",
         "phil/privacy-bundle": "For the answers of a person in the export and the erasure of their data",
-        "phil/ux-kit": "For the recipes the templates draw — Table, Field, Input, NativeSelect, Button —, through the Symfony UX Toolkit",
+        "phil/ux-kit-bundle": "For the recipes the templates draw — Table, Field, Input, NativeSelect, Button —, through the Symfony UX Toolkit",
         "symfony/lock": "For the lock that keeps the schedule to one worker at a time, through lock.factory",
         "symfony/routing": "For the pages of a respondent, from config/routes.php",
         "symfony/security-csrf": "For a CSRF token in the forms of the pages",

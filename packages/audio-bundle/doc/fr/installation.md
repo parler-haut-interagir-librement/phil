@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc8b3ffae5a6b3eac92ad0c27f55325b44ae8938d03de4f436f5692e73a73b5f -->
+<!-- phil-dev source-sha256=07b612cce93aa278b542a06c346256ba6c49c6c516ebb8aff6ce56ff439827e4 -->
 # Installation
 
 ## Prérequis
@@ -43,7 +43,7 @@ Toolkit ; rien n'est rendu depuis `vendor/` :
 
 ```sh
 composer require symfony/ux-twig-component
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 La recette a le nom, les propriétés et les blocs du Button du kit Shadcn ; un site sur Tailwind installe donc celui du

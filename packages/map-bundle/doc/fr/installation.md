@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=319590e1b88bf5990af4c076bb300766587de0fbe5238d89d8ba9d996f79c309 -->
+<!-- phil-dev source-sha256=257b5b338c3efdec4cb836a4254f57cc718b0a4e8bc09fa8959f836ef00068e0 -->
 # Installation
 
 ```sh
@@ -43,7 +43,7 @@ La liste est dessinée avec la recette Item du kit PHIL UX, installée dans l'ap
 rien n'est rendu depuis `vendor/` :
 
 ```sh
-php bin/console ux:install item --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install item --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Le gabarit l'appelle par `phil_map_kit('Item')`, sous le sous-répertoire des composants de la configuration

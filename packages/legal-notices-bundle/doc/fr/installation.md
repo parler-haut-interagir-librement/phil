@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76cb4e8a95eb189093b8eb7c4903f898100f52397ca804360bad55fc138fa8ca -->
+<!-- phil-dev source-sha256=e3fa18cb98cf8905183ec02c7cfaf6bff5d12f29a4d70563d1eb60070b718f30 -->
 # Installation
 
 ## Prérequis
@@ -46,8 +46,8 @@ Les pages dessinent leurs badges et leur tableau avec des recettes du kit PHIL U
 Symfony UX Toolkit ; `PhilLegalNoticesBundle::RECIPES` les liste :
 
 ```sh
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Un site sur Tailwind installe plutôt les mêmes recettes depuis le kit Shadcn du Toolkit ; les pages sont testées avec

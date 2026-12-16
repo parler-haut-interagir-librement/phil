@@ -48,7 +48,7 @@
         "phil/incident-mode-bundle": "^0.1@dev",
         "phil/notifications-bundle": "^0.7@dev",
         "phil/privacy-bundle": "^0.6@dev",
-        "phil/ux-kit": ">=0.5.0-alpha <1.0",
+        "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",
@@ -73,7 +73,7 @@
         "phil/incident-mode-bundle": "For its incident mode offered in the queue to the role of its administration, and proposed when reports surge",
         "phil/notifications-bundle": "To tell a member a statement of reasons is addressed to them",
         "phil/privacy-bundle": "For the moderation's records of a member in the export and the erasure of their data",
-        "phil/ux-kit": "For the recipes the templates draw — Alert, Badge, Button, Field, Input, NativeSelect, Table, Textarea —, through the Symfony UX Toolkit"
+        "phil/ux-kit-bundle": "For the recipes the templates draw — Alert, Badge, Button, Field, Input, NativeSelect, Table, Textarea —, through the Symfony UX Toolkit"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

@@ -50,7 +50,7 @@ final class ReactionsBrowserTest extends TestCase
         $stimulus = (string) realpath($stimulus);
 
         // The server's kernel is this one: its SQLite file starts empty.
-        $kernel = new TestKernel('test', false, 'ux-kit', 'ui');
+        $kernel = new TestKernel('test', false, 'ux-kit-bundle', 'ui');
         $kernel->boot();
         $kernel->resetDatabase();
         $kernel->shutdown();

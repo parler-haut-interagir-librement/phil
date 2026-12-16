@@ -38,7 +38,7 @@ use Symfony\Component\DependencyInjection\Reference;
 /**
  * Photo galleries over phil/media-bundle: albums, smart albums gathered by tag, category and date, albums of an event
  * of phil/calendar-bundle, who sees each album and who adds to it, contributions held for approval or by
- * phil/moderation-bundle, share links, and the images of the `Gallery` recipe of phil/ux-kit.
+ * phil/moderation-bundle, share links, and the images of the `Gallery` recipe of phil/ux-kit-bundle.
  *
  * ```yaml
  * phil_gallery:

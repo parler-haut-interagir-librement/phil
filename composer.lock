@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1a7fa3b6ca0d293ffea576590198b10a",
+    "content-hash": "9264822e4560e0413717192ef596f5df",
     "packages": [],
     "packages-dev": [
         {
@@ -4789,12 +4789,12 @@
             }
         },
         {
-            "name": "phil/ux-kit",
+            "name": "phil/ux-kit-bundle",
             "version": "dev-main",
             "dist": {
                 "type": "path",
-                "url": "packages/ux-kit",
-                "reference": "8fd549273202d2545dd746b4f9fe8d6c6dd030cb"
+                "url": "packages/ux-kit-bundle",
+                "reference": "a0160fb4ebaab1845408ff07bc71a852777317e2"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -4854,12 +4854,12 @@
             },
             "autoload": {
                 "psr-4": {
-                    "Phil\\UxKit\\": "src/"
+                    "Phil\\UxKitBundle\\": "src/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "Phil\\UxKit\\Tests\\": "tests/"
+                    "Phil\\UxKitBundle\\Tests\\": "tests/"
                 }
             },
             "license": [
@@ -16648,7 +16648,7 @@
     "stability-flags": {
         "phil/dev-tools": 15,
         "phil/ux-css": 20,
-        "phil/ux-kit": 20
+        "phil/ux-kit-bundle": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

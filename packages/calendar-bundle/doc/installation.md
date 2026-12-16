@@ -26,7 +26,7 @@
 | `symfony/stimulus-bundle` | optional | The keyboard in the month's grid; and the component's own controller |
 | `symfony/asset-mapper` | optional | With AssetMapperBundle registered, the controller served under `@phil/calendar-bundle/` and the stylesheet as `phil-calendar/calendar.css` |
 | `phil/privacy-bundle` | optional | A member's choices, feed, attendances and proposals in the export and the erasure of their data |
-| `phil/ux-kit` | optional | The Popover, Badge, Card, Button, ButtonGroup and Empty recipes the views draw, installed by the Symfony UX Toolkit, and the tokens of the stylesheet |
+| `phil/ux-kit-bundle` | optional | The Popover, Badge, Card, Button, ButtonGroup and Empty recipes the views draw, installed by the Symfony UX Toolkit, and the tokens of the stylesheet |
 | `phil/paged-media` | optional | The calendar printed, a month per page |
 | `phil/almanac`, `phil/almanac-bundle` | optional | The almanac's dates among the events, and made events |
 | `phil/taxonomy-bundle` | optional | The events' tags shared with the site, renamed and merged in one place |
@@ -117,7 +117,7 @@ The templates draw their popovers, badges, cards, buttons and empty states with 
 installed in the application by the Symfony UX Toolkit; nothing is rendered from `vendor/`:
 
 ```sh
-php bin/console ux:install popover badge card button button-group empty --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install popover badge card button button-group empty --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The recipes have the names, props and blocks of the Shadcn kit's, so a site on Tailwind installs them from the Shadcn

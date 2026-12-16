@@ -7,8 +7,8 @@
 The PHIL UX kit takes the recipes of the Shadcn kit of the Symfony UX Toolkit and adds recipes of its own, which
 PHIL bundles may require. This kit holds those extra recipes alone, written in Tailwind on the tokens of the Shadcn
 kit (`bg-background`, `text-muted-foreground`), under the same names, props, blocks and Stimulus controllers as in
-[`phil/ux-kit`](https://github.com/parler-haut-interagir-librement/ux-kit). An application that uses the Shadcn kit
-installs the Shadcn recipes from it and the PHIL recipes from here; a bundle renders with either.
+[`phil/ux-kit-bundle`](https://github.com/parler-haut-interagir-librement/ux-kit-bundle). An application that uses the
+Shadcn kit installs the Shadcn recipes from it and the PHIL recipes from here; a bundle renders with either.
 
 Two names are shared with the Shadcn kit. `Carousel` is here under the props of the PHIL UX kit, on native scroll
 snapping instead of a carousel library: install it from one kit or the other, as both write the same files. The
@@ -37,7 +37,7 @@ kit is not repeated here.
 | [CopyButton](copy-button/README.md) | component | A button that copies a text, given or read from another element, and says so. | Implemented and tested |
 | [ErrorSummary](error-summary/README.md) | component | The errors of a form gathered above it, each a link to its control, focused once shown. | Implemented and tested |
 | [Celebration](celebration/README.md) | component | A message said in a live region, and an effect drawn over the page on a canvas for a few seconds, in the `--primary` and `--chart-*` tokens: confetti, fireworks, a laser show, balloons, a wave through the page, a drum roll, a rain of reactions, the shapes and the mascot of the site and eleven more; the message alone where motion is reduced or the person chose none, fewer pieces when discreet or tired; sounds made on the device once the person turns them on, a vibration with `vibrate`. Played at once, on an event, by a button or by a Turbo Stream. | Implemented and tested |
-| [SeasonalDecor](seasonal-decor/README.md) | component | A decor for the holidays, chosen by the site and off by default, drawn over the page for a few seconds, a still picture where motion is reduced, a fixed poppy for a day of remembrance, an egg hunt and a secret code; the holiday of the day from `seasonal_decor()` of phil/ux-kit. | Implemented and tested |
+| [SeasonalDecor](seasonal-decor/README.md) | component | A decor for the holidays, chosen by the site and off by default, drawn over the page for a few seconds, a still picture where motion is reduced, a fixed poppy for a day of remembrance, an egg hunt and a secret code; the holiday of the day from `seasonal_decor()` of phil/ux-kit-bundle. | Implemented and tested |
 | [Podium](podium/README.md) | component | The first three of a ranking rising on their steps, the winner last, then said; standing from the start where motion is reduced. | Implemented and tested |
 | [ScratchCard](scratch-card/README.md) | component | A prize under a cover scratched away by a pointer, or revealed at once by its button, in the `--muted-foreground` token; then said and celebrated. | Implemented and tested |
 | [AnimatedButton](animated-button/README.md) | component | A button, or a link when it has an address, that moves under the pointer and the focus: a light sweeping across it, a lift or its arrow pushed forward. Pure CSS. | Implemented and tested |
@@ -89,7 +89,7 @@ Component 3.7 or later; Symfony UX Toolkit 3.7.1 or later to install the recipes
 with a controller (`AnimatedHeadline`, `Carousel`, `Celebration`, `Lightbox`, `ColorPicker`, `CopyButton`, `ErrorSummary`, `Tree`,
 `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `BeforeAfter`, `ThemeSwitcher`, `StickyHeader`, `SeasonalDecor`,
 `Podium`, `ScratchCard`) and the blurred preview of `Image`; `twig/extra-bundle`, `twig/html-extra`, `symfony/web-link`
-and `phil/ux-kit`, whose bundle lists the hosts whose images a page may show, for `Image`; the `--chart-1` to
+and `phil/ux-kit-bundle`, whose bundle lists the hosts whose images a page may show, for `Image`; the `--chart-1` to
 `--chart-5` tokens of the Shadcn kit for `Chart`; Symfony UX Chart.js for `ChartJs`.
 
 ## Contributing

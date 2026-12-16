@@ -101,7 +101,7 @@ The pages draw their buttons, counts and text areas with the recipes `Button`, `
 installed by the Symfony UX Toolkit and used as they are:
 
 ```sh
-php bin/console ux:install button badge textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button badge textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The bundle reads the components subdirectory of the Toolkit's configuration; `phil_conversation.kit_subdirectory`

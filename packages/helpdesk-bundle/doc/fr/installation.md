@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18e7a1d76e0c8ca86bbc5aad2aed35885d6f5d023b2049263ea997de2bee4bd7 -->
+<!-- phil-dev source-sha256=a7dea700237c354e0a8d69fbfee1224a754be36b01a3eaed4b1e70179a3491fd -->
 # Installation
 
 ## Prérequis
@@ -104,7 +104,7 @@ Les pages dessinent leurs boutons, leurs statuts, leurs champs et leurs zones de
 installées par le Symfony UX Toolkit et employées telles quelles :
 
 ```sh
-php bin/console ux:install button badge input native-select textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button badge input native-select textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Le bundle lit le sous-répertoire des composants dans la configuration du Toolkit ; `phil_helpdesk.kit_subdirectory` en

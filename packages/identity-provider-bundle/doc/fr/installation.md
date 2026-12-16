@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=144ffbcacc1586f2bae409b6316b2eb4665179b64d6b3bc018b4ba0fce1a3540 -->
+<!-- phil-dev source-sha256=1fcf76119fef6fbc3bb0f6e2acc0bfcd0b76cf27aa0cab62b6f374b354d36835 -->
 # Installation
 
 ```sh
@@ -208,11 +208,11 @@ dessinent leurs parties avec des recettes du kit PHIL UX, installées dans l'app
 rien n'est rendu depuis `vendor/` :
 
 ```sh
-php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install input --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install input --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Les recettes ont les noms, les props et les blocs du kit Shadcn du Toolkit : un site sur Tailwind les installe donc

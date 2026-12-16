@@ -42,7 +42,7 @@ Toolkit; nothing is rendered from `vendor/`:
 
 ```sh
 composer require symfony/ux-twig-component
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The recipe has the name, props and blocks of the Shadcn kit's Button, so a site on Tailwind installs the Shadcn kit's

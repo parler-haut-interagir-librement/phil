@@ -59,7 +59,7 @@ the labels are in English and French.
 
 ```sh
 composer require phil/slides-bundle
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```twig
@@ -103,7 +103,7 @@ Revealed on the next key press.
 PHP 8.5 or later with `ext-mbstring`; `phil/ujo` and `phil/ujo-bundle` 0.1, `phil/markup` 0.2, `phil/paged-media`
 0.1; `symfony/config`, `symfony/dependency-injection`, `symfony/http-foundation`, `symfony/http-kernel` and
 `symfony/routing` 8.2 or later; `symfony/ux-twig-component` 3.7 or later; `twig/twig` 3.21 or later; the recipe
-`Button` of `phil/ux-kit` or of the Shadcn kit. TwigBundle, AssetMapper, StimulusBundle, SecurityBundle, the
+`Button` of `phil/ux-kit-bundle` or of the Shadcn kit. TwigBundle, AssetMapper, StimulusBundle, SecurityBundle, the
 translator and `phil/paged-media-bundle` are optional.
 
 ## Contributing

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0ad52c7a7f3856885afebd08c25678ee9596b49e9072e8e85f97799568c39ee -->
+<!-- phil-dev source-sha256=9979803462f2e6b2a4838eb6d5824c4d86cf3a94a7775e3c52de421137d683be -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/scheduling-poll-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.2.2-alpha - 2026-12-16
 

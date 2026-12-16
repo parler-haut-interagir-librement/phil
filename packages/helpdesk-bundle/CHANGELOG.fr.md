@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=568c8d904b6dc98e7c591c852a99c5f45fa3fed9bb44236eb2daa8aea789a219 -->
+<!-- phil-dev source-sha256=94bffa205950f46584e2e211dedab6ba9c2a6a3244b1b090c375f58f3cbf9d9b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
   et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.2.2-alpha - 2026-12-16
 

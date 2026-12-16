@@ -22,7 +22,7 @@ final class ParityTest extends TestCase
     /**
      * The PHIL UX kit among the development requirements: those of the monorepo's root, or those of this package alone.
      */
-    private const array PHIL_CANDIDATES = [__DIR__.'/../../../../vendor/phil/ux-kit', __DIR__.'/../../vendor/phil/ux-kit'];
+    private const array PHIL_CANDIDATES = [__DIR__.'/../../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../vendor/phil/ux-kit-bundle'];
 
     private string $phil;
 

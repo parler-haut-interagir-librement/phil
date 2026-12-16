@@ -65,7 +65,7 @@ $trailer = LinkedVideo::fromUrl('trailer', 'The trailer', 'https://www.youtube.c
 ## Requirements
 
 PHP 8.5 or later; Symfony 8.2 or later; Symfony UX Twig Component 3.7 or later, and the recipes Video, Image and Button
-of the kit with the bundle of phil/ux-kit, for the player.
+of the kit with the bundle of phil/ux-kit-bundle, for the player.
 
 ## Contributing
 

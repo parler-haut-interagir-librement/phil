@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b45d12ccc974e6af35bbeaf107eea21c198f772f46facdf94cd13ccfd5a23bac -->
+<!-- phil-dev source-sha256=9570ffbdd23906fef526098a06c4d1f6857859e426d28106b94ba63bc5246859 -->
 # Installation
 
 ## Prérequis
@@ -62,7 +62,7 @@ gabarit du bundle après `form_start()` :
 {{ form_end(form) }}
 ```
 
-Ou installez la recette `AutosaveStatus` de la trousse PHIL UX (`phil/ux-kit`) ou de sa version Tailwind
+Ou installez la recette `AutosaveStatus` de la trousse PHIL UX (`phil/ux-kit-bundle`) ou de sa version Tailwind
 (`phil/ux-kit-shadcn`), et écrivez `<twig:AutosaveStatus />` à la place. Un formulaire sans l'un ni l'autre reçoit un
 état et un avis propres au contrôleur, en haut.
 

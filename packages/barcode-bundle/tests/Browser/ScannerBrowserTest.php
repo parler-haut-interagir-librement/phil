@@ -128,7 +128,7 @@ final class ScannerBrowserTest extends TestCase
 
     private function assertAccessible(): void
     {
-        $axe = \dirname(__DIR__, 4).'/../phil/packages/ux-kit/tests/Browser/node_modules/axe-core/axe.min.js';
+        $axe = \dirname(__DIR__, 4).'/../phil/packages/ux-kit-bundle/tests/Browser/node_modules/axe-core/axe.min.js';
 
         if (!is_file($axe)) {
             return;

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=388bf734351dd8050ea13d333e85d82a27a12ddbe3ec7a4a01fcd77a3527b15a -->
+<!-- phil-dev source-sha256=48272a699b5d8d096bc4979b254cd1ddceb2462b38e318bb17176d25a6a605c3 -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -20,6 +20,8 @@ La prochaine version est la 0.2.0-alpha.
   il n'y a pas d'alias.
 - Les dépendances de développement prennent `phil/paged-media-bundle` 0.2, la version mineure publiée le 2026-12-16, et
   aucune plus ancienne.
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ### Sécurité
 

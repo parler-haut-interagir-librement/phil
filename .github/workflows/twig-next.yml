@@ -21,7 +21,7 @@ concurrency:
 env:
   TWIG_NEXT: '4.0.0-beta1'
   EASYADMIN_PACKAGES: >-
-    access-bundle audit-viewer content-bundle error-tracking-bundle faq-bundle helpdesk-bundle library-bundle
+    access-bundle audit-viewer-bundle content-bundle error-tracking-bundle faq-bundle helpdesk-bundle library-bundle
     media-bundle moderation-bundle redirects-bundle reporting-bundle terms-bundle translation-bundle
     upload-scan-bundle ux-easyadmin-bundle
 

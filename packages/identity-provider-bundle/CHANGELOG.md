@@ -35,6 +35,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   its actors; `SendLogoutToken` carries `$actors`, and `LogoutTokens::issue()` takes them.
 - `Tokens::bearer()` returns the `act` claim of the token as a fourth element.
 - `GrantRepository::forget()` also removes the codes and tokens that name the account among their actors.
+- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
 
 ### Security
 

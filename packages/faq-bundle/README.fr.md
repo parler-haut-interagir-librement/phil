@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8569fab4de8016dc4a1a0c66ca8a8b29cebe068e6278b304b85b9bdcf2dd21af -->
+<!-- phil-dev source-sha256=2efdafe9b8ec7fc90ba9924c51bd732815e3738aa7d2450460924bdfd6b04596 -->
 # phil/faq-bundle
 
 **Questions fréquentes par section, consultables sans JavaScript, chacune avec une ancre stable, un vote anonyme
@@ -62,9 +62,9 @@ services ne gardent aucun état entre les requêtes et conviennent à un *worker
 
 ```sh
 composer require phil/faq-bundle
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install input --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install copy-button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install input --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install copy-button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

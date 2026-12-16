@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3dc57a6dee21957423d1c27e676e47c0446aa2e309b0e8a4b0e16d924e886d7e -->
+<!-- phil-dev source-sha256=49cf9f76ad8ed06d72a2569a80b0a3f7847b618585d791dd8c11a5a4e4c86c68 -->
 # Installation
 
 ## Prérequis
@@ -19,7 +19,7 @@
 | `symfony/translation` | facultatif | Les libellés en anglais et en français |
 | `phil/paged-media-bundle` | facultatif | `DeckPdf`, le PDF d'une présentation par le moteur d'impression configuré |
 | `symfony/security-bundle` | facultatif | Le rôle que demandent les routes du présentateur ; sans lui, elles sont refusées à tous |
-| `phil/ux-kit`, ou le kit Shadcn de `symfony/ux-toolkit` | l'un des deux | La recette `Button`, installée par le Toolkit de Symfony UX |
+| `phil/ux-kit-bundle`, ou le kit Shadcn de `symfony/ux-toolkit` | l'un des deux | La recette `Button`, installée par le Toolkit de Symfony UX |
 
 ## Activer le bundle
 
@@ -57,7 +57,7 @@ Les gabarits dessinent chaque bouton et chaque lien de leurs commandes avec la r
 a installé, par le Toolkit de Symfony UX :
 
 ```sh
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 # or, with the Shadcn kit on Tailwind
 php bin/console ux:install button --kit=shadcn
 ```

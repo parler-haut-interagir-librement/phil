@@ -10,7 +10,7 @@
 | `phil/search-loupe` | optional | Loupe; a package of its own, since Loupe requires a package under the GNU GPL |
 | `phil/search-synonyms` | optional | Lists of synonyms in files or the application's store |
 | `symfony/ux-twig-component`, `twig/twig`, `symfony/translation` | optional | The `PhilSearchFilters` component |
-| `phil/ux-kit` | optional | The recipes Badge, Button, Checkbox and Field the component draws with, through the Symfony UX Toolkit |
+| `phil/ux-kit-bundle` | optional | The recipes Badge, Button, Checkbox and Field the component draws with, through the Symfony UX Toolkit |
 | `symfony/stimulus-bundle`, `symfony/asset-mapper` | optional | The `filters` controller |
 | `symfony/console` | optional | `phil:search:reindex`, `phil:search:synonyms` |
 

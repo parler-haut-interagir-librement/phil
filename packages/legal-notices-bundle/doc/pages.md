@@ -36,8 +36,8 @@ The templates draw their parts with recipes of the PHIL UX kit, installed in the
 Toolkit; nothing is rendered from `vendor/`:
 
 ```sh
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 | Template | Recipes |

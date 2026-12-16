@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=057e1f10adc6fb09b2d606e6ba6627a8adf19eb7dd073a5aabce51e0eba8edc4 -->
+<!-- phil-dev source-sha256=3be65c51ab5cca870354d0d0219b94a2cf39dd563ed5660c83c105751e128a04 -->
 # Installation
 
 ```sh
@@ -154,7 +154,7 @@ blocs `title` et `main`. Elles utilisent les recettes `Button`, `Badge`, `Input`
 Symfony UX Toolkit installe dans l'application :
 
 ```sh
-php bin/console ux:install button badge input native-select progress textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button badge input native-select progress textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Les prix des catalogues sont écrits comme la locale de la requête les écrit avec `ext-intl`, avec les décimales que

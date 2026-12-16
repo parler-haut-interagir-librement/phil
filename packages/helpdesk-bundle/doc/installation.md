@@ -102,7 +102,7 @@ The pages draw their buttons, statuses, fields and text areas with the recipes o
 Toolkit and used as they are:
 
 ```sh
-php bin/console ux:install button badge input native-select textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button badge input native-select textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The bundle reads the components subdirectory of the Toolkit's configuration; `phil_helpdesk.kit_subdirectory` names

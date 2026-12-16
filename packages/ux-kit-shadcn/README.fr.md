@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ed6972ffbc55372e2eb4cb381ebf5cb0147051c141a7a3035b365d7e34eb664 -->
+<!-- phil-dev source-sha256=a385fbf7ebdb7bd167d3d5940d2c2ed9e1a551bd6964f5650b733e23f5ea507b -->
 # phil/ux-kit-shadcn
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-shadcn/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-shadcn)
@@ -8,9 +8,9 @@
 Le kit PHIL UX reprend les recettes du kit Shadcn du Symfony UX Toolkit et y ajoute des recettes qui lui sont propres,
 que des bundles PHIL peuvent exiger. Ce kit-ci contient ces seules recettes supplémentaires, écrites en Tailwind sur les
 jetons du kit Shadcn (`bg-background`, `text-muted-foreground`), sous les mêmes noms, propriétés, blocs et contrôleurs
-Stimulus que dans [`phil/ux-kit`](https://github.com/parler-haut-interagir-librement/ux-kit). Une application qui
-utilise le kit Shadcn installe les recettes Shadcn depuis celui-ci et les recettes PHIL depuis ce kit-ci ; un bundle
-produit son rendu avec l'un ou l'autre.
+Stimulus que dans [`phil/ux-kit-bundle`](https://github.com/parler-haut-interagir-librement/ux-kit-bundle). Une
+application qui utilise le kit Shadcn installe les recettes Shadcn depuis celui-ci et les recettes PHIL depuis ce kit-ci
+; un bundle produit son rendu avec l'un ou l'autre.
 
 Deux noms sont communs avec le kit Shadcn. `Carousel` est ici sous les propriétés du kit PHIL UX, sur l'accrochage de
 défilement natif plutôt que sur une bibliothèque de carrousel : installez-le depuis l'un ou l'autre kit, car ils
@@ -39,7 +39,7 @@ le champ de date natif du kit PHIL UX n'est pas repris ici.
 | [CopyButton](copy-button/README.md) | composant | Un bouton qui copie un texte, donné ou lu dans un autre élément, et le dit. | Implémenté et testé |
 | [ErrorSummary](error-summary/README.md) | composant | Les erreurs d'un formulaire réunies au-dessus de lui, chacune un lien vers son contrôle, avec le focus une fois affiché. | Implémenté et testé |
 | [Celebration](celebration/README.md) | composant | Un message dit dans une région active, et un effet dessiné sur la page dans un canvas pendant quelques secondes, aux jetons `--primary` et `--chart-*` : confettis, feux d'artifice, jeu de lasers, ballons, une vague à travers la page, un roulement de tambour, une pluie de réactions, les formes et la mascotte du site et onze autres ; le message seul là où le mouvement est réduit ou quand la personne n'en a choisi aucun, moins de pièces quand l'effet est discret ou la personne lasse ; des sons produits sur l'appareil une fois que la personne les active, une vibration avec `vibrate`. Jouée d'emblée, sur un événement, par un bouton ou par un Turbo Stream. | Implémenté et testé |
-| [SeasonalDecor](seasonal-decor/README.md) | composant | Un décor pour les fêtes, choisi par le site et éteint par défaut, dessiné sur la page pendant quelques secondes, une image fixe là où le mouvement est réduit, un coquelicot fixe pour un jour du souvenir, une chasse aux œufs et un code secret ; la fête du jour vient de `seasonal_decor()` de phil/ux-kit. | Implémenté et testé |
+| [SeasonalDecor](seasonal-decor/README.md) | composant | Un décor pour les fêtes, choisi par le site et éteint par défaut, dessiné sur la page pendant quelques secondes, une image fixe là où le mouvement est réduit, un coquelicot fixe pour un jour du souvenir, une chasse aux œufs et un code secret ; la fête du jour vient de `seasonal_decor()` de phil/ux-kit-bundle. | Implémenté et testé |
 | [Podium](podium/README.md) | composant | Les trois premiers d'un classement qui montent sur leurs marches, le gagnant en dernier, puis dits ; debout dès le départ là où le mouvement est réduit. | Implémenté et testé |
 | [ScratchCard](scratch-card/README.md) | composant | Un prix sous une couverture grattée par un pointeur, ou révélé d'un coup par son bouton, au jeton `--muted-foreground` ; puis dit et célébré. | Implémenté et testé |
 | [AnimatedButton](animated-button/README.md) | composant | Un bouton, ou un lien quand il a une adresse, qui bouge sous le pointeur et le focus : une lumière qui le balaie, une élévation ou sa flèche poussée vers l'avant. Du CSS seulement. | Implémenté et testé |
@@ -92,7 +92,7 @@ Twig Component 3.7 ou plus récent ; Symfony UX Toolkit 3.7.1 ou plus récent po
 StimulusBundle pour les recettes dotées d'un contrôleur (`AnimatedHeadline`, `Carousel`, `Celebration`, `Lightbox`,
 `ColorPicker`, `CopyButton`, `ErrorSummary`, `Tree`, `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `BeforeAfter`, `ThemeSwitcher`,
 `StickyHeader`, `SeasonalDecor`, `Podium`, `ScratchCard`) et l'aperçu flou d'`Image` ; `twig/extra-bundle`, `twig/html-extra`,
-`symfony/web-link` et `phil/ux-kit`, dont le bundle liste les hôtes dont une page peut montrer les images, pour
+`symfony/web-link` et `phil/ux-kit-bundle`, dont le bundle liste les hôtes dont une page peut montrer les images, pour
 `Image` ; les jetons `--chart-1` à `--chart-5` du kit Shadcn pour `Chart` ; Symfony UX Chart.js pour `ChartJs`.
 
 ## Contribuer

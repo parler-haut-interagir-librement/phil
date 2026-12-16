@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=8d74775a411473f7dfa0e4a2c10638eb26b6d593803ade4c8431e695bc840393 -->
+<!-- phil-dev source-sha256=b1a0376896ad0aa081145820b7954df43fce890e18aa2140718822963e8865d4 -->
 # Lire le journal
 
 Le bundle relit sa propre piste sous forme de services d'application : des pages de lignes trouvées par qui a agi, ce
 qui a été fait, sur quel enregistrement, dans quel locataire et quand; l'historique d'un enregistrement; une ligne par
 son emplacement; chaque ligne d'une requête, pour un export; et l'état de la chaîne d'empreintes, segment par segment.
-Ce sont des services sans écrans : les pages d'une interface d'administration sont celles de `phil/audit-viewer`,
+Ce sont des services sans écrans : les pages d'une interface d'administration sont celles de `phil/audit-viewer-bundle`,
 construites sur eux. Le journal est en lecture seule. Rien ici ne modifie ni ne retire une ligne, et revenir à une
 version antérieure d'un enregistrement relève du bundle qui garde de vraies versions de celui-ci.
 

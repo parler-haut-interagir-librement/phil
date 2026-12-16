@@ -62,7 +62,7 @@ final class TestKernel extends Kernel
      */
     public static function kitDirectory(string $kit): ?string
     {
-        $path = self::SHADCN === $kit ? 'symfony/ux-toolkit/kits/shadcn' : 'phil/ux-kit';
+        $path = self::SHADCN === $kit ? 'symfony/ux-toolkit/kits/shadcn' : 'phil/ux-kit-bundle';
 
         return array_find(
             [__DIR__.'/../../../../../vendor/'.$path, __DIR__.'/../../../vendor/'.$path],

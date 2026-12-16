@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1869ddb2019ca47e24e2401beaa05873b93a7e0800e733d3b0614ceddfc9ba1a -->
+<!-- phil-dev source-sha256=c801fb52910695fbefaedc7fef85a02744855959cc88e11cd0ba92457a0293cc -->
 # Installation
 
 ## Prérequis
@@ -87,7 +87,7 @@ Le formulaire d'un lancement dessine son bouton avec la recette `Button` du kit,
 rien n'étant rendu depuis `vendor/` :
 
 ```sh
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Le `Button` du kit Shadcn prend les mêmes propriétés. La recette se trouve sous le sous-répertoire des composants de la

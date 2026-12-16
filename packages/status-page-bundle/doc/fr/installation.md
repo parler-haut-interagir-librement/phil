@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d06e139300b6200f1034016e581dd10b621906fd99cb5cfc9b410d96a53403f -->
+<!-- phil-dev source-sha256=8eb77386936ee30880dcbb9c21f277f55221bde5d1dfa1d1a9c4fb10692126bc -->
 # Installation
 
 ## Prérequis
@@ -48,8 +48,8 @@ Les gabarits dessinent leurs parties avec des recettes du kit PHIL UX, installé
 depuis `vendor/` :
 
 ```sh
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Elles ont les noms, les propriétés et les blocs du kit Shadcn du Toolkit : un site sous Tailwind les installe donc

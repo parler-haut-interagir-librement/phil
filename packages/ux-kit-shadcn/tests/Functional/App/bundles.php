@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Phil\QrCodeBundle\PhilQrCodeBundle;
-use Phil\UxKit\PhilUxKitBundle;
+use Phil\UxKitBundle\PhilUxKitBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\UX\Image\UXImageBundle;

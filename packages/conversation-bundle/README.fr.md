@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5bdd49a6959dd6228428a4577dfc8b577cf1dcdf6e457db71b7ed43d3c709027 -->
+<!-- phil-dev source-sha256=7349d96fd1fa39cb6ad483d666012993fb9f7161cbef1e5c8492b3a8ce4718df -->
 # phil/conversation-bundle
 
 **Messages privés pour Symfony : conversations entre deux membres ou en groupe, scellées au repos.**
@@ -64,7 +64,7 @@ requêtes et s'emploient sans risque dans un *worker* de longue durée.
 
 ```sh
 composer require phil/conversation-bundle
-php bin/console ux:install button badge textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button badge textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

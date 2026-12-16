@@ -16,6 +16,7 @@ The next version is 0.5.0-alpha.
   `symfony-bundle` say: its namespace is `Phil\FormsAutosaveBundle\`, its assets `@phil/forms-autosave-bundle` and its
   Stimulus controller `phil--forms-autosave-bundle--autosave`. `phil/forms-autosave` is no longer released; there is
   no alias.
+- The suggestions name `phil/ux-kit-bundle`, the new name of `phil/ux-kit`.
 
 ## 0.4.1-alpha - 2026-12-16
 

@@ -44,9 +44,9 @@ body.append('_token', tokenField.value); // rendered with csrf_token('phil_uploa
 await fetch(deleteUrl, { method: 'POST', body, credentials: 'same-origin' });
 ```
 
-With `XMLHttpRequest`, the same `FormData` goes to `send()`. A field of the `FileInput` component of `phil/ux-kit`
-is part of the application's own form: the token that form needs is the one the application gives it, as for any
-other field.
+With `XMLHttpRequest`, the same `FormData` goes to `send()`. A field of the `FileInput` component of
+`phil/ux-kit-bundle` is part of the application's own form: the token that form needs is the one the application gives
+it, as for any other field.
 
 ## When the component was installed for another reason
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d2a7368136800f80fc4b5a903299c76616b87c177231a849931fbd02246bee2 -->
+<!-- phil-dev source-sha256=fe9228fe0f217a83a39bbab579b27978d652c594bc78341a6008a159ed994717 -->
 # Installation
 
 ## Prérequis
@@ -39,7 +39,7 @@ Les gabarits dessinent leurs boutons avec la recette Button du kit PHIL UX, inst
 de Symfony UX ; rien n'est rendu depuis `vendor/` :
 
 ```sh
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 La recette a le nom, les props et les blocs de celle du kit Shadcn : un site sous Tailwind l'installe donc depuis le kit

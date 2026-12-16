@@ -49,7 +49,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
         "phil/monitoring-bundle": "^0.3@dev || ^0.4@dev",
-        "phil/ux-kit": ">=0.1.0-alpha <1.0",
+        "phil/ux-kit-bundle": ">=0.1.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
         "symfony/browser-kit": "^8.2.2",
         "symfony/cache": "^8.2.2",
@@ -69,7 +69,7 @@
     "suggest": {
         "doctrine/doctrine-bundle": "For the console's tables: sites, snapshots, pushes, update plans and journal",
         "phil/monitoring-bundle": "For the health of each site, read from its checks",
-        "phil/ux-kit": "For the recipes the screens draw — Table, Card, Badge, Button —, through the Symfony UX Toolkit",
+        "phil/ux-kit-bundle": "For the recipes the screens draw — Table, Card, Badge, Button —, through the Symfony UX Toolkit",
         "symfony/http-client": "For the console to reach the agents",
         "symfony/messenger": "To pull sites, deliver pushes and run update plans in a worker",
         "symfony/translation": "For the screens in English and French"

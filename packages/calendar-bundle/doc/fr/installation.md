@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0c1f2e379b5c6916943e2c574275b17e6e45ff38002d372488608e760334d64 -->
+<!-- phil-dev source-sha256=edaad392cf5c1e7b982be557679e6cfa7de155b95b10b48e2e7ee8dc992bffa2 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -27,7 +27,7 @@
 | `symfony/stimulus-bundle` | facultatif | Le clavier dans la grille du mois ; et le contrôleur propre au composant |
 | `symfony/asset-mapper` | facultatif | Avec AssetMapperBundle enregistré, le contrôleur servi sous `@phil/calendar-bundle/` et la feuille de style sous `phil-calendar/calendar.css` |
 | `phil/privacy-bundle` | facultatif | Les choix, le flux, les participations et les propositions d'un membre dans l'exportation et l'effacement de ses données |
-| `phil/ux-kit` | facultatif | Les recettes Popover, Badge, Card, Button, ButtonGroup et Empty que dessinent les vues, installées par le Symfony UX Toolkit, et les jetons de la feuille de style |
+| `phil/ux-kit-bundle` | facultatif | Les recettes Popover, Badge, Card, Button, ButtonGroup et Empty que dessinent les vues, installées par le Symfony UX Toolkit, et les jetons de la feuille de style |
 | `phil/paged-media` | facultatif | Le calendrier imprimé, un mois par page |
 | `phil/almanac`, `phil/almanac-bundle` | facultatif | Les dates de l'almanach parmi les événements, et en événements |
 | `phil/taxonomy-bundle` | facultatif | Les étiquettes des événements partagées avec le site, renommées et fusionnées à un seul endroit |
@@ -118,7 +118,7 @@ Les gabarits dessinent leurs bulles, leurs badges, leurs cartes, leurs boutons e
 kit PHIL UX, installées dans l'application par le Symfony UX Toolkit ; rien n'est rendu depuis `vendor/` :
 
 ```sh
-php bin/console ux:install popover badge card button button-group empty --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install popover badge card button button-group empty --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Les recettes ont les noms, les propriétés et les blocs de celles du kit Shadcn : un site sur Tailwind les installe donc

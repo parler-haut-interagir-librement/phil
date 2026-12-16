@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=91185b6a735b5a9d06c0c68bd0b778b0553c70ce6019937831b65eed9cd65023 -->
+<!-- phil-dev source-sha256=14835d439e8f663110d7a78514b96a974b83e60a38d470854ba9433fd05efa1e -->
 # phil/audit-bundle
 
 **Une piste d'audit en ajout seul qui révèle toute falsification et permet quand même d'effacer les renseignements
@@ -28,7 +28,7 @@ bundle expose l'état de la chaîne pour un afficheur, limite les lignes et les 
 ancrée et vérifiée séparément. Il alimente les tableaux de bord avec les faits de chaque ligne, des identifiants
 seulement et jamais une charge utile, en JSON Lines, en enregistrements de journal OpenTelemetry ou par un exportateur
 de votre cru, au moins une fois et à partir de là où l'alimentation s'est arrêtée. Ce sont des services sans écrans :
-`phil/audit-viewer` les montre dans une interface d'administration EasyAdmin.
+`phil/audit-viewer-bundle` les montre dans une interface d'administration EasyAdmin.
 
 Il s'adresse aux applications Symfony qui doivent montrer qui a fait quoi à des enregistrements contenant des
 renseignements personnels, et il se marie bien avec `phil/privacy-bundle`, qui déclare les champs personnels et

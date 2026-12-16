@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=388835a522c0cf035ea44309836e3e95a23459ba89b685cef7ad05dc84272cc2 -->
+<!-- phil-dev source-sha256=f66938819d990415225b2e55552ebd3efd25e1a57cefd61771b39ee9da819dac -->
 # CSRF
 
 ## Ce que le bundle vérifie
@@ -47,9 +47,9 @@ body.append('_token', tokenField.value); // rendered with csrf_token('phil_uploa
 await fetch(deleteUrl, { method: 'POST', body, credentials: 'same-origin' });
 ```
 
-Avec `XMLHttpRequest`, le même `FormData` va à `send()`. Un champ du composant `FileInput` de `phil/ux-kit` fait partie
-du formulaire de l'application : le jeton dont ce formulaire a besoin est celui que l'application lui donne, comme pour
-tout autre champ.
+Avec `XMLHttpRequest`, le même `FormData` va à `send()`. Un champ du composant `FileInput` de `phil/ux-kit-bundle` fait
+partie du formulaire de l'application : le jeton dont ce formulaire a besoin est celui que l'application lui donne,
+comme pour tout autre champ.
 
 ## Quand le composant a été installé pour une autre raison
 

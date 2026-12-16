@@ -82,9 +82,9 @@ final class TestKernel extends Kernel
         $target = $this->root().'/templates/components/ui';
         // The kit among the development requirements of the monorepo's root, else among those of the package alone.
         $kit = array_find(
-            [__DIR__.'/../../../../../vendor/phil/ux-kit', __DIR__.'/../../../vendor/phil/ux-kit'],
+            [__DIR__.'/../../../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'],
             static fn (string $directory): bool => is_file($directory.'/manifest.json'),
-        ) ?? __DIR__.'/../../../vendor/phil/ux-kit';
+        ) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
 
         foreach (self::RECIPES as $recipe) {
             $source = $kit.'/'.$recipe.'/templates/components';

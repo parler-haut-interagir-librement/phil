@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=960499aafd9cda9f47082b06aa8cd6907036927cc1421f57f6746e6d612c909e -->
+<!-- phil-dev source-sha256=2f6713c06a96147ee50e943e4ef529f1c5f62d4e305fd3c246fa1df2224d5817 -->
 # La page
 
 `config/routes.php` déclare deux routes localisées :
@@ -43,14 +43,14 @@ Les gabarits dessinent leurs parties avec des recettes du kit PHIL UX, ou du kit
 par le Symfony UX Toolkit ; rien n'est rendu depuis `vendor/` :
 
 ```sh
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 # for the administration page
-php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 | Gabarit | Recettes |

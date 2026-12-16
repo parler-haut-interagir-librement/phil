@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=34d3013f6e45111e1c31df9b5399c522dcbf701ce1415f3496bdf0fa6e431c74 -->
+<!-- phil-dev source-sha256=412cbbb967da96cf8d1f8d531d8fdaf5f070f885560b4e06933f64582d80a4d9 -->
 # Modèle de menaces
 
 [English](THREAT_MODEL.md)
@@ -39,7 +39,7 @@ portent les mêmes promesses à la frontière de l'application.
   tableau ci-dessus.
 - Dans la portée mais moins exposés : les paquets qui ne lisent que la configuration ou des données écrites par les
   développeurs de l'application (enums, money, tax, geo, heures d'ouverture, sitemap…).
-- Hors de la portée : les ressources front-end de `ux-css` et de `ux-kit` au-delà du HTML qu'elles émettent ;
+- Hors de la portée : les ressources front-end de `ux-css` et de `ux-kit-bundle` au-delà du HTML qu'elles émettent ;
   l'outillage de développement (`vendor-bin/`, `bin/`, `phil-dev.php`) ; les jeux de données d'essai et les
   applications de test sous `packages/*/tests/`.
 

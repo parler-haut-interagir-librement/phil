@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22a832bb6ee0a25b496136261d481dbc5b255c48dc157d68d2e4faf1d2c9cfbf -->
+<!-- phil-dev source-sha256=a61ffdfe53128569f15d95d970f03bdf2c9e0e7ee72104c2c8da74ce8ce0825a -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -39,7 +39,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\GalleryBundle\Infrastructure\Taxonomy\TaxonomyPhotoTerms` | Les photos étiquetées et classées par phil/taxonomy-bundle. |
 | `Phil\GalleryBundle\Infrastructure\Moderation\ModeratedContributions` | Les contributions filtrées par phil/moderation-bundle. |
 | `Phil\GalleryBundle\Infrastructure\Moderation\GalleryModerationTarget` | Les photos dans la file de modération, comme `gallery.photo`. |
-| `Phil\GalleryBundle\Infrastructure\Twig\GalleryExtension` | `gallery_images()`, les images de la recette `Gallery` de phil/ux-kit. |
+| `Phil\GalleryBundle\Infrastructure\Twig\GalleryExtension` | `gallery_images()`, les images de la recette `Gallery` de phil/ux-kit-bundle. |
 | `Phil\GalleryBundle\Infrastructure\DependencyInjection\OptionalIntegrationsPass` | Retire chaque intégration dont le bundle n'est pas activé. |
 
 Le contrôleur Stimulus se trouve dans `assets/src/gallery_viewer_controller.js` ; `assets/src/viewer.js` exporte

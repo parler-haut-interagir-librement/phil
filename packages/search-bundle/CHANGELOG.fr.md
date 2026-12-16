@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2639fa35c1f46659c7e71d15003a2fc12b955b574e43bd6b67edf2495b8eda5f -->
+<!-- phil-dev source-sha256=14a3db88d33a3812583b29f913ca87707f4e6ff478cadaa01b8156018f9c3cd5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/search-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.4.0-alpha - 2026-12-11
 

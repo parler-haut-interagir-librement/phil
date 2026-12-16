@@ -31,7 +31,7 @@
     "require-dev": {
         "phil/media-bundle": "^0.4@dev || ^0.5@dev || ^0.6@dev",
         "phil/url": "^0.2@dev",
-        "phil/ux-kit": ">=0.5.0-alpha <1.0",
+        "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",
@@ -50,7 +50,7 @@
     },
     "suggest": {
         "phil/media-bundle": "For uploads, and the local copies and storage of the jobs, the originals streamed into the copies (0.1.1 or later)",
-        "phil/ux-kit": "For the recipe Button the player draws its links with, through the Symfony UX Toolkit",
+        "phil/ux-kit-bundle": "For the recipe Button the player draws its links with, through the Symfony UX Toolkit",
         "symfony/ux-twig-component": "For the player component"
     },
     "minimum-stability": "dev",

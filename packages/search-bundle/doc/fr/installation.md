@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=321ff7ba3b599d640bdedc5e5828c783e43c0ee87773f32d1d21a6a84c545b2c -->
+<!-- phil-dev source-sha256=8d3d2e42e269e5031594b0a63e71f69d108f3a66211ee5b4e99a149ee7b67083 -->
 # Installation
 
 | Prérequis | Version | Raison |
@@ -11,7 +11,7 @@
 | `phil/search-loupe` | facultatif | Loupe ; un paquet à part, puisque Loupe exige un paquet sous licence GNU GPL |
 | `phil/search-synonyms` | facultatif | Des listes de synonymes dans des fichiers ou le magasin de l'application |
 | `symfony/ux-twig-component`, `twig/twig`, `symfony/translation` | facultatif | Le composant `PhilSearchFilters` |
-| `phil/ux-kit` | facultatif | Les recettes Badge, Button, Checkbox et Field avec lesquelles le composant se dessine, par le Toolkit de Symfony UX |
+| `phil/ux-kit-bundle` | facultatif | Les recettes Badge, Button, Checkbox et Field avec lesquelles le composant se dessine, par le Toolkit de Symfony UX |
 | `symfony/stimulus-bundle`, `symfony/asset-mapper` | facultatif | Le contrôleur `filters` |
 | `symfony/console` | facultatif | `phil:search:reindex`, `phil:search:synonyms` |
 

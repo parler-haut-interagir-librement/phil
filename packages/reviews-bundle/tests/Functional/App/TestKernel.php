@@ -72,9 +72,9 @@ final class TestKernel extends Kernel
         }
 
         $kit = array_find(
-            [__DIR__.'/../../../../../../phil/packages/ux-kit', __DIR__.'/../../../../../vendor/phil/ux-kit'],
+            [__DIR__.'/../../../../../../phil/packages/ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle'],
             static fn (string $directory): bool => is_file($directory.'/manifest.json'),
-        ) ?? __DIR__.'/../../../vendor/phil/ux-kit';
+        ) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
 
         foreach (self::RECIPES as $directory => $recipe) {
             if (!copy($kit.'/'.$directory.'/templates/components/'.$recipe.'.html.twig', $target.'/'.$recipe.'.html.twig')) {

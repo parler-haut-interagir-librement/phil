@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=372489802a549371f0dc9f9d516060e54de3d826a8e48c7e87aa71272e2e8ffd -->
+<!-- phil-dev source-sha256=297bc95f354aae3a68ff6781cd39d5bd46e25f58bc3fe768f8f3390ef2f479f5 -->
 # Installation
 
 ## Prérequis
@@ -74,9 +74,9 @@ phil_faq_admin:
 Le composant utilise trois recettes du kit PHIL UX, que le Symfony UX Toolkit copie dans l'application :
 
 ```sh
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install input --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install copy-button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install input --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install copy-button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Les noms suivent le sous-répertoire des composants du Toolkit : avec `ui`, le composant appelle `ui:Button`. Une

@@ -75,7 +75,7 @@ phil_accessibility_statement:
 ```
 
 ```sh
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit   # and badge, table, button
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle   # and badge, table, button
 ```
 
 ```twig

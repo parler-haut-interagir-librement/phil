@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=566ae79f4911b87e56004b332ff248afa5b246ae2cf61600c647c3f88da71fe7 -->
+<!-- phil-dev source-sha256=5f27df0c8569501738d588655896612fd2bddbe9ff9d8badd40b2066265f2a77 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,7 @@ La prochaine version est la 0.5.0-alpha.
   et son type `symfony-bundle` : son espace de noms est `Phil\FormsAutosaveBundle\`, ses ressources
   `@phil/forms-autosave-bundle` et son contrôleur Stimulus `phil--forms-autosave-bundle--autosave`.
   `phil/forms-autosave` ne sort plus ; il n'y a pas d'alias.
+- Les suggestions nomment `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`.
 
 ## 0.4.1-alpha - 2026-12-16
 

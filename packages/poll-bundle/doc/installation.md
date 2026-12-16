@@ -39,7 +39,7 @@ Toolkit; nothing is rendered from `vendor/`:
 
 ```sh
 for recipe in field radio-group checkbox native-select button progress; do
-    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 

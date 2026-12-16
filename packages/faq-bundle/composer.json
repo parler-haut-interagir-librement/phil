@@ -46,7 +46,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.3",
         "easycorp/easyadmin-bundle": "^5.11.2",
-        "phil/ux-kit": ">=0.5.0-alpha <1.0",
+        "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
         "symfony/asset-mapper": "^8.2",
@@ -70,7 +70,7 @@
     },
     "suggest": {
         "easycorp/easyadmin-bundle": "For the links of the administration in an EasyAdmin back office",
-        "phil/ux-kit": "For the recipes the component draws — Button, Input, CopyButton —, through the Symfony UX Toolkit",
+        "phil/ux-kit-bundle": "For the recipes the component draws — Button, Input, CopyButton —, through the Symfony UX Toolkit",
         "symfony/asset-mapper": "For the Stimulus controller without a build step",
         "symfony/console": "For phil:faq:export and phil:faq:import, with symfony/yaml",
         "symfony/security-core": "For the role that guards the administration",

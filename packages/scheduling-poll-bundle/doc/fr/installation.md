@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23b7385235431dfd5d17cf5c18aadb9100e81f71b16f378a1413c1f67d3fb6ad -->
+<!-- phil-dev source-sha256=557a1c414cdd6eab6fc43ae1bdce17c1a4193e8d2a0342c69faf2f2a23fc52bc -->
 # Installation
 
 ```sh
@@ -96,7 +96,7 @@ UX, installées par le Symfony UX Toolkit :
 
 ```sh
 for recipe in table field input native-select button; do
-    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 Le bundle les nomme d'après le sous-répertoire des composants de la configuration du Toolkit ; `kit_subdirectory` le lui

@@ -59,7 +59,7 @@ their data. The services keep no state between requests and are safe in a long-r
 
 ```sh
 composer require phil/conversation-bundle
-php bin/console ux:install button badge textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button badge textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

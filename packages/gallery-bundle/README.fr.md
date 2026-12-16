@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ac6e5cee1b418b79646e180589d3d3a8b78c1fde483f9333520f47fd887a878 -->
+<!-- phil-dev source-sha256=3bdb5dda414924b83c1148d526b23a28a1640513462a7de68a7ec46c58c99d56 -->
 # phil/gallery-bundle
 
 **Des galeries de photos sur la médiathèque : albums, albums intelligents, albums d'événement, partage, contributions.**
@@ -17,8 +17,8 @@ ouvert ; chacune attend l'approbation d'un éditeur, ou la file de modération d
 montrée. Rien n'est montré sans texte de remplacement, celui de la photo ou celui de son média. La médiathèque sert déjà
 chaque image dépouillée de son EXIF et de sa position.
 
-Les photos d'une page sont les `images` de la recette `Gallery` de phil/ux-kit ; son contrôleur Stimulus passe d'une
-photo agrandie à la suivante par les flèches du clavier et par un glissement, et dit quelle photo est montrée.
+Les photos d'une page sont les `images` de la recette `Gallery` de phil/ux-kit-bundle ; son contrôleur Stimulus passe
+d'une photo agrandie à la suivante par les flèches du clavier et par un glissement, et dit quelle photo est montrée.
 
 ## État
 

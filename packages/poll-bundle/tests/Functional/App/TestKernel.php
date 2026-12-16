@@ -81,7 +81,7 @@ final class TestKernel extends Kernel
         $shadcn = $this->isShadcn();
         $root = sys_get_temp_dir().'/phil-poll-bundle-test/'.hash('xxh128', __DIR__).($shadcn ? '/shadcn' : '/phil');
         $target = $root.'/templates/components/ui';
-        $kit = $shadcn ? self::shadcnKit() ?? throw new LogicException('The Symfony UX Toolkit is not installed.') : array_find([__DIR__.'/../../../../ux-kit', __DIR__.'/../../../vendor/phil/ux-kit'], static fn (string $directory): bool => is_file($directory.'/manifest.json')) ?? __DIR__.'/../../../vendor/phil/ux-kit';
+        $kit = $shadcn ? self::shadcnKit() ?? throw new LogicException('The Symfony UX Toolkit is not installed.') : array_find([__DIR__.'/../../../../ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'], static fn (string $directory): bool => is_file($directory.'/manifest.json')) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
 
         if ($shadcn) {
             // The Shadcn recipes call the `Label` of their kit and the icons of Symfony UX Icons by their root names.

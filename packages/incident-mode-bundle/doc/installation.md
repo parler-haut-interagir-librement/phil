@@ -26,7 +26,7 @@ The bundle uses these packages when they are installed:
 | `symfony/form` | The option `suspended_during` of the forms |
 | `symfony/messenger` | The delayed message that lifts each incident at its end |
 | `symfony/scheduler` | The recurring sweep for the messages a transport lost |
-| `phil/ux-kit`, or the Shadcn kit of the Symfony UX Toolkit with `phil/ux-kit-shadcn` | The recipes the pages draw |
+| `phil/ux-kit-bundle`, or the Shadcn kit of the Symfony UX Toolkit with `phil/ux-kit-shadcn` | The recipes the pages draw |
 | `phil/audit-bundle` | Every start, extension and lifting written to its trail |
 | `phil/privacy-bundle` | The incidents of a member in the export and the erasure of their data |
 
@@ -66,7 +66,7 @@ them from the PHIL UX kit, or from the Shadcn kit of the Symfony UX Toolkit, whi
 
 ```sh
 for recipe in alert badge button field input native-select table textarea; do
-    php bin/console ux:install "$recipe" --kit=github.com/parler-haut-interagir-librement/ux-kit
+    php bin/console ux:install "$recipe" --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 

@@ -72,9 +72,9 @@ phil_faq_admin:
 The component draws three recipes of the PHIL UX kit, which the Symfony UX Toolkit copies into the application:
 
 ```sh
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install input --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install copy-button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install input --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install copy-button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The names follow the components subdirectory of the Toolkit: with `ui`, the component calls `ui:Button`. An application

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9caae9ab8e7c5a8433e9ac4b8f7aeb1e26e089bc85a245fd1fcd4ffac9fd8bf -->
+<!-- phil-dev source-sha256=156d4103411f45a25f2b1dcf75f06014d4943a8058ca49c2d6e905a23024e36f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/organizations-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.3.3-alpha - 2026-12-16
 

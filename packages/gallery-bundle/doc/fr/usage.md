@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c86e9a4534740caf7d15409dc893b28592525395b8747f47a0b54bd95a7ada6 -->
+<!-- phil-dev source-sha256=aad3a6c892f9fd87892b738db5ebad98af3e7849eac2e49eb011f6abb9c2305c -->
 # Utilisation
 
 Les services publics du bundle sont `Galleries`, ce que font les éditeurs ; `Contributions`, ce qu'ajoutent les
@@ -115,12 +115,12 @@ les bornes de la page ; une photo dont le média a disparu est laissée de côt�
 </div>
 ```
 
-`gallery_images(page, format, width)` donne chaque photo comme la prend la recette `Gallery` de phil/ux-kit : l'URL
-signée de sa vignette dans un format de phil/media-bundle, son texte de remplacement, sa taille, sa légende, son crédit
-et sa licence, et l'original comme image de sa visionneuse. Pendant qu'une photo est agrandie, la visionneuse passe à la
-suivante par les flèches — inversées dans une page de droite à gauche —, Début et Fin, ou un glissement en travers,
-s'arrête à chaque bout, et l'annonceur dit `Photo {position} of {total}`. La touche d'échappement et le bouton de
-fermeture ferment toujours la boîte de dialogue, et le focus revient à la vignette de la dernière photo montrée.
+`gallery_images(page, format, width)` donne chaque photo comme la prend la recette `Gallery` de phil/ux-kit-bundle :
+l'URL signée de sa vignette dans un format de phil/media-bundle, son texte de remplacement, sa taille, sa légende, son
+crédit et sa licence, et l'original comme image de sa visionneuse. Pendant qu'une photo est agrandie, la visionneuse
+passe à la suivante par les flèches — inversées dans une page de droite à gauche —, Début et Fin, ou un glissement en
+travers, s'arrête à chaque bout, et l'annonceur dit `Photo {position} of {total}`. La touche d'échappement et le bouton
+de fermeture ferment toujours la boîte de dialogue, et le focus revient à la vignette de la dernière photo montrée.
 
 ## Effacement
 

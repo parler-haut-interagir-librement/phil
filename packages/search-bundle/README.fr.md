@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54f180b48824a63564dd5eaf2c32f8b4c091c735484cce3c9401206f5d74af48 -->
+<!-- phil-dev source-sha256=df8efe283a82acf39104b44d60fad6f338e2ae51164155f05ad479fa52278cec -->
 # phil/search-bundle
 
 **La recherche plein texte dans vos propres ressources, tenue à jour à chaque `flush` de Doctrine.**
@@ -77,8 +77,8 @@ bin/console phil:search:reindex
 
 PHP 8.5 ou plus récent avec `ext-mbstring` ; Doctrine DBAL 4.5 et ORM 3.7 ; l'injection de dépendances et la
 configuration de Symfony 8.2. Le client HTTP de Symfony, pour Meilisearch, `phil/search-loupe`, pour Loupe,
-`phil/search-synonyms`, pour les listes de synonymes, Symfony UX Twig Component et les recettes de `phil/ux-kit`, pour
-les filtres, et Symfony Console sont facultatifs.
+`phil/search-synonyms`, pour les listes de synonymes, Symfony UX Twig Component et les recettes de `phil/ux-kit-bundle`,
+pour les filtres, et Symfony Console sont facultatifs.
 
 ## Contribuer
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc71c4f886e4872307e8a6ee1575b05f09decd8464867730e859463954c214af -->
+<!-- phil-dev source-sha256=45d21028df3eebcc1ef17b47c0514ef30fd2f3020edea517181e523fa9b2b3c4 -->
 # Installation
 
 ## Prérequis
@@ -58,10 +58,10 @@ phil_accessibility_statement:
 Installez les recettes du kit que la page dessine :
 
 ```sh
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Un site sous Tailwind installe plutôt les mêmes recettes depuis le kit Shadcn du Toolkit, avec `label` et `separator`

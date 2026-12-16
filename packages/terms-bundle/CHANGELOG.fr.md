@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6008f8f461ddf37cda9a31daa8ffab8ddd9e03f661ec54a8a05654ffb324fd00 -->
+<!-- phil-dev source-sha256=74c2ecc98c586503e2dc057fdb6022bc858de92ef7b4fa4fa27bca19bd8c32bb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.5.2-alpha.
 
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
   et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ### Sécurité
 

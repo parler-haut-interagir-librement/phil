@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3e7b923968643fd6a097b961347e11906243bfec5e7d220bc7671bdc621bc57 -->
+<!-- phil-dev source-sha256=c041722486bf1b33eef9f7690fdb1bfe0e1b03867a609a64fa99adec29da0ef4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/onboarding-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.2.4-alpha - 2026-12-16
 

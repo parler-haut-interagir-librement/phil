@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97fb0a2d74c2ae86486498acfdee37c98783fb887e6667b181f45d14e034845c -->
+<!-- phil-dev source-sha256=d92b9615e23fdeca59620c8a324d9da7bd69187cc51ad4eed172ed9863d51302 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -67,11 +67,11 @@ Sans AssetMapper, l'application importe `vendor/phil/ux-css/dist/phil-ux.css` pa
 
 ## Les composants
 
-Le bundle n'installe aucun composant. Les composants Twig de PHIL UX sont des recettes de phil/ux-kit, que le Symfony UX
-Toolkit copie dans l'application :
+Le bundle n'installe aucun composant. Les composants Twig de PHIL UX sont des recettes de phil/ux-kit-bundle, que le
+Symfony UX Toolkit copie dans l'application :
 
 ```sh
-php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ## L'administration

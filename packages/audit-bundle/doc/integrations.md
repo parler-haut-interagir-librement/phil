@@ -65,7 +65,7 @@ final class User implements UserInterface, AuditActor
 
 A user that does not implement it is not named: its user identifier is often an e-mail address, which the trail never
 holds. The resolver names the actor of the rows the bundle records itself — a workflow transition, an export of
-`phil/audit-viewer`; the application gives the actor of its own rows in their `Facts`.
+`phil/audit-viewer-bundle`; the application gives the actor of its own rows in their `Facts`.
 
 ## The tenant from `phil/tenancy-bundle`
 

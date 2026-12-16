@@ -54,7 +54,7 @@ between requests and is safe in a long-running worker.
 
 ```sh
 composer require phil/onboarding-bundle
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

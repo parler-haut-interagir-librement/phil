@@ -3,7 +3,7 @@
 The bundle reads its own trail back as application services: pages of rows found by who acted, what was done, to
 which record, in which tenant and when; the history of one record; one row by its place; every row of a query for an
 export; and the state of the hash chain, segment by segment. These are services without screens: the pages of a back
-office are `phil/audit-viewer`'s, built on them. The log is read only. Nothing here changes or removes a row, and
+office are `phil/audit-viewer-bundle`'s, built on them. The log is read only. Nothing here changes or removes a row, and
 going back to an earlier version of a record belongs to the bundle that keeps real versions of it.
 
 ## Facts: what a row is indexed by

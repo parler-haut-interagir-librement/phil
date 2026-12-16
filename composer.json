@@ -51,7 +51,7 @@
         "nyholm/psr7": "^1.8",
         "phil/dev-tools": "^0.7@alpha",
         "phil/ux-css": "^0.6@dev",
-        "phil/ux-kit": "^0.9@dev",
+        "phil/ux-kit-bundle": "^0.9@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^13.4",
@@ -252,7 +252,7 @@
         "taint": "@php vendor/bin/phil-dev taint",
         "test": "@php vendor/bin/phil-dev test",
         "test:browser": [
-            "npm ci --ignore-scripts --no-audit --no-fund --prefix packages/ux-kit/tests/Browser",
+            "npm ci --ignore-scripts --no-audit --no-fund --prefix packages/ux-kit-bundle/tests/Browser",
             "npm ci --ignore-scripts --no-audit --no-fund --prefix packages/search-bundle/tests/Browser",
             "npm ci --ignore-scripts --no-audit --no-fund --prefix packages/checkin-bundle/tests/Browser",
             "npm ci --ignore-scripts --no-audit --no-fund --prefix packages/embed-bundle/tests/Browser",
@@ -263,7 +263,7 @@
             "npm ci --ignore-scripts --no-audit --no-fund --prefix packages/form-logic/tests/Browser",
             "npm ci --ignore-scripts --no-audit --no-fund --prefix packages/forms-bundle/tests/Browser",
             "npm ci --ignore-scripts --no-audit --no-fund --prefix packages/map-bundle/tests/Browser",
-            "@putenv PHIL_STIMULUS_JS=packages/ux-kit/tests/Browser/node_modules/@hotwired/stimulus/dist/stimulus.js",
+            "@putenv PHIL_STIMULUS_JS=packages/ux-kit-bundle/tests/Browser/node_modules/@hotwired/stimulus/dist/stimulus.js",
             "vendor/bin/phpunit --configuration=phpunit.browser.dist.xml"
         ],
         "test:integration": "@php vendor/bin/phil-dev test --suite=Integration",

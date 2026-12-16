@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=458eb957da70fb9b22c5c1a6aca2f220e23c333b9005224dbb9f9788d90d5441 -->
+<!-- phil-dev source-sha256=4be632ac5106cce325201bd15af92b4187772789f3aa6ab9655031356da68b09 -->
 # Unités
 
 Une organisation détient des **unités** — départements, services, succursales, classes — en arbre : une unité est une
@@ -155,7 +155,7 @@ Le bundle dessine les pages des unités avec les recettes du kit PHIL UX — `Ba
 `Table` et `Tree` —, que le Symfony UX Toolkit installe dans l'application :
 
 ```sh
-php bin/console ux:install badge button input native-select table tree --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install badge button input native-select table tree --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 La recette du bundle importe leurs routes sous `/admin/organizations` :

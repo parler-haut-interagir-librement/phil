@@ -24,7 +24,7 @@ Each integration is used only when its package is installed and its bundle enabl
 | `phil/taxonomy-bundle` | Smart albums by tag and by category: photos are tagged as resources of the kind `gallery.photo`. |
 | `phil/calendar-bundle` | The contributions of the participants of an event, read from its attendances. |
 | `phil/moderation-bundle` | Each contribution screened by the watched words and the sandbox of the first post; the photos in its queue, as `gallery.photo`. |
-| `twig/twig` | `gallery_images()`, the images of the `Gallery` recipe of phil/ux-kit. |
+| `twig/twig` | `gallery_images()`, the images of the `Gallery` recipe of phil/ux-kit-bundle. |
 | `ext-exif` | `CaptureDate`, the instant a photo was taken, read from its EXIF. |
 
 The Stimulus controller ships in `assets/`: with Symfony UX, it registers as `phil--gallery-bundle--gallery-viewer`.

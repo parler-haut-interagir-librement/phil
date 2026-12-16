@@ -1,4 +1,4 @@
-// The gallery viewer controller, registered as `phil--gallery-bundle--gallery-viewer`, on a `Gallery` of phil/ux-kit
+// The gallery viewer controller, registered as `phil--gallery-bundle--gallery-viewer`, on a `Gallery` of phil/ux-kit-bundle
 // rendered with `lightbox`. While one of its photos is enlarged, the arrow keys, Home and End, or a swipe across the
 // photo, close its dialog and open the next one, and the announcer says which photo is shown. Each dialog stays the
 // native one of the `Lightbox` recipe: Escape and its close button still close it, and the browser gives the focus

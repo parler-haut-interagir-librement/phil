@@ -26,6 +26,7 @@ The next version is 0.2.0-alpha.
 - `RenditionStore` has `delete(string $mediaId)`, which deletes every rendition, excerpt and waveform kept for a file,
   and `AudioFiles` has `exists(string $mediaId)`, which says whether the file is still there: a store or a source of
   files of the application's own implements them.
+- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
 
 ## 0.1.5-alpha - 2026-12-16
 
