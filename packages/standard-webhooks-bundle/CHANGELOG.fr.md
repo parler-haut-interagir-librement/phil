@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=083ed2b2e86fdc7f2e3feadda39dad507cde1e713865b3f3bbc25e3e4e8bd9c2 -->
+<!-- phil-dev source-sha256=ec362eba421114327c797a37d337a916bf9cd52d581756aadf0d1275ed803375 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,26 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+### Ajouté
+
+- `signing_key_secret` : le nom d'un secret du coffre de Symfony (`framework.secrets`) qui tient les clés de
+  signature, séparées par des espaces ou des sauts de ligne, la clé courante en premier ; `SymfonySecretSigningKeys`
+  le révèle depuis `secrets.vault` une fois par `signing_key_lifetime`, pour qu'un travailleur en cours voie une
+  nouvelle valeur sans redémarrer. Une seule option parmi `signing_keys`, `signing_key_source` et
+  `signing_key_secret` ; plusieurs sont refusées à la construction.
+- `signing_key_grace`, 900 secondes par défaut : quand le magasin de `signing_key_source` ou de `signing_key_secret`
+  échoue, les dernières clés qu'il a données continuent de signer aussi longtemps après leur durée de vie, le magasin
+  étant interrogé de nouveau une fois par durée de vie entre-temps ; 0 échoue tout de suite.
+- `DeliveryFailed::unsigned()` : passé le délai de grâce, ou quand le magasin n'a jamais répondu,
+  `WebhookSender::send()` et le signataire de `webhook.transport` lèvent une `DeliveryFailed` `retryable` sans code
+  d'état, l'exception du magasin nommée par sa classe dans `cause` et tenue hors de la chaîne.
+
 ### Modifié
+
+- Une `RuntimeException` du magasin des clés de signature n'atteint plus telle quelle l'appelant de
+  `WebhookSender::send()` : elle devient une `DeliveryFailed` `retryable`, pour que le calendrier de nouvelles
+  tentatives de l'application la couvre comme une livraison sans réponse. Les autres exceptions, comme une clé mal
+  formée, atteignent toujours l'appelant telles quelles.
 
 - `ProcessedRetention` n'a plus la propriété publique `$interval` : `before()` soustrait `$seconds`, la durée
   comparée à la tolérance.

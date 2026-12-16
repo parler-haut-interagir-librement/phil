@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d521e5dc95b858f953ce7f83d4621be9be22908d78b4b389723aa40767d3c90 -->
+<!-- phil-dev source-sha256=fa9a875cac2993124ed00157795b1ffa269fe8daf5886601df27e34babdcec15 -->
 # phil/standard-webhooks-bundle
 
 **Des livraisons de webhooks vérifiées en arguments de contrôleur, et des webhooks signés envoyés depuis Symfony.**
@@ -25,7 +25,8 @@ traitement : la déduplication et le travail qu'elle protège partagent ainsi un
 |---|---|
 | Configuration : clés de signature et de vérification, tolérance, audience, connexion | Implémenté et testé |
 | `VerifiedWebhookResolver` : l'argument de contrôleur `VerifiedWebhook` | Implémenté et testé |
-| `signing_key_source` : des clés de signature dans un magasin distant, gardées en mémoire `signing_key_lifetime` | Implémenté et testé |
+| `signing_key_source` : des clés de signature dans un magasin distant, gardées en mémoire `signing_key_lifetime`, le remplaçant `signing_key_grace` quand il échoue | Implémenté et testé |
+| `signing_key_secret` : des clés de signature dans un secret du coffre de Symfony | Implémenté et testé |
 | `WebhookSender` et `DeliveryFailed` | Implémenté et testé |
 | `webhook.transport` du composant Webhook, signé et protégé (`webhook_transport`) | Implémenté et testé |
 | `DbalProcessedWebhooks`, sa table et son écouteur de schéma | Implémenté et testé |

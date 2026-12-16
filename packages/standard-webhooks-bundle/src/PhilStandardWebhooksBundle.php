@@ -19,6 +19,7 @@ use Phil\StandardWebhooksBundle\Infrastructure\Doctrine\ProcessedWebhookTable;
 use Phil\StandardWebhooksBundle\Infrastructure\Http\VerifiedWebhookResolver;
 use Phil\StandardWebhooksBundle\Infrastructure\Http\WebhookSender;
 use Phil\StandardWebhooksBundle\Infrastructure\Keys\CachedSigningKeySource;
+use Phil\StandardWebhooksBundle\Infrastructure\Keys\SymfonySecretSigningKeys;
 use Phil\StandardWebhooksBundle\Infrastructure\Messenger\PurgeProcessedWebhooksHandler;
 use Phil\StandardWebhooksBundle\Infrastructure\Scheduler\ProcessedWebhooksSchedule;
 use Phil\StandardWebhooksBundle\Infrastructure\Webhook\GuardedWebhookTransport;
@@ -37,10 +38,11 @@ use Symfony\Component\Webhook\Server\TransportInterface;
 
 /**
  * Standard Webhooks in a Symfony application, on `phil/standard-webhooks`: the keys it signs and verifies with, from
- * its configuration, or the signing keys from a remote store of its own; the receiver, and the `VerifiedWebhook`
- * controller argument; a sender over Symfony's HTTP client, or the Webhook component's `webhook.transport` signed by
- * the bundle; the processed ids in a table of a Doctrine connection, forgotten after `processed_retention` by the
- * daily schedule `phil_standard_webhooks` when `symfony/scheduler` is installed; and a command that generates keys.
+ * its configuration, or the signing keys from a secret of Symfony's vault or a remote store of its own; the receiver,
+ * and the `VerifiedWebhook` controller argument; a sender over Symfony's HTTP client, or the Webhook component's
+ * `webhook.transport` signed by the bundle; the processed ids in a table of a Doctrine connection, forgotten after
+ * `processed_retention` by the daily schedule `phil_standard_webhooks` when `symfony/scheduler` is installed; and a
+ * command that generates keys.
  *
  * Keys are read when first used, not when the container is built, so that they can come from environment variables;
  * the verification keys by the first request with a `VerifiedWebhook` argument only. Deliveries go to `https` URLs
@@ -79,10 +81,23 @@ final class PhilStandardWebhooksBundle extends AbstractBundle
                         ->thenInvalid('The signing_key_source is the id of a service, or null to sign with signing_keys: %s.')
                     ->end()
                 ->end()
+                ->scalarNode('signing_key_secret')
+                    ->info("The name of a secret of Symfony's vault (framework.secrets) that holds the signing keys in place of signing_keys, separated by spaces or line breaks, the current one first; null signs with signing_keys.")
+                    ->defaultNull()
+                    ->validate()
+                        ->ifTrue(static fn (mixed $secret): bool => null !== $secret && (!\is_string($secret) || 1 !== preg_match('/^\w+$/D', $secret)))
+                        ->thenInvalid('The signing_key_secret is the name of a secret, letters, digits and "_", or null to sign with signing_keys: %s.')
+                    ->end()
+                ->end()
                 ->integerNode('signing_key_lifetime')
-                    ->info('How many seconds the keys of signing_key_source are kept in memory before the source is asked again.')
+                    ->info('How many seconds the keys of signing_key_source or signing_key_secret are kept in memory before the store is asked again.')
                     ->min(1)
                     ->defaultValue(300)
+                ->end()
+                ->integerNode('signing_key_grace')
+                    ->info('How many seconds past their lifetime the last keys of signing_key_source or signing_key_secret keep signing while the store fails; past them, a delivery fails with a retryable DeliveryFailed. 0 fails at once.')
+                    ->min(0)
+                    ->defaultValue(900)
                 ->end()
                 ->arrayNode('verification_keys')
                     ->info('The keys deliveries are verified with, "whpk_" or "whsec_"; a VerificationKeyProvider service of the application\'s own replaces them.')
@@ -152,8 +167,8 @@ final class PhilStandardWebhooksBundle extends AbstractBundle
                 ->always($this->retentionOutlastsTheTolerance(...))
             ->end()
             ->validate()
-                ->ifTrue(static fn (array $config): bool => null !== $config['signing_key_source'] && [] !== $config['signing_keys'])
-                ->thenInvalid('The signing keys come from signing_keys or from signing_key_source, not from both.')
+                ->ifTrue(static fn (array $config): bool => \count(array_filter([[] !== $config['signing_keys'], null !== $config['signing_key_source'], null !== $config['signing_key_secret']])) > 1)
+                ->thenInvalid('The signing keys come from one of signing_keys, signing_key_source and signing_key_secret, not from several.')
             ->end();
     }
 
@@ -253,20 +268,27 @@ final class PhilStandardWebhooksBundle extends AbstractBundle
     }
 
     /**
-     * The configured keys, or the application's remote source behind a memory of `signing_key_lifetime` seconds.
+     * The configured keys, or a store — the application's own source, or a secret of Symfony's vault — behind a memory
+     * of `signing_key_lifetime` seconds that stands in for it `signing_key_grace` seconds more when it fails.
      *
      * @param array<array-key, mixed> $config
      */
     private function signingKeySource(array $config, ServicesConfigurator $services, Reference $clock): void
     {
-        if (!\is_string($config['signing_key_source'])) {
+        if (\is_string($config['signing_key_secret'])) {
+            $services->set(SymfonySecretSigningKeys::class)
+                ->args([new Reference('secrets.vault'), $config['signing_key_secret']]);
+            $store = SymfonySecretSigningKeys::class;
+        } elseif (\is_string($config['signing_key_source'])) {
+            $store = $config['signing_key_source'];
+        } else {
             $services->alias(SigningKeySource::class, SigningKeys::class);
 
             return;
         }
 
         $services->set(CachedSigningKeySource::class)
-            ->args([new Reference($config['signing_key_source']), $clock, $config['signing_key_lifetime']]);
+            ->args([new Reference($store), $clock, $config['signing_key_lifetime'], $config['signing_key_grace']]);
         $services->alias(SigningKeySource::class, CachedSigningKeySource::class);
     }
 
