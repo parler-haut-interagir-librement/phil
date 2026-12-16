@@ -91,6 +91,16 @@ final class CredentialVerifierTest extends TestCase
         $this->verifier()->verify((string) json_encode($this->secured(new DateTimeImmutable('2026-11-07 UTC'), new DateTimeImmutable('2027-11-07 UTC'))), new DateTimeImmutable('2027-11-07 UTC'));
     }
 
+    public function testAnExpirySignedOutsideItsFieldIsNotIgnored(): void
+    {
+        $credential = $this->issuer()->credential($this->achievement(), Recipient::did('did:example:ada'), self::ID, new DateTimeImmutable('2026-11-07 UTC'));
+        $credential['https://www.w3.org/2018/credentials#validUntil'] = '2026-12-01T00:00:00Z';
+        $secured = new EddsaRdfc2022()->sign($credential, $this->signer(), self::METHOD, new DateTimeImmutable('2026-11-07 UTC'));
+
+        $this->expectExceptionObject(InvalidCredential::because('The signed "validUntil" of the credential is not its "validUntil" string.'));
+        $this->verifier()->verify((string) json_encode($secured), new DateTimeImmutable('2027-11-07 UTC'));
+    }
+
     public function testAPeriodIsMadeOfMoments(): void
     {
         $suite = new EddsaRdfc2022();

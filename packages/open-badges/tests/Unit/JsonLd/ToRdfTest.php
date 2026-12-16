@@ -326,6 +326,19 @@ final class ToRdfTest extends TestCase
         self::assertSame([], new ToRdf($loader)->quads(['@context' => 'https://example.org/empty']));
     }
 
+    public function testTheSubjectOfTheDocumentsNodeComesWithItsQuads(): void
+    {
+        $rdf = new ToRdf(new BundledContexts());
+        $nested = ['@context' => ['@vocab' => self::EX], 'a' => ['b' => '1']];
+
+        self::assertSame(['_:b0', [['_:b1', '<'.self::EX.'b>', '"1"', ''], ['_:b0', '<'.self::EX.'a>', '_:b1', '']]], $rdf->rooted($nested));
+        self::assertSame($rdf->rooted($nested)[1], $rdf->quads($nested));
+        self::assertSame(['<https://example.org/node>', []], $rdf->rooted(['@id' => 'https://example.org/node']));
+
+        $this->expectExceptionObject(InvalidCredential::because('A JSON-LD document read as a credential is an object.'));
+        $rdf->rooted([]);
+    }
+
     public function testADocumentYieldsAtMostSoManyQuads(): void
     {
         $conversion = new Conversion(new ContextProcessor(new BundledContexts()), 2);

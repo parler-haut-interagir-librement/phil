@@ -6,6 +6,15 @@ All notable changes to `phil/open-badges` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- A document secured with `eddsa-rdfc-2022` verifies only when the period its signed dataset states of the credential
+  is its `validFrom` and `validUntil` strings: an expiry signed under the full IRI of the property, under an alias of
+  a local context or as a value object was left out of the check of the period, so that an expired credential
+  verified.
+
 ## 0.5.1-alpha - 2026-12-11
 
 ### Added

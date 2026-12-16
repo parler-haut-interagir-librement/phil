@@ -114,6 +114,58 @@ final class EddsaRdfc2022Test extends TestCase
         $suite->verify($alter($secured), new DidKeyMethods());
     }
 
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function periodsOutsideTheirFields(): iterable
+    {
+        $vocabulary = 'https://www.w3.org/2018/credentials#';
+        $expires = ['@id' => $vocabulary.'validUntil', '@type' => 'http://www.w3.org/2001/XMLSchema#dateTime'];
+
+        yield 'an expiry under its IRI' => [[$vocabulary.'validUntil' => '2023-06-01T00:00:00Z'], 'validUntil'];
+        yield 'an expiry under an alias' => [['@context' => ['https://www.w3.org/ns/credentials/v2', 'https://www.w3.org/ns/credentials/examples/v2', ['expires' => $expires]], 'expires' => '2023-06-01T00:00:00Z'], 'validUntil'];
+        yield 'a second expiry' => [['validUntil' => '2033-01-01T00:00:00Z', $vocabulary.'validUntil' => '2023-06-01T00:00:00Z'], 'validUntil'];
+        yield 'an expiry under its IRI after a start that is no string' => [['validFrom' => 3, $vocabulary.'validUntil' => '2023-06-01T00:00:00Z'], 'validUntil'];
+        yield 'a start under its IRI' => [[$vocabulary.'validFrom' => '2033-01-01T00:00:00Z'], 'validFrom'];
+        yield 'a start in a value object' => [['validFrom' => null, $vocabulary.'validFrom' => ['@value' => '2033-01-01T00:00:00Z', '@type' => 'http://www.w3.org/2001/XMLSchema#dateTime']], 'validFrom'];
+    }
+
+    /**
+     * @param array<string, mixed> $period
+     */
+    #[DataProvider('periodsOutsideTheirFields')]
+    public function testASignedPeriodOutsideItsFieldsIsRefused(array $period, string $field): void
+    {
+        $suite = $this->suite();
+        $secured = $suite->sign([...$this->alumni(), ...$period], $this->signer(), self::METHOD, new DateTimeImmutable('2023-02-24T23:36:38Z'));
+
+        $this->expectExceptionObject(InvalidCredential::because(\sprintf('The signed "%s" of the credential is not its "%1$s" string.', $field)));
+        $suite->verify($secured, new DidKeyMethods());
+    }
+
+    public function testASignedPeriodInItsFieldsVerifies(): void
+    {
+        $suite = $this->suite();
+        $credential = ['validUntil' => '2033-01-01T00:00:00Z', 'validFrom' => null] + $this->alumni();
+        $verified = $suite->verify($suite->sign($credential, $this->signer(), self::METHOD, new DateTimeImmutable('2023-02-24T23:36:38Z')), new DidKeyMethods());
+
+        self::assertSame($credential, $verified);
+        self::assertSame($this->alumni(), $suite->verify($suite->sign($this->alumni(), $this->signer(), self::METHOD, new DateTimeImmutable('2023-02-24T23:36:38Z')), new DidKeyMethods()));
+
+        // A period that is not a string is left to the credential verifier, which refuses it with its own message.
+        $numbered = ['validUntil' => 3] + $this->alumni();
+        self::assertSame($numbered, $suite->verify($suite->sign($numbered, $this->signer(), self::METHOD, new DateTimeImmutable('2023-02-24T23:36:38Z')), new DidKeyMethods()));
+    }
+
+    public function testANestedPeriodIsNotTheDocumentsOwn(): void
+    {
+        $suite = $this->suite();
+        $credential = $this->alumni();
+        $credential['credentialSubject'] = ['id' => 'did:example:abcdefgh', 'alumniOf' => ['name' => 'The School of Examples', 'https://www.w3.org/2018/credentials#validUntil' => '2023-06-01T00:00:00Z']];
+
+        self::assertSame($credential, $suite->verify($suite->sign($credential, $this->signer(), self::METHOD, new DateTimeImmutable('2023-02-24T23:36:38Z')), new DidKeyMethods()));
+    }
+
     public function testAnotherKeyDoesNotVerify(): void
     {
         $suite = $this->suite();

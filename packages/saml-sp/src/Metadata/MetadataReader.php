@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SamlSp\Metadata;
 
+use DateTimeImmutable;
 use DOMElement;
 use Phil\SamlSp\Binding\Binding;
 use Phil\SamlSp\Exception\InvalidKey;
@@ -51,7 +52,7 @@ final readonly class MetadataReader
                 new SignatureVerifier($this->policy)->verify($root, $trusted);
             }
 
-            return $this->entity($this->descriptor($root, $entityId));
+            return $this->entity($root, $this->descriptor($root, $entityId));
         } catch (InvalidXml|InvalidSignature|InvalidKey $exception) {
             throw InvalidMetadata::because('The metadata is refused: '.$exception->getMessage(), $exception);
         }
@@ -83,14 +84,12 @@ final readonly class MetadataReader
         return $candidates[0];
     }
 
-    private function entity(DOMElement $entity): IdentityProviderMetadata
+    private function entity(DOMElement $root, DOMElement $entity): IdentityProviderMetadata
     {
         $idp = array_find(
             Elements::all($entity, Ns::METADATA, 'IDPSSODescriptor'),
             static fn (DOMElement $descriptor): bool => \in_array(Ns::PROTOCOL, explode(' ', (string) preg_replace('/\s+/', ' ', (string) Elements::attribute($descriptor, 'protocolSupportEnumeration'))), true),
         ) ?? throw InvalidMetadata::because('The metadata has no SAML 2.0 identity provider.');
-        $validUntil = Elements::attribute($entity, 'validUntil');
-
         try {
             return new IdentityProviderMetadata(
                 (string) Elements::attribute($entity, 'entityID'),
@@ -98,13 +97,35 @@ final readonly class MetadataReader
                 $this->services($idp, 'SingleLogoutService'),
                 $this->certificates($idp),
                 'true' === Elements::attribute($idp, 'WantAuthnRequestsSigned'),
-                null === $validUntil ? null : Instant::parse($validUntil, 'The validUntil of the metadata'),
+                $this->validUntil([$root, $entity, $idp]),
             );
         } catch (InvalidMetadata $exception) {
             throw $exception;
         } catch (SamlException $exception) {
             throw InvalidMetadata::because($exception->getMessage(), $exception);
         }
+    }
+
+    /**
+     * The earliest `validUntil` of the aggregate, the entity and its role: an expired aggregate expires every entity it
+     * carries (SAML 2.0 metadata, §2.3 and §2.4.1).
+     *
+     * @param list<DOMElement> $elements
+     */
+    private function validUntil(array $elements): ?DateTimeImmutable
+    {
+        $earliest = null;
+
+        foreach ($elements as $element) {
+            $text = Elements::attribute($element, 'validUntil');
+
+            if (null !== $text) {
+                $instant = Instant::parse($text, 'The validUntil of the metadata');
+                $earliest = null === $earliest ? $instant : min($earliest, $instant);
+            }
+        }
+
+        return $earliest;
     }
 
     /**

@@ -29,7 +29,10 @@ $verified->status();     // its StatusListEntry, or null
    when present, `jti` is the credential's `id`, `sub` the `id` of its `credentialSubject`, `nbf` and `exp` the same
    second as its `validFrom` and `validUntil`; a claim without its field is refused too.
 2. A document: the proof is a `DataIntegrityProof` of `eddsa-rdfc-2022` for `assertionMethod`, its verification method
-   is found, and its signature is checked over the canonical forms.
+   is found, and its signature is checked over the canonical forms. The period the signed dataset states of the
+   credential must be its `validFrom` and `validUntil` strings and nothing else: a moment written under the full IRI
+   of the property, under an alias of a local context or as a value object, which the check of the period would not
+   read, is refused.
 3. Either way, the key must be one of the credential's issuer: the verification method is the issuer's identifier, a
    fragment of it (`https://example.org/issuer#key-1` for the issuer `https://example.org/issuer`), or a method the
    verifier lists for that issuer. A token's `iss` claim must be the issuer too.

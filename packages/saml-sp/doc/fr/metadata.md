@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb10ba8fe60cf6dc761f9ebe5dc2c12468b782354add04ea6bc28d6b13c63677 -->
+<!-- phil-dev source-sha256=9bec6f0184c037f73e5f6a65692fdcfff5856a43f291ec9b98f79c0fda1f6d39 -->
 # Métadonnées
 
 ## Lire les métadonnées d'un fournisseur d'identité
@@ -11,7 +11,8 @@
   liaisons étant omises ; chaque adresse est lue par phil/url et doit être en HTTPS ;
 - les certificats de signature : ceux des `KeyDescriptor` pour la signature et pour tout usage, sans répétition, dans
   l'ordre — plusieurs pendant un renouvellement de certificat ;
-- `WantAuthnRequestsSigned`, et `validUntil` quand il est là.
+- `WantAuthnRequestsSigned`, et `validUntil` quand il est là : le plus proche de l'`EntitiesDescriptor` qui porte
+  l'entité, de l'entité et de son `IDPSSODescriptor`, puisqu'un agrégat expiré fait expirer chaque entité qu'il porte.
 
 Quand des certificats sont de confiance, la racine du document doit porter une signature qui se vérifie avec l'un
 d'eux, comme Microsoft Entra ID signe ses métadonnées de fédération. Le document est lu par `SafeXml` dans le budget des
