@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "474d45a08101655dffec04377321ad09",
+    "content-hash": "73c1c0d13cc6b7eb150990c7afeff508",
     "packages": [],
     "packages-dev": [
         {
@@ -4514,16 +4514,16 @@
         },
         {
             "name": "phil/dev-tools",
-            "version": "0.5.0-alpha",
+            "version": "0.7.0-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/dev-tools.git",
-                "reference": "6e29f5d33207453a2ebec43bfd136ccc10c78af9"
+                "reference": "747cc65785cc43e6b00f4721f3578fb8cfdb1a31"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/dev-tools/zipball/6e29f5d33207453a2ebec43bfd136ccc10c78af9",
-                "reference": "6e29f5d33207453a2ebec43bfd136ccc10c78af9",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/dev-tools/zipball/747cc65785cc43e6b00f4721f3578fb8cfdb1a31",
+                "reference": "747cc65785cc43e6b00f4721f3578fb8cfdb1a31",
                 "shasum": ""
             },
             "require": {
@@ -4605,10 +4605,10 @@
             ],
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/dev-tools/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/dev-tools/tree/0.5.0-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/dev-tools/tree/0.7.0-alpha"
             },
-            "time": "2026-12-08T22:00:00+00:00",
-            "published-time": "2026-12-09T00:11:28+00:00"
+            "time": "2026-12-15T22:00:00+00:00",
+            "published-time": "2026-12-16T03:32:29+00:00"
         },
         {
             "name": "phil/enums",
