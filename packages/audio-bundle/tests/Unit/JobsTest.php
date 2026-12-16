@@ -24,6 +24,7 @@ use Phil\AudioBundle\Tests\Support\MemoryTools;
 use Phil\AudioBundle\Tests\Support\RecordingBus;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 
 #[CoversClass(AudioJobs::class)]
@@ -112,8 +113,44 @@ final class JobsTest extends TestCase
         self::assertSame([$this->directory.'/copy-m1'], $this->storage->released);
         self::assertSame($this->renditions->get('opus'), $tools->transcoded[0]['rendition']);
         self::assertNull($tools->transcoded[0]['excerpt']);
-        self::assertMatchesRegularExpression('#^'.preg_quote($this->directory, '#').'/phil-audio-[0-9a-f]{16}\.opus$#', $tools->transcoded[0]['target']);
+        self::assertMatchesRegularExpression('#^'.preg_quote($this->directory, '#').'/phil-audio-[0-9a-f]{16}/rendition\.opus$#', $tools->transcoded[0]['target']);
         self::assertSame([], glob($this->directory.'/*'));
+    }
+
+    public function testARenditionIsWrittenInADirectoryOpenToItsOwnerOnly(): void
+    {
+        $modes = [];
+        $tools = new MemoryTools(static function (string $source, string $target) use (&$modes): void {
+            $modes[] = fileperms(\dirname($target)) & 0o777;
+            file_put_contents($target, 'SOUND');
+        });
+        $umask = umask(0o022);
+
+        try {
+            new TranscodeAudioHandler($this->storage, $this->storage, $tools, $this->renditions, $this->directory)(new TranscodeAudio('m1', 'mp3'));
+        } finally {
+            umask($umask);
+        }
+
+        self::assertSame([0o700], $modes);
+        self::assertSame(['m1/mp3.mp3' => 'SOUND'], $this->storage->kept);
+        self::assertSame([], glob($this->directory.'/*'));
+    }
+
+    public function testADirectoryThatCannotBeMadeFailsUnderTheRetryStrategy(): void
+    {
+        $tools = new MemoryTools();
+
+        try {
+            new TranscodeAudioHandler($this->storage, $this->storage, $tools, $this->renditions, $this->directory.'/missing')(new TranscodeAudio('m1', 'mp3'));
+            self::fail('A directory that cannot be made fails.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertNotInstanceOf(UnrecoverableMessageHandlingException::class, $runtimeException);
+            self::assertSame(\sprintf('No temporary directory can be created in "%s/missing".', $this->directory), $runtimeException->getMessage());
+        }
+
+        self::assertSame([], $tools->transcoded);
+        self::assertSame([$this->directory.'/copy-m1'], $this->storage->released);
     }
 
     public function testAnExcerptIsTranscodedAndKeptAsSuch(): void
@@ -141,6 +178,7 @@ final class JobsTest extends TestCase
 
         self::assertStringStartsWith(rtrim(sys_get_temp_dir(), '/').'/phil-audio-', $tools->transcoded[0]['target']);
         self::assertFileDoesNotExist($tools->transcoded[0]['target']);
+        self::assertDirectoryDoesNotExist(\dirname($tools->transcoded[0]['target']));
     }
 
     public function testAJobThatCannotSucceedIsNotRetried(): void

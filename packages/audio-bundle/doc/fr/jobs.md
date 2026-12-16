@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8bfb15afc4436d40c245f493c9743cbedaf6c716eeb07cc8e4256880dcb9ab37 -->
+<!-- phil-dev source-sha256=9b117495974656d5c9fdf962777e507e33d2a17c6df00a994eb68292a1e5630e -->
 # Les tâches
 
 ## À partir d'un téléversement
@@ -33,7 +33,11 @@ Avec `tools: null`, `schedule()` ne distribue rien. Sans bus de messages, `Audio
 | L'outil refuse le fichier, ou une limite est dépassée | Échoue définitivement |
 | ffmpeg est introuvable ou inexécutable | Échoue comme toute erreur, selon la stratégie de nouvelle tentative du transport, jusqu'à son installation |
 
-Quoi qu'il arrive, la copie locale est libérée et la version temporaire supprimée.
+La version est écrite dans un répertoire à elle, `phil-audio-<aléatoire>` dans `temporary_directory`, créé pour cette
+tâche et ouvert à son propriétaire seul (mode 0700) : quel que soit le mode que le transcodeur donne au fichier, un autre
+compte local ne peut le lire. Un répertoire qui ne peut être créé échoue comme toute erreur, sous la stratégie de
+nouvel essai du transport. Quoi qu'il arrive, la copie locale est libérée, et la version temporaire et son répertoire
+supprimés.
 
 ## Avec phil/media-bundle
 

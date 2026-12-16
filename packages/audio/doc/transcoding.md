@@ -23,9 +23,11 @@ A bitrate is from 8 to 512 kbit/s and never given to a lossless format; channels
 $ffmpeg->transcode($source, $target, new Rendition(AudioFormat::Opus, 64, channels: 1, sampleRate: 48_000));
 ```
 
-The target is written by ffmpeg, replaced when it exists. A rendition keeps the first audio stream only, without video
-or cover art, and without the tags of the source: the title, the author and anything else a recorder wrote stay in the
-upload.
+The target is written by ffmpeg. Before ffmpeg starts, a new empty file takes its place, readable and writable by its
+owner only (mode 0600) whatever the umask: a file already there is replaced, a symbolic link there is not followed, and
+another local account cannot read the rendition while it is encoded. A directory where the file cannot be created is
+an `AudioToolFailed` before ffmpeg runs. A rendition keeps the first audio stream only, without video or cover art, and
+without the tags of the source: the title, the author and anything else a recorder wrote stay in the upload.
 
 ## Excerpts
 

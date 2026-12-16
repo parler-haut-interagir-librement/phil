@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55516b21c6c7c8380316d55ec076156b648f0cd3df5ed8bb34418bff741cd897 -->
+<!-- phil-dev source-sha256=9bcf3e9be06901e54f5743d6ac32cf8f0268a83710cab49aa698c18ac4ee3eea -->
 # Vie privée et accessibilité
 
 ## Ce qui quitte le serveur
@@ -19,7 +19,9 @@ Chaque exécution est fermée au réseau et à l'interpréteur de commandes :
   commande ;
 - l'entrée, la sortie, la durée, la sortie affichée et le temps sont bornés par `FfmpegLimits`.
 
-Les échantillons temporaires d'une forme d'onde ont un nom aléatoire et sont supprimés quoi qu'il arrive.
+Les échantillons temporaires d'une forme d'onde ont un nom aléatoire, ne sont lisibles que par leur propriétaire dès
+qu'ils existent, et sont supprimés quoi qu'il arrive. Une version aussi : son fichier existe, en mode 0600, avant que
+ffmpeg n'y écrive.
 
 ## Les étiquettes d'un fichier
 

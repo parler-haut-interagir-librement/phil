@@ -32,7 +32,10 @@ With `tools: null`, `schedule()` dispatches nothing. Without a message bus, `Aud
 | The tool refuses the file, or a limit is passed | Fails for good |
 | ffmpeg cannot be found or executed | Fails as any error, under the retry strategy of the transport, until it is installed |
 
-Whatever happens, the local copy is released and the temporary rendition deleted.
+The rendition is written in a directory of its own, `phil-audio-<random>` in `temporary_directory`, made for this job
+and open to its owner only (mode 0700): whatever mode the transcoder gives the file, another local account cannot
+read it. A directory that cannot be made fails as any error, under the retry strategy of the transport. Whatever
+happens, the local copy is released, and the temporary rendition and its directory deleted.
 
 ## With phil/media-bundle
 

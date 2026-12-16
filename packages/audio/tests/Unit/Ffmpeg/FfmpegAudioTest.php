@@ -311,7 +311,108 @@ final class FfmpegAudioTest extends TestCase
 
         $this->expectException(AudioToolFailed::class);
         $this->expectExceptionMessageIsOrContains('ffmpeg wrote no file.');
-        $this->audio($runner)->transcode($this->source, $this->target, new Rendition(AudioFormat::Mp3));
+        try {
+            $this->audio($runner)->transcode($this->source, $this->target, new Rendition(AudioFormat::Mp3));
+        } finally {
+            self::assertFileDoesNotExist($this->target);
+        }
+    }
+
+    public function testARenditionIsReadableByItsOwnerOnlyBeforeFfmpegOpensIt(): void
+    {
+        $modes = [];
+        $runner = new ScriptedRunner(function (array $command) use (&$modes): CommandResult {
+            if (str_contains($command[0], 'ffprobe')) {
+                return new CommandResult(0, self::report());
+            }
+
+            clearstatcache();
+            $modes[] = is_file($this->target) ? fileperms($this->target) & 0o777 : null;
+            file_put_contents($this->target, 'audio');
+
+            return new CommandResult(0);
+        });
+        $umask = umask(0o022);
+
+        try {
+            $this->audio($runner)->transcode($this->source, $this->target, new Rendition(AudioFormat::Mp3));
+        } finally {
+            umask($umask);
+        }
+
+        clearstatcache();
+        self::assertSame([0o600], $modes);
+        self::assertSame(0o600, fileperms($this->target) & 0o777);
+        self::assertSame(['target.mp3'], array_values(array_diff((array) scandir($this->directory), ['.', '..', 'source.wav'])));
+    }
+
+    public function testAFileOrALinkAtTheTargetIsReplacedNotWrittenThrough(): void
+    {
+        file_put_contents($this->directory.'/elsewhere', 'kept');
+        symlink($this->directory.'/elsewhere', $this->target);
+        $this->audio(ScriptedRunner::ffmpeg(self::report()))->transcode($this->source, $this->target, new Rendition(AudioFormat::Mp3));
+
+        self::assertFalse(is_link($this->target));
+        self::assertSame('audio', file_get_contents($this->target));
+        self::assertSame('kept', file_get_contents($this->directory.'/elsewhere'));
+        chmod($this->directory.'/elsewhere', 0o644);
+        file_put_contents($this->target, 'old');
+        chmod($this->target, 0o644);
+        $this->audio(ScriptedRunner::ffmpeg(self::report()))->transcode($this->source, $this->target, new Rendition(AudioFormat::Mp3));
+
+        clearstatcache();
+        self::assertSame(0o600, fileperms($this->target) & 0o777);
+        self::assertSame('audio', file_get_contents($this->target));
+    }
+
+    public function testATargetThatCannotBeCreatedFailsBeforeFfmpegRuns(): void
+    {
+        $runner = ScriptedRunner::ffmpeg(self::report());
+
+        foreach (['missing', 'locked'] as $directory) {
+            if ('locked' === $directory) {
+                mkdir($this->directory.'/locked', 0o500);
+            }
+
+            try {
+                $this->audio($runner)->transcode($this->source, $this->directory.'/'.$directory.'/target.mp3', new Rendition(AudioFormat::Mp3));
+                self::fail('A target that cannot be created is refused.');
+            } catch (AudioToolFailed $audioToolFailed) {
+                self::assertSame(\sprintf('The file "%s/%s/target.mp3" cannot be written.', $this->directory, $directory), $audioToolFailed->getMessage());
+            } finally {
+                if ('locked' === $directory) {
+                    rmdir($this->directory.'/locked');
+                }
+            }
+        }
+
+        self::assertCount(2, $runner->runs);
+        self::assertSame('/usr/bin/ffprobe', $runner->command(1)[0]);
+    }
+
+    public function testTheSamplesOfAWaveformAreReadableByTheirOwnerOnlyBeforeFfmpegOpensThem(): void
+    {
+        $modes = [];
+        $runner = new ScriptedRunner(static function (array $command) use (&$modes): CommandResult {
+            if (str_contains($command[0], 'ffprobe')) {
+                return new CommandResult(0, self::report());
+            }
+
+            $samples = substr((string) array_last($command), \strlen('file:'));
+            clearstatcache();
+            $modes[] = is_file($samples) ? fileperms($samples) & 0o777 : null;
+
+            return new CommandResult(0);
+        });
+        $umask = umask(0o022);
+
+        try {
+            $this->audio($runner)->peaks($this->source);
+        } finally {
+            umask($umask);
+        }
+
+        self::assertSame([0o600], $modes);
     }
 
     public function testAWaveformIsDecodedToSamplesThenComputedAndTheSamplesDeleted(): void
@@ -328,7 +429,7 @@ final class FfmpegAudioTest extends TestCase
             '-i', 'file:'.$this->source, '-map', '0:a:0', '-vn', '-ac', '1', '-ar', '8000', '-c:a', 'pcm_s16le',
             '-f', 's16le', '-fs', '99', '-y',
         ], \array_slice($command, 0, -1));
-        self::assertMatchesRegularExpression('#^'.preg_quote($this->directory, '#').'/phil-audio-[0-9a-f]{16}\.pcm$#', $samples);
+        self::assertStringStartsWith($this->directory.'/phil-audio-', $samples);
         self::assertFileDoesNotExist($samples);
         self::assertSame(800, $this->audio(ScriptedRunner::ffmpeg(self::report(), ''))->peaks($this->source)->samplesPerPixel);
     }
