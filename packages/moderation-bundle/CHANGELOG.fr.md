@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8666297ea00516749fc604f95598ccb19e1577ff2d31a166f962ef6b565cfd9c -->
+<!-- phil-dev source-sha256=112260a8b11879bbb230a292241139a6dd6c82fc25648548f1b54aed9490fb9a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/moderation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
+  et aucune plus ancienne.
 
 ## 0.3.6-alpha - 2026-12-16
 

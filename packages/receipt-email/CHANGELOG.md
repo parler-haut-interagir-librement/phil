@@ -6,6 +6,13 @@ All notable changes to `phil/receipt-email` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
+  one.
+
 ## 0.2.1-alpha - 2026-12-16
 
 The next version is 0.3.0-alpha.

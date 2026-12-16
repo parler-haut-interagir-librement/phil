@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de6f2348ecfde56ece240573ef295ba3f4b24aead94e29335ad38943fb6e8d3d -->
+<!-- phil-dev source-sha256=1ac79c99c5812e9a4fd3ea7fe905f15ea1ea1814a065da3d1e8c91df7e12eeef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,10 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - `HelpdeskHandoff`, le relais hors ligne vers `phil/helpdesk-bundle` : la conversation d'un clavardage ouvert quand
   personne ne répond devient une demande de la file qu'il nomme, par `Helpdesk::adopt()`, sans rien recopier. Le service
   d'assistance est suggéré, et exigé en développement.
+
+### Modifié
+
+- Exige `phil/conversation-bundle` 0.2, la version mineure publiée le 2026-12-16, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-11
 

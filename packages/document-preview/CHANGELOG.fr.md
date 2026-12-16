@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3a67f936a842aa6d2be0082e92d12f0d927b706ef4a8812d1c26b9ed9cb3eb2 -->
+<!-- phil-dev source-sha256=205156d87d36c60fb96aa37b1bd44c6da7a6f67603d2c5a7306d267c03def143 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/document-preview` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
+  plus ancienne.
 
 ## 0.1.1-alpha - 2026-12-16
 

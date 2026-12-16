@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc8dc31076ac99ad691b8f3bd25fe5b7bd76d3b0aaa297c2a1afc63a81dcac48 -->
+<!-- phil-dev source-sha256=41cd2c3b7f69fb4d1341d38fa770640b4d908112f8adbe191210e7c56dc3e0fa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/abandoned-cart-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
+  et aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-12-16
 

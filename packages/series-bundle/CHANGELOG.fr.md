@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26bdb9c4b841ed7aedd9c366774ff9b17228390c8a69402dee00fef3e7f90464 -->
+<!-- phil-dev source-sha256=4d6f260517846fe98bfcad5fb4b7952302e3188f380d961e614a49da3c86d7b2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/series-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
+  et aucune plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-11
 

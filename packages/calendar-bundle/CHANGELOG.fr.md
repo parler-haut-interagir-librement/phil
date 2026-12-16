@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=671c2f73da786df1b9eaa1109323422224baec21bd93e67077652b5a2f2ef7d5 -->
+<!-- phil-dev source-sha256=102a78f2662bfa16fe08ad1c250d6e41a5366b96efd1438e5e77f51986e9eb8e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
+  plus ancienne.
 
 ## 0.3.1-alpha - 2026-12-16
 

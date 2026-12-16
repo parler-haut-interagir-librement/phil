@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d41b6768079ec9d0e38645a958e3889627bb6b19d2efa8c52f80871e06acc3e -->
+<!-- phil-dev source-sha256=ba42b2f9fc27f51aa163cb4ee8678f0ae448a6a4a352ca4b65ad53b03978ce9e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/inbound-mail-bundle` seront consignés da
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/conversation-bundle` 0.2, la version mineure publiée le 2026-12-16, et
+  aucune plus ancienne.
 
 ### Sécurité
 

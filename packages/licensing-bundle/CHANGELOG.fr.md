@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
   ancienne.
+- Les dépendances de développement prennent `phil/paged-media` 0.2 et `phil/paged-media-bundle` 0.2, les versions
+  mineures publiées le 2026-12-16, et aucune plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-15
 

@@ -6,6 +6,12 @@ All notable changes to `phil/legal-notices-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/backup` 0.3, the minor version published on 2026-12-16, and no earlier one.
+
 ## 0.2.1-alpha - 2026-12-16
 
 ### Changed

@@ -14,6 +14,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   answers becomes a request of the queue it names, through `Helpdesk::adopt()`, nothing copied. The help desk is
   suggested, and required in development.
 
+### Changed
+
+- Requires `phil/conversation-bundle` 0.2, the minor version published on 2026-12-16, and no earlier one.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

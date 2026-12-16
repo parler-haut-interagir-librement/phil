@@ -38,7 +38,7 @@
     "require-dev": {
         "doctrine/dbal": "^4.6",
         "phil/content-access": "^0.1@dev",
-        "phil/edit-lock-bundle": "^0.2@dev",
+        "phil/edit-lock-bundle": "^0.3@dev",
         "phil/page-protection": "^0.1@dev",
         "phil/rules": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
@@ -66,7 +66,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

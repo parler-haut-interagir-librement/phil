@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb5763b91c633db7fca43e4fff44880d0fd4a26c603c10a95d456b7f55c0db13 -->
+<!-- phil-dev source-sha256=9992ef4323db32aac76b8f92a07ecf0de553824a2ef2f609822bb5498b10920a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/legal-notices-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/backup` 0.3, la version mineure publiée le 2026-12-16, et aucune plus
+  ancienne.
 
 ## 0.2.1-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71ad065ad2cb44d7f1b53bf84f0685ce6964b57e8eab34bfc314da8373f70b87 -->
+<!-- phil-dev source-sha256=144c0c8320e38e79c8b1b8c10448f079b937913f179ee5f5b7cb705aa26e4c79 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/conversation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
+  et aucune plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-16
 

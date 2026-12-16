@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=041758c82ab06cc27789ff91efacd917c33ab90ff6c1fdf6da77db96ef4d6a5a -->
+<!-- phil-dev source-sha256=c723b63a4faeaf1e955eee42ff5bf2c169692e4e029c98e35b39f1cd2a0c5485 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/trust-levels-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
+  et aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-12-11
 

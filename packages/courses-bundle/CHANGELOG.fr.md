@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a7c44666f323a1cb980cdba74af35cd5b7a2388fe5a7fad9a9583c110773eee -->
+<!-- phil-dev source-sha256=998f0cbdf674cd5a4bc29020a42f8677d20b5ceb66fd58d5aace021ab1a2f66d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/courses-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
+  et aucune plus ancienne.
 
 ## 0.7.1-alpha - 2026-12-16
 

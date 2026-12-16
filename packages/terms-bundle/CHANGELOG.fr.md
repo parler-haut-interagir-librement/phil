@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d34b300ed74315a599203dbe3e3f81411ed3363b995be06ca4b4bfbae0bd461c -->
+<!-- phil-dev source-sha256=3e030fa2b11801b8c6e40cc6ebea0209ffd9c49e79ef81d139737e8324939ea7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/terms-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
+  et aucune plus ancienne.
 
 ## 0.5.1-alpha - 2026-12-16
 

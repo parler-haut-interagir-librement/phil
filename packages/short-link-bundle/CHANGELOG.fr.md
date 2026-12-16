@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9378b1c65aad3aba80a9a32f90bf1f174c347e967adef0e857a0f823de20bb87 -->
+<!-- phil-dev source-sha256=ee405d3c6bf7c06872d2681296e90583586b75528e85b4943faf66f29c0e5fcc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/short-link-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/analytics-bundle` 0.3, la version mineure publiée le 2026-12-16, et
+  aucune plus ancienne.
 
 ## 0.1.3-alpha - 2026-12-16
 

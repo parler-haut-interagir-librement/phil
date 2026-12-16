@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=50e3386d0463a1dad6612d562e11334eb27c5623f18588bdcca6aad4dad760ba -->
+<!-- phil-dev source-sha256=f04e5bebe36969b07a81805378609a49c306010c3419002fcd01b60f5d17dfa3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/slides` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/paged-media-bundle` 0.2, la version mineure publiée le 2026-12-16, et
+  aucune plus ancienne.
 
 ## 0.1.6-alpha - 2026-12-16
 

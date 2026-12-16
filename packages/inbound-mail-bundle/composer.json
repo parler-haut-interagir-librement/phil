@@ -40,7 +40,7 @@
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
-        "phil/conversation-bundle": "^0.1.4@dev",
+        "phil/conversation-bundle": "^0.2@dev",
         "phil/helpdesk-bundle": "^0.2@dev",
         "phil/safe-http": "^0.5@dev",
         "phpunit/phpunit": "^13.4",

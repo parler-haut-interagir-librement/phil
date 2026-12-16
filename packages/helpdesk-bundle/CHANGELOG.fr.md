@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a452dd00ac6d547ddcda36364005edf4c5be0cc7c9f23fb9414a386f21b00296 -->
+<!-- phil-dev source-sha256=568c8d904b6dc98e7c591c852a99c5f45fa3fed9bb44236eb2daa8aea789a219 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/helpdesk-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
+  et aucune plus ancienne.
 
 ## 0.2.2-alpha - 2026-12-16
 

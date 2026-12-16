@@ -6,6 +6,13 @@ All notable changes to `phil/commerce-returns-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/commerce-promotions-bundle` 0.2 and `phil/paged-media` 0.2, the minor versions
+  published on 2026-12-16, and no earlier ones.
+
 ## 0.2.2-alpha - 2026-12-16
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e3f0e9a1610c42749f6af07a497f5011e0e7e73e1d6ba45a638ff50446fd293 -->
+<!-- phil-dev source-sha256=5099c5714a7c42a447ab3e29861a7b3d0bfd4e49525c6287b37ec81c6b633f63 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/commerce-returns-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/commerce-promotions-bundle` 0.2 et `phil/paged-media` 0.2, les
+  versions mineures publiées le 2026-12-16, et aucune plus ancienne.
 
 ## 0.2.2-alpha - 2026-12-16
 

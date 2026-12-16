@@ -24,7 +24,7 @@
         "ext-zlib": "*",
         "phil/commerce-bundle": "^0.5@dev",
         "phil/email-templates-bundle": "^0.2@dev",
-        "phil/paged-media": "^0.1@dev",
+        "phil/paged-media": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/dependency-injection": "^8.2",
         "symfony/mailer": "^8.2.2",

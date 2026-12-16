@@ -6,6 +6,13 @@ All notable changes to `phil/error-tracking-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/notifications-bundle` 0.7, the minor version published on 2026-12-16, and no
+  earlier one.
+
 ## 0.2.1-alpha - 2026-12-16
 
 ### Security

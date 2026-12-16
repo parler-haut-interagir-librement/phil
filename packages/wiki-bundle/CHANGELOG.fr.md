@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22a1591cad6c6050ed6359bf0530ec7b3b115a09fb75cc92f6f7bafffb582ea3 -->
+<!-- phil-dev source-sha256=5b0cd3f03c84c79a3ae81893182f146a31d024d1d0a3b12c126a8f9673d27df9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/edit-lock-bundle` 0.3, la version mineure publiée le 2026-12-16, et
+  aucune plus ancienne.
 
 ## 0.3.0-alpha - 2026-12-16
 

@@ -11,6 +11,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - The development requirements take `phil/ujo` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements take `phil/paged-media` 0.2 and `phil/paged-media-bundle` 0.2, the minor versions
+  published on 2026-12-16, and no earlier ones.
 
 ## 0.2.0-alpha - 2026-12-15
 

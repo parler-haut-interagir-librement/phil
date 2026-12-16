@@ -30,7 +30,7 @@
     "require-dev": {
         "ext-mbstring": "*",
         "phil/media-bundle": "^0.4@dev || ^0.5@dev || ^0.6@dev",
-        "phil/paged-media": "^0.1@dev",
+        "phil/paged-media": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "psr/clock": "^1.0",
         "symfony/event-dispatcher": "^8.2",
