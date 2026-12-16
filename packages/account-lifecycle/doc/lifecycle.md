@@ -35,7 +35,7 @@ look and, for a reminder, its index in the policy.
 - **Deactivation**: when the policy sets it, the account is deactivated its duration before the erasure.
 - **Erasure**: at the erasure date.
 - **Reactivation**: activity after the warning, the end of a relation after it, or an exemption brings the account
-  back, even past its erasure date, as long as the erasure has not happened.
+  back, even past its erasure date, as long as the erasure has not started.
 
 One action per decision: the erasure first, then the deactivation, then a reminder. What is left waits for the next
 look. When a changed policy moves the next look of a state, the decision gives the state with its new next look and
@@ -56,6 +56,12 @@ notice, the deactivation or the erasure fails, the state stays as it was and the
 action can be repeated, it is never skipped. The eraser and the deactivator must therefore accept an account already
 erased or already in the state asked. An account that fails in `run()` is reported in `RunReport::$failures` and the
 run goes on with the others.
+
+The erasure is claimed first: the runner saves the state at the stage `Erasing`, over the revision its decision read,
+then reads the account again. A keep-alive link or a sign-in that reactivated the account in between makes the claim
+stale, and nothing is erased; activity recorded before the claim releases it, and the account is reactivated. Once
+claimed, nothing brings the account back — neither activity, nor an exemption, nor a keep-alive link —, and an erasure
+that fails is taken up again at the next look.
 
 A state whose account the source no longer knows is removed.
 
@@ -95,9 +101,9 @@ characters at most. The keys rotate: the first signs, every key verifies, all of
 constant time.
 
 The link leads to a page of the application that posts the token back to `LifecycleRunner::keepAlive()` — never on a
-GET, which mail scanners follow. The runner verifies the token, finds the warning it names — the same second —,
-records activity through the source, reactivates a deactivated account and removes the state. A token that is not
-ours, that names an earlier warning, or that comes once the account is kept or erased keeps nothing: a link followed
+GET, which mail scanners follow. The runner verifies the token, finds the warning it names — the same second —, records
+activity through the source, reactivates a deactivated account and removes the state. A token that is not ours, that
+names an earlier warning, or that comes once the account is kept or its erasure started keeps nothing: a link followed
 twice keeps once.
 
 ## Erasure and anonymization

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a3dcb13d8d64a9c4706af06daf37b448790b9b7ba313a75534b0d8988ad967b -->
+<!-- phil-dev source-sha256=d986bb69c3c8c9307a6c7e6256f9a5c1d18496c30314296b411181e19a53c0b8 -->
 # Exécution
 
 ## Symfony Scheduler
@@ -48,12 +48,14 @@ Sans *worker*, lancez la commande ; elle échoue quand une transition a échoué
 ## Les exécutions qui se chevauchent
 
 Une exécution réserve chaque transition avant de l'appliquer : un seul `UPDATE` fixe `claimed_until`, `claim_for`
-secondes après la réservation (dix minutes par défaut), seulement si la transition est en attente et qu'aucune autre
-exécution ne la retient. Une exécution *cron* qui dure au-delà de la minute suivante, *cron* et un *worker* configurés
-tous les deux, ou deux *workers* qui consomment le calendrier n'appliquent donc jamais deux fois la même transition : la
-seconde exécution saute ce que la première retient. Donnez à `claim_for` une durée plus longue que celle de tout
-gestionnaire ; une exécution qui meurt en retenant une transition laisse une autre la reprendre une fois la réservation
-échue. Une tentative échouée libère sa réservation aussitôt et est retentée à l'exécution suivante.
+secondes après la réservation (dix minutes par défaut), seulement si la transition est en attente, qu'aucune autre
+exécution ne la retient, et que son moment est encore celui que l'exécution a lu et qu'il est venu : une transition
+reportée après que l'exécution l'a choisie attend son nouveau moment, jamais appliquée avant. Une exécution *cron* qui
+dure au-delà de la minute suivante, *cron* et un *worker* configurés tous les deux, ou deux *workers* qui consomment le
+calendrier n'appliquent donc jamais deux fois la même transition : la seconde exécution saute ce que la première
+retient. Donnez à `claim_for` une durée plus longue que celle de tout gestionnaire ; une exécution qui meurt en retenant
+une transition laisse une autre la reprendre une fois la réservation échue. Une tentative échouée libère sa réservation
+aussitôt et est retentée à l'exécution suivante.
 
 ## Le coût d'une exécution
 

@@ -162,6 +162,40 @@ final class SchedulerTest extends TestCase
         self::assertFalse($repository->claim($this->entityManager->find(ScheduledTransition::class, $first->id) ?? self::fail('gone'), $this->clock->now(), $this->clock->now()->modify('+1 minute')));
     }
 
+    public function testATransitionMovedLaterAfterItsSelectionWaitsForItsNewMoment(): void
+    {
+        $this->scheduler->schedule(ResourceReference::of('page', '1'), 'publish', new DateTimeImmutable('2026-11-09 11:00 UTC'));
+        $moved = $this->scheduler->schedule(ResourceReference::of('page', '2'), 'publish', new DateTimeImmutable('2026-11-09 11:30 UTC'));
+        $connection = $this->entityManager->getConnection();
+        // While page 1 is applied, an editor moves page 2, already selected by the run, to one o'clock.
+        $this->handler->during = static function (string $applied) use ($connection, $moved): void {
+            if ('publish page:1' === $applied) {
+                $connection->executeStatement('UPDATE phil_scheduled_transition SET due_at = ? WHERE id = ?', ['2026-11-09 13:00:00', $moved->id]);
+            }
+        };
+
+        self::assertEquals(new RunReport(1, 0), $this->scheduler->runDue());
+        self::assertSame(['publish page:1'], $this->handler->applied);
+        self::assertSame(['status' => 'pending', 'claimed_until' => null], $connection->fetchAssociative('SELECT status, claimed_until FROM phil_scheduled_transition WHERE id = ?', [$moved->id]));
+
+        $this->entityManager->clear();
+        $this->clock->modify('2026-11-09 12:59:59 UTC');
+        self::assertEquals(new RunReport(0, 0), $this->scheduler->runDue());
+        $this->clock->modify('2026-11-09 13:00 UTC');
+        self::assertEquals(new RunReport(1, 0), $this->scheduler->runDue());
+        self::assertSame(['publish page:1', 'publish page:2'], $this->handler->applied);
+    }
+
+    public function testATransitionNotYetDueIsNeverClaimed(): void
+    {
+        $repository = new DoctrineScheduledTransitionRepository($this->entityManager);
+        $page = $this->scheduler->schedule(ResourceReference::of('page', '1'), 'publish', new DateTimeImmutable('2026-11-09 12:00:01 UTC'));
+        $now = $this->clock->now();
+
+        self::assertFalse($repository->claim($page, $now, $now->modify('+10 minutes')));
+        self::assertTrue($repository->claim($page, $now->modify('+1 second'), $now->modify('+10 minutes')));
+    }
+
     public function testAClaimRunsFromTheMomentItIsMadeInALongRun(): void
     {
         $this->scheduler->schedule(ResourceReference::of('page', '1'), 'publish', new DateTimeImmutable('2026-11-09 11:00 UTC'));

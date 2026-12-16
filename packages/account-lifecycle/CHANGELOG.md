@@ -6,6 +6,19 @@ All notable changes to `phil/account-lifecycle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- A stale decision no longer erases a reactivated account: the runner erased with a decision taken before a
+  keep-alive link or a sign-in, and checked the revision only when it removed the state, after the erasure. It now
+  claims the erasure first — the state saved at the new stage `Stage::Erasing`, over the revision read, stale once
+  the account is reactivated —, then reads the account again, and lets go when activity came in between. Once
+  claimed, neither activity, nor an exemption, nor a keep-alive link brings the account back, and an interrupted
+  erasure finishes at the next look; `LifecycleState::erasing()` gives the claimed state.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

@@ -11,7 +11,7 @@ Every public type of the package, with its role.
 | `LifecycleState` | Where a warned account stands: stage, warning, erasure, reminders handled, next look, revision. |
 | `Decision` | An action, the state that follows, the next look, the reminder. |
 | `Action` | `None`, `Warn`, `Remind`, `Deactivate`, `Erase` and `Reactivate`. |
-| `Stage` | `Warned` and `Deactivated`. |
+| `Stage` | `Warned`, `Deactivated` and `Erasing`, once the runner has claimed the erasure. |
 | `EraseMode` | `Delete`, the default, and `Anonymize`. |
 | `Notice` and `NoticeKind` | A warning or a reminder to send, with its keep-alive token. |
 | `KeepAliveTokens` and `KeepAliveClaim` | The tokens of the keep-alive link, and what a verified one says. |

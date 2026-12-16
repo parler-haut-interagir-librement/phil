@@ -30,6 +30,19 @@ final class LifecycleStateTest extends TestCase
         self::assertSame(3, $state->revision);
     }
 
+    public function testAnErasingStateKeepsTheDeactivationOfTheStageItLeft(): void
+    {
+        $warned = new DateTimeImmutable('2026-01-01');
+        $erase = new DateTimeImmutable('2026-03-02');
+        $deactivated = new LifecycleState('a', Stage::Deactivated, $warned, $erase, $erase, 2, true, new DateTimeImmutable('2026-02-01'), 3);
+
+        $erasing = $deactivated->erasing();
+
+        self::assertSame(Stage::Erasing, $erasing->stage);
+        self::assertSame([$deactivated->accountId, $deactivated->warnedAt, $deactivated->eraseAt, $deactivated->nextCheckAt, $deactivated->remindersSent, $deactivated->silent, $deactivated->deactivatedAt, $deactivated->revision], [$erasing->accountId, $erasing->warnedAt, $erasing->eraseAt, $erasing->nextCheckAt, $erasing->remindersSent, $erasing->silent, $erasing->deactivatedAt, $erasing->revision]);
+        self::assertNull(new LifecycleState('a', Stage::Warned, $warned, $erase, $erase)->erasing()->deactivatedAt);
+    }
+
     public function testAStateStartsWithNoReminderNotSilentAndNeverSaved(): void
     {
         $state = new LifecycleState('a', Stage::Warned, new DateTimeImmutable('2026-01-01'), new DateTimeImmutable('2026-03-02'), new DateTimeImmutable('2026-02-01'));

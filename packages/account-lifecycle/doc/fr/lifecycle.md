@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02d70340a2e9d551afac49526218b1218b90bdf414945d13a48454d5111ce67b -->
+<!-- phil-dev source-sha256=c8573eaf98873b533194952c3f8217d7277e59f9c7000e2914914fcfead06256 -->
 # Le cycle de vie
 
 Un compte passe par trois moments : il est actif, il est averti, il est effacé — et peut être désactivé en chemin.
@@ -38,7 +38,7 @@ compte demande un regard et, pour un rappel, son rang dans la politique.
 - **Désactivation** : quand la politique la fixe, le compte est désactivé sa durée avant l'effacement.
 - **Effacement** : à la date d'effacement.
 - **Réactivation** : une activité postérieure à l'avertissement, la fin d'une relation après lui ou une exemption
-  ramène le compte, même passé sa date d'effacement, tant que l'effacement n'a pas eu lieu.
+  ramène le compte, même passé sa date d'effacement, tant que l'effacement n'a pas commencé.
 
 Une action par décision : l'effacement d'abord, puis la désactivation, puis un rappel. Le reste attend le regard
 suivant. Quand une politique modifiée déplace la prochaine vérification d'un état, la décision rend l'état avec sa
@@ -59,6 +59,12 @@ l'avis, la désactivation ou l'effacement échoue, l'état reste tel quel et la 
 action peut se répéter, elle ne se saute jamais. L'effaceur et le désactivateur acceptent donc un compte déjà effacé
 ou déjà dans l'état demandé. Un compte en échec dans `run()` est rapporté dans `RunReport::$failures` et la tâche
 continue avec les autres.
+
+L'effacement se réserve d'abord : l'exécuteur enregistre l'état à l'étape `Erasing`, sur la révision que sa décision a
+lue, puis relit le compte. Un lien de maintien ou une connexion qui a réactivé le compte entre-temps rend la réservation
+périmée, et rien n'est effacé ; une activité consignée avant la réservation la libère, et le compte est réactivé. Une
+fois réservé, rien ne ramène le compte — ni activité, ni exemption, ni lien de maintien —, et un effacement qui échoue
+reprend au regard suivant.
 
 Un état dont la source ne connaît plus le compte est retiré.
 
@@ -99,11 +105,11 @@ avertissement par HMAC-SHA-256, sous un contexte qui sépare les jetons d'une ap
 base64url canonique de 395 caractères au plus. Les clés tournent : la première signe, toutes vérifient, toutes
 calculées et comparées en temps constant.
 
-Le lien mène à une page de l'application qui renvoie le jeton à `LifecycleRunner::keepAlive()` en POST — jamais sur
-un GET, que suivent les analyseurs de courriel. L'exécuteur vérifie le jeton, trouve l'avertissement qu'il nomme — la
-même seconde —, consigne l'activité par la source, réactive un compte désactivé et retire l'état. Un jeton qui n'est
-pas le nôtre, qui nomme un avertissement plus ancien, ou qui arrive une fois le compte gardé ou effacé ne garde rien :
-un lien suivi deux fois ne garde qu'une fois.
+Le lien mène à une page de l'application qui renvoie le jeton à `LifecycleRunner::keepAlive()` en POST — jamais sur un
+GET, que suivent les analyseurs de courriel. L'exécuteur vérifie le jeton, trouve l'avertissement qu'il nomme — la même
+seconde —, consigne l'activité par la source, réactive un compte désactivé et retire l'état. Un jeton qui n'est pas le
+nôtre, qui nomme un avertissement plus ancien, ou qui arrive une fois le compte gardé ou son effacement commencé ne
+garde rien : un lien suivi deux fois ne garde qu'une fois.
 
 ## Effacement et anonymisation
 

@@ -28,8 +28,8 @@ interface ScheduledTransitionRepository
     public function due(DateTimeImmutable $now, int $limit): array;
 
     /**
-     * Claims a due transition for one run until a moment, in one statement: `false` when another run holds it, or it
-     * is no longer pending.
+     * Claims a due transition for one run until a moment, in one statement: `false` when another run holds it, it is
+     * no longer pending, or it was moved since it was read or is not due at `$now`.
      */
     public function claim(ScheduledTransition $transition, DateTimeImmutable $now, DateTimeImmutable $until): bool;
 

@@ -118,15 +118,16 @@ final readonly class LifecycleRunner
     }
 
     /**
-     * Keeps the account a keep-alive token names, as long as the warning it names stands: true when the account was
-     * kept, false for a token that is not ours or whose warning is over — a link followed twice keeps once.
+     * Keeps the account a keep-alive token names, as long as the warning it names stands and its erasure has not
+     * started: true when the account was kept, false for a token that is not ours or whose warning is over — a link
+     * followed twice keeps once.
      */
     public function keepAlive(string $token): bool
     {
         $claim = $this->tokens->verify($token);
         $state = $claim instanceof KeepAliveClaim ? $this->states->find($claim->accountId) : null;
 
-        if (!$claim instanceof KeepAliveClaim || !$state instanceof LifecycleState || $state->warnedAt->getTimestamp() !== $claim->warnedAt->getTimestamp()) {
+        if (!$claim instanceof KeepAliveClaim || !$state instanceof LifecycleState || Stage::Erasing === $state->stage || $state->warnedAt->getTimestamp() !== $claim->warnedAt->getTimestamp()) {
             return false;
         }
 
@@ -181,11 +182,14 @@ final readonly class LifecycleRunner
 
         $decision = $this->lifecycle->decide($account, $state, $this->isExempt($account), $now);
 
+        if (Action::Erase === $decision->action) {
+            return $this->erase($decision->requireState(), $now);
+        }
+
         match ($decision->action) {
             Action::None => $decision->state instanceof LifecycleState && $decision->state !== $state ? $this->states->save($decision->state) : null,
             Action::Warn, Action::Remind => $this->notify($account, $decision->requireState(), $decision->reminder, $now),
             Action::Deactivate => $this->deactivate($decision->requireState(), $now),
-            Action::Erase => $this->erase($decision->requireState(), $now),
             Action::Reactivate => $this->reactivate($decision->requireState(), false, $now),
         };
 
@@ -220,13 +224,31 @@ final readonly class LifecycleRunner
         $this->dispatcher?->dispatch(new AccountDeactivated($state->accountId, $state->eraseAt, $now));
     }
 
-    private function erase(LifecycleState $state, DateTimeImmutable $now): void
+    /**
+     * Erases the account once the right to is taken: the state saved as erasing, at the revision the decision read —
+     * a reactivation since then makes it stale, and none can remove it after. The account is then read again, so that
+     * activity recorded before the claim releases it; the decision that follows is returned.
+     */
+    private function erase(LifecycleState $state, DateTimeImmutable $now): Decision
     {
+        if (Stage::Erasing !== $state->stage) {
+            $claimed = $this->states->save($state->erasing());
+            $account = $this->accounts->find($state->accountId);
+
+            if (!$account instanceof AccountSnapshot || Action::Erase !== $this->lifecycle->decide($account, $state, $this->isExempt($account), $now)->action) {
+                return $this->examine($account, $this->states->save($state->atRevision($claimed->revision)), $now);
+            }
+
+            $state = $claimed;
+        }
+
         $mode = $this->lifecycle->policy->eraseMode;
 
         $this->eraser->erase($state->accountId, $mode);
         $this->states->remove($state);
         $this->dispatcher?->dispatch(new AccountErased($state->accountId, $mode, $now));
+
+        return new Decision(Action::Erase, $state, null);
     }
 
     private function reactivate(LifecycleState $state, bool $keptAlive, DateTimeImmutable $now): void

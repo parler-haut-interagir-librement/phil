@@ -12,7 +12,7 @@ before the erasure.
 
 Activity counts in the broad sense — a sign-in, an API call, a purchase —, as the application's source of accounts
 reads it. Any activity after the warning, a **keep-alive link** followed, an **exemption** that starts or a relation
-taken up again brings the account back, even past its erasure date, as long as the erasure has not happened. The
+taken up again brings the account back, even past its erasure date, as long as the erasure has not started. The
 keep-alive link works in one click, without signing in: its token is an HMAC bound to the account and to the second
 of its warning, under keys that rotate, and a link followed twice keeps the account once.
 

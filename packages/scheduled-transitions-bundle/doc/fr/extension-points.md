@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4455ae8a4c18c094bb918c9eb8d778262727f1de6e4a4106cc07cbe9aa306fcc -->
+<!-- phil-dev source-sha256=f3ee4e418933e0f07228de6caabfc9067161d9148b0071d19f3b94ad84ed23a3 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure ou utilise. Les ressources sont des références de `phil/resource`.
@@ -35,7 +35,8 @@ configuration automatique.
 
 `Phil\ScheduledTransitionsBundle\Domain\Repository\ScheduledTransitionRepository` contient les transitions planifiées ;
 c'est un alias public de `DoctrineScheduledTransitionRepository`. Un stockage propre à l'application garde `claim()`
-atomique, pour que deux exécutions n'appliquent jamais une même transition à la fois, et `due()` borné par sa limite.
+atomique, pour que deux exécutions n'appliquent jamais une même transition à la fois, y refuse une transition dont le
+moment a changé depuis sa lecture ou n'est pas venu, et garde `due()` borné par sa limite.
 
 ## Configuration
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bed776145b5646630f8d35e60f50077d6ff0bf4a050fd7470948e135f5eff988 -->
+<!-- phil-dev source-sha256=72ed8b00eccedc235cb5f6b55a7c38b4aaf758f11b31e44efe61a1501c4e9ffb -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -12,7 +12,7 @@ Chaque type public du paquet, avec son rôle.
 | `LifecycleState` | Où en est un compte averti : étape, avertissement, effacement, rappels traités, prochaine vérification, révision. |
 | `Decision` | Une action, l'état qui suit, la prochaine vérification, le rappel. |
 | `Action` | `None`, `Warn`, `Remind`, `Deactivate`, `Erase` et `Reactivate`. |
-| `Stage` | `Warned` et `Deactivated`. |
+| `Stage` | `Warned`, `Deactivated` et `Erasing`, une fois l'effacement réservé par l'exécuteur. |
 | `EraseMode` | `Delete`, le défaut, et `Anonymize`. |
 | `Notice` et `NoticeKind` | Un avertissement ou un rappel à envoyer, avec son jeton de maintien. |
 | `KeepAliveTokens` et `KeepAliveClaim` | Les jetons du lien de maintien, et ce que dit un jeton vérifié. |
