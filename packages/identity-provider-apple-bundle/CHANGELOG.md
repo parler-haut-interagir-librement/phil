@@ -6,6 +6,13 @@ All notable changes to `phil/identity-provider-apple-bundle` will be documented 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `web-token/jwt-library` 4.3.1 or later, as `phil/identity-provider-bundle` already does: the 4.3.1 security
+  release is the one the package is tested with, and the 4.2 versions are no longer accepted.
+
 ## 0.1.2-alpha - 2026-12-16
 
 ### Changed
