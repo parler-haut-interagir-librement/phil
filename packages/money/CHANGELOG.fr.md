@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7715ad28eb30b712efd7fc204a4fc1b8b2d35efa9fd8f5fd55e2712749ab17a8 -->
+<!-- phil-dev source-sha256=db8b033003ba4e82e6933184e181078625a9808e2e9fc6c40d2c31c2f8946da0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/money` sont consignés dans ce fichier.
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - `Currency::ofNumericCode()`: the currency of a three-digit ISO 4217 numeric code, as a payment terminal or a bank
