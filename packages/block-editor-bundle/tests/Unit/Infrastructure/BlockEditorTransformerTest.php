@@ -53,6 +53,20 @@ final class BlockEditorTransformerTest extends TestCase
         self::assertNull($this->transformer(true)->reverseTransform('{"time":5,"blocks":[]}'));
     }
 
+    public function testADocumentOfBlankBlocksPostedWithoutTheEditorIsNoValue(): void
+    {
+        $blank = '{"blocks":[{"id":"a","type":"paragraph","data":{"text":" &nbsp;<br>"}},{"id":"b","type":"list","data":{"style":"unordered","items":[{"content":""}]}}]}';
+
+        self::assertNull($this->transformer()->reverseTransform($blank));
+        self::assertNull($this->transformer(true)->reverseTransform($blank));
+        self::assertSame('{"blocks":[{"id":"a","type":"paragraph","data":{"text":""}},{"id":"b","type":"paragraph","data":{"text":"b"}}]}', $this->transformer()->reverseTransform('{"blocks":[{"id":"a","type":"paragraph","data":{"text":""}},{"id":"b","type":"paragraph","data":{"text":"b"}}]}'));
+    }
+
+    public function testAnEventHandlerInjectedIntoTheDocumentIsDropped(): void
+    {
+        self::assertSame('{"blocks":[{"id":"a","type":"paragraph","data":{"text":"<strong>x</strong> <a href=\\"https://example.com\\">y</a>"}}]}', $this->transformer()->reverseTransform('{"blocks":[{"id":"a","type":"paragraph","data":{"text":"<strong onclick=\\"alert(1)\\">x</strong> <a href=\\"https://example.com\\" onclick=\\"alert(1)\\">y</a>"}}]}'));
+    }
+
     public function testAnInvalidDocumentFailsWithTheLibrarysMessage(): void
     {
         try {

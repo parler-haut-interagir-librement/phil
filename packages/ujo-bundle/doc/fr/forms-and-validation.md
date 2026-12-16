@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=633ad1360de3e7fd37fb37443df4cd792f7d39bdeb12450c2d34a0147ee2e623 -->
+<!-- phil-dev source-sha256=2b83bb0b7f409a7ba25c6fd9603d73b3123e6814bfd59bd3bd960b6ddb401308 -->
 # Formulaires et validation
 
 ## Le champ
@@ -8,7 +8,8 @@
 
 - un document valide devient le modèle : son JSON canonique par défaut, ou un `Phil\Ujo\Document` avec
   `document: true` ;
-- un envoi vide devient `null` ;
+- un envoi vide devient `null`, comme un document qui ne montre rien (aucun bloc, ou seulement des blocs vides selon
+  leur type, tel un paragraphe vide envoyé sans l'éditeur), si bien que `NotBlank` le refuse ;
 - un document invalide rend le champ invalide, avec le message `This value is not a valid UJO document: {{ error }}`,
   où `{{ error }}` nomme le chemin et la raison, comme
   `The UJO document is invalid at blocks[0].data.level: 0 is below the minimum 1.`

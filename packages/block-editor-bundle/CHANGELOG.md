@@ -6,6 +6,20 @@ All notable changes to `phil/block-editor-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Changed
+
+- Requires `phil/ujo` 0.2.1, for `isBlank()`.
+
+### Fixed
+
+- `BlockEditorType` reads a document of blank blocks posted without the editor — an empty paragraph, a list of empty
+  items, a toggle with nothing in it — as no value, `null`, as the editor itself saves it, so that `NotBlank` refuses
+  it on the server too; it read only a document without blocks so.
+
 ## 0.1.2-alpha - 2026-12-16
 
 ### Changed

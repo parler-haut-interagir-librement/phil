@@ -17,6 +17,7 @@ use Phil\Ujo\Ujo;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\Form\FormView;
@@ -24,6 +25,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\Security\Csrf\SameOriginCsrfTokenManager;
+use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Validation;
 
 #[CoversClass(BlockEditorType::class)]
 final class BlockEditorTypeTest extends TestCase
@@ -136,6 +139,19 @@ final class BlockEditorTypeTest extends TestCase
         $data = $document->getData();
         self::assertInstanceOf(Document::class, $data);
         self::assertSame(['text' => '<mark class="cdx-marker">m</mark>'], $data->blocks[0]->data);
+    }
+
+    public function testARequiredFieldRefusesADocumentOfBlankBlocks(): void
+    {
+        $type = new BlockEditorType(new Ujo(), new ToolsetNormalizers(BlockTypeRegistry::default()), Toolset::full());
+        $forms = Forms::createFormFactoryBuilder()->addType($type)->addExtension(new ValidatorExtension(Validation::createValidator()))->getFormFactory();
+        $form = $forms->create(BlockEditorType::class, null, ['constraints' => [new NotBlank()]]);
+        $form->submit('{"blocks":[{"id":"a","type":"paragraph","data":{"text":"&nbsp;"}},{"id":"b","type":"columns","data":{"cols":[{"blocks":[{"id":"c","type":"quote","data":{"text":""}}]}]}}]}');
+
+        self::assertTrue($form->isSynchronized());
+        self::assertNull($form->getData());
+        self::assertFalse($form->isValid());
+        self::assertSame('This value should not be blank.', $form->getErrors()[0]->getMessage());
     }
 
     public function testABlockOutsideTheToolsetIsRefusedUnlessForeignBlocksAreKept(): void

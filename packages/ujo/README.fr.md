@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ee83f02d2c4bd6b24d15d5855acd16d447918b8ffce9f30c3ab0c6b6f5acb56 -->
+<!-- phil-dev source-sha256=e00a326e1b4f7cf15868e8753faa7d729a1759731386207ada6d00af86bc2ba5 -->
 # phil/ujo
 
 **Des documents UJO (Universal JSON Output) comme des valeurs fiables : lus strictement, vérifiés bloc par bloc, rendus
@@ -37,8 +37,9 @@ un `BlockRenderer` par type ; `PlainText` convertit ; `Ujo` assemble le tout.
 | Types de blocs : 13 officiels, 8 communautaires, 21 types de page et de jeu ; `raw` sur demande | Implémenté et testé |
 | Formes anciennes et tierces : listes 1.x, listes de contrôle, listes de contrôle imbriquées, images simples, bascules plates et blocs repliables, colonnes calumk, LaTeX, boutons, carrousels, alignement et ancres enregistrés dans les données | Implémenté et testé |
 | Deux niveaux de validation : la forme à chaque enregistrement, les valeurs exigées remplies et les bornes pour la publication | Implémenté et testé |
+| Documents vides : aucun bloc, ou seulement des blocs qui ne montrent rien selon leur type, lus comme vides | Implémenté et testé |
 | Réglages : alignement, ancre, variante de texte, avis, retrait, mise en page, masque, table des matières, variante | Implémenté et testé |
-| `InlineSanitizer` : profils `rich`, `plain` et `raw` des outils en ligne | Implémenté et testé |
+| `InlineSanitizer` : profils `rich`, `plain` et `raw` des outils en ligne ; aucun outil ne garde un gestionnaire d'événement | Implémenté et testé |
 | Un plafond sur chaque fragment de HTML en ligne lu, `maxBytes`, refusé par `InputTooLarge` | Implémenté et testé |
 | Des budgets de balises et de profondeur sur chaque fragment de HTML en ligne lu, `maxTokens` et `maxDepth`, refusés par `InputTooComplex` | Implémenté et testé |
 | `HtmlRenderer` : un moteur de rendu par type, remplaçable ; réglages en classes, identifiants et styles ; listes de contrôle à cases à cocher accessibles | Implémenté et testé |
@@ -57,7 +58,7 @@ un `BlockRenderer` par type ; `PlainText` convertit ; `Ujo` assemble le tout.
 | [Rendu HTML](doc/fr/html-rendering.md) | Le HTML de chaque type, les listes de contrôle et leurs cases à cocher accessibles, les réglages, le remplacement d'un moteur de rendu, et la purification. |
 | [Texte brut](doc/fr/plain-text.md) | Le texte de chaque type, et le remplacement d'une conversion. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application peut remplacer ou ajouter, et quand c'est stable. |
-| [Exceptions](doc/fr/exceptions.md) | `UjoException` et ses cinq exceptions, avec leurs messages. |
+| [Exceptions](doc/fr/exceptions.md) | `UjoException` et ses six exceptions, avec leurs messages. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque et son seuil de mutation, et comment tester du code qui stocke des documents. |
 | [Référence](doc/fr/reference.md) | Chaque type de la bibliothèque, avec son rôle. |
 

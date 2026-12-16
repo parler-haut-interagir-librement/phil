@@ -166,6 +166,20 @@ final class IntegrationTest extends ConstraintValidatorTestCase
         self::assertSame('{"blocks":[{"id":"a","type":"paragraph","data":{"text":"t"}}]}', $json->transform(new Document([new Block('a', 'paragraph', ['text' => 't'])])));
     }
 
+    public function testADocumentShowingNothingIsNoValue(): void
+    {
+        $blank = '{"blocks":[{"id":"a","type":"paragraph","data":{"text":" "}},{"id":"b","type":"toggle","data":{"text":"","blocks":[{"id":"c","type":"header","data":{"text":"<b></b>"}}]}}]}';
+
+        self::assertNull(new UjoTransformer(new Ujo(), false)->reverseTransform('{"blocks":[]}'));
+        self::assertNull(new UjoTransformer(new Ujo(), false)->reverseTransform($blank));
+        self::assertNull(new UjoTransformer(new Ujo(), true)->reverseTransform($blank));
+    }
+
+    public function testAnEventHandlerInjectedIntoTheDocumentIsDropped(): void
+    {
+        self::assertSame('{"blocks":[{"id":"a","type":"paragraph","data":{"text":"<em>x</em>"}}]}', new UjoTransformer(new Ujo(), false)->reverseTransform('{"blocks":[{"id":"a","type":"paragraph","data":{"text":"<em onclick=\\"alert(1)\\" onmouseover=\\"alert(2)\\">x</em>"}}]}'));
+    }
+
     public function testAnInvalidSubmissionFailsWithTheReason(): void
     {
         try {

@@ -6,6 +6,24 @@ All notable changes to `phil/ujo` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Added
+
+- `Ujo::isBlank()` and `Normalizer::isBlank()`: whether a document shows nothing — no block, or only blocks blank by
+  their type, nested ones included —, as a block editor leaves blank blocks out when it saves. A paragraph, a heading,
+  an alert, a quote, a warning, a list, a code block and a table are blank when their texts show no character; a
+  toggle when its text and its blocks are; columns when their blocks are; every other type never is.
+- The `blank` hook of `BlockType`, for a type of your own, and `Html::isBlank()`.
+
+### Security
+
+- An `InlineTool` that would keep an event handler, an attribute whose name starts with `on`, throws
+  `InvalidConfiguration` when it is built: no allow list of an inline tool, written by hand or read from
+  configuration, lets script through.
+
 ## 0.2.0-alpha - 2026-12-15
 
 The inline sanitizer reads a fragment as the HTML5 tokenizer reads it, where it read some of it otherwise: what a

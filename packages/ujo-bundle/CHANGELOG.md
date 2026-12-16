@@ -6,6 +6,19 @@ All notable changes to `phil/ujo-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Changed
+
+- Requires `phil/ujo` 0.2.1, for `Ujo::isBlank()`.
+
+### Fixed
+
+- `UjoType` reads a document that shows nothing — only blank blocks, such as an empty paragraph posted without a block
+  editor — as no value, `null`, so that `NotBlank` refuses it; it read only a document without blocks so.
+
 ## 0.1.3-alpha - 2026-12-16
 
 ### Changed

@@ -14,7 +14,9 @@ $builder
 ```
 
 The model is the canonical UJO JSON, a string, by default; with `document: true` it is a `Phil\Ujo\Document`. An
-empty editor submits nothing: the field's value is `null`, so `NotBlank` applies.
+empty editor submits nothing: the field's value is `null`, so `NotBlank` applies. A document posted without the editor
+is read the same: one that holds only blank blocks — an empty paragraph, a list of empty items, a toggle with nothing
+in it — is `null` too, as `phil/ujo`'s `isBlank()` says.
 
 | Option | Default | Effect |
 |---|---|---|

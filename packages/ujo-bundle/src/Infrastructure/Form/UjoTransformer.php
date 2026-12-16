@@ -14,6 +14,8 @@ use Symfony\Component\Form\Exception\TransformationFailedException;
 /**
  * Between the UJO JSON a block editor posts and the model: a `Document`, or its canonical JSON. JSON that is not a
  * valid document fails the transformation with the library's message, so the field shows where the document is wrong.
+ * A document that shows nothing — no block, or only blocks blank by their type — is no value, so that `NotBlank`
+ * applies.
  *
  * @implements DataTransformerInterface<Document|string, string>
  */
@@ -42,6 +44,10 @@ final readonly class UjoTransformer implements DataTransformerInterface
             $document = $this->ujo->decode($value);
         } catch (UjoException $ujoException) {
             throw new TransformationFailedException($ujoException->getMessage(), previous: $ujoException, invalidMessage: 'This value is not a valid UJO document: {{ error }}', invalidMessageParameters: ['{{ error }}' => $ujoException->getMessage()]);
+        }
+
+        if ($this->ujo->isBlank($document)) {
+            return null;
         }
 
         return $this->document ? $document : $this->ujo->encode($document);

@@ -34,6 +34,26 @@ What the standard types need to be published:
 | `table` | a row at least |
 | `personality` | a name |
 
+## Blank documents
+
+`Normalizer::isBlank()` and `Ujo::isBlank()` say whether a document shows nothing: no block, or only blocks blank by
+their type, the blocks nested in them blank too. A block editor leaves such blocks out when it saves; a document posted
+without the editor — a single empty paragraph — is as empty, so a form field treats it as no value and `NotBlank`
+refuses it. The document is checked at its shape first.
+
+| Type | Blank when |
+|---|---|
+| `paragraph`, `header`, `alert` | its text shows nothing: no character once tags are removed and white space left out |
+| `quote` | its text and its caption |
+| `warning` | its title and its message |
+| `list` | every item's content, nested items included |
+| `code` | its code is white space |
+| `table` | every cell and the caption; a table without rows |
+| `toggle` | its text, and its nested blocks are blank |
+| `columns` | every column's blocks are blank |
+
+Every other type — an image, a divider, an embed, a type of your own without a `blank` hook — is never blank.
+
 ## What it does, block by block
 
 1. **Reads the structure** of the block (`Block::fromArray()`).
@@ -91,7 +111,7 @@ it is added.
 
 ## Adding a type
 
-A type is a name, a `Shape` of `Property` values and, when needed, the four hooks and a `maxPerDocument`, the most
+A type is a name, a `Shape` of `Property` values and, when needed, the four hooks, a `blank` hook and a `maxPerDocument`, the most
 blocks of the type one document may hold — give one to a type whose renderer reads the whole document:
 
 ```php
@@ -111,6 +131,10 @@ $callout = new BlockType('callout', new Shape([
 
 $registry = BlockTypeRegistry::default()->with($callout);
 ```
+
+`blank`, given the normalized data, says whether the block shows nothing of its own, its nested blocks aside, for
+`isBlank()`: `blank: static fn (array $data): bool => Html::isBlank($data['text'])`. Without it, the type is never
+blank.
 
 | Field | Value |
 |---|---|

@@ -45,6 +45,14 @@ final readonly class Html implements Sized
         return \is_string($value) ? Plain::visibleLength(html_entity_decode(strip_tags($value), \ENT_QUOTES | \ENT_HTML5, 'UTF-8')) : 0;
     }
 
+    /**
+     * Whether a text shows a reader nothing: no character once its tags are removed and its white space left out.
+     */
+    public static function isBlank(mixed $value): bool
+    {
+        return 0 === new self()->size($value);
+    }
+
     #[Override]
     public function unit(): string
     {

@@ -20,6 +20,10 @@ use Phil\Ujo\Schema\Shape;
  * - `publication`, for the rules a document must also keep to be published, scheduled or reviewed — a value filled in
  *   when another is not —: run only at `Validation::Publication`, given the normalized data and its path, it throws.
  *
+ * `blank`, given the normalized data, says whether a block shows nothing of its own, the blocks nested in it aside: a
+ * document whose blocks are all blank, nested ones included, is empty, as a block editor leaves such blocks out when it
+ * saves. A type without it is never blank.
+ *
  * `maxPerDocument` bounds the blocks of the type one document may hold, nested ones included: a block that reads the
  * whole document when rendered, such as a table of contents, is allowed a few times.
  */
@@ -31,6 +35,7 @@ final readonly class BlockType
      * @param ?Closure(Block): Block                          $upgrade
      * @param ?Closure(array<array-key, mixed>, string): void $check
      * @param ?Closure(array<array-key, mixed>, string): void $publication
+     * @param ?Closure(array<array-key, mixed>): bool         $blank
      */
     public function __construct(
         public string $name,
@@ -41,6 +46,7 @@ final readonly class BlockType
         public ?Closure $check = null,
         public ?int $maxPerDocument = null,
         public ?Closure $publication = null,
+        public ?Closure $blank = null,
     ) {
     }
 }

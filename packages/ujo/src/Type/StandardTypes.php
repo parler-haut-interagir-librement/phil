@@ -59,7 +59,7 @@ final class StandardTypes
     {
         return new BlockType('paragraph', new Shape([
             'text' => Property::required(new Html()),
-        ]), upgrade: self::moveToTunes(...));
+        ]), upgrade: self::moveToTunes(...), blank: self::blankText(...));
     }
 
     /**
@@ -71,7 +71,7 @@ final class StandardTypes
         return new BlockType('header', new Shape([
             'text' => Property::required(new Html())->filled(),
             'level' => Property::defaults(new Integer(1, 6), 2),
-        ]), upgrade: self::moveToTunes(...));
+        ]), upgrade: self::moveToTunes(...), blank: self::blankText(...));
     }
 
     /**
@@ -89,7 +89,7 @@ final class StandardTypes
                 'counterType' => Property::optional(new Choice(self::COUNTERS)),
             ]), []),
             'items' => Property::required(new Bounded(new ListOf(self::listItem()), 1)),
-        ]), ['checklist'], upgrade: self::upgradeList(...));
+        ]), ['checklist'], upgrade: self::upgradeList(...), blank: static fn (array $data): bool => self::blankItems($data['items']));
     }
 
     /**
@@ -101,7 +101,7 @@ final class StandardTypes
             'text' => Property::required(new Html())->filled(),
             'caption' => Property::defaults(new Html(), ''),
             'alignment' => Property::defaults(new Choice(['left', 'center']), 'left'),
-        ]));
+        ]), blank: static fn (array $data): bool => Html::isBlank($data['text']) && Html::isBlank($data['caption']));
     }
 
     /**
@@ -112,7 +112,7 @@ final class StandardTypes
         return new BlockType('warning', new Shape([
             'title' => Property::defaults(new Html(), ''),
             'message' => Property::defaults(new Html(), ''),
-        ]));
+        ]), blank: static fn (array $data): bool => Html::isBlank($data['title']) && Html::isBlank($data['message']));
     }
 
     /**
@@ -136,7 +136,7 @@ final class StandardTypes
         return new BlockType('code', new Shape([
             'code' => Property::required(new Plain())->filled(),
             'language' => Property::optional(new Plain(32, '/^[A-Za-z0-9_+#.-]{1,32}$/D')),
-        ]), upgrade: static fn (Block $block): Block => $block->withData(array_diff_key($block->data, array_flip(['showlinenumbers']))));
+        ]), upgrade: static fn (Block $block): Block => $block->withData(array_diff_key($block->data, array_flip(['showlinenumbers']))), blank: static fn (array $data): bool => 0 === new Plain()->size($data['code']));
     }
 
     /**
@@ -193,6 +193,14 @@ final class StandardTypes
             if (\count($columns) > ($layout[0][0] ?? 0)) {
                 throw InvalidDocument::at($path.'.align', 'there are more alignments than columns');
             }
+        }, blank: static function (array $data): bool {
+            /** @var list<list<string|array{text: string}>> $rows */
+            $rows = $data['content'];
+
+            return Html::isBlank($data['caption'] ?? '') && array_all($rows, static fn (array $row): bool => array_all(
+                $row,
+                static fn (string|array $cell): bool => Html::isBlank(\is_array($cell) ? $cell['text'] : $cell),
+            ));
         });
     }
 
@@ -309,6 +317,23 @@ final class StandardTypes
             ]), []),
             'items' => Property::defaults(new ListOf(new Lazy(self::listItem(...))), []),
         ]);
+    }
+
+    /**
+     * @param array<array-key, mixed> $data
+     */
+    private static function blankText(array $data): bool
+    {
+        return Html::isBlank($data['text']);
+    }
+
+    /**
+     * Whether every item of a list, and every item nested in one, is blank.
+     */
+    private static function blankItems(mixed $items): bool
+    {
+        /** @var list<array{content: string, items: list<mixed>}> $items */
+        return array_all($items, static fn (array $item): bool => Html::isBlank($item['content']) && self::blankItems($item['items']));
     }
 
     private static function moveToTunes(Block $block): Block

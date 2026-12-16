@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6927d9525f84ba080464f9ae18d25a1a923f70994b87e71b432cd4e9d6e3dce -->
+<!-- phil-dev source-sha256=ca2593aa650bb411658a54a8e607bcfe16159dd61ee317ff31e69f7585a4e748 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/block-editor-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Exige `phil/ujo` 0.2.1, pour `isBlank()`.
+
+### Corrigé
+
+- `BlockEditorType` lit un document de blocs vides envoyé sans l'éditeur (un paragraphe vide, une liste d'éléments
+  vides, une bascule sans rien dedans) comme une absence de valeur, `null`, comme l'éditeur lui-même l'enregistre, si
+  bien que `NotBlank` le refuse aussi côté serveur ; il ne lisait ainsi qu'un document sans bloc.
 
 ## 0.1.2-alpha - 2026-12-16
 

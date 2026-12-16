@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc2aa9a08d7ab89ab1ccd5e2f7b297aa81386bed8f0fffbb3f7e866e04a66854 -->
+<!-- phil-dev source-sha256=1cda58a0246dc6b9b4699adacdebb9bb770557d8db52fab6aeb34dc0e9b6a17c -->
 # Référence
 
 Chaque type de la bibliothèque, avec son rôle.
@@ -8,7 +8,7 @@ Chaque type de la bibliothèque, avec son rôle.
 | `Phil\Ujo\Ujo` | `final readonly class` | La bibliothèque en un seul objet : `decode()`, `normalize()`, `encode()`, `toHtml()`, `toText()` |
 | `Phil\Ujo\Document` | `final readonly class` | Un document : heure, blocs, version ; `fromArray()`, `toArray()`, `walk()`, `find()` |
 | `Phil\Ujo\Block` | `final readonly class` | Un bloc : identifiant, type, données, réglages ; `fromArray()`, `toArray()`, `children()`, `with*()` |
-| `Phil\Ujo\Normalizer` | `final readonly class` | Vérifie un document et le met sous forme canonique, à un niveau de validation |
+| `Phil\Ujo\Normalizer` | `final readonly class` | Vérifie un document et le met sous forme canonique, à un niveau de validation ; dit s'il est vide |
 | `Phil\Ujo\Validation` | enum | `Shape`, par défaut, ou `Publication` : ce que l'on vérifie d'un document |
 | `Phil\Ujo\Json\JsonDecoder` | `final readonly class` | La lecture stricte du JSON UJO |
 | `Phil\Ujo\Json\JsonEncoder` | `final readonly class` | L'écriture du JSON UJO sous forme canonique |
@@ -19,7 +19,7 @@ Chaque type de la bibliothèque, avec son rôle.
 | `Phil\Ujo\Schema\Bounded` | `final readonly class` | Un champ mesurable dans des bornes pour la publication |
 | `Phil\Ujo\Schema\Html`, `Plain`, `Integer`, `Boolean`, `Choice`, `Link`, `ListOf`, `Blocks`, `Lazy`, `Dictionary`, `TextOrShape` | `final readonly class` | Les champs |
 | `Phil\Ujo\Schema\Context` | `final class` | L'état d'une normalisation : identifiants rencontrés, profondeur, niveau de validation |
-| `Phil\Ujo\Type\BlockType` | `final readonly class` | Un type : nom, alias, forme, `fold`, `upgrade`, `check`, `publication` |
+| `Phil\Ujo\Type\BlockType` | `final readonly class` | Un type : nom, alias, forme, `fold`, `upgrade`, `check`, `publication`, `blank` |
 | `Phil\Ujo\Type\BlockTypeRegistry` | `final readonly class` | Les types par nom ou alias ; `default()`, `with()`, `without()` |
 | `Phil\Ujo\Type\StandardTypes` | `final class` | Les outils officiels d'Editor.js |
 | `Phil\Ujo\Type\CommunityTypes` | `final class` | Les outils communautaires |
@@ -49,7 +49,7 @@ Chaque type de la bibliothèque, avec son rôle.
 | `Phil\Ujo\Exception\InvalidJson` | `final class`, `InvalidArgumentException` | Un texte qui n'est pas du JSON UJO |
 | `Phil\Ujo\Exception\InvalidDocument` | `final class`, `InvalidArgumentException` | Une structure ou des données qui enfreignent le modèle, avec leur chemin |
 | `Phil\Ujo\Exception\UnknownBlockType` | `final class`, `InvalidArgumentException` | Un type, un réglage ou un moteur de rendu non enregistré |
-| `Phil\Ujo\Exception\InvalidConfiguration` | `final class`, `LogicException` | Un profil en ligne non enregistré |
+| `Phil\Ujo\Exception\InvalidConfiguration` | `final class`, `LogicException` | Un profil en ligne non enregistré, un outil en ligne qui garde un gestionnaire d'événement |
 | `Phil\Ujo\Exception\InputTooComplex` | `final class`, `InvalidArgumentException` | Un fragment HTML qui compte plus de balises que le budget de l'assainisseur, ou qui imbrique plus profondément |
 | `Phil\Ujo\Exception\InputTooLarge` | `final class`, `InvalidArgumentException` | Un fragment HTML plus long que le plafond de l'assainisseur |
 

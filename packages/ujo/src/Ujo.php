@@ -105,6 +105,19 @@ final readonly class Ujo
         return $this->text->convert($this->read($document));
     }
 
+    /**
+     * Whether a document or UJO JSON shows nothing, checked first: no block, or only blocks blank by their type.
+     *
+     * @throws InvalidJson
+     * @throws InvalidDocument
+     * @throws UnknownBlockType
+     * @throws InputTooLarge    when an inline HTML field is longer than the sanitizer's ceiling
+     */
+    public function isBlank(Document|string $document): bool
+    {
+        return $this->normalizer->isBlank($this->read($document));
+    }
+
     private function read(Document|string $document): Document
     {
         return \is_string($document) ? $this->decode($document) : $this->normalizer->normalize($document);

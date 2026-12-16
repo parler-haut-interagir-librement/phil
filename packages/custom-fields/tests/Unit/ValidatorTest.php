@@ -37,6 +37,10 @@ final class ValidatorTest extends TestCase
         yield 'text at its maximum' => [new Field('f', FieldType::Text, 'F', max: 3), 'ééé', 'ééé'];
         yield 'text of 255 characters' => [new Field('f', FieldType::Text, 'F'), str_repeat('é', 255), str_repeat('é', 255)];
         yield 'long text with lines' => [new Field('f', FieldType::LongText, 'F'), "a\r\nb\tc", "a\r\nb\tc"];
+        // No field holds HTML: markup is text, kept as written for the page to escape, never read as an element or as
+        // its event handler.
+        yield 'long text with markup and an event handler' => [new Field('f', FieldType::LongText, 'F'), "<p onclick=\"alert(1)\">a</p>\n<b onmouseover='x'>b</b>", "<p onclick=\"alert(1)\">a</p>\n<b onmouseover='x'>b</b>"];
+        yield 'text with markup and an event handler' => [new Field('f', FieldType::Text, 'F'), '<a href="#" onclick="alert(1)">a</a>', '<a href="#" onclick="alert(1)">a</a>'];
         yield 'integer' => [new Field('f', FieldType::Integer, 'F'), 12, 12];
         yield 'integer as text' => [new Field('f', FieldType::Integer, 'F'), '-12', -12];
         yield 'integer of eighteen digits' => [new Field('f', FieldType::Integer, 'F'), '999999999999999999', 999_999_999_999_999_999];
