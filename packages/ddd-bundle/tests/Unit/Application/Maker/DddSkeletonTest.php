@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SkeletonFile::class)]
 final class DddSkeletonTest extends TestCase
 {
-    public function testAContextIsItsThreeLayersItsModelItsTranslationsAndItsReadme(): void
+    public function testAContextIsItsThreeLayersItsDomainFoldersItsTranslationsAndItsReadme(): void
     {
         $files = new DddSkeleton()->context('Catalog');
 
@@ -24,6 +24,8 @@ final class DddSkeletonTest extends TestCase
                 'src/Catalog/README.md',
                 'src/Catalog/Domain/.gitignore',
                 'src/Catalog/Domain/Model/.gitignore',
+                'src/Catalog/Domain/ValueObject/.gitignore',
+                'src/Catalog/Domain/Repository/.gitignore',
                 'src/Catalog/Application/.gitignore',
                 'src/Catalog/Infrastructure/.gitignore',
                 'src/Catalog/Infrastructure/translations/.gitignore',
@@ -39,6 +41,18 @@ final class DddSkeletonTest extends TestCase
         self::assertSame('', $files[3]->contents);
         self::assertSame('', $files[4]->contents);
         self::assertSame('', $files[5]->contents);
+        self::assertSame('', $files[6]->contents);
+        self::assertSame('', $files[7]->contents);
+    }
+
+    public function testTheReadmeNamesTheShapeOfEachFolderOfTheDomain(): void
+    {
+        $readme = new DddSkeleton()->context('Catalog')[0]->contents;
+
+        self::assertStringContainsString('| `Domain\ValueObject` | `App\Catalog\Domain\ValueObject` | The values of the model, `final readonly`, compared by what they hold |', $readme);
+        self::assertStringContainsString('| `Domain\Repository` | `App\Catalog\Domain\Repository` | The ports of the repositories, interfaces named `*RepositoryInterface`;', $readme);
+        self::assertStringContainsString('only the interfaces marked
+`#[SharedContract]` and the events marked `#[IntegrationEvent]`', $readme);
     }
 
     public function testTheReadmeMapsTheModelsOfTheDomainByDoctrineAttributes(): void
@@ -184,7 +198,8 @@ final class DddSkeletonTest extends TestCase
             use Phil\DddBundle\Application\Bus\Query;
 
             /**
-             * Find product, through the query bus. Replace null by the type of the answer, here and in the handler.
+             * Find product: asked of its handler, directly or through the query bus. Replace null by the type of the answer, here
+             * and in the handler.
              *
              * @see FindProductHandler
              *
@@ -206,7 +221,8 @@ final class DddSkeletonTest extends TestCase
             use Phil\DddBundle\Application\Bus\QueryHandler;
 
             /**
-             * Answers FindProductQuery: reads the answer, a DTO, without loading an aggregate.
+             * Answers FindProductQuery: reads a DTO through DBAL or a read repository, without loading an aggregate.
+             * A service called directly; on the query bus only when `phil_ddd.query_bus` names one.
              */
             final readonly class FindProductHandler implements QueryHandler
             {

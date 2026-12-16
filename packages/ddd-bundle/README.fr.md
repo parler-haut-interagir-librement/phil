@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c07d4789d65bf05508db0b72987e87ab09a26473546708fd6f18289b9249a1b0 -->
+<!-- phil-dev source-sha256=14c10eed3e0452d40c6e55ade8c89f8673eb6e818de0342e293acde4656bf816 -->
 # phil/ddd-bundle
 
 **Les quelques types que partagent tous les contextes délimités : identifiants, événements du domaine, erreurs, bus de
@@ -6,8 +6,11 @@ commandes et de requêtes.**
 
 phil/ddd-bundle est le noyau DDD/CQRS d'une application Symfony découpée en contextes délimités. Il fournit des
 identifiants d'agrégat UUIDv7 que l'appelant génère, une interface d'événement du domaine, des erreurs du domaine, et
-des ports de bus de commandes et de requêtes avec leurs adaptateurs Messenger. Les *handlers* sont autoconfigurés sur
-le bon bus. Un type de colonne Doctrine DBAL facultatif stocke les identifiants dans une colonne `uuid` native, ou en
+des ports de bus de commandes et de requêtes avec leurs adaptateurs Messenger, le bus de requêtes facultatif et
+désactivé par défaut. Les *handlers* de commande sont autoconfigurés sur le bus de commandes. Deux attributs,
+`#[SharedContract]` et `#[IntegrationEvent]`, marquent ce qu'un contexte partage avec les autres, et une règle PHPStan
+tient la forme plate d'un événement d'intégration. Un type de colonne Doctrine DBAL facultatif stocke les
+identifiants dans une colonne `uuid` native, ou en
 `BINARY(16)` quand la plateforme n'en a pas ; avec DoctrineBundle, le bundle enregistre un type par classe
 d'identifiant, et une colonne typée avec une classe d'identifiant ne nomme aucun type. Quand l'application les a, un argument de contrôleur typé avec une classe
 d'identifiant reçoit le paramètre de route sous cette classe, un 404 pour toute autre valeur, et le Serializer écrit
@@ -37,13 +40,14 @@ Messenger se trouvent derrière eux, dans la couche d'infrastructure.
 | `IdentifierType` (DBAL, facultatif), un type par classe d'identifiant avec DoctrineBundle | Implémenté ; tests unitaires sur cinq plateformes, tests d'intégration sur MySQL 8 et PostgreSQL |
 | `IdentifierValueResolver` (arguments de contrôleur, facultatif), `IdentifierNormalizer` (Serializer, facultatif) | Implémenté et testé |
 | `make:ddd:context`, `make:ddd:identifier`, `make:ddd:command`, `make:ddd:query`, `make:ddd:event` (MakerBundle, facultatif) | Implémenté et testé |
+| `#[SharedContract]`, `#[IntegrationEvent]` et leurs règles PHPStan (`extension.neon`) | Implémenté et testé |
 | Répartition des événements du domaine après le *flush* de Doctrine, dans la transaction | Non commencé |
 | Configuration documentée d'une boîte de réception Messenger | Non commencé |
 
 ## Documentation
 
-- [Installation](doc/fr/installation.md) : prérequis, installation, enregistrement du bundle, et les deux bus Messenger
-  que déclare l'application.
+- [Installation](doc/fr/installation.md) : prérequis, installation, enregistrement du bundle, et les bus Messenger que
+  déclare l'application.
 - [Configuration](doc/fr/configuration.md) : les clés `phil_ddd` avec leurs valeurs par défaut, les services et les
   règles d'autoconfiguration qu'enregistre le bundle, et les erreurs levées à la construction.
 - [Identifiants](doc/fr/identifiers.md) : `Identifier` et ses règles UUIDv7, pourquoi l'appelant le génère, et
@@ -54,14 +58,18 @@ Messenger se trouvent derrière eux, dans la couche d'infrastructure.
   valident eux-mêmes.
 - [Bus de commandes et de requêtes](doc/fr/command-and-query-buses.md) : commandes, requêtes, *handlers*, pourquoi les
   marqueurs décident du bus, comment sortent les échecs, et les messages sur un transport.
+- [Entre contextes](doc/fr/between-contexts.md) : `#[SharedContract]` et `#[IntegrationEvent]`, les règles PHPStan
+  d'un événement d'intégration, les couches Deptrac qui ne laissent passer qu'eux, et le routage vers la boîte
+  d'envoi.
 - [Type d'identifiant Doctrine](doc/fr/doctrine-identifier-type.md) : `IdentifierType`, la colonne de chaque
   plateforme, les conversions et leurs erreurs.
 - [Identifiants dans les contrôleurs et le Serializer](doc/fr/identifiers-in-controllers-and-serializer.md) : le
   résolveur d'arguments de contrôleur, son 404 et la façon dont un argument s'en exclut ; le normaliseur, sa forme de
   chaîne et ses erreurs.
-- [Commandes Maker](doc/fr/maker.md) : les commandes `make:ddd:*`, la disposition et les noms qu'elles utilisent, la
-  correspondance Doctrine en attributs sur les modèles du domaine et les règles Deptrac et PHPArkitect qui la tiennent,
-  ce que contient chaque classe, et un exemple de session.
+- [Commandes Maker](doc/fr/maker.md) : les commandes `make:ddd:*`, la disposition et les noms qu'elles utilisent —
+  `Domain/Model`, `Domain/ValueObject`, `Domain/Repository` —, la correspondance Doctrine en attributs sur les modèles
+  de la couche Domain et les règles Deptrac et PHPArkitect qui la tiennent, ce que contient chaque classe, et un
+  exemple de session.
 - [Hors du périmètre](doc/fr/out-of-scope.md) : ce que le bundle laisse de côté volontairement, et ce qui n'est pas
   encore commencé.
 - [Points d'extension](doc/fr/extension-points.md) : chaque classe et interface que l'application étend ou implémente,
@@ -88,7 +96,6 @@ framework:
         buses:
             command.bus:
                 middleware: [validation, doctrine_transaction]
-            query.bus: ~
 ```
 
 ```php

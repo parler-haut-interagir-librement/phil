@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b396e9cef1cc8ff54e995ec426011037023fb157cc20fcd8b86c41ca5ec2148f -->
+<!-- phil-dev source-sha256=b1ae11628fa2af8e340c18a0892117675b03ee57bf06c6b7cb8ded655a83bd74 -->
 # Points d'extension
 
 Le bundle n'a aucun port que l'application doit implémenter avant qu'il fonctionne. Ce que l'application écrit contre
@@ -15,7 +15,7 @@ des deux ports de bus.
 | `DomainError` | interface | chaque exception du domaine d'un contexte | aucun |
 | `Command`, `Query` | interfaces marqueurs | chaque message | aucun |
 | `CommandHandler`, `QueryHandler` | marqueurs d'autoconfiguration | chaque *handler* | étiquette `messenger.message_handler` avec le bus configuré |
-| `CommandBus`, `QueryBus` | ports | `MessengerCommandBus` et `MessengerQueryBus` par défaut ; une application peut les décorer ou les remplacer | alias `Phil\DddBundle\Application\Bus\CommandBus` et `…\QueryBus` |
+| `CommandBus`, `QueryBus` | ports | `MessengerCommandBus`, et `MessengerQueryBus` quand `query_bus` nomme un bus ; une application peut les décorer ou les remplacer | alias `Phil\DddBundle\Application\Bus\CommandBus` et `…\QueryBus` |
 
 ## `Identifier`
 
@@ -94,7 +94,7 @@ final readonly class CancelOrderHandler implements CommandHandler
 - `CommandBus::dispatch(Command $command): void`. Contrat : remettre la commande à son *handler* ; laisser sortir une
   `DomainError` telle quelle ; ne rien retourner.
 - `QueryBus::ask(Query $query): mixed`. Contrat : retourner le résultat de l'unique *handler* de la requête ; laisser
-  sortir son échec tel quel.
+  sortir son échec tel quel. Sans `phil_ddd.query_bus`, rien ne le fournit.
 - Une application peut décorer les alias avec la décoration de services de Symfony, pour journaliser ou tracer :
 
 ```php

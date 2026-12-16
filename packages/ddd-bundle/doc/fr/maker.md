@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5320e8fa0d32df053508be6e03c08e4b429894e7e364b186b6f2fc4fd1946fdb -->
+<!-- phil-dev source-sha256=51671ad80e233ddd000cef702dc37bfd32a95966798b88725054ca17c232df12 -->
 # Commandes Maker
 
 Avec `symfony/maker-bundle` installé, le bundle ajoute cinq commandes qui écrivent le squelette d'un contexte délimité et
@@ -10,7 +10,7 @@ composer require --dev symfony/maker-bundle
 
 | Commande | Arguments | Écrit |
 |---|---|---|
-| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, et `Domain/`, `Domain/Model/`, `Application/`, `Infrastructure/` et `Infrastructure/translations/`, chacun conservé par un `.gitignore` vide |
+| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, et `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Infrastructure/` et `Infrastructure/translations/`, chacun conservé par un `.gitignore` vide |
 | `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, un `Identifier` |
 | `make:ddd:command` | `<Context> <Name>` | `Application/<Name>Command.php`, une `Command` ; `Application/<Name>Handler.php`, son `CommandHandler` |
 | `make:ddd:query` | `<Context> <Name>` | `Application/<Name>Query.php`, une `Query` ; `Application/<Name>Handler.php`, son `QueryHandler` |
@@ -29,8 +29,12 @@ src/
     │   ├── ProductId.php
     │   ├── Event/
     │   │   └── ProductAdded.php
-    │   └── Model/
-    │       └── Product.php
+    │   ├── Model/
+    │   │   └── Product.php
+    │   ├── ValueObject/
+    │   │   └── Price.php
+    │   └── Repository/
+    │       └── ProductRepositoryInterface.php
     ├── Application/
     │   ├── AddProductCommand.php
     │   ├── AddProductHandler.php
@@ -38,12 +42,25 @@ src/
     │   └── FindProductHandler.php
     └── Infrastructure/
         ├── Doctrine/
+        │   ├── DoctrineProductRepository.php
         │   └── Type/
         └── translations/
             └── catalog.en.yaml
 ```
 
-`Domain/Model/Product.php` vous revient : aucune commande n'écrit d'entité.
+`Domain/Model/Product.php`, `Domain/ValueObject/Price.php` et `Domain/Repository/ProductRepositoryInterface.php` vous
+reviennent : aucune commande n'écrit d'entité, de valeur ni de dépôt.
+
+- **`Domain/Model`** contient les entités, `final` mais pas `readonly` : elles changent d'état en place (voir
+  [Correspondance Doctrine](#correspondance-doctrine)).
+- **`Domain/ValueObject`** contient les valeurs, `final readonly` : une valeur ne change jamais, et deux valeurs qui
+  contiennent la même chose sont égales.
+- **`Domain/Repository`** contient les ports des dépôts, des interfaces nommées `*RepositoryInterface`, comme
+  `ProductRepositoryInterface` ; leurs adaptateurs vivent dans `Infrastructure`. La règle PHPArkitect de
+  `phil/dev-tools` attend encore `*Repository` : elle passe à `*RepositoryInterface` dans sa prochaine version.
+- Une interface qu'un autre contexte peut appeler porte `#[SharedContract]`, et un événement qu'un autre contexte
+  écoute porte `#[IntegrationEvent]` : voir [Entre contextes](between-contexts.md). Il n'y a pas de dossier
+  `Contracts`.
 
 L'espace de noms de `src/` est l'espace de noms racine de MakerBundle (`maker.root_namespace`, `App` par défaut), et
 chaque dossier en dessous est un segment d'espace de noms : `App\Catalog\Domain\ProductId`. Une application dont `src/`
@@ -74,7 +91,8 @@ services:
         resource: '../src/*/Domain/**/*Id.php'
 ```
 
-Les *handlers* sont alors des services, et le bundle étiquette chacun sur son bus : voir
+Les *handlers* sont alors des services. Le bundle étiquette chaque *handler* de commande sur le bus de commandes ; un
+*handler* de requête est appelé directement, à moins que `phil_ddd.query_bus` ne nomme un bus de requêtes : voir
 [Bus de commandes et de requêtes](command-and-query-buses.md).
 
 ## Correspondance Doctrine
@@ -151,13 +169,18 @@ deptrac:
 ```
 
 Deptrac ne voit aucune forme. PHPArkitect (`phparkitect/phparkitect`) vérifie que les classes de `Domain\Model` sont
-`final`, et que le domaine ne dépend d'aucun autre espace de noms de Doctrine :
+`final` et pas `readonly`, celles de `Domain\ValueObject` `final readonly`, celles de `Domain\Repository` des
+interfaces nommées `*RepositoryInterface`, et que la couche Domain ne dépend d'aucun autre espace de noms de Doctrine :
 
 ```php
 // arkitect.php
 use Arkitect\ClassSet;
 use Arkitect\CLI\Config;
+use Arkitect\Expression\ForClasses\HaveNameMatching;
 use Arkitect\Expression\ForClasses\IsFinal;
+use Arkitect\Expression\ForClasses\IsInterface;
+use Arkitect\Expression\ForClasses\IsNotReadonly;
+use Arkitect\Expression\ForClasses\IsReadonly;
 use Arkitect\Expression\ForClasses\NotDependsOnTheseNamespaces;
 use Arkitect\Expression\ForClasses\ResideInOneOfTheseNamespaces;
 use Arkitect\Rules\Rule;
@@ -167,7 +190,18 @@ return static function (Config $config): void {
         Rule::allClasses()
             ->that(new ResideInOneOfTheseNamespaces('App\*\Domain\Model'))
             ->should(new IsFinal())
+            ->andShould(new IsNotReadonly())
             ->because('an entity of the model is final, and changes its state in place under the unit of work'),
+        Rule::allClasses()
+            ->that(new ResideInOneOfTheseNamespaces('App\*\Domain\ValueObject'))
+            ->should(new IsFinal())
+            ->andShould(new IsReadonly())
+            ->because('a value never changes'),
+        Rule::allClasses()
+            ->that(new ResideInOneOfTheseNamespaces('App\*\Domain\Repository'))
+            ->should(new IsInterface())
+            ->andShould(new HaveNameMatching('*RepositoryInterface'))
+            ->because('the domain declares the port of a repository, and the infrastructure implements it'),
         Rule::allClasses()
             ->that(new ResideInOneOfTheseNamespaces('App\*\Domain'))
             ->should(new NotDependsOnTheseNamespaces(['Doctrine'], ['Doctrine\ORM\Mapping']))
@@ -211,7 +245,9 @@ clés, jamais une phrase destinée aux personnes ; l'infrastructure les traduit 
 - **La commande** est une classe `final readonly` vide : ses propriétés, identifiants et scalaires, sont à vous
   d'ajouter. Son *handler* a un `__invoke()` vide qui retourne `void`.
 - **La requête** déclare `@implements Query<null>`, et son *handler* retourne `null` : remplacez `null` par le type de
-  la réponse dans les deux, comme le dit le commentaire de la requête.
+  la réponse dans les deux, comme le dit le commentaire de la requête. Le *handler* lit par DBAL ou par un dépôt de
+  lecture ; injectez-le là où la réponse sert et appelez-le, ou interrogez le bus de requêtes quand
+  `phil_ddd.query_bus` en nomme un.
 - **L'événement** reçoit dans son constructeur l'instant où il s'est produit et le retourne par `occurredAt()` : voir
   [Événements du domaine](domain-events.md).
 
@@ -226,6 +262,8 @@ $ bin/console make:ddd:context Catalog
  created: src/Catalog/README.md
  created: src/Catalog/Domain/.gitignore
  created: src/Catalog/Domain/Model/.gitignore
+ created: src/Catalog/Domain/ValueObject/.gitignore
+ created: src/Catalog/Domain/Repository/.gitignore
  created: src/Catalog/Application/.gitignore
  created: src/Catalog/Infrastructure/.gitignore
  created: src/Catalog/Infrastructure/translations/.gitignore
@@ -233,7 +271,8 @@ $ bin/console make:ddd:context Catalog
   Success!
 
  Next: describe the context in src/Catalog/README.md. Its entities go in src/Catalog/Domain/Model, mapped
- by Doctrine attributes: map that folder in config/packages/doctrine.yaml when it has one, and add
+ by Doctrine attributes, its values in Domain/ValueObject, and the interfaces of its repositories, named
+ *RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add
  "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping only.
  Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.
 
@@ -264,6 +303,9 @@ $ bin/console make:ddd:query Catalog FindProduct
  created: src/Catalog/Application/FindProductHandler.php
 
   Success!
+
+ Next: give the query its properties, and replace null by the type of its answer, in the query and in its handler.
+ Inject the handler where the answer is needed, and call it; or name a query bus in phil_ddd.query_bus, and ask it.
 
 $ bin/console make:ddd:event Catalog ProductAdded
 

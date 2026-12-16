@@ -9,7 +9,7 @@ composer require --dev symfony/maker-bundle
 
 | Command | Arguments | Writes |
 |---|---|---|
-| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, and `Domain/`, `Domain/Model/`, `Application/`, `Infrastructure/` and `Infrastructure/translations/`, each kept by an empty `.gitignore` |
+| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, and `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Infrastructure/` and `Infrastructure/translations/`, each kept by an empty `.gitignore` |
 | `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, an `Identifier` |
 | `make:ddd:command` | `<Context> <Name>` | `Application/<Name>Command.php`, a `Command`; `Application/<Name>Handler.php`, its `CommandHandler` |
 | `make:ddd:query` | `<Context> <Name>` | `Application/<Name>Query.php`, a `Query`; `Application/<Name>Handler.php`, its `QueryHandler` |
@@ -28,8 +28,12 @@ src/
     │   ├── ProductId.php
     │   ├── Event/
     │   │   └── ProductAdded.php
-    │   └── Model/
-    │       └── Product.php
+    │   ├── Model/
+    │   │   └── Product.php
+    │   ├── ValueObject/
+    │   │   └── Price.php
+    │   └── Repository/
+    │       └── ProductRepositoryInterface.php
     ├── Application/
     │   ├── AddProductCommand.php
     │   ├── AddProductHandler.php
@@ -37,12 +41,24 @@ src/
     │   └── FindProductHandler.php
     └── Infrastructure/
         ├── Doctrine/
+        │   ├── DoctrineProductRepository.php
         │   └── Type/
         └── translations/
             └── catalog.en.yaml
 ```
 
-`Domain/Model/Product.php` is yours to write: no command writes an entity.
+`Domain/Model/Product.php`, `Domain/ValueObject/Price.php` and `Domain/Repository/ProductRepositoryInterface.php` are
+yours to write: no command writes an entity, a value or a repository.
+
+- **`Domain/Model`** holds the entities, `final` but not `readonly`: they change their state in place (see
+  [Doctrine mapping](#doctrine-mapping)).
+- **`Domain/ValueObject`** holds the values, `final readonly`: a value never changes, and two values that hold the same
+  thing are equal.
+- **`Domain/Repository`** holds the ports of the repositories, interfaces named `*RepositoryInterface`, as
+  `ProductRepositoryInterface`; their adapters live in `Infrastructure`. The PHPArkitect rule of `phil/dev-tools` still
+  expects `*Repository`: it follows `*RepositoryInterface` in its next version.
+- An interface another context may call carries `#[SharedContract]`, and an event another context listens to carries
+  `#[IntegrationEvent]`: see [Between contexts](between-contexts.md). There is no `Contracts` folder.
 
 The namespace of `src/` is the root namespace of MakerBundle (`maker.root_namespace`, `App` by default), and each folder
 below it is a namespace segment: `App\Catalog\Domain\ProductId`. An application whose `src/` maps to another namespace
@@ -72,8 +88,8 @@ services:
         resource: '../src/*/Domain/**/*Id.php'
 ```
 
-The handlers are then services, and the bundle tags each one on its bus: see
-[Command and query buses](command-and-query-buses.md).
+The handlers are then services. The bundle tags each command handler on the command bus; a query handler is called
+directly, unless `phil_ddd.query_bus` names a query bus: see [Command and query buses](command-and-query-buses.md).
 
 ## Doctrine mapping
 
@@ -147,14 +163,19 @@ deptrac:
         Domain: [DoctrineMapping]
 ```
 
-Deptrac sees no shape. PHPArkitect (`phparkitect/phparkitect`) checks that the classes of `Domain\Model` are `final`,
-and that the domain depends on no other Doctrine namespace:
+Deptrac sees no shape. PHPArkitect (`phparkitect/phparkitect`) checks that the classes of `Domain\Model` are `final`
+and not `readonly`, those of `Domain\ValueObject` `final readonly`, those of `Domain\Repository` interfaces named
+`*RepositoryInterface`, and that the domain depends on no other Doctrine namespace:
 
 ```php
 // arkitect.php
 use Arkitect\ClassSet;
 use Arkitect\CLI\Config;
+use Arkitect\Expression\ForClasses\HaveNameMatching;
 use Arkitect\Expression\ForClasses\IsFinal;
+use Arkitect\Expression\ForClasses\IsInterface;
+use Arkitect\Expression\ForClasses\IsNotReadonly;
+use Arkitect\Expression\ForClasses\IsReadonly;
 use Arkitect\Expression\ForClasses\NotDependsOnTheseNamespaces;
 use Arkitect\Expression\ForClasses\ResideInOneOfTheseNamespaces;
 use Arkitect\Rules\Rule;
@@ -164,7 +185,18 @@ return static function (Config $config): void {
         Rule::allClasses()
             ->that(new ResideInOneOfTheseNamespaces('App\*\Domain\Model'))
             ->should(new IsFinal())
+            ->andShould(new IsNotReadonly())
             ->because('an entity of the model is final, and changes its state in place under the unit of work'),
+        Rule::allClasses()
+            ->that(new ResideInOneOfTheseNamespaces('App\*\Domain\ValueObject'))
+            ->should(new IsFinal())
+            ->andShould(new IsReadonly())
+            ->because('a value never changes'),
+        Rule::allClasses()
+            ->that(new ResideInOneOfTheseNamespaces('App\*\Domain\Repository'))
+            ->should(new IsInterface())
+            ->andShould(new HaveNameMatching('*RepositoryInterface'))
+            ->because('the domain declares the port of a repository, and the infrastructure implements it'),
         Rule::allClasses()
             ->that(new ResideInOneOfTheseNamespaces('App\*\Domain'))
             ->should(new NotDependsOnTheseNamespaces(['Doctrine'], ['Doctrine\ORM\Mapping']))
@@ -206,7 +238,8 @@ a sentence for people; the infrastructure translates them (see [errors.md](error
 - **The command** is an empty `final readonly` class: its properties, identifiers and scalars, are yours to add. Its
   handler has an empty `__invoke()` that returns `void`.
 - **The query** declares `@implements Query<null>`, and its handler returns `null`: replace `null` by the type of the
-  answer in both, as the comment of the query says.
+  answer in both, as the comment of the query says. The handler reads through DBAL or a read repository; inject it
+  where the answer is needed and call it, or ask the query bus when `phil_ddd.query_bus` names one.
 - **The event** takes the time it occurred in its constructor and returns it from `occurredAt()`: see
   [Domain events](domain-events.md).
 
@@ -221,6 +254,8 @@ $ bin/console make:ddd:context Catalog
  created: src/Catalog/README.md
  created: src/Catalog/Domain/.gitignore
  created: src/Catalog/Domain/Model/.gitignore
+ created: src/Catalog/Domain/ValueObject/.gitignore
+ created: src/Catalog/Domain/Repository/.gitignore
  created: src/Catalog/Application/.gitignore
  created: src/Catalog/Infrastructure/.gitignore
  created: src/Catalog/Infrastructure/translations/.gitignore
@@ -228,7 +263,8 @@ $ bin/console make:ddd:context Catalog
   Success!
 
  Next: describe the context in src/Catalog/README.md. Its entities go in src/Catalog/Domain/Model, mapped
- by Doctrine attributes: map that folder in config/packages/doctrine.yaml when it has one, and add
+ by Doctrine attributes, its values in Domain/ValueObject, and the interfaces of its repositories, named
+ *RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add
  "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping only.
  Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.
 
@@ -259,6 +295,9 @@ $ bin/console make:ddd:query Catalog FindProduct
  created: src/Catalog/Application/FindProductHandler.php
 
   Success!
+
+ Next: give the query its properties, and replace null by the type of its answer, in the query and in its handler.
+ Inject the handler where the answer is needed, and call it; or name a query bus in phil_ddd.query_bus, and ask it.
 
 $ bin/console make:ddd:event Catalog ProductAdded
 

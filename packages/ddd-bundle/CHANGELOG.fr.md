@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=577f885b89252feb44891b7042f06b95d959f0957936601768edaa4c67c9f1c6 -->
+<!-- phil-dev source-sha256=3b60f320012d617fcf199afd1437f9f4d276d914998a86da99de033c826beafc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.0-alpha : une nouvelle clé de configuration, `context_translations`.
+La prochaine version est la 0.4.0-alpha : une nouvelle clé de configuration, `context_translations`, et le bus de
+requêtes désactivé par défaut.
 
 ### Ajouté
 
@@ -23,9 +24,30 @@ La prochaine version est la 0.4.0-alpha : une nouvelle clé de configuration, `c
 - La documentation des messages destinés aux personnes : le domaine porte des codes et des clés, et l'infrastructure
   les traduit dans le catalogue du contexte ([errors.md](doc/fr/errors.md#messages-destinés-aux-personnes)).
 - `symfony/translation` dans les prérequis de développement et dans `suggest`.
+- `#[SharedContract]` et `#[IntegrationEvent]`, dans `Phil\DddBundle\Domain\Attribute` : le premier marque une
+  interface qu'un autre contexte peut appeler, le second un événement qu'un autre contexte écoute. Aucun n'a besoin
+  d'un conteneur, donc la couche Domain les porte ; il n'y a pas de dossier `Contracts`.
+- Une extension PHPStan, `extension.neon`, déclarée dans `composer.json` pour `phpstan/extension-installer`, avec deux
+  règles : `IntegrationEventRule` exige qu'une classe `#[IntegrationEvent]` soit `final readonly`, avec seulement des
+  propriétés `Identifier`, scalaires ou `DateTimeImmutable`, éventuellement nulles ou en tableaux, un `eventId` typé
+  avec un `Identifier` et un `occurredAt` ; `SharedContractRule` refuse `#[SharedContract]` sur autre chose qu'une
+  interface. `phpstan/phpstan` dans les prérequis de développement.
+- [between-contexts.md](doc/fr/between-contexts.md) : les deux attributs, les couches Deptrac qui ne laissent un autre
+  contexte atteindre que les classes qui les portent (un collecteur par attribut), et le routage Messenger asynchrone
+  des événements d'intégration vers la boîte d'envoi.
+- `make:ddd:context` écrit aussi `Domain/ValueObject/` et `Domain/Repository/`, chacun conservé par un `.gitignore`
+  vide. Le README qu'il écrit, et [maker.md](doc/fr/maker.md), décrivent les modèles `final` mais pas `readonly`, les
+  valeurs `final readonly`, et les dépôts comme des interfaces nommées `*RepositoryInterface`, avec les règles
+  PHPArkitect qui les tiennent. La règle de `phil/dev-tools` attend encore `*Repository`, jusqu'à sa prochaine version.
 
 ### Modifié
 
+- **Le bus de requêtes est facultatif, et désactivé par défaut.** `query_bus` vaut désormais `null` par défaut : le
+  bundle ne déclare ni `MessengerQueryBus` ni l'alias `QueryBus`, et `QueryHandler` n'ajoute aucune étiquette. Un
+  *handler* de requête est un service appelé directement, qui lit par DBAL ou par un dépôt de lecture.
+  `make:ddd:query`, ses gabarits et la documentation ne supposent plus `query.bus`. **Pour garder le bus de
+  requêtes**, nommez-le : `phil_ddd: { query_bus: query.bus }`. Une application qui en nomme déjà un ne voit aucun
+  changement. `query_bus: ''` est désormais refusé avec `"phil_ddd.query_bus" must be a service id.`
 - La correspondance Doctrine est en attributs sur les modèles du domaine, comme l'enseigne désormais `make:ddd:context` :
   les entités d'un contexte vivent dans `Domain/Model`, `final` mais pas `readonly`, et `Doctrine\ORM\Mapping` est le
   seul Doctrine qu'admet le domaine — aucune interface, aucun `EntityManager`, aucune `Collection`. Les types DBAL du

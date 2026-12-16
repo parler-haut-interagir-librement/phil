@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6a982758549ee8d680d2a213ff843e86347004fd8dd672e44f18d1b4a452beb -->
+<!-- phil-dev source-sha256=3560df70f89910ae3e3e48f02199b35ffe3c0bdcd5e8cb6a6351af5656e07e0e -->
 # Installation
 
 ## Prérequis
@@ -61,9 +61,9 @@ return [
 
 ## Déclarer les bus Messenger
 
-**Le bundle ne déclare aucun bus Messenger.** Il se branche sur deux bus que déclare l'application, parce que les
+**Le bundle ne déclare aucun bus Messenger.** Il se branche sur les bus que déclare l'application, parce que les
 *middlewares* de chaque bus sont une décision de l'application : une transaction autour des commandes, aucune autour
-des requêtes. Par défaut, le bundle attend les identifiants de service `command.bus` et `query.bus` :
+des requêtes. Par défaut, le bundle attend l'identifiant de service `command.bus`, et aucun bus de requêtes :
 
 ```yaml
 # config/packages/messenger.yaml
@@ -75,12 +75,15 @@ framework:
                 middleware:
                     - validation
                     - doctrine_transaction
-            query.bus: ~
 ```
+
+Un *handler* de requête est alors un service, appelé directement. Une application qui veut un bus de requêtes le
+déclare, `query.bus: ~` sous `buses`, et le nomme dans `phil_ddd.query_bus` (voir
+[configuration.md](configuration.md#sans-bus-de-requêtes)).
 
 - `doctrine_transaction` exige DoctrineBundle ; sans Doctrine, choisissez le *middleware* qui donne aux commandes leur
   transaction dans votre couche de persistance.
-- Le bus de requêtes doit rester synchrone : `QueryBus::ask()` lit le résultat du seul *handler* qui s'est exécuté, et
+- Un bus de requêtes doit rester synchrone : `QueryBus::ask()` lit le résultat du seul *handler* qui s'est exécuté, et
   une requête routée vers un transport ne s'est pas encore exécutée quand `ask()` retourne (voir
   [command-and-query-buses.md](command-and-query-buses.md)).
 - D'autres identifiants de bus conviennent : nommez-les dans `phil_ddd` (voir [configuration.md](configuration.md)).
@@ -98,8 +101,8 @@ services:
         autoconfigure: true
 ```
 
-Un *handler* n'a alors qu'à implémenter `CommandHandler` ou `QueryHandler` ; ni attribut `#[AsMessageHandler]` ni
-option `bus` n'est nécessaire. Voir [command-and-query-buses.md](command-and-query-buses.md).
+Un *handler* n'a alors qu'à implémenter `CommandHandler`, ou `QueryHandler` avec un bus de requêtes ; ni attribut
+`#[AsMessageHandler]` ni option `bus` n'est nécessaire. Voir [command-and-query-buses.md](command-and-query-buses.md).
 
 ## Traductions des contextes
 

@@ -9,12 +9,14 @@ return [
     'paths' => ['src', 'tests'],
     'deptrac' => [
         // The directories that use a package the bundle only suggests: Doctrine DBAL, the HttpKernel and Serializer
-        // components, and MakerBundle. The bundle class registers each one when its package is installed.
+        // components, and MakerBundle. The bundle class registers each one when its package is installed. PHPStan
+        // loads the rules of Infrastructure/PHPStan itself, through extension.neon.
         'integrations' => [
             'Infrastructure/Doctrine',
             'Infrastructure/HttpKernel',
             'Infrastructure/Serializer',
             'Infrastructure/Maker',
+            'Infrastructure/PHPStan',
         ],
         // The rules of the integration are the default ones, plus Doctrine DBAL: other packages of the monorepo allow
         // it, so it is a layer of its own rather than a suggested package, and only the Doctrine integration uses it.
@@ -40,8 +42,62 @@ return [
         ],
     ],
     'phpstan' => [
+        // The PHPStan rules the bundle ships, which every project that installs it loads the same way.
+        'includes' => ['extension.neon'],
         // La dette de phil/dev-tools v2 : ce que ses règles relèvent et qui reste à corriger.
         'ignoreErrors' => [
+            // The fixtures of the rule tests, which carry no @phpstan-ignore since the tests would not see an ignored
+            // error: the counts fail the analysis if a rule stops reporting one.
+            [
+                'identifier' => 'philDdd.integrationEventNotFinalReadonly',
+                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/Mutable.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philDdd.integrationEventId',
+                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/Mutable.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philDdd.integrationEventOccurredAt',
+                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/Mutable.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philDdd.sharedContractNotInterface',
+                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/Mutable.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philDdd.sharedContractNotInterface',
+                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/PriceList.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philDdd.integrationEventNotFinalReadonly',
+                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/ProductAbstracted.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philDdd.integrationEventNotFinalReadonly',
+                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/ProductLeaked.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philDdd.integrationEventId',
+                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/ProductLeaked.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philDdd.integrationEventOccurredAt',
+                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/ProductLeaked.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philDdd.integrationEventProperty',
+                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/ProductLeaked.php',
+                'count' => 5,
+            ],
             // Sans gestionnaire d'entités, l'extension Doctrine de PHPStan ne passe pas par le mapper de types par
             // propriété : une colonne d'identifiant sans type lui semble une chaîne.
             [

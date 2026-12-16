@@ -13,7 +13,9 @@ use InvalidArgumentException;
  * src/<Context>/
  * ├── README.md
  * ├── Domain/          # <Name>Id, Event/<Name>
- * │   └── Model/       # the entities, mapped by Doctrine attributes, the only Doctrine the domain admits
+ * │   ├── Model/       # the entities, final, mapped by Doctrine attributes, the only Doctrine the domain admits
+ * │   ├── ValueObject/ # the values, final readonly
+ * │   └── Repository/  # the ports of the repositories, interfaces named <Name>RepositoryInterface
  * ├── Application/     # <Name>Command, <Name>Query, <Name>Handler
  * └── Infrastructure/
  *     └── translations/ # <context>.<locale>.<format>, the context's own translation domain
@@ -60,8 +62,8 @@ final readonly class DddSkeleton
     }
 
     /**
-     * The three layers of a new context, the `Model` folder of its domain and the translations folder of its
-     * infrastructure, each kept by an empty `.gitignore`, and its README.
+     * The three layers of a new context, the `Model`, `ValueObject` and `Repository` folders of its domain and the
+     * translations folder of its infrastructure, each kept by an empty `.gitignore`, and its README.
      *
      * @return list<SkeletonFile>
      *
@@ -81,6 +83,8 @@ final readonly class DddSkeleton
             ])),
             new SkeletonFile($directory.'/Domain/.gitignore', ''),
             new SkeletonFile($directory.'/Domain/Model/.gitignore', ''),
+            new SkeletonFile($directory.'/Domain/ValueObject/.gitignore', ''),
+            new SkeletonFile($directory.'/Domain/Repository/.gitignore', ''),
             new SkeletonFile($directory.'/Application/.gitignore', ''),
             new SkeletonFile($directory.'/Infrastructure/.gitignore', ''),
             new SkeletonFile($directory.'/Infrastructure/translations/.gitignore', ''),
@@ -149,7 +153,7 @@ final readonly class DddSkeleton
     }
 
     /**
-     * A query of the application layer, and its handler on the query bus.
+     * A query of the application layer, and its handler: called directly, or on the query bus when one is configured.
      *
      * @return list<SkeletonFile>
      *

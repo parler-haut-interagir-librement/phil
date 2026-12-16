@@ -6739,8 +6739,8 @@
                     },
                     "query_bus": {
                         "$ref": "#/$defs/types/scalar",
-                        "default": "query.bus",
-                        "description": "Service id of the Messenger bus that carries queries; it must not be."
+                        "default": null,
+                        "description": "Service id of the Messenger bus that carries queries, which must not be transactional; null, the default, leaves the query bus out."
                     },
                     "context_translations": {
                         "anyOf": [

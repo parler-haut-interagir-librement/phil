@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.0-alpha: a new configuration key, `context_translations`.
+The next version is 0.4.0-alpha: a new configuration key, `context_translations`, and the query bus off by default.
 
 ### Added
 
@@ -22,9 +22,30 @@ The next version is 0.4.0-alpha: a new configuration key, `context_translations`
 - The documentation of messages for people: the domain carries codes and keys, and the infrastructure translates
   them in the catalog of the context ([errors.md](doc/errors.md#messages-for-people)).
 - `symfony/translation` in the development requirements and in `suggest`.
+- `#[SharedContract]` and `#[IntegrationEvent]`, in `Phil\DddBundle\Domain\Attribute`: the first marks an interface
+  another context may call, the second an event another context listens to. Neither needs a container, so the domain
+  carries them; there is no `Contracts` folder.
+- A PHPStan extension, `extension.neon`, declared in `composer.json` for `phpstan/extension-installer`, with two rules:
+  `IntegrationEventRule` requires an `#[IntegrationEvent]` class to be `final readonly`, with only `Identifier`,
+  scalar or `DateTimeImmutable` properties, nullable or in arrays, an `eventId` typed with an `Identifier` and an
+  `occurredAt`; `SharedContractRule` refuses `#[SharedContract]` on anything but an interface. `phpstan/phpstan` in the
+  development requirements.
+- [between-contexts.md](doc/between-contexts.md): the two attributes, the Deptrac layers that let another context
+  reach only the classes that carry them (a collector by attribute), and the asynchronous Messenger routing of the
+  integration events to the outbox.
+- `make:ddd:context` also writes `Domain/ValueObject/` and `Domain/Repository/`, each kept by an empty `.gitignore`.
+  The README it writes, and [maker.md](doc/maker.md), describe the models `final` but not `readonly`, the values
+  `final readonly`, and the repositories as interfaces named `*RepositoryInterface`, with the PHPArkitect rules that
+  hold them. The rule of `phil/dev-tools` still expects `*Repository`, until its next version.
 
 ### Changed
 
+- **The query bus is optional, and off by default.** `query_bus` is now `null` by default: the bundle declares no
+  `MessengerQueryBus` and no `QueryBus` alias, and `QueryHandler` adds no tag. A query handler is a service called
+  directly, which reads through DBAL or a read repository. `make:ddd:query`, its templates and the documentation no
+  longer assume `query.bus`. **To keep the query bus**, name it: `phil_ddd: { query_bus: query.bus }`. An application
+  that already names one sees no change. `query_bus: ''` is now refused with `"phil_ddd.query_bus" must be a service
+  id.`
 - The Doctrine mapping is in attributes on the models of the domain, as `make:ddd:context` now teaches: the entities of
   a context live in `Domain/Model`, `final` but not `readonly`, and `Doctrine\ORM\Mapping` is the only Doctrine the
   domain admits — no interface, no `EntityManager`, no `Collection`. The DBAL types of the context stay in

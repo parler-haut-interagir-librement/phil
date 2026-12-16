@@ -14,6 +14,10 @@ Six types in `Phil\DddBundle\Application\Bus`, and their two Messenger adapters 
 | `MessengerCommandBus` | adapter of `CommandBus` | Dispatches on the configured command bus |
 | `MessengerQueryBus` | adapter of `QueryBus` | Dispatches on the configured query bus and returns the handler's result |
 
+**The query bus is optional, and off by default.** `QueryBus`, `QueryHandler`'s tag and `MessengerQueryBus` are wired
+only when `phil_ddd.query_bus` names a bus; otherwise a query handler is a service called directly (see
+[Queries](#queries)).
+
 ## Commands
 
 ```php
@@ -97,6 +101,14 @@ final readonly class FindOrderSummaryHandler implements QueryHandler
 }
 ```
 
+Without a query bus, the default, the code that needs the answer injects the handler and calls it:
+
+```php
+$summary = ($this->findOrderSummary)(new FindOrderSummary($orderId)); // FindOrderSummaryHandler
+```
+
+With `phil_ddd.query_bus` naming a bus, it asks the bus instead:
+
 ```php
 $summary = $queryBus->ask(new FindOrderSummary($orderId)); // OrderSummary|null for PHPStan and Psalm
 ```
@@ -105,7 +117,7 @@ $summary = $queryBus->ask(new FindOrderSummary($orderId)); // OrderSummary|null 
   invariant, and a read enforces none.
 - **One handler per query.** `ask()` returns the result of exactly one handler; zero or several handlers is a
   `LogicException` from Messenger.
-- **The query bus is synchronous and not transactional.** Never route a query to a transport: `ask()` would find
+- **A query bus is synchronous and not transactional.** Never route a query to a transport: `ask()` would find
   no result and fail.
 
 ## Why the markers decide the bus
@@ -113,8 +125,8 @@ $summary = $queryBus->ask(new FindOrderSummary($orderId)); // OrderSummary|null 
 With two buses and plain `#[AsMessageHandler]` handlers, a handler that names no bus is registered on every bus,
 and a command can end up handled through the query bus, outside its transaction, without anything signalling
 it. The bundle closes that door: every class that implements `CommandHandler` is tagged
-`messenger.message_handler` with `bus: <command_bus>`, every `QueryHandler` with `bus: <query_bus>`. The marker
-is the single place where the choice is made, and a reviewer sees it in the class declaration.
+`messenger.message_handler` with `bus: <command_bus>`, every `QueryHandler` with `bus: <query_bus>` when one is set.
+The marker is the single place where the choice is made, and a reviewer sees it in the class declaration.
 
 Do not add `#[AsMessageHandler]` to a class that already implements a marker: the attribute would register a
 second handler definition with its own options.

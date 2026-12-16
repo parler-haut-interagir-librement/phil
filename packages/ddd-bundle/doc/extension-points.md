@@ -13,7 +13,7 @@ are subclasses, implementations of marker interfaces, and, if it wants, its own 
 | `DomainError` | interface | each domain exception of a context | none |
 | `Command`, `Query` | marker interfaces | each message | none |
 | `CommandHandler`, `QueryHandler` | autoconfiguration markers | each handler | tag `messenger.message_handler` with the configured bus |
-| `CommandBus`, `QueryBus` | ports | `MessengerCommandBus` and `MessengerQueryBus` by default; an application may decorate or replace them | aliases `Phil\DddBundle\Application\Bus\CommandBus` and `…\QueryBus` |
+| `CommandBus`, `QueryBus` | ports | `MessengerCommandBus`, and `MessengerQueryBus` when `query_bus` names a bus; an application may decorate or replace them | aliases `Phil\DddBundle\Application\Bus\CommandBus` and `…\QueryBus` |
 
 ## `Identifier`
 
@@ -91,7 +91,7 @@ final readonly class CancelOrderHandler implements CommandHandler
 - `CommandBus::dispatch(Command $command): void`. Contract: hand the command to its handler; let a `DomainError`
   out as thrown; return nothing.
 - `QueryBus::ask(Query $query): mixed`. Contract: return the result of the query's one handler; let its failure
-  out as thrown.
+  out as thrown. Without `phil_ddd.query_bus`, nothing provides it.
 - An application can decorate the aliases with Symfony's service decoration, for logging or tracing:
 
 ```php
