@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2de82fe75009ff5562df3cdcdbd8b9c4938630789d7c4bfde4f47eace1a2c2e6 -->
+<!-- phil-dev source-sha256=9b413e05d59943a95be4612d548c5d914e3d081a93a38f61535e6f6e6ebc619c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/digital-downloads` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- `Email::normalize()` ne met en minuscules que le domaine d'une adresse et garde la casse de sa partie locale, qui peut
+  distinguer deux boîtes (RFC 5321, section 2.4) : `Zoe@example.org` et `zoe@example.org` ne partagent plus une page de
+  téléchargement, ni une commande de `Giveaways::orderOf()`. Les droits, pages et demandes enregistrés avant l'étaient
+  sous l'adresse tout en minuscules : un acheteur dont la partie locale porte des majuscules ne les trouve plus sur la
+  page de cette adresse. Avant de les déplacer vers l'adresse telle que la boutique l'a reçue, ou d'émettre une page de
+  nouveau, vérifiez que deux boîtes de la boutique ne partagent pas la clé en minuscules.
 
 ## 0.1.1-alpha - 2026-12-15
 

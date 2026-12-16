@@ -27,6 +27,7 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\Service\ResetInterface;
+use Throwable;
 
 #[CoversClass(SyndicationWebhookController::class)]
 #[CoversClass(HttpClientTransport::class)]
@@ -34,6 +35,10 @@ final class HttpTest extends TestCase
 {
     /** @var ArrayObject<int, array{string, string, mixed, bool, bool}> */
     private ArrayObject $sent;
+
+    private int $committed = 0;
+
+    private int $rolledBack = 0;
 
     #[Override]
     protected function setUp(): void
@@ -43,33 +48,35 @@ final class HttpTest extends TestCase
 
     public function testAnAppliedMessageIsFlushedAndAcknowledged(): void
     {
-        [$controller, $store] = $this->controller(1);
+        [$controller, $store] = $this->controller();
 
         $response = $controller($this->request('msg_1', '{"type":"product.updated","timestamp":"2026-11-03T09:00:00.000000+00:00","audience":"shop","data":{"sku":"TEA-1","name":"Tea","currency":"CAD","retail":100,"cost":70,"tax_category":"food","available":1,"active":true}}'), 'supplier');
 
         self::assertSame(204, $response->getStatusCode());
         self::assertNotNull($store->findProduct('supplier', 'TEA-1'));
+        self::assertSame([1, 0], [$this->committed, $this->rolledBack]);
     }
 
     public function testAnUnknownPartnerIsNotFound(): void
     {
-        [$controller] = $this->controller(0);
+        [$controller] = $this->controller();
 
         self::assertSame(404, $controller($this->request('msg_1', '{"type":"x.y","audience":"shop"}'), 'nobody')->getStatusCode());
     }
 
     public function testARefusedMessageIsABadRequest(): void
     {
-        [$controller] = $this->controller(0);
+        [$controller] = $this->controller();
 
         self::assertSame(400, $controller($this->request('msg_1', '{"type":"order.forwarded","audience":"shop","data":{}}'), 'supplier')->getStatusCode());
         self::assertSame(400, $controller(Request::create('/', 'POST', content: '{}'), 'supplier')->getStatusCode());
         self::assertSame(400, $controller($this->request('msg_1', '{"type":"x.y","audience":"elsewhere"}'), 'supplier')->getStatusCode());
+        self::assertSame([0, 2], [$this->committed, $this->rolledBack]);
     }
 
     public function testABodyPastTheLimitIsReadToOneBytePastItAndNoFurther(): void
     {
-        [$controller] = $this->controller(0);
+        [$controller] = $this->controller();
         $stream = fopen('php://temp', 'r+');
         self::assertIsResource($stream);
         fwrite($stream, str_repeat(' ', SyndicationWebhookController::MAX_BYTES + 4096));
@@ -84,7 +91,7 @@ final class HttpTest extends TestCase
 
     public function testALengthDeclaredPastTheLimitIsRefusedUnread(): void
     {
-        [$controller] = $this->controller(0);
+        [$controller] = $this->controller();
         $stream = fopen('php://temp', 'r+');
         self::assertIsResource($stream);
         fwrite($stream, '{}');
@@ -193,13 +200,27 @@ final class HttpTest extends TestCase
     /**
      * @return array{SyndicationWebhookController, InMemorySyndication}
      */
-    private function controller(int $flushes): array
+    private function controller(): array
     {
         $store = new InMemorySyndication();
         $store->addPartner(Partners::supplier());
 
+        // A message is applied in a transaction of its own, which Doctrine flushes and commits, or rolls back.
         $entityManager = $this->createMock(EntityManagerInterface::class);
-        $entityManager->expects(self::exactly($flushes))->method('flush');
+        $entityManager->expects(self::never())->method('flush');
+        $entityManager->method('wrapInTransaction')->willReturnCallback(function (callable $apply) use ($entityManager): mixed {
+            try {
+                $applied = $apply($entityManager);
+            } catch (Throwable $throwable) {
+                ++$this->rolledBack;
+
+                throw $throwable;
+            }
+
+            ++$this->committed;
+
+            return $applied;
+        });
         $inbox = new Inbox($store, $store, $store, $store, $store, 'shop', 300);
 
         return [new SyndicationWebhookController($inbox, $entityManager, new MockClock('2026-11-03 10:00:00')), $store];

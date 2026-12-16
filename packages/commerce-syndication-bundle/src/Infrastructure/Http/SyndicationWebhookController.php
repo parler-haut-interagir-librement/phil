@@ -49,14 +49,14 @@ final readonly class SyndicationWebhookController
                 $request->headers->get('webhook-timestamp'),
                 $request->headers->get('webhook-signature'),
             );
-            $this->inbox->receive($partner, $headers, $body, $this->clock->now());
+            // One transaction per message, flushed and committed, or rolled back: a return locks its order until it is
+            // recorded, so that two returns of the order received at once never take more than it holds.
+            $this->entityManager->wrapInTransaction(fn (): bool => $this->inbox->receive($partner, $headers, $body, $this->clock->now()));
         } catch (UnknownPartner) {
             return new Response(null, Response::HTTP_NOT_FOUND);
         } catch (SyndicationRefused|WebhookException) {
             return new Response(null, Response::HTTP_BAD_REQUEST);
         }
-
-        $this->entityManager->flush();
 
         return new Response(null, Response::HTTP_NO_CONTENT);
     }

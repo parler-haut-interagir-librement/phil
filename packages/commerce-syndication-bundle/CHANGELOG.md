@@ -6,6 +6,26 @@ All notable changes to `phil/commerce-syndication-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.7-alpha.
+
+### Changed
+
+- `PartnerReturnRepository::lockReturnsOf()` is added: a store of the application's own implements it. `request()`
+  of `PartnerReturns` is called inside a transaction, which also records the return; on Doctrine, it throws
+  `TransactionRequiredException` outside one.
+- `SyndicationWebhookController` applies each message in a transaction of its own, through
+  `EntityManagerInterface::wrapInTransaction()`, flushed and committed, or rolled back when it is refused.
+
+### Security
+
+- The bound on the units a return may take was not atomic: two returns of the same order admitted at once each read
+  the earlier returns before the other was recorded, and together took more than the order held, with a credit to
+  match. `PartnerReturns` now locks the order's entry in the ledger (`SELECT … FOR UPDATE`) before reading its returns
+  again by a locking read, which sees what other transactions committed even under the repeatable reads of MySQL; the
+  second return waits for the first, then counts it.
+
 ## 0.1.6-alpha - 2026-12-11
 
 ### Changed

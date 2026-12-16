@@ -59,7 +59,7 @@ final class GiveawaysTest extends TestCase
 
     public function testARequestKeepsOnlyTheHashOfItsSecret(): void
     {
-        $secret = $this->giveaways->request(' Zoe@Example.org ', 'sample');
+        $secret = $this->giveaways->request(' zoe@Example.org ', 'sample');
 
         self::assertIsString($secret);
         self::assertMatchesRegularExpression('/^[A-Za-z0-9_-]{43}$/D', $secret);
@@ -84,8 +84,9 @@ final class GiveawaysTest extends TestCase
 
     public function testTheOrderOfAnAddressIsItsOwn(): void
     {
-        self::assertSame('free:'.substr(hash('sha256', 'zoe@example.org'), 0, 32), Giveaways::orderOf(' ZOE@example.org'));
+        self::assertSame('free:'.substr(hash('sha256', 'zoe@example.org'), 0, 32), Giveaways::orderOf(' zoe@EXAMPLE.org'));
         self::assertNotSame(Giveaways::orderOf('zoe@example.org'), Giveaways::orderOf('ada@example.org'));
+        self::assertNotSame(Giveaways::orderOf('zoe@example.org'), Giveaways::orderOf('Zoe@example.org'));
         self::assertSame(Giveaways::orderOf('zoe@example.org'), Identifier::check(Giveaways::orderOf('zoe@example.org'), 'an order'));
     }
 

@@ -31,6 +31,9 @@ use Phil\Money\Money;
  *
  * Both sides keep the credit as an entry of its own under the return's number, of the sign opposite to the order's.
  * The messages carry SKUs, quantities and amounts only, never the buyer.
+ *
+ * A return is admitted with its order locked: call `request()` inside a transaction, as the webhook controller does for
+ * the messages it receives, and record the return in it.
  */
 final readonly class PartnerReturns
 {
@@ -205,13 +208,14 @@ final readonly class PartnerReturns
     }
 
     /**
-     * Refuses more units of a SKU than the order holds less what its earlier returns announced.
+     * Refuses more units of a SKU than the order holds less what its earlier returns announced, counted once the order
+     * is locked.
      */
     private function checkLeft(Partner $partner, LedgerEntry $entry, PartnerReturn $return): void
     {
         $taken = [];
 
-        foreach ($this->returns->returnsOf($partner->code, $entry->orderNumber) as $earlier) {
+        foreach ($this->returns->lockReturnsOf($partner->code, $entry->orderNumber) as $earlier) {
             foreach ($earlier->requested as $sku => $quantity) {
                 $taken[$sku] = ($taken[$sku] ?? 0) + $quantity;
             }

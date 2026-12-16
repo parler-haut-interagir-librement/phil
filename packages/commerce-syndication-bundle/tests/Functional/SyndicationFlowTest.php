@@ -238,8 +238,8 @@ final class SyndicationFlowTest extends KernelTestCase
             $returns = $this->service(PartnerReturns::class, PartnerReturns::class);
             $reseller = $this->service(PartnerRepository::class, PartnerRepository::class)->findPartner('reseller');
             self::assertNotNull($reseller);
-            $returns->requested($reseller, ['order' => 'R-77', 'return' => 'RET-1', 'currency' => 'CAD', 'lines' => [['sku' => 'TEA-1', 'quantity' => 2]]], $at);
-            $this->entityManager->flush();
+            // A return is admitted with its order locked, inside the transaction that records it.
+            $this->entityManager->wrapInTransaction(static fn () => $returns->requested($reseller, ['order' => 'R-77', 'return' => 'RET-1', 'currency' => 'CAD', 'lines' => [['sku' => 'TEA-1', 'quantity' => 2]]], $at));
             $this->entityManager->clear();
             $returns->receive('reseller', 'RET-1', ['TEA-1' => 1], $at->modify('+1 day'));
             $this->entityManager->flush();

@@ -6,10 +6,12 @@ namespace Phil\CommerceSyndicationBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\TransactionRequiredException;
 use Phil\CommerceSyndicationBundle\Domain\Model\FedSku;
 use Phil\CommerceSyndicationBundle\Domain\Model\LedgerEntry;
 use Phil\CommerceSyndicationBundle\Domain\Model\OutgoingMessage;
 use Phil\CommerceSyndicationBundle\Domain\Model\Partner;
+use Phil\CommerceSyndicationBundle\Domain\Model\PartnerReturn;
 use Phil\CommerceSyndicationBundle\Domain\Model\PublishedPrice;
 use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\DoctrineSyndicationRepository;
 use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\FedSkuIndex;
@@ -19,6 +21,8 @@ use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
+use Stringable;
 
 #[CoversClass(DoctrineSyndicationRepository::class)]
 #[CoversClass(FedSkuIndex::class)]
@@ -220,6 +224,43 @@ final class DoctrineRepositoryTest extends TestCase
         $this->entityManager->clear();
 
         self::assertSame(['A-2', 'A-1'], array_map(static fn (LedgerEntry $entry): string => $entry->orderNumber, $this->repository->openEntries('supplier')));
+    }
+
+    public function testTheReturnsOfAnOrderAreReadLockedInsideATransactionOnly(): void
+    {
+        $supplier = Partners::supplier();
+        $cad = Currency::of('CAD');
+        $this->repository->record(LedgerEntry::of($supplier, 'A-1', $this->cad(-1_400), $this->at, [['sku' => 'TEA-1', 'quantity' => 2, 'unit_cost' => 700]]));
+        $this->repository->addReturn(PartnerReturn::request($supplier, 'RET-2', 'A-1', $cad, ['TEA-1' => 1], $this->at));
+        $this->repository->addReturn(PartnerReturn::request($supplier, 'RET-1', 'A-1', $cad, ['TEA-1' => 1], $this->at->modify('+1 hour')));
+        $this->repository->addReturn(PartnerReturn::request($supplier, 'RET-3', 'A-2', $cad, ['TEA-1' => 1], $this->at));
+        $this->repository->addReturn(PartnerReturn::request(Partners::supplier('other'), 'RET-4', 'A-1', $cad, ['TEA-1' => 1], $this->at));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        self::assertSame(['RET-2', 'RET-1'], $this->entityManager->wrapInTransaction(fn (): array => array_map(static fn (PartnerReturn $return): string => $return->returnNumber, $this->repository->lockReturnsOf('supplier', 'A-1'))));
+
+        // SQLite locks the whole database and has no FOR UPDATE: the statement on the order's own entry is what is seen.
+        $logger = new class extends AbstractLogger {
+            /** @var list<array<array-key, mixed>> */
+            public array $ledgerReads = [];
+
+            public function log(mixed $level, string|Stringable $message, array $context = []): void
+            {
+                $sql = $context['sql'] ?? '';
+
+                if (\is_string($sql) && str_starts_with($sql, 'SELECT') && str_contains($sql, 'FROM phil_commerce_syndication_ledger')) {
+                    $this->ledgerReads[] = \is_array($context['params'] ?? null) ? $context['params'] : [];
+                }
+            }
+        };
+        $logged = Database::entityManager($logger);
+        $logged->wrapInTransaction(static fn (): array => new DoctrineSyndicationRepository($logged)->lockReturnsOf('supplier', 'A-1'));
+        self::assertSame([[1 => 'supplier', 2 => 'A-1', 3 => '']], $logger->ledgerReads);
+
+        $this->expectException(TransactionRequiredException::class);
+
+        $this->repository->lockReturnsOf('supplier', 'A-1');
     }
 
     /**

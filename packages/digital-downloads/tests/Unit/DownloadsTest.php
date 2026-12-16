@@ -70,7 +70,7 @@ final class DownloadsTest extends TestCase
         $right = $this->downloads->grant('o1', ' Zoe@Example.org', 'guide', '  Zoé  Côté ');
 
         self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $right->id);
-        self::assertSame(['zoe@example.org', 'o1', 'guide', ['book', 'map'], 'Zoé Côté', null], [$right->email, $right->order, $right->product, $right->files, $right->buyer, $right->revokedAt]);
+        self::assertSame(['Zoe@example.org', 'o1', 'guide', ['book', 'map'], 'Zoé Côté', null], [$right->email, $right->order, $right->product, $right->files, $right->buyer, $right->revokedAt]);
         self::assertEquals($this->clock->now(), $right->grantedAt);
         self::assertSame($right, $this->store->find($right->id));
         self::assertNull($this->downloads->grant('o2', 'zoe@example.org', 'guide')->buyer);
@@ -121,9 +121,9 @@ final class DownloadsTest extends TestCase
     {
         $guide = $this->downloads->grant('o1', 'zoe@example.org', 'guide');
         $this->clock->modify('+1 hour');
-        $album = $this->downloads->grant('o2', 'ZOE@example.org', 'album');
+        $album = $this->downloads->grant('o2', 'zoe@EXAMPLE.org', 'album');
         $this->downloads->grant('o3', 'other@example.org', 'album');
-        $secret = $this->downloads->issuePage('Zoe@Example.org');
+        $secret = $this->downloads->issuePage('zoe@Example.org');
 
         self::assertMatchesRegularExpression('/^[A-Za-z0-9_-]{43}$/D', $secret);
 
@@ -134,6 +134,20 @@ final class DownloadsTest extends TestCase
         self::assertSame([$album->id, $guide->id], array_map(static fn (Holding $holding): string => $holding->entitlement->id, $shelf->holdings));
         self::assertSame('guide', $shelf->holdings[1]->product->id);
         self::assertSame(['book', 'map'], array_map(static fn (File $file): string => $file->id, $shelf->holdings[1]->files));
+    }
+
+    public function testTwoMailboxesThatDifferInCaseOnlyKeepTheirOwnPage(): void
+    {
+        $upper = $this->downloads->grant('o1', 'Zoe@example.org', 'guide');
+        $lower = $this->downloads->grant('o2', 'zoe@example.org', 'album');
+        $secret = $this->downloads->issuePage('zoe@example.org');
+
+        self::assertSame([$lower->id], array_map(static fn (Holding $holding): string => $holding->entitlement->id, $this->downloads->shelf($secret)->holdings ?? []));
+        self::assertSame([$upper->id], array_map(static fn (Holding $holding): string => $holding->entitlement->id, $this->downloads->shelf($this->downloads->issuePage('Zoe@EXAMPLE.org'))->holdings ?? []));
+
+        $this->expectException(DownloadRefused::class);
+
+        $this->downloads->link($secret, $upper->id, 'book', 'pdf', 'https://shop.example/download');
     }
 
     public function testANewPageEndsThePreviousOne(): void

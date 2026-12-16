@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8546caf104f8a60c1b82d21451e1783d078de2256519cd46e782640d3e401318 -->
+<!-- phil-dev source-sha256=ef228b4f7a05b508cc1d82dc40662cdb698b13753af10e762432e9d505df2a8a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,27 @@
 Tous les changements notables de `phil/commerce-syndication-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.7-alpha.
+
+### Modifié
+
+- `PartnerReturnRepository::lockReturnsOf()` est ajoutée : un stockage propre à l'application l'implémente.
+  `request()` de `PartnerReturns` s'appelle dans une transaction, qui enregistre aussi le retour ; sur Doctrine, elle
+  lève `TransactionRequiredException` hors d'une transaction.
+- `SyndicationWebhookController` applique chaque message dans une transaction qui lui est propre, par
+  `EntityManagerInterface::wrapInTransaction()`, vidée et validée, ou annulée quand le message est refusé.
+
+### Sécurité
+
+- La borne des unités qu'un retour peut prendre n'était pas atomique : deux retours d'une même commande admis en même
+  temps lisaient chacun les retours antérieurs avant que l'autre soit enregistré, et prenaient ensemble plus que la
+  commande n'en contenait, avec le crédit correspondant. `PartnerReturns` verrouille désormais l'écriture de la commande
+  au registre (`SELECT … FOR UPDATE`) avant de relire ses retours par une lecture avec verrou, qui voit ce que les
+  autres transactions ont validé même sous les lectures répétables de MySQL ; le second retour attend le premier, puis
+  le compte.
 
 ## 0.1.6-alpha - 2026-12-11
 

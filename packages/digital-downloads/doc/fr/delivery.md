@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa02c445c4575fcf478078fd7e2b98f1832f70de459a4acde33f2bd84b8cb45b -->
+<!-- phil-dev source-sha256=f8824f415ceba91f0d05fef062c238c5a7f9646b08708e7ba9db62f49948cf19 -->
 # Livraison
 
 ## Le catalogue
@@ -88,6 +88,9 @@ dans le formulaire, case non cochée.
 l'adresse de la page qu'elle envoie par courriel — `/downloads/{secret}` — et ne le stocke jamais : le paquet ne garde
 que son SHA-256. Une nouvelle page met fin à la précédente : un acheteur qui a perdu le courriel en demande un nouveau
 par son adresse, et l'application l'envoie à cette adresse seulement.
+
+Une adresse est la même quelle que soit la casse de son domaine, mais sa partie locale est gardée telle que la boutique
+l'a reçue : `Zoe@example.org` et `zoe@example.org` peuvent être deux boîtes, et chacune a sa page.
 
 `shelf()` donne ce que la page montre : chaque achat de l'adresse qui n'est pas révoqué et dont le produit est encore au
 catalogue, du plus récent au plus ancien, chacun avec les fichiers que l'acheteur peut télécharger. Elle rend `null`
