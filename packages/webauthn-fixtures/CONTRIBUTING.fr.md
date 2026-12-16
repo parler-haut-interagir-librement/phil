@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1aa21769db3efe01634b4c435e890c5c16cbc94ab69d01995dc93985d740df6 -->
+<!-- phil-dev source-sha256=661baacda74a55ec348d4bde29f752c057fd33e5d51a848fb0203122aa533c7d -->
 # Contribuer
 
 [English](CONTRIBUTING.md)
@@ -7,6 +7,15 @@ Ce paquet est l'un des paquets ouverts de [Parler Haut Interagir Librement](http
 (PHIL). Son code est développé dans le monodépôt de PHIL, avec les autres paquets `phil/*`, et son propre dépôt en est
 une copie en lecture seule, scindée du monodépôt : **ouvrez les tickets et les demandes de tirage sur le monodépôt**,
 pas sur le dépôt scindé.
+
+## Principes
+
+Chaque changement suit les [douze principes
+de PHIL](https://github.com/parler-haut-interagir-librement/phil/blob/main/CONTRIBUTING.md#principles) :
+sûr par défaut ; ouvert, en entier ; natif à Symfony ; bilingue, toutes les langues ; la vie privée dès la conception ;
+rapide, mesuré, sûr en mode worker ; accessible d'office ; un vrai besoin ; peu à configurer ; utile seul, meilleur
+ensemble ; prévisible et extensible ; une qualité prouvée. Le guide de contribution du monodépôt donne les règles
+derrière chacun.
 
 ## Signaler un bogue
 
