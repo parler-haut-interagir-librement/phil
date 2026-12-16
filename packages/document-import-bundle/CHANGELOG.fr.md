@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89e58a09b6720b8ebc67a947f2c5c2b6794ae61bc0c40e83eecc66242b118705 -->
+<!-- phil-dev source-sha256=6ea6cc8ced83a819ced2bc54027142579a62d284a8c3980b5dde6da20c488c60 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-Développement seulement.
+La prochaine version est 0.2.0-alpha : `FilesystemPendingImports` refuse un répertoire ouvert à d'autres comptes.
 
 ### Modifié
 
@@ -17,6 +17,17 @@ Développement seulement.
   plus de la 0.4.
 - Les dépendances de développement acceptent `phil/media-bundle` 0.6, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.4 et de la 0.5.
+
+### Sécurité
+
+- `FilesystemPendingImports` refuse un répertoire qui accorde une permission à son groupe ou aux autres comptes, et crée
+  chaque fichier en mode 0600 sous un nom temporaire avant de le renommer à sa place. Un répertoire créé d'avance avec un
+  mode plus large laissait un autre compte local lire les fichiers qui attendent le *worker*, et un fichier était créé
+  avec le mode du masque (*umask*), puis restreint : un compte qui l'ouvrait entre-temps continuait de lire ce qui y
+  était écrit ensuite. Donnez le mode 0700 à `async.directory`. Voir
+  [Où les fichiers attendent](doc/fr/worker.md#où-les-fichiers-attendent).
+- Un fichier dont le nom n'est pas en UTF-8 ne laisse plus ses octets dans le répertoire des importations en attente :
+  son nom et son format sont encodés avant toute écriture, et une écriture qui échoue retire ce qui a été écrit.
 
 ## 0.1.1-alpha - 2026-12-08
 

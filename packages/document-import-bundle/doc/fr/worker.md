@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d20454c924df41075d6592ecf2ec4ab8fa151c982e87bbff4ef8038b7530001 -->
+<!-- phil-dev source-sha256=5b61309ce4e1989cc5652ffd0d454f04822cdcbd5872b3359d2a3e6dfb1ab00a -->
 # Importations sur un worker
 
 Une grande archive ou un grand PDF est lu en mémoire et ses images sont stockées une par une : importer un livre est une
@@ -87,6 +87,12 @@ répertoire qu'il crée avec les mêmes permissions. Une référence est 32 chif
 référence ne désigne aucun fichier, si bien qu'une référence lue dans un message n'atteint jamais l'extérieur du
 répertoire. Choisissez un répertoire que le serveur web ne sert pas et que le *worker* peut lire : sur plusieurs machines,
 un volume partagé, ou un magasin propre à l'application.
+
+Le répertoire ne doit être ouvert qu'à son propriétaire, en mode 0700 : celui qui accorde une permission à son groupe ou
+aux autres comptes est refusé par une `RuntimeException` avant qu'un octet soit écrit. Chaque fichier est créé en mode
+0600 sous un nom temporaire, écrit, puis renommé : aucun autre compte ne peut l'ouvrir pendant son écriture, et un
+fichier qui ne peut être écrit ne laisse rien derrière lui. Le nom et le format sont encodés avant l'écriture des
+octets, si bien qu'un nom qui n'est pas en UTF-8 est refusé par une `JsonException` et ne laisse aucun fichier non plus.
 
 Un magasin propre à l'application implémente `Phil\DocumentImportBundle\Application\Contract\PendingImports` — `keep()`,
 `take()`, `release()` — et est nommé dans `async.store` : un stockage d'objets, une table de base de données. Ses

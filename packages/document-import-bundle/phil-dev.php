@@ -15,7 +15,13 @@ return [
             'LogicalAnd' => [
                 // FilesystemPendingImports::keep(): the directory looked at again after a failed mkdir() is only
                 // there when another process made it in between.
-                'ignoreSourceCodeByRegex' => ['.*!is_dir\(\$this->directory\) && !@mkdir\(.*'],
+                // FilesystemPendingImports::write(): a tempnam() that fell back on the system's temporary directory
+                // is also caught by rename(), which cannot move a file into a directory tempnam() could not write;
+                // only the brief copy of the bytes there tells them apart.
+                'ignoreSourceCodeByRegex' => [
+                    '.*!is_dir\(\$this->directory\) && !@mkdir\(.*',
+                    '.*realpath\(\\\\dirname\(\$temporary\)\) === realpath\(\$this->directory\).*',
+                ],
             ],
             'LogicalAndSingleSubExprNegation' => [
                 // PhilDocumentImportBundle::loadExtension(): symfony/messenger is installed wherever the tests run,

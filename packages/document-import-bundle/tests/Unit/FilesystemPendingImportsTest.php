@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\DocumentImportBundle\Tests\Unit;
 
+use JsonException;
 use Override;
 use Phil\DocumentImport\Format;
 use Phil\DocumentImportBundle\Application\PendingImport;
 use Phil\DocumentImportBundle\Infrastructure\Claim\FilesystemPendingImports;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -64,6 +66,63 @@ final class FilesystemPendingImportsTest extends TestCase
 
         self::assertNull($store->take($claim));
         self::assertCount(2, array_diff((array) scandir($directory), ['.', '..']));
+    }
+
+    public function testFilesArePrivateWhateverTheUmask(): void
+    {
+        $umask = umask(0);
+
+        try {
+            $claim = new FilesystemPendingImports($this->root)->keep(new PendingImport('# A', Format::Markdown, 'a.md'));
+        } finally {
+            umask($umask);
+        }
+
+        self::assertSame(0o700, fileperms($this->root) & 0o777);
+        self::assertSame(0o600, fileperms($this->root.'/'.$claim.'.document') & 0o777);
+        self::assertSame(0o600, fileperms($this->root.'/'.$claim.'.json') & 0o777);
+    }
+
+    #[TestWith([0o750])]
+    #[TestWith([0o705])]
+    #[TestWith([0o710])]
+    #[TestWith([0o701])]
+    public function testADirectoryOpenToOtherAccountsIsRefused(int $mode): void
+    {
+        mkdir($this->root);
+        chmod($this->root, $mode);
+
+        try {
+            new FilesystemPendingImports($this->root)->keep(new PendingImport('secret', Format::Html));
+            self::fail('A file is kept in a directory open to other accounts.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame(\sprintf('The directory "%s" of the pending imports must be open to its owner only (mode 0700).', $this->root), $runtimeException->getMessage());
+        }
+
+        chmod($this->root, 0o700);
+        self::assertSame([], array_values(array_diff((array) scandir($this->root), ['.', '..'])));
+    }
+
+    public function testANameThatCannotBeEncodedLeavesNoFile(): void
+    {
+        $store = new FilesystemPendingImports($this->root);
+
+        try {
+            $store->keep(new PendingImport('# A', Format::Markdown, "a\xFF.md"));
+            self::fail('A name that is not UTF-8 is kept.');
+        } catch (JsonException) {
+        }
+
+        self::assertDirectoryDoesNotExist($this->root);
+
+        mkdir($this->root, 0o700);
+        $this->expectException(JsonException::class);
+
+        try {
+            $store->keep(new PendingImport('# A', Format::Markdown, "a\xFF.md"));
+        } finally {
+            self::assertSame([], array_values(array_diff((array) scandir($this->root), ['.', '..'])));
+        }
     }
 
     public function testAFileWithoutNameIsTakenBackWithoutName(): void
@@ -144,6 +203,8 @@ final class FilesystemPendingImportsTest extends TestCase
             self::markTestSkipped('This user writes in a read-only directory, as root does.');
         }
 
+        $strays = $this->glob(sys_get_temp_dir().'/.pending-*');
+
         try {
             new FilesystemPendingImports($this->root)->keep(new PendingImport('', Format::Html));
             self::fail('A file is written in a read-only directory.');
@@ -151,6 +212,9 @@ final class FilesystemPendingImportsTest extends TestCase
             self::assertStringEndsWith('.document" cannot be written.', $runtimeException->getMessage());
             self::assertStringStartsWith('The pending import "', $runtimeException->getMessage());
         }
+
+        self::assertSame($strays, $this->glob(sys_get_temp_dir().'/.pending-*'), 'tempnam() fell back on the system directory.');
+        self::assertSame([], array_values(array_diff((array) scandir($this->root), ['.', '..'])));
     }
 
     /**
