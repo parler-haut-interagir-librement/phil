@@ -1,16 +1,18 @@
-<!-- phil-dev source-sha256=d73c4ecceed6cd5ed8c03e46987ab693c215055d6b94676be47c6665fe8048b1 -->
+<!-- phil-dev source-sha256=86df0e613cfc8064714322c87817de799e40cd2ac13c7966a0af87e1f33ff3ab -->
 # phil/commerce-promotions-bundle
 
 **Les promotions d'une boutique construite sur phil/commerce-bundle et son catalogue : un pourcentage de rabais, un
 montant de rabais, N pour X, des prix de lots et la livraison gratuite.**
 
 phil/commerce-promotions-bundle est le module de promotions de `phil/commerce-bundle`, sur les produits de
-`phil/commerce-catalog-bundle`. Une promotion donne un pourcentage de rabais sur chaque ligne admissible, un montant de
-rabais réparti sur elles, N unités pour le prix de X, un prix pour chaque lot complet de groupes de produits, ou les
-frais de livraison annulés. Elle s'applique par canal, groupe de clients, période, produits et produits qu'elle exclut,
-code, utilisations au total et par client, et produits que le client possède déjà. Les promotions s'appliquent dans
-l'ordre que fixent leurs listes `after`, et ne se combinent jamais avec celles avec lesquelles elles sont
-incompatibles. Les libellés sont traduits ; avec DoctrineBundle, tout cela est stocké.
+`phil/commerce-catalog-bundle`. Une promotion donne un pourcentage de rabais sur chaque ligne admissible, plafonné ou
+non, un montant de rabais réparti sur elles, N unités pour le prix de X, un prix pour chaque lot complet de groupes de
+produits, un prix unitaire fixe, des unités d'une liste pour celles achetées d'une autre — ses lignes offertes
+plafonnées par le stock —, ou les frais de livraison annulés. Elle s'applique par canal, groupe de clients, période,
+produits et produits qu'elle exclut, produits en solde ou non, code, utilisations au total et par client, et produits
+que le client possède déjà. Les promotions s'appliquent dans l'ordre que fixent leurs listes `after`, et ne se combinent
+jamais avec celles avec lesquelles elles sont incompatibles. Les libellés sont traduits ; avec DoctrineBundle, tout cela
+est stocké.
 
 Il sert à une boutique qui vend à partir d'un catalogue et tient des soldes, des lots et des coupons. Les codes utilisés
 sans le catalogue — dons, billets, adhésions — relèvent d'un autre paquet.
@@ -24,7 +26,9 @@ taxes du noyau, et la livraison gratuite comme un second, après le processeur q
 
 | Partie | État |
 |---|---|
-| Pourcentage de rabais, montant de rabais, N pour X | Implémenté et testé |
+| Pourcentage de rabais, plafonné ou non, montant de rabais, N pour X, prix unitaire fixe | Implémenté et testé |
+| Achetez X, obtenez Y entre deux listes, lignes offertes plafonnées par le stock | Implémenté et testé |
+| Produits en solde exclus | Implémenté et testé |
 | Prix de lots, une ligne par produit | Implémenté et testé |
 | Livraison gratuite, par mode de livraison | Implémenté et testé |
 | Exclusions, incompatibilités, ordre par `after` | Implémenté et testé |
@@ -33,7 +37,7 @@ taxes du noyau, et la livraison gratuite comme un second, après le processeur q
 | Libellés traduits | Implémenté et testé |
 | Plancher de marge des rabais cumulés, averti ou refusé | Implémenté et testé |
 | Le stockage sur Doctrine | Implémenté et testé |
-| Achetez X, obtenez Y entre deux listes, campagnes avec un budget, conditions d'un paquet de règles | Pas commencé |
+| Campagnes avec un budget, conditions d'un paquet de règles | Pas commencé |
 
 ## Documentation
 

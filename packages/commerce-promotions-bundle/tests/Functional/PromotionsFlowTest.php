@@ -16,6 +16,7 @@ use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
+use Phil\CommercePromotionsBundle\Application\PromotionGifts;
 use Phil\CommercePromotionsBundle\Application\Promotions;
 use Phil\CommercePromotionsBundle\Application\PromotionTexts;
 use Phil\CommercePromotionsBundle\Domain\Contract\PromotionRepository;
@@ -23,6 +24,7 @@ use Phil\CommercePromotionsBundle\Domain\Exception\PromotionRefused;
 use Phil\CommercePromotionsBundle\Domain\Model\Promotion;
 use Phil\CommercePromotionsBundle\Domain\Model\PromotionCode;
 use Phil\CommercePromotionsBundle\Domain\ValueObject\BundleGroup;
+use Phil\CommercePromotionsBundle\Domain\ValueObject\GiftOffer;
 use Phil\CommercePromotionsBundle\Infrastructure\Doctrine\DoctrinePromotionRepository;
 use Phil\CommercePromotionsBundle\PhilCommercePromotionsBundle;
 use Phil\CommercePromotionsBundle\Tests\Functional\App\TestKernel;
@@ -232,6 +234,41 @@ final class PromotionsFlowTest extends KernelTestCase
             $redeemer->redeem($order);
         });
         self::assertSame(1, $promotions->customerUses('starter', 'customer-7'));
+    }
+
+    /**
+     * Two rulebooks give a dice set: the promotion and its lists are read back, the gift is offered until the cart
+     * holds it, then given; a capped share off the rulebooks, which leaves the products on sale out, comes after.
+     */
+    public function testABuyXGetYAndACappedShareAreReadBack(): void
+    {
+        $entityManager = $this->entityManager();
+        $promotions = $this->promotions();
+        $promotions->add(Promotion::buyXGetY('a-dice', 'Dice offered', BundleGroup::of(['BOOK'], 2), BundleGroup::of(['DICE']), Currency::of('CAD'), maximumGifts: 3));
+        $promotions->add(Promotion::percentOff('b-books', 'Books', 500_000, Currency::of('CAD'), Money::of(1_000, Currency::of('CAD')))->when(skus: ['BOOK'], excludesOnSale: true));
+        $promotions->add(Promotion::fixedUnitPrice('c-flat', 'Flat', Money::of(2_500, Currency::of('CAD')))->when(skus: ['BOOK']));
+
+        $entityManager->flush();
+        $entityManager->clear();
+
+        $read = $promotions->find('a-dice');
+        self::assertNotNull($read);
+        self::assertSame([['BOOK'], ['DICE']], array_map(static fn (BundleGroup $group): array => $group->skus, $read->groups()));
+        self::assertSame([3, 1_000_000], [$read->maximumGifts, $read->partsPerMillion]);
+        $capped = $promotions->find('b-books');
+        self::assertNotNull($capped);
+        self::assertSame([true, 1_000], [$capped->excludesOnSale, $capped->maximumDiscount()?->minorUnits]);
+
+        $modifier = $this->modifier();
+        $order = Order::open('G', Currency::of('CAD'));
+        $modifier->add($order, SellableReference::of('product', 'BOOK'), 2, PricingContext::of(2, new DateTimeImmutable()));
+
+        $gifts = $this->service(PromotionGifts::class, PromotionGifts::class);
+        self::assertEquals([new GiftOffer('a-dice', 'DICE', 1, 1)], $gifts->offers($order));
+
+        $modifier->add($order, SellableReference::of('product', 'DICE'), 1, PricingContext::of(1, new DateTimeImmutable()));
+        self::assertSame([], $gifts->offers($order));
+        self::assertSame(8_000 - 2_000 - 1_000, $order->total()->minorUnits);
     }
 
     public function testUsesAreClaimedOnlyInsideATransaction(): void

@@ -4,11 +4,12 @@
 prices and free shipping.**
 
 phil/commerce-promotions-bundle is the promotions module of `phil/commerce-bundle`, on the products of
-`phil/commerce-catalog-bundle`. A promotion gives a share off each eligible line, an amount off spread over them, N
-units for the price of X, a price for each complete bundle of product groups, or the delivery charge waived. It
-applies per channel, customer group, period, products and the products it excludes, code, uses in all and per
-customer, and products the customer already owns. Promotions apply in the order their `after` lists set, and never
-combine with those they are incompatible with. Labels are translated; with DoctrineBundle, all of it is stored.
+`phil/commerce-catalog-bundle`. A promotion gives a share off each eligible line, capped or not, an amount off spread
+over them, N units for the price of X, a price for each complete bundle of product groups, a fixed unit price, units of
+one list for those bought from another — its gift lines capped by the stock —, or the delivery charge waived. It applies
+per channel, customer group, period, products and the products it excludes, products on sale or not, code, uses in all
+and per customer, and products the customer already owns. Promotions apply in the order their `after` lists set, and
+never combine with those they are incompatible with. Labels are translated; with DoctrineBundle, all of it is stored.
 
 It is for a store that sells from a catalogue and runs sales, bundles and coupons. Codes used without the catalogue —
 donations, tickets, memberships — are another package's.
@@ -22,7 +23,9 @@ free shipping as a second one after the processor that computes the delivery cha
 
 | Part | State |
 |---|---|
-| Share off, amount off, N for X | Implemented and tested |
+| Share off, capped or not, amount off, N for X, fixed unit price | Implemented and tested |
+| Buy X get Y across two lists, gift lines capped by the stock | Implemented and tested |
+| Products on sale left out | Implemented and tested |
 | Bundle prices, one line per product | Implemented and tested |
 | Free shipping, per delivery method | Implemented and tested |
 | Exclusions, incompatibilities, order by `after` | Implemented and tested |
@@ -31,7 +34,7 @@ free shipping as a second one after the processor that computes the delivery cha
 | Translated labels | Implemented and tested |
 | Margin floor of the stacked discounts, warned or refused | Implemented and tested |
 | Storage on Doctrine | Implemented and tested |
-| Buy X get Y across two lists, campaigns with a budget, conditions from a rules package | Not started |
+| Campaigns with a budget, conditions from a rules package | Not started |
 
 ## Documentation
 

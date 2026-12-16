@@ -67,7 +67,11 @@ final class MappingTest extends TestCase
             'perCustomerLimit' => ['per_customer_limit', 'integer', null, true, null],
             'after' => ['after_promotions', 'json', null, false, null],
             'incompatibleWith' => ['incompatible_with', 'json', null, false, null],
+            'excludesOnSale' => ['excludes_on_sale', 'boolean', null, false, null],
+            'maximumDiscountMinorUnits' => ['maximum_discount', 'bigint', null, true, null],
+            'maximumGifts' => ['maximum_gifts', 'integer', null, true, null],
         ], $this->columns($promotions));
+        self::assertFalse($promotions->fieldMappings['excludesOnSale']->options['default'] ?? null);
         self::assertSame(PromotionAction::class, $promotions->fieldMappings['action']->enumType);
         self::assertLessThanOrEqual(16, max(array_map(static fn (PromotionAction $action): int => \strlen($action->value), PromotionAction::cases())));
 

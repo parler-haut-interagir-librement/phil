@@ -8,11 +8,14 @@ use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use LogicException;
 use Phil\CommerceBundle\Application\ManualDiscountProcessor;
 use Phil\CommerceBundle\Application\TaxOrderProcessor;
+use Phil\CommerceBundle\PhilCommerceBundle;
 use Phil\CommerceCatalogBundle\Application\Contract\ProductCosts;
+use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
 use Phil\CommercePromotionsBundle\Application\Contract\CustomerOwnership;
 use Phil\CommercePromotionsBundle\Application\FreeShippingProcessor;
 use Phil\CommercePromotionsBundle\Application\MarginFloor;
 use Phil\CommercePromotionsBundle\Application\PromotionEvaluator;
+use Phil\CommercePromotionsBundle\Application\PromotionGifts;
 use Phil\CommercePromotionsBundle\Application\PromotionProcessor;
 use Phil\CommercePromotionsBundle\Application\Promotions;
 use Phil\CommercePromotionsBundle\Application\PromotionTexts;
@@ -25,8 +28,10 @@ use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\LocaleDimensions\Exception\InvalidLocaleDimension;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Clock\ClockInterface;
 use ReflectionClass;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -52,11 +57,18 @@ final class PhilCommercePromotionsBundleTest extends TestCase
         self::assertSame([['after' => [PromotionProcessor::class, FreeShippingProcessor::SHIPPING_PROCESSOR], 'before' => TaxOrderProcessor::class]], $shipping->getTag('phil_commerce.order_processor'));
 
         $evaluator = $container->getDefinition(PromotionEvaluator::class)->getArguments();
-        self::assertSame([PromotionRepository::class, PromotionTexts::class, CustomerOwnership::class], $this->ids($evaluator));
+        self::assertSame([PromotionRepository::class, PromotionTexts::class, CustomerOwnership::class, ProductRepository::class], $this->ids($evaluator));
         self::assertInstanceOf(Reference::class, $evaluator[2]);
         self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $evaluator[2]->getInvalidBehavior());
         self::assertInstanceOf(Reference::class, $evaluator[1]);
         self::assertSame(ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $evaluator[1]->getInvalidBehavior());
+
+        $gifts = $container->getDefinition(PromotionGifts::class);
+        self::assertTrue($gifts->isPublic());
+        self::assertSame([PromotionEvaluator::class, ClockInterface::class], $this->ids([$gifts->getArgument(0), $gifts->getArgument(2)]));
+        $stocks = $gifts->getArgument(1);
+        self::assertInstanceOf(TaggedIteratorArgument::class, $stocks);
+        self::assertSame(PhilCommerceBundle::SELLABLE_STOCK_TAG, $stocks->getTag());
 
         self::assertTrue($container->getDefinition(Promotions::class)->isPublic());
         self::assertSame([PromotionRepository::class], $this->ids($container->getDefinition(Promotions::class)->getArguments()));

@@ -8,11 +8,14 @@ use LogicException;
 use Override;
 use Phil\CommerceBundle\Application\ManualDiscountProcessor;
 use Phil\CommerceBundle\Application\TaxOrderProcessor;
+use Phil\CommerceBundle\PhilCommerceBundle;
 use Phil\CommerceCatalogBundle\Application\Contract\ProductCosts;
+use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
 use Phil\CommercePromotionsBundle\Application\Contract\CustomerOwnership;
 use Phil\CommercePromotionsBundle\Application\FreeShippingProcessor;
 use Phil\CommercePromotionsBundle\Application\MarginFloor;
 use Phil\CommercePromotionsBundle\Application\PromotionEvaluator;
+use Phil\CommercePromotionsBundle\Application\PromotionGifts;
 use Phil\CommercePromotionsBundle\Application\PromotionProcessor;
 use Phil\CommercePromotionsBundle\Application\Promotions;
 use Phil\CommercePromotionsBundle\Application\PromotionTexts;
@@ -22,6 +25,7 @@ use Phil\CommercePromotionsBundle\Infrastructure\Doctrine\DoctrinePromotionRepos
 use Phil\DoctrineBehaviours\Translations;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\LocaleDimensions\Exception\InvalidLocaleDimension;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -30,9 +34,12 @@ use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
+
 /**
- * The promotions of the core of commerce, on the products of the catalogue: a share off, an amount off, N for X, a
- * price for a bundle, free shipping; per channel, customer group, period, products and their exclusions, code, uses in
+ * The promotions of the core of commerce, on the products of the catalogue: a share off, capped or not, an amount off,
+ * N for X, a price for a bundle, a fixed unit price, buy X and get Y with its gift lines capped by the stock, free
+ * shipping; products on sale left out or not; per channel, customer group, period, products and their exclusions, code, uses in
  * all and per customer, products the customer owns; ordered after one another and kept apart from one another. They
  * run as an `OrderProcessor` of the core, before its taxes, and their free shipping after the delivery charge.
  *
@@ -157,7 +164,11 @@ final class PhilCommercePromotionsBundle extends AbstractBundle
             new Reference(PromotionRepository::class),
             new Reference(PromotionTexts::class),
             new Reference(CustomerOwnership::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference(ProductRepository::class),
         ]);
+        $services->set(PromotionGifts::class)
+            ->args([new Reference(PromotionEvaluator::class), tagged_iterator(PhilCommerceBundle::SELLABLE_STOCK_TAG), new Reference(ClockInterface::class)])
+            ->public();
         // Before the core's taxes, which tax each line once discounted; before the manual discounts and the delivery
         // charge, which read what the promotions took off.
         $processor = $services->set(PromotionProcessor::class)->autowire()->tag('phil_commerce.order_processor', [

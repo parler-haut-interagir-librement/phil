@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=951357d7e79d0084a5adbe8ad2bd5c66ffa1bab1a299bee4537114d916ca866b -->
+<!-- phil-dev source-sha256=9db90d5b52862e7e5595e8cc1eef341e510543a114743ef5e8958d8644e9f2d2 -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application étend ou remplace. Les ports du noyau
@@ -35,4 +35,5 @@ contre leurs limites, si bien qu'un code ou un client limité en utilisations n'
 | `Promotions` | Crée des lots de codes, et compte les utilisations d'une commande passée ; public |
 | `PromotionTexts` | Lit les libellés dans une locale et écrit leurs traductions ; public. Voyez [Configuration](configuration.md) |
 | `PromotionEvaluator` | Ce qu'obtient une commande, pour un aperçu ; `originOf()` relit la promotion et le code à partir d'un rabais |
+| `PromotionGifts` | Les lignes offertes des promotions achetez X, obtenez Y encore dues à un panier, plafonnées par chaque service étiqueté `phil_commerce.sellable_stock` (le `SellableStock` du noyau) ; public |
 | `MarginFloor` | Avec `margin_floor`, les lignes que les promotions d'une commande font passer sous le plancher, pour un avertissement ; public |

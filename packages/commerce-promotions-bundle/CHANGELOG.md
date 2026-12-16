@@ -6,6 +6,31 @@ All notable changes to `phil/commerce-promotions-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- Buy X, get Y on two lists: `Promotion::buyXGetY()` gives Y units of its second list for every X units bought from
+  the first, at a share off (free by default), the cheapest units first, up to `maximumGifts` an order. No product is
+  on both lists.
+- Gift lines capped by the stock: `PromotionGifts::offers()` says, for each product of the second list, the units a
+  cart is still owed beyond those it holds, and those every `SellableStock` of the core covers. A short offer is
+  for the buyer to be told; the order is never held back. `PromotionEvaluator::owedGifts()` gives the units owed,
+  weighed in the order and with the exclusions of `evaluate()`.
+- A fixed unit price: `Promotion::fixedUnitPrice()` sells each eligible unit at that price; a line already cheaper
+  keeps its own.
+- A share off with a maximum: `Promotion::percentOff()` takes a `Money` maximum, spread over the lines in proportion
+  to what is left of them once the shares add up past it.
+- Products on sale left out: `when(excludesOnSale: true)` neither discounts nor counts a product sold below its base
+  price in the catalogue, nor one the catalogue cannot price.
+
+### Changed
+
+- `PromotionEvaluator` takes the catalogue's `ProductRepository`, as its last argument and optional; without it, a
+  promotion that leaves the products on sale out discounts none.
+- The table `phil_commerce_promotion` gains the columns `excludes_on_sale`, `maximum_discount` and `maximum_gifts`: an
+  application's Doctrine migration adds them (`doctrine:migrations:diff`); the promotions stored keep their behaviour.
+
 ## 0.1.5-alpha - 2026-12-11
 
 ### Added

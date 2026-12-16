@@ -23,7 +23,8 @@ use Phil\Money\Money;
  * - **To whom**: a list of customer groups, or everyone; when it asks for one, a code the buyer entered; when it
  *   asks for them, products the customer already owns; and a limit of uses per customer.
  * - **When**: a period, the start included and the end excluded, and a limit of uses.
- * - **On what**: a list of SKUs, or every product, less the SKUs it excludes.
+ * - **On what**: a list of SKUs, or every product, less the SKUs it excludes, and less the products on sale when it
+ *   excludes them.
  * - **With what**: the promotions it applies after, and those it never combines with.
  *
  * Promotions apply in the order their `after` lists set, by code otherwise; an exclusive one that applies stops the
@@ -39,6 +40,9 @@ final class Promotion implements Translatable
 
     /** The groups of a bundle, at most. */
     public const int MAX_GROUPS = 10;
+
+    /** The units a buy X, get Y gives in one order, at most. */
+    public const int MAX_GIFTS = 1_000;
 
     public Currency $currency {
         get => Currency::of($this->currencyCode);
@@ -111,19 +115,64 @@ final class Promotion implements Translatable
         public readonly array $after,
         #[ORM\Column(name: 'incompatible_with', type: 'json')]
         public readonly array $incompatibleWith,
+        #[ORM\Column(name: 'excludes_on_sale', options: ['default' => false])]
+        public readonly bool $excludesOnSale,
+        #[ORM\Column(name: 'maximum_discount', type: 'bigint', nullable: true)]
+        private readonly ?int $maximumDiscountMinorUnits,
+        #[ORM\Column(name: 'maximum_gifts', type: 'integer', nullable: true)]
+        public readonly ?int $maximumGifts,
     ) {
     }
 
     /**
-     * A share off each eligible line: `100_000` ppm is 10 %.
+     * A share off each eligible line: `100_000` ppm is 10 %. With a maximum, the order gets that much off at most,
+     * spread over the lines in proportion to what is left of them: 20 % off, up to 50.00.
      */
-    public static function percentOff(string $code, string $label, int $partsPerMillion, Currency $currency): self
+    public static function percentOff(string $code, string $label, int $partsPerMillion, Currency $currency, ?Money $maximum = null): self
     {
-        if ($partsPerMillion < 1 || $partsPerMillion > 1_000_000) {
-            throw InvalidValue::because(\sprintf('A share off lies between 1 and 1000000 parts per million; %d does not.', $partsPerMillion));
+        self::checkShare($partsPerMillion);
+
+        if ($maximum instanceof Money && (!$maximum->isPositive() || !$maximum->currency->equals($currency))) {
+            throw InvalidValue::because(\sprintf('The maximum of the promotion %s is above zero, in %s.', $code, $currency->code));
         }
 
-        return self::make($code, $label, PromotionAction::PercentOff, $currency, partsPerMillion: $partsPerMillion);
+        return self::make($code, $label, PromotionAction::PercentOff, $currency, partsPerMillion: $partsPerMillion, maximumDiscount: $maximum?->minorUnits);
+    }
+
+    /**
+     * Each eligible unit at this price: a line already cheaper keeps its price.
+     */
+    public static function fixedUnitPrice(string $code, string $label, Money $price): self
+    {
+        if ($price->isNegative()) {
+            throw InvalidValue::because(\sprintf('The unit price of the promotion %s is zero or more.', $code));
+        }
+
+        return self::make($code, $label, PromotionAction::FixedUnitPrice, $price->currency, amount: $price->minorUnits);
+    }
+
+    /**
+     * For every X units bought from one list, Y units of another at a share off — `1_000_000` ppm, the default, gives
+     * them. Buy two rulebooks, get a dice set: `buyXGetY('dice', 'Dice', BundleGroup::of(['BOOK'], 2),
+     * BundleGroup::of(['D6']), $cad)`. No product is on both lists: N for X gives units of the same product.
+     *
+     * @param int|null $maximumGifts the units one order gets, at most, whatever it buys
+     */
+    public static function buyXGetY(string $code, string $label, BundleGroup $buy, BundleGroup $get, Currency $currency, int $partsPerMillion = 1_000_000, ?int $maximumGifts = null): self
+    {
+        self::checkShare($partsPerMillion);
+
+        $both = array_intersect($buy->skus, $get->skus);
+
+        if ([] !== $both) {
+            throw InvalidValue::because(\sprintf('The product %s is on both lists of the promotion %s.', reset($both), $code));
+        }
+
+        if (null !== $maximumGifts && ($maximumGifts < 1 || $maximumGifts > self::MAX_GIFTS)) {
+            throw InvalidValue::because(\sprintf('A promotion gives 1 to %d units in an order; %d is not.', self::MAX_GIFTS, $maximumGifts));
+        }
+
+        return self::make($code, $label, PromotionAction::BuyXGetY, $currency, partsPerMillion: $partsPerMillion, groups: [$buy->toArray(), $get->toArray()], maximumGifts: $maximumGifts);
     }
 
     /**
@@ -201,6 +250,8 @@ final class Promotion implements Translatable
      * @param int|null          $perCustomerLimit the uses each customer gets; a guest gets none
      * @param list<string>|null $after            the promotions it applies after, when they apply too
      * @param list<string>|null $incompatibleWith the promotions it never combines with: the first that applies wins
+     * @param bool|null         $excludesOnSale   whether a product sold below its base price — a price book, a sale —
+     *                                            is left out: neither discounted nor counted
      */
     public function when(
         ?array $skus = null,
@@ -218,6 +269,7 @@ final class Promotion implements Translatable
         ?array $after = null,
         ?array $incompatibleWith = null,
         ?bool $exclusive = null,
+        ?bool $excludesOnSale = null,
     ): self {
         if ($minimumSubtotal instanceof Money && !$minimumSubtotal->currency->equals($this->currency)) {
             throw InvalidValue::because(\sprintf('The minimum of the promotion %s counts in %s.', $this->code, $this->currencyCode));
@@ -248,6 +300,9 @@ final class Promotion implements Translatable
             $after ?? $this->after,
             $incompatibleWith ?? $this->incompatibleWith,
             $exclusive ?? $this->exclusive,
+            $excludesOnSale ?? $this->excludesOnSale,
+            $this->maximumDiscountMinorUnits,
+            $this->maximumGifts,
         );
     }
 
@@ -268,7 +323,8 @@ final class Promotion implements Translatable
     }
 
     /**
-     * The amount off of an `AmountOff` promotion, the price of a bundle of a `BundlePrice` one; zero for the others.
+     * The amount off of an `AmountOff` promotion, the price of a bundle of a `BundlePrice` one, the unit price of a
+     * `FixedUnitPrice` one; zero for the others.
      */
     public function amount(): Money
     {
@@ -276,7 +332,16 @@ final class Promotion implements Translatable
     }
 
     /**
-     * @return list<BundleGroup> the groups of a `BundlePrice` promotion; none for the others
+     * The most a `PercentOff` promotion takes off an order, or `null` without a maximum.
+     */
+    public function maximumDiscount(): ?Money
+    {
+        return null === $this->maximumDiscountMinorUnits ? null : Money::of($this->maximumDiscountMinorUnits, $this->currency);
+    }
+
+    /**
+     * @return list<BundleGroup> the groups of a `BundlePrice` promotion, the lists bought and given of a `BuyXGetY`
+     *                           one; none for the others
      */
     public function groups(): array
     {
@@ -430,6 +495,9 @@ final class Promotion implements Translatable
         array $after = [],
         array $incompatibleWith = [],
         bool $exclusive = false,
+        bool $excludesOnSale = false,
+        ?int $maximumDiscount = null,
+        ?int $maximumGifts = null,
     ): self {
         if (1 !== preg_match('/^[a-z0-9][a-z0-9_.-]{0,63}$/D', $code)) {
             throw InvalidValue::because(\sprintf('"%s" is not a promotion code: up to 64 lowercase letters, digits, "_", "." or "-".', $code));
@@ -457,7 +525,7 @@ final class Promotion implements Translatable
             throw InvalidValue::because(\sprintf('The promotion %s is never ordered after itself, nor incompatible with itself.', $code));
         }
 
-        return new self($code, $label, $exclusive, $action, $currency->code, $partsPerMillion, $amount, $buy, $pay, $groups, $minimumSubtotal, $skus, $excludedSkus, $channels, $customerGroups, $deliveryMethods, $ownedSkus, $requiresCode, $startsAt, $endsAt, $usageLimit, $perCustomerLimit, $after, $incompatibleWith);
+        return new self($code, $label, $exclusive, $action, $currency->code, $partsPerMillion, $amount, $buy, $pay, $groups, $minimumSubtotal, $skus, $excludedSkus, $channels, $customerGroups, $deliveryMethods, $ownedSkus, $requiresCode, $startsAt, $endsAt, $usageLimit, $perCustomerLimit, $after, $incompatibleWith, $excludesOnSale, $maximumDiscount, $maximumGifts);
     }
 
     /**
@@ -480,6 +548,13 @@ final class Promotion implements Translatable
         }
 
         return $list;
+    }
+
+    private static function checkShare(int $partsPerMillion): void
+    {
+        if ($partsPerMillion < 1 || $partsPerMillion > 1_000_000) {
+            throw InvalidValue::because(\sprintf('A share off lies between 1 and 1000000 parts per million; %d does not.', $partsPerMillion));
+        }
     }
 
     private static function checkedLabel(string $code, string $label): string

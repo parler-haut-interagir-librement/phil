@@ -10,6 +10,8 @@ use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
 use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommerceCatalogBundle\Application\ProductSellables;
+use Phil\CommerceCatalogBundle\Domain\Model\Product;
+use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
 use Phil\CommercePromotionsBundle\Application\Contract\CustomerOwnership;
 use Phil\CommercePromotionsBundle\Domain\Contract\PromotionRepository;
 use Phil\CommercePromotionsBundle\Domain\Model\Promotion;
@@ -33,6 +35,9 @@ use Phil\Money\Money;
  * order itself. A free shipping gives a neutral adjustment of zero on the order, which `FreeShippingProcessor` turns
  * into the waiver of the delivery charge. Codes are matched whatever their case, as a buyer types them from a flyer,
  * and each code entered is looked up once per evaluation.
+ *
+ * A buy X, get Y discounts the units of its second list the order already holds; `owedGifts()` says how many more it
+ * would give, for the application to add them as a gift line (`PromotionGifts`).
  */
 final readonly class PromotionEvaluator
 {
@@ -43,6 +48,7 @@ final readonly class PromotionEvaluator
         private PromotionRepository $promotions,
         private ?PromotionTexts $texts = null,
         private ?CustomerOwnership $ownership = null,
+        private ?ProductRepository $products = null,
     ) {
     }
 
@@ -50,6 +56,25 @@ final readonly class PromotionEvaluator
      * @return list<array{promotion: Promotion, code: ?PromotionCode, adjustments: non-empty-list<Adjustment>}>
      */
     public function evaluate(Order $order, DateTimeImmutable $at): array
+    {
+        return $this->walk($order, $at)[0];
+    }
+
+    /**
+     * The units each buy X, get Y would still give, beyond those of its second list the order holds: the promotions
+     * weighed as `evaluate()` weighs them, in their order, an exclusive one alone.
+     *
+     * @return list<array{promotion: Promotion, skus: non-empty-list<string>, quantity: positive-int}>
+     */
+    public function owedGifts(Order $order, DateTimeImmutable $at): array
+    {
+        return $this->walk($order, $at)[1];
+    }
+
+    /**
+     * @return array{list<array{promotion: Promotion, code: ?PromotionCode, adjustments: non-empty-list<Adjustment>}>, list<array{promotion: Promotion, skus: non-empty-list<string>, quantity: positive-int}>}
+     */
+    private function walk(Order $order, DateTimeImmutable $at): array
     {
         $entered = $this->enteredCodes($order);
         $lines = $order->lines();
@@ -68,6 +93,7 @@ final readonly class PromotionEvaluator
         $candidates = array_filter($this->promotions->active(), static fn (Promotion $promotion): bool => $promotion->appliesTo($channel, $customerGroup, $currency, $at));
         $labels = $this->texts?->of($candidates);
         $applied = [];
+        $owed = [];
 
         foreach (PromotionOrder::sort($candidates) as $promotion) {
             $code = $this->codeFor($promotion, $entered);
@@ -85,35 +111,132 @@ final readonly class PromotionEvaluator
             $unlocking = $promotion->requiresCode ? $code : null;
             $origin = self::ORIGIN.$promotion->code.($unlocking instanceof PromotionCode ? ':'.$unlocking->code : '');
             $worth = $promotion->exclusive ? $subtotals : $left;
-            $adjustments = $this->give($promotion, $order, $lines, $worth, $labels?->label($promotion) ?? $promotion->label(), $origin);
+            $eligible = $this->eligible($promotion, $lines, $order);
+            $gifts = $this->owed($promotion, $eligible, $worth);
+            $adjustments = $this->give($promotion, $order, $eligible, $worth, $labels?->label($promotion) ?? $promotion->label(), $origin);
 
             if ([] === $adjustments) {
+                $owed = [...$owed, ...$gifts];
+
                 continue;
             }
 
             if ($promotion->exclusive) {
-                return [['promotion' => $promotion, 'code' => $unlocking, 'adjustments' => $adjustments]];
+                return [[['promotion' => $promotion, 'code' => $unlocking, 'adjustments' => $adjustments]], $gifts];
             }
 
             $left = $worth;
             $applied[] = ['promotion' => $promotion, 'code' => $unlocking, 'adjustments' => $adjustments];
+            $owed = [...$owed, ...$gifts];
         }
 
-        return $applied;
+        return [$applied, $owed];
+    }
+
+    /**
+     * The product lines the promotion covers; less, when it excludes them, the products on sale: sold below their
+     * base price, or unknown to the catalogue, which cannot tell.
+     *
+     * @param list<OrderLine> $lines
+     *
+     * @return list<OrderLine>
+     */
+    private function eligible(Promotion $promotion, array $lines, Order $order): array
+    {
+        return array_values(array_filter($lines, function (OrderLine $line) use ($promotion, $order): bool {
+            if (ProductSellables::TYPE !== $line->reference->type || !$promotion->coversSku($line->reference->id)) {
+                return false;
+            }
+
+            if (!$promotion->excludesOnSale) {
+                return true;
+            }
+
+            $product = $this->products?->find($line->reference->id);
+
+            return $product instanceof Product
+                && $product->price->currency->equals($order->currency)
+                && !$line->unitPrice->isLessThan($product->price);
+        }));
+    }
+
+    /**
+     * The units of its second list a buy X, get Y would still give: none for another promotion, nor below its minimum.
+     *
+     * @param list<OrderLine>      $eligible
+     * @param array<string, Money> $left
+     *
+     * @return list<array{promotion: Promotion, skus: non-empty-list<string>, quantity: positive-int}>
+     */
+    private function owed(Promotion $promotion, array $eligible, array $left): array
+    {
+        if (PromotionAction::BuyXGetY !== $promotion->action) {
+            return [];
+        }
+
+        $eligible = $this->inGroups($promotion, $eligible);
+
+        if (!$this->reachesMinimum($promotion, $eligible, $left)) {
+            return [];
+        }
+
+        [, $get] = $promotion->groups();
+        $owed = $this->giftUnits($promotion, $eligible) - $this->units($get, $eligible);
+
+        return $owed > 0 ? [['promotion' => $promotion, 'skus' => $get->skus, 'quantity' => $owed]] : [];
+    }
+
+    /**
+     * The lines that fill one of the promotion's groups.
+     *
+     * @param list<OrderLine> $eligible
+     *
+     * @return list<OrderLine>
+     */
+    private function inGroups(Promotion $promotion, array $eligible): array
+    {
+        $groups = $promotion->groups();
+
+        return array_values(array_filter($eligible, static fn (OrderLine $line): bool => array_find($groups, static fn (BundleGroup $group): bool => $group->covers($line->reference->id)) instanceof BundleGroup));
+    }
+
+    /**
+     * The units a buy X, get Y gives for what the order buys: Y for every X, up to its maximum.
+     *
+     * @param list<OrderLine> $eligible
+     */
+    private function giftUnits(Promotion $promotion, array $eligible): int
+    {
+        [$buy, $get] = $promotion->groups();
+        $units = intdiv($this->units($buy, $eligible), $buy->quantity) * $get->quantity;
+
+        return null === $promotion->maximumGifts ? $units : min($units, $promotion->maximumGifts);
+    }
+
+    /**
+     * @param list<OrderLine> $lines
+     */
+    private function units(BundleGroup $group, array $lines): int
+    {
+        $units = 0;
+
+        foreach ($lines as $line) {
+            $units += $group->covers($line->reference->id) ? $line->quantity : 0;
+        }
+
+        return $units;
     }
 
     /**
      * What the promotion gives the order, taken off what is left of each line.
      *
-     * @param list<OrderLine>      $lines
-     * @param array<string, Money> $left  what each line is worth after the promotions before, lowered by what it gives
+     * @param list<OrderLine>      $eligible the lines it covers
+     * @param array<string, Money> $left     what each line is worth after the promotions before, lowered by what it gives
      *
      * @return list<Adjustment>
      */
-    private function give(Promotion $promotion, Order $order, array $lines, array &$left, string $label, string $origin): array
+    private function give(Promotion $promotion, Order $order, array $eligible, array &$left, string $label, string $origin): array
     {
-        $eligible = array_values(array_filter($lines, static fn (OrderLine $line): bool => ProductSellables::TYPE === $line->reference->type && $promotion->coversSku($line->reference->id)));
-
         if (PromotionAction::FreeShipping === $promotion->action) {
             return $promotion->waives($order->deliveryMethod()) && $this->reachesMinimum($promotion, $eligible, $left)
                 ? [Adjustment::of(AdjustmentType::Promotion, $label, Money::zero($order->currency), neutral: true, origin: $origin)]
@@ -199,9 +322,8 @@ final readonly class PromotionEvaluator
      */
     private function discounts(Promotion $promotion, array $eligible, array $left): array
     {
-        if (PromotionAction::BundlePrice === $promotion->action) {
-            $groups = $promotion->groups();
-            $eligible = array_values(array_filter($eligible, static fn (OrderLine $line): bool => array_find($groups, static fn (BundleGroup $group): bool => $group->covers($line->reference->id)) instanceof BundleGroup));
+        if (PromotionAction::BundlePrice === $promotion->action || PromotionAction::BuyXGetY === $promotion->action) {
+            $eligible = $this->inGroups($promotion, $eligible);
         }
 
         if (!$this->reachesMinimum($promotion, $eligible, $left)) {
@@ -212,7 +334,9 @@ final readonly class PromotionEvaluator
         $subtotal = Money::sum(Money::zero($promotion->currency), ...$worth);
 
         $amounts = match ($promotion->action) {
-            PromotionAction::PercentOff => array_map(static fn (Money $each): Money => $each->allocate($promotion->partsPerMillion, 1_000_000 - $promotion->partsPerMillion)[0], $worth),
+            PromotionAction::PercentOff => $this->shareDiscounts($promotion, $worth),
+            PromotionAction::FixedUnitPrice => array_map(static fn (OrderLine $line, Money $each): Money => $each->subtract($promotion->amount()->multiply($line->quantity)), $eligible, $worth),
+            PromotionAction::BuyXGetY => $this->giftDiscounts($promotion, $eligible),
             PromotionAction::BuyNPayX => array_map(static fn (OrderLine $line): Money => $line->unitPrice->multiply(intdiv($line->quantity, $promotion->buyQuantity) * ($promotion->buyQuantity - $promotion->payQuantity)), $eligible),
             PromotionAction::AmountOff => ($promotion->amount()->isGreaterThan($subtotal) ? $subtotal : $promotion->amount())->allocate(...array_map(static fn (Money $each): int => $each->minorUnits, $worth)),
             default => $this->bundleDiscounts($promotion, $eligible, $left),
@@ -224,6 +348,63 @@ final readonly class PromotionEvaluator
         }
 
         return $discounts;
+    }
+
+    /**
+     * A share of each line, spread anew over the lines in proportion to what is left of them when the shares add up
+     * past the maximum.
+     *
+     * @param list<Money> $worth
+     *
+     * @return list<Money>
+     */
+    private function shareDiscounts(Promotion $promotion, array $worth): array
+    {
+        $shares = array_map(static fn (Money $each): Money => self::share($each, $promotion), $worth);
+        $maximum = $promotion->maximumDiscount();
+
+        if (!$maximum instanceof Money || !Money::sum(Money::zero($promotion->currency), ...$shares)->isGreaterThan($maximum)) {
+            return $shares;
+        }
+
+        return $maximum->allocate(...array_map(static fn (Money $each): int => $each->minorUnits, $worth));
+    }
+
+    /**
+     * The share off the units given, taken from the cheapest lines of the second list first, the earliest on a tie.
+     *
+     * @param list<OrderLine> $eligible lines on either list
+     *
+     * @return list<Money> aligned with `$eligible`
+     */
+    private function giftDiscounts(Promotion $promotion, array $eligible): array
+    {
+        [, $get] = $promotion->groups();
+        $needed = $this->giftUnits($promotion, $eligible);
+        $given = [];
+        $members = array_filter($eligible, static fn (OrderLine $line): bool => $get->covers($line->reference->id));
+        uasort($members, static fn (OrderLine $first, OrderLine $second): int => $first->unitPrice->compare($second->unitPrice));
+
+        foreach ($members as $index => $line) {
+            $given[$index] = min($needed, $line->quantity);
+            $needed -= $given[$index];
+        }
+
+        $zero = Money::zero($promotion->currency);
+
+        return array_map(
+            static fn (int $index, OrderLine $line): Money => \array_key_exists($index, $given) ? self::share($line->unitPrice->multiply($given[$index]), $promotion) : $zero,
+            array_keys($eligible),
+            $eligible,
+        );
+    }
+
+    /**
+     * The promotion's share of an amount, exact to the minor unit.
+     */
+    private static function share(Money $amount, Promotion $promotion): Money
+    {
+        return $amount->allocate($promotion->partsPerMillion, 1_000_000 - $promotion->partsPerMillion)[0];
     }
 
     /**
