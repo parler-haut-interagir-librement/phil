@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f0d2ef6cd1db26ae416c8b3ff32fef34ddffade5a34212c2e8df26b50398257 -->
+<!-- phil-dev source-sha256=4fefa5f157797d038ca5f4ee19edb5a1a000c59896157f47fdf25d8199ab446b -->
 # Produits
 
 Un produit est nommé par son *SKU* (unité de gestion de stock, ou *UGS*) et vendu au noyau sous le type de référence
@@ -141,7 +141,7 @@ Avec DoctrineBundle, un produit est une rangée de `phil_commerce_catalog_produc
 | `first_level` | JSON, nullable | Les axes qu'une famille à deux niveaux donne à ses sous-familles |
 | `sub_family` | `BOOLEAN`, `false` par défaut | S'il s'agit d'une sous-famille |
 | `parent_sku` | `VARCHAR(64)`, nullable | Le *SKU* de la sous-famille d'une variante |
-| `own_fields` | JSON, nullable | Les champs hérités qu'une variante ou une sous-famille garde à elle ; aucun pour une variante stockée avant la 0.1.6-alpha, qui garde son nom et son prix |
+| `own_fields` | JSON, nullable | Les champs hérités qu'une variante ou une sous-famille garde à elle ; aucun pour une variante stockée avant la 0.2.0-alpha, qui garde son nom et son prix |
 | `properties` | JSON, nullable | Les attributs qui sont ses propriétés |
 | `product_type` | `VARCHAR(64)`, nullable | Son type, une trousse de champs personnalisés |
 | `components` | JSON | Les parties d'un produit composé : *SKU* et unités |
@@ -160,7 +160,7 @@ Avec DoctrineBundle, un produit est une rangée de `phil_commerce_catalog_produc
 
 Une table créée pour 0.1.0-alpha gagne la colonne `suggested_retail_price`, et une table créée avant la 0.1.4-alpha les
 colonnes `priced_since`, `reference_price`, `reference_charged_from` et `reference_charged_until`, et une table créée
-avant la 0.1.6-alpha les colonnes `audience`, `successor`, `first_level`, `sub_family`, `parent_sku`, `own_fields`,
+avant la 0.2.0-alpha les colonnes `audience`, `successor`, `first_level`, `sub_family`, `parent_sku`, `own_fields`,
 `properties`, `product_type`, `codes` et `safety`, nulles ou à `false` pour les rangées existantes. Rien d'autre ne change : générez la
 migration avec `doctrine:migrations:diff` de Doctrine, ou lisez-la d'abord avec `doctrine:schema:update --dump-sql`.
 
@@ -204,8 +204,8 @@ use Phil\CommerceCatalogBundle\Domain\ValueObject\ProductCode;
 $product->identifyBy(ProductCode::isbn('0-306-40615-2'), ProductCode::upc('0 36000 29145 2'));
 
 $product->code(ProductCodeKind::Isbn)?->text;   // "9780306406157"
-$product->codes();                              // l'UPC, puis l'ISBN
-$product->identifyBy();                         // plus aucun
+$product->codes();                              // the UPC, then the ISBN
+$product->identifyBy();                         // none any more
 ```
 
 Un chiffre de contrôle faux, un code de mauvaise longueur ou deux codes d'une même sorte lèvent `InvalidValue`. L'index
@@ -229,7 +229,7 @@ $product->informOnSafety(new SafetyInformation(
     warnings: ['fr' => 'Petites pièces : ne convient pas aux enfants de moins de 3 ans.', 'en' => 'Small parts: not for children under 3.'],
 ));
 
-$product->safetyInformation()?->warningsIn('fr-BE');   // les avertissements en français, fr-BE se rabattant sur fr
+$product->safetyInformation()?->warningsIn('fr-BE');   // the French warnings, fr-BE falling back on fr
 ```
 
 Une variante n'hérite pas des informations de sa famille : la page lit celles de la famille quand la variante n'en a

@@ -59,7 +59,7 @@ sans refuser : un lot `ABC17261231` est valide, et seule la personne qui l'a lu 
 $lost = ElementString::fromData('010950600013435210ABC17261231');
 
 $lost->get('10');                       // "ABC17261231"
-$lost->suspectedLostSeparators();       // ["10"] : montrer le code avant de s'en servir
+$lost->suspectedLostSeparators();       // ["10"]: show the code before using it
 ```
 
 ## Liens numériques

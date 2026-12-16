@@ -127,7 +127,7 @@ $variants->cascade($shirt);                      // the sub-families, then the v
   suggested price or the maximum of a variant whose buyer chooses the price.
 - Attributes are not fields: each one is read from the family, the sub-family and the variant, the lowest over the
   others, by `attributesOf()`. The offer is not either: it is made stricter by each level, never copied again.
-- A variant stored before 0.1.6-alpha has no list of its own fields: it keeps its name and its price, as it did.
+- A variant stored before 0.2.0-alpha has no list of its own fields: it keeps its name and its price, as it did.
 
 ## Options and properties
 

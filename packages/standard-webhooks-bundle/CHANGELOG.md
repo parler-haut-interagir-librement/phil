@@ -14,6 +14,8 @@ The next version is 0.6.0-alpha.
 
 - Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
 - Accepts `phil/standard-webhooks` 0.2, the minor version published on 2026-12-16, as well as 0.1.
+- `ProcessedRetention` no longer has the public property `$interval`: `before()` subtracts `$seconds`, the duration
+  checked against the tolerance.
 
 ### Security
 

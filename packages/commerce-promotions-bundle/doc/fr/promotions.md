@@ -92,14 +92,14 @@ la promotion ; la commande n'est jamais retenue. Une promotion dont la seconde l
 chacun, au choix de l'acheteur.
 
 ```php
-// Une promotion dont la seconde liste compte un seul produit : la ligne offerte est ajoutée tant que le stock le permet.
+// A promotion whose second list holds one product: the gift line is added as the stock allows.
 foreach ($promotionGifts->offers($order) as $offer) {
     if ($offer->available > 0) {
         $modifier->add($order, SellableReference::of('product', $offer->sku), $offer->available, $context);
     }
 
     if ($offer->isShort()) {
-        $notices[] = $offer;   // moins d'unités que n'en donne la promotion : avertir l'acheteur
+        $notices[] = $offer;   // fewer units than the promotion gives: tell the buyer
     }
 }
 ```
