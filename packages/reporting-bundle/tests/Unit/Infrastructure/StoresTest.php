@@ -398,13 +398,60 @@ final class StoresTest extends TestCase
     {
         $runs = new DirectoryScheduledRunLog($this->directory);
         $period = new Period(new DateTimeImmutable('2026-03-01 00:00 UTC'), new DateTimeImmutable('2026-04-01 00:00 UTC'));
-        mkdir($this->directory.'/'.hash('sha256', 'monthly').'.run', 0o700, true);
+        mkdir($this->directory, 0o500);
+
+        // A directory the tests created belongs to the user they run as.
+        if (0 === fileowner($this->directory)) {
+            self::markTestSkipped('root writes in a read-only directory.');
+        }
 
         try {
             $runs->claim('monthly', $period);
             self::fail('Noted.');
         } catch (RuntimeException $runtimeException) {
             self::assertSame(\sprintf('The run of the schedule "monthly" cannot be noted in "%s/%s.run".', $this->directory, hash('sha256', 'monthly')), $runtimeException->getMessage());
+        }
+    }
+
+    public function testARunIsNeverWrittenThroughALinkOrToAFileThatIsNotRegular(): void
+    {
+        $period = new Period(new DateTimeImmutable('2026-03-01 00:00 UTC'), new DateTimeImmutable('2026-04-01 00:00 UTC'));
+        $run = $this->directory.'/runs/'.hash('sha256', 'monthly').'.run';
+        $outside = $this->directory.'/outside';
+        $runs = new DirectoryScheduledRunLog($this->directory.'/runs');
+        self::assertTrue($runs->claim('monthly', $period));
+        $plants = [
+            'a symbolic link to a file' => static function () use ($run, $outside): void {
+                file_put_contents($outside, 'kept');
+                symlink($outside, $run);
+            },
+            'a dangling symbolic link' => static fn (): bool => symlink($outside, $run),
+            'a hard link' => static function () use ($run, $outside): void {
+                file_put_contents($outside, 'kept');
+                link($outside, $run);
+            },
+            'a directory' => static fn (): bool => mkdir($run),
+        ];
+
+        foreach ($plants as $plant => $plantIt) {
+            new Filesystem()->remove([$run, $outside]);
+            $plantIt();
+
+            foreach ([static fn (): bool => $runs->claim('monthly', $period), static function () use ($runs, $period): bool {
+                $runs->release('monthly', $period);
+
+                return true;
+            }] as $call) {
+                try {
+                    $call();
+                    self::fail(\sprintf('The run is noted through %s.', $plant));
+                } catch (RuntimeException $runtimeException) {
+                    self::assertSame(\sprintf('The run of the schedule "monthly" is not noted in "%s": it is not a regular file of the directory with no other link.', $run), $runtimeException->getMessage(), $plant);
+                }
+            }
+
+            // A dangling link is not followed to create its target.
+            self::assertSame(\in_array($plant, ['a symbolic link to a file', 'a hard link'], true) ? 'kept' : false, @file_get_contents($outside), $plant);
         }
     }
 

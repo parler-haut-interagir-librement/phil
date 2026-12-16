@@ -6,6 +6,17 @@ All notable changes to `phil/certificates-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.5-alpha.
+
+### Security
+
+- A certificate's page in the public register no longer shows the code of an unlisted certificate it renews or that
+  renews it: the code is what gives access to a certificate, and showed on the page of the other one. The page shows
+  the certificate it renews, and the one that renews it, only when that one is listed; the template receives them as
+  `renews` and `renewal`, and no longer reads `certificate.renews`.
+
 ## 0.3.4-alpha - 2026-12-08
 
 ### Security
