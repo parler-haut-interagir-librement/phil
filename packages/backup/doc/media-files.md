@@ -24,7 +24,8 @@ created `0600`, and takes its path in one step once it is complete; a failure re
 and a writer neither closed nor discarded removes its temporary file when it is destroyed. The archive holds:
 
 - every directory and regular file under each directory, each directory followed by its entries sorted by name, in
-  byte order, so that the same files give the same archive, with their permission bits and modification times;
+  byte order, so that the same files give the same archive, with their permission bits and modification times, the
+  named directory's own included;
 - **no symbolic link**, which could point anywhere on the machine, and no socket, pipe or device;
 - a directory that does not exist yet, as an empty directory: a fresh installation without uploads backs up;
 - its manifest, `.phil-manifest`, last.
@@ -60,10 +61,18 @@ each file is written to its directory:
 - over the file of the same path, with the permission bits and modification time it was archived with, except that
   a file is never left writable by other users, nor setuid, setgid or sticky: those bits are cleared, whatever the
   archive holds;
-- a symbolic link in the way of a file is removed, never written through;
+- through a temporary file of its directory, `.phil-media-` followed by random characters, created readable by its
+  owner alone, given its mode, which is then checked, and only then renamed to its path in one step: no other user
+  reads a private file while it is written, and a file system that ignores the mode fails the restore with
+  `The media file … cannot be given its mode 0600.` instead of leaving it open;
+- a symbolic link in the way of a file is replaced, never written through;
+- a directory the restore creates is created readable by its owner alone, then given the mode it was archived with,
+  its owner keeping every right; one that already exists is narrowed to that mode, never widened, so that a private
+  directory stays private;
 - a directory that leads out of its media directory through a link is refused;
 - missing directories are created, once the nearest directory that exists above them is found inside the media
-  directory: nothing is created through a link that leads out of it.
+  directory: nothing is created through a link that leads out of it. Those the archive does not name, such as the
+  parents of the media directory, are readable by their owner alone.
 
 Files the archive does not hold are left: a restore brings back what was backed up, and leaves what was added since.
 

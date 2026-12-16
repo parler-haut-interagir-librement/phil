@@ -16,18 +16,21 @@ To change keys, keep the old one until the last set encrypted with it has been r
 
 ## The format
 
-`BackupCipher::encrypt($source, $target)` writes:
+`BackupCipher::encrypt($source, $target, $manifest)` writes:
 
 | Bytes | Content |
 |---|---|
 | 7 | the magic `PHILBAK` |
-| 1 | the format version, `2` |
+| 1 | the format version, `3` with a manifest, `2` without |
 | 1 | the algorithm, `1`: libsodium's secret stream (`BackupAlgorithm::SecretStream`) |
+| version 3: 16 | the random identifier of the set the file belongs to |
+| version 3: 1 | the file's role in its set, `BackupComponent`: `1` the database file, `2` the media archive |
+| version 3: 1 | whether the set holds a media archive, `1`, or not, `0` |
 | 24 | the header of libsodium's secret stream (XChaCha20-Poly1305) |
 | for each chunk: 4 | the length of the chunk's ciphertext, big-endian |
 | for each chunk: length | the ciphertext of up to 64 KiB of the file, with its 17 bytes of tag and authentication |
 
-Each chunk is authenticated with the magic, the version and the algorithm as additional data, and the last one carries
+Each chunk is authenticated with everything before the stream's header as additional data, and the last one carries
 the stream's final tag; an empty file is one empty final chunk. A file of any size passes through a fixed amount of
 memory.
 
@@ -41,12 +44,14 @@ algorithm is the secret stream, and their additional data the magic and the vers
 
 - a file that does not start with the magic: `… is not an encrypted backup.`;
 - another version: `… is encrypted in a format this version does not read.`;
+- a manifest that names no role, or whose media flag is neither `0` nor `1`, like any changed byte below;
 - an algorithm this version does not know: `… is encrypted with an algorithm this version does not read.`;
 - another key, a changed byte, chunks reordered, a file cut short — even at a chunk boundary, since the final tag is
   then missing —, or bytes after the final chunk: `… cannot be decrypted: the key is not the one it was encrypted
   with, or the file is damaged.`
 
-`Backups` decrypts into a temporary file it removes whatever happens, and restores nothing from a file that failed.
+`decrypt()` gives the `BackupManifest` back, or null for a file of version 1 or 2. `Backups` decrypts into a temporary
+file it removes whatever happens, and restores nothing from a file that failed.
 
 ## The target
 
@@ -77,3 +82,18 @@ otherwise be the latest set, and an archive in clear beside a genuine `.sql.enc`
 media directories. `find(null)` looks at the encrypted sets alone, and a database file is paired only with a media
 archive of the same encryption. The sixth argument of `Backups`, `$allowUnencrypted`, accepts the sets in clear again,
 for those written before the key was given.
+
+**The files of a set are bound to each other.** `create()` draws a random identifier for the set and encrypts each of
+its files with a `BackupManifest`: the identifier, the file's role, and whether the set holds a media archive, all
+authenticated with every chunk. A name in the backup storage proves nothing, since anyone able to write there can
+rename files; before anything is written, `restore()` and `verify()` refuse:
+
+- a file in the place of another role, such as a media archive renamed `.sqlite.enc`:
+  `The backup … is the media archive of its set, not its database file: its files were renamed.`;
+- a database file and a media archive of two sets, such as last month's archive renamed beside today's dump:
+  `The backup … and the media archive … are not of the same set.`;
+- a set whose media archive is gone: `The media archive of the backup … is missing: restore its database alone,
+  without media, or find the archive.` `restore($set, media: false)` restores the database alone.
+
+Files encrypted before 0.3, in version 1 or 2, have no manifest: a set of two such files is read as before, never one
+of them beside a file that has a manifest. Re-encrypting old sets is not needed; they leave with the rotation.

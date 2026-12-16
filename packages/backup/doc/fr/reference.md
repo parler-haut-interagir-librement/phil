@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ddcd58762765612f91b4336cdda1039824feab68e2a616a539b19db8aee6b890 -->
+<!-- phil-dev source-sha256=742a6d7b56425345a8a88204c5bc0b92efc9d58e55b5eed7dfa73098b1364064 -->
 # Référence de l'API
 
 Chaque type sous `Phil\Backup\`. « Implémenté » signifie implémenté et couvert par des tests unitaires.
@@ -13,7 +13,9 @@ Chaque type sous `Phil\Backup\`. « Implémenté » signifie implémenté et cou
 | `Database\CommandRunner` | `find($candidates)`, `run($command, $environment, $input)` | Port |
 | `Database\SqliteClient`, `MysqlClient`, `PostgresqlClient` | Le client de chaque plateforme | Implémenté |
 | `Encryption\BackupKey` | `fromBase64()`, `generate()`, `toBase64()`, `$bytes` | Implémenté |
-| `Encryption\BackupCipher` | `__construct($key, $tightenOpenDirectory = true)` ; `encrypt($source, $target)`, `decrypt($source, $target)`, chacun par un fichier temporaire lisible par son seul propriétaire ; `EXTENSION` | Implémenté |
+| `Encryption\BackupCipher` | `__construct($key, $tightenOpenDirectory = true)` ; `encrypt($source, $target, $manifest = null)`, `decrypt($source, $target)`, qui rend le manifeste, chacun par un fichier temporaire lisible par son seul propriétaire ; `EXTENSION` | Implémenté |
+| `Encryption\BackupManifest` | `create($withMedia)`, celui du fichier de base de données d'un nouveau jeu ; `of($component)` ; `encode()`, `decode($bytes)` ; `set`, `component`, `withMedia` | Implémenté |
+| `Encryption\BackupComponent` | `Database`, `Media` ; `describe()` | Implémenté |
 | `Media\MediaArchive` | constructeur `($directories, $requireManifest = false)` ; `isEmpty()`, `write()`, `verify()`, `extract()`, `prune()` | Implémenté |
 | `Media\MediaInventory` | `$files`, `$vanished`, `$manifest` ; `inventoried()` | Implémenté |
 | `Media\TarWriter` | `create()`, `addDirectory()`, `addFile()` (null pour un fichier disparu, sinon son SHA-256), `addStream()`, `close()`, `discard()` | Implémenté |

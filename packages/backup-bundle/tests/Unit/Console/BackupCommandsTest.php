@@ -422,8 +422,12 @@ final class BackupCommandsTest extends TestCase
         }
 
         $writer->close();
+        // The archive keeps the manifest of its set, which binds it to the database file beside it.
+        $cipher = new BackupCipher($this->key);
+        $set = $cipher->decrypt($archive, $this->directory.'/previous.tar');
+        unlink($this->directory.'/previous.tar');
         unlink($archive);
-        new BackupCipher($this->key)->encrypt($tar, $archive);
+        $cipher->encrypt($tar, $archive, $set);
         unlink($tar);
     }
 

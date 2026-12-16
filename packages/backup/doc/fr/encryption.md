@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e66ff67fa3a80b7cbd994b2ac50eae3ff54c70ffd841c40485b499b6208ac8dc -->
+<!-- phil-dev source-sha256=6cc68bcb76024881f093cbf7ff16f14fe0a8636dc17fdea3376ee3846618f140 -->
 # Chiffrement
 
 ## Clés
@@ -18,18 +18,21 @@ avec elle soit sorti de la rotation.
 
 ## Le format
 
-`BackupCipher::encrypt($source, $target)` écrit :
+`BackupCipher::encrypt($source, $target, $manifest)` écrit :
 
 | Octets | Contenu |
 |---|---|
 | 7 | la signature `PHILBAK` |
-| 1 | la version du format, `2` |
+| 1 | la version du format, `3` avec un manifeste, `2` sans |
 | 1 | l'algorithme, `1` : le flux secret de libsodium (`BackupAlgorithm::SecretStream`) |
+| version 3 : 16 | l'identifiant aléatoire du jeu auquel le fichier appartient |
+| version 3 : 1 | le rôle du fichier dans son jeu, `BackupComponent` : `1` le fichier de base de données, `2` l'archive des médias |
+| version 3 : 1 | si le jeu contient une archive des médias, `1`, ou non, `0` |
 | 24 | l'en-tête du flux secret de libsodium (XChaCha20-Poly1305) |
 | pour chaque bloc : 4 | la longueur du texte chiffré du bloc, gros-boutiste |
 | pour chaque bloc : longueur | le texte chiffré d'au plus 64 Kio du fichier, avec ses 17 octets d'étiquette et d'authentification |
 
-Chaque bloc est authentifié avec la signature, la version et l'algorithme comme données supplémentaires, et le dernier
+Chaque bloc est authentifié avec tout ce qui précède l'en-tête du flux comme données supplémentaires, et le dernier
 porte l'étiquette finale du flux ; un fichier vide est un seul bloc final vide. Un fichier de toute taille passe par une
 quantité fixe de mémoire.
 
@@ -44,13 +47,15 @@ signature et la version seules.
 
 - un fichier qui ne commence pas par la signature : `… is not an encrypted backup.` ;
 - une autre version : `… is encrypted in a format this version does not read.` ;
+- un manifeste qui ne nomme aucun rôle, ou dont l'indicateur de médias n'est ni `0` ni `1`, comme tout octet modifié
+  ci-dessous ;
 - un algorithme que cette version ne connaît pas : `… is encrypted with an algorithm this version does not read.` ;
 - une autre clé, un octet modifié, des blocs réordonnés, un fichier tronqué — même à la frontière d'un bloc, puisque
   l'étiquette finale manque alors —, ou des octets après le bloc final :
   `… cannot be decrypted: the key is not the one it was encrypted with, or the file is damaged.`
 
-`Backups` déchiffre dans un fichier temporaire qu'il supprime quoi qu'il arrive, et ne restaure rien à partir
-d'un fichier en échec.
+`decrypt()` rend le `BackupManifest`, ou null pour un fichier de version 1 ou 2. `Backups` déchiffre dans un fichier
+temporaire qu'il supprime quoi qu'il arrive, et ne restaure rien à partir d'un fichier en échec.
 
 ## La cible
 
@@ -84,3 +89,19 @@ futur deviendrait sinon le jeu le plus récent, et une archive en clair à côt�
 fichiers choisis dans les répertoires de médias. `find(null)` ne regarde que les jeux chiffrés, et un fichier de base de
 données n'est apparié qu'à une archive des médias de même chiffrement. Le sixième argument de `Backups`,
 `$allowUnencrypted`, accepte de nouveau les jeux en clair, pour ceux écrits avant que la clé soit donnée.
+
+**Les fichiers d'un jeu sont liés entre eux.** `create()` tire un identifiant aléatoire pour le jeu et chiffre chacun
+de ses fichiers avec un `BackupManifest` : l'identifiant, le rôle du fichier et si le jeu contient une archive des
+médias, le tout authentifié avec chaque bloc. Un nom dans le stockage des sauvegardes ne prouve rien, puisque quiconque
+peut y écrire peut renommer des fichiers ; avant d'écrire quoi que ce soit, `restore()` et `verify()` refusent :
+
+- un fichier à la place d'un autre rôle, comme une archive des médias renommée `.sqlite.enc` :
+  `The backup … is the media archive of its set, not its database file: its files were renamed.` ;
+- un fichier de base de données et une archive des médias de deux jeux, comme l'archive du mois dernier renommée à
+  côté du vidage d'aujourd'hui : `The backup … and the media archive … are not of the same set.` ;
+- un jeu dont l'archive des médias a disparu : `The media archive of the backup … is missing: restore its database
+  alone, without media, or find the archive.` `restore($set, media: false)` restaure la base de données seule.
+
+Les fichiers chiffrés avant la 0.3, en version 1 ou 2, n'ont pas de manifeste : un jeu de deux tels fichiers se lit
+comme avant, jamais l'un d'eux à côté d'un fichier qui en a un. Rechiffrer les anciens jeux n'est pas nécessaire ; ils
+partent avec la rotation.

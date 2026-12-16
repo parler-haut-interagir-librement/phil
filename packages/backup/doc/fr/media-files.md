@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fcc1a168992e40acaa047e32712087d0c990a046d975285868e2ca9dbdca4b02 -->
+<!-- phil-dev source-sha256=21c7625afb7070fe070eaa2bd354bde57e60ea7b322e98fb47520399f2d706c5 -->
 # Fichiers médias
 
 ## Répertoires nommés
@@ -28,7 +28,7 @@ détruit. L'archive contient :
 
 - chaque répertoire et chaque fichier ordinaire sous chaque répertoire, chaque répertoire suivi de ses entrées triées
   par nom, dans l'ordre des octets, pour que les mêmes fichiers donnent la même archive, avec leurs bits de permission
-  et leurs heures de modification ;
+  et leurs heures de modification, y compris ceux du répertoire nommé lui-même ;
 - **aucun lien symbolique**, qui pourrait pointer n'importe où sur la machine, ni aucun socket, tube ou périphérique ;
 - un répertoire qui n'existe pas encore, sous forme de répertoire vide : une nouvelle installation sans téléversements
   se sauvegarde ;
@@ -61,14 +61,24 @@ archive suit la taille des répertoires sur le chemin, et non le nombre de fichi
 
 `extract($file)` lit d'abord toute l'archive — chaque somme de contrôle d'en-tête, chaque chemin — et la refuse, avant
 d'écrire quoi que ce soit, lorsqu'un chemin nomme un répertoire qui n'a pas été donné à l'archive, ou contient un
-segment vide, `.` ou `..`. Chaque fichier est ensuite écrit dans son répertoire :
+segment vide, `.` ou `..`, une barre oblique inverse, ou un segment qui commence par une lettre de lecteur (`C:`) :
+aucun d'eux ne nomme le même endroit sur tous les systèmes. Chaque fichier est ensuite écrit dans son répertoire :
 
 - par-dessus le fichier de même chemin, avec les bits de permission et l'heure de modification qu'il avait à
   l'archivage, sauf qu'un fichier n'est jamais laissé inscriptible par les autres utilisateurs, ni setuid, setgid ou
   sticky : ces bits sont effacés, quoi que contienne l'archive ;
-- un lien symbolique qui se trouve à la place d'un fichier est supprimé, jamais suivi pour écrire ;
+- par un fichier temporaire de son répertoire, `.phil-media-` suivi de caractères aléatoires, créé lisible par son
+  seul propriétaire, qui reçoit son mode, vérifié ensuite, et alors seulement est renommé à son chemin en une étape :
+  aucun autre utilisateur ne lit un fichier privé pendant son écriture, et un système de fichiers qui ignore le mode
+  fait échouer la restauration avec `The media file … cannot be given its mode 0600.` au lieu de le laisser ouvert ;
+- un lien symbolique qui se trouve à la place d'un fichier est remplacé, jamais suivi pour écrire ;
+- un répertoire que la restauration crée l'est lisible par son seul propriétaire, puis reçoit le mode qu'il avait à
+  l'archivage, son propriétaire gardant tous ses droits ; un répertoire qui existe déjà est restreint à ce mode, jamais
+  élargi, pour qu'un répertoire privé reste privé ;
 - un répertoire qui sort de son répertoire de médias par un lien est refusé ;
-- les répertoires manquants sont créés.
+- les répertoires manquants sont créés, une fois trouvé dans le répertoire de médias le plus proche répertoire existant
+  au-dessus d'eux : rien n'est créé par un lien qui en sort. Ceux que l'archive ne nomme pas, comme les parents du
+  répertoire de médias, sont lisibles par leur seul propriétaire.
 
 Les fichiers que l'archive ne contient pas sont laissés : une restauration ramène ce qui a été sauvegardé et laisse ce
 qui a été ajouté depuis.

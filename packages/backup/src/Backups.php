@@ -8,9 +8,12 @@ use DateTimeImmutable;
 use Phil\Backup\Database\DatabaseClient;
 use Phil\Backup\Database\DatabaseIdentity;
 use Phil\Backup\Encryption\BackupCipher;
+use Phil\Backup\Encryption\BackupComponent;
+use Phil\Backup\Encryption\BackupManifest;
 use Phil\Backup\Exception\BackupFailed;
 use Phil\Backup\Exception\InvalidBackupValue;
 use Phil\Backup\Media\MediaArchive;
+use Phil\Backup\Media\MediaInventory;
 use Phil\Backup\Rotation\RotationPolicy;
 use Phil\Backup\Storage\BackupDirectory;
 use Phil\Backup\Storage\BackupSet;
@@ -23,6 +26,11 @@ use Throwable;
  * With a key, a set in clear is refused, whether it is found, restored or tested: anyone able to write to the
  * backup storage could have put it there, and nothing authenticates it. `allowUnencrypted` accepts it, for the sets
  * written before the key was given.
+ *
+ * Each encrypted file states, in its authenticated manifest, the random identifier of its set, its role and whether
+ * the set holds a media archive: before anything is restored, a file in the place of another role, the files of two
+ * sets put together, or a set whose media archive is gone are refused, since anyone able to write to the backup
+ * storage can rename files. Files encrypted before manifests are read without one, never beside a file that has one.
  *
  * A copy in clear exists only while it is encrypted, decrypted or tested, as a temporary file of the backup
  * directory readable by its owner alone, removed whatever happens. Every file of a set is readable by its owner alone
@@ -83,14 +91,15 @@ final readonly class Backups
         $archive = $media && !$this->media->isEmpty() ? $this->directory->file($stem.'.'.BackupDirectory::MEDIA.$suffix) : null;
         $database = $this->directory->file($stem.'.'.$this->client->extension().$suffix);
         $inventory = null;
+        $manifest = BackupManifest::create(null !== $archive);
 
-        $this->seal($database, $this->client->backup(...));
+        $this->seal($database, $this->client->backup(...), $manifest);
 
         try {
             if (null !== $archive) {
                 $this->seal($archive, function (string $file) use (&$inventory): void {
                     $inventory = $this->media->write($file);
-                });
+                }, $manifest->of(BackupComponent::Media));
             }
         } catch (Throwable $throwable) {
             unlink($database);
@@ -140,22 +149,32 @@ final readonly class Backups
 
     /**
      * Replaces the database's content with the set, then writes its media files, unless told not to; the media
-     * archive is read whole and compared with its manifest before the database is touched. With `prune`, the files of the media directories that
-     * the archive does not hold are then removed, so that each directory is left as it was backed up.
+     * archive is read whole and compared with its manifest, and the files of the set with each other, before the
+     * database is touched. With `prune`, the files of the media directories that the archive does not hold are then
+     * removed, so that each directory is left as it was backed up.
      *
      * Whether the restore may happen is the caller's decision, through `RestoreGuard`.
      */
     public function restore(BackupSet $set, bool $media = true, bool $prune = false): Restoration
     {
         if (!$media || null === $set->media) {
-            $this->open($set->database, $this->client->restore(...));
+            $this->open($set->database, BackupComponent::Database, function (string $file, ?BackupManifest $manifest) use ($set, $media): void {
+                if ($media) {
+                    $this->pair($set, $manifest, null);
+                }
+
+                $this->client->restore($file);
+            });
 
             return new Restoration(0, 0);
         }
 
-        return $this->open($set->media, function (string $archive) use ($set, $prune): Restoration {
+        return $this->open($set->media, BackupComponent::Media, function (string $archive, ?BackupManifest $mediaManifest) use ($set, $prune): Restoration {
             $this->media->verify($archive);
-            $this->open($set->database, $this->client->restore(...));
+            $this->open($set->database, BackupComponent::Database, function (string $file, ?BackupManifest $manifest) use ($set, $mediaManifest): void {
+                $this->pair($set, $manifest, $mediaManifest);
+                $this->client->restore($file);
+            });
 
             return new Restoration($this->media->extract($archive), $prune ? $this->media->prune($archive) : 0);
         });
@@ -169,8 +188,11 @@ final readonly class Backups
     public function verify(BackupSet $set, ?string $scratch = null): Verification
     {
         $identity = $this->client->identity();
+        $databaseManifest = null;
 
-        $restored = $this->open($set->database, function (string $file) use ($identity, $scratch): ?DatabaseIdentity {
+        $restored = $this->open($set->database, BackupComponent::Database, function (string $file, ?BackupManifest $manifest) use ($identity, $scratch, &$databaseManifest): ?DatabaseIdentity {
+            $databaseManifest = $manifest;
+
             if ($identity->isFile()) {
                 $copy = $this->directory->temporary();
 
@@ -192,7 +214,15 @@ final readonly class Backups
             return $this->test($this->client->withDatabase($scratch), $file);
         });
 
-        $inventory = null === $set->media ? null : $this->open($set->media, $this->media->verify(...));
+        $inventory = null === $set->media ? null : $this->open($set->media, BackupComponent::Media, function (string $archive, ?BackupManifest $manifest) use ($set, $databaseManifest): MediaInventory {
+            $this->pair($set, $databaseManifest, $manifest);
+
+            return $this->media->verify($archive);
+        });
+
+        if (null === $set->media) {
+            $this->pair($set, $databaseManifest, null);
+        }
 
         return new Verification($restored, $inventory?->files, $inventory);
     }
@@ -207,11 +237,12 @@ final readonly class Backups
 
     /**
      * Writes the file through the writer into a temporary file of the directory, readable by its owner alone,
-     * encrypting it on the way when there is a key, then gives it its name; the temporary files never outlive it.
+     * encrypting it on the way with the manifest of its set when there is a key, then gives it its name; the temporary
+     * files never outlive it.
      *
      * @param callable(string): mixed $writer
      */
-    private function seal(string $file, callable $writer): void
+    private function seal(string $file, callable $writer, BackupManifest $manifest): void
     {
         $sealed = $this->directory->temporary();
 
@@ -221,7 +252,7 @@ final readonly class Backups
 
                 try {
                     $writer($clear);
-                    $this->cipher->encrypt($clear, $sealed);
+                    $this->cipher->encrypt($clear, $sealed, $manifest);
                 } finally {
                     unlink($clear);
                 }
@@ -238,20 +269,21 @@ final readonly class Backups
     }
 
     /**
-     * Gives the file to the reader in clear: as it is, or decrypted into a temporary file.
+     * Gives the file to the reader in clear, with the manifest of its set: as it is, without one, or decrypted into a
+     * temporary file, once its manifest, when it has one, is found to give it the role it is read in.
      *
      * @template T
      *
-     * @param callable(string): T $reader
+     * @param callable(string, ?BackupManifest): T $reader
      *
      * @return T
      */
-    private function open(string $file, callable $reader): mixed
+    private function open(string $file, BackupComponent $component, callable $reader): mixed
     {
         $this->accept($file);
 
         if (!BackupSet::isEncrypted($file)) {
-            return $reader($file);
+            return $reader($file, null);
         }
 
         if (!$this->cipher instanceof BackupCipher) {
@@ -261,11 +293,39 @@ final readonly class Backups
         $clear = $this->directory->temporary();
 
         try {
-            $this->cipher->decrypt($file, $clear);
+            $manifest = $this->cipher->decrypt($file, $clear);
 
-            return $reader($clear);
+            if ($manifest instanceof BackupManifest && $component !== $manifest->component) {
+                throw BackupFailed::because(\sprintf('The backup %s is the %s of its set, not its %s: its files were renamed.', $file, $manifest->component->describe(), $component->describe()));
+            }
+
+            return $reader($clear, $manifest);
         } finally {
             unlink($clear);
+        }
+    }
+
+    /**
+     * Refuses the database file and the media archive, the latter null when the set has none, unless both have no
+     * manifest or both have that of one set; and a set without its media archive when the database file says it had
+     * one.
+     */
+    private function pair(BackupSet $set, ?BackupManifest $database, ?BackupManifest $media): void
+    {
+        if (null === $set->media) {
+            if (true === $database?->withMedia) {
+                throw BackupFailed::because(\sprintf('The media archive of the backup %s is missing: restore its database alone, without media, or find the archive.', $set->database));
+            }
+
+            return;
+        }
+
+        if (!$database instanceof BackupManifest && !$media instanceof BackupManifest) {
+            return;
+        }
+
+        if (!$database instanceof BackupManifest || !$media instanceof BackupManifest || $database->set !== $media->set) {
+            throw BackupFailed::because(\sprintf('The backup %s and the media archive %s are not of the same set.', $set->database, $set->media));
         }
     }
 

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Phil\Backup\Tests\Unit\Encryption;
 
 use Phil\Backup\Encryption\BackupCipher;
+use Phil\Backup\Encryption\BackupComponent;
 use Phil\Backup\Encryption\BackupKey;
+use Phil\Backup\Encryption\BackupManifest;
 use Phil\Backup\Exception\BackupFailed;
 use Phil\Backup\Exception\InvalidBackupValue;
 use Phil\Backup\Tests\Unit\Fixture\Files;
@@ -17,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(BackupCipher::class)]
 #[CoversClass(BackupKey::class)]
+#[CoversClass(BackupManifest::class)]
 #[CoversClass(InvalidBackupValue::class)]
 final class BackupCipherTest extends TestCase
 {
@@ -97,7 +100,7 @@ final class BackupCipherTest extends TestCase
         foreach ([
             'SQLite format 3' => 'is not an encrypted backup.',
             "PHILBAK\x00".str_repeat("\0", 40) => 'is encrypted in a format this version does not read.',
-            "PHILBAK\x03\x01".str_repeat("\0", 40) => 'is encrypted in a format this version does not read.',
+            "PHILBAK\x04\x01".str_repeat("\0", 40) => 'is encrypted in a format this version does not read.',
             "PHILBAK\x02\x02".str_repeat("\0", 40) => 'is encrypted with an algorithm this version does not read.',
             "PHILBAK\x02\x00".str_repeat("\0", 40) => 'is encrypted with an algorithm this version does not read.',
             "PHILBAK\x02" => 'is encrypted with an algorithm this version does not read.',
@@ -126,9 +129,63 @@ final class BackupCipherTest extends TestCase
         $last = sodium_crypto_secretstream_xchacha20poly1305_push($state, substr($clear, 65536), $prefix, \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL);
         file_put_contents($this->directory.'/legacy', $prefix.$header.pack('N', \strlen($first)).$first.pack('N', \strlen($last)).$last);
 
-        $this->cipher->decrypt($this->directory.'/legacy', $this->directory.'/opened');
+        self::assertNull($this->cipher->decrypt($this->directory.'/legacy', $this->directory.'/opened'));
 
         self::assertSame($clear, file_get_contents($this->directory.'/opened'));
+    }
+
+    public function testAManifestIsWrittenInVersionThreeAndAuthenticatedWithEveryChunk(): void
+    {
+        $clear = random_bytes(65536 + 100);
+        file_put_contents($this->directory.'/clear', $clear);
+        $manifest = BackupManifest::create(true)->of(BackupComponent::Media);
+        $this->cipher->encrypt($this->directory.'/clear', $this->directory.'/sealed', $manifest);
+        $sealed = (string) file_get_contents($this->directory.'/sealed');
+
+        self::assertSame("PHILBAK\x03\x01".$manifest->encode(), substr($sealed, 0, 27));
+        self::assertSame(27 + 24 + 2 * (4 + 17) + \strlen($clear), \strlen($sealed));
+        self::assertEquals($manifest, $this->cipher->decrypt($this->directory.'/sealed', $this->directory.'/opened'));
+        self::assertSame($clear, file_get_contents($this->directory.'/opened'));
+
+        $this->cipher->encrypt($this->directory.'/clear', $this->directory.'/plain');
+        self::assertNull($this->cipher->decrypt($this->directory.'/plain', $this->directory.'/opened'), 'Version 2 states no manifest.');
+        unlink($this->directory.'/opened');
+
+        foreach ([
+            'another set' => substr_replace($sealed, \chr(\ord($sealed[9]) ^ 1), 9, 1),
+            'another role' => substr_replace($sealed, "\x01", 25, 1),
+            'another media flag' => substr_replace($sealed, "\x00", 26, 1),
+            'the manifest dropped' => "PHILBAK\x02\x01".substr($sealed, 27),
+            'the version made 2' => substr_replace($sealed, "\x02", 7, 1),
+            'an unknown role' => substr_replace($sealed, "\x00", 25, 1),
+            'a flag of two' => substr_replace($sealed, "\x02", 26, 1),
+            'a cut manifest' => substr($sealed, 0, 20),
+        ] as $case => $altered) {
+            file_put_contents($this->directory.'/altered', $altered);
+
+            try {
+                $this->cipher->decrypt($this->directory.'/altered', $this->directory.'/opened');
+                self::fail($case);
+            } catch (BackupFailed $backupFailed) {
+                self::assertSame($this->directory.'/altered cannot be decrypted: the key is not the one it was encrypted with, or the file is damaged.', $backupFailed->getMessage(), $case);
+                self::assertFileDoesNotExist($this->directory.'/opened', $case);
+            }
+        }
+    }
+
+    public function testAnAuthenticManifestThatNamesNoRoleIsRefused(): void
+    {
+        $key = BackupKey::fromBase64(str_repeat('A', 43).'=');
+        $prefix = "PHILBAK\x03\x01".str_repeat('s', 16)."\x00\x01";
+        [$state, $header] = sodium_crypto_secretstream_xchacha20poly1305_init_push($key->bytes);
+        self::assertIsString($state);
+        self::assertIsString($header);
+        $chunk = sodium_crypto_secretstream_xchacha20poly1305_push($state, 'clear', $prefix, \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL);
+        file_put_contents($this->directory.'/forged', $prefix.$header.pack('N', \strlen($chunk)).$chunk);
+
+        $this->expectException(BackupFailed::class);
+        $this->expectExceptionMessageIsOrContains($this->directory.'/forged cannot be decrypted: the key is not the one it was encrypted with, or the file is damaged.');
+        $this->cipher->decrypt($this->directory.'/forged', $this->directory.'/opened');
     }
 
     public function testFilesThatCannotBeOpenedAreNamed(): void

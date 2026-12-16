@@ -325,6 +325,98 @@ final class BackupsTest extends TestCase
         self::assertSame($planted->stem, new Backups($this->client, $this->backups)->find(null)?->stem, 'Without a key, a set in clear is read.');
     }
 
+    public function testTheFilesOfTwoSetsAreNotPutTogether(): void
+    {
+        $backups = new Backups($this->client, $this->backups, new BackupCipher(BackupKey::generate()), $this->media);
+        $first = $backups->create(new DateTimeImmutable('2026-11-07 03:15:00 UTC'));
+        file_put_contents($this->directory.'/uploads/poster.jpg', 'second');
+        $second = $backups->create(new DateTimeImmutable('2026-11-08 03:15:00 UTC'));
+        rename((string) $second->media, (string) $first->media);
+        $this->sql("UPDATE member SET name = 'changed';");
+
+        $this->assertRefused(
+            \sprintf('The backup %s and the media archive %s are not of the same set.', $first->database, $first->media),
+            static fn (): mixed => $backups->restore($first),
+            static fn (): mixed => $backups->verify($first),
+        );
+        self::assertSame("changed\nchanged\n", $this->sql('SELECT name FROM member ORDER BY id;'), 'Nothing was restored.');
+        self::assertSame('second', file_get_contents($this->directory.'/uploads/poster.jpg'));
+        self::assertEquals(new Restoration(0, 0), $backups->restore($first, media: false), 'The database alone is its own.');
+        self::assertSame("Ada\nBob\n", $this->sql('SELECT name FROM member ORDER BY id;'));
+    }
+
+    public function testAFileInThePlaceOfAnotherRoleIsRefused(): void
+    {
+        $backups = new Backups($this->client, $this->backups, new BackupCipher(BackupKey::generate()), $this->media);
+        $set = $backups->create(new DateTimeImmutable('2026-11-07 03:15:00 UTC'));
+        $database = (string) file_get_contents($set->database);
+        $media = (string) file_get_contents((string) $set->media);
+        file_put_contents($set->database, $media);
+        file_put_contents((string) $set->media, $database);
+
+        $this->assertRefused(
+            \sprintf('The backup %s is the database file of its set, not its media archive: its files were renamed.', $set->media),
+            static fn (): mixed => $backups->restore($set),
+        );
+        $this->assertRefused(
+            \sprintf('The backup %s is the media archive of its set, not its database file: its files were renamed.', $set->database),
+            static fn (): mixed => $backups->restore($set, media: false),
+            static fn (): mixed => $backups->verify($set),
+        );
+    }
+
+    public function testASetWhoseMediaArchiveIsGoneIsRefusedUnlessItsDatabaseIsRestoredAlone(): void
+    {
+        $backups = new Backups($this->client, $this->backups, new BackupCipher(BackupKey::generate()), $this->media);
+        $set = $backups->create(new DateTimeImmutable('2026-11-07 03:15:00 UTC'));
+        unlink((string) $set->media);
+        $found = $backups->find($set->database);
+        self::assertNotNull($found);
+        self::assertNull($found->media);
+        $this->sql("UPDATE member SET name = 'changed';");
+
+        $this->assertRefused(
+            \sprintf('The media archive of the backup %s is missing: restore its database alone, without media, or find the archive.', $set->database),
+            static fn (): mixed => $backups->restore($found),
+            static fn (): mixed => $backups->verify($found),
+        );
+        self::assertSame("changed\nchanged\n", $this->sql('SELECT name FROM member ORDER BY id;'), 'Nothing was restored.');
+        self::assertEquals(new Restoration(0, 0), $backups->restore($found, media: false));
+        self::assertSame("Ada\nBob\n", $this->sql('SELECT name FROM member ORDER BY id;'));
+
+        $alone = $backups->create(new DateTimeImmutable('2026-11-08 03:15:00 UTC'), media: false);
+        self::assertEquals(new Restoration(0, 0), $backups->restore($alone), 'A set backed up without media needs none.');
+        self::assertNull($backups->verify($alone)->mediaFiles);
+    }
+
+    public function testFilesEncryptedBeforeManifestsAreReadOnlyTogether(): void
+    {
+        $cipher = new BackupCipher(BackupKey::generate());
+        $backups = new Backups($this->client, $this->backups, $cipher, $this->media);
+        $set = $backups->create(new DateTimeImmutable('2026-11-07 03:15:00 UTC'));
+        $media = (string) $set->media;
+        $current = $this->directory.'/current.enc';
+        copy($media, $current);
+        $this->unbind($cipher, $media);
+
+        $this->assertRefused(
+            \sprintf('The backup %s and the media archive %s are not of the same set.', $set->database, $media),
+            static fn (): mixed => $backups->restore($set),
+            static fn (): mixed => $backups->verify($set),
+        );
+
+        $this->unbind($cipher, $set->database);
+        self::assertEquals(new Restoration(1, 0), $backups->restore($set), 'Both without a manifest, as an earlier release wrote them.');
+        self::assertSame(1, $backups->verify($set)->mediaFiles);
+
+        rename($current, $media);
+        $this->assertRefused(
+            \sprintf('The backup %s and the media archive %s are not of the same set.', $set->database, $media),
+            static fn (): mixed => $backups->restore($set),
+            static fn (): mixed => $backups->verify($set),
+        );
+    }
+
     public function testADamagedMediaArchiveStopsTheRestoreBeforeTheDatabase(): void
     {
         $backups = new Backups($this->client, $this->backups, null, $this->media);
@@ -403,6 +495,29 @@ final class BackupsTest extends TestCase
         $this->expectException(BackupFailed::class);
         $this->expectExceptionMessageIsOrContains('The restore test would replace the mysql database shop itself: give it a scratch database of its own.');
         $backups->verify($set, 'shop');
+    }
+
+    /**
+     * Encrypts the file again without a manifest, as releases before 0.3 did.
+     */
+    private function unbind(BackupCipher $cipher, string $file): void
+    {
+        $clear = $this->directory.'/clear';
+        $cipher->decrypt($file, $clear);
+        $cipher->encrypt($clear, $file);
+        unlink($clear);
+    }
+
+    private function assertRefused(string $message, callable ...$calls): void
+    {
+        foreach ($calls as $i => $call) {
+            try {
+                $call();
+                self::fail(\sprintf('Call %s is not refused.', $i));
+            } catch (BackupFailed $backupFailed) {
+                self::assertSame($message, $backupFailed->getMessage(), \sprintf('Call %s.', $i));
+            }
+        }
     }
 
     private function sql(string $sql): string
