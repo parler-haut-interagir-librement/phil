@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef178f798b2d15d26b2f50c4bf8663de21f836f4cc2ff604a2eca8819ad2de33 -->
+<!-- phil-dev source-sha256=626c0d9a75cbb4e715bbfe71cc6ed678575e952e3b507d8757c9875bf02b59cd -->
 # phil/account-lifecycle
 
 **Avertir les comptes inactifs, puis les supprimer après un juste préavis : deux ans et soixante jours par défaut,
@@ -13,8 +13,8 @@ plus proche. La politique peut **désactiver** le compte quelque temps avant l'e
 
 L'activité s'entend au sens large — une connexion, un appel d'API, un achat —, telle que la lit la source des comptes
 de l'application. Toute activité postérieure à l'avertissement, un **lien de maintien** suivi, une **exemption** qui
-commence ou une relation reprise ramène le compte, même passé sa date d'effacement, tant que l'effacement n'a pas eu
-lieu. Le lien de maintien fonctionne en un clic, sans connexion : son jeton est un HMAC lié au compte et à la seconde
+commence ou une relation reprise ramène le compte, même passé sa date d'effacement, tant que l'effacement n'a pas
+commencé. Le lien de maintien fonctionne en un clic, sans connexion : son jeton est un HMAC lié au compte et à la seconde
 de son avertissement, sous des clés tournantes, et un lien suivi deux fois ne garde le compte qu'une fois.
 
 Sûr par défaut : l'effacement **supprime** le compte, sauf si la politique demande à l'effaceur de l'anonymiser, et le

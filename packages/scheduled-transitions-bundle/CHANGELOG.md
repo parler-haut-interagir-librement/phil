@@ -6,6 +6,17 @@ All notable changes to `phil/scheduled-transitions-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Security
+
+- A transition moved to a later moment after a run selected it now waits for its new moment: the claim checked only
+  the status and the claim of the row, so that a publication postponed while a run was going could be applied — the
+  page published — before its new date. `ScheduledTransitionRepository::claim()` also checks, in its single `UPDATE`,
+  that the moment is still the one the run read and that it has come.
+
 ## 0.2.1-alpha - 2026-12-01
 
 ### Changed

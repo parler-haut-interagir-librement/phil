@@ -14,4 +14,7 @@ enum Stage: string
 
     // Deactivated before the end of its notice; reactivated by any activity until it is erased.
     case Deactivated = 'deactivated';
+
+    // Its erasure has started: no activity, exemption or keep-alive link can bring it back any more.
+    case Erasing = 'erasing';
 }

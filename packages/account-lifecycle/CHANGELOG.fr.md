@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5af12751e5959b92be2769d7cd5833d429f324b0af8a65db3269668449ee122e -->
+<!-- phil-dev source-sha256=5a421ba7b3b319f28a41ff519457e2b07d28c9e8be9daf4953b81f46038f0c7d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/account-lifecycle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Une décision périmée n'efface plus un compte réactivé : l'exécuteur effaçait sur une décision prise avant un lien de
+  maintien ou une connexion, et ne vérifiait la révision qu'en retirant l'état, après l'effacement. Il réserve
+  désormais l'effacement d'abord — l'état enregistré à la nouvelle étape `Stage::Erasing`, sur la révision lue,
+  périmé dès que le compte est réactivé —, puis relit le compte, et renonce quand une activité est venue entre-temps.
+  Une fois réservé, ni activité, ni exemption, ni lien de maintien ne ramène le compte, et un effacement interrompu
+  s'achève au regard suivant ; `LifecycleState::erasing()` donne l'état réservé.
 
 ## 0.1.0-alpha - 2026-12-11
 

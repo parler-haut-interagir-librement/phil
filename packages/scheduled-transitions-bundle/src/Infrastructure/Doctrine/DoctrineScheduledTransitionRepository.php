@@ -68,9 +68,10 @@ final readonly class DoctrineScheduledTransitionRepository implements ScheduledT
     #[Override]
     public function claim(ScheduledTransition $transition, DateTimeImmutable $now, DateTimeImmutable $until): bool
     {
+        // The moment read is checked again: a transition moved since it was selected keeps its identifier and its status.
         return 1 === $this->entityManager->getConnection()->executeStatement(
-            \sprintf('UPDATE %s SET claimed_until = ? WHERE id = ? AND status = ? AND (claimed_until IS NULL OR claimed_until < ?)', self::TABLE),
-            [$this->utc($until), $transition->id, TransitionStatus::Pending->value, $this->utc($now)],
+            \sprintf('UPDATE %s SET claimed_until = ? WHERE id = ? AND status = ? AND due_at = ? AND due_at <= ? AND (claimed_until IS NULL OR claimed_until < ?)', self::TABLE),
+            [$this->utc($until), $transition->id, TransitionStatus::Pending->value, $this->utc($transition->dueAt()), $this->utc($now), $this->utc($now)],
         );
     }
 

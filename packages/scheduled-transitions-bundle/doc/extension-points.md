@@ -34,7 +34,8 @@ autoconfiguration.
 
 `Phil\ScheduledTransitionsBundle\Domain\Repository\ScheduledTransitionRepository` — the planned transitions, a public
 alias of `DoctrineScheduledTransitionRepository`. A store of the application's own keeps `claim()` atomic, so that two
-runs never apply one transition at once, and `due()` bounded by its limit.
+runs never apply one transition at once, refuses in it a transition whose moment moved since it was read or has not
+come, and keeps `due()` bounded by its limit.
 
 ## Configuration
 

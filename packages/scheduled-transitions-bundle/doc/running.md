@@ -44,12 +44,13 @@ Without a worker, run the command — it fails when a transition failed:
 
 ## Runs that overlap
 
-A run claims each transition before applying it: one `UPDATE` sets `claimed_until`, `claim_for` seconds after the
-claim is made — ten minutes by default —, only while the transition is pending and no other run holds it. A cron run
-that lasts past the next minute, cron and a worker both configured, or two workers consuming the schedule, therefore
-never apply the same transition twice: the second run skips what the first holds. Set `claim_for` longer than any
-handler takes; a run that dies holding a transition lets another take it back once the claim lapses. A failed attempt
-lets go of its claim at once, and is retried at the next run.
+A run claims each transition before applying it: one `UPDATE` sets `claimed_until`, `claim_for` seconds after the claim
+is made — ten minutes by default —, only while the transition is pending, no other run holds it, and its moment is still
+the one the run read and has come: a transition moved to a later moment after the run selected it waits for its new
+moment, never applied before. A cron run that lasts past the next minute, cron and a worker both configured, or two
+workers consuming the schedule, therefore never apply the same transition twice: the second run skips what the first
+holds. Set `claim_for` longer than any handler takes; a run that dies holding a transition lets another take it back
+once the claim lapses. A failed attempt lets go of its claim at once, and is retried at the next run.
 
 ## The cost of a run
 

@@ -288,6 +288,18 @@ final class LifecycleTest extends TestCase
         $decision->requireState();
     }
 
+    public function testNothingBringsBackAnAccountWhoseErasureHasStarted(): void
+    {
+        $erasing = $this->warned()->erasing();
+        $lifecycle = new Lifecycle();
+
+        foreach ([[$this->account('2026-12-05T00:00:00'), false], [$this->account('2020-01-01T00:00:00'), true]] as [$account, $exempt]) {
+            $decision = $lifecycle->decide($account, $erasing, $exempt, $this->at('2026-12-06T00:00:00'));
+
+            self::assertSame([Action::Erase, $erasing, null], [$decision->action, $decision->state, $decision->nextCheckAt]);
+        }
+    }
+
     public function testADecisionGivesItsState(): void
     {
         $state = $this->warned();

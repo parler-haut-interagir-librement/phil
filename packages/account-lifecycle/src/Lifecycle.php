@@ -13,7 +13,7 @@ use Phil\AccountLifecycle\Exception\InvalidAccount;
  *
  * The notice counts from the warning that really went out, never from the moment it was due. Missed reminders are
  * skipped for the closest one. Activity after the warning, the end of a relation after it, or an exemption reactivates
- * the account, even past the erasure date, as long as the erasure has not happened. An account no notice can reach goes
+ * the account, even past the erasure date, as long as the erasure has not started. An account no notice can reach goes
  * its way silently, unless a relation ended or the policy warns unverified contacts. One action per decision: the
  * erasure first, then the deactivation, then a reminder.
  */
@@ -32,6 +32,10 @@ final readonly class Lifecycle
 
         if ($state->accountId !== $account->id) {
             throw InvalidAccount::because(\sprintf('the state of account "%s" was given with account "%s"', $state->accountId, $account->id));
+        }
+
+        if (Stage::Erasing === $state->stage) {
+            return new Decision(Action::Erase, $state, null);
         }
 
         if ($exempt || $account->inactiveSince() > $state->warnedAt) {

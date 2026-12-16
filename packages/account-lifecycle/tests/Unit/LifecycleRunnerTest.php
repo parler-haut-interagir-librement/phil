@@ -8,6 +8,7 @@ use DateInterval;
 use DateTimeImmutable;
 use Phil\AccountLifecycle\AccountSnapshot;
 use Phil\AccountLifecycle\Action;
+use Phil\AccountLifecycle\Contract\AccountSourceInterface;
 use Phil\AccountLifecycle\Contract\ExemptionRuleInterface;
 use Phil\AccountLifecycle\Contract\LifecycleStateStoreInterface;
 use Phil\AccountLifecycle\EraseMode;
@@ -32,6 +33,7 @@ use Phil\AccountLifecycle\SharedGuardianActivity;
 use Phil\AccountLifecycle\Stage;
 use Phil\AccountLifecycle\Tests\Fixtures\FrozenClock;
 use Phil\AccountLifecycle\Tests\Fixtures\InMemoryAccountSource;
+use Phil\AccountLifecycle\Tests\Fixtures\RacingAccountSource;
 use Phil\AccountLifecycle\Tests\Fixtures\RecordingDeactivator;
 use Phil\AccountLifecycle\Tests\Fixtures\RecordingDispatcher;
 use Phil\AccountLifecycle\Tests\Fixtures\RecordingEraser;
@@ -209,6 +211,87 @@ final class LifecycleRunnerTest extends TestCase
 
         self::assertStringStartsWith(StaleLifecycleState::class.': ', $report->failures['a'] ?? '');
         self::assertCount(1, $this->notices->sent);
+    }
+
+    public function testAKeepAliveLinkFollowedWhileTheRunDecidesPreventsTheErasure(): void
+    {
+        $this->accounts->add($this->account('a', '2020-01-01T00:00:00'));
+        $this->runner()->run();
+        $token = $this->notices->sent[0]->keepAliveToken;
+        $this->clock->advance('+60 days');
+        $racing = new RacingAccountSource($this->accounts, function () use ($token): void {
+            self::assertTrue($this->runner()->keepAlive($token));
+        });
+
+        $report = $this->runner(accounts: $racing)->run();
+
+        self::assertStringStartsWith(StaleLifecycleState::class.': ', $report->failures['a'] ?? '');
+        self::assertSame([], $this->eraser->erased);
+        self::assertNull($this->states->find('a'));
+        self::assertSame($this->clock->now(), $this->accounts->find('a')?->lastActivityAt);
+    }
+
+    public function testActivityRecordedBeforeTheClaimReleasesTheErasure(): void
+    {
+        $this->accounts->add($this->account('a', '2020-01-01T00:00:00'));
+        $this->runner()->run();
+        $this->clock->advance('+60 days');
+        $racing = new RacingAccountSource($this->accounts, function (): void {
+            $this->accounts->markActive('a', $this->clock->now());
+        });
+
+        $report = $this->runner(accounts: $racing)->run();
+
+        self::assertSame([1, 0, 1], [$report->count(Action::Reactivate), $report->count(Action::Erase), $report->examined]);
+        self::assertFalse($report->hasFailures());
+        self::assertSame([], $this->eraser->erased);
+        self::assertNull($this->states->find('a'));
+        self::assertEquals(new AccountReactivated('a', false, false, $this->clock->now()), $this->dispatcher->events[1]);
+        self::assertCount(2, $this->dispatcher->events);
+    }
+
+    public function testAnAccountGoneBeforeTheClaimIsNotErasedAgain(): void
+    {
+        $this->accounts->add($this->account('a', '2020-01-01T00:00:00'));
+        $this->runner()->run();
+        $this->clock->advance('+60 days');
+        $racing = new RacingAccountSource($this->accounts, function (): void {
+            $this->accounts->remove('a');
+        });
+
+        $report = $this->runner(accounts: $racing)->run();
+
+        self::assertSame([1, 0], [$report->count(Action::None), $report->count(Action::Erase)]);
+        self::assertSame([], $this->eraser->erased);
+        self::assertNull($this->states->find('a'));
+    }
+
+    public function testAnErasureOnceStartedCannotBeKeptAndFinishesAtTheNextLook(): void
+    {
+        $this->accounts->add($this->account('a', '2020-01-01T00:00:00'));
+        $runner = $this->runner(new LifecyclePolicy(deactivateBefore: new DateInterval('P14D')), $this->deactivator);
+        $runner->run();
+
+        $this->clock->set('2027-01-19T10:00:00+00:00');
+        $runner->run();
+        $this->clock->set('2027-02-02T10:00:00+00:00');
+        $this->eraser->failFor = ['a'];
+
+        $report = $runner->run();
+
+        self::assertSame('RuntimeException: The erasure was interrupted.', $report->failures['a'] ?? null);
+        $erasing = $this->states->find('a');
+        self::assertSame([Stage::Erasing, 3], [$erasing?->stage, $erasing?->revision]);
+        self::assertFalse($runner->keepAlive($this->notices->sent[0]->keepAliveToken));
+        self::assertSame('2020-01-01T00:00:00+00:00', $this->accounts->find('a')?->lastActivityAt->format(\DATE_ATOM));
+
+        $this->eraser->failFor = [];
+        $this->accounts->markActive('a', $this->clock->now());
+
+        self::assertSame(Action::Erase, $runner->process('a')->action);
+        self::assertSame([['a', EraseMode::Delete]], $this->eraser->erased);
+        self::assertSame(['deactivate a'], $this->deactivator->calls);
+        self::assertNull($this->states->find('a'));
     }
 
     public function testEachAccountIsLookedAtOncePerRun(): void
@@ -633,9 +716,9 @@ final class LifecycleRunnerTest extends TestCase
     /**
      * @param iterable<ExemptionRuleInterface> $exemptions
      */
-    private function runner(?LifecyclePolicy $policy = null, ?RecordingDeactivator $deactivator = null, iterable $exemptions = [], ?LifecycleStateStoreInterface $states = null): LifecycleRunner
+    private function runner(?LifecyclePolicy $policy = null, ?RecordingDeactivator $deactivator = null, iterable $exemptions = [], ?LifecycleStateStoreInterface $states = null, ?AccountSourceInterface $accounts = null): LifecycleRunner
     {
-        return new LifecycleRunner(new Lifecycle($policy ?? new LifecyclePolicy()), $this->accounts, $states ?? $this->states, $this->notices, $this->eraser, $this->tokens, $this->clock, $deactivator, $exemptions, $this->dispatcher);
+        return new LifecycleRunner(new Lifecycle($policy ?? new LifecyclePolicy()), $accounts ?? $this->accounts, $states ?? $this->states, $this->notices, $this->eraser, $this->tokens, $this->clock, $deactivator, $exemptions, $this->dispatcher);
     }
 
     /**

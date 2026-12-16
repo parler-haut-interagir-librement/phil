@@ -41,7 +41,8 @@ final readonly class LifecycleState
             throw InvalidAccount::because(\sprintf('account "%s" handled %d reminders; a state counts 0 to %d', $accountId, $remindersSent, LifecyclePolicy::MAX_REMINDERS));
         }
 
-        if ((Stage::Deactivated === $stage) !== $deactivatedAt instanceof DateTimeImmutable) {
+        // An erasing state keeps the deactivation of the stage it left, so that a released claim restores it.
+        if (Stage::Erasing !== $stage && (Stage::Deactivated === $stage) !== $deactivatedAt instanceof DateTimeImmutable) {
             throw InvalidAccount::because(\sprintf('account "%s" has a deactivation moment exactly when it is deactivated', $accountId));
         }
 
@@ -56,5 +57,13 @@ final readonly class LifecycleState
     public function atRevision(int $revision): self
     {
         return new self($this->accountId, $this->stage, $this->warnedAt, $this->eraseAt, $this->nextCheckAt, $this->remindersSent, $this->silent, $this->deactivatedAt, $revision);
+    }
+
+    /**
+     * The same state, its erasure started.
+     */
+    public function erasing(): self
+    {
+        return new self($this->accountId, Stage::Erasing, $this->warnedAt, $this->eraseAt, $this->nextCheckAt, $this->remindersSent, $this->silent, $this->deactivatedAt, $this->revision);
     }
 }
