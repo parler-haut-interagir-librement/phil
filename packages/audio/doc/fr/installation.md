@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8fe58739f0a8c3859d0ae48f8a445cb372f789ca7eb85bf7543029bbc6134904 -->
+<!-- phil-dev source-sha256=e071fab6c126755bc81088ecbeeab797464897b9b5735ae13ee30eaf28a7e6f0 -->
 # Installation
 
 ```sh
@@ -7,7 +7,7 @@ composer require phil/audio
 
 | Prérequis | Pourquoi |
 |---|---|
-| PHP 8.5 ou une version plus récente, avec `ext-sodium` | Classes en lecture seule ; noms aléatoires de fichiers temporaires écrits en hexadécimal sans fuite par le temps d'exécution |
+| PHP 8.5 ou une version plus récente | Classes en lecture seule |
 | `phil/timed-text` | Les chapitres et les transcriptions d'une piste, et les instants d'un extrait |
 | `phil/url` | Les adresses des fichiers d'une piste |
 | `symfony/process` | `FfmpegAudio` y démarre ffmpeg et ffprobe |

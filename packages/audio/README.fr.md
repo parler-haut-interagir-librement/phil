@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e12c627fd78464586f9861f6857536dae221bd50419bc46ddbb8d9b850c1b067 -->
+<!-- phil-dev source-sha256=9bd83bb47b116f605fe2c8f71c237d24ac89037608ad5117264c8143a0aaaac1 -->
 # phil/audio
 
 **L'audio en PHP : transcodage derrière un port, métadonnées, une forme d'onde calculée une fois sur le serveur, extraits,
@@ -13,9 +13,8 @@ n'exécute rien, pour un site qui sert tels quels les fichiers que ses créateur
 Le créateur choisit ce qu'un auditeur qui n'a pas acheté une piste peut entendre : la piste entière, un extrait, ou rien
 avant l'achat. `Audio::playable()` donne les fichiers que le lecteur de cet auditeur peut récupérer.
 
-C'est une bibliothèque PHP simple dont les prérequis sont `ext-sodium`, `phil/timed-text`, `phil/url` et
-`symfony/process`. Aucun codec ne s'exécute en PHP ; la forme d'onde est calculée à partir des échantillons que ffmpeg
-décode, bloc par bloc.
+C'est une bibliothèque PHP simple dont les prérequis sont `phil/timed-text`, `phil/url` et `symfony/process`. Aucun
+codec ne s'exécute en PHP ; la forme d'onde est calculée à partir des échantillons que ffmpeg décode, bloc par bloc.
 
 La conception : `Audio`, `AudioSource`, `AudioTranscript`, `ListeningPolicy`, `Excerpt` et `Peaks` sont le modèle ;
 `Contract\Transcoder`, `Contract\MetadataReader` et `Contract\PeaksGenerator` sont les ports, `Ffmpeg\FfmpegAudio` et
@@ -71,7 +70,7 @@ file_put_contents('/renditions/episode.peaks.json', $peaks->toJson());
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, avec `ext-sodium`. ffmpeg et ffprobe, pour `FfmpegAudio`.
+PHP 8.5 ou une version plus récente. ffmpeg et ffprobe, pour `FfmpegAudio`.
 
 ## Contribuer
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94b3c19c12c85ac55b20d3236172f909488ee8f16d1aba744400dc6fa9bd8937 -->
+<!-- phil-dev source-sha256=409003e1bc16a37743d07725afc8a3a92572a68911b127c09469567a7a1d176f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ lisible par son propriétaire seul, avant que ffmpeg ne démarre.
 ### Modifié
 
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- N'exige plus `ext-sodium` : les fichiers temporaires sont nommés par `tempnam()`.
 
 ### Sécurité
 

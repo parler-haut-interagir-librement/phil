@@ -12,7 +12,7 @@ that serves the files its creators upload as they are.
 The creator chooses what a listener who has not bought a track may hear: the whole track, an excerpt, or nothing before
 the purchase. `Audio::playable()` gives the files that listener's player may fetch.
 
-It is a plain PHP library whose requirements are `ext-sodium`, `phil/timed-text`, `phil/url` and `symfony/process`.
+It is a plain PHP library whose requirements are `phil/timed-text`, `phil/url` and `symfony/process`.
 No codec runs in PHP; the waveform is computed from samples ffmpeg decodes, chunk by chunk.
 
 The design: `Audio`, `AudioSource`, `AudioTranscript`, `ListeningPolicy`, `Excerpt` and `Peaks` are the model;
@@ -69,7 +69,7 @@ file_put_contents('/renditions/episode.peaks.json', $peaks->toJson());
 
 ## Requirements
 
-PHP 8.5 or later, with `ext-sodium`. ffmpeg and ffprobe, for `FfmpegAudio`.
+PHP 8.5 or later. ffmpeg and ffprobe, for `FfmpegAudio`.
 
 ## Contributing
 
