@@ -7,6 +7,16 @@ Tous les changements notables de `phil/spreadsheet` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Les blocs de cellules fusionnées d'une feuille et les noms d'un classeur XLSX, chacun gardé en mémoire une fois lu,
+  sont bornés par `ReadLimits::$maxMergedBlocks` et `$maxDefinedNames`, 100 000 chacun par défaut : un classeur forgé
+  dans les autres limites pouvait demander des gigaoctets. Les blocs fusionnés comptent toujours aussi dans `maxCells`.
+
 ## 0.2.0-alpha - 2026-12-15
 
 ### Ajouté

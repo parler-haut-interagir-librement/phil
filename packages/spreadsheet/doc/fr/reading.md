@@ -74,7 +74,8 @@ Deux lectures de plus de `XlsxReader`, hors du contrat que les formats partagent
 - `mergedCells(string $path, ?string $sheet = null)` : les blocs de cellules fusionnées d'une feuille, une liste de
   `CellRange`. Leur valeur est celle de leur cellule en haut à gauche, que `rows()` donne ; leurs autres cellules sont
   vides. Un catalogue dont la catégorie `Papeterie` couvre `A2:A4` peut ainsi la proposer pour les lignes 2 à 4, et
-  pour elles seules. Les blocs comptent dans `maxCells`.
+  pour elles seules. Les blocs comptent dans `maxMergedBlocks` et
+  `maxCells`.
 - `definedNames(string $path)` : les noms du classeur, un `DefinedNames` de `DefinedName` — `name`, `reference` telle
   que le classeur l'écrit, `sheet` à laquelle il appartient (null pour tout le classeur), `hidden` ; `referencedSheet()`
   et `range()` donnent les cellules qu'il désigne, null pour une formule, plusieurs plages ou `#REF!`.
@@ -104,6 +105,8 @@ $cell = $delivery?->range();                        // row 6, column 1
 | `maxRows` | 1 048 576 | le plus haut numéro d'une ligne qui a une cellule |
 | `maxColumns` | 16 384 | les colonnes d'une ligne |
 | `maxCells` | 50 000 000 | les cellules données par une lecture, les vides à l'intérieur des lignes comprises |
+| `maxMergedBlocks` | 100 000 | les blocs de cellules fusionnées d'une feuille, que `mergedCells()` garde en mémoire |
+| `maxDefinedNames` | 100 000 | les noms d'un classeur XLSX, que chaque lecture du classeur garde en mémoire |
 
 Abaissez-les pour les fichiers que les gens téléversent : une importation de quelques milliers de lignes demande
 quelques mégaoctets, pas 256.

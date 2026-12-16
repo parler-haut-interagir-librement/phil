@@ -61,6 +61,8 @@ final class BoundariesTest extends TestCase
         self::assertSame(1_048_576, $limits->maxRows);
         self::assertSame(16_384, $limits->maxColumns);
         self::assertSame(50_000_000, $limits->maxCells);
+        self::assertSame(100_000, $limits->maxMergedBlocks);
+        self::assertSame(100_000, $limits->maxDefinedNames);
     }
 
     public function testASheetNameInAMessageIsCutToFortyCharacters(): void

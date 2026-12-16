@@ -215,6 +215,18 @@ final class ThermalReceiptTest extends TestCase
         ], new ThermalReceipt($this->till->pos, $this->till->lineNotes)->lines($order, $sale, ReceiptWidth::Narrow, [str_repeat('x', 32), str_repeat('é', 20).' ok', str_repeat('é', 40)]));
     }
 
+    public function testNoControlCharacterReachesThePrinter(): void
+    {
+        $session = $this->till->sessions->open('front', 'ada', $this->cad(0), $this->at);
+        $order = $this->till->cart(['TEA' => 1]);
+        $sale = $this->till->checkout->ring($order, $session, 'ada', $this->at);
+
+        // ESC p opens the cash drawer, GS V cuts the roll; a byte that is not UTF-8 is printed as a question mark.
+        $lines = new ThermalReceipt($this->till->pos, $this->till->lineNotes)->lines($order, $sale, ReceiptWidth::Narrow, ["Gnome\x1Bp\x00\x19\u{FA}", "Caisse\n2\x1DV\x00\xFF"]);
+
+        self::assertSame([str_repeat(' ', 11)."Gnome p \u{FA}", str_repeat(' ', 10).'Caisse 2 V ?', 'Order A-1'], \array_slice($lines, 0, 3));
+    }
+
     public function testAMethodNamedByTheStoreReadsItsWay(): void
     {
         $wording = new ReceiptWording(methods: ['debit' => 'Débit']);

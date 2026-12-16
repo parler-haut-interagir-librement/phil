@@ -19,6 +19,8 @@ final readonly class ReadLimits
      * @param int $maxRows               the highest row number with a cell
      * @param int $maxColumns            the most columns of a row
      * @param int $maxCells              the most cells given by one read, empty cells inside the rows included
+     * @param int $maxMergedBlocks       the most blocks of merged cells of a sheet, each kept in memory once read
+     * @param int $maxDefinedNames       the most names of an XLSX workbook, each kept in memory once read
      *
      * @throws InvalidSpreadsheet when a limit is below 1
      */
@@ -30,6 +32,8 @@ final readonly class ReadLimits
         public int $maxRows = 1_048_576,
         public int $maxColumns = 16_384,
         public int $maxCells = 50_000_000,
+        public int $maxMergedBlocks = 100_000,
+        public int $maxDefinedNames = 100_000,
     ) {
         foreach (get_object_vars($this) as $name => $value) {
             if ($value < 1) {

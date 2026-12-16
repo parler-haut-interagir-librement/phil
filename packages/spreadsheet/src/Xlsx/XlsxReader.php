@@ -100,6 +100,7 @@ final readonly class XlsxReader implements SpreadsheetReader
             $part = $this->sheetPart($this->workbook($archive)['sheets'], $sheet);
             $reader = $archive->xml($part);
             $blocks = [];
+            $most = min($this->limits->maxCells, $this->limits->maxMergedBlocks);
 
             try {
                 while ($reader->read()) {
@@ -107,8 +108,8 @@ final readonly class XlsxReader implements SpreadsheetReader
                         continue;
                     }
 
-                    if (\count($blocks) >= $this->limits->maxCells) {
-                        throw ReadRefused::overLimit('The number of merged blocks', $this->limits->maxCells);
+                    if (\count($blocks) >= $most) {
+                        throw ReadRefused::overLimit('The number of merged blocks', $most);
                     }
 
                     $blocks[] = CellRange::fromReference((string) $reader->attribute('ref')) ?? throw ReadRefused::malformed($part, 'merges cells it does not name');
@@ -192,6 +193,10 @@ final readonly class XlsxReader implements SpreadsheetReader
                 } elseif ('sheet' === $reader->xml->localName) {
                     $declared[] = [(string) $reader->attribute('name'), (string) $reader->attribute('id')];
                 } elseif ('definedName' === $reader->xml->localName) {
+                    if (\count($names) >= $this->limits->maxDefinedNames) {
+                        throw ReadRefused::overLimit('The number of defined names', $this->limits->maxDefinedNames);
+                    }
+
                     $names[] = [$reader->attribute('name') ?? throw ReadRefused::malformed($main, 'has a defined name without its name'), $reader->text(), $reader->attribute('localSheetId'), \in_array($reader->attribute('hidden'), ['1', 'true'], true)];
                 }
             }

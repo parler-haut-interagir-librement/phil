@@ -110,4 +110,6 @@ Change                     74.10
 Les lignes d'en-tête sont celles de l'application — le nom du magasin, son adresse, la date dans son fuseau —,
 centrées. Les mots et le séparateur décimal sont ceux de `receipt`, dans la langue du magasin. Le texte est en Unicode :
 l'application l'encode pour la table de caractères de son imprimante, ESC/POS ou une autre, l'envoie, et vérifie les
-accents sur chaque modèle avec un reçu témoin — « Échange », « reçu », « Noël ».
+accents sur chaque modèle avec un reçu témoin — « Échange », « reçu », « Noël ». Chaque caractère de contrôle d'un
+texte, nom de produit ou libellé, s'imprime comme une espace : un ESC ou un GS atteindrait sinon l'imprimante comme une
+commande, pour ouvrir le tiroir-caisse ou couper le rouleau.

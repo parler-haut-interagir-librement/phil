@@ -105,4 +105,6 @@ Change                     74.10
 The header lines are the application's — the store's name, its address, the date in its time zone —, centred. The
 words and the decimal separator are `receipt`'s, in the store's language. The text is Unicode: the application
 encodes it for its printer's code page, ESC/POS or another, sends it, and checks the accents on each model with a
-test receipt — "Échange", "reçu", "Noël".
+test receipt — "Échange", "reçu", "Noël". Every control character of a text, a product name or a label, is
+printed as a space: an ESC or a GS would otherwise reach the printer as a command, to open the cash drawer or cut the
+roll.

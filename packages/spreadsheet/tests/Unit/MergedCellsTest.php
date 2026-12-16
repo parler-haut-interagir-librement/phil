@@ -214,6 +214,18 @@ final class MergedCellsTest extends TestCase
         new XlsxReader(new ReadLimits(maxCells: 2))->mergedCells($path);
     }
 
+    public function testTheMergedBlocksHaveALimitOfTheirOwn(): void
+    {
+        $path = $this->zip('book.xlsx', Workbooks::xlsx('</sheetData><mergeCells><mergeCell ref="A2:A4"/><mergeCell ref="B2:B4"/><mergeCell ref="C2:C4"/></mergeCells><sheetData>'));
+
+        self::assertCount(3, new XlsxReader(new ReadLimits(maxMergedBlocks: 3))->mergedCells($path));
+
+        $this->expectException(ReadRefused::class);
+        $this->expectExceptionMessageIsOrContains('The number of merged blocks goes over the limit of 2.');
+
+        new XlsxReader(new ReadLimits(maxMergedBlocks: 2))->mergedCells($path);
+    }
+
     public function testTheMergedCellsOfAMissingSheetAreRefused(): void
     {
         $this->expectException(ReadRefused::class);

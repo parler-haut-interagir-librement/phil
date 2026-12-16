@@ -6,6 +6,16 @@ All notable changes to `phil/spreadsheet` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Security
+
+- The blocks of merged cells of a sheet and the names of an XLSX workbook, each kept in memory once read, are bounded
+  by `ReadLimits::$maxMergedBlocks` and `$maxDefinedNames`, 100,000 each by default: a crafted workbook within the
+  other limits could ask for gigabytes. The merged blocks still count against `maxCells` too.
+
 ## 0.2.0-alpha - 2026-12-15
 
 ### Added
