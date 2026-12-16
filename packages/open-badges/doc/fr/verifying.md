@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5cd2d3fd9e9e1dbac13fcaf0332caba00b30e8c387b764e68f36fa65bb4b1f6 -->
+<!-- phil-dev source-sha256=536955a727665edb3fd9ffbd20f8b2a1673071bdfd15d1145a5c8451da423702 -->
 # Vérifier
 
 ## Un titre
@@ -32,7 +32,10 @@ $verified->status();     // its StatusListEntry, or null
    `credentialSubject`, `nbf` et `exp` la même seconde que son `validFrom` et son `validUntil` ; une revendication sans
    son champ est refusée aussi.
 2. Un document : la preuve est une `DataIntegrityProof` de `eddsa-rdfc-2022` pour `assertionMethod`. Sa méthode de
-   vérification est trouvée, et sa signature est vérifiée sur les formes canoniques.
+   vérification est trouvée, et sa signature est vérifiée sur les formes canoniques. La période que le jeu de données
+   signé énonce du titre doit être ses chaînes `validFrom` et `validUntil`, et rien d'autre : un moment écrit sous
+   l'IRI complet de la propriété, sous un alias d'un contexte local ou en objet de valeur, que la vérification de la
+   période ne lirait pas, est refusé.
 3. Dans les deux cas, la clé doit être une de celles de l'émetteur du titre : la méthode de vérification est
    l'identifiant de l'émetteur, un fragment de celui-ci (`https://example.org/issuer#key-1` pour l'émetteur
    `https://example.org/issuer`), ou une méthode que le vérificateur liste pour cet émetteur. La revendication `iss`

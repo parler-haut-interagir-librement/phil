@@ -36,4 +36,14 @@ final readonly class ToRdf
     {
         return new Conversion($this->contexts, self::MAX_QUADS)->document($document);
     }
+
+    /**
+     * @param array<array-key, mixed> $document
+     *
+     * @return array{string, list<array{string, string, string, string}>} the subject of the document's node, and the quads
+     */
+    public function rooted(array $document): array
+    {
+        return new Conversion($this->contexts, self::MAX_QUADS)->rooted($document);
+    }
 }

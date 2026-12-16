@@ -6,6 +6,14 @@ All notable changes to `phil/saml-sp` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- The `validUntil` of identity provider metadata is the earliest of the `EntitiesDescriptor` that carries the entity,
+  of the entity and of its `IDPSSODescriptor`: the expiry of a federation aggregate was ignored, so that the loader
+  kept trusting the certificates and services of an expired aggregate.
+
 ## 0.1.3-alpha - 2026-12-11
 
 ### Changed

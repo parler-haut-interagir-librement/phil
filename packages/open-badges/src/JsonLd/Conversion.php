@@ -42,13 +42,23 @@ final class Conversion
      */
     public function document(array $document): array
     {
+        return $this->rooted($document)[1];
+    }
+
+    /**
+     * @param array<array-key, mixed> $document
+     *
+     * @return array{string, list<array{string, string, string, string}>} the subject of the document's node, and the quads
+     */
+    public function rooted(array $document): array
+    {
         if (array_is_list($document)) {
             throw InvalidCredential::because('A JSON-LD document read as a credential is an object.');
         }
 
-        $this->node($document, new ActiveContext(), null, '', 0);
+        $root = $this->node($document, new ActiveContext(), null, '', 0);
 
-        return array_values($this->quads);
+        return [$root, array_values($this->quads)];
     }
 
     /**

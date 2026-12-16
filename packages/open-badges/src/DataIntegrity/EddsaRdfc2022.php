@@ -17,6 +17,7 @@ use Phil\OpenBadges\JsonLd\ToRdf;
 use Phil\OpenBadges\Jwt\Algorithms;
 use Phil\OpenBadges\Key\Ed25519Signer;
 use Phil\OpenBadges\Rdf\Canonicalizer;
+use Phil\OpenBadges\Rdf\NQuads;
 use Throwable;
 
 /**
@@ -35,6 +36,8 @@ final readonly class EddsaRdfc2022
      * The length of an Ed25519 signature, in bytes.
      */
     public const int SIGNATURE_BYTES = 64;
+
+    private const string CREDENTIALS_VOCABULARY = 'https://www.w3.org/2018/credentials#';
 
     private ToRdf $rdf;
 
@@ -64,7 +67,7 @@ final readonly class EddsaRdfc2022
             'proofPurpose' => 'assertionMethod',
         ];
 
-        return [...$document, 'proof' => [...$options, 'proofValue' => 'z'.Base58Btc::encode($signer->signatureAlgorithm()->sign($signer->jwk(), $this->hashData($document, $options)))]];
+        return [...$document, 'proof' => [...$options, 'proofValue' => 'z'.Base58Btc::encode($signer->signatureAlgorithm()->sign($signer->jwk(), $this->hashData($this->rdf->quads($document), $options, $document['@context'])))]];
     }
 
     /**
@@ -100,7 +103,8 @@ final readonly class EddsaRdfc2022
             throw InvalidCredential::because('The signature of the credential does not verify.');
         }
 
-        $data = $this->hashData($document, $proof);
+        [$root, $quads] = $this->rdf->rooted($document);
+        $data = $this->hashData($quads, $proof, $document['@context'] ?? null);
         // The library refuses a key whose `alg` is `EdDSA`, the former name of Ed25519.
         $members = $key->jwk()->all();
         unset($members['alg']);
@@ -114,6 +118,8 @@ final readonly class EddsaRdfc2022
         if (!$verified) {
             throw InvalidCredential::because('The signature of the credential does not verify.');
         }
+
+        $this->checkSignedPeriod($document, $root, $quads);
 
         return $document;
     }
@@ -129,14 +135,43 @@ final readonly class EddsaRdfc2022
     }
 
     /**
-     * @param array<array-key, mixed> $document
-     * @param array<array-key, mixed> $options
+     * The verifier reads the period of validity from the compact `validFrom` and `validUntil` strings, while the
+     * signature covers the dataset: the period the dataset states of the document's node, however it is written — an
+     * absolute IRI, an alias, a value object —, must be those strings and nothing else.
+     *
+     * @param array<array-key, mixed>                     $document
+     * @param list<array{string, string, string, string}> $quads
      */
-    private function hashData(array $document, array $options): string
+    private function checkSignedPeriod(array $document, string $root, array $quads): void
+    {
+        foreach (['validFrom', 'validUntil'] as $field) {
+            $predicate = NQuads::iri(self::CREDENTIALS_VOCABULARY.$field);
+            $signed = array_values(array_map(
+                static fn (array $quad): string => $quad[2],
+                array_filter($quads, static fn (array $quad): bool => $root === $quad[0] && $predicate === $quad[1]),
+            ));
+            $compact = $document[$field] ?? null;
+
+            // A period that is not a string is refused by the credential verifier, with its own message.
+            if (null !== $compact && !\is_string($compact)) {
+                continue;
+            }
+
+            if ($signed !== (null === $compact ? [] : [NQuads::literal($compact, NQuads::XSD.'dateTime')])) {
+                throw InvalidCredential::because(\sprintf('The signed "%s" of the credential is not its "%1$s" string.', $field));
+            }
+        }
+    }
+
+    /**
+     * @param list<array{string, string, string, string}> $documentQuads
+     * @param array<array-key, mixed>                     $options
+     */
+    private function hashData(array $documentQuads, array $options, mixed $context): string
     {
         unset($options['@context']);
-        $options['@context'] = $document['@context'] ?? null;
+        $options['@context'] = $context;
 
-        return hash('sha256', $this->canonicalize($options), true).hash('sha256', $this->canonicalize($document), true);
+        return hash('sha256', $this->canonicalize($options), true).hash('sha256', Canonicalizer::canonicalize($documentQuads), true);
     }
 }

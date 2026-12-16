@@ -10,7 +10,8 @@
   each address is read by phil/url and must be HTTPS;
 - the signing certificates: those of the `KeyDescriptor`s for signing and for any use, without repeats, in order —
   several during a certificate rollover;
-- `WantAuthnRequestsSigned`, and `validUntil` when it is there.
+- `WantAuthnRequestsSigned`, and `validUntil` when it is there: the earliest of the `EntitiesDescriptor` that carries
+  the entity, of the entity and of its `IDPSSODescriptor`, since an expired aggregate expires every entity in it.
 
 When certificates are trusted, the root of the document must carry a signature that verifies with one of them, as
 Microsoft Entra ID signs its federation metadata. The document is read by `SafeXml` within the metadata budget: 4 MiB,

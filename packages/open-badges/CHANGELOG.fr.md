@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=abf590b6ce8b53c5a3dde06f0dd70e44db953ccc497b8f3d83e455bc6cafe1c9 -->
+<!-- phil-dev source-sha256=ef5cfbe68a93a5e08ef14c6f3a27538f1018e2405f7ed8e9d0a49a1e399d5bea -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/open-badges` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Un document sécurisé par `eddsa-rdfc-2022` ne se vérifie que si la période que son jeu de données signé énonce du
+  titre est ses chaînes `validFrom` et `validUntil` : une expiration signée sous l'IRI complet de la propriété, sous un
+  alias d'un contexte local ou en objet de valeur échappait à la vérification de la période, si bien qu'un titre expiré
+  se vérifiait.
 
 ## 0.5.1-alpha - 2026-12-11
 

@@ -297,6 +297,25 @@ final class MetadataTest extends TestCase
         $loader->fromXml(str_replace('entityID=', 'validUntil="2026-11-19T12:01:00Z" entityID=', self::okta()));
     }
 
+    public function testTheEarliestValidUntilOfTheAggregateTheEntityAndItsRoleIsKept(): void
+    {
+        $federation = fn (string $aggregate, string $entity, string $role): string => '<md:EntitiesDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata"'.$aggregate.'>'
+            .str_replace(['entityID=', '<md:IDPSSODescriptor '], [$entity.'entityID=', '<md:IDPSSODescriptor'.$role.' '], $this->strip(self::okta()))
+            .'</md:EntitiesDescriptor>';
+        $until = static fn (string $instant): string => ' validUntil="'.$instant.'"';
+        $read = static fn (string $xml): ?string => new MetadataReader()->read($xml)->validUntil?->format('c');
+
+        self::assertSame('2026-01-01T00:00:00+00:00', $read($federation($until('2026-01-01T00:00:00Z'), $until('2127-01-01T00:00:00Z').' ', $until('2128-01-01T00:00:00Z'))));
+        self::assertSame('2026-01-01T00:00:00+00:00', $read($federation($until('2127-01-01T00:00:00Z'), $until('2026-01-01T00:00:00Z').' ', $until('2128-01-01T00:00:00Z'))));
+        self::assertSame('2026-01-01T00:00:00+00:00', $read($federation($until('2128-01-01T00:00:00Z'), $until('2127-01-01T00:00:00Z').' ', $until('2026-01-01T00:00:00Z'))));
+        self::assertSame('2026-01-01T00:00:00+00:00', $read($federation($until('2026-01-01T00:00:00Z'), '', '')));
+        self::assertNull($read($federation('', '', '')));
+
+        $loader = new MetadataLoader(new CountingFetcher(''), Stage::clock());
+        $this->expectExceptionMessageIsOrContains('The metadata of "'.Stage::OKTA.'" expired.');
+        $loader->fromXml($federation($until('2026-11-19T12:01:00Z'), '', ''));
+    }
+
     public function testTheLoaderAcceptsMetadataValidALittleLonger(): void
     {
         self::assertNotNull(new MetadataLoader(new CountingFetcher(''), Stage::clock())->fromXml(str_replace('entityID=', 'validUntil="2026-11-19T12:01:01Z" entityID=', self::okta()))->validUntil);
