@@ -139,6 +139,11 @@ final class SubmissionInspectorTest extends TestCase
 
         self::assertSame([Signal::TokenExpired], $inspector->inspect(new Submission('contact', null, $protection->token, null))->signals);
         self::assertSame([], $this->used->claimed);
+
+        $proven = $this->inspector(proof: 24)->protect('contact');
+        $this->clock->sleep(3601);
+
+        self::assertSame([Signal::ProofInvalid, Signal::TokenExpired], $this->inspector(proof: 24)->inspect(new Submission('contact', null, $proven->token, null))->signals);
     }
 
     public function testATokenIsUsedOnce(): void
