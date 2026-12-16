@@ -235,6 +235,7 @@ final class DoctrineRepositoryTest extends TestCase
         $this->repository->addReturn(PartnerReturn::request($supplier, 'RET-1', 'A-1', $cad, ['TEA-1' => 1], $this->at->modify('+1 hour')));
         $this->repository->addReturn(PartnerReturn::request($supplier, 'RET-3', 'A-2', $cad, ['TEA-1' => 1], $this->at));
         $this->repository->addReturn(PartnerReturn::request(Partners::supplier('other'), 'RET-4', 'A-1', $cad, ['TEA-1' => 1], $this->at));
+
         $this->entityManager->flush();
         $this->entityManager->clear();
 

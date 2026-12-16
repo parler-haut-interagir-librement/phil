@@ -85,6 +85,7 @@ abstract class ServerTestCase extends TestCase
         $at = new DateTimeImmutable('2026-11-12 22:30:00 UTC');
         $this->repository->addPartner($reseller);
         $this->repository->record(LedgerEntry::of($reseller, 'R-77', Money::of(1_400, $cad), $at, [['sku' => 'TEA-1', 'quantity' => 2, 'unit_cost' => 700]]));
+
         $this->entityManager->flush();
         $this->entityManager->clear();
 
@@ -176,6 +177,7 @@ abstract class ServerTestCase extends TestCase
     {
         $configuration = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2).'/src/Domain/Model'], true);
         $configuration->enableNativeLazyObjects(true);
+
         $parameters = new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($this->url);
 
         return new EntityManager(DriverManager::getConnection($parameters), $configuration);
