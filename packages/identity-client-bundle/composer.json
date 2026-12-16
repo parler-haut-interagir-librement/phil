@@ -29,18 +29,18 @@
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0",
-        "symfony/cache": "^8.2",
+        "symfony/cache": "^8.2.2",
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/framework-bundle": "^8.2",
-        "symfony/http-client": "^8.2",
-        "symfony/http-foundation": "^8.2",
-        "symfony/http-kernel": "^8.2",
+        "symfony/http-client": "^8.2.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
         "symfony/lock": "^8.2",
-        "symfony/security-bundle": "^8.2",
-        "symfony/security-core": "^8.2",
-        "symfony/security-http": "^8.2",
+        "symfony/security-bundle": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/security-http": "^8.2.2",
         "web-token/jwt-library": "^4.3.1"
     },
     "require-dev": {
@@ -49,9 +49,9 @@
         "phpbench/phpbench": "^1.7",
         "phpunit/phpunit": "^13.4",
         "psr/container": "^2.0",
-        "symfony/browser-kit": "^8.2",
+        "symfony/browser-kit": "^8.2.2",
         "symfony/http-client-contracts": "^3.8",
-        "symfony/routing": "^8.2"
+        "symfony/routing": "^8.2.2"
     },
     "suggest": {
         "phil/saml-sp-bundle": "To sign people in through the SAML identity provider of their organisation, into the accounts of the UserProvisioner"

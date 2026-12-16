@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d582f847bca45f95e585feb5d394b488eedcde383bd6a949bd31d429c1d7dd18 -->
+<!-- phil-dev source-sha256=2393b5ca2cb324d893c0f84148b915c8c627bf294675b500f91b1e1e07e99f8a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/tenancy-database-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/http-kernel` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-kernel` `CVE-2026-149617` (élevé),
+  `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et
+  `CVE-2026-151743`.
 
 ## 0.1.9-alpha - 2026-12-11
 

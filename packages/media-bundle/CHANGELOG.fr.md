@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff4c4416ecedbeafca59bb8c6fdc1096a47d2774dc375e45a3cc8248b1c7ad57 -->
+<!-- phil-dev source-sha256=fd8f358827b8b3361d0c9762bf600da6d7e973ac3416294af693aba015f10dd7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/media-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing`, `symfony/security-core` et
+  `symfony/serializer` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603` (élevé),
+  `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`,
+  `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ;
+  `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-core`
+  `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627` ; `symfony/serializer` `CVE-2026-149609` (élevé),
+  `CVE-2026-149611` (élevé), `CVE-2026-149613` (élevé), `CVE-2026-149614` (élevé), `CVE-2026-151725` (élevé),
+  `CVE-2026-149615` et `CVE-2026-149636`.
 
 ## 0.6.0-alpha - 2026-12-15
 

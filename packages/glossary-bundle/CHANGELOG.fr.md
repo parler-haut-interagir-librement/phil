@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9165540ff1b301d22fbb12f3c35ba06402ba1352639261523f8418ddf3cf99c3 -->
+<!-- phil-dev source-sha256=8a8e9cace206543c53c6d95895a644793a66fdb1bb687ab87df4b8a3f77e0626 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,12 @@ La prochaine version est la 0.1.1-alpha.
 
 - Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
   acceptées.
+
+### Sécurité
+
+- Exige `symfony/routing` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`,
+  `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.1.0-alpha - 2026-12-02
 

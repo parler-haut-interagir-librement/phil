@@ -15,6 +15,10 @@ The next version is 0.3.1-alpha.
 - The thermal receipt prints every control character of a text as a space: an ESC or a GS in a product name, a
   label or a header line reached the printer as an ESC/POS command, opening the cash drawer or cutting the roll. A
   byte that is not UTF-8 is printed as a question mark.
+- Requires `symfony/http-foundation` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the
+  earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603`
+  (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` and `CVE-2026-150267`.
 
 ## 0.3.0-alpha - 2026-12-15
 

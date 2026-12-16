@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff49f80631a52132a46d0ca30c1745719bd4b21e740944dd37e094c21fda1f7a -->
+<!-- phil-dev source-sha256=a9ff8fedfebd8336b050b41f3223fba00e4bd525a995e656da53477126890cee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,11 @@ La prochaine version est la 0.1.1-alpha.
 - Exige la dernière mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6, `symfony/polyfill-php86`
   1.43, `symfony/translation-contracts` 3.8), et de chaque dépendance de développement (`doctrine/doctrine-bundle` 3.4,
   `doctrine/persistence` 4.2, `symfony/event-dispatcher-contracts` 3.8).
+
+### Sécurité
+
+- Exige `symfony/form` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616`.
 
 ## 0.1.0-alpha - 2026-11-20
 

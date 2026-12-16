@@ -6,6 +6,19 @@ All notable changes to `phil/calendar-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `symfony/form`, `symfony/http-foundation`, `symfony/validator` and `symfony/workflow` 8.2.2; refuses
+  `symfony/ux-live-component` before 3.9.1 when installed: the security releases of Symfony and Symfony UX of 2026-12-16
+  fix the advisories on the earlier versions, which are no longer accepted. The advisories fixed: `symfony/form`
+  `CVE-2026-151734` and `CVE-2026-149616`; `symfony/http-foundation` `CVE-2026-149603` (high), `CVE-2026-149628` (high),
+  `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` and
+  `CVE-2026-150267`; `symfony/ux-live-component` `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`,
+  `CVE-2026-152727`, `CVE-2026-152733`, `CVE-2026-152734` and `CVE-2026-153407`; `symfony/validator` `CVE-2026-151738`
+  (high); `symfony/workflow` `CVE-2026-151742`.
+
 ## 0.3.0-alpha - 2026-12-15
 
 ### Added

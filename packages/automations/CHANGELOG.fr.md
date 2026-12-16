@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32bcc8aafb4f23ab49154d34a4a4fe1e4dae371e3b92e539c3e3028e86161daa -->
+<!-- phil-dev source-sha256=4009d193ba31c36d77a2a2fa94e083a2e48f701b8331a429d8177df6587ff1a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+### Sécurité
+
+- Exige `symfony/cache`, `symfony/expression-language`, `symfony/http-client` et `symfony/http-foundation` en 8.2.2 :
+  les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus
+  acceptées. Les avis corrigés : `symfony/cache` `CVE-2026-149635` (élevé) et `CVE-2026-149637` (élevé) ;
+  `symfony/expression-language` `CVE-2026-149633` (élevé) ; `symfony/http-client` `CVE-2026-151740` (élevé),
+  `CVE-2026-149624`, `CVE-2026-149625`, `CVE-2026-149634`, `CVE-2026-149651`, `CVE-2026-149652`, `CVE-2026-151737`,
+  `CVE-2026-151741` et `CVE-2026-149626` ; `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628`
+  (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et
+  `CVE-2026-150267`.
+
+## 0.1.2-alpha - 2026-12-08
 
 ### Modifié
 

@@ -15,6 +15,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The development requirements accept `phil/media-bundle` 0.6, the minor version its main branch opens, as well as
   0.4 and 0.5.
 
+### Security
+
+- Requires `symfony/http-foundation` and `symfony/routing` 8.2.2 and `symfony/ux-live-component` 3.9.1: the security
+  releases of Symfony and Symfony UX of 2026-12-16 fix the advisories on the earlier versions, which are no longer
+  accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603` (high), `CVE-2026-149628` (high),
+  `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` and
+  `CVE-2026-150267`; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and `CVE-2026-149621`;
+  `symfony/ux-live-component` `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`,
+  `CVE-2026-152733`, `CVE-2026-152734` and `CVE-2026-153407`.
+
 ## 0.1.3-alpha - 2026-12-11
 
 ### Security

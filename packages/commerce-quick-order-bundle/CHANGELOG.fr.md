@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cac539523c23a2e81193ed0d6135d93ec3fb33321e9a2bc11c57771ebfc2c56e -->
+<!-- phil-dev source-sha256=bfb2412675f17c01015b1faeb016dcfd5c76cb3cc312f622980ddbec1464fbf8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,13 @@ La prochaine version est la 0.1.1-alpha.
 - Sans `gtin_index`, la recherche du catalogue lit le service `GtinIndex` quand il existe : le `DbalGtinIndex` que
   déclare `phil/commerce-catalog-bundle` 0.1.5-alpha, de sorte que les GTIN et les ISBN sont trouvés sans configuration.
 - Accepte `phil/rate-limit-bundle` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
+
+### Sécurité
+
+- Exige `symfony/http-foundation` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur
+  les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
 
 ## 0.1.0-alpha - 2026-12-09
 

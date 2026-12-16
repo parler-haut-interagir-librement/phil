@@ -35,8 +35,8 @@
         "phpunit/phpunit": "^13.4",
         "symfony/console": "^8.2",
         "symfony/event-dispatcher-contracts": "^3.8",
-        "symfony/validator": "^8.2",
-        "symfony/workflow": "^8.2"
+        "symfony/validator": "^8.2.2",
+        "symfony/workflow": "^8.2.2"
     },
     "suggest": {
         "phil/ujo": "For checking UJO (Universal JSON Output) documents block by block",

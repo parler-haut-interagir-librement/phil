@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d66b76cb5dd58c62243654314f67c28e77db61793e95993561300e638d22572 -->
+<!-- phil-dev source-sha256=f442ad1f7c77f5dfab61128bdc5b13084d478a3ec9e0b2ecf6f439f86d0a827d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/email-address` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/validator` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/validator` `CVE-2026-151738` (élevé).
 
 ## 0.1.0-alpha - 2026-11-12
 

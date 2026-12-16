@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f0352e9fce995b9d4c4c71ffaf0f1f3e274ebc600a34b908dea4ba4b6c67aa2 -->
+<!-- phil-dev source-sha256=7e067f0814347ba0e844f9219388a048939d81e31ff8d844ff6f711d3d679e6b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
+### Sécurité
+
+- Exige `symfony/form` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616`.
+
+## 0.2.0-alpha - 2026-12-01
 
 ### Ajouté
 

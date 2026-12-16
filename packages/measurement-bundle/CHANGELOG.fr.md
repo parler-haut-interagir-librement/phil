@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7c2a44321dbc7645f0b7b138a6c5262bd40909fcef42f9a00a7a4f2990ab6c8 -->
+<!-- phil-dev source-sha256=c5e09281eeca7a62113f52e10dbb30786edefb5abb96d8357a7fb74480c5a45c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/measurement-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/form` et `symfony/validator` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et
+  `CVE-2026-149616` ; `symfony/validator` `CVE-2026-151738` (élevé).
 
 ## 0.2.1-alpha - 2026-12-02
 

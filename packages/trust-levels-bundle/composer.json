@@ -33,7 +33,7 @@
         "phil/notifications-bundle": "^0.5@dev || ^0.6@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phpunit/phpunit": "^13.4",
-        "symfony/cache": "^8.2",
+        "symfony/cache": "^8.2.2",
         "symfony/console": "^8.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/lock": "^8.2",

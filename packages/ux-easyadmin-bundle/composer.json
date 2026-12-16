@@ -28,19 +28,19 @@
         "symfony/asset-mapper": "^8.2",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "symfony/http-kernel": "^8.2"
+        "symfony/http-kernel": "^8.2.2"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
-        "symfony/browser-kit": "^8.2",
+        "symfony/browser-kit": "^8.2.2",
         "symfony/framework-bundle": "^8.2",
-        "symfony/http-foundation": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
         "symfony/panther": "^2.4",
-        "symfony/routing": "^8.2",
-        "symfony/security-bundle": "^8.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-bundle": "^8.2.2",
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9",
         "twig/extra-bundle": "^3.31"

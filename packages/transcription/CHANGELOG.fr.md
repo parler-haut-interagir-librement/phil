@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b57fb61a58b5b9cc2528c5062e27f6f1cd198937260adba8b078c1980e54f32 -->
+<!-- phil-dev source-sha256=433e7084f97b58356625b6b92a216758808ca0a917d3b6112dc9e5dc48984ca8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
+### Sécurité
+
+- Exige `symfony/mime` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/mime` `CVE-2026-149604` (élevé),
+  `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et `CVE-2026-149608`.
+
+## 0.1.3-alpha - 2026-12-08
 
 ### Modifié
 

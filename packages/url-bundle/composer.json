@@ -25,9 +25,9 @@
         "phil/url": "^0.2@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "symfony/form": "^8.2",
+        "symfony/form": "^8.2.2",
         "symfony/options-resolver": "^8.2",
-        "symfony/validator": "^8.2"
+        "symfony/validator": "^8.2.2"
     },
     "require-dev": {
         "ext-intl": "*",
@@ -38,7 +38,7 @@
         "psr/log": "^3.0",
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
-        "symfony/http-kernel": "^8.2",
+        "symfony/http-kernel": "^8.2.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",

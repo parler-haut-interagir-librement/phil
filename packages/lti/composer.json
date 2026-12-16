@@ -35,9 +35,9 @@
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4",
-        "symfony/cache": "^8.2",
+        "symfony/cache": "^8.2.2",
         "symfony/clock": "^8.2",
-        "symfony/http-client": "^8.2"
+        "symfony/http-client": "^8.2.2"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

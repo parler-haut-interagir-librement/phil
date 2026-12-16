@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=818e32b3292c0e070ed2366ad3857ce61a6ee368f9d09305f5fa19cb0c3bbcb7 -->
+<!-- phil-dev source-sha256=8bd07841dcb9e7fac860c04a7800bb7e5e5d33fdf766e7c6f6ec69fb052043a0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/http-cache-tags-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/http-kernel` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-kernel` `CVE-2026-149617` (élevé),
+  `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et
+  `CVE-2026-151743`.
 
 ## 0.1.1-alpha - 2026-11-25
 

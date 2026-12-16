@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c55f98b60c4bc69a57de3848d734e715edd2ac518a1fb10d3b0891311e5797dd -->
+<!-- phil-dev source-sha256=e8096b6a1bade09fd27d357238a0a0dfc77eb83ea9a1d6009ca3f5f892f03344 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,13 @@ La prochaine version est la 0.1.3-alpha.
 
 - Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
   acceptées.
+
+### Sécurité
+
+- Exige `symfony/http-foundation` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur
+  les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
 
 ## 0.1.2-alpha - 2026-12-01
 

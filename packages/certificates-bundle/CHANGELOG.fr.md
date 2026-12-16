@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6de3f56f050bd50a9dba59c35ba2aaeb2214f6c45f72cfece13279e7870a3f43 -->
+<!-- phil-dev source-sha256=6be0e0dcdd7933414d88ad2814107a5d42d68ba2bad85863af5fa9558470537c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,15 @@ La prochaine version est la 0.3.5-alpha.
   le renouvelle : le code est ce qui donne accès à un certificat, et il paraissait sur la page de l'autre. La page
   montre le certificat qu'il renouvelle, et celui qui le renouvelle, seulement quand celui-ci est affiché ; le gabarit
   les reçoit en `renews` et `renewal`, et ne lit plus `certificate.renews`.
+- Exige `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing` et `symfony/serializer` en 8.2.2 : les
+  versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus
+  acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé),
+  `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et
+  `CVE-2026-150267` ; `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`,
+  `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing`
+  `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/serializer` `CVE-2026-149609` (élevé),
+  `CVE-2026-149611` (élevé), `CVE-2026-149613` (élevé), `CVE-2026-149614` (élevé), `CVE-2026-151725` (élevé),
+  `CVE-2026-149615` et `CVE-2026-149636`.
 
 ## 0.3.4-alpha - 2026-12-08
 

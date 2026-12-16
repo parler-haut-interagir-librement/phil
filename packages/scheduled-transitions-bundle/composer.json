@@ -38,10 +38,10 @@
         "symfony/console": "^8.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
-        "symfony/http-kernel": "^8.2",
+        "symfony/http-kernel": "^8.2.2",
         "symfony/messenger": "^8.2",
         "symfony/scheduler": "^8.2",
-        "symfony/workflow": "^8.2"
+        "symfony/workflow": "^8.2.2"
     },
     "suggest": {
         "symfony/console": "For phil:scheduled-transitions:run",

@@ -28,7 +28,7 @@
     "require-dev": {
         "ext-dom": "*",
         "phpunit/phpunit": "^13.4",
-        "symfony/html-sanitizer": "^8.2"
+        "symfony/html-sanitizer": "^8.2.2"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

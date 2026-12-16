@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea342b8a70e666576fe14cb323a6e9dd625a6323a6265db062436e678d32ab4d -->
+<!-- phil-dev source-sha256=ece7adbd8ec2456dd7bcc50251309750eb7c104eb09e8f4d6a292ff2f7d5a483 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,12 @@ Développement seulement.
 - Les prérequis de développement demandent la dernière mineure de chaque dépendance (`twig/twig` 3.31).
 - Les prérequis de développement prennent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
   publiés le 2026-11-24.
+
+### Sécurité
+
+- Exige `symfony/form` et `symfony/validator` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et
+  `CVE-2026-149616` ; `symfony/validator` `CVE-2026-151738` (élevé).
 
 ## 0.1.2-alpha - 2026-11-18
 

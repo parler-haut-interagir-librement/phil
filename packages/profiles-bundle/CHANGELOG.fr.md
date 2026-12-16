@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2857b933ce0293b48190bad43e2f1783612161be68af9046125b9d8756cd805 -->
+<!-- phil-dev source-sha256=93331fe2b4a4b5ed7cafd197c424a9cedea05c80469bc4fc3d9f69c89ab9ffb1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,12 @@ La prochaine version est la 0.2.0-alpha.
   résolvait ses liens relatifs à partir de l'adresse donnée. Une page servie depuis une autre origine que celle du
   lien — hôte, port ou schéma — ne renvoie maintenant vers rien ; seul le passage de `http` à `https` sur le même hôte
   est suivi. Ses liens relatifs sont résolus à partir de l'adresse d'où elle est servie.
+- Exige `symfony/http-client` et `symfony/http-foundation` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-client`
+  `CVE-2026-151740` (élevé), `CVE-2026-149624`, `CVE-2026-149625`, `CVE-2026-149634`, `CVE-2026-149651`,
+  `CVE-2026-149652`, `CVE-2026-151737`, `CVE-2026-151741` et `CVE-2026-149626` ; `symfony/http-foundation`
+  `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
 
 ## 0.1.1-alpha - 2026-12-08
 

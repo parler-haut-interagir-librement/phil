@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1e40a746de4ff58c987eb28dc12b722130d3f2fa80dca1be3c1acaa0c1bc99e -->
+<!-- phil-dev source-sha256=8106e2d68876502a483d45a01fc4d825f6dbb2f6e117251f6368261267c36a57 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+### Sécurité
+
+- Exige `symfony/form`, `symfony/http-foundation`, `symfony/mailer`, `symfony/mime` et `symfony/validator` en 8.2.2 :
+  les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus
+  acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/http-foundation`
+  `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733` ;
+  `symfony/mime` `CVE-2026-149604` (élevé), `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et
+  `CVE-2026-149608` ; `symfony/validator` `CVE-2026-151738` (élevé).
+
+## 0.2.1-alpha - 2026-12-08
 
 ### Sécurité
 

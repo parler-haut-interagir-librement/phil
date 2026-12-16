@@ -18,6 +18,11 @@ The next version is 0.1.1-alpha.
   1.43, `symfony/translation-contracts` 3.8), and of each development requirement (`doctrine/doctrine-bundle` 3.4,
   `doctrine/persistence` 4.2, `symfony/event-dispatcher-contracts` 3.8).
 
+### Security
+
+- Requires `symfony/form` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the earlier
+  versions, which are no longer accepted. The advisories fixed: `symfony/form` `CVE-2026-151734` and `CVE-2026-149616`.
+
 ## 0.1.0-alpha - 2026-11-20
 
 ### Added

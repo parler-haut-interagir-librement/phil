@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8745d9f0637b0c1169254308b2ebc30a15c862289e70f7b733ca6947e86125a -->
+<!-- phil-dev source-sha256=4fe266f7175fc45e21779619a84e5c6413ca3b869f4c73c37d0ac6168a53273b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/receipt-email` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/mime` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/mime` `CVE-2026-149604` (élevé),
+  `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et `CVE-2026-149608`.
 
 ## 0.2.0-alpha - 2026-12-01
 

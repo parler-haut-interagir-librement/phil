@@ -20,6 +20,13 @@ Documentation only.
   never from a raw `X-Forwarded-For`; the period of `ForgottenSalt` covers the hourly to monthly rotations of other
   tools.
 
+### Security
+
+- Requires `symfony/http-foundation` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the
+  earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603`
+  (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` and `CVE-2026-150267`.
+
 ## 0.2.4-alpha - 2026-12-08
 
 ### Security

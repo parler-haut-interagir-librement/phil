@@ -18,7 +18,7 @@
         "ext-libxml": "*",
         "ext-mbstring": "*",
         "phil/money": "^0.2@dev",
-        "symfony/mime": "^8.2"
+        "symfony/mime": "^8.2.2"
     },
     "require-dev": {
         "ext-zlib": "*",
@@ -27,7 +27,7 @@
         "phil/paged-media": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/dependency-injection": "^8.2",
-        "symfony/mailer": "^8.2",
+        "symfony/mailer": "^8.2.2",
         "symfony/messenger": "^8.2",
         "symfony/rate-limiter": "^8.2",
         "twig/twig": "^3.31.1"

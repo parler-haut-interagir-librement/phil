@@ -15,6 +15,10 @@ The next version is 0.5.8-alpha.
 - `Payments::chargeOffSession()` refuses, with `PaymentRefused::notAcceptedThere()`, a saved method the order's channel
   does not accept, as `start()` and `declareOffline()` do: a saved method a channel does not name could still be
   charged on its orders.
+- Requires `symfony/http-foundation` and `symfony/workflow` 8.2.2: the security releases of Symfony of 2026-12-16 fix
+  the advisories on the earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation`
+  `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`; `symfony/workflow` `CVE-2026-151742`.
 
 ## 0.5.7-alpha - 2026-12-15
 

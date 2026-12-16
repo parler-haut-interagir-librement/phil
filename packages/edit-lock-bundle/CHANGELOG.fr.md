@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ac781c1c9e27ad78bc77a27d6baf11b808434dd77865300f348786e0e0e7507 -->
+<!-- phil-dev source-sha256=10a81647037942fe33a361abf29cbe62249db44647d2efc61f5d7dbc3fa32737 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,10 @@ La prochaine version est la 0.3.0-alpha.
   imbriqué dans le bloc enregistré ou un bloc que le magasin conserve à l'intérieur, et le retrait quand un autre
   détenteur détient un bloc que le magasin conserve à l'intérieur. Le contrôleur de collaboration écarte
   l'enregistrement ou le retrait d'un bloc qui porte le bloc où se trouve son rédacteur.
+- Exige `symfony/http-foundation` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur
+  les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
 
 ## 0.2.2-alpha - 2026-12-08
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b09025f571bd18594fdf520f5ea0ee03a1617ace67a88c955e2c322c6825e42 -->
+<!-- phil-dev source-sha256=78b13347c946ae78ffc3fbc57c639944c21f9db1dfbeed6f3e303c767606a684 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,10 @@ La prochaine version est la 0.4.2-alpha.
   pendant qu'il était ouvert à d'autres utilisateurs faisait écrire l'exécution dans un fichier hors du répertoire. Le
   fichier d'une planification qui est un lien symbolique ou physique, ou autre chose qu'un fichier ordinaire, est
   désormais refusé avant d'être ouvert, par une `RuntimeException`.
+- Refuse `symfony/ux-live-component` avant la 3.9.1 quand il est installé : les versions de sécurité de Symfony UX du
+  2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/ux-live-component` `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`,
+  `CVE-2026-152733`, `CVE-2026-152734` et `CVE-2026-153407`.
 
 ## 0.4.1-alpha - 2026-12-15
 

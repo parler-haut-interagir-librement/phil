@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e87726080f1ae58fcf156257bf06af961348766e80716033e59d616216ba71b3 -->
+<!-- phil-dev source-sha256=e1fea28acc38008518f7f23e2f873f5f34b5c9afafec2a7b90cec5dfcbf5c5f4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/ddd-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/http-kernel` et `symfony/serializer` avant la 8.2.2 quand ils sont installés : les versions de
+  sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les
+  avis corrigés : `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`,
+  `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/serializer`
+  `CVE-2026-149609` (élevé), `CVE-2026-149611` (élevé), `CVE-2026-149613` (élevé), `CVE-2026-149614` (élevé),
+  `CVE-2026-151725` (élevé), `CVE-2026-149615` et `CVE-2026-149636`.
 
 ## 0.4.0-alpha - 2026-12-15
 

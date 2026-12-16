@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e8633a538cbc911875203d9e35b6853ae8aefc94020dfac65833926a02fba7a -->
+<!-- phil-dev source-sha256=f04e618a2471677eba0741935c145f1d924edee63ffb43b51b4fc98c913458b1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,10 @@ La prochaine version est la 0.3.1-alpha.
 - Le reçu thermique imprime chaque caractère de contrôle d'un texte comme une espace : un ESC ou un GS dans un nom de
   produit, un libellé ou une ligne d'en-tête atteignait l'imprimante comme une commande ESC/POS, ouvrant le
   tiroir-caisse ou coupant le rouleau. Un octet qui n'est pas de l'UTF-8 s'imprime comme un point d'interrogation.
+- Exige `symfony/http-foundation` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur
+  les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
 
 ## 0.3.0-alpha - 2026-12-15
 

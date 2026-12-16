@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df11c3303ea9f216fa846ad1184a97719ae5673f7198d5f502c74aee00656362 -->
+<!-- phil-dev source-sha256=fc519567d432699edaa28eb506e6beb8854312fcfaaf39f2443b6b867baf918e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement acceptent `phil/settings-bundle` 0.3, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.2.
+
+### Sécurité
+
+- Exige `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing` et `symfony/validator` en 8.2.2 et
+  `symfony/ux-live-component` en 3.9.1 : les versions de sécurité de Symfony et de Symfony UX du 2026-12-16 corrigent
+  les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation`
+  `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/http-kernel` `CVE-2026-149617` (élevé),
+  `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et
+  `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ;
+  `symfony/ux-live-component` `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`,
+  `CVE-2026-152733`, `CVE-2026-152734` et `CVE-2026-153407` ; `symfony/validator` `CVE-2026-151738` (élevé).
 
 ## 0.1.5-alpha - 2026-12-11
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c99ceffe11cddc06f63652295bba108bd6c1e68e79863b3b1d80fb4b2b45bf2e -->
+<!-- phil-dev source-sha256=736ad78e0b0c9b0d15b8a74b3a1d43e284fd71a60968341eb6651961b4c942ec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,17 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   question.
 - La recette Flex écrit `phil_assessment: ~` et nomme les valeurs par défaut en commentaire, plutôt que de répéter
   `grace_seconds`, `roles.grader` et `roles.manager`.
+
+### Sécurité
+
+- Exige `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing` et `symfony/security-core` en 8.2.2 : les
+  versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus
+  acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé),
+  `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et
+  `CVE-2026-150267` ; `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`,
+  `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing`
+  `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-core` `CVE-2026-149612`,
+  `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.1.0-alpha - 2026-12-11
 

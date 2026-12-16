@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa236ec46526a62dc759b8a37b27957f403981ff335de81c5d26d1bbf5bf0071 -->
+<!-- phil-dev source-sha256=14efdaa32fa4afe8b80f90f44d56b1c99a43e43eecbd0f7bbe9e8f9f3d1721e7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/heatmaps` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/routing` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`,
+  `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.1.0-alpha - 2026-12-15
 

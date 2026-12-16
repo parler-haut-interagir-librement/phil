@@ -39,7 +39,7 @@
         "phil/privacy-bundle": "^0.6@dev",
         "phil/resource": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
-        "symfony/cache": "^8.2",
+        "symfony/cache": "^8.2.2",
         "symfony/console": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=833e9bf394193e1dd6bfdb095ccb7d3338364022ab1e61c0f964d1d16b556360 -->
+<!-- phil-dev source-sha256=bf13b6dbb7b37885be0b7ce749889a7d9be4b30019222d82be6763b8b91bb6b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+### Sécurité
+
+- Exige `symfony/form`, `symfony/http-foundation` et `symfony/validator` en 8.2.2 : les versions de sécurité de Symfony
+  du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/form` `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/http-foundation` `CVE-2026-149603` (élevé),
+  `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/validator` `CVE-2026-151738` (élevé).
+
+## 0.2.2-alpha - 2026-12-08
 
 ### Sécurité
 
 - Exige `phil/address` 0.1.1-alpha, dont `DataImporter` n'efface plus les fichiers vers lesquels pointe un lien
   symbolique ; les versions antérieures ne sont plus acceptées.
+
+## 0.2.1-alpha - 2026-12-02
 
 ### Modifié
 

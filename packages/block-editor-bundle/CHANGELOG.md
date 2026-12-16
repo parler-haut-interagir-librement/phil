@@ -21,6 +21,15 @@ Development only.
 - The development requirements take `twig/twig` 3.31.1 or later, which fixes the advisories of its sandbox published on
   2026-11-24.
 
+### Security
+
+- Requires `symfony/form`, `symfony/http-foundation` and `symfony/security-core` 8.2.2: the security releases of Symfony
+  of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The advisories fixed:
+  `symfony/form` `CVE-2026-151734` and `CVE-2026-149616`; `symfony/http-foundation` `CVE-2026-149603` (high),
+  `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` and `CVE-2026-150267`; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and
+  `CVE-2026-149627`.
+
 ## 0.1.1-alpha - 2026-11-20
 
 Marks at a collapsed caret, a mark removed from a selection that ends on its edges,

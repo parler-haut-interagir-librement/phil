@@ -23,11 +23,11 @@
         "php": ">=8.5",
         "phil/timed-text": "^0.1.2@dev",
         "symfony/http-client-contracts": "^3.8",
-        "symfony/mime": "^8.2"
+        "symfony/mime": "^8.2.2"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4",
-        "symfony/http-client": "^8.2"
+        "symfony/http-client": "^8.2.2"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

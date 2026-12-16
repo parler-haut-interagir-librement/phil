@@ -38,6 +38,9 @@ The next version is 0.3.0-alpha.
 - A writer holding the lease of a toggle or of columns can no longer replace or remove, with it, a block another writer
   holds inside it. `WikiBlockStore` now tells `phil/edit-lock-bundle` the blocks a page keeps inside a block, which
   refuses the save or the removal while another holder holds one of them.
+- Requires `symfony/routing` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the earlier
+  versions, which are no longer accepted. The advisories fixed: `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620`
+  and `CVE-2026-149621`.
 
 ## 0.2.0-alpha - 2026-12-11
 

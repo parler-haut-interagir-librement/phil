@@ -16,6 +16,12 @@ The next version is 0.5.1-alpha.
   `processed_retention` was checked against twice the tolerance in seconds, a month counted as 31 days, but the purge
   subtracted it on the calendar: a month from March 1st was 28 days, and a day across a change of offset 23 hours.
   The purge now forgets the ids older than the same number of seconds.
+- Requires `symfony/http-foundation` and `symfony/http-kernel` 8.2.2: the security releases of Symfony of 2026-12-16 fix
+  the advisories on the earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation`
+  `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`; `symfony/http-kernel` `CVE-2026-149617` (high),
+  `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and
+  `CVE-2026-151743`.
 
 ## 0.5.0-alpha - 2026-12-11
 

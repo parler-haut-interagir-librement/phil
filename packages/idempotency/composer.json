@@ -30,7 +30,7 @@
         "doctrine/dbal": "^4.6",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
-        "symfony/cache": "^8.2",
+        "symfony/cache": "^8.2.2",
         "symfony/clock": "^8.2",
         "symfony/filesystem": "^8.2",
         "symfony/lock": "^8.2",

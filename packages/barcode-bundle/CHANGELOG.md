@@ -6,6 +6,13 @@ All notable changes to `phil/barcode-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `symfony/validator` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the earlier
+  versions, which are no longer accepted. The advisories fixed: `symfony/validator` `CVE-2026-151738` (high).
+
 ## 0.1.0-alpha - 2026-12-08
 
 ### Added

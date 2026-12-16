@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb8c2e7337d73a9f11fc293197710f7f92ef193907d82a2fd76f2a9d570c341c -->
+<!-- phil-dev source-sha256=3fa6ba1dc1d7f7e0ba3bf0aa729ef72efea4aff580af3e6661ce549eb30608f6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,12 @@ La prochaine version est la 0.2.1-alpha.
 
 - Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
   acceptées.
+
+### Sécurité
+
+- Exige `symfony/form` et `symfony/validator` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et
+  `CVE-2026-149616` ; `symfony/validator` `CVE-2026-151738` (élevé).
 
 ## 0.2.0-alpha - 2026-12-01
 

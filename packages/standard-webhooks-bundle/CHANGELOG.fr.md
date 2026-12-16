@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1650a8b3170299e71d0ad6a4157e2abdde963c2ac27185bfd8f519927160224 -->
+<!-- phil-dev source-sha256=9ad7b2f7c8c03b7fe2337f10dc5854ff0f05b6de1a40cd2038169df56de4222c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,12 @@ La prochaine version est la 0.5.1-alpha.
   purge la soustrayait au calendrier : un mois depuis le 1er mars faisait 28 jours, et un jour qui traverse un
   changement de décalage horaire, 23 heures. La purge oublie maintenant les identifiants plus vieux que le même nombre
   de secondes.
+- Exige `symfony/http-foundation` et `symfony/http-kernel` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
+  `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743`.
 
 ## 0.5.0-alpha - 2026-12-11
 

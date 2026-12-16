@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b413e05d59943a95be4612d548c5d914e3d081a93a38f61535e6f6e6ebc619c -->
+<!-- phil-dev source-sha256=18aa84fcb88d05f009a5f1631b90dfa572ee202606688706c609738d4d1f44d2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,10 @@ La prochaine version est la 0.1.2-alpha.
   sous l'adresse tout en minuscules : un acheteur dont la partie locale porte des majuscules ne les trouve plus sur la
   page de cette adresse. Avant de les déplacer vers l'adresse telle que la boutique l'a reçue, ou d'émettre une page de
   nouveau, vérifiez que deux boîtes de la boutique ne partagent pas la clé en minuscules.
+- Exige `symfony/http-foundation` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur
+  les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
 
 ## 0.1.1-alpha - 2026-12-15
 

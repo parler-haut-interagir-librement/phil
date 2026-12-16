@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eec98af9581654c5aa3c658a2ee7f117bd6417e64e7bec504ac8ce83d3a6114e -->
+<!-- phil-dev source-sha256=5dd741f14e106c4493df915ac1a215a6e17e60f4cd233e2a1c6d622479593658 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,12 @@ La prochaine version est 0.2.0-alpha.
   qu'une page d'un autre site qui les chargeait dans le navigateur du participant effaçait ses messages non lus. Les
   deux ne font plus que lire ; l'état de lecture change par le formulaire soumis ci-dessus. Une application qui
   remplace `thread.html.twig` garde le formulaire `phil-conversation__read`, sinon rien n'est marqué comme lu.
+- Exige `symfony/http-foundation` et `symfony/http-kernel` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
+  `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743`.
 
 ## 0.1.4-alpha - 2026-12-11
 

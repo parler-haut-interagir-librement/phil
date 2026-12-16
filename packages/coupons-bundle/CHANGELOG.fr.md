@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f330752be02d27e6c45fabc798f070644000d68fc7fd0a602d65471d32ef3c0e -->
+<!-- phil-dev source-sha256=9732be1e355ae0f77d3784c5a859489b1e279834b885481a10de4bedb7388377 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -38,6 +38,15 @@ La prochaine version est la 0.2.0-alpha.
 - `redeem()` relit le motif quand une réclamation est perdue entre la vérification et le compte : `BudgetSpent` ou
   `AlreadyUsed` quand c'est le motif, `Exhausted` sinon.
 - La table `phil_coupons_customer_uses` est ajoutée au schéma : lancez `doctrine:migrations:diff` après la mise à jour.
+
+### Sécurité
+
+- Exige `symfony/http-foundation` et `symfony/http-kernel` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
+  `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743`.
 
 ## 0.1.0-alpha - 2026-12-09
 

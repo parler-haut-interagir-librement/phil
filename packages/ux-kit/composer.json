@@ -29,8 +29,8 @@
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "symfony/http-foundation": "^8.2",
-        "symfony/http-kernel": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
         "twig/twig": "^3.31.1"
     },
     "require-dev": {
@@ -48,7 +48,7 @@
         "symfony/console": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/panther": "^2.4",
-        "symfony/routing": "^8.2",
+        "symfony/routing": "^8.2.2",
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-image": "^3.9",
         "symfony/ux-twig-component": "^3.9",

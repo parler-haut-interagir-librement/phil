@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=09087940fe9f503f761e73730902a0f70be2a479c46e38c8fd1f6d034c36791d -->
+<!-- phil-dev source-sha256=430111820aa73e13ce6af10d2b6796b6f72528d7e6ca59f3fc9c44e1ce134b57 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/checkin-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/expression-language`, `symfony/http-foundation` et `symfony/security-core` en 8.2.2 : les versions de
+  sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les
+  avis corrigés : `symfony/expression-language` `CVE-2026-149633` (élevé) ; `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/security-core` `CVE-2026-149612`,
+  `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.3.0-alpha - 2026-12-15
 

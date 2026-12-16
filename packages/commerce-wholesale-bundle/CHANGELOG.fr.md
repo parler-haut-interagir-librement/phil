@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7685883b5dab2a33d8204716577a118dfd319c8cdf4e11fa9f437a53f393c3d3 -->
+<!-- phil-dev source-sha256=ad16b14feb5f7d972eef869036ccc29bbb1944c7b166b7ade4245890cc30080d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,13 @@ Tous les changements notables de `phil/commerce-wholesale-bundle` sont consigné
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Sécurité
+
+- Exige `symfony/validator` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/validator` `CVE-2026-151738` (élevé).
+
+## 0.1.5-alpha - 2026-12-08
 
 ### Sécurité
 

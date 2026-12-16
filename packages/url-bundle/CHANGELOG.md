@@ -14,6 +14,12 @@ The next version is 0.2.1-alpha.
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
 
+### Security
+
+- Requires `symfony/form` and `symfony/validator` 8.2.2: the security releases of Symfony of 2026-12-16 fix the
+  advisories on the earlier versions, which are no longer accepted. The advisories fixed: `symfony/form`
+  `CVE-2026-151734` and `CVE-2026-149616`; `symfony/validator` `CVE-2026-151738` (high).
+
 ## 0.2.0-alpha - 2026-12-01
 
 ### Added
