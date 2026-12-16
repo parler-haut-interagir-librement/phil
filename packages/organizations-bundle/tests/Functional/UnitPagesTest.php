@@ -166,11 +166,15 @@ final class UnitPagesTest extends WebTestCase
         $this->client->request('POST', $this->treeUrl(), ['_token' => $token, 'name' => 'Sales'], server: self::ANN);
         $sales = $this->unit('Sales');
 
-        foreach ([['HTTP_X_USER' => 'zed'], [], ['HTTP_X_USER' => 'ann@example.org']] as $server) {
-            $this->client->request('GET', $this->treeUrl(), server: $server);
-            self::assertResponseStatusCodeSame(403);
-            $this->client->request('GET', $this->unitUrl($sales), server: $server);
-            self::assertResponseStatusCodeSame(403);
+        // A guest is refused before any lookup; a stranger is told the organization is not there, as for an unknown one.
+        foreach ([[[], 403], [['HTTP_X_USER' => 'ann@example.org'], 403], [['HTTP_X_USER' => 'zed'], 404]] as [$server, $status]) {
+            foreach ([$this->treeUrl(), $this->unitUrl($sales), '/admin/organizations/nowhere/units', '/admin/organizations/units/nowhere'] as $url) {
+                $this->client->request('GET', $url, server: $server);
+                self::assertResponseStatusCodeSame($status, $url);
+            }
+
+            $this->client->request('POST', $this->unitUrl($sales).'/rename', ['_token' => $token, 'name' => 'Mine'], server: $server);
+            self::assertResponseStatusCodeSame($status);
         }
 
         $this->client->request('POST', $this->treeUrl(), ['_token' => $token, 'name' => 'Mine'], server: self::CAM);

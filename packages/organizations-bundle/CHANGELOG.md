@@ -6,6 +6,18 @@ All notable changes to `phil/organizations-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.3-alpha.
+
+### Security
+
+- The unit pages no longer tell whether an organization or a unit exists. The organization or the unit was looked up
+  before the user signed in was known, and a non-member was refused with a `403`: a guest received a `404` for an
+  unknown identifier and a `403` for a real one, and a signed-in stranger a `404` or a `403` likewise. The member is now
+  identified first, so a guest is refused the same way for any identifier, and an organization or a unit of which the
+  user is not a member answers a `404` exactly as an unknown one, before the CSRF token of a form is read.
+
 ## 0.3.2-alpha - 2026-12-11
 
 ### Security

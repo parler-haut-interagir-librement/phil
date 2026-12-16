@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f04079651f53651f4f29da35d5b357d6f9523645e3efe088af4df565a3dbeb72 -->
+<!-- phil-dev source-sha256=458eb957da70fb9b22c5c1a6aca2f220e23c333b9005224dbb9f9788d90d5441 -->
 # Unités
 
 Une organisation détient des **unités** — départements, services, succursales, classes — en arbre : une unité est une
@@ -172,8 +172,10 @@ Elles exigent Twig, le routeur, la protection CSRF de FrameworkBundle et le stoc
 Symfony. Chaque membre connecté de l'organisation voit les pages ; chaque formulaire s'affiche à ceux qui peuvent s'en
 servir, et chaque changement passe par `Units`, qui vérifie encore les permissions. Un refus portant sur le contenu d'un
 changement affiche de nouveau la page avec sa raison et un `422` ; un changement que le membre ne peut pas faire est un
-`403` ; une unité ou une organisation inconnue, un `404`. Les formulaires portent le jeton CSRF sans état de Symfony
-`phil_organizations_units`, que le bundle déclare, et un formulaire envoyé d'un autre site est refusé par un `400`.
+`403`. Un invité est refusé avant toute recherche, et une unité ou une organisation dont l'utilisateur connecté n'est
+pas membre est un `404`, comme une inconnue, pour qu'aucune ne révèle son existence. Les formulaires portent le jeton
+CSRF sans état de Symfony `phil_organizations_units`, que le bundle déclare, et un formulaire envoyé d'un autre site est
+refusé par un `400`.
 
 Les pages prolongent `phil_organizations.units.layout`, qui remplit les blocs `title` et `main`. Leurs libellés sont dans
 le domaine de traduction `phil_organizations`, en anglais et en français. Les recettes sont nommées d'après le

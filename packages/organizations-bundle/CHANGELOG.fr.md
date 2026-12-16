@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=efcfd4bd4f69dca9a97a12b3b365dc6b066ae60f54c44dfb236e8b9954b5a1e4 -->
+<!-- phil-dev source-sha256=583a8e001caec0a8945b531c2274651ae1f70bdd564e546ea553c8ca6c73503d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/organizations-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est 0.3.3-alpha.
+
+### Sécurité
+
+- Les pages des unités ne révèlent plus si une organisation ou une unité existe. L'organisation ou l'unité était
+  cherchée avant de connaître l'utilisateur connecté, et un non-membre était refusé par un `403` : un invité recevait un
+  `404` pour un identifiant inconnu et un `403` pour un vrai, et un étranger connecté un `404` ou un `403` de même. Le
+  membre est maintenant identifié d'abord, si bien qu'un invité est refusé de la même façon quel que soit
+  l'identifiant, et une organisation ou une unité dont l'utilisateur n'est pas membre répond un `404` exactement comme
+  une inconnue, avant la lecture du jeton CSRF d'un formulaire.
 
 ## 0.3.2-alpha - 2026-12-11
 

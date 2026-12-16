@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=303b74f97aa0100bab292b5bce9fa509943974a6e58c94d298d2f16a551ba3e7 -->
+<!-- phil-dev source-sha256=afafec07c3666ab82e24886d82bf54e44796540bb3d2edffce7759785f524784 -->
 # Le service worker
 
 ## Ce qui est servi
@@ -25,7 +25,9 @@ La liste de préchargement contient, chacun une fois et 200 au plus :
 
 La `version` est une empreinte de tous les réglages, ces adresses comprises. Un déploiement qui change une ressource, un
 chemin ou une règle change la version : le navigateur voit un nouveau `/sw.js`, installe le nouveau worker, qui met la
-liste en cache dans `<cache>-<version>`, récupérée en contournant le cache HTTP. Une fois actif, il supprime les caches
+liste en cache dans `<cache>-<version>`, récupérée en contournant le cache HTTP et conservée selon la même règle que
+toute autre réponse (plus bas) : un chemin préchargé qui répond `private` est récupéré mais pas conservé. Une seule
+réponse en échec fait échouer l'installation, le worker en place gardant le contrôle. Une fois actif, il supprime les caches
 `<cache>-…` des autres versions et prend le contrôle des pages ouvertes. Un nouveau worker attend tant que des pages
 utilisent l'ancien, jusqu'à ce que la page lui demande de prendre le relais — l'action `update` du contrôleur.
 
