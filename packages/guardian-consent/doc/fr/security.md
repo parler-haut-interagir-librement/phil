@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5475630a21c33476e96b1e23631a1b60903c4823974fc64cc5bca2d43bd5b6bc -->
+<!-- phil-dev source-sha256=5a1af5112b36172ed91f384917f431c5a42efdf1d64a6b057be7daa2a38e852a -->
 # Sécurité et vie privée
 
 ## Ce que la bibliothèque garde
@@ -22,11 +22,16 @@ lien est signé par l'application et lié à sa demande, et qu'une copie du dép
 comparées avec `hash_equals()`, sous toutes les clés à la fois.
 
 Un jeton s'utilise une fois : `decide()` retire la demande par `RequestStore::consume()`, qu'un dépôt partagé exécute de
-façon atomique, de sorte que deux réponses en concurrence obtiennent une seule preuve. La demande est retirée et chaque preuve de la
-réponse écrite par un seul appel à `Transactions::run()` : quand une écriture échoue, la transaction est annulée, la
-demande est de retour et son lien répond de nouveau, au lieu d'un jeton utilisé sur une réponse à moitié enregistrée. Un vérificateur falsifié laisse
-la demande intacte. Chaque refus se lit de la même façon, afin de ne rien révéler de la vérification qui a échoué ;
-seule une demande expirée le dit, une fois le vérificateur reconnu.
+façon atomique, de sorte que deux réponses en concurrence obtiennent une seule preuve. La demande est retirée et chaque
+preuve de la réponse écrite par un seul appel à `Transactions::run()` : quand une écriture échoue, la transaction est
+annulée, la demande est de retour et son lien répond de nouveau, au lieu d'un jeton utilisé sur une réponse à moitié
+enregistrée. Un vérificateur falsifié laisse la demande intacte. Chaque refus se lit de la même façon, afin de ne rien
+révéler de la vérification qui a échoué ; seule une demande expirée le dit, une fois le vérificateur reconnu.
+
+Un retrait fait borne : `revoke()` retire les demandes encore en attente qui portent sur la fonctionnalité, et
+`decide()` refuse, dans la transaction qui épuise le jeton, une demande envoyée à l'instant d'un retrait par un tuteur
+d'une de ses fonctionnalités ou avant. Un lien envoyé avant le retrait n'accorde plus jamais la fonctionnalité ; une
+nouvelle demande le peut.
 
 La clé compte au moins 32 octets. Pour la faire tourner, passez la nouvelle clé en premier et l'ancienne ensuite : les
 liens émis sous l'ancienne continuent de fonctionner jusqu'à ce qu'elle soit abandonnée, après la plus longue durée de

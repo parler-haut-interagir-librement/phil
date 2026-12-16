@@ -66,7 +66,8 @@ so that a mail scanner that opens it changes nothing. The form posts to a contro
 
 `decide()` uses the token up, records one proof per feature of the request, and dispatches `ConsentDecided`. A token
 that is malformed, unknown, used or forged throws `InvalidToken`, with the same message in every case; a token of an
-expired request throws `ExpiredRequest`. A request answered after the member has reached the age of consent is used
+expired request throws `ExpiredRequest`; a request sent before a guardian withdrew one of its features throws
+`InvalidToken` too (see below). A request answered after the member has reached the age of consent is used
 up without a proof, and `ConsentNotRequired` is thrown.
 
 ## Withdrawal
@@ -76,7 +77,15 @@ up without a proof, and `ConsentNotRequired` is thrown.
 when the guardian link names them as managing the member's account; anyone else gets `NotAGuardian`. The application
 authenticates the guardian before it calls it.
 
-A new request may be sent after a refusal or a withdrawal: the feature is `Pending` while it waits.
+A withdrawal drops the requests still waiting that ask the feature, whole, their other features included: a link sent
+before the withdrawal would otherwise grant the feature again. The member asks again for the other features. A
+request that escaped the withdrawal — written by another process at the same time — is still refused: `decide()`
+checks, in the transaction that uses the token up, that no guardian withdrew any of the request's features at or after
+the instant it was sent, and otherwise uses the request up without a proof and throws `InvalidToken`. The withdrawal
+runs in a call to `Transactions::run()` too.
+
+A new request may be sent after a refusal or a withdrawal: the feature is `Pending` while it waits, and the guardian's
+answer to it applies.
 
 ## Proofs
 
