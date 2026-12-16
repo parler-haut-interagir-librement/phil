@@ -87,7 +87,7 @@ DoctrineBundle, the container hands it to the services that heed it:
 |---|---|
 | `OrderModifier::chooseDeliveryMethod()` | Refuses a method the channel does not offer with `MethodNotOffered`, before anything changes |
 | `OrderModifier::review()` | Keeps a `PaymentMethodWithdrawn` issue on a payment method the channel no longer accepts, and a `DeliveryMethodWithdrawn` issue on a delivery method it no longer offers ([orders.md](orders.md#cart-issues)) |
-| `Payments::start()`, `declareOffline()` | Refuse a method the channel does not accept with `PaymentRefused`, before a payment is created |
+| `Payments::start()`, `chargeOffSession()`, `declareOffline()` | Refuse a method the channel does not accept with `PaymentRefused`, before a payment is created |
 
 The logistics module still lists the delivery methods serving the order's zone and currency; a page offers the buyer
 those `Channel::deliversBy()` keeps.

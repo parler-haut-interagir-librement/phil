@@ -6,6 +6,16 @@ All notable changes to `phil/commerce-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.8-alpha.
+
+### Security
+
+- `Payments::chargeOffSession()` refuses, with `PaymentRefused::notAcceptedThere()`, a saved method the order's channel
+  does not accept, as `start()` and `declareOffline()` do: a saved method a channel does not name could still be
+  charged on its orders.
+
 ## 0.5.7-alpha - 2026-12-15
 
 ### Added

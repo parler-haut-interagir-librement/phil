@@ -15,13 +15,17 @@ use Phil\CommerceBundle\Domain\Exception\MethodNotOffered;
 use Phil\CommerceBundle\Domain\Exception\PaymentRefused;
 use Phil\CommerceBundle\Domain\Model\Channel;
 use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\Payment\GatewayCapability;
 use Phil\CommerceBundle\Domain\Repository\ChannelRepository;
 use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
+use Phil\CommerceBundle\Domain\ValueObject\GatewayCapabilities;
 use Phil\CommerceBundle\Domain\ValueObject\Issuer;
+use Phil\CommerceBundle\Domain\ValueObject\SavedPaymentMethod;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceBundle\Tests\Unit\Support\CountingNumbering;
 use Phil\CommerceBundle\Tests\Unit\Support\FakeGateway;
+use Phil\CommerceBundle\Tests\Unit\Support\FakeOffSessionGateway;
 use Phil\CommerceBundle\Tests\Unit\Support\InMemoryPayments;
 use Phil\CommerceBundle\Tests\Unit\Support\InMemoryReceipts;
 use Phil\DddBundle\Domain\Exception\DomainError;
@@ -273,6 +277,31 @@ final class ChannelMethodsTest extends TestCase
         [$card] = $payments->start($this->placed(null), 'card', new DateTimeImmutable());
         self::assertSame(['cash', 'card'], [$cash->method, $card->method]);
         self::assertSame('The payment method "x" is not accepted through an order without a channel.', PaymentRefused::notAcceptedThere('x', null)->getMessage());
+    }
+
+    public function testASavedMethodTheChannelRefusesIsNeverCharged(): void
+    {
+        $booth = $this->booth();
+        $booth->acceptPaymentsBy(['cash']);
+
+        $repository = new InMemoryPayments();
+        $gateway = new FakeOffSessionGateway('card', GatewayCapabilities::of(GatewayCapability::OffSessionCharge));
+        $payments = new Payments([$gateway], $repository, channelMethods: new ChannelMethods($this->channels($booth)));
+        $order = $this->placed('booth');
+
+        try {
+            $payments->chargeOffSession($order, SavedPaymentMethod::of('card', 'cus_1', 'pm_1'), new DateTimeImmutable());
+            self::fail('A saved method the channel refuses was charged.');
+        } catch (PaymentRefused $paymentRefused) {
+            self::assertSame('The payment method "card" is not accepted through booth.', $paymentRefused->getMessage());
+        }
+
+        self::assertSame([], $repository->payments);
+        self::assertSame([], $gateway->charges);
+        self::assertSame(0, $order->paymentsStarted());
+
+        $booth->acceptPaymentsBy(['cash', 'card']);
+        self::assertSame('card', $payments->chargeOffSession($order, SavedPaymentMethod::of('card', 'cus_1', 'pm_1'), new DateTimeImmutable())->method);
     }
 
     public function testAChannelIssuesItsReceiptsUnderItsOwnName(): void
