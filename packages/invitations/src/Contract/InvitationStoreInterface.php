@@ -42,10 +42,13 @@ interface InvitationStoreInterface
     public function findByAddress(string $scope, array $addressHashes, int $limit): array;
 
     /**
-     * Records a use by this member, where the invitation is neither revoked nor declined, has not expired at `$now`, and
-     * has a use left; a member already recorded is found, not counted again.
+     * Records a use by this member, where the invitation still has one of these link hashes, is neither revoked nor
+     * declined, has not expired at `$now`, and has a use left; a member already recorded is found, not counted again,
+     * and only while the link is still current: a link replaced in between confirms nothing.
+     *
+     * @param non-empty-list<string> $linkHashes the hashes the link was found by
      */
-    public function accept(string $invitationId, string $member, DateTimeImmutable $now): AcceptOutcome;
+    public function accept(string $invitationId, array $linkHashes, string $member, DateTimeImmutable $now): AcceptOutcome;
 
     /**
      * The acceptance of this member, or null.
@@ -53,9 +56,11 @@ interface InvitationStoreInterface
     public function acceptanceOf(string $invitationId, string $member): ?Acceptance;
 
     /**
-     * Declines a personal invitation that is still pending at `$now`.
+     * Declines a personal invitation that still has one of these link hashes and is still pending at `$now`.
+     *
+     * @param non-empty-list<string> $linkHashes the hashes the link was found by
      */
-    public function decline(string $invitationId, DateTimeImmutable $now): bool;
+    public function decline(string $invitationId, array $linkHashes, DateTimeImmutable $now): bool;
 
     /**
      * Revokes an invitation not yet revoked.

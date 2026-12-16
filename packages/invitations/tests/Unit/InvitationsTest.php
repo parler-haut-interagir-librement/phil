@@ -138,6 +138,7 @@ final class InvitationsTest extends TestCase
     public function testAnUnknownOrEndedLinkIsRefusedAsEnded(): void
     {
         $this->assertRefused(Refusal::Ended, fn (): AcceptedInvitation => $this->invitations()->accept('bad', new Acceptor('member-2', 'ada@example.org')));
+        $this->assertRefused(Refusal::Ended, fn (): AcceptedInvitation => $this->invitations()->accept(str_repeat('A', 43), new Acceptor('member-2', 'ada@example.org')));
 
         $issued = $this->invitations()->invite('course:intro', 'member-1', 'ada@example.org');
         $this->invitations()->revoke($issued->invitation->id);
@@ -299,6 +300,40 @@ final class InvitationsTest extends TestCase
         $this->assertRefused(Refusal::Ended, fn (): Invitation => $this->invitations()->decline($issued->token));
         $this->assertRefused(Refusal::Ended, fn (): Invitation => $this->invitations()->decline('bad'));
         $this->assertRefused(Refusal::Ended, fn (): AcceptedInvitation => $this->invitations()->accept($issued->token, new Acceptor('member-2', 'ada@example.org')));
+    }
+
+    public function testALinkReplacedBeforeTheAcceptanceIsRefused(): void
+    {
+        $store = new LimitRecordingStore();
+        $invitations = new Invitations($store, new TokenHasher(self::KEY), new LinkFormat(Url::fromString('https://club.example/join')), $this->clock);
+        $issued = $invitations->invite('course:intro', 'member-1', 'ada@example.org');
+        $store->afterFind = static fn (Invitation $found): bool => $store->replaceLink($found->id, 'resent', $found->expiresAt, 3);
+
+        $this->assertRefused(Refusal::Ended, static fn (): AcceptedInvitation => $invitations->accept($issued->token, new Acceptor('member-2', 'ada@example.org')));
+        self::assertSame(0, $invitations->invitation($issued->invitation->id)->uses);
+        self::assertSame([], $invitations->acceptances($issued->invitation->id));
+    }
+
+    public function testAnAcceptanceIsNotConfirmedAgainThroughAReplacedLink(): void
+    {
+        $store = new LimitRecordingStore();
+        $invitations = new Invitations($store, new TokenHasher(self::KEY), new LinkFormat(Url::fromString('https://club.example/join')), $this->clock);
+        $issued = $invitations->share('course:intro', 'member-1', maxUses: 2);
+        $invitations->accept($issued->token, new Acceptor('member-2'));
+        $store->afterFind = static fn (Invitation $found): bool => $store->replaceLink($found->id, 'resent', $found->expiresAt, 3);
+
+        $this->assertRefused(Refusal::Ended, static fn (): AcceptedInvitation => $invitations->accept($issued->token, new Acceptor('member-2')));
+    }
+
+    public function testALinkReplacedBeforeTheDeclineIsRefused(): void
+    {
+        $store = new LimitRecordingStore();
+        $invitations = new Invitations($store, new TokenHasher(self::KEY), new LinkFormat(Url::fromString('https://club.example/join')), $this->clock);
+        $issued = $invitations->invite('course:intro', 'member-1', 'ada@example.org');
+        $store->afterFind = static fn (Invitation $found): bool => $store->replaceLink($found->id, 'resent', $found->expiresAt, 3);
+
+        $this->assertRefused(Refusal::Ended, static fn (): Invitation => $invitations->decline($issued->token));
+        self::assertNull($invitations->invitation($issued->invitation->id)->declinedAt);
     }
 
     public function testAPersonalInvitationIsResentToItsOwnAddressWithAFreshLink(): void

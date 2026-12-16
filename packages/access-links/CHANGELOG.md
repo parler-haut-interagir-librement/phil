@@ -14,6 +14,13 @@ The next version is 0.2.2-alpha.
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
 
+### Security
+
+- A link no longer opens up to a second before its `validFrom`: the DBAL store keeps whole seconds and cut the
+  fraction off, so that a start at `10:00:00.5` opened at `10:00:00`. `invite()` now rounds a fractional `validFrom` up
+  to its next second, and starts the default one at the second of now; `DbalInvitationStore` rounds the start of any
+  invitation it is handed up as well. The closure and the expiry, rounded down, can only end early.
+
 ## 0.2.1-alpha - 2026-12-01
 
 ### Changed

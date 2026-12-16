@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4be579cfa6bb5f63750ccb5454b1a7b52f583d9c69371dda1a1dd27f78f1fae -->
+<!-- phil-dev source-sha256=9b14af009e08882dc4dcda6581df3e9b1bb6de28f42338b1d13e19ce36e8a1f6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/invitations` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- `Contract\InvitationStoreInterface::accept()` et `decline()` prennent les empreintes par lesquelles le lien a été
+  trouvé, après l'identifiant de l'invitation ; un magasin de l'application les ajoute à la condition de son écriture.
+
+### Sécurité
+
+- Un lien renvoyé n'accepte plus et ne décline plus : `accept()` et `decline()` trouvaient l'invitation par son lien,
+  puis écrivaient par son seul identifiant, si bien qu'une requête qui tenait l'ancien lien, fuité ou transféré,
+  pouvait encore prendre une place ou décliner l'invitation après que `resend()` l'avait remplacé. Les deux magasins
+  n'écrivent plus que là où l'invitation a encore ce lien, dans le même `UPDATE` conditionnel que les autres
+  conditions, et un membre qui a accepté ne se le fait redire que par le lien courant.
 
 ## 0.1.0-alpha - 2026-12-08
 

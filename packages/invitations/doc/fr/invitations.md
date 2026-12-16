@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=621a8d51c42208a92c452729aca54d16ffb076746142f4354c0db9ad3dd42bc3 -->
+<!-- phil-dev source-sha256=5306cd1ca67542847968b5e3abacae588ac9ac142297fef0eea24f6405965593 -->
 # Invitations
 
 Une invitation fait entrer une personne, ou plusieurs, dans une **portée** que nomme l'application — `organization:42`,
@@ -97,7 +97,8 @@ $issued = $invitations->resend($invitationId);                      // a shared 
 $invitations->revoke($invitationId);
 ```
 
-Renvoyer tire un lien neuf et une validité neuve — expirée ou non —, et l'ancien lien n'ouvre plus. Une invitation
+Renvoyer tire un lien neuf et une validité neuve — expirée ou non —, et l'ancien lien n'ouvre plus, n'accepte ni ne
+décline plus, même dans une requête qui l'a trouvé juste avant. Une invitation
 personnelle n'est renvoyée qu'à l'adresse où elle est allée, que l'appelant redonne puisque le magasin ne la garde pas ;
 une invitation épuisée, révoquée ou déclinée ne se renvoie pas, ni celle renvoyée autant de fois que la politique le
 permet. Révoquer met fin à une invitation pour de bon ; l'appel rend faux quand l'invitation était déjà révoquée.

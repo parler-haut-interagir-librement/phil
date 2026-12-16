@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AccessLinks\Tests\Unit;
 
+use DateTimeImmutable;
 use Phil\AccessLinks\AccessLinks;
 use Phil\AccessLinks\Exception\AlreadyInvited;
 use Phil\AccessLinks\Exception\InvalidConfiguration;
@@ -12,6 +13,7 @@ use Phil\AccessLinks\Exception\LinkNotUsable;
 use Phil\AccessLinks\Exception\UnknownInvitation;
 use Phil\AccessLinks\InMemoryInvitationStore;
 use Phil\AccessLinks\Invitation;
+use Phil\AccessLinks\InvitationAccess;
 use Phil\AccessLinks\IssuedLink;
 use Phil\AccessLinks\LinkFormat;
 use Phil\AccessLinks\ReminderSchedule;
@@ -140,6 +142,27 @@ final class AccessLinksTest extends TestCase
 
         $this->clock->sleep(86_400);
         self::assertNotNull($links->open($link->token));
+    }
+
+    public function testAFractionalStartIsRoundedUpToItsSecond(): void
+    {
+        $links = $this->links();
+        $link = $links->invite('poll-1', 'member-7', $this->clock->now()->modify('+2 days'), validFrom: new DateTimeImmutable('2026-11-14 10:00:00.500 UTC'));
+
+        self::assertSame('2026-11-14 10:00:01.000000', $link->invitation->validFrom->format('Y-m-d H:i:s.u'));
+        $this->clock->modify('2026-11-14 10:00:00.700');
+        self::assertNull($links->open($link->token));
+        $this->clock->modify('2026-11-14 10:00:01');
+        self::assertInstanceOf(InvitationAccess::class, $this->links()->open($link->token));
+    }
+
+    public function testTheDefaultStartIsTheSecondOfTheInvitation(): void
+    {
+        $this->clock->modify('2026-11-13 10:00:00.400');
+        $link = $this->links()->invite('poll-1', 'member-7', $this->clock->now()->modify('+2 days'));
+
+        self::assertSame('2026-11-13 10:00:00.000000', $link->invitation->validFrom->format('Y-m-d H:i:s.u'));
+        self::assertInstanceOf(InvitationAccess::class, $this->links()->open($link->token));
     }
 
     public function testTheAnswerChangesUntilTheClosure(): void

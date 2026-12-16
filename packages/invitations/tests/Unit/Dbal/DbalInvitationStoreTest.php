@@ -99,15 +99,20 @@ final class DbalInvitationStoreTest extends InvitationStoreTestCase
         $logger->statements = [];
         $now = new DateTimeImmutable('2026-12-02');
         $store->add(Invitations::make(id: self::ID_A, kind: InvitationKind::Shared, maxUses: 5, allowedDomains: ['example.org']), 'link-a');
-        $store->accept(self::ID_A, 'member-2', $now);
+        $store->accept(self::ID_A, ['link-a'], 'member-2', $now);
+        $store->accept(self::ID_A, ['link-a'], 'member-2', $now);
+        $store->decline(self::ID_A, ['link-a'], $now);
         $store->revoke(self::ID_A, $now);
         $store->purge(new DateTimeImmutable('2030-01-01'));
 
         self::assertSame([
             ['INSERT INTO ', ['STRING', 'STRING', 'STRING', 'STRING', 'STRING', 'INTEGER', 'INTEGER', 'NULL', 'INTEGER', 'STRING', 'INTEGER', 'INTEGER', 'NULL', 'NULL', 'STRING']],
             ['SELECT invit', ['STRING', 'STRING']],
-            ['UPDATE phil_', ['STRING', 'INTEGER']],
+            ['UPDATE phil_', ['STRING', 'STRING', 'INTEGER']],
             ['INSERT INTO ', ['STRING', 'STRING', 'INTEGER']],
+            ['SELECT invit', ['STRING', 'STRING']],
+            ['SELECT 1 FRO', ['STRING', 'STRING']],
+            ['UPDATE phil_', ['INTEGER', 'STRING', 'STRING', 'STRING', 'INTEGER']],
             ['UPDATE phil_', ['INTEGER', 'STRING']],
             ['DELETE FROM ', ['INTEGER', 'INTEGER', 'INTEGER']],
             ['DELETE FROM ', ['INTEGER', 'INTEGER', 'INTEGER']],
@@ -132,9 +137,21 @@ final class DbalInvitationStoreTest extends InvitationStoreTestCase
         $store = new DbalInvitationStore($connection);
         $store->add(Invitations::make(id: self::ID_A, kind: InvitationKind::Shared, maxUses: 5), 'link-a');
 
-        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_A, 'member-2', new DateTimeImmutable('2026-12-02')));
+        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_A, ['link-a'], 'member-2', new DateTimeImmutable('2026-12-02')));
         self::assertFalse($connection->isTransactionActive());
-        self::assertSame(AcceptOutcome::AlreadyAccepted, $store->accept(self::ID_A, 'member-2', new DateTimeImmutable('2026-12-02')));
+        self::assertSame(AcceptOutcome::AlreadyAccepted, $store->accept(self::ID_A, ['link-a'], 'member-2', new DateTimeImmutable('2026-12-02')));
+        self::assertFalse($connection->isTransactionActive());
+    }
+
+    public function testAnAcceptanceThroughAFormerLinkLeavesNoTransaction(): void
+    {
+        $connection = $this->connection();
+        $store = new DbalInvitationStore($connection);
+        $store->add(Invitations::make(id: self::ID_A, kind: InvitationKind::Shared, maxUses: 5), 'link-a');
+        $store->accept(self::ID_A, ['link-a'], 'member-2', new DateTimeImmutable('2026-12-02'));
+        $store->replaceLink(self::ID_A, 'link-a2', new DateTimeImmutable('2026-12-20'), 3);
+
+        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_A, ['link-a'], 'member-2', new DateTimeImmutable('2026-12-02')));
         self::assertFalse($connection->isTransactionActive());
     }
 
@@ -172,7 +189,7 @@ final class DbalInvitationStoreTest extends InvitationStoreTestCase
         // Another request inserts the same acceptance between this request's read and its insert: the trigger plays it.
         $connection->executeStatement(\sprintf("CREATE TRIGGER race BEFORE UPDATE ON %s BEGIN INSERT INTO %s (invitation_id, member_id, accepted_at) VALUES (NEW.id, 'member-2', 0); END", DbalInvitationStore::INVITATION_TABLE, DbalInvitationStore::ACCEPTANCE_TABLE));
 
-        self::assertSame(AcceptOutcome::AlreadyAccepted, $store->accept(self::ID_A, 'member-2', new DateTimeImmutable('2026-12-02')));
+        self::assertSame(AcceptOutcome::AlreadyAccepted, $store->accept(self::ID_A, ['link-a'], 'member-2', new DateTimeImmutable('2026-12-02')));
         self::assertFalse($connection->isTransactionActive());
         self::assertSame(0, $store->get(self::ID_A)?->uses);
     }
@@ -186,7 +203,7 @@ final class DbalInvitationStoreTest extends InvitationStoreTestCase
         $connection->executeStatement(\sprintf("CREATE TRIGGER broken BEFORE INSERT ON %s BEGIN SELECT RAISE(ABORT, 'broken'); END", DbalInvitationStore::ACCEPTANCE_TABLE));
 
         try {
-            $store->accept(self::ID_A, 'member-2', new DateTimeImmutable('2026-12-02'));
+            $store->accept(self::ID_A, ['link-a'], 'member-2', new DateTimeImmutable('2026-12-02'));
             self::fail('The failure is thrown.');
         } catch (DbalException $dbalException) {
             self::assertStringContainsString('broken', $dbalException->getMessage());
@@ -202,7 +219,7 @@ final class DbalInvitationStoreTest extends InvitationStoreTestCase
         $store = new DbalInvitationStore($connection);
         $store->add(Invitations::make(id: self::ID_A, uses: 1), 'link-a');
 
-        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_A, 'member-2', new DateTimeImmutable('2026-12-02')));
+        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_A, ['link-a'], 'member-2', new DateTimeImmutable('2026-12-02')));
         self::assertFalse($connection->isTransactionActive());
     }
 

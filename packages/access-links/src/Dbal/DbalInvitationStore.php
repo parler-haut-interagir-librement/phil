@@ -31,6 +31,9 @@ use UnexpectedValueException;
  * The invitations and the hashes of their links in two tables of a Doctrine DBAL connection, on PostgreSQL, MySQL,
  * MariaDB or SQLite; instants kept as Unix timestamps.
  *
+ * Instants are whole seconds: the start of a link rounds up, the closure and the expiry round down, so that a fraction
+ * never opens a link early nor keeps it open late.
+ *
  * Each change is one conditional `UPDATE`, the atomic step: an answer is recorded only where the invitation is open
  * and not closed at that moment; a reminder is claimed only where the count of reminders sent is still the one read,
  * so that of two workers one wins; a link is added only where the invitation has fewer links than allowed. The
@@ -95,7 +98,7 @@ final readonly class DbalInvitationStore implements InvitationStore
                 'campaign' => $invitation->campaign,
                 'recipient' => $invitation->recipient,
                 'created_at' => $invitation->createdAt->getTimestamp(),
-                'valid_from' => $invitation->validFrom->getTimestamp(),
+                'valid_from' => $this->secondUp($invitation->validFrom),
                 'closes_at' => $invitation->closesAt->getTimestamp(),
                 'expires_at' => $invitation->expiresAt->getTimestamp(),
                 'reminders_sent' => $invitation->remindersSent,
@@ -236,6 +239,15 @@ final readonly class DbalInvitationStore implements InvitationStore
         }
 
         return new CampaignCounts($this->integer($row['invited']), $this->integer($row['responded']), $this->integer($row['revoked']));
+    }
+
+    /**
+     * The second a link starts opening: a fraction rounds up, so that the whole seconds kept never open it early, where
+     * the other moments, rounded down, only close it early.
+     */
+    private function secondUp(DateTimeImmutable $moment): int
+    {
+        return $moment->getTimestamp() + ('000000' === $moment->format('u') ? 0 : 1);
     }
 
     private function insertLink(string $invitationId, string $tokenHash): void

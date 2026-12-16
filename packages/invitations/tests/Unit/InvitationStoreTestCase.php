@@ -106,9 +106,9 @@ abstract class InvitationStoreTestCase extends TestCase
 
         $now = new DateTimeImmutable('2026-12-02 10:00:00');
 
-        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_A, 'member-2', $now));
-        self::assertSame(AcceptOutcome::AlreadyAccepted, $store->accept(self::ID_A, 'member-2', $now));
-        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_A, 'member-3', $now));
+        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_A, ['link-a'], 'member-2', $now));
+        self::assertSame(AcceptOutcome::AlreadyAccepted, $store->accept(self::ID_A, ['link-a'], 'member-2', $now));
+        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_A, ['link-a'], 'member-3', $now));
         self::assertSame(1, $store->get(self::ID_A)?->uses);
         self::assertEquals([new Acceptance(self::ID_A, 'member-2', $now)], $store->acceptances(self::ID_A, 10));
         self::assertEquals(new Acceptance(self::ID_A, 'member-2', $now), $store->acceptanceOf(self::ID_A, 'member-2'));
@@ -120,11 +120,11 @@ abstract class InvitationStoreTestCase extends TestCase
         $store = $this->store();
         $store->add(Invitations::make(id: self::ID_A, kind: InvitationKind::Shared, maxUses: 3), 'link-a');
 
-        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_A, 'member-9', new DateTimeImmutable('2026-12-02 09:00:00')));
-        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_A, 'member-3', new DateTimeImmutable('2026-12-02 10:00:00')));
-        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_A, 'member-2', new DateTimeImmutable('2026-12-02 10:00:00')));
-        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_A, 'member-4', new DateTimeImmutable('2026-12-02 11:00:00')));
-        self::assertSame(AcceptOutcome::AlreadyAccepted, $store->accept(self::ID_A, 'member-3', new DateTimeImmutable('2026-12-09 11:00:00')));
+        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_A, ['link-a'], 'member-9', new DateTimeImmutable('2026-12-02 09:00:00')));
+        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_A, ['link-a'], 'member-3', new DateTimeImmutable('2026-12-02 10:00:00')));
+        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_A, ['link-a'], 'member-2', new DateTimeImmutable('2026-12-02 10:00:00')));
+        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_A, ['link-a'], 'member-4', new DateTimeImmutable('2026-12-02 11:00:00')));
+        self::assertSame(AcceptOutcome::AlreadyAccepted, $store->accept(self::ID_A, ['link-a'], 'member-3', new DateTimeImmutable('2026-12-09 11:00:00')));
         self::assertSame(3, $store->get(self::ID_A)?->uses);
         self::assertSame(['member-9', 'member-2', 'member-3'], array_map(static fn (Acceptance $acceptance): string => $acceptance->member, $store->acceptances(self::ID_A, 10)));
         self::assertCount(1, $store->acceptances(self::ID_A, 1));
@@ -137,12 +137,36 @@ abstract class InvitationStoreTestCase extends TestCase
         $store->add(Invitations::make(id: self::ID_B, declined: '2026-12-01 11:00:00'), 'link-b');
         $store->add(Invitations::make(id: self::ID_C), 'link-c');
 
-        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_A, 'member-2', new DateTimeImmutable('2026-12-02')));
-        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_B, 'member-2', new DateTimeImmutable('2026-12-02')));
-        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_C, 'member-2', new DateTimeImmutable('2026-12-08 10:00:00')));
-        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_C, 'member-2', new DateTimeImmutable('2026-12-08 09:59:59')));
-        self::assertSame(AcceptOutcome::Unavailable, $store->accept('dddddddddddddddddddddddddddddddd', 'member-2', new DateTimeImmutable('2026-12-02')));
+        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_A, ['link-a'], 'member-2', new DateTimeImmutable('2026-12-02')));
+        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_B, ['link-b'], 'member-2', new DateTimeImmutable('2026-12-02')));
+        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_C, ['link-c'], 'member-2', new DateTimeImmutable('2026-12-08 10:00:00')));
+        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_C, ['link-c'], 'member-2', new DateTimeImmutable('2026-12-08 09:59:59')));
+        self::assertSame(AcceptOutcome::Unavailable, $store->accept('dddddddddddddddddddddddddddddddd', ['link-d'], 'member-2', new DateTimeImmutable('2026-12-02')));
         self::assertSame([], $store->acceptances(self::ID_A, 10));
+    }
+
+    public function testOnlyTheCurrentLinkAcceptsOrDeclines(): void
+    {
+        $store = $this->store();
+        $store->add(Invitations::make(id: self::ID_A, kind: InvitationKind::Shared, maxUses: 3), 'link-a');
+        $store->add(Invitations::make(id: self::ID_B), 'link-b');
+
+        $now = new DateTimeImmutable('2026-12-02 10:00:00');
+
+        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_A, ['other', 'link-a'], 'member-2', $now));
+        $store->replaceLink(self::ID_A, 'link-a2', new DateTimeImmutable('2026-12-20'), 3);
+        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_A, ['link-a'], 'member-3', $now));
+        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_A, ['link-a'], 'member-2', $now));
+        self::assertSame(AcceptOutcome::Unavailable, $store->accept(self::ID_A, ['link-b'], 'member-3', $now));
+        self::assertSame(1, $store->get(self::ID_A)?->uses);
+        self::assertSame(AcceptOutcome::AlreadyAccepted, $store->accept(self::ID_A, ['link-a2'], 'member-2', $now));
+        self::assertSame(AcceptOutcome::Accepted, $store->accept(self::ID_A, ['link-a2'], 'member-3', $now));
+
+        $store->replaceLink(self::ID_B, 'link-b2', new DateTimeImmutable('2026-12-20'), 3);
+        self::assertFalse($store->decline(self::ID_B, ['link-b'], $now));
+        self::assertFalse($store->decline(self::ID_B, ['link-a2'], $now));
+        self::assertNull($store->get(self::ID_B)?->declinedAt);
+        self::assertTrue($store->decline(self::ID_B, ['other', 'link-b2'], $now));
     }
 
     public function testAPendingPersonalInvitationIsDeclinedOnce(): void
@@ -154,13 +178,13 @@ abstract class InvitationStoreTestCase extends TestCase
 
         $now = new DateTimeImmutable('2026-12-02 10:00:00');
 
-        self::assertFalse($store->decline(self::ID_A, new DateTimeImmutable('2026-12-08 10:00:00')));
-        self::assertTrue($store->decline(self::ID_A, $now));
-        self::assertFalse($store->decline(self::ID_A, $now));
+        self::assertFalse($store->decline(self::ID_A, ['link-a'], new DateTimeImmutable('2026-12-08 10:00:00')));
+        self::assertTrue($store->decline(self::ID_A, ['link-a'], $now));
+        self::assertFalse($store->decline(self::ID_A, ['link-a'], $now));
         self::assertEquals($now, $store->get(self::ID_A)?->declinedAt);
-        self::assertFalse($store->decline(self::ID_B, $now));
-        self::assertFalse($store->decline(self::ID_C, $now));
-        self::assertFalse($store->decline('dddddddddddddddddddddddddddddddd', $now));
+        self::assertFalse($store->decline(self::ID_B, ['link-b'], $now));
+        self::assertFalse($store->decline(self::ID_C, ['link-c'], $now));
+        self::assertFalse($store->decline('dddddddddddddddddddddddddddddddd', ['link-d'], $now));
     }
 
     public function testARevokedInvitationIsNotDeclined(): void
@@ -168,7 +192,7 @@ abstract class InvitationStoreTestCase extends TestCase
         $store = $this->store();
         $store->add(Invitations::make(id: self::ID_A, revoked: '2026-12-01 11:00:00'), 'link-a');
 
-        self::assertFalse($store->decline(self::ID_A, new DateTimeImmutable('2026-12-02')));
+        self::assertFalse($store->decline(self::ID_A, ['link-a'], new DateTimeImmutable('2026-12-02')));
     }
 
     public function testAnInvitationIsRevokedOnce(): void
@@ -260,11 +284,11 @@ abstract class InvitationStoreTestCase extends TestCase
     {
         $store = $this->store();
         $store->add(Invitations::make(id: self::ID_A, kind: InvitationKind::Shared, expires: '2026-12-05 10:00:00', maxUses: 3), 'link-a');
-        $store->accept(self::ID_A, 'member-2', new DateTimeImmutable('2026-12-02'));
+        $store->accept(self::ID_A, ['link-a'], 'member-2', new DateTimeImmutable('2026-12-02'));
         $store->add(Invitations::make(id: self::ID_B, expires: '2026-12-20', revoked: '2026-12-02 10:00:00'), 'link-b');
         $store->add(Invitations::make(id: self::ID_C, expires: '2026-12-20', declined: '2026-12-02 10:00:00'), 'link-c');
         $store->add(Invitations::make(id: 'dddddddddddddddddddddddddddddddd', expires: '2026-12-20'), 'link-d');
-        $store->accept('dddddddddddddddddddddddddddddddd', 'member-3', new DateTimeImmutable('2026-12-02'));
+        $store->accept('dddddddddddddddddddddddddddddddd', ['link-d'], 'member-3', new DateTimeImmutable('2026-12-02'));
 
         self::assertSame(0, $store->purge(new DateTimeImmutable('2026-12-02 10:00:00')));
         self::assertSame(2, $store->purge(new DateTimeImmutable('2026-12-05 10:00:00')));

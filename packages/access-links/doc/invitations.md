@@ -36,7 +36,9 @@ address from `var_dump()`: send it, and let it go.
 | From `expiresAt` | Opens nothing | — |
 
 Every moment comes from the clock and is compared by order. `Invitation::opensAt($now)` and `isEditableAt($now)` say
-the same for an invitation the application holds.
+the same for an invitation the application holds. The DBAL store keeps whole seconds: `invite()` rounds a fractional
+`validFrom` up to its next second, and starts the default one at the second of now, so that a link never opens before
+its moment; the closure and the expiry, rounded down, can only end early.
 
 ## Opening
 
