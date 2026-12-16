@@ -6,7 +6,7 @@ change them, and its CHANGELOG says how.
 | To | Do |
 |---|---|
 | Read the passkeys from the application's own table | Implement `Contract\CredentialSource` |
-| Keep challenges elsewhere than in the session, such as a cache for an API without session | Implement `Contract\ChallengeStore` |
+| Keep challenges elsewhere than in the session, such as a cache for an API without session | Use `Cache\CacheStore`, or implement `Contract\ChallengeStore` |
 | Keep confirmations in a database, with an atomic `consume()` | Implement `Contract\ConfirmationStore`, or put it under `Symfony\LockedStore` |
 | Decide how fresh each action must be | Give each `SensitiveAction` its `maxAge` |
 | Send the person to the confirmation page | The firewall's `re_authentication_entry_point`, the application's own |

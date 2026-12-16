@@ -1,13 +1,14 @@
-<!-- phil-dev source-sha256=34eac90fb20786bc6f6a046daffa286f8484056e79c3aa468889a9c4b9096958 -->
+<!-- phil-dev source-sha256=c4650879595bbc0d1e0adae83c7df4b544cedd7fbfb0c11495b30c737f80c7ff -->
 # Installation
 
 ```sh
 composer require phil/webauthn-step-up
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, `phil/webauthn` avec `ext-mbstring`, `ext-openssl` et
-`ext-sodium`, et une horloge PSR-20, comme `symfony/clock`. Son côté Symfony a besoin de `symfony/security-core` et de
-`symfony/http-foundation` 8.2, qu'il exige. `Symfony\LockedStore` demande `symfony/lock`, qu'il suggère.
+Le paquet exige PHP 8.5 ou une version plus récente, `phil/webauthn` avec `ext-mbstring`, `ext-openssl` et `ext-sodium`,
+et une horloge PSR-20, comme `symfony/clock`. Son côté Symfony a besoin de `symfony/security-core` et de
+`symfony/http-foundation` 8.2, qu'il exige. `Symfony\LockedStore` demande `symfony/lock`, et `Cache\CacheStore` un pool
+PSR-6 de `psr/cache` 3, comme `symfony/cache` : le paquet suggère les deux.
 
 ## Les services
 
@@ -17,7 +18,7 @@ Le paquet exige PHP 8.5 ou une version plus récente, `phil/webauthn` avec `ext-
 |---|---|
 | `RelyingParty` | L'identifiant de partie de confiance sous lequel les clés d'accès ont été enregistrées, les origines des pages du site, et les secondes qu'une personne a pour répondre (300 par défaut). |
 | `Contract\CredentialSource` | Les clés d'accès de l'application : une petite classe sur sa propre table. |
-| `Contract\ChallengeStore` | Où un défi attend sa réponse : `Symfony\SessionStore` dans une application Symfony. |
+| `Contract\ChallengeStore` | Où un défi attend sa réponse : `Symfony\SessionStore` dans une application Symfony ; `Cache\CacheStore` sous `Symfony\LockedStore` quand les sessions sont partagées entre serveurs, comme le montre [le mode sudo de Symfony](symfony.md). |
 | `Contract\ConfirmationStore` | Où les confirmations sont gardées : le même `SessionStore`. |
 | `Psr\Clock\ClockInterface` | L'horloge. |
 

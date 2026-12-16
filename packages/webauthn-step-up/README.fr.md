@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10e7b4563ef4a36e8e5eb47654e5b263a5755329e767f4e3e81f028c17f89489 -->
+<!-- phil-dev source-sha256=7e1e5c5eecd8e3afae43b5d8d8051acda018c4e241358161e0a47e18d5bbc48d -->
 # phil/webauthn-step-up
 
 **Redemander la clé d'accès avant une action sensible, sur le mode sudo de Symfony 8.2.**
@@ -34,6 +34,7 @@ pour tout le site, comme un mode sudo. Hors de la sécurité de Symfony, la bibl
 | `Symfony\PasskeyConfirmationVoter`, `Symfony\AuthenticationProofs` : le mode sudo de Symfony 8.2 | Implémenté et testé |
 | `Symfony\SessionStore`, `Memory\InMemoryStore` : défis et confirmations | Implémenté et testé |
 | `Symfony\LockedStore` : un magasin partagé sous verrou, pour que deux requêtes simultanées ne consomment jamais deux fois une confirmation | Implémenté et testé |
+| `Cache\CacheStore` : défis et confirmations dans un pool de cache PSR-6 partagé par tous les serveurs | Implémenté et testé |
 | Cibles de fuzz des réponses du navigateur et des clés publiques | Implémenté |
 | Demander plutôt à un fournisseur d'identité (RFC 9470, `acr_values` et `max_age`) | Non prévu pour la 0.1 |
 
@@ -43,7 +44,7 @@ pour tout le site, comme un mode sudo. Hors de la sécurité de Symfony, la bibl
 |---|---|
 | [Installation](doc/fr/installation.md) | Prérequis, installation et services à déclarer. |
 | [Confirmer une action](doc/fr/confirmation.md) | Les deux requêtes d'une confirmation, le côté navigateur, la fraîcheur et la consommation. |
-| [Le mode sudo de Symfony](doc/fr/symfony.md) | Le voteur, le point d'entrée de nouvelle authentification, les preuves du jeton, le magasin de session, le magasin verrouillé. |
+| [Le mode sudo de Symfony](doc/fr/symfony.md) | Le voteur, le point d'entrée de nouvelle authentification, les preuves du jeton, le magasin de session, le magasin en cache, le magasin verrouillé. |
 | [Sécurité](doc/fr/security.md) | Ce qui est vérifié, dans quel ordre, ce qu'un refus dit, et les limites. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application peut remplacer ou ajouter, et quand c'est stable. |
 | [Tests](doc/fr/testing.md) | Les tests du paquet et ses cibles de fuzz. |
@@ -77,9 +78,9 @@ if ($stepUp->spend($userId, $action)) {
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente ; `phil/webauthn`, avec `ext-mbstring`, `ext-openssl` et `ext-sodium` ; `psr/clock` 1, et
-`symfony/security-core` et `symfony/http-foundation` 8.2 pour le côté Symfony ; `symfony/lock` 8.2 pour
-`Symfony\LockedStore`.
+PHP 8.5 ou une version plus récente ; `phil/webauthn`, avec `ext-mbstring`, `ext-openssl` et `ext-sodium` ; `psr/clock`
+1, et `symfony/security-core` et `symfony/http-foundation` 8.2 pour le côté Symfony ; `psr/cache` 3 pour
+`Cache\CacheStore` ; `symfony/lock` 8.2 pour `Symfony\LockedStore`.
 
 ## Contribuer
 

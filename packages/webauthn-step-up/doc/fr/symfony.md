@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f1be6f9c84a01a604b008796f66026b8bb1f363b93934eb19ba7d2bb9777505 -->
+<!-- phil-dev source-sha256=11b31b3fc2d621985bfb3cacc076f743112c4385641c2bcbda50359bc478de37 -->
 # Le mode sudo de Symfony
 
 Symfony 8.2 permet à un voteur de refuser un attribut en demandant une nouvelle authentification, et inscrit sur le
@@ -92,6 +92,18 @@ même confirmation la voient toutes deux, à moins que le gestionnaire de sessio
 d'une requête : le gestionnaire natif de fichiers de PHP et `PdoSessionHandler`, par défaut, le font ;
 `RedisSessionHandler` et `MemcachedSessionHandler`, non.
 
+## Le magasin en cache
+
+`Cache\CacheStore` garde les défis et les confirmations dans un pool de cache PSR-6, comme un pool symfony/cache sur
+Redis ou sur la base de données, pour les sessions partagées entre serveurs ou une API sans session. Ses clés sont des
+condensés de 64 caractères que tout pool accepte : le pool ne garde ni l'identifiant d'une personne ni une action en
+clair. Un défi expire après 600 secondes, le plus long délai, et une confirmation après un jour, la plus longue
+fraîcheur ; `StepUp` vérifie leur âge réel.
+
+Un pool PSR-6 lit puis supprime en deux temps : placez le magasin en cache sous le magasin verrouillé dès que plus d'un
+processus sert le site. Quand le pool dit qu'une suppression a échoué, le magasin ne rend rien, pour qu'une
+confirmation que le pool garde peut-être encore ne soit jamais consommée.
+
 ## Le magasin verrouillé
 
 `Symfony\LockedStore` place un magasin partagé par tous les serveurs, sur un cache ou une base de données, sous un
@@ -99,20 +111,22 @@ verrou symfony/lock par personne et par action. De deux requêtes qui consomment
 la seconde attend, puis la trouve partie ; de même pour un défi auquel on répond deux fois. Les écritures prennent le
 verrou aussi ; les lectures, non. Chaque verrou vit 30 secondes au plus si son processus meurt en le tenant.
 
-Ici, `App\Security\StepUpStore` est le magasin de l'application, sur son cache ou sa base de données :
+Ici, le magasin en cache, sur un pool `cache.step_up` que l'application déclare sous `framework.cache.pools` :
 
 ```yaml
 services:
-    App\Security\StepUpStore: ~
+    Phil\WebauthnStepUp\Cache\CacheStore:
+        arguments:
+            $pool: '@cache.step_up'
     Phil\WebauthnStepUp\Symfony\LockedStore:
         arguments:
-            $challenges: '@App\Security\StepUpStore'
-            $confirmations: '@App\Security\StepUpStore'
+            $challenges: '@Phil\WebauthnStepUp\Cache\CacheStore'
+            $confirmations: '@Phil\WebauthnStepUp\Cache\CacheStore'
             $locks: '@lock.factory'
     Phil\WebauthnStepUp\Contract\ChallengeStore: '@Phil\WebauthnStepUp\Symfony\LockedStore'
     Phil\WebauthnStepUp\Contract\ConfirmationStore: '@Phil\WebauthnStepUp\Symfony\LockedStore'
 ```
 
-Il demande `symfony/lock`, que le paquet suggère, et un magasin de verrous que tous les serveurs joignent, comme Redis
-ou la base de données ; un `FlockStore` ne sert qu'un serveur. Sur la session, le verrou n'ajoute rien : chaque requête
-lit sa propre copie.
+Il demande `symfony/lock` et `psr/cache`, que le paquet suggère, et un magasin de verrous que tous les serveurs
+joignent, comme Redis ou la base de données ; un `FlockStore` ne sert qu'un serveur. Sur la session, le verrou n'ajoute
+rien : chaque requête lit sa propre copie.

@@ -47,8 +47,8 @@ give their bounds.
 - The package verifies assertions only. Registering passkeys, and checking their attestation, is the application's
   or its WebAuthn library's.
 - Two requests that spend the same confirmation at the same instant may both see it in a session whose handler does
-  not lock it, such as `RedisSessionHandler`. A store shared by every server, under `Symfony\LockedStore` or with an
-  atomic `consume()` of its own, gives it to one of them only.
+  not lock it, such as `RedisSessionHandler`. A store shared by every server, such as `Cache\CacheStore`, under
+  `Symfony\LockedStore`, or a store with an atomic `consume()` of its own, gives it to one of them only.
 - The package keeps no rate limit: a person who fails to confirm can ask again, as they could sign in again. A site
   that wants one puts a Symfony rate limiter before its confirmation route.
 - The application reads the request body with a bound of its own; the package refuses an answer over 16 KiB, but only

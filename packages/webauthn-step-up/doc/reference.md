@@ -15,6 +15,7 @@ Every public type of the package, with its role.
 | `Memory\InMemoryStore` | Both stores in memory, for tests and single-person processes. |
 | `Symfony\SessionStore` | Both stores in the Symfony session. |
 | `Symfony\LockedStore` | A shared store put under a symfony/lock lock for each person and action. |
+| `Cache\CacheStore` | Both stores in a PSR-6 cache pool shared by every server. |
 | `Symfony\PasskeyConfirmationVoter` | `PASSKEY_CONFIRMED` on a `SensitiveAction`, with a request for re-authentication when denied. |
 | `Symfony\AuthenticationProofs` | Records a confirmation as authentication proofs of the token. |
 | `Exception\StepUpException` | What every exception of the package implements. |

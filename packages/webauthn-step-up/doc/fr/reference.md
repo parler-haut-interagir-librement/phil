@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d5d04fbdab579479a5ae6bac79d34c7879a653be3438ebe3efccee896e5acf1 -->
+<!-- phil-dev source-sha256=ce90d6493f8f46b532e1b7eef7bdcced5b0404bf0f6e60597951b14d40d2229b -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -16,6 +16,7 @@ Chaque type public du paquet, avec son rôle.
 | `Memory\InMemoryStore` | Les deux magasins en mémoire, pour les tests et les processus d'une seule personne. |
 | `Symfony\SessionStore` | Les deux magasins dans la session de Symfony. |
 | `Symfony\LockedStore` | Un magasin partagé placé sous un verrou symfony/lock par personne et par action. |
+| `Cache\CacheStore` | Les deux magasins dans un pool de cache PSR-6 partagé par tous les serveurs. |
 | `Symfony\PasskeyConfirmationVoter` | `PASSKEY_CONFIRMED` sur une `SensitiveAction`, avec une demande de nouvelle authentification au refus. |
 | `Symfony\AuthenticationProofs` | Inscrit une confirmation comme preuves d'authentification du jeton. |
 | `Exception\StepUpException` | Ce que toute exception du paquet implémente. |

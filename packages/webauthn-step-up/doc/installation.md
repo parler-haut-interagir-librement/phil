@@ -4,9 +4,10 @@
 composer require phil/webauthn-step-up
 ```
 
-The package needs PHP 8.5 or later, `phil/webauthn` with `ext-mbstring`, `ext-openssl` and `ext-sodium`, and a
-PSR-20 clock, such as `symfony/clock`. Its Symfony side needs `symfony/security-core` and `symfony/http-foundation` 8.2, which it requires.
-`Symfony\LockedStore` needs `symfony/lock`, which it suggests.
+The package needs PHP 8.5 or later, `phil/webauthn` with `ext-mbstring`, `ext-openssl` and `ext-sodium`, and a PSR-20
+clock, such as `symfony/clock`. Its Symfony side needs `symfony/security-core` and `symfony/http-foundation` 8.2, which
+it requires. `Symfony\LockedStore` needs `symfony/lock`, and `Cache\CacheStore` a PSR-6 pool from `psr/cache` 3, such as
+`symfony/cache`: the package suggests both.
 
 ## The services
 
@@ -16,7 +17,7 @@ PSR-20 clock, such as `symfony/clock`. Its Symfony side needs `symfony/security-
 |---|---|
 | `RelyingParty` | The relying party identifier the passkeys were registered under, the origins of the site's pages, and the seconds a person has to answer (300 by default). |
 | `Contract\CredentialSource` | The application's passkeys: a small class over its own table. |
-| `Contract\ChallengeStore` | Where a challenge waits for its answer: `Symfony\SessionStore` in a Symfony application. |
+| `Contract\ChallengeStore` | Where a challenge waits for its answer: `Symfony\SessionStore` in a Symfony application; `Cache\CacheStore` under `Symfony\LockedStore` when the sessions are shared between servers, as [Symfony's sudo mode](symfony.md) shows. |
 | `Contract\ConfirmationStore` | Where confirmations are kept: the same `SessionStore`. |
 | `Psr\Clock\ClockInterface` | The clock. |
 

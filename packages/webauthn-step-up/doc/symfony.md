@@ -88,6 +88,18 @@ Each request works on a copy of the session, written back at its end. Two reques
 confirmation both see it unless the session handler locks the session for the length of a request: PHP's native
 files handler and `PdoSessionHandler`, by default, do; `RedisSessionHandler` and `MemcachedSessionHandler` do not.
 
+## The cache store
+
+`Cache\CacheStore` keeps the challenges and the confirmations in a PSR-6 cache pool, such as a symfony/cache pool over
+Redis or the database, for sessions shared between servers or an API without session. Its keys are digests of 64
+characters that every pool accepts, so the pool holds neither a person's identifier nor an action in clear. A
+challenge expires after 600 seconds, the longest timeout, and a confirmation after a day, the longest freshness;
+`StepUp` checks their real age.
+
+A PSR-6 pool reads then deletes in two steps: put the cache store under the locked store as soon as more than one
+process serves the site. When the pool reports a delete as failed, the store gives nothing back, so that a
+confirmation the pool may still hold is never spent.
+
 ## The locked store
 
 `Symfony\LockedStore` puts a store shared by every server, over a cache or a database, under a symfony/lock lock for
@@ -95,20 +107,22 @@ each person and action. Of two requests that spend the same confirmation at once
 gone; the same for a challenge answered twice. Writes take the lock too; reads do not. Each lock lives 30 seconds at
 most if its process dies holding it.
 
-Here `App\Security\StepUpStore` is the application's store, over its cache or its database:
+Here the cache store, over a pool `cache.step_up` the application declares under `framework.cache.pools`:
 
 ```yaml
 services:
-    App\Security\StepUpStore: ~
+    Phil\WebauthnStepUp\Cache\CacheStore:
+        arguments:
+            $pool: '@cache.step_up'
     Phil\WebauthnStepUp\Symfony\LockedStore:
         arguments:
-            $challenges: '@App\Security\StepUpStore'
-            $confirmations: '@App\Security\StepUpStore'
+            $challenges: '@Phil\WebauthnStepUp\Cache\CacheStore'
+            $confirmations: '@Phil\WebauthnStepUp\Cache\CacheStore'
             $locks: '@lock.factory'
     Phil\WebauthnStepUp\Contract\ChallengeStore: '@Phil\WebauthnStepUp\Symfony\LockedStore'
     Phil\WebauthnStepUp\Contract\ConfirmationStore: '@Phil\WebauthnStepUp\Symfony\LockedStore'
 ```
 
-It needs `symfony/lock`, which the package suggests, and a lock store every server reaches, such as Redis or the
-database; a `FlockStore` serves one server only. Over the session, the lock adds nothing: each request reads its own
-copy.
+It needs `symfony/lock` and `psr/cache`, which the package suggests, and a lock store every server reaches, such as
+Redis or the database; a `FlockStore` serves one server only. Over the session, the lock adds nothing: each request
+reads its own copy.

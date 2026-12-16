@@ -33,6 +33,7 @@ a sudo mode does. Outside Symfony's security, the library works alone.
 | `Symfony\PasskeyConfirmationVoter`, `Symfony\AuthenticationProofs`: the sudo mode of Symfony 8.2 | Implemented and tested |
 | `Symfony\SessionStore`, `Memory\InMemoryStore`: challenges and confirmations | Implemented and tested |
 | `Symfony\LockedStore`: a shared store under a lock, so that two requests at once never spend one confirmation twice | Implemented and tested |
+| `Cache\CacheStore`: challenges and confirmations in a PSR-6 cache pool shared by every server | Implemented and tested |
 | Fuzz targets for browser answers and public keys | Implemented |
 | Asking an identity provider instead (RFC 9470, `acr_values` and `max_age`) | Not planned for 0.1 |
 
@@ -42,7 +43,7 @@ a sudo mode does. Outside Symfony's security, the library works alone.
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing, and the services to declare. |
 | [Confirming an action](doc/confirmation.md) | The two requests of a confirmation, the browser's side, freshness and spending. |
-| [Symfony's sudo mode](doc/symfony.md) | The voter, the re-authentication entry point, the proofs of the token, the session store, the locked store. |
+| [Symfony's sudo mode](doc/symfony.md) | The voter, the re-authentication entry point, the proofs of the token, the session store, the cache store, the locked store. |
 | [Security](doc/security.md) | What is verified, in which order, what a refusal tells, and the limits. |
 | [Extension points](doc/extension-points.md) | What an application may replace or add, and when it is stable. |
 | [Testing](doc/testing.md) | The package's tests and fuzz targets. |
@@ -76,8 +77,9 @@ if ($stepUp->spend($userId, $action)) {
 
 ## Requirements
 
-PHP 8.5 or later; `phil/webauthn`, with `ext-mbstring`, `ext-openssl` and `ext-sodium`; `psr/clock` 1, and `symfony/security-core` and
-`symfony/http-foundation` 8.2 for the Symfony side; `symfony/lock` 8.2 for `Symfony\LockedStore`.
+PHP 8.5 or later; `phil/webauthn`, with `ext-mbstring`, `ext-openssl` and `ext-sodium`; `psr/clock` 1, and
+`symfony/security-core` and `symfony/http-foundation` 8.2 for the Symfony side; `psr/cache` 3 for `Cache\CacheStore`;
+`symfony/lock` 8.2 for `Symfony\LockedStore`.
 
 ## Contributing
 
