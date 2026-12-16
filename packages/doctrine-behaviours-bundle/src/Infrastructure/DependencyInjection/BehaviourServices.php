@@ -54,6 +54,7 @@ use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\PrivacyBundle\Domain\Attribute\PersonalData;
 use Phil\Slug\Sluggers;
 use ReflectionClass;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -71,7 +72,7 @@ use Symfony\Component\Workflow\Workflow;
  * during an erasure are reset with the kernel's services; no other service holds anything between requests. The
  * erasers reach every entity manager of the `doctrine` registry.
  *
- * @phpstan-type BehavioursConfig array{timestamps: bool, blame: array{enabled: bool, user_method: ?string, suspend_during_erasure: bool}, soft_delete: array{enabled: bool, filter: bool}, tree: bool, deactivation: array{enabled: bool, filter: bool}, owner: array{enabled: bool, user_method: ?string}, publication: array{enabled: bool, workflow: string, define_workflow: bool}, position: bool, translation: bool, slug: array{enabled: bool}, versions: array{enabled: bool, restore_right: string, personal_fields: string, cipher: ?string}, dated_identifier: array{enabled: bool}, privacy: array{enabled: bool, blame_replacement: ?string, owner_replacement: ?string}}
+ * @phpstan-type BehavioursConfig array{timestamps: bool, blame: array{enabled: bool, user_method: ?string, suspend_during_erasure: bool}, soft_delete: array{enabled: bool, filter: bool}, tree: bool, deactivation: array{enabled: bool, filter: bool}, owner: array{enabled: bool, user_method: ?string}, publication: array{enabled: bool, workflow: string, define_workflow: bool}, position: bool, translation: bool, slug: array{enabled: bool}, versions: array{enabled: bool, restore_right: string, personal_fields: string, cipher: ?string, former_ciphers: list<string>}, dated_identifier: array{enabled: bool}, privacy: array{enabled: bool, blame_replacement: ?string, owner_replacement: ?string}}
  */
 final class BehaviourServices
 {
@@ -227,7 +228,7 @@ final class BehaviourServices
     }
 
     /**
-     * @param array{enabled: bool, restore_right: string, personal_fields: string, cipher: ?string} $versions
+     * @param array{enabled: bool, restore_right: string, personal_fields: string, cipher: ?string, former_ciphers: list<string>} $versions
      */
     private static function registerVersions(ContainerBuilder $container, array $versions): void
     {
@@ -237,6 +238,17 @@ final class BehaviourServices
         self::listen($container->register(VersionListener::class, VersionListener::class), ['onFlush']);
         $container->register(PersonalFields::class, class_exists(PersonalData::class) ? PersonalDataFields::class : NoPersonalFields::class);
         $policy = PersonalFieldPolicy::from($versions['personal_fields']);
+
+        $namedAgain = array_diff_key($versions['former_ciphers'], array_unique($versions['former_ciphers']));
+
+        if ([] !== $namedAgain) {
+            throw new InvalidConfigurationException(\sprintf('phil_doctrine_behaviours.versions.former_ciphers names each service once, not "%s" twice.', array_first($namedAgain)));
+        }
+
+        if (PersonalFieldPolicy::Encrypt === $policy && \in_array($versions['cipher'], $versions['former_ciphers'], true)) {
+            throw new InvalidConfigurationException(\sprintf('phil_doctrine_behaviours.versions.former_ciphers names "%s", the service of versions.cipher: a former cipher opens the versions of an earlier algorithm only.', $versions['cipher']));
+        }
+
         $container->register(Versions::class, Versions::class)
             ->setArguments([
                 new Reference('doctrine.orm.entity_manager'),
@@ -245,6 +257,7 @@ final class BehaviourServices
                 new Reference(PersonalFields::class),
                 $policy,
                 PersonalFieldPolicy::Encrypt === $policy && null !== $versions['cipher'] ? new Reference($versions['cipher']) : null,
+                array_map(static fn (string $cipher): Reference => new Reference($cipher), $versions['former_ciphers']),
             ])
             ->setPublic(true);
         $container->register(VersionEraser::class, VersionEraser::class)

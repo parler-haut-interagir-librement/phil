@@ -2,7 +2,7 @@
 
 | Area | What is covered |
 |---|---|
-| `PhilDoctrineBehavioursBundle`, `BehaviourServices` | Every behaviour on by default, each off, the event tags, the priority of the soft delete, the services and their arguments, the erasers on the `doctrine` registry, `kernel.reset` on `TreeListener` and `BlameSuspension`, the policy of the personal fields and its cipher, the filters added as the configurations say, nothing without DoctrineBundle, the errors for what a behaviour lacks |
+| `PhilDoctrineBehavioursBundle`, `BehaviourServices` | Every behaviour on by default, each off, the event tags, the priority of the soft delete, the services and their arguments, the erasers on the `doctrine` registry, `kernel.reset` on `TreeListener` and `BlameSuspension`, the policy of the personal fields and its cipher, the former ciphers whatever the policy and each named once, the filters added as the configurations say, nothing without DoctrineBundle, the errors for what a behaviour lacks |
 | `SuspendBlameDuringErasurePass`, `SuspendBlame`, `SuspendBlameWithExport` | Every eraser decorated, an eraser that exports kept an exporter, a class given by a parameter, nothing decorated with the suspension off; the erasure run with the blame suspended, the module and the export passed through |
 | `SecurityBlameResolver` | Nobody without a token or without the security bundle, the user's identifier with one, the impersonator under `switch_user`, the method `blame.user_method` names |
 | `SecurityOwnerResolver` | Nobody without a token, the method named, the account acted as under `switch_user`, an e-mail address refused |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55b683556c42ff191de670f9561eb672ac18e8f9992452e3f420614dc4238556 -->
+<!-- phil-dev source-sha256=5de69498377e4594f13a69928f559f0022b498c8bd3bd487a071f3e2943dae93 -->
 # Configuration
 
 ```yaml
@@ -31,6 +31,7 @@ phil_doctrine_behaviours:
         restore_right: PHIL_VERSION_RESTORE
         personal_fields: exclude       # exclude, encrypt or keep
         cipher: null                   # a VersionCipher service, required by encrypt
+        former_ciphers: []             # the VersionCipher services of earlier algorithms
     dated_identifier:
         enabled: false
     privacy:
@@ -65,6 +66,7 @@ est désactivé jusqu'à ce qu'on le demande. Un raccourci s'écrit `owner: fals
 | `versions.restore_right` | `PHIL_VERSION_RESTORE` | L'attribut de Symfony Security nécessaire pour revenir à une version passée |
 | `versions.personal_fields` | `exclude` | Ce qu'une version figée garde des champs `#[PersonalData]` de son enregistrement : `exclude` les laisse de côté, `encrypt` les scelle avec `versions.cipher`, `keep` les garde jusqu'à ce qu'un effacement les caviarde |
 | `versions.cipher` | `null` | Le service d'un `VersionCipher`, requis par `encrypt` |
+| `versions.former_ciphers` | `[]` | Les services du `VersionCipher` de chaque algorithme qui a scellé les versions avant `versions.cipher` : ils ouvrent ces versions, et ne scellent jamais, quoi que dise `versions.personal_fields` ; chacun nommé une fois, et jamais celui de `versions.cipher` tant que `personal_fields` vaut `encrypt` |
 | `dated_identifier` | désactivé | `DatedIdentifierListener` sur `prePersist` ; exige `symfony/uid` |
 | `privacy` | activé | `BlamePrivacy` avec `blame`, `OwnerPrivacy` avec `owner`, `VersionsPrivacy` avec `versions`, étiquetés pour `phil/privacy-bundle` quand il est installé ; `false` les désactive |
 | `privacy.blame_replacement` | `null` | Le pseudonyme qui prend la place d'un nom effacé dans l'auteur, de 1 à 255 octets ; `null` laisse l'auteur vide |
@@ -328,6 +330,11 @@ Une version figée laisse de côté par défaut les propriétés de son enregist
 `versions.personal_fields: encrypt` les scelle avec le service `VersionCipher` que nomme `versions.cipher`, lié à
 l'enregistrement, à la version et au champ ; `keep` les garde en clair, jusqu'à ce qu'un effacement les caviarde. Sans
 `phil/privacy-bundle`, aucun champ n'est personnel et chaque champ est gardé.
+
+Un nouvel algorithme prend un nouveau `VersionCipher` sous `versions.cipher` ; l'ancien passe à
+`versions.former_ciphers`, qui ouvrent les versions scellées sous leur nom et ne scellent jamais. Ils ouvrent encore
+quand `personal_fields` ne chiffre plus. Une version qui nomme un algorithme qu'aucun `VersionCipher` donné ne porte est
+refusée avec `InvalidVersionedState`.
 
 Revenir à une version qu'un effacement a caviardée, ou à une version plus ancienne du même enregistrement, est refusé
 par `VersionErased`.
