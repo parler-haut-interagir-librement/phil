@@ -28,7 +28,7 @@ kit is not repeated here.
 | [Video](video/README.md) | component | A video with the controls of the browser that never plays on its own: nothing fetched before it is played, its poster, captions and transcript | Implemented and tested |
 | [Figure](figure/README.md) | component | Several images in a grid under one caption, credit and license | Implemented and tested |
 | [QrCode](qr-code/README.md) | component | A QR code drawn on the server by `phil/qr-code-bundle`, in a figure with what it holds written beside it | Implemented and tested |
-| [AutosaveStatus](autosave-status/README.md) | component | The live region and the notice of a form's draft, for the autosave controller of `phil/forms-autosave` | Implemented and tested |
+| [AutosaveStatus](autosave-status/README.md) | component | The live region and the notice of a form's draft, for the autosave controller of `phil/forms-autosave-bundle` | Implemented and tested |
 | [ReactionButton](reaction-button/README.md) | component | One reaction of `phil/reactions-bundle`: a button that says it is pressed, or plain text; a target wide and tall enough for a finger | Implemented and tested |
 | [ReactionPicker](reaction-picker/README.md) | component | The other reactions of `phil/reactions-bundle`: a disclosure of plain buttons, for the picker controller of the bundle | Implemented and tested |
 | [ColorPicker](color-picker/README.md) | component | The colour well of the browser, its hexadecimal value and swatches to choose from. The well is the field: it works alone without a script. | Implemented and tested |

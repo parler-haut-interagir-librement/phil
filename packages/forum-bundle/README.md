@@ -44,7 +44,7 @@ worker.
 | The command `phil:forum:maintain`: timers, archiving, Hot keys | Implemented and tested |
 | Forgetting an erased member | Implemented and tested |
 | Threads mirrored to a chat channel | Not written |
-| Drafts kept on the server through phil/forms-autosave | Not written |
+| Drafts kept on the server through phil/forms-autosave-bundle | Not written |
 | Twig templates of the threads of a forum and of a thread, in English and French | Implemented and tested |
 | Controllers and forms | Not written: the application renders the templates from its own controllers |
 

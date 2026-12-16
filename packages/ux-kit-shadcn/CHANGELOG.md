@@ -6,6 +6,15 @@ All notable changes to `phil/ux-kit-shadcn` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+### Changed
+
+- `AutosaveStatus` targets the controller `phil--forms-autosave-bundle--autosave` of `phil/forms-autosave-bundle`,
+  the new name of `phil/forms-autosave`.
+
 ## 0.5.0-alpha - 2026-12-11
 
 ### Security

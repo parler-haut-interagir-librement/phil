@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0efa256e24ed2b68bd3acb14fd38e761682d55ea8c8f8a3e69e82930e5f896d -->
+<!-- phil-dev source-sha256=7aad2687f2c2e918661686b2378b8b28ad17fa840ba9fb9ed72bc19f8389bd7b -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -344,7 +344,7 @@ ce que le contrôleur l'affiche ; chaque bouton fonctionne sans lui. Des `attrib
 ## AutosaveStatus
 
 `<twig:AutosaveStatus>` : un bloc de classe `isStack`, dans un formulaire dont la balise porte le contrôleur
-`phil--forms-autosave--autosave` de `phil/forms-autosave`. Il contient un paragraphe de classe `isMuted`,
+`phil--forms-autosave-bundle--autosave` de `phil/forms-autosave-bundle`. Il contient un paragraphe de classe `isMuted`,
 `role="status"` et `aria-live="polite"`, la cible `status` ; et l'avis, de classe `isCluster`, `role="group"` et
 `hidden`, la cible `notice`, avec son paragraphe `message` et trois boutons, cibles et actions `useServer` (caché),
 `discard` et `dismiss`. Le contrôleur écrit les messages et affiche les boutons dont chaque avis a besoin.

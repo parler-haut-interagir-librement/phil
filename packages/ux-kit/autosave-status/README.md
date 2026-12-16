@@ -1,6 +1,6 @@
 # AutosaveStatus
 
-The status of a form's draft, for the autosave controller of `phil/forms-autosave`: a polite live region the
+The status of a form's draft, for the autosave controller of `phil/forms-autosave-bundle`: a polite live region the
 controller writes what it did in — saved, restored, discarded —, and the notice of a restored draft or of a newer one
 saved from another device or tab, hidden until then, with its buttons. It is written inside a form whose tag carries
 the controller, which the option `autosave: true` of the form gives.

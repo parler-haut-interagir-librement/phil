@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2314d278c4dc7b1ce41f77ef9977f75d6b64ff4da227bb643ca09dde62b803c6 -->
+<!-- phil-dev source-sha256=1483bee9cd28421edec66752cd98fb67b2e36ba7a2533bc8348f04854bdd7bef -->
 # phil/forum-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/forum-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/forum-bundle)
@@ -48,7 +48,7 @@ aucun état entre les requêtes et s'exécute dans un worker.
 | La commande `phil:forum:maintain` : minuteries, archivage, clés Hot | Implémenté et testé |
 | L'oubli d'un membre effacé | Implémenté et testé |
 | Fils reflétés dans un canal de clavardage | Non écrit |
-| Brouillons gardés sur le serveur par phil/forms-autosave | Non écrit |
+| Brouillons gardés sur le serveur par phil/forms-autosave-bundle | Non écrit |
 | Gabarits Twig des fils d'un forum et d'un fil, en anglais et en français | Implémenté et testé |
 | Contrôleurs et formulaires | Non écrit : l'application affiche les gabarits depuis ses propres contrôleurs |
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85029cd5fb367034b188502c87be2a5ed2bd06ced518ed674b4f43cec1ad8d16 -->
+<!-- phil-dev source-sha256=e50561b624784b5e7e0f510286703868005d093f74c46d7a2e817f5aac90e5f6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/ux-kit-shadcn` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+### Modifié
+
+- `AutosaveStatus` vise le contrôleur `phil--forms-autosave-bundle--autosave` de `phil/forms-autosave-bundle`,
+  le nouveau nom de `phil/forms-autosave`.
 
 ## 0.5.0-alpha - 2026-12-11
 

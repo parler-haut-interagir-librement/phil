@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d55a5e80cce1dd882f7d564289ee2f8391ca7dd1591a71441e248a7e14720632 -->
+<!-- phil-dev source-sha256=43dfb70c76454847a17397a707ce5dc2f76e516c57f227d6f553d637ae898e27 -->
 # Différences avec le kit PHIL UX
 
 Ce kit contient les recettes que le kit Shadcn du Toolkit n'offre pas, et un `Carousel` sur l'accrochage de défilement
@@ -11,7 +11,7 @@ le `DatePicker` du kit PHIL UX, dont le nom est celui du `DatePicker` du kit Sha
 | Les recettes et leurs manifestes | `logo`, `animated-headline`, `illustration`, `image`, `gallery`, `lightbox`, `hotspots`, `hero`, `video`, `figure`, `qr-code`, `autosave-status`, `reaction-button`, `reaction-picker`, `celebration`, `seasonal-decor`, `podium`, `scratch-card`, `animated-button`, `stepper`, `activity-calendar`, `tree`, `rating`, `number-input`, `file-input`, `tag`, `relative-time`, `progress-ring`, `sparkline`, `before-after`, `carousel`, `login-form`, `signup-form`, `chart`, `chart-js` |
 | Les propriétés, leurs types, leurs valeurs par défaut | Les déclarations `{% props %}` sont identiques |
 | Les blocs | `content` dans `ComingSoon`, `LoginForm` et `SignupForm` |
-| Le contrôleur de `phil/forms-autosave` | Les cibles `status`, `notice`, `message`, `useServer`, `discard` et `dismiss`, et les actions des trois boutons, dans `AutosaveStatus` |
+| Le contrôleur de `phil/forms-autosave-bundle` | Les cibles `status`, `notice`, `message`, `useServer`, `discard` et `dismiss`, et les actions des trois boutons, dans `AutosaveStatus` |
 | Le contrôleur de `phil/reactions-bundle` | Les cibles `summary`, `search`, `status`, `empty`, `group` et `option`, et les actions de la recherche, dans `ReactionPicker` |
 | Le contrôleur de la visionneuse | `lightbox_controller.js` est le même fichier, avec la cible `dialog` et les actions `open`, `close` et `closeOnClickOutside` |
 | Le contrôleur de l'aperçu | `image_preview_controller.js` est le même fichier, avec la valeur `src` |
