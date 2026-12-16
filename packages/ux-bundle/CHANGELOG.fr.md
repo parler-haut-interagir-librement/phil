@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67fdbe2ee1a02f561cea32d461e7bdfeb37dfbfc58a5a8021c09307e0fe80f6b -->
+<!-- phil-dev source-sha256=ddd1ba57580d7586d1168b0c72c56ea988a4b2635a73a26086944bb381f723df -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/ux-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/form` et `symfony/http-kernel` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent
+  les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form`
+  `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`,
+  `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743`.
 
 ## 0.1.2-alpha - 2026-11-25
 

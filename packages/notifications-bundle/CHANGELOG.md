@@ -26,6 +26,11 @@ The next version is 0.7.0-alpha.
   `Content-Length` only, then read it all: a chunked body, which declares none, or a false length, went into memory
   whole before the 4096-byte limit applied. The body is now read to one byte past the limit, and answered `413`
   beyond it, whatever its declared length.
+- Requires `symfony/http-foundation` 8.2.2; refuses `symfony/mailer` before 8.2.2 when installed: the security releases
+  of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The advisories
+  fixed: `symfony/http-foundation` `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`; `symfony/mailer`
+  `CVE-2026-149610` and `CVE-2026-151733`.
 
 ## 0.6.0-alpha - 2026-12-11
 

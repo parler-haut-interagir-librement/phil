@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9410143fd1985b29d57a6bcd852b9537bded967ad2eb2ef5705f27845935442a -->
+<!-- phil-dev source-sha256=9b78f27d5c5045b0d7ec4214753b25a3fe684fd2e538934631a5f6b11ae7f488 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,13 @@ Documentation seulement.
   ne se publie que par `SmallNumberSuppression` ; l'adresse du client vient de `Request::getClientIp()` et des
   mandataires de confiance, jamais d'un `X-Forwarded-For` brut ; la période de `ForgottenSalt` couvre les rotations de
   l'heure au mois des autres outils.
+
+### Sécurité
+
+- Exige `symfony/http-foundation` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur
+  les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
 
 ## 0.2.4-alpha - 2026-12-08
 

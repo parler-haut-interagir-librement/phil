@@ -32,7 +32,7 @@
         "ext-zip": "*",
         "phil/paged-media": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
-        "symfony/http-client": "^8.2"
+        "symfony/http-client": "^8.2.2"
     },
     "suggest": {
         "ext-zip": "For the Gotenberg generator, which unpacks the page images Gotenberg sends in a ZIP",

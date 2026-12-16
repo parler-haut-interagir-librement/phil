@@ -12,6 +12,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - Accepts `phil/redirects-bundle` 0.2, the minor version its main branch opens, as well as 0.1.
 
+### Security
+
+- Requires `symfony/http-foundation`, `symfony/http-kernel` and `symfony/serializer` 8.2.2: the security releases of
+  Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The advisories fixed:
+  `symfony/http-foundation` `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`;
+  `symfony/http-kernel` `CVE-2026-149617` (high), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and `CVE-2026-151743`; `symfony/serializer` `CVE-2026-149609`
+  (high), `CVE-2026-149611` (high), `CVE-2026-149613` (high), `CVE-2026-149614` (high), `CVE-2026-151725` (high),
+  `CVE-2026-149615` and `CVE-2026-149636`.
+
 ## 0.1.2-alpha - 2026-12-08
 
 ### Security

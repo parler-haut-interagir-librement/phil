@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56614f6b0d51b4ccfc7f5881b29dfa9fcc1c01b3c6728ec63819e2673b3d19fc -->
+<!-- phil-dev source-sha256=d2f5cb3bb0e091e706bcf821411221e9ee773625061addd135da93d8ec9dfff0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/webauthn-step-up` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/http-foundation` et `symfony/security-core` en 8.2.2 : les versions de sécurité de Symfony du
+  2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
+  `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.1.0-alpha - 2026-12-11
 

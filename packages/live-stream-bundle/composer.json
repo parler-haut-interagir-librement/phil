@@ -35,7 +35,7 @@
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/event-dispatcher": "^8.2",
-        "symfony/http-client": "^8.2"
+        "symfony/http-client": "^8.2.2"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

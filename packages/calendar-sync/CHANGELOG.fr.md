@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d990187592f7c96ecc9e58cc44099d8f785f2b64d8960c19d4085450e57b39a -->
+<!-- phil-dev source-sha256=85beca5da156189f1c680d6409264c34ac90caaf216ac21d8869b188aa3dfeaa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/calendar-sync` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/http-client` et `symfony/http-foundation` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-client`
+  `CVE-2026-151740` (élevé), `CVE-2026-149624`, `CVE-2026-149625`, `CVE-2026-149634`, `CVE-2026-149651`,
+  `CVE-2026-149652`, `CVE-2026-151737`, `CVE-2026-151741` et `CVE-2026-149626` ; `symfony/http-foundation`
+  `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
 
 ## 0.1.4-alpha - 2026-12-11
 

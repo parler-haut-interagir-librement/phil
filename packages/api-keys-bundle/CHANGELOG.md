@@ -6,6 +6,19 @@ All notable changes to `phil/api-keys-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `symfony/http-foundation`, `symfony/http-kernel`, `symfony/security-core` and `symfony/security-http` 8.2.2:
+  the security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer
+  accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603` (high), `CVE-2026-149628` (high),
+  `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` and
+  `CVE-2026-150267`; `symfony/http-kernel` `CVE-2026-149617` (high), `CVE-2026-149618`, `CVE-2026-149623`,
+  `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and `CVE-2026-151743`;
+  `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`; `symfony/security-http`
+  `CVE-2026-149632` (high), `CVE-2026-149629`, `CVE-2026-151728` and `CVE-2026-151739`.
+
 ## 0.2.5-alpha - 2026-12-15
 
 ### Added

@@ -38,7 +38,7 @@
         "phil/commerce-pos-bundle": "^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
-        "symfony/http-client": "^8.2"
+        "symfony/http-client": "^8.2.2"
     },
     "suggest": {
         "phil/commerce-pos-bundle": "To take payments on Stripe Terminal readers driven from the server."

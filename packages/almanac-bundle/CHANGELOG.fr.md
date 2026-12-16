@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=706eb1da9f93b7461a79778953084f5cb5dbd0c4c18b920a9692909b34835c46 -->
+<!-- phil-dev source-sha256=1463ff72d47b98db89443cfc8956714e25ad9261c7e007e9e3709042de487379 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,14 @@ Développement seulement.
   `doctrine/dbal` 4.6, `doctrine/doctrine-bundle` 3.4, `twig/twig` 3.31, …).
 - Les dépendances de développement prennent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à
   sable publiés le 2026-11-24.
+
+### Sécurité
+
+- Exige `symfony/form`, `symfony/http-kernel` et `symfony/validator` en 8.2.2 : les versions de sécurité de Symfony du
+  2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/form` `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/http-kernel` `CVE-2026-149617` (élevé),
+  `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et
+  `CVE-2026-151743` ; `symfony/validator` `CVE-2026-151738` (élevé).
 
 ## 0.2.0-alpha - 2026-11-20
 

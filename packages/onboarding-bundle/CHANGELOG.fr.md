@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d270a90be5b2594caf8f97a03f589ddb6eccc9ef7766a0b5ccccdc9882727bf -->
+<!-- phil-dev source-sha256=6ad2f14a38c772fc05d8b62f1c9cbc368143b74be936f1abb70031c5849179d8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement acceptent `phil/settings-bundle` 0.3, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.2.
+
+### Sécurité
+
+- Exige `symfony/http-foundation` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur
+  les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
 
 ## 0.2.3-alpha - 2026-12-11
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef228b4f7a05b508cc1d82dc40662cdb698b13753af10e762432e9d505df2a8a -->
+<!-- phil-dev source-sha256=885ab17408a71f78d65c8120f29eabc5aaa8a89bff4dbaec43e6dc34b3651037 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,10 @@ La prochaine version est la 0.1.7-alpha.
   au registre (`SELECT … FOR UPDATE`) avant de relire ses retours par une lecture avec verrou, qui voit ce que les
   autres transactions ont validé même sous les lectures répétables de MySQL ; le second retour attend le premier, puis
   le compte.
+- Exige `symfony/http-foundation` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur
+  les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
 
 ## 0.1.6-alpha - 2026-12-11
 

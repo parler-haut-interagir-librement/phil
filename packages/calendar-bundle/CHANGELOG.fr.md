@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c3f8ff459b2f52844a7486052bcbda491c459d45dae9e91feeb33f616b3cab5 -->
+<!-- phil-dev source-sha256=40043a27b46862b2473d6cdeaeeb5cef563ed4580ab63d12bd9b155a12f7c9a2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/form`, `symfony/http-foundation`, `symfony/validator` et `symfony/workflow` en 8.2.2 ; refuse
+  `symfony/ux-live-component` avant la 3.9.1 quand il est installé : les versions de sécurité de Symfony et de Symfony
+  UX du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/form` `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/http-foundation` `CVE-2026-149603` (élevé),
+  `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/ux-live-component` `CVE-2026-152708`, `CVE-2026-152709`,
+  `CVE-2026-152722`, `CVE-2026-152727`, `CVE-2026-152733`, `CVE-2026-152734` et `CVE-2026-153407` ; `symfony/validator`
+  `CVE-2026-151738` (élevé) ; `symfony/workflow` `CVE-2026-151742`.
 
 ## 0.3.0-alpha - 2026-12-15
 

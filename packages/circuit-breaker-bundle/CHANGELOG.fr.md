@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f498ef6f76593ecbff66f6ca3fb0f790df2a6eb7c9f5a59c3509696f47d64a1 -->
+<!-- phil-dev source-sha256=fa91a3d1eef29b03754e6ec69e71033a9c289e0ef0ca376b46cc4be233248672 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Accepte `phil/monitoring-bundle` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
+
+### Sécurité
+
+- Exige `symfony/http-foundation` et `symfony/http-kernel` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
+  `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743`.
 
 ## 0.3.0-alpha - 2026-12-11
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9941602d26b7d35a4ce2d2e7f89be1f95b36ed30e36e3098c33b84f72a39a045 -->
+<!-- phil-dev source-sha256=7c843f0e6688decf88b0e7ed0a6ee1e0dcf865cd373ddeb156be54eab03c4768 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/ux-easyadmin-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/http-kernel` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-kernel` `CVE-2026-149617` (élevé),
+  `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et
+  `CVE-2026-151743`.
 
 ## 0.1.3-alpha - 2026-12-15
 

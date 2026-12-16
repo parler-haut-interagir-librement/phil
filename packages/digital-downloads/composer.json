@@ -19,7 +19,7 @@
         "doctrine/dbal": "^4.6",
         "phil/pdf-watermark": "^0.1@dev",
         "psr/clock": "^1.0",
-        "symfony/http-foundation": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
         "symfony/service-contracts": "^3.8"
     },
     "require-dev": {

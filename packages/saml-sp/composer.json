@@ -38,9 +38,9 @@
     "require-dev": {
         "doctrine/dbal": "^4.5",
         "phpunit/phpunit": "^13.4",
-        "symfony/cache": "^8.2",
+        "symfony/cache": "^8.2.2",
         "symfony/clock": "^8.2",
-        "symfony/http-client": "^8.2"
+        "symfony/http-client": "^8.2.2"
     },
     "suggest": {
         "doctrine/dbal": "To remember the accepted assertions in a database table with DbalReplayGuard, atomic on any number of servers"

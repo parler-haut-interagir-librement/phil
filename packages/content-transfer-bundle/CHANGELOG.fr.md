@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e45d1c05be060ac7f57c0b06c260c2d6e16903c8ba35df3039fa5b958b70954 -->
+<!-- phil-dev source-sha256=cfb838e0c995bde311dc8ba960957cd533f804480c8659ea5f90c1a72273fc1e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+
+### Sécurité
+
+- Exige `symfony/http-foundation` et `symfony/routing` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/routing`
+  `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.1.0-alpha - 2026-12-15
 

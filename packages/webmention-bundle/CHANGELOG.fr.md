@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78189b152b17bbc28189d067eb0836a439a73496aa3b8f8b6606b89c53f5ff2c -->
+<!-- phil-dev source-sha256=916ddf0d5afd7605880c9163eccc720f5b4f724a76ad65cfd4b675782921b749 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,13 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - Une nouvelle mention est admise en une seule opération qui vérifie la file et l’écrit : des envois simultanés ne
   peuvent plus porter les mentions dues au-delà de `max_due` (audit P-99). `MentionStore::admit()` est nouvelle : un
   dépôt de l’application l’implémente.
+- Exige `symfony/http-foundation`, `symfony/http-kernel` et `symfony/routing` en 8.2.2 : les versions de sécurité de
+  Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
+  `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`,
+  `CVE-2026-149620` et `CVE-2026-149621`.
 
 ### Ajouté
 

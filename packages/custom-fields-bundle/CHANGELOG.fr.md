@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4aab18e28fb348e6ca7e33971bfd5b0abdf4bb5c27fcc8f63893037639a6286 -->
+<!-- phil-dev source-sha256=8ea3ce013bee2a89ec624b8bd629e44a436be149bcb8f53a2437ca184adf5201 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/custom-fields-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/form` et `symfony/security-core` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent
+  les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form`
+  `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et
+  `CVE-2026-149627`.
 
 ## 0.1.0-alpha - 2026-11-29
 

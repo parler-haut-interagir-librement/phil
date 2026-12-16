@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=639cfee8e11b64cc9059bc916df900e0f65c2aae5fbb6fd7b73aa51f5ab36de1 -->
+<!-- phil-dev source-sha256=0acdfc95b83c6d18fd1b5c7cdff6a0f809072d356a78a27254d708d9e8a432c7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,16 @@ Développement seulement.
 
 - Les prérequis de développement acceptent `phil/commerce-subscription-bundle` 0.3, la version mineure de sa branche
   principale et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+
+### Sécurité
+
+- Exige `symfony/http-foundation`, `symfony/http-kernel` et `symfony/security-core` en 8.2.2 : les versions de sécurité
+  de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis
+  corrigés : `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
+  `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/security-core`
+  `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.1.0-alpha - 2026-11-29
 

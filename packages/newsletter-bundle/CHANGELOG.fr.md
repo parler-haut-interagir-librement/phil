@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82350016a88401e8847d2a2aadb97649a7f2ea86afbdb263fafeb1dc6772ae84 -->
+<!-- phil-dev source-sha256=3ad51aa8f50c38c98ab39ce72b96170ac9423b88ae195f981dbc9d2a058b97ff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/newsletter-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/http-foundation`, `symfony/mailer`, `symfony/mime`, `symfony/routing` et `symfony/security-core` en
+  8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé),
+  `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et
+  `CVE-2026-150267` ; `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733` ; `symfony/mime` `CVE-2026-149604`
+  (élevé), `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et `CVE-2026-149608` ;
+  `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-core`
+  `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.6.0-alpha - 2026-12-11
 

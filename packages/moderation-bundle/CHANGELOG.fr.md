@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4e84fdc6027c82ca9589cda45465a299fc31d3cdc20b0dba8668224e50f8d91 -->
+<!-- phil-dev source-sha256=9787097d60c0b3b54d7e0ec10939b6f567a6ceef538ae7544f68ba3a468e787b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,16 @@ La prochaine version est 0.3.6-alpha.
   signalement refusait, ou un signalement qui ne pouvait être enregistré, laissait le contenu masqué sans signalement à
   examiner. Le signalement est maintenant construit et mis en file d'abord, puis le contenu masqué : un commentaire
   refusé ne change rien, et un masquage qui échoue laisse un signalement ouvert sur un contenu encore montré.
+- Exige `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing`, `symfony/security-core` et
+  `symfony/serializer` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603` (élevé),
+  `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`,
+  `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ;
+  `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-core`
+  `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627` ; `symfony/serializer` `CVE-2026-149609` (élevé),
+  `CVE-2026-149611` (élevé), `CVE-2026-149613` (élevé), `CVE-2026-149614` (élevé), `CVE-2026-151725` (élevé),
+  `CVE-2026-149615` et `CVE-2026-149636`.
 
 ## 0.3.5-alpha - 2026-12-15
 

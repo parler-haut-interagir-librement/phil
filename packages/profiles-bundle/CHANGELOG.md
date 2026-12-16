@@ -28,6 +28,12 @@ The next version is 0.2.0-alpha.
   resolved its relative links against the address given. A page served from another origin than the link's — host,
   port or scheme — now links back to nothing; only an upgrade from `http` to `https` on the same host is followed. Its
   relative links are resolved against the address it was served from.
+- Requires `symfony/http-client` and `symfony/http-foundation` 8.2.2: the security releases of Symfony of 2026-12-16 fix
+  the advisories on the earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-client`
+  `CVE-2026-151740` (high), `CVE-2026-149624`, `CVE-2026-149625`, `CVE-2026-149634`, `CVE-2026-149651`,
+  `CVE-2026-149652`, `CVE-2026-151737`, `CVE-2026-151741` and `CVE-2026-149626`; `symfony/http-foundation`
+  `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`.
 
 ## 0.1.1-alpha - 2026-12-08
 

@@ -30,12 +30,12 @@
         "symfony/config": "^8.2",
         "symfony/console": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "symfony/http-foundation": "^8.2"
+        "symfony/http-foundation": "^8.2.2"
     },
     "require-dev": {
         "doctrine/orm": "^3.8",
         "phpunit/phpunit": "^13.4",
-        "symfony/cache": "^8.2",
+        "symfony/cache": "^8.2.2",
         "symfony/clock": "^8.2"
     },
     "suggest": {

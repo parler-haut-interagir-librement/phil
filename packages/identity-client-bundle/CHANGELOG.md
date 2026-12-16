@@ -6,6 +6,23 @@ All notable changes to `phil/identity-client-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `symfony/cache`, `symfony/http-client`, `symfony/http-foundation`, `symfony/http-kernel`,
+  `symfony/security-bundle`, `symfony/security-core` and `symfony/security-http` 8.2.2: the security releases of Symfony
+  of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The advisories fixed:
+  `symfony/cache` `CVE-2026-149635` (high) and `CVE-2026-149637` (high); `symfony/http-client` `CVE-2026-151740` (high),
+  `CVE-2026-149624`, `CVE-2026-149625`, `CVE-2026-149634`, `CVE-2026-149651`, `CVE-2026-149652`, `CVE-2026-151737`,
+  `CVE-2026-151741` and `CVE-2026-149626`; `symfony/http-foundation` `CVE-2026-149603` (high), `CVE-2026-149628` (high),
+  `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` and
+  `CVE-2026-150267`; `symfony/http-kernel` `CVE-2026-149617` (high), `CVE-2026-149618`, `CVE-2026-149623`,
+  `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and `CVE-2026-151743`;
+  `symfony/security-bundle` `CVE-2026-149632` (high), `CVE-2026-149612` and `CVE-2026-149650`; `symfony/security-core`
+  `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`; `symfony/security-http` `CVE-2026-149632` (high),
+  `CVE-2026-149629`, `CVE-2026-151728` and `CVE-2026-151739`.
+
 ## 0.3.3-alpha - 2026-12-08
 
 ### Security

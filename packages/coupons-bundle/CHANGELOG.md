@@ -38,6 +38,15 @@ The next version is 0.2.0-alpha.
   `AlreadyUsed` when it is the reason, `Exhausted` otherwise.
 - The table `phil_coupons_customer_uses` is added to the schema: run `doctrine:migrations:diff` after the update.
 
+### Security
+
+- Requires `symfony/http-foundation` and `symfony/http-kernel` 8.2.2: the security releases of Symfony of 2026-12-16 fix
+  the advisories on the earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation`
+  `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`; `symfony/http-kernel` `CVE-2026-149617` (high),
+  `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and
+  `CVE-2026-151743`.
+
 ## 0.1.0-alpha - 2026-12-09
 
 ### Added

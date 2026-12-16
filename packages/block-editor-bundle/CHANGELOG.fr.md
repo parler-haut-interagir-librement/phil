@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb710c487d8a8b3763708fd67f84a9023d5ef4d47f22d64052878e024e4bdad1 -->
+<!-- phil-dev source-sha256=2d48eb3aef63f80aa49837e51e01b4ec52a0bc2df8ba0a3e34375d216a6bab09 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,15 @@ Développement seulement.
   `symfony/stimulus-bundle` 3.8).
 - Les dépendances de développement exigent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
   publiés le 2026-11-24.
+
+### Sécurité
+
+- Exige `symfony/form`, `symfony/http-foundation` et `symfony/security-core` en 8.2.2 : les versions de sécurité de
+  Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/form` `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/http-foundation` `CVE-2026-149603` (élevé),
+  `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et
+  `CVE-2026-149627`.
 
 ## 0.1.1-alpha - 2026-11-20
 

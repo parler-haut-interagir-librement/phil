@@ -14,6 +14,12 @@ The next version is 0.1.1-alpha.
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
 
+### Security
+
+- Requires `symfony/routing` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the earlier
+  versions, which are no longer accepted. The advisories fixed: `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620`
+  and `CVE-2026-149621`.
+
 ## 0.1.0-alpha - 2026-12-02
 
 ### Added

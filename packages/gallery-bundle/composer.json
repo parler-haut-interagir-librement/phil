@@ -42,7 +42,7 @@
         "phil/slug": "^0.1@dev",
         "phil/taxonomy-bundle": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
-        "symfony/routing": "^8.2",
+        "symfony/routing": "^8.2.2",
         "twig/twig": "^3.31.1"
     },
     "suggest": {

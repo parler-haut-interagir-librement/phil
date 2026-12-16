@@ -19,6 +19,14 @@ Development only.
 - The development requirements take `twig/twig` 3.31.1 or later, which fixes the advisories of its sandbox published on
   2026-11-24.
 
+### Security
+
+- Requires `symfony/form`, `symfony/http-kernel` and `symfony/validator` 8.2.2: the security releases of Symfony of
+  2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The advisories fixed:
+  `symfony/form` `CVE-2026-151734` and `CVE-2026-149616`; `symfony/http-kernel` `CVE-2026-149617` (high),
+  `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and
+  `CVE-2026-151743`; `symfony/validator` `CVE-2026-151738` (high).
+
 ## 0.2.0-alpha - 2026-11-20
 
 The key of a stored date compares byte by byte on MySQL and MariaDB. See

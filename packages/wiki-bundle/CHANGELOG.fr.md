@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33df65112722ea568444b803dceef44c8b9582266ce191cdb16be10d1f750dd0 -->
+<!-- phil-dev source-sha256=5851eab4392648b507e40aad76f87c06078b73492e72cae11008576648defe23 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -42,6 +42,9 @@ La prochaine version est la 0.3.0-alpha.
   qu'un autre rédacteur détient à l'intérieur. `WikiBlockStore` indique désormais à `phil/edit-lock-bundle` les blocs
   qu'une page conserve dans un bloc, qui refuse l'enregistrement ou le retrait tant qu'un autre détenteur détient l'un
   d'eux.
+- Exige `symfony/routing` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`,
+  `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.2.0-alpha - 2026-12-11
 

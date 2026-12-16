@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89df3849a31eee60d76735b3a2fd8999809581355702a5e6f490f87e65b34cf2 -->
+<!-- phil-dev source-sha256=55742b9bf01e4baefae592711295b6db19752c9cdcd41cb3f392b61a4699501b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/upload-scan-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/http-foundation`, `symfony/serializer` et `symfony/validator` en 8.2.2 : les versions de sécurité de
+  Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/serializer`
+  `CVE-2026-149609` (élevé), `CVE-2026-149611` (élevé), `CVE-2026-149613` (élevé), `CVE-2026-149614` (élevé),
+  `CVE-2026-151725` (élevé), `CVE-2026-149615` et `CVE-2026-149636` ; `symfony/validator` `CVE-2026-151738` (élevé).
 
 ## 0.2.0-alpha - 2026-12-15
 

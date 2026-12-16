@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b1d802e773257209ef6dea98991bedd79fc1d364f81d9995d7829f824916c4a -->
+<!-- phil-dev source-sha256=7ba191c2012fa9573ed703ec75cf5ce8f21fb9ff022ea92aa0b12a7da05a3c4c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/currency-display` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/http-foundation` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur
+  les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
 
 ## 0.1.0-alpha - 2026-12-11
 

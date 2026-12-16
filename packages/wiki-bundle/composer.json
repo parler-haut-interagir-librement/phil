@@ -30,7 +30,7 @@
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "symfony/routing": "^8.2",
+        "symfony/routing": "^8.2.2",
         "symfony/string": "^8.2",
         "symfony/translation-contracts": "^3.8",
         "symfony/uid": "^8.2"
@@ -42,7 +42,7 @@
         "phil/page-protection": "^0.1@dev",
         "phil/rules": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
-        "symfony/cache": "^8.2",
+        "symfony/cache": "^8.2.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "twig/twig": "^3.31.1"

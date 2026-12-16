@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8bf3875d220ee8689fd046105a02e47050ae793c1491f5e15c23c674c9d643a -->
+<!-- phil-dev source-sha256=5940e8eb6343f8f50e3cf7097ee9ee0d808ec932b7dd23a17c27e038d75e16c1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,11 @@ La prochaine version est la 0.5.8-alpha.
 - `Payments::chargeOffSession()` refuse, par `PaymentRefused::notAcceptedThere()`, un moyen enregistré que le canal de
   la commande n'accepte pas, comme `start()` et `declareOffline()` : un moyen enregistré qu'un canal ne nomme pas
   pouvait encore être prélevé sur ses commandes.
+- Exige `symfony/http-foundation` et `symfony/workflow` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/workflow`
+  `CVE-2026-151742`.
 
 ## 0.5.7-alpha - 2026-12-15
 

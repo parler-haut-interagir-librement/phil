@@ -18,6 +18,10 @@ The next version is 0.1.2-alpha.
   wholly in lowercase: a buyer whose address has capitals in its local part no longer finds them on the page of that
   address. Before moving them to the address as the shop received it, or issuing a page again, check that no two
   mailboxes of the shop share the lowercase key.
+- Requires `symfony/http-foundation` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the
+  earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603`
+  (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` and `CVE-2026-150267`.
 
 ## 0.1.1-alpha - 2026-12-15
 

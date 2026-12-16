@@ -26,8 +26,8 @@
         "phil/ux-css": "^0.5@dev || ^0.6@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "symfony/form": "^8.2",
-        "symfony/http-kernel": "^8.2",
+        "symfony/form": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.31.1"
     },

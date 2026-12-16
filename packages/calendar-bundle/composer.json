@@ -36,15 +36,15 @@
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/event-dispatcher-contracts": "^3.8",
-        "symfony/form": "^8.2",
-        "symfony/http-foundation": "^8.2",
+        "symfony/form": "^8.2.2",
+        "symfony/http-foundation": "^8.2.2",
         "symfony/options-resolver": "^8.2",
         "symfony/string": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.8",
         "symfony/uid": "^8.2",
-        "symfony/validator": "^8.2",
-        "symfony/workflow": "^8.2"
+        "symfony/validator": "^8.2.2",
+        "symfony/workflow": "^8.2.2"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
@@ -58,26 +58,26 @@
         "phil/ux-kit": "^0.9@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/asset-mapper": "^8.2",
-        "symfony/browser-kit": "^8.2",
+        "symfony/browser-kit": "^8.2.2",
         "symfony/clock": "^8.2",
         "symfony/console": "^8.2",
         "symfony/css-selector": "^8.2",
-        "symfony/dom-crawler": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
-        "symfony/http-kernel": "^8.2",
-        "symfony/routing": "^8.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/routing": "^8.2.2",
         "symfony/service-contracts": "^3.8",
         "symfony/stimulus-bundle": "^3.9",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
-        "symfony/ux-live-component": "^3.9",
+        "symfony/ux-live-component": "^3.9.1",
         "symfony/ux-twig-component": "^3.9",
         "symfony/yaml": "^8.2",
         "twig/twig": "^3.31.1"
     },
     "conflict": {
-        "symfony/ux-live-component": "<3.9"
+        "symfony/ux-live-component": "<3.9.1"
     },
     "suggest": {
         "phil/almanac": "To show computed dates — holidays, phases of the Moon — among the events",

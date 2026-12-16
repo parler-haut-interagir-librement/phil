@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=388ec889cccd84346617e9d608510360dd863845e09d136ff154b9e985a5d317 -->
+<!-- phil-dev source-sha256=324d962dee8e511af14636ab72c783d4b38fbd8828f5a7dd8cdc5b18ba539f1c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/enums-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/form` et `symfony/validator` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et
+  `CVE-2026-149616` ; `symfony/validator` `CVE-2026-151738` (élevé).
 
 ## 0.1.3-alpha - 2026-11-25
 

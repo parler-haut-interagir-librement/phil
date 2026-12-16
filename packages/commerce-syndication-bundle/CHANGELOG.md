@@ -25,6 +25,10 @@ The next version is 0.1.7-alpha.
   match. `PartnerReturns` now locks the order's entry in the ledger (`SELECT … FOR UPDATE`) before reading its returns
   again by a locking read, which sees what other transactions committed even under the repeatable reads of MySQL; the
   second return waits for the first, then counts it.
+- Requires `symfony/http-foundation` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the
+  earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603`
+  (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` and `CVE-2026-150267`.
 
 ## 0.1.6-alpha - 2026-12-11
 
