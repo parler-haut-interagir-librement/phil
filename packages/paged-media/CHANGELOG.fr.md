@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a456655479ccd6f29350cc5ef0f52610c0948cc9ec02bde38b9cabe4336cdc63 -->
+<!-- phil-dev source-sha256=f6cdb304c9ca8237ae29fd037279bc7e8d56961af261add6ce7a381dab24029b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est 0.2.0-alpha : `Result::saveTo()` remplace le fichier à son chemin par un nouveau, lisible par
+son propriétaire seul.
+
 ### Modifié
 
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 
+- `Result::saveTo()` crée le fichier lisible et modifiable par son propriétaire seul (mode 0600) sous un nom temporaire
+  de son répertoire, puis le renomme à son chemin avant son premier octet : un fichier déjà à ce chemin est remplacé, un
+  lien symbolique n'y est plus suivi. Avant, un nouveau fichier naissait avec le mode du masque (*umask*), souvent
+  lisible par tous les comptes locaux, et un fichier du répertoire temporaire du système pouvait être lu par eux pendant
+  que la réponse de Gotenberg y était écrite. Un fichier qui ne peut être créé ne laisse rien, ni dans son répertoire ni
+  dans celui du système.
 - Exige `symfony/mime` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/mime` `CVE-2026-149604` (élevé),
   `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et `CVE-2026-149608`.

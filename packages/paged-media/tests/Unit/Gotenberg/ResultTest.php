@@ -26,10 +26,26 @@ final class ResultTest extends TestCase
 {
     private GotenbergServer $server;
 
+    /** @var list<string> */
+    private array $directories = [];
+
     #[Override]
     protected function setUp(): void
     {
         $this->server = new GotenbergServer();
+    }
+
+    #[Override]
+    protected function tearDown(): void
+    {
+        // Each holds files and at most one empty directory.
+        foreach ($this->directories as $directory) {
+            foreach ($this->files($directory) as $file) {
+                is_dir($directory.'/'.$file) ? rmdir($directory.'/'.$file) : unlink($directory.'/'.$file);
+            }
+
+            rmdir($directory);
+        }
     }
 
     #[DataProvider('dispositions')]
@@ -114,6 +130,66 @@ final class ResultTest extends TestCase
         $this->answered([])->saveTo('/nonexistent/dir/out.pdf');
     }
 
+    public function testASavedResultIsPrivateWhateverTheUmask(): void
+    {
+        $directory = $this->directory();
+        file_put_contents($directory.'/replaced.pdf', 'open to all');
+        chmod($directory.'/replaced.pdf', 0o644);
+        $umask = umask(0);
+
+        try {
+            $this->answered([])->saveTo($directory.'/new.pdf');
+            $this->answered([])->saveTo($directory.'/replaced.pdf');
+        } finally {
+            umask($umask);
+        }
+
+        self::assertSame(0o600, fileperms($directory.'/new.pdf') & 0o777);
+        self::assertSame(0o600, fileperms($directory.'/replaced.pdf') & 0o777);
+        self::assertSame('%PDF', file_get_contents($directory.'/replaced.pdf'));
+        self::assertSame(['new.pdf', 'replaced.pdf'], $this->files($directory));
+    }
+
+    public function testAResultIsNeverSavedOutsideADirectoryThatCannotBeWritten(): void
+    {
+        $directory = $this->directory();
+        chmod($directory, 0o500);
+
+        if (is_writable($directory)) {
+            self::markTestSkipped('This user writes in a read-only directory, as root does.');
+        }
+
+        $before = $this->strayFiles();
+
+        try {
+            $this->answered([])->saveTo($directory.'/out.pdf');
+            self::fail('A result was saved in a directory that cannot be written.');
+        } catch (InvalidRequest $invalidRequest) {
+            self::assertSame(\sprintf('The file "%s/out.pdf" cannot be written.', $directory), $invalidRequest->getMessage());
+        } finally {
+            chmod($directory, 0o700);
+        }
+
+        self::assertSame([], $this->files($directory));
+        self::assertSame($before, $this->strayFiles());
+    }
+
+    public function testAResultIsNotSavedOverADirectory(): void
+    {
+        $directory = $this->directory();
+        mkdir($directory.'/out.pdf');
+
+        try {
+            $this->answered([])->saveTo($directory.'/out.pdf');
+            self::fail('A result was saved over a directory.');
+        } catch (InvalidRequest $invalidRequest) {
+            self::assertSame(\sprintf('The file "%s/out.pdf" cannot be written.', $directory), $invalidRequest->getMessage());
+        }
+
+        self::assertSame(['out.pdf'], $this->files($directory));
+        self::assertSame([], $this->files($directory.'/out.pdf'));
+    }
+
     public function testAResultCutShortIsWorthRetrying(): void
     {
         $this->server->answerWith(new MockResponse(['%PDF', new RuntimeException('Reset by peer')], ['response_headers' => ['Content-Type' => 'application/pdf']]));
@@ -143,6 +219,43 @@ final class ResultTest extends TestCase
         } finally {
             unlink($path);
         }
+    }
+
+    /**
+     * A new empty directory, removed with what it holds after the test.
+     */
+    private function directory(): string
+    {
+        $directory = sys_get_temp_dir().'/phil-paged-media-'.bin2hex(random_bytes(6));
+        mkdir($directory, 0o700);
+        $this->directories[] = $directory;
+
+        return $directory;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function files(string $directory): array
+    {
+        $files = scandir($directory);
+        self::assertIsArray($files);
+        $files = array_values(array_diff($files, ['.', '..']));
+        sort($files);
+
+        return $files;
+    }
+
+    /**
+     * The files tempnam() would leave in the system's temporary directory after falling back on it.
+     *
+     * @return list<string>
+     */
+    private function strayFiles(): array
+    {
+        $files = glob(sys_get_temp_dir().'/.gotenberg-*');
+
+        return false === $files ? [] : $files;
     }
 
     /**

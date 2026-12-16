@@ -75,8 +75,13 @@ final readonly class GotenbergPreviewGenerator implements PreviewGenerator
         if (!$drawn->isZip()) {
             return $this->collect($last, $format, static fn (string $name): string|false => $name === $drawn->filename ? $drawn->contents() : false);
         }
-        // ZipArchive reads only files: the answer is streamed to one, removed once its images are read.
-        $file = \sprintf('%s/document-preview-%016x.zip', sys_get_temp_dir(), random_int(\PHP_INT_MIN, \PHP_INT_MAX));
+        // ZipArchive reads only files: the answer is streamed to one, removed once its images are read. tempnam()
+        // creates it readable by its owner only, whatever the umask, before Gotenberg's bytes reach it.
+        $file = @tempnam(sys_get_temp_dir(), 'document-preview-');
+
+        if (false === $file) {
+            throw PreviewFailed::because('Gotenberg answered with a ZIP that cannot be kept for reading.');
+        }
 
         try {
             $drawn->saveTo($file);

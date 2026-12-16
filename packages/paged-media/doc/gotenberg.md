@@ -90,7 +90,7 @@ A `Result` is one file — a PDF, an image, a text — or a ZIP of several, when
 | Member | What it holds |
 |---|---|
 | `contents()` | The bytes, read whole |
-| `saveTo($path)` | Writes the bytes to a file as they arrive, without holding them in memory |
+| `saveTo($path)` | Writes the bytes to a file as they arrive, without holding them in memory; the file is created anew, readable by its owner only (mode 0600), and replaces one already at the path |
 | `$contentType`, `isZip()` | `application/pdf`, an image type, `text/plain`, or `application/zip` |
 | `$filename` | The name from `Content-Disposition`: `report.pdf`, `report.docx.pdf`, `report_1.png` |
 | `$residual`, `$rolledBack`, `conforms()` | After `remediate`: the violations left and the fixes undone ([Conformance](conformance.md)) |

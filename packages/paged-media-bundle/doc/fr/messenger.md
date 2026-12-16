@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=86c125c5eb2aab26c3341983a93a3befe7c20ea0c4cab21b54bac8306228b991 -->
+<!-- phil-dev source-sha256=cad9c83330932763bf3687a88720552a5dce97db404bef1d69fdbc0d425d785c -->
 # Messenger
 
 `PagedMediaQueue` fait dans un *worker* ce que `PagedMedia` fait tout de suite, puis garde le fichier et l'annonce.
@@ -118,6 +118,12 @@ réglé, ou supprimez les vieux fichiers du répertoire.
 Le fichier est gardé par `PdfStorage` sous le chemin de la tâche, relatif au stockage. `DirectoryStorage` l'écrit sous
 `storage.directory` et refuse un chemin qui en sort. Faites du port l'alias d'un de vos services — un stockage
 Flysystem, une médiathèque — pour le garder ailleurs.
+
+Les répertoires que crée `DirectoryStorage` sont ouverts à leur propriétaire seul (mode 0700), et chaque fichier est
+lisible par son propriétaire seul dès qu'il existe : il est écrit sous un nom temporaire de son répertoire, puis renommé
+à son chemin. Aucun lecteur ne le voit ainsi à moitié écrit, et un échec ne laisse rien. Un répertoire qui existe déjà
+garde son mode. Faites tourner les *workers* et l'application sous le même compte, et servez les fichiers par
+l'application plutôt que depuis le répertoire.
 
 Une fois le fichier gardé, un événement `PdfStored` donne l'identifiant de la tâche, le chemin, le nom du fichier, le
 type de média et les comptes de la remédiation :

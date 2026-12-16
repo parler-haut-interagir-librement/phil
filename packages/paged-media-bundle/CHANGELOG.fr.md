@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=178d608b42a7c7655000d05b6ea2731432dd260aef2554bd14c7dcc067342880 -->
+<!-- phil-dev source-sha256=8ef701a7ffee46abf5dd8939777894053d7172b34c74c6f22b30537ca4b8759b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est 0.2.0-alpha : `DirectoryStorage` crée ses répertoires et ses fichiers lisibles par leur
+propriétaire seul.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
   ancienne.
+
+### Sécurité
+
+- `DirectoryStorage` crée les répertoires dont il a besoin avec le mode 0700 au lieu de 0775, et chaque fichier lisible
+  par son propriétaire seul (mode 0600) sous un nom temporaire de son répertoire, renommé à son chemin une fois écrit.
+  Avant, les PDF rendus et leurs répertoires prenaient le mode du masque (*umask*), souvent lisible par tous les comptes
+  locaux, et un lecteur pouvait voir un fichier à moitié écrit. Un répertoire qui existe déjà garde son mode ; un
+  fichier qui ne peut être écrit ne laisse rien. Donnez le stockage au compte qui fait tourner les *workers*, et servez
+  les fichiers par l'application. Voir
+  [Le stockage et l'événement](doc/fr/messenger.md#le-stockage-des-fichiers-et-lévénement).
 
 ## 0.1.2-alpha - 2026-12-01
 

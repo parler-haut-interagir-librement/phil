@@ -114,6 +114,12 @@ The file is kept by `PdfStorage` under the job's path, relative to the storage: 
 `storage.directory` and refuses a path that leaves it. Alias the port to a service of your own — a Flysystem storage, a
 media library — to keep it elsewhere.
 
+The directories `DirectoryStorage` creates are open to their owner only (mode 0700), and each file is readable by its
+owner only from the moment it exists: it is written under a temporary name of its directory, then renamed to its path,
+so no reader sees it half written and a failure leaves nothing behind. A directory that already exists keeps its mode.
+Run the workers and the application under the same account, and serve the files through the application rather than
+from the directory.
+
 Once kept, a `PdfStored` event gives the job's identifier, the path, the file name, the media type, and the remediation
 counts:
 

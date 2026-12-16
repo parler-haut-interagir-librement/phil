@@ -8,9 +8,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha: `DirectoryStorage` creates its directories and files readable by their owner only.
+
 ### Changed
 
 - The development requirements take `phil/ujo` 0.2, the minor version published on 2026-12-15, and no earlier one.
+
+### Security
+
+- `DirectoryStorage` creates the directories it needs with mode 0700 instead of 0775, and each file readable by its
+  owner only (mode 0600) under a temporary name of its directory, renamed to its path once written. Before, the
+  rendered PDFs and their directories took the mode of the umask, often readable by every local account, and a reader
+  could see a file half written. A directory that already exists keeps its mode; a file that cannot be written leaves
+  nothing behind. Give the storage to the account that runs the workers, and serve the files through the application.
+  See [The storage and the event](doc/messenger.md#the-storage-and-the-event).
 
 ## 0.1.2-alpha - 2026-12-01
 

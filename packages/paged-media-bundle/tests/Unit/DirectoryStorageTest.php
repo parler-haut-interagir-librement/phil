@@ -43,7 +43,52 @@ final class DirectoryStorageTest extends TestCase
         self::assertSame('%PDF-c', file_get_contents($this->directory.'/tickets/2026/a12.pdf'));
         self::assertSame('%PDF-b', file_get_contents($this->directory.'/tickets/2026/b3.pdf'));
         self::assertSame('%PDF-t', file_get_contents($this->directory.'/top.pdf'));
-        self::assertSame(0o775 & ~umask(), fileperms($this->directory.'/tickets') & 0o777);
+        self::assertSame(['tickets', 'top.pdf'], $this->files($this->directory));
+        self::assertSame(['a12.pdf', 'b3.pdf'], $this->files($this->directory.'/tickets/2026'));
+    }
+
+    public function testTheDirectoriesAndFilesItCreatesArePrivateWhateverTheUmask(): void
+    {
+        mkdir($this->directory.'/shared', 0o755, true);
+        chmod($this->directory.'/shared', 0o755);
+        $umask = umask(0);
+
+        try {
+            new DirectoryStorage($this->directory)->store('shared/a.pdf', new Output('%PDF-a', 'a.pdf'));
+            new DirectoryStorage($this->directory)->store('tickets/2026/b.pdf', new Output('', 'b.pdf'));
+        } finally {
+            umask($umask);
+        }
+
+        self::assertSame(0o755, fileperms($this->directory.'/shared') & 0o777);
+        self::assertSame(0o600, fileperms($this->directory.'/shared/a.pdf') & 0o777);
+        self::assertSame(0o700, fileperms($this->directory.'/tickets') & 0o777);
+        self::assertSame(0o700, fileperms($this->directory.'/tickets/2026') & 0o777);
+        self::assertSame(0o600, fileperms($this->directory.'/tickets/2026/b.pdf') & 0o777);
+        self::assertSame('', file_get_contents($this->directory.'/tickets/2026/b.pdf'));
+    }
+
+    public function testNothingIsWrittenOutsideADirectoryThatCannotBeWritten(): void
+    {
+        mkdir($this->directory, 0o500);
+
+        if (is_writable($this->directory)) {
+            self::markTestSkipped('This user writes in a read-only directory, as root does.');
+        }
+
+        $before = $this->strayFiles();
+
+        try {
+            new DirectoryStorage($this->directory)->store('a.pdf', new Output('%PDF', 'a.pdf'));
+            self::fail('A file was kept in a directory that cannot be written.');
+        } catch (StorageFailed $storageFailed) {
+            self::assertSame(\sprintf('The file "%s/a.pdf" cannot be written.', $this->directory), $storageFailed->getMessage());
+        } finally {
+            chmod($this->directory, 0o700);
+        }
+
+        self::assertSame([], $this->files($this->directory));
+        self::assertSame($before, $this->strayFiles());
     }
 
     #[DataProvider('outsidePaths')]
@@ -88,6 +133,35 @@ final class DirectoryStorageTest extends TestCase
         $this->expectException(StorageFailed::class);
         $this->expectExceptionMessageIsOrContains(\sprintf('The file "%s/a.pdf" cannot be written.', $this->directory));
 
-        new DirectoryStorage($this->directory)->store('a.pdf', new Output('%PDF', 'a.pdf'));
+        try {
+            new DirectoryStorage($this->directory)->store('a.pdf', new Output('%PDF', 'a.pdf'));
+        } finally {
+            self::assertSame(['a.pdf'], $this->files($this->directory));
+        }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function files(string $directory): array
+    {
+        $files = scandir($directory);
+        self::assertIsArray($files);
+        $files = array_values(array_diff($files, ['.', '..']));
+        sort($files);
+
+        return $files;
+    }
+
+    /**
+     * The files tempnam() would leave in the system's temporary directory after falling back on it.
+     *
+     * @return list<string>
+     */
+    private function strayFiles(): array
+    {
+        $files = glob(sys_get_temp_dir().'/.pdf-*');
+
+        return false === $files ? [] : $files;
     }
 }

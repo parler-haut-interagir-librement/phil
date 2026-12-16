@@ -64,6 +64,14 @@ return [
             'Throw_' => [
                 'ignore' => [DirectoryJobStore::class.'::temporary'],
             ],
+            // `DirectoryStorage::store()`: `tempnam()` gives a file of the system's directory only when the storage's
+            // cannot be written, and the rename into it then fails all the same; only the brief copy of the bytes there
+            // tells them apart. `tempnam()` never gives false where the system's directory can be written.
+            'LogicalAnd' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\\\dirname\\(\\$temporary\\) === \\$directory.*',
+                ],
+            ],
             // A write or a rename that fails once the temporary file exists needs a full disk, a quota or a clash of two
             // random names: no test of one process produces it. The cleanup is the one of `BackupCipher`, whose failing
             // writer a test does produce.
