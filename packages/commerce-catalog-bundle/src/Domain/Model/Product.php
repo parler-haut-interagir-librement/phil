@@ -13,10 +13,13 @@ use Phil\CommerceBundle\Domain\ValueObject\AmountRange;
 use Phil\CommerceCatalogBundle\Domain\Exception\CatalogRefused;
 use Phil\CommerceCatalogBundle\Domain\Product\AxisValues;
 use Phil\CommerceCatalogBundle\Domain\Product\InheritedField;
+use Phil\CommerceCatalogBundle\Domain\Product\ProductCodeKind;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\Audience;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\ProductCode;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\ProductComponent;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\ReferencePrice;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\SafetyInformation;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\Successor;
 use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\DoctrineBehaviours\Contract\Translatable;
@@ -67,6 +70,9 @@ use Phil\Money\Money;
  * Its sale may be **reserved** to an audience — customer groups, named customers —: `ProductAccess` hides it from
  * anyone else, or shows it without letting them order it when the audience is announced. Withdrawn for good, it names
  * its **successor**, where its former page sends.
+ *
+ * Besides its SKU, it is known by its trade **codes** — one EAN, UPC and ISBN at most, checked by `phil/barcode` —,
+ * and shows the **safety information** the European Union asks of a product sold at a distance (GPSR).
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_catalog_product')]
@@ -203,6 +209,22 @@ final class Product implements Translatable
     /** Where its page sends once withdrawn for good, as `Successor::toString()` writes it. */
     #[ORM\Column(name: 'successor', length: 300, nullable: true)]
     private ?string $successor = null;
+
+    /**
+     * Its EAN, UPC and ISBN, by kind, as `ProductCode::$text` writes them.
+     *
+     * @var array<string, string>|null
+     */
+    #[ORM\Column(name: 'codes', type: 'json', nullable: true)]
+    private ?array $codes = null;
+
+    /**
+     * What the General Product Safety Regulation asks it to show, as `SafetyInformation::toArray()` writes it.
+     *
+     * @var array<string, mixed>|null
+     */
+    #[ORM\Column(name: 'safety', type: 'json', nullable: true)]
+    private ?array $safety = null;
 
     private function __construct(
         #[ORM\Id]
@@ -943,6 +965,46 @@ final class Product implements Translatable
     {
         // A stored audience no longer readable keeps the sale reserved, to nobody, rather than opening it.
         return null === $this->audience ? null : (Audience::fromArray($this->audience) ?? Audience::nobody());
+    }
+
+    /**
+     * Gives it its trade codes, replacing those it had: one EAN, one UPC and one ISBN at most; none takes them away.
+     */
+    public function identifyBy(ProductCode ...$codes): void
+    {
+        $this->codes = ProductCode::byKind(...$codes);
+    }
+
+    /**
+     * Its EAN, UPC and ISBN, in that order; a stored code no longer readable is left out.
+     *
+     * @return list<ProductCode>
+     */
+    public function codes(): array
+    {
+        return array_values(array_filter(array_map($this->code(...), ProductCodeKind::cases())));
+    }
+
+    public function code(ProductCodeKind $kind): ?ProductCode
+    {
+        return ProductCode::read($kind, $this->codes[$kind->value] ?? null);
+    }
+
+    /**
+     * Gives it what the General Product Safety Regulation asks a product sold in the European Union to show; `null`
+     * takes it away. A variant does not inherit its family's: the application reads the family's when it has none.
+     */
+    public function informOnSafety(?SafetyInformation $information): void
+    {
+        $this->safety = $information?->toArray();
+    }
+
+    /**
+     * Its safety information; `null` when none was given, or the stored one is no longer readable.
+     */
+    public function safetyInformation(): ?SafetyInformation
+    {
+        return SafetyInformation::fromArray($this->safety);
     }
 
     /**

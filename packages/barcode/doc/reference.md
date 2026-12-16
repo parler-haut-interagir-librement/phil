@@ -15,7 +15,7 @@ Every public type of the package, with its role.
 | `Gs1\ApplicationIdentifiers` | The table of known identifiers: `find()`, `at()`, `all()`. |
 | `Gs1\ValueFormat` | What a value holds: digits, GS1 characters, a date, a date and time. |
 | `Gs1\Element` | An identifier and its checked value; its legend, its decimal value, its currency. |
-| `Gs1\ElementString` | The elements of a code, read from and written to a legend or data with FNC1; `legendMatches()`. |
+| `Gs1\ElementString` | The elements of a code, read from and written to a legend or data with FNC1; `legendMatches()`; `suspectedLostSeparators()`. |
 | `Gs1\DigitalLink` | A GS1 Digital Link read from a web address: its URL, its elements, its GTIN. |
 | `VariableMeasure\Layout` | Where a store writes a value in its own codes: prefixes, mask, kind, decimals. |
 | `VariableMeasure\MeasureKind` | Price, weight, count or discount. |

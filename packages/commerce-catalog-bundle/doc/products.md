@@ -153,11 +153,13 @@ With DoctrineBundle, a product is one row of `phil_commerce_catalog_product`.
 | `reference_charged_from`, `reference_charged_until` | `DATETIME`, nullable | The period it was charged, in UTC |
 | `audience` | JSON, nullable | The audience its sale is reserved to; `null` for a sale open to all |
 | `successor` | `VARCHAR(300)`, nullable | Where its former page sends once withdrawn for good |
+| `codes` | JSON, nullable | Its EAN, UPC and ISBN, by kind |
+| `safety` | JSON, nullable | Its safety information for the European Union |
 
 A table created for 0.1.0-alpha gains the column `suggested_retail_price`, and one created before 0.1.4-alpha the
 columns `priced_since`, `reference_price`, `reference_charged_from` and `reference_charged_until`, and one created before
-0.1.6-alpha the columns `audience`, `successor`, `first_level`, `sub_family`, `parent_sku`, `own_fields`, `properties`
-and `product_type`, null or `false` for the existing rows. Nothing else changes: generate the migration with Doctrine's
+0.1.6-alpha the columns `audience`, `successor`, `first_level`, `sub_family`, `parent_sku`, `own_fields`, `properties`,
+`product_type`, `codes` and `safety`, null or `false` for the existing rows. Nothing else changes: generate the migration with Doctrine's
 `doctrine:migrations:diff`, or read it first with `doctrine:schema:update --dump-sql`.
 
 A product's name in other locales is one row of `phil_commerce_catalog_product_translation` per locale: see
@@ -174,7 +176,7 @@ default — in `phil_commerce_catalog_gtin`, one row per code and product:
 | `gtin` | `CHAR(14)`, primary key with `sku` | The code as fourteen digits, so that an EAN-13, its UPC-A and the ISBN printed as it are one code |
 | `sku` | `VARCHAR(64)`, indexed, `utf8mb4_bin` on MySQL | The product's SKU |
 
-`GtinIndexListener` rewrites a product's rows in the flush that persists or updates it, and removes them with the
+Its codes are indexed as well, whatever the attributes. `GtinIndexListener` rewrites a product's rows in the flush that persists or updates it, and removes them with the
 product; a value that is no GTIN nor ISBN is left out, and one code may name several products, which the buyer then
 chooses among. The listener adds the table to the ORM's schema: generate the migration with
 `doctrine:migrations:diff`, then fill it once from the products already stored, and again after changing the
@@ -185,6 +187,51 @@ php bin/console phil:commerce-catalog:rebuild-gtin-index
 ```
 
 A product written to the table without the ORM — an import in SQL — is indexed by the same command.
+
+## Trade codes
+
+Besides its SKU, a product is known by one EAN, one UPC and one ISBN at most, each a `ProductCode` read and checked by
+`phil/barcode`. The catalogue keeps the form people see — the 13 or 8 digits of an EAN, the UPC-A of a UPC-E, the
+ISBN-13 of an ISBN-10 — and compares by the fourteen digits of the GTIN, so that the EAN-13 and the UPC-A of one
+article are one code. A variant has codes of its own, never its family's.
+
+```php
+use Phil\CommerceCatalogBundle\Domain\Product\ProductCodeKind;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\ProductCode;
+
+$product->identifyBy(ProductCode::isbn('0-306-40615-2'), ProductCode::upc('0 36000 29145 2'));
+
+$product->code(ProductCodeKind::Isbn)?->text;   // "9780306406157"
+$product->codes();                              // the UPC, then the ISBN
+$product->identifyBy();                         // none any more
+```
+
+A wrong check digit, a code of the wrong length or two codes of one kind raise `InvalidValue`. The GTIN index of the
+quick order reads the codes beside the attributes.
+
+## Safety information (GPSR)
+
+A product sold at a distance in the European Union shows what the General Product Safety Regulation asks (EU
+2023/988, art. 19): its manufacturer, the person responsible for it in the Union when the manufacturer is established
+outside it, and its warnings or safety information in the languages of the countries it is sold to. Each person is an
+`EconomicOperator` — a name or trademark, a postal address, and an email address or an `https://` page —; everything
+is entered by hand, no public register answering these questions.
+
+```php
+use Phil\CommerceCatalogBundle\Domain\ValueObject\EconomicOperator;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\SafetyInformation;
+
+$product->informOnSafety(new SafetyInformation(
+    manufacturer: new EconomicOperator('Dés inc.', "1 rue des Dés\nMontréal QC H2X 1Y1\nCanada", 'info@example.ca'),
+    responsiblePerson: new EconomicOperator('Représentant UE SARL', "2 rue de l'Europe\n75001 Paris\nFrance", 'https://example.eu/contact'),
+    warnings: ['fr' => 'Petites pièces : ne convient pas aux enfants de moins de 3 ans.', 'en' => 'Small parts: not for children under 3.'],
+));
+
+$product->safetyInformation()?->warningsIn('fr-BE');   // the French warnings, fr-BE falling back on fr
+```
+
+A variant does not inherit its family's information: the page reads the family's when the variant has none. A stored
+information no longer readable reads as none.
 
 ## schema.org
 

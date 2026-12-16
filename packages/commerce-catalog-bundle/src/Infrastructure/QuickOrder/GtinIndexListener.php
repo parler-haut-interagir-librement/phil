@@ -10,6 +10,7 @@ use Doctrine\ORM\Event\PostRemoveEventArgs;
 use Doctrine\ORM\Event\PostUpdateEventArgs;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\ProductCode;
 
 /**
  * Keeps `DbalGtinIndex` in step with the products the ORM writes, inside the same flush, and adds its table to the
@@ -54,7 +55,7 @@ final readonly class GtinIndexListener
     private function indexed(object $product): void
     {
         if ($product instanceof Product) {
-            $this->index->index($product->sku, $product->attributes());
+            $this->index->index($product->sku, $product->attributes(), array_map(static fn (ProductCode $code): string => $code->text, $product->codes()));
         }
     }
 }

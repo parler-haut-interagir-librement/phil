@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e6eefd007910c0cf89a3b1c23c6b1d443507bf6c71f578d7ffb02231ca8571f -->
+<!-- phil-dev source-sha256=c4ce2b92183e53668a0134d32100df9235b0c874d78e3b3a321dd9dcb87ba90b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -66,8 +66,17 @@ La prochaine version est la 0.2.0-alpha.
   `sub_family`, `parent_sku`, `own_fields`, `properties` et `product_type` ; générez la migration avec
   `doctrine:migrations:diff`.
 
+- Codes commerciaux : `Product::identifyBy()` donne à un produit un EAN, un UPC et un ISBN au plus, chacun un
+  `ProductCode` lu et vérifié par `phil/barcode` et comparé par son GTIN ; `codes()` et `code()` les lisent, et l'index
+  GTIN de la commande rapide les indexe à côté des attributs. Nouvelle colonne nullable `codes`.
+- Informations de sécurité pour l'Union européenne (RSGP, UE 2023/988, art. 19) : `Product::informOnSafety()` garde des
+  `SafetyInformation` — le fabricant et la personne responsable dans l'Union, chacun un `EconomicOperator` avec un nom,
+  une adresse postale et une adresse électronique, et les avertissements par locale, `warningsIn()` se rabattant sur la
+  langue —, saisies à la main. Nouvelle colonne nullable `safety`.
+
 ### Modifié
 
+- `phil/barcode` est requis, plus seulement suggéré par la commande rapide : les codes des produits se lisent avec lui.
 - Accepte `phil/redirects-bundle` 0.2, la version mineure qu'ouvre sa branche principale, en plus de la 0.1.
 - Une variante créée sans nom ni prix les hérite désormais : `ProductVariants::cascade()` lui transmet le nouveau nom et
   le nouveau prix d'une famille, comme il transmettait déjà la catégorie de taxe, les canaux et les numéros de série, et

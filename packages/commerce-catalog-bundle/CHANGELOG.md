@@ -60,8 +60,17 @@ The next version is 0.2.0-alpha.
 - Six columns of `phil_commerce_catalog_product`, null or `false` for the existing rows: `first_level`, `sub_family`,
   `parent_sku`, `own_fields`, `properties` and `product_type`; generate the migration with `doctrine:migrations:diff`.
 
+- Trade codes: `Product::identifyBy()` gives a product one EAN, one UPC and one ISBN at most, each a `ProductCode`
+  read and checked by `phil/barcode` and compared by its GTIN; `codes()` and `code()` read them, and the GTIN index of
+  the quick order indexes them beside the attributes. New nullable column `codes`.
+- Safety information for the European Union (GPSR, EU 2023/988, art. 19): `Product::informOnSafety()` stores a
+  `SafetyInformation` — the manufacturer and the responsible person in the Union, each an `EconomicOperator` with a
+  name, a postal address and an electronic address, and the warnings by locale, `warningsIn()` falling back on the
+  language —, entered by hand. New nullable column `safety`.
+
 ### Changed
 
+- `phil/barcode` is required, no longer only suggested through the quick order: the product codes are read with it.
 - Accepts `phil/redirects-bundle` 0.2, the minor version its main branch opens, as well as 0.1.
 - A variant created without a name or a price now inherits them: `ProductVariants::cascade()` passes a family's new
   name and price down to it, as it already passed the tax category, the channels and the serial numbers, and returns

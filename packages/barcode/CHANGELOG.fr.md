@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff3a887ad5558e13cb81e3761f32375dcfc9061f3bd42687d266acd607ccf8be -->
+<!-- phil-dev source-sha256=6df5cbe59269cbd231173319eb3a1e10187de29440fe8871b29ab88ac8e094fa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/barcode` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `ElementString::suspectedLostSeparators()` : les éléments de longueur variable dont la valeur a peut-être avalé les
+  éléments d'après, leur FNC1 perdu — la fin de la valeur se lit comme des éléments absents du code, et ce qui reste
+  est encore une valeur de son identifiant —, un avertissement à montrer avant de se servir du code, jamais un refus.
 
 ## 0.1.0-alpha - 2026-12-08
 

@@ -20,8 +20,8 @@ use Phil\Barcode\Isbn;
 use Phil\CommerceQuickOrderBundle\Application\Port\GtinIndex;
 
 /**
- * The `GtinIndex` of `phil/commerce-quick-order-bundle` on the catalogue's products: the GTINs their attributes hold
- * — `gtin` by default —, kept in their own table by their fourteen digits, so that an EAN-13, its UPC-A and the ISBN
+ * The `GtinIndex` of `phil/commerce-quick-order-bundle` on the catalogue's products: their EAN, UPC and ISBN, and the
+ * GTINs their attributes hold — `gtin` by default —, kept in their own table by their fourteen digits, so that an EAN-13, its UPC-A and the ISBN
  * printed as it find the same products with one indexed read. A JSON attribute cannot be searched so on every
  * database, nor read as fourteen digits.
  *
@@ -88,15 +88,16 @@ final readonly class DbalGtinIndex implements GtinIndex
     }
 
     /**
-     * Replaces what the index holds for a product with the GTINs of its attributes.
+     * Replaces what the index holds for a product with its codes and the GTINs of its attributes.
      *
      * @param array<string, string> $attributes the product's attributes, by name
+     * @param list<string>          $codes      the product's EAN, UPC and ISBN
      */
-    public function index(string $sku, array $attributes): void
+    public function index(string $sku, array $attributes, array $codes = []): void
     {
-        $this->connection->transactional(function () use ($sku, $attributes): void {
+        $this->connection->transactional(function () use ($sku, $attributes, $codes): void {
             $this->forget($sku);
-            $this->insert($sku, $attributes);
+            $this->insert($sku, $attributes, $codes);
         });
     }
 
@@ -118,15 +119,15 @@ final readonly class DbalGtinIndex implements GtinIndex
             $after = '';
 
             do {
-                /** @var list<array{sku: string, attributes: string}> $rows */
+                /** @var list<array{sku: string, attributes: string, codes: ?string}> $rows */
                 $rows = $this->connection->fetchAllAssociative(
-                    $this->connection->getDatabasePlatform()->modifyLimitQuery('SELECT sku, attributes FROM '.self::PRODUCTS.' WHERE sku > ? ORDER BY sku', self::BATCH),
+                    $this->connection->getDatabasePlatform()->modifyLimitQuery('SELECT sku, attributes, codes FROM '.self::PRODUCTS.' WHERE sku > ? ORDER BY sku', self::BATCH),
                     [$after],
                 );
 
                 foreach ($rows as $row) {
                     $after = $row['sku'];
-                    $indexed += $this->insert($row['sku'], $this->decoded($row['attributes'])) > 0 ? 1 : 0;
+                    $indexed += $this->insert($row['sku'], $this->decoded($row['attributes']), array_values($this->decoded($row['codes'] ?? '{}'))) > 0 ? 1 : 0;
                 }
             } while (self::BATCH === \count($rows));
 
@@ -136,12 +137,21 @@ final readonly class DbalGtinIndex implements GtinIndex
 
     /**
      * @param array<array-key, string> $attributes
+     * @param list<string>             $codes
      *
      * @return int the GTINs written
      */
-    private function insert(string $sku, array $attributes): int
+    private function insert(string $sku, array $attributes, array $codes): int
     {
         $gtins = [];
+
+        foreach ($codes as $code) {
+            $gtin = $this->gtinOf($code);
+
+            if ($gtin instanceof Gtin) {
+                $gtins[] = $gtin->value;
+            }
+        }
 
         foreach ($this->attributes as $attribute) {
             $gtin = $this->gtinOf($attributes[$attribute] ?? '');

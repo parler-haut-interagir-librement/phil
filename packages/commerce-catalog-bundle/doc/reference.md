@@ -9,6 +9,10 @@ Every public type of the module.
 | `Domain\ValueObject\ReferencePrice` | `final readonly class` | A price the shop actually charged, from a moment until another; `baseUntil()`, a base price until a reduction started |
 | `Domain\ValueObject\Audience` | `final readonly class` | The customer groups and customers a sale is reserved to, announced to the others or not; `admits()`, `restrict()` |
 | `Domain\ValueObject\Shopper` | `final readonly class` | Who looks: a customer or a guest, and their customer groups; `joining()` the groups an invitation opened |
+| `Domain\ValueObject\ProductCode` | `final readonly class` | An EAN, a UPC or an ISBN, checked by `phil/barcode`: its kind, its text and its GTIN |
+| `Domain\Product\ProductCodeKind` | `enum` | `Ean`, `Upc`, `Isbn` |
+| `Domain\ValueObject\SafetyInformation` | `final readonly class` | The manufacturer, the responsible person and the warnings by locale the GPSR asks a product to show; `warningsIn()` |
+| `Domain\ValueObject\EconomicOperator` | `final readonly class` | A manufacturer or responsible person: name, postal address, electronic address |
 | `Domain\ValueObject\Successor` | `final readonly class` | Where the page of a product withdrawn for good sends: a product, a path, or none for `410 Gone` |
 | `Domain\Model\ProductTranslation` | `final class`, Doctrine entity, `Translation` | A product's name in one locale |
 | `Domain\ValueObject\ProductComponent` | `final readonly class` | A part of a composite product: a SKU and its units |
