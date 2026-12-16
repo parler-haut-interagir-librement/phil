@@ -81,6 +81,25 @@ export function shape(block) {
     return JSON.stringify([block.type, data, block.tunes ?? null]);
 }
 
+/**
+ * Whether the block of an identifier, as the editor holds it, has the block `held` nested in it, at any depth: another
+ * writer's save or removal of that block would replace or drop the block the writer is in.
+ */
+export function encloses(known, id, held) {
+    const entry = known.get(id);
+
+    if (null === held || undefined === entry || id === held) {
+        return false;
+    }
+
+    const inside = (block) =>
+        childLists(block).some((child) =>
+            child.list.some((nested) => isBlock(nested) && (nested.id === held || inside(nested))),
+        );
+
+    return inside(entry.block);
+}
+
 /** The blocks added or changed, in place or in content, and those gone, from one snapshot to the next. */
 export function changes(before, after) {
     const saved = [];

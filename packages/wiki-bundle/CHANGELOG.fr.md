@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=689c75c4e782cdbdc96aad25c48cf4e610b65b4098145327f1fd4f15898920a1 -->
+<!-- phil-dev source-sha256=33df65112722ea568444b803dceef44c8b9582266ce191cdb16be10d1f750dd0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,13 +9,20 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est 0.3.0-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `Pages::nestedBlocks()` : les identifiants des blocs imbriqués dans un bloc de la dernière révision d'une page, à
+  toute profondeur.
 
 ### Modifié
 
 - `WikiRepositoryInterface::wanted()` prend les identifiants des pages dont il compte les liens, après le wiki, et
   l'interface gagne `wantedSources()`, les pages qui lient un titre demandé, et `bySlug()`, les pages dans l'ordre des
   slugs. Un dépôt de l'application implémente les deux et le nouvel argument.
+- `WikiBlockStore` implémente `BlockStore::descendants()` par `Pages::nestedBlocks()`, et la confie au magasin suivant
+  pour toute autre ressource ; il demande `phil/edit-lock-bundle` 0.3.
 
 ### Sécurité
 
@@ -31,6 +38,10 @@ La prochaine version est 0.3.0-alpha.
   dans le texte les titres de toutes les pages du wiki, si bien que ses propositions livraient le titre et le slug d'une
   page privée, et `apply()` les écrivait dans le contenu. Les deux ne cherchent plus que les titres des pages que le
   lecteur, ou le membre qui applique, peut lire.
+- Un rédacteur qui détient le bail d'une bascule ou de colonnes ne peut plus remplacer ni retirer avec elle un bloc
+  qu'un autre rédacteur détient à l'intérieur. `WikiBlockStore` indique désormais à `phil/edit-lock-bundle` les blocs
+  qu'une page conserve dans un bloc, qui refuse l'enregistrement ou le retrait tant qu'un autre détenteur détient l'un
+  d'eux.
 
 ## 0.2.0-alpha - 2026-12-11
 

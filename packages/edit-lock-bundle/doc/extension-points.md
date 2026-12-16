@@ -35,6 +35,7 @@ only told to the other writers. See [Blocks](blocks.md).
 |---|---|
 | `save(string $resource, Block $block, string $list, ?string $after, Holder $holder, Fence $fence): void` | Puts the block in the resource's draft, in place of its copy or after `$after` in `$list`; called within the claim that checked the lease, before the save is told to the others |
 | `remove(string $resource, string $blockId, Holder $holder, Fence $fence): void` | Takes the block out of the draft, within the claim that checked the lease |
+| `descendants(string $resource, string $blockId): array` | The identifiers of the blocks the store keeps inside the block, at any depth; read within the claim, before `save()` or `remove()`, which are refused while another holder holds one of them ([Blocks that hold blocks](blocks.md#blocks-that-hold-blocks)) |
 
 A store that writes on the connection of the Doctrine leases writes inside the claim's transaction. A store that may
 apply a write later keeps `$fence->number` with the block and refuses a write whose number is not greater, by a

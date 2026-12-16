@@ -6,6 +6,32 @@ All notable changes to `phil/edit-lock-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+`BlockStore` gains `descendants()`. See [Blocks that hold blocks](doc/blocks.md#blocks-that-hold-blocks).
+
+### Added
+
+- `EditLocks::whileHolding()` takes, as a fourth argument, the other parts a write changes, read within the claim: the
+  write is refused with `LeaseHeld` while another holder holds one of them.
+
+### Changed
+
+- `BlockStore::descendants(string $resource, string $blockId): array` names the blocks the store keeps inside a block,
+  at any depth; every block store implements it.
+
+### Security
+
+- The lease of a block that holds blocks — a toggle, columns — no longer lets its holder replace or remove the blocks
+  another holder holds inside it. The lease was checked on the identifier of the block alone, while the save, or the
+  removal, carried every block nested in it: a writer could overwrite a block another writer was editing, in the block
+  store and in the editors of the others. `BlockSaves` now refuses the save with `LeaseHeld`, within the claim that
+  checks the lease, when another holder holds a block nested in the saved block or one the block store keeps inside
+  it, and the removal when another holder holds one the block store keeps inside it. The collaboration controller
+  leaves out a save or a removal of a block that holds the block its writer is in.
+
 ## 0.2.2-alpha - 2026-12-08
 
 Documentation only.

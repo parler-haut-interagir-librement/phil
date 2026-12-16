@@ -9,6 +9,7 @@ use Phil\EditLockBundle\Domain\ValueObject\Fence;
 use Phil\EditLockBundle\Domain\ValueObject\Holder;
 use Phil\EditLockBundle\Domain\ValueObject\LeaseKey;
 use Phil\Ujo\Block;
+use Phil\Ujo\Document;
 use Phil\WikiBundle\Domain\Model\Link;
 use Phil\WikiBundle\Integration\EditLock\WikiBlockStore;
 use Phil\WikiBundle\Tests\Unit\Fixture\World;
@@ -54,15 +55,40 @@ final class WikiBlockStoreTest extends TestCase
         $next = $this->createMock(BlockStore::class);
         $next->expects(self::once())->method('save')->with('article:1', $block, 'root', 'y', $holder, $fence);
         $next->expects(self::once())->method('remove')->with('article:1', 'x', $holder, $fence);
+        $next->expects(self::once())->method('descendants')->with('article:1', 'x')->willReturn(['y']);
         $store = new WikiBlockStore($world->pages, 'wiki:', $next);
 
         $store->save('article:1', $block, 'root', 'y', $holder, $fence);
         $store->remove('article:1', 'x', $holder, $fence);
+        self::assertSame(['y'], $store->descendants('article:1', 'x'));
 
         self::assertSame('wiki:P', $store->resource('P'));
         $alone = new WikiBlockStore($world->pages);
         $alone->save('article:1', $block, 'root', null, $holder, $fence);
         $alone->remove('article:1', 'x', $holder, $fence);
+        self::assertSame([], $alone->descendants('article:1', 'x'));
         self::assertSame([], $world->repository->recent(World::WIKI, 10, 0));
+    }
+
+    public function testTheBlocksNestedInABlockOfThePage(): void
+    {
+        $world = new World();
+        $page = $world->pages->create(World::WIKI, 'alice', 'Page', Document::fromArray(['blocks' => [
+            ['id' => 't1', 'type' => 'toggle', 'data' => ['text' => 'T', 'blocks' => [
+                ['id' => 'c1', 'type' => 'columns', 'data' => ['cols' => [['blocks' => [['id' => 'c2', 'type' => 'paragraph', 'data' => ['text' => 'deep']]]]]]],
+                ['id' => 'c3', 'type' => 'paragraph', 'data' => ['text' => 'x']],
+            ]]],
+            ['id' => 'p1', 'type' => 'paragraph', 'data' => ['text' => 'y']],
+        ]]));
+        $store = new WikiBlockStore($world->pages);
+        $resource = $store->resource($page->id());
+
+        self::assertSame(['c1', 'c2', 'c3'], $store->descendants($resource, 't1'));
+        self::assertSame(['c2'], $store->descendants($resource, 'c1'));
+        self::assertSame([], $store->descendants($resource, 'p1'));
+        self::assertSame([], $store->descendants($resource, 'gone'));
+
+        $store->save($resource, new Block('t1', 'toggle', ['text' => 'T', 'blocks' => []]), 'root', null, Holder::of('alice', 'Alice'), Fence::of(LeaseKey::of($resource, 't1'), Holder::of('alice', 'Alice'), 1));
+        self::assertSame([], $store->descendants($resource, 't1'), 'The latest revision is read.');
     }
 }

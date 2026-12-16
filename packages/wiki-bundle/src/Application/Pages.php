@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\WikiBundle\Application;
 
 use DateTimeImmutable;
+use Phil\Ujo\Block;
 use Phil\Ujo\Document;
 use Phil\WikiBundle\Domain\Enum\WikiAction;
 use Phil\WikiBundle\Domain\Event\PageCreated;
@@ -16,6 +17,7 @@ use Phil\WikiBundle\Domain\Exception\ActionNotAllowed;
 use Phil\WikiBundle\Domain\Exception\InvalidWiki;
 use Phil\WikiBundle\Domain\Exception\MoveRefused;
 use Phil\WikiBundle\Domain\Exception\PageConflict;
+use Phil\WikiBundle\Domain\Exception\PageNotFound;
 use Phil\WikiBundle\Domain\Exception\RevisionNotFound;
 use Phil\WikiBundle\Domain\Identifier;
 use Phil\WikiBundle\Domain\Model\Category;
@@ -199,6 +201,22 @@ final readonly class Pages
         $this->events?->dispatch(new PageRevised($page->id(), $latest->number(), $author));
 
         return $latest;
+    }
+
+    /**
+     * The identifiers of the blocks nested in a block of the page's latest revision, at any depth; none when the
+     * block holds none or is not in it. For the block store of phil/edit-lock-bundle, which refuses to replace or
+     * remove them with their block while another writer holds one.
+     *
+     * @return list<string>
+     *
+     * @throws PageNotFound
+     */
+    public function nestedBlocks(string $pageId, string $blockId): array
+    {
+        $block = $this->content->decode($this->latest($this->access->page($pageId))->content())->find($blockId);
+
+        return $block instanceof Block ? \array_slice(array_map(static fn (Block $nested): string => $nested->id, iterator_to_array(new Document([$block])->walk(), false)), 1) : [];
     }
 
     /**

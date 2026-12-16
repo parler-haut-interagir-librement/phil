@@ -125,6 +125,95 @@ final class BlockSavesTest extends TestCase
         }
     }
 
+    public function testAContainerIsNotSavedOverABlockAnotherHolderHoldsInIt(): void
+    {
+        $cy = Holder::of('cy', 'Cy');
+        $this->locks->acquire(LeaseKey::of('page', 't1'), $this->bob);
+        $this->locks->acquire(LeaseKey::of('page', 'c0'), $cy);
+
+        $toggle = ['id' => 't1', 'type' => 'toggle', 'data' => ['text' => 'T', 'blocks' => [
+            ['id' => 'c0', 'type' => 'paragraph', 'data' => ['text' => 'first']],
+            ['id' => 'c1', 'type' => 'columns', 'data' => ['cols' => [['blocks' => [['id' => 'c2', 'type' => 'paragraph', 'data' => ['text' => 'deep']]]]]]],
+        ]]];
+        $told = \count($this->told->told);
+
+        try {
+            $this->blocks->save('page', $this->bob, $toggle);
+            self::fail('A container was saved over a block another holder holds in it.');
+        } catch (LeaseHeld $leaseHeld) {
+            self::assertSame('page#c0', $leaseHeld->lease?->key()->toString());
+            self::assertSame('"page#c0" is held by "Cy".', $leaseHeld->getMessage());
+        }
+
+        $this->locks->release(LeaseKey::of('page', 'c0'), $cy);
+        $this->locks->acquire(LeaseKey::of('page', 'c2'), $cy);
+
+        try {
+            $this->blocks->save('page', $this->bob, $toggle);
+            self::fail('A container was saved over a block another holder holds deeper in it.');
+        } catch (LeaseHeld $leaseHeld) {
+            self::assertSame('page#c2', $leaseHeld->lease?->key()->toString());
+        }
+
+        self::assertSame([], $this->kept->kept);
+        self::assertCount($told, $this->told->told);
+
+        $this->locks->release(LeaseKey::of('page', 'c2'), $cy);
+        $this->locks->acquire(LeaseKey::of('page', 'c1'), $this->bob);
+        $this->locks->acquire(LeaseKey::of('page', 'other'), $cy);
+
+        $this->blocks->save('page', $this->bob, $toggle);
+
+        self::assertSame(['save page t1 toggle root - bob #8'], $this->kept->kept, 'Blocks the holder holds, or outside the container, do not stop it.');
+        self::assertSame(['page t1', 'page t1', 'page t1'], $this->kept->asked);
+    }
+
+    public function testTheBlocksTheStoreKeepsInABlockAreNotReplacedOrRemovedUnderAnotherHoldersLease(): void
+    {
+        $cy = Holder::of('cy', 'Cy');
+        $this->kept->tree = ['t1' => ['c1', 'c2']];
+        $this->locks->acquire(LeaseKey::of('page', 't1'), $this->bob);
+        $this->locks->acquire(LeaseKey::of('page', 'c2'), $cy);
+
+        $told = \count($this->told->told);
+
+        foreach ([
+            fn (): Block => $this->blocks->save('page', $this->bob, ['id' => 't1', 'type' => 'paragraph', 'data' => ['text' => 'no more children']]),
+            fn (): Block => $this->blocks->save('page', $this->bob, ['id' => 't1', 'type' => 'toggle', 'data' => ['text' => 'T', 'blocks' => []]]),
+            fn () => $this->blocks->remove('page', $this->bob, 't1'),
+        ] as $write) {
+            try {
+                $write();
+                self::fail('A block another holder holds was replaced or removed with the block holding it.');
+            } catch (LeaseHeld $leaseHeld) {
+                self::assertSame('page#c2', $leaseHeld->lease?->key()->toString());
+            }
+        }
+
+        self::assertSame([], $this->kept->kept);
+        self::assertCount($told, $this->told->told);
+        self::assertSame(['page t1', 'page t1', 'page t1'], $this->kept->asked);
+
+        $this->locks->release(LeaseKey::of('page', 'c2'), $cy);
+        $this->blocks->remove('page', $this->bob, 't1');
+
+        self::assertSame(['remove page t1 bob #6'], $this->kept->kept);
+    }
+
+    public function testAnExpiredLeaseInsideABlockDoesNotStopItsHolder(): void
+    {
+        $clock = new MockClock('2026-11-06 10:00:00 UTC');
+        $locks = new EditLocks($this->leases, $clock, 30, new Policy());
+        $blocks = new BlockSaves($locks, $this->told, new Ujo(), $this->kept);
+        $this->kept->tree = ['t1' => ['c1']];
+        $locks->acquire(LeaseKey::of('page', 'c1'), Holder::of('cy', 'Cy'));
+        $clock->sleep(31);
+        $locks->acquire(LeaseKey::of('page', 't1'), $this->bob);
+        $blocks->remove('page', $this->bob, 't1');
+
+        self::assertSame(['remove page t1 bob #3'], $this->kept->kept);
+    }
+
     public function testAHolderNoLongerAllowedToEditWritesNothing(): void
     {
         $this->locks->acquire(LeaseKey::of('page'), $this->bob);

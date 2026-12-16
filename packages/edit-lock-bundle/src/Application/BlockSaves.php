@@ -24,6 +24,10 @@ use Phil\Ujo\Ujo;
  * The lease is checked and the block store called within one claim on the resource, by `EditLocks::whileHolding()`:
  * a lease that expires or is taken over can no longer let a save or a removal through between the check and the
  * write. The block store receives the fence of that claim.
+ *
+ * A block that holds blocks is saved and removed with them, so its lease covers them only while no other holder holds
+ * one: the blocks it holds in the save, and those the block store keeps inside it, read within the claim, are checked
+ * against the leases of the others.
  */
 final readonly class BlockSaves
 {
@@ -47,7 +51,8 @@ final readonly class BlockSaves
      * @throws InvalidBlock when `phil/ujo` refuses the block, or the list or the block before it is not one
      * @throws EditRefused  when the policy no longer lets the holder edit the resource
      * @throws LeaseLost    when the holder does not hold the block or the whole resource
-     * @throws LeaseHeld    when another claim on the resource kept the store waiting; nothing was saved
+     * @throws LeaseHeld    when another holder holds a block it holds, in the save or in the block store, or another
+     *                      claim on the resource kept the store waiting; nothing was saved
      */
     public function save(string $resource, Holder $holder, mixed $block, string $list = 'root', ?string $after = null): Block
     {
@@ -66,9 +71,10 @@ final readonly class BlockSaves
         }
 
         $saved = $document->blocks[0];
+        $nested = array_map(static fn (Block $block): string => $block->id, iterator_to_array(new Document($saved->children())->walk(), false));
         $this->locks->whileHolding(LeaseKey::of($resource, $saved->id), $holder, function (Fence $fence) use ($resource, $saved, $list, $after, $holder): void {
             $this->store?->save($resource, $saved, $list, $after, $holder, $fence);
-        });
+        }, fn (): array => [...$nested, ...$this->kept($resource, $saved->id)]);
         $this->broadcaster->saved($resource, $holder, $document, $list, $after);
 
         return $saved;
@@ -80,13 +86,25 @@ final readonly class BlockSaves
      * @throws InvalidLease when the identifier is not that of a block
      * @throws EditRefused  when the policy no longer lets the holder edit the resource
      * @throws LeaseLost    when the holder does not hold the block or the whole resource
-     * @throws LeaseHeld    when another claim on the resource kept the store waiting; nothing was removed
+     * @throws LeaseHeld    when another holder holds a block the block store keeps inside it, or another claim on the
+     *                      resource kept the store waiting; nothing was removed
      */
     public function remove(string $resource, Holder $holder, string $blockId): void
     {
         $this->locks->whileHolding(LeaseKey::of($resource, $blockId), $holder, function (Fence $fence) use ($resource, $blockId, $holder): void {
             $this->store?->remove($resource, $blockId, $holder, $fence);
-        });
+        }, fn (): array => $this->kept($resource, $blockId));
         $this->broadcaster->removed($resource, $holder, $blockId);
+    }
+
+    /**
+     * The blocks the block store keeps inside a block; without a store, nothing is kept and the form of the page
+     * decides the document.
+     *
+     * @return list<string>
+     */
+    private function kept(string $resource, string $blockId): array
+    {
+        return $this->store?->descendants($resource, $blockId) ?? [];
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c318f154a2f7da5ab85a94b90baa5db176ee438e42d7424cb2814bb33bddc86 -->
+<!-- phil-dev source-sha256=a002be6bbf79665d21a0eb0dca4e6d87fbef81a7784388590c9661fbeffcb2ca -->
 # Blocs
 
 ## Enregistrer un bloc
@@ -22,6 +22,20 @@ Son emplacement dans le document est fourni tel que le nomme l'éditeur de blocs
 | `after` | Le bloc qui le précède dans cette liste ; `null` lorsqu'il vient en premier |
 
 Un bloc qui en contient d'autres — une bascule, des colonnes — est enregistré avec les blocs qu'il contient.
+
+## Les blocs qui portent des blocs
+
+L'enregistrement d'un bloc remplace les blocs qui y sont imbriqués, et son retrait les supprime : le bail du bloc ne
+les couvre donc que tant qu'aucun autre détenteur n'en détient un. Dans la revendication qui vérifie le bail,
+`BlockSaves` refuse par `LeaseHeld`, qui nomme le bail de l'autre détenteur :
+
+- un enregistrement, quand un autre détenteur détient un bloc imbriqué dans le bloc enregistré, ou un bloc que le
+  magasin de blocs conserve à l'intérieur ;
+- un retrait, quand un autre détenteur détient un bloc que le magasin de blocs conserve à l'intérieur.
+
+Le magasin de blocs nomme les blocs qu'il conserve dans un bloc par `descendants()`. Sans magasin, rien n'est conservé :
+seuls les blocs de l'enregistrement sont vérifiés, et le contrôleur de collaboration de chaque rédacteur écarte
+l'enregistrement ou le retrait d'un bloc qui porte celui où il se trouve.
 
 ## Le magasin de blocs de l'application
 
@@ -49,6 +63,11 @@ final readonly class DraftBlocks implements BlockStore
     public function remove(string $resource, string $blockId, Holder $holder, Fence $fence): void
     {
         // take the block out of the draft
+    }
+
+    public function descendants(string $resource, string $blockId): array
+    {
+        // the identifiers of the blocks nested in the block of the draft, at any depth
     }
 }
 ```

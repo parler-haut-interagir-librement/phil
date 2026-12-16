@@ -26,6 +26,10 @@ nested; after the block named, in whichever list holds it; or first at the top. 
 held it. Within `coalesce_seconds`, a writer's saves amend that writer's latest revision. The writer is the holder of
 the lease, whose identifier is a member; the policy decides whether that member edits the page.
 
+A block that holds blocks — a toggle, columns — is saved and removed with them: `WikiBlockStore::descendants()` gives
+`phil/edit-lock-bundle` the blocks nested in it in the latest revision, and a save or a removal is refused while
+another writer holds one of them.
+
 A new block put first in a nested list is refused: the editor saves it after a sibling, or saves the block that holds
 the list.
 
