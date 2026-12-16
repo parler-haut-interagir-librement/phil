@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Phil\CommerceCatalogBundle\Domain\ValueObject\SafetyInformation;
+
 /*
  * What phil/dev-tools reads of this package: its paths and its exceptions to the shared configurations.
  */
@@ -71,7 +73,7 @@ return [
             // Anything but an array reads no manufacturer, and so no information: the guard only tells PHPStan the
             // stored value is an array.
             'ReturnRemoval' => [
-                'ignore' => ['Phil\\CommerceCatalogBundle\\Domain\\ValueObject\\SafetyInformation::fromArray'],
+                'ignore' => [SafetyInformation::class.'::fromArray'],
             ],
             // SQLite drops the indexes of a column it drops, so only the integration tests on MySQL and PostgreSQL, which
             // compare the table with the mapping, see the index that stays.
