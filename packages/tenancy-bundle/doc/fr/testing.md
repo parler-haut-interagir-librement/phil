@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b360c95e214259c0a69ed14866dbed12572d2c1a0b1e289beab2c38ace9e8ee3 -->
+<!-- phil-dev source-sha256=1a931bde8802755b6627bf2c0a0b478c33c4d22990d5c1e29aa5d6b56b60cae3 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -65,7 +65,8 @@ même noyau avec `row_level_security` activé, crée le schéma, applique les in
 superutilisateur. Il prouve que le SQL natif ne voit aucune ligne sans locataire et seulement celles du locataire actif
 avec lui, même filtre désactivé ; qu'une connexion rouverte reprend le locataire actif ; qu'une ligne d'un autre
 locataire ne peut pas être écrite ; et que `phil:tenancy:rls:check` réussit, puis échoue pour un superutilisateur,
-une table sortie de sa politique et une table absente. Il lit le serveur dans `PHIL_TENANCY_TEST_POSTGRESQL_URL`,
+une table sortie de sa politique, une politique dont le prédicat laisse passer toutes les lignes, une autre politique
+permissive du rôle et une table absente, tandis qu'une politique restrictive ou d'un autre rôle la laisse réussir. Il lit le serveur dans `PHIL_TENANCY_TEST_POSTGRESQL_URL`,
 sinon dans `PHIL_TEST_POSTGRESQL_URL`, qu'affiche `phil-dev services env`, et il est ignoré sans l'une ni l'autre :
 
 ```bash

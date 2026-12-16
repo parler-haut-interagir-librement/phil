@@ -192,7 +192,56 @@ final class PostgreSqlRowLevelSecurityTest extends KernelTestCase
         $display = $tester->getDisplay();
         self::assertStringContainsString('The table invoice does not have row-level security enabled.', $display);
         self::assertStringContainsString('The table invoice does not force row-level security on its owner.', $display);
-        self::assertStringContainsString('The table invoice has no policy phil_tenant_isolation that reads phil.tenant_id for reading and writing.', $display);
+        self::assertStringContainsString('The table invoice has no permissive policy phil_tenant_isolation,', $display);
+    }
+
+    public function testTheCheckFailsForAPolicyWhosePredicateLetsEveryRowThrough(): void
+    {
+        $this->asServerUser(
+            'DROP POLICY phil_tenant_isolation ON invoice',
+            "CREATE POLICY phil_tenant_isolation ON invoice USING (tenant_ref::text = current_setting('phil.tenant_id', true) OR true) WITH CHECK (tenant_ref::text = current_setting('phil.tenant_id', true))",
+        );
+        $this->context()->enter(TenantId::fromString('retail'));
+        self::assertSame(['R-1', 'R-2', 'W-1'], $this->labels(), 'The predicate reads the session variable, yet holds no row back.');
+
+        $tester = $this->tester(RowLevelSecurityCheckCommand::class);
+
+        self::assertSame(1, $tester->execute([]));
+        self::assertStringContainsString("The table invoice has no permissive policy phil_tenant_isolation, for every command and applying to the role phil_tenancy_rls_probe, whose USING and WITH CHECK are both tenant_ref::text = current_setting('phil.tenant_id', true).", $tester->getDisplay());
+    }
+
+    public function testTheCheckFailsForAnotherPermissivePolicyOfTheRole(): void
+    {
+        $this->asServerUser(\sprintf('CREATE POLICY reports_open ON invoice FOR SELECT TO %s USING (true)', self::ROLE));
+        $this->context()->enter(TenantId::fromString('retail'));
+        self::assertSame(['R-1', 'R-2', 'W-1'], $this->labels(), 'The permissive policies add up.');
+
+        $tester = $this->tester(RowLevelSecurityCheckCommand::class);
+
+        self::assertSame(1, $tester->execute([]));
+        self::assertSame("✗ The table invoice has another permissive policy, reports_open, that applies to the role phil_tenancy_rls_probe: permissive policies add up, so it can open the rows of other tenants.\n", $tester->getDisplay());
+    }
+
+    public function testTheCheckLeavesAloneTheRestrictivePoliciesAndThoseOfOtherRoles(): void
+    {
+        $this->asServerUser(
+            "CREATE POLICY no_drafts ON invoice AS RESTRICTIVE USING (label <> 'draft')",
+            'CREATE POLICY reports_open ON invoice FOR SELECT TO pg_monitor USING (true)',
+        );
+
+        self::assertSame(0, $this->tester(RowLevelSecurityCheckCommand::class)->execute([]));
+    }
+
+    private function asServerUser(string ...$statements): void
+    {
+        $connection = $this->connection();
+        $connection->executeStatement('RESET ROLE');
+
+        foreach ($statements as $statement) {
+            $connection->executeStatement($statement);
+        }
+
+        $connection->executeStatement(\sprintf('SET ROLE %s', self::ROLE));
     }
 
     public function testTheCheckFailsForAMissingTable(): void

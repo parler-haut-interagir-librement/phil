@@ -79,8 +79,11 @@ On the database itself, the command checks that:
 
 - the connection is PostgreSQL;
 - its role is neither a superuser nor `BYPASSRLS`;
-- every tenant-scoped table exists, has row-level security enabled and forced, and carries the policy, whose
-  `USING` and `WITH CHECK` read the session variable.
+- every tenant-scoped table exists, has row-level security enabled and forced, and carries the policy: permissive,
+  for every command, applying to the role, with `USING` and `WITH CHECK` both exactly its predicate;
+- no other permissive policy of the table applies to the role. PostgreSQL adds the permissive policies of a command
+  together: one more, even `FOR SELECT`, can open the rows of every tenant. A restrictive policy only narrows the
+  rows, and a policy of another role does not reach the application's: both are left alone.
 
 Each problem is printed on its own line, and the command fails while there is one: run it after the migrations of a
 deployment.
