@@ -335,6 +335,7 @@ final class PhilApiKeysBundleTest extends TestCase
             ['scopes' => ['Bad' => ['description' => 'd']]],
             ['scopes' => ['ok' => []]],
             ['scopes' => ['ok' => ['description' => '']]],
+            ['scopes' => ['a.b' => ['description' => 'd'], 'a:b' => ['description' => 'd']]],
             ['scope_translation_domain' => ''],
             ['default_lifetime' => 0],
             ['max_lifetime' => 0],
@@ -363,7 +364,7 @@ final class PhilApiKeysBundleTest extends TestCase
             }
         }
 
-        self::assertSame(34, $refused);
+        self::assertSame(35, $refused);
 
         try {
             $this->load(['owner_types' => ['user' => ['provider' => 'p']]]);
@@ -382,6 +383,15 @@ final class PhilApiKeysBundleTest extends TestCase
         } catch (InvalidConfigurationException $invalidConfigurationException) {
             self::assertStringContainsString('A scope name is a lowercase letter followed by up to 63 lowercase letters, digits, "_", ".", ":" or "-"', $invalidConfigurationException->getMessage());
         }
+
+        try {
+            $this->load(['scopes' => ['a.b' => ['description' => 'd'], 'a:b' => ['description' => 'd']]]);
+            self::fail('Two scopes of the same role were accepted.');
+        } catch (InvalidConfigurationException $invalidConfigurationException) {
+            self::assertStringContainsString('Two scope names give the same role, as "a.b" and "a:b" give ROLE_API_SCOPE_A_B', $invalidConfigurationException->getMessage());
+        }
+
+        self::assertTrue($this->load(['scopes' => ['a.b' => ['description' => 'd'], 'a.c' => ['description' => 'd']]])->hasDefinition(ScopeCatalogue::class));
 
         $minimal = $this->load(['default_lifetime' => 1, 'max_lifetime' => 1, 'lifetime_choices' => [1], 'last_used_throttle' => 0, 'purge_retention' => 0, 'secret_scanning' => ['github' => ['keys_lifetime' => 60, 'refresh_interval' => 1]]]);
         self::assertTrue($minimal->hasDefinition(ApiTokens::class));

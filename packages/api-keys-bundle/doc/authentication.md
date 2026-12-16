@@ -58,7 +58,7 @@ A controller tells them apart by the owner type the request carries, or by the c
 
 | Where | What |
 |---|---|
-| Roles | `ROLE_API_SCOPE_` and each scope in capitals, every character but letters and digits an underscore: `projects:write` gives `ROLE_API_SCOPE_PROJECTS_WRITE`; and the owner's roles, unless `grant_user_roles: false` |
+| Roles | `ROLE_API_SCOPE_` and each scope in capitals, every character but letters and digits an underscore: `projects:write` gives `ROLE_API_SCOPE_PROJECTS_WRITE`, and two scopes of the same role are refused; and the owner's roles, unless `grant_user_roles: false` |
 | Security token attributes | `_api_token_id`, the token's identifier, `_api_token_owner_type`, the type of its owner, and `oauth2_scope`, its scopes, the attribute Symfony's authenticator keeps scopes in |
 | Request attributes | `_api_token_id`, `_api_token_owner_type` and `_api_token_scopes` |
 

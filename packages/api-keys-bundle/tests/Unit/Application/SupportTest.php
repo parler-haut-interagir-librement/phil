@@ -166,6 +166,21 @@ final class SupportTest extends TestCase
         new ScopeCatalogue([1 => ['description' => 'd']]);
     }
 
+    public function testTwoScopesOfTheSameRoleAreRefused(): void
+    {
+        self::assertSame('ROLE_API_SCOPE_PROJECTS_WRITE', ScopeCatalogue::role('projects:write'));
+        self::assertCount(2, new ScopeCatalogue(['a.b' => ['description' => 'd'], 'a.bc' => ['description' => 'd']])->all());
+
+        foreach (['a.b', 'a:b', 'a-b'] as $other) {
+            try {
+                new ScopeCatalogue(['a_b' => ['description' => 'd'], 'c' => ['description' => 'd'], $other => ['description' => 'd']]);
+                self::fail(\sprintf('The scope "%s" was accepted beside "a_b".', $other));
+            } catch (InvalidTokenValue $invalidTokenValue) {
+                self::assertSame(\sprintf('The scopes "a_b" and "%s" give the same role, ROLE_API_SCOPE_A_B; rename one of them.', $other), $invalidTokenValue->getMessage());
+            }
+        }
+    }
+
     public function testTheExceptions(): void
     {
         $previous = new RuntimeException('cause');

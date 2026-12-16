@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5de10fcfecff9116ddc9421546fb88746fc9d77143f14c4e4f8291aa08578441 -->
+<!-- phil-dev source-sha256=64fd6c9fa9a7d59f18e576f4fae1ba4308bed1492ee2bb313466eccedc86812e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/spam-protection-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Sécurité
+
+- `token_expired` pèse toujours le seuil, comme `token_missing`, `token_forged` et `token_replayed`, et la
+  configuration refuse un poids pour lui : un jeton périmé n'est jamais revendiqué, de sorte qu'avec un
+  `token_expired` plus léger le même jeton était accepté de nouveau à chaque envoi. Une configuration qui pondérait
+  `token_expired` est refusée ; retirez ce poids.
+- Un jeton envoyé trop vite est revendiqué, comme un jeton à temps : avec un `too_fast` plus léger, le même jeton était
+  accepté encore et encore jusqu'à la fin de son délai minimal. Envoyé de nouveau, il lève `token_replayed`.
 
 ## 0.4.0-alpha - 2026-12-11
 

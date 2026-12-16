@@ -6,6 +6,19 @@ All notable changes to `phil/spam-protection-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Security
+
+- `token_expired` always weighs the threshold, as `token_missing`, `token_forged` and `token_replayed` do, and the
+  configuration refuses a weight for it: an expired token is never claimed, so that with a lighter `token_expired` the
+  same token was accepted again on every submission. A configuration that weighed `token_expired` is refused; remove
+  that weight.
+- A token sent too fast is claimed, as one on time is: with a lighter `too_fast`, the same token was accepted again
+  and again until its minimum delay had passed. Sent again, it raises `token_replayed`.
+
 ## 0.4.0-alpha - 2026-12-11
 
 ### Added

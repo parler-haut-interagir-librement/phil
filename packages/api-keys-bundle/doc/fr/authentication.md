@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49cbba1148a964de572dce5717e4828db7c7484716238a6a2f86077cb34df791 -->
+<!-- phil-dev source-sha256=71c328d1134135fa9e0c5403105ca5f14c0932735260900742563dcbbc3a39ce -->
 # Authentification et portées
 
 ## Le pare-feu
@@ -61,7 +61,7 @@ Un contrôleur les distingue par le type de propriétaire que porte la requête,
 
 | Où | Quoi |
 |---|---|
-| Rôles | `ROLE_API_SCOPE_` suivi de chaque portée en majuscules, chaque caractère autre qu'une lettre ou un chiffre remplacé par un trait de soulignement : `projects:write` donne `ROLE_API_SCOPE_PROJECTS_WRITE`; et les rôles du propriétaire, à moins de `grant_user_roles: false` |
+| Rôles | `ROLE_API_SCOPE_` suivi de chaque portée en majuscules, chaque caractère autre qu'une lettre ou un chiffre remplacé par un trait de soulignement : `projects:write` donne `ROLE_API_SCOPE_PROJECTS_WRITE`, et deux portées du même rôle sont refusées ; et les rôles du propriétaire, à moins de `grant_user_roles: false` |
 | Attributs du jeton de sécurité | `_api_token_id`, l'identifiant du jeton, `_api_token_owner_type`, le type de son propriétaire, et `oauth2_scope`, ses portées, l'attribut où l'authentificateur de Symfony garde les portées |
 | Attributs de la requête | `_api_token_id`, `_api_token_owner_type` et `_api_token_scopes` |
 

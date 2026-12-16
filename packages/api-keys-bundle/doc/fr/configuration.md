@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d748fc5b931289722ddef799755f33dc7c7296dc4f4fffb578237a72399a0cb4 -->
+<!-- phil-dev source-sha256=8492bf71407c3da442af2237ceef74d050dc139bc603a195abe26ba0a1380743 -->
 # Configuration
 
 Chaque option de `phil_api_keys`, avec sa valeur par défaut :
@@ -16,8 +16,8 @@ phil_api_keys:
     # hash_key: ['%env(API_KEYS_HASH_KEY)%', '%env(API_KEYS_PREVIOUS_HASH_KEY)%']
 
     # The scopes a token may hold, by name: a lowercase letter followed by up to 63 lowercase letters, digits, "_",
-    # ".", ":" or "-". The description is for developers; the label, a translation key, is for members and defaults
-    # to "scope.<name>".
+    # ".", ":" or "-", two names never giving the same role ("a.b" and "a:b" both give ROLE_API_SCOPE_A_B). The
+    # description is for developers; the label, a translation key, is for members and defaults to "scope.<name>".
     scopes:
         projects:read: { description: 'Read the projects', label: 'scope.projects_read' }
         projects:write: { description: 'Create and change projects' }
