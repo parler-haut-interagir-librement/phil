@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f95b4bab4f93ddb00660beae327a95307ef48f7d431fa3be355e8e1aeeae49cb -->
+<!-- phil-dev source-sha256=d89b4cf5ec49b80e87cf6a856046a2713d2105465af1b34f6b1b598189227f9f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,12 +11,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.3-alpha.
 
-Documentation seulement.
-
 ### Modifié
 
 - `RequestSummary::anonymized()` est documentée comme une technique, pas un statut : l'adresse qu'elle garde, à côté de
   l'heure, de la route et des en-têtes d'un événement, reste un renseignement personnel.
+
+### Sécurité
+
+- `Scrubber` filtre toute l'identification d'une adresse, avec ou sans mot de passe, jusqu'au dernier `@` de son
+  autorité : un jeton seul dans le nom d'utilisateur (`https://ghp_token@localhost/`), ou un jeton aux caractères
+  qu'une adresse courriel ne prend pas (`https://t~k!n@example.com/`), restait dans le message, l'adresse et les
+  en-têtes d'un événement, donc dans le stockage et sur les pages qui l'affichent.
 
 ## 0.1.2-alpha - 2026-12-08
 

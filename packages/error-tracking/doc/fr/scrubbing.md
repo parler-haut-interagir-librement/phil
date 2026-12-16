@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=215c2627a80363ca80434290f567f48b77c900f1e0a909f64101dd1ad02d5edd -->
+<!-- phil-dev source-sha256=f15645e276267bdf89deeb4a76cbf3ee4081f85c9718f66a7b2243067f25a8e5 -->
 # Assainissement
 
 `ErrorTracker` remet chaque événement au `Scrubber` avant que l'empreinte, le magasin ou l'alerteur ne le voient.
@@ -13,7 +13,7 @@
 | L'adresse de la requête, `Referer`, `Origin` | le segment qui suit un préfixe de chemin à jeton déclaré | `[Filtered]` |
 | `Referer`, `Origin` | chaque valeur de la chaîne de requête, et le fragment | comme pour l'adresse de la requête |
 | Chaque texte | une adresse courriel | `[email]` |
-| Chaque texte | les identifiants de connexion d'une adresse, `scheme://user:password@` | `scheme://[Filtered]@` |
+| Chaque texte | les identifiants de connexion d'une adresse, avec ou sans mot de passe, jusqu'au dernier `@` de son autorité : `scheme://user:password@`, `scheme://token@` | `scheme://[Filtered]@` |
 | Chaque texte | un identifiant de connexion `Bearer`, `Basic` ou `Token` | `Bearer [Filtered]` |
 | Chaque texte | une paire `name=value` ou `name: value` au nom sensible | `name=[Filtered]` |
 

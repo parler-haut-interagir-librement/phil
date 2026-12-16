@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dace6bc24f2322c543fa437b79aefbfbf740d0d5e12638c91fc54f43bd9b0bcc -->
+<!-- phil-dev source-sha256=6da967ad869e8087edbd99f010658be4b3602c472a4f310ffb7ca11be5d6348f -->
 # Administration
 
 L'administration est faite de quelques pages Twig sous les routes de `config/routes/admin.php` :
@@ -18,9 +18,10 @@ Elle exige Twig, le traducteur, `security.authorization_checker` et `security.cs
 
 ## Rôle et jeton
 
-Chaque page vérifie `admin.role`. Écrire ou changer une expression régulière exige en plus `admin.regex_role`, et les
-expressions régulières doivent être activées. Chaque formulaire porte un jeton CSRF d'identifiant
-`phil_redirects_admin` ; un formulaire sans jeton valide est refusé avec une `400`. Chaque enregistrement passe par
+Chaque page vérifie `admin.role`. Écrire, changer ou activer une expression régulière exige en plus
+`admin.regex_role`, vérifié par `Redirects` sur la redirection qu'il enregistre, et les expressions régulières doivent
+être activées ; la désactiver, non. Chaque formulaire porte un jeton CSRF d'identifiant `phil_redirects_admin` ; un
+formulaire sans jeton valide est refusé avec une `400`. Chaque enregistrement passe par
 `Redirects` : un refus — une boucle, une chaîne, une source déjà prise, un hôte non permis — est affiché sur le
 formulaire, dans la langue de l'utilisateur, avec une `422`.
 

@@ -95,11 +95,14 @@ final readonly class Scrubber
      */
     public function text(string $text): string
     {
+        // The credentials of an address go first, whole up to the last `@` of the authority, with or without a password:
+        // a token alone in the user name (`https://ghp_x@host`) would otherwise survive, or be only half taken by the
+        // e-mail pattern.
         $text = (string) preg_replace([
+            '~(://)[^/\s?#]*@~',
             '/[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/i',
             '/\b(bearer|basic|token)(\s+)[a-z0-9._~+\/=-]+/i',
-            '#(://)[^/\s:@]+:[^/\s@]+@#',
-        ], [self::EMAIL, '$1$2'.self::FILTERED, '$1'.self::FILTERED.'@'], $text);
+        ], ['$1'.self::FILTERED.'@', self::EMAIL, '$1$2'.self::FILTERED], $text);
 
         return (string) preg_replace_callback(
             '/([\w.-]+)(["\']?\s*[=:]\s*["\']?)[^\s&,;"\']+/',

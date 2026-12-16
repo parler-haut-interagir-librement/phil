@@ -63,6 +63,10 @@ final class ScrubberTest extends TestCase
     #[TestWith(['Header Bearer abc.def-ghi refused', 'Header Bearer [Filtered] refused'])]
     #[TestWith(['basic  dXNlcjpwYXNz', 'basic  [Filtered]'])]
     #[TestWith(['Connect to mysql://app:s3cret@db/app failed', 'Connect to mysql://[Filtered]@db/app failed'])]
+    #[TestWith(['Clone https://ghp_t0ken@localhost/repo failed', 'Clone https://[Filtered]@localhost/repo failed'])]
+    #[TestWith(['Fetch https://t~k!n@example.com/x', 'Fetch https://[Filtered]@example.com/x'])]
+    #[TestWith(['Fetch https://a:b@c@example.com/x', 'Fetch https://[Filtered]@example.com/x'])]
+    #[TestWith(['See https://example.com/@jane and https://example.com?from=x@y', 'See https://example.com/@jane and https://example.com?from=x@y'])]
     #[TestWith(['Login with password=hunter2&next=1', 'Login with password=[Filtered]&next=1'])]
     #[TestWith(['{"api_key": "abc", "id": 1}', '{"api_key": "[Filtered]", "id": 1}'])]
     #[TestWith(['user.token: abc def', 'user.token: [Filtered] def'])]
@@ -79,6 +83,8 @@ final class ScrubberTest extends TestCase
     #[TestWith(['/plain', '/plain'])]
     #[TestWith(['/empty?', '/empty?'])]
     #[TestWith(['/a?=x&b', '/a?b=[Filtered]'])]
+    #[TestWith(['https://t0ken@localhost/hook?x=1#top', 'https://[Filtered]@localhost/hook?x=[Filtered]'])]
+    #[TestWith(['https://user:pa:ss@localhost/', 'https://[Filtered]@localhost/'])]
     public function testAnAddressIsScrubbed(string $url, string $scrubbed): void
     {
         self::assertSame($scrubbed, new Scrubber()->url($url));
