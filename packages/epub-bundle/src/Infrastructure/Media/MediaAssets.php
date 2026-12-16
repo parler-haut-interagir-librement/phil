@@ -48,7 +48,8 @@ final readonly class MediaAssets
             return Asset::image($path, $bytes);
         }
 
-        $type = Asset::image('images/'.$media->id, $bytes)->mediaType;
+        // phil/epub reads the type from the first bytes; the path of this first asset is never written.
+        $type = Asset::image($media->id, $bytes)->mediaType;
 
         return Asset::image('images/'.$this->name($media, $type), $bytes, $type);
     }
@@ -76,7 +77,7 @@ final readonly class MediaAssets
             return Asset::font($path, $bytes, $obfuscate);
         }
 
-        $type = Asset::font('fonts/'.$media->id, $bytes)->mediaType;
+        $type = Asset::font($media->id, $bytes)->mediaType;
 
         return Asset::font('fonts/'.$this->name($media, $type), $bytes, $obfuscate, $type);
     }
