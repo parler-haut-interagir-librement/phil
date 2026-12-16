@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ad44ce665728bbb6a76e973cca01796a22a45a51ded3d8c90a5a0637af30d97 -->
+<!-- phil-dev source-sha256=88d006e8c714df5a4f9f1334216dd7825b708fb0a35274eecfe6c26e0d752b45 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou redéfinit. Chaque port est un alias que remplace un service
@@ -27,6 +27,17 @@ fichier comme un flux. Les deux adaptateurs l'implémentent ; un stockage qui ne
 | Méthode | Contrat |
 |---|---|
 | `readStream(string $key): resource\|null` | Le fichier comme un flux lisible, à son début, ou `null` s'il n'y en a pas ; l'appelant le ferme. Une clé refusée ou une défaillance du stockage est une `InvalidMedia` |
+
+### `NamedMediaStorage`
+
+`Phil\MediaBundle\Application\Contract\NamedMediaStorage` : facultatif, étend `MediaStorage` : un stockage à qui l'on
+donne le nom sous lequel chaque original a été envoyé, que sa clé ne porte plus depuis qu'elle prend l'extension du type
+détecté. `MediaLibrary::upload()` et `replace()` y écrivent un original ; un stockage qui ne l'implémente pas reçoit
+`write()`. `ScanningMediaStorage` de `phil/upload-scan-bundle` l'implémente. Voir [Stockage](storage.md).
+
+| Méthode | Contrat |
+|---|---|
+| `writeOriginal(string $key, string $contents, string $filename): void` | Garde l'original sous la clé ; `$filename` est le nom sous lequel il a été envoyé, tel que le média le garde. Un fichier refusé ou une défaillance du stockage est une `InvalidMedia` |
 
 ### `ImageProcessor`
 

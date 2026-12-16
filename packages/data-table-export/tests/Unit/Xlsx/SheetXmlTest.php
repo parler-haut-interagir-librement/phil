@@ -35,7 +35,9 @@ final class SheetXmlTest extends TestCase
         yield 'a float' => [3.25, '<c r="B3"><v>3.25</v></c>'];
         yield 'infinity' => [\INF, '<c r="B3" t="inlineStr"><is><t xml:space="preserve">INF</t></is></c>'];
         yield 'a text' => [' <b>&"x"</b> ', '<c r="B3" t="inlineStr"><is><t xml:space="preserve"> &lt;b&gt;&amp;&quot;x&quot;&lt;/b&gt; </t></is></c>'];
-        yield 'a formula stays text' => ['=1+1', '<c r="B3" t="inlineStr"><is><t xml:space="preserve">=1+1</t></is></c>'];
+        yield 'a formula is kept as text' => ['=1+1', '<c r="B3" t="inlineStr"><is><t xml:space="preserve">&apos;=1+1</t></is></c>'];
+        yield 'a signed number written as text' => ['-12', '<c r="B3" t="inlineStr"><is><t xml:space="preserve">-12</t></is></c>'];
+        yield 'negative infinity' => [-\INF, '<c r="B3" t="inlineStr"><is><t xml:space="preserve">&apos;-INF</t></is></c>'];
         yield 'an enum' => [Level::High, '<c r="B3" t="inlineStr"><is><t xml:space="preserve">high</t></is></c>'];
         yield 'a Stringable' => [new Title('Dune'), '<c r="B3" t="inlineStr"><is><t xml:space="preserve">Dune</t></is></c>'];
         yield 'a date' => [new DateTimeImmutable('2026-11-12 00:00 UTC'), '<c r="B3" s="2"><v>46338</v></c>'];
@@ -59,6 +61,19 @@ final class SheetXmlTest extends TestCase
         self::assertSame('<c r="A1" s="1"><v>2</v></c>', SheetXml::cell('A1', 2, SheetXml::HEADING_STYLE));
         self::assertSame('<c r="A1" s="1"><v>2.5</v></c>', SheetXml::cell('A1', 2.5, SheetXml::HEADING_STYLE));
         self::assertSame('<c r="A1" t="b" s="1"><v>1</v></c>', SheetXml::cell('A1', true, SheetXml::HEADING_STYLE));
+    }
+
+    public function testAFormulaIsWrittenAsTypedWhenAskedTo(): void
+    {
+        self::assertSame('<c r="A1" t="inlineStr"><is><t xml:space="preserve">=1+1</t></is></c>', SheetXml::cell('A1', '=1+1', guardFormulas: false));
+        self::assertSame('<c r="A1" t="inlineStr" s="1"><is><t xml:space="preserve">&apos;@x</t></is></c>', SheetXml::cell('A1', '@x', SheetXml::HEADING_STYLE));
+    }
+
+    public function testAGuardedTextIsStillCutAtTheLimitOfACell(): void
+    {
+        $long = '='.str_repeat('a', SheetXml::CELL_LIMIT);
+
+        self::assertSame('<c r="A1" t="inlineStr"><is><t xml:space="preserve">&apos;='.str_repeat('a', SheetXml::CELL_LIMIT - 2).'</t></is></c>', SheetXml::cell('A1', $long));
     }
 
     public function testATextKeepsOnlyWhatXmlHolds(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20a49b8c53c2d3ce5f5490114fcd3abbf1c92777fe8f2471c2833f39df93d22f -->
+<!-- phil-dev source-sha256=19cbd59e99f3a9006fe390c587184bea1a0a5bef9cc010df8d1c3aa9e571b40c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/data-table-export` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Sécurité
+
+- `XlsxWriter` garde comme du texte, avec une apostrophe en tête, un texte qui commence comme une formule — par `=`,
+  `+`, `-`, `@`, une tabulation ou un retour chariot, après des espaces ou non —, par `FormulaGuard`, comme le fait
+  `CsvWriter` ; un nombre signé écrit en texte reste tel quel. Une chaîne en ligne ne s'exécutait jamais à l'ouverture
+  du classeur, mais une cellule copiée dans une autre feuille, ou le classeur enregistré de nouveau en CSV, était lue
+  telle que saisie (OWASP, injection CSV).
+
+### Ajouté
+
+- Le troisième argument de `XlsxWriter`, `guardFormulas`, `true` par défaut : `false` écrit chaque texte tel quel,
+  quand chaque cellule vient de l'application elle-même.
 
 ## 0.1.0-alpha - 2026-11-12
 

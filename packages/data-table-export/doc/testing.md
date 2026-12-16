@@ -14,8 +14,8 @@ temporary file is left behind. In the monorepo, Infection holds the package at 1
 
 ## The fuzz target
 
-`tests/Fuzz/cell.php` writes text nobody wrote as a cell: in XLSX it always makes well-formed XML, and in CSV the guard
-never lets it start as a formula. From the monorepo root:
+`tests/Fuzz/cell.php` writes text nobody wrote as a cell: in XLSX it always makes well-formed XML, and in both formats
+the guard never lets it start as a formula. From the monorepo root:
 
 ```sh
 composer fuzz -- cell --budget=60

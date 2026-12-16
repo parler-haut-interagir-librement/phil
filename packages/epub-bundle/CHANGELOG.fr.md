@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b06727b81fd72321d53940ed5d7d6e89ab1d7ca5e3581594eb3d35ca40bb8fd -->
+<!-- phil-dev source-sha256=adbc7505de160d5f20e0430cf0412dc3b4244f1f2710e549761389a1105a7935 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-Développement seulement.
+La prochaine version est la 0.1.3-alpha.
+
+### Sécurité
+
+- `MediaAssets` nomme une image ou une police de la médiathèque d'après le type trouvé dans ses octets,
+  `images/<id>-photo.png` pour une image PNG envoyée sous `photo.php.jpg`, jamais d'après l'extension du nom sous
+  lequel elle a été envoyée, et son nom est le nom sûr du média jusqu'à son premier point. Un chemin donné est toujours
+  vérifié par `phil/epub`, qui refuse un chemin absolu ou qui sort du livre par `..` (zip slip).
+- `DirectoryStorage` refuse un chemin sur un lecteur Windows, `C:/books/book.epub` ou `C:\book.epub`, comme il refuse
+  un autre chemin absolu.
 
 ### Modifié
 

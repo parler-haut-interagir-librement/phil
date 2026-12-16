@@ -19,6 +19,7 @@ use Phil\EpubBundle\Tests\Unit\Fixture\MediaMemory;
 use Phil\EpubBundle\Tests\Unit\Fixture\Png;
 use Phil\FontsBundle\Application\FontCatalogue;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(EpubFonts::class)]
@@ -159,5 +160,52 @@ final class IntegrationsTest extends TestCase
         $this->expectExceptionMessageIsOrContains(\sprintf('The medium %s has no alternative text, which the cover of a book needs.', $font->id));
 
         $assets->cover($font);
+    }
+
+    /**
+     * The path of an asset in the book comes from the type found in its bytes, never from the extension of the name it
+     * was sent under, and its letters are an ASCII slug.
+     */
+    public function testAnAssetIsNamedAfterItsDetectedType(): void
+    {
+        $memory = new MediaMemory();
+        $library = $memory->library();
+        $directory = Directory::with(['png' => Png::pixel(), 'svg' => '<svg xmlns="http://www.w3.org/2000/svg"/>', 'font' => Fonts::trueType('Sent Sans')]);
+        $assets = new MediaAssets($library);
+
+        $png = $library->upload($directory.'/png', 'photo.php.jpg');
+        $svg = $library->upload($directory.'/svg', 'Été (1).jpg');
+        $font = $library->upload($directory.'/font', 'police.php');
+
+        self::assertSame(['images/'.$png->id.'-photo.png', 'image/png'], [$assets->image($png)->path, $assets->image($png)->mediaType]);
+        self::assertSame(['images/'.$svg->id.'-Ete-1.svg', 'image/svg+xml'], [$assets->image($svg)->path, $assets->image($svg)->mediaType]);
+        self::assertSame(['fonts/'.$font->id.'-police.ttf', 'font/ttf', true], [$assets->font($font, true)->path, $assets->font($font, true)->mediaType, $assets->font($font, true)->obfuscated]);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function pathsOutsideTheBook(): iterable
+    {
+        yield 'absolute' => ['/images/map.png'];
+        yield 'parent' => ['../map.png'];
+        yield 'parent inside' => ['images/../../map.png'];
+        yield 'a Windows drive' => ['C:/map.png'];
+        yield 'a backslash' => ['images\\..\\map.png'];
+    }
+
+    /**
+     * Zip slip: an entry of the book never leaves its package directory, whatever path an application asks for.
+     */
+    #[DataProvider('pathsOutsideTheBook')]
+    public function testAPathOutsideTheBookIsRefused(string $path): void
+    {
+        $memory = new MediaMemory();
+        $library = $memory->library();
+        $map = $library->upload(Directory::with(['map' => Png::pixel()]).'/map', 'map.png');
+
+        $this->expectException(InvalidBook::class);
+
+        new MediaAssets($library)->image($map, $path);
     }
 }

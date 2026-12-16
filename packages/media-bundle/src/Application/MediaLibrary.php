@@ -6,6 +6,7 @@ namespace Phil\MediaBundle\Application;
 
 use DateTimeImmutable;
 use Phil\MediaBundle\Application\Contract\DeclaredSourceType;
+use Phil\MediaBundle\Application\Contract\NamedMediaStorage;
 use Phil\MediaBundle\Application\Contract\SvgPurifier;
 use Phil\MediaBundle\Application\Pdf\PdfAttachments;
 use Phil\MediaBundle\Application\Xmp\PublicOriginal;
@@ -77,7 +78,7 @@ final readonly class MediaLibrary
     {
         [$file, $contents] = $this->read($path, $filename);
         $media = Media::upload($file, $collection, $this->now());
-        $this->storage->write($media->storageKey(), $contents);
+        $this->writeOriginal($media, $contents);
         $this->media->save($media);
         $this->placeholder($media);
 
@@ -92,7 +93,7 @@ final readonly class MediaLibrary
         $previous = $media->version();
         [$file, $contents] = $this->read($path, $filename);
         $version = $media->replace($file, $this->now());
-        $this->storage->write($media->storageKey(), $contents);
+        $this->writeOriginal($media, $contents);
         $this->media->save($media, $version);
         $this->storage->deletePrefix(\sprintf('formats/%s/%d/', $media->id, $previous));
         $this->placeholder($media);
@@ -386,6 +387,17 @@ final readonly class MediaLibrary
     private function renderedKey(array $focalPoint): string
     {
         return \sprintf('%d-%d', (int) round($focalPoint[0] * 100), (int) round($focalPoint[1] * 100));
+    }
+
+    private function writeOriginal(Media $media, string $contents): void
+    {
+        if ($this->storage instanceof NamedMediaStorage) {
+            $this->storage->writeOriginal($media->storageKey(), $contents, $media->file()->filename);
+
+            return;
+        }
+
+        $this->storage->write($media->storageKey(), $contents);
     }
 
     /**

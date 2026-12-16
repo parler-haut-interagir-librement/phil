@@ -16,8 +16,9 @@ use ZipArchive;
  * to a temporary file, in chunks, then zipped and copied to the stream: memory stays that of a chunk whatever the
  * number of rows, and the temporary files are removed even when writing fails.
  *
- * The headings are bold and frozen above the rows. A text is an inline string, never a formula; a number, a boolean
- * and a date keep their kind, the date with a date format. The title names the worksheet, kept to the 31 characters
+ * The headings are bold and frozen above the rows. A text is an inline string, never a formula, and by default one
+ * that starts as a formula keeps a leading apostrophe, as in CSV, for when a cell is copied or the sheet saved again as
+ * CSV; a number, a boolean and a date keep their kind, the date with a date format. The title names the worksheet, kept to the 31 characters
  * and the characters a worksheet name allows. A sheet has at most 1,048,576 rows, headings included — fewer when the
  * writer is given a lower limit — and 16,384 columns, as a spreadsheet does.
  */
@@ -42,14 +43,16 @@ final readonly class XlsxWriter implements ExportWriter
     private string $directory;
 
     /**
-     * @param string|null $directory where the temporary files go, the system's temporary directory when null
-     * @param int         $rowLimit  the most rows a sheet may have, headings included, up to the spreadsheet's limit
+     * @param string|null $directory     where the temporary files go, the system's temporary directory when null
+     * @param int         $rowLimit      the most rows a sheet may have, headings included, up to the spreadsheet's limit
+     * @param bool        $guardFormulas whether a text that a spreadsheet would run is kept as text
      *
      * @throws ExportRefused when the limit is not between 1 and 1,048,576
      */
     public function __construct(
         ?string $directory = null,
         private int $rowLimit = self::ROW_LIMIT,
+        private bool $guardFormulas = true,
     ) {
         if ($rowLimit < 1 || $rowLimit > self::ROW_LIMIT) {
             throw ExportRefused::because(\sprintf('The most rows of a sheet is between 1 and %d.', self::ROW_LIMIT));
@@ -140,7 +143,7 @@ final readonly class XlsxWriter implements ExportWriter
         $xml = '<row r="'.$number.'">';
 
         foreach ($cells as $index => $cell) {
-            $xml .= SheetXml::cell(SheetXml::column($index + 1).$number, $cell, $style);
+            $xml .= SheetXml::cell(SheetXml::column($index + 1).$number, $cell, $style, $this->guardFormulas);
         }
 
         return $xml.'</row>';

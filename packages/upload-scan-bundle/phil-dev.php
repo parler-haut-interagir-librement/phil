@@ -70,6 +70,6 @@ return [
     'docs' => [
         'public' => true,
         // The daemon of ClamAV and the test file every antivirus reports, as their documentation spells them.
-        'words' => ['clamd', 'EICAR', 'seekable', 'unscanned'],
+        'words' => ['ASVS', 'clamd', 'EICAR', 'seekable', 'unscanned'],
     ],
 ];

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b8b0a579c1bc09fc280381b2963d2ff8bc62a6840014a1a4069c42baf1d1354 -->
+<!-- phil-dev source-sha256=b3f529c8f35b40b7398c573c40c517109acb86ed7c75137a472142b409c78914 -->
 # XLSX
 
 `XlsxWriter` écrit un classeur Office Open XML d'une feuille de calcul, lisible par LibreOffice, Excel, Numbers et
@@ -8,6 +8,7 @@ Google Sheets, avec ext-zip et du XML seulement.
 new XlsxWriter(
     directory: null,                     // where the temporary files go, sys_get_temp_dir() when null
     rowLimit: XlsxWriter::ROW_LIMIT,     // the most rows, headings included: 1 to 1,048,576
+    guardFormulas: true,                 // texts a spreadsheet would run keep a leading apostrophe
 );
 ```
 
@@ -17,6 +18,11 @@ new XlsxWriter(
 - Un texte est une chaîne en ligne : jamais une formule, donc rien de ce qu'une personne a saisi ne s'exécute à
   l'ouverture du fichier. Il est limité à de l'UTF-8 valide et aux caractères qu'autorise XML 1.0, et coupé aux
   32 767 caractères que contient une cellule.
+- Un texte qui commence comme une formule — par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot, après des
+  espaces ou non — reçoit une apostrophe en tête par `FormulaGuard`, comme en [CSV](csv.md), et un nombre signé écrit en
+  texte reste tel quel. La chaîne en ligne seule ne s'exécute pas, mais une cellule copiée dans une autre feuille, ou le
+  classeur enregistré de nouveau en CSV, est lue telle que saisie (OWASP, injection CSV). `guardFormulas: false` écrit
+  chaque texte tel quel, quand chaque cellule vient de l'application elle-même.
 - Un nombre et un booléen gardent leur sorte ; `INF` et `NAN`, qu'un classeur ne peut pas contenir, sont écrits en
   texte.
 - Une date est un numéro de série de jours, au format `yyyy-mm-dd` à minuit et `yyyy-mm-dd hh:mm:ss` autrement. Une date

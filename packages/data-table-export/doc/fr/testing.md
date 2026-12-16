@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48b767702c7bd782ac167f6120ef4e6dd222a9078a846e62dfbf046e7e3e302f -->
+<!-- phil-dev source-sha256=d066f0b9198a0b734d441d15cf6ab4064f029dec35a263cd0cb29d9dc2dea12d -->
 # Tests
 
 ## Les tests du paquet
@@ -17,7 +17,7 @@ couverts.
 ## La cible de fuzzing
 
 `tests/Fuzz/cell.php` écrit en cellule un texte que personne n'a écrit : en XLSX, il donne toujours du XML bien formé,
-et en CSV la garde ne le laisse jamais commencer comme une formule. Depuis la racine du monodépôt :
+et dans les deux formats la garde ne le laisse jamais commencer comme une formule. Depuis la racine du monodépôt :
 
 ```sh
 composer fuzz -- cell --budget=60

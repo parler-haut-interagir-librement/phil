@@ -28,12 +28,17 @@ The next version is 0.2.0-alpha.
   (moderate); `GHSA-2jh6-r7qp-8fg4`, `GHSA-3rf5-v82h-xgqv` and `GHSA-84qg-g3px-fp77` (low).
 - Requires `phil/upload-scan` 0.1.2-alpha, released beside this version with its security fixes (audits P-9, P-15);
   earlier versions are no longer accepted.
+- An original of `phil/media-bundle` is scanned under the name it was sent under, `photo.php.jpg`, now that the media
+  library stores it under the extension of its detected type, `photo.bin`: `ScanningMediaStorage` implements the
+  library's `NamedMediaStorage`, so the antivirus, `FileInfected` and the record of the quarantine name the file the
+  user sent, the one an investigation looks for. The quarantined file itself is still named by random digits
+  ([ASVS 5.3.2](doc/asvs.md)).
 
 ### Changed
 
 - Accepts `phil/monitoring-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
-- The development requirements accept `phil/media-bundle` 0.6, the minor version its main branch opens, as well as
-  0.4 and 0.5.
+- Refuses `phil/media-bundle` before 0.6 when it is installed, the first version with `NamedMediaStorage`, which
+  `ScanningMediaStorage` implements; the development requirements ask for 0.6.
 
 ## 0.1.4-alpha - 2026-12-11
 

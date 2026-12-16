@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0282a531c8f01a89caa5064612a63b358e052157106b974a3ad5c7662b4d8026 -->
+<!-- phil-dev source-sha256=3d69148818e4d1987190c2703fcf3d0d1f10ce4f603024b6a1b67276fe07692f -->
 # Formats et URL
 
 ## Formats
@@ -175,11 +175,13 @@ Puisque la version est dans le chemin, une réponse ne change jamais : elle est 
 `Cache-Control: public, max-age=31536000, immutable`, si bien qu'un navigateur ou un CDN la garde un an. Une URL qui
 expire n'est gardée que jusqu'à son expiration : son `max-age` est le nombre de secondes qui lui restent.
 
-Le fichier lui-même est servi sous son nom sûr. Un navigateur ne l'affiche que si son type n'exécute aucun script sur
-l'origine du site (AVIF, GIF, JPEG, PNG, WebP et PDF, listés dans `MediaController::INLINE_TYPES`) ; tout autre
-fichier, dont une page HTML, est envoyé en `application/octet-stream` avec `Content-Disposition: attachment`, pour
-qu'il soit téléchargé. Chaque réponse porte `X-Content-Type-Options: nosniff`, et chacune sauf un PDF porte
-`Content-Security-Policy: sandbox`, que la visionneuse PDF d'un navigateur n'ouvre pas.
+Le fichier lui-même est servi sous le nom sous lequel il a été envoyé, dans `filename*`, avec son slug ASCII dans
+`filename` pour les navigateurs qui ignorent `filename*`, tels que les écrit `HeaderUtils::makeDisposition()`. Un
+navigateur ne l'affiche que si son type n'exécute aucun script sur l'origine du site (AVIF, GIF, JPEG, PNG, WebP et PDF,
+listés dans `MediaController::INLINE_TYPES`) ; tout autre fichier, dont une page HTML, est envoyé en
+`application/octet-stream` avec `Content-Disposition: attachment`, pour qu'il soit téléchargé. Chaque réponse porte
+`X-Content-Type-Options: nosniff`, et chacune sauf un PDF porte `Content-Security-Policy: sandbox`, que la visionneuse
+PDF d'un navigateur n'ouvre pas.
 
 Une image SVG est servie en `image/svg+xml` quand la médiathèque purifie les images SVG (`phil/svg-sanitizer` installé
 et `svg.purify` activé, comme il l'est par défaut), pour qu'un logo ou une illustration s'affiche dans un `<img>`. Elle
@@ -200,7 +202,7 @@ et la vidéo des navigateurs, et le texte brut) sont affichés ; tout autre fich
 le liste, est envoyé en `application/octet-stream` et téléchargé. Une image SVG purifiée garde `image/svg+xml`, en pièce
 jointe : la politique n'affiche jamais un SVG dans le navigateur. Chaque réponse porte les en-têtes de la politique :
 sa propre `Content-Security-Policy`, `default-src 'none'; …; sandbox` par défaut, `X-Content-Type-Options: nosniff`, la
-disposition avec le nom sûr, `Cross-Origin-Resource-Policy`, `Referrer-Policy: no-referrer`,
+disposition avec le nom envoyé, `Cross-Origin-Resource-Policy`, `Referrer-Policy: no-referrer`,
 `X-Permitted-Cross-Domain-Policies: none` et `X-Frame-Options: DENY`. Les en-têtes de cache restent ceux ci-dessus. La
 politique se configure sous `phil_browser_security.user_content` ; rien n'est à configurer dans ce bundle.
 

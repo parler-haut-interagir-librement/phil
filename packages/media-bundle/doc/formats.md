@@ -170,10 +170,11 @@ Since the version is in the path, a response never changes: it is sent with
 `Cache-Control: public, max-age=31536000, immutable`, so a browser or a CDN keeps it a year. A URL that expires is
 kept only until it expires: its `max-age` is the seconds it has left.
 
-The file itself is served under its safe name. A browser shows it only when its type runs no script on the site's
-origin — AVIF, GIF, JPEG, PNG, WebP and PDF, listed in `MediaController::INLINE_TYPES` —; any other file, an HTML
-page among them, is sent as `application/octet-stream` with `Content-Disposition: attachment`, so it is downloaded.
-Every response carries `X-Content-Type-Options: nosniff`, and every one but a PDF
+The file itself is served under the name it was sent under, in `filename*`, with its ASCII slug in `filename` for the
+browsers that ignore `filename*`, as `HeaderUtils::makeDisposition()` writes them. A browser shows it only when its type
+runs no script on the site's origin — AVIF, GIF, JPEG, PNG, WebP and PDF, listed in `MediaController::INLINE_TYPES` —;
+any other file, an HTML page among them, is sent as `application/octet-stream` with `Content-Disposition: attachment`,
+so it is downloaded. Every response carries `X-Content-Type-Options: nosniff`, and every one but a PDF
 `Content-Security-Policy: sandbox`, which a browser's PDF viewer does not open.
 
 An SVG image is served as `image/svg+xml` when the library purifies SVG images — `phil/svg-sanitizer` installed and
@@ -194,7 +195,7 @@ text — are shown; every other file, a PDF among them unless the policy lists i
 `application/octet-stream` and downloaded. A purified SVG image keeps `image/svg+xml`, as an attachment: the policy
 never shows an SVG inline. Every response carries the policy's headers: its own
 `Content-Security-Policy`, `default-src 'none'; …; sandbox` by default, `X-Content-Type-Options: nosniff`, the
-disposition with the safe name, `Cross-Origin-Resource-Policy`, `Referrer-Policy: no-referrer`,
+disposition with the name sent, `Cross-Origin-Resource-Policy`, `Referrer-Policy: no-referrer`,
 `X-Permitted-Cross-Domain-Policies: none` and `X-Frame-Options: DENY`. The caching headers stay those above. The
 policy is configured under `phil_browser_security.user_content`; nothing is to configure in this bundle.
 

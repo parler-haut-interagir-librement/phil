@@ -16,6 +16,7 @@ use Phil\UploadScanBundle\Application\Event\FileInfected;
 use Phil\UploadScanBundle\Application\UploadScanner;
 use Phil\UploadScanBundle\Infrastructure\Media\ScanningMediaStorage;
 use Phil\UploadScanBundle\Infrastructure\Monitoring\ScannerHealthCheck;
+use Phil\UploadScanBundle\Infrastructure\Quarantine\FilesystemQuarantine;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\MemoryMediaRepository;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\MemoryMediaStorage;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\RecordingDispatcher;
@@ -67,6 +68,51 @@ final class IntegrationsTest extends TestCase
         }
 
         self::assertSame(['photo.bin', 'x.bin', 'x.bin', 'x.bin', 'x.txt', 'x.txt'], array_map(basename(...), array_keys($inner->files)));
+    }
+
+    /**
+     * The key carries the extension of the detected type, `photo.bin`: the antivirus, its event and the record of the
+     * quarantine are given the name the file was sent under, the one an investigation looks for.
+     */
+    public function testTheAntivirusAndTheQuarantineAreGivenTheNameSent(): void
+    {
+        $inner = new MemoryMediaStorage();
+        $events = new RecordingDispatcher();
+        $directory = Temporary::directory();
+        $quarantine = new FilesystemQuarantine($directory);
+        $library = new MediaLibrary(new MemoryMediaRepository(), new ScanningMediaStorage($inner, new UploadScanner(new FakeScanner(), quarantine: $quarantine, events: $events)), new GdImageProcessor(), new MockClock(new DateTimeImmutable('2026-12-15 12:00 UTC')));
+        $path = Temporary::file(Temporary::eicar());
+
+        try {
+            $library->upload($path, 'photo.php.jpg');
+            self::fail('An infected original was stored.');
+        } catch (InvalidMedia $invalidMedia) {
+            self::assertSame('The file contains a threat and was refused.', $invalidMedia->getMessage());
+        } finally {
+            Temporary::remove(\dirname($path));
+        }
+
+        $event = $events->events[0] ?? null;
+        self::assertInstanceOf(FileInfected::class, $event);
+        self::assertSame(['photo.php.jpg', 'media'], [$event->name, $event->context]);
+        self::assertSame('photo.php.jpg', $quarantine->file((string) $event->quarantineId)?->name);
+        self::assertSame([], $inner->files);
+        Temporary::remove($directory);
+    }
+
+    public function testAnOriginalWrittenWithItsNameIsKeptWhenClean(): void
+    {
+        $inner = new MemoryMediaStorage();
+        $storage = new ScanningMediaStorage($inner, new UploadScanner(new FakeScanner(error: 'down'), new ScanPolicy(OnScanError::AcceptAndFlag)));
+
+        $storage->writeOriginal('originals/01J/1/photo.jpg', 'an image', 'photo.php.jpg');
+
+        self::assertSame(['originals/01J/1/photo.jpg' => 'an image'], $inner->files);
+
+        $this->expectException(InvalidMedia::class);
+        $this->expectExceptionMessageIsOrContains('The file could not be checked for threats. Please try again later.');
+
+        new ScanningMediaStorage($inner, new UploadScanner(new FakeScanner(error: 'down')))->writeOriginal('originals/01K/1/photo.jpg', 'an image', 'photo.jpg');
     }
 
     public function testWhatIsRenderedFromAnOriginalIsNotScannedAgain(): void

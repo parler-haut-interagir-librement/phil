@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'words' => ['configurator', 'CSSOM', 'embeddables', 'Flysystem', 'HMAC', 'importmap', 'IPTC', 'libheif', 'libvips']],
+    'docs' => ['public' => true, 'words' => ['configurator', 'CSSOM', 'embeddables', 'Flysystem', 'HMAC', 'importmap', 'IPTC', 'libheif', 'libvips', 'Zstandard']],
     'fuzz' => [
         // The purifier of SVG images, the writer of the digital source type into renderings, the stripper of the
         // originals served to the public and the reader of the attachments of a PDF, from the seeds of

@@ -27,9 +27,9 @@ final class ModelTest extends TestCase
     {
         $file = FileInfo::of(' Été 2026 (final).PNG ', 'image/png', 1024, 400, 200);
 
-        self::assertSame(['Été 2026 (final).PNG', 'image/png', 1024, 400, 200, true, 't-2026-final-.PNG'], [$file->filename, $file->mimeType, $file->size, $file->width, $file->height, $file->isImage(), $file->safeFilename()]);
+        self::assertSame(['Été 2026 (final).PNG', 'image/png', 1024, 400, 200, true, 'Ete-2026-final.PNG'], [$file->filename, $file->mimeType, $file->size, $file->width, $file->height, $file->isImage(), $file->safeFilename()]);
         self::assertSame([false, 'rapport.pdf', null, null], [FileInfo::of('rapport.pdf', 'application/pdf', 0)->isImage(), FileInfo::of('rapport.pdf', 'application/pdf', 0)->safeFilename(), FileInfo::of('a', 'a/b', 0)->width, FileInfo::of('a', 'a/b', 0)->height]);
-        self::assertSame(['file', 'file', 'a.b'], [FileInfo::of('ÉÉÉ', 'a/b', 1)->safeFilename(), FileInfo::of('...', 'a/b', 1)->safeFilename(), FileInfo::of('-a.b-', 'a/b', 1)->safeFilename()]);
+        self::assertSame(['EEE', 'file', 'a.b'], [FileInfo::of('ÉÉÉ', 'a/b', 1)->safeFilename(), FileInfo::of('...', 'a/b', 1)->safeFilename(), FileInfo::of('a.b-', 'a/b', 1)->safeFilename()]);
         self::assertSame(str_repeat('é', 255), FileInfo::of(str_repeat('é', 255), 'image/svg+xml', 1, 1, 1)->filename);
         self::assertSame([1, 1], [FileInfo::of('a', 'a/b', 0, 1, 1)->width, FileInfo::of('a', 'a/b', 0, 1, 1)->height]);
 
@@ -63,7 +63,7 @@ final class ModelTest extends TestCase
         $media = Media::upload(FileInfo::of('fête.png', 'image/png', 1024, 400, 200), $collection, $at);
 
         self::assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', $media->id);
-        self::assertSame([1, 'originals/'.$media->id.'/1/f-te.png', $collection, null, null, null, 'all-rights-reserved', AiDisclosure::None, [0.5, 0.5], '2026-11-04T12:00:00+00:00'], [$media->version(), $media->storageKey(), $media->collection(), $media->title(), $media->alt(), $media->credit(), $media->licenseId(), $media->aiDisclosure(), $media->focalPoint(), $media->updatedAt()->format('c')]);
+        self::assertSame([1, 'originals/'.$media->id.'/1/fete.png', $collection, null, null, null, 'all-rights-reserved', AiDisclosure::None, [0.5, 0.5], '2026-11-04T12:00:00+00:00'], [$media->version(), $media->storageKey(), $media->collection(), $media->title(), $media->alt(), $media->credit(), $media->licenseId(), $media->aiDisclosure(), $media->focalPoint(), $media->updatedAt()->format('c')]);
         self::assertSame(['fête.png', 'image/png', 1024, 400, 200], [$media->file()->filename, $media->file()->mimeType, $media->file()->size, $media->file()->width, $media->file()->height]);
         self::assertSame(['events', 'Événements'], [$collection->key, $collection->name()]);
 
@@ -82,12 +82,12 @@ final class ModelTest extends TestCase
         self::assertSame([1.0, 0.5], $media->focalPoint());
 
         $version = $media->replace(FileInfo::of('fête-2.jpg', 'image/jpeg', 2048, 800, 600), $at->modify('+1 day'));
-        self::assertSame([2, 'originals/'.$media->id.'/2/f-te-2.jpg', 'fête-2.jpg', 'image/jpeg', 2048, 800, 600, '2026-11-05T12:00:00+00:00'], [$media->version(), $media->storageKey(), $media->file()->filename, $media->file()->mimeType, $media->file()->size, $media->file()->width, $media->file()->height, $media->updatedAt()->format('c')]);
-        self::assertSame([$media, 1, 'fête.png', 'image/png', 1024, 'originals/'.$media->id.'/1/f-te.png', '2026-11-05T12:00:00+00:00'], [$version->media, $version->number, $version->filename, $version->mimeType, $version->size, $version->storageKey, $version->replacedAt()->format('c')]);
+        self::assertSame([2, 'originals/'.$media->id.'/2/fete-2.jpg', 'fête-2.jpg', 'image/jpeg', 2048, 800, 600, '2026-11-05T12:00:00+00:00'], [$media->version(), $media->storageKey(), $media->file()->filename, $media->file()->mimeType, $media->file()->size, $media->file()->width, $media->file()->height, $media->updatedAt()->format('c')]);
+        self::assertSame([$media, 1, 'fête.png', 'image/png', 1024, 'originals/'.$media->id.'/1/fete.png', '2026-11-05T12:00:00+00:00'], [$version->media, $version->number, $version->filename, $version->mimeType, $version->size, $version->storageKey, $version->replacedAt()->format('c')]);
         self::assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', $version->id);
 
         $media->rename('  Fête, recadrée.jpg ');
-        self::assertSame(['Fête, recadrée.jpg', 'image/jpeg', 2048, 800, 600, 'originals/'.$media->id.'/2/f-te-2.jpg'], [$media->file()->filename, $media->file()->mimeType, $media->file()->size, $media->file()->width, $media->file()->height, $media->storageKey()]);
+        self::assertSame(['Fête, recadrée.jpg', 'image/jpeg', 2048, 800, 600, 'originals/'.$media->id.'/2/fete-2.jpg'], [$media->file()->filename, $media->file()->mimeType, $media->file()->size, $media->file()->width, $media->file()->height, $media->storageKey()]);
 
         try {
             $media->rename('a/b.jpg');

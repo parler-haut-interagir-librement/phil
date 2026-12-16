@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1512bc320f11a8366f3c83f7ae7889b5296c7bddc60fd39dcae1ca915510ef0a -->
+<!-- phil-dev source-sha256=9cfc20fbee6a9202a074d47be30ddaaea13387f0d81d5e114031528fd8d39cb7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,12 +31,17 @@ La prochaine version est la 0.2.0-alpha.
   `GHSA-84qg-g3px-fp77` (faibles).
 - Exige `phil/upload-scan` 0.1.2-alpha, publiée en même temps que cette version avec ses correctifs de sécurité (audits
   P-9, P-15) ; les versions antérieures ne sont plus acceptées.
+- Un original de `phil/media-bundle` est analysé sous le nom sous lequel il a été envoyé, `photo.php.jpg`, maintenant
+  que la médiathèque le stocke sous l'extension de son type détecté, `photo.bin` : `ScanningMediaStorage` implémente
+  `NamedMediaStorage` de la médiathèque, si bien que l'antivirus, `FileInfected` et la fiche de la quarantaine nomment
+  le fichier que l'utilisateur a envoyé, celui que cherche une enquête. Le fichier en quarantaine reste nommé par des
+  chiffres aléatoires ([ASVS 5.3.2](doc/fr/asvs.md)).
 
 ### Modifié
 
 - Accepte `phil/monitoring-bundle` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
-- Les dépendances de développement acceptent `phil/media-bundle` 0.6, la version mineure qu'ouvre sa branche
-  principale, en plus de la 0.4 et de la 0.5.
+- Refuse `phil/media-bundle` avant la 0.6 quand il est installé, la première version avec `NamedMediaStorage`, que
+  `ScanningMediaStorage` implémente ; les dépendances de développement demandent la 0.6.
 
 ## 0.1.4-alpha - 2026-12-11
 

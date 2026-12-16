@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=709c40f797979b43076e7caa42bfd65505d6b9471e8a6baa9899e0ba80666d15 -->
+<!-- phil-dev source-sha256=0e136f2a159843c09651feac3bcc9ea7d2847766a873d83eef26cc5434c702e2 -->
 # Tests
 
 ## Les tests du bundle
@@ -12,10 +12,10 @@ fichiers conservés au même moment, aucun fichier gardé sous l'extension avec 
 identifiants qui ne sont pas ceux de la quarantaine, une suppression avec ou sans son fichier), la page d'administration
 rendue par Twig, ses pages, son échappement, son jeton CSRF, son rôle et son journal, et le lien du menu EasyAdmin, la
 contrainte par le validateur de Symfony, les adaptateurs des médias, des documents et de la surveillance, un
-téléversement de la médiathèque stocké sous son type détecté derrière l'antivirus, et le câblage du bundle, sur le
-`ContainerBuilder` et sur un conteneur compilé, l'inventaire donné ou la page et la purge retirées par sa passe du
-compilateur, et la route de `RescanFile` ajoutée à celle de Messenger ; la rétention, ses pages, sa borne, son essai à
-blanc et sa commande ; `FileRescanned`.
+téléversement de la médiathèque stocké sous son type détecté derrière l'antivirus et analysé sous le nom envoyé, et le
+câblage du bundle, sur le `ContainerBuilder` et sur un conteneur compilé, l'inventaire donné ou la page et la purge
+retirées par sa passe du compilateur, et la route de `RescanFile` ajoutée à celle de Messenger ; la rétention, ses
+pages, sa borne, son essai à blanc et sa commande ; `FileRescanned`.
 
 La suite `tests/Functional` démarre une petite application — FrameworkBundle, TwigBundle, la sécurité de Symfony avec
 HTTP Basic — et suit un fichier d'un bout à l'autre : envoyé à une page de téléversement qui le valide avec

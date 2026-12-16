@@ -6,11 +6,13 @@ namespace Phil\DataTableExport\Xlsx;
 
 use DateTimeInterface;
 use Phil\DataTableExport\Cells;
+use Phil\DataTableExport\Csv\FormulaGuard;
 
 /**
  * The XML of the cells of a worksheet. A text is an inline string — never a formula, so nothing a person typed runs
  * when the file opens —, kept to valid UTF-8 and to the characters XML 1.0 allows, and cut at the 32,767 characters a
- * cell of a spreadsheet holds. A date is a serial number of days since 1900, styled as a date or a date and time; a
+ * cell of a spreadsheet holds. By default a text that starts as a formula also goes through `FormulaGuard`: a cell
+ * copied elsewhere, or the sheet saved again as CSV, is read as typed (OWASP, CSV injection). A date is a serial number of days since 1900, styled as a date or a date and time; a
  * date before March 1900, which spreadsheets count wrong, is written as text.
  *
  * @internal
@@ -61,8 +63,10 @@ final class SheetXml
 
     /**
      * The element of one cell, empty when the cell holds nothing.
+     *
+     * @param bool $guardFormulas whether a text that a spreadsheet would run is kept as text
      */
-    public static function cell(string $reference, mixed $cell, int $style = 0): string
+    public static function cell(string $reference, mixed $cell, int $style = 0, bool $guardFormulas = true): string
     {
         $value = Cells::value($cell);
         $styled = 0 === $style ? '' : ' s="'.$style.'"';
@@ -71,10 +75,15 @@ final class SheetXml
             null === $value, '' === $value => '',
             \is_bool($value) => '<c r="'.$reference.'" t="b"'.$styled.'><v>'.($value ? '1' : '0').'</v></c>',
             \is_int($value) => '<c r="'.$reference.'"'.$styled.'><v>'.$value.'</v></c>',
-            \is_float($value) => is_finite($value) ? '<c r="'.$reference.'"'.$styled.'><v>'.$value.'</v></c>' : self::string($reference, (string) $value, $styled),
+            \is_float($value) => is_finite($value) ? '<c r="'.$reference.'"'.$styled.'><v>'.$value.'</v></c>' : self::string($reference, self::guarded((string) $value, $guardFormulas), $styled),
             $value instanceof DateTimeInterface => self::date($reference, $value),
-            default => self::string($reference, $value, $styled),
+            default => self::string($reference, self::guarded($value, $guardFormulas), $styled),
         };
+    }
+
+    private static function guarded(string $text, bool $guardFormulas): string
+    {
+        return $guardFormulas ? FormulaGuard::protect($text) : $text;
     }
 
     private static function string(string $reference, string $text, string $styled): string

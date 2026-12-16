@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87ffded48b79d6d9e7625558cd416f7a25c8d5416fe8a60b281825e31e118cca -->
+<!-- phil-dev source-sha256=1080fa5aa68127da0791294320a29ab7c982486aeec78b25dc998c59500bff92 -->
 # Intégrations
 
 Chaque intégration s'active quand son bundle est enregistré (`integrations.<name>: auto`). Elle peut aussi être exigée
@@ -10,7 +10,9 @@ Avec `phil/media-bundle`, `ScanningMediaStorage` décore son `MediaStorage`. Cha
 de l'explorateur de fichiers, un remplacement, une image d'un document importé — est inspecté sous le contexte `media`
 avant d'être stocké. Un fichier que la politique ne conserve pas est refusé avec `InvalidMedia`, que l'explorateur
 affiche à côté du nom du fichier, et rien n'est écrit. Ce que la médiathèque produit à partir d'un original —
-redimensionné, converti — n'est pas analysé de nouveau.
+redimensionné, converti — n'est pas analysé de nouveau. L'antivirus, `FileInfected` et la fiche de la quarantaine
+reçoivent le nom sous lequel l'original a été envoyé, `photo.php.jpg`, et non le nom sous lequel il est stocké,
+`photo.bin`, qui ne dit que ce que sont ses octets.
 
 ## L'importateur de documents
 

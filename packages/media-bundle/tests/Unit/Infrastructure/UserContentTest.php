@@ -65,7 +65,7 @@ final class UserContentTest extends TestCase
             'image/png',
             "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
             'nosniff',
-            'inline; filename=une-f-te-.png',
+            "inline; filename=\"une _f__te_.png\"; filename*=utf-8''une%20_f%C3%AAte_.png",
             'same-origin',
             'no-referrer',
             'none',

@@ -1,9 +1,10 @@
-<!-- phil-dev source-sha256=6ebeb8468e297816d3821cda600fba2335b9dbf647f0a0d8a072f9dd2042c83e -->
+<!-- phil-dev source-sha256=812a6109cb39b1617842b7b3e319ba0fddffe35321b8c399fd13106ff1c34e28 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
 |---|---|
 | `FileInfo`, `Media`, `MediaVersion`, `MediaCollection` | Chaque vérification et chaque borne ; les versions ; les descriptions, les licences, les points focaux ; les tables et les colonnes |
+| Les noms envoyés | Les caractères de contrôle et de format refusés, dont les marques bidirectionnelles et les octets nuls ; les noms qui commencent comme une formule refusés, ces signes gardés à l'intérieur d'un nom ; la NFC ; un nom enregistré sous des règles plus anciennes relu ; le slug ASCII de noms accentués, grecs et japonais ; l'original écrit avec le nom envoyé dans un `NamedMediaStorage` |
 | `ImageFormat`, `RenderBox`, `UrlSigner` | Chaque règle ; recadrages et ajustements, arrondis, jamais d'agrandissement ; signatures et expiration |
 | Les transformations, `Transformers` | Chaque étape, le point focal qui suit, les arrondis, `upscale`, les positions et les arrière-plans, chaque définition refusée |
 | `MediaLibrary`, `DoctrineMediaRepository` | Téléversements, remplacements, suppressions qui laissent les autres médias intacts, rendus gardés, collections une page à la fois |

@@ -10,7 +10,9 @@ use Phil\MediaBundle\Application\UrlSigner;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\Repository\MediaRepository;
+use Phil\MediaBundle\Domain\ValueObject\FileInfo;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -67,9 +69,7 @@ final readonly class MediaController
         }
 
         if (null !== $svg) {
-            $disposition = \sprintf('attachment; filename="%s"', addcslashes($file->safeFilename(), '"\\'));
-
-            return $this->response($request, $svg, MediaLibrary::SVG, ['Content-Disposition' => $disposition], $file->safeFilename());
+            return $this->response($request, $svg, MediaLibrary::SVG, ['Content-Disposition' => $this->disposition(HeaderUtils::DISPOSITION_ATTACHMENT, $file)], $file->filename);
         }
 
         try {
@@ -79,9 +79,9 @@ final readonly class MediaController
         }
 
         $inline = $this->userContent?->isInline($file->mimeType) ?? \in_array($file->mimeType, self::INLINE_TYPES, true);
-        $disposition = \sprintf('%s; filename="%s"', $inline ? 'inline' : 'attachment', addcslashes($file->safeFilename(), '"\\'));
+        $disposition = $this->disposition($inline ? HeaderUtils::DISPOSITION_INLINE : HeaderUtils::DISPOSITION_ATTACHMENT, $file);
 
-        return $this->response($request, $contents, $inline ? $file->mimeType : 'application/octet-stream', ['Content-Disposition' => $disposition], $file->safeFilename());
+        return $this->response($request, $contents, $inline ? $file->mimeType : 'application/octet-stream', ['Content-Disposition' => $disposition], $file->filename);
     }
 
     public function format(Request $request, string $id, int $version, string $format, string $type, ?int $width = null): Response
@@ -108,6 +108,14 @@ final readonly class MediaController
         }
 
         return $media;
+    }
+
+    /**
+     * The name the file was sent under, in `filename*`, and its ASCII slug for the browsers that ignore it.
+     */
+    private function disposition(string $disposition, FileInfo $file): string
+    {
+        return HeaderUtils::makeDisposition($disposition, $file->filename, $file->safeFilename());
     }
 
     /**

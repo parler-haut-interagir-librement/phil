@@ -28,9 +28,21 @@ The next version is 0.6.0-alpha.
   anything unknown — is stored as `.bin`. A storage served by a web server, a public bucket or a misconfigured
   directory, no longer holds a file it would run or a browser would open as a page. The name shown in the explorer and
   given to the browser stays the one sent; files stored before keep their key.
+- A file name is refused with `InvalidMedia` when it holds a control or format character — a null byte that cuts it,
+  a line break that forges a log line, a zero width space, a bidirectional mark such as U+202E that shows
+  `invoice`, U+202E, `fdp.exe` as `invoiceexe.pdf` — or when it starts with `=`, `+`, `-` or `@`, which a spreadsheet
+  runs as a formula once the name is listed in an export (OWASP, CSV injection). It is kept in its composed Unicode
+  form (NFC). The rules apply to an upload, a replacement and a renaming; a name recorded before them is read back as
+  it is, through `FileInfo::recorded()`.
+- The file is served under the name it was sent under, in `filename*`, with its ASCII slug in `filename`, as
+  `HeaderUtils::makeDisposition()` writes them, instead of a name built by hand and quoted with `addcslashes()`.
 
 ### Added
 
+- `NamedMediaStorage`, optional, extends `MediaStorage`: a storage told the name each original was sent under, which
+  its key no longer carries; `MediaLibrary::upload()` and `replace()` write an original through `writeOriginal()` when
+  the storage implements it.
+- `FileInfo::recorded()`, a file read back as it was recorded, under the rules of its name at the time.
 - The file explorer grafted on every dashboard of an EasyAdmin back office when EasyAdminBundle is registered:
   `MediaAdminController` carries `#[AdminRoute]`, and the bundle tags it `ea.admin_route_controller` only then. The
   listing, the attachments of a PDF and every form answer under routes named after the dashboard's (`admin_media_index`
@@ -44,6 +56,15 @@ The next version is 0.6.0-alpha.
 
 ### Changed
 
+- The safe name of a file is the ASCII slug of each part between its dots, through Symfony's `AsciiSlugger`: `été.jpg`
+  gives `ete.jpg` and `Été 2026 (final).PNG` gives `Ete-2026-final.PNG`, where a letter outside ASCII used to become a
+  dash (`-t-2026-final-.PNG`). The key of a new original keeps the letters of its name; files stored before keep
+  theirs.
+- `FileInfo::STORED_EXTENSIONS` holds more common types that run nothing: PowerPoint 97, OpenDocument drawings, RTF,
+  EPUB, iCalendar, more audio (WAV, FLAC, AAC, M4A, WebM, AIFF, MIDI) and video (M4V, AVI, Matroska, MPEG, Ogg, 3GP)
+  types, and the archives gzip, tar, bzip2, xz, Zstandard, 7-Zip and RAR. A Java archive, a document with macros, a
+  page, a script, an SVG or XML document stay `.bin`.
+- Requires `symfony/string` and `symfony/translation-contracts`, which its `AsciiSlugger` needs.
 - `MediaAdmin::menuItem()` links to the explorer of the dashboard that renders the menu, by `MenuItem::linkTo()` on
   the `index` action, the collection as a query parameter; it returns a `ControllerMenuItem` instead of a
   `RouteMenuItem`. A menu that still links to `phil_media_admin` by `MenuItem::linkToRoute()` keeps opening its

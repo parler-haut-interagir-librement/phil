@@ -23,7 +23,7 @@ memory, and the writer one row (CSV) or one chunk of 64 KiB (XLSX).
 | `true`, `false` | `1`, `0` | a boolean |
 | an `int` or a finite `float` | the number, with a point | a number |
 | `INF`, `-INF`, `NAN` | `INF`, `-INF`, `NAN` | the same, as text |
-| a `string` | the text, guarded against formulas | an inline string |
+| a `string` | the text, guarded against formulas | an inline string, guarded against formulas |
 | a `DateTimeInterface` | `2026-11-12`, or `2026-11-12 14:30:00` when it has a time | a date serial with a date format |
 | a `BackedEnum` | its value | its value, as text or number |
 | a `Stringable` | its string | its string, as text |

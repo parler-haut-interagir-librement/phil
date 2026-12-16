@@ -31,7 +31,8 @@ none is registered under, the names it knows in the message.
 ## The storage
 
 `DirectoryStorage` keeps books under their relative path in `storage.directory` and returns the full path; a path that
-is empty, absolute, holds `..` or a null byte throws `StorageFailed`, as does a file that cannot be written.
+is empty, absolute — a Windows drive such as `C:` included —, holds `..` or a null byte throws `StorageFailed`, as does
+a file that cannot be written.
 
 `MediaLibraryStorage` uploads each book to the media library of `phil/media-bundle` as a new medium named after the last
 segment of the path, in the collection `storage.media_collection` when one is set, and returns the medium's identifier.

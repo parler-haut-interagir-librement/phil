@@ -4,8 +4,11 @@ Files are kept by key: an original under `originals/{id}/{version}/{stored name}
 `formats/{id}/{version}/…`. The port is `MediaStorage` — `write()`, `read()`, `deletePrefix()` —, with two adapters.
 
 The stored name is the safe name of the file up to its first dot, then the extension of the type found in its bytes,
-from `FileInfo::STORED_EXTENSIONS`: `photo.php.jpg` is stored as `photo.jpg` when it is a JPEG. A type left out of that
-list — a page, a script, an SVG or XML document, anything unknown — is stored as `.bin`. No extension of the name sent
+from `FileInfo::STORED_EXTENSIONS`: `photo.php.jpg` is stored as `photo.jpg` when it is a JPEG. The safe name is the
+ASCII slug of each part of the name between its dots, `été.jpg` giving `ete.jpg` and `日本.png` giving `ri-ben.png`.
+The list holds images, office documents, audio, video and archives that hold no program; a type left out of it — a
+page, a script, an SVG or XML document, a Java archive, a document with macros, anything unknown — is stored as
+`.bin`. No extension of the name sent
 reaches the storage, so a directory or a bucket that a web server serves by mistake still holds no script it would run
 and no page a browser would open.
 
@@ -75,4 +78,6 @@ file: see [The library](library.md#reading-the-original).
 
 A `MediaStorage` service of the application's own, aliased to the interface, replaces both adapters. Implementing
 `StreamingMediaStorage` as well is optional: without it, the library reads a file whole, then hands it over as a
-stream.
+stream. So is `NamedMediaStorage`: a storage that implements it writes each original through `writeOriginal()`, which
+is also given the name the file was sent under, which its key no longer carries; `phil/upload-scan-bundle` gives that
+name to the antivirus and to its quarantine.
