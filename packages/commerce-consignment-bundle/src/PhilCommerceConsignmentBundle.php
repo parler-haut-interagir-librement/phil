@@ -19,6 +19,7 @@ use Phil\CommerceConsignmentBundle\Application\UnsoldStock;
 use Phil\CommerceConsignmentBundle\Domain\Service\Ledger;
 use Phil\CommerceConsignmentBundle\Domain\Service\StandardMargins;
 use Phil\CommerceConsignmentBundle\Domain\Stock\IssueOrder;
+use Phil\CommerceConsignmentBundle\Infrastructure\DependencyInjection\SingleRestockingPass;
 use Phil\CommerceConsignmentBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceConsignmentBundle\Infrastructure\Doctrine\DoctrineConsignorRepository;
 use Phil\CommerceConsignmentBundle\Infrastructure\Doctrine\DoctrineLedgerRepository;
@@ -27,6 +28,7 @@ use Phil\CommerceConsignmentBundle\Infrastructure\Logistics\LogisticsShippedUnit
 use Phil\CommerceConsignmentBundle\Infrastructure\Logistics\LogisticsStockMovements;
 use Phil\CommerceConsignmentBundle\Infrastructure\Logistics\UnitsShippedListener;
 use Phil\CommerceConsignmentBundle\Infrastructure\Messenger\RecordShipmentHandler;
+use Phil\CommerceConsignmentBundle\Infrastructure\Returns\ReturnsRestocking;
 use Phil\CommerceLogisticsBundle\Domain\Event\UnitsShipped;
 use ReflectionClass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -48,12 +50,21 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  *         BOOK-123: consigned_first
  *     statement_number_prefix: ST-       # the statements' series: ST-00000001, ST-00000002…
  *     record_shipments: true             # sales written when the logistics module announces UnitsShipped
+ *     returns_restocking:                # with phil/commerce-returns-bundle: returned units back to their owners
+ *         location: returns              # null for where each SKU left from
  * ```
  */
 final class PhilCommerceConsignmentBundle extends AbstractBundle
 {
     #[Override]
     protected string $extensionAlias = 'phil_commerce_consignment';
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+        $container->addCompilerPass(new SingleRestockingPass());
+    }
 
     #[Override]
     public function configure(DefinitionConfigurator $definition): void
@@ -85,6 +96,20 @@ final class PhilCommerceConsignmentBundle extends AbstractBundle
                 ->booleanNode('record_shipments')
                     ->info('Writes the sales of an order to the ledger when the logistics module announces UnitsShipped, in the transaction of the shipment; false to call ShippedOrders or dispatch RecordShipment instead.')
                     ->defaultTrue()
+                ->end()
+                ->arrayNode('returns_restocking')
+                    ->info("With phil/commerce-returns-bundle, puts the resellable units of a received return back with their owners in the ledger, then on the shelf; it replaces that module's logistics_restocking.")
+                    ->canBeDisabled()
+                    ->children()
+                        ->scalarNode('location')
+                            ->info('The code of the location every return goes to, a returns area; null for the one each SKU left from.')
+                            ->defaultNull()
+                            ->validate()
+                                ->ifTrue(static fn (mixed $location): bool => !\is_string($location) || 1 !== preg_match('/^\S(?:.{0,62}\S)?$/Du', $location))
+                                ->thenInvalid('The location of the returns is the code of a location: 1 to 64 characters, neither starting nor ending with a space; %s is not.')
+                            ->end()
+                        ->end()
+                    ->end()
                 ->end()
             ->end();
     }
@@ -148,6 +173,15 @@ final class PhilCommerceConsignmentBundle extends AbstractBundle
 
         if (true === $config['record_shipments']) {
             $services->set(UnitsShippedListener::class)->autowire()->tag('kernel.event_listener', ['event' => UnitsShipped::class]);
+        }
+
+        /** @var array{enabled: bool, location: ?string} $returns */
+        $returns = $config['returns_restocking'];
+
+        if ($returns['enabled'] && $this->hasBundle($builder, 'PhilCommerceReturnsBundle')) {
+            $services->set(ReturnsRestocking::class)->autowire()
+                ->arg('$location', $returns['location'])
+                ->tag('phil_commerce_returns.restocking');
         }
 
         if (interface_exists(MessageBusInterface::class)) {

@@ -38,6 +38,7 @@
         "doctrine/doctrine-bundle": "^3.3",
         "doctrine/event-manager": "^2.0",
         "doctrine/persistence": "^4.1",
+        "phil/commerce-returns-bundle": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",
@@ -49,6 +50,7 @@
     },
     "suggest": {
         "doctrine/doctrine-bundle": "For the ledger's tables: the layers of stock and their entries",
+        "phil/commerce-returns-bundle": "To put the resellable units of a received return back with their owners in the ledger",
         "symfony/messenger": "To write what an order shipped in a worker, from its number",
         "twig/twig": "For the statement's template, which an application overrides"
     },

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b4ec9ffc6f61634be0831bd17e9816c8ab78a2430e46fe9f9db5c55c9607adf -->
+<!-- phil-dev source-sha256=674dc4b4ac685edf1ea5900587410d5053ece479a070d7144a59509906c74c7c -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -79,6 +79,8 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Logistics\LogisticsShippedUnits` | Les unités expédiées, lues dans ses réservations. |
 | `Infrastructure\Logistics\UnitsShippedListener` | Écrit les ventes d'une commande quand le module de logistique annonce `UnitsShipped`. |
 | `Infrastructure\Messenger\RecordShipmentHandler` | Traite `RecordShipment`. |
+| `Infrastructure\Returns\ReturnsRestocking` | Le `Restocking` de `phil/commerce-returns-bundle` : un retour reçu rendu à ses propriétaires, puis sur la tablette. |
+| `Infrastructure\DependencyInjection\SingleRestockingPass` | Arrête le conteneur quand le `logistics_restocking` du module de retours remettrait un retour en stock une seconde fois. |
 
 ## Gabarit
 

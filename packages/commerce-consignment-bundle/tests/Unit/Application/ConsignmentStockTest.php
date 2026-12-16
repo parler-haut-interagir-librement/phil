@@ -7,6 +7,7 @@ namespace Phil\CommerceConsignmentBundle\Tests\Unit\Application;
 use Phil\CommerceConsignmentBundle\Application\ConfiguredIssueOrder;
 use Phil\CommerceConsignmentBundle\Application\ConsignmentStock;
 use Phil\CommerceConsignmentBundle\Domain\Exception\ConsignmentRefused;
+use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
 use Phil\CommerceConsignmentBundle\Domain\Service\Ledger;
 use Phil\CommerceConsignmentBundle\Domain\Stock\EntryKind;
@@ -78,6 +79,41 @@ final class ConsignmentStockTest extends TestCase
             self::fail('Nothing was sold.');
         } catch (ConsignmentRefused) {
             self::assertCount(1, $this->movements->calls);
+        }
+    }
+
+    public function testATakenBackReturnSplitsWhatTheLedgerSoldFromWhatItNeverDid(): void
+    {
+        $this->stock->receive(Fixtures::mixedReceipt(), Fixtures::at(10));
+        $this->stock->sell('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 2, Fixtures::cad(2000), Fixtures::at(11));
+        $this->stock->returnSold('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 1, Fixtures::at(12));
+
+        $sale = $this->stock->takeBack('ORD-1', Fixtures::BOOK, Fixtures::BACK, 3, Fixtures::at(13));
+
+        // One of the two sold was already back: one more goes to its owner, and all three on the shelf.
+        self::assertSame(1, $sale?->quantity());
+        self::assertSame([['', 1]], $this->split(Fixtures::BACK));
+        self::assertSame('restock 3 BOOK-1 at back-room (ORD-1)', $this->movements->calls[2]);
+    }
+
+    public function testATakenBackReturnTheLedgerNeverSoldOnlyGoesOnTheShelf(): void
+    {
+        $this->stock->receive(Fixtures::mixedReceipt(), Fixtures::at(10));
+
+        self::assertNull($this->stock->takeBack('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 2, Fixtures::at(13)));
+        self::assertSame([['', 5], [Fixtures::AUTHOR, 5]], $this->split());
+        self::assertSame(['receive DN-1 at store', 'restock 2 BOOK-1 at store (ORD-1)'], $this->movements->calls);
+    }
+
+    public function testATakenBackReturnOfNoUnitOrToNoLocationIsRefusedBeforeAnythingMoves(): void
+    {
+        foreach ([[Fixtures::SHELF, 0], [' ', 1]] as [$location, $quantity]) {
+            try {
+                $this->stock->takeBack('ORD-1', Fixtures::BOOK, $location, $quantity, Fixtures::at(13));
+                self::fail($location.$quantity);
+            } catch (InvalidValue) {
+                self::assertSame([], $this->movements->calls);
+            }
         }
     }
 

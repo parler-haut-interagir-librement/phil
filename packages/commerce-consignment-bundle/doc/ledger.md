@@ -79,8 +79,12 @@ the layers' costs and shares. A sale of more units than the location holds refus
 come back first — within one sale, the layer taken last. Each returned unit goes back to its owner with the price it
 was sold at, and its margin is the sale's, negated: the commission comes off, and the consignor's share is no longer
 owed. Units brought back to another location than the one they were sold at go to a layer at that location, with
-their cost or terms. A sale gives back at most what it sold less what came back already; a return beyond that is
-refused.
+their cost or terms. A sale gives back at most what it sold less what came back already — `returnable()` —; a return
+beyond that is refused.
+
+`ConsignmentStock::takeBack()` takes back what a customer returns under a reference, whatever the ledger knows of it:
+the units the ledger sold under it go back to their owners as above, the others only on the shelf. The returns module
+calls it: see [With the returns module](returns.md).
 
 ## Transfers
 

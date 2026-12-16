@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4801e9bcad83b40b159921633bb7ea23dc5947a6576e6a997367dca5c06d109f -->
+<!-- phil-dev source-sha256=130f7fa66941d1d707a4597392352e22eb9875fb0310610389844f3153a6d4e8 -->
 # phil/commerce-consignment-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-consignment-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-consignment-bundle)
@@ -39,6 +39,7 @@ consignataire ou **achetées** par la boutique au coût convenu.
 | Ventes, retours vers les couches d'origine, transferts entre emplacements, inventaires de tous les propriétaires ou d'un seul | Implémenté et testé |
 | Marge des unités de la boutique et commission des unités consignées, par le port `MarginCalculator` | Implémenté et testé |
 | Commandes expédiées de `phil/commerce-bundle` écrites au grand livre, une seule fois, quand le module de logistique annonce chaque expédition ; `RecordShipment` pour un worker | Implémenté et testé |
+| Retours reçus par `phil/commerce-returns-bundle` rendus à leurs propriétaires dans le grand livre, puis sur la tablette, une seule fois | Implémenté et testé |
 | Retours de clients, écarts d'inventaire et unités rendues déplacés par les mouvements propres au module de logistique ; réceptions vérifiées contre le propriétaire et le coût unitaire de chaque ligne de bon de commande | Implémenté et testé |
 | Tables Doctrine sur SQLite, MySQL 8.4 et PostgreSQL 17, clés comparées octet par octet, instants en UTC ; un dépôt en mémoire | Implémenté et testé |
 | Ententes avec chaque consignataire — durée, unités invendues, fréquence des relevés —, versionnées sans réécrire le passé | Implémenté et testé |
@@ -61,6 +62,7 @@ consignataire ou **achetées** par la boutique au coût convenu.
 | [Versements](doc/fr/payouts.md) | Ce qui a été payé, le même versement deux fois, les contrepassations et le solde. |
 | [Unités invendues](doc/fr/unsold-units.md) | Les unités à l'échéance, les bordereaux de retour et les rachats. |
 | [Avec le module de logistique](doc/fr/logistics.md) | Comment le stock bouge, les réceptions contre des bons de commande, et comment les commandes expédiées arrivent au grand livre. |
+| [Avec le module de retours](doc/fr/returns.md) | Comment un retour reçu rend les unités à leurs propriétaires, où elles vont, et la seule remise en stock. |
 | [Portée](doc/fr/scope.md) | Ce que le bundle fait, et ce qu'il laisse aux versions futures ou à l'application. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services à remplacer, et quand c'est stable. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et les serveurs que lisent ses tests d'intégration. |

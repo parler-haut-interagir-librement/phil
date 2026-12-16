@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=65d11e6b6ec4cc36e8c07bdc5d6f56291143b4185d5543c47e35a823fdd36b21 -->
+<!-- phil-dev source-sha256=e578621d457ad7297fcb5d55843ced9c831274011e4f7fadccc09b1d185bff20 -->
 # Portée
 
 ## Ce que fait le bundle
@@ -12,6 +12,7 @@
 - Calcule la marge des unités de la boutique et la commission des unités consignées, ainsi que ce que chaque vente doit
   à chaque consignataire.
 - Écrit une seule fois les ventes des commandes que le module de logistique expédie.
+- Rend à leurs propriétaires les unités des retours que reçoit `phil/commerce-returns-bundle`.
 - Garde ce que la boutique a convenu avec chaque consignataire, version après version : la durée, le sort des unités
   invendues, la fréquence des relevés.
 - Émet des relevés numérotés, lus dans le grand livre et figés, en CSV et en données pour un gabarit.

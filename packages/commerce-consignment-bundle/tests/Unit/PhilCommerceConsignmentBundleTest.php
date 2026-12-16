@@ -25,6 +25,7 @@ use Phil\CommerceConsignmentBundle\Domain\Contract\LedgerRepository;
 use Phil\CommerceConsignmentBundle\Domain\Contract\MarginCalculator;
 use Phil\CommerceConsignmentBundle\Domain\Service\Ledger;
 use Phil\CommerceConsignmentBundle\Domain\Service\StandardMargins;
+use Phil\CommerceConsignmentBundle\Infrastructure\DependencyInjection\SingleRestockingPass;
 use Phil\CommerceConsignmentBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceConsignmentBundle\Infrastructure\Doctrine\DoctrineConsignorRepository;
 use Phil\CommerceConsignmentBundle\Infrastructure\Doctrine\DoctrineLedgerRepository;
@@ -33,19 +34,24 @@ use Phil\CommerceConsignmentBundle\Infrastructure\Logistics\LogisticsShippedUnit
 use Phil\CommerceConsignmentBundle\Infrastructure\Logistics\LogisticsStockMovements;
 use Phil\CommerceConsignmentBundle\Infrastructure\Logistics\UnitsShippedListener;
 use Phil\CommerceConsignmentBundle\Infrastructure\Messenger\RecordShipmentHandler;
+use Phil\CommerceConsignmentBundle\Infrastructure\Returns\ReturnsRestocking;
 use Phil\CommerceConsignmentBundle\PhilCommerceConsignmentBundle;
 use Phil\CommerceLogisticsBundle\Domain\Event\UnitsShipped;
 use Phil\CommerceLogisticsBundle\PhilCommerceLogisticsBundle;
+use Phil\CommerceReturnsBundle\Infrastructure\Logistics\LogisticsRestocking;
+use Phil\CommerceReturnsBundle\PhilCommerceReturnsBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Exception\LogicException as ContainerLogicException;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Kernel\BundleInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
 #[CoversClass(PhilCommerceConsignmentBundle::class)]
+#[CoversClass(SingleRestockingPass::class)]
 final class PhilCommerceConsignmentBundleTest extends TestCase
 {
     public function testTheAlias(): void
@@ -125,6 +131,54 @@ final class PhilCommerceConsignmentBundleTest extends TestCase
         self::assertFalse($this->load([], doctrine: false)->hasDefinition(UnitsShippedListener::class));
     }
 
+    public function testReturnsOfTheReturnsModuleGoBackThroughTheLedgerUnlessTurnedOff(): void
+    {
+        $definition = $this->load([], returns: true)->getDefinition(ReturnsRestocking::class);
+
+        self::assertTrue($definition->hasTag('phil_commerce_returns.restocking'));
+        self::assertTrue($definition->isAutowired());
+        self::assertNull($definition->getArgument('$location'));
+        self::assertSame('returns', $this->load([['returns_restocking' => ['location' => 'returns']]], returns: true)->getDefinition(ReturnsRestocking::class)->getArgument('$location'));
+        self::assertFalse($this->load([['returns_restocking' => false]], returns: true)->hasDefinition(ReturnsRestocking::class));
+        self::assertFalse($this->load([])->hasDefinition(ReturnsRestocking::class));
+        self::assertFalse($this->load([], doctrine: false, returns: true)->hasDefinition(ReturnsRestocking::class));
+
+        foreach (['', ' returns', str_repeat('r', 65), 12] as $location) {
+            try {
+                $this->load([['returns_restocking' => ['location' => $location]]], returns: true);
+                self::fail((string) $location);
+            } catch (InvalidConfigurationException $invalid) {
+                self::assertStringContainsString('The location of the returns is the code of a location', $invalid->getMessage());
+            }
+        }
+
+        self::assertSame(str_repeat('r', 64), $this->load([['returns_restocking' => ['location' => str_repeat('r', 64)]]], returns: true)->getDefinition(ReturnsRestocking::class)->getArgument('$location'));
+        self::assertSame('a', $this->load([['returns_restocking' => ['location' => 'a']]], returns: true)->getDefinition(ReturnsRestocking::class)->getArgument('$location'));
+    }
+
+    public function testTheLedgerAndTheReturnsModuleNeverBothRestockAReturn(): void
+    {
+        $container = new ContainerBuilder();
+        new PhilCommerceConsignmentBundle()->build($container);
+        $passes = array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof SingleRestockingPass);
+        self::assertCount(1, $passes);
+
+        $pass = new SingleRestockingPass();
+        $container = new ContainerBuilder();
+        $container->register(ReturnsRestocking::class);
+
+        $pass->process($container);
+        $container->removeDefinition(ReturnsRestocking::class);
+        $container->register(LogisticsRestocking::class);
+
+        $pass->process($container);
+        $container->register(ReturnsRestocking::class);
+
+        $this->expectException(ContainerLogicException::class);
+        $this->expectExceptionMessageIsOrContains('turn logistics_restocking off');
+        $pass->process($container);
+    }
+
     public function testTheStatementPrefixIsConfigured(): void
     {
         self::assertSame('2026/C-', $this->load([['statement_number_prefix' => '2026/C-']])->getDefinition(DoctrineStatementNumbering::class)->getArgument(1));
@@ -190,18 +244,21 @@ final class PhilCommerceConsignmentBundleTest extends TestCase
     /**
      * @param list<array<string, mixed>> $configs
      */
-    private function load(array $configs, bool $doctrine = true): ContainerBuilder
+    private function load(array $configs, bool $doctrine = true, bool $returns = false): ContainerBuilder
     {
-        $container = $this->container($doctrine);
+        $container = $this->container($doctrine, $returns);
         $this->extension()->load($configs, $container);
 
         return $container;
     }
 
-    private function container(bool $doctrine): ContainerBuilder
+    private function container(bool $doctrine, bool $returns = false): ContainerBuilder
     {
         $container = new ContainerBuilder();
-        $container->setParameter('kernel.bundles', $doctrine ? ['DoctrineBundle' => DoctrineBundle::class] : []);
+        $container->setParameter('kernel.bundles', array_merge(
+            $doctrine ? ['DoctrineBundle' => DoctrineBundle::class] : [],
+            $returns ? ['PhilCommerceReturnsBundle' => PhilCommerceReturnsBundle::class] : [],
+        ));
 
         return $container;
     }

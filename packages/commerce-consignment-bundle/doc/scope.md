@@ -11,6 +11,7 @@
 - Works out the margin of the shop's units and the commission of consigned ones, and what each sale owes each
   consignor.
 - Writes the sales of the orders the logistics module ships, once.
+- Takes back to their owners the units of the returns `phil/commerce-returns-bundle` receives.
 - Keeps what the shop agreed with each consignor, version after version: the term, what happens to the unsold units,
   how often statements are issued.
 - Issues numbered statements, read from the ledger and frozen, in CSV and as data for a template.

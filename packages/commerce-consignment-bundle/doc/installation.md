@@ -52,3 +52,8 @@ The statement's template, `@PhilCommerceConsignment/statement.html.twig`, is fou
 
 With `symfony/messenger` installed, the bundle registers the handler of `RecordShipment`, which writes to the ledger
 what an order shipped: see [With the logistics module](logistics.md#shipped-orders).
+
+## Returns
+
+With `phil/commerce-returns-bundle` registered, the bundle puts the units of each received return back with their
+owners: see [With the returns module](returns.md). Leave that module's `logistics_restocking` off.

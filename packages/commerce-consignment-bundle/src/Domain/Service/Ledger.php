@@ -131,6 +131,14 @@ final readonly class Ledger
     }
 
     /**
+     * The units of the SKU a sale took off the shelves that no return has brought back yet.
+     */
+    public function returnable(string $reference, string $sku): int
+    {
+        return array_sum(array_map(static fn (array $part): int => $part[2], $this->returnableParts($reference, $sku)));
+    }
+
+    /**
      * Takes back units of a sale into the layers they left, the units sold last first, at the location they are brought
      * back to: a layer split off from theirs when that location is another one. Their owner gets them back, and their
      * margin is the sale's, negated.
@@ -139,7 +147,7 @@ final readonly class Ledger
     {
         InvalidValue::checkIdentifier($location, 'location');
         InvalidValue::checkQuantity($quantity);
-        $returnable = $this->returnable($reference, $sku);
+        $returnable = $this->returnableParts($reference, $sku);
         $total = array_sum(array_map(static fn (array $part): int => $part[2], $returnable));
 
         if ($quantity > $total) {
@@ -349,7 +357,7 @@ final readonly class Ledger
      *
      * @return list<array{StockLayer, Money, int}>
      */
-    private function returnable(string $reference, string $sku): array
+    private function returnableParts(string $reference, string $sku): array
     {
         $parts = [];
 

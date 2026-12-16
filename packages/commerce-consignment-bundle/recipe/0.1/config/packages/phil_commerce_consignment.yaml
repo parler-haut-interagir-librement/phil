@@ -7,3 +7,7 @@ phil_commerce_consignment:
     #     BOOK-123: consigned_first
     # The statements' numbers: this prefix, then eight digits.
     # statement_number_prefix: ST-
+    # With phil/commerce-returns-bundle, returns go back to their owners, then on the shelf: leave its
+    # logistics_restocking off. A returns area takes every return; without one, each SKU goes back where it left from.
+    # returns_restocking:
+    #     location: returns
