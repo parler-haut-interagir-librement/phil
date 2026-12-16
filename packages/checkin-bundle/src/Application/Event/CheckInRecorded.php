@@ -8,7 +8,6 @@ use Phil\Checkin\CheckIn;
 use Phil\Checkin\CheckpointId;
 use Phil\Checkin\DeviceId;
 use Phil\Checkin\Direction;
-use Phil\Checkin\Offline\OfflineScan;
 use Phil\Checkin\ScanId;
 use Phil\Checkin\ScanOutcome;
 
@@ -39,9 +38,13 @@ final readonly class CheckInRecorded
         return new self($checkIn->id, $checkIn->credentialId, $checkIn->checkpoint, $checkIn->device, $checkIn->direction, $checkIn->outcome);
     }
 
-    public static function synchronised(OfflineScan $scan, CheckpointId $checkpoint, DeviceId $device, bool $conflict): self
+    /**
+     * A scan of a journal as the synchronisation wrote it, never as the device sent it: a journal may repeat an
+     * identifier for another scan, which is not recorded.
+     */
+    public static function synchronised(CheckIn $checkIn): self
     {
-        return new self($scan->id, $scan->credentialId, $checkpoint, $device, $scan->direction, $scan->outcome, true, $conflict);
+        return new self($checkIn->id, $checkIn->credentialId, $checkIn->checkpoint, $checkIn->device, $checkIn->direction, $checkIn->outcome, $checkIn->offline, $checkIn->conflict instanceof ScanOutcome);
     }
 
     /**

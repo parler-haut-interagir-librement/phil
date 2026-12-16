@@ -8,7 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
+### Changed
+
+- `CheckInRecorded::synchronised()` takes the `CheckIn` the synchronisation wrote, in place of the scan, the checkpoint,
+  the device and the conflict.
+- Requires `phil/checkin` 0.2.1-alpha, for `SyncReport::recorded()`; earlier versions are no longer accepted.
+
 ### Security
+
+- A journal that repeats an identifier for another scan no longer hides the scan recorded from the listeners of
+  `CheckInRecorded`, nor dispatches one never recorded: the endpoint dispatches the check-ins the synchronisation wrote,
+  never the scans sent. Before, the statuses were matched back to the scans by identifier, the last one winning: a scan
+  recorded, then a collision under its identifier, dispatched nothing, and a scan rejected, then one recorded under its
+  identifier, dispatched both.
 
 - Requires `symfony/expression-language`, `symfony/http-foundation` and `symfony/security-core` 8.2.2: the security
   releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The

@@ -89,6 +89,10 @@ decision, offline, because the holder already met it at the door: an entry two o
 twice, and the second carries `AlreadyAdmitted` as its conflict, for the staff to look into. A refusal the ledger
 would have admitted is recorded with `Admitted` as its conflict and changes nothing.
 
+`SyncReport::recorded()` gives the check-ins the synchronisation wrote, `Recorded` and `Conflict`, in the order applied.
+What follows a synchronisation — an event, a badge — reads them rather than the scans sent: a journal may repeat an
+identifier for another scan, and the report then names that identifier twice, once recorded and once a `Collision`.
+
 The ledger's attendance follows the device's claim. `apply()` checks neither that the credential was in a manifest
 issued to that device for that checkpoint nor that the manifest was still valid: a scan of any credential the catalog
 knows is recorded with the outcome the device sends, and counts toward anti-passback, the maximum entries and the

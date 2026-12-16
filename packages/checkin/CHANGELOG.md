@@ -6,6 +6,21 @@ All notable changes to `phil/checkin` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Added
+
+- `Offline\SyncReport::recorded()`: the check-ins the synchronisation wrote, `Recorded` and `Conflict`, in the order
+  applied, and `SyncReport::add()` takes the check-in written for a scan as its third argument.
+
+### Security
+
+- What follows a synchronisation can read the check-ins written rather than the scans sent. A journal may repeat an
+  identifier for another scan: the report then names that identifier twice, and an application matching its statuses
+  back to the scans by identifier could publish a scan never recorded, or miss the one recorded.
+
 ## 0.2.0-alpha - 2026-12-15
 
 ### Added
