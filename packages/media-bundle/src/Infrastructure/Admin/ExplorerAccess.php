@@ -44,11 +44,20 @@ final readonly class ExplorerAccess
     }
 
     /**
+     * Whether the user may use the explorer on the subject: a collection, `null` for the media outside every
+     * collection, or a medium.
+     */
+    public function isGranted(mixed $subject): bool
+    {
+        return $this->authorization instanceof AuthorizationCheckerInterface && $this->authorization->isGranted($this->attribute, $subject);
+    }
+
+    /**
      * @throws AccessDeniedHttpException when the user may not use the explorer on the subject
      */
     public function assertGranted(mixed $subject): void
     {
-        if (!$this->authorization instanceof AuthorizationCheckerInterface || !$this->authorization->isGranted($this->attribute, $subject)) {
+        if (!$this->isGranted($subject)) {
             throw new AccessDeniedHttpException('The file explorer is not open to this user.');
         }
     }

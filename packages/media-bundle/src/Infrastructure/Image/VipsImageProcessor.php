@@ -20,9 +20,9 @@ use Symfony\Component\Process\Process;
  * (`embed`), on images in the native format of libvips in a private temporary directory; the result is saved as WebP,
  * AVIF, JPEG or PNG at the format's quality, without metadata.
  *
- * Only a raster image PHP recognises — JPEG, PNG, GIF, WebP, AVIF — reaches libvips, after the pixel limit, so that
- * none of its other loaders reads what a person uploaded; the tools run without a shell, with the loaders libvips
- * marks untrusted blocked, for a minute at most each.
+ * Only a raster image PHP recognises — JPEG, PNG, GIF, WebP, AVIF — reaches libvips, after the pixel limit on the
+ * image and on every canvas its format draws, so that none of its other loaders reads what a person uploaded; the
+ * tools run without a shell, with the loaders libvips marks untrusted blocked, for a minute at most each.
  */
 final readonly class VipsImageProcessor implements ImageProcessor
 {
@@ -93,6 +93,7 @@ final readonly class VipsImageProcessor implements ImageProcessor
             throw InvalidMedia::because(\sprintf('An image of %d × %d pixels is larger than the %d pixels rendered at most.', $size[0], $size[1], $this->maxPixels));
         }
 
+        $steps = $format->steps(Geometry::of($size[0], $size[1], $focalPoint[0], $focalPoint[1]), $this->maxPixels);
         $directory = sys_get_temp_dir().'/phil-media-vips-'.sodium_bin2hex(random_bytes(8));
         mkdir($directory, 0o700);
 
@@ -100,15 +101,9 @@ final readonly class VipsImageProcessor implements ImageProcessor
             file_put_contents($directory.'/source', $image);
             $file = $this->run($directory, 'colourspace', $directory.'/source', ['srgb']);
             $bands = (int) $this->tool([$this->header, '-f', 'bands', $file]);
-            $geometry = Geometry::of($size[0], $size[1], $focalPoint[0], $focalPoint[1]);
 
-            foreach ($format->transformers as $transformer) {
-                $step = $transformer->step($geometry);
-
-                if ($step->changes($geometry)) {
-                    [$file, $bands] = $this->draw($directory, $file, $bands, $step, $geometry);
-                    $geometry = $step->next($geometry);
-                }
+            foreach ($steps as [$step, $geometry]) {
+                [$file, $bands] = $this->draw($directory, $file, $bands, $step, $geometry);
             }
 
             if ('jpeg' === $type && 4 === $bands) {

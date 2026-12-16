@@ -44,6 +44,12 @@ final class MemoryAudio implements AudioFiles, RenditionStore
     }
 
     #[Override]
+    public function exists(string $mediaId): bool
+    {
+        return isset($this->uploads[$mediaId]);
+    }
+
+    #[Override]
     public function release(string $path): void
     {
         $this->released[] = $path;
@@ -66,5 +72,12 @@ final class MemoryAudio implements AudioFiles, RenditionStore
     public function peaks(string $mediaId): ?Peaks
     {
         return $this->waveforms[$mediaId] ?? null;
+    }
+
+    #[Override]
+    public function delete(string $mediaId): void
+    {
+        $this->kept = array_filter($this->kept, static fn (string $key): bool => !str_starts_with($key, $mediaId.'/'), \ARRAY_FILTER_USE_KEY);
+        unset($this->waveforms[$mediaId]);
     }
 }

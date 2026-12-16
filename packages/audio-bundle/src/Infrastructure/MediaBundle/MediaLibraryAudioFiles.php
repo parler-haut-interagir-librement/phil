@@ -68,6 +68,12 @@ final readonly class MediaLibraryAudioFiles implements AudioFiles
     }
 
     #[Override]
+    public function exists(string $mediaId): bool
+    {
+        return $this->media->get($mediaId) instanceof Media;
+    }
+
+    #[Override]
     public function release(string $path): void
     {
         if (str_starts_with($path, $this->prefix()) && is_file($path)) {

@@ -82,6 +82,13 @@ final class JpegXmp
         while ($offset + 2 <= $length && "\xFF" === $image[$offset]) {
             $marker = \ord($image[$offset + 1]);
 
+            if (0xFF === $marker) {
+                // A fill byte before a marker.
+                ++$offset;
+
+                continue;
+            }
+
             if (0xD9 === $marker) {
                 return $kept."\xFF\xD9";
             }
@@ -94,16 +101,40 @@ final class JpegXmp
             }
 
             $kept .= self::kept($marker, substr($image, $offset, $end - $offset));
+            $offset = $end;
 
             if (0xDA === $marker) {
-                // The scan: entropy-coded bytes never hold 0xFF 0xD9, so the first one after it ends the image; the
-                // markers between the scans of a progressive image are tables, kept with the bytes.
-                $stop = strpos($image, "\xFF\xD9", $end);
+                // The segments between the scans of a progressive image are filtered as the ones before the first.
+                $next = self::markerAfterScan($image, $offset);
 
-                return false === $stop ? null : $kept.substr($image, $end, $stop + 2 - $end);
+                if (null === $next) {
+                    return null;
+                }
+
+                $kept .= substr($image, $offset, $next - $offset);
+                $offset = $next;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Where the entropy-coded bytes of a scan end: at the first marker that is neither a stuffed `0xFF 0x00` nor a
+     * restart marker `RSTn` (ITU T.81, B.1.1.5 and F.1.2.3); `null` when the file ends first.
+     */
+    private static function markerAfterScan(string $image, int $offset): ?int
+    {
+        $length = \strlen($image);
+
+        while (false !== ($marker = strpos($image, "\xFF", $offset)) && $marker + 1 < $length) {
+            $code = \ord($image[$marker + 1]);
+
+            if (0x00 !== $code && ($code < 0xD0 || $code > 0xD7)) {
+                return $marker;
             }
 
-            $offset = $end;
+            $offset = $marker + 2;
         }
 
         return null;

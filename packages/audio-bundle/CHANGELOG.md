@@ -8,10 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.5-alpha.
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `MediaRenditions`, tagged `phil_media.derived_files` when phil/media-bundle 0.7 or later is installed: deleting a
+  medium deletes its renditions and its waveform through the `RenditionStore`, the store of the application included.
 
 ### Security
 
+- The renditions and the waveform of an audio file no longer outlive it: phil/media-bundle 0.7 deletes them with the
+  medium, and a job that kept one while the file was being deleted deletes everything kept for it once it sees the file
+  gone. Before, they stayed in the storage under `audio/<medium>/`, private recordings included.
 - `TranscodeAudioHandler` writes each rendition in a directory of its own, made for the job in `temporary_directory`
   and open to its owner only (mode 0700), deleted with the rendition whatever happens. Before, the rendition was a file
   of `temporary_directory` itself, created by ffmpeg with the mode of the umask, and another local account could read a
@@ -22,6 +30,9 @@ The next version is 0.1.5-alpha.
 
 ### Changed
 
+- `RenditionStore` has `delete(string $mediaId)`, which deletes every rendition, excerpt and waveform kept for a file,
+  and `AudioFiles` has `exists(string $mediaId)`, which says whether the file is still there: a store or a source of
+  files of the application's own implements them.
 - The development requirements accept `phil/media-bundle` 0.6, the minor version its main branch opens, as well as
   0.4 and 0.5.
 - The development requirements take `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.

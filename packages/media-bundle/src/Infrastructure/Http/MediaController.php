@@ -143,6 +143,11 @@ final readonly class MediaController
         $response->setMaxAge(null === $expires ? self::YEAR : max(0, min(self::YEAR, $expires - $this->now())));
         $response->headers->addCacheControlDirective('immutable');
 
+        if (null !== $expires) {
+            // Without it, a cache may serve a stale copy past the expiry, on an error of the origin (RFC 9111, 4.2.4).
+            $response->headers->addCacheControlDirective('must-revalidate');
+        }
+
         return $response;
     }
 

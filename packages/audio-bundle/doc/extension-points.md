@@ -8,7 +8,12 @@
 | `Phil\AudioBundle\Application\Contract\RenditionStore` | `MediaStorageRenditions` with phil/media-bundle | Keep renditions and waveforms elsewhere: `storage.renditions` |
 | `Phil\Audio\Contract\Transcoder`, `MetadataReader`, `PeaksGenerator` | `phil_audio.tools`, from `tools` | Use another tool: decorate or replace `phil_audio.tools` |
 
-Each keeps no state between messages, so that a worker runs one job after another.
+Each keeps no state between messages, so that a worker runs one job after another. Besides keeping files, an
+`AudioFiles` says whether a file is still there (`exists()`) and a `RenditionStore` deletes everything it keeps for one
+(`delete()`): a job that kept a rendition or a waveform for a file deleted meanwhile deletes them.
+
+With phil/media-bundle 0.7 or later, `MediaRenditions` is tagged `phil_media.derived_files`: deleting a medium deletes
+its renditions and its waveform through the `RenditionStore`, the store of the application included.
 
 ## Services
 

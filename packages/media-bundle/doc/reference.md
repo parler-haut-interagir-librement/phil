@@ -23,6 +23,7 @@
 | `Application\Contract\StreamingMediaStorage` | interface | A storage that also reads a file as a stream; optional |
 | `Application\Contract\NamedMediaStorage` | interface | A storage told the name each original was sent under; optional |
 | `Application\Contract\DeclaredSourceType` | interface | How a medium declares it was made, as the address of an IPTC digital source type |
+| `Application\Contract\DerivedFiles` | interface | Files another package derives from a medium and keeps itself, deleted with the medium |
 | `Application\Xmp\SourceTypeXmp` | `final class` | The XMP packet of a digital source type, written into a rendered JPEG, PNG, WebP or AVIF image; `XMP_PROPERTY`, `XMP_NAMESPACE` |
 | `Infrastructure\CreationDisclosure\CreationDisclosureSourceType` | adapter | The type declared with `phil/creation-disclosure`, a retired one as its replacement |
 | `Infrastructure\Storage\FilesystemStorage` | adapter | A directory |

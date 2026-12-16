@@ -105,6 +105,9 @@ final class PublicOriginalTest extends TestCase
         yield 'a segment of size one' => ["\xFF\xD8\xFF\xE1\x00\x01".substr($jpeg, 2)];
         yield 'a byte where a marker starts' => ["\xFF\xD8\x00\xE1".substr($jpeg, 2)];
         yield 'a scan that never ends' => [substr($jpeg, 0, -2)];
+        yield 'a scan that ends on a marker byte' => ["\xFF\xD8\xFF\xDA\x00\x02ab\xFF"];
+        yield 'a scan that ends on a stuffed byte' => ["\xFF\xD8\xFF\xDA\x00\x02ab\xFF\x00"];
+        yield 'a segment after the scan past the end' => ["\xFF\xD8\xFF\xDA\x00\x02ab\xFF\xE1\x00\x40Exif"];
     }
 
     #[DataProvider('unreadableJpegs')]
@@ -130,6 +133,33 @@ final class PublicOriginalTest extends TestCase
 
         self::assertIsString(JpegXmp::strip($jpeg));
         self::assertSame(JpegXmp::strip($jpeg), JpegXmp::strip($tagged));
+    }
+
+    public function testTheSegmentsAfterTheFirstScanAreStrippedToo(): void
+    {
+        $jpeg = Images::jpeg(4, 4);
+        $tagged = substr($jpeg, 0, -2)
+            .Metadata::jpegSegment(0xE1, "Exif\0\0MM\0*GPS-SECRET")
+            .Metadata::jpegSegment(0xED, 'Photoshop 3.0 IPTC-SECRET')
+            .Metadata::jpegSegment(0xFE, 'COMMENT-SECRET')
+            ."\xFF\xD9";
+
+        $stripped = PublicOriginal::strip($tagged, 'image/jpeg');
+
+        self::assertIsString($stripped);
+        self::assertSame(JpegXmp::strip($jpeg), $stripped);
+        self::assertStringNotContainsString('SECRET', $stripped);
+    }
+
+    public function testTheEntropyCodedBytesOfEachScanAreKeptAsTheyAre(): void
+    {
+        // Stuffed bytes, a restart marker and fill bytes inside or after the scans, two scans apart by a comment.
+        $scans = "\xFF\xD8\xFF\xDA\x00\x02ab\xFF\x00cd\xFF\xD3ef\xFF\xD0\xFF\xD7"
+            .Metadata::jpegSegment(0xFE, 'BETWEEN-SECRET')
+            .Metadata::jpegSegment(0xC4, 'table')
+            ."\xFF\xDA\x00\x02gh\xFF\xFF\xFF\xD9after";
+
+        self::assertSame("\xFF\xD8\xFF\xDA\x00\x02ab\xFF\x00cd\xFF\xD3ef\xFF\xD0\xFF\xD7".Metadata::jpegSegment(0xC4, 'table')."\xFF\xDA\x00\x02gh\xFF\xD9", JpegXmp::strip($scans));
     }
 
     public function testAPngKeepsWhatDrawsItAndNothingElse(): void

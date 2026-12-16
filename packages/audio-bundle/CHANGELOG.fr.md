@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a53c9025d375c4c95efeec1a042cbb099309ecf53ad566b67b9d9cc035bce9a -->
+<!-- phil-dev source-sha256=55aed01d6270daf2d3eaa97d2c2da79e921fd070d3e34497c80550864eb329e5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.5-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `MediaRenditions`, étiqueté `phil_media.derived_files` quand phil/media-bundle 0.7 ou plus récent est installé :
+  supprimer un média supprime ses versions et sa forme d'onde par le `RenditionStore`, celui de l'application compris.
 
 ### Sécurité
 
+- Les versions et la forme d'onde d'un fichier audio ne lui survivent plus : phil/media-bundle 0.7 les supprime avec le
+  média, et une tâche qui en a conservé une pendant la suppression du fichier supprime tout ce qui était conservé pour
+  lui dès qu'elle voit le fichier disparu. Avant, elles restaient dans le stockage sous `audio/<medium>/`,
+  enregistrements privés compris.
 - `TranscodeAudioHandler` écrit chaque version dans un répertoire à elle, créé pour la tâche dans `temporary_directory`
   et ouvert à son propriétaire seul (mode 0700), supprimé avec la version quoi qu'il arrive. Avant, la version était un
   fichier de `temporary_directory` même, créé par ffmpeg avec le mode du masque (*umask*), et un autre compte local
@@ -24,6 +33,9 @@ La prochaine version est la 0.1.5-alpha.
 
 ### Modifié
 
+- `RenditionStore` a `delete(string $mediaId)`, qui supprime chaque version, extrait et forme d'onde conservés pour un
+  fichier, et `AudioFiles` a `exists(string $mediaId)`, qui dit si le fichier est toujours là : un stockage ou une
+  source de fichiers propre à l'application les implémente.
 - Les dépendances de développement acceptent `phil/media-bundle` 0.6, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.4 et de la 0.5.
 - Les dépendances de développement prennent `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus

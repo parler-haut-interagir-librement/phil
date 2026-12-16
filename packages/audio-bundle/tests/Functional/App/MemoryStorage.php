@@ -29,6 +29,12 @@ final class MemoryStorage implements AudioFiles, RenditionStore
     }
 
     #[Override]
+    public function exists(string $mediaId): bool
+    {
+        return false;
+    }
+
+    #[Override]
     public function save(string $mediaId, string $rendition, AudioFormat $format, string $path, bool $excerpt = false): void
     {
         throw new LogicException('Nothing is saved.');
@@ -44,5 +50,10 @@ final class MemoryStorage implements AudioFiles, RenditionStore
     public function peaks(string $mediaId): ?Peaks
     {
         return null;
+    }
+
+    #[Override]
+    public function delete(string $mediaId): void
+    {
     }
 }

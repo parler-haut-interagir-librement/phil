@@ -19,8 +19,9 @@ use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 
 /**
  * Produces a rendition: a local copy of the file, transcoded to a temporary file, kept by the store, both temporary
- * files deleted whatever happens. A file that is gone, a rendition no longer configured or a file the tool refuses is
- * not retried; a tool that cannot be started fails as any error, under the retry strategy of the transport.
+ * files deleted whatever happens; when the file was deleted meanwhile, everything the store kept for it is deleted. A
+ * file that is gone, a rendition no longer configured or a file the tool refuses is not retried; a tool that cannot be
+ * started fails as any error, under the retry strategy of the transport.
  *
  * The rendition is written in a directory of its own, open to its owner only, so that whatever mode the transcoder
  * gives the file, another local account cannot read a private recording.
@@ -58,6 +59,11 @@ final readonly class TranscodeAudioHandler
 
             $this->transcoder->transcode($source, $target, $rendition, $excerpt);
             $this->store->save($message->mediaId, $message->rendition, $rendition->format, $target, $excerpt instanceof Excerpt);
+
+            if (!$this->files->exists($message->mediaId)) {
+                // The file was deleted while it was transcoded, after its renditions were.
+                $this->store->delete($message->mediaId);
+            }
         } catch (AudioToolUnavailable $exception) {
             throw $exception;
         } catch (AudioException $exception) {

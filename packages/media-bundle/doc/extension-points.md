@@ -65,6 +65,20 @@ of its renderings. `CreationDisclosureSourceType`, wired when `phil/creation-dis
 A service of the application's own declares types from elsewhere — a table of its own, the generative system that
 made the image —; its result names the rendering's key, so it answers the same for the same medium.
 
+### `DerivedFiles`
+
+`Phil\MediaBundle\Application\Contract\DerivedFiles` — files another package derives from a medium and keeps itself.
+`MediaLibrary::delete()` calls each service tagged `phil_media.derived_files` — autoconfigured from the interface —
+after it has removed the medium's record. `MediaRenditions` of `phil/audio-bundle` deletes the renditions and the
+waveform of an audio file. See [Deleting](library.md#deleting).
+
+| Method | Contract |
+|---|---|
+| `deleteFor(string $mediaId): void` | Deletes what is kept for the medium; nothing kept is no error |
+
+A job that saves such a file while the medium is deleted asks whether the medium is still there once it has saved,
+and deletes what it saved when it is not: the record goes first, so the files never outlive the medium.
+
 ### `SvgPurifier`
 
 `Phil\MediaBundle\Application\Contract\SvgPurifier` — purifies an SVG image before it is kept.

@@ -8,8 +8,36 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.7.0-alpha.
+
+### Added
+
+- `Application\Contract\DerivedFiles`: the files another package derives from a medium and keeps itself.
+  `MediaLibrary::delete()` deletes them through each service tagged `phil_media.derived_files`, autoconfigured from the
+  interface, after the record of the medium; `MediaLibrary` takes them as its last argument, `derivedFiles`.
+- `ImageFormat::steps()`: the steps that redraw an image of a size, each with the image it starts from, refused with
+  `InvalidMedia` when one would draw more pixels than a limit.
+
 ### Security
 
+- A format whose steps would draw a canvas larger than `max_pixels` is refused before the image is decoded, by
+  `GdImageProcessor` as by `VipsImageProcessor`: before, only the image itself was bounded, and a sliver of an image
+  widened with `upscale` (1 × 5000 pixels widened to 8000, 8000 × 40 000 000 pixels) or set on a large `expand` canvas
+  made the processor allocate gigabytes. Its URL answers `404`, as for an image too large.
+- The original the public is served drops the metadata segments of a JPEG image wherever they are, between its scans
+  too: before, the stripper copied everything after the first scan as it was, and an `APP1` (EXIF, XMP), `APP13`
+  (IPTC) or a comment placed after it reached whoever held a signed URL. The entropy-coded bytes are followed to the
+  next marker, stuffed bytes and restart markers kept. What an earlier version kept for the public, under the key
+  `original-public`, is deleted the first time the original is asked for, never served; the stripped file is kept
+  under `original-stripped`.
+- The file explorer names only the collections open to the user, in its menu and in the destinations of a move, and
+  the media outside every collection only when the root is: before, a user allowed into one collection saw the name and
+  the key of every other one, those a voter refused included.
+- The response to a signed URL that expires carries `must-revalidate` beside its `max-age`: before, a cache could serve
+  it stale after the expiry, on an error of the origin for instance (the `stale-if-error` of Symfony's `HttpCache`),
+  to whoever still held the expired URL.
+- Deleting a medium deletes what other packages derived from it through `DerivedFiles`: the renditions and the waveform
+  that `phil/audio-bundle` keeps under `audio/` were left in the storage after their medium was deleted.
 - Requires `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing`, `symfony/security-core` and
   `symfony/serializer` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions,
   which are no longer accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603` (high),

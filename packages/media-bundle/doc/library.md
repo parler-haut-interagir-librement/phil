@@ -138,7 +138,7 @@ not one pixel changes:
 
 | Type | Dropped | Kept |
 |---|---|---|
-| JPEG | `APP1` (EXIF with its GPS position and its IFD1 thumbnail, XMP), `APP13` (IPTC), the FlashPix and multi-picture `APP2`, every other application segment, comments, the thumbnail of the `JFIF` header, anything after the end of the image (the secondary images of a multi-picture file) | `JFIF` without its thumbnail, the ICC profile, the `Adobe` segment, the image |
+| JPEG | `APP1` (EXIF with its GPS position and its IFD1 thumbnail, XMP), `APP13` (IPTC), the FlashPix and multi-picture `APP2`, every other application segment, comments, the thumbnail of the `JFIF` header, before the first scan and between the scans alike, anything after the end of the image (the secondary images of a multi-picture file) | `JFIF` without its thumbnail, the ICC profile, the `Adobe` segment, the image |
 | PNG | `eXIf`, `tEXt`, `zTXt`, `iTXt`, `tIME`, every private or unknown ancillary chunk, anything after `IEND` | the critical chunks, transparency, colour space and profile, gamma, background, pixel size, the frames of an animation |
 | WebP | `EXIF`, `XMP `, every unknown chunk; the flags of `VP8X` follow | the image, its alpha, its animation, the ICC profile |
 | AVIF | the bytes of the `Exif` and `mime` items, XMP among them, overwritten with zeros in place | every box and every offset, the picture |
@@ -146,7 +146,8 @@ not one pixel changes:
 
 A medium that declares how it was made keeps that one property, its digital source type, written back as in its
 renderings (see [Images](images.md)). The stripped file is kept beside the formats of its version and read back; it is
-deleted with them. An image the stripper cannot follow is converted whole by the format `original` to its own type,
+deleted with them. What a version before 0.7 kept, under the key `original-public`, is deleted unread: it could hold the
+metadata segments of a JPEG image after its first scan. An image the stripper cannot follow is converted whole by the format `original` to its own type,
 which keeps nothing either; a GIF image it cannot follow is refused, and its URL answers `404`. Any other file, a PDF
 among them, is served as it is: see its attachments in the [file explorer](admin.md#the-attachments-of-a-pdf).
 `MediaLibrary::original()`, `readOriginal()` and `copyOriginalTo()` still give the file as it was uploaded, for the
@@ -158,7 +159,9 @@ application's own use.
 $library->delete($media);
 ```
 
-The medium, its versions, its original files and its rendered formats are gone. Moving it to `phil/trash-bundle`'s
+The medium, its versions, its original files and its rendered formats are gone, then its record, then what other
+packages derived from it and keep themselves — the renditions and the waveform of `phil/audio-bundle`, say —, through
+the services that implement `DerivedFiles` ([Extension points](extension-points.md#derivedfiles)). Moving it to `phil/trash-bundle`'s
 trash instead is the application's choice. A record that still shows the medium, in a column of type `phil_media`,
 decides first: [Records that show media](doctrine.md) describes `restrict`, `set_null` and `keep`, and
 `MediaLibrary::usages($media)` lists where a medium is shown, column by column.

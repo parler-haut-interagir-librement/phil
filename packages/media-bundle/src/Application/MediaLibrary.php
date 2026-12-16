@@ -6,6 +6,7 @@ namespace Phil\MediaBundle\Application;
 
 use DateTimeImmutable;
 use Phil\MediaBundle\Application\Contract\DeclaredSourceType;
+use Phil\MediaBundle\Application\Contract\DerivedFiles;
 use Phil\MediaBundle\Application\Contract\NamedMediaStorage;
 use Phil\MediaBundle\Application\Contract\SvgPurifier;
 use Phil\MediaBundle\Application\Pdf\PdfAttachments;
@@ -51,13 +52,14 @@ final readonly class MediaLibrary
     public const int PLACEHOLDER_MAX = 4096;
 
     /**
-     * @param array<string, ImageFormat> $formats     by name
-     * @param ImageFormat|null           $original    how the file itself is converted; quality 80, no narrower width by default
-     * @param MediaReferences            $references  the records that show media, which a deletion respects; none by default
-     * @param ImageFormat|null           $placeholder the format of the tiny previews, rendered to WebP; none by default
-     * @param SvgPurifier|null           $svg         what purifies SVG images before they are kept; kept as uploaded by default
-     * @param DeclaredSourceType|null    $sourceTypes how media declare they were made, written into their renderings; nothing written by default
-     * @param LoggerInterface|null       $logger      where a failed copy that cannot be removed is reported; nowhere by default
+     * @param array<string, ImageFormat> $formats      by name
+     * @param ImageFormat|null           $original     how the file itself is converted; quality 80, no narrower width by default
+     * @param MediaReferences            $references   the records that show media, which a deletion respects; none by default
+     * @param ImageFormat|null           $placeholder  the format of the tiny previews, rendered to WebP; none by default
+     * @param SvgPurifier|null           $svg          what purifies SVG images before they are kept; kept as uploaded by default
+     * @param DeclaredSourceType|null    $sourceTypes  how media declare they were made, written into their renderings; nothing written by default
+     * @param LoggerInterface|null       $logger       where a failed copy that cannot be removed is reported; nowhere by default
+     * @param iterable<DerivedFiles>     $derivedFiles what other packages derive from a medium, deleted with it; nothing by default
      */
     public function __construct(
         private MediaRepository $media,
@@ -71,6 +73,7 @@ final readonly class MediaLibrary
         private ?SvgPurifier $svg = null,
         private ?DeclaredSourceType $sourceTypes = null,
         private ?LoggerInterface $logger = null,
+        private iterable $derivedFiles = [],
     ) {
     }
 
@@ -174,9 +177,9 @@ final readonly class MediaLibrary
     }
 
     /**
-     * Deletes the medium, its versions and everything rendered from it. A record that still shows it decides first: a
-     * column that restricts refuses the deletion with `MediaInUse`, one set to `set_null` is emptied, one that keeps
-     * is left alone.
+     * Deletes the medium, its versions, everything rendered from it, its record, then the files other packages derive
+     * from it (`DerivedFiles`). A record that still shows it decides first: a column that restricts refuses the deletion
+     * with `MediaInUse`, one set to `set_null` is emptied, one that keeps is left alone.
      */
     public function delete(Media $media): void
     {
@@ -204,6 +207,12 @@ final readonly class MediaLibrary
         $this->storage->deletePrefix('formats/'.$media->id);
 
         $this->media->remove($media);
+
+        // After the record: a job that saves a derived file asks whether the medium is still there once it has saved,
+        // and deletes what it saved when it is not.
+        foreach ($this->derivedFiles as $derivedFiles) {
+            $derivedFiles->deleteFor($media->id);
+        }
     }
 
     /**
@@ -242,10 +251,14 @@ final readonly class MediaLibrary
         }
 
         $sourceType = $this->sourceTypes?->uriOf($media);
-        $key = \sprintf('formats/%s/%d/original-public%s', $media->id, $media->version(), null === $sourceType ? '' : '-'.hash('xxh3', $sourceType));
+        $variant = null === $sourceType ? '' : '-'.hash('xxh3', $sourceType);
+        $key = \sprintf('formats/%s/%d/original-stripped%s', $media->id, $media->version(), $variant);
         $served = $this->storage->read($key);
 
         if (null === $served) {
+            // Before 0.7, a JPEG image kept the metadata segments that followed its first scan: what was cached under
+            // the earlier key is deleted, never served.
+            $this->storage->deletePrefix(\sprintf('formats/%s/%d/original-public%s', $media->id, $media->version(), $variant));
             $original = $this->original($media);
             $type = array_search($mimeType, self::TYPES, true);
             $served = PublicOriginal::strip($original, $mimeType) ?? $this->converted($media, $original, $type);

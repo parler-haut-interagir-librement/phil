@@ -323,7 +323,7 @@ final class AdminTest extends TestCase
             ['name' => 'horaire.csv', 'description' => null, 'size' => null, 'duplicate' => true],
             ['name' => '', 'description' => null, 'size' => null, 'duplicate' => false],
         ]], json_decode((string) $json->getContent(), true));
-        self::assertSame([['ROLE_ADMIN', $events], ['ROLE_ADMIN', $pdf], ['ROLE_ADMIN', $pdf]], $this->grants->asked);
+        self::assertSame([['ROLE_ADMIN', $events], ['ROLE_ADMIN', $events], ['ROLE_ADMIN', null], ['ROLE_ADMIN', $pdf], ['ROLE_ADMIN', $pdf]], $this->grants->asked, 'the collection listed, the collections named, the PDF read');
     }
 
     public function testAPdfThatCarriesNothingOrCannotBeReadSaysSo(): void
@@ -376,6 +376,29 @@ final class AdminTest extends TestCase
 
         self::assertSame([['ROLE_ADMIN', $media], ['ROLE_ADMIN', $closed], ['ROLE_ADMIN', $media], ['ROLE_ADMIN', null]], $this->grants->asked);
         self::assertSame($events, $this->repository->get($media->id)?->collection(), 'not moved');
+    }
+
+    public function testACollectionClosedToTheUserIsNeverNamed(): void
+    {
+        $events = MediaCollection::create('events', 'Événements');
+        $closed = MediaCollection::create('closed', 'Secret board minutes');
+        $this->repository->save($events, $closed);
+        $this->library->upload(Images::file('x'), 'a.txt', $events);
+        $this->grants->refused = [$closed];
+
+        foreach (['', '&picker=1'] as $picker) {
+            $page = (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=events'.$picker)), new PageQuery())->getContent();
+            self::assertStringContainsString('Événements', $page, $picker);
+            self::assertStringContainsString('Outside every collection', $page, $picker);
+            self::assertStringNotContainsString('Secret board minutes', $page, $picker);
+            self::assertStringNotContainsString('closed', $page, $picker);
+        }
+
+        $this->grants->refused = [$closed, null];
+        $page = (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=events')), new PageQuery())->getContent();
+        self::assertStringNotContainsString('Outside every collection', $page);
+        self::assertStringNotContainsString('>None</option>', $page);
+        self::assertStringContainsString('<option value="events" selected>Événements</option>', $page);
     }
 
     public function testAMediumInUseIsNotDeleted(): void
@@ -437,7 +460,7 @@ final class AdminTest extends TestCase
         $media = $this->library->upload(Images::file('x'), 'a.txt', $events);
         $this->controller->index($this->current(Request::create('/admin/media/?collection=events')), new PageQuery());
         $this->controller->rename($this->post('/', ['filename' => 'b.txt']), $media->id);
-        self::assertSame([['ROLE_ADMIN', $events], ['ROLE_ADMIN', $media]], $this->grants->asked, 'the collection listed, the medium changed');
+        self::assertSame([['ROLE_ADMIN', $events], ['ROLE_ADMIN', $events], ['ROLE_ADMIN', null], ['ROLE_ADMIN', $media]], $this->grants->asked, 'the collection listed, the collections named, the medium changed');
 
         $this->grants->granted = [];
         $this->grants->asked = [];

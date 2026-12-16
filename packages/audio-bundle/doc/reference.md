@@ -15,6 +15,7 @@
 | `Application\Exception\UnknownRendition` | No rendition has the name |
 | `Infrastructure\MediaBundle\MediaLibraryAudioFiles` | Local copies from phil/media-bundle's library, streamed |
 | `Infrastructure\MediaBundle\MediaStorageRenditions` | Renditions and waveforms in phil/media-bundle's storage |
+| `Infrastructure\MediaBundle\MediaRenditions` | Deletes the renditions and the waveform of a medium deleted by phil/media-bundle |
 | `Infrastructure\Twig\PlayerComponent` | `PhilAudio:Player` |
 | `Infrastructure\DependencyInjection\AudioServices` | The services, from the configuration |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | The subdirectory of the recipes of the kit |

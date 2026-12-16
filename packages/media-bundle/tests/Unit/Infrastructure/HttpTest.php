@@ -75,7 +75,7 @@ final class HttpTest extends TestCase
         $original = $this->controller()->original($this->request($url), $media->id, 1);
         self::assertSame([Images::png(400, 200), 'image/png', "inline; filename=une-fete.png; filename*=utf-8''une%20%22f%C3%AAte%22.png"], [$original->getContent(), $original->headers->get('Content-Type'), $original->headers->get('Content-Disposition')]);
         self::assertSame(['nosniff', 'sandbox'], [$original->headers->get('X-Content-Type-Options'), $original->headers->get('Content-Security-Policy')]);
-        self::assertSame('immutable, max-age=3600, public', $original->headers->get('Cache-Control'));
+        self::assertSame('immutable, max-age=3600, must-revalidate, public', $original->headers->get('Cache-Control'));
 
         $avif = new MediaExtension($this->urls, $this->signer, new NativeClock())->url($media, 'thumb', 'avif');
         self::assertSame(\sprintf('/index.php/media/%s/1/thumb.avif?signature=%s', $media->id, $this->signer->signature(\sprintf('/media/%s/1/thumb.avif', $media->id), null)), $avif);
@@ -93,10 +93,10 @@ final class HttpTest extends TestCase
         self::assertStringStartsWith(\sprintf('/index.php/media/%s/1/original.webp?signature=', $media->id), new MediaExtension($this->urls, $this->signer, new NativeClock())->url($media, 'original', 'webp'));
 
         $this->clock->modify('2026-11-04 12:59:30 UTC');
-        self::assertSame('immutable, max-age=30, public', $this->controller()->original($this->request($url), $media->id, 1)->headers->get('Cache-Control'));
+        self::assertSame('immutable, max-age=30, must-revalidate, public', $this->controller()->original($this->request($url), $media->id, 1)->headers->get('Cache-Control'));
         $this->clock->modify('2026-11-04 13:00 UTC');
         $last = $this->controller()->original($this->request($url), $media->id, 1);
-        self::assertSame([Response::HTTP_OK, 'immutable, max-age=0, public'], [$last->getStatusCode(), $last->headers->get('Cache-Control')]);
+        self::assertSame([Response::HTTP_OK, 'immutable, max-age=0, must-revalidate, public'], [$last->getStatusCode(), $last->headers->get('Cache-Control')]);
         self::assertEqualsWithDelta(time() + 63, (int) $this->query(new MediaExtension($this->urls, $this->signer, new NativeClock(), 60)->url($media))['expires'], 8);
     }
 
@@ -131,7 +131,7 @@ final class HttpTest extends TestCase
 
         $response = new MediaController($this->repository, $this->library, $this->signer, $ticking)->original($this->request($url), $media->id, 1);
 
-        self::assertSame([Response::HTTP_OK, 'immutable, max-age=0, public'], [$response->getStatusCode(), $response->headers->get('Cache-Control')]);
+        self::assertSame([Response::HTTP_OK, 'immutable, max-age=0, must-revalidate, public'], [$response->getStatusCode(), $response->headers->get('Cache-Control')]);
     }
 
     public function testOnlyTypesThatRunNoScriptAreShownInTheBrowser(): void
