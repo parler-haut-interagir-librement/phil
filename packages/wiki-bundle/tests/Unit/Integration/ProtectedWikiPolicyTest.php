@@ -125,6 +125,31 @@ final class ProtectedWikiPolicyTest extends TestCase
         self::assertSame('algebra', $pages->create('course-2', 'ana', 'Algebra', World::doc('x'))->slug());
     }
 
+    public function testRenamingDoesNotReachATitleKeptFromCreation(): void
+    {
+        $world = new World();
+        $access = new WikiAccess(new InMemoryWikiRepository(), new ProtectedWikiPolicy($world->policy, $this->decider()));
+        $pages = new Pages($access, new Content(), new WikiLevels(), $world->clock);
+        $this->protect(ProtectedWikiPolicy::titleSubject(World::WIKI, 'algebra'), Gesture::Create, 'sysop');
+        $draft = $pages->create(World::WIKI, 'ana', 'Draft', World::doc('x'));
+
+        self::assertThrown(ActionNotAllowed::class, 'The policy refuses "create"', static fn (): Page => $pages->rename($draft->id(), 'mod', 'Algebra'));
+        self::assertSame('draft', $pages->rename($draft->id(), 'mod', 'DRAFT')->slug());
+        self::assertSame('geometry', $pages->rename($draft->id(), 'mod', 'Geometry')->slug());
+        self::assertNull($access->repository->findBySlug(World::WIKI, 'algebra'));
+    }
+
+    public function testRenamingAPageWithinItsOwnSlugAsksNoCreation(): void
+    {
+        $world = new World();
+        $access = new WikiAccess(new InMemoryWikiRepository(), new ProtectedWikiPolicy($world->policy, $this->decider()));
+        $pages = new Pages($access, new Content(), new WikiLevels(), $world->clock);
+        $algebra = $pages->create(World::WIKI, 'ana', 'Algebra', World::doc('x'));
+        $this->protect(ProtectedWikiPolicy::titleSubject(World::WIKI, 'algebra'), Gesture::Create, 'sysop');
+
+        self::assertSame('ALGEBRA', $pages->rename($algebra->id(), 'mod', 'ALGEBRA')->title());
+    }
+
     public function testATitleSubjectHoldsTheWikiAndTheSlugOrTheirHashWhenTooLong(): void
     {
         self::assertSame('title:course-1/algebra', ProtectedWikiPolicy::titleSubject('course-1', 'algebra'));

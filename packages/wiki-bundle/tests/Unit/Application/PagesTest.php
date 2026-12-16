@@ -337,6 +337,16 @@ final class PagesTest extends TestCase
         self::assertThrown(InvalidWiki::class, 'A title', fn (): Page => $this->world->pages->rename($page->id(), 'mod', 'a|b'));
     }
 
+    public function testRenamingToAnotherSlugCreatesItsTitle(): void
+    {
+        $page = $this->world->pages->create(World::WIKI, 'alice', 'Draft', World::doc('x'));
+        $this->world->policy->kept = ['algebra', 'draft'];
+
+        self::assertThrown(ActionNotAllowed::class, '"create"', fn (): Page => $this->world->pages->rename($page->id(), 'mod', 'Algebra'));
+        self::assertSame('draft', $page->slug());
+        self::assertSame('DRAFT', $this->world->pages->rename($page->id(), 'mod', 'DRAFT')->title());
+    }
+
     public function testMovingAPageWithItsSubtree(): void
     {
         $a = $this->world->pages->create(World::WIKI, 'alice', 'A', World::doc('x'));

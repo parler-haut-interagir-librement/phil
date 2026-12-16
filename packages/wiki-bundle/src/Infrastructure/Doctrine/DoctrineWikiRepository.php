@@ -186,16 +186,17 @@ final readonly class DoctrineWikiRepository implements WikiRepositoryInterface
     }
 
     #[Override]
-    public function wanted(string $wiki, int $limit, int $offset): array
+    public function wanted(string $wiki, array $sourceIds, int $limit, int $offset): array
     {
         /** @var list<array{slug: string, title: string, links: int|string}> $rows */
         $rows = $this->entityManager->createQueryBuilder()
             ->select('l.targetSlug AS slug', 'MIN(l.targetTitle) AS title', 'COUNT(l.pageId) AS links')
             ->from(Link::class, 'l')
             ->where('l.wiki = :wiki')
-            ->andWhere(\sprintf('NOT EXISTS (SELECT p.id FROM %s p WHERE p.wiki = l.wiki AND p.slug = l.targetSlug)', Page::class))
-            ->andWhere(\sprintf('NOT EXISTS (SELECT r.pageId FROM %s r WHERE r.wiki = l.wiki AND r.slug = l.targetSlug)', Redirect::class))
+            ->andWhere('l.pageId IN (:sources)')
+            ->andWhere($this->unheld('l'))
             ->setParameter('wiki', $wiki)
+            ->setParameter('sources', $sourceIds)
             ->groupBy('l.targetSlug')
             ->orderBy('links', 'DESC')
             ->addOrderBy('l.targetSlug')
@@ -205,6 +206,34 @@ final readonly class DoctrineWikiRepository implements WikiRepositoryInterface
             ->getArrayResult();
 
         return array_map(static fn (array $row): WantedPage => new WantedPage($row['slug'], $row['title'], (int) $row['links']), $rows);
+    }
+
+    #[Override]
+    public function wantedSources(string $wiki, int $limit, int $offset): array
+    {
+        /** @var list<Page> */
+        return $this->pages()
+            ->where('p.wiki = :wiki')
+            ->andWhere(\sprintf('p.id IN (SELECT ls.pageId FROM %s ls WHERE ls.wiki = :wiki AND %s)', Link::class, $this->unheld('ls')))
+            ->setParameter('wiki', $wiki)
+            ->orderBy('p.id')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function bySlug(string $wiki, int $limit): array
+    {
+        /** @var list<Page> */
+        return $this->pages()
+            ->where('p.wiki = :wiki')
+            ->setParameter('wiki', $wiki)
+            ->orderBy('p.slug')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
     }
 
     #[Override]
@@ -344,6 +373,19 @@ final readonly class DoctrineWikiRepository implements WikiRepositoryInterface
             ->setFirstResult($offset)
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * The DQL condition that no page nor redirect holds the target of the link aliased.
+     */
+    private function unheld(string $link): string
+    {
+        return \sprintf(
+            'NOT EXISTS (SELECT hp.id FROM %1$s hp WHERE hp.wiki = %3$s.wiki AND hp.slug = %3$s.targetSlug) AND NOT EXISTS (SELECT hr.pageId FROM %2$s hr WHERE hr.wiki = %3$s.wiki AND hr.slug = %3$s.targetSlug)',
+            Page::class,
+            Redirect::class,
+            $link,
+        );
     }
 
     private function pages(): QueryBuilder

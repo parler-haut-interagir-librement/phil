@@ -40,7 +40,10 @@ return [
             // A slugger holds no state: a new one at each call answers as the one kept.
             'AssignCoalesce' => ['ignore' => [Slugs::class.'::of']],
             // The slugs are only kept as keys, then read with isset(): a false value holds for a true one.
-            'TrueValue' => ['ignoreSourceCodeByRegex' => ['.*\\$targets\\[\\$link->targetSlug\\(\\)\\] = true;.*']],
+            'TrueValue' => ['ignoreSourceCodeByRegex' => [
+                '.*\\$targets\\[\\$link->targetSlug\\(\\)\\] = true;.*',
+                '.*\\$held\\[\\$(page|redirect)->slug\\(\\)\\] = true;.*',
+            ]],
             // What goes through array_slice(), usort() or array_flip() takes new keys there: the list before them is
             // never read by its keys.
             'UnwrapArrayValues' => ['ignoreSourceCodeByRegex' => [
@@ -60,7 +63,7 @@ return [
             // Doctrine flushes at the end of a transaction: the flush before its close adds nothing.
             'MethodCallRemoval' => ['ignore' => [
                 DoctrineWikiRepository::class.'::remove::70',
-                DoctrineWikiRepository::class.'::replace::374',
+                DoctrineWikiRepository::class.'::replace::416',
             ]],
         ],
     ],

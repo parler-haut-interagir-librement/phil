@@ -58,7 +58,7 @@ final class LinkingStoreTest extends TestCase
 
         $this->world->linker->propose($page->id());
 
-        self::assertSame([[World::WIKI, TitleMatcher::MAX_TITLES + 1]], $this->store->calls('titles'));
+        self::assertSame([[World::WIKI, TitleMatcher::MAX_TITLES + 1]], $this->store->calls('bySlug'));
     }
 
     public function testAPageWithoutItsLatestRevisionIsReportedMissing(): void

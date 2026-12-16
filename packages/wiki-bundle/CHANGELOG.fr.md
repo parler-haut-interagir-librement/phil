@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e5998380a3c2d310d4affece482804718bfe3f00cc513a95059e8f9fc111945 -->
+<!-- phil-dev source-sha256=689c75c4e782cdbdc96aad25c48cf4e610b65b4098145327f1fd4f15898920a1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est 0.3.0-alpha.
+
+### Modifié
+
+- `WikiRepositoryInterface::wanted()` prend les identifiants des pages dont il compte les liens, après le wiki, et
+  l'interface gagne `wantedSources()`, les pages qui lient un titre demandé, et `bySlug()`, les pages dans l'ordre des
+  slugs. Un dépôt de l'application implémente les deux et le nouvel argument.
+
+### Sécurité
+
+- Un renommage ne peut plus prendre un titre gardé de la création. `Pages::rename()` ne demandait à la politique que
+  `Move` sur la page, si bien qu'un membre qui pouvait la déplacer la renommait vers un titre que `phil/page-protection`
+  gardait de la création, qu'il ne pouvait pas créer. Un renommage qui change le slug demande maintenant aussi `Create`
+  sur le nouveau titre, et est refusé par `ActionNotAllowed` quand la protection ou la politique l'arrête.
+- Les pages demandées ne livrent plus les titres écrits dans des pages que le lecteur ne peut pas ouvrir.
+  `WikiPages::wanted()` comptait les liens de toutes les pages du wiki, si bien qu'un titre lié seulement depuis une page
+  privée était montré à tout lecteur. Il ne compte plus que les liens des pages que le lecteur peut ouvrir, des mille
+  premières par identifiant.
+- `TitleLinker` ne propose ni ne lie plus les titres des pages que le membre ne peut pas ouvrir. `propose()` cherchait
+  dans le texte les titres de toutes les pages du wiki, si bien que ses propositions livraient le titre et le slug d'une
+  page privée, et `apply()` les écrivait dans le contenu. Les deux ne cherchent plus que les titres des pages que le
+  lecteur, ou le membre qui applique, peut lire.
 
 ## 0.2.0-alpha - 2026-12-11
 

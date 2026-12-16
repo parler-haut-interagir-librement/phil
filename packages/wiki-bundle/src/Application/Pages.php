@@ -225,7 +225,9 @@ final readonly class Pages
     /**
      * Gives the page another title; when its slug changes, the former slug redirects to the page.
      *
-     * @throws PageConflict when another page of the wiki holds the slug of the new title
+     * @throws ActionNotAllowed when the policy refuses the member the move of the page or, when the slug changes, the
+     *                          creation of a page of the new title
+     * @throws PageConflict     when another page of the wiki holds the slug of the new title
      */
     public function rename(string $pageId, string $by, string $title): Page
     {
@@ -235,6 +237,11 @@ final readonly class Pages
         $title = Identifier::title($title);
         $slug = Slugs::of($title);
         $former = $page->slug();
+
+        if ($slug !== $former) {
+            // Taking a slug is creating its title: a title kept from creation is not reached by renaming either.
+            $this->access->allow(WikiAction::Create, $by, $page->wiki(), new Page(new Ulid()->toBase32(), $page->wiki(), $title, $this->clock->now()));
+        }
 
         $this->access->repository->transactional(function () use ($page, $title, $slug, $former): void {
             $repository = $this->access->repository;

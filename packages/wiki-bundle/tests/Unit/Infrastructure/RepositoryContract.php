@@ -126,6 +126,9 @@ abstract class RepositoryContract extends TestCase
         self::assertSame(['2026', 'alpha', 'zeta'], array_map(strval(...), array_keys($titles)));
         self::assertSame(['2026', 'Alpha', 'Zeta'], array_values($titles));
         self::assertCount(2, $this->store()->titles('w', 2));
+        self::assertSame([self::P3, self::P2, self::P1], self::ids($this->store()->bySlug('w', 10)));
+        self::assertSame([self::P3, self::P2], self::ids($this->store()->bySlug('w', 2)));
+        self::assertSame([self::P4], self::ids($this->store()->bySlug('other', 10)));
         self::assertSame(['zeta', 'former'], $this->store()->existingSlugs('w', ['zeta', 'missing', 'former', 'other']));
         self::assertSame([], $this->store()->existingSlugs('w', []));
         self::assertSame(['former', 'zeta'], $this->store()->existingSlugs('w', ['former', 'zeta']));
@@ -184,14 +187,27 @@ abstract class RepositoryContract extends TestCase
         self::assertSame([], $this->store()->linking('other', ['target'], 10, 0));
         self::assertSame([self::P4, '01JKP00000000000000000000E'], self::ids($this->store()->orphans('w', 10, 0)));
         self::assertSame(['01JKP00000000000000000000E'], self::ids($this->store()->orphans('w', 1, 1)));
-        self::assertEquals([new WantedPage('missing', 'Missing', 2), new WantedPage('gone', 'Gone', 1)], $this->store()->wanted('w', 10, 0));
-        self::assertEquals([new WantedPage('gone', 'Gone', 1)], $this->store()->wanted('w', 1, 1));
-        self::assertSame([], $this->store()->wanted('other', 10, 0));
+        $all = [self::P1, self::P2, self::P3];
+        self::assertEquals([new WantedPage('missing', 'Missing', 2), new WantedPage('gone', 'Gone', 1)], $this->store()->wanted('w', $all, 10, 0));
+        self::assertEquals([new WantedPage('gone', 'Gone', 1)], $this->store()->wanted('w', $all, 1, 1));
+        self::assertEquals([new WantedPage('missing', 'Missing', 1)], $this->store()->wanted('w', [self::P1, self::P3], 10, 0));
+        self::assertEquals([new WantedPage('gone', 'Gone', 1), new WantedPage('missing', 'missing', 1)], $this->store()->wanted('w', [self::P2, self::P3], 10, 0));
+        self::assertSame([], $this->store()->wanted('w', [], 10, 0));
+        self::assertSame([], $this->store()->wanted('other', $all, 10, 0));
+        self::assertSame([self::P1, self::P2], self::ids($this->store()->wantedSources('w', 10, 0)));
+        self::assertSame([self::P2], self::ids($this->store()->wantedSources('w', 1, 1)));
+        self::assertSame([], $this->store()->wantedSources('other', 10, 0));
 
         $this->store()->replaceLinks(self::P1, [new Link(self::P1, 'w', 'target', 'Target')]);
         $this->refresh();
         self::assertSame(['target'], array_map(static fn (Link $link): string => $link->targetSlug(), $this->store()->linksFrom(self::P1)));
-        self::assertEquals([new WantedPage('gone', 'Gone', 1), new WantedPage('missing', 'missing', 1)], $this->store()->wanted('w', 10, 0));
+        self::assertEquals([new WantedPage('gone', 'Gone', 1), new WantedPage('missing', 'missing', 1)], $this->store()->wanted('w', $all, 10, 0));
+        self::assertSame([self::P2], self::ids($this->store()->wantedSources('w', 10, 0)));
+
+        $this->store()->replaceLinks('01JKP00000000000000000000E', [new Link('01JKP00000000000000000000E', 'w', 'nowhere', 'Nowhere')]);
+        $this->store()->replaceLinks(self::P4, [new Link(self::P4, 'w', 'nowhere', 'Nowhere')]);
+        $this->refresh();
+        self::assertSame([self::P2, self::P4, '01JKP00000000000000000000E'], self::ids($this->store()->wantedSources('w', 10, 0)));
     }
 
     public function testRedirects(): void

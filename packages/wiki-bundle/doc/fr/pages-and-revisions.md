@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5040f7815117887aa2dba12d4c426267d683617a09a7d5c1ea890d86bfe26005 -->
+<!-- phil-dev source-sha256=4ebefdfe5ef939e4409b15d4f9974e5874f4cf184636cbe61aaec500d027e9af -->
 # Pages et révisions
 
 Un wiki est un nom que l'application donne — `course-12`, `group:7`, `handbook` — de 1 à 191 lettres, chiffres, `.`,
@@ -50,7 +50,8 @@ Une révision restaurée est une nouvelle révision qui nomme celle d'où elle v
 
 `rename()` change le titre ; quand le slug change, l'ancien slug devient une redirection vers la page, si bien que son
 ancienne adresse et les liens écrits vers son ancien titre la trouvent encore. Une page créée plus tard sous ce slug le
-reprend, et une page renommée vers lui aussi.
+reprend, et une page renommée vers lui aussi. Un renommage qui change le slug demande à la politique `Move` sur la page
+et `Create` sur le nouveau titre, si bien qu'un titre gardé de la création ne s'atteint pas non plus par un renommage.
 
 ## L'arbre et ses niveaux
 

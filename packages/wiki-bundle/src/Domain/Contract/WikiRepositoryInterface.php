@@ -87,11 +87,28 @@ interface WikiRepositoryInterface
     public function orphans(string $wiki, int $limit, int $offset): array;
 
     /**
-     * The titles linked to that no page nor redirect holds, the most linked first, then by slug.
+     * The titles linked to from the pages named that no page nor redirect holds, the most linked first, then by slug;
+     * the links of the other pages are not counted.
+     *
+     * @param list<string> $sourceIds
      *
      * @return list<WantedPage>
      */
-    public function wanted(string $wiki, int $limit, int $offset): array;
+    public function wanted(string $wiki, array $sourceIds, int $limit, int $offset): array;
+
+    /**
+     * The pages of the wiki that link to a title no page nor redirect holds, by identifier.
+     *
+     * @return list<Page>
+     */
+    public function wantedSources(string $wiki, int $limit, int $offset): array;
+
+    /**
+     * The pages of a wiki in slug order, at most so many.
+     *
+     * @return list<Page>
+     */
+    public function bySlug(string $wiki, int $limit): array;
 
     public function revision(string $pageId, int $number): ?Revision;
 

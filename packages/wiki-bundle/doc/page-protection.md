@@ -38,7 +38,8 @@ $protections->protect($page->id(), Gesture::Edit, 'sysop', 'Edit war', $moderato
 $protections->protect(ProtectedWikiPolicy::titleSubject('course-12', 'exam-answers'), Gesture::Create, 'sysop', 'Never again', $moderator);
 ```
 
-Every edit passes the protection, autosaves and restorations included, since they ask the policy for `Edit`. The wiki
+Every edit passes the protection, autosaves and restorations included, since they ask the policy for `Edit`. A rename
+that changes the slug passes the protection of the new title too, since it asks the policy for `Create`. The wiki
 includes no page in another, so no protection cascades.
 
 `Pages::protect()` keeps its own flag, which the policy reads for `EditProtected`: the two live side by side, and an

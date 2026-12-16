@@ -12,6 +12,7 @@ use Phil\WikiBundle\Application\WikiPages;
 use Phil\WikiBundle\Domain\Enum\WikiAction;
 use Phil\WikiBundle\Domain\Exception\ActionNotAllowed;
 use Phil\WikiBundle\Domain\Exception\InvalidWiki;
+use Phil\WikiBundle\Domain\Identifier;
 use Phil\WikiBundle\Domain\Model\Link;
 use Phil\WikiBundle\Domain\Model\Page;
 use Phil\WikiBundle\Domain\Model\Redirect;
@@ -70,7 +71,8 @@ final class WikiPagesStoreTest extends TestCase
 
         self::assertSame([[World::WIKI, 50, 0]], $this->store->calls('recent'));
         self::assertSame([[World::WIKI, 50, 0]], $this->store->calls('orphans'));
-        self::assertSame([[World::WIKI, 50, 0]], $this->store->calls('wanted'));
+        self::assertSame([[World::WIKI, [], 50, 0]], $this->store->calls('wanted'));
+        self::assertSame([[World::WIKI, Identifier::MAX_PAGE, 0]], $this->store->calls('wantedSources'));
         self::assertSame([[World::WIKI, 'course', 50, 0]], $this->store->calls('inCategory'));
         self::assertSame([[World::WIKI, ['page'], 50, 0]], $this->store->calls('linking'));
     }
