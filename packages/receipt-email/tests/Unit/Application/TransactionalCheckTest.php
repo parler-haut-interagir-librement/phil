@@ -32,6 +32,19 @@ final class TransactionalCheckTest extends TestCase
         self::assertSame($receipt, new TransactionalCheck()->check($receipt));
     }
 
+    public function testTheStylesOfAReceiptAreReadAsABrowserReadsThem(): void
+    {
+        $css = '@charset "utf-8"; @media (max-width: 600px) { .a { width: calc(100% - 2px); color: rgb(0 0 0 / 50%) } }'
+            .' @font-face { font-family: "Shop"; src: local("Shop"), url(cid:font) format("woff2") }'
+            .' .b:not(.c):nth-child(2n) { background: linear-gradient(to right, var(--x), #fff) }'
+            .' .c::after { content: "url(https://x.example/p.gif) @import" } /* url(https://x.example/p.gif) @import */'
+            .' .d { background: url(\\63 id:escaped), \\75rl(\'cid:quoted\'), url("cid:unclosed\\\n';
+
+        $receipt = new RenderedReceipt('Receipt', '', '<html><head><style>'.$css.'</style></head><body><p style="transform:ROTATE(1deg) ;background:-webkit-linear-gradient(red,blue)">Paid</p></body></html>', 'Paid');
+
+        self::assertSame($receipt, new TransactionalCheck()->check($receipt));
+    }
+
     public function testAReceiptHasAPlainTextPart(): void
     {
         $this->expectException(NotTransactional::class);
@@ -71,6 +84,26 @@ final class TransactionalCheckTest extends TestCase
         yield 'a style element' => ['<style>body{background:url("https://x.example/p.gif")}</style>', $style];
         yield 'an import' => ['<style>@import "https://x.example/a.css";</style>', 'A receipt loads no style sheet: no "@import".'];
         yield 'an import in an attribute' => ['<div style="@IMPORT x"></div>', 'A receipt loads no style sheet: no "@import".'];
+        yield 'an escaped url()' => ['<div style="background:u\72l(https://x.example/p.gif)"></div>', $style];
+        yield 'a url() escaped from its first letter' => ['<style>body{background:\75 rl("https://x.example/p.gif")}</style>', $style];
+        yield 'an escaped address' => ['<div style="background:url(\68ttps://x.example/p.gif)"></div>', $style];
+        yield 'a url() split by a comment' => ['<style>body{background:url(cid:a)/**/,url(//x.example/p.gif)}</style>', $style];
+        yield 'a url() without a source' => ['<div style="background:url(  )"></div>', $style];
+        yield 'a url() holding a comment' => ['<div style="background:url( /* x */ )"></div>', $style];
+        yield 'an unclosed url() without a source' => ['<style>body{background:url(</style>', $style];
+        yield 'an unclosed string in a url()' => ['<style>body{background:url("https://x.example/p.gif</style>', $style];
+        yield 'a bad url()' => ['<div style="background:url(cid:a x)"></div>', $style];
+        yield 'a url() with a quote inside' => ['<div style="background:url(cid:a\'b)"></div>', $style];
+        yield 'a url() with a parenthesis inside' => ['<div style="background:url(cid:a(b)"></div>', $style];
+        yield 'a url() with a control character' => ["<div style=\"background:url(cid:a\x01)\"></div>", $style];
+        yield 'a url() with a line break escaped' => ["<div style=\"background:url(cid:a\\\nb)\"></div>", $style];
+        yield 'a function in a url()' => ['<div style="background:url(&quot;cid:a&quot; var(--b))"></div>', 'A style of a receipt takes the source of a url() from a string or as written: no "var()" inside.'];
+        yield 'an image set' => ['<div style="background-image:image-set(&quot;https://x.example/p.png&quot; 1x)"></div>', 'A style of a receipt calls only CSS functions that load nothing: no "image-set()".'];
+        yield 'an escaped image set' => ['<div style="background-image:-webkit-image-s\65t(&quot;https://x.example/p.png&quot; 1x)"></div>', 'A style of a receipt calls only CSS functions that load nothing: no "-webkit-image-set()".'];
+        yield 'a source function' => ['<style>body{background:src("https://x.example/p.png")}</style>', 'A style of a receipt calls only CSS functions that load nothing: no "src()".'];
+        yield 'an expression' => ['<div style="width:expression(alert(1))"></div>', 'A style of a receipt calls only CSS functions that load nothing: no "expression()".'];
+        yield 'an escaped import' => ['<style>@\69mport "https://x.example/a.css";</style>', 'A receipt loads no style sheet: no "@import".'];
+        yield 'a namespace' => ['<style>@namespace x url(cid:a);</style>', 'A style of a receipt holds only at-rules that load nothing: no "@namespace".'];
         yield 'a script' => ['<script src="https://x.example/a.js"></script>', $remote];
         yield 'a frame' => ['<iframe src="https://x.example"></iframe>', $remote];
         yield 'an object' => ['<object data="x.swf"></object>', $remote];

@@ -149,8 +149,10 @@ final readonly class HandOutBadge
 ```
 
 The event carries identifiers only — scan, credential, checkpoint, device —, the direction, the outcome, whether it
-was decided offline and whether the server decided otherwise. Replays and duplicates are not dispatched again. A slow
-reaction goes through Messenger, with the identifiers as the message.
+was decided offline and whether the server decided otherwise, as the ledger recorded them: a scan of a journal is
+dispatched from the check-in the synchronisation wrote, never from what the device sent, so that a journal repeating an
+identifier for another scan dispatches the scan recorded only. Replays, duplicates and collisions are not dispatched. A
+slow reaction goes through Messenger, with the identifiers as the message.
 
 ## Packages built on the bundle
 

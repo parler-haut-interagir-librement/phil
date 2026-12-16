@@ -103,6 +103,27 @@ final class OfflineSyncTest extends TestCase
         self::assertSame(0, $ledger->attendance('T-1')->entries);
     }
 
+    public function testTheReportHoldsTheCheckInsWrittenAndNotTheScansSent(): void
+    {
+        $ledger = new InMemoryCheckInLedger();
+        $sync = $this->sync($ledger);
+        $sync->apply($this->hall, DeviceId::of('door-2'), [$this->scan('a', 'T-1', -300, Direction::In, ScanOutcome::Admitted)]);
+
+        $report = $sync->apply($this->hall, $this->device, [
+            $this->scan('d', 'T-9', -200, Direction::In, ScanOutcome::Admitted),
+            $this->scan('c', 'T-2', -150, Direction::In, ScanOutcome::Admitted),
+            $this->scan('b', 'T-1', -120, Direction::In, ScanOutcome::Admitted),
+            $this->scan('c', 'T-1', -60, Direction::Out, ScanOutcome::CheckedOut),
+            $this->scan('a', 'T-1', -300, Direction::In, ScanOutcome::Admitted),
+            $this->scan('b', 'T-1', -120, Direction::In, ScanOutcome::Admitted),
+        ]);
+
+        self::assertSame(['a' => 'collision', 'd' => 'rejected', 'c' => 'recorded', 'b' => 'conflict'], array_column(\array_slice($report->toArray(), 0, 4), 'status', 'id'));
+        self::assertSame(['duplicate', 'collision'], array_column(\array_slice($report->toArray(), 4), 'status'));
+        self::assertSame([$ledger->all()[1], $ledger->all()[2]], $report->recorded());
+        self::assertSame(['T-2', 'T-1'], array_map(static fn (CheckIn $checkIn): string => $checkIn->credentialId, $report->recorded()));
+    }
+
     public function testThePolicyDecidesAtTheInstantOfTheScan(): void
     {
         $catalog = new FixedCredentials(['CODE-1' => Credential::of('T-1', validUntil: $this->clock->now()->modify('-90 seconds'))]);

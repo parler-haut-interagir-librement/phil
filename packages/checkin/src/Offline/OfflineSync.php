@@ -72,30 +72,34 @@ final readonly class OfflineSync
         $report = new SyncReport();
 
         foreach ($scans as $scan) {
-            $report->add($scan->id, $this->record($scan, $checkpoint, $device, $now));
+            [$status, $recorded] = $this->record($scan, $checkpoint, $device, $now);
+            $report->add($scan->id, $status, $recorded);
         }
 
         return $report;
     }
 
-    private function record(OfflineScan $scan, CheckpointId $checkpoint, DeviceId $device, DateTimeImmutable $now): SyncStatus
+    /**
+     * @return array{SyncStatus, CheckIn|null} the status of the scan, and the check-in written for it, if any
+     */
+    private function record(OfflineScan $scan, CheckpointId $checkpoint, DeviceId $device, DateTimeImmutable $now): array
     {
         $known = $this->ledger->find($scan->id);
 
         if ($known instanceof CheckIn) {
-            return $this->known($known, $scan, $checkpoint, $device);
+            return [$this->known($known, $scan, $checkpoint, $device), null];
         }
 
         $at = $scan->scannedAt->getTimestamp();
 
         if ($at < $now->getTimestamp() - $this->maxAgeSeconds || $at > $now->getTimestamp() + $this->skewSeconds) {
-            return SyncStatus::Rejected;
+            return [SyncStatus::Rejected, null];
         }
 
         $credential = $this->catalog->find($scan->credentialId);
 
         if (!$credential instanceof Credential) {
-            return SyncStatus::Rejected;
+            return [SyncStatus::Rejected, null];
         }
 
         $scannedAt = $at > $now->getTimestamp() ? $now : $scan->scannedAt;
@@ -107,13 +111,13 @@ final readonly class OfflineSync
             $checkIn = CheckIn::decided($scan->id, $credential, $checkpoint, $scan->direction, $scan->outcome, $device, $scannedAt, $now, $seen, true, $conflict);
 
             if ($this->ledger->append($checkIn)) {
-                return $conflict instanceof ScanOutcome ? SyncStatus::Conflict : SyncStatus::Recorded;
+                return [$conflict instanceof ScanOutcome ? SyncStatus::Conflict : SyncStatus::Recorded, $checkIn];
             }
 
             $known = $this->ledger->find($scan->id);
 
             if ($known instanceof CheckIn) {
-                return $this->known($known, $scan, $checkpoint, $device);
+                return [$this->known($known, $scan, $checkpoint, $device), null];
             }
         }
 

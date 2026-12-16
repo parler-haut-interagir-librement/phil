@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5aa6f07b3b8b6dc93cd3527865eb02b1f7aad599c66d3526fa052bd40e52932b -->
+<!-- phil-dev source-sha256=d3dd7418197877e671a114bfa46d8839dc79e7034ebf0ebed00bfe5df9c6961a -->
 # Référence
 
 ## `Phil\Checkin`
@@ -48,7 +48,7 @@
 | `OfflineBatch` | Lit un journal ; `read()`. |
 | `OfflineSync` | Inscrit un journal ; `apply()`. |
 | `SyncStatus` | `Recorded`, `Conflict`, `Duplicate`, `Collision` ou `Rejected`. |
-| `SyncReport` | L'état de chaque lecture ; `count()`, `toArray()`. |
+| `SyncReport` | L'état de chaque lecture ; `count()`, `toArray()`, et les inscriptions écrites, `recorded()`. |
 
 ## `Phil\Checkin\Exception`
 

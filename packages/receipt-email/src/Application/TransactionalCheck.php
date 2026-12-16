@@ -13,8 +13,8 @@ use Phil\ReceiptEmail\Domain\Exception\NotTransactional;
  *
  * - **A plain-text part**, never blank, beside the HTML.
  * - **No remote content**: every image is embedded and shown as `cid:` — no pixel, no address the client loads and
- *   the sender could count —; no script, frame, object, embed, linked style sheet, `srcset`, nor a `url()` in a style
- *   that is not `cid:`.
+ *   the sender could count —; no script, frame, object, embed, linked style sheet nor `srcset`, and styles read as a
+ *   browser reads them by {@see StyleCheck}: no `url()` that is not `cid:`, no `@import`, no function that loads.
  * - **No tracked link**: no link carries a campaign or click-tracking parameter (`utm_*`, `gclid`, `fbclid`,
  *   `mc_eid`, `_hsenc`…).
  *
@@ -60,12 +60,14 @@ final readonly class TransactionalCheck
             $this->embedded($element->getAttribute('background') ?? '', 'A background');
         }
 
+        $styles = new StyleCheck();
+
         foreach ($document->querySelectorAll('[style]') as $element) {
-            $this->styles($element->getAttribute('style') ?? '');
+            $styles->check($element->getAttribute('style') ?? '');
         }
 
         foreach ($document->querySelectorAll('style') as $style) {
-            $this->styles($style->textContent ?? '');
+            $styles->check($style->textContent ?? '');
         }
 
         foreach ($document->querySelectorAll('[href]') as $link) {
@@ -79,19 +81,6 @@ final readonly class TransactionalCheck
     {
         if (!str_starts_with(strtolower(trim($source)), 'cid:')) {
             throw NotTransactional::because(\sprintf('%s of a receipt is embedded and shown as "cid:", never loaded from an address: no tracking pixel.', $what));
-        }
-    }
-
-    private function styles(string $css): void
-    {
-        if (preg_match_all('/url\(\s*([\'"]?)(.*?)\1\s*\)/is', $css, $matches) > 0) {
-            foreach ($matches[2] as $source) {
-                $this->embedded($source, "A style's image");
-            }
-        }
-
-        if (1 === preg_match('/@import/i', $css)) {
-            throw NotTransactional::because('A receipt loads no style sheet: no "@import".');
         }
     }
 

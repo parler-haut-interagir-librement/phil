@@ -293,6 +293,34 @@ final class CheckinControllerTest extends TestCase
         self::assertSame(['s2', 'T-1', 'hall', 'door-1', 'in', 'admitted', true, true], $this->fields($this->events->dispatched[1]));
     }
 
+    public function testAnIdentifierRepeatedInAJournalDispatchesTheScanRecordedAndNoOther(): void
+    {
+        $at = $this->clock->now()->getTimestamp() - 60;
+        $controller = $this->controller();
+
+        $first = $controller->sync($this->post(['checkpoint' => 'hall', 'device' => 'door-1', 'scans' => [
+            ['id' => 's1', 'credential' => 'T-1', 'direction' => 'in', 'outcome' => 'admitted', 'scannedAt' => $at],
+            ['id' => 's1', 'credential' => 'T-2', 'direction' => 'in', 'outcome' => 'admitted', 'scannedAt' => $at + 1],
+        ]]));
+
+        self::assertSame(['scans' => [['id' => 's1', 'status' => 'recorded'], ['id' => 's1', 'status' => 'collision']]], $this->json($first));
+        self::assertCount(1, $this->events->dispatched);
+        self::assertSame(['s1', 'T-1', 'hall', 'door-1', 'in', 'admitted', true, false], $this->fields($this->events->dispatched[0]));
+    }
+
+    public function testAnIdentifierRejectedThenRecordedInAJournalDispatchesOnlyTheScanRecorded(): void
+    {
+        $at = $this->clock->now()->getTimestamp() - 60;
+
+        $this->controller()->sync($this->post(['checkpoint' => 'hall', 'device' => 'door-1', 'scans' => [
+            ['id' => 's2', 'credential' => 'T-2', 'direction' => 'in', 'outcome' => 'admitted', 'scannedAt' => $at + 2],
+            ['id' => 's2', 'credential' => 'T-9', 'direction' => 'in', 'outcome' => 'admitted', 'scannedAt' => $at + 1],
+        ]]));
+
+        self::assertCount(1, $this->events->dispatched);
+        self::assertSame(['s2', 'T-2', 'hall', 'door-1', 'in', 'admitted', true, false], $this->fields($this->events->dispatched[0]));
+    }
+
     public function testAJournalIsRecordedWithoutADispatcher(): void
     {
         $controller = new CheckinController($this->desks(), new CheckinRequest(new FixedTokens()), new CheckpointGrants(), $this->sync(), enabled: true);

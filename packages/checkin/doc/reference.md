@@ -47,7 +47,7 @@
 | `OfflineBatch` | Reads a journal; `read()`. |
 | `OfflineSync` | Records a journal; `apply()`. |
 | `SyncStatus` | `Recorded`, `Conflict`, `Duplicate`, `Collision` or `Rejected`. |
-| `SyncReport` | The status of each scan; `count()`, `toArray()`. |
+| `SyncReport` | The status of each scan; `count()`, `toArray()`, and the check-ins written, `recorded()`. |
 
 ## `Phil\Checkin\Exception`
 

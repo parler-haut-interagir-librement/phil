@@ -31,6 +31,12 @@ receipt that:
   image button, a `meta` refresh, or a `srcset`;
 - shows an image, a `background` or a CSS `url()` that is not `cid:` — a tracking pixel, a remote logo, a `data:`
   image —, or imports a style sheet;
+- holds, in a `style` element or attribute, a CSS function other than those that load nothing — colours, `calc()`,
+  `var()`, gradients, transforms, filters, `local()`, `format()`, selectors such as `:not()` — so no `image-set()`,
+  `src()`, `image()` nor `expression()`; an at-rule other than `@media`, `@supports`, `@charset`, `@font-face`,
+  `@keyframes`, `@page`, `@layer` and `@container`; or a `url()` a browser would not read, its source undetermined. The
+  styles are read as a browser tokenizes them: comments dropped, escapes decoded, so `u\72l(` is a `url()` and
+  `@\69mport` an import;
 - links to an address whose query carries a campaign or click-tracking parameter: `utm_*`, `gclid`, `gbraid`,
   `wbraid`, `dclid`, `fbclid`, `msclkid`, `twclid`, `ttclid`, `li_fat_id`, `mc_cid`, `mc_eid`, `_hsenc`, `_hsmi`,
   `__hssc`, `__hstc`, `__hsfp`, `hsctatracking`, `mkt_tok`, `vero_id`, `vero_conv`, `oly_anon_id`, `oly_enc_id`, `_kx`,

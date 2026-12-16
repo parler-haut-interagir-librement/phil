@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2dd31e88223060c19a34cb70f2d9dce2dc749197e8e284d79554910c74051db9 -->
+<!-- phil-dev source-sha256=bf6f450abf97d40ec85e4099caecb55800af17333f7a201f46f3572617f51ffb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/checkin` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Ajouté
+
+- `Offline\SyncReport::recorded()` : les inscriptions que la synchronisation a écrites, `Recorded` et `Conflict`, dans
+  l'ordre appliqué, et `SyncReport::add()` prend l'inscription écrite pour une lecture comme troisième argument.
+
+### Sécurité
+
+- Ce qui suit une synchronisation peut lire les inscriptions écrites plutôt que les lectures envoyées. Un journal peut
+  répéter un identifiant pour une autre lecture : le rapport nomme alors cet identifiant deux fois, et une application
+  qui rapprocherait ses états des lectures par identifiant pourrait publier une lecture jamais inscrite, ou manquer celle
+  qui l'a été.
 
 ## 0.2.0-alpha - 2026-12-15
 

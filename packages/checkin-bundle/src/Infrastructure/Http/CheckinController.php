@@ -18,9 +18,7 @@ use Phil\Checkin\Exception\ManifestTooLarge;
 use Phil\Checkin\Exception\WeakManifestCodes;
 use Phil\Checkin\Offline\ManifestIssuer;
 use Phil\Checkin\Offline\OfflineBatch;
-use Phil\Checkin\Offline\OfflineScan;
 use Phil\Checkin\Offline\OfflineSync;
-use Phil\Checkin\Offline\SyncStatus;
 use Phil\Checkin\ScanId;
 use Phil\Checkin\ScanResult;
 use Phil\CheckinBundle\Application\Event\CheckInRecorded;
@@ -118,35 +116,14 @@ final readonly class CheckinController
 
         return $this->handle($request, true, function (array $body, CheckpointId $checkpoint) use ($sync): Response {
             $device = $this->device($body);
-            $scans = OfflineBatch::read($body['scans'] ?? null, $this->batchLimit);
-            $report = $sync->apply($checkpoint, $device, $scans)->toArray();
-            $this->synchronised($scans, $report, $checkpoint, $device);
+            $report = $sync->apply($checkpoint, $device, OfflineBatch::read($body['scans'] ?? null, $this->batchLimit));
 
-            return $this->noStore(new JsonResponse(['scans' => $report]));
-        });
-    }
-
-    /**
-     * Dispatches the scans of a journal the synchronisation recorded, with or without a conflict.
-     *
-     * @param list<OfflineScan>                       $scans
-     * @param list<array{id: string, status: string}> $report
-     */
-    private function synchronised(array $scans, array $report, CheckpointId $checkpoint, DeviceId $device): void
-    {
-        if (!$this->events instanceof EventDispatcherInterface) {
-            return;
-        }
-
-        $statuses = array_column($report, 'status', 'id');
-
-        foreach ($scans as $scan) {
-            $status = SyncStatus::tryFrom($statuses[$scan->id->value] ?? '');
-
-            if (SyncStatus::Recorded === $status || SyncStatus::Conflict === $status) {
-                $this->events->dispatch(CheckInRecorded::synchronised($scan, $checkpoint, $device, SyncStatus::Conflict === $status));
+            foreach ($report->recorded() as $checkIn) {
+                $this->events?->dispatch(CheckInRecorded::synchronised($checkIn));
             }
-        }
+
+            return $this->noStore(new JsonResponse(['scans' => $report->toArray()]));
+        });
     }
 
     /**

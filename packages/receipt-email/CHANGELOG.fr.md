@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a31bd0af58158e88a604c2afd675723eff1e007ca0972a4fea53b5639c4ecd98 -->
+<!-- phil-dev source-sha256=3cacee76d2452a3d4fa83f10351a8f5a1cd6dc503ab14e80c39288d459415933 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 ### Modifié
 
 - Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 
+- `TransactionalCheck` lit les styles d'un reçu comme un navigateur les découpe, commentaires retirés et échappements
+  décodés, et n'accepte que les fonctions CSS et les règles @ qui ne chargent rien. Avant, il cherchait `url(` et
+  `@import` tels qu'écrits : `u\72l(https://…)`, `image-set("https://…")` ou `@\69mport` chargeaient une ressource
+  distante que le client pouvait compter. Un reçu qui appelle une autre fonction — `image-set()`, `src()`, `image()`,
+  `expression()`, une inconnue —, qui contient une autre règle @ — `@namespace`, une inconnue — ou un `url()` qu'un
+  navigateur ne lirait pas est désormais refusé.
 - Exige `symfony/mime` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/mime` `CVE-2026-149604` (élevé),
   `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et `CVE-2026-149608`.

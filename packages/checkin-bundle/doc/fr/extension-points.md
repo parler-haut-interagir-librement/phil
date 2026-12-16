@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0819e49a2f9808578e22980186ba3384a9eac8c9ec862317c316987de2f89f9b -->
+<!-- phil-dev source-sha256=69eb881309dd065cbe473db1009b2df4a4989399c48dfb77ab082bcd96fb2670 -->
 # Points d'extension
 
 ## Résolveurs
@@ -156,8 +156,11 @@ final readonly class HandOutBadge
 ```
 
 L'événement ne porte que des identifiants — lecture, titre d'accès, point de contrôle, appareil —, le sens, le résultat,
-si la décision a été prise hors ligne et si le serveur a décidé autrement. Les rejeux et les doublons ne sont pas
-transmis de nouveau. Une réaction lente passe par Messenger, avec les identifiants pour message.
+si la décision a été prise hors ligne et si le serveur a décidé autrement, tels que le registre les a inscrits : une
+lecture d'un journal est transmise d'après l'inscription que la synchronisation a écrite, jamais d'après ce que l'appareil
+a envoyé, si bien qu'un journal qui répète un identifiant pour une autre lecture ne transmet que la lecture inscrite. Les
+rejeux, les doublons et les collisions ne sont pas transmis. Une réaction lente passe par Messenger, avec les
+identifiants pour message.
 
 ## Paquets construits sur le bundle
 

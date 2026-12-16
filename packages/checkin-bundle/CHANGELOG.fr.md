@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=430111820aa73e13ce6af10d2b6796b6f72528d7e6ca59f3fc9c44e1ce134b57 -->
+<!-- phil-dev source-sha256=162c9d49677fdf55ba2be79517abedab17408f9a41dcdcbad2349503eafba9ad -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.4.0-alpha.
+
+### Modifié
+
+- `CheckInRecorded::synchronised()` prend le `CheckIn` que la synchronisation a écrit, au lieu de la lecture, du point
+  de contrôle, de l'appareil et du conflit.
+- Exige `phil/checkin` 0.2.1-alpha, pour `SyncReport::recorded()` ; les versions antérieures ne sont plus acceptées.
+
 ### Sécurité
+
+- Un journal qui répète un identifiant pour une autre lecture ne cache plus la lecture inscrite aux écouteurs de
+  `CheckInRecorded`, et n'en transmet plus une jamais inscrite : le point d'entrée transmet les inscriptions que la
+  synchronisation a écrites, jamais les lectures envoyées. Avant, les états étaient rapprochés des lectures par
+  identifiant, le dernier l'emportant : une lecture inscrite, puis une collision sous son identifiant, ne transmettait
+  rien, et une lecture rejetée, puis une inscrite sous son identifiant, transmettait les deux.
 
 - Exige `symfony/expression-language`, `symfony/http-foundation` et `symfony/security-core` en 8.2.2 : les versions de
   sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les

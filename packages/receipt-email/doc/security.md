@@ -4,7 +4,8 @@
 
 - **Tracking and remote content in a receipt.** A site may edit its templates; `TransactionalCheck` refuses any
   rendered receipt that loads something — an image, a style sheet, a frame, a script, media — or links with a tracking
-  parameter, before the email is built. Images are embedded and shown as `cid:` only.
+  parameter, before the email is built. Images are embedded and shown as `cid:` only. Styles are read as a browser
+  reads them, escapes decoded, and may call only the CSS functions and at-rules that load nothing.
 - **Personal data on a message transport.** The Messenger messages carry a receipt's number only, checked as visible
   ASCII; the worker reads the receipt and its recipient again, and the handlers send through a Mailer transport rather
   than putting the email on a Messenger transport.

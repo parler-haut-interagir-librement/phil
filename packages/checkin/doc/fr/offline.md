@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ded9316e7acba0a8c7015940697c71ff4acf82e6b8f79d296ebb3fb2247f45b -->
+<!-- phil-dev source-sha256=905c52f460c0746be92e03948236b41d2634b0b4141304a5aef0dc9d5b3ec1d8 -->
 # Hors ligne
 
 Une porte ne ferme pas quand le réseau tombe. Un appareil qui s'attend à le perdre télécharge d'avance un manifeste hors
@@ -95,6 +95,11 @@ inscrite avec la décision de l'appareil, hors ligne, parce que le détenteur l'
 deux appareils hors ligne ont tous deux admise compte deux fois, et la deuxième porte `AlreadyAdmitted` comme conflit,
 pour que le personnel s'y penche. Un refus que le registre aurait admis est inscrit avec `Admitted` comme conflit et ne
 change rien.
+
+`SyncReport::recorded()` donne les inscriptions que la synchronisation a écrites, `Recorded` et `Conflict`, dans l'ordre
+appliqué. Ce qui suit une synchronisation — un événement, un insigne — les lit plutôt que les lectures envoyées : un
+journal peut répéter un identifiant pour une autre lecture, et le rapport nomme alors cet identifiant deux fois, une fois
+inscrit et une fois en `Collision`.
 
 La fréquentation du registre suit ce qu'affirme l'appareil. `apply()` ne vérifie ni que le titre d'accès figurait dans
 un manifeste émis pour cet appareil à ce point de contrôle, ni que le manifeste était encore valide : une lecture de

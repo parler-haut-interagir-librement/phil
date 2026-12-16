@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3f9b05341ec09d287283cca87c9166878c917e87a68b511c0d224e0e9756f98 -->
+<!-- phil-dev source-sha256=8e6f88684d288209aceda9e06dda2603741b0ba1bbf14ea0a449a348790d075a -->
 # Envoi
 
 ## Le courriel
@@ -32,6 +32,12 @@ qui :
   un bouton image, un `meta` de rafraîchissement, ou un `srcset` ;
 - montre une image, un `background` ou un `url()` de CSS qui n'est pas en `cid:` — un pixel espion, un logo distant, une
   image `data:` —, ou importe une feuille de style ;
+- contient, dans un élément ou un attribut `style`, une fonction CSS autre que celles qui ne chargent rien — couleurs,
+  `calc()`, `var()`, dégradés, transformations, filtres, `local()`, `format()`, sélecteurs comme `:not()` — donc ni
+  `image-set()`, ni `src()`, ni `image()`, ni `expression()` ; une règle @ autre que `@media`, `@supports`, `@charset`,
+  `@font-face`, `@keyframes`, `@page`, `@layer` et `@container` ; ou un `url()` qu'un navigateur ne lirait pas, sa source
+  indéterminée. Les styles sont lus comme un navigateur les découpe : commentaires retirés, échappements décodés, si bien
+  que `u\72l(` est un `url()` et `@\69mport` une importation ;
 - mène vers une adresse dont la requête porte un paramètre de campagne ou de pistage des clics : `utm_*`, `gclid`,
   `gbraid`, `wbraid`, `dclid`, `fbclid`, `msclkid`, `twclid`, `ttclid`, `li_fat_id`, `mc_cid`, `mc_eid`, `_hsenc`,
   `_hsmi`, `__hssc`, `__hstc`, `__hsfp`, `hsctatracking`, `mkt_tok`, `vero_id`, `vero_conv`, `oly_anon_id`,

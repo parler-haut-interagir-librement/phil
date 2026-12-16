@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fcecaa0004c910cf9536e6a99637c93102d57e8a05bb6be3ffb51e1af75fea5a -->
+<!-- phil-dev source-sha256=8d9c396a1cd913ab7fe03156fafb416fa2290c2aace2bc8a765d9387a84d8269 -->
 # Sécurité
 
 ## Ce dont le paquet protège
@@ -6,7 +6,8 @@
 - **Le pistage et le contenu distant dans un reçu.** Un site peut modifier ses gabarits ; `TransactionalCheck` refuse
   tout reçu produit qui charge quoi que ce soit — une image, une feuille de style, un cadre, un script, un média — ou
   qui contient un lien avec un paramètre de pistage, avant que le courriel soit construit. Les images sont intégrées et
-  affichées en `cid:` seulement.
+  affichées en `cid:` seulement. Les styles sont lus comme un navigateur les lit, échappements décodés, et n'appellent
+  que les fonctions CSS et les règles @ qui ne chargent rien.
 - **Les renseignements personnels sur un transport de messages.** Les messages de Messenger portent seulement le numéro
   d'un reçu, vérifié comme ASCII visible ; le *worker* relit le reçu et son destinataire, et les *handlers* envoient par
   un transport de Mailer plutôt que de mettre le courriel sur un transport de Messenger.
