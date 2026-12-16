@@ -28,8 +28,8 @@ use Twig\Environment;
  * The public register: a certificate found by its code, with its status — the page its QR code opens —, its PDF and
  * its signed credential; each open course with its criteria and the certificates listed by their holders' choice.
  *
- * A certificate's code is what gives access to it: an unlisted certificate is on no list, and its page asks search
- * engines not to index it. A revoked certificate's page says so, and its PDF and credential are gone (`410`). A
+ * A certificate's code is what gives access to it: an unlisted certificate is on no list nor on the page of the
+ * certificate it renews or that renews it, and its page asks search engines not to index it. A revoked certificate's page says so, and its PDF and credential are gone (`410`). A
  * certificate's page and files carry no cache directive, which HttpFoundation sends as `no-cache, private`: a
  * revocation shows at once.
  */
@@ -97,11 +97,14 @@ final readonly class RegisterController
     public function certificate(string $code): Response
     {
         $certificate = $this->get($code);
+        $renewal = $this->certificates->findRenewalOf($certificate);
+        // Only the code of a certificate opens its page: an unlisted one's code is never shown on another's.
         $response = $this->render('certificate', [
             'certificate' => $certificate,
             'code' => $certificate->code,
             'status' => $certificate->status($this->clock->now())->value,
-            'renewal' => $this->certificates->findRenewalOf($certificate),
+            'renews' => true === $certificate->renews?->listed ? $certificate->renews : null,
+            'renewal' => true === $renewal?->listed ? $renewal : null,
         ]);
 
         if (!$certificate->listed) {

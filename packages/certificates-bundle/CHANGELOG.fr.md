@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a3362ac353e7a92ebb21422b5fe43d8940970cc106c38f9565a2ed8a3d8ef40 -->
+<!-- phil-dev source-sha256=6de3f56f050bd50a9dba59c35ba2aaeb2214f6c45f72cfece13279e7870a3f43 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,17 @@ Tous les changements notables de `phil/certificates-bundle` sont consignés dans
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.5-alpha.
+
+### Sécurité
+
+- La page d'un certificat au registre public ne montre plus le code d'un certificat non affiché qu'il renouvelle ou qui
+  le renouvelle : le code est ce qui donne accès à un certificat, et il paraissait sur la page de l'autre. La page
+  montre le certificat qu'il renouvelle, et celui qui le renouvelle, seulement quand celui-ci est affiché ; le gabarit
+  les reçoit en `renews` et `renewal`, et ne lit plus `certificate.renews`.
+
+## 0.3.4-alpha - 2026-12-08
 
 ### Sécurité
 

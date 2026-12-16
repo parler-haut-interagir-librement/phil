@@ -116,6 +116,26 @@ final class RegisterTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testARenewalShowsOnlyTheCodesOfListedCertificates(): void
+    {
+        $unlisted = $this->award(listed: false);
+        $listedRenewal = $this->service(Awarding::class)->recertify($unlisted->code->value, 'ada@example.org', new Attainment(80), true);
+        $listed = $this->award(name: 'Grace Hopper');
+        $unlistedRenewal = $this->service(Awarding::class)->recertify($listed->code->value, 'ada@example.org', new Attainment(80), false);
+
+        foreach ([[$listedRenewal, $unlisted], [$listed, $unlistedRenewal]] as [$shown, $hidden]) {
+            $this->client->request('GET', '/certificates/'.$shown->code->value);
+            self::assertResponseIsSuccessful();
+            self::assertStringNotContainsString($hidden->code->value, (string) $this->client->getResponse()->getContent());
+            self::assertStringNotContainsString($hidden->code->formatted(), (string) $this->client->getResponse()->getContent());
+        }
+
+        $this->client->request('GET', '/certificates/'.$unlisted->code->value);
+        self::assertSelectorExists('a[href="/certificates/'.$listedRenewal->code->value.'"]', 'A listed renewal shows.');
+        $this->client->request('GET', '/certificates/'.$unlistedRenewal->code->value);
+        self::assertSelectorExists('a[href="/certificates/'.$listed->code->value.'"]', 'A listed renewed certificate shows.');
+    }
+
     public function testThePdfAndTheCredentialAreServed(): void
     {
         $certificate = $this->award();

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed3811dad2587cd0493d045af1eceae4e55eef49a0eb03e75800b21aeefbc573 -->
+<!-- phil-dev source-sha256=1b09025f571bd18594fdf520f5ea0ee03a1617ace67a88c955e2c322c6825e42 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/reporting-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.2-alpha.
+
+### Sécurité
+
+- `DirectoryScheduledRunLog` n'écrit plus l'exécution d'une planification à travers un lien : `fopen()` suivait un lien
+  symbolique, en créant sa cible, et un lien physique partage sa cible, si bien qu'un lien déposé dans le répertoire
+  pendant qu'il était ouvert à d'autres utilisateurs faisait écrire l'exécution dans un fichier hors du répertoire. Le
+  fichier d'une planification qui est un lien symbolique ou physique, ou autre chose qu'un fichier ordinaire, est
+  désormais refusé avant d'être ouvert, par une `RuntimeException`.
 
 ## 0.4.1-alpha - 2026-12-15
 

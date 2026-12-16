@@ -149,7 +149,7 @@ final class RegisterControllerTest extends TestCase
     public function testACertificateLinksToTheOneItRenewsAndTheOneThatRenewsIt(): void
     {
         $first = Kit::awarded();
-        $renewal = Certificate::award('0190f1d2-3c4b-7a8e-9f00-112233445577', VerificationCode::fromString('AAAABBBBCCCC'), $first->course, 'Ada Lovelace', new DateTimeImmutable('2027-10-01 UTC'), 4, 'h.p.s', renews: $first);
+        $renewal = Certificate::award('0190f1d2-3c4b-7a8e-9f00-112233445577', VerificationCode::fromString('AAAABBBBCCCC'), $first->course, 'Ada Lovelace', new DateTimeImmutable('2027-10-01 UTC'), 4, 'h.p.s', listed: true, renews: $first);
         $this->certificates->save($first);
         $this->certificates->save($renewal);
 
@@ -162,6 +162,23 @@ final class RegisterControllerTest extends TestCase
         self::assertStringContainsString('<dt>Renews</dt>', $page);
         self::assertStringContainsString('<dd><a href="/certificates/7KQ2M9XA04TZ">7KQ2-M9XA-04TZ</a></dd>', $page);
         self::assertStringNotContainsString('<dt>Renewed by</dt>', $page);
+    }
+
+    public function testTheCodeOfAnUnlistedCertificateIsNeverShownOnTheOneItRenewsOrThatRenewsIt(): void
+    {
+        $first = Kit::awarded(listed: false);
+        $renewal = Certificate::award('0190f1d2-3c4b-7a8e-9f00-112233445577', VerificationCode::fromString('AAAABBBBCCCC'), $first->course, 'Ada Lovelace', new DateTimeImmutable('2027-10-01 UTC'), 4, 'h.p.s', listed: true, renews: $first);
+        $later = Certificate::award('0190f1d2-3c4b-7a8e-9f00-112233445588', VerificationCode::fromString('DDDDEEEEFFFF'), $first->course, 'Ada Lovelace', new DateTimeImmutable('2028-10-01 UTC'), 5, 'h.p.s', listed: false, renews: $renewal);
+
+        foreach ([$first, $renewal, $later] as $certificate) {
+            $this->certificates->save($certificate);
+        }
+
+        $page = (string) $this->controller->certificate('AAAABBBBCCCC')->getContent();
+        self::assertStringNotContainsString('<dt>Renews</dt>', $page);
+        self::assertStringNotContainsString('7KQ2', $page);
+        self::assertStringNotContainsString('<dt>Renewed by</dt>', $page);
+        self::assertStringNotContainsString('DDDD', $page);
     }
 
     public function testACoursePageSaysWhenItEndsAndWhatItsRecertificationAsks(): void

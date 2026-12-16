@@ -1,6 +1,6 @@
 {#
     A certificate's page, which its QR code opens: whom it was awarded to, for what, when, until when, whether it
-    still holds, and the certificates it renews and that renew it.
+    still holds, and the listed certificates it renews and that renew it.
 #}
 {% extends layout %}
 
@@ -24,9 +24,9 @@
                 <dt>{{ 'certificate.valid_until'|trans }}</dt>
                 <dd><time datetime="{{ certificate.validUntil|date('c') }}">{{ certificate.validUntil|date('Y-m-d') }}</time></dd>
             {% endif %}
-            {% if certificate.renews is not null %}
+            {% if renews is not null %}
                 <dt>{{ 'certificate.renews'|trans }}</dt>
-                <dd><a href="{{ path('phil_certificates_certificate', {code: certificate.renews.code.value}) }}">{{ certificate.renews.code.formatted }}</a></dd>
+                <dd><a href="{{ path('phil_certificates_certificate', {code: renews.code.value}) }}">{{ renews.code.formatted }}</a></dd>
             {% endif %}
             {% if renewal is not null %}
                 <dt>{{ 'certificate.renewed_by'|trans }}</dt>
