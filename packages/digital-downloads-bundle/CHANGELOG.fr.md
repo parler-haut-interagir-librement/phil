@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f52327e34c8cdcea5d85cb7b87d8cd0a822ee9ede8b2256b8993f1dcddfa6fd -->
+<!-- phil-dev source-sha256=758c2139c1a16dba06c2e2669836676b4deb34f2073e34219ca9bc52bdea1223 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,13 +6,6 @@
 Tous les changements notables de `phil/digital-downloads-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
-
-## Non publié
-
-### Sécurité
-
-- Exige `phil/digital-downloads` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
-  acceptées.
 
 ## 0.1.0-alpha - 2026-12-18
 
@@ -43,3 +36,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - La recette Flex dans `recipe/0.1` : le bundle enregistré et `config/packages/phil_digital_downloads.yaml`, avec le
   catalogue à écrire et les pages en commentaire.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Sécurité
+
+- Exige `phil/digital-downloads` 0.2.0-alpha ou plus récent, sa dernière version de sécurité.

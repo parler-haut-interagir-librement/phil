@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85086267ccf0fa494e315486c8caf1d353aa2d33d36a9ff8d70a0393ffd3c022 -->
+<!-- phil-dev source-sha256=27e868ccdec2786cc5631e61ca1bf8955b3647d4078afa5d00794731ccd2ac9c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,8 +12,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Les dépendances de développement acceptent `phil/standard-webhooks-bundle` 0.6, la version mineure qu'ouvre sa branche
-  principale, comme la 0.5, et acceptent `phil/standard-webhooks` 0.2, que demande `RemoteNotificationController`,
-  comme la 0.1.
+  principale, comme la 0.5.
+- Exige `phil/standard-webhooks` 0.2, pour le `isSignedByAnyOf()` qu'appelle `RemoteNotificationController` ; la 0.1
+  n'est plus acceptée.
 
 ## 0.7.0-alpha - 2026-12-16
 

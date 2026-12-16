@@ -1,8 +1,8 @@
 # The downloads of phil/digital-downloads-bundle: see vendor/phil/digital-downloads-bundle/doc/installation.md for the
 # tables and vendor/phil/digital-downloads-bundle/doc/configuration.md for every option.
 phil_digital_downloads:
-    # The application's service of the products on sale, a Phil\DigitalDownloads\Contract\Catalog: write it, then name
-    # it here.
+    # Write this class, a Phil\DigitalDownloads\Contract\Catalog of the products on sale: the container does not build
+    # until it exists.
     catalog: App\Shop\DownloadCatalog
     # The download pages and their emails, with the address they are sent from and the directory of the files; then
     # import '@PhilDigitalDownloadsBundle/config/routes.php' in config/routes.

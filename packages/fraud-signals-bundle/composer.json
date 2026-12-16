@@ -1,6 +1,6 @@
 {
     "name": "phil/fraud-signals-bundle",
-    "description": "Fraud signals of phil/fraud-signals in Symfony: the signals and the policy from configuration, counters in a cache pool shared by the workers, and a command that downloads the IP and email domain lists.",
+    "description": "phil/fraud-signals in Symfony: signals and policy from configuration, counters in a cache pool shared by workers, a command to download the IP and domain lists.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [

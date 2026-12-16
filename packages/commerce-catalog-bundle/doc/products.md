@@ -191,9 +191,9 @@ A product written to the table without the ORM — an import in SQL — is index
 ## Trade codes
 
 Besides its SKU, a product is known by one EAN, one UPC and one ISBN at most, each a `ProductCode` read and checked by
-`phil/barcode`. The catalogue keeps the form people see — the 13 or 8 digits of an EAN, the UPC-A of a UPC-E, the
-ISBN-13 of an ISBN-10 — and compares by the fourteen digits of the GTIN, so that the EAN-13 and the UPC-A of one
-article are one code. A variant has codes of its own, never its family's.
+`phil/barcode` 0.2.0-alpha or later. The catalogue keeps the form people see — the 13 or 8 digits of an EAN, the UPC-A
+of a UPC-E, the ISBN-13 of an ISBN-10 — and compares by the fourteen digits of the GTIN, so that the EAN-13 and the
+UPC-A of one article are one code. A variant has codes of its own, never its family's.
 
 ```php
 use Phil\CommerceCatalogBundle\Domain\Product\ProductCodeKind;

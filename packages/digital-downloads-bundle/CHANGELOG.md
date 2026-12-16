@@ -6,12 +6,6 @@ All notable changes to `phil/digital-downloads-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-### Security
-
-- Requires `phil/digital-downloads` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
-
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added
@@ -40,3 +34,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The Flex recipe in `recipe/0.1`: the bundle registered and `config/packages/phil_digital_downloads.yaml`, with the
   catalog to write and the pages commented.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Security
+
+- Requires `phil/digital-downloads` 0.2.0-alpha or later, its latest security release.

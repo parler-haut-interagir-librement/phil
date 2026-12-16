@@ -2,7 +2,8 @@
 # the trusted servers and each way in, and vendor/phil/inbound-mail-bundle/doc/configuration.md for every option.
 phil_inbound_mail:
     store:
-        # The master key of the KeyManagement component that seals the raw messages: create it under this name.
+        # The master key that seals the raw messages. It needs a client of Symfony's KeyManagement component that
+        # holds a key under this name: register the component's bundle and give it one.
         key: inbound-mail
     # The identifiers your receiving servers write at the start of Authentication-Results: until one is set, every
     # message is held.

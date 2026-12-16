@@ -6,17 +6,6 @@ All notable changes to `phil/inbound-mail-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-### Changed
-
-- The development requirements take `phil/conversation-bundle` 0.2, the minor version published on 2026-12-16, and no
-  earlier one.
-
-### Security
-
-- Requires `phil/upload-scan` 0.1.2-alpha, its latest security release; earlier versions are no longer accepted.
-
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added
@@ -56,5 +45,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   window, which `RequestFoundBySubject` announces; otherwise it opens a request (VA22, Q14).
 - The configuration `phil_inbound_mail`, and its documentation in `doc/`, with its French mirror.
 - The Flex recipe in `recipe/0.1`: the bundle registered and `config/packages/phil_inbound_mail.yaml`, with the key
-  `inbound-mail` and its trusted servers and routes commented.
+  `inbound-mail` and the KeyManagement client it needs, and its trusted servers and routes commented.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Security
+
+- Requires `phil/upload-scan` 0.1.2-alpha or later, its latest security release.

@@ -1,6 +1,6 @@
 {
     "name": "phil/ownership-transfer-bundle",
-    "description": "Hand pages, courses and groups to other members in Symfony: offers behind a fresh sign-in, pages to accept or decline, transfers in Doctrine, offers expired on schedule.",
+    "description": "Hand pages, courses and groups to members in Symfony: offers behind a fresh sign-in, pages to accept or decline, transfers in Doctrine, expiry on schedule.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [

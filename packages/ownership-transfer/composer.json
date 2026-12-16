@@ -1,6 +1,6 @@
 {
     "name": "phil/ownership-transfer",
-    "description": "Hand a page, a course or a group to another member: an offer they accept or decline, a role the former owner keeps, transfers forced by an administrator, a history.",
+    "description": "Hand a page, a course or a group to another member: an offer they accept or decline, a role the former owner keeps, transfers forced by an admin, a history.",
     "license": "MIT",
     "type": "library",
     "keywords": [

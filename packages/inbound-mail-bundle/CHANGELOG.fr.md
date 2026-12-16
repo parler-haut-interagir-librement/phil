@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba42b2f9fc27f51aa163cb4ee8678f0ae448a6a4a352ca4b65ad53b03978ce9e -->
+<!-- phil-dev source-sha256=28ed1e167cf88b30a25abc14811be51e937211e72561de1e3b2e67b7c602f6f3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,18 +6,6 @@
 Tous les changements notables de `phil/inbound-mail-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
-
-## Non publié
-
-### Modifié
-
-- Les dépendances de développement prennent `phil/conversation-bundle` 0.2, la version mineure publiée le 2026-12-16, et
-  aucune plus ancienne.
-
-### Sécurité
-
-- Exige `phil/upload-scan` 0.1.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
-  acceptées.
 
 ## 0.1.0-alpha - 2026-12-18
 
@@ -63,5 +51,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   par son objet dans une fenêtre, ce qu'annonce `RequestFoundBySubject` ; sinon il ouvre une demande (VA22, Q14).
 - La configuration `phil_inbound_mail`, et sa documentation dans `doc/`, avec son miroir français.
 - La recette Flex dans `recipe/0.1` : le bundle enregistré et `config/packages/phil_inbound_mail.yaml`, avec la clé
-  `inbound-mail` et ses serveurs de confiance et ses routes en commentaire.
+  `inbound-mail` et le client KeyManagement qu'il lui faut, et ses serveurs de confiance et ses routes en commentaire.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Sécurité
+
+- Exige `phil/upload-scan` 0.1.2-alpha ou plus récent, sa dernière version de sécurité.
