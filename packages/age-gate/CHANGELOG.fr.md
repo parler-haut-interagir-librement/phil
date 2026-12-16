@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=643d898c6bcd97907be153181781a07106bc7ec0dc8a02b2253fef4e9e0d6fc6 -->
+<!-- phil-dev source-sha256=410eabf78653b9f76ddffcc4e8f1fb5154bcb9e54f24639a4daddf875ed3a316 -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -8,7 +8,7 @@ Tous les changements notables de `phil/age-gate` seront consignés dans ce fichi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-18
+## 0.1.0-alpha - 2026-12-16
 
 ### Ajouté
 

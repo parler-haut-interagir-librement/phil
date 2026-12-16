@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=804deb48f32f88b61e8bc827b846d30d471e89a69e3e7aaf1fd8436799248d8b -->
+<!-- phil-dev source-sha256=61e2118dfd7cbc91d9568c73a0d427257d8ff2d0cc0254b1b998b4f71aabaab0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/share-links` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-18
+## 0.1.0-alpha - 2026-12-16
 
 ### Ajouté
 

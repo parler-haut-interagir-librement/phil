@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eff87d2ace92a4abefb81d1ae9e009bf55420dcd2764b2007eb0d0115efad682 -->
+<!-- phil-dev source-sha256=30bf3d9f662ba2102fe93de58de26f18c7351059ce1a478c452fcc2d0b63f20c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/timezone-display` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-18
+## 0.1.0-alpha - 2026-12-16
 
 ### Ajouté
 

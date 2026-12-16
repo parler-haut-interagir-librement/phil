@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4d6dff9be21303d109f4a052729aecd17ff63913afbbd9ce62264c45c11aa74 -->
+<!-- phil-dev source-sha256=f4087bad3d494c12e4772900d6caea90bc757858fa1fce01643380a257fb7359 -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -8,7 +8,7 @@ Tous les changements notables de `phil/natural-dates` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-18
+## 0.1.0-alpha - 2026-12-16
 
 ### Ajouté
 

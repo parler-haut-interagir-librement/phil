@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c56c1af9e4edf8e42701eacb5d9367a3ffe10bc00f18d0bca4b313551c6f4100 -->
+<!-- phil-dev source-sha256=ed13c4484aee5fc55a8921c92839f7f3b5564b495bfcb4a66a7b70fa2fc06fb6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/ownership-transfer-bundle` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-18
+## 0.1.0-alpha - 2026-12-16
 
 ### Ajouté
 

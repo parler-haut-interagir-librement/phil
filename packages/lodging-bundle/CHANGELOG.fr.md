@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b2c412544e202585e628db585e332dff074cafaf24df943e2dacd29afca1d36b -->
+<!-- phil-dev source-sha256=556e1db3ba19e008cfa90012603e8006df53dd25967ce55e74e30f6a908d449e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/lodging-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-18
+## 0.1.0-alpha - 2026-12-16
 
 ### Ajouté
 
