@@ -16,6 +16,8 @@ The next version is 0.1.3-alpha.
   requirement (`twig/twig` 3.31).
 - The development requirements take `twig/twig` 3.31.1 or later, which fixes the advisories of its sandbox published on
   2026-11-24.
+- Requires `phil/typography` 0.3, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements take `phil/ujo` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
 ## 0.1.2-alpha - 2026-11-18
 

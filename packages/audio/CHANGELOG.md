@@ -12,7 +12,7 @@ The next version is 0.1.2-alpha.
 
 ### Changed
 
-- Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
+- Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
 ## 0.1.1-alpha - 2026-12-01
 

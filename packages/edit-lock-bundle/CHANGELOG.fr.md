@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10a81647037942fe33a361abf29cbe62249db44647d2efc61f5d7dbc3fa32737 -->
+<!-- phil-dev source-sha256=f739b6567fec28bd30ac0724c7b7e3e387adbb7bdedc40e8bc369656a89b2462 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,7 @@ La prochaine version est la 0.3.0-alpha.
 
 - `BlockStore::descendants(string $resource, string $blockId): array` nomme les blocs que le magasin conserve dans un
   bloc, à toute profondeur ; chaque magasin de blocs l'implémente.
+- Exige `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

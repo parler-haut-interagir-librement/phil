@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=988aad0c793213e7093f93255ff81964eec2be60fa89ec5cd46275fe46667c85 -->
+<!-- phil-dev source-sha256=7dc2cd683caf2ec15e59b9f530930282d4bc0f99c080f3e48d1d606f11718754 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/virtual-classroom-bundle` seront consign�
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

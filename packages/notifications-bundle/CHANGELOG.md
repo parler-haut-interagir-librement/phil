@@ -15,6 +15,7 @@ The next version is 0.7.0-alpha.
 - `remote.origins` names each origin with the `whpk_` or `whsec_` keys its deliveries are signed with, such as
   `{events: ['whpk_...']}`; the list of names of 0.6 is refused at build time. `RemoteNotificationController` takes
   this map as its third argument, and needs `phil/standard-webhooks` 0.2, for `VerifiedWebhook::isSignedByAnyOf()`.
+- Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
 ### Security
 

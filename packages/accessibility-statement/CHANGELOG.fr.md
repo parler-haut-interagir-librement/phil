@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d103a8795855405d3ec04cdb48b80b8caf0caa444f511f1dd8737b416f1c38cf -->
+<!-- phil-dev source-sha256=65c4fb8af716798a61cfd54eb63cfacbd9589ab372f759e017cf018e69ed16d7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/accessibility-statement` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.3-alpha - 2026-12-11
 

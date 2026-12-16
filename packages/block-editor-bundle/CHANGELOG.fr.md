@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d48eb3aef63f80aa49837e51e01b4ec52a0bc2df8ba0a3e34375d216a6bab09 -->
+<!-- phil-dev source-sha256=76c7810537e33245564e8f88dbc5afbfcea2e7f4faea0b416c729c840536bd59 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,7 @@ Développement seulement.
   `symfony/stimulus-bundle` 3.8).
 - Les dépendances de développement exigent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
   publiés le 2026-11-24.
+- Exige `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

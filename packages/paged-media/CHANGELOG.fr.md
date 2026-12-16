@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=710ed96510f50a5be040b956fab24d584f37c3dac9de7effe09e1b2758667b86 -->
+<!-- phil-dev source-sha256=a456655479ccd6f29350cc5ef0f52610c0948cc9ec02bde38b9cabe4336cdc63 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/paged-media` sont consignés dans ce fich
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

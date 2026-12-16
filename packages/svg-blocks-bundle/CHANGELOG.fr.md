@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff9658319f91286e9bd6984e047f6d4c6e6be94222b5d4d5bf8899c7a138ea3a -->
+<!-- phil-dev source-sha256=078a32bc0a7181d98c0818d123d1f45dbcc41fc7e6fe51d35a324f2982b3d186 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/svg-blocks-bundle` sont consignés dans c
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+
+## 0.1.2-alpha - 2026-12-08
 
 ### Sécurité
 

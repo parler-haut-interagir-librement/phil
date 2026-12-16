@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfb2412675f17c01015b1faeb016dcfd5c76cb3cc312f622980ddbec1464fbf8 -->
+<!-- phil-dev source-sha256=38217f72fc738fcdf855d8ef434f93819d24ef1c7141c8a82bd5c62eeffb5417 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 
@@ -36,6 +36,10 @@ La prochaine version est la 0.1.1-alpha.
 - Sans `gtin_index`, la recherche du catalogue lit le service `GtinIndex` quand il existe : le `DbalGtinIndex` que
   déclare `phil/commerce-catalog-bundle` 0.1.5-alpha, de sorte que les GTIN et les ISBN sont trouvés sans configuration.
 - Accepte `phil/rate-limit-bundle` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
+- Exige `phil/barcode` 0.2 et `phil/commerce-catalog-bundle` 0.2, les versions mineures publiées le 2026-12-15, et
+  aucune plus ancienne.
+- Les dépendances de développement prennent `phil/ddd-bundle` 0.4 et `phil/money` 0.2, les versions mineures publiées le
+  2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

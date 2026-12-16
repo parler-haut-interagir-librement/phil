@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9363ab4e366c731a14da10dcc8d4fa1481dfe0b6602d279bdeb141c38c5db30f -->
+<!-- phil-dev source-sha256=d26cf41dfd535af70211551abd11c143ffaa07b8ed2ac7a11200d58ca7728617 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/api-keys-bundle` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
 
 ### Sécurité
 

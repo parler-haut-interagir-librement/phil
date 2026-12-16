@@ -22,6 +22,10 @@ The next version is 0.2.0-alpha.
 - `SingleRestockingPass`, which stops the container when the returns module's `logistics_restocking` is on beside
   `returns_restocking`: each returned unit would go back on the shelf twice.
 
+### Changed
+
+- Requires `phil/money` 0.2, the minor version published on 2026-12-15, and no earlier one.
+
 ## 0.1.3-alpha - 2026-12-08
 
 ### Security

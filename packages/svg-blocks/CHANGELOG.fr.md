@@ -27,6 +27,7 @@ La prochaine version est la 0.1.1-alpha.
 
 - Les prérequis de développement demandent la dernière mineure de chaque dépendance (`symfony/http-client-contracts`
   3.8).
+- Exige `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-11-13
 

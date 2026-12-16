@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9732be1e355ae0f77d3784c5a859489b1e279834b885481a10de4bedb7388377 -->
+<!-- phil-dev source-sha256=7605e15f540b14bf29d7a6e9838b41887adc3ee405b4cb0cb0673f82686453d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -38,6 +38,7 @@ La prochaine version est la 0.2.0-alpha.
 - `redeem()` relit le motif quand une réclamation est perdue entre la vérification et le compte : `BudgetSpent` ou
   `AlreadyUsed` quand c'est le motif, `Exhausted` sinon.
 - La table `phil_coupons_customer_uses` est ajoutée au schéma : lancez `doctrine:migrations:diff` après la mise à jour.
+- Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

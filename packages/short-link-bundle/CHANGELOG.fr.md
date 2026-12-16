@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4fa66c428c3b0e706c71966af9be736aa30e86d4d7c190a07171c924f57f458 -->
+<!-- phil-dev source-sha256=53120d66a7a5a372db60e7ba4fcd5a672866ec1c3d4580d282c9f6ccbae6ed85 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Accepte `phil/redirects-bundle` 0.2, la version mineure qu'ouvre sa branche principale, en plus de la 0.1.
+- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/safe-http` 0.5, la version mineure publiée le 2026-12-15, et aucune
+  plus ancienne.
 
 ### Sécurité
 

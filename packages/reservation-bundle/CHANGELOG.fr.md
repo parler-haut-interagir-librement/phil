@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9ff8fedfebd8336b050b41f3223fba00e4bd525a995e656da53477126890cee -->
+<!-- phil-dev source-sha256=4a91f106f9046dc2eeaad60f077bb9d07343395646edab1e2cb43e0d27d9e1cd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,8 @@ La prochaine version est la 0.1.1-alpha.
 - Exige la dernière mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6, `symfony/polyfill-php86`
   1.43, `symfony/translation-contracts` 3.8), et de chaque dépendance de développement (`doctrine/doctrine-bundle` 3.4,
   `doctrine/persistence` 4.2, `symfony/event-dispatcher-contracts` 3.8).
+- Les dépendances de développement prennent `phil/calendar-bundle` 0.3, la version mineure publiée le 2026-12-15, et
+  aucune plus ancienne.
 
 ### Sécurité
 

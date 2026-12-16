@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9fa488c9e4a3b37699dc3597f9b63366ab080939fe016c8daa14cf81149ec8b6 -->
+<!-- phil-dev source-sha256=d4eaf0ae29c29e15a190a85213a02b317c50f574b200d631607a6da1df8112c9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,7 @@ La prochaine version est la 0.7.0-alpha.
   `{events: ['whpk_...']}` ; la liste de noms de la 0.6 est refusée à la construction. `RemoteNotificationController`
   prend cette table en troisième argument, et demande `phil/standard-webhooks` 0.2, pour
   `VerifiedWebhook::isSignedByAnyOf()`.
+- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6f9dfd3a5e3a52e7a35742f905a8a2bae81bece9d9cbfe5b7d428638d345ae2 -->
+<!-- phil-dev source-sha256=46990696445d517978e24873e08fde21db9915aa8721b8fccd5731041ee858bc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/incident-mode-bundle` sont consignés dan
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/audit-bundle` 0.3, la version mineure publiée le 2026-12-15, et aucune
+  plus ancienne.
 
 ### Sécurité
 

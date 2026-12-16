@@ -11,6 +11,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - Accepts `phil/monitoring-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
+- Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
 ### Security
 

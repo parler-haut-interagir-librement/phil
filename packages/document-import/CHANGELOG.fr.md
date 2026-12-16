@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=929355ae03cc1f28bc0c5e052138185d18f91de3664082304ae8ae6f75623602 -->
+<!-- phil-dev source-sha256=02018ebb1e873b75be31aeea47461174e86aeee22ed1071bd0180626e4814ec1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/document-import` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/markup` 0.4 et `phil/ujo` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
+
+## 0.1.2-alpha - 2026-12-08
 
 ### Sécurité
 

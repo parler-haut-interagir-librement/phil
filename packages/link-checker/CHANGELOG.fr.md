@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=93bcd8635900d11e8208b64ce64848581309033069dd45f0235bbfebbc690b25 -->
+<!-- phil-dev source-sha256=9693159b54007d6fec96dcdceaf43f8e621e0ed2dea685f768fccf1f487cb887 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/link-checker` sont consignés dans ce fic
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6eac093c1319830bf1bed75b758032d210b0b3fced064ed5f69d28380b5c475e -->
+<!-- phil-dev source-sha256=4256f1d1c995e5864ddf451ce4de02488553bdbc5f2be8d73f6cce0642ea2ee3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/identity-provider-apple-bundle` sont cons
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/identity-provider-bundle` 0.7, `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le
+  2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

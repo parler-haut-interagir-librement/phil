@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aea993561f963ba3b86b1ad97b20b30d069c75cbb2967d62ec8544ed91cc3724 -->
+<!-- phil-dev source-sha256=9c00e5059daff07fee4712fb6d3c2a677dbfaaaa85637931ecb9e7a4d7ed1c96 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/digital-signage` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/shifts` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
 
 ## 0.1.0-alpha - 2026-12-11
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c6734abd215941a14c9e40b028e43a8815fa5244ff2e725dde9e8fab8127a01 -->
+<!-- phil-dev source-sha256=3e4c0d8e1deadfb0bbf80c8f28c24263b146c2e935e3646d9516f734d00ca58d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ Développement seulement.
 - Les prérequis de développement demandent la dernière mineure de chaque dépendance (`twig/twig` 3.31).
 - Les prérequis de développement prennent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
   publiés le 2026-11-24.
+- Les dépendances de développement prennent `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
 
 ## 0.1.1-alpha - 2026-11-15
 

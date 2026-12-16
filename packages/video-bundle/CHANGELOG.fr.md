@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f96a095a2930868e7a3e9d0762a8f0ae5047ad709137b1a4bf3fb7f35b84d982 -->
+<!-- phil-dev source-sha256=4273bef32ef11449322dc8ab4ca4768ffcc0e59811a0094d695ec87aa6312ba0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/video-bundle` sont consignés dans ce fic
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

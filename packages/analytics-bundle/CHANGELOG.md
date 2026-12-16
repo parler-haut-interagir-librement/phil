@@ -8,9 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.5-alpha.
-
-Documentation only.
+The next version is 0.3.0-alpha.
 
 ### Added
 
@@ -19,6 +17,10 @@ Documentation only.
   only through `SmallNumberSuppression`; the client address comes from `Request::getClientIp()` and the trusted proxies,
   never from a raw `X-Forwarded-For`; the period of `ForgottenSalt` covers the hourly to monthly rotations of other
   tools.
+
+### Changed
+
+- Requires `phil/ddd-bundle` 0.4, the minor version published on 2026-12-15, and no earlier one.
 
 ### Security
 

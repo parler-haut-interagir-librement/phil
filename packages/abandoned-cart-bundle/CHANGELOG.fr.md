@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6ed0e140f842f1e98487d8fdd756abbbb2bae1af7846c79cc4094c4057d9b21 -->
+<!-- phil-dev source-sha256=abc2f1973d0ad45bf3bdba1d6f67c51cac3d1d32f599c0daa03acfddf08d9691 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/abandoned-cart-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
 
 ## 0.1.0-alpha - 2026-12-11
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d13078fa124e55fea291b778240d5b4b200c43dc39173ddb35979c86073a1fc5 -->
+<!-- phil-dev source-sha256=dd09ddbcd6bb928a56b45c02bdebe47dd6b1d137a41899a885371804ce99749d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/saml-sp` sont consignés dans ce fichier.
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

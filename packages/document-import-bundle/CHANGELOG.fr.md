@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ea6cc8ced83a819ced2bc54027142579a62d284a8c3980b5dde6da20c488c60 -->
+<!-- phil-dev source-sha256=08e05470122087f257f6731709da5a4116f4972f27c3e9d49201551f77b0d901 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,9 @@ La prochaine version est 0.2.0-alpha : `FilesystemPendingImports` refuse un rép
   plus de la 0.4.
 - Les dépendances de développement acceptent `phil/media-bundle` 0.6, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.4 et de la 0.5.
+- Exige `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/upload-scan-bundle` 0.2, la version mineure publiée le 2026-12-15, et
+  aucune plus ancienne.
 
 ### Sécurité
 

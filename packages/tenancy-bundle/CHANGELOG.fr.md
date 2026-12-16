@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1671c0678278de2ff12f367d95f4d53507f179e6f4c35a290c8e162da5d13658 -->
+<!-- phil-dev source-sha256=de38ce20567c886b99a3a3c04a2c21154d2d35e6250c8d8fe05f56388859a231 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/tenancy-bundle` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.4 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

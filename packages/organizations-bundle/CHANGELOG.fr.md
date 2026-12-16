@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=583a8e001caec0a8945b531c2274651ae1f70bdd564e546ea553c8ca6c73503d -->
+<!-- phil-dev source-sha256=fa228d1018705e6f969b778e573544e8f3962f7cca98b304886fb6d2c0546e46 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est 0.3.3-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/access-bundle` 0.3, la version mineure publiée le 2026-12-15, et
+  aucune plus ancienne.
 
 ### Sécurité
 

@@ -6,6 +6,12 @@ All notable changes to `phil/benefit-deliverables` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `phil/spreadsheet` 0.2, the minor version published on 2026-12-15, and no earlier one.
+
 ## 0.1.1-alpha - 2026-12-08
 
 ### Security

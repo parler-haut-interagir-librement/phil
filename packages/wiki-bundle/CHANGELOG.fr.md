@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5851eab4392648b507e40aad76f87c06078b73492e72cae11008576648defe23 -->
+<!-- phil-dev source-sha256=73a1fc4ccaa84e9772d4a129613ff56b13167f3925a081b5233a683419abc5ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,7 @@ La prochaine version est la 0.3.0-alpha.
   slugs. Un dépôt de l'application implémente les deux et le nouvel argument.
 - `WikiBlockStore` implémente `BlockStore::descendants()` par `Pages::nestedBlocks()`, et la confie au magasin suivant
   pour toute autre ressource ; il demande `phil/edit-lock-bundle` 0.3.
+- Exige `phil/text-diff` 0.3 et `phil/ujo` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

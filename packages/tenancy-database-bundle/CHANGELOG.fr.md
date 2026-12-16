@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2393b5ca2cb324d893c0f84148b915c8c627bf294675b500f91b1e1e07e99f8a -->
+<!-- phil-dev source-sha256=42dd9db693722d222a5ac5948795367521c82b4485a01a7db0e2b31bc599d81b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/tenancy-database-bundle` sont consignés 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

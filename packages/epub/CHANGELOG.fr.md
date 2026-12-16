@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec506e37dc05c62fafae422264ca3bfd7422326026e698826a44b9490332932d -->
+<!-- phil-dev source-sha256=b8520e14d0b79508bd9b98cab6e8b332e6c697eda8f5fea748000788e42bbd00 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/epub` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
 
 ## 0.1.0-alpha - 2026-11-13
 

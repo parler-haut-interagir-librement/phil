@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=426a36aad93cf076fc67c3fdc17b548a26d01b2b98cdadcfff536247dbc20b9e -->
+<!-- phil-dev source-sha256=96dda6666363e2ecc7c8b65371464f8e39c7ce8e89715a01f8707dc36571d014 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/ai-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/user-secrets-bundle` 0.3, la version mineure publiée le 2026-12-15, et
+  aucune plus ancienne.
 
 ## 0.1.3-alpha - 2026-12-15
 

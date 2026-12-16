@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=addeea13523e6e2fbef22db4c37b75cbb578746fe889510621e1bf22b5d42b3c -->
+<!-- phil-dev source-sha256=b8a9f716362b72dc584528c492f261aa48f4f769bd78df650532ac5e16702074 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/commerce-product-template` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-11-11
 

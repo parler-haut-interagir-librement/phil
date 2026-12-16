@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8123f8e3ef2c4043ed58b659240ef93b606307bc8b10e207787af706f8632c7 -->
+<!-- phil-dev source-sha256=806d205347657368cfc5c5dc59307bcdeb432851aacd4ca0b0227642f299885f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+### Modifié
+
+- Exige `phil/text-diff` 0.3 et `phil/ujo` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
+
+## 0.1.2-alpha - 2026-12-08
 
 ### Modifié
 

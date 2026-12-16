@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c7aea6890ce37cea4f5f89cceeb4bad0ba4fa2ea221555544331e3b7cf29abf -->
+<!-- phil-dev source-sha256=be7f8beb32eee11efa6210b5130e00276e190a229734120718e8dc3c99e1b9b8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,6 +32,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - La table `phil_commerce_promotion` gagne les colonnes `excludes_on_sale`, `maximum_discount` et `maximum_gifts` :
   la migration Doctrine de l'application les ajoute (`doctrine:migrations:diff`) ; les promotions enregistrées gardent
   leur comportement.
+- Exige `phil/commerce-catalog-bundle` 0.2, `phil/ddd-bundle` 0.4 et `phil/money` 0.2, les versions mineures publiées le
+  2026-12-15, et aucune plus ancienne.
 
 ## 0.1.5-alpha - 2026-12-11
 

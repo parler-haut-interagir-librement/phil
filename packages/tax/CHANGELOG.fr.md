@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ccbc07647f0d0e60616e8af01933a965717897b6beae0aa86dde9d91e53a34f -->
+<!-- phil-dev source-sha256=9983420e9ad2b939b87208bff9354d3127f286065d0a03fec9cb8b61274a9220 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/tax` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-12-11
 

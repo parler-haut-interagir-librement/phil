@@ -6,6 +6,14 @@ All notable changes to `phil/commerce-returns-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `phil/ddd-bundle` 0.4 and `phil/money` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
+- The development requirements take `phil/commerce-catalog-bundle` 0.2, the minor version published on 2026-12-15, and
+  no earlier one.
+
 ## 0.2.1-alpha - 2026-12-11
 
 Nothing changes in the schema: the shop's reason is kept in the JSON of a return's lines, and a return without a

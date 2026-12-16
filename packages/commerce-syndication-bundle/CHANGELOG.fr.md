@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=885ab17408a71f78d65c8120f29eabc5aaa8a89bff4dbaec43e6dc34b3651037 -->
+<!-- phil-dev source-sha256=289c20a734ce3d73a7d69bef2fbd43e1bc49cd1d1f7ed32282a907ca2d4e5a2f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.1.7-alpha.
   lève `TransactionRequiredException` hors d'une transaction.
 - `SyndicationWebhookController` applique chaque message dans une transaction qui lui est propre, par
   `EntityManagerInterface::wrapInTransaction()`, vidée et validée, ou annulée quand le message est refusé.
+- Exige `phil/ddd-bundle` 0.4, `phil/money` 0.2, `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées
+  le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

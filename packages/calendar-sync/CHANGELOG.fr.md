@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85beca5da156189f1c680d6409264c34ac90caaf216ac21d8869b188aa3dfeaa -->
+<!-- phil-dev source-sha256=a7eb724af86ac6c3084661ab065b2e2ed0db4289c6986a155244f2cbda44d6f8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/calendar-sync` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

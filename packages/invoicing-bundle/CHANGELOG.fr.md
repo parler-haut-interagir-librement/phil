@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c753d6743962c04771e08e85dd8f90cac7192eba0482a0c6f4acbc082bd992cd -->
+<!-- phil-dev source-sha256=f59c0ea908b94a1cab996a2b59abe10192dd25706e124c3217e29e2c6d84a913 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/invoicing-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/ddd-bundle` 0.4, la version mineure publiée le 2026-12-15, et aucune
+  plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-11
 

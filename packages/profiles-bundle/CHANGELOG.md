@@ -16,6 +16,7 @@ The next version is 0.2.0-alpha.
   written in one atomic step, and returns it, or null when it is gone; a repository of the application implements it.
   `LinkVerifier` writes its marks through it, no longer through `save()`.
 - Requires `doctrine/dbal` 4.6 directly, for the lock mode of that read; `doctrine/orm` already brought it.
+- Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
 ### Security
 

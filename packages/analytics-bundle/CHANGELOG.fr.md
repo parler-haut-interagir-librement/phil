@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b78f27d5c5045b0d7ec4214753b25a3fe684fd2e538934631a5f6b11ae7f488 -->
+<!-- phil-dev source-sha256=8cd3eb9e9d096db10ab350c63c9f922955b3265d3ead5153eb14f36a8548ff04 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.5-alpha.
-
-Documentation seulement.
+La prochaine version est la 0.3.0-alpha.
 
 ### Ajouté
 
@@ -20,6 +18,10 @@ Documentation seulement.
   ne se publie que par `SmallNumberSuppression` ; l'adresse du client vient de `Request::getClientIp()` et des
   mandataires de confiance, jamais d'un `X-Forwarded-For` brut ; la période de `ForgottenSalt` couvre les rotations de
   l'heure au mois des autres outils.
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

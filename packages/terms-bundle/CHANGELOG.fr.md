@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68a55ecc0a1fcb500f8f6fd2b470541663063f87e2cc684f1acad87f3f15b7b7 -->
+<!-- phil-dev source-sha256=3d328670684cc6e41a78d04333b9346e100e93d451970e66c608ed1c2cbca964 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/terms-bundle` sont consignés dans ce fic
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/text-diff` 0.3 et `phil/ujo` 0.2, les versions mineures publiées le
+  2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

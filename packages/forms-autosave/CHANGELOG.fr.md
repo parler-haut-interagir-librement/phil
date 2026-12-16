@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2572e995170c2a1df48f3ab3b0912a83c7f69ea293169abf8be17d0b87ebfd18 -->
+<!-- phil-dev source-sha256=6eac527851721e24e096046ec6118d7f42235e29378f2bc81beb1f8398dd1a58 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/forms-autosave` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/safe-http` 0.5, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb91983538caeedb7456f9826d417634f382def047cdb18f81d44d4ed3f6a124 -->
+<!-- phil-dev source-sha256=345569ef81d48209d2a29238c53fa49e93c10dbb2c7695dca060854c4d870449 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/contact-bundle` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
 
 ### Sécurité
 

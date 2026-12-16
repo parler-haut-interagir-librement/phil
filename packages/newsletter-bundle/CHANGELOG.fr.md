@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=493f1605f870d6289898a0500dc96b703243bf189232ea370362845b2a3a6502 -->
+<!-- phil-dev source-sha256=c5ca59a69547f7ef57ef4938e79d92163f0b50797a3409e6f6906bf40ef4cebe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est 0.7.0-alpha : un rapport de la boîte des rebonds qui ne nomme aucun envoi signé ne change plus
 un abonné, et `BounceMailbox` gagne une méthode.
+
+### Modifié
+
+- Exige `phil/markup` 0.4 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

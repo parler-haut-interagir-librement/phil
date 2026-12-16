@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad16b14feb5f7d972eef869036ccc29bbb1944c7b166b7ade4245890cc30080d -->
+<!-- phil-dev source-sha256=339ecd0b4a81b8b4c9ea0582efbb4a8ef9c5249d6fcde5f7b77b9ae6f98632fb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/commerce-wholesale-bundle` sont consigné
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.4 et `phil/money` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus
+  ancienne.
 
 ### Sécurité
 

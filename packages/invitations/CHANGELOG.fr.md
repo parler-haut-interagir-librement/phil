@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b14af009e08882dc4dcda6581df3e9b1bb6de28f42338b1d13e19ce36e8a1f6 -->
+<!-- phil-dev source-sha256=9e524509fab2faeecadf569c5945913610c79b31047b6d2b360673ed7aca95d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.2.0-alpha.
 
 - `Contract\InvitationStoreInterface::accept()` et `decline()` prennent les empreintes par lesquelles le lien a été
   trouvé, après l'identifiant de l'invitation ; un magasin de l'application les ajoute à la condition de son écriture.
+- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

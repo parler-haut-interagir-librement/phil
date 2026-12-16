@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49ed8eeec2f63af73f4fc7cd04277c3b7f353235312a13e2f94c859f2f849700 -->
+<!-- phil-dev source-sha256=8762cf460fc48308690358f69754a0ead439170223427921ec71b96e4b6ad444 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/workshops-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/waitlist-bundle` 0.2, la version mineure publiée le 2026-12-15, et
+  aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-11-27
 

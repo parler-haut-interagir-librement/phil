@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b66338cbfb106553710f73d67e6a968c71d77a8a3c16054db70ec1eb5dce6fb -->
+<!-- phil-dev source-sha256=5fb7ac4276025b53942066090ff4ac61eed38deacdb9314c0382a74d5ef2b44a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,9 @@ La prochaine version est la 0.1.3-alpha.
   requirement (`twig/twig` 3.31).
 - Les prérequis de développement prennent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
   publiés le 2026-11-24.
+- Exige `phil/typography` 0.3, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
 
 ## 0.1.2-alpha - 2026-11-18
 

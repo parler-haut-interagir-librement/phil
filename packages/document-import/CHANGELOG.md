@@ -6,6 +6,12 @@ All notable changes to `phil/document-import` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `phil/markup` 0.4 and `phil/ujo` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
+
 ## 0.1.2-alpha - 2026-12-08
 
 ### Security

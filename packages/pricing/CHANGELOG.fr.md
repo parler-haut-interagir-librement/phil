@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=790fcb8c896245491765aec1cfef25ac3b5be33e1a94a85a34c9f89e78be5e42 -->
+<!-- phil-dev source-sha256=a7e796f52f71bcb529f149f0e49dda26c6c70d204b377d4143c0e391d0c5c3a8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/pricing` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-11-24
 

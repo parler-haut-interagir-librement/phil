@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55953fc29e0e0acdab8fbb957b04ed620d8e970469406aa5d4ef2de49bb73c53 -->
+<!-- phil-dev source-sha256=9f640023d4ad04ad8b32f16a6f1d15e8092d6be6da53f223a19c9c54fd388066 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/trade-in-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-11
 

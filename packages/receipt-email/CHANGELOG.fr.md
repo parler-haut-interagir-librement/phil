@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4fe266f7175fc45e21779619a84e5c6413ca3b869f4c73c37d0ac6168a53273b -->
+<!-- phil-dev source-sha256=a31bd0af58158e88a604c2afd675723eff1e007ca0972a4fea53b5639c4ecd98 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/receipt-email` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

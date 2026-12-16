@@ -8,6 +8,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- Requires `phil/ddd-bundle` 0.4 and `phil/money` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
+
 ### Security
 
 - Requires `symfony/validator` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the earlier

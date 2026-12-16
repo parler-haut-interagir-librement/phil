@@ -11,6 +11,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 The next version is 0.7.0-alpha: a report of the bounce mailbox that names no signed delivery no longer changes a
 subscriber, and `BounceMailbox` gains a method.
 
+### Changed
+
+- Requires `phil/markup` 0.4 and `phil/url` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
+
 ### Security
 
 - Requires `symfony/http-foundation`, `symfony/mailer`, `symfony/mime`, `symfony/routing` and `symfony/security-core`
