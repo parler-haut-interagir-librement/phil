@@ -6,6 +6,29 @@ All notable changes to `phil/profiles-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Changed
+
+- `ProfileRepositoryInterface::markVerified()`: marks verified the links of the profile as it is stored now, read and
+  written in one atomic step, and returns it, or null when it is gone; a repository of the application implements it.
+  `LinkVerifier` writes its marks through it, no longer through `save()`.
+- Requires `doctrine/dbal` 4.6 directly, for the lock mode of that read; `doctrine/orm` already brought it.
+
+### Security
+
+- A link verification no longer brings back a link removed during its fetches. `LinkVerifier` read the profile again
+  after the fetches, but Doctrine answered from its identity map, with the links as they were before, and the save
+  wrote them back: a public link the member had just removed came back on their page. The Doctrine repository now
+  reads the row again under a write lock, in the transaction that writes the marks.
+- A redirection no longer lends its proof to the link given. `HttpLinkChecker` followed up to three redirections, then
+  credited the address the member gave with the `rel="me"` links of the page it ended on, wherever that was, and
+  resolved its relative links against the address given. A page served from another origin than the link's — host,
+  port or scheme — now links back to nothing; only an upgrade from `http` to `https` on the same host is followed. Its
+  relative links are resolved against the address it was served from.
+
 ## 0.1.1-alpha - 2026-12-08
 
 ### Added

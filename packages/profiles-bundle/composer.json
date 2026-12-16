@@ -26,6 +26,7 @@
         "ext-libxml": "*",
         "ext-mbstring": "*",
         "ext-uri": "*",
+        "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/url": "^0.2@dev",
         "phil/user-blocks": "^0.1@dev",
@@ -40,7 +41,6 @@
         "symfony/uid": "^8.2"
     },
     "require-dev": {
-        "doctrine/dbal": "^4.6",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2",
         "symfony/translation": "^8.2",

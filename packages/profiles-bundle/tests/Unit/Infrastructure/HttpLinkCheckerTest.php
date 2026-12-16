@@ -7,8 +7,10 @@ namespace Phil\ProfilesBundle\Tests\Unit\Infrastructure;
 use Phil\ProfilesBundle\Infrastructure\Html\RelMe;
 use Phil\ProfilesBundle\Infrastructure\Http\HttpLinkChecker;
 use Phil\ProfilesBundle\Tests\Unit\Fixture\KeepingHttpClient;
+use Phil\ProfilesBundle\Tests\Unit\Fixture\RedirectingHttpClient;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -128,5 +130,50 @@ final class HttpLinkCheckerTest extends TestCase
         $client = new MockHttpClient(new MockResponse([str_repeat('a', RelMe::MAX_BYTES - 1), 'b'], ['response_headers' => ['Content-Type' => 'text/html']]));
 
         self::assertSame(RelMe::MAX_BYTES, \strlen((string) new HttpLinkChecker($client)->fetch(Url::fromString('https://blog.example/'))));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function otherOrigins(): iterable
+    {
+        yield 'another host' => ['https://elsewhere.example/ana'];
+        yield 'a host under it' => ['https://evil.blog.example/'];
+        yield 'another port' => ['https://blog.example:8443/'];
+        yield 'down to http' => ['http://blog.example/'];
+        yield 'no address' => [''];
+        yield 'a refused address' => ['https://127.0.0.1/'];
+    }
+
+    #[DataProvider('otherOrigins')]
+    public function testAPageServedFromAnotherOriginProvesNothing(string $finalUrl): void
+    {
+        $back = '<a rel="me" href="https://site.example/ana">Me</a>';
+        $client = new KeepingHttpClient(new RedirectingHttpClient(new MockHttpClient(new MockResponse($back, ['response_headers' => ['Content-Type' => 'text/html']])), $finalUrl));
+        $checker = new HttpLinkChecker($client);
+
+        self::assertFalse($checker->linksBack(Url::fromString('https://blog.example/'), Url::fromString('https://site.example/ana')));
+        self::assertTrue($client->wasCancelled());
+        self::assertNull(new HttpLinkChecker(new RedirectingHttpClient(new MockHttpClient(new MockResponse($back, ['response_headers' => ['Content-Type' => 'text/html']])), $finalUrl))->fetch(Url::fromString('https://blog.example/')));
+    }
+
+    public function testAPageServedFromTheSameOrigin(): void
+    {
+        $html = ['response_headers' => ['Content-Type' => 'text/html']];
+        $target = Url::fromString('https://site.example/ana');
+
+        self::assertTrue(new HttpLinkChecker(new RedirectingHttpClient(new MockHttpClient(new MockResponse('<a rel="me" href="https://site.example/ana">', $html)), 'https://blog.example/about'))->linksBack(Url::fromString('https://blog.example/'), $target));
+        self::assertTrue(new HttpLinkChecker(new RedirectingHttpClient(new MockHttpClient(new MockResponse('<a rel="me" href="https://site.example/ana">', $html)), 'https://blog.example/'))->linksBack(Url::fromString('http://blog.example/'), $target));
+        self::assertTrue(new HttpLinkChecker(new RedirectingHttpClient(new MockHttpClient(new MockResponse('<a rel="me" href="https://site.example/ana">', $html)), 'https://blog.example:8443/b'))->linksBack(Url::fromString('https://blog.example:8443/a'), $target));
+    }
+
+    public function testRelativeLinksAreResolvedAgainstTheAddressServed(): void
+    {
+        $html = ['response_headers' => ['Content-Type' => 'text/html']];
+        $page = Url::fromString('https://site.example/people/ana');
+        $checker = new HttpLinkChecker(new RedirectingHttpClient(new MockHttpClient(new MockResponse('<a rel="me" href="ana">Me</a>', $html)), 'https://site.example/members/'));
+
+        self::assertTrue($checker->linksBack($page, Url::fromString('https://site.example/members/ana')));
+        self::assertFalse(new HttpLinkChecker(new RedirectingHttpClient(new MockHttpClient(new MockResponse('<a rel="me" href="ana">Me</a>', $html)), 'https://site.example/members/'))->linksBack($page, Url::fromString('https://site.example/people/ana')));
     }
 }

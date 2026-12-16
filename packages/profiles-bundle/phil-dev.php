@@ -21,9 +21,9 @@ return [
             'IncrementInteger' => ['ignoreSourceCodeByRegex' => ['.*Identifier::page\\(\\$limit, 0\\);.*']],
             // The links are only added below the bound: a loop that goes on past it adds none, and only reads the rest slower.
             'Break_' => ['ignore' => [RelMe::class.'::links']],
-            // A response of another type is cancelled, then returned as unread: were it not returned, the stream of a
-            // cancelled response throws, and the catch below returns the same null.
-            'ReturnRemoval' => ['ignore' => [HttpLinkChecker::class.'::fetch::62']],
+            // A response served from another origin, or of another type, is cancelled, then returned as unread: were it
+            // not returned, the stream of a cancelled response throws, and the catch below returns the same null.
+            'ReturnRemoval' => ['ignore' => [HttpLinkChecker::class.'::read::76', HttpLinkChecker::class.'::read::84']],
         ],
     ],
     'fuzz' => [

@@ -102,7 +102,8 @@ final class LinkVerifierTest extends TestCase
 
         $verifier->verify('ana', $this->profile);
 
-        self::assertSame(1, $repository->writes('save'));
+        self::assertSame(1, $repository->writes('markVerified'));
+        self::assertSame(0, $repository->writes('save'));
     }
 
     public function testNoProfile(): void
