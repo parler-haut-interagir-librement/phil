@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=881bca08706ea6771475450806c1778189df2876e1f7b908096ddb4443c793a2 -->
+<!-- phil-dev source-sha256=1d25c3a7462af863e60cb88777b2918eb668b8d19e61890428541070d8949073 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.4-alpha.
+### Modifié
+
+- Exige `phil/markup` 0.4 et `phil/ujo` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/typography` 0.3, la version mineure publiée le 2026-12-15, et aucune
+  plus ancienne.
+
+## 0.1.4-alpha - 2026-12-08
 
 ### Sécurité
 
@@ -22,9 +28,6 @@ La prochaine version est la 0.1.4-alpha.
   développement (`twig/twig` 3.31).
 - Les dépendances de développement prennent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à
   sable publiés le 2026-11-24.
-- Exige `phil/markup` 0.4 et `phil/ujo` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
-- Les dépendances de développement prennent `phil/typography` 0.3, la version mineure publiée le 2026-12-15, et aucune
-  plus ancienne.
 
 ## 0.1.3-alpha - 2026-11-18
 
