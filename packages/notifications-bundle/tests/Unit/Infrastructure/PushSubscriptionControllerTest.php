@@ -83,8 +83,62 @@ final class PushSubscriptionControllerTest extends TestCase
         $request->headers->set('Content-Length', (string) PushSubscription::MAX_JSON);
         self::assertSame(201, $this->controller()->subscribe($request)->getStatusCode());
 
-        $request->headers->set('Content-Length', 'abc');
+        // A declared length that is not only digits is no length: the body read decides.
+        foreach (['abc', '5000x', ' 5000', "5000\n"] as $declared) {
+            $request->headers->set('Content-Length', $declared);
+            self::assertSame(201, $this->controller()->subscribe($request)->getStatusCode(), $declared);
+        }
+    }
+
+    public function testABodyOfExactlyTheLimitIsRead(): void
+    {
+        $request = $this->request(Browser::json().str_repeat(' ', PushSubscription::MAX_JSON - \strlen(Browser::json())));
+        $request->headers->remove('Content-Length');
+
         self::assertSame(201, $this->controller()->subscribe($request)->getStatusCode());
+    }
+
+    public function testADeclaredLengthPastTheLimitIsRefusedUnread(): void
+    {
+        $stream = fopen('php://memory', 'r+');
+        self::assertIsResource($stream);
+        fwrite($stream, Browser::json());
+        rewind($stream);
+        $request = Request::create('/notifications/push/subscribe', 'POST', server: ['HTTP_X_PHIL_NOTIFICATIONS_TOKEN' => 'good', 'CONTENT_TYPE' => 'application/json', 'CONTENT_LENGTH' => (string) (PushSubscription::MAX_JSON + 1)], content: $stream);
+
+        self::assertSame(413, $this->controller()->subscribe($request)->getStatusCode());
+        self::assertSame(0, ftell($stream));
+    }
+
+    /**
+     * A chunked body declares no length, and a declared one can be false: the limit holds on the bytes read, and no
+     * more than one past it is read.
+     */
+    public function testTheLimitHoldsOnTheBodyReadWhateverItsDeclaredLength(): void
+    {
+        foreach ([null, '10', (string) PushSubscription::MAX_JSON] as $declared) {
+            $stream = fopen('php://memory', 'r+');
+            self::assertIsResource($stream);
+            fwrite($stream, Browser::json().str_repeat(' ', 1_048_576));
+            rewind($stream);
+            $request = Request::create('/notifications/push/subscribe', 'POST', server: ['HTTP_X_PHIL_NOTIFICATIONS_TOKEN' => 'good', 'CONTENT_TYPE' => 'application/json'], content: $stream);
+            $request->headers->remove('Content-Length');
+
+            if (null !== $declared) {
+                $request->headers->set('Content-Length', $declared);
+            }
+
+            foreach ([$this->controller()->subscribe(...), $this->controller()->unsubscribe(...)] as $action) {
+                rewind($stream);
+                $response = $action($request);
+
+                self::assertSame(413, $response->getStatusCode(), (string) $declared);
+                self::assertSame('{"error":"too_large"}', $response->getContent());
+                self::assertLessThanOrEqual(PushSubscription::MAX_JSON + 1, ftell($stream));
+            }
+        }
+
+        self::assertSame([], $this->subscriptions->of('42'));
     }
 
     private function controller(): PushSubscriptionController

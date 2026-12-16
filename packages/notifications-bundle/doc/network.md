@@ -6,14 +6,23 @@ central platform — is the application's.
 
 ## Receiving
 
-With phil/standard-webhooks-bundle configured with the senders' verification keys, and `remote.enabled`:
+With phil/standard-webhooks-bundle configured with the senders' verification keys, and `remote.enabled`, each origin
+taken with the keys its deliveries are signed with, `whpk_` or `whsec_`, the same as under
+`phil_standard_webhooks.verification_keys`:
 
 ```yaml
 phil_notifications:
     remote:
         enabled: true
-        origins: [events, shop]
+        origins:
+            events: ['%env(EVENTS_WEBHOOK_PUBLIC_KEY)%']
+            shop: ['%env(SHOP_WEBHOOK_PUBLIC_KEY)%', '%env(SHOP_WEBHOOK_NEXT_PUBLIC_KEY)%']
 ```
+
+The bundle accepts a delivery signed by the key of any sender; this one takes it only when a key of the origin it
+names signed it, so that a site of the network cannot speak for another. Give each sender a key of its own: with one
+secret shared by all, every one of them can sign as any other. The list of names of 0.6, `origins: [events, shop]`, is
+refused at build time.
 
 The endpoint takes a Standard Webhooks delivery of type `notification.created`, its signature verified before the
 controller runs:
@@ -37,7 +46,7 @@ controller runs:
 |---|---|
 | Unsigned, stale, signed by no trusted key | `400` or `401`, by phil/standard-webhooks-bundle |
 | A body that is no envelope | `400` |
-| Another type, a payload of the wrong shape, an origin not in `origins`, a type this site does not declare | `422`, which the sender does not retry |
+| Another type, a payload of the wrong shape, an origin not in `origins` or that no key of its own signed, a type this site does not declare | `422`, which the sender does not retry |
 | Already processed — with the bundle's processed ids | `204`, not delivered again |
 | Taken | `204` |
 

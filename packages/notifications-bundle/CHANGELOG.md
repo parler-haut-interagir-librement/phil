@@ -6,6 +6,27 @@ All notable changes to `phil/notifications-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.7.0-alpha.
+
+### Changed
+
+- `remote.origins` names each origin with the `whpk_` or `whsec_` keys its deliveries are signed with, such as
+  `{events: ['whpk_...']}`; the list of names of 0.6 is refused at build time. `RemoteNotificationController` takes
+  this map as its third argument, and needs `phil/standard-webhooks` 0.2, for `VerifiedWebhook::isSignedByAnyOf()`.
+
+### Security
+
+- A site of a network can no longer send notifications under the origin of another. phil/standard-webhooks-bundle
+  accepts a delivery signed by the key of any sender, and `RemoteNotificationController` then took the origin its
+  payload named on trust: a site whose key verified could deliver as any origin in `remote.origins`. The delivery is
+  now refused with a `422` unless a key of the origin it names signed it.
+- The Web Push endpoints no longer read a body longer than a subscription whole. They refused a body by its declared
+  `Content-Length` only, then read it all: a chunked body, which declares none, or a false length, went into memory
+  whole before the 4096-byte limit applied. The body is now read to one byte past the limit, and answered `413`
+  beyond it, whatever its declared length.
+
 ## 0.6.0-alpha - 2026-12-11
 
 ### Security

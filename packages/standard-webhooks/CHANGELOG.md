@@ -6,6 +6,17 @@ All notable changes to `phil/standard-webhooks` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `VerifiedWebhook` keeps the `?SignatureList $signatures` it was received with, its fourth constructor argument, and
+  `isSignedByAnyOf(iterable $keys)` tells whether one of these keys signed it: a receiver that several senders share
+  checks that the sender its payload names signed the delivery. A `VerifiedWebhook` built without its signatures is
+  signed by no key.
+
 ## 0.1.1-alpha - 2026-11-17
 
 Documentation only.

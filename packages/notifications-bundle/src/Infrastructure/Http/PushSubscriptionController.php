@@ -55,14 +55,34 @@ final readonly class PushSubscriptionController
             return new JsonResponse(['error' => 'forbidden'], Response::HTTP_FORBIDDEN);
         }
 
-        if ((int) $request->headers->get('Content-Length', '0') > PushSubscription::MAX_JSON) {
+        $body = $this->body($request);
+
+        if (null === $body) {
             return new JsonResponse(['error' => 'too_large'], Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
         }
 
         try {
-            return $action($recipient, $request->getContent());
+            return $action($recipient, $body);
         } catch (InvalidPushSubscription $invalidPushSubscription) {
             return new JsonResponse(['error' => 'invalid_subscription', 'message' => $invalidPushSubscription->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
+    }
+
+    /**
+     * The body, or null when it is longer than a subscription: a declared length past it is refused unread, and the
+     * stream is read to one byte past it whatever the header says, since a chunked body declares none and a declared
+     * one can be false.
+     */
+    private function body(Request $request): ?string
+    {
+        $declared = $request->headers->get('Content-Length');
+
+        if (null !== $declared && 1 === preg_match('/^\d+$/D', $declared) && (int) $declared > PushSubscription::MAX_JSON) {
+            return null;
+        }
+
+        $body = stream_get_contents($request->getContent(true), PushSubscription::MAX_JSON + 1);
+
+        return false === $body || \strlen($body) > PushSubscription::MAX_JSON ? null : $body;
     }
 }

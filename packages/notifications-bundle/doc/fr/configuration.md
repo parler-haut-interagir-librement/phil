@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac7aaf3002d11fa9779312f4f7e653bdb299cb0df86d54e315a92b58833632d5 -->
+<!-- phil-dev source-sha256=042f75bb7120bc04687245f043b3cbf3c182538e59fe2f552ef6e292f3db785b -->
 # Configuration
 
 Chaque option, avec sa valeur par défaut.
@@ -76,7 +76,7 @@ phil_notifications:
     remote:
         enabled: false
         receiver: ~                  # a RemoteNotificationReceiver; by default delivered as this site's own
-        origins: []                  # the origins taken; any other is refused
+        origins: {}                  # the origins taken, each with its keys: {events: ['whpk_...']}; any other is refused
 
     web_push:
         enabled: false
