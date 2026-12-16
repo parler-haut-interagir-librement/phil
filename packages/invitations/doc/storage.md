@@ -24,12 +24,13 @@ Identifier columns compare byte by byte: on MySQL and MariaDB they take `utf8mb4
 
 The writes:
 
-- **Accepting** runs in a transaction: an existing acceptance of the member is found and returned; otherwise one
-  `UPDATE` counts the use where the invitation is neither revoked nor declined, has not expired and has a use left, and
-  the acceptance row is written. Of two people taking the last place, one wins; the same person accepting in two
-  requests at once is recorded once.
-- **Declining**, **revoking** and **replacing the link** are each one conditional `UPDATE`, which changes nothing when
-  the invitation is no longer in the state it needs.
+- **Accepting** runs in a transaction: an existing acceptance of the member is found and returned, while the link it
+  came through is still the invitation's; otherwise one `UPDATE` counts the use where the invitation still has that
+  link, is neither revoked nor declined, has not expired and has a use left, and the acceptance row is written. Of two
+  people taking the last place, one wins; the same person accepting in two requests at once is recorded once; a link
+  resent in between accepts nothing.
+- **Declining** is one conditional `UPDATE` on the same link; **revoking** and **replacing the link** are each one
+  conditional `UPDATE` too, which changes nothing when the invitation is no longer in the state it needs.
 
 ## Purging
 

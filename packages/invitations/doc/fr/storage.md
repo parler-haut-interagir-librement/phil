@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bded142d03f9e93afadff4ea7fc93a807cea46bc521e6fafe3869f9ed66801f9 -->
+<!-- phil-dev source-sha256=094ddc25d06b9dc2d09ac77d7cb778fcfbaeda8b4b851104810a84a90643357f -->
 # Stockage
 
 Les invitations vivent dans un `InvitationStoreInterface`. Chaque changement est une seule étape atomique du magasin,
@@ -26,12 +26,13 @@ schéma qui ne les a pas : celui que bâtit une migration, ou celui que génère
 
 Les écritures :
 
-- **Accepter** se fait dans une transaction : une acceptation existante du membre est trouvée et rendue ; sinon un seul
-  `UPDATE` compte l'usage là où l'invitation n'est ni révoquée ni déclinée, n'a pas expiré et a un usage restant, et la
-  rangée d'acceptation s'écrit. De deux personnes qui prennent la dernière place, une gagne ; la même personne qui
-  accepte dans deux requêtes à la fois est inscrite une fois.
-- **Décliner**, **révoquer** et **remplacer le lien** sont chacun un seul `UPDATE` conditionnel, qui ne change rien
-  quand l'invitation n'est plus dans l'état qu'il lui faut.
+- **Accepter** se fait dans une transaction : une acceptation existante du membre est trouvée et rendue, tant que le
+  lien par lequel elle arrive est encore celui de l'invitation ; sinon un seul `UPDATE` compte l'usage là où
+  l'invitation a encore ce lien, n'est ni révoquée ni déclinée, n'a pas expiré et a un usage restant, et la rangée
+  d'acceptation s'écrit. De deux personnes qui prennent la dernière place, une gagne ; la même personne qui accepte dans
+  deux requêtes à la fois est inscrite une fois ; un lien renvoyé entre-temps n'accepte rien.
+- **Décliner** est un seul `UPDATE` conditionnel sur le même lien ; **révoquer** et **remplacer le lien** sont aussi
+  chacun un seul `UPDATE` conditionnel, qui ne change rien quand l'invitation n'est plus dans l'état qu'il lui faut.
 
 ## Purger
 

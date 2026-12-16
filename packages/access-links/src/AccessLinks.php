@@ -48,7 +48,8 @@ final readonly class AccessLinks
      *
      * @param DateTimeImmutable      $closesAt  when the answer stops changing
      * @param DateTimeImmutable|null $expiresAt when the link stops opening, the closure by default
-     * @param DateTimeImmutable|null $validFrom when the link starts opening, now by default
+     * @param DateTimeImmutable|null $validFrom when the link starts opening, now by default; a store keeps whole seconds,
+     *                                          so a fraction is rounded up, never down, and the start of now is its second
      *
      * @throws AlreadyInvited       when the recipient is already invited to the campaign
      * @throws InvalidConfiguration when a value is out of bounds or the moments are out of order
@@ -68,7 +69,7 @@ final readonly class AccessLinks
             $now,
             $closesAt,
             $expiresAt,
-            $validFrom,
+            $validFrom instanceof DateTimeImmutable ? $this->upToTheSecond($validFrom) : $now->setMicrosecond(0),
             nextReminderAt: $this->reminders->next($now, 0, $closesAt),
         );
         $token = LinkToken::generate($this->randomizer);
@@ -206,6 +207,13 @@ final readonly class AccessLinks
     public function counts(string $campaign): CampaignCounts
     {
         return $this->store->counts($campaign);
+    }
+
+    private function upToTheSecond(DateTimeImmutable $moment): DateTimeImmutable
+    {
+        $second = $moment->setMicrosecond(0);
+
+        return $second < $moment ? $second->modify('+1 second') : $second;
     }
 
     private function find(#[SensitiveParameter] string $token): ?Invitation

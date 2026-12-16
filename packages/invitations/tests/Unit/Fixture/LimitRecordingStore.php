@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Invitations\Tests\Unit\Fixture;
 
+use Closure;
 use DateTimeImmutable;
 use Override;
 use Phil\Invitations\Acceptance;
@@ -13,7 +14,8 @@ use Phil\Invitations\InMemoryInvitationStore;
 use Phil\Invitations\Invitation;
 
 /**
- * The in-memory store, recording the limits the lists are asked with.
+ * The in-memory store, recording the limits the lists are asked with; `$afterFind`, run once on the next invitation
+ * found by its link, stands for a request that changes it before the caller writes.
  */
 final class LimitRecordingStore implements InvitationStoreInterface
 {
@@ -21,6 +23,11 @@ final class LimitRecordingStore implements InvitationStoreInterface
      * @var list<int>
      */
     public array $limits = [];
+
+    /**
+     * @var ?Closure(Invitation): mixed
+     */
+    public ?Closure $afterFind = null;
 
     private readonly InMemoryInvitationStore $inner;
 
@@ -44,7 +51,15 @@ final class LimitRecordingStore implements InvitationStoreInterface
     #[Override]
     public function findByLink(array $linkHashes): ?Invitation
     {
-        return $this->inner->findByLink($linkHashes);
+        $found = $this->inner->findByLink($linkHashes);
+        $afterFind = $this->afterFind;
+        $this->afterFind = null;
+
+        if ($afterFind instanceof Closure && $found instanceof Invitation) {
+            $afterFind($found);
+        }
+
+        return $found;
     }
 
     #[Override]
@@ -56,9 +71,9 @@ final class LimitRecordingStore implements InvitationStoreInterface
     }
 
     #[Override]
-    public function accept(string $invitationId, string $member, DateTimeImmutable $now): AcceptOutcome
+    public function accept(string $invitationId, array $linkHashes, string $member, DateTimeImmutable $now): AcceptOutcome
     {
-        return $this->inner->accept($invitationId, $member, $now);
+        return $this->inner->accept($invitationId, $linkHashes, $member, $now);
     }
 
     #[Override]
@@ -68,9 +83,9 @@ final class LimitRecordingStore implements InvitationStoreInterface
     }
 
     #[Override]
-    public function decline(string $invitationId, DateTimeImmutable $now): bool
+    public function decline(string $invitationId, array $linkHashes, DateTimeImmutable $now): bool
     {
-        return $this->inner->decline($invitationId, $now);
+        return $this->inner->decline($invitationId, $linkHashes, $now);
     }
 
     #[Override]

@@ -123,23 +123,26 @@ final readonly class Invitations
      */
     public function open(#[SensitiveParameter] string $token): ?OpenedInvitation
     {
-        $invitation = $this->find($token);
+        $links = $this->linkHashes($token);
+        $invitation = null === $links ? null : $this->store->findByLink($links);
 
         return $invitation instanceof Invitation ? new OpenedInvitation($invitation, $invitation->statusAt($this->clock->now())) : null;
     }
 
     /**
      * Accepts the invitation of a link for this person, and hands back the grant to apply. Accepting twice is no error:
-     * the second call says it is not new.
+     * the second call says it is not new. The store accepts only while the link is still the invitation's own, so that
+     * a link sent again in between, whose former one was leaked, decides nothing.
      *
      * @throws AcceptanceRefused with the reason the page may show
      */
     public function accept(#[SensitiveParameter] string $token, Acceptor $acceptor): AcceptedInvitation
     {
-        $invitation = $this->find($token) ?? throw AcceptanceRefused::because(Refusal::Ended);
+        $links = $this->linkHashes($token) ?? throw AcceptanceRefused::because(Refusal::Ended);
+        $invitation = $this->store->findByLink($links) ?? throw AcceptanceRefused::because(Refusal::Ended);
         $this->checkAcceptor($invitation, $acceptor);
         $now = $this->clock->now();
-        $outcome = $this->store->accept($invitation->id, $acceptor->member, $now);
+        $outcome = $this->store->accept($invitation->id, $links, $acceptor->member, $now);
 
         if (AcceptOutcome::Unavailable === $outcome) {
             throw AcceptanceRefused::because(InvitationStatus::Full === $invitation->statusAt($now) ? Refusal::Full : Refusal::Ended);
@@ -151,15 +154,17 @@ final readonly class Invitations
     }
 
     /**
-     * Declines the personal invitation of a link: it no longer opens for acceptance, and the inviter may see why.
+     * Declines the personal invitation of a link: it no longer opens for acceptance, and the inviter may see why. As for
+     * an acceptance, a link sent again in between declines nothing.
      *
      * @throws AcceptanceRefused when the link is not that of a pending personal invitation
      */
     public function decline(#[SensitiveParameter] string $token): Invitation
     {
-        $invitation = $this->find($token);
+        $links = $this->linkHashes($token) ?? throw AcceptanceRefused::because(Refusal::Ended);
+        $invitation = $this->store->findByLink($links);
 
-        if (!$invitation instanceof Invitation || !$this->store->decline($invitation->id, $this->clock->now())) {
+        if (!$invitation instanceof Invitation || !$this->store->decline($invitation->id, $links, $this->clock->now())) {
             throw AcceptanceRefused::because(Refusal::Ended);
         }
 
@@ -296,10 +301,15 @@ final readonly class Invitations
         return new IssuedInvitation($invitation, $token, $this->format->for($token));
     }
 
-    private function find(#[SensitiveParameter] string $token): ?Invitation
+    /**
+     * The hashes of a link under each key of the hasher, or null when the link is malformed.
+     *
+     * @return ?non-empty-list<string>
+     */
+    private function linkHashes(#[SensitiveParameter] string $token): ?array
     {
         try {
-            return $this->store->findByLink($this->hasher->candidates(LinkToken::parse($token)));
+            return $this->hasher->candidates(LinkToken::parse($token));
         } catch (InvalidToken) {
             return null;
         }

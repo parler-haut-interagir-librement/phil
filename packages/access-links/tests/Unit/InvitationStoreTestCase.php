@@ -129,6 +129,17 @@ abstract class InvitationStoreTestCase extends TestCase
         self::assertSame(self::at(500)->getTimestamp(), $store->get(self::id('b'))?->nextReminderAt?->getTimestamp());
     }
 
+    public function testAFractionalStartOpensNoEarlierThanItsMoment(): void
+    {
+        $store = $this->store();
+        $start = self::at(100)->modify('+500 milliseconds');
+        $store->add(new Invitation(self::id('a'), 'poll-1', 'member-1', self::at(0), self::at(10_000), validFrom: $start), self::hash(1));
+
+        self::assertGreaterThanOrEqual($start, $store->get(self::id('a'))?->validFrom);
+        self::assertFalse($store->respond(self::id('a'), 'yes', self::at(100)->modify('+200 milliseconds')));
+        self::assertTrue($store->respond(self::id('a'), 'yes', self::at(101)));
+    }
+
     public function testDueRemindersAreTheOverdueOnesWithoutAnswer(): void
     {
         $store = $this->store();

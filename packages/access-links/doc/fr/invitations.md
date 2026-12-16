@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d252985ce924bf0620fc66d1624a0d31f240f53b68b41d0ad0f23bee4817c51 -->
+<!-- phil-dev source-sha256=a2e809d5c9e13415aad9429a49d9e06cc41f800eae9dd38ca8ef96aafc618371 -->
 # Invitations
 
 ## Inviter
@@ -37,7 +37,10 @@ et son adresse à `var_dump()` : envoyez-le, puis laissez-le partir.
 | À partir de `expiresAt` | N'ouvre rien | — |
 
 Chaque moment vient de l'horloge et se compare par son ordre. `Invitation::opensAt($now)` et `isEditableAt($now)` disent
-la même chose pour une invitation que détient l'application.
+la même chose pour une invitation que détient l'application. Le magasin DBAL garde des secondes entières : `invite()`
+arrondit un `validFrom` fractionnaire à la seconde suivante, et fait commencer celui par défaut à la seconde de
+maintenant, pour qu'un lien ne s'ouvre jamais avant son moment ; la clôture et l'expiration, arrondies vers le bas, ne
+peuvent que finir plus tôt.
 
 ## Ouvrir
 

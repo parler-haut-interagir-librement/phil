@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac172d75c658f5cac5b963fccbac7a258f29ec7762e9de206537fa4a488f8920 -->
+<!-- phil-dev source-sha256=a6f6923e6c5c2202fbca2e6e3e5ba1cf0d3f5e308d7ed47d1fccdac26eaa7027 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,14 @@ La prochaine version est la 0.2.2-alpha.
 
 - Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
   acceptées.
+
+### Sécurité
+
+- Un lien ne s'ouvre plus jusqu'à une seconde avant son `validFrom` : le magasin DBAL garde des secondes entières et
+  coupait la fraction, si bien qu'un début à `10:00:00.5` s'ouvrait à `10:00:00`. `invite()` arrondit désormais un
+  `validFrom` fractionnaire à la seconde suivante, et fait commencer celui par défaut à la seconde de maintenant ;
+  `DbalInvitationStore` arrondit aussi vers le haut le début de toute invitation qu'on lui remet. La clôture et
+  l'expiration, arrondies vers le bas, ne peuvent que finir plus tôt.
 
 ## 0.2.1-alpha - 2026-12-01
 

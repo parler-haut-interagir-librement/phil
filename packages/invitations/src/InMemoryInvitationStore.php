@@ -71,11 +71,11 @@ final class InMemoryInvitationStore implements InvitationStoreInterface
     }
 
     #[Override]
-    public function accept(string $invitationId, string $member, DateTimeImmutable $now): AcceptOutcome
+    public function accept(string $invitationId, array $linkHashes, string $member, DateTimeImmutable $now): AcceptOutcome
     {
         $invitation = $this->invitations[$invitationId] ?? null;
 
-        if (!$invitation instanceof Invitation) {
+        if (!$invitation instanceof Invitation || !$this->holdsLink($invitationId, $linkHashes)) {
             return AcceptOutcome::Unavailable;
         }
 
@@ -106,11 +106,11 @@ final class InMemoryInvitationStore implements InvitationStoreInterface
     }
 
     #[Override]
-    public function decline(string $invitationId, DateTimeImmutable $now): bool
+    public function decline(string $invitationId, array $linkHashes, DateTimeImmutable $now): bool
     {
         $invitation = $this->invitations[$invitationId] ?? null;
 
-        if (!$invitation instanceof Invitation || InvitationKind::Personal !== $invitation->kind || InvitationStatus::Pending !== $invitation->statusAt($now)) {
+        if (!$invitation instanceof Invitation || !$this->holdsLink($invitationId, $linkHashes) || InvitationKind::Personal !== $invitation->kind || InvitationStatus::Pending !== $invitation->statusAt($now)) {
             return false;
         }
 
@@ -198,6 +198,14 @@ final class InMemoryInvitationStore implements InvitationStoreInterface
         }
 
         return $purged;
+    }
+
+    /**
+     * @param list<string> $linkHashes
+     */
+    private function holdsLink(string $invitationId, array $linkHashes): bool
+    {
+        return array_any($linkHashes, fn (string $hash): bool => $invitationId === ($this->links[$hash] ?? null));
     }
 
     /**

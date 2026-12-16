@@ -93,7 +93,8 @@ $issued = $invitations->resend($invitationId);                      // a shared 
 $invitations->revoke($invitationId);
 ```
 
-Resending draws a fresh link and a fresh validity — expired or not —, and the former link no longer opens. A personal
+Resending draws a fresh link and a fresh validity — expired or not —, and the former link no longer opens, nor accepts
+or declines, even in a request that found it just before. A personal
 invitation is resent only to the address it went to, which the caller gives again since the store does not keep it; an
 invitation used up, revoked or declined is not resent, nor one resent as often as the policy allows. Revoking ends an
 invitation for good; it returns false when the invitation was revoked already.

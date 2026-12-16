@@ -35,10 +35,11 @@ use UnexpectedValueException;
  * The invitations and their acceptances in two tables of a Doctrine DBAL connection, on PostgreSQL, MySQL, MariaDB or
  * SQLite; moments kept as Unix timestamps.
  *
- * Each change is one conditional `UPDATE`: a use is counted only where the invitation is neither revoked nor declined,
- * has not expired and has a use left, so that of two people taking the last place one wins; the acceptance row, unique
- * per invitation and member, is written in the same transaction. Identifier columns compare byte by byte: on MySQL and
- * MariaDB they take `utf8mb4_bin`.
+ * Each change is one conditional `UPDATE`: a use is counted only where the invitation still has the link it was found
+ * by, is neither revoked nor declined, has not expired and has a use left, so that of two people taking the last place
+ * one wins and a link sent again in between decides nothing; the acceptance row, unique per invitation and member, is
+ * written in the same transaction. Identifier columns compare byte by byte: on MySQL and MariaDB they take
+ * `utf8mb4_bin`.
  */
 final readonly class DbalInvitationStore implements InvitationStoreInterface
 {
@@ -148,22 +149,23 @@ final readonly class DbalInvitationStore implements InvitationStoreInterface
     }
 
     #[Override]
-    public function accept(string $invitationId, string $member, DateTimeImmutable $now): AcceptOutcome
+    public function accept(string $invitationId, array $linkHashes, string $member, DateTimeImmutable $now): AcceptOutcome
     {
         $at = $now->getTimestamp();
         $this->connection->beginTransaction();
 
         try {
             if ($this->acceptanceOf($invitationId, $member) instanceof Acceptance) {
+                $current = $this->holdsLink($invitationId, $linkHashes);
                 $this->connection->commit();
 
-                return AcceptOutcome::AlreadyAccepted;
+                return $current ? AcceptOutcome::AlreadyAccepted : AcceptOutcome::Unavailable;
             }
 
             if (1 > $this->connection->executeStatement(
-                \sprintf('UPDATE %s SET uses = uses + 1 WHERE id = ? AND revoked_at IS NULL AND declined_at IS NULL AND expires_at > ? AND uses < max_uses', $this->invitationTable),
-                [$invitationId, $at],
-                [ParameterType::STRING, ParameterType::INTEGER],
+                \sprintf('UPDATE %s SET uses = uses + 1 WHERE id = ? AND link_hash IN (?) AND revoked_at IS NULL AND declined_at IS NULL AND expires_at > ? AND uses < max_uses', $this->invitationTable),
+                [$invitationId, $linkHashes, $at],
+                [ParameterType::STRING, ArrayParameterType::STRING, ParameterType::INTEGER],
             )) {
                 $this->connection->rollBack();
 
@@ -204,14 +206,14 @@ final readonly class DbalInvitationStore implements InvitationStoreInterface
     }
 
     #[Override]
-    public function decline(string $invitationId, DateTimeImmutable $now): bool
+    public function decline(string $invitationId, array $linkHashes, DateTimeImmutable $now): bool
     {
         $at = $now->getTimestamp();
 
         return 0 < $this->connection->executeStatement(
-            \sprintf('UPDATE %s SET declined_at = ? WHERE id = ? AND kind = ? AND uses = 0 AND revoked_at IS NULL AND declined_at IS NULL AND expires_at > ?', $this->invitationTable),
-            [$at, $invitationId, InvitationKind::Personal->value, $at],
-            [ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER],
+            \sprintf('UPDATE %s SET declined_at = ? WHERE id = ? AND link_hash IN (?) AND kind = ? AND uses = 0 AND revoked_at IS NULL AND declined_at IS NULL AND expires_at > ?', $this->invitationTable),
+            [$at, $invitationId, $linkHashes, InvitationKind::Personal->value, $at],
+            [ParameterType::INTEGER, ParameterType::STRING, ArrayParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER],
         );
     }
 
@@ -293,6 +295,21 @@ final readonly class DbalInvitationStore implements InvitationStoreInterface
                 $types,
             );
         });
+    }
+
+    /**
+     * Whether the invitation still has one of these link hashes: an already recorded acceptance is confirmed only
+     * through the current link, read within the transaction of the acceptance.
+     *
+     * @param non-empty-list<string> $linkHashes
+     */
+    private function holdsLink(string $invitationId, array $linkHashes): bool
+    {
+        return false !== $this->connection->fetchOne(
+            \sprintf('SELECT 1 FROM %s WHERE id = ? AND link_hash IN (?)', $this->invitationTable),
+            [$invitationId, $linkHashes],
+            [ParameterType::STRING, ArrayParameterType::STRING],
+        );
     }
 
     /**
