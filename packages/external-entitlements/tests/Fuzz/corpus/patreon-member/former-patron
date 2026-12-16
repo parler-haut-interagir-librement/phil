@@ -1,0 +1,1 @@
+{"data":{"type":"member","id":"0f1e2d3c-aaaa-bbbb-cccc-000000000001","attributes":{"patron_status":"former_patron","last_charge_date":"2026-12-01T08:00:00.000+00:00","last_charge_status":"Paid","next_charge_date":null,"pledge_cadence":1},"relationships":{"currently_entitled_tiers":{"data":[{"type":"tier","id":"1"}]}}}}

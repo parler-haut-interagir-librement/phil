@@ -1,0 +1,52 @@
+{
+    "name": "phil/fraud-signals",
+    "description": "Fraud signals for an order or a sign-up: country mismatches, card attempts, velocity by keyed digest, listed IPs and email domains, an explained accept, review or hold, and an observe option.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "fraud",
+        "risk",
+        "orders",
+        "sign-up",
+        "velocity",
+        "tor",
+        "observe"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "psr/clock": "^1.0",
+        "psr/log": "^3.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\FraudSignals\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\FraudSignals\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

@@ -1,0 +1,21 @@
+# The fraud signals of phil/fraud-signals-bundle: see vendor/phil/fraud-signals-bundle/doc/configuration.md for every
+# option.
+phil_fraud_signals:
+    # Observe first: every signal counts and is logged, the decision stays "accept". Read the warnings and the reviews
+    # for a while, then set it to false.
+    policy:
+        observe: true
+    signals:
+        country_mismatches:
+            - { first: billing, second: shipping, weight: 25 }
+            - { first: card, second: billing, weight: 25 }
+        card_attempts:
+            enabled: true
+        velocity:
+            shipping-address: { limit: 3, window: 86400, weight: 30 }
+            ip-network: { limit: 10, window: 3600, weight: 20 }
+        # The lists the application chooses, each under its licence; phil:fraud-signals:fetch-lists downloads them.
+        # ip_lists:
+        #     tor: { url: 'https://…', weight: 10 }
+        # email_domain_lists:
+        #     disposable: { url: 'https://…', weight: 30 }
