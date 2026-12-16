@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a1895b87d0aa7b22b6fe8f90afc38cbe9fa49aeae9d0684650a4b967e223d32 -->
+<!-- phil-dev source-sha256=17b52df80cc1ab21715135922ab75f91ddb82ded45cf291a69f29348cdae5d30 -->
 # Sécurité de ligne
 
 Le filtre Doctrine restreint chaque requête que construit l'ORM. Il ne voit ni le SQL natif, ni une requête lancée
@@ -86,8 +86,12 @@ Sur la base elle-même, la commande vérifie que :
 
 - la connexion est PostgreSQL ;
 - son rôle n'est ni superutilisateur ni `BYPASSRLS` ;
-- chaque table par locataire existe, a sa sécurité de ligne activée et forcée, et porte la politique, dont `USING` et
-  `WITH CHECK` lisent la variable de session.
+- chaque table par locataire existe, a sa sécurité de ligne activée et forcée, et porte la politique : permissive,
+  pour toutes les commandes, applicable au rôle, avec `USING` et `WITH CHECK` tous deux exactement son prédicat ;
+- aucune autre politique permissive de la table ne s'applique au rôle. PostgreSQL additionne les politiques
+  permissives d'une commande : une de plus, même `FOR SELECT`, peut ouvrir les lignes de tous les locataires. Une
+  politique restrictive ne fait que réduire les lignes, et une politique d'un autre rôle n'atteint pas celui de
+  l'application : les deux sont laissées de côté.
 
 Chaque problème s'affiche sur sa ligne, et la commande échoue tant qu'il en reste un : lancez-la après les migrations
 d'un déploiement.

@@ -6,6 +6,19 @@ All notable changes to `phil/tenancy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.7-alpha.
+
+### Security
+
+- `phil:tenancy:rls:check` weighs every policy that applies to the role of the connection, not only the bundle's:
+  another permissive policy of the role, whatever it reads, fails the check, since PostgreSQL adds the permissive
+  policies of a command together and one of them can open the rows of every tenant. The bundle's policy must be
+  permissive, for every command, apply to the role, and its `USING` and `WITH CHECK` must both be exactly its
+  predicate, `<column>::text = current_setting('<setting>', true)`: before, any condition that named the session
+  variable passed, `... OR true` included. Restrictive policies, and those of other roles, are left alone.
+
 ## 0.2.6-alpha - 2026-12-16
 
 ### Changed

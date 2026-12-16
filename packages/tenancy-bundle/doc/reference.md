@@ -50,7 +50,7 @@ Every public type of the bundle, by layer.
 | `Doctrine\RowLevelSecurity\TenantSessionMiddleware`, `TenantSessionDriver` | DBAL middleware and driver | Hand each new connection to `TenantSession` | Implemented and tested on PostgreSQL |
 | `Doctrine\RowLevelSecurity\RowLevelSecurityPolicies`, `TenantTable` | `final readonly class` | The tenant-scoped tables and the statements that enable or disable their policy | Implemented and tested on PostgreSQL |
 | `Console\RowLevelSecurityPoliciesCommand` | console command | `phil:tenancy:rls:policies`: the statements, for a migration | Implemented and tested |
-| `Console\RowLevelSecurityCheckCommand` | console command | `phil:tenancy:rls:check`: the role, and the security and policy of each table | Implemented and tested on PostgreSQL |
+| `Console\RowLevelSecurityCheckCommand` | console command | `phil:tenancy:rls:check`: the role, and the security and policies of each table | Implemented and tested on PostgreSQL |
 | `Session\SessionActiveTenantStore` | `final readonly class`, `ActiveTenantStore` | The choice in the application's own session | Implemented and tested |
 | `Http\ResolveActiveTenant` | `final readonly class`, request listener | Resolves and enters the tenant; redirects to the selector | Implemented and tested |
 | `Http\SwitchActiveTenant` | `final readonly class`, controller | The `phil_tenancy_switch` route; same-origin only | Implemented and tested |

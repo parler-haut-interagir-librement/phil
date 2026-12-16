@@ -60,7 +60,9 @@ with `row_level_security` enabled, creates the schema, applies the statements `p
 switches the connection to a plain role, since no policy holds a superuser. It proves that native SQL sees no row
 without a tenant and only the active tenant's rows with one, even with the filter disabled; that a connection opened
 again takes the active tenant; that a row of another tenant cannot be written; and that `phil:tenancy:rls:check`
-passes, then fails for a superuser, a table left out of its policy and a missing table. It reads the server from
+passes, then fails for a superuser, a table left out of its policy, a policy whose predicate lets every row through,
+another permissive policy of the role and a missing table, while a restrictive policy or one of another role leaves it
+passing. It reads the server from
 `PHIL_TENANCY_TEST_POSTGRESQL_URL`, else from `PHIL_TEST_POSTGRESQL_URL`, which `phil-dev services env` prints, and
 is skipped without either:
 

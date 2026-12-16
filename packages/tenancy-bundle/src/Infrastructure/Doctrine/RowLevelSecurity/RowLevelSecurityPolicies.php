@@ -64,7 +64,7 @@ final readonly class RowLevelSecurityPolicies
      */
     public function enable(TenantTable $table): array
     {
-        $check = \sprintf("%s::text = current_setting('%s', true)", $table->column, $this->config->setting);
+        $check = $this->predicate($table);
 
         return [
             \sprintf('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', $table->table),
@@ -72,6 +72,14 @@ final readonly class RowLevelSecurityPolicies
             \sprintf('DROP POLICY IF EXISTS %s ON %s', $this->config->policy, $table->table),
             \sprintf('CREATE POLICY %s ON %s USING (%s) WITH CHECK (%s)', $this->config->policy, $table->table, $check, $check),
         ];
+    }
+
+    /**
+     * The condition a row of the table meets in the policy, for reading and for writing.
+     */
+    public function predicate(TenantTable $table): string
+    {
+        return \sprintf("%s::text = current_setting('%s', true)", $table->column, $this->config->setting);
     }
 
     /**

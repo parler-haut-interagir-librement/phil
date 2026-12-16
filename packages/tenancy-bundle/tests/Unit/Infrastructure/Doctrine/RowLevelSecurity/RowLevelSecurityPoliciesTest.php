@@ -53,6 +53,7 @@ final class RowLevelSecurityPoliciesTest extends TestCase
         $policies = new RowLevelSecurityPolicies(new RowLevelSecurityConfig('app.tenant', 'rows_of_tenant'));
         $table = new TenantTable('invoice', 'tenant_ref');
 
+        self::assertSame("tenant_ref::text = current_setting('app.tenant', true)", $policies->predicate($table), 'The check compares the policy to this predicate.');
         self::assertSame("CREATE POLICY rows_of_tenant ON invoice USING (tenant_ref::text = current_setting('app.tenant', true)) WITH CHECK (tenant_ref::text = current_setting('app.tenant', true))", $policies->enable($table)[3]);
         self::assertSame([
             'DROP POLICY IF EXISTS rows_of_tenant ON invoice',

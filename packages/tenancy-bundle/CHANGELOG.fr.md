@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ee1a876cc82fd4ec5c61c1d19f8cacdfccc57441ee1af7e9dd1ecf858406e9c -->
+<!-- phil-dev source-sha256=8f113686869f7939b5e8d0322d477f1d7b301491d2e06a4b278c4c01fc5a4a0c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/tenancy-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.7-alpha.
+
+### Sécurité
+
+- `phil:tenancy:rls:check` pèse toutes les politiques qui s'appliquent au rôle de la connexion, pas seulement celle du
+  bundle : une autre politique permissive du rôle, quoi qu'elle lise, fait échouer la vérification, puisque PostgreSQL
+  additionne les politiques permissives d'une commande et qu'une seule peut ouvrir les lignes de tous les locataires.
+  La politique du bundle doit être permissive, pour toutes les commandes, s'appliquer au rôle, et son `USING` comme
+  son `WITH CHECK` doivent être exactement son prédicat, `<colonne>::text = current_setting('<variable>', true)` :
+  avant, toute condition qui nommait la variable de session passait, `... OR true` compris. Les politiques
+  restrictives, et celles d'autres rôles, sont laissées de côté.
 
 ## 0.2.6-alpha - 2026-12-16
 

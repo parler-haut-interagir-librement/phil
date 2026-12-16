@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9aca9c770ed28613eeea74812c2ec79f27c4dd9c4370368027e1aafd9e41f64 -->
+<!-- phil-dev source-sha256=4c6a11859d79a6531f97010a8c3d11b2aceacf7b3dfa98f8956381ad3518d9a5 -->
 # Référence
 
 Chaque type public du bundle, par couche.
@@ -51,7 +51,7 @@ Chaque type public du bundle, par couche.
 | `Doctrine\RowLevelSecurity\TenantSessionMiddleware`, `TenantSessionDriver` | intergiciel et pilote DBAL | Remettent chaque nouvelle connexion à `TenantSession` | Implémenté et testé sur PostgreSQL |
 | `Doctrine\RowLevelSecurity\RowLevelSecurityPolicies`, `TenantTable` | `final readonly class` | Les tables par locataire et les instructions qui activent ou retirent leur politique | Implémenté et testé sur PostgreSQL |
 | `Console\RowLevelSecurityPoliciesCommand` | commande console | `phil:tenancy:rls:policies` : les instructions, pour une migration | Implémenté et testé |
-| `Console\RowLevelSecurityCheckCommand` | commande console | `phil:tenancy:rls:check` : le rôle, la sécurité et la politique de chaque table | Implémenté et testé sur PostgreSQL |
+| `Console\RowLevelSecurityCheckCommand` | commande console | `phil:tenancy:rls:check` : le rôle, la sécurité et les politiques de chaque table | Implémenté et testé sur PostgreSQL |
 | `Session\SessionActiveTenantStore` | `final readonly class`, `ActiveTenantStore` | Le choix dans la session de l'application | Implémenté et testé |
 | `Http\ResolveActiveTenant` | `final readonly class`, écouteur de requêtes | Résout le locataire et y entre ; redirige vers le sélecteur | Implémenté et testé |
 | `Http\SwitchActiveTenant` | `final readonly class`, contrôleur | La route `phil_tenancy_switch` ; même origine seulement | Implémenté et testé |
