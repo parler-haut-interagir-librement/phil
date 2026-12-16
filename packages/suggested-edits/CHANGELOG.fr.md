@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ea1ff42445f1dad60a14d2072795d70eedd2961f1c66b94ca4d46016eeee7e4 -->
+<!-- phil-dev source-sha256=8ca4a4230bc4a30463bc3ca99411662dd0907d246ed066cf018c0900185ebe54 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/suggested-edits` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/text-diff` 0.3, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-08
 

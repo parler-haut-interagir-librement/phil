@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ccb565d9cd4514d54fc517bab663ace213ca1bc1504b99f282a6375960a7b1a -->
+<!-- phil-dev source-sha256=0a76fe188774eb34d2b60ebeeb6b173f0c53bdf3e71f6e9b8f38c7e3b93c13b4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/email-templates-bundle` sont consignés d
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/markup` 0.4 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/audit-bundle` 0.3, la version mineure publiée le 2026-12-15, et aucune
+  plus ancienne.
 
 ### Sécurité
 

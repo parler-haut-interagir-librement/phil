@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e65a0f87f6aa83405820b0017a74085d19370ffe5a56203c43f79c68044d514 -->
+<!-- phil-dev source-sha256=ef636d9319b9c4bc6c517cd3a35034484648998e6dd37f83140be7f80cc139c0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/survey-bundle` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

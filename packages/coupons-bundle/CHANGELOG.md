@@ -37,6 +37,7 @@ The next version is 0.2.0-alpha.
 - `redeem()` reads the reason again when a claim is lost between the check and the count: `BudgetSpent` or
   `AlreadyUsed` when it is the reason, `Exhausted` otherwise.
 - The table `phil_coupons_customer_uses` is added to the schema: run `doctrine:migrations:diff` after the update.
+- Requires `phil/money` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
 ### Security
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0acdfc95b83c6d18fd1b5c7cdff6a0f809072d356a78a27254d708d9e8a432c7 -->
+<!-- phil-dev source-sha256=0362ca87aca645e934cd42edbfd0816efdcc1a9474ec363d7c3ab6056cc91b95 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ Développement seulement.
 
 - Les prérequis de développement acceptent `phil/commerce-subscription-bundle` 0.3, la version mineure de sa branche
   principale et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Les dépendances de développement prennent `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
 
 ### Sécurité
 

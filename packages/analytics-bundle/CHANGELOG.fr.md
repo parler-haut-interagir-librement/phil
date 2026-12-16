@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b78f27d5c5045b0d7ec4214753b25a3fe684fd2e538934631a5f6b11ae7f488 -->
+<!-- phil-dev source-sha256=b6876962875d45f02fa1a873b230f4881778918b02d70ac97a7ff692b94a528a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,10 @@ Documentation seulement.
   ne se publie que par `SmallNumberSuppression` ; l'adresse du client vient de `Request::getClientIp()` et des
   mandataires de confiance, jamais d'un `X-Forwarded-For` brut ; la période de `ForgottenSalt` couvre les rotations de
   l'heure au mois des autres outils.
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

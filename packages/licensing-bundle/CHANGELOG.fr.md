@@ -7,6 +7,13 @@ Tous les changements notables de `phil/licensing-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
+
 ## 0.2.0-alpha - 2026-12-15
 
 La table `phil_licensing_declaration` prend trois colonnes, que les migrations

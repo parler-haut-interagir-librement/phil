@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a37d9af16d1d2e73bf27e4aff1876efed04ffecbbe4b77fe54928873fb893f29 -->
+<!-- phil-dev source-sha256=e6ded6c4413aec3768591fbc4f4d75897c8a79ea38c9c3d6a2216a819c3e8382 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/commerce-logistics-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.4, `phil/money` 0.2 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et
+  aucune plus ancienne.
 
 ## 0.5.0-alpha - 2026-12-11
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff09ef41f5e55e3ba255ebeba6e059110f2f93cbed4ffa19596f24c8f62ac77b -->
+<!-- phil-dev source-sha256=55b50e3cbdde42001b655a18d7855d32f83b35b1d99edd67d7caacea234c17ba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/content-transfer` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-11
 

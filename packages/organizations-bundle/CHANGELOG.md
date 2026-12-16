@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.3-alpha.
 
+### Changed
+
+- The development requirements take `phil/access-bundle` 0.3, the minor version published on 2026-12-15, and no earlier
+  one.
+
 ### Security
 
 - The unit pages no longer tell whether an organization or a unit exists. The organization or the unit was looked up

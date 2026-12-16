@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=399587bbfdd865c20806d3865d6432170c677b604de72f15f58075bd20f99140 -->
+<!-- phil-dev source-sha256=50826eea16c8c57464c647ac9b471c7e3d4ed9ca8b4367dfa4b6ee6e9eeca0c9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/mind-map` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-11
 

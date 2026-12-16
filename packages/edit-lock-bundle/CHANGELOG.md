@@ -21,6 +21,7 @@ The next version is 0.3.0-alpha.
 
 - `BlockStore::descendants(string $resource, string $blockId): array` names the blocks the store keeps inside a block,
   at any depth; every block store implements it.
+- Requires `phil/ujo` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
 ### Security
 

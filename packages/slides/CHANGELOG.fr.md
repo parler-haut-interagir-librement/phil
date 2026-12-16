@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=851016c8727c01b8a8a4e57eee27b24ed7f5aea0315b4f7050a6c41c84b335b8 -->
+<!-- phil-dev source-sha256=5773a5d8e09897def5752de7a666f0fe404c8e1dc8c78504bd2f0be87b794a39 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/slides` sont consignés dans ce fichier.
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/markup` 0.4 et `phil/ujo` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

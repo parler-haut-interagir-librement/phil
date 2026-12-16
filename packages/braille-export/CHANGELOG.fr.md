@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cca755ee8ebbfad796566f6b30017f804ed3f28b6bd9e694ad3a9b001ed5be52 -->
+<!-- phil-dev source-sha256=168fb579033c7fac0be74a988da4802d790eaffcf864acfe2e841234e31535d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/braille-export` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-11-20
 

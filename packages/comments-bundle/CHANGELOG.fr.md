@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9858670a5d9f94bc2c5f490134c0bcf762aaba4da41c2ba52f228afe50828abd -->
+<!-- phil-dev source-sha256=d1f95210204f206ce546842bf61e84780596bfc69e11f78f6baa8010bb4fff6d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/comments-bundle` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

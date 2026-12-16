@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4f57a55ce52317cb9df0ed00ee84d7ee854d30ddc9378b48eaad3c356310192 -->
+<!-- phil-dev source-sha256=f8f911ea80dc664fd78856c7851fd2dbd90c6c9ec2660d7c90437ebb08760dc1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/product-bundles` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-11-27
 

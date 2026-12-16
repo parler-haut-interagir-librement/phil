@@ -12,6 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements accept `phil/settings-bundle` 0.3, the minor version its main branch opens, as well as
   0.2.
+- The development requirements take `phil/data-table-export` 0.2, the minor version published on 2026-12-15, and no
+  earlier one.
 
 ### Security
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82a49b56037bc1f14f891df5510e1162f2141bb845c7217aba23e08f54587223 -->
+<!-- phil-dev source-sha256=71815338a33ef107799e1af39c80adba671f149a68002a763c3b93a4209a347e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/accounting-export-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-11
 

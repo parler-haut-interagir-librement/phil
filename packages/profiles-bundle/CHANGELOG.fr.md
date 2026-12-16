@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=93331fe2b4a4b5ed7cafd197c424a9cedea05c80469bc4fc3d9f69c89ab9ffb1 -->
+<!-- phil-dev source-sha256=3f2381b1e120b1039e4c44c6330cc0de9678bc7fce8b8518bc70204de7842011 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,7 @@ La prochaine version est la 0.2.0-alpha.
   lu et écrit en une seule étape atomique, et le rend, ou null quand il n'existe plus ; un dépôt de l'application
   l'implémente. `LinkVerifier` écrit ses marques par elle, et non plus par `save()`.
 - Exige `doctrine/dbal` 4.6 directement, pour le mode de verrou de cette lecture ; `doctrine/orm` l'apportait déjà.
+- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

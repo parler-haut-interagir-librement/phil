@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7c7a1d04f490449e810cbb32c933f7b84962d9152f4d7c820668e1392c91945 -->
+<!-- phil-dev source-sha256=0a509dd4c4bcd996d5d373bdf66995ad80eae8f4487ef04667187b306f83feb3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,8 @@ Développement seulement.
   principale et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
 - Les dépendances de développement demandent la dernière mineure de chaque dépendance (`doctrine/orm` 3.8,
   `doctrine/dbal` 4.6).
+- Les dépendances de développement prennent `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
 
 ## 0.1.0-alpha - 2026-11-20
 

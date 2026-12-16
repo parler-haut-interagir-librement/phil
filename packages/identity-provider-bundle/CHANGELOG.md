@@ -8,6 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- The development requirements take `phil/audit-bundle` 0.3, the minor version published on 2026-12-15, and no earlier
+  one.
+
 ### Security
 
 - Requires `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing`, `symfony/security-bundle`,

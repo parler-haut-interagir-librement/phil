@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a97302fa283e577f6c6be1300d5e76242e98b42f84817d56f0042be2a17d1aeb -->
+<!-- phil-dev source-sha256=702ff9048b95871d220e7d21f1c7d843278621082da2dc2069ca9cf060ce0ec8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/qr-attendance` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/checkin` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-08
 

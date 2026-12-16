@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb320115826ae7a9c202802edadda75232406bb609ebbdba752391ed1007ab8f -->
+<!-- phil-dev source-sha256=0afe0458a8b7b3cdc2b34b8ffa0ee0c1e598f25c001410fc5567a83e376d977f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/shifts-bundle` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/shifts` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

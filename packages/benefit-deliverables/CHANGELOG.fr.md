@@ -23,6 +23,7 @@ La prochaine version est la 0.1.1-alpha.
   aléatoires ; un `ExportJournal` et un `ExportFileStore` gardent 36 caractères. `ExportRecord::isId()` et les liens de
   téléchargement acceptent toujours les 32 chiffres d'un export fait avant, `ExportRecord::ID` donnant le motif des
   deux.
+- Exige `phil/spreadsheet` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-11-27
 

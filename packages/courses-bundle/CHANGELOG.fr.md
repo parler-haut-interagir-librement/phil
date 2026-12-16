@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2071f5e6c166dc0b628ec6f255d2c0aa836aaf236aa5a3c5450425b10738efea -->
+<!-- phil-dev source-sha256=4e7a30facf591ab42bcc42139b5f159673d8a0b2da24b1261e1f6114ebeb7cab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/courses-bundle` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/audit-bundle` 0.3 et `phil/money` 0.2, les versions mineures publiées
+  le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3e77c424850ba55b108ba56d2aaf4534fbb8007189aef1e69f522835df4c1af -->
+<!-- phil-dev source-sha256=b0fe167c4abd16ba331a17114a230f494fb9983c3f6da617d9a71c2ad578f4c6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/directory-bundle` sont consignés dans ce
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

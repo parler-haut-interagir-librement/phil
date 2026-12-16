@@ -6,6 +6,12 @@ All notable changes to `phil/text-diff-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `phil/text-diff` 0.3 and `phil/ujo` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Changed

@@ -21,6 +21,7 @@ The next version is 0.3.0-alpha.
   repository of the application implements both and the new argument.
 - `WikiBlockStore` implements `BlockStore::descendants()` with `Pages::nestedBlocks()`, and passes it to the next
   store for any other resource; it needs `phil/edit-lock-bundle` 0.3.
+- Requires `phil/text-diff` 0.3 and `phil/ujo` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
 
 ### Security
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ad7b2f7c8c03b7fe2337f10dc5854ff0f05b6de1a40cd2038169df56de4222c -->
+<!-- phil-dev source-sha256=05523ff6f6a2e7b6be94edeed1c653da6674b022bd3ea4ba79d33c2d3bf6987d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.5.1-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

@@ -20,6 +20,10 @@ Documentation only.
   never from a raw `X-Forwarded-For`; the period of `ForgottenSalt` covers the hourly to monthly rotations of other
   tools.
 
+### Changed
+
+- Requires `phil/ddd-bundle` 0.4, the minor version published on 2026-12-15, and no earlier one.
+
 ### Security
 
 - Requires `symfony/http-foundation` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the

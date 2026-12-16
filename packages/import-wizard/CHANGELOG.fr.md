@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5076aa590167ca372dabbb5c5beb6b2eb8ec50489cab1530c10c637b36c114d -->
+<!-- phil-dev source-sha256=abba2c33cb378afe1705a4af032d4d4626292ef2946f29532a65be898cba472a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/import-wizard` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/spreadsheet` 0.2, la version mineure publiée le 2026-12-15, et aucune
+  plus ancienne.
 
 ## 0.3.0-alpha - 2026-12-11
 

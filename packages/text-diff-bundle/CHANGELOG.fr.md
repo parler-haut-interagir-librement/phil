@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10eeb6adccaab68b390f574f2075daf42c69507332d569b31153ab3d854792c9 -->
+<!-- phil-dev source-sha256=31406468501eb2d02d08f8c8f5be86ae05cdb449418b827caaab379fe13b1a1e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/text-diff-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/text-diff` 0.3 et `phil/ujo` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-11-25
 

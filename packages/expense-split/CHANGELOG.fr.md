@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71c4aaecbdf11117872b3e4f9903e25ab63556a8022f6a8328c8898537c5974d -->
+<!-- phil-dev source-sha256=d0f6a842120e8dabae27c66ddbd02624aabe58f92b33bb44fd0210e1f6e7c26d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/expense-split` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-11
 

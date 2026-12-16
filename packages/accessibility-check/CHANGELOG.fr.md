@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7dea45b01a2087fb227d3e6b77cef69521197f232d7057d49ce3f60b71053c0 -->
+<!-- phil-dev source-sha256=23e5105aa0f058cf5ac761bd7c515829c42cdf8c5895acd34753f5897e03733d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/accessibility-check` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
 
 ## 0.1.2-alpha - 2026-11-25
 

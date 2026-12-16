@@ -25,6 +25,7 @@ La prochaine version est la 0.1.2-alpha.
   mot qu'il ne connaît pas et qui se termine par `s`, `x`, `z`, `ch` ou `sh` prend `-es`.
 - Exige `phil/text-diff` 0.2.0-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
   acceptées.
+- Exige `phil/text-diff` 0.3 et `phil/ujo` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-12-02
 

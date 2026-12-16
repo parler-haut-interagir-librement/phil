@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.5.1-alpha.
 
+### Changed
+
+- Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
+
 ### Security
 
 - The daily purge no longer forgets a processed id while a replay of its delivery is still accepted.

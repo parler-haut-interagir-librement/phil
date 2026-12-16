@@ -17,6 +17,8 @@ The next version is 0.1.7-alpha.
   `TransactionRequiredException` outside one.
 - `SyndicationWebhookController` applies each message in a transaction of its own, through
   `EntityManagerInterface::wrapInTransaction()`, flushed and committed, or rolled back when it is refused.
+- Requires `phil/ddd-bundle` 0.4, `phil/money` 0.2, `phil/safe-http` 0.5 and `phil/url` 0.2, the minor versions
+  published on 2026-12-15, and no earlier ones.
 
 ### Security
 

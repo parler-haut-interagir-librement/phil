@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4009d193ba31c36d77a2a2fa94e083a2e48f701b8331a429d8177df6587ff1a9 -->
+<!-- phil-dev source-sha256=2d7312cd9e7324cee09fd30006e63b5e3f6fd563d31c2ddacbb8b02d6b0f4991 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/automations` sont consignés dans ce fich
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

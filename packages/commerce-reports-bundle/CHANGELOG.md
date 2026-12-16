@@ -6,6 +6,13 @@ All notable changes to `phil/commerce-reports-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/commerce-pos-bundle` 0.3, the minor version published on 2026-12-15, and no
+  earlier one.
+
 ## 0.2.0-alpha - 2026-12-15
 
 ### Added

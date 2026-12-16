@@ -8,6 +8,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- Requires `phil/safe-http` 0.5, the minor version published on 2026-12-15, and no earlier one.
+
 ### Security
 
 - Requires `symfony/form`, `symfony/http-foundation` and `symfony/http-kernel` 8.2.2: the security releases of Symfony

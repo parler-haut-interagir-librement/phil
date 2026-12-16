@@ -6,6 +6,12 @@ All notable changes to `phil/footnotes-sidenotes` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `phil/ujo` 0.2, the minor version published on 2026-12-15, and no earlier one.
+
 ## 0.1.0-alpha - 2026-11-11
 
 ### Added

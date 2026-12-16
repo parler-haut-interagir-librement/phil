@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=700824e3345ce71c8182385eb21832eeac2fb489c67358d55c5b371e010f1961 -->
+<!-- phil-dev source-sha256=4afa00892929d308286e0a319c3e386585cc22cfa75b0166656f76a7ff7f2bbb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/legal-notices-bundle` sont consignés dan
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/markup` 0.4, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
 
 ### Sécurité
 

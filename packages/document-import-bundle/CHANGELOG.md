@@ -15,6 +15,9 @@ The next version is 0.2.0-alpha: `FilesystemPendingImports` refuses a directory 
 - The development requirements accept `phil/media-bundle` 0.5, the minor version of its main branch, as well as 0.4.
 - The development requirements accept `phil/media-bundle` 0.6, the minor version its main branch opens, as well as
   0.4 and 0.5.
+- Requires `phil/ujo` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements take `phil/upload-scan-bundle` 0.2, the minor version published on 2026-12-15, and no
+  earlier one.
 
 ### Security
 

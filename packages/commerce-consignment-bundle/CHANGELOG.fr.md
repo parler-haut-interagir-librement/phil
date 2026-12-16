@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49b8108731c8f5b6ff4c1dfc4a09314fffc31cfd7f6b396668522f3ebc75cb45 -->
+<!-- phil-dev source-sha256=82a5899786b151ed24b7af9b606cdc3b8ddecb4522f840f2918454c459339d11 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,10 @@ La prochaine version est la 0.2.0-alpha.
   livre — seulement sur la tablette ; et `Ledger::returnable()`, les unités d'une vente pas encore retournées.
 - `SingleRestockingPass`, qui arrête le conteneur quand le `logistics_restocking` du module de retours est actif à côté
   de `returns_restocking` : chaque unité retournée reviendrait deux fois sur la tablette.
+
+### Modifié
+
+- Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.3-alpha - 2026-12-08
 

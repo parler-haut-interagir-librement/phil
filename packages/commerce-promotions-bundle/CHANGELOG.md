@@ -30,6 +30,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   promotion that leaves the products on sale out discounts none.
 - The table `phil_commerce_promotion` gains the columns `excludes_on_sale`, `maximum_discount` and `maximum_gifts`: an
   application's Doctrine migration adds them (`doctrine:migrations:diff`); the promotions stored keep their behaviour.
+- Requires `phil/commerce-catalog-bundle` 0.2, `phil/ddd-bundle` 0.4 and `phil/money` 0.2, the minor versions published
+  on 2026-12-15, and no earlier ones.
 
 ## 0.1.5-alpha - 2026-12-11
 

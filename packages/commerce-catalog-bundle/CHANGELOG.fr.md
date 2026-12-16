@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=701738974e61a69c586889c77668d8af675651d6da3fa38f4c6f45d72219e43a -->
+<!-- phil-dev source-sha256=61ed739d8b125a6dabc165b01ea58f55773ab1e8b8fc01168e7f28917df9206c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/commerce-catalog-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
 
 ## 0.2.0-alpha - 2026-12-15
 

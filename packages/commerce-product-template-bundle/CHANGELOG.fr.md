@@ -16,6 +16,8 @@ La prochaine version est la 0.1.4-alpha.
 - `DirectoryImageStore`, et avec lui `DirectoryProductionStore`, écrit par `symfony/filesystem`, désormais exigé : le
   fichier temporaire prend son mode, puis remplace l'image, un lien symbolique à sa place compris. Un échec est la même
   `RuntimeException`, qui porte l'`IOException` de Symfony.
+- Exige `phil/commerce-catalog-bundle` 0.2, `phil/ddd-bundle` 0.4 et `phil/money` 0.2, les versions mineures publiées le
+  2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

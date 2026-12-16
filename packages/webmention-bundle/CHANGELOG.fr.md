@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=916ddf0d5afd7605880c9163eccc720f5b4f724a76ad65cfd4b675782921b749 -->
+<!-- phil-dev source-sha256=51c1fda2b0f5090902c21d6377fba556dbe9a6cb7402601dda86d4083f736e48 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -49,6 +49,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - `Verifier` et `Mentions` prennent un `MentionEvents`, et `MentionStore` gagne `purge()` : le magasin d'une application
   l'implémente.
 - Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
+- Exige `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-09
 

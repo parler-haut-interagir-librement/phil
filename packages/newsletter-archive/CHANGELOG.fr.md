@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa119c8b7a032d7adea32a2025f92e7886356379348602081127c4a2a0b86147 -->
+<!-- phil-dev source-sha256=17c84f65f7b30680a9d4171da458146bd4adb39e3d6379036d4fd8b9ff9f1485 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,10 @@ Tous les changements notables de `phil/newsletter-archive` sont consignés dans 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/markup` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

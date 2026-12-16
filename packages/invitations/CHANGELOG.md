@@ -14,6 +14,7 @@ The next version is 0.2.0-alpha.
 
 - `Contract\InvitationStoreInterface::accept()` and `decline()` take the hashes the link was found by, after the
   invitation identifier; a store of the application adds them to the condition of its write.
+- Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
 ### Security
 

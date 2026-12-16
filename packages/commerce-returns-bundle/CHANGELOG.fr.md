@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9b0f46e4473ad15bc6b750d0300f87cc4250369a493671ce7c9a20e61f13478 -->
+<!-- phil-dev source-sha256=d5f0007d7ac60c72370aa3060c199879037446ff4c28c4ad2a903513af25340e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-returns-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.4 et `phil/money` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus
+  ancienne.
+- Les dépendances de développement prennent `phil/commerce-catalog-bundle` 0.2, la version mineure publiée le
+  2026-12-15, et aucune plus ancienne.
 
 ## 0.2.1-alpha - 2026-12-11
 
