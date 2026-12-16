@@ -14,6 +14,7 @@ its owner only, before ffmpeg starts.
 ### Changed
 
 - Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- No longer requires `ext-sodium`: the temporary files are named by `tempnam()`.
 
 ### Security
 

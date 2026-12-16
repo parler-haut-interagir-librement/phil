@@ -6,7 +6,7 @@ composer require phil/audio
 
 | Requirement | Why |
 |---|---|
-| PHP 8.5 or later, with `ext-sodium` | Readonly classes; random names of temporary files written in hexadecimal without timing leaks |
+| PHP 8.5 or later | Readonly classes |
 | `phil/timed-text` | The chapters and the transcripts of a track, and the instants of an excerpt |
 | `phil/url` | The addresses of the files of a track |
 | `symfony/process` | `FfmpegAudio` starts ffmpeg and ffprobe through it |
