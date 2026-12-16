@@ -16,6 +16,8 @@ The next version is 0.4.1-alpha.
   designated email field now matches only the entries kept without an identifier, the ones already kept included.
   Before, proving a mailbox, as `phil/privacy-bundle`'s requests without an account do, exported the entries of every
   account that typed that address, their sealed values opened, or erased them (P-3 of the audit of 2026-12-13).
+- Requires `phil/spam-protection-bundle` 0.4.1-alpha, its latest security release; earlier versions are no longer
+  accepted.
 
 ### Changed
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0da86f5f5a9215ec6bdca0a17c6dd3fcbeb3b4119f367e54ac44742986432d3f -->
+<!-- phil-dev source-sha256=d4429479bea39683b87d9284e0a7d93821c1f86483c4fa03e3688f5b13d79ce2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,9 @@ La prochaine version est la 0.2.5-alpha.
   `projects-write` donnent tous `ROLE_API_SCOPE_PROJECTS_WRITE`, de sorte qu'un jeton qui tenait l'une passait les
   vérifications `is_granted()` de l'autre. La configuration et `ScopeCatalogue` refusent désormais deux noms de portée
   du même rôle.
+- Exige `phil/safe-http` 0.5.0-alpha, publiée en même temps que cette version avec ses correctifs de sécurité
+  (identifiants gardés sur la première origine d'une redirection, résolution du nom bornée par le délai) ; les versions
+  antérieures ne sont plus acceptées.
 
 ## 0.2.4-alpha - 2026-12-11
 

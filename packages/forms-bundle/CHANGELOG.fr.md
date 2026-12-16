@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0b2b7dc3104a8151549d12f753d73c8974f6c4c8309c47fc9cd7dbfd66cf62d0 -->
+<!-- phil-dev source-sha256=da6eeb5b085030c283bce5e338594244c63920fac37b6c88328788078c2186d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.4.1-alpha.
   conservées comprises. Avant, prouver une boîte aux lettres, comme le font les demandes sans compte de
   `phil/privacy-bundle`, exportait les entrées de tout compte qui avait saisi cette adresse, leurs valeurs scellées
   ouvertes, ou les effaçait (P-3 de l'audit du 2026-12-13).
+- Exige `phil/spam-protection-bundle` 0.4.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ### Modifié
 

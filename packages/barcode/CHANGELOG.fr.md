@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f9b06f18e2f8bef94bad697bc4f0332a117ccaaedbc09aae3dd835362e6ac8f -->
+<!-- phil-dev source-sha256=545df5b1daf824ba3770bbe8f0f8a720258fb6ca1d34047dd4d414b0ad2ec60f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,10 @@ La prochaine version est la 0.2.0-alpha.
 - `ElementString::suspectedLostSeparators()` : les éléments de longueur variable dont la valeur a peut-être avalé les
   éléments d'après, leur FNC1 perdu — la fin de la valeur se lit comme des éléments absents du code, et ce qui reste
   est encore une valeur de son identifiant —, un avertissement à montrer avant de se servir du code, jamais un refus.
+
+### Modifié
+
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
 
 ## 0.1.0-alpha - 2026-12-08
 
