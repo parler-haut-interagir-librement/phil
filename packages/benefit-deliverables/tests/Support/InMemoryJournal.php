@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\BenefitDeliverables\Contract\ExportJournal;
 use Phil\BenefitDeliverables\Export\ExportRecord;
+use RuntimeException;
 
 final class InMemoryJournal implements ExportJournal
 {
@@ -17,9 +18,19 @@ final class InMemoryJournal implements ExportJournal
     /** @var list<int> the limit of each read of the expired exports */
     public array $limits = [];
 
+    /** @var list<string> the exports whose erasure was noted, in order */
+    public array $erasures = [];
+
+    /** Refuses a record that counts rows, as a database gone away between the reservation and the end would. */
+    public bool $refuseCounted = false;
+
     #[Override]
     public function record(ExportRecord $record): void
     {
+        if ($this->refuseCounted && $record->rows > 0) {
+            throw new RuntimeException('The journal is gone.');
+        }
+
         $this->records[$record->id] = $record;
     }
 
@@ -41,6 +52,8 @@ final class InMemoryJournal implements ExportJournal
     #[Override]
     public function fileErased(string $id, DateTimeImmutable $at): void
     {
+        $this->erasures[] = $id;
+
         if (isset($this->records[$id])) {
             $this->records[$id] = $this->records[$id]->withFileErasedAt($at);
         }

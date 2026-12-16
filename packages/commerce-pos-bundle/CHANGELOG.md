@@ -6,6 +6,17 @@ All notable changes to `phil/commerce-pos-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Security
+
+- An offline sale already imported is answered to its own session only. Sent again with another session, its id is
+  refused with the `409` of a number already taken, worded as for an order started elsewhere: before, the endpoint
+  answered `200` with the discrepancy found when it was imported, which a cashier of another session could read by
+  sending a sale's id.
+
 ## 0.3.1-alpha - 2026-12-16
 
 ### Security

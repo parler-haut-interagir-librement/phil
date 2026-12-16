@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff4621964d1a32ae94b0e8ff9c6c1042b7d03745890d24ef863c103961dcde8f -->
+<!-- phil-dev source-sha256=14b109d7de154079bbab0e9bc27a62ea2615f221edb626b54561a778993f6de3 -->
 # Ventes hors ligne
 
 La caisse principale — la tablette au comptoir — continue de vendre quand elle perd sa connexion ; une caisse mobile
@@ -65,9 +65,9 @@ caisse enregistre (`recorded_methods`).
 | Réponse | Sens |
 |---|---|
 | `201` | Importée maintenant : `{"id": …, "discrepancy": 0}` |
-| `200` | Déjà importée : la même réponse, rien de fait |
+| `200` | Déjà importée dans la même session : la même réponse, rien de fait |
 | `403` | Le `OfflineSaleGate` de l'application a refusé la vente |
-| `409` | La session est inconnue ou fermée — synchronisez avant de fermer la session —, sa caisse est mobile, ou l'identifiant de la vente est déjà le numéro d'une commande |
+| `409` | La session est inconnue ou fermée — synchronisez avant de fermer la session —, sa caisse est mobile, ou l'identifiant de la vente est déjà le numéro d'une commande, ou celui d'une vente importée dans une autre session : la même réponse, qui ne dit pas laquelle |
 | `413` | Le corps dépasse `OfflineSaleController::MAX_BODY`, 1 Mio, le plafond par défaut de `phil/safe-http` : un `Content-Length` au-delà est refusé avant qu'un octet soit lu, et un corps sans lui est lu jusqu'à un octet au-delà, pas plus loin |
 | `415` | Le corps n'a pas été envoyé en `application/json` |
 | `422` | La vente ne peut pas être lue, sort des bornes ou déborde une fois les prix recalculés, est payée par une méthode que la caisse ne prend pas, ou vend ce qui n'est plus vendu |

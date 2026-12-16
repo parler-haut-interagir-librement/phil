@@ -166,6 +166,22 @@ final class LayawayAndOfflineTest extends TestCase
         self::assertCount(2, $this->till->paymentStore->payments);
     }
 
+    public function testAReplayFromAnotherSessionIsRefusedAsATakenNumber(): void
+    {
+        $this->till->registers->create('back', 'Back counter', Currency::of('CAD'), 5, 'store-2', role: RegisterRole::Main);
+        $other = $this->till->sessions->open('back', 'bob', $this->cad(0), $this->at);
+        $this->till->offline->import(OfflineSale::fromArray($this->sale(['total' => 1_400])), $this->at);
+
+        try {
+            $this->till->offline->import(OfflineSale::fromArray($this->sale(['session' => $other->id])), $this->at);
+            self::fail('A replay from another session read the discrepancy of the sale.');
+        } catch (PosRefused $posRefused) {
+            self::assertSame('The order sale-1 exists already: an offline sale never picks up a sale started elsewhere.', $posRefused->getMessage());
+        }
+
+        self::assertCount(1, $this->till->pos->imported);
+    }
+
     public function testRepricingKeepsTheDifferenceAndTakesNoMoreThanTheOrder(): void
     {
         $sale = $this->sale(['total' => 1_400, 'payments' => [['method' => 'credit', 'amount' => 0], ['method' => 'cash', 'amount' => 1_000], ['method' => 'debit', 'amount' => 400]]]);

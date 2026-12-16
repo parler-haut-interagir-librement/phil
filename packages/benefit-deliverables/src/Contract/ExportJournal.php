@@ -14,6 +14,10 @@ use Phil\BenefitDeliverables\Export\ExportRecord;
  */
 interface ExportJournal
 {
+    /**
+     * Records an export, or replaces the record of the same identifier: an export is recorded first as a reservation,
+     * no row counted, before its file is written, then again once written.
+     */
     public function record(ExportRecord $record): void;
 
     public function find(string $id): ?ExportRecord;

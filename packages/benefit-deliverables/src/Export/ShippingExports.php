@@ -24,6 +24,7 @@ use Phil\Spreadsheet\Workbook;
 use Phil\Spreadsheet\WriteOptions;
 use SensitiveParameter;
 use Symfony\Component\Uid\Uuid;
+use Throwable;
 
 /**
  * The shipping export of a benefit that ships an object: a CSV file of the deliverables still to be served, with only
@@ -36,12 +37,16 @@ use Symfony\Component\Uid\Uuid;
  * - **Journaled**: each export is recorded, who asked for it, when, how many rows, how many members were left out for
  *   want of an address.
  * - **Short-lived**: the link and the file expire after `$ttlSeconds`; `purge()` erases the files expired, the records
- *   staying as the trace.
+ *   staying as the trace. The record is reserved before the file is written, so that a file whose export stopped
+ *   halfway expires all the same, and `purge()` erases as well any file older than the longest life of an export.
  */
 final readonly class ShippingExports
 {
     /** How many members each read of the checklist and of the addresses covers. */
     private const int BATCH = 500;
+
+    /** The longest an export lasts, in seconds: no file older than this is still owed to anyone. */
+    private const int LONGEST_LIFE = 86_400;
 
     /**
      * @param int $ttlSeconds how long the link and the file of an export last, 60 seconds to a day
@@ -57,7 +62,7 @@ final readonly class ShippingExports
         private int $maxRows = 50_000,
         private SpreadsheetWriter $writer = new CsvWriter(),
     ) {
-        if ($ttlSeconds < 60 || $ttlSeconds > 86_400) {
+        if ($ttlSeconds < 60 || $ttlSeconds > self::LONGEST_LIFE) {
             throw InvalidDeliverable::because('An export lasts 60 seconds to a day.');
         }
 
@@ -76,8 +81,7 @@ final readonly class ShippingExports
     {
         $id = Uuid::v7()->toRfc4122();
         $expiresAt = $at->modify(\sprintf('+%d seconds', $this->ttlSeconds));
-        // Checked before anything is written.
-        new ExportRecord($id, $period, $benefit, $requestedBy, $at, $expiresAt, 0, 0);
+        $this->journal->record(new ExportRecord($id, $period, $benefit, $requestedBy, $at, $expiresAt, 0, 0));
         $counts = new ExportCounts();
         $columns = [
             new Column('name'),
@@ -91,9 +95,16 @@ final readonly class ShippingExports
             new Column('deliverable'),
         ];
 
-        $this->files->write($id, function (mixed $stream) use ($period, $benefit, $counts, $columns): void {
-            $this->writer->write(Workbook::single('shipping', $this->rows($period, $benefit, $counts), $columns), $stream, new WriteOptions(Headings::Codes));
-        });
+        try {
+            $this->files->write($id, function (mixed $stream) use ($period, $benefit, $counts, $columns): void {
+                $this->writer->write(Workbook::single('shipping', $this->rows($period, $benefit, $counts), $columns), $stream, new WriteOptions(Headings::Codes));
+            });
+        } catch (Throwable $throwable) {
+            // The store left no file: the reservation stays as the trace of the attempt, its file already erased.
+            $this->journal->fileErased($id, $at);
+
+            throw $throwable;
+        }
 
         $record = new ExportRecord($id, $period, $benefit, $requestedBy, $at, $expiresAt, $counts->rows, $counts->withoutAddress);
         $this->journal->record($record);
@@ -121,7 +132,8 @@ final readonly class ShippingExports
     }
 
     /**
-     * Erases the files of up to `$limit` exports expired at `$at`; run again, it finds nothing left.
+     * Erases the files of up to `$limit` exports expired at `$at`, then, within the same limit, every file the store
+     * last wrote more than a day before `$at`, whatever the journal says of it; run again, it finds nothing left.
      *
      * @return int how many files were erased
      */
@@ -136,6 +148,20 @@ final readonly class ShippingExports
         foreach ($this->journal->expired($at, $limit) as $record) {
             $this->files->delete($record->id);
             $this->journal->fileErased($record->id, $at);
+            ++$erased;
+        }
+
+        if ($erased >= $limit) {
+            return $erased;
+        }
+
+        // A file left by a process stopped between writing it and recording it, or by a write cut short, has no
+        // record that expires: none outlives the longest life of an export.
+        foreach ($this->files->eraseWrittenBefore($at->modify(\sprintf('-%d seconds', self::LONGEST_LIFE)), $limit - $erased) as $id) {
+            if ($this->journal->find($id) instanceof ExportRecord) {
+                $this->journal->fileErased($id, $at);
+            }
+
             ++$erased;
         }
 

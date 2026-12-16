@@ -10,6 +10,7 @@ use Override;
 use Phil\CommercePosBundle\Application\Contract\OfflineSaleGate;
 use Phil\CommercePosBundle\Application\OfflineSale;
 use Phil\CommercePosBundle\Domain\Model\CashSession;
+use Phil\CommercePosBundle\Domain\Register\RegisterRole;
 use Phil\CommercePosBundle\Infrastructure\Http\OfflineSaleController;
 use Phil\CommercePosBundle\Tests\Unit\Support\Till;
 use Phil\Money\Currency;
@@ -33,6 +34,28 @@ final class OfflineSaleControllerTest extends TestCase
 
         self::assertSame([201, '{"id":"sale-1","discrepancy":0}'], [$created->getStatusCode(), $created->getContent()]);
         self::assertSame([200, '{"id":"sale-1","discrepancy":0}'], [$again->getStatusCode(), $again->getContent()]);
+    }
+
+    /**
+     * Replayed from another session, a sale is a conflict worded as for an order started elsewhere: nothing tells
+     * that it was imported, nor what its discrepancy was.
+     */
+    public function testAReplayFromAnotherSessionIsTheConflictOfATakenNumber(): void
+    {
+        $till = new Till();
+        $at = new DateTimeImmutable('2026-11-03 08:00:00');
+        $till->registers->create('back', 'Back counter', Currency::of('CAD'), 5, 'store-2', role: RegisterRole::Main);
+        $session = $till->sessions->open('front', 'ada', Money::of(0, Currency::of('CAD')), $at);
+        $other = $till->sessions->open('back', 'bob', Money::of(0, Currency::of('CAD')), $at);
+        $controller = new OfflineSaleController($till->offline, self::createStub(EntityManagerInterface::class), new MockClock('2026-11-03 12:00:00'));
+        $till->cart(['MUG' => 1], 'sale-2');
+
+        self::assertSame(201, $controller($this->post(str_replace('"total":998', '"total":1400', $this->body($session->id))))->getStatusCode());
+        $replayed = $controller($this->post($this->body($other->id)));
+        $taken = $controller($this->post(str_replace('"sale-1"', '"sale-2"', $this->body($other->id))));
+
+        self::assertSame(409, $replayed->getStatusCode());
+        self::assertSame([409, str_replace('sale-2', 'sale-1', (string) $taken->getContent())], [$taken->getStatusCode(), $replayed->getContent()]);
     }
 
     public function testAClosedOrUnknownSessionIsAConflict(): void
