@@ -8,6 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.5-alpha.
+
+### Security
+
+- `TranscodeAudioHandler` writes each rendition in a directory of its own, made for the job in `temporary_directory`
+  and open to its owner only (mode 0700), deleted with the rendition whatever happens. Before, the rendition was a file
+  of `temporary_directory` itself, created by ffmpeg with the mode of the umask, and another local account could read a
+  private recording while it was transcoded. This holds whatever the version of `phil/audio`; with `phil/audio`
+  0.2.0-alpha, the file is also readable by its owner only, as are the samples of a waveform. A directory that cannot be
+  made fails as any error, under the retry strategy of the transport.
+
 ### Changed
 
 - The development requirements accept `phil/media-bundle` 0.6, the minor version its main branch opens, as well as

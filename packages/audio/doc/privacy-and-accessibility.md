@@ -15,7 +15,8 @@ Each run is closed to the network and to the shell:
 - the arguments are a list, each passed to the program as it is: a file name is never read as a command;
 - the input, the output, the duration, the printed output and the time are bounded by `FfmpegLimits`.
 
-The temporary samples of a waveform have a random name and are deleted whatever happens.
+The temporary samples of a waveform have a random name, are readable by their owner only from the moment they exist,
+and are deleted whatever happens. So is a rendition: its file exists, with mode 0600, before ffmpeg writes to it.
 
 ## The tags of a file
 

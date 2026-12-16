@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8958001b921ed976d6d198ea6056eeb0ee79c286c33c2c95956457d3689bcab3 -->
+<!-- phil-dev source-sha256=1686f983b05c35af071f0de59d6fc37ae91223e970e6bd90004b51aaf099d3fd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,18 @@ Tous les changements notables de `phil/audio-bundle` sont consignés dans ce fic
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+### Sécurité
+
+- `TranscodeAudioHandler` écrit chaque version dans un répertoire à elle, créé pour la tâche dans `temporary_directory`
+  et ouvert à son propriétaire seul (mode 0700), supprimé avec la version quoi qu'il arrive. Avant, la version était un
+  fichier de `temporary_directory` même, créé par ffmpeg avec le mode du masque (*umask*), et un autre compte local
+  pouvait lire un enregistrement privé pendant son transcodage. Cela vaut quelle que soit la version de `phil/audio` ;
+  avec `phil/audio` 0.2.0-alpha, le fichier est en outre lisible par son propriétaire seul, comme les échantillons d'une
+  forme d'onde. Un répertoire qui ne peut être créé échoue comme toute erreur, sous la stratégie de nouvel essai du
+  transport.
 
 ### Modifié
 

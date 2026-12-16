@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9aa65a0a6128861bd2d3284d80b042ba2ff0af31a872a0b36fb498da6fd7aef -->
+<!-- phil-dev source-sha256=08f638a479d4e05dd7847671216b69c39f5a082d5bf0fe25eb8e2b36b543f99c -->
 # Transcodage et métadonnées
 
 ## Versions
@@ -24,9 +24,12 @@ alias usuels ; `audio/ogg` est Opus, sauf si son paramètre `codecs` nomme un au
 $ffmpeg->transcode($source, $target, new Rendition(AudioFormat::Opus, 64, channels: 1, sampleRate: 48_000));
 ```
 
-La cible est écrite par ffmpeg, et remplacée si elle existe. Une version ne garde que le premier flux audio, sans vidéo
-ni pochette, et sans les étiquettes de la source : le titre, l'auteur et tout ce qu'un enregistreur a écrit restent dans
-le fichier téléversé.
+La cible est écrite par ffmpeg. Avant que ffmpeg ne démarre, un nouveau fichier vide prend sa place, lisible et
+modifiable par son propriétaire seul (mode 0600) quel que soit le masque (*umask*) : un fichier déjà là est remplacé, un
+lien symbolique n'y est pas suivi, et un autre compte local ne peut lire la version pendant son encodage. Un répertoire
+où le fichier ne peut être créé donne une `AudioToolFailed` avant que ffmpeg ne tourne. Une version ne garde que le
+premier flux audio, sans vidéo ni pochette, et sans les étiquettes de la source : le titre, l'auteur et tout ce qu'un
+enregistreur a écrit restent dans le fichier téléversé.
 
 ## Extraits
 

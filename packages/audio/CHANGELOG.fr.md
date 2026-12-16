@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b66475464565dbd3b5b8ec3a8581727846813d385abfe23c8a5331891b2e52d -->
+<!-- phil-dev source-sha256=94b3c19c12c85ac55b20d3236172f909488ee8f16d1aba744400dc6fa9bd8937 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha : `FfmpegAudio::transcode()` remplace le fichier de sa cible par un nouveau,
+lisible par son propriétaire seul, avant que ffmpeg ne démarre.
 
 ### Modifié
 
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+
+### Sécurité
+
+- `FfmpegAudio::transcode()` place un nouveau fichier vide à la cible, lisible et modifiable par son propriétaire seul
+  (mode 0600) quel que soit le masque (*umask*), avant que ffmpeg ne démarre ; ffmpeg y écrit tel quel. Un fichier déjà à
+  la cible est remplacé et un lien symbolique n'y est plus suivi. Avant, ffmpeg créait le fichier avec le mode du masque,
+  souvent lisible par tous les comptes locaux, qui pouvaient lire un enregistrement privé pendant son encodage dans un
+  répertoire temporaire partagé. Une cible qui ne peut être créée donne une `AudioToolFailed` avant que ffmpeg ne tourne,
+  et une version vide est supprimée.
+- `FfmpegAudio::peaks()` écrit les échantillons décodés d'une forme d'onde dans un fichier que `tempnam()` crée en mode
+  0600 dans le répertoire temporaire, avant que ffmpeg ne démarre. Avant, ils allaient dans un fichier au mode du masque.
 
 ## 0.1.1-alpha - 2026-12-01
 

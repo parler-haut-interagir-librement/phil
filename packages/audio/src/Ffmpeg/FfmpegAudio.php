@@ -27,6 +27,9 @@ use Phil\Audio\Rendition;
  * only, so that a playlist cannot make ffmpeg fetch an address), no standard input is read, a file larger or longer
  * than the limits is refused before ffmpeg decodes it, the output is cut at its limit, and the run is stopped at its
  * timeout. The arguments are a list, each one passed as it is. A rendition drops the tags of the source.
+ *
+ * Each file ffmpeg writes exists, readable and writable by its owner only, before ffmpeg starts: ffmpeg opens it as it
+ * is, so another local account never reads a private recording while it is encoded or decoded.
  */
 final readonly class FfmpegAudio implements Transcoder, MetadataReader, PeaksGenerator
 {
@@ -104,6 +107,7 @@ final readonly class FfmpegAudio implements Transcoder, MetadataReader, PeaksGen
         $command[] = $this->muxer($rendition->format);
         $command[] = '-y';
         $command[] = 'file:'.$target;
+        $this->reserve($target);
 
         try {
             $this->run($command);
@@ -115,7 +119,9 @@ final readonly class FfmpegAudio implements Transcoder, MetadataReader, PeaksGen
 
         clearstatcache(true, $target);
 
-        if (!is_file($target)) {
+        if (!is_file($target) || 0 === filesize($target)) {
+            @unlink($target);
+
             throw new AudioToolFailed('ffmpeg wrote no file.');
         }
 
@@ -130,11 +136,16 @@ final readonly class FfmpegAudio implements Transcoder, MetadataReader, PeaksGen
     public function peaks(string $path, int $samplesPerPixel = 800): Peaks
     {
         $this->checkDuration($path);
-        if (!is_dir($this->temporaryDirectory) || !is_writable($this->temporaryDirectory)) {
+        $directory = realpath($this->temporaryDirectory);
+        $samples = false === $directory ? false : @tempnam($directory, 'phil-audio-');
+
+        if (false === $samples || \dirname($samples) !== $directory) {
+            if (\is_string($samples)) {
+                @unlink($samples);
+            }
+
             throw new AudioToolFailed('No temporary file can be written for the waveform.');
         }
-
-        $samples = rtrim($this->temporaryDirectory, '/').'/phil-audio-'.sodium_bin2hex(random_bytes(8)).'.pcm';
 
         try {
             $this->run([
@@ -156,6 +167,28 @@ final readonly class FfmpegAudio implements Transcoder, MetadataReader, PeaksGen
         } finally {
             @unlink($samples);
         }
+    }
+
+    /**
+     * Puts a new empty file at the path, before ffmpeg opens it: a file already there is replaced, a symbolic link there
+     * is not followed.
+     */
+    private function reserve(string $target): void
+    {
+        $directory = realpath(\dirname($target));
+        $reserved = false === $directory ? false : @tempnam($directory, '.phil-audio-');
+
+        // tempnam() creates the file with mode 0600 whatever the umask, and falls back on the system's temporary
+        // directory when it cannot create it here.
+        if (false !== $reserved && \dirname($reserved) === $directory && @rename($reserved, $target)) {
+            return;
+        }
+
+        if (\is_string($reserved)) {
+            @unlink($reserved);
+        }
+
+        throw new AudioToolFailed(\sprintf('The file "%s" cannot be written.', $target));
     }
 
     /**

@@ -14,12 +14,16 @@ use Phil\AudioBundle\Application\Exception\AudioNotFound;
 use Phil\AudioBundle\Application\Exception\UnknownRendition;
 use Phil\AudioBundle\Application\Message\TranscodeAudio;
 use Phil\AudioBundle\Application\Renditions;
+use RuntimeException;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 
 /**
  * Produces a rendition: a local copy of the file, transcoded to a temporary file, kept by the store, both temporary
  * files deleted whatever happens. A file that is gone, a rendition no longer configured or a file the tool refuses is
  * not retried; a tool that cannot be started fails as any error, under the retry strategy of the transport.
+ *
+ * The rendition is written in a directory of its own, open to its owner only, so that whatever mode the transcoder
+ * gives the file, another local account cannot read a private recording.
  */
 final readonly class TranscodeAudioHandler
 {
@@ -42,9 +46,16 @@ final readonly class TranscodeAudioHandler
             throw new UnrecoverableMessageHandlingException($exception->getMessage(), 0, $exception);
         }
 
-        $target = rtrim($this->temporaryDirectory ?? sys_get_temp_dir(), '/').'/phil-audio-'.sodium_bin2hex(random_bytes(8)).'.'.$rendition->format->extension();
+        $directory = rtrim($this->temporaryDirectory ?? sys_get_temp_dir(), '/').'/phil-audio-'.sodium_bin2hex(random_bytes(8));
+        $target = $directory.'/rendition.'.$rendition->format->extension();
+        // mkdir() refuses a name that exists, so that no directory of another account is used.
+        $made = @mkdir($directory, 0o700);
 
         try {
+            if (!$made) {
+                throw new RuntimeException(\sprintf('No temporary directory can be created in "%s".', \dirname($directory)));
+            }
+
             $this->transcoder->transcode($source, $target, $rendition, $excerpt);
             $this->store->save($message->mediaId, $message->rendition, $rendition->format, $target, $excerpt instanceof Excerpt);
         } catch (AudioToolUnavailable $exception) {
@@ -54,8 +65,12 @@ final readonly class TranscodeAudioHandler
         } finally {
             $this->files->release($source);
 
-            if (is_file($target)) {
-                unlink($target);
+            if ($made) {
+                if (is_file($target)) {
+                    unlink($target);
+                }
+
+                rmdir($directory);
             }
         }
     }

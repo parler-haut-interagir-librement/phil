@@ -8,11 +8,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha: `FfmpegAudio::transcode()` replaces the file at its target by a new one, readable by
+its owner only, before ffmpeg starts.
 
 ### Changed
 
 - Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
+
+### Security
+
+- `FfmpegAudio::transcode()` puts a new empty file at the target, readable and writable by its owner only (mode 0600)
+  whatever the umask, before ffmpeg starts; ffmpeg writes into it as it is. A file already at the target is replaced and
+  a symbolic link there is no longer followed. Before, ffmpeg created the file with the mode of the umask, often readable
+  by every local account, which could read a private recording while it was encoded in a shared temporary directory. A
+  target that cannot be created is an `AudioToolFailed` before ffmpeg runs, and an empty rendition is deleted.
+- `FfmpegAudio::peaks()` writes the decoded samples of a waveform to a file `tempnam()` creates with mode 0600 in the
+  temporary directory, before ffmpeg starts. Before, they were written to a file of the umask's mode.
 
 ## 0.1.1-alpha - 2026-12-01
 
