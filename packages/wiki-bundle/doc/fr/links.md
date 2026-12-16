@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=374877665090c4661af1a5afaf1c21d218ff249eb04db2a35c13ee87218a0a86 -->
+<!-- phil-dev source-sha256=2319bb8a802729b86e381baca5e8e805f41159ae75986556ccf58947f2553845 -->
 # Liens
 
 ## La syntaxe
@@ -26,7 +26,9 @@ $wiki->wanted('course-12');                     // titles linked to that no page
 $wiki->orphans('course-12');                    // pages no link points to
 ```
 
-Un rétrolien vers une page que le lecteur ne peut pas ouvrir ne prend jamais de place dans la liste.
+Un rétrolien vers une page que le lecteur ne peut pas ouvrir ne prend jamais de place dans la liste. Un titre demandé
+ne compte que les liens des pages que le lecteur peut ouvrir — des mille premières par identifiant —, si bien qu'un
+titre écrit dans une page privée n'est jamais montré à un lecteur qui ne peut pas l'ouvrir.
 
 ## Suggestions pour un titre mal tapé
 
@@ -43,7 +45,8 @@ $wiki->suggest('course-12', 'Linear algebar'); // [Linear algebra]
 leur casse, chaque titre une fois à sa première place, le titre le plus long d'abord quand deux se chevauchent, hors des
 intertitres, du code, des liens et des liens `[[ ]]` déjà écrits. Une page que le texte lie déjà n'est pas proposée de
 nouveau. La liaison porte sur la dernière révision, si bien qu'elle repasse sur une vieille page quand de nouvelles
-pages s'écrivent.
+pages s'écrivent. Seules les pages que le lecteur peut ouvrir sont proposées, et seules celles que le membre qui
+applique peut ouvrir sont liées.
 
 ```php
 $proposals = $linker->propose($pageId);                 // LinkProposal: block, slug, title, text

@@ -82,6 +82,26 @@ final class TitleLinkerTest extends TestCase
         self::assertSame(1, $this->world->linker->apply($this->pageId, 'bob', [])->number());
     }
 
+    public function testAPageTheReaderMayNotReadIsNeverProposed(): void
+    {
+        $this->world->policy->hidden = ['algebra'];
+
+        self::assertEquals([
+            new LinkProposal('t', 'geometry', 'Geometry', 'geometry'),
+            new LinkProposal('n', 'topology', 'Topology', 'Topology'),
+        ], $this->world->linker->propose($this->pageId, 'alice'));
+        self::assertCount(3, $this->world->linker->propose($this->pageId, 'mod'));
+    }
+
+    public function testAPageTheMemberMayNotReadIsNeverLinked(): void
+    {
+        $this->world->policy->hidden = ['topology'];
+        $texts = $this->world->content->texts($this->world->content->decode($this->world->linker->apply($this->pageId, 'bob')->content()));
+
+        self::assertSame('Topology and geometry.', $texts[3]);
+        self::assertStringContainsString('[[algebra]]', $texts[1]);
+    }
+
     public function testTheRights(): void
     {
         $this->world->policy->hidden = ['mathematics'];

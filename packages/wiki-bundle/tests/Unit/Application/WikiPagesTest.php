@@ -11,6 +11,7 @@ use Phil\WikiBundle\Domain\Exception\InvalidWiki;
 use Phil\WikiBundle\Domain\Exception\PageNotFound;
 use Phil\WikiBundle\Domain\Exception\RevisionNotFound;
 use Phil\WikiBundle\Domain\Model\Category;
+use Phil\WikiBundle\Domain\Model\Link;
 use Phil\WikiBundle\Domain\Model\Page;
 use Phil\WikiBundle\Domain\Model\Redirect;
 use Phil\WikiBundle\Domain\ValueObject\WantedPage;
@@ -130,6 +131,31 @@ final class WikiPagesTest extends TestCase
 
         self::assertSame([$visible], $this->world->wiki->orphans(World::WIKI, limit: 2));
         self::assertSame([$visible], $this->world->wiki->orphans(World::WIKI, limit: 1));
+    }
+
+    public function testAWantedTitleCountsOnlyTheLinksOfReadablePages(): void
+    {
+        $this->world->pages->create(World::WIKI, 'alice', 'Open', World::doc('[[Shared]]'));
+        $this->world->pages->create(World::WIKI, 'alice', 'Secret', World::doc('[[Shared]] [[Merger plan]]'));
+        $this->world->policy->hidden = ['secret'];
+
+        self::assertEquals([new WantedPage('shared', 'Shared', 1)], $this->world->wiki->wanted(World::WIKI, 'alice'));
+        self::assertEquals([new WantedPage('shared', 'Shared', 2), new WantedPage('merger-plan', 'Merger plan', 1)], $this->world->wiki->wanted(World::WIKI, 'mod'));
+    }
+
+    public function testTheWantedTitlesReadAtMostTheMostSources(): void
+    {
+        for ($i = 0; $i <= WikiPages::MAX_SCAN; ++$i) {
+            $page = new Page(\sprintf('01JKC%021d', $i), World::WIKI, \sprintf('Source %04d', $i), $this->world->clock->now());
+            $this->world->repository->save($page);
+            $this->world->repository->replaceLinks($page->id(), [new Link($page->id(), World::WIKI, \sprintf('missing-%04d', $i), \sprintf('Missing %04d', $i))]);
+        }
+
+        $wanted = $this->world->wiki->wanted(World::WIKI, limit: 200, offset: 800);
+
+        self::assertCount(200, $wanted);
+        self::assertSame('missing-0999', $wanted[199]->slug);
+        self::assertSame([], $this->world->wiki->wanted(World::WIKI, limit: 1, offset: WikiPages::MAX_SCAN));
     }
 
     public function testAFilteredListingStopsAtTheMostRead(): void

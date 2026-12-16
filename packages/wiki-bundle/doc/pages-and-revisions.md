@@ -46,7 +46,8 @@ A restored revision is a new revision that names the one it came from.
 
 `rename()` changes the title; when the slug changes, the former slug becomes a redirect to the page, so its old
 address and the links written to its old title still find it. A page created later under that slug takes it back, and
-so does a page renamed to it.
+so does a page renamed to it. A rename that changes the slug asks the policy for `Move` on the page and for `Create` on
+the new title, so a title kept from creation is not reached by renaming either.
 
 ## The tree and its levels
 

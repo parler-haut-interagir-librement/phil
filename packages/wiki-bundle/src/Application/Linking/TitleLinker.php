@@ -36,7 +36,7 @@ final readonly class TitleLinker
     }
 
     /**
-     * The titles the latest revision of a page could link, in reading order.
+     * The titles the latest revision of a page could link to pages the reader may read, in reading order.
      *
      * @return list<LinkProposal>
      */
@@ -44,7 +44,7 @@ final readonly class TitleLinker
     {
         $page = $this->access->page($pageId);
         $this->access->allow(WikiAction::Read, $reader, $page->wiki(), $page);
-        $titles = $this->titles($page);
+        $titles = $this->titles($page, $reader);
         $matcher = new TitleMatcher($titles);
         $proposals = [];
         $done = [];
@@ -65,15 +65,15 @@ final readonly class TitleLinker
     }
 
     /**
-     * Links the titles proposed — only those of the slugs given, when given — as a new revision; the latest revision
-     * comes back as it is when nothing was linked.
+     * Links the titles proposed to the member — only those of the slugs given, when given — as a new revision; the
+     * latest revision comes back as it is when nothing was linked.
      *
      * @param list<string>|null $slugs
      */
     public function apply(string $pageId, string $by, ?array $slugs = null, string $summary = self::SUMMARY): Revision
     {
         $page = $this->access->page($pageId);
-        $titles = $this->titles($page);
+        $titles = $this->titles($page, $by);
 
         if (null !== $slugs) {
             $titles = array_intersect_key($titles, array_flip($slugs));
@@ -104,13 +104,20 @@ final readonly class TitleLinker
     }
 
     /**
-     * The titles of the other pages of the wiki by slug, those the page links to already left out.
+     * The titles of the other pages of the wiki the member may read, by slug, those the page links to already left out.
      *
      * @return array<int|string, string>
      */
-    private function titles(Page $page): array
+    private function titles(Page $page, ?string $member): array
     {
-        $titles = $this->access->repository->titles($page->wiki(), TitleMatcher::MAX_TITLES + 1);
+        $titles = [];
+
+        foreach ($this->access->repository->bySlug($page->wiki(), TitleMatcher::MAX_TITLES + 1) as $target) {
+            if ($this->access->readable($member, $target)) {
+                $titles[$target->slug()] = $target->title();
+            }
+        }
+
         unset($titles[$page->slug()]);
 
         foreach ($this->access->repository->linksFrom($page->id()) as $link) {

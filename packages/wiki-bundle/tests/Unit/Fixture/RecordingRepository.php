@@ -147,11 +147,27 @@ final class RecordingRepository implements WikiRepositoryInterface
      * @return list<WantedPage>
      */
     #[Override]
-    public function wanted(string $wiki, int $limit, int $offset): array
+    public function wanted(string $wiki, array $sourceIds, int $limit, int $offset): array
     {
-        $this->calls[] = ['wanted', [$wiki, $limit, $offset]];
+        $this->calls[] = ['wanted', [$wiki, $sourceIds, $limit, $offset]];
 
-        return $this->inner->wanted($wiki, $limit, $offset);
+        return $this->inner->wanted($wiki, $sourceIds, $limit, $offset);
+    }
+
+    #[Override]
+    public function wantedSources(string $wiki, int $limit, int $offset): array
+    {
+        $this->calls[] = ['wantedSources', [$wiki, $limit, $offset]];
+
+        return $this->inner->wantedSources($wiki, $limit, $offset);
+    }
+
+    #[Override]
+    public function bySlug(string $wiki, int $limit): array
+    {
+        $this->calls[] = ['bySlug', [$wiki, $limit]];
+
+        return $this->inner->bySlug($wiki, $limit);
     }
 
     #[Override]

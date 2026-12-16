@@ -24,7 +24,9 @@ $wiki->wanted('course-12');                     // titles linked to that no page
 $wiki->orphans('course-12');                    // pages no link points to
 ```
 
-A backlink to a page the reader may not open never takes a place in the list.
+A backlink to a page the reader may not open never takes a place in the list. A wanted title counts only the links
+of the pages the reader may open — of the first thousand of them by identifier —, so a title written in a private page
+is never listed to a reader who may not open it.
 
 ## Suggestions for a mistyped title
 
@@ -40,7 +42,8 @@ $wiki->suggest('course-12', 'Linear algebar'); // [Linear algebra]
 `TitleLinker` finds the titles of the other pages in the text of a page and links them: whole words, whatever their
 case, each title once at its first place, the longest title first when two overlap, outside headings, code, links and
 the `[[ ]]` links already written. A page the text links to already is not proposed again. Linking runs on the latest
-revision, so it runs again on an old page when new pages are written.
+revision, so it runs again on an old page when new pages are written. Only the pages the reader may open are proposed,
+and only those the member applying may open are linked.
 
 ```php
 $proposals = $linker->propose($pageId);                 // LinkProposal: block, slug, title, text

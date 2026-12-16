@@ -144,14 +144,20 @@ final class InMemoryWikiRepository implements WikiRepositoryInterface
     }
 
     #[Override]
-    public function wanted(string $wiki, int $limit, int $offset): array
+    public function wanted(string $wiki, array $sourceIds, int $limit, int $offset): array
     {
         /** @var array<int|string, array{string, int}> $wanted a slug of digits only is an integer key */
         $wanted = [];
+        $sources = array_flip($sourceIds);
+        $held = $this->held($wiki);
 
-        foreach ($this->links as $links) {
+        foreach ($this->links as $pageId => $links) {
+            if (!isset($sources[$pageId])) {
+                continue;
+            }
+
             foreach ($links as $link) {
-                if ($link->wiki() !== $wiki || [] !== $this->existingSlugs($wiki, [$link->targetSlug()])) {
+                if ($link->wiki() !== $wiki || isset($held[$link->targetSlug()])) {
                     continue;
                 }
 
@@ -169,6 +175,34 @@ final class InMemoryWikiRepository implements WikiRepositoryInterface
         usort($rows, static fn (WantedPage $a, WantedPage $b): int => [$b->links, $a->slug] <=> [$a->links, $b->slug]);
 
         return \array_slice($rows, $offset, $limit);
+    }
+
+    #[Override]
+    public function wantedSources(string $wiki, int $limit, int $offset): array
+    {
+        $sources = [];
+        $held = $this->held($wiki);
+
+        foreach ($this->links as $pageId => $links) {
+            foreach ($links as $link) {
+                if (isset($this->pages[$pageId]) && $link->wiki() === $wiki && !isset($held[$link->targetSlug()])) {
+                    $sources[$pageId] = $this->pages[$pageId];
+                }
+            }
+        }
+
+        ksort($sources, \SORT_STRING);
+
+        return \array_slice(array_values($sources), $offset, $limit);
+    }
+
+    #[Override]
+    public function bySlug(string $wiki, int $limit): array
+    {
+        $pages = $this->inWiki($wiki);
+        usort($pages, static fn (Page $a, Page $b): int => strcmp($a->slug(), $b->slug()));
+
+        return \array_slice($pages, 0, $limit);
     }
 
     #[Override]
@@ -296,6 +330,28 @@ final class InMemoryWikiRepository implements WikiRepositoryInterface
         }
 
         return \array_slice($this->byTitle($pages), $offset, $limit);
+    }
+
+    /**
+     * The slugs a page or a redirect of the wiki holds.
+     *
+     * @return array<int|string, true>
+     */
+    private function held(string $wiki): array
+    {
+        $held = [];
+
+        foreach ($this->inWiki($wiki) as $page) {
+            $held[$page->slug()] = true;
+        }
+
+        foreach ($this->redirects as $redirect) {
+            if ($redirect->wiki() === $wiki) {
+                $held[$redirect->slug()] = true;
+            }
+        }
+
+        return $held;
     }
 
     /**

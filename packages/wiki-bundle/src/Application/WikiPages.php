@@ -175,13 +175,18 @@ final readonly class WikiPages
     }
 
     /**
-     * The titles linked to while no page holds them, the most linked first.
+     * The titles linked to while no page holds them, the most linked first, counting only the links of the pages the
+     * reader may read — of the first of them by identifier, at most the most pages read for a listing.
      *
      * @return list<WantedPage>
      */
     public function wanted(string $wiki, ?string $reader = null, int $limit = 50, int $offset = 0): array
     {
-        return $this->access->repository->wanted($this->listable($wiki, $reader, $limit, $offset), $limit, $offset);
+        $wiki = $this->listable($wiki, $reader, $limit, $offset);
+        $repository = $this->access->repository;
+        $sources = $this->filtered(static fn (int $size, int $from): array => $repository->wantedSources($wiki, $size, $from), $reader, self::MAX_SCAN, 0);
+
+        return $repository->wanted($wiki, array_map(static fn (Page $page): string => $page->id(), $sources), $limit, $offset);
     }
 
     /**

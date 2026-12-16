@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b0dc3feea535d6c4012ac6bb3557c7ec63bf4b6920bdc7d3eb3bc3051a7188e -->
+<!-- phil-dev source-sha256=9fdf31e768229fd19475671c22298ae51cb28c435541d325db2a1330373f02a5 -->
 # Protection des pages
 
 `phil/page-protection` protège une page par geste — modifier, déplacer, supprimer, créer — à un niveau du catalogue de
@@ -40,7 +40,8 @@ $protections->protect(ProtectedWikiPolicy::titleSubject('course-12', 'exam-answe
 ```
 
 Chaque modification passe la protection, enregistrements automatiques et restaurations compris, puisqu'ils demandent
-`Edit` à la politique. Le wiki n'inclut aucune page dans une autre : aucune protection ne cascade.
+`Edit` à la politique. Un renommage qui change le slug passe aussi la protection du nouveau titre, puisqu'il demande
+`Create` à la politique. Le wiki n'inclut aucune page dans une autre : aucune protection ne cascade.
 
 `Pages::protect()` garde son propre indicateur, que la politique lit pour `EditProtected` : les deux vivent côte à côte,
 et une application qui passe à `phil/page-protection` cesse de l'appeler.
