@@ -140,8 +140,8 @@ final class InMemoryGrantRepository implements GrantRepository, ResetInterface
     public function forget(string $accountId): int
     {
         $count = \count($this->codes) + \count($this->tokens);
-        $this->codes = array_filter($this->codes, static fn (AuthorizationCode $code): bool => $code->accountId() !== $accountId);
-        $this->tokens = array_filter($this->tokens, static fn (IssuedToken $token): bool => $token->accountId() !== $accountId);
+        $this->codes = array_filter($this->codes, static fn (AuthorizationCode $code): bool => $code->accountId() !== $accountId && !\in_array($accountId, $code->actors(), true));
+        $this->tokens = array_filter($this->tokens, static fn (IssuedToken $token): bool => $token->accountId() !== $accountId && !\in_array($accountId, $token->actors(), true));
 
         return $count - \count($this->codes) - \count($this->tokens);
     }

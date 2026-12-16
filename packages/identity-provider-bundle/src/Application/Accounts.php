@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Application;
 
+use Closure;
 use DateTimeImmutable;
 use Phil\IdentityProviderBundle\Application\Contract\AccountIdGenerator;
 use Phil\IdentityProviderBundle\Application\Contract\AddressCanonicalizer;
@@ -28,7 +29,9 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  * creates nothing and says nothing different: the page answers the same, in the same time — the password is hashed
  * all the same —, and an event lets the application warn the owner of the address, so that the form does not tell who
  * has an account. With `AfterResponse`, that event and the one of a new account — and what an application sends from
- * them — wait until the response is out. The identifier of a new account comes from the `AccountIdGenerator`.
+ * them — wait until the response is out; so does all of a registration from the form but its checks
+ * (`registerAfterResponse()`), the row of a new account included. The identifier of a new account comes from the
+ * `AccountIdGenerator`.
  *
  * A change of the sign-in address waits until the link sent to the new one is followed: the account signs in, and
  * receives its links, at the former address until then, so that a typo never becomes the address of the account.
@@ -62,46 +65,35 @@ final readonly class Accounts
      */
     public function register(string $email, #[SensitiveParameter] ?string $password, ?string $displayName = null): ?Account
     {
-        try {
-            $normalized = Account::normalizeEmail($email);
-        } catch (InvalidValue) {
-            throw Refused::because('email.invalid');
-        }
+        return $this->create($this->checked($email, $password, $displayName), $password, $displayName);
+    }
 
-        if (null !== $password && [] !== $problems = $this->rules->problems($password, email: $normalized)) {
-            throw Refused::because(...$problems);
-        }
+    /**
+     * Registration from a form: the address, the password and the name are checked now, so that a refusal answers at
+     * once; with `AfterResponse`, the lookup, the hash, the new row and what follows for a new account wait until the
+     * response is out, so that the page answers a known address and a new one in the same time, neither hash nor
+     * write telling them apart.
+     *
+     * @param Closure(Account): void $registered what follows for a new account, such as its verification email
+     *
+     * @throws Refused when the address or the name is out of shape, or the password breaks a rule
+     */
+    public function registerAfterResponse(string $email, #[SensitiveParameter] ?string $password, ?string $displayName, Closure $registered): void
+    {
+        $normalized = $this->checked($email, $password, $displayName);
+        $create = function () use ($normalized, $password, $displayName, $registered): void {
+            $account = $this->create($normalized, $password, $displayName);
 
-        $canonical = $this->canonicalizer->canonical($normalized);
-        $known = $this->accounts->findByEmail($normalized) ?? $this->accounts->findByCanonicalEmail($canonical);
-
-        if ($known instanceof Account) {
-            if (null !== $password) {
-                // Hashed and thrown away, so that a known address takes as long to answer as a new account.
-                $this->hasher->hashPassword(new AccountUser($known), $password);
+            if ($account instanceof Account) {
+                $registered($account);
             }
+        };
 
-            $this->recordAfterResponse(IdentityEventType::RegistrationForKnownEmail, $known->id());
-
-            return null;
+        if ($this->afterResponse instanceof AfterResponse) {
+            $this->afterResponse->defer($create);
+        } else {
+            $create();
         }
-
-        $now = $this->clock->now();
-
-        try {
-            $account = Account::register($this->ids->generate(), $normalized, $now, $displayName, $canonical);
-        } catch (InvalidValue) {
-            throw Refused::because('name.too_long');
-        }
-
-        if (null !== $password) {
-            $account->changePassword($this->hasher->hashPassword(new AccountUser($account), $password), $now);
-        }
-
-        $this->accounts->save($account);
-        $this->recordAfterResponse(IdentityEventType::AccountRegistered, $account->id());
-
-        return $account;
     }
 
     public function get(string $id): ?Account
@@ -359,6 +351,64 @@ final readonly class Accounts
     public function save(Account $account): void
     {
         $this->accounts->save($account);
+    }
+
+    /**
+     * The address of a registration in its normalized form, once the address, the password and the name are in shape.
+     *
+     * @throws Refused
+     */
+    private function checked(string $email, #[SensitiveParameter] ?string $password, ?string $displayName): string
+    {
+        try {
+            $normalized = Account::normalizeEmail($email);
+        } catch (InvalidValue) {
+            throw Refused::because('email.invalid');
+        }
+
+        if (null !== $password && [] !== $problems = $this->rules->problems($password, email: $normalized)) {
+            throw Refused::because(...$problems);
+        }
+
+        try {
+            Account::normalizeName($displayName);
+        } catch (InvalidValue) {
+            throw Refused::because('name.too_long');
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * The new account of a checked registration, null when the address already has one.
+     */
+    private function create(string $normalized, #[SensitiveParameter] ?string $password, ?string $displayName): ?Account
+    {
+        $canonical = $this->canonicalizer->canonical($normalized);
+        $known = $this->accounts->findByEmail($normalized) ?? $this->accounts->findByCanonicalEmail($canonical);
+
+        if ($known instanceof Account) {
+            if (null !== $password) {
+                // Hashed and thrown away, so that a known address takes as long to answer as a new account.
+                $this->hasher->hashPassword(new AccountUser($known), $password);
+            }
+
+            $this->recordAfterResponse(IdentityEventType::RegistrationForKnownEmail, $known->id());
+
+            return null;
+        }
+
+        $now = $this->clock->now();
+        $account = Account::register($this->ids->generate(), $normalized, $now, $displayName, $canonical);
+
+        if (null !== $password) {
+            $account->changePassword($this->hasher->hashPassword(new AccountUser($account), $password), $now);
+        }
+
+        $this->accounts->save($account);
+        $this->recordAfterResponse(IdentityEventType::AccountRegistered, $account->id());
+
+        return $account;
     }
 
     private function recordAfterResponse(IdentityEventType $type, string $accountId): void

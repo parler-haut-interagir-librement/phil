@@ -16,7 +16,7 @@ use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 final readonly class UserClaims
 {
     /** The claims of the tokens and of the scopes, which no provider answers. */
-    public const array RESERVED = ['sub', 'iss', 'aud', 'exp', 'iat', 'nbf', 'jti', 'auth_time', 'nonce', 'acr', 'amr', 'azp', 'sid', 'at_hash', 'c_hash', 'idp', 'session_start', 'client_id', 'scope', 'email', 'email_verified', 'name', 'phone_number', 'phone_number_verified'];
+    public const array RESERVED = ['sub', 'iss', 'aud', 'exp', 'iat', 'nbf', 'jti', 'auth_time', 'nonce', 'acr', 'amr', 'azp', 'sid', 'at_hash', 'c_hash', 'idp', 'session_start', 'client_id', 'scope', 'email', 'email_verified', 'name', 'phone_number', 'phone_number_verified', 'act'];
 
     /**
      * @param iterable<ClaimsProvider> $providers

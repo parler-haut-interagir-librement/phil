@@ -19,10 +19,12 @@ use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Phil\IdentityProviderBundle\Domain\Model\Oidc\AuthorizationCode;
 use Phil\IdentityProviderBundle\Domain\Model\Oidc\Client;
+use Phil\IdentityProviderBundle\Domain\Model\Oidc\Consent;
 use Phil\IdentityProviderBundle\Domain\Model\Oidc\IssuedToken;
 use Phil\IdentityProviderBundle\Domain\Oidc\Pkce;
 use Phil\IdentityProviderBundle\Domain\Oidc\SubjectType;
 use Phil\IdentityProviderBundle\Domain\Oidc\TokenKind;
+use Phil\IdentityProviderBundle\Infrastructure\Http\Oidc\UserinfoController;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryClientRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryGrantRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemorySigningKeyRepository;
@@ -33,6 +35,8 @@ use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\DatePoint;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 
@@ -46,6 +50,7 @@ use Symfony\Component\Lock\Store\InMemoryStore;
 #[CoversClass(ProviderSettings::class)]
 #[CoversClass(AuthorizationCode::class)]
 #[CoversClass(IssuedToken::class)]
+#[CoversClass(UserinfoController::class)]
 final class ActorClaimTest extends TestCase
 {
     private const string ISSUER = 'https://id.example';
@@ -102,9 +107,39 @@ final class ActorClaimTest extends TestCase
         self::assertSame(['sub' => $this->parent->id()], $introspection['act']);
         self::assertSame($this->child->id(), $introspection['sub']);
 
-        [$account] = $this->tokens()->bearer((string) $response['access_token']);
+        [$account, , , $act] = $this->tokens()->bearer((string) $response['access_token']);
         self::assertSame($this->child->id(), $account->id());
+        self::assertSame(['sub' => $this->parent->id()], $act, 'userinfo names the actor too');
+        $userinfo = new UserinfoController($this->tokens())->userinfo(Request::create('/userinfo', 'GET', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$response['access_token']]));
+        self::assertSame(['sub' => $this->child->id(), 'act' => ['sub' => $this->parent->id()]], json_decode((string) $userinfo->getContent(), true, flags: \JSON_THROW_ON_ERROR));
         self::assertSame([IdentityEventType::TokensIssued->value, $this->child->id(), ['client' => 'app', 'family' => $this->family((string) $response['access_token']), 'actor' => $this->parent->id()]], array_last($this->services->audit->records));
+    }
+
+    public function testTheAccountActedForMustHaveConsentedToTheClientItself(): void
+    {
+        $this->actAsChild(childConsented: false);
+        $authorization = new Authorization($this->clients, $this->grants, $this->settings, $this->services->clock, $this->services->journal, $this->delegations);
+        $request = $authorization->parse(['response_type' => 'code', 'client_id' => 'app', 'redirect_uri' => self::REDIRECT, 'scope' => 'openid', 'state' => 'xyz', 'code_challenge' => Pkce::challengeOf(self::VERIFIER), 'code_challenge_method' => 'S256']);
+        $authorization->grantConsent($this->parent, $request);
+
+        self::assertFalse($authorization->needsConsent($this->parent, $request), 'the person who acts consented on the page');
+        self::assertSame('consent_required', Query::get($this->authorize($this->parent), 'error'));
+
+        $this->clients->saveConsent(Consent::grant($this->child->id(), 'app', ['email'], $this->services->clock->now()));
+        self::assertSame('consent_required', Query::get($this->authorize($this->parent), 'error'), 'a consent that leaves a scope out is not enough');
+
+        $this->clients->saveConsent(Consent::grant($this->child->id(), 'app', ['openid'], $this->services->clock->now()));
+        self::assertNotSame('', Query::get($this->authorize($this->parent), 'code'));
+    }
+
+    public function testAFirstPartyClientNeedsNoConsentOfTheAccountActedFor(): void
+    {
+        $this->actAsChild(childConsented: false);
+        new ClientRegistry($this->clients, $this->services->clock, $this->settings)->register('first', 'First', [self::REDIRECT], [], [], firstParty: true);
+        $authorization = new Authorization($this->clients, $this->grants, $this->settings, $this->services->clock, $this->services->journal, $this->delegations);
+        $request = $authorization->parse(['response_type' => 'code', 'client_id' => 'first', 'redirect_uri' => self::REDIRECT, 'scope' => 'openid', 'state' => 'xyz', 'code_challenge' => Pkce::challengeOf(self::VERIFIER), 'code_challenge_method' => 'S256']);
+
+        self::assertNotSame('', Query::get($authorization->issueCode($request, $this->parent, $this->services->clock->now(), ['pwd'], null), 'code'));
     }
 
     public function testATokenOfAPersonActingForThemselfHasNoActClaim(): void
@@ -114,6 +149,7 @@ final class ActorClaimTest extends TestCase
         self::assertArrayNotHasKey('act', $this->decode((string) $response['access_token']));
         self::assertArrayNotHasKey('act', $this->decode((string) $response['id_token']));
         self::assertArrayNotHasKey('act', $this->tokens()->introspect($this->client, (string) $response['access_token']));
+        self::assertNull($this->tokens()->bearer((string) $response['access_token'])[3]);
         self::assertSame([], $this->grants->token($this->jti((string) $response['access_token']))?->actors());
     }
 
@@ -134,6 +170,7 @@ final class ActorClaimTest extends TestCase
         $this->settings = new ProviderSettings(self::ISSUER, SigningAlgorithm::ES256, actorChainLimit: 2);
         $this->delegations->acting[$grandparent->id()] = [$this->parent->id(), $this->child->id()];
         $this->delegations->allow($this->parent->id(), $this->child->id(), $this->later())->allow($grandparent->id(), $this->parent->id(), $this->later());
+        $this->clients->saveConsent(Consent::grant($this->child->id(), 'app', ['openid'], $this->services->clock->now()));
 
         $response = $this->tokens()->exchangeCode($this->client, $this->code($grandparent), self::REDIRECT, self::VERIFIER);
 
@@ -279,10 +316,42 @@ final class ActorClaimTest extends TestCase
         }
     }
 
-    private function actAsChild(?DateTimeImmutable $until = null): void
+    public function testTheUserinfoEndpointTakesTheTokenFromTheHeaderOrTheFormNotBoth(): void
+    {
+        $token = (string) $this->tokens()->exchangeCode($this->client, $this->code($this->child), self::REDIRECT, self::VERIFIER)['access_token'];
+        $controller = new UserinfoController($this->tokens());
+        $form = ['CONTENT_TYPE' => 'application/x-www-form-urlencoded'];
+        $answer = static function (Response $response): array {
+            $answer = json_decode((string) $response->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+            self::assertIsArray($answer);
+
+            return $answer;
+        };
+
+        $header = $controller->userinfo(Request::create('/userinfo', 'GET', server: ['HTTP_AUTHORIZATION' => 'bearer '.$token.' ']));
+        self::assertSame(['sub' => $this->child->id()], $answer($header));
+        self::assertSame('*', $header->headers->get('Access-Control-Allow-Origin'));
+        self::assertSame(['sub' => $this->child->id()], $answer($controller->userinfo(Request::create('/userinfo', 'POST', ['access_token' => $token], server: $form))));
+
+        self::assertSame('invalid_request', $answer($controller->userinfo(Request::create('/userinfo', 'POST', ['access_token' => $token], server: $form + ['HTTP_AUTHORIZATION' => 'Bearer '.$token])))['error'] ?? null);
+        foreach ([
+            'a form read only when posted' => new Request(request: ['access_token' => $token], server: $form + ['REQUEST_METHOD' => 'GET']),
+            'a body read only as a form' => new Request(request: ['access_token' => $token], server: ['REQUEST_METHOD' => 'POST', 'CONTENT_TYPE' => 'application/json']),
+            'an empty token' => Request::create('/userinfo', 'POST', ['access_token' => ''], server: $form),
+            'another scheme' => Request::create('/userinfo', 'GET', server: ['HTTP_AUTHORIZATION' => 'Token: '.$token]),
+        ] as $case => $request) {
+            self::assertSame('invalid_token', $answer($controller->userinfo($request))['error'] ?? null, $case);
+        }
+    }
+
+    private function actAsChild(?DateTimeImmutable $until = null, bool $childConsented = true): void
     {
         $this->delegations->acting[$this->parent->id()] = [$this->child->id()];
         $this->delegations->allow($this->parent->id(), $this->child->id(), $until ?? $this->later());
+
+        if ($childConsented) {
+            $this->clients->saveConsent(Consent::grant($this->child->id(), 'app', ['openid', 'offline_access'], $this->services->clock->now()));
+        }
     }
 
     private function later(): DatePoint

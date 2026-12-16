@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=34fb27d5ba7e414b6d08d8d9a64c3277f03cc341d10ba19a5e67e87f741b294b -->
+<!-- phil-dev source-sha256=c1f517036067ea19bb225a8217280ba5bff1b977e38c0f79ab1f2f2c0088cfdf -->
 # Clés d'accès
 
 Le module `passkeys` permet à un compte d'enregistrer des clés d'accès — des identifiants WebAuthn détectables — et de
@@ -110,6 +110,12 @@ Les gabarits `passkey/passkeys.html.twig` et `passkey/_sign_in.html.twig` pilote
 `@phil/identity-provider-bundle`, qui utilise `PublicKeyCredential.parseCreationOptionsFromJSON()`,
 `parseRequestOptionsFromJSON()` et `toJSON()` ; un navigateur qui ne les a pas affiche un message. Une page de
 l'application inclut `_sign_in.html.twig` à côté de son formulaire de connexion.
+
+`passkey/_invitation.html.twig` dit à tous qu'une clé d'accès connecte sans mot de passe, même quand la connexion par
+mot de passe est suspendue, avec le bouton à côté, sans médiation conditionnelle. Aucune page ne dit si un compte est
+verrouillé, si bien que l'invitation remplace le message du verrou qui la suggérait : les pages du mot de passe oublié
+et du lien de connexion la montrent avec le module `passkeys`, et l'application peut l'inclure à côté de son propre
+formulaire de connexion.
 
 ## Les clés d'accès dans la saisie automatique
 

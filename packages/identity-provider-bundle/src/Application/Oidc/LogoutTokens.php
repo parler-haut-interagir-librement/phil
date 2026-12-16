@@ -15,7 +15,8 @@ use stdClass;
  * The logout tokens of OpenID Connect Back-Channel Logout 1.0, section 2.4: a JSON Web Token of type `logout+jwt`,
  * signed by the active key, whose `iss` is the provider, `aud` the client, `iat` now, `exp` LIFETIME seconds later,
  * `jti` new, `sub` the account as the client knows it and `sid` the session, with the event `http://schemas.openid.net/event/backchannel-logout`
- * and no `nonce`.
+ * and no `nonce`. The tokens of a session in which a person acted for another account are about that account: its
+ * logout token names it in `sub`, and the actors in `act`, as the tokens did.
  */
 final readonly class LogoutTokens
 {
@@ -30,19 +31,24 @@ final readonly class LogoutTokens
     ) {
     }
 
-    public function issue(Client $client, string $accountId, string $sessionId): string
+    /**
+     * @param list<string> $actors the accounts that acted for the account in the session, the nearest first
+     */
+    public function issue(Client $client, string $accountId, string $sessionId, array $actors = []): string
     {
         $now = $this->clock->now()->getTimestamp();
+        $subjects = new Subjects($this->settings);
 
-        return Jws::encode([
+        return Jws::encode(array_filter([
             'iss' => $this->settings->issuer,
-            'sub' => new Subjects($this->settings)->of($accountId, $client),
+            'sub' => $subjects->of($accountId, $client),
             'aud' => $client->id(),
             'iat' => $now,
             'exp' => $now + self::LIFETIME,
             'jti' => Base64Url::encode(random_bytes(24)),
             'sid' => $sessionId,
             'events' => [self::EVENT => new stdClass()],
-        ], $this->keys->active(), ['typ' => 'logout+jwt']);
+            'act' => Actors::claim(array_map(static fn (string $actor): string => $subjects->of($actor, $client), $actors)),
+        ], static fn (mixed $value): bool => null !== $value), $this->keys->active(), ['typ' => 'logout+jwt']);
     }
 }

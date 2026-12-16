@@ -12,6 +12,7 @@ use Phil\IdentityProviderBundle\Domain\Oidc\SubjectType;
 use Phil\IdentityProviderBundle\Infrastructure\Http\Oidc\MetadataController;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemorySigningKeyRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher;
+use Phil\IdentityProviderBundle\Tests\Unit\Fixture\DatedDelegations;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -107,6 +108,13 @@ final class MetadataControllerTest extends TestCase
                 $this->document($this->controller($settings)->discovery())['claims_supported'],
             );
         }
+
+        $settings = new ProviderSettings(self::ISSUER);
+        self::assertSame(
+            ['sub', 'iss', 'aud', 'exp', 'iat', 'auth_time', 'nonce', 'amr', 'sid', 'act', 'email', 'email_verified', 'name', 'phone_number', 'phone_number_verified'],
+            $this->document(new MetadataController($settings, $this->keys($settings), $this->urls(), delegations: new DatedDelegations())->discovery())['claims_supported'],
+            'act only once the application says who may act for whom',
+        );
     }
 
     public function testTheKeySetIsPublishedWithoutTheEscapesOfASlash(): void

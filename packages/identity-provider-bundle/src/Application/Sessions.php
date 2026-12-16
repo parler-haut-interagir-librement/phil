@@ -22,7 +22,8 @@ use Psr\Clock\ClockInterface;
  * closed one by one or all at once from another device, and closed with the provider's tokens issued in them: the
  * tokens are revoked, then the session closed, in one transaction. A failure undoes both, or, without a transaction,
  * leaves the session open, so that closing it again finishes the work. Once closed, the clients the tokens were issued
- * to are told, each once, through the `LogoutNotifier`.
+ * to are told, each once, through the `LogoutNotifier`, with the account the tokens were about and its actors when the
+ * person acted for another account.
  *
  * A session also ends on its own: idle for `idleTimeout` seconds since it was last seen, or `maxAge` seconds after it
  * opened, whatever its activity. It is closed, as from another device, the first time it is touched or listed past
@@ -196,9 +197,15 @@ final readonly class Sessions
     {
         $now = $this->clock->now();
         $clients = [];
-        $close = function () use ($session, $now, &$clients): void {
+        $acting = [];
+        $close = function () use ($session, $now, &$clients, &$acting): void {
             foreach ($this->grants?->forSession($session->id()) ?? [] as $token) {
                 $clients[] = $token->clientId();
+
+                if ([] !== $token->actors() && null !== $token->accountId()) {
+                    // One logout token per client: it names the account the last token read was for.
+                    $acting[$token->clientId()] = [$token->accountId(), $token->actors()];
+                }
                 $token->revoke($now);
                 $this->grants?->saveToken($token);
             }
@@ -216,7 +223,7 @@ final readonly class Sessions
         $this->journal->record(IdentityEventType::SessionClosed, $session->accountId(), null === $reason ? ['session' => $session->id()] : ['session' => $session->id(), 'reason' => $reason]);
 
         if ([] !== $clients) {
-            $this->logout?->sessionEnded($session->id(), $session->accountId(), array_values(array_unique($clients)));
+            $this->logout?->sessionEnded($session->id(), $session->accountId(), array_values(array_unique($clients)), $acting);
         }
     }
 }

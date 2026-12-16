@@ -74,11 +74,7 @@ final readonly class AccountController
             }
 
             try {
-                $account = $this->accounts->register($email, $this->modules->has(Modules::PASSWORD) ? $request->request->getString('password') : null, $request->request->getString('name'));
-
-                if ($account instanceof Account) {
-                    $this->sendVerification($account);
-                }
+                $this->accounts->registerAfterResponse($email, $this->modules->has(Modules::PASSWORD) ? $request->request->getString('password') : null, $request->request->getString('name'), $this->sendVerification(...));
 
                 return $this->pages->render('account/registered', ['email' => $email]);
             } catch (Refused $refused) {

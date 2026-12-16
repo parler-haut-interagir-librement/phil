@@ -60,6 +60,8 @@ final class OtherMethodsTest extends FunctionalTestCase
     {
         $this->account();
         $crawler = $this->client->request('GET', '/login/link');
+        self::assertSelectorTextContains('#phil-identity-passkey-invitation', 'Have a passkey?');
+        self::assertCount(1, $crawler->filter('[data-phil--identity-provider-bundle--passkey-conditional-value="false"]'), 'The field of the address keeps its own autofill.');
         $this->client->submit($crawler->selectButton('Send me a link')->form(['email' => 'nobody@example.com']));
         self::assertSelectorTextContains('h1', 'Check your email');
         self::assertEmailCount(0);

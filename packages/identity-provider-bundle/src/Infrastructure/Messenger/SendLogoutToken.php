@@ -14,6 +14,8 @@ final readonly class SendLogoutToken
         public string $clientId,
         public string $accountId,
         public string $sessionId,
+        /** @var list<string> the accounts that acted for the account in the session, the nearest first */
+        public array $actors = [],
     ) {
     }
 }

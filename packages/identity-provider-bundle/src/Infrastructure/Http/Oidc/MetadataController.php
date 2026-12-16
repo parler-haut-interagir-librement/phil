@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Infrastructure\Http\Oidc;
 
+use Phil\IdentityProviderBundle\Application\Contract\Delegations;
 use Phil\IdentityProviderBundle\Application\Contract\SigningKeySource;
 use Phil\IdentityProviderBundle\Application\Oidc\ProviderSettings;
+use Phil\IdentityProviderBundle\Application\Oidc\Tokens;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
 use Phil\IdentityProviderBundle\Domain\Oidc\AuthorizationRequestParser;
 use Phil\IdentityProviderBundle\Domain\Oidc\ClientAuthMethod;
@@ -29,6 +31,7 @@ final readonly class MetadataController
         private UrlGeneratorInterface $urls,
         private int $maxAge = 300,
         private bool $backchannelLogout = false,
+        private ?Delegations $delegations = null,
     ) {
     }
 
@@ -37,7 +40,7 @@ final readonly class MetadataController
         $url = fn (string $route): string => $this->urls->generate($route, [], UrlGeneratorInterface::ABSOLUTE_URL);
         $methods = array_map(static fn (ClientAuthMethod $method): string => $method->value, $this->settings->authMethods);
         $confidential = array_values(array_diff($methods, [ClientAuthMethod::None->value]));
-        $optional = array_keys(array_filter(['acr' => null !== $this->settings->acr, 'idp' => null !== $this->settings->idp, 'session_start' => $this->settings->sessionStart]));
+        $optional = array_keys(array_filter(['acr' => null !== $this->settings->acr, 'idp' => null !== $this->settings->idp, 'session_start' => $this->settings->sessionStart, 'act' => $this->delegations instanceof Delegations]));
 
         return $this->cacheable(new JsonResponse(array_filter([
             'issuer' => $this->settings->issuer,
@@ -51,7 +54,7 @@ final readonly class MetadataController
             'scopes_supported' => $this->settings->scopes,
             'response_types_supported' => ['code'],
             'response_modes_supported' => ['query'],
-            'grant_types_supported' => ['authorization_code', 'refresh_token', 'client_credentials'],
+            'grant_types_supported' => ['authorization_code', 'refresh_token', 'client_credentials', ...($this->settings->tokenExchange ? [Tokens::TOKEN_EXCHANGE] : [])],
             'subject_types_supported' => [SubjectType::Pairwise === $this->settings->subjectType ? 'pairwise' : 'public'],
             'id_token_signing_alg_values_supported' => [$this->settings->algorithm->value],
             'token_endpoint_auth_methods_supported' => $methods,

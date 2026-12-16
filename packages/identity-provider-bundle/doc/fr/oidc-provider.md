@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d7dc0c7c905c870f736fac3d5b236c25687a097547690adfef4f8bea2e0a38b0 -->
+<!-- phil-dev source-sha256=a2198da12d8f9251bed83bc9448247557a92c8f6a0bc53381bec77771a562cc1 -->
 # Fournisseur OpenID Connect
 
 Le module `oidc` fait du site un fournisseur OpenID Connect pour ses clients : d'autres sites et applications
@@ -281,6 +281,34 @@ sinon le client reçoit `access_denied` —, quand il est échangé et à chaque
 l'actualisation révoquant la famille —, et à chaque introspection et requête userinfo — sinon `active: false` et
 `invalid_token`. Une délégation qui prend fin met ainsi fin aux jetons émis sous elle. L'événement
 `identity.oidc.tokens_issued` est enregistré pour le compte représenté, avec l'acteur le plus proche dans `actor`.
+
+Les deux consentent : la personne qui agit, sur la page de consentement comme pour son propre compte, et le compte
+représenté, qui doit avoir consenti lui-même au client — sinon le client reçoit `consent_required`. Un client de
+première partie ne demande ni l'un ni l'autre. La réponse de userinfo porte aussi la revendication `act`, comme le
+jeton de déconnexion d'une session où la personne a agi pour un autre compte : son `sub` est le compte représenté,
+comme dans les jetons. La découverte annonce `act` dans `claims_supported` dès qu'un service `Delegations` est
+branché. L'effacement d'un acteur supprime les codes et les jetons qui le nomment.
+
+### Échange de jetons
+
+Avec `oidc.token_exchange: true`, un client confidentiel échange un jeton d'accès qu'il détient contre un autre
+(RFC 8693), au point de terminaison des jetons, avec `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`, le
+jeton dans `subject_token` et `subject_token_type=urn:ietf:params:oauth:token-type:access_token`. Un serveur de
+ressources qui transmet la requête d'une personne à un autre service est le cas qu'il sert.
+
+- Le jeton est un que le client peut échanger : émis pour lui, ou pour une des ressources qu'il a inscrites ; son
+  client encore actif, son compte actif. Sinon `invalid_grant` ; un jeton qui n'est pas un jeton d'accès du fournisseur
+  est `invalid_request`.
+- Le nouveau jeton est pour la ressource que le client nomme parmi les siennes — `resource`, ou `audience`, pas les
+  deux — ou pour le fournisseur ; avec les portées du jeton, ou moins par `scope`, jamais `offline_access`. Il ne vit
+  pas plus longtemps que le jeton échangé, dans sa famille et sa session : révoquer la famille, ou fermer la session,
+  met fin aux deux.
+- Un `actor_token`, avec un `actor_token_type` du même type, est le jeton d'accès de la personne qui agit : le nouveau
+  jeton la nomme dans `act`, une fois la chaîne vérifiée comme une délégation. Un jeton sujet qui nomme déjà des
+  acteurs n'en prend aucun.
+- Seuls des jetons d'accès sont émis (`issued_token_type`) ; jamais un jeton d'actualisation ni un jeton d'identité. Un
+  client public reçoit `unauthorized_client` ; l'octroi éteint, `unsupported_grant_type`. La découverte annonce
+  l'octroi une fois allumé.
 
 ## Signatures JSON Web
 

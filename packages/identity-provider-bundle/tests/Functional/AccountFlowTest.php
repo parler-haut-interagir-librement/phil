@@ -38,6 +38,7 @@ final class AccountFlowTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Create an account');
         self::assertCount(1, $crawler->filter('input[type="email"][autocomplete="email"][required]'));
+        self::assertCount(0, $crawler->filter('[data-controller="password-strength"], meter'), 'The strength meter stays off by default.');
         self::assertCount(1, $crawler->filter('label[for="phil-identity-password"]'));
 
         $this->client->submit($crawler->selectButton('Create the account')->form(['email' => 'ada@example.com', 'password' => self::PASSWORD, 'name' => 'Ada']));
@@ -72,6 +73,14 @@ final class AccountFlowTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/register');
         $this->client->submit($crawler->selectButton('Create the account')->form(['email' => 'ADA@example.com', 'password' => self::PASSWORD]));
         self::assertSelectorTextContains('h1', 'Check your email');
+    }
+
+    public function testARefusedRegistrationAnswersAtOnce(): void
+    {
+        $crawler = $this->client->request('GET', '/register');
+        $this->client->submit($crawler->selectButton('Create the account')->form(['email' => 'ada@example.com', 'password' => self::PASSWORD, 'name' => str_repeat('a', 101)]));
+        self::assertResponseStatusCodeSame(422);
+        self::assertNull($this->accounts()->findByEmail('ada@example.com'));
     }
 
     public function testANewAddressWaitsForItsLinkThenTheFormerOneIsTold(): void
@@ -213,13 +222,14 @@ final class AccountFlowTest extends FunctionalTestCase
 
         $this->signIn();
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.error', 'account.disabled');
+        self::assertSelectorTextContains('.error', 'Invalid credentials.');
     }
 
     public function testTheForgottenPassword(): void
     {
         $this->account();
         $crawler = $this->client->request('GET', '/forgot-password');
+        self::assertSelectorTextContains('#phil-identity-passkey-invitation', 'Have a passkey?');
         $this->client->submit($crawler->selectButton('Send the link')->form(['email' => 'nobody@example.com']));
         self::assertSelectorTextContains('h1', 'Check your email');
         self::assertEmailCount(0);

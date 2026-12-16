@@ -163,6 +163,26 @@ final readonly class DoctrineGrantRepository implements GrantRepository
                 ->execute();
             \assert(\is_int($count));
             $removed += $count;
+
+            // The actors are a JSON list, which no query reads the same on every platform: the rows that name actors,
+            // the few issued under a delegation, are read, and those that name the account deleted by identifier.
+            $acting = [];
+
+            foreach ($this->entityManager->createQuery(\sprintf('SELECT g.id, g.actors FROM %s g WHERE g.actors IS NOT NULL', $class))->toIterable() as $row) {
+                \assert(\is_array($row));
+
+                if (\is_array($row['actors']) && \in_array($accountId, $row['actors'], true)) {
+                    $acting[] = $row['id'];
+                }
+            }
+
+            if ([] !== $acting) {
+                $count = $this->entityManager->createQuery(\sprintf('DELETE FROM %s g WHERE g.id IN (:ids)', $class))
+                    ->setParameter('ids', $acting)
+                    ->execute();
+                \assert(\is_int($count));
+                $removed += $count;
+            }
         }
 
         return $removed;

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e000f739390c34020bbfc5760abef8073b9b34056c07b9ac9ab117d1f1df0a1c -->
+<!-- phil-dev source-sha256=27140430453c52b533b7507c8ac2265c2eee3b7a6dd808397a6cc3e8e2eff5f4 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_identity_provider`. Chaque option a une valeur par défaut, sauf les
@@ -92,6 +92,7 @@ phil_identity_provider:
 |---|---|---|
 | `password.min_score` | `2` | Le plus bas score de l'estimateur de force de `phil/passwords`, de 0 à 4. |
 | `password.breach_check` | `false` | Si un nouveau mot de passe est cherché dans Pwned Passwords, par k-anonymat : seuls cinq caractères de son SHA-1 quittent le serveur. |
+| `password.strength_meter` | `false` | Si les formulaires qui choisissent un mot de passe montrent la jauge de la recette `password-strength` du Symfony UX Toolkit, que l'application installe ; une indication qui ne refuse jamais. Voir [Comptes](accounts.md). |
 | `password.http_client` | `http_client` | Le client HTTP de la vérification des fuites. |
 | `password.semaphore.enabled` | `true` | Plafonne les empreintes et vérifications de mots de passe des comptes calculées en même temps sur chaque serveur ; `semaphore: false` désactive le plafond. Voir [Le plafond des vérifications de mot de passe](accounts.md#le-plafond-des-vérifications-de-mot-de-passe). |
 | `password.semaphore.slots` | `4` | Combien d'empreintes s'exécutent en même temps, de 1 à 256 : environ le nombre de cœurs du processeur. |
@@ -157,6 +158,7 @@ phil_identity_provider:
 | `oidc.client_authentication.assertion_max_lifetime` | `300` | Le plus loin devant, en secondes, que peut être l'expiration d'une assertion de client, de 1 à 3600 ; son `jti` est gardé aussi longtemps. |
 | `oidc.client_authentication.legacy_assertion_audiences` | `false` | Si une assertion de client peut aussi nommer le point de terminaison des jetons à l'origine de l'émetteur, et ses audiences dans un tableau ; désactivé, son `aud` est l'émetteur, sous forme de chaîne (draft-ietf-oauth-rfc7523bis). |
 | `oidc.actor_chain_limit` | `1` | Le plus grand nombre d'acteurs qu'un jeton nomme dans sa revendication `act` (RFC 8693), chacun imbriqué dans celui par lequel il agit, de 1 à 5 ; une chaîne plus longue est refusée. Voir [Qui agit pour qui](oidc-provider.md#qui-agit-pour-qui). |
+| `oidc.token_exchange` | `false` | Si un client confidentiel peut échanger un jeton d'accès qu'il détient contre un autre, par l'octroi d'échange de jetons (RFC 8693). Voir [Échange de jetons](oidc-provider.md#échange-de-jetons). |
 | `oidc.require_nonce_without_pkce` | `true` | Si une demande d'autorisation sans défi PKCE, d'un client enregistré avec `--pkce-optional`, doit porter un `nonce` (RFC 9700, section 2.1.1) ; `false` seulement pour une suite de tests qui joue un tel client sans `nonce`. |
 | `oidc.refresh_token_bound_to_session` | `true` | Si un jeton d'actualisation émis dans une session est refusé une fois la session fermée, au-delà de `sessions.idle_timeout` ou de `sessions.max_age` — l'actualisation la ferme alors —, ou plus vieille que `oidc.session_max_age`, sa famille révoquée ; une actualisation compte comme l'activité de la session. |
 | `oidc.session_max_age` | `null` | Secondes après l'ouverture d'une session au-delà desquelles ses jetons d'actualisation ne sont plus émis ni acceptés ; null pour aucune borne que la fin de la session. |

@@ -16,7 +16,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * The token endpoint (RFC 6749, section 3.2), the revocation endpoint (RFC 7009) and the introspection endpoint
  * (RFC 7662), `POST` with a form body, each authenticating its client first. Introspection is for confidential
  * clients — resource servers —; a public client gets `invalid_client`. The token endpoint answers the grants
- * `authorization_code`, `refresh_token` and `client_credentials`, each with an optional `resource` (RFC 8707).
+ * `authorization_code`, `refresh_token`, `client_credentials` and, when the provider allows it, token exchange
+ * (RFC 8693), each with an optional `resource` (RFC 8707).
  */
 final readonly class TokenController
 {
@@ -46,6 +47,7 @@ final readonly class TokenController
                 'authorization_code' => $this->tokens->exchangeCode($client, $this->required($request, 'code'), $this->required($request, 'redirect_uri'), $this->optional($request, 'code_verifier'), $resource),
                 'refresh_token' => $this->tokens->refresh($client, $this->required($request, 'refresh_token'), $this->optional($request, 'scope'), $resource),
                 'client_credentials' => $this->tokens->clientCredentials($client, $this->optional($request, 'scope'), $resource),
+                Tokens::TOKEN_EXCHANGE => $this->tokens->exchangeToken($client, $this->required($request, 'subject_token'), $this->required($request, 'subject_token_type'), $this->optional($request, 'actor_token'), $this->optional($request, 'actor_token_type'), $this->optional($request, 'requested_token_type'), $this->optional($request, 'scope'), $resource),
                 default => throw OAuthError::unsupportedGrantType(),
             });
         } catch (OAuthError $oAuthError) {
@@ -95,11 +97,18 @@ final readonly class TokenController
     }
 
     /**
-     * The one resource the request names, or null; several are refused, as the provider issues a token for one.
+     * The one resource the request names, or null; several are refused, as the provider issues a token for one. A
+     * token exchange may name it as its `audience` instead (RFC 8693, section 2.1), not both.
      */
     private function resource(Request $request): ?string
     {
-        $value = $request->request->all()['resource'] ?? null;
+        $parameters = $request->request->all();
+
+        if (\array_key_exists('resource', $parameters) && \array_key_exists('audience', $parameters) && Tokens::TOKEN_EXCHANGE === ($parameters['grant_type'] ?? null)) {
+            throw OAuthError::invalidTarget('The request names its resource once, as resource or as audience.');
+        }
+
+        $value = $parameters['resource'] ?? (Tokens::TOKEN_EXCHANGE === ($parameters['grant_type'] ?? null) ? $parameters['audience'] ?? null : null);
 
         if (null !== $value && (!\is_string($value) || '' === $value || \strlen($value) > 2048)) {
             throw OAuthError::invalidTarget('The request names one resource, an absolute address.');

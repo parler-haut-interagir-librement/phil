@@ -197,7 +197,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  *     default_target: string,
  *     open_routes: list<string>,
  *     mailer: array{from: ?string},
- *     password: array{min_score: int<0, 4>, breach_check: bool, http_client: string, semaphore: array{enabled: bool, slots: positive-int, wait: float, lock_factory: ?string}},
+ *     password: array{min_score: int<0, 4>, breach_check: bool, strength_meter: bool, http_client: string, semaphore: array{enabled: bool, slots: positive-int, wait: float, lock_factory: ?string}},
  *     lockout: array{enabled: bool, threshold: positive-int, base: positive-int, max: positive-int},
  *     login_limiter: array{enabled: bool, max_attempts: positive-int, network_max_attempts: positive-int, account_max_attempts: positive-int, interval: string, cache_pool: string, lock_factory: ?string, single_server: bool},
  *     links: array{verify_lifetime: positive-int, reset_lifetime: positive-int, mode: string},
@@ -207,7 +207,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  *     step_up: array{attribute: string, lifetime: positive-int},
  *     sessions: array{touch_interval: non-negative-int, idle_timeout: non-negative-int, max_age: non-negative-int},
  *     external: array{link_verified_email: bool, register: bool},
- *     oidc: array{issuer: ?string, algorithm: string, code_lifetime: positive-int, access_token_lifetime: positive-int, id_token_lifetime: positive-int, refresh_token_lifetime: positive-int, key_activation_delay: non-negative-int, retired_key_retention: non-negative-int, allow_localhost: bool, lock_factory: string, signing_keys: array{source: string, automatic_rotation: bool, files: list<array{path: string, kid: ?string}>, sealed: bool, service: ?string}, extra_scopes: list<string>, client_authentication: array{methods: non-empty-list<string>, clock_skew: int<0, 300>, assertion_max_lifetime: int<1, 3600>, legacy_assertion_audiences: bool}, require_nonce_without_pkce: bool, actor_chain_limit: int<1, 5>, refresh_token_bound_to_session: bool, session_max_age: ?positive-int, id_token: array{acr: ?string, idp: ?string, session_start: bool}, subject: array{type: string, salt: ?string}, backchannel_logout: array{enabled: bool, bus: string, http_client: string, timeout: positive-int}},
+ *     oidc: array{issuer: ?string, algorithm: string, code_lifetime: positive-int, access_token_lifetime: positive-int, id_token_lifetime: positive-int, refresh_token_lifetime: positive-int, key_activation_delay: non-negative-int, retired_key_retention: non-negative-int, allow_localhost: bool, lock_factory: string, signing_keys: array{source: string, automatic_rotation: bool, files: list<array{path: string, kid: ?string}>, sealed: bool, service: ?string}, extra_scopes: list<string>, client_authentication: array{methods: non-empty-list<string>, clock_skew: int<0, 300>, assertion_max_lifetime: int<1, 3600>, legacy_assertion_audiences: bool}, require_nonce_without_pkce: bool, actor_chain_limit: int<1, 5>, token_exchange: bool, refresh_token_bound_to_session: bool, session_max_age: ?positive-int, id_token: array{acr: ?string, idp: ?string, session_start: bool}, subject: array{type: string, salt: ?string}, backchannel_logout: array{enabled: bool, bus: string, http_client: string, timeout: positive-int}},
  *     secrets: array{kms_key: ?string, allow_plaintext_secrets: bool, encrypter: string, decrypter: string},
  *     audit: string,
  *     activity: array{log: string, days: positive-int, limit: positive-int},
@@ -837,6 +837,7 @@ final class IdentityProviderServices
             $config['oidc']['client_authentication']['legacy_assertion_audiences'],
             $config['oidc']['require_nonce_without_pkce'],
             $config['oidc']['actor_chain_limit'],
+            $config['oidc']['token_exchange'],
         ]);
         $container->register(SigningKeys::class, SigningKeys::class)
             ->setArguments([new Reference(SigningKeyRepository::class), new Reference(SecretCipher::class), new Reference(ProviderSettings::class), $clock, new Reference($config['oidc']['lock_factory']), $journal])
@@ -852,7 +853,7 @@ final class IdentityProviderServices
             ->setArguments([new Reference(ClientRepository::class), new Reference(GrantRepository::class), new Reference(AccountRepository::class), new Reference(SigningKeySource::class), new Reference(ProviderSettings::class), $clock, $journal, new Reference(AccountSessionRepository::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(Sessions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(Delegations::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->setPublic(true);
 
-        self::controller($container, MetadataController::class, [new Reference(ProviderSettings::class), new Reference(SigningKeySource::class), new Reference('router'), 300, $config['oidc']['backchannel_logout']['enabled']]);
+        self::controller($container, MetadataController::class, [new Reference(ProviderSettings::class), new Reference(SigningKeySource::class), new Reference('router'), 300, $config['oidc']['backchannel_logout']['enabled'], new Reference(Delegations::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
         self::controller($container, AuthorizeController::class, [new Reference(Authorization::class), new Reference(Pages::class), new Reference('security.token_storage'), new Reference('router'), $clock, $config['oidc']['issuer'], new Reference('security.helper')]);
         self::controller($container, TokenController::class, [new Reference(Tokens::class), new Reference('router')]);
         $container->registerForAutoconfiguration(ClaimsProvider::class)->addTag(self::CLAIMS_PROVIDER_TAG);
@@ -901,7 +902,7 @@ final class IdentityProviderServices
     {
         $container->register(KitComponents::class, KitComponents::class)->setArguments([$config['kit_subdirectory']]);
         $container->register(IdentityExtension::class, IdentityExtension::class)
-            ->setArguments([new Reference(KitComponents::class), new Reference(Modules::class)])
+            ->setArguments([new Reference(KitComponents::class), new Reference(Modules::class), $config['password']['strength_meter'], $config['password']['min_score']])
             ->addTag('twig.attribute_extension')
             ->addTag('twig.runtime');
         $container->register(RouteLoader::class, RouteLoader::class)->setArguments([new Reference(Modules::class), '%kernel.environment%'])->addTag('routing.loader');
@@ -929,7 +930,7 @@ final class IdentityProviderServices
         }
 
         if (\in_array(Modules::LOGIN_LINK, $modules, true)) {
-            self::controller($container, LoginLinkController::class, [$pages, new Reference(AccountRepository::class), new Reference(LoginLinkHandlerInterface::class), new Reference(Journal::class), $optional(AccountMailer::class), new Reference(LinkOrigin::class)]);
+            self::controller($container, LoginLinkController::class, [$pages, new Reference(AccountRepository::class), new Reference(LoginLinkHandlerInterface::class), new Reference(Journal::class), $optional(AccountMailer::class), new Reference(LinkOrigin::class), new Reference(AfterResponse::class), new Reference('request_stack')]);
             $container->register(LoginLinkIntentListener::class, LoginLinkIntentListener::class)
                 ->setArguments([$pages])
                 ->addTag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onRequest', 'priority' => LoginLinkIntentListener::PRIORITY]);

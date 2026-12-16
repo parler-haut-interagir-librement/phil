@@ -1,0 +1,11 @@
+{#
+ # An invitation to sign in with a passkey, the same for everyone: no page tells whether an account is locked, so this
+ # one says to all that a passkey signs in without a password, a lock on the password included. Shown only with the
+ # module `passkeys`; the application may include it beside its own sign-in form.
+ #}
+{% if phil_identity_module('passkeys') %}
+    <section aria-labelledby="phil-identity-passkey-invitation">
+        <p id="phil-identity-passkey-invitation">{{ 'passkey.invitation'|trans({}, 'phil_identity_provider') }}</p>
+        {{ include('@PhilIdentityProvider/passkey/_sign_in.html.twig', {conditional: false}) }}
+    </section>
+{% endif %}

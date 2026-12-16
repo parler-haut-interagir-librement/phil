@@ -103,6 +103,12 @@ The templates `passkey/passkeys.html.twig` and `passkey/_sign_in.html.twig` driv
 `parseRequestOptionsFromJSON()` and `toJSON()`; a browser without them shows a message. A page of the application
 includes `_sign_in.html.twig` beside its sign-in form.
 
+`passkey/_invitation.html.twig` says to everyone that a passkey signs in without a password, even while password
+sign-in is paused, with the button beside it, without conditional mediation. No page tells whether an account is
+locked, so the invitation stands for the message of the lock that used to suggest it: the pages of a forgotten
+password and of a sign-in link show it with the module `passkeys`, and the application may include it beside its own
+sign-in form.
+
 ## Passkeys in the autofill
 
 When the identifier field of the sign-in form holds `webauthn` in its `autocomplete`, the browser offers the site's

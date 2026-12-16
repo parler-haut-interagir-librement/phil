@@ -27,7 +27,8 @@ use Symfony\Component\Uid\Ulid;
  * gives each client — none asked of a first-party client —, and the code issued once the person is signed in and
  * consented, sent back with the state and the issuer (RFC 9207). When the person acts for another account, the code
  * is about that account and names its actors; a chain the application no longer allows, or longer than the limit, is
- * `access_denied`.
+ * `access_denied`. Both consent then: the person who acts, on the consent page, and the account acted for, which must
+ * have consented to the client itself — else `consent_required`.
  */
 final readonly class Authorization
 {
@@ -66,11 +67,7 @@ final readonly class Authorization
             return true;
         }
 
-        if ($this->client($request)->isFirstParty()) {
-            return false;
-        }
-
-        return !($this->clients->consent($account->id(), $request->clientId)?->covers($request->scopes) ?? false);
+        return !$this->consented($account->id(), $request);
     }
 
     public function grantConsent(Account $account, AuthorizationRequest $request): void
@@ -131,6 +128,11 @@ final readonly class Authorization
             return $this->errorRedirect($request, 'access_denied');
         }
 
+        // The person who acts consented on the page; the account acted for must have consented on its own.
+        if ([] !== $actors && !$this->consented($subject, $request)) {
+            return $this->errorRedirect($request, 'consent_required');
+        }
+
         $code = Base64Url::encode(random_bytes(32));
         $this->grants->saveCode(AuthorizationCode::issue(
             $code,
@@ -157,5 +159,13 @@ final readonly class Authorization
     public function errorRedirect(AuthorizationRequest $request, string $error): string
     {
         return QueryString::append($request->redirectUri, array_filter(['error' => $error, 'state' => $request->state, 'iss' => $this->settings->issuer], static fn (?string $value): bool => null !== $value));
+    }
+
+    /**
+     * Whether the account's consent covers the scopes of the request; always for a first-party client.
+     */
+    private function consented(string $accountId, AuthorizationRequest $request): bool
+    {
+        return $this->client($request)->isFirstParty() || ($this->clients->consent($accountId, $request->clientId)?->covers($request->scopes) ?? false);
     }
 }

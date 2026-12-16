@@ -20,10 +20,11 @@ final readonly class MessengerLogoutNotifier implements LogoutNotifier
     }
 
     #[Override]
-    public function sessionEnded(string $sessionId, string $accountId, array $clientIds): void
+    public function sessionEnded(string $sessionId, string $accountId, array $clientIds, array $acting = []): void
     {
         foreach ($clientIds as $clientId) {
-            $this->bus->dispatch(new SendLogoutToken($clientId, $accountId, $sessionId));
+            [$subject, $actors] = $acting[$clientId] ?? [$accountId, []];
+            $this->bus->dispatch(new SendLogoutToken($clientId, $subject, $sessionId, $actors));
         }
     }
 }
