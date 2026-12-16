@@ -78,6 +78,8 @@ Every public type of the package, with its role.
 | `Infrastructure\Logistics\LogisticsShippedUnits` | The shipped units, read from its reservations. |
 | `Infrastructure\Logistics\UnitsShippedListener` | Writes the sales of an order when the logistics module announces `UnitsShipped`. |
 | `Infrastructure\Messenger\RecordShipmentHandler` | Handles `RecordShipment`. |
+| `Infrastructure\Returns\ReturnsRestocking` | The `Restocking` of `phil/commerce-returns-bundle`: a received return back to its owners, then on the shelf. |
+| `Infrastructure\DependencyInjection\SingleRestockingPass` | Stops the container when the returns module's `logistics_restocking` would restock a return a second time. |
 
 ## Template
 

@@ -8,10 +8,11 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 /**
  * The bundle's declared dependencies, checked against the bundle installed on its own.
  *
- * Messenger is optional: the bundle registers the handler of `RecordShipment` only when it is installed, and suggests it.
+ * Messenger and the returns module are optional: the bundle registers the handler of `RecordShipment` and the restocking
+ * of returns only when they are installed, and suggests them.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
-    ->ignoreErrorsOnPackages(['symfony/messenger'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackages(['phil/commerce-returns-bundle', 'symfony/messenger'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreUnknownFunctions(['Symfony\Component\DependencyInjection\Loader\Configurator\service']);

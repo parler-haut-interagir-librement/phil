@@ -219,6 +219,7 @@ final class LedgerTest extends TestCase
         $this->ledger->receive(Fixtures::mixedReceipt(), Fixtures::at(10));
         $this->ledger->sell('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 4, Fixtures::cad(2000), IssueOrder::OwnedFirst, Fixtures::at(11));
         $this->ledger->returnSold('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 3, Fixtures::at(12));
+        self::assertSame([1, 0], [$this->ledger->returnable('ORD-1', Fixtures::BOOK), $this->ledger->returnable('ORD-9', Fixtures::BOOK)]);
 
         try {
             $this->ledger->returnSold('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 2, Fixtures::at(13));
@@ -287,9 +288,11 @@ final class LedgerTest extends TestCase
         $this->ledger->sell('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 2, Fixtures::cad(2000), IssueOrder::OwnedFirst, Fixtures::at(11));
         $this->ledger->sell('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 1, Fixtures::cad(1500), IssueOrder::OwnedFirst, Fixtures::at(11, 30));
 
+        self::assertSame(3, $this->ledger->returnable('ORD-1', Fixtures::BOOK));
         $return = $this->ledger->returnSold('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 2, Fixtures::at(12));
 
         self::assertSame([1, 1], [$return->lines[0]->quantity, $return->lines[1]->quantity]);
+        self::assertSame(1, $this->ledger->returnable('ORD-1', Fixtures::BOOK));
         self::assertSame([-3500, -2000, -1500], $this->amounts($return));
     }
 

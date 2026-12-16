@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=99f85e3e1a3071f3b97193ac2e8e0963f751146532964727ba082e8c1d7a07d3 -->
+<!-- phil-dev source-sha256=2238aee3c738566a50101fca15dfe7241b2590902dcd7191a50f16cba8a1dc0e -->
 # Le grand livre de propriété
 
 Le module de logistique sait combien d'unités d'un SKU sont en main à chaque emplacement. Le grand livre sait à qui
@@ -88,7 +88,11 @@ les unités vendues en dernier reviennent en premier — dans une même vente, l
 retournée revient à son propriétaire au prix où elle a été vendue, et sa marge est celle de la vente, inversée : la
 commission est retirée, et la part du consignataire n'est plus due. Les unités rapportées à un autre emplacement que
 celui où elles ont été vendues vont dans une couche à cet emplacement, avec leur coût ou leurs modalités. Une vente
-rend au plus ce qu'elle a vendu moins ce qui est déjà revenu ; un retour au-delà est refusé.
+rend au plus ce qu'elle a vendu moins ce qui est déjà revenu — `returnable()` — ; un retour au-delà est refusé.
+
+`ConsignmentStock::takeBack()` reprend ce qu'un client retourne sous une référence, quoi qu'en sache le grand livre :
+les unités que le grand livre a vendues sous celle-ci reviennent à leurs propriétaires comme ci-dessus, les autres
+seulement sur la tablette. Le module de retours l'appelle : voir [Avec le module de retours](returns.md).
 
 ## Transferts
 

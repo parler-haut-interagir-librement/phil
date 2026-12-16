@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Kernel;
 
 /**
  * An application as small as the bundle needs: FrameworkBundle with Messenger, DoctrineBundle on an in-memory SQLite
- * database, the core of commerce, its logistics module and the bundle.
+ * database, the core of commerce, its logistics and returns modules and the bundle.
  */
 final class TestKernel extends Kernel
 {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc310b52000dfc07b911507171025c15fef5242a3ecda48c879d7bbaac506912 -->
+<!-- phil-dev source-sha256=1da19177974d09617a0f34cff7d4f4a5615bb0e2dd9b72c5e9635ff92aa8fdf2 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_commerce_consignment` :
@@ -12,6 +12,8 @@ phil_commerce_consignment:
         ZINE-7: owned_first
     statement_number_prefix: ST-
     record_shipments: true
+    returns_restocking:
+        location: returns
 ```
 
 | Option | Valeur par défaut | Effet |
@@ -20,6 +22,8 @@ phil_commerce_consignment:
 | `issue_order_by_sku` | `[]` | Un autre ordre de sortie pour les SKU nommés, SKU → ordre. Les SKU sont conservés tels qu'ils sont écrits : `Book-1` n'est pas `book-1`. |
 | `statement_number_prefix` | `ST-` | Le préfixe des numéros de relevé, avant huit chiffres — `ST-00000001` — : jusqu'à 24 lettres, chiffres, points, tirets, barres obliques ou croisillons, ou rien. Voir [Relevés](statements.md#les-numeros). |
 | `record_shipments` | `true` | Écrit les ventes d'une commande au grand livre quand le module de logistique annonce `UnitsShipped`, dans la transaction de l'expédition. `false` le laisse à l'application : `ShippedOrders::record()` ou un message `RecordShipment`. Voir [Avec le module de logistique](logistics.md#commandes-expediees). |
+| `returns_restocking` | active | Avec `phil/commerce-returns-bundle`, remet les unités revendables d'un retour reçu à leurs propriétaires dans le grand livre, puis sur la tablette. `false` tient le grand livre à l'écart des retours. Elle remplace le `logistics_restocking` de ce module : le conteneur refuse les deux. Voir [Avec le module de retours](returns.md). |
+| `returns_restocking.location` | `null` | Le code de l'emplacement où vont tous les retours, une aire des retours ; `null` pour celui d'où chaque SKU est parti. |
 
 L'ordre de sortie s'applique aux ventes et aux transferts entre emplacements : voir
 [Le grand livre de propriété](ledger.md#lordre-de-sortie). Une règle que la configuration ne peut pas exprimer — par

@@ -6,6 +6,22 @@ All notable changes to `phil/commerce-consignment-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `ReturnsRestocking`, the `Restocking` of `phil/commerce-returns-bundle`, registered with that bundle under the
+  option `returns_restocking` (on by default, with an optional `location`): the resellable units of a received return
+  go back to the owners the ledger sold them from, at the price they sold at, then on the shelf under the order's
+  number, where they left from or at the returns area.
+- `ConsignmentStock::takeBack()`, which takes back what a customer returns under a reference: the units the ledger sold
+  under it go back to their owners, the others — shipped before the ledger was installed — only on the shelf; and
+  `Ledger::returnable()`, the units of a sale not returned yet.
+- `SingleRestockingPass`, which stops the container when the returns module's `logistics_restocking` is on beside
+  `returns_restocking`: each returned unit would go back on the shelf twice.
+
 ## 0.1.3-alpha - 2026-12-08
 
 ### Security

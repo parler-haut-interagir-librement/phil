@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eba59cba3445c074640e8981278cdee9860cca66a07b9225a25902922cd1025b -->
+<!-- phil-dev source-sha256=1dd4c6d8f3247f7497a99ab508dfa6c6ada958fcb5e4b3017e4e07f705d99016 -->
 # Installation
 
 ```sh
@@ -55,3 +55,8 @@ de `StatementView::data()` comme elle l'entend.
 
 Avec `symfony/messenger` installé, le bundle enregistre le gestionnaire de `RecordShipment`, qui écrit au grand livre
 ce qu'une commande a expédié : voir [Avec le module de logistique](logistics.md#commandes-expediees).
+
+## Retours
+
+Avec `phil/commerce-returns-bundle` inscrit, le bundle rend à leurs propriétaires les unités de chaque retour reçu :
+voir [Avec le module de retours](returns.md). Laissez désactivé le `logistics_restocking` de ce module.
