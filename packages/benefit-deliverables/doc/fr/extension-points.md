@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4db01959f11b65e9b9c520080aa2819e50ddc8a807ad13c659d48346f4dd30ae -->
+<!-- phil-dev source-sha256=275ee21d3e4d26d8a3339517afdcb389bba1e49dc92b4c8b891c31f3c93b6e7c -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -11,8 +11,8 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | `Contract\EntitlementSource` | Qui se voit dû quels avantages pour une période, par pages ordonnées par membre, et pour des membres nommés | `Checklist` |
 | `Contract\DeliverableStore` | Les livraisons marquées, gardées par période, avantage et membre ; la première livraison de chacune est gardée | `Checklist` |
 | `Contract\DeliveryAddressProvider` | L'adresse postale de chaque membre qui en a une | `ShippingExports` |
-| `Contract\ExportJournal` | Les enregistrements des exports, ceux expirés, l'effacement de leurs fichiers | `ShippingExports` |
-| `Contract\ExportFileStore` | Où les fichiers attendent : écrits en entier ou pas du tout, ouverts, effacés | `ShippingExports` ; `LocalExportFileStore` pour un répertoire |
+| `Contract\ExportJournal` | Les enregistrements des exports, chacun réservé avant l'écriture de son fichier, puis remplacé, ceux expirés, l'effacement de leurs fichiers | `ShippingExports` |
+| `Contract\ExportFileStore` | Où les fichiers attendent : écrits en entier ou pas du tout, ouverts, effacés, ceux écrits avant un moment effacés | `ShippingExports` ; `LocalExportFileStore` pour un répertoire |
 | `Contract\DeliverableShipper` | Un élément à livrer confié à un transporteur par son API | L'application ; aucun adaptateur fourni |
 
 Chaque port qui reçoit une liste de membres en reçoit 1000 au plus ; une implémentation répond à une page par une seule

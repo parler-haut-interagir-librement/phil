@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\BenefitDeliverables\Tests\Unit\Export;
 
+use DateTimeImmutable;
 use Phil\BenefitDeliverables\Exception\ExportRefused;
 use Phil\BenefitDeliverables\Exception\InvalidDeliverable;
 use Phil\BenefitDeliverables\Export\LocalExportFileStore;
@@ -154,6 +155,82 @@ final class LocalExportFileStoreTest extends TestCase
         self::assertFileExists($this->directory.'/'.self::ID.'.csv');
     }
 
+    public function testTheTemporaryFileIsNamedAfterItsExport(): void
+    {
+        $names = [];
+        new LocalExportFileStore($this->directory)->write(self::ID, function (mixed $stream) use (&$names): void {
+            $names = $this->names();
+        });
+
+        self::assertCount(1, $names);
+        self::assertMatchesRegularExpression('/^'.self::ID.'\.[A-Za-z0-9]+$/D', $names[0]);
+    }
+
+    public function testTheFilesAndLeftoversWrittenBeforeAMomentAreErased(): void
+    {
+        $now = time();
+        $other = '01234567-89ab-cdef-0123-456789abcdef';
+        $old = [self::ID.'.csv', self::ID.'.QwE456', $other.'.AbC123', 'export-XyZ789'];
+        $kept = [$other.'.csv', 'notes.txt', self::ID.'.csv.bak', 'export-', 'export.XyZ789', 'fedcba9876543210fedcba9876543210.csv'];
+
+        foreach ([...$old, ...$kept] as $name) {
+            touch($this->directory.'/'.$name, $now - 100);
+        }
+
+        touch($this->directory.'/'.$other.'.csv', $now - 10);
+        touch($this->directory.'/fedcba9876543210fedcba9876543210.csv', $now - 11);
+
+        $erased = new LocalExportFileStore($this->directory)->eraseWrittenBefore(new DateTimeImmutable('@'.($now - 11)), 10);
+
+        self::assertSame([0, 1], array_keys($erased));
+        sort($erased);
+        self::assertSame([$other, self::ID], $erased);
+        sort($kept);
+        self::assertSame($kept, $this->names());
+    }
+
+    public function testTheErasureStopsAtItsLimit(): void
+    {
+        foreach (['export-aaaaaa', 'export-bbbbbb', 'export-cccccc'] as $name) {
+            touch($this->directory.'/'.$name, time() - 100);
+        }
+
+        $store = new LocalExportFileStore($this->directory);
+
+        self::assertSame([], $store->eraseWrittenBefore(new DateTimeImmutable(), 0));
+        self::assertCount(3, $this->names());
+        self::assertSame([], $store->eraseWrittenBefore(new DateTimeImmutable(), 2));
+        self::assertCount(1, $this->names());
+        self::assertSame([], $store->eraseWrittenBefore(new DateTimeImmutable(), 1));
+        self::assertSame([], $this->names());
+    }
+
+    public function testAnUnreadableDirectoryIsRefused(): void
+    {
+        $this->expectException(ExportRefused::class);
+        $this->expectExceptionMessageIsOrContains(\sprintf('the directory "%s/missing" cannot be read.', $this->directory));
+
+        new LocalExportFileStore($this->directory.'/missing')->eraseWrittenBefore(new DateTimeImmutable(), 10);
+    }
+
+    public function testALeftoverThatCannotBeErasedIsRefused(): void
+    {
+        touch($this->directory.'/'.self::ID.'.csv', time() - 100);
+        chmod($this->directory, 0o500);
+        set_error_handler(static fn (): bool => true);
+
+        try {
+            new LocalExportFileStore($this->directory)->eraseWrittenBefore(new DateTimeImmutable(), 10);
+            self::fail('The erasure succeeded.');
+        } catch (ExportRefused $exportRefused) {
+            self::assertStringContainsString('the file could not be erased.', $exportRefused->getMessage());
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertFileExists($this->directory.'/'.self::ID.'.csv');
+    }
+
     public function testOnlyAnExportIsNamed(): void
     {
         $store = new LocalExportFileStore($this->directory);
@@ -166,5 +243,16 @@ final class LocalExportFileStoreTest extends TestCase
                 self::assertSame('An export is identified by a lower-case UUID, or 32 lower-case hexadecimal digits.', $invalidDeliverable->getMessage());
             }
         }
+    }
+
+    /**
+     * @return list<string> the names in the directory, sorted
+     */
+    private function names(): array
+    {
+        $paths = glob($this->directory.'/*');
+        self::assertIsArray($paths);
+
+        return array_map(basename(...), $paths);
     }
 }

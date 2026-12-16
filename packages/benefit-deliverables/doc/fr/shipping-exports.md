@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=973398c248c6d7ac2717ba865fb2381a73cfa1cf8c258f213623d5925e75a0ae -->
+<!-- phil-dev source-sha256=0c8b5896a3b770860a4568ced7c59be7f3fc1c0a072137e24818d40d5ed0b09e -->
 # Exports de livraison
 
 `ShippingExports` écrit, pour un avantage qui expédie un objet, le fichier dont un livreur a besoin pour envoyer les
@@ -54,6 +54,11 @@ v7), la période et l'avantage, **qui l'a demandé et quand**, **combien de lign
 d'adresse, jusqu'à quand son fichier est gardé, et quand le fichier a été effacé. L'enregistrement survit à son fichier,
 comme la trace de ce qui est parti chez un livreur.
 
+L'enregistrement est réservé avant l'écriture du fichier, sans ligne comptée, puis remplacé une fois le fichier écrit :
+une implémentation du journal remplace un enregistrement du même identifiant. Un fichier dont l'export s'est arrêté en
+chemin expire ainsi tout de même. Un export refusé pendant l'écriture de son fichier garde sa réservation, son fichier
+noté effacé aussitôt.
+
 ## Le lien signé et l'expiration
 
 Le jeton d'`ExportResult` est `<id>.<expiry>.<signature>`, la signature étant un HMAC-SHA256 de l'identifiant et de
@@ -77,13 +82,16 @@ $stream = $exports->download($token, $now);   // the file, open for reading
 $exports->purge($now);   // erases the files of the exports expired, up to 500
 ```
 
-`purge()` efface le fichier de chaque export expiré et le note dans le journal. Lancez-la depuis une tâche planifiée,
-toutes les heures par exemple. Lancée de nouveau, elle ne trouve plus rien.
+`purge()` efface le fichier de chaque export expiré et le note dans le journal. Dans la même limite, elle efface
+ensuite par `ExportFileStore::eraseWrittenBefore()` tout fichier plus vieux que la plus longue vie d'un export, un
+jour, que le journal le nomme ou non, avec ce qu'une écriture coupée a laissé : aucun fichier ne survit à son export,
+même celui dont le processus s'est arrêté avant de l'enregistrer. Lancez-la depuis une tâche planifiée, toutes les
+heures par exemple. Lancée de nouveau, elle ne trouve plus rien.
 
 ## Où les fichiers attendent
 
-`Contract\ExportFileStore` écrit, ouvre et efface les fichiers. `Export\LocalExportFileStore` les garde dans un
+`Contract\ExportFileStore` écrit, ouvre et efface les fichiers, et efface ceux écrits avant un moment. `Export\LocalExportFileStore` les garde dans un
 répertoire du serveur sous la forme `<id>.csv`, lisibles par le propriétaire seulement (`0600`), écrits dans un fichier
-temporaire puis renommés, de sorte qu'un lecteur ne voit jamais la moitié d'un fichier et qu'un échec n'en laisse
+temporaire, `<id>.` et des lettres et chiffres au hasard, puis renommés, de sorte qu'un lecteur ne voit jamais la moitié d'un fichier et qu'un échec n'en laisse
 aucun. Gardez le répertoire **hors de la racine Web** : un fichier est remis seulement par son lien signé. Une
 application dont les serveurs ne partagent aucun disque implémente le port sur son propre stockage privé.

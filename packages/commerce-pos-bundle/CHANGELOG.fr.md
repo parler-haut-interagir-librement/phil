@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9cacdb814497b28d6b92db83000b971473b930a849326f339ab2f7e0d59d4c1 -->
+<!-- phil-dev source-sha256=7a23fa0b3922837a0ebfbb471823a0e6af6cf5ad9f5aa90720ce48ccd1ea277b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/commerce-pos-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Sécurité
+
+- Une vente hors ligne déjà importée n'est rendue qu'à sa propre session. Envoyée de nouveau avec une autre session,
+  son identifiant est refusé par le `409` d'un numéro déjà pris, dans les mêmes mots que pour une commande commencée
+  ailleurs : avant, le point d'entrée répondait `200` avec l'écart trouvé à son importation, qu'un caissier d'une autre
+  session pouvait lire en envoyant l'identifiant d'une vente.
 
 ## 0.3.1-alpha - 2026-12-16
 

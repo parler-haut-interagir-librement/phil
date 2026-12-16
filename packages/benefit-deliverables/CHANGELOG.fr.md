@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d48b977b31fc0970cd4b63a13336acc6e14d9ca3c311427a93fede3b18410f3c -->
+<!-- phil-dev source-sha256=673ab31e684fbb37cab3020d27c115d4134fe67a61c1bd1fbcc0444cbedaacda -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,35 @@
 Tous les changements notables de `phil/benefit-deliverables` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha. `ExportFileStore` a une nouvelle méthode, et `ExportJournal::record()` reçoit
+chaque export deux fois.
+
+### Modifié
+
+- `ExportJournal::record()` est appelée deux fois pour un export : d'abord une réservation, sans ligne comptée, avant
+  l'écriture de son fichier, puis l'export une fois écrit, qui la remplace. Une implémentation qui insère doit
+  remplacer un enregistrement du même identifiant.
+- Un export refusé pendant l'écriture de son fichier, un avantage qui n'expédie rien ou trop de lignes, laisse sa
+  réservation dans le journal, son fichier noté effacé aussitôt, comme trace de la tentative.
+- `LocalExportFileStore` nomme ses fichiers temporaires d'après leur export, `<id>.` et des lettres et chiffres au
+  hasard.
+
+### Ajouté
+
+- `ExportFileStore::eraseWrittenBefore()` : efface les fichiers écrits pour la dernière fois avant un moment, avec ce
+  qu'une écriture interrompue a laissé, et donne les exports dont il a effacé le fichier. `LocalExportFileStore`
+  l'implémente.
+
+### Sécurité
+
+- Un export de livraison ne survit plus à son échéance quand le processus s'arrête entre l'écriture de son fichier et
+  son enregistrement : l'enregistrement est réservé avant l'écriture du fichier, et expire avec lui. `purge()` efface
+  aussi tout fichier plus vieux que la plus longue vie d'un export, un jour, que le journal le nomme ou non, et les
+  fichiers temporaires laissés par une écriture coupée, ceux des versions antérieures, `export-…`, compris. Avant, un
+  tel fichier restait dans le répertoire avec les adresses qu'il contenait, jamais purgé.
 
 ## 0.1.2-alpha - 2026-12-16
 

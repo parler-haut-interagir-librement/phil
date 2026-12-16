@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=77f6b277fa2ff952d7b7e1a0847c09d63e694958a5e3011aca31af673dfa5085 -->
+<!-- phil-dev source-sha256=f64aa63b0f1acb447878307dcda16b3a78b41e7d2e7b03f4c809c052119d5949 -->
 # Reçus, notes de ligne, codes QR et étiquettes de remise
 
 ## Une note sur une ligne

@@ -25,10 +25,11 @@ use Symfony\Component\HttpFoundation\Response;
  * `OfflineSaleGate`. It reads only a body sent as `application/json` — which a cross-site form cannot send without
  * the browser asking first.
  *
- * It answers `201` for a sale imported now, `200` for one already imported, `403` when the gate refuses it, `409` when
- * the session is closed or unknown, `413` for a body longer than `MAX_BODY`, read to one byte past it and no further,
- * `415` for a body not sent as JSON, and `422` for a sale it cannot import — unreadable, out of bounds, paid by a method
- * the register does not take, or selling what is no longer sold.
+ * It answers `201` for a sale imported now, `200` for one already imported into the same session, `403` when the gate
+ * refuses it, `409` when the session is closed or unknown or the sale's number is taken, `413` for a body longer than
+ * `MAX_BODY`, read to one byte past it and no further, `415` for a body not sent as JSON, and `422` for a sale it
+ * cannot import — unreadable, out of bounds, paid by a method the register does not take, or selling what is no
+ * longer sold.
  */
 final readonly class OfflineSaleController
 {

@@ -10,8 +10,8 @@ change them, and its CHANGELOG says how.
 | `Contract\EntitlementSource` | Who is owed which benefits for a period, by pages ordered by member, and for named members | `Checklist` |
 | `Contract\DeliverableStore` | The deliveries marked, kept by period, benefit and member; the first delivery of each kept | `Checklist` |
 | `Contract\DeliveryAddressProvider` | The postal address of each member who has one | `ShippingExports` |
-| `Contract\ExportJournal` | The records of the exports, those expired, the erasure of their files | `ShippingExports` |
-| `Contract\ExportFileStore` | Where the files wait: written whole or not at all, opened, erased | `ShippingExports`; `LocalExportFileStore` for a directory |
+| `Contract\ExportJournal` | The records of the exports, each reserved before its file is written, then replaced, those expired, the erasure of their files | `ShippingExports` |
+| `Contract\ExportFileStore` | Where the files wait: written whole or not at all, opened, erased, those written before a moment erased | `ShippingExports`; `LocalExportFileStore` for a directory |
 | `Contract\DeliverableShipper` | A deliverable handed to a carrier through its API | The application; no adapter shipped |
 
 Each port that takes a list of members receives at most 1000; an implementation answers a page with one query.
