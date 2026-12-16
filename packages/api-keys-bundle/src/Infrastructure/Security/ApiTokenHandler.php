@@ -7,6 +7,7 @@ namespace Phil\ApiKeysBundle\Infrastructure\Security;
 use Override;
 use Phil\ApiKeysBundle\Application\ApiTokens;
 use Phil\ApiKeysBundle\Application\Exception\InvalidCredentials;
+use Phil\ApiKeysBundle\Application\ScopeCatalogue;
 use Phil\ApiKeysBundle\Domain\Token\TokenOwner;
 use Psr\Container\ContainerInterface;
 use SensitiveParameter;
@@ -44,7 +45,7 @@ final readonly class ApiTokenHandler implements AccessTokenHandlerInterface
     /** The claim of the badge that holds the token's scopes, as Symfony's authenticator reads it. */
     public const string SCOPE_CLAIM = 'scope';
 
-    public const string SCOPE_ROLE_PREFIX = 'ROLE_API_SCOPE_';
+    public const string SCOPE_ROLE_PREFIX = ScopeCatalogue::ROLE_PREFIX;
 
     /**
      * @param RequestStack|null       $requests  where the client's address is read, for the last use of the token
@@ -62,7 +63,7 @@ final readonly class ApiTokenHandler implements AccessTokenHandlerInterface
      */
     public static function scopeRole(string $scope): string
     {
-        return self::SCOPE_ROLE_PREFIX.strtoupper((string) preg_replace('/[^a-z0-9]/i', '_', $scope));
+        return ScopeCatalogue::role($scope);
     }
 
     /**

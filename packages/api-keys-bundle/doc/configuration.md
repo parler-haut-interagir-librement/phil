@@ -15,8 +15,8 @@ phil_api_keys:
     # hash_key: ['%env(API_KEYS_HASH_KEY)%', '%env(API_KEYS_PREVIOUS_HASH_KEY)%']
 
     # The scopes a token may hold, by name: a lowercase letter followed by up to 63 lowercase letters, digits, "_",
-    # ".", ":" or "-". The description is for developers; the label, a translation key, is for members and defaults
-    # to "scope.<name>".
+    # ".", ":" or "-", two names never giving the same role ("a.b" and "a:b" both give ROLE_API_SCOPE_A_B). The
+    # description is for developers; the label, a translation key, is for members and defaults to "scope.<name>".
     scopes:
         projects:read: { description: 'Read the projects', label: 'scope.projects_read' }
         projects:write: { description: 'Create and change projects' }
