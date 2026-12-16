@@ -10,8 +10,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.3-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements ask for the latest minor of each dependency (`twig/twig` 3.31).

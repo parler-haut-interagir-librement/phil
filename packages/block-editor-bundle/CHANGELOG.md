@@ -10,8 +10,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements take Symfony UX 3.9 (`symfony/stimulus-bundle`), for its hardening of the requests the
