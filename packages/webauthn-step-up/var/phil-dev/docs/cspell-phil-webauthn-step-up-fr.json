@@ -1,0 +1,40 @@
+{
+    "version": "0.2",
+    "language": "fr,en,en-GB",
+    "import": [
+        "/Users/philippegamache/Projects/Phil/phil-wt-r121-r121-step-up-cache-store/packages/webauthn-step-up/var/phil-dev/node/node_modules/@cspell/dict-fr-fr/cspell-ext.json"
+    ],
+    "dictionaryDefinitions": [
+        {
+            "name": "phil",
+            "path": "/Users/philippegamache/Projects/Phil/phil-wt-r121-r121-step-up-cache-store/vendor/phil/dev-tools/resources/docs/words.txt",
+            "addWords": false
+        }
+    ],
+    "dictionaries": [
+        "phil"
+    ],
+    "words": [
+        "webauthn",
+        "rpId",
+        "COSE",
+        "SPKI",
+        "clientDataJSON",
+        "authenticatorData",
+        "userHandle",
+        "rawId",
+        "hwk",
+        "swk",
+        "mfa",
+        "sudo",
+        "CBOR",
+        "authentificateur",
+        "fuzzés",
+        "fuzzées"
+    ],
+    "ignoreRegExpList": [
+        "/```[\\s\\S]*?```/g",
+        "/`[^`\\n]+`/g",
+        "/\\]\\([^)]*\\)/g"
+    ]
+}

@@ -6,6 +6,18 @@ All notable changes to `phil/webauthn-step-up` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Added
+
+- `Cache\CacheStore`, the challenges and the confirmations in a PSR-6 cache pool every server reaches, ready for
+  sessions shared between servers: keys of 64 characters, digests of the person and the action, that every pool
+  accepts; a challenge expires after 600 seconds and a confirmation after a day; a delete the pool reports as failed
+  gives nothing back, so that a confirmation is never spent twice. Put under `Symfony\LockedStore` as soon as more
+  than one process serves the site. `psr/cache` is suggested.
+
 ## 0.1.1-alpha - 2026-12-16
 
 ### Security

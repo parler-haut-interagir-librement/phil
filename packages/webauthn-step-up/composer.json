@@ -33,10 +33,13 @@
         "ext-sodium": "*",
         "phil/webauthn-fixtures": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
+        "psr/cache": "^3.0",
+        "symfony/cache": "^8.2.2",
         "symfony/clock": "^8.2",
         "symfony/lock": "^8.2"
     },
     "suggest": {
+        "psr/cache": "To keep challenges and confirmations in a PSR-6 cache pool every server reaches, with Cache\\CacheStore",
         "symfony/lock": "To put a store shared by every server under a lock, so that two requests at once never spend one confirmation twice"
     },
     "minimum-stability": "dev",

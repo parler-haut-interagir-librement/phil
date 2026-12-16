@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b3e1b7118262910123a46866c90c9652da641c6f1f25283ee4bc0f7003e43ff -->
+<!-- phil-dev source-sha256=8d2a9ff4867dd71b92443d47c89741646f83c0e31a1c73e3239bb9e8c1bdb621 -->
 # Sécurité
 
 ## Ce que `confirm()` vérifie
@@ -52,8 +52,9 @@ donnent les bornes.
 - Le paquet vérifie seulement des assertions. L'enregistrement des clés d'accès, et la vérification de leur
   attestation, reviennent à l'application ou à sa bibliothèque WebAuthn.
 - Deux requêtes qui consomment la même confirmation au même instant peuvent toutes deux la voir dans une session dont
-  le gestionnaire ne la verrouille pas, comme `RedisSessionHandler`. Un magasin partagé par tous les serveurs, sous
-  `Symfony\LockedStore` ou avec son propre `consume()` atomique, ne la donne qu'à l'une d'elles.
+  le gestionnaire ne la verrouille pas, comme `RedisSessionHandler`. Un magasin partagé par tous les serveurs, comme
+  `Cache\CacheStore`, sous `Symfony\LockedStore`, ou un magasin avec son propre `consume()` atomique, ne la donne qu'à
+  l'une d'elles.
 - Le paquet ne tient aucune limite de débit : une personne qui échoue à confirmer peut redemander, comme elle pourrait
   se reconnecter. Un site qui en veut une met un limiteur de débit de Symfony devant sa route de confirmation.
 - L'application lit le corps de la requête avec une borne à elle ; le paquet refuse une réponse de plus de 16 Kio,
