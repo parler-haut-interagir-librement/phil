@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f31dc22ca34fde20f0d3b1cc52e3816a85d47d7fcf40f4e1bbb0eb8358dc00b -->
+<!-- phil-dev source-sha256=0fe983bb25cf161b5066889634b3522be7ecf15416a547c96534b5fbb79a8818 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,12 +22,16 @@ La prochaine version est la 0.3.0-alpha.
 - `AgsService` refuse une note datée de plus de `$maxClockSkew` secondes après l'horloge de la plateforme, 300 par
   défaut (`DEFAULT_MAX_CLOCK_SKEW`), par une `InvalidData` (audit P-53) : gardée, une telle note rendait toute
   correction de la note de l'apprenant plus ancienne qu'elle, jusqu'à ce moment.
+- Exige `phil/safe-http` 0.5.0-alpha, publiée en même temps que cette version avec ses correctifs de sécurité
+  (identifiants gardés sur la première origine d'une redirection, résolution du nom bornée par le délai) ; les versions
+  antérieures ne sont plus acceptées.
 
 ### Modifié
 
 - `LoginState` prend la liaison au navigateur en dernier argument, `LoginStates::take()` la prend après l'état et ne
   trouve que l'état enregistré avec elle, et `LaunchValidator::validate()` l'exige.
 - `AgsService` prend une horloge PSR-20, après le magasin des notes, et les secondes de `$maxClockSkew`.
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
 
 ## 0.2.4-alpha - 2026-12-11
 

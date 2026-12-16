@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a67fb631a1aeac6f76a74eb9f20d6bb0b70a963140722be6f2b09f061a4a00d6 -->
+<!-- phil-dev source-sha256=625a5af16f337b7f0ad33a5a7f328130671135d2946394e81b9a9f485519d740 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,11 @@ La prochaine version est la 0.3.0-alpha.
   genre gardées avant la mise à niveau, pour que les outils puissent de nouveau les corriger : exécutez-la une fois.
 - Les services de la plateforme lisent le corps d'un appel un octet au-delà de ses 64 Kio au plus, et refusent un corps
   plus long sans le garder en entier (audit P-61) ; le corps était lu en entier avant que sa longueur soit vérifiée.
+- Exige `phil/safe-http` 0.5.0-alpha, publiée en même temps que cette version avec ses correctifs de sécurité
+  (identifiants gardés sur la première origine d'une redirection, résolution du nom bornée par le délai) ; les versions
+  antérieures ne sont plus acceptées.
+- Exige `phil/lti` 0.3.0-alpha, publiée en même temps que cette version avec ses correctifs de sécurité (audits P-11,
+  P-53, P-61) ; les versions antérieures ne sont plus acceptées.
 
 ### Ajouté
 
@@ -35,6 +40,7 @@ La prochaine version est la 0.3.0-alpha.
 
 - Exige la liaison au navigateur et l'horloge des Assignment and Grade Services de `phil/lti` 0.3.0-alpha, publiée à
   côté de cette version.
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
 
 ## 0.2.4-alpha - 2026-12-11
 

@@ -24,6 +24,10 @@ The next version is 0.3.0-alpha.
   the upgrade, so that the tools can correct them again: run it once.
 - The services of the platform read the body of a call one byte past its 64 KiB at most, and refuse a longer one
   without holding it whole (audit P-61); the body was read whole before its length was checked.
+- Requires `phil/safe-http` 0.5.0-alpha, released beside this version with its security fixes (credentials kept on the
+  first origin across redirects, host lookup bounded by the timeout); earlier versions are no longer accepted.
+- Requires `phil/lti` 0.3.0-alpha, released beside this version with its security fixes (audits P-11, P-53, P-61);
+  earlier versions are no longer accepted.
 
 ### Added
 
@@ -33,6 +37,7 @@ The next version is 0.3.0-alpha.
 
 - Requires the browser binding and the clock of the Assignment and Grade Services of `phil/lti` 0.3.0-alpha, released
   beside this version.
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
 
 ## 0.2.4-alpha - 2026-12-11
 

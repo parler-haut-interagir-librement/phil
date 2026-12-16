@@ -20,12 +20,15 @@ The next version is 0.3.0-alpha.
 - `AgsService` refuses a score dated more than `$maxClockSkew` seconds after the platform's clock, 300 by default
   (`DEFAULT_MAX_CLOCK_SKEW`), with an `InvalidData` (audit P-53): kept, such a score made every correction of the
   learner's score older than it, until that moment.
+- Requires `phil/safe-http` 0.5.0-alpha, released beside this version with its security fixes (credentials kept on the
+  first origin across redirects, host lookup bounded by the timeout); earlier versions are no longer accepted.
 
 ### Changed
 
 - `LoginState` takes the browser binding as its last argument, `LoginStates::take()` takes it after the state and
   finds only the state saved with it, and `LaunchValidator::validate()` requires it.
 - `AgsService` takes a PSR-20 clock, after the score store, and the seconds of `$maxClockSkew`.
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
 
 ## 0.2.4-alpha - 2026-12-11
 
