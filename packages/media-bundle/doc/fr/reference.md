@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=93f83ba2401c6601059c4f281787f661be9d0e906bb7f81a7ad1a8f36965e0ee -->
+<!-- phil-dev source-sha256=ecddeddfe40dd3ded1584a29d7b06b001b10c614d2481f34c69aaa97e04e28b8 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -24,6 +24,7 @@
 | `Application\Contract\StreamingMediaStorage` | interface | Un stockage qui lit aussi un fichier comme un flux ; facultatif |
 | `Application\Contract\NamedMediaStorage` | interface | Un stockage à qui l'on donne le nom sous lequel chaque original a été envoyé ; facultatif |
 | `Application\Contract\DeclaredSourceType` | interface | Comment un média déclare comment il a été fait, comme l'adresse d'un type de source numérique de l'IPTC |
+| `Application\Contract\DerivedFiles` | interface | Les fichiers qu'un autre paquet tire d'un média et conserve lui-même, supprimés avec le média |
 | `Application\Xmp\SourceTypeXmp` | `final class` | Le paquet XMP d'un type de source numérique, écrit dans une image JPEG, PNG, WebP ou AVIF rendue ; `XMP_PROPERTY`, `XMP_NAMESPACE` |
 | `Infrastructure\CreationDisclosure\CreationDisclosureSourceType` | adaptateur | Le type déclaré avec `phil/creation-disclosure`, un type retiré comme son remplaçant |
 | `Infrastructure\Storage\FilesystemStorage` | adaptateur | Un répertoire |

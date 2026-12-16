@@ -76,15 +76,15 @@ return [
     ],
     'infection' => [
         'mutators' => [
-            // `GdImageProcessor`: GD never decodes an image narrower or lower than one pixel, so `max(0, …)` reads the
-            // same size as `max(1, …)`, which only gives the geometry its positive type; and GD clips a rectangle to the
-            // canvas, so filling from -1 or up to the width or height itself paints the same pixels. Filling one pixel
-            // short stays mutated.
+            // `GdImageProcessor`: GD clips a rectangle to the canvas, so filling from -1 or up to the width or height
+            // itself paints the same pixels. Filling one pixel short stays mutated.
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
                     // The page query: `max(1, …)` brings a page below the first back to it, so a default of 0 or of 1 reads the same page.
                     '.*public function __construct\\(int \\$page = 1\\).*',
-                    '\\$(width|height) = max\\(1, images[xy]\\(\\$source\\)\\);',
+                    // `JpegXmp::markerAfterScan()`: the byte after a stuffed or restart `0xFF` is never `0xFF`, so the
+                    // search goes on from it or from the byte after it alike.
+                    '\\$offset = \\$marker \\+ 2;',
                     'imagefilledrectangle\\(\\$target, 0, 0, \\$step->canvasWidth - 1, \\$step->canvasHeight - 1, .*',
                     // `VipsImageProcessor`: the random part only makes the working directory's name unguessable; seven
                     // or nine bytes do it as well as eight, and the tests never read the name.

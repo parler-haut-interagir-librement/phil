@@ -214,6 +214,22 @@ final class TransformTest extends TestCase
         }
     }
 
+    public function testTheStepsOfAFormatArePlannedWithinThePixelLimit(): void
+    {
+        $format = ImageFormat::transforming('card', [Crop::of(300, 300), Resize::of(300, 300), Widen::of(100), Expand::of(120, 120)]);
+        $steps = $format->steps(Geometry::of(400, 300), 300 * 300);
+
+        self::assertCount(3, $steps, 'the resize to the same size draws nothing');
+        self::assertSame([[300, 300], [100, 100], [120, 120]], array_map(static fn (array $step): array => [$step[0]->canvasWidth, $step[0]->canvasHeight], $steps));
+        self::assertSame([[400, 300], [300, 300], [100, 100]], array_map(static fn (array $step): array => [$step[1]->width, $step[1]->height], $steps));
+        self::assertSame([], ImageFormat::original()->steps(Geometry::of(8000, 8000), 1));
+
+        // A sliver one pixel wide, widened with `upscale`, would be 8000 × 40 000 000 pixels.
+        $this->refused(static fn (): array => ImageFormat::transforming('wide', [Widen::of(8000, true)])->steps(Geometry::of(1, 5000), 25_000_000), 'The format "wide" draws an image of 8000 × 40000000 pixels, larger than the 25000000 pixels rendered at most.');
+        $this->refused(static fn (): array => ImageFormat::transforming('pad', [Expand::of(8000, 8000)])->steps(Geometry::of(10, 10), 25_000_000), 'The format "pad" draws an image of 8000 × 8000 pixels, larger than the 25000000 pixels rendered at most.');
+        $this->refused(static fn (): array => $format->steps(Geometry::of(400, 300), 300 * 300 - 1), 'The format "card" draws an image of 300 × 300 pixels, larger than the 89999 pixels rendered at most.');
+    }
+
     public function testAFormatAppliesItsTransformationsInOrder(): void
     {
         $format = ImageFormat::transforming('card', [Crop::of(300, 300), Widen::of(100), Expand::of(120, 120)], 70, [80, 40, 80]);

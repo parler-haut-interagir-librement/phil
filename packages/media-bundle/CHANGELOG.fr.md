@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd8f358827b8b3361d0c9762bf600da6d7e973ac3416294af693aba015f10dd7 -->
+<!-- phil-dev source-sha256=698a1c6c550237be6c03532e5abfab12a3ac36e0babc13eb57b4a33f63d59da2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,8 +9,38 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.7.0-alpha.
+
+### Ajouté
+
+- `Application\Contract\DerivedFiles` : les fichiers qu'un autre paquet tire d'un média et conserve lui-même.
+  `MediaLibrary::delete()` les supprime par chaque service étiqueté `phil_media.derived_files`, autoconfiguré depuis
+  l'interface, après l'enregistrement du média ; `MediaLibrary` les prend comme dernier argument, `derivedFiles`.
+- `ImageFormat::steps()` : les étapes qui redessinent une image d'une taille, chacune avec l'image dont elle part,
+  refusées par `InvalidMedia` quand l'une dessinerait plus de pixels qu'une limite.
+
 ### Sécurité
 
+- Un format dont les étapes dessineraient un canevas plus grand que `max_pixels` est refusé avant que l'image soit
+  décodée, par `GdImageProcessor` comme par `VipsImageProcessor` : avant, seule l'image elle-même était bornée, et un
+  mince filet d'image élargi avec `upscale` (1 × 5000 pixels élargis à 8000, soit 8000 × 40 000 000 pixels) ou posé
+  sur un grand canevas `expand` faisait allouer des gigaoctets au traitement. Son adresse répond `404`, comme pour une
+  image trop grande.
+- L'original servi au public retire les segments de métadonnées d'une image JPEG où qu'ils soient, entre ses balayages
+  aussi : avant, l'épurateur recopiait tel quel tout ce qui suivait le premier balayage, et un `APP1` (EXIF, XMP), un
+  `APP13` (IPTC) ou un commentaire placé après lui parvenait à quiconque détenait une adresse signée. Les octets codés
+  par entropie sont suivis jusqu'au marqueur suivant, octets de bourrage et marqueurs de reprise gardés. Ce qu'une
+  version antérieure gardait pour le public, sous la clé `original-public`, est supprimé la première fois que
+  l'original est demandé, jamais servi ; le fichier épuré est gardé sous `original-stripped`.
+- L'explorateur de fichiers ne nomme que les collections ouvertes à l'utilisateur, dans son menu et dans les
+  destinations d'un déplacement, et les médias hors de toute collection seulement quand la racine l'est : avant, un
+  utilisateur admis dans une collection voyait le nom et la clé de toutes les autres, celles qu'un *voter* lui refusait
+  comprises.
+- La réponse à une adresse signée qui expire porte `must-revalidate` à côté de son `max-age` : avant, un cache pouvait
+  la servir périmée après l'expiration, sur une erreur de l'origine par exemple (le `stale-if-error` du `HttpCache` de
+  Symfony), à quiconque détenait encore l'adresse expirée.
+- Supprimer un média supprime ce que d'autres paquets en ont tiré, par `DerivedFiles` : les versions et la forme
+  d'onde que `phil/audio-bundle` conserve sous `audio/` restaient dans le stockage après la suppression de leur média.
 - Exige `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing`, `symfony/security-core` et
   `symfony/serializer` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603` (élevé),

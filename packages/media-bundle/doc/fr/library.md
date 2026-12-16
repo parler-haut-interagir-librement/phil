@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0805039ec25c3f6624138cdaead82066b945019b69422055caf96c867cb042f -->
+<!-- phil-dev source-sha256=df56b5a42f450ae729cae9d3a119db6e7475e69583b817f143cd444c2d58de09 -->
 # La médiathèque
 
 `MediaLibrary` est le service qu'appelle une application ; `MediaRepository` enregistre ce qu'il change.
@@ -140,7 +140,7 @@ nouveau, si bien que pas un pixel ne change :
 
 | Type | Retiré | Gardé |
 |---|---|---|
-| JPEG | `APP1` (l'EXIF avec sa position GPS et la miniature de l'IFD1, le XMP), `APP13` (IPTC), les `APP2` FlashPix et multi-image, tout autre segment d'application, les commentaires, la miniature de l'en-tête `JFIF`, tout ce qui suit la fin de l'image (les images secondaires d'un fichier multi-image) | `JFIF` sans sa miniature, le profil ICC, le segment `Adobe`, l'image |
+| JPEG | `APP1` (l'EXIF avec sa position GPS et la miniature de l'IFD1, le XMP), `APP13` (IPTC), les `APP2` FlashPix et multi-image, tout autre segment d'application, les commentaires, la miniature de l'en-tête `JFIF`, avant le premier balayage comme entre les balayages, tout ce qui suit la fin de l'image (les images secondaires d'un fichier multi-image) | `JFIF` sans sa miniature, le profil ICC, le segment `Adobe`, l'image |
 | PNG | `eXIf`, `tEXt`, `zTXt`, `iTXt`, `tIME`, tout bloc auxiliaire privé ou inconnu, tout ce qui suit `IEND` | les blocs critiques, la transparence, l'espace et le profil de couleur, le gamma, le fond, la taille des pixels, les images d'une animation |
 | WebP | `EXIF`, `XMP `, tout bloc inconnu ; les drapeaux de `VP8X` suivent | l'image, son alpha, son animation, le profil ICC |
 | AVIF | les octets des éléments `Exif` et `mime`, XMP compris, remplacés par des zéros sur place | chaque boîte et chaque décalage, l'image |
@@ -148,7 +148,8 @@ nouveau, si bien que pas un pixel ne change :
 
 Un média qui déclare comment il a été fait garde cette seule propriété, son type de source numérique, réécrite comme
 dans ses rendus (voir [Images](images.md)). Le fichier épuré est gardé à côté des formats de sa version et relu ; il
-est supprimé avec eux. Une image que l'épurateur ne sait pas suivre est convertie en entier par le format `original`
+est supprimé avec eux. Ce qu'une version antérieure à 0.7 gardait, sous la clé `original-public`, est supprimé sans être
+lu : il pouvait contenir les segments de métadonnées d'une image JPEG après son premier balayage. Une image que l'épurateur ne sait pas suivre est convertie en entier par le format `original`
 dans son propre type, qui ne garde rien non plus ; une image GIF qu'il ne sait pas suivre est refusée, et son adresse
 répond `404`. Tout autre fichier, un PDF compris, est servi tel quel : voyez ses pièces jointes dans
 l'[explorateur de fichiers](admin.md#les-pièces-jointes-dun-pdf). `MediaLibrary::original()`, `readOriginal()` et
@@ -160,7 +161,10 @@ l'[explorateur de fichiers](admin.md#les-pièces-jointes-dun-pdf). `MediaLibrary
 $library->delete($media);
 ```
 
-Le média, ses versions, ses fichiers originaux et ses formats rendus disparaissent. Le mettre plutôt dans la corbeille
+Le média, ses versions, ses fichiers originaux et ses formats rendus disparaissent, puis son enregistrement, puis ce
+que d'autres paquets en ont tiré et conservent eux-mêmes (les versions et la forme d'onde de `phil/audio-bundle`, par
+exemple), par les services qui implémentent `DerivedFiles` ([Points d'extension](extension-points.md#derivedfiles)). Le
+mettre plutôt dans la corbeille
 de `phil/trash-bundle` est le choix de l'application. Un enregistrement qui montre encore le média, dans une colonne de
 type `phil_media`, décide d'abord : [Enregistrements qui montrent des médias](doctrine.md) décrit `restrict`,
 `set_null` et `keep`, et `MediaLibrary::usages($media)` liste où un média est montré, colonne par colonne.

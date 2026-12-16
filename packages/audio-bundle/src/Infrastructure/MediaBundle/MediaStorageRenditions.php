@@ -46,6 +46,13 @@ final readonly class MediaStorageRenditions implements RenditionStore
         return null === $json ? null : $this->reader->read($json);
     }
 
+    #[Override]
+    public function delete(string $mediaId): void
+    {
+        // With its last slash, the prefix of `m-1` is not the one of `m-10`.
+        $this->storage->deletePrefix($this->key($mediaId, ''));
+    }
+
     /**
      * The key of a file of a medium.
      */

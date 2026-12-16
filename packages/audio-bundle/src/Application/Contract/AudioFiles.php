@@ -23,4 +23,10 @@ interface AudioFiles
      * Gives back a local copy: a temporary one is deleted.
      */
     public function release(string $path): void;
+
+    /**
+     * Whether the file is still there: a job asks once it has kept what it computed, which is deleted when the file
+     * was deleted meanwhile.
+     */
+    public function exists(string $mediaId): bool;
 }

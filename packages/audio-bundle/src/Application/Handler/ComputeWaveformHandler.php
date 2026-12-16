@@ -14,7 +14,8 @@ use Phil\AudioBundle\Application\Message\ComputeWaveform;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 
 /**
- * Computes the waveform of a file from a local copy, released whatever happens, and keeps it in the store.
+ * Computes the waveform of a file from a local copy, released whatever happens, and keeps it in the store; when the
+ * file was deleted meanwhile, everything the store kept for it is deleted.
  */
 final readonly class ComputeWaveformHandler
 {
@@ -36,6 +37,11 @@ final readonly class ComputeWaveformHandler
 
         try {
             $this->store->savePeaks($message->mediaId, $this->generator->peaks($source, $this->samplesPerPixel));
+
+            if (!$this->files->exists($message->mediaId)) {
+                // The file was deleted while its waveform was computed, after its renditions were.
+                $this->store->delete($message->mediaId);
+            }
         } catch (AudioToolUnavailable $exception) {
             throw $exception;
         } catch (AudioException $exception) {

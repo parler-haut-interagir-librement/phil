@@ -1,6 +1,8 @@
 <nav class="phil-media-collections" aria-label="Collections">
     <ul>
+        {%- if outside_granted %}
         <li><a href="{{ path(routes.index, {view: view, picker: picker ?? null}) }}"{% if collection is null %} aria-current="page"{% endif %}>Outside every collection</a></li>
+        {%- endif %}
         {%- for item in collections %}
         <li><a href="{{ path(routes.index, {collection: item.key, view: view, picker: picker ?? null}) }}"{% if collection is not null and collection.key == item.key %} aria-current="page"{% endif %}>{{ item.name }}</a></li>
         {%- endfor %}

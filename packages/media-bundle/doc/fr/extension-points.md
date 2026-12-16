@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88d006e8c714df5a4f9f1334216dd7825b708fb0a35274eecfe6c26e0d752b45 -->
+<!-- phil-dev source-sha256=3a5127034729e280fb5fcd02899fa5ead86e659a1caf2ad54455b88c38bdac1d -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou redéfinit. Chaque port est un alias que remplace un service
@@ -65,6 +65,21 @@ que `Media::disclose()` a gardé. Sans service derrière le port, les rendus ne 
 
 Un service propre à l'application déclare des types d'ailleurs — une table à elle, le système génératif qui a fait
 l'image — ; son résultat nomme la clé du rendu, il répond donc la même chose pour le même média.
+
+### `DerivedFiles`
+
+`Phil\MediaBundle\Application\Contract\DerivedFiles` : les fichiers qu'un autre paquet tire d'un média et conserve
+lui-même. `MediaLibrary::delete()` appelle chaque service étiqueté `phil_media.derived_files` (autoconfiguré depuis
+l'interface) après avoir retiré l'enregistrement du média. `MediaRenditions` de `phil/audio-bundle` supprime les
+versions et la forme d'onde d'un fichier audio. Voir [Supprimer](library.md#supprimer).
+
+| Méthode | Contrat |
+|---|---|
+| `deleteFor(string $mediaId): void` | Supprime ce qui est conservé pour le média ; rien de conservé n'est pas une erreur |
+
+Une tâche qui enregistre un tel fichier pendant que le média est supprimé demande, une fois l'enregistrement fait, si
+le média est toujours là, et supprime ce qu'elle a enregistré quand il ne l'est plus : l'enregistrement du média part le
+premier, si bien que les fichiers ne lui survivent jamais.
 
 ### `SvgPurifier`
 

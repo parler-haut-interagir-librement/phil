@@ -25,8 +25,10 @@ use Phil\AudioBundle\Application\Handler\ComputeWaveformHandler;
 use Phil\AudioBundle\Application\Handler\TranscodeAudioHandler;
 use Phil\AudioBundle\Application\Renditions;
 use Phil\AudioBundle\Infrastructure\MediaBundle\MediaLibraryAudioFiles;
+use Phil\AudioBundle\Infrastructure\MediaBundle\MediaRenditions;
 use Phil\AudioBundle\Infrastructure\MediaBundle\MediaStorageRenditions;
 use Phil\AudioBundle\Infrastructure\Twig\PlayerComponent;
+use Phil\MediaBundle\Application\Contract\DerivedFiles;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\MediaStorage;
 use Phil\MediaBundle\Domain\Repository\MediaRepository;
@@ -130,6 +132,13 @@ final class AudioServices
             $container->register(RenditionStore::class, MediaStorageRenditions::class)
                 ->setArguments([new Reference(MediaStorage::class), $storage['prefix'], new Definition(PeaksReader::class)])
                 ->setPublic(true);
+        }
+
+        // phil/media-bundle 0.7 deletes the renditions with their medium; the store is known wherever it is installed.
+        if (interface_exists(DerivedFiles::class)) {
+            $container->register(MediaRenditions::class, MediaRenditions::class)
+                ->setArguments([new Reference(RenditionStore::class)])
+                ->addTag(DerivedFiles::TAG);
         }
 
         return $container->has(AudioFiles::class) && $container->has(RenditionStore::class);

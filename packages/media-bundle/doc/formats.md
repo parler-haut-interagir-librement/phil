@@ -85,7 +85,9 @@ and removes them afterwards; an encoder that fails is an `InvalidMedia`, and its
 
 `GdImageProcessor` reads an image's dimensions before decoding it, and refuses one whose width times height passes
 `max_pixels`, 25 million by default: a PNG of a few hundred kilobytes can hold an image whose decoding takes
-gigabytes. Such an image is still uploaded and served as it is; its formats answer `404`.
+gigabytes. Such an image is still uploaded and served as it is; its formats answer `404`. So does a format whose steps
+would draw a canvas larger than `max_pixels`, refused before the image is decoded: a sliver of an image widened with
+`upscale`, or set on a large `expand` canvas, is small to upload and large to draw.
 
 ### Rendering with libvips
 
@@ -100,7 +102,7 @@ as GD: libvips streams an image in tiles instead of decoding it whole, so a larg
 Each step is a crop (`extract_area`), a scale (`resize`) and a placement on a canvas (`embed`), on files in the native
 format of libvips in a private temporary directory, removed afterwards; the result is saved at the format's quality,
 without metadata ([what is written back](#metadata-of-the-renderings)). Only a JPEG, PNG, GIF, WebP or AVIF image that
-passes `max_pixels` reaches libvips, so that none of its other loaders reads an upload; each tool runs without a shell,
+passes `max_pixels`, itself and every canvas its format draws, reaches libvips, so that none of its other loaders reads an upload; each tool runs without a shell,
 with `VIPS_BLOCK_UNTRUSTED` set, for a minute at most. With `processor: vips` and no `vips` found, the processor fails
 on its first use with `InvalidMedia`.
 
@@ -168,7 +170,9 @@ unknown medium, or asks for a format that is not declared: nobody reaches a file
 
 Since the version is in the path, a response never changes: it is sent with
 `Cache-Control: public, max-age=31536000, immutable`, so a browser or a CDN keeps it a year. A URL that expires is
-kept only until it expires: its `max-age` is the seconds it has left.
+kept only until it expires: its `max-age` is the seconds it has left, and `must-revalidate` forbids a cache to serve it
+stale past then, on an error of the origin among other times (RFC 9111, 5.2.2.2). A cache in front of the application
+must honour the directive: Symfony's `HttpCache` does.
 
 The file itself is served under the name it was sent under, in `filename*`, with its ASCII slug in `filename` for the
 browsers that ignore `filename*`, as `HeaderUtils::makeDisposition()` writes them. A browser shows it only when its type

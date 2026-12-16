@@ -247,6 +247,35 @@ final class JobsTest extends TestCase
         self::assertNull($this->storage->peaks('m2'));
     }
 
+    public function testWhatAJobKeepsForAFileDeletedMeanwhileIsDeleted(): void
+    {
+        $this->storage->waveforms['m1'] = new Peaks(8_000, 400, 8, [0, 1]);
+        $this->storage->kept['m1/mp3.mp3'] = 'kept before';
+        $this->storage->kept['m10/mp3.mp3'] = 'another file';
+        // The file is deleted while the tool runs: after the copy, before the store keeps the result.
+        $tools = new MemoryTools(
+            function (string $source, string $target): void {
+                unset($this->storage->uploads['m1']);
+                file_put_contents($target, 'SOUND');
+            },
+            function (): Peaks {
+                unset($this->storage->uploads['m1']);
+
+                return new Peaks(8_000, 400, 8, [0, 1]);
+            },
+        );
+
+        new TranscodeAudioHandler($this->storage, $this->storage, $tools, $this->renditions, $this->directory)(new TranscodeAudio('m1', 'opus'));
+        self::assertSame(['m10/mp3.mp3' => 'another file'], $this->storage->kept);
+        self::assertNull($this->storage->peaks('m1'));
+
+        $this->storage->uploads['m1'] = 'sound';
+        new ComputeWaveformHandler($this->storage, $this->storage, $tools, 400)(new ComputeWaveform('m1'));
+        self::assertNull($this->storage->peaks('m1'));
+        self::assertSame(['m10/mp3.mp3' => 'another file'], $this->storage->kept);
+        self::assertSame([], glob($this->directory.'/*'));
+    }
+
     public function testAWaveformThatCannotBeComputedIsNotRetried(): void
     {
         try {

@@ -6,6 +6,7 @@ namespace Phil\MediaBundle\Application;
 
 use Phil\MediaBundle\Application\Transform\Geometry;
 use Phil\MediaBundle\Application\Transform\Pixels;
+use Phil\MediaBundle\Application\Transform\Step;
 use Phil\MediaBundle\Application\Transform\Thumbnail;
 use Phil\MediaBundle\Application\Transform\Transformer;
 use Phil\MediaBundle\Application\Transform\Widen;
@@ -89,6 +90,39 @@ final readonly class ImageFormat
         }
 
         return $image;
+    }
+
+    /**
+     * The steps that redraw an image of this size, each with the image it starts from. Planned before any pixel is
+     * decoded: an enlargement or a canvas larger than the pixel limit is refused, since a small image widened at
+     * `upscale` with an extreme aspect ratio would otherwise allocate gigabytes.
+     *
+     * @param int<1, max> $maxPixels the largest width times height a step may draw
+     *
+     * @return list<array{Step, Geometry}>
+     *
+     * @throws InvalidMedia when a step draws more pixels than the limit
+     */
+    public function steps(Geometry $image, int $maxPixels): array
+    {
+        $steps = [];
+
+        foreach ($this->transformers as $transformer) {
+            $step = $transformer->step($image);
+
+            if (!$step->changes($image)) {
+                continue;
+            }
+
+            if ($step->canvasWidth * $step->canvasHeight > $maxPixels) {
+                throw InvalidMedia::because(\sprintf('The format "%s" draws an image of %d × %d pixels, larger than the %d pixels rendered at most.', $this->name, $step->canvasWidth, $step->canvasHeight, $maxPixels));
+            }
+
+            $steps[] = [$step, $image];
+            $image = $step->next($image);
+        }
+
+        return $steps;
     }
 
     /**

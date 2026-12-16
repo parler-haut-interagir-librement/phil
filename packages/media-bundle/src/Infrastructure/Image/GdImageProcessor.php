@@ -18,7 +18,7 @@ use Phil\MediaBundle\Domain\Exception\InvalidMedia;
  * lossless PNG that the encoder compresses.
  *
  * An image larger than the pixel limit is refused before GD decodes it: a few hundred kilobytes of PNG can hold an
- * image whose decoding takes gigabytes.
+ * image whose decoding takes gigabytes. So is a format whose steps would draw a canvas larger than the limit.
  */
 final readonly class GdImageProcessor implements ImageProcessor
 {
@@ -43,7 +43,7 @@ final readonly class GdImageProcessor implements ImageProcessor
 
         $size = @getimagesizefromstring($image);
 
-        if (false === $size) {
+        if (false === $size || $size[0] < 1 || $size[1] < 1) {
             throw InvalidMedia::because('The file cannot be read as an image.');
         }
 
@@ -51,6 +51,8 @@ final readonly class GdImageProcessor implements ImageProcessor
             throw InvalidMedia::because(\sprintf('An image of %d × %d pixels is larger than the %d pixels rendered at most.', $size[0], $size[1], $this->maxPixels));
         }
 
+        // Every canvas is checked against the limit before the image is decoded.
+        $steps = $format->steps(Geometry::of($size[0], $size[1], $focalPoint[0], $focalPoint[1]), $this->maxPixels);
         $source = @imagecreatefromstring($image);
 
         if (!$source instanceof GdImage) {
@@ -59,17 +61,9 @@ final readonly class GdImageProcessor implements ImageProcessor
 
         // An image no transformation redraws is encoded as decoded, transparency included.
         imagesavealpha($source, true);
-        $width = max(1, imagesx($source));
-        $height = max(1, imagesy($source));
-        $image = Geometry::of($width, $height, $focalPoint[0], $focalPoint[1]);
 
-        foreach ($format->transformers as $transformer) {
-            $step = $transformer->step($image);
-
-            if ($step->changes($image)) {
-                $source = $this->draw($source, $step);
-                $image = $step->next($image);
-            }
+        foreach ($steps as [$step]) {
+            $source = $this->draw($source, $step);
         }
 
         $encoder = $this->encoders[$type] ?? null;

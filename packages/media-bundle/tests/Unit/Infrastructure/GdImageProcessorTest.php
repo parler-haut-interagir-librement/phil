@@ -116,6 +116,37 @@ final class GdImageProcessorTest extends TestCase
         new GdImageProcessor(800)->render(Images::png(40, 21), $format, [0.5, 0.5], 'png');
     }
 
+    public function testAFormatThatWouldDrawMoreThanThePixelLimitIsRefusedBeforeDecoding(): void
+    {
+        $processor = new GdImageProcessor(800);
+
+        self::assertSame([20, 40], $this->dimensions($processor->render(Images::png(1, 2), ImageFormat::transforming('tall', [Widen::of(20, true)]), [0.5, 0.5], 'png')));
+
+        foreach ([[0, 2, Widen::of(20, true)], [3, 0, Heighten::of(20, true)]] as [$width, $height, $transformer]) {
+            // Only the header is read: a size of zero is refused before any step divides by it.
+            $header = "\x89PNG\r\n\x1A\n".pack('N', 13).'IHDR'.pack('NN', $width, $height)."\x08\x02\x00\x00\x00".pack('N', 0);
+
+            try {
+                $processor->render($header, ImageFormat::transforming('zero', [$transformer]), [0.5, 0.5], 'png');
+                self::fail($width.' × '.$height);
+            } catch (InvalidMedia $invalidMedia) {
+                self::assertSame('The file cannot be read as an image.', $invalidMedia->getMessage());
+            }
+        }
+
+        foreach ([
+            'widened' => [ImageFormat::transforming('tall', [Widen::of(20, true)]), 'The format "tall" draws an image of 20 × 60 pixels, larger than the 800 pixels rendered at most.'],
+            'expanded' => [ImageFormat::transforming('pad', [Expand::of(30, 30)]), 'The format "pad" draws an image of 30 × 30 pixels, larger than the 800 pixels rendered at most.'],
+        ] as $case => [$format, $message]) {
+            try {
+                $processor->render(Images::png(1, 3), $format, [0.5, 0.5], 'png');
+                self::fail($case);
+            } catch (InvalidMedia $invalidMedia) {
+                self::assertSame($message, $invalidMedia->getMessage(), $case);
+            }
+        }
+    }
+
     public function testTransformationsFollowEachOther(): void
     {
         $processor = new GdImageProcessor();

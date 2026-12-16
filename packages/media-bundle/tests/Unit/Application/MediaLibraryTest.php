@@ -6,13 +6,19 @@ namespace Phil\MediaBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
+use Phil\MediaBundle\Application\Contract\DerivedFiles;
+use Phil\MediaBundle\Application\DeleteBehaviour;
 use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\MediaLibrary;
+use Phil\MediaBundle\Application\MediaReference;
+use Phil\MediaBundle\Application\MediaReferences;
 use Phil\MediaBundle\Application\NoMediaReferences;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Exception\MediaInUse;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\Model\MediaCollection;
 use Phil\MediaBundle\Domain\Model\MediaVersion;
+use Phil\MediaBundle\Domain\ValueObject\MediaId;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
 use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
@@ -58,7 +64,18 @@ final class MediaLibraryTest extends TestCase
         $media = $this->library->upload(Images::file(Images::png(40, 20)), 'a.png');
 
         self::assertSame(Images::png(40, 20), $this->library->publicOriginal($media));
-        self::assertFileExists($this->directory.'/formats/'.$media->id.'/1/original-public');
+        self::assertFileExists($this->directory.'/formats/'.$media->id.'/1/original-stripped');
+    }
+
+    public function testWhatAnEarlierVersionCachedForThePublicIsDeletedNeverServed(): void
+    {
+        $media = $this->library->upload(Images::file(Images::png(40, 20)), 'a.png');
+        $earlier = $this->directory.'/formats/'.$media->id.'/1/original-public';
+        mkdir(\dirname($earlier), 0o777, true);
+        file_put_contents($earlier, 'LEAKED');
+
+        self::assertSame(Images::png(40, 20), $this->library->publicOriginal($media));
+        self::assertFileDoesNotExist($earlier);
     }
 
     public function testAnImageIsUploadedRenderedReplacedAndDeleted(): void
@@ -141,6 +158,53 @@ final class MediaLibraryTest extends TestCase
         self::assertFileExists($this->directory.'/formats/'.$second->id.'/1/thumb-50-50.png');
         self::assertDirectoryExists($this->directory.'/originals');
         self::assertDirectoryExists($this->directory.'/formats');
+    }
+
+    public function testWhatOtherPackagesDeriveFromAMediumIsDeletedWithItAfterItsRecord(): void
+    {
+        $repository = $this->repository;
+        $derived = new class($repository) implements DerivedFiles {
+            /** @var list<array{string, bool}> the medium, and whether its record was still there */
+            public array $deleted = [];
+
+            public function __construct(
+                private readonly DoctrineMediaRepository $repository,
+            ) {
+            }
+
+            public function deleteFor(string $mediaId): void
+            {
+                $this->deleted[] = [$mediaId, $this->repository->get($mediaId) instanceof Media];
+            }
+        };
+        $restrict = new class implements MediaReferences {
+            public function of(MediaId $id): array
+            {
+                return [new MediaReference(MediaCollection::class, 'cover', 1, DeleteBehaviour::Restrict)];
+            }
+
+            public function detach(MediaId $id, MediaReference $reference): void
+            {
+            }
+        };
+        $library = new MediaLibrary($this->repository, $this->storage, new GdImageProcessor(), new NativeClock(), derivedFiles: [$derived, $derived]);
+        $media = $library->upload(Images::file('x'), 'a.mp3');
+
+        $library->delete($media);
+
+        self::assertSame([[$media->id, false], [$media->id, false]], $derived->deleted);
+        self::assertNull($this->repository->get($media->id));
+
+        $used = new MediaLibrary($this->repository, $this->storage, new GdImageProcessor(), new NativeClock(), references: $restrict, derivedFiles: [$derived]);
+        $kept = $used->upload(Images::file('y'), 'b.mp3');
+
+        try {
+            $used->delete($kept);
+            self::fail('A medium in use is deleted.');
+        } catch (MediaInUse) {
+        }
+
+        self::assertCount(2, $derived->deleted, 'nothing is deleted for a medium kept');
     }
 
     public function testNarrowerWidthsAndTheOriginalAreRenderedOnDemand(): void

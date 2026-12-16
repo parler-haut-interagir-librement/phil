@@ -11,6 +11,7 @@ use Override;
 use Phil\BrowserSecurityBundle\Application\UserContentPolicy;
 use Phil\CreationDisclosure\DigitalSourceType;
 use Phil\MediaBundle\Application\Contract\DeclaredSourceType;
+use Phil\MediaBundle\Application\Contract\DerivedFiles;
 use Phil\MediaBundle\Application\Contract\SvgPurifier;
 use Phil\MediaBundle\Application\DeleteBehaviour;
 use Phil\MediaBundle\Application\ImageFormat;
@@ -57,6 +58,7 @@ use Phil\SvgSanitizer\SvgSanitizer;
 use ReflectionClass;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
@@ -330,8 +332,9 @@ final class PhilMediaBundle extends AbstractBundle
         }
 
         $services->set(MediaLibrary::class)
-            ->args([new Reference($port), new Reference(MediaStorage::class), new Reference(ImageProcessor::class), $clock, $formats, $original, new Reference(MediaReferences::class), $placeholder, $purifier, $sourceTypes, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+            ->args([new Reference($port), new Reference(MediaStorage::class), new Reference(ImageProcessor::class), $clock, $formats, $original, new Reference(MediaReferences::class), $placeholder, $purifier, $sourceTypes, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE), new TaggedIteratorArgument(DerivedFiles::TAG)])
             ->public();
+        $builder->registerForAutoconfiguration(DerivedFiles::class)->addTag(DerivedFiles::TAG);
         // The policy of user content, when phil/browser-security-bundle is enabled.
         $services->set(MediaController::class)
             ->args([new Reference($port), new Reference(MediaLibrary::class), new Reference(UrlSigner::class), $clock, new Reference(UserContentPolicy::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])

@@ -25,9 +25,11 @@ use Phil\AudioBundle\Infrastructure\DependencyInjection\AudioServices;
 use Phil\AudioBundle\Infrastructure\DependencyInjection\JobsPass;
 use Phil\AudioBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\AudioBundle\Infrastructure\MediaBundle\MediaLibraryAudioFiles;
+use Phil\AudioBundle\Infrastructure\MediaBundle\MediaRenditions;
 use Phil\AudioBundle\Infrastructure\MediaBundle\MediaStorageRenditions;
 use Phil\AudioBundle\Infrastructure\Twig\PlayerComponent;
 use Phil\AudioBundle\PhilAudioBundle;
+use Phil\MediaBundle\Application\Contract\DerivedFiles;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\MediaStorage;
 use Phil\MediaBundle\Domain\Repository\MediaRepository;
@@ -174,6 +176,8 @@ final class PhilAudioBundleTest extends TestCase
         self::assertSame('sounds', $container->getDefinition(RenditionStore::class)->getArgument(1));
         self::assertTrue($container->getDefinition(AudioFiles::class)->isPublic());
         self::assertTrue($container->getDefinition(RenditionStore::class)->isPublic());
+        self::assertEquals([new Reference(RenditionStore::class)], $container->getDefinition(MediaRenditions::class)->getArguments());
+        self::assertSame([DerivedFiles::TAG => [[]]], $container->getDefinition(MediaRenditions::class)->getTags());
     }
 
     public function testTheJobsAreRegisteredWithTheirServices(): void
@@ -195,6 +199,7 @@ final class PhilAudioBundleTest extends TestCase
 
         self::assertSame('app.files', (string) $container->getAlias(AudioFiles::class));
         self::assertSame('app.renditions', (string) $container->getAlias(RenditionStore::class));
+        self::assertEquals([new Reference(RenditionStore::class)], $container->getDefinition(MediaRenditions::class)->getArguments(), 'the store of the application deletes the renditions of a medium deleted');
         self::assertTrue($container->getAlias(AudioFiles::class)->isPublic());
         self::assertTrue($container->getAlias(RenditionStore::class)->isPublic());
     }

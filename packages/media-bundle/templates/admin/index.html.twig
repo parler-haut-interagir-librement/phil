@@ -60,7 +60,9 @@
             <form method="post" action="{{ path(routes.move, {id: medium.id}) }}">
                 <label>Collection
                     <select name="collection">
+                        {%- if outside_granted %}
                         <option value=""{% if medium.collection is null %} selected{% endif %}>None</option>
+                        {%- endif %}
                         {%- for item in collections %}
                         <option value="{{ item.key }}"{% if medium.collection is not null and medium.collection.key == item.key %} selected{% endif %}>{{ item.name }}</option>
                         {%- endfor %}

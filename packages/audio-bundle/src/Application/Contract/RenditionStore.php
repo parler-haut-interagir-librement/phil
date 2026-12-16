@@ -23,4 +23,10 @@ interface RenditionStore
      * The waveform kept for an audio file; null before it is computed.
      */
     public function peaks(string $mediaId): ?Peaks;
+
+    /**
+     * Deletes everything kept for an audio file: its renditions, whole or excerpts, and its waveform. Nothing kept is no
+     * error.
+     */
+    public function delete(string $mediaId): void;
 }

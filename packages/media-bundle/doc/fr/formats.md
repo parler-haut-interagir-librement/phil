@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d69148818e4d1987190c2703fcf3d0d1f10ce4f603024b6a1b67276fe07692f -->
+<!-- phil-dev source-sha256=c4ecaf4ee4d6349873a50261c625582cf5b6b0fca1d887affe44d49e07861902 -->
 # Formats et URL
 
 ## Formats
@@ -87,7 +87,9 @@ les retire ensuite ; un encodeur qui échoue donne une `InvalidMedia`, et son UR
 `GdImageProcessor` lit les dimensions d'une image avant de la décoder, et refuse celle dont la largeur multipliée par la
 hauteur dépasse `max_pixels`, 25 millions par défaut : un PNG de quelques centaines de kilooctets peut contenir une
 image dont le décodage prend des gigaoctets. Une telle image est quand même téléversée et servie telle quelle ; ses
-formats répondent `404`.
+formats répondent `404`. De même pour un format dont les étapes dessineraient un canevas plus grand que `max_pixels`,
+refusé avant que l'image soit décodée : un mince filet d'image élargi avec `upscale`, ou posé sur un grand canevas
+`expand`, est petit à téléverser et grand à dessiner.
 
 ### Le rendu par libvips
 
@@ -102,7 +104,7 @@ phil_media:
 fraction de la mémoire. Chaque étape est un recadrage (`extract_area`), une mise à l'échelle (`resize`) et un placement
 sur un canevas (`embed`), sur des fichiers au format natif de libvips dans un répertoire temporaire privé, retirés
 ensuite ; le résultat est enregistré à la qualité du format, sans métadonnées ([ce qui est réécrit](#métadonnées-des-rendus)). Seule une image
-JPEG, PNG, GIF, WebP ou AVIF qui respecte `max_pixels` atteint libvips, pour qu'aucun de ses autres lecteurs ne lise un
+JPEG, PNG, GIF, WebP ou AVIF qui respecte `max_pixels`, elle-même et chaque canevas que dessine son format, atteint libvips, pour qu'aucun de ses autres lecteurs ne lise un
 téléversement ; chaque outil tourne sans shell, avec `VIPS_BLOCK_UNTRUSTED`, une minute au plus. Avec `processor: vips`
 et aucun `vips` trouvé, le traitement échoue à sa première utilisation avec `InvalidMedia`.
 
@@ -173,7 +175,9 @@ personne n'atteint un fichier que l'application n'a pas donné.
 
 Puisque la version est dans le chemin, une réponse ne change jamais : elle est envoyée avec
 `Cache-Control: public, max-age=31536000, immutable`, si bien qu'un navigateur ou un CDN la garde un an. Une URL qui
-expire n'est gardée que jusqu'à son expiration : son `max-age` est le nombre de secondes qui lui restent.
+expire n'est gardée que jusqu'à son expiration : son `max-age` est le nombre de secondes qui lui restent, et
+`must-revalidate` interdit à un cache de la servir périmée après ce moment, entre autres sur une erreur de l'origine
+(RFC 9111, 5.2.2.2). Un cache placé devant l'application doit respecter la directive : le `HttpCache` de Symfony le fait.
 
 Le fichier lui-même est servi sous le nom sous lequel il a été envoyé, dans `filename*`, avec son slug ASCII dans
 `filename` pour les navigateurs qui ignorent `filename*`, tels que les écrit `HeaderUtils::makeDisposition()`. Un

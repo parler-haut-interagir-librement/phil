@@ -9,6 +9,7 @@ use Phil\MediaBundle\Application\Transform\Crop;
 use Phil\MediaBundle\Application\Transform\Expand;
 use Phil\MediaBundle\Application\Transform\Resize;
 use Phil\MediaBundle\Application\Transform\Thumbnail;
+use Phil\MediaBundle\Application\Transform\Widen;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
 use Phil\MediaBundle\Infrastructure\Image\ImageProcessors;
@@ -175,6 +176,18 @@ final class VipsImageProcessorTest extends TestCase
         VipsImageProcessor::of($this->bin.'/vips')->render(Images::png(300, 300), ImageFormat::of('third', 100, 100), [0.5, 0.5], 'png');
 
         self::assertSame('resize colourspace.v resize.v 0.333333333333 --vscale 0.333333333333', $this->log()[1]);
+    }
+
+    public function testAFormatThatWouldDrawMoreThanThePixelLimitNeverReachesLibvips(): void
+    {
+        try {
+            VipsImageProcessor::of($this->bin.'/vips', 1000)->render(Images::png(1, 3), ImageFormat::transforming('tall', [Widen::of(20, true)]), [0.5, 0.5], 'png');
+            self::fail('A canvas larger than the limit is drawn.');
+        } catch (InvalidMedia $invalidMedia) {
+            self::assertSame('The format "tall" draws an image of 20 × 60 pixels, larger than the 1000 pixels rendered at most.', $invalidMedia->getMessage());
+        }
+
+        self::assertSame([], $this->log());
     }
 
     public function testWhatIsNotARasterImageNeverReachesLibvips(): void

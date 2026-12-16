@@ -10,17 +10,22 @@ use Phil\Audio\AudioFormat;
 use Phil\Audio\Peaks;
 use Phil\AudioBundle\Application\Exception\AudioNotFound;
 use Phil\AudioBundle\Infrastructure\MediaBundle\MediaLibraryAudioFiles;
+use Phil\AudioBundle\Infrastructure\MediaBundle\MediaRenditions;
 use Phil\AudioBundle\Infrastructure\MediaBundle\MediaStorageRenditions;
 use Phil\AudioBundle\Tests\Support\FailingTemporaryFile;
 use Phil\AudioBundle\Tests\Support\MemoryMedia;
+use Phil\MediaBundle\Application\Contract\StreamingMediaStorage;
+use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(MediaLibraryAudioFiles::class)]
 #[CoversClass(MediaStorageRenditions::class)]
+#[CoversClass(MediaRenditions::class)]
 final class MediaBundleTest extends TestCase
 {
     private string $directory;
@@ -73,6 +78,65 @@ final class MediaBundleTest extends TestCase
         self::assertSame(0o600, fileperms($copy) & 0o777);
         $files->release($copy);
         self::assertFileDoesNotExist($copy);
+    }
+
+    public function testTheStreamOfTheOriginalIsClosedOnceCopied(): void
+    {
+        $media = new MemoryMedia();
+        $storage = new class($media) implements StreamingMediaStorage {
+            /** @var list<resource> */
+            public array $opened = [];
+
+            public function __construct(
+                private readonly MemoryMedia $media,
+            ) {
+            }
+
+            /**
+             * @return resource
+             */
+            public function readStream(string $key): mixed
+            {
+                $stream = fopen('php://memory', 'w+');
+
+                if (false === $stream) {
+                    throw new RuntimeException('No stream in memory.');
+                }
+
+                fwrite($stream, (string) $this->media->read($key));
+                rewind($stream);
+                $this->opened[] = $stream;
+
+                return $stream;
+            }
+
+            public function write(string $key, string $contents): void
+            {
+                $this->media->write($key, $contents);
+            }
+
+            public function read(string $key): ?string
+            {
+                return $this->media->read($key);
+            }
+
+            public function deletePrefix(string $prefix): void
+            {
+                $this->media->deletePrefix($prefix);
+            }
+        };
+        $library = new MediaLibrary($media, $storage, $media, new MockClock('2026-12-16 10:00:00'));
+        $upload = $this->directory.'/a.mp3';
+        file_put_contents($upload, 'ID3 audio');
+        $medium = $library->upload($upload, 'a.mp3');
+        $files = new MediaLibraryAudioFiles($media, $library, $this->directory.'/');
+
+        $copy = $files->localCopy($medium->id);
+
+        self::assertSame('ID3 audio', file_get_contents($copy));
+        self::assertCount(1, $storage->opened);
+        self::assertFalse(\is_resource($storage->opened[0]), 'the stream of the original is closed');
+        $files->release($copy);
     }
 
     public function testACopyIsReadableByItsOwnerOnly(): void
@@ -219,6 +283,38 @@ final class MediaBundleTest extends TestCase
         self::assertEquals($peaks, $store->peaks('m-1'));
         self::assertNull($store->peaks('m-2'));
         self::assertSame('audio/m/peaks.json', new MediaStorageRenditions($media)->key('m', 'peaks.json'));
+    }
+
+    public function testTheRenditionsOfAMediumAreDeletedWithIt(): void
+    {
+        $media = new MemoryMedia();
+        $store = new MediaStorageRenditions($media);
+        $library = new MediaLibrary($media, $media, $media, new MockClock('2026-12-16 10:00:00'), derivedFiles: [new MediaRenditions($store)]);
+        $upload = $this->directory.'/a.mp3';
+        file_put_contents($upload, 'ID3 audio');
+        $medium = $library->upload($upload, 'a.mp3');
+        $files = new MediaLibraryAudioFiles($media, $library, $this->directory.'/');
+        $file = $this->directory.'/r.opus';
+        file_put_contents($file, 'OPUS');
+        $other = $medium->id.'0';
+
+        foreach ([$medium->id, $other] as $id) {
+            $store->save($id, 'opus_64', AudioFormat::Opus, $file);
+            $store->save($id, 'opus_64', AudioFormat::Opus, $file, excerpt: true);
+            $store->savePeaks($id, new Peaks(8_000, 800, 8, [-1, 1]));
+        }
+
+        self::assertTrue($files->exists($medium->id));
+        self::assertFalse($files->exists($other));
+
+        $library->delete($medium);
+
+        self::assertFalse($files->exists($medium->id));
+        self::assertNull($store->peaks($medium->id));
+        self::assertSame(['audio/'.$other.'/opus_64.opus', 'audio/'.$other.'/opus_64-excerpt.opus', 'audio/'.$other.'/peaks.json'], array_keys($media->files), 'a medium whose identifier starts the same is kept');
+
+        $store->delete('m-never-kept');
+        self::assertCount(3, $media->files);
     }
 
     public function testAKeyNeverLeavesTheFolderOfItsMedium(): void

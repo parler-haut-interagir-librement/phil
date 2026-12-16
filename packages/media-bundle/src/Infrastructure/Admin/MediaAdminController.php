@@ -96,7 +96,9 @@ final readonly class MediaAdminController
         return new Response($this->twig->render($picker ? '@PhilMedia/admin/picker.html.twig' : '@PhilMedia/admin/index.html.twig', [
             'layout' => $this->layout($request),
             'routes' => MediaAdmin::routes($request),
-            'collections' => $this->media->collections(),
+            // A collection closed to the user is not named, in the menu or as a destination.
+            'collections' => array_filter($this->media->collections(), $this->access->isGranted(...)),
+            'outside_granted' => !$collection instanceof MediaCollection || $this->access->isGranted(null),
             'collection' => $collection,
             'media' => \array_slice($media, 0, $this->pageSize),
             'page' => $page,

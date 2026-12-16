@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=010eb92db5805424b1ca1499f296b4e6244851a86d6410fd5204ae058fc2a122 -->
+<!-- phil-dev source-sha256=e3fa9e7d507b4c4f5ebe5e9572f4a9ffe228b4d2b5ee509c44f21ba106796405 -->
 # L'explorateur de fichiers
 
 ## Routes
@@ -19,7 +19,8 @@ L'application place le préfixe derrière son pare-feu. L'explorateur demande `a
 dans laquelle on téléverse, sur le média renommé, déplacé ou supprimé et sur la collection où il est déplacé (`null`, la racine, s'il n'y en a
 pas), sur rien pour une nouvelle collection. Un rôle,
 ou l'attribut d'un *voter* qui décide selon le sujet, l'ouvre ; tout le reste répond `403`, comme chaque requête quand
-la sécurité de Symfony n'est pas installée.
+la sécurité de Symfony n'est pas installée. Le menu des collections et les destinations d'un déplacement ne nomment que
+les collections ouvertes à l'utilisateur, et les médias hors de toute collection seulement quand la racine l'est.
 
 ```yaml
 phil_media:
@@ -124,4 +125,4 @@ la mise en page, chaque média étant un bouton), et un bouton qui vide le champ
 tableau de bord de la requête sur une page d'une interface d'administration EasyAdmin, `phil_media_admin` partout
 ailleurs. `collection` ouvre le sélecteur sur une collection ; une valeur qui n'est pas un identifiant est un échec de transformation, `This is not a medium.`. Le bundle
 ajoute son thème de formulaire, `@PhilMedia/form/media_picker.html.twig`, à ceux de Twig. Associez le champ à la
-contrainte `MediaFile` pour limiter ce qui peut être choisi : le sélecteur montre toutes les collections.
+contrainte `MediaFile` pour limiter ce qui peut être choisi : le sélecteur montre toutes les collections ouvertes à l'utilisateur.

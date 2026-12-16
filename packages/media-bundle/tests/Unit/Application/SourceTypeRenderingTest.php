@@ -96,8 +96,8 @@ final class SourceTypeRenderingTest extends TestCase
         self::assertStringNotContainsString('Exif', $plain);
         self::assertSame([], Metadata::packets($plain));
         self::assertStringContainsString('Exif', $this->library->original($media));
-        self::assertFileExists(\sprintf('%s/formats/%s/1/original-public', $this->directory, $media->id));
-        file_put_contents(\sprintf('%s/formats/%s/1/original-public', $this->directory, $media->id), 'kept');
+        self::assertFileExists(\sprintf('%s/formats/%s/1/original-stripped', $this->directory, $media->id));
+        file_put_contents(\sprintf('%s/formats/%s/1/original-stripped', $this->directory, $media->id), 'kept');
         self::assertSame('kept', $this->library->publicOriginal($media));
 
         $media->disclose(DigitalSourceType::TrainedAlgorithmicMedia);
@@ -105,7 +105,7 @@ final class SourceTypeRenderingTest extends TestCase
 
         self::assertStringNotContainsString('Exif', $marked);
         self::assertSame([SourceTypeXmp::XMP_PROPERTY => Metadata::URI.'trainedAlgorithmicMedia'], Metadata::properties(Metadata::packets($marked)[0]));
-        self::assertFileExists(\sprintf('%s/formats/%s/1/original-public-%s', $this->directory, $media->id, hash('xxh3', Metadata::URI.'trainedAlgorithmicMedia')));
+        self::assertFileExists(\sprintf('%s/formats/%s/1/original-stripped-%s', $this->directory, $media->id, hash('xxh3', Metadata::URI.'trainedAlgorithmicMedia')));
         self::assertSame([60, 40], \array_slice((array) getimagesizefromstring($marked), 0, 2));
     }
 
