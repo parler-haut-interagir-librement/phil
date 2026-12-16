@@ -5,10 +5,10 @@
 **Know what sells and what sits on the shelf: gross and net sales by product, category, channel, location and
 cashier, sell-through and dead stock reports.**
 
-phil/commerce-reports-bundle is a Symfony bundle. It adds three reports to
+phil/commerce-reports-bundle is a Symfony bundle. It adds four reports to
 [phil/reporting-bundle](https://github.com/parler-haut-interagir-librement/reporting-bundle) — exported as CSV, TSV
 or JSON, scheduled and delivered by that bundle — and reads the commerce modules through ports of its own: the lines
-sold, the lines returned, the stock figures of a SKU and the SKUs in stock.
+sold, the lines returned, the stock figures of a SKU, the SKUs in stock and the products added.
 
 ## Status
 
@@ -17,7 +17,8 @@ sold, the lines returned, the stock figures of a SKU and the SKUs in stock.
 | Gross and net sales by product, category, channel, location and cashier, one row per currency (`commerce_sales`) | Implemented |
 | Sell-through in parts per million, by SKU and by category (`commerce_sell_through`) | Implemented |
 | Dead stock after a number of days without a sale (`commerce_dead_stock`) | Implemented |
-| The ports `SoldLines`, `ReturnedLines`, `StockFigures`, `StockedSkus`, with memory adapters | Implemented |
+| Products added to the catalogue in the period (`commerce_products_added`) | Implemented |
+| The ports `SoldLines`, `ReturnedLines`, `StockFigures`, `StockedSkus`, `AddedProducts`, with memory adapters | Implemented |
 | The lines sold at the point of sale (`PosSoldLines`) and the stock figures of the logistics module (`LogisticsStockFigures`) | Implemented |
 | Margin, cost of goods sold, turnover, days of stock, gross margin return on inventory and shrinkage | Planned: they need the cost of the stock, which the logistics module does not record yet |
 | Sales and stock split by owner of the stock, for consignment | Planned |

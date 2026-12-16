@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45046ddd6ec47ca9c1e516da9d77f26191bb83699217b97575ef69d6ca26d7f6 -->
+<!-- phil-dev source-sha256=87d871a21c9ab77b6d572fa30404bce2598d4dc9e6c0a6e825f8b66de46dbeb3 -->
 # Exceptions
 
 Chaque exception de la bibliothèque implémente `Phil\Money\Exception\MoneyException`, qui étend `Throwable` : une
@@ -7,7 +7,8 @@ défaillance de la bibliothèque.
 
 | Exception | Étend | Lancée quand |
 |---|---|---|
-| `UnknownCurrency` | `InvalidArgumentException` | `Currency::of()` reçoit un code que les données CLDR ne connaissent pas : `"XYZ" is not a known ISO 4217 currency code.` |
+| `UnknownCurrency` | `InvalidArgumentException` | `Currency::of()` reçoit un code que les données CLDR ne connaissent pas : `"XYZ" is not a known ISO 4217 currency code.` ; `Currency::ofNumericCode()` reçoit trois chiffres qu'aucune devise ne porte : `"999" is not a known ISO 4217 numeric currency code.`, ou que seules d'anciennes devises ont portés : `"024" named several former currencies (AOK, AON), none in use today.` |
+| `InvalidCurrencyCode` | `InvalidArgumentException` | `Currency::ofNumericCode()` reçoit autre chose que trois chiffres : `"12" is not an ISO 4217 numeric code: three digits are expected.` |
 | `InvalidAmount` | `InvalidArgumentException` | Un décimal qui n'en est pas un, ou plus fin que la devise ; un montant hors de l'entier natif ; une répartition refusée |
 | `CurrencyMismatch` | `DomainException` | Deux devises se rencontrent dans `add()`, `subtract()`, `compare()`, `isGreaterThan()`, `isLessThan()` ou `sum()` : `An amount in CAD cannot be combined with an amount in USD.` |
 

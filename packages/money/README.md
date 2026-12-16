@@ -23,7 +23,7 @@ across two currencies throws instead of guessing.
 
 | Part | State |
 |---|---|
-| `Currency`: ISO 4217 codes known to the CLDR data, precision, localized name and symbol | Implemented and tested |
+| `Currency`: ISO 4217 codes known to the CLDR data, read from their letters or their numeric code, precision, localized name and symbol | Implemented and tested |
 | `Money`: integer arithmetic, comparison, decimal parsing and printing | Implemented and tested |
 | Allocation by ratios and equal split | Implemented and tested |
 | `SchemaOrg`: schema.org `MonetaryAmount` and `Offer` price | Implemented and tested |
@@ -34,7 +34,7 @@ across two currencies throws instead of guessing.
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements and installing. |
-| [Currencies](doc/currencies.md) | `Currency`: which codes are accepted, precision, name and symbol. |
+| [Currencies](doc/currencies.md) | `Currency`: which codes are accepted, numeric codes, precision, name and symbol. |
 | [Amounts](doc/amounts.md) | `Money`: creating, decimals, arithmetic, comparison and the integer range. |
 | [Allocation](doc/allocation.md) | `allocate()` and `split()`: how units left over are given out. |
 | [Exceptions](doc/exceptions.md) | `MoneyException` and the three exceptions, with their messages. |

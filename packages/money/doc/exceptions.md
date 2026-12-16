@@ -6,7 +6,8 @@ library.
 
 | Exception | Extends | Thrown when |
 |---|---|---|
-| `UnknownCurrency` | `InvalidArgumentException` | `Currency::of()` receives a code the CLDR data does not know: `"XYZ" is not a known ISO 4217 currency code.` |
+| `UnknownCurrency` | `InvalidArgumentException` | `Currency::of()` receives a code the CLDR data does not know: `"XYZ" is not a known ISO 4217 currency code.`; `Currency::ofNumericCode()` receives three digits no currency has: `"999" is not a known ISO 4217 numeric currency code.`, or that only former currencies had: `"024" named several former currencies (AOK, AON), none in use today.` |
+| `InvalidCurrencyCode` | `InvalidArgumentException` | `Currency::ofNumericCode()` receives anything but three digits: `"12" is not an ISO 4217 numeric code: three digits are expected.` |
 | `InvalidAmount` | `InvalidArgumentException` | A decimal that is not one, or finer than the currency; an amount outside the native integer; a refused allocation |
 | `CurrencyMismatch` | `DomainException` | Two currencies meet in `add()`, `subtract()`, `compare()`, `isGreaterThan()`, `isLessThan()` or `sum()`: `An amount in CAD cannot be combined with an amount in USD.` |
 

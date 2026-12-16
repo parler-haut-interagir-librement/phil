@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Phil\CommerceReportsBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use Phil\CommerceReportsBundle\Application\Report\AddedProductsReport;
 use Phil\CommerceReportsBundle\Application\Report\DeadStockReport;
 use Phil\CommerceReportsBundle\Application\Report\SalesReport;
 use Phil\CommerceReportsBundle\Application\Report\SellThroughReport;
 use Phil\CommerceReportsBundle\Application\Sales\SalesLedger;
+use Phil\CommerceReportsBundle\Domain\ValueObject\AddedProduct;
 use Phil\CommerceReportsBundle\Domain\ValueObject\StockedSku;
 use Phil\CommerceReportsBundle\Domain\ValueObject\StockFigure;
+use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryAddedProducts;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryReturnedLines;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemorySoldLines;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryStockedSkus;
@@ -27,6 +30,7 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(SalesReport::class)]
 #[CoversClass(SellThroughReport::class)]
 #[CoversClass(DeadStockReport::class)]
+#[CoversClass(AddedProductsReport::class)]
 final class ReportsTest extends TestCase
 {
     public function testTheSalesReportTotalsByProductByDefault(): void
@@ -151,6 +155,35 @@ final class ReportsTest extends TestCase
     public function testTheSellThroughDefaultBound(): void
     {
         self::assertSame(100_000, SellThroughReport::MAX_SKUS);
+    }
+
+    public function testTheProductsAddedFromTheFirstToTheLastDayOfThePeriod(): void
+    {
+        $report = new AddedProductsReport(new InMemoryAddedProducts([
+            new AddedProduct('BEFORE', 'Added in October', 'books', new DateTimeImmutable('2026-10-31T23:59:59Z')),
+            new AddedProduct('FIRST', 'Added on the first day', 'books', new DateTimeImmutable('2026-11-01T00:00:00Z')),
+            new AddedProduct('MIDDLE', 'Added mid-month', null, new DateTimeImmutable('2026-11-15T10:30:00-05:00')),
+            new AddedProduct('LAST', 'Added on the last day', 'games', new DateTimeImmutable('2026-11-30T23:59:59Z')),
+            new AddedProduct('AFTER', 'Added in December', 'games', new DateTimeImmutable('2026-12-01T00:00:00Z')),
+        ]));
+        $request = new ReportRequest(Lines::period());
+
+        self::assertSame('commerce_products_added', AddedProductsReport::key());
+        self::assertSame('Products added', $report->title());
+        self::assertSame(['SKU', 'Product', 'Category', 'Added on'], $report->columns($request));
+        self::assertSame(
+            [
+                ['FIRST', 'Added on the first day', 'books', '2026-11-01'],
+                ['MIDDLE', 'Added mid-month', '', '2026-11-15'],
+                ['LAST', 'Added on the last day', 'games', '2026-11-30'],
+            ],
+            iterator_to_array($report->rows($request), false),
+        );
+    }
+
+    public function testNoProductAddedWithoutACatalogue(): void
+    {
+        self::assertSame([], iterator_to_array(new AddedProductsReport(new InMemoryAddedProducts())->rows(new ReportRequest(Lines::period())), false));
     }
 
     public function testTheDeadStock(): void

@@ -9,16 +9,19 @@ use Phil\CommerceLogisticsBundle\Domain\Repository\StockRepository;
 use Phil\CommercePosBundle\Domain\Repository\CashSessionRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterSaleRepository;
+use Phil\CommerceReportsBundle\Application\Contract\AddedProducts;
 use Phil\CommerceReportsBundle\Application\Contract\ReturnedLines;
 use Phil\CommerceReportsBundle\Application\Contract\SoldLines;
 use Phil\CommerceReportsBundle\Application\Contract\StockedSkus;
 use Phil\CommerceReportsBundle\Application\Contract\StockFigures;
+use Phil\CommerceReportsBundle\Application\Report\AddedProductsReport;
 use Phil\CommerceReportsBundle\Application\Report\DeadStockReport;
 use Phil\CommerceReportsBundle\Application\Report\SalesReport;
 use Phil\CommerceReportsBundle\Application\Report\SellThroughReport;
 use Phil\CommerceReportsBundle\Application\Sales\SalesLedger;
 use Phil\CommerceReportsBundle\Infrastructure\DependencyInjection\PortsPass;
 use Phil\CommerceReportsBundle\Infrastructure\Logistics\LogisticsStockFigures;
+use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryAddedProducts;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryReturnedLines;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemorySoldLines;
 use Phil\CommerceReportsBundle\Infrastructure\Memory\InMemoryStockedSkus;
@@ -50,6 +53,7 @@ final class PhilCommerceReportsBundleTest extends TestCase
         self::assertSame([['key' => 'commerce_sales']], $container->getDefinition(SalesReport::class)->getTag(PhilCommerceReportsBundle::REPORT_TAG));
         self::assertSame([['key' => 'commerce_sell_through']], $container->getDefinition(SellThroughReport::class)->getTag(PhilCommerceReportsBundle::REPORT_TAG));
         self::assertSame([['key' => 'commerce_dead_stock']], $container->getDefinition(DeadStockReport::class)->getTag(PhilCommerceReportsBundle::REPORT_TAG));
+        self::assertSame([['key' => 'commerce_products_added']], $container->getDefinition(AddedProductsReport::class)->getTag(PhilCommerceReportsBundle::REPORT_TAG));
         self::assertSame('phil_reporting.report', PhilCommerceReportsBundle::REPORT_TAG);
     }
 
@@ -68,6 +72,7 @@ final class PhilCommerceReportsBundleTest extends TestCase
             [new Reference(StockFigures::class), new Reference(StockedSkus::class), new Reference(ClockInterface::class), 90],
             $container->getDefinition(DeadStockReport::class)->getArguments(),
         );
+        self::assertEquals([new Reference(AddedProducts::class)], $container->getDefinition(AddedProductsReport::class)->getArguments());
     }
 
     public function testTheDeadStockDaysDefaultToNinety(): void
@@ -103,10 +108,11 @@ final class PhilCommerceReportsBundleTest extends TestCase
         self::assertSame(InMemoryStockFigures::class, (string) $container->getAlias(StockFigures::class));
         self::assertSame(InMemoryReturnedLines::class, (string) $container->getAlias(ReturnedLines::class));
         self::assertSame(InMemoryStockedSkus::class, (string) $container->getAlias(StockedSkus::class));
+        self::assertSame(InMemoryAddedProducts::class, (string) $container->getAlias(AddedProducts::class));
         self::assertFalse($container->hasDefinition(PosSoldLines::class));
         self::assertFalse($container->hasDefinition(LogisticsStockFigures::class));
 
-        foreach ([InMemorySoldLines::class, InMemoryStockFigures::class, InMemoryReturnedLines::class, InMemoryStockedSkus::class] as $adapter) {
+        foreach ([InMemorySoldLines::class, InMemoryStockFigures::class, InMemoryReturnedLines::class, InMemoryStockedSkus::class, InMemoryAddedProducts::class] as $adapter) {
             self::assertSame($adapter, $container->getDefinition($adapter)->getClass());
         }
     }

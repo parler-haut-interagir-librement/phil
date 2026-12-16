@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6f938ad023a3150575e5bd9e00259882ecce6a7412c49ccc55196423b6466a7 -->
+<!-- phil-dev source-sha256=1f421296750beb93489793b1bc1fca1ba11a61d48954e861a2d62ed3100d698f -->
 # Les rapports
 
 Chaque rapport est un `ReportDefinition` du bundle de rapports : une requête donne sa période, début inclus et fin
@@ -91,6 +91,23 @@ jours, ou ne s'est jamais vendue.
 | Unités disponibles | Les unités disponibles maintenant. |
 | Dernière vente | Le jour de sa dernière vente, vide quand elle ne s'est jamais vendue. |
 | Jours sans vente | Les jours entiers de la dernière vente à maintenant, vide quand elle ne s'est jamais vendue. |
+
+## Produits ajoutés : `commerce_products_added`
+
+Les UGS que `AddedProducts` date dans la période, dans l'ordre où il les donne : les produits que le catalogue s'est mis
+à offrir, par la création de leurs fiches, quel que soit leur stock. Ce n'est pas le stock en main à la clôture de la
+période.
+
+- la période contient son premier moment et s'arrête avant sa fin : un produit ajouté le premier jour de novembre, un
+  autre au milieu du mois et un dernier à 23 h 59 min 59 s le dernier jour sont les trois produits ajoutés en novembre ;
+- le rapport n'a aucun paramètre.
+
+| Colonne | Ce qu'elle contient |
+|---|---|
+| UGS | L'UGS. |
+| Produit | Son nom. |
+| Catégorie | Sa catégorie, vide sans catégorie. |
+| Ajouté le | Le jour où sa fiche a été créée, dans le fuseau horaire du moment que donne le port. |
 
 ## Bornes
 

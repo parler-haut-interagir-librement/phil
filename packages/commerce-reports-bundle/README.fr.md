@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8666f2824e6087e68186f9ac26328004be4add8184606f4588d6e4ea14bae505 -->
+<!-- phil-dev source-sha256=64348bc1bcc10a43b97d59df26a5104cd2b5acfc07115a2760a822fa0e24a69c -->
 # PHIL Commerce Reports Bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-reports-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-reports-bundle)
@@ -6,10 +6,10 @@
 **Know what sells and what sits on the shelf: gross and net sales by product, category, channel, location and
 cashier, sell-through and dead stock reports.**
 
-phil/commerce-reports-bundle est un bundle Symfony. Il ajoute trois rapports à
+phil/commerce-reports-bundle est un bundle Symfony. Il ajoute quatre rapports à
 [phil/reporting-bundle](https://github.com/parler-haut-interagir-librement/reporting-bundle) — exportés en CSV, en TSV
 ou en JSON, planifiés et livrés par ce bundle — et lit les modules de commerce par ses propres ports : les lignes
-vendues, les lignes retournées, les chiffres de stock d'une UGS et les UGS en stock.
+vendues, les lignes retournées, les chiffres de stock d'une UGS, les UGS en stock et les produits ajoutés.
 
 ## État
 
@@ -18,7 +18,8 @@ vendues, les lignes retournées, les chiffres de stock d'une UGS et les UGS en s
 | Ventes brutes et nettes par produit, catégorie, canal, lieu et caissier, une ligne par devise (`commerce_sales`) | Implémenté |
 | Écoulement en parties par million, par UGS et par catégorie (`commerce_sell_through`) | Implémenté |
 | Stock dormant après un nombre de jours sans vente (`commerce_dead_stock`) | Implémenté |
-| Les ports `SoldLines`, `ReturnedLines`, `StockFigures`, `StockedSkus`, avec des adaptateurs en mémoire | Implémenté |
+| Produits ajoutés au catalogue pendant la période (`commerce_products_added`) | Implémenté |
+| Les ports `SoldLines`, `ReturnedLines`, `StockFigures`, `StockedSkus`, `AddedProducts`, avec des adaptateurs en mémoire | Implémenté |
 | Les lignes vendues au point de vente (`PosSoldLines`) et les chiffres de stock du module de logistique (`LogisticsStockFigures`) | Implémenté |
 | Marge, coût des marchandises vendues, rotation, jours de stock, rendement de la marge brute sur les stocks et démarque | Prévu : ils exigent le coût du stock, que le module de logistique n'enregistre pas encore |
 | Ventes et stock répartis par propriétaire du stock, pour la consignation | Prévu |

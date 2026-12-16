@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a35b34aff509d4242bac65a6cbeb725b1b3082743fa9fa564ebdff415cda84cf -->
+<!-- phil-dev source-sha256=7715ad28eb30b712efd7fc204a4fc1b8b2d35efa9fd8f5fd55e2712749ab17a8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/money` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `Currency::ofNumericCode()` : la devise d'un code numérique ISO 4217 de trois chiffres, tel qu'un terminal de
+  paiement ou un fichier bancaire l'écrit (`124` pour `CAD`) ; un code redonné à la devise qui succède à une ancienne
+  désigne celle en usage aujourd'hui.
+- `InvalidCurrencyCode`, lancée pour un code numérique qui n'a pas trois chiffres, à part de `UnknownCurrency`, lancée
+  pour trois chiffres qu'aucune devise ne porte.
 
 ## 0.1.1-alpha - 2026-11-17
 

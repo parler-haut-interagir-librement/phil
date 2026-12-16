@@ -15,4 +15,17 @@ final class UnknownCurrency extends InvalidArgumentException implements MoneyExc
     {
         return new self(\sprintf('"%s" is not a known ISO 4217 currency code.', $code));
     }
+
+    public static function numericCode(string $numericCode): self
+    {
+        return new self(\sprintf('"%s" is not a known ISO 4217 numeric currency code.', $numericCode));
+    }
+
+    /**
+     * @param list<string> $codes the former currencies, by alphabetic code
+     */
+    public static function formerNumericCode(string $numericCode, array $codes): self
+    {
+        return new self(\sprintf('"%s" named several former currencies (%s), none in use today.', $numericCode, implode(', ', $codes)));
+    }
 }
