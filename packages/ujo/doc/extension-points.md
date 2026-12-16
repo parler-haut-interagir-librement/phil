@@ -7,6 +7,7 @@ change them, and its CHANGELOG says how.
 |---|---|
 | Accept a type of your own | Add a `BlockType` to a `BlockTypeRegistry` and give it to `Normalizer`; see [Normalization](normalization.md) |
 | Ask more of a type before publication | `Property::filled()`, a `Bounded` field, or the `publication` hook of `BlockType`; see [Normalization](normalization.md#validation-levels) |
+| Say when a type of your own is blank | The `blank` hook of `BlockType`; see [Normalization](normalization.md#blank-documents) |
 | Bound a field of your own | Implement `Contract\Sized` and wrap the field in `Bounded` |
 | Accept a tune of your own | Add a `TuneType` to a `TuneRegistry` |
 | Render a type differently, or render a new one | Implement `Html\BlockRenderer` and pass it to `HtmlRenderer::with()`; see [HTML rendering](html-rendering.md) |

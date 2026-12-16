@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d534419cff43c22ca71d59aac3e0c635c76d2953e5e77fedef4b6df65030e0c8 -->
+<!-- phil-dev source-sha256=13996bbeb53b4842481d62eca7f2ffc19bfffdc5c22fda8430f5c850779d4429 -->
 # Exceptions
 
 Chaque exception implémente `Phil\Ujo\Exception\UjoException`.
@@ -8,7 +8,7 @@ Chaque exception implémente `Phil\Ujo\Exception\UjoException`.
 | `InvalidJson` | `InvalidArgumentException` | Un texte au-delà de la limite de taille, qui n'est pas du JSON, imbriqué plus profondément que la limite, ou dont le niveau supérieur n'est pas un objet |
 | `InvalidDocument` | `InvalidArgumentException` | La structure d'un document ou d'un bloc, ou les données d'un bloc, enfreignent le modèle ; un texte qui ne peut pas s'écrire en JSON. Son `path` dit où, comme `blocks[2].data.level` |
 | `UnknownBlockType` | `InvalidArgumentException` | Un bloc ou un réglage d'aucun type enregistré, ou un bloc sans moteur de rendu. Son `type` le nomme |
-| `InvalidConfiguration` | `LogicException` | Un profil en ligne qui n'est pas enregistré |
+| `InvalidConfiguration` | `LogicException` | Un profil en ligne qui n'est pas enregistré ; un outil en ligne qui garderait un gestionnaire d'événement, un attribut commençant par `on` |
 | `InputTooComplex` | `InvalidArgumentException` | Un fragment HTML donné à l'assainisseur en ligne compte plus de balises et de commentaires que `maxTokens`, 100 000 par défaut, ou imbrique ses éléments plus profondément que `maxDepth`, 512 par défaut ; `$budget` nomme le budget, `tokens` ou `depth`, et `$limit` sa valeur |
 | `InputTooLarge` | `InvalidArgumentException` | Un fragment HTML donné à l'assainisseur en ligne (pour être assaini, rendu ou converti en texte) est plus long que son plafond, `maxBytes`, 4 Mio par défaut ; `$bytes` et `$limit` donnent les deux longueurs |
 
@@ -19,6 +19,7 @@ Les messages disent où et pourquoi, par exemple :
 - `The UJO document is invalid at blocks[3].id: the identifier "a1" is already used by the block at blocks[0].`
 - `The block type "raw" at blocks[1] is not registered.`
 - `No HTML renderer is registered for the block type "callout".`
+- `The inline tool "note" cannot keep the attribute "onclick": event handlers run script.`
 - `The input is 4194305 bytes long, above the limit of 4194304 bytes.`
 
 Une application qui reçoit des documents de rédacteurs attrape `UjoException` et affiche le message : il nomme le bloc

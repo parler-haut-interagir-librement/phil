@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97bc4acbb321699cb4b0a25633739c47141a5cad0b01153a5864af91eea3b454 -->
+<!-- phil-dev source-sha256=fd34fc5d8b0c3512c73304f0dd2e0de6e6f056de79831fb303f8dc26545dd570 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/ujo` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Ajouté
+
+- `Ujo::isBlank()` et `Normalizer::isBlank()` : si un document ne montre rien (aucun bloc, ou seulement des blocs vides
+  selon leur type, imbriqués compris), comme un éditeur de blocs écarte les blocs vides à l'enregistrement. Un
+  paragraphe, un titre, une alerte, une citation, un avertissement, une liste, un bloc de code et un tableau sont vides
+  quand leurs textes ne montrent aucun caractère ; une bascule quand son texte et ses blocs le sont ; des colonnes quand
+  leurs blocs le sont ; aucun autre type ne l'est jamais.
+- Le crochet `blank` de `BlockType`, pour un type à vous, et `Html::isBlank()`.
+
+### Sécurité
+
+- Un `InlineTool` qui garderait un gestionnaire d'événement, un attribut dont le nom commence par `on`, lève
+  `InvalidConfiguration` à sa construction : aucune liste blanche d'un outil en ligne, écrite à la main ou lue d'une
+  configuration, ne laisse passer de script.
 
 ## 0.2.0-alpha - 2026-12-15
 

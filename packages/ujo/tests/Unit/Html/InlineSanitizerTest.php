@@ -210,6 +210,33 @@ final class InlineSanitizerTest extends TestCase
         new InlineSanitizer()->sanitize('a', 'basic');
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function eventHandlers(): iterable
+    {
+        yield 'onclick' => ['onclick'];
+        yield 'upper case' => ['OnMouseOver'];
+        yield 'a bare on' => ['on'];
+    }
+
+    #[DataProvider('eventHandlers')]
+    public function testAToolCannotKeepAnEventHandler(string $attribute): void
+    {
+        $this->expectException(InvalidConfiguration::class);
+        $this->expectExceptionMessageIsOrContains(\sprintf('The inline tool "bold" cannot keep the attribute "%s": event handlers run script.', $attribute));
+
+        new InlineTool('bold', 'b', ['b'], null, ['title' => AttributeValue::Text, $attribute => AttributeValue::Text]);
+    }
+
+    public function testAnEventHandlerInjectedIntoAKeptElementIsDropped(): void
+    {
+        $tool = new InlineTool('note', 'span', ['span.note'], 'note', ['data-once' => AttributeValue::Token, 'title' => AttributeValue::Text]);
+        $sanitizer = new InlineSanitizer(['rich' => InlineProfile::rich()->with($tool)]);
+
+        self::assertSame('<b>a</b><span class="note" data-once="x">b</span><a href="https://example.com">c</a>', $sanitizer->sanitize('<b onclick="alert(1)">a</b><span class="note" onclick="alert(1)" data-once="x">b</span><a href="https://example.com" onmouseover="alert(1)">c</a>'));
+    }
+
     public function testToolsAreAddedAndRemoved(): void
     {
         $profile = InlineProfile::rich()->without('bold', 'italic')->with(new InlineTool('emphasis', 'em', ['i', 'em']), new InlineTool('keyboard', 'kbd', ['kbd']));

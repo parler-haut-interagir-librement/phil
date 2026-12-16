@@ -7,7 +7,8 @@ the form is submitted. On submission the JSON is read and checked with the `Ujo`
 
 - a valid document becomes the model: its canonical JSON, by default, or a `Phil\Ujo\Document` with
   `document: true`;
-- an empty submission becomes `null`;
+- an empty submission becomes `null`, and so does a document that shows nothing — no block, or only blocks blank by
+  their type, such as an empty paragraph posted without the editor —, so that `NotBlank` refuses it;
 - an invalid document makes the field invalid, with the message `This value is not a valid UJO document: {{ error }}`,
   `{{ error }}` naming the path and the reason, as `The UJO document is invalid at blocks[0].data.level: 0 is below the minimum 1.`
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\Ujo\Html;
 
+use Phil\Ujo\Exception\InvalidConfiguration;
+
 /**
  * One element the sanitizer keeps: the tags it is written with, the tag and class it is written back as, and the
  * attributes it may carry.
@@ -12,6 +14,9 @@ namespace Phil\Ujo\Html;
  * `a[data-mention]`. A profile tries its tools in order, so a tool with a narrower pattern comes before a wider one.
  * A tool `within` tags is kept only inside an element written as one of them — the reading of a ruby inside its ruby,
  * the elements of MathML inside a formula —; a tool with attributes in `anyOf` only when it keeps one of them.
+ *
+ * No tool keeps an event handler: an attribute whose name starts with `on` is refused when the tool is built, so that
+ * an allow list cannot let script through, by mistake or from configuration.
  */
 final readonly class InlineTool
 {
@@ -24,6 +29,8 @@ final readonly class InlineTool
      * @param list<string>                  $required   the attributes without which the element is not this tool
      * @param list<string>                  $within     the tags, as written, one of which must hold the element
      * @param list<string>                  $anyOf      the attributes of which the element must keep at least one
+     *
+     * @throws InvalidConfiguration when an attribute kept is an event handler
      */
     public function __construct(
         public string $name,
@@ -35,6 +42,12 @@ final readonly class InlineTool
         public array $within = [],
         public array $anyOf = [],
     ) {
+        foreach (array_keys($attributes) as $attribute) {
+            if (str_starts_with(strtolower($attribute), 'on')) {
+                throw InvalidConfiguration::eventHandler($name, $attribute);
+            }
+        }
+
         $patterns = [];
 
         foreach ($accepts as $pattern) {

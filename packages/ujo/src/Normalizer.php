@@ -86,6 +86,20 @@ final readonly class Normalizer
     }
 
     /**
+     * Whether a document shows nothing: each block blank by its type, and the blocks nested in it too. A block editor
+     * leaves blank blocks out when it saves; a document posted without one, a single empty paragraph for instance, is
+     * as empty, so that a required field refuses it.
+     *
+     * @throws InvalidDocument  when a block's structure or data breaks its type, or the document a limit
+     * @throws UnknownBlockType when a block or a tune is of no registered type
+     * @throws InputTooLarge    when an inline HTML field is longer than the ceiling of the sanitizer
+     */
+    public function isBlank(Document $document): bool
+    {
+        return $this->allBlank($this->normalize($document)->blocks);
+    }
+
+    /**
      * A list of blocks in their JSON form, normalized; the work of `normalize()` at each level of nesting, called back
      * by `Context`.
      *
@@ -140,6 +154,15 @@ final readonly class Normalizer
         }
 
         return $normalized;
+    }
+
+    /**
+     * @param list<Block> $blocks normalized
+     */
+    private function allBlank(array $blocks): bool
+    {
+        return array_all($blocks, fn (Block $block): bool => ($this->types->get($block->type)->blank ?? static fn (): bool => false)($block->data)
+            && $this->allBlank($block->children()));
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d486e066f8f9f1c42464b76b4ab0685168cfb636e1f40645a4e87ec7e034754 -->
+<!-- phil-dev source-sha256=b41a19c288e29547106af2c832019caac9bad479d156be388040ca7f3bf8166a -->
 # Formulaires
 
 ## Le champ
@@ -15,7 +15,9 @@ $builder
 ```
 
 Le modèle est, par défaut, le JSON canonique UJO, une chaîne ; avec `document: true`, c'est un `Phil\Ujo\Document`. Un
-éditeur vide ne soumet rien : la valeur du champ est `null`, et `NotBlank` s'applique donc.
+éditeur vide ne soumet rien : la valeur du champ est `null`, et `NotBlank` s'applique donc. Un document envoyé sans
+l'éditeur est lu de même : celui qui ne contient que des blocs vides (un paragraphe vide, une liste d'éléments vides,
+une bascule sans rien dedans) vaut `null` lui aussi, comme le dit `isBlank()` de `phil/ujo`.
 
 | Option | Valeur par défaut | Effet |
 |---|---|---|

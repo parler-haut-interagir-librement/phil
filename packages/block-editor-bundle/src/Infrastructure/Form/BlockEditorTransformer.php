@@ -15,7 +15,8 @@ use Symfony\Component\Form\Exception\TransformationFailedException;
 /**
  * Between the UJO JSON the editor writes and the model. The JSON is read and checked by the application's `Ujo`, then
  * narrowed to the editor's toolset: a block type it leaves out fails the transformation, an inline element it leaves
- * out is unwrapped. A document without blocks is no value, so that `NotBlank` applies.
+ * out is unwrapped. A document that shows nothing — no block, or only blocks blank by their type, as one posted without
+ * the editor may hold — is no value, so that `NotBlank` applies.
  *
  * @implements DataTransformerInterface<Document|string, string>
  */
@@ -47,7 +48,7 @@ final readonly class BlockEditorTransformer implements DataTransformerInterface
             throw new TransformationFailedException($ujoException->getMessage(), previous: $ujoException, invalidMessage: 'This value is not a valid UJO document: {{ error }}', invalidMessageParameters: ['{{ error }}' => $ujoException->getMessage()]);
         }
 
-        if ($document->isEmpty()) {
+        if ($this->toolset->isBlank($document)) {
             return null;
         }
 

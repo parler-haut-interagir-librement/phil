@@ -135,6 +135,10 @@ optional class it writes, the attributes it keeps with an `AttributeValue` each 
 `Text`, `Target`, `Rel`, `Length`, `Number` —, and the attributes it requires. A profile tries its tools in order: a
 narrower pattern comes before a wider one. Give the sanitizer to both `Normalizer` and `HtmlRenderer`.
 
+No tool keeps an event handler: a tool whose attributes name one starting with `on` — `onclick`, `OnMouseOver` —
+throws `InvalidConfiguration` when it is built, so that no allow list, written by hand or read from configuration,
+lets script through. An `onclick` written in a document is dropped with every other attribute no tool keeps.
+
 ## Why its own sanitizer
 
 `phil/markup` purifies whole documents at a level — `basic`, `forum`, `all` — through `symfony/html-sanitizer`. UJO

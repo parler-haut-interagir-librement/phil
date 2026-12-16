@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7088a34ad3c2d356e0845900d1df8221013601baea562e819e5e85d4f87cfe03 -->
+<!-- phil-dev source-sha256=9d71009d0d774c720007a0ba843a0660ef7d4d823bec16f26d3b74019af670a9 -->
 # Normalisation
 
 `Normalizer::normalize()` vérifie chaque bloc d'un document selon son type et retourne le document sous forme
@@ -34,6 +34,26 @@ Ce que les types standard exigent pour être publiés :
 | `code` | du code autre que des espaces |
 | `table` | une rangée au moins |
 | `personality` | un nom |
+
+## Les documents vides
+
+`Normalizer::isBlank()` et `Ujo::isBlank()` disent si un document ne montre rien : aucun bloc, ou seulement des blocs
+vides selon leur type, les blocs qu'ils contiennent vides aussi. Un éditeur de blocs écarte ces blocs à
+l'enregistrement ; un document envoyé sans l'éditeur, un seul paragraphe vide, est tout aussi vide : un champ de
+formulaire le prend pour une absence de valeur, et `NotBlank` le refuse. Le document est d'abord vérifié dans sa forme.
+
+| Type | Vide quand |
+|---|---|
+| `paragraph`, `header`, `alert` | son texte ne montre rien : aucun caractère une fois les balises retirées et les espaces écartés |
+| `quote` | son texte et sa légende |
+| `warning` | son titre et son message |
+| `list` | le contenu de chaque élément, éléments imbriqués compris |
+| `code` | son code n'est que de l'espace |
+| `table` | chaque cellule et la légende ; un tableau sans rangée |
+| `toggle` | son texte, et ses blocs imbriqués sont vides |
+| `columns` | les blocs de chaque colonne sont vides |
+
+Aucun autre type n'est jamais vide : une image, un séparateur, une intégration, un type à vous sans crochet `blank`.
 
 ## Ce qu'il fait, bloc par bloc
 
@@ -95,7 +115,7 @@ accepté que là où il est ajouté.
 
 ## Ajouter un type
 
-Un type est un nom, une `Shape` de valeurs `Property` et, au besoin, les quatre crochets et un `maxPerDocument`, le
+Un type est un nom, une `Shape` de valeurs `Property` et, au besoin, les quatre crochets, un crochet `blank` et un `maxPerDocument`, le
 nombre maximal de blocs du type qu'un document peut contenir ; donnez-en un au type dont le moteur de rendu lit le
 document entier :
 
@@ -116,6 +136,10 @@ $callout = new BlockType('callout', new Shape([
 
 $registry = BlockTypeRegistry::default()->with($callout);
 ```
+
+`blank`, à partir des données normalisées, dit si le bloc ne montre rien par lui-même, ses blocs imbriqués mis à part,
+pour `isBlank()` : `blank: static fn (array $data): bool => Html::isBlank($data['text'])`. Sans lui, le type n'est
+jamais vide.
 
 | Champ | Valeur |
 |---|---|

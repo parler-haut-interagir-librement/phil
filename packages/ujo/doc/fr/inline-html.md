@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1563c46f9fa5fa4860c22a7bbd3d6e04b616f0762ff64ea935929a6855ff2c07 -->
+<!-- phil-dev source-sha256=be93d0cb84eca7a5992dfa574d54255f392a4517a5fe4316a6b580c287c95f2f -->
 # HTML en ligne
 
 UJO (Universal JSON Output) garde la mise en forme en ligne de ses textes en HTML : `Hello <b>world</b>`.
@@ -142,6 +142,11 @@ classe facultative qu'il écrit, les attributs qu'il garde avec un `AttributeVal
 `Reference`, `Text`, `Target`, `Rel`, `Length`, `Number`), et les attributs qu'il exige. Un profil essaie ses outils
 dans l'ordre : un motif plus étroit passe avant un motif plus large. Donnez l'assainisseur à la fois à `Normalizer` et
 à `HtmlRenderer`.
+
+Aucun outil ne garde un gestionnaire d'événement : un outil dont les attributs en nomment un qui commence par `on`
+(`onclick`, `OnMouseOver`) lève `InvalidConfiguration` à sa construction, si bien qu'aucune liste blanche, écrite à la
+main ou lue d'une configuration, ne laisse passer de script. Un `onclick` écrit dans un document est écarté avec tous
+les autres attributs qu'aucun outil ne garde.
 
 ## Pourquoi un assainisseur propre
 

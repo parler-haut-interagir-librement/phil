@@ -7,7 +7,7 @@ Every type of the library, with its role.
 | `Phil\Ujo\Ujo` | `final readonly class` | The library in one object: `decode()`, `normalize()`, `encode()`, `toHtml()`, `toText()` |
 | `Phil\Ujo\Document` | `final readonly class` | A document: time, blocks, version; `fromArray()`, `toArray()`, `walk()`, `find()` |
 | `Phil\Ujo\Block` | `final readonly class` | A block: identifier, type, data, tunes; `fromArray()`, `toArray()`, `children()`, `with*()` |
-| `Phil\Ujo\Normalizer` | `final readonly class` | Checks a document into canonical form, at a validation level |
+| `Phil\Ujo\Normalizer` | `final readonly class` | Checks a document into canonical form, at a validation level; says whether it is blank |
 | `Phil\Ujo\Validation` | enum | `Shape`, the default, or `Publication`: how much of a document is checked |
 | `Phil\Ujo\Json\JsonDecoder` | `final readonly class` | Strict reading of UJO JSON |
 | `Phil\Ujo\Json\JsonEncoder` | `final readonly class` | Writing UJO JSON in canonical form |
@@ -18,7 +18,7 @@ Every type of the library, with its role.
 | `Phil\Ujo\Schema\Bounded` | `final readonly class` | A sized field within bounds for publication |
 | `Phil\Ujo\Schema\Html`, `Plain`, `Integer`, `Boolean`, `Choice`, `Link`, `ListOf`, `Blocks`, `Lazy`, `Dictionary`, `TextOrShape` | `final readonly class` | The fields |
 | `Phil\Ujo\Schema\Context` | `final class` | The state of one normalization: identifiers met, depth, validation level |
-| `Phil\Ujo\Type\BlockType` | `final readonly class` | A type: name, aliases, shape, `fold`, `upgrade`, `check`, `publication` |
+| `Phil\Ujo\Type\BlockType` | `final readonly class` | A type: name, aliases, shape, `fold`, `upgrade`, `check`, `publication`, `blank` |
 | `Phil\Ujo\Type\BlockTypeRegistry` | `final readonly class` | Types by name or alias; `default()`, `with()`, `without()` |
 | `Phil\Ujo\Type\StandardTypes` | `final class` | The official Editor.js tools |
 | `Phil\Ujo\Type\CommunityTypes` | `final class` | The community tools |
@@ -48,7 +48,7 @@ Every type of the library, with its role.
 | `Phil\Ujo\Exception\InvalidJson` | `final class`, `InvalidArgumentException` | A text that is not UJO JSON |
 | `Phil\Ujo\Exception\InvalidDocument` | `final class`, `InvalidArgumentException` | A structure or data that breaks the model, with its path |
 | `Phil\Ujo\Exception\UnknownBlockType` | `final class`, `InvalidArgumentException` | A type, tune or renderer not registered |
-| `Phil\Ujo\Exception\InvalidConfiguration` | `final class`, `LogicException` | An inline profile not registered |
+| `Phil\Ujo\Exception\InvalidConfiguration` | `final class`, `LogicException` | An inline profile not registered, an inline tool keeping an event handler |
 | `Phil\Ujo\Exception\InputTooComplex` | `final class`, `InvalidArgumentException` | An HTML fragment holding more tags than the sanitizer's budget, or nesting deeper |
 | `Phil\Ujo\Exception\InputTooLarge` | `final class`, `InvalidArgumentException` | An HTML fragment longer than the sanitizer's ceiling |
 

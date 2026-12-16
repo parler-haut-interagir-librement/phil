@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3887af41e4ca6122910a917a3b5b50f4433bd68a17b7d7ac900e4c3f07acfc4a -->
+<!-- phil-dev source-sha256=c9c8ca5036d3560705a85dcb17dbc1b8c764c879b5419a04e0ba672df7929b79 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/ujo-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- Exige `phil/ujo` 0.2.1, pour `Ujo::isBlank()`.
+
+### Corrigé
+
+- `UjoType` lit un document qui ne montre rien (seulement des blocs vides, tel un paragraphe vide envoyé sans éditeur
+  de blocs) comme une absence de valeur, `null`, si bien que `NotBlank` le refuse ; il ne lisait ainsi qu'un document
+  sans bloc.
 
 ## 0.1.3-alpha - 2026-12-16
 

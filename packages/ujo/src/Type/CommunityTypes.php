@@ -54,7 +54,7 @@ final class CommunityTypes
             'type' => Property::defaults(new Choice(self::ALERTS), 'info'),
             'align' => Property::defaults(new Choice(['left', 'center', 'right']), 'left'),
             'text' => Property::required(new Html()),
-        ]), upgrade: static fn (Block $block): Block => $block->withData(self::rename($block->data, 'message', 'text')));
+        ]), upgrade: static fn (Block $block): Block => $block->withData(self::rename($block->data, 'message', 'text')), blank: static fn (array $data): bool => Html::isBlank($data['text']));
     }
 
     /**
@@ -86,7 +86,7 @@ final class CommunityTypes
             }
 
             return $block->withData(array_diff_key(self::rename($data, 'title', 'text'), array_flip(['status', 'fk', 'items', 'settings'])));
-        });
+        }, blank: static fn (array $data): bool => Html::isBlank($data['text']));
     }
 
     /**
@@ -106,7 +106,7 @@ final class CommunityTypes
                 static fn (mixed $column): mixed => \is_array($column) ? array_diff_key($column, array_flip(['time', 'version'])) : $column,
                 $columns,
             )]) : $block;
-        });
+        }, blank: static fn (): bool => true);
     }
 
     /**
