@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9992ef4323db32aac76b8f92a07ecf0de553824a2ef2f609822bb5498b10920a -->
+<!-- phil-dev source-sha256=9240ddb3193538f7419021918b595b674a95cf1aa415f8af7285618e82c3dd5a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.2.2-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/backup` 0.3, la version mineure publiée le 2026-12-16, et aucune plus
   ancienne.
+
+### Sécurité
+
+- Exige `symfony/ux-twig-component` en 3.9.1 : la version de sécurité de Symfony UX du 2026-12-16 l'associe au
+  `symfony/ux-live-component` corrigé, qui l'exige, et les versions antérieures ne sont plus acceptées.
+  `symfony/ux-twig-component` n'a pas d'avis propre ; les avis de `symfony/ux-live-component` qu'il accompagne :
+  `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`, `CVE-2026-152733`, `CVE-2026-152734` et
+  `CVE-2026-153407`.
 
 ## 0.2.1-alpha - 2026-12-16
 

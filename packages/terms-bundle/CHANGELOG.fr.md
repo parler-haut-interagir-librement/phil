@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e030fa2b11801b8c6e40cc6ebea0209ffd9c49e79ef81d139737e8324939ea7 -->
+<!-- phil-dev source-sha256=6008f8f461ddf37cda9a31daa8ffab8ddd9e03f661ec54a8a05654ffb324fd00 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.5.2-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
   et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `symfony/ux-twig-component` en 3.9.1 : la version de sécurité de Symfony UX du 2026-12-16 l'associe au
+  `symfony/ux-live-component` corrigé, qui l'exige, et les versions antérieures ne sont plus acceptées.
+  `symfony/ux-twig-component` n'a pas d'avis propre ; les avis de `symfony/ux-live-component` qu'il accompagne :
+  `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`, `CVE-2026-152733`, `CVE-2026-152734` et
+  `CVE-2026-153407`.
 
 ## 0.5.1-alpha - 2026-12-16
 
