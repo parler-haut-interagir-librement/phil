@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca25ddfb5a322030451864668eaa3b5f6b0f7b9abc1bfb1697438c7404046b34 -->
+<!-- phil-dev source-sha256=7334d54256d8b31f2805068f6c8cff988f9097ab624e3626d5a285f2447ffd95 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,8 @@ La prochaine version est la 0.1.3-alpha.
 ### Modifié
 
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/browser-security-bundle` 0.3, la version mineure publiée le
+  2026-12-11, et aucune plus ancienne.
 
 ### Sécurité
 

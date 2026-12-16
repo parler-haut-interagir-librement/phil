@@ -13,6 +13,8 @@ The next version is 0.1.3-alpha.
 ### Changed
 
 - Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements take `phil/browser-security-bundle` 0.3, the minor version published on 2026-12-11, and
+  no earlier one.
 
 ### Security
 
