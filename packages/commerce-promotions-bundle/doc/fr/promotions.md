@@ -1,9 +1,10 @@
-<!-- phil-dev source-sha256=ddb176ac9f638413c88eda566a72d56eeca211a6976b16e340ad5b1cfd41a183 -->
+<!-- phil-dev source-sha256=396a0c612b0df35c9ec22b98a5f4e8eb515be06cd924d483cf1d988b5419bab7 -->
 # Promotions
 
-Une promotion retranche quelque chose d'une commande : un pourcentage de chaque ligne admissible, un montant réparti
-sur les lignes admissibles, N unités pour le prix de X, un prix pour chaque lot complet de groupes de produits, ou les
-frais de livraison annulés. Elle s'applique où, à qui et quand le disent ses conditions, et certaines exigent un code.
+Une promotion retranche quelque chose d'une commande : un pourcentage de chaque ligne admissible, plafonné ou non, un
+montant réparti sur les lignes admissibles, N unités pour le prix de X, un prix pour chaque lot complet de groupes de
+produits, un prix unitaire fixe, des unités d'une liste pour celles achetées d'une autre, ou les frais de livraison
+annulés. Elle s'applique où, à qui et quand le disent ses conditions, et certaines exigent un code.
 
 ```php
 use Phil\CommercePromotionsBundle\Domain\Model\Promotion;
@@ -20,6 +21,15 @@ $promotions->add(Promotion::bundlePrice('starter', 'Boîte de départ', [
     BundleGroup::of(['DICE-D6', 'DICE-D20'], 2),
 ], Money::of(5_000, Currency::of('CAD'))));
 
+$promotions->add(Promotion::buyXGetY('dice-offered', 'Dés offerts',
+    BundleGroup::of(['RULEBOOK'], 2), BundleGroup::of(['DICE-D6']), Currency::of('CAD'), maximumGifts: 3));
+
+$promotions->add(Promotion::percentOff('fifth', '20 % jusqu’à 50 $', 200_000, Currency::of('CAD'), Money::of(5_000, Currency::of('CAD')))
+    ->when(excludesOnSale: true));
+
+$promotions->add(Promotion::fixedUnitPrice('maps', 'Cartes à 5 $', Money::of(500, Currency::of('CAD')))
+    ->when(skus: ['MAP-NORTH', 'MAP-SOUTH']));
+
 $promotions->add(Promotion::freeShipping('ship-free', 'Livraison offerte', Currency::of('CAD'))
     ->when(deliveryMethods: ['post'], minimumSubtotal: Money::of(7_500, Currency::of('CAD'))));
 
@@ -35,10 +45,12 @@ $codes = $promotionService->generateCodes($coupon, 500, 'WELCOME-'); // 500 code
 
 | Constructeur | Donne |
 |---|---|
-| `percentOff(code, label, ppm, currency)` | Un pourcentage de rabais sur chaque ligne admissible : `100_000` ppm valent 10 %, de 1 à 1 000 000 ppm |
+| `percentOff(code, label, ppm, currency, maximum)` | Un pourcentage de rabais sur chaque ligne admissible : `100_000` ppm valent 10 %, de 1 à 1 000 000 ppm ; avec un `maximum`, au-dessus de zéro et dans sa devise, la commande obtient au plus ce montant |
 | `amountOff(code, label, amount)` | Un montant retranché de la commande, au plus ce que valent les lignes admissibles, réparti entre elles en proportion de ce que vaut chacune — pour que la taxe de chaque ligne suive son rabais |
 | `buyNPayX(code, label, buy, pay, currency)` | Sur chaque ligne admissible, chaque groupe de `buy` unités a `buy − pay` unités gratuites ; jusqu'à 1 000 |
 | `bundlePrice(code, label, groups, price)` | Un prix pour chaque lot complet : de 1 à 10 `BundleGroup`, chacun une liste de 1 à 100 produits et un nombre d'unités, de 1 à 1 000 ; aucun produit dans deux groupes |
+| `fixedUnitPrice(code, label, price)` | Chaque unité admissible à ce prix, zéro ou plus ; une ligne déjà moins chère garde le sien |
+| `buyXGetY(code, label, buy, get, currency, ppm, maximumGifts)` | Pour chaque `buy->quantity` unités de la liste `buy`, `get->quantity` unités de la liste `get` à un pourcentage de rabais — 1 000 000 ppm, la valeur par défaut, les offre —, jusqu'à `maximumGifts`, de 1 à 1 000, par commande ; aucun produit sur les deux listes |
 | `freeShipping(code, label, currency)` | Les frais de livraison annulés, pour les modes listés ou pour tous les modes |
 
 Le libellé est ce que montre le reçu ; `relabel()` le change, et ses traductions vivent sur `PromotionTranslation`. Les
@@ -57,6 +69,51 @@ sa part du rabais. Un produit retourné seul rompt la promotion : il est rembour
 de la promotion, jamais sous zéro, et les produits gardés sont payés en entier. Un produit vendu en entier comme
 un ensemble — une boîte assemblée une fois et stockée sous un seul *SKU* — est plutôt un produit composé du catalogue,
 une seule ligne taxée en bloc.
+
+### Un pourcentage plafonné
+
+Chaque ligne obtient sa part ; quand les parts dépassent le maximum, c'est le maximum qui est réparti sur les lignes,
+au prorata de ce qu'il reste de chacune. 20 % jusqu'à 50,00 sur 300,00 et 60,00 de produits : 41,67 et 8,33 de rabais.
+
+### Des unités offertes pour d'autres achetées
+
+Ses deux `BundleGroup` sont les listes : les unités achetées de la première, divisées par sa quantité, donnent autant
+de fois la quantité de la seconde, jusqu'à `maximumGifts`. Les unités données sont prises sur les lignes de la
+commande qui sont dans la seconde liste, les moins chères d'abord, la plus ancienne ligne d'abord en cas d'égalité ;
+chaque ligne obtient le pourcentage de la promotion sur les unités qu'elle donne, jamais plus que ce que les
+promotions précédentes en ont laissé. N pour X, avec des unités du même produit, c'est `buyNPayX()`.
+
+**La ligne offerte, plafonnée par le stock.** La promotion ne remise que ce que contient le panier.
+`PromotionGifts::offers(order)` dit ce qu'elle donne encore : un `GiftOffer` pour chaque produit de la seconde liste,
+avec les unités dues (`owed`) au-delà de celles du panier et les unités disponibles (`available`), le plus que couvre
+chaque `SellableStock` du noyau en plus d'elles. L'application ajoute la ligne par `OrderModifier`, au prix du produit,
+et la promotion la remise au changement suivant. `isShort()` sert à avertir l'acheteur quand le stock donne moins que
+la promotion ; la commande n'est jamais retenue. Une promotion dont la seconde liste compte plusieurs produits offre
+chacun, au choix de l'acheteur.
+
+```php
+// Une promotion dont la seconde liste compte un seul produit : la ligne offerte est ajoutée tant que le stock le permet.
+foreach ($promotionGifts->offers($order) as $offer) {
+    if ($offer->available > 0) {
+        $modifier->add($order, SellableReference::of('product', $offer->sku), $offer->available, $context);
+    }
+
+    if ($offer->isShort()) {
+        $notices[] = $offer;   // moins d'unités que n'en donne la promotion : avertir l'acheteur
+    }
+}
+```
+
+`PromotionEvaluator::owedGifts()` pèse les promotions comme `evaluate()` : dans leur ordre, sans celles qu'une
+promotion incompatible a écartées, une exclusive seule. Une ligne offerte que la promotion ne donne plus — un livre
+retiré — garde son prix : la retirer est le choix de l'application, comme pour toute ligne.
+
+### Les produits en solde
+
+`when(excludesOnSale: true)` laisse de côté chaque produit vendu sous son prix de base au catalogue — une grille de
+prix, un prix soldé — : il n'est ni remisé ni compté pour un minimum, un lot ou un achetez X, obtenez Y. Un produit que
+le catalogue ne connaît pas, ou chiffre dans une autre devise, peut être en solde et est aussi laissé de côté.
+L'évaluateur lit le `ProductRepository` du catalogue ; construit sans lui, une telle promotion ne remise aucun produit.
 
 ### La livraison gratuite
 
@@ -89,6 +146,7 @@ Chaque liste contient jusqu'à 500 noms de 1 à 64 caractères ASCII visibles, s
 | `after` | Essayée par code ; sinon après les promotions listées, quand elles sont actives aussi |
 | `incompatibleWith` | Se combine avec toutes les promotions ; sinon jamais avec celles listées, quelle que soit celle des deux listes qui nomme l'autre |
 | `exclusive` | Non exclusive |
+| `excludesOnSale` | Les produits en solde remisés comme les autres |
 
 Le canal et le groupe de clients sont ceux de la commande (`OrderModifier::changeAudience()`), le client est celui de
 son `assignCustomer()`, le mode de livraison celui de son `chooseDeliveryMethod()`, le code est celui que l'acheteur a
@@ -190,9 +248,11 @@ Avec DoctrineBundle :
 | `code` | `VARCHAR(64)`, clé primaire | Le code de la promotion |
 | `label` | `VARCHAR(255)` | Ce que montre le reçu, dans le texte propre de la promotion |
 | `exclusive` | `BOOLEAN` | Si, une fois qu'elle donne quelque chose, elle est la seule |
-| `action` | `VARCHAR(16)` | `percent_off`, `amount_off`, `buy_n_pay_x`, `bundle_price` ou `free_shipping` |
-| `parts_per_million`, `amount`, `buy_quantity`, `pay_quantity` | `INTEGER`, `BIGINT`, `SMALLINT` | Ce qu'elle donne ; `amount` est le prix d'un lot ; zéro pour ce que son action n'utilise pas |
-| `bundle_groups` | JSON | Les groupes d'un lot : leurs produits et leurs unités |
+| `action` | `VARCHAR(16)` | `percent_off`, `amount_off`, `buy_n_pay_x`, `bundle_price`, `fixed_unit_price`, `buy_x_get_y` ou `free_shipping` |
+| `parts_per_million`, `amount`, `buy_quantity`, `pay_quantity` | `INTEGER`, `BIGINT`, `SMALLINT` | Ce qu'elle donne ; `amount` est le prix d'un lot ou un prix unitaire fixe ; zéro pour ce que son action n'utilise pas |
+| `maximum_discount`, `maximum_gifts` | `BIGINT`, `INTEGER`, acceptent NULL | Le plus qu'un pourcentage retranche, le plus d'unités que donne un achetez X, obtenez Y |
+| `bundle_groups` | JSON | Les groupes d'un lot, ou les listes achetée et donnée d'un achetez X, obtenez Y : leurs produits et leurs unités |
+| `excludes_on_sale` | `BOOLEAN`, `false` par défaut | Si les produits en solde sont laissés de côté |
 | `currency`, `minimum_subtotal` | `CHAR(3)`, `BIGINT` | Sa devise et son minimum |
 | `skus`, `excluded_skus`, `channels`, `customer_groups`, `delivery_methods`, `owned_skus` | JSON | Ses conditions |
 | `after_promotions`, `incompatible_with` | JSON | Son ordre et ses incompatibilités |

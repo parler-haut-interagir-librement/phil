@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Phil\CommercePromotionsBundle\Application\PromotionEvaluator;
+use Phil\CommercePromotionsBundle\Application\PromotionGifts;
 use Phil\CommercePromotionsBundle\Application\PromotionOrder;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 
@@ -20,10 +21,16 @@ return [
             'UnwrapArrayMap' => [
                 'ignore' => [PromotionOrder::class.'::sort'],
             ],
-            // The lines kept for a bundle come back numbered from zero for the list<OrderLine> the next steps are typed
-            // with; the discounts are read line by line under the keys the lines keep, so a gap changes nothing.
+            // The lines kept for a bundle or a buy X, get Y come back numbered from zero for the list<OrderLine> the
+            // next steps are typed with; the discounts are read line by line under the keys the lines keep, so a gap
+            // changes nothing.
+            // The pivot of the halving search only has to fall above the lowest count known covered and at most the
+            // highest still possible: `+ 2` keeps it there as `+ 1` does, and finds the same count.
+            'IncrementInteger' => [
+                'ignore' => [PromotionGifts::class.'::available'],
+            ],
             'UnwrapArrayValues' => [
-                'ignore' => [PromotionEvaluator::class.'::discounts'],
+                'ignore' => [PromotionEvaluator::class.'::inGroups'],
             ],
         ],
     ],

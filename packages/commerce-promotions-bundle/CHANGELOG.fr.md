@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8a4804c524d492742037dd289d2fe0a2fb3267d6c205cf4a1474f449dd72784 -->
+<!-- phil-dev source-sha256=8c7aea6890ce37cea4f5f89cceeb4bad0ba4fa2ea221555544331e3b7cf29abf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `phil/commerce-promotions-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Achetez X, obtenez Y à deux listes : `Promotion::buyXGetY()` donne Y unités de sa seconde liste pour chaque X unités
+  achetées de la première, à une part retranchée (offertes par défaut), les moins chères d'abord, jusqu'à
+  `maximumGifts` par commande. Aucun produit n'est sur les deux listes.
+- Lignes offertes plafonnées par le stock : `PromotionGifts::offers()` dit, pour chaque produit de la seconde liste,
+  les unités encore dues à un panier au-delà de celles qu'il contient, et celles que couvre chaque `SellableStock` du
+  noyau. Une offre à court sert à avertir l'acheteur ; la commande n'est jamais retenue.
+  `PromotionEvaluator::owedGifts()` donne les unités dues, pesées dans l'ordre et avec les exclusions d'`evaluate()`.
+- Un prix unitaire fixe : `Promotion::fixedUnitPrice()` vend chaque unité admissible à ce prix ; une ligne déjà moins
+  chère garde le sien.
+- Une part retranchée plafonnée : `Promotion::percentOff()` prend un maximum en `Money`, réparti sur les lignes au
+  prorata de ce qu'il en reste quand les parts le dépassent.
+- Les produits en solde exclus : `when(excludesOnSale: true)` ne remise ni ne compte un produit vendu sous son prix de
+  base au catalogue, ni un produit que le catalogue ne sait pas chiffrer.
+
+### Modifié
+
+- `PromotionEvaluator` prend le `ProductRepository` du catalogue, en dernier argument et facultatif ; sans lui, une
+  promotion qui exclut les produits en solde n'en remise aucun.
+- La table `phil_commerce_promotion` gagne les colonnes `excludes_on_sale`, `maximum_discount` et `maximum_gifts` :
+  la migration Doctrine de l'application les ajoute (`doctrine:migrations:diff`) ; les promotions enregistrées gardent
+  leur comportement.
 
 ## 0.1.5-alpha - 2026-12-11
 

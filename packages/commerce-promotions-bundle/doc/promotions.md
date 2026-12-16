@@ -1,7 +1,8 @@
 # Promotions
 
-A promotion gives something off an order: a share of each eligible line, an amount off spread over the eligible
-lines, N units for the price of X, a price for each complete bundle of product groups, or the delivery charge waived.
+A promotion gives something off an order: a share of each eligible line, up to a maximum or not, an amount off
+spread over the eligible lines, N units for the price of X, a price for each complete bundle of product groups, a
+fixed unit price, units of one list for those bought from another, or the delivery charge waived.
 It applies where, to whom and when its conditions say, and some ask for a code.
 
 ```php
@@ -19,6 +20,15 @@ $promotions->add(Promotion::bundlePrice('starter', 'Boîte de départ', [
     BundleGroup::of(['DICE-D6', 'DICE-D20'], 2),
 ], Money::of(5_000, Currency::of('CAD'))));
 
+$promotions->add(Promotion::buyXGetY('dice-offered', 'Dés offerts',
+    BundleGroup::of(['RULEBOOK'], 2), BundleGroup::of(['DICE-D6']), Currency::of('CAD'), maximumGifts: 3));
+
+$promotions->add(Promotion::percentOff('fifth', '20 % jusqu’à 50 $', 200_000, Currency::of('CAD'), Money::of(5_000, Currency::of('CAD')))
+    ->when(excludesOnSale: true));
+
+$promotions->add(Promotion::fixedUnitPrice('maps', 'Cartes à 5 $', Money::of(500, Currency::of('CAD')))
+    ->when(skus: ['MAP-NORTH', 'MAP-SOUTH']));
+
 $promotions->add(Promotion::freeShipping('ship-free', 'Livraison offerte', Currency::of('CAD'))
     ->when(deliveryMethods: ['post'], minimumSubtotal: Money::of(7_500, Currency::of('CAD'))));
 
@@ -34,10 +44,12 @@ $codes = $promotionService->generateCodes($coupon, 500, 'WELCOME-'); // 500 code
 
 | Constructor | Gives |
 |---|---|
-| `percentOff(code, label, ppm, currency)` | A share off each eligible line: `100_000` ppm is 10 %, from 1 to 1 000 000 ppm |
+| `percentOff(code, label, ppm, currency, maximum)` | A share off each eligible line: `100_000` ppm is 10 %, from 1 to 1 000 000 ppm; with a `maximum`, above zero and in its currency, the order gets that much off at most |
 | `amountOff(code, label, amount)` | An amount off the order, at most what the eligible lines are worth, spread over them in proportion to what each is worth — so that each line's tax follows its discount |
 | `buyNPayX(code, label, buy, pay, currency)` | On each eligible line, every group of `buy` units has `buy − pay` units free; up to 1 000 |
 | `bundlePrice(code, label, groups, price)` | A price for each complete bundle: 1 to 10 `BundleGroup`s, each a list of 1 to 100 products and a number of units, 1 to 1 000; no product in two groups |
+| `fixedUnitPrice(code, label, price)` | Each eligible unit at that price, zero or more; a line already cheaper keeps its own |
+| `buyXGetY(code, label, buy, get, currency, ppm, maximumGifts)` | For every `buy->quantity` units of the `buy` list, `get->quantity` units of the `get` list at a share off — 1 000 000 ppm, the default, gives them —, up to `maximumGifts`, 1 to 1 000, an order; no product on both lists |
 | `freeShipping(code, label, currency)` | The delivery charge waived, for the methods listed or every method |
 
 The label is what the receipt shows; `relabel()` changes it, and its translations live on `PromotionTranslation`.
@@ -54,6 +66,49 @@ bundles; it is spread over the lines that gave units, in proportion to what each
 of the discount. A product returned alone breaks the special: it is refunded at its own value less the special's whole
 discount, never below zero, and the products kept are paid in full. A product sold whole as a set — a box assembled
 once and stocked as one SKU — is a composite product of the catalogue instead, one line taxed whole.
+
+### A share with a maximum
+
+Each line gets its share; when the shares add up past the maximum, the maximum is spread over the lines instead, in
+proportion to what is left of each. 20 % up to 50.00 on 300.00 and 60.00 of products: 41.67 and 8.33 off.
+
+### Units given for others bought
+
+Its two `BundleGroup`s are the lists: the units bought from the first, divided by its quantity, give that many times
+the quantity of the second, up to `maximumGifts`. The units given are taken from the order's lines of the second
+list, the cheapest first, the earliest line first on a tie; each line gets the promotion's share of the units it gives,
+never more than what the promotions before it left. N for X, with units of the same product, is `buyNPayX()`.
+
+**The gift line, capped by the stock.** The promotion discounts only what the cart holds. `PromotionGifts::offers(order)`
+says what it still gives: a `GiftOffer` for each product of the second list, with the units `owed` beyond those the
+cart holds and the units `available`, the most that every `SellableStock` of the core covers on top of them. The
+application adds the line through `OrderModifier`, at the product's price, and the promotion discounts it at the next
+change. `isShort()` is for telling the buyer when the stock gives less than the promotion; the order is never held
+back. A promotion with several products on its second list offers each, for the buyer to choose.
+
+```php
+// A promotion whose second list holds one product: the gift line is added as the stock allows.
+foreach ($promotionGifts->offers($order) as $offer) {
+    if ($offer->available > 0) {
+        $modifier->add($order, SellableReference::of('product', $offer->sku), $offer->available, $context);
+    }
+
+    if ($offer->isShort()) {
+        $notices[] = $offer;   // fewer units than the promotion gives: tell the buyer
+    }
+}
+```
+
+`PromotionEvaluator::owedGifts()` weighs the promotions as `evaluate()` does: in their order, without those an
+incompatible one set aside, an exclusive one alone. A gift line the promotion no longer gives — a rulebook removed —
+keeps its price: removing it is the application's choice, as for any line.
+
+### Products on sale
+
+`when(excludesOnSale: true)` leaves out each product sold below its base price in the catalogue — a price book, a
+sale price —: it is neither discounted nor counted towards a minimum, a bundle or a buy X, get Y. A product the
+catalogue does not know, or prices in another currency, may be on sale and is left out too. The evaluator reads the
+catalogue's `ProductRepository`; built without it, such a promotion discounts no product.
 
 ### Free shipping
 
@@ -85,6 +140,7 @@ holds up to 500 names of 1 to 64 visible ASCII characters, without repetitions.
 | `after` | Tried by code; otherwise after the promotions listed, when they are active too |
 | `incompatibleWith` | Combines with every promotion; otherwise never with those listed, whichever of the two lists the other |
 | `exclusive` | Not exclusive |
+| `excludesOnSale` | Products on sale discounted like the others |
 
 The channel and the customer group are the order's (`OrderModifier::changeAudience()`), the customer its
 `assignCustomer()`, the delivery method its `chooseDeliveryMethod()`, the code one the buyer entered
@@ -179,9 +235,11 @@ With DoctrineBundle:
 | `code` | `VARCHAR(64)`, primary key | The promotion's code |
 | `label` | `VARCHAR(255)` | What the receipt shows, in the promotion's own text |
 | `exclusive` | `BOOLEAN` | Whether, once it gives something, it is the only one |
-| `action` | `VARCHAR(16)` | `percent_off`, `amount_off`, `buy_n_pay_x`, `bundle_price` or `free_shipping` |
-| `parts_per_million`, `amount`, `buy_quantity`, `pay_quantity` | `INTEGER`, `BIGINT`, `SMALLINT` | What it gives; `amount` is a bundle's price; zero for what its action does not use |
-| `bundle_groups` | JSON | A bundle's groups: their products and units |
+| `action` | `VARCHAR(16)` | `percent_off`, `amount_off`, `buy_n_pay_x`, `bundle_price`, `fixed_unit_price`, `buy_x_get_y` or `free_shipping` |
+| `parts_per_million`, `amount`, `buy_quantity`, `pay_quantity` | `INTEGER`, `BIGINT`, `SMALLINT` | What it gives; `amount` is a bundle's price or a fixed unit price; zero for what its action does not use |
+| `maximum_discount`, `maximum_gifts` | `BIGINT`, `INTEGER`, nullable | The most a share takes off, the most units a buy X, get Y gives |
+| `bundle_groups` | JSON | A bundle's groups, or the lists bought and given of a buy X, get Y: their products and units |
+| `excludes_on_sale` | `BOOLEAN`, `false` by default | Whether the products on sale are left out |
 | `currency`, `minimum_subtotal` | `CHAR(3)`, `BIGINT` | Its currency and minimum |
 | `skus`, `excluded_skus`, `channels`, `customer_groups`, `delivery_methods`, `owned_skus` | JSON | Its conditions |
 | `after_promotions`, `incompatible_with` | JSON | Its order and its incompatibilities |
