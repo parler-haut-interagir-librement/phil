@@ -8,6 +8,7 @@ use Phil\ModerationBundle\Application\Contract\CurrentMember;
 use Phil\ModerationBundle\Application\Contract\TrustedHiders;
 use Phil\ModerationBundle\Application\Event\ContentHiddenByMember;
 use Phil\ModerationBundle\Application\Exception\ModerationRefused;
+use Phil\ModerationBundle\Domain\Exception\InvalidModeration;
 use Phil\ModerationBundle\Domain\Status\DecisionAction;
 use Phil\ModerationBundle\Domain\Status\ReportSource;
 use Phil\ModerationBundle\Domain\ValueObject\MemberId;
@@ -41,7 +42,9 @@ final readonly class TemporaryHides
     }
 
     /**
-     * @throws ModerationRefused when the current member is not trusted to hide
+     * @throws ModerationRefused       when the current member is not trusted to hide
+     * @throws Exception\UnknownTarget when no package registered the type
+     * @throws InvalidModeration       when the comment is too long, before anything is hidden or queued
      */
     public function hide(TargetReference $target, ?string $comment = null): Report
     {
@@ -51,8 +54,11 @@ final readonly class TemporaryHides
             throw ModerationRefused::because('Only a trusted member hides a content.');
         }
 
-        $this->targets->get($target->type)->apply($target->id, DecisionAction::Hide);
+        $adapter = $this->targets->get($target->type);
+        // Queued before hidden: the two writes may cross storages, and a failed hide then leaves an open report on a
+        // visible content, never a hidden content no moderator sees. A refused comment stops it before either write.
         $report = $this->reports->flag($target, ReportSource::TrustedHide, Reasons::HIDDEN_BY_MEMBER, $member, $comment);
+        $adapter->apply($target->id, DecisionAction::Hide);
         $this->events?->dispatch(new ContentHiddenByMember($report));
 
         return $report;

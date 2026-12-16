@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf57bdba6e36d253cdb91b2d4e4d356a441129b7eacd4b12077bc41befac2eb0 -->
+<!-- phil-dev source-sha256=5439d6937d8276b2702ed4f9d54e348fda384760a53c89e5674ce1c0cc019206 -->
 # Conversations
 
 ## Participants
@@ -63,13 +63,15 @@ $message = $conversations->reply($direct->id, $bob, 'It is!');
 
 $page = $conversations->thread($direct->id, $ada);                  // the latest messages, oldest first
 $older = $conversations->thread($direct->id, $ada, 20, $page[0]->sequence());
-$conversations->markRead($direct->id, $ada);
+$conversations->markRead($direct->id, $ada, end($page)->sequence()); // read up to the last message shown
 ```
 
 Seuls les participants actifs d'une conversation la lisent et y écrivent ; toute autre personne, comme une conversation
 qui n'existe pas, rencontre `NotAParticipant`, la même pour les deux. Chaque message a une séquence, donnée quand il est
 conservé, qui ordonne la conversation et sert de curseur aux pages. Un message dont les données de l'auteur ont été
-effacées garde sa place, avec un auteur et un corps nuls.
+effacées garde sa place, avec un auteur et un corps nuls. `markRead()` marque la conversation comme lue jusqu'à la
+séquence donnée, jamais au-delà du dernier message, ou jusqu'au dernier message sans séquence : un message arrivé après
+la page montrée reste non lu.
 
 ## La boîte de réception
 
@@ -117,8 +119,9 @@ Une fois les routes importées, le bundle sert, pour le participant connecté :
 |---|---|---|
 | `phil_conversation_inbox` | `/` | La boîte de réception, son compte de non lus et le lien vers les conversations plus anciennes |
 | `phil_conversation_start` | `/new/{participant}` | Le formulaire qui écrit à un membre, sa conversation directe démarrée ou reprise |
-| `phil_conversation_thread` | `/{id}` | Une conversation, lue comme elle est montrée, son formulaire de réponse, et les formulaires qui la mettent en sourdine, la quittent et bloquent les autres |
+| `phil_conversation_thread` | `/{id}` | Une conversation, son formulaire de réponse, le formulaire qui la marque comme lue, et les formulaires qui la mettent en sourdine, la quittent et bloquent les autres |
 | `phil_conversation_messages` | `/{id}/messages` | Les derniers messages seuls, que le temps réel recharge |
+| `phil_conversation_read` | `/{id}/read` | Soumise par le formulaire qui la marque comme lue, jusqu'au message `up_to` que la page a montré |
 | `phil_conversation_reply` | `/{id}/reply` | Soumise par le formulaire de réponse |
 | `phil_conversation_mute` | `/{id}/mute` | Soumise par le formulaire qui met en sourdine |
 | `phil_conversation_leave` | `/{id}/leave` | Soumise par le formulaire qui quitte |
@@ -126,6 +129,9 @@ Une fois les routes importées, le bundle sert, pour le participant connecté :
 
 Un lien vers le profil d'un membre lui écrit par `path('phil_conversation_start', {participant: member.id})`. Chaque
 formulaire est soumis avec le jeton CSRF sans état de Symfony `phil_conversation` ; une requête que le navigateur dit
-provenir d'un autre site est refusée. Un message refusé est dit sur la page, avec le statut 422 ; une conversation à
-laquelle le participant ne participe pas est introuvable. Les pages ne sont pas mises en cache. Leurs libellés existent
-en anglais et en français, dans le domaine de traduction `phil_conversation`.
+provenir d'un autre site est refusée. Montrer une conversation ne la marque pas comme lue, puisqu'une page qu'une
+requête d'un autre site charge ne doit rien changer : le contrôleur Stimulus `phil--conversation-bundle--thread` soumet
+le formulaire qui la marque comme lue à l'ouverture de la page, et le formulaire reste un bouton sans JavaScript. Un
+message refusé est dit sur la page, avec le statut 422 ; une conversation à laquelle le participant ne participe pas est
+introuvable. Les pages ne sont pas mises en cache. Leurs libellés existent en anglais et en français, dans le domaine de
+traduction `phil_conversation`.

@@ -6,6 +6,27 @@ All notable changes to `phil/conversation-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Conversations::markRead()` takes the sequence the reader read up to, never past the last message; without it, the
+  conversation is read up to its last message as before.
+- The route `phil_conversation_read` (`POST /{id}/read`) marks a conversation read up to the message `up_to`, with the
+  CSRF token of the forms. The page of a conversation shows its form on the latest messages, hidden when nothing is
+  unread, and the Stimulus controller `phil--conversation-bundle--thread`, now on every page of a conversation, posts
+  it when the page opens and after each message the real time loads.
+
+### Security
+
+- Reading a conversation no longer changes its read state without a CSRF check. The pages `phil_conversation_thread`
+  and `phil_conversation_messages` marked the conversation read on a `GET`, so a page of another site that loaded them
+  in the participant's browser cleared their unread messages. Both now only read; the read state changes through the
+  posted form above. An application that overrides `thread.html.twig` keeps the form `phil-conversation__read`, or
+  nothing is marked read.
+
 ## 0.1.4-alpha - 2026-12-11
 
 ### Security

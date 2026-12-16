@@ -26,8 +26,9 @@ use Twig\Environment;
 
 /**
  * The pages of the conversations, for the participant signed in: the inbox, a conversation with its reply form, the
- * form that writes to a member, and the reception settings. Every change is posted with a CSRF token; a conversation
- * the participant does not take part in is not found. Without a participant, the pages meet the firewall.
+ * form that writes to a member, and the reception settings. Every change is posted with a CSRF token, the read state
+ * too: showing a conversation does not mark it read, its page confirms it. A conversation the participant does not take
+ * part in is not found. Without a participant, the pages meet the firewall.
  */
 final readonly class ConversationController
 {
@@ -38,6 +39,8 @@ final readonly class ConversationController
     public const string THREAD_ROUTE = 'phil_conversation_thread';
 
     public const string MESSAGES_ROUTE = 'phil_conversation_messages';
+
+    public const string READ_ROUTE = 'phil_conversation_read';
 
     public const string REPLY_ROUTE = 'phil_conversation_reply';
 
@@ -105,10 +108,6 @@ final readonly class ConversationController
         try {
             $conversation = $this->conversations->open($conversationId, $participant);
             $messages = $this->conversations->thread($conversationId, $participant, null, $before);
-
-            if (null === $before) {
-                $this->conversations->markRead($conversationId, $participant);
-            }
         } catch (NotAParticipant $notaParticipant) {
             throw new NotFoundHttpException($notaParticipant->getMessage(), $notaParticipant);
         }
@@ -119,6 +118,7 @@ final readonly class ConversationController
             'participations' => $this->conversations->participants($conversationId),
             'me' => $participant,
             'error' => null,
+            'latest' => null === $before,
             'topic' => null === $this->topicPrefix ? null : $this->topicPrefix.$participant->value,
         ]);
     }
@@ -133,12 +133,34 @@ final readonly class ConversationController
 
         try {
             $messages = $this->conversations->thread($conversationId, $participant);
-            $this->conversations->markRead($conversationId, $participant);
         } catch (NotAParticipant $notaParticipant) {
             throw new NotFoundHttpException($notaParticipant->getMessage(), $notaParticipant);
         }
 
         return $this->render('@PhilConversation/_messages.html.twig', ['messages' => $messages, 'me' => $participant]);
+    }
+
+    /**
+     * The read state confirmed by the page, up to the sequence `up_to` it showed: back to the conversation for the form,
+     * nothing for the page's script, which does not ask for HTML.
+     */
+    public function read(Request $request, string $id): Response
+    {
+        $participant = $this->participant();
+        $conversationId = $this->id($id);
+        $this->trust($request);
+
+        try {
+            $this->conversations->markRead($conversationId, $participant, $request->request->has('up_to') ? $request->request->getInt('up_to') : null);
+        } catch (NotAParticipant $notaParticipant) {
+            throw new NotFoundHttpException($notaParticipant->getMessage(), $notaParticipant);
+        }
+
+        if (\in_array('text/html', $request->getAcceptableContentTypes(), true)) {
+            return $this->back($conversationId);
+        }
+
+        return new Response(null, Response::HTTP_NO_CONTENT, ['Cache-Control' => 'no-store']);
     }
 
     public function reply(Request $request, string $id): Response
@@ -158,6 +180,7 @@ final readonly class ConversationController
                 'participations' => $this->conversations->participants($conversationId),
                 'me' => $participant,
                 'error' => $exception->getMessage(),
+                'latest' => true,
                 'topic' => null,
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }

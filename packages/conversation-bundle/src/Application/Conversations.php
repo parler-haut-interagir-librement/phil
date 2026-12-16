@@ -230,15 +230,16 @@ final readonly class Conversations implements ConversationReader
     }
 
     /**
-     * Notes that the reader read the conversation up to its last message.
+     * Notes that the reader read the conversation up to its last message, or up to the sequence a page showed them: a
+     * message that came after it stays unread.
      *
      * @throws NotAParticipant when the reader is not an active participant
      */
-    public function markRead(ConversationId $id, ParticipantId $reader): void
+    public function markRead(ConversationId $id, ParticipantId $reader, ?int $upTo = null): void
     {
         $conversation = $this->open($id, $reader);
         $participation = $this->participation($id, $reader);
-        $participation->read($conversation->lastSequence());
+        $participation->read(min($upTo ?? \PHP_INT_MAX, $conversation->lastSequence()));
 
         $this->repository->saveParticipation($participation);
     }

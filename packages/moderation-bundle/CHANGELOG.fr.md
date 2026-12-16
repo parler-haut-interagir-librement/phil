@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=400cc544f8c507e1b676a1c6aca1f6214e55fee132d87a2e5e752fe810f1f709 -->
+<!-- phil-dev source-sha256=c4e84fdc6027c82ca9589cda45465a299fc31d3cdc20b0dba8668224e50f8d91 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/moderation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est 0.3.6-alpha.
+
+### Sécurité
+
+- Un masquage temporaire ne peut plus laisser un contenu masqué hors de la file de modération.
+  `TemporaryHides::hide()` masquait le contenu avant de déposer son signalement, si bien qu'un commentaire que le
+  signalement refusait, ou un signalement qui ne pouvait être enregistré, laissait le contenu masqué sans signalement à
+  examiner. Le signalement est maintenant construit et mis en file d'abord, puis le contenu masqué : un commentaire
+  refusé ne change rien, et un masquage qui échoue laisse un signalement ouvert sur un contenu encore montré.
 
 ## 0.3.5-alpha - 2026-12-15
 

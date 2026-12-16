@@ -26,8 +26,9 @@ followed by the identifier:
 The update names the message, never its body. The page of a conversation subscribes to the reader's own topic, through
 the function `mercure()` of MercureBundle, which also gives the browser the cookie that authorizes it; the Stimulus
 controller `phil--conversation-bundle--thread` then loads the latest messages from the bundle's page, which checks
-again that the reader takes part in the conversation, when an update about this conversation comes. An update about
-another conversation is left alone, and a failed load leaves the messages as they were.
+again that the reader takes part in the conversation, when an update about this conversation comes, then posts the
+form that marks it read up to that message, with its CSRF token. An update about another conversation is left alone,
+and a failed load leaves the messages as they were.
 
 The application authorizes each participant to subscribe to their own topic only. A hub that cannot be reached — or
 FrankenPHP's built-in hub outside a request it serves, in a command or a Messenger consumer — is logged as a warning and

@@ -14,6 +14,7 @@ return [
     'thread.mute' => 'Mute',
     'thread.unmute' => 'Unmute',
     'thread.muted' => 'Muted',
+    'thread.mark_read' => 'Mark as read',
     'thread.leave' => 'Leave the conversation',
     'thread.block' => 'Block %name%',
     'start.title' => 'Write to %name%',

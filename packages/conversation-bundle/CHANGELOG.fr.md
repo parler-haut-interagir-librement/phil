@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67c3161c13f3f87a67a6b79941a645b0ec391af0a73f6165f412cc6a6f9512f5 -->
+<!-- phil-dev source-sha256=eec98af9581654c5aa3c658a2ee7f117bd6417e64e7bec504ac8ce83d3a6114e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,27 @@
 Tous les changements notables de `phil/conversation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est 0.2.0-alpha.
+
+### Ajouté
+
+- `Conversations::markRead()` prend la séquence jusqu'à laquelle le lecteur a lu, jamais au-delà du dernier message ;
+  sans elle, la conversation est lue jusqu'à son dernier message, comme avant.
+- La route `phil_conversation_read` (`POST /{id}/read`) marque une conversation comme lue jusqu'au message `up_to`, avec
+  le jeton CSRF des formulaires. La page d'une conversation montre son formulaire sur les derniers messages, masqué quand
+  rien n'est non lu, et le contrôleur Stimulus `phil--conversation-bundle--thread`, désormais sur toute page d'une
+  conversation, le soumet à l'ouverture de la page et après chaque message que le temps réel charge.
+
+### Sécurité
+
+- Lire une conversation ne change plus son état de lecture sans vérification CSRF. Les pages
+  `phil_conversation_thread` et `phil_conversation_messages` marquaient la conversation comme lue sur un `GET`, si bien
+  qu'une page d'un autre site qui les chargeait dans le navigateur du participant effaçait ses messages non lus. Les
+  deux ne font plus que lire ; l'état de lecture change par le formulaire soumis ci-dessus. Une application qui
+  remplace `thread.html.twig` garde le formulaire `phil-conversation__read`, sinon rien n'est marqué comme lu.
 
 ## 0.1.4-alpha - 2026-12-11
 

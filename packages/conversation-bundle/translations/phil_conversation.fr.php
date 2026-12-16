@@ -14,6 +14,7 @@ return [
     'thread.mute' => 'Mettre en sourdine',
     'thread.unmute' => 'Rétablir le son',
     'thread.muted' => 'En sourdine',
+    'thread.mark_read' => 'Marquer comme lu',
     'thread.leave' => 'Quitter la conversation',
     'thread.block' => 'Bloquer %name%',
     'start.title' => 'Écrire à %name%',

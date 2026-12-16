@@ -1,9 +1,11 @@
 {#
  # A conversation: its subject or its participants, the messages of the page, the link to the older ones, the reply
- # form, and the forms that mute or leave it and block each of the others. With Mercure, the Stimulus controller of the bundle loads the messages
- # again when a new one comes. The buttons and the text area are the recipes `Button` and `Textarea` of the kit.
+ # form, and the forms that mute or leave it and block each of the others. On the latest page, the form that marks it
+ # read up to the last message shown, hidden when it already is: showing the page changes nothing, the Stimulus
+ # controller of the bundle posts that form, and with Mercure loads the messages again when a new one comes. The
+ # buttons and the text area are the recipes `Button` and `Textarea` of the kit.
  #
- # conversation, messages, participations, me, error: what ConversationController::thread() gives; topic: the
+ # conversation, messages, participations, me, error, latest: what ConversationController::thread() gives; topic: the
  # reader's Mercure topic, or null.
  #}
 {% extends layout %}
@@ -17,7 +19,7 @@
 {% block main %}
 <p><a href="{{ path('phil_conversation_inbox') }}">{{ 'inbox.title'|trans({}, 'phil_conversation') }}</a></p>
 <h1>{{ title }}</h1>
-<section class="phil-conversation__thread"
+<section class="phil-conversation__thread" data-controller="phil--conversation-bundle--thread"
     {%- if topic is not null %} {{ include('@PhilConversation/_realtime.html.twig') }}{% endif %}>
     {%- if messages is not empty and messages|first.sequence > 1 %}
     <p><a href="{{ path('phil_conversation_thread', {id: conversation.id.value, before: (messages|first).sequence}) }}">{{ 'thread.older'|trans({}, 'phil_conversation') }}</a></p>
@@ -25,6 +27,14 @@
     <div aria-live="polite"{% if topic is not null %} data-phil--conversation-bundle--thread-target="messages"{% endif %}>
         {{- include('@PhilConversation/_messages.html.twig', {messages: messages, me: me}) }}
     </div>
+    {%- if latest and messages is not empty %}
+    {%- set last = (messages|last).sequence %}
+    <form method="post" action="{{ path('phil_conversation_read', {id: conversation.id.value}) }}" class="phil-conversation__read" data-phil--conversation-bundle--thread-target="read"{% if mine and mine.readUpTo >= last %} hidden{% endif %}>
+        <input type="hidden" name="_token" value="{{ token }}">
+        <input type="hidden" name="up_to" value="{{ last }}">
+        {% component (phil_conversation_kit('Button')) with {type: 'submit', variant: 'ghost', size: 'sm'} %}{% block content %}{{ 'thread.mark_read'|trans({}, 'phil_conversation') }}{% endblock %}{% endcomponent %}
+    </form>
+    {%- endif %}
 </section>
 <form method="post" action="{{ path('phil_conversation_reply', {id: conversation.id.value}) }}" class="phil-conversation__reply">
     <input type="hidden" name="_token" value="{{ token }}">

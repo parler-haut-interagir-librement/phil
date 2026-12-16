@@ -76,4 +76,4 @@
 | `templates/_realtime.html.twig` | The attributes of the controller of the real time |
 | `translations/phil_conversation.en.php`, `phil_conversation.fr.php` | The labels |
 | `translations/phil_conversation+intl-icu.en.php`, `phil_conversation+intl-icu.fr.php` | The labels that follow a count, in ICU MessageFormat |
-| `assets/src/thread_controller.js` | The Stimulus controller that loads the new messages |
+| `assets/src/thread_controller.js` | The Stimulus controller that marks a conversation read and loads the new messages |
