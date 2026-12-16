@@ -85,6 +85,12 @@ with the same permissions. A claim is 32 random hexadecimal digits; any other cl
 from a message never reaches outside the directory. Choose a directory the web server does not serve and the worker
 can read: on several machines, a shared volume, or a store of the application's own.
 
+The directory must be open to its owner only, mode 0700: one that grants any permission to its group or to other
+accounts is refused with a `RuntimeException` before a byte is written. Each file is created with mode 0600 under a
+temporary name, written, then renamed: no other account can open it while it is written, and a file that cannot be
+written leaves nothing behind. The name and format are encoded before the bytes are written, so a name that is not
+UTF-8 is refused with a `JsonException` and leaves no file either.
+
 A store of the application's own implements `Phil\DocumentImportBundle\Application\Contract\PendingImports` —
 `keep()`, `take()`, `release()` — and is named in `async.store`: object storage, a database table. Its claims are 1
 to 255 letters, digits, `.`, `_` or `-`, the shape `ImportDocument` accepts.
