@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f8c844dfb24c7c04be0c25c06b2f7f22ca857f7c548dfedc085f2c2842d6990 -->
+<!-- phil-dev source-sha256=a8bf3875d220ee8689fd046105a02e47050ae793c1491f5e15c23c674c9d643a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/commerce-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.8-alpha.
+
+### Sécurité
+
+- `Payments::chargeOffSession()` refuse, par `PaymentRefused::notAcceptedThere()`, un moyen enregistré que le canal de
+  la commande n'accepte pas, comme `start()` et `declareOffline()` : un moyen enregistré qu'un canal ne nomme pas
+  pouvait encore être prélevé sur ses commandes.
 
 ## 0.5.7-alpha - 2026-12-15
 

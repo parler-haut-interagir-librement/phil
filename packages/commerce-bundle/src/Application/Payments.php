@@ -49,8 +49,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * - **A payment the buyer gave up is abandoned** here, by the application, and frees its share.
  * - **An offline payment is declared** for a method of `phil_commerce.offline_payments`, without a gateway, and
  *   confirmed or cancelled by someone of the store; its refunds are recorded at once.
- * - **A payment is started or declared only by a method the order's channel accepts**, when the channels' methods
- *   are known.
+ * - **A payment is started, charged without the buyer or declared only by a method the order's channel accepts**,
+ *   when the channels' methods are known.
  * - **An order paid in full is announced once** by `OrderPurchased`, when the payment that completes it is applied —
  *   what a loyalty programme or a wish list listens to.
  *
@@ -118,6 +118,7 @@ final readonly class Payments
             throw PaymentRefused::orderNotPlaced($order->number);
         }
 
+        $this->checkAcceptedThrough($order, $saved->method);
         $gateway = $this->gateway($saved->method);
 
         if (!$gateway instanceof OffSessionGateway) {

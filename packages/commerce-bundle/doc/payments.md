@@ -172,8 +172,9 @@ such a processor implements `OffSessionGateway`, a `PaymentGateway` with one mor
 
 `Payments::chargeOffSession(Order $order, SavedPaymentMethod $saved, DateTimeImmutable $at, ?Money $amount = null)`
 creates a payment of the placed order, for what is left to pay or a part of it, and asks the gateway of the saved
-method to charge it. It refuses, with `PaymentRefused`, an order that is not placed, an amount outside what is left,
-a gateway that is not an `OffSessionGateway` and one that does not declare `OffSessionCharge`. The payment is
+method to charge it. It refuses, with `PaymentRefused`, an order that is not placed, a method its channel does not
+accept, an amount outside what is left, a gateway that is not an `OffSessionGateway` and one that does not declare
+`OffSessionCharge`. The payment is
 processing, **its state coming from the processor's notifications** as for any other: a card the bank declines, or
 one that asks the buyer to authenticate, fails the payment and frees its share of the order.
 

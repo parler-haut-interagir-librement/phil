@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f2cf914189faf84ad227c8bcf4eac0076ed08de7d28c86beb7ad0ee11ad75589 -->
+<!-- phil-dev source-sha256=2f535deab7257bc612d86a694568e23f3f92e360d0fdbd7998eefae8e618ceef -->
 # Paiements
 
 Une commande passée est payée par un ou plusieurs paiements, chacun par un mode dont la passerelle parle à un
@@ -180,8 +180,8 @@ n'est pas là quand ils sont faits. La passerelle d'un tel processeur implément
 
 `Payments::chargeOffSession(Order $order, SavedPaymentMethod $saved, DateTimeImmutable $at, ?Money $amount = null)`
 crée un paiement de la commande passée, pour ce qui reste à payer ou une part, et demande à la passerelle du moyen
-enregistré de le prélever. Elle refuse, par `PaymentRefused`, une commande qui n'est pas passée, un montant hors de ce
-qui reste, une passerelle qui n'est pas une `OffSessionGateway` et une qui ne déclare pas `OffSessionCharge`. Le
+enregistré de le prélever. Elle refuse, par `PaymentRefused`, une commande qui n'est pas passée, un moyen que son canal
+n'accepte pas, un montant hors de ce qui reste, une passerelle qui n'est pas une `OffSessionGateway` et une qui ne déclare pas `OffSessionCharge`. Le
 paiement est en traitement, **son état venant des notifications du processeur** comme pour tout autre : une carte que
 la banque refuse, ou qui demande à l'acheteur de s'authentifier, fait échouer le paiement et libère sa part de la
 commande.
