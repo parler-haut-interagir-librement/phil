@@ -1,0 +1,19 @@
+{#
+ # The page every page of the downloads extends unless `phil_digital_downloads.pages.layout` names the application's
+ # own, which then defines the blocks `title` and `downloads`. It loads no script and no stylesheet of a third party.
+ #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en') }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{% block title %}{{ 'downloads.title'|trans({}, 'phil_digital_downloads') }}{% endblock %}</title>
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+<main class="phil-downloads">
+    {% block downloads %}{% endblock %}
+</main>
+</body>
+</html>

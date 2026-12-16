@@ -1,0 +1,30 @@
+{#
+ # The challenge of a domain: the TXT record or the file to publish before it expires, and the button that checks it.
+ #
+ # Variables: challenge, refusal, token.
+ #}
+{% extends verification_marks_layout %}
+{%- set domain = 'phil_verification_marks' -%}
+{% block title %}{{ 'challenge.title'|trans({'%domain%': challenge.proof.domain}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-verification-marks isStack">
+    <h1>{{ 'challenge.title'|trans({'%domain%': challenge.proof.domain}, domain) }}</h1>
+    {{ include('@PhilVerificationMarks/_refusal.html.twig') }}
+    <p>{{ 'challenge.explain'|trans({}, domain) }}</p>
+    <dl>
+        <dt>{{ 'challenge.record'|trans({}, domain) }}</dt>
+        <dd><code>{{ challenge.proof.recordName() }}</code></dd>
+        <dt>{{ 'challenge.file'|trans({}, domain) }}</dt>
+        <dd><code>{{ challenge.proof.wellKnownUrl() }}</code></dd>
+        <dt>{{ 'challenge.value'|trans({}, domain) }}</dt>
+        <dd><code>{{ challenge.proof.value() }}</code></dd>
+        <dt>{{ 'challenge.expires_at'|trans({}, domain) }}</dt>
+        <dd><time datetime="{{ challenge.expiresAt|date('c') }}">{{ challenge.expiresAt|date('Y-m-d H:i') }}</time></dd>
+    </dl>
+    <form method="post" action="{{ path('phil_verification_marks_domain_confirm', {domain: challenge.proof.domain}) }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <button type="submit">{{ 'challenge.confirm'|trans({}, domain) }}</button>
+    </form>
+    <p><a href="{{ path('phil_verification_marks_index') }}">{{ 'back'|trans({}, domain) }}</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{
+    "bundles": {
+        "Phil\\VerificationMarksBundle\\PhilVerificationMarksBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    }
+}

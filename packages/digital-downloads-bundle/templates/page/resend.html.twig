@@ -1,0 +1,14 @@
+{% extends downloads_layout %}
+{% trans_default_domain 'phil_digital_downloads' %}
+{% block title %}{{ 'downloads.resend.title'|trans }}{% endblock %}
+{% block downloads %}
+<h1>{{ 'downloads.resend.title'|trans }}</h1>
+<p>{{ 'downloads.resend.intro'|trans }}</p>
+{% if error %}<p class="isError" role="alert" id="phil-downloads-error">{{ error|trans }}</p>{% endif %}
+<form method="post" action="{{ path('phil_digital_downloads_page_resend') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token }}">
+    <label for="phil-downloads-email">{{ 'downloads.form.email'|trans }}</label>
+    <input id="phil-downloads-email" type="email" name="email" value="{{ email }}" autocomplete="email" required maxlength="254"{% if error %} aria-invalid="true" aria-describedby="phil-downloads-error"{% endif %}>
+    <button class="isButton isPrimary" type="submit">{{ 'downloads.resend.submit'|trans }}</button>
+</form>
+{% endblock %}

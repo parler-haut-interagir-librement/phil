@@ -1,0 +1,8 @@
+{#
+ # Why a form was refused, announced to screen readers as soon as the page loads.
+ #
+ # Variables: refusal, domain.
+ #}
+{%- if refusal is not null %}
+<p class="isAlert isWarning" role="alert">{{ refusal.message|trans({}, domain) }}</p>
+{%- endif %}

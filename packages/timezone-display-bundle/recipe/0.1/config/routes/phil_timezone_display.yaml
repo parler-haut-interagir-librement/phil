@@ -1,0 +1,4 @@
+# The answer to the offer of the browser's time zone, posted by its form.
+phil_timezone_display:
+    resource: '@PhilTimezoneDisplayBundle/config/routes.php'
+    prefix: /time-zone

@@ -1,0 +1,9 @@
+# The transfers of phil/ownership-transfer-bundle: see vendor/phil/ownership-transfer-bundle/doc/installation.md for
+# the table and vendor/phil/ownership-transfer-bundle/doc/configuration.md for every option.
+phil_ownership_transfer:
+    # The application's service that says who owns a resource and moves it: write it, then name it here.
+    owners: App\Ownership\OwnerRegistry
+    expire:
+        # The offers whose time ran out ended every hour, by Symfony Scheduler.
+        schedule:
+            enabled: true

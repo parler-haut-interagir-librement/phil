@@ -1,0 +1,15 @@
+{#- The offer of the browser's zone, hidden until the browser-time-zone controller fills it in: nothing is sent until
+    the visitor answers. -#}
+{%- set target = 'data-' ~ controller ~ '-target' -%}
+<form method="post" action="{{ action }}" class="phil-time-zone-offer" hidden data-controller="{{ controller }}">
+    <p>
+        {{ 'offer.detected'|trans({}, 'phil_timezone_display') }}
+        <strong {{ target }}="name"></strong>
+    </p>
+    <p>{{ 'offer.question'|trans({}, 'phil_timezone_display') }}</p>
+    <input type="hidden" name="{{ fields.zone }}" {{ target }}="field">
+    <input type="hidden" name="{{ fields.target }}" value="{{ target_path }}">
+    <input type="hidden" name="{{ fields.token }}" value="{{ token }}">
+    <button type="submit" name="{{ fields.answer }}" value="accept">{{ 'offer.accept'|trans({}, 'phil_timezone_display') }}</button>
+    <button type="submit" name="{{ fields.answer }}" value="decline">{{ 'offer.decline'|trans({}, 'phil_timezone_display') }}</button>
+</form>

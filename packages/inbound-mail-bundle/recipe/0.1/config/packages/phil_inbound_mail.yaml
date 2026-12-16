@@ -1,0 +1,12 @@
+# The mail received by phil/inbound-mail-bundle: see vendor/phil/inbound-mail-bundle/doc/installation.md for the key,
+# the trusted servers and each way in, and vendor/phil/inbound-mail-bundle/doc/configuration.md for every option.
+phil_inbound_mail:
+    store:
+        # The master key of the KeyManagement component that seals the raw messages: create it under this name.
+        key: inbound-mail
+    # The identifiers your receiving servers write at the start of Authentication-Results: until one is set, every
+    # message is held.
+    # trusted_servers: ['mx.example.org']
+    # The addresses received, tried in their order, each with the service that handles it.
+    # routes:
+    #     - { name: support, address: 'support@example.org', handler: App\Mail\SupportHandler }

@@ -1,0 +1,49 @@
+{#
+ # A resource for its owner: the offer waiting on it, the form that offers it while none waits, and its history.
+ #
+ # Variables: resource, pending, history, kept_roles, can_force, refusal, token.
+ #}
+{% extends ownership_transfer_layout %}
+{%- set domain = 'phil_ownership_transfer' -%}
+{% block title %}{{ 'resource.title'|trans({'%resource%': resource.key()}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-ownership-transfer isStack">
+    <h1>{{ 'resource.title'|trans({'%resource%': resource.key()}, domain) }}</h1>
+    {{ include('@PhilOwnershipTransfer/_refusal.html.twig') }}
+    {%- if pending is not null %}
+    <p>{{ 'resource.pending'|trans({'%member%': pending.to, '%date%': pending.expiresAt|date('Y-m-d H:i')}, domain) }}</p>
+    <form method="post" action="{{ path('phil_ownership_transfer_cancel', {transfer: pending.id}) }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <button type="submit">{{ 'offer.cancel'|trans({}, domain) }}</button>
+    </form>
+    {%- else %}
+    <form method="post" action="{{ path('phil_ownership_transfer_offer', {type: resource.type, id: resource.id}) }}" class="isStack">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <label for="phil-ownership-transfer-recipient">{{ 'resource.recipient'|trans({}, domain) }}</label>
+        <input id="phil-ownership-transfer-recipient" name="recipient" required maxlength="191" autocomplete="off">
+        <label for="phil-ownership-transfer-role">{{ 'resource.kept_role'|trans({}, domain) }}</label>
+        <select id="phil-ownership-transfer-role" name="kept_role">
+            <option value="">{{ 'offer.no_role'|trans({}, domain) }}</option>
+            {%- for role in kept_roles %}
+            <option value="{{ role }}">{{ ('role.' ~ role)|trans({}, domain) }}</option>
+            {%- endfor %}
+        </select>
+        <p>{{ 'resource.explain'|trans({}, domain) }}</p>
+        <button type="submit">{{ 'resource.offer'|trans({}, domain) }}</button>
+    </form>
+    {%- endif %}
+    {%- if can_force %}
+    <p><a href="{{ path('phil_ownership_transfer_force_form', {type: resource.type, id: resource.id}) }}">{{ 'force.title'|trans({'%resource%': resource.key()}, domain) }}</a></p>
+    {%- endif %}
+    <h2>{{ 'resource.history'|trans({}, domain) }}</h2>
+    {%- if history is empty %}
+    <p>{{ 'resource.no_history'|trans({}, domain) }}</p>
+    {%- else %}
+    <ol>
+        {%- for transfer in history %}
+        <li>{{ include('@PhilOwnershipTransfer/_transfer.html.twig') }}</li>
+        {%- endfor %}
+    </ol>
+    {%- endif %}
+</section>
+{% endblock %}

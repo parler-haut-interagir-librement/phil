@@ -1,0 +1,10 @@
+{% extends downloads_layout %}
+{% trans_default_domain 'phil_digital_downloads' %}
+{% block title %}{{ 'downloads.refused.title'|trans }}{% endblock %}
+{% block downloads %}
+<section class="isCard" role="alert">
+    <h1>{{ 'downloads.refused.title'|trans }}</h1>
+    <p>{{ message|trans }}</p>
+    <p><a class="isButton isOutline" href="{{ path('phil_digital_downloads_page_resend') }}">{{ 'downloads.resend.link'|trans }}</a></p>
+</section>
+{% endblock %}

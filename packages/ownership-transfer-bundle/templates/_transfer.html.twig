@@ -1,0 +1,9 @@
+{#
+ # One transfer in a list: the resource, who gave it to whom, its status and its dates.
+ #
+ # Variables: transfer, domain.
+ #}
+<span class="phil-ownership-transfer__resource">{{ transfer.resource.key() }}</span>
+<span>{{ 'transfer.between'|trans({'%from%': transfer.from ?? 'transfer.nobody'|trans({}, domain), '%to%': transfer.to ?? 'transfer.nobody'|trans({}, domain)}, domain) }}</span>
+<span class="isBadge">{{ ('status.' ~ transfer.status.value)|trans({}, domain) }}</span>
+<time datetime="{{ transfer.offeredAt|date('c') }}">{{ transfer.offeredAt|date('Y-m-d H:i') }}</time>

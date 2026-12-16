@@ -1,0 +1,64 @@
+{
+    "name": "phil/elections-bundle",
+    "description": "Moderator elections on phil/poll-bundle: nominations, questionnaire, a primary when many stand, single transferable vote checked by scrutineers, a journal.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "election",
+        "primary",
+        "moderators",
+        "single-transferable-vote",
+        "ranked-choice",
+        "community"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "phil/poll": "^0.1.1@dev",
+        "phil/poll-bundle": "^0.4@dev",
+        "phil/resource": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/orm": "^3.8",
+        "phpunit/phpunit": "^13.4"
+    },
+    "suggest": {
+        "doctrine/orm": "To add the tables to the schema the ORM generates, for doctrine:migrations:diff"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ElectionsBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ElectionsBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

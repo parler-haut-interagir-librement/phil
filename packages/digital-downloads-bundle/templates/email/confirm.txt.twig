@@ -1,0 +1,8 @@
+{{ 'downloads.confirm.email.body'|trans({}, 'phil_digital_downloads', locale) }}
+
+{% for title in titles %}- {{ title|raw }}
+{% endfor %}
+
+{{ url|raw }}
+
+{{ 'downloads.confirm.email.ignore'|trans({}, 'phil_digital_downloads', locale) }}

@@ -1,0 +1,84 @@
+{
+    "name": "phil/inbound-mail-bundle",
+    "description": "Turn the email people send into content: from a mail server, IMAP, Postmark, Mailgun or SES, checked by DMARC, scanned, replies threaded, delivered or held.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "email",
+        "inbound-email",
+        "mime",
+        "dmarc",
+        "imap",
+        "webhook"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "ext-sodium": "*",
+        "ext-uri": "*",
+        "phil/mime-reader": "^0.1@dev",
+        "phil/upload-scan": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "psr/container": "^2.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/key-management": "^8.2",
+        "symfony/service-contracts": "^3.8"
+    },
+    "require-dev": {
+        "doctrine/dbal": "^4.6",
+        "phil/conversation-bundle": "^0.1.4@dev",
+        "phil/helpdesk-bundle": "^0.2@dev",
+        "phil/safe-http": "^0.5@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/http-client": "^8.2.2",
+        "symfony/http-client-contracts": "^3.8",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/remote-event": "^8.2",
+        "symfony/webhook": "^8.2.2"
+    },
+    "suggest": {
+        "ext-openssl": "Required by SesRequestParser, which checks the signatures of Amazon SNS",
+        "phil/helpdesk-bundle": "To file the mail of a help desk address into its requests, with HelpdeskReplies",
+        "phil/safe-http": "Required by the webhook parsers, with symfony/webhook",
+        "symfony/http-client-contracts": "Required by SesRequestParser, which fetches the signing certificates of Amazon SNS and confirms its subscriptions; with an HTTP client",
+        "symfony/webhook": "To receive raw messages posted by a mail relay, Postmark, Mailgun or Amazon SES, through the Webhook component's routes; with phil/safe-http, which reads the body to its ceiling"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\InboundMailBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\InboundMailBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

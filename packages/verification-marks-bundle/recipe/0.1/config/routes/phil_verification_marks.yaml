@@ -1,0 +1,4 @@
+# The pages of the marks: the marks of the member signed in, and the forms of the verifiers.
+phil_verification_marks:
+    resource: '@PhilVerificationMarksBundle/config/routes.php'
+    prefix: /verification

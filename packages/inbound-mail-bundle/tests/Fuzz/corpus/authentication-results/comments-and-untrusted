@@ -1,0 +1,2 @@
+mx.example.com (a (nested) comment); dkim=fail header.i="@example.org" (x\) y); dmarc=fail
+evil.example; dmarc=pass header.from=example.org

@@ -1,0 +1,23 @@
+{% extends downloads_layout %}
+{% trans_default_domain 'phil_digital_downloads' %}
+{% block title %}{{ 'downloads.page.title'|trans }}{% endblock %}
+{% block downloads %}
+<h1>{{ 'downloads.page.title'|trans }}</h1>
+<p>{{ 'downloads.page.for'|trans({'%email%': email}) }}</p>
+{% for holding in holdings %}
+<section class="isCard">
+    {% for file in holding.files %}
+    <h2>{{ file.title }}</h2>
+    <p>{{ 'downloads.page.version'|trans({'%version%': file.version}) }}</p>
+    <ul>
+        {% for format in file.formats %}
+        <li><a href="{{ format.url }}" download>{{ 'downloads.page.download'|trans({'%format%': format.name|upper, '%size%': (format.bytes / 1024)|round(0, 'ceil')}) }}</a></li>
+        {% endfor %}
+    </ul>
+    {% endfor %}
+</section>
+{% else %}
+<p>{{ 'downloads.page.empty'|trans }}</p>
+{% endfor %}
+<p>{{ 'downloads.page.keep'|trans }}</p>
+{% endblock %}

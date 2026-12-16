@@ -1,0 +1,1 @@
+mx.example.com 1; spf=pass smtp.mailfrom=b@example.org; dkim=pass (2048-bit) header.d=example.org header.b="a;b"; dmarc=pass header.from=example.org

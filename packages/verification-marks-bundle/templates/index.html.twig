@@ -1,0 +1,55 @@
+{#
+ # The marks of the member signed in, each with the form that takes it off, then the forms that give one: a site that
+ # links back to the profile, a domain to prove, the account declared automated.
+ #
+ # Variables: marks, can_link, automated, refusal, token.
+ #}
+{% extends verification_marks_layout %}
+{%- set domain = 'phil_verification_marks' -%}
+{% block title %}{{ 'index.title'|trans({}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-verification-marks isStack">
+    <h1>{{ 'index.title'|trans({}, domain) }}</h1>
+    {{ include('@PhilVerificationMarks/_refusal.html.twig') }}
+    {%- if marks is empty %}
+    <p>{{ 'index.none'|trans({}, domain) }}</p>
+    {%- else %}
+    {{ include('@PhilVerificationMarks/_marks.html.twig') }}
+    <h2>{{ 'index.take_off'|trans({}, domain) }}</h2>
+    {%- for mark in marks %}
+    <form method="post" action="{{ path('phil_verification_marks_revoke', {mark: mark.id}) }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <label for="reason-{{ mark.id }}">{{ 'index.reason'|trans({'%claim%': mark.claim is empty ? ('kind.' ~ mark.kind.value)|trans({}, domain) : mark.claim}, domain) }}</label>
+        <input id="reason-{{ mark.id }}" name="reason" maxlength="200">
+        <button type="submit">{{ 'index.revoke'|trans({}, domain) }}</button>
+    </form>
+    {%- endfor %}
+    {%- endif %}
+    {%- if can_link %}
+    <h2>{{ 'link.title'|trans({}, domain) }}</h2>
+    <p>{{ 'link.explain'|trans({}, domain) }}</p>
+    <form method="post" action="{{ path('phil_verification_marks_link') }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <label for="site">{{ 'link.site'|trans({}, domain) }}</label>
+        <input id="site" name="site" type="url" inputmode="url" required maxlength="2048" placeholder="https://">
+        <button type="submit">{{ 'link.submit'|trans({}, domain) }}</button>
+    </form>
+    {%- endif %}
+    <h2>{{ 'domain.title'|trans({}, domain) }}</h2>
+    <p>{{ 'domain.explain'|trans({}, domain) }}</p>
+    <form method="post" action="{{ path('phil_verification_marks_domain') }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <label for="domain">{{ 'domain.name'|trans({}, domain) }}</label>
+        <input id="domain" name="domain" required maxlength="253" autocapitalize="none" spellcheck="false">
+        <button type="submit">{{ 'domain.start'|trans({}, domain) }}</button>
+    </form>
+    {%- if not automated %}
+    <h2>{{ 'automated.title'|trans({}, domain) }}</h2>
+    <p>{{ 'automated.explain'|trans({}, domain) }}</p>
+    <form method="post" action="{{ path('phil_verification_marks_automated') }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <button type="submit">{{ 'automated.submit'|trans({}, domain) }}</button>
+    </form>
+    {%- endif %}
+</section>
+{% endblock %}

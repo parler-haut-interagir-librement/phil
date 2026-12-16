@@ -1,0 +1,5 @@
+# The age gate of phil/age-gate-bundle: see vendor/phil/age-gate-bundle/doc/configuration.md for every option.
+phil_age_gate:
+    # The ages the brackets are cut at; a content item's minimum age is one of them. Under 14, 14 to 17, 18 and over
+    # until they are set.
+    # thresholds: [14, 18]
