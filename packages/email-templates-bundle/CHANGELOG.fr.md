@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85d6dcd2be91ae74ccc7aa0854fd3ef038518a87cc41f1a10582bc04f325d7f2 -->
+<!-- phil-dev source-sha256=8100e25d55060fa295acd3190c34109b703bba6fade9d1f8b9aa99297cbe7070 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/email-templates-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.3-alpha - 2026-12-16
 
 ### Modifié
 

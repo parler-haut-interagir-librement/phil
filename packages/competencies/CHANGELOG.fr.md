@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=29a478ba95ad5fe59a777eee81b681ad514315b3229ba130cb3a9b1deb5c9ede -->
+<!-- phil-dev source-sha256=434d92f0412a366f408a5a9bb5533bca5cab043a573e9bf9ad3779cd07b29421 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/competencies` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-16
 
 ### Modifié
 

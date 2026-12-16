@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b355e0f6f169ca062a2a7db86da21fe1a6188963c87e6877be57bc4f5ed1e4bb -->
+<!-- phil-dev source-sha256=02f69069e653895025f5dc58d4b62c7db4968442617982e7c2ef0029cc31356b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/markup` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.4.1-alpha - 2026-12-16
 
 ### Sécurité
 

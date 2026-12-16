@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=50826eea16c8c57464c647ac9b471c7e3d4ed9ca8b4367dfa4b6ee6e9eeca0c9 -->
+<!-- phil-dev source-sha256=0fa1a18fba771a216b9b019bd17ab5c05be25225a9bd83ff0f990a8be902fe0b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/mind-map` seront consignés dans ce fichi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Modifié
 

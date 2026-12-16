@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d0f6a842120e8dabae27c66ddbd02624aabe58f92b33bb44fd0210e1f6e7c26d -->
+<!-- phil-dev source-sha256=14aca29e4a7c470d86e245538f4163f696365990a91f5cc971eecaf8cb962e6a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/expense-split` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Modifié
 

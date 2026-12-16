@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b01d2db4e6c8009fd83233367386a19c926a28d13998975a861cbd9ab390b66f -->
+<!-- phil-dev source-sha256=e99a44694beac2c7c028097938262394da3858c8f67993eb423a81936daf6170 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/standard-webhooks` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-16
 
 ### Ajouté
 

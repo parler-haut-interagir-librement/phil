@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20614554c4b4d23486a6dab3e3ef46e04420defb8dbda05d5566a67376b7a979 -->
+<!-- phil-dev source-sha256=600d2c765f19a58e27694d4fc52d9b535a4d753927b8ebb681d0f128602c5ead -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/map-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.4-alpha - 2026-12-16
 
 ### Modifié
 

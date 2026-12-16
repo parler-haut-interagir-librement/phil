@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22ab6364157ba26b078a56733a917bd4b8658ab9efde0efb8698040ed9e7e5bd -->
+<!-- phil-dev source-sha256=671c2f73da786df1b9eaa1109323422224baec21bd93e67077652b5a2f2ef7d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.1-alpha - 2026-12-16
 
 ### Sécurité
 

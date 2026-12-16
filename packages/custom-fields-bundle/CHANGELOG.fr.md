@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ea3ce013bee2a89ec624b8bd629e44a436be149bcb8f53a2437ca184adf5201 -->
+<!-- phil-dev source-sha256=385cd182d967bab7ffd8ca47436fed23b5d0a7ea5404c25d684621f40c7bafb5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/custom-fields-bundle` seront consignés d
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Sécurité
 

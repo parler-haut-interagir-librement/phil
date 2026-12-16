@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28e1876fbcac750accc585929e5bcb888d9efaebeeb8c6ea3cea3039db280754 -->
+<!-- phil-dev source-sha256=e3265b7ef03fc6f9cc6d0cbf9b8e50f693a90bdf9507ae7dcffd1a865633df95 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/status-page-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.5-alpha - 2026-12-16
 
 ### Modifié
 

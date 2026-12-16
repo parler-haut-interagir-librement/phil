@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57f2161f6bbae11b845bb9f02472304a9f6b8abf344c090762de3676145bb44c -->
+<!-- phil-dev source-sha256=634e26df35e7a788c9aaef53e2b5b6efd1c6e508952fe6acd5c1b82caef337d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/social-cards-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.6-alpha - 2026-12-16
 
 ### Modifié
 

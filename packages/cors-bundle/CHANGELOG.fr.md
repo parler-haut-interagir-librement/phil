@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aedd523974c3134a4e2e674d0c228f2df6c8fdeb7ce1164a40ef694ada686985 -->
+<!-- phil-dev source-sha256=6489773eb905863e4715ca4564584dce87546119a7eb067d7819c6bd724f2027 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/cors-bundle` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Sécurité
 

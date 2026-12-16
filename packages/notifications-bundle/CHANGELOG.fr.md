@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d37337f3a8c2e39f096b177adb68186e9e5ef15d98d13d22c52c10d49b2cc51c -->
+<!-- phil-dev source-sha256=85086267ccf0fa494e315486c8caf1d353aa2d33d36a9ff8d70a0393ffd3c022 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.7.0-alpha.
+### Modifié
+
+- Les dépendances de développement acceptent `phil/standard-webhooks-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, comme la 0.5, et acceptent `phil/standard-webhooks` 0.2, que demande `RemoteNotificationController`,
+  comme la 0.1.
+
+## 0.7.0-alpha - 2026-12-16
 
 ### Modifié
 
@@ -20,9 +26,6 @@ La prochaine version est la 0.7.0-alpha.
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 - Les dépendances de développement prennent `phil/standard-webhooks-bundle` 0.5, la version mineure publiée le
   2026-12-11, et aucune plus ancienne.
-- Les dépendances de développement acceptent `phil/standard-webhooks-bundle` 0.6, la version mineure qu'ouvre sa branche
-  principale, comme la 0.5, et acceptent `phil/standard-webhooks` 0.2, que demande `RemoteNotificationController`,
-  comme la 0.1.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=480b6f6cfdbc54df180dc444a3abcda33891341d45cc85a60c0813a064fa5431 -->
+<!-- phil-dev source-sha256=0d430d69e47c9c91d7bff2ead4541ee33b027e09ac3614ddbea3b8f0cd79db75 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/identity-client-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.4-alpha - 2026-12-16
 
 ### Sécurité
 

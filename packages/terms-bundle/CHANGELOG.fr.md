@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=904d0027979ccac95714ca2d081d75330ebc80d41046cf8eb595aa9a7fedb0a5 -->
+<!-- phil-dev source-sha256=d34b300ed74315a599203dbe3e3f81411ed3363b995be06ca4b4bfbae0bd461c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/terms-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.5.1-alpha - 2026-12-16
 
 ### Modifié
 

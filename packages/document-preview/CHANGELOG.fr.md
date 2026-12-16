@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb186db54896d92ffcd82e52f81a17219150b7e46723d34e16abab252f666779 -->
+<!-- phil-dev source-sha256=a3a67f936a842aa6d2be0082e92d12f0d927b706ef4a8812d1c26b9ed9cb3eb2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/document-preview` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-16
 
 ### Sécurité
 

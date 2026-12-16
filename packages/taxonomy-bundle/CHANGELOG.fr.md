@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de971c507d1ab81e370e81d643a0ee251ecd95bb3e1ccb9a2278704c353e91c7 -->
+<!-- phil-dev source-sha256=1d920f8bb6f27bc2c0d5806db3528a2192af469507d0a386cedbc66d78202f37 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/taxonomy-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.2-alpha - 2026-12-16
 
 ### Sécurité
 

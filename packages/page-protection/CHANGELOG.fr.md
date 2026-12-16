@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf40c917615c1bdb489d31ba45c9517dbdf665a29b1ca5b2f90f6b6bf702a274 -->
+<!-- phil-dev source-sha256=4b596f1ea9d71b880a793f29098d70c587218128bc9a76d28deb4673895fdde2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/page-protection` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Sécurité
 

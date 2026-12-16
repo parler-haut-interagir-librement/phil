@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80e3f03c9eb917b9ac33220327a8d64fa2c2976e7c12c72238ccc05d20f9a4c9 -->
+<!-- phil-dev source-sha256=65d0f96431fa7395c3e8a8f3481dad478e496e1a6b853b823c8e50e7c7493aef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/route-access-check` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.1-alpha - 2026-12-16
 
 ### Sécurité
 

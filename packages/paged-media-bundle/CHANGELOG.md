@@ -6,9 +6,9 @@ All notable changes to `phil/paged-media-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-16
 
-The next version is 0.2.0-alpha: `DirectoryStorage` creates its directories and files readable by their owner only.
+`DirectoryStorage` creates its directories and files readable by their owner only.
 
 ### Changed
 

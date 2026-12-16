@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd5bf89d2ef43891f039a16819ce651c85019cf20b204f4a82c46ff665ea7d99 -->
+<!-- phil-dev source-sha256=b957154f07d6611bc83ebe17d1f2142ef5d1e7dd1176348e6e45b9bb64a0b2b1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/lti-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.1-alpha - 2026-12-16
 
 ### Sécurité
 

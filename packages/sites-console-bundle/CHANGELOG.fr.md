@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb17b9d68752a168a88c4fb1ec0877e533b1675b0570f0340b194dad11d2a742 -->
+<!-- phil-dev source-sha256=fed77f7e9132338f45ba9ca0868c144dd4a792f7609f19f37b55bf8ee3ba097c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/sites-console-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-16
 
 ### Modifié
 

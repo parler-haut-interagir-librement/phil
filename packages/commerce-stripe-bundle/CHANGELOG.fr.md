@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec06b3ea150992e26cd234e9c865b19e9398ddbe3aae1037ecd59e723d709fc8 -->
+<!-- phil-dev source-sha256=926b1a684b90937bff5955f68b8b34d963a76089d8285e04fdf657d38efb21c5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/commerce-stripe-bundle` seront consignés
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.1-alpha - 2026-12-16
 
 ### Modifié
 

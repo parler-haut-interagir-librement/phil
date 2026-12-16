@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9746e9b542ea5b75a0c9fc72e3aff822e05c24d785612ca3eb61ec05ebeab27 -->
+<!-- phil-dev source-sha256=363b4e0d0a05d7e50af30815db2177d160a5426ab48eadba23a5bb2af5701a5d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/newsletter-archive` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-16
 
 ### Modifié
 

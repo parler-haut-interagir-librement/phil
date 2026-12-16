@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6cdb304c9ca8237ae29fd037279bc7e8d56961af261add6ce7a381dab24029b -->
+<!-- phil-dev source-sha256=fdd350f071a491c6d1f2559fd32ca8ca1c62975cfb6014fc8e3b3b5a32e6491e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/paged-media` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-16
 
-La prochaine version est 0.2.0-alpha : `Result::saveTo()` remplace le fichier à son chemin par un nouveau, lisible par
+`Result::saveTo()` remplace le fichier à son chemin par un nouveau, lisible par
 son propriétaire seul.
 
 ### Modifié

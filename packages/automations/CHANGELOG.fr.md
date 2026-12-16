@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=159610fa87da9011a816260dc7c77b8b3f74b9c30bdd4744c0dd16fb0ccc3bc9 -->
+<!-- phil-dev source-sha256=9bd12287cf0251e9b1cf0f31d7c5c39ad926ee77019bad3a244885b647263408 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/automations` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-16
 
 ### Modifié
 

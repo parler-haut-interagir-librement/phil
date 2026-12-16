@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6d4f6bb5394677d20dab0a85f9f2798d9e2f349de1e06cc92af27e6449eca86 -->
+<!-- phil-dev source-sha256=68253579a7ee97b27c1a578779397fbd28d8108b3f4e56e3e6bf9402e07c9a25 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/field-layout-bundle` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Sécurité
 

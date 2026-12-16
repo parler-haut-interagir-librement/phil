@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40b33574a377bf6d278d48e5dbf39547701168a2f3a64f072e37508967cf4b28 -->
+<!-- phil-dev source-sha256=9378b1c65aad3aba80a9a32f90bf1f174c347e967adef0e857a0f823de20bb87 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/short-link-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-16
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a428717842e56aaeed78c5179b717e55162156eae2378f446154c1adfa8ba3a -->
+<!-- phil-dev source-sha256=a9cacdb814497b28d6b92db83000b971473b930a849326f339ab2f7e0d59d4c1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-pos-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-16
 
 ### Sécurité
 

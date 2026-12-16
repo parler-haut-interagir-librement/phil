@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f327a878d30b5c01ae63b90699f56faadb85366004104805d5a469af9e36596 -->
+<!-- phil-dev source-sha256=b6f1337189031163c49dbea05d37118699e54796090b7b8c226f8fb8bdaf69a2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/follow-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.4-alpha - 2026-12-16
 
 ### Modifié
 

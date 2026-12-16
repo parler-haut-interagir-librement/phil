@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb667eacdbcd57a15dabc27947b917c10794a8b6aee39b00e1ec628c2665cf1c -->
+<!-- phil-dev source-sha256=d1715b5b8795ac8efba2cac355ee28b29a8e929c33ad9ffddf6a49d8d9ff58b4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/video-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.6-alpha - 2026-12-16
 
 ### Modifié
 

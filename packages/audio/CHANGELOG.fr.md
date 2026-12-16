@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=409003e1bc16a37743d07725afc8a3a92572a68911b127c09469567a7a1d176f -->
+<!-- phil-dev source-sha256=154048b607f9e4cc01a25955e6492b1f25caa4236519419aea8e9980c3d1b2f5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/audio` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-16
 
-La prochaine version est la 0.2.0-alpha : `FfmpegAudio::transcode()` remplace le fichier de sa cible par un nouveau,
+`FfmpegAudio::transcode()` remplace le fichier de sa cible par un nouveau,
 lisible par son propriétaire seul, avant que ffmpeg ne démarre.
 
 ### Modifié

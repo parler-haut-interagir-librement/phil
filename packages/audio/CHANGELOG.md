@@ -6,9 +6,9 @@ All notable changes to `phil/audio` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-16
 
-The next version is 0.2.0-alpha: `FfmpegAudio::transcode()` replaces the file at its target by a new one, readable by
+`FfmpegAudio::transcode()` replaces the file at its target by a new one, readable by
 its owner only, before ffmpeg starts.
 
 ### Changed

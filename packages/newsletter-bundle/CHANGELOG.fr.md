@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4ef7489fba7314bdb958f5e3ecbcc74064a3c0855ba0377b9efb102fad88585 -->
+<!-- phil-dev source-sha256=aa52d59c7f864e9f518bc0a679bda4b157339e6e4c52cb8b1a0f94c660139027 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est 0.7.0-alpha : un rapport de la boîte des rebonds qui ne nomme aucun envoi signé ne change plus
+### Modifié
+
+- Les dépendances de développement acceptent `phil/standard-webhooks-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, comme la 0.5.
+
+## 0.7.0-alpha - 2026-12-16
+
+Un rapport de la boîte des rebonds qui ne nomme aucun envoi signé ne change plus
 un abonné, et `BounceMailbox` gagne une méthode.
 
 ### Modifié
@@ -18,8 +25,6 @@ un abonné, et `BounceMailbox` gagne une méthode.
 - Accepte `phil/standard-webhooks` 0.2, la version mineure publiée le 2026-12-16, comme la 0.1.
 - Les dépendances de développement prennent `phil/privacy-bundle` 0.6 et `phil/standard-webhooks-bundle` 0.5, les
   versions mineures publiées le 2026-12-11, et aucune plus ancienne.
-- Les dépendances de développement acceptent `phil/standard-webhooks-bundle` 0.6, la version mineure qu'ouvre sa branche
-  principale, comme la 0.5.
 
 ### Sécurité
 

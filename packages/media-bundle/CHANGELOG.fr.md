@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=698a1c6c550237be6c03532e5abfab12a3ac36e0babc13eb57b4a33f63d59da2 -->
+<!-- phil-dev source-sha256=39279268b3c598c79c167c84fa64f2f4063dcaf2619332e4669c7229e1f402b8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -41,6 +41,11 @@ La prochaine version est la 0.7.0-alpha.
   Symfony), à quiconque détenait encore l'adresse expirée.
 - Supprimer un média supprime ce que d'autres paquets en ont tiré, par `DerivedFiles` : les versions et la forme
   d'onde que `phil/audio-bundle` conserve sous `audio/` restaient dans le stockage après la suppression de leur média.
+
+## 0.6.1-alpha - 2026-12-16
+
+### Sécurité
+
 - Exige `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing`, `symfony/security-core` et
   `symfony/serializer` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603` (élevé),

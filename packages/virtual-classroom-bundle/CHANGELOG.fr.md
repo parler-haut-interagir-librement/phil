@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20659c57cc61bb02da88ec8294ec85fed10a713cb9b1c8e9ba515759ab650053 -->
+<!-- phil-dev source-sha256=ec35e211e6d375b604ab9033e967cc5be9f38885f9a04f577b7a707d3480b555 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/virtual-classroom-bundle` seront consign�
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.6-alpha - 2026-12-16
 
 ### Modifié
 

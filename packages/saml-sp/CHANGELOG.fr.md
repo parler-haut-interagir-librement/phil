@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9cbe1bfc6ce4a0ecd41b06d528418de6e0e675e178c274cdeea843fe44fd8426 -->
+<!-- phil-dev source-sha256=227a5034e69434ed8510b2637d23898f5839eff89bb55a5ddadd5c368df0b242 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/saml-sp` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.4-alpha.
+## 0.1.4-alpha - 2026-12-16
 
 ### Modifié
 

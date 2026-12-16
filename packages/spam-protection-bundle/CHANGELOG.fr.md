@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3500b0695c4a8c0e8588c61a758616c141ac6b80e515e8f5118ec49f080341b3 -->
+<!-- phil-dev source-sha256=21833ae7975813d09bd8bc1ffdc50e757675ed150b876257b2199ead9e2b88cc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/spam-protection-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.4.2-alpha - 2026-12-16
 
 ### Sécurité
 

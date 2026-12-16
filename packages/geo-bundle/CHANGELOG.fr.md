@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4c437aa40cbf8d84bc7a06588976b289acd37f04f736d4154afa7ccc38da7b9 -->
+<!-- phil-dev source-sha256=27fd2ba5600f3c0987e4cab308fd3ab84196a9913e379bce6f49a39ffe4cd74b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/geo-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-16
 
 ### Sécurité
 

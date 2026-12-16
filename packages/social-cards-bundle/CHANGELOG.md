@@ -6,7 +6,7 @@ All notable changes to `phil/social-cards-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.6-alpha - 2026-12-16
 
 ### Changed
 

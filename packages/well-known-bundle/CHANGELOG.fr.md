@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7431bebe8a8951815044b1fb47ee536e7bcd4b1e9d558deceb00204e0d8d01a -->
+<!-- phil-dev source-sha256=af2736ff4272fc59a566bae471d385654c4a9934215c42e670d03c66b68d4074 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/well-known-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-16
 
 ### Sécurité
 

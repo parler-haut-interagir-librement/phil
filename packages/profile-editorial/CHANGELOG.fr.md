@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5964ac8604f31a7096fa3c4c9e4ff1b6fd3384547400fde2f0d6dbbc5f09b5cf -->
+<!-- phil-dev source-sha256=9a7ea6973fa8322b06b293da89b0fc0f41a7a23565d19b725a3394c4708312e2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/profile-editorial` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-16
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=454037c17ec07d89d24e98bde71c5c102e276a8dc7906a0c278714a546c208d8 -->
+<!-- phil-dev source-sha256=03070a2aaa16912104ce6be4075b522e8fff3eab6167db5a6aa618d1628137ad -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/content-access` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Sécurité
 

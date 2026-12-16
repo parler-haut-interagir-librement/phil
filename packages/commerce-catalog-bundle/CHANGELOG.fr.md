@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5ba4d9c555b5a48f105bbcbf1806e7c162f9bd46873ee2b34015420929599e3 -->
+<!-- phil-dev source-sha256=a7d292d874c33e338e59d182d399a95c441aaba3f27502d4b697d9f38fd1e560 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/commerce-catalog-bundle` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-16
 
 ### Modifié
 

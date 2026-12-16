@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd2e28787a1cbd6133e645dbe8671ffe08527162e12f7320b7511f20d84b3aee -->
+<!-- phil-dev source-sha256=15cc7b5e6491cc48d24b8db75830d20f3c367e478c9e8e61bc289ef3ab84fef7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/settings-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.1-alpha - 2026-12-16
 
 ### Sécurité
 

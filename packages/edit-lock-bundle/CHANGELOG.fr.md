@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f739b6567fec28bd30ac0724c7b7e3e387adbb7bdedc40e8bc369656a89b2462 -->
+<!-- phil-dev source-sha256=be6a5be216c4da2d29da338039b7c7311fb72ee2d1ce73b441ed70ddbed4da28 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/edit-lock-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-16
 
 `BlockStore` gagne `descendants()`. Voir [Les blocs qui portent des blocs](doc/fr/blocks.md#les-blocs-qui-portent-des-blocs).
 

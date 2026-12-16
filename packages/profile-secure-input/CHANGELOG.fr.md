@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d2c20c57d41b39e3319dd070af5a2cd916125dc45e5307eb53731737d2c5fbd -->
+<!-- phil-dev source-sha256=876915d52d2faf9c54731023f87bd98629e783528a7dbaa37d8d74722e7cf44c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/profile-secure-input` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.6-alpha - 2026-12-16
 
 ### Modifié
 

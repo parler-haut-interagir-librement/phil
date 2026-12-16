@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f6d7f99b9381ec5f7c1e2e283dcd5f2cab80e7fd8fecfacd8f33aa94b228d53 -->
+<!-- phil-dev source-sha256=70cfbbca193d5fba0bf47b4a20cd352af67a9e1c2afa4f7e024bb7261523ebc9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/document-import-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-16
 
-La prochaine version est 0.2.0-alpha : `FilesystemPendingImports` refuse un répertoire ouvert à d'autres comptes.
+`FilesystemPendingImports` refuse un répertoire ouvert à d'autres comptes.
 
 ### Modifié
 

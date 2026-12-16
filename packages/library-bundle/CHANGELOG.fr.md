@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd410670991fd344a3981a9283d5b4886a7092e822636021ce734933476ce238 -->
+<!-- phil-dev source-sha256=648a6a1c2f41e55905163e95ec6107b46198415bfd4ce1ddd97b40fc99ff46a4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/library-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.6-alpha - 2026-12-16
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b1ef4fee4c67cb39ce9707627206fb01bc5e4fab55b8057d57ce7e972dabeaf -->
+<!-- phil-dev source-sha256=08760d2424874d73d877c0f17a4abd4f6a295f413d21d7b78d6d440089b44cdd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/money-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.2-alpha - 2026-12-16
 
 ### Modifié
 

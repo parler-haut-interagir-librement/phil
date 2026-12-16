@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=433e7084f97b58356625b6b92a216758808ca0a917d3b6112dc9e5dc48984ca8 -->
+<!-- phil-dev source-sha256=5166a6e6aa64412fe3def0fad682fa9385cadff47b8df8eefc72912331b55f76 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/transcription` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.4-alpha - 2026-12-16
 
 ### Sécurité
 

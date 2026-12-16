@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a684e91d7db5779a972560c7b4e8a5a60ed3a2137ce3338d9a469226084cb423 -->
+<!-- phil-dev source-sha256=4cc52e922474b67c178f8208456cfba24d8c1bde2d29a0ff1d7851390fa62c5a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/ux-kit` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.9.1-alpha - 2026-12-16
 
 ### Modifié
 

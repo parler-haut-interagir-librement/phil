@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ca4a4230bc4a30463bc3ca99411662dd0907d246ed066cf018c0900185ebe54 -->
+<!-- phil-dev source-sha256=7afe14c3d8655267febc96f86e7248189d9df87af6deb748c7539dc389169804 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/suggested-edits` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Modifié
 

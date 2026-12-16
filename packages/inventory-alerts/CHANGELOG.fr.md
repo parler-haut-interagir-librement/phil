@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0063c2c9a6e8dd80222c58651a5cd4a488d676a70230d366e1a7b256872ff06b -->
+<!-- phil-dev source-sha256=73ff4ff8c5610e4153b3a9f31a37b809d6cbe210ffeb32c34acf2637f1e95625 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/inventory-alerts` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.4-alpha - 2026-12-16
 
 ### Sécurité
 

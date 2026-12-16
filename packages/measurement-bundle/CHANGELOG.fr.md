@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5e09281eeca7a62113f52e10dbb30786edefb5abb96d8357a7fb74480c5a45c -->
+<!-- phil-dev source-sha256=7ddf537c5fceff27082e1c7637ad3f5c2a9254870f460c6dccd88b0937549f68 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/measurement-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.2-alpha - 2026-12-16
 
 ### Sécurité
 

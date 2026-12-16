@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2f5cb3bb0e091e706bcf821411221e9ee773625061addd135da93d8ec9dfff0 -->
+<!-- phil-dev source-sha256=2899980e11b1f7ac228f201726a40fa329ec18ca03b618128ca3e312aed917ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/webauthn-step-up` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Sécurité
 

@@ -6,7 +6,7 @@ All notable changes to `phil/well-known-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.1-alpha - 2026-12-16
 
 ### Security
 

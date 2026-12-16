@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8bd07841dcb9e7fac860c04a7800bb7e5e5d33fdf766e7c6f6ec69fb052043a0 -->
+<!-- phil-dev source-sha256=acd15ccbf3b9cf4d6278ed30b084714bb7e1396dd12fbf1195bdafdfb17649a4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/http-cache-tags-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.2-alpha - 2026-12-16
 
 ### Sécurité
 

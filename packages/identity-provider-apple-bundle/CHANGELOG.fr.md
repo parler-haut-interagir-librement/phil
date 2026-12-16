@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8764c55776be3a6f865d537c9f07a1400d9e727eb7df50ee122b6996717c52e9 -->
+<!-- phil-dev source-sha256=c7237d2b2db49aab8e812de31e9b2fd7da96d9e600b302fcef5cc6a75e81839c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/identity-provider-apple-bundle` sont cons
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.2-alpha - 2026-12-16
 
 ### Modifié
 

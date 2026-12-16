@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=978a488f7138bdf5ccb72e5486e9da3f479b3839fc97a8b0f15c56b295ce3ec4 -->
+<!-- phil-dev source-sha256=56d18d9e27fbb09171200aea35afa07b346ab1b976877182af28c3df8bd25dc0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/forms-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.4.2-alpha - 2026-12-16
 
 ### Modifié
 

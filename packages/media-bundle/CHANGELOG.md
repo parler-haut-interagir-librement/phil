@@ -38,6 +38,11 @@ The next version is 0.7.0-alpha.
   to whoever still held the expired URL.
 - Deleting a medium deletes what other packages derived from it through `DerivedFiles`: the renditions and the waveform
   that `phil/audio-bundle` keeps under `audio/` were left in the storage after their medium was deleted.
+
+## 0.6.1-alpha - 2026-12-16
+
+### Security
+
 - Requires `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing`, `symfony/security-core` and
   `symfony/serializer` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions,
   which are no longer accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603` (high),

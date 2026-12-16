@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=734f011a4f61cb05c2d861af458e07aaf48162b50f9f047060e3590de474f1d9 -->
+<!-- phil-dev source-sha256=44ad68bb55c1f0f91b16924cdce244400986c051830787431d3ae173aac90e0f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/digital-downloads` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-16
 
 ### Sécurité
 

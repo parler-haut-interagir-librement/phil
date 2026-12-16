@@ -6,9 +6,9 @@ All notable changes to `phil/document-import-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-16
 
-The next version is 0.2.0-alpha: `FilesystemPendingImports` refuses a directory open to other accounts.
+`FilesystemPendingImports` refuses a directory open to other accounts.
 
 ### Changed
 

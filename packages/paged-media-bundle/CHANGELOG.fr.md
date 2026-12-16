@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8aa2c441c179dce2c67160668420f532b36e987ee7de937fb92145ab3b8f217f -->
+<!-- phil-dev source-sha256=1345959402b366eef7d3d7061f14c71e13c5935ac0bdc2230e98c8c7de63e277 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/paged-media-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-16
 
-La prochaine version est 0.2.0-alpha : `DirectoryStorage` crée ses répertoires et ses fichiers lisibles par leur
+`DirectoryStorage` crée ses répertoires et ses fichiers lisibles par leur
 propriétaire seul.
 
 ### Modifié

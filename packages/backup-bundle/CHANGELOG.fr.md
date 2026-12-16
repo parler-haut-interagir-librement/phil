@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e21bf738cb809b0aa0b817174f675ae7e5d721c6fdbf633596d61cd45e1cdf2a -->
+<!-- phil-dev source-sha256=e1f0ba2a6ad68f8951929bca91e1d95531c3d1b309347bf4aa0859056dfb3328 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/backup-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-16
 
 ### Sécurité
 

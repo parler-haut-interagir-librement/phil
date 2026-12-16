@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9983420e9ad2b939b87208bff9354d3127f286065d0a03fec9cb8b61274a9220 -->
+<!-- phil-dev source-sha256=26256a043cadc280625dead2fa9a4980bce3ecb2179c66840b855590ae31b4cd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/tax` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.2-alpha - 2026-12-16
 
 ### Modifié
 

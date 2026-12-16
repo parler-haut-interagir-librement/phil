@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d08cd92b68fe3aefb7f9c47d719a68e109818cb839d81c8603550a92b79697e -->
+<!-- phil-dev source-sha256=fbc9b6943dabcc8979b2c4edea638678dd5438efd1070dd946184115d615e872 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/recurrence-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.2-alpha - 2026-12-16
 
 ### Sécurité
 

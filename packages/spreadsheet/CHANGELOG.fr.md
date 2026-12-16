@@ -7,9 +7,7 @@ Tous les changements notables de `phil/spreadsheet` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2026-12-16
 
 ### Sécurité
 

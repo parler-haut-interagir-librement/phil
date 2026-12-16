@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16c9ea5183082818006d89faa12d2a2918d0334751ad8f06d358a129575a40fb -->
+<!-- phil-dev source-sha256=b6927d9525f84ba080464f9ae18d25a1a923f70994b87e71b432cd4e9d6e3dce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/block-editor-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-16
 
 ### Modifié
 

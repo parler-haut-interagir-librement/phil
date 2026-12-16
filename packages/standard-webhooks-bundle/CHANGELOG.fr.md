@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2e80761688df6bbce3b0d4de1886119a3f386e399b34944c494a29bfc91f44f -->
+<!-- phil-dev source-sha256=083ed2b2e86fdc7f2e3feadda39dad507cde1e713865b3f3bbc25e3e4e8bd9c2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,14 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.6.0-alpha.
+### Modifié
+
+- `ProcessedRetention` n'a plus la propriété publique `$interval` : `before()` soustrait `$seconds`, la durée
+  comparée à la tolérance.
+
+## 0.6.0-alpha - 2026-12-16
 
 ### Modifié
 
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 - Accepte `phil/standard-webhooks` 0.2, la version mineure publiée le 2026-12-16, comme la 0.1.
-- `ProcessedRetention` n'a plus la propriété publique `$interval` : `before()` soustrait `$seconds`, la durée
-  comparée à la tolérance.
 
 ### Sécurité
 

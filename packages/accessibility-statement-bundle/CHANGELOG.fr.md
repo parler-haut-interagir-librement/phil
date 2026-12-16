@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d3ed503fb49153674355ddf06cc376ae493b1a77d8251b3025d45356de0b061 -->
+<!-- phil-dev source-sha256=b369184419a9067245ecf75d268af9dc601cc0f5c04cfe4c65703a4fc9a5b871 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/accessibility-statement-bundle` sont cons
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-16
 
 ### Modifié
 

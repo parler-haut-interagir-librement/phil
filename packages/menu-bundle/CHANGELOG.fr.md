@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98f416a8effdf1117bb95c0c61d231ca3f6d75612a850deba8cfd0acfae19b10 -->
+<!-- phil-dev source-sha256=2dfc1d058fc7419f5d8b47659cd37b2e8e7220abd44a229f7f075fd9a3e9e206 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/menu-bundle` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.3-alpha.
+## 0.1.3-alpha - 2026-12-16
 
 ### Modifié
 

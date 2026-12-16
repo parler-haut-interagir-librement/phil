@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a421ba7b3b319f28a41ff519457e2b07d28c9e8be9daf4953b81f46038f0c7d -->
+<!-- phil-dev source-sha256=fb6331ebe9bc5c9ae908ea12a776cee451e1973992c98bc015b863711c83e310 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/account-lifecycle` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-16
 
 ### Sécurité
 

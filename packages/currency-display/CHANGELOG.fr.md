@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a65fe6f7ce90712cb3de04a41b5007c43f4facfa1e242d212282897baacaa04f -->
+<!-- phil-dev source-sha256=56c001085865524608cf999c765d6d6cccfef41e07e60df39bb445686e478d6c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/currency-display` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Modifié
 

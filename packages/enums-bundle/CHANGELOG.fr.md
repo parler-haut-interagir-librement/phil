@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=324d962dee8e511af14636ab72c783d4b38fbd8828f5a7dd8cdc5b18ba539f1c -->
+<!-- phil-dev source-sha256=e69e03fb09975246814c772229629a0ab828c1af371f75308db8a17f390da245 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/enums-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.4-alpha - 2026-12-16
 
 ### Sécurité
 

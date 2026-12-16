@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb951ff5ffa5fee224bd2bffbe7f36826fa684d761366daa75e604984ec01146 -->
+<!-- phil-dev source-sha256=47486ecb28c483c4a76907902d49b1cf712bf4a18bc9c5e935eb79235574f57c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/document-import` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-16
 
 ### Modifié
 

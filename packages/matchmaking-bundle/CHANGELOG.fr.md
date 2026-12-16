@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9194e088305c4b245db2dac169736c9393dea9f330d4e9bd8a60713e4314aeae -->
+<!-- phil-dev source-sha256=1e63161c7e4a627a8d4483521c139721d32db89f785253b4141d394f2eb686c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/matchmaking-bundle` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Sécurité
 

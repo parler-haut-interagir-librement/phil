@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=845f942e333ac998449cd50680e5028b084d83a61c3717ae9295d3d1d1f78c31 -->
+<!-- phil-dev source-sha256=b2f80b307fba9ecc1c63ead8572e545f2f237affbf9b23ce0651fe22f2e5cc81 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/audit-viewer` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-16
 
 ### Sécurité
 

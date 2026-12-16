@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e067f0814347ba0e844f9219388a048939d81e31ff8d844ff6f711d3d679e6b -->
+<!-- phil-dev source-sha256=4d40298ea806b5a87c93687e4f9c1557afb45e1240bcf62a70a406f3d21cb141 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/opening-hours-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-16
 
 ### Sécurité
 

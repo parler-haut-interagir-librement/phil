@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d2b91dcf1adebafd73eda3e0ef0b667d17eff363e69ff762450b9e6f8966927 -->
+<!-- phil-dev source-sha256=f1e3520ccf4c796cf485ee72a1554441c2b33de2c5db70dc9c62656a28555085 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/legal-notices` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-16
 
 ### Sécurité
 

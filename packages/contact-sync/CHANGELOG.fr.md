@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c13a602eb816f78be3e1c894dc086fe598ce69f64510fa8f6bfd4dc9925c26af -->
+<!-- phil-dev source-sha256=79bc72a159396af5cb701a8e59a84f8191db4e600ad9dc5d222882ea9ce1f8b1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/contact-sync` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Modifié
 

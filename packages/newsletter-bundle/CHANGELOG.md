@@ -8,7 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.7.0-alpha: a report of the bounce mailbox that names no signed delivery no longer changes a
+### Changed
+
+- The development requirements accept `phil/standard-webhooks-bundle` 0.6, the minor version its main branch opens, as
+  well as 0.5.
+
+## 0.7.0-alpha - 2026-12-16
+
+A report of the bounce mailbox that names no signed delivery no longer changes a
 subscriber, and `BounceMailbox` gains a method.
 
 ### Changed
@@ -17,8 +24,6 @@ subscriber, and `BounceMailbox` gains a method.
 - Accepts `phil/standard-webhooks` 0.2, the minor version published on 2026-12-16, as well as 0.1.
 - The development requirements take `phil/privacy-bundle` 0.6 and `phil/standard-webhooks-bundle` 0.5, the minor
   versions published on 2026-12-11, and no earlier ones.
-- The development requirements accept `phil/standard-webhooks-bundle` 0.6, the minor version its main branch opens, as
-  well as 0.5.
 
 ### Security
 

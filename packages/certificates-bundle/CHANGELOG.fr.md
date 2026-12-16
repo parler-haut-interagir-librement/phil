@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=309048c739dd48868d0f1fe27aaeb4e86374ed38aa622e9a2ca41ce6d62d4fb1 -->
+<!-- phil-dev source-sha256=215a4be5aec75a5d24603088888463b88c9c6c991aae96be5dac2535a3a4bfc6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/certificates-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.5-alpha.
+## 0.3.5-alpha - 2026-12-16
 
 ### Sécurité
 

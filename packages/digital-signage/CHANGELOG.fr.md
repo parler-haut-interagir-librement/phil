@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa16b764cedecc172dbcf8afd89836b17e5eac635bd7d99c3a20277defc88607 -->
+<!-- phil-dev source-sha256=bd8ab918e387080aafacedca3dfc175b8e88676b47f24981c117dac0c3cc7245 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/digital-signage` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=716dcd7a82d6ae1a980b75b6988638b0f3cb2ac5428542dd4307b23aa371ea38 -->
+<!-- phil-dev source-sha256=ef620dc8c58fec59efcbd90f30ea9b1c012d39c0dc6e7474664959bab7f90617 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/sitemap-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-16
 
 ### Sécurité
 
