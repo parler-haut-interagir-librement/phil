@@ -78,7 +78,10 @@ final class CredentialSealTest extends TestCase
     {
         $seal = new CredentialSeal(self::KEY);
         $sealed = $seal->seal('tenant_retail', new DatabaseCredentials('retail', 'secret'));
-        $altered = substr($sealed, 0, -2).(str_ends_with($sealed, 'AA') ? 'BB' : 'AA');
+        // One bit of the last byte flipped and encoded again: changing the last characters instead may leave padding
+        // bits set, which the base64url decoding refuses before the seal is tried.
+        $binary = sodium_base642bin(substr($sealed, \strlen(CredentialSeal::PREFIX)), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
+        $altered = CredentialSeal::PREFIX.sodium_bin2base64(substr($binary, 0, -1).(substr($binary, -1) ^ "\x01"), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
 
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessageIsOrContains('do not open');

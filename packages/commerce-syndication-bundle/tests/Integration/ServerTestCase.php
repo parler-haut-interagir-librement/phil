@@ -127,7 +127,8 @@ abstract class ServerTestCase extends TestCase
     {
         $reseller = Partners::reseller();
         $this->repository->addPartner($reseller);
-        $at = new DateTimeImmutable('2026-11-12 22:30:00 UTC');
+        // A moment of the process's zone: a column kept in that zone would hold 22:30, not the UTC instant.
+        $at = new DateTimeImmutable('2026-11-12 22:30:00 America/Toronto');
         $message = OutgoingMessage::to($reseller, 'product.updated', ['sku' => 'TEA-1'], $at);
         $this->repository->queue($message);
         $this->entityManager->flush();
@@ -149,7 +150,7 @@ abstract class ServerTestCase extends TestCase
     {
         $reseller = Partners::reseller();
         $this->repository->addPartner($reseller);
-        $at = new DateTimeImmutable('2026-11-12 22:30:00 UTC');
+        $at = new DateTimeImmutable('2026-11-12 22:30:00 America/Toronto');
         $cad = Currency::of('CAD');
         $this->repository->recordPrice(PublishedPrice::of($reseller, 'TEA-1', Money::of(1_000, $cad), Money::of(700, $cad), $at->modify('-10 days')));
         $this->repository->recordPrice(PublishedPrice::of($reseller, 'TEA-1', Money::of(1_000, $cad), Money::of(650, $cad), $at->modify('-2 days')));

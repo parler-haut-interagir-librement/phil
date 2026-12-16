@@ -10,14 +10,17 @@ use Phil\WebauthnStepUp\Contract\ChallengeStore;
 use Phil\WebauthnStepUp\Contract\ConfirmationStore;
 
 /**
- * A store shared by processes, one file per entry, that reads then deletes with a pause between the two: the store
- * of a cache or a database without a lock, where two requests at once both read the entry before either deletes it.
+ * A store shared by processes, one file per entry, that reads then deletes: the store of a cache or a database without
+ * a lock. Between the two, a reader waits for the others it is told to expect, so that two requests at once both read
+ * the entry before either deletes it, however late the scheduler starts the second; a reader the lock keeps out never
+ * comes, and the wait ends on its timeout.
  */
 final readonly class FileStore implements ChallengeStore, ConfirmationStore
 {
     public function __construct(
         private string $directory,
-        private int $pauseMicroseconds = 0,
+        private int $readers = 1,
+        private int $waitMicroseconds = 0,
     ) {
     }
 
@@ -58,10 +61,24 @@ final readonly class FileStore implements ChallengeStore, ConfirmationStore
     private function readThenDelete(string $path): ?string
     {
         $kept = @file_get_contents($path);
-        usleep($this->pauseMicroseconds);
+        $this->meetTheOtherReaders($path);
         @unlink($path);
 
         return false === $kept ? null : $kept;
+    }
+
+    private function meetTheOtherReaders(string $path): void
+    {
+        $marks = $path.'.read-';
+        touch($marks.getmypid());
+        $giveUpAt = hrtime(true) + $this->waitMicroseconds * 1_000;
+
+        $met = glob($marks.'*');
+
+        while ((false === $met || \count($met) < $this->readers) && hrtime(true) < $giveUpAt) {
+            usleep(1_000);
+            $met = glob($marks.'*');
+        }
     }
 
     private function confirmation(string $kept): Confirmation

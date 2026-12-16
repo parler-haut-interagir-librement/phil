@@ -112,10 +112,14 @@ final class LockedStoreConcurrencyTest extends TestCase
             $pid = pcntl_fork();
 
             if (0 === $pid) {
-                // The child ends on the alarm, running nothing of PHPUnit's shutdown; its work takes well under a second.
+                // The child ends on the alarm, running nothing of PHPUnit's shutdown; the first alarm only guards a
+                // child that hangs, the second ends it once its outcome is written.
                 pcntl_signal(\SIGALRM, \SIG_DFL);
-                pcntl_alarm(1);
-                $files = new FileStore($this->directory, pauseMicroseconds: 100_000);
+                pcntl_alarm(30);
+                // Unlocked, both readers meet before either deletes, however loaded the machine. Locked, the second
+                // never reads alongside the first, which holds the lock for the whole wait: a lock that let it in would
+                // meet it there and spend twice.
+                $files = new FileStore($this->directory, readers: \count($work), waitMicroseconds: $locked ? 300_000 : 10_000_000);
                 $lockedStore = new LockedStore($files, $files, new LockFactory(new FlockStore($this->directory)));
                 $store = $locked ? $lockedStore : $files;
                 $stepUp = new StepUp(new RelyingParty('example.com', ['https://example.com'], 120), new Credentials(), $store, $store, new NativeClock());
@@ -127,6 +131,7 @@ final class LockedStoreConcurrencyTest extends TestCase
                 }
 
                 file_put_contents($this->directory.'/outcome-'.$index, $outcome);
+                pcntl_alarm(1);
                 sleep(10);
 
                 exit(1);
