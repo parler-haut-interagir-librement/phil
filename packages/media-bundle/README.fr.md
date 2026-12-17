@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c962beca5fd0b4d6d276e1d011f5572866a3a46fe81c78f57abc5262d69d7de7 -->
+<!-- phil-dev source-sha256=a190874da00e89efbd7cd53d9da64ea4e10f6736f925666657561b42da8ee227 -->
 # phil/media-bundle
 
 **Des fichiers et des images téléversés, décrits, versionnés et servis à des URL signées dans les formats que vous
@@ -66,6 +66,7 @@ quand on l'ouvre directement.
 | `MediaRepository::getMany()` : plusieurs médias en une requête | Implémenté et testé |
 | L'original lu comme un flux ou copié vers un chemin : `readOriginal()`, `copyOriginalTo()`, `StreamingMediaStorage` | Implémenté et testé |
 | Comment un média a été fait, par un type de source numérique de l'IPTC de `phil/creation-disclosure` | Implémenté et testé |
+| La réserve de la fouille de données d'un média, `plus:DataMining`, par `DeclaredDataMining` | Implémenté et testé |
 | Ce type dans le XMP de chaque rendu, et aucune autre métadonnée : JPEG, PNG, WebP, AVIF | Implémenté et testé ; relu par ImageMagick et libheif |
 | L'original servi épuré de son EXIF, de sa position GPS, de ses miniatures, de son XMP et de son IPTC, sans être décodé de nouveau : JPEG, PNG, WebP, AVIF, GIF | Implémenté et testé |
 | Les fichiers qu'un PDF porte en lui, listés avant sa publication, doublons de nom marqués | Implémenté et testé |

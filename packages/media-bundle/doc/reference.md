@@ -23,8 +23,9 @@
 | `Application\Contract\StreamingMediaStorage` | interface | A storage that also reads a file as a stream; optional |
 | `Application\Contract\NamedMediaStorage` | interface | A storage told the name each original was sent under; optional |
 | `Application\Contract\DeclaredSourceType` | interface | How a medium declares it was made, as the address of an IPTC digital source type |
+| `Application\Contract\DeclaredDataMining` | interface | Whether the mining of a medium is reserved, as the address of a PLUS term, with its other constraints |
 | `Application\Contract\DerivedFiles` | interface | Files another package derives from a medium and keeps itself, deleted with the medium |
-| `Application\Xmp\SourceTypeXmp` | `final class` | The XMP packet of a digital source type, written into a rendered JPEG, PNG, WebP or AVIF image; `XMP_PROPERTY`, `XMP_NAMESPACE` |
+| `Application\Xmp\SourceTypeXmp` | `final class` | The XMP packet of a digital source type, a data mining term, or both, written into a rendered JPEG, PNG, WebP or AVIF image by `write()` and `embed()`; `XMP_PROPERTY`, `XMP_NAMESPACE`, `DATA_MINING_PROPERTY`, `PLUS_NAMESPACE`, `MAX_CONSTRAINTS` |
 | `Infrastructure\CreationDisclosure\CreationDisclosureSourceType` | adapter | The type declared with `phil/creation-disclosure`, a retired one as its replacement |
 | `Infrastructure\Storage\FilesystemStorage` | adapter | A directory |
 | `Infrastructure\Storage\FlysystemStorage` | adapter | A Flysystem filesystem: local, S3, SFTP |

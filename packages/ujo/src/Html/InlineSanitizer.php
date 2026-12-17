@@ -37,9 +37,10 @@ final readonly class InlineSanitizer
 
     /**
      * A comment, closed by `-->` or `--!>`, abruptly by `<!-->` or `<!--->`, or by the end; a bogus comment, `<!…>`,
-     * `<?…>` or `</` and no letter, up to `>`; `</>`, ignored; or a tag, its name running to a space, `/` or `>`.
+     * `<?…>` or `</` and no letter, up to `>`; `</>`, ignored; or a tag, its name running to a space, `/` or `>`, then
+     * its attributes as `ATTRIBUTE` reads them, up to `>` or, for a tag cut by the end, which HTML5 drops, to the end.
      */
-    private const string TOKEN = '~<!--(?:-?>|.*?(?:--!?>|\z))|<[!?][^>]*+(?:>|\z)|</(?:>|[^A-Za-z>][^>]*+(?:>|\z))|<(/?)([A-Za-z][^\t\n\f\r />]*+)((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>~s';
+    private const string TOKEN = '~<!--(?:-?>|.*?(?:--!?>|\z))|<[!?][^>]*+(?:>|\z)|</(?:>|[^A-Za-z>][^>]*+(?:>|\z))|<(/?)([A-Za-z][^\t\n\f\r />]*+)((?:[\t\n\f\r /]++|[^\t\n\f\r />][^\t\n\f\r />=]*+(?:[\t\n\f\r ]*+=[\t\n\f\r ]*+(?:"[^"]*+"?|\'[^\']*+\'?|[^\t\n\f\r >]*+))?)*+)(>?)~s';
 
     /** The elements whose content is text up to their end tag, and whether its character references are decoded. */
     private const array TEXT_CONTENT = ['script' => false, 'style' => false, 'xmp' => false, 'iframe' => false, 'noembed' => false, 'noframes' => false, 'noscript' => false, 'plaintext' => false, 'textarea' => true, 'title' => true];
@@ -56,7 +57,20 @@ final readonly class InlineSanitizer
     /** What HTML5 reads a reference to a C1 control as: the character windows-1252 puts there. */
     private const array WINDOWS_1252 = [0x80 => 0x20AC, 0x82 => 0x201A, 0x83 => 0x0192, 0x84 => 0x201E, 0x85 => 0x2026, 0x86 => 0x2020, 0x87 => 0x2021, 0x88 => 0x02C6, 0x89 => 0x2030, 0x8A => 0x0160, 0x8B => 0x2039, 0x8C => 0x0152, 0x8E => 0x017D, 0x91 => 0x2018, 0x92 => 0x2019, 0x93 => 0x201C, 0x94 => 0x201D, 0x95 => 0x2022, 0x96 => 0x2013, 0x97 => 0x2014, 0x98 => 0x02DC, 0x99 => 0x2122, 0x9A => 0x0161, 0x9B => 0x203A, 0x9C => 0x0153, 0x9E => 0x017E, 0x9F => 0x0178];
 
-    private const string ATTRIBUTE = '~([^\s"\'>/=]+)(?:\s*=\s*("[^"]*"|\'[^\']*\'|[^\s"\'=<>`]+))?~';
+    /**
+     * What separates attributes, spaces and `/`; or an attribute, as the HTML5 tokenizer reads it: a name, its first
+     * character possibly `=`, then maybe `=` and a value, quoted only when a quote opens it, so that `a=b"c` is `b"c`.
+     */
+    private const string ATTRIBUTE = '~[\t\n\f\r /]++|([^\t\n\f\r />][^\t\n\f\r />=]*+)(?:[\t\n\f\r ]*+=[\t\n\f\r ]*+("[^"]*+"|\'[^\']*+\'|[^\t\n\f\r >]*+))?~';
+
+    /** The elements of foreign content whose `<tag/>` is empty, where in HTML `/` is ignored. */
+    private const array FOREIGN = ['math', 'svg'];
+
+    /** The elements of MathML whose text is read as HTML reads it: a NUL there is ignored. */
+    private const array MATHML_TEXT = ['mi', 'mo', 'mn', 'ms', 'mtext'];
+
+    /** The start tags that close a formula, as HTML5 breaks out of foreign content: they are HTML. */
+    private const array BREAKOUT = ['b', 'big', 'blockquote', 'body', 'br', 'center', 'code', 'dd', 'div', 'dl', 'dt', 'em', 'embed', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'head', 'hr', 'i', 'img', 'li', 'listing', 'menu', 'meta', 'nobr', 'ol', 'p', 'pre', 'ruby', 's', 'small', 'span', 'strong', 'strike', 'sub', 'sup', 'table', 'tt', 'u', 'ul', 'var'];
 
     /** The ceiling of a fragment, in bytes, unless configured: that of `JsonDecoder`, 4 MiB. */
     public const int DEFAULT_MAX_BYTES = JsonDecoder::DEFAULT_MAX_BYTES;
@@ -106,7 +120,7 @@ final readonly class InlineSanitizer
         InputTooLarge::check($html, $this->maxBytes);
         $tools = $this->profile($profile);
         $clean = '';
-        /** @var array<int, array{string, string}> $open the tag each open element was read as, and written as ('' when unwrapped), up to `$depth` */
+        /** @var array<int, array{string, string, bool}> $open the tag each open element was read as, written as ('' when unwrapped), and whether a NUL in its text is kept, up to `$depth` */
         $open = [];
         $depth = 0;
         /** @var array<string, int> $opened how many elements of each tag are open, so a stray end tag costs nothing */
@@ -116,7 +130,7 @@ final readonly class InlineSanitizer
 
         foreach ($this->tokens($html, $tools) as [$kind, $name, $attributes]) {
             if ('text' === $kind) {
-                $clean .= self::escape($name);
+                $clean .= self::escape(str_replace("\0", ($open[$depth - 1][2] ?? false) ? "\u{FFFD}" : '', $name));
 
                 continue;
             }
@@ -148,7 +162,8 @@ final readonly class InlineSanitizer
                     throw InputTooComplex::depth($this->maxDepth);
                 }
 
-                $open[$depth++] = [$name, $tag];
+                $open[$depth] = [$name, $tag, $this->keepsNul($name, $open[$depth - 1][2] ?? false)];
+                ++$depth;
                 $opened[$name] = ($opened[$name] ?? 0) + 1;
                 $inside[$tag] = ($inside[$tag] ?? 0) + 1;
             }
@@ -174,7 +189,7 @@ final readonly class InlineSanitizer
 
         foreach ($this->tokens($html, $this->profiles['rich']) as [$kind, $name]) {
             $text .= match (true) {
-                'text' === $kind => $name,
+                'text' === $kind => str_replace("\0", '', $name),
                 'start' === $kind && 'br' === $name => "\n",
                 default => '',
             };
@@ -193,10 +208,12 @@ final readonly class InlineSanitizer
 
     /**
      * The tokens of a fragment: `['text', decoded text, []]`, `['start', tag, attributes]` and `['end', tag, []]`, tag
-     * names in lower case; comments and the content of the elements dropped — those of `DROPPED` the profile does not
-     * read — are left out. The tags are found one at a time from where the last one ended, so that only one is held,
-     * and the fragment is refused at the first tag past the budget. The content of an element of `TEXT_CONTENT` is
-     * one text, up to its end tag, as a browser reads it: `<xmp><b>` shows `<b>`.
+     * names in lower case; comments, a tag cut by the end and the content of the elements dropped — those of `DROPPED`
+     * the profile does not read, up to the end tag that closes them and not that of one they hold — are left out. A
+     * NUL between tags is left for the caller, as HTML5 ignores it or not by the element it is in. The tags are found
+     * one at a time from where the last one ended, so that only one is held, and the fragment is refused at the first
+     * tag past the budget. The content of an element of `TEXT_CONTENT` is one text, up to its end tag, as a browser
+     * reads it: `<xmp><b>` shows `<b>`.
      *
      * @return Generator<int, array{string, string, array<string, string>}>
      *
@@ -205,7 +222,9 @@ final readonly class InlineSanitizer
     private function tokens(string $html, InlineProfile $profile): Generator
     {
         $at = 0;
-        $dropping = null;
+        // The element being dropped, while `$nested` of them are open.
+        $dropping = '';
+        $nested = 0;
         $read = 0;
 
         while (1 === preg_match(self::TOKEN, $html, $match, \PREG_OFFSET_CAPTURE, $at)) {
@@ -215,43 +234,41 @@ final readonly class InlineSanitizer
 
             $text = substr($html, $at, $match[0][1] - $at);
             $at = $match[0][1] + \strlen($match[0][0]);
-            $name = strtolower($match[2][0] ?? '');
-            $end = '/' === ($match[1][0] ?? '');
+            [$name, $end, $attributes] = $this->tag($match);
 
-            if (null !== $dropping) {
-                $dropping = $end && $name === $dropping ? null : $dropping;
+            if (0 < $nested) {
+                $nested = $this->nesting($dropping, $nested, $name, $end, $attributes);
 
                 continue;
             }
 
-            if ('' !== $text) {
-                yield ['text', $this->text($text), []];
-            }
+            yield ['text', $this->decode($text), []];
 
             if ('' === $name) {
                 continue;
             }
 
             if (\in_array($name, self::DROPPED, true) && !$profile->reads($name)) {
-                $dropping = $end ? null : $name;
+                $dropping = $name;
+                $nested = $end || $this->closesItself($name, $attributes) ? 0 : 1;
             } else {
-                yield [$end ? 'end' : 'start', $name, $end ? [] : $this->parse($match[3][0] ?? '')];
+                yield $end ? ['end', $name, []] : ['start', $name, $this->parse($attributes)];
             }
 
             if (!$end && isset(self::TEXT_CONTENT[$name])) {
                 $content = $this->textContent($html, $at, $name);
                 $at += \strlen($content);
 
-                if (null === $dropping && '' !== $content) {
-                    yield ['text', self::TEXT_CONTENT[$name] ? $this->decode($content) : str_replace("\0", "\u{FFFD}", $content), []];
+                if (0 === $nested) {
+                    yield ['text', $this->rawText($name, $content), []];
                 }
             }
         }
 
         $rest = substr($html, $at);
 
-        if (null === $dropping) {
-            yield ['text', $this->text($rest), []];
+        if (0 === $nested) {
+            yield ['text', $this->decode($rest), []];
         }
     }
 
@@ -269,6 +286,68 @@ final readonly class InlineSanitizer
     }
 
     /**
+     * The tag `TOKEN` matched: its name in lower case, whether it ends an element, and its attributes; no name for a
+     * comment, and for a tag the end of the fragment cuts before its `>`, which HTML5 drops.
+     *
+     * @param array<int, array{string, int}> $match
+     *
+     * @return array{string, bool, string}
+     */
+    private function tag(array $match): array
+    {
+        $cut = '' === ($match[4][0] ?? '');
+
+        return [$cut ? '' : strtolower($match[2][0] ?? ''), '/' === ($match[1][0] ?? ''), $match[3][0] ?? ''];
+    }
+
+    /**
+     * How many elements named as the one being dropped are open once a tag is read inside it: its end tag closes the
+     * innermost, and another of its start tags opens one, as in `<template><template></template>`.
+     */
+    private function nesting(string $dropping, int $nested, string $name, bool $end, string $attributes): int
+    {
+        if ($name !== $dropping || (!$end && $this->closesItself($name, $attributes))) {
+            return $nested;
+        }
+
+        return $end ? $nested - 1 : $nested + 1;
+    }
+
+    /**
+     * Whether a start tag ends with `/>` and empties an element of foreign content, `<svg/>`, where HTML ignores the
+     * `/`; a `/` that ends an unquoted value, `<svg x=y/>`, does not.
+     */
+    private function closesItself(string $name, string $attributes): bool
+    {
+        if (!\in_array($name, self::FOREIGN, true)) {
+            return false;
+        }
+
+        preg_match_all(self::ATTRIBUTE, $attributes, $matches, \PREG_SET_ORDER | \PREG_UNMATCHED_AS_NULL);
+        $last = end($matches);
+
+        // Only a value holds `=`, and a value ending with `/` is unquoted; what is left is the `/` of a separator.
+        return false !== $last && str_ends_with($last[0], '/') && !str_contains($last[0], '=');
+    }
+
+    /**
+     * Whether a NUL in the text of an element is U+FFFD, as in a formula, where HTML5 reads it as foreign content: an
+     * element of MathML other than its tokens, read as HTML, and other than a breakout tag, which leaves the formula.
+     */
+    private function keepsNul(string $name, bool $inFormula): bool
+    {
+        return ('math' === $name || ($inFormula && !\in_array($name, self::BREAKOUT, true))) && !\in_array($name, self::MATHML_TEXT, true);
+    }
+
+    /**
+     * The content of an element of `TEXT_CONTENT`, its references decoded where HTML5 decodes them, a NUL as U+FFFD.
+     */
+    private function rawText(string $name, string $content): string
+    {
+        return str_replace("\0", "\u{FFFD}", self::TEXT_CONTENT[$name] ? $this->decode($content) : $content);
+    }
+
+    /**
      * @return array<string, string>
      */
     private function parse(string $attributes): array
@@ -277,6 +356,10 @@ final readonly class InlineSanitizer
         $parsed = [];
 
         foreach ($matches as $match) {
+            if (null === $match[1]) {
+                continue;
+            }
+
             $value = $match[2] ?? '';
             $value = \in_array($value[0] ?? '', ['"', "'"], true) ? substr($value, 1, -1) : $value;
             $parsed[strtolower($match[1])] ??= str_replace("\0", "\u{FFFD}", $this->decode($value, inAttribute: true));
@@ -291,14 +374,6 @@ final readonly class InlineSanitizer
     private function end(string $tag): string
     {
         return '' === $tag ? '' : '</'.$tag.'>';
-    }
-
-    /**
-     * Text between tags, decoded; a browser ignores a NUL there.
-     */
-    private function text(string $text): string
-    {
-        return str_replace("\0", '', $this->decode($text));
     }
 
     /**

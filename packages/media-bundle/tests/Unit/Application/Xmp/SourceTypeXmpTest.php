@@ -49,6 +49,85 @@ final class SourceTypeXmpTest extends TestCase
         self::assertSame([SourceTypeXmp::XMP_PROPERTY => 'https://cv.iptc.org/newscodes/digitalsourcetype/'.str_repeat('a', 64)], Metadata::properties(SourceTypeXmp::packet('https://cv.iptc.org/newscodes/digitalsourcetype/'.str_repeat('a', 64))));
     }
 
+    public function testThePacketMergesTheDataMiningTermAndItsConstraints(): void
+    {
+        $term = 'http://ns.useplus.org/ldf/vocab/DMI-PROHIBITED-SEECONSTRAINT';
+        $packet = SourceTypeXmp::packet(self::GENERATED, $term, "No <training> & \"no\" resale.\u{1}\u{FFFE}");
+
+        self::assertStringContainsString('xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"', $packet);
+        self::assertStringContainsString('<rdf:li xml:lang="x-default">No &lt;training&gt; &amp; &quot;no&quot; resale.</rdf:li>', $packet);
+        self::assertSame([SourceTypeXmp::XMP_PROPERTY => self::GENERATED, SourceTypeXmp::DATA_MINING_PROPERTY => $term, 'plus:OtherConstraints' => 'No <training> & "no" resale.'], Metadata::properties($packet));
+        self::assertSame([SourceTypeXmp::DATA_MINING_PROPERTY => 'https://ns.useplus.org/ldf/vocab/DMI-ALLOWED'], Metadata::properties(SourceTypeXmp::packet(null, 'https://ns.useplus.org/ldf/vocab/DMI-ALLOWED')));
+        self::assertStringNotContainsString('Iptc4xmpExt', SourceTypeXmp::packet(null, $term));
+        self::assertStringNotContainsString('plus', SourceTypeXmp::packet(self::GENERATED, null, 'ignored'));
+        self::assertSame([SourceTypeXmp::DATA_MINING_PROPERTY => $term, 'plus:OtherConstraints' => str_repeat('é', SourceTypeXmp::MAX_CONSTRAINTS)], Metadata::properties(SourceTypeXmp::packet(null, $term, str_repeat('é', SourceTypeXmp::MAX_CONSTRAINTS))));
+        self::assertSame(SourceTypeXmp::packet(null, $term, 'a'), SourceTypeXmp::packet(null, $term, "a\0"));
+        $head = '<?xpacket begin="'."\u{FEFF}".'" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">';
+        $tail = '</rdf:RDF></x:xmpmeta><?xpacket end="r"?>';
+        self::assertSame($head.'<rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" Iptc4xmpExt:DigitalSourceType="'.self::GENERATED.'"/>'.$tail, SourceTypeXmp::packet(self::GENERATED));
+        self::assertSame($head.'<rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/" Iptc4xmpExt:DigitalSourceType="'.self::GENERATED.'"><plus:DataMining>'.$term.'</plus:DataMining></rdf:Description>'.$tail, SourceTypeXmp::packet(self::GENERATED, $term));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function foreignTerms(): iterable
+    {
+        yield 'a digital source type' => [self::GENERATED];
+        yield 'a lower-case term' => ['http://ns.useplus.org/ldf/vocab/DMI-prohibited'];
+        yield 'another prefix' => ['http://ns.useplus.org/ldf/vocab/CR-PROHIBITED'];
+        yield 'markup' => ['http://ns.useplus.org/ldf/vocab/DMI-A<B'];
+        yield 'a trailing line' => ["http://ns.useplus.org/ldf/vocab/DMI-ALLOWED\n"];
+        yield 'a leading space' => [' http://ns.useplus.org/ldf/vocab/DMI-ALLOWED'];
+        yield 'a part too long' => ['http://ns.useplus.org/ldf/vocab/DMI-'.str_repeat('A', 41)];
+        yield 'too many parts' => ['http://ns.useplus.org/ldf/vocab/DMI-A-B-C-D-E'];
+        yield 'an empty part' => ['http://ns.useplus.org/ldf/vocab/DMI-A--B'];
+        yield 'another host' => ['http://nsxuseplus.org/ldf/vocab/DMI-ALLOWED'];
+        yield 'another scheme' => ['ftp://ns.useplus.org/ldf/vocab/DMI-ALLOWED'];
+    }
+
+    #[DataProvider('foreignTerms')]
+    public function testATermOutsideTheVocabularyIsRefused(string $uri): void
+    {
+        $this->expectException(InvalidMedia::class);
+        $this->expectExceptionMessageIsOrContains(\sprintf('"%s" is not the address of a PLUS data mining term.', $uri));
+
+        SourceTypeXmp::packet(self::GENERATED, $uri);
+    }
+
+    public function testTheLongestTermIsWritten(): void
+    {
+        $term = 'http://ns.useplus.org/ldf/vocab/DMI-'.implode('-', array_fill(0, 4, str_repeat('A', 40)));
+
+        self::assertSame([SourceTypeXmp::DATA_MINING_PROPERTY => $term], Metadata::properties(SourceTypeXmp::packet(null, $term)));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function refusedConstraints(): iterable
+    {
+        yield 'too long' => [str_repeat('a', SourceTypeXmp::MAX_CONSTRAINTS + 1)];
+        yield 'not UTF-8' => ["a\xB1b"];
+    }
+
+    #[DataProvider('refusedConstraints')]
+    public function testConstraintsTooLongOrNotUtf8AreRefused(string $constraints): void
+    {
+        $this->expectException(InvalidMedia::class);
+        $this->expectExceptionMessageIsOrContains('The constraints of a data mining term are UTF-8 text of at most 4000 characters.');
+
+        SourceTypeXmp::packet(null, 'http://ns.useplus.org/ldf/vocab/DMI-PROHIBITED', $constraints);
+    }
+
+    public function testAPacketWithNothingIsRefused(): void
+    {
+        $this->expectException(InvalidMedia::class);
+        $this->expectExceptionMessageIsOrContains('An XMP packet carries a digital source type, a data mining term, or both.');
+
+        SourceTypeXmp::packet(null, null, 'alone');
+    }
+
     /**
      * @return iterable<string, array{string}>
      */

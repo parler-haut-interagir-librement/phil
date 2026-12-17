@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be93d0cb84eca7a5992dfa574d54255f392a4517a5fe4316a6b580c287c95f2f -->
+<!-- phil-dev source-sha256=a6ff6ff0a1fd6711b3d2e4047a04ee16cfe8d20d2d92ac886310cc8de2d8224f -->
 # HTML en ligne
 
 UJO (Universal JSON Output) garde la mise en forme en ligne de ses textes en HTML : `Hello <b>world</b>`.
@@ -18,18 +18,23 @@ profil permet, sous une seule forme canonique :
   si bien que `?a=1&copy=2` garde sa requête ; un nombre n'a pas besoin de point-virgule ; `&#0;`, une demi-paire de
   substitution et un nombre au-delà de U+10FFFF deviennent U+FFFD, et un caractère de contrôle C1 le caractère que
   windows-1252 met à sa place, `&#128;` le `€` ;
-- un NUL entre les balises est retiré, comme un navigateur l'ignore, et devient U+FFFD dans un attribut ou dans le
-  texte d'un élément ci-dessous ;
+- un NUL entre les balises est retiré, comme un navigateur l'ignore, et devient U+FFFD dans un attribut, dans le
+  texte d'un élément ci-dessous et dans celui d'une formule, hors de ses jetons `mi`, `mo`, `mn`, `ms` et `mtext` ;
 - le contenu de `xmp`, `plaintext`, `noembed` et `noframes` est du texte, `<xmp><b>` affiche `<b>` : jusqu'à la balise
   fermante de l'élément, ou jusqu'à la fin du fragment pour `plaintext` ; le contenu de `script`, `style`, `iframe`,
   `noscript`, `textarea` et `title` finit de même à leur balise fermante, même au milieu de ce qui ressemble à un
   attribut ;
 - le nom d'une balise court jusqu'à une espace, `/` ou `>`, comme en HTML5 : `<b<p>` est un élément nommé `b<p`,
   déballé ;
+- une valeur n'est entre guillemets que si un guillemet l'ouvre : `title=a"b` vaut `a"b`, et la balise finit au `>`
+  suivant ;
+- une balise que la fin du fragment coupe, `a<b` ou `<b title="x`, est retirée, comme un navigateur la retire ;
 - un élément qu'aucun outil du profil n'écrit est déballé : son texte reste ;
 - `script`, `style`, `iframe`, `object`, `embed`, `template`, `noscript`, `textarea`, `select`, `svg`, `math`, `title`,
   `head`, `frameset`, `frame`, `applet`, `audio`, `video`, `canvas`, `form` et `annotation-xml` sont retirés avec leur
-  contenu, sauf si le profil les lit : `rich` et `mathml` lisent `math` ;
+  contenu, sauf si le profil les lit : `rich` et `mathml` lisent `math` ; le contenu court jusqu'à la balise fermante
+  qui ferme l'élément, pas celle d'un élément qu'il contient, `<template><template></template>…</template>` ; `<svg/>`
+  et `<math/>` ne contiennent rien ;
 - un outil gardé seulement `within` d'autres éléments est déballé ailleurs : le `<rt>` d'un ruby hors d'un `<ruby>`, un
   élément de MathML hors d'un `<math>` ;
 - les commentaires sont retirés : `<!-- -->`, fermé par `-->`, `--!>` ou la fin, les abrupts `<!-->` et `<!--->`, et

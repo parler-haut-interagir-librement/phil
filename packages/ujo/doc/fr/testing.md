@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c81a90ccbcc6f81779b40e37f1134dfef49a41f0f5a7df9f6f1af75df7e8c53a -->
+<!-- phil-dev source-sha256=384b1aba221d6332963693e884ba7669c8f0fbcd5420fa9b6ac1a2696010ae14 -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -51,8 +51,8 @@ php packages/ujo/tests/Fuzz/differential/inline-symfony.php 100000 109
 
 Aucun des deux côtés n'a écrit quoi que ce soit qu'un navigateur exécuterait. Là où les textes diffèrent encore, le
 nettoyeur lit comme un navigateur et symfony/html-sanitizer non — un NUL qu'un navigateur ignore, gardé en U+FFFD ; un
-`<title>` ou un `<plaintext>` non fermé qui avale la fin de la page dans laquelle Symfony l'analyse — ou le fragment
-finit au milieu d'une balise, `a<b`, qu'un navigateur retire et que le nettoyeur garde comme texte.
+`<title>` ou un `<plaintext>` non fermé qui avale la fin de la page dans laquelle Symfony l'analyse, une balise coupée
+par la fin du fragment, `a<b`, qu'un navigateur retire.
 
 ## Bancs d'essai
 

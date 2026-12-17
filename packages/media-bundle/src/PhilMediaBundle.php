@@ -10,6 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Override;
 use Phil\BrowserSecurityBundle\Application\UserContentPolicy;
 use Phil\CreationDisclosure\DigitalSourceType;
+use Phil\MediaBundle\Application\Contract\DeclaredDataMining;
 use Phil\MediaBundle\Application\Contract\DeclaredSourceType;
 use Phil\MediaBundle\Application\Contract\DerivedFiles;
 use Phil\MediaBundle\Application\Contract\SvgPurifier;
@@ -331,8 +332,9 @@ final class PhilMediaBundle extends AbstractBundle
             $sourceTypes = new Reference(DeclaredSourceType::class);
         }
 
+        // Whether media reserve their mining, written beside it, when the application aliases DeclaredDataMining.
         $services->set(MediaLibrary::class)
-            ->args([new Reference($port), new Reference(MediaStorage::class), new Reference(ImageProcessor::class), $clock, $formats, $original, new Reference(MediaReferences::class), $placeholder, $purifier, $sourceTypes, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE), new TaggedIteratorArgument(DerivedFiles::TAG)])
+            ->args([new Reference($port), new Reference(MediaStorage::class), new Reference(ImageProcessor::class), $clock, $formats, $original, new Reference(MediaReferences::class), $placeholder, $purifier, $sourceTypes, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE), new TaggedIteratorArgument(DerivedFiles::TAG), new Reference(DeclaredDataMining::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->public();
         $builder->registerForAutoconfiguration(DerivedFiles::class)->addTag(DerivedFiles::TAG);
         // The policy of user content, when phil/browser-security-bundle is enabled.

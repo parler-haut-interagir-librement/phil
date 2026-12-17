@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd34fc5d8b0c3512c73304f0dd2e0de6e6f056de79831fb303f8dc26545dd570 -->
+<!-- phil-dev source-sha256=7e8f87661f65ba686797b26a46dadf53ab1b2681c22ec2334699c61f6a8eaeae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,13 @@ La prochaine version est la 0.2.1-alpha.
 
 ### Sécurité
 
+- L'assainisseur en ligne lit quatre cas de plus comme un navigateur (question 70). Une balise que la fin du fragment
+  coupe, `a<b` ou `<b title="x`, est retirée, là où elle restait en texte. Une valeur n'est entre guillemets que si un
+  guillemet l'ouvre : `title=a"b>` finit à son `>`, là où un guillemet plus loin faisait avaler à la balise le texte
+  qui suit. Un élément retiré court jusqu'à la balise fermante qui le ferme et non jusqu'à celle d'un élément qu'il
+  contient, si bien que `<template><template></template><b>x</b></template>` ne laisse plus passer `<b>x</b>` ;
+  `<svg/>` et `<math/>` ne contiennent rien. Un NUL dans le texte d'une formule devient U+FFFD, hors de ses jetons
+  `mi`, `mo`, `mn`, `ms` et `mtext`, et dans celui de `textarea` et de `title`.
 - Un `InlineTool` qui garderait un gestionnaire d'événement, un attribut dont le nom commence par `on`, lève
   `InvalidConfiguration` à sa construction : aucune liste blanche d'un outil en ligne, écrite à la main ou lue d'une
   configuration, ne laisse passer de script.

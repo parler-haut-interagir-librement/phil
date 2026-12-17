@@ -20,6 +20,13 @@ The next version is 0.2.1-alpha.
 
 ### Security
 
+- The inline sanitizer reads four more cases as a browser does (question 70). A tag the end of the fragment cuts,
+  `a<b` or `<b title="x`, is dropped, where it was kept as text. A value is quoted only when a quote opens it:
+  `title=a"b>` ends at its `>`, where a later quote made the tag take in the text that follows. A dropped element
+  runs to the end tag that closes it and not to that of one it holds, so that
+  `<template><template></template><b>x</b></template>` no longer lets `<b>x</b>` through; `<svg/>` and `<math/>`
+  hold nothing. A NUL in the text of a formula becomes U+FFFD, outside its tokens `mi`, `mo`, `mn`, `ms` and
+  `mtext`, and in that of `textarea` and `title`.
 - An `InlineTool` that would keep an event handler, an attribute whose name starts with `on`, throws
   `InvalidConfiguration` when it is built: no allow list of an inline tool, written by hand or read from
   configuration, lets script through.

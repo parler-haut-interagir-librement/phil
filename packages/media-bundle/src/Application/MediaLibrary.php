@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MediaBundle\Application;
 
 use DateTimeImmutable;
+use Phil\MediaBundle\Application\Contract\DeclaredDataMining;
 use Phil\MediaBundle\Application\Contract\DeclaredSourceType;
 use Phil\MediaBundle\Application\Contract\DerivedFiles;
 use Phil\MediaBundle\Application\Contract\NamedMediaStorage;
@@ -37,7 +38,8 @@ use Symfony\Component\Mime\FileinfoMimeTypeGuesser;
  *
  * With the declared source types, each image rendered from a medium that declares how it was made carries that
  * digital source type in its XMP, `Iptc4xmpExt:DigitalSourceType`, and no other metadata: the marking of generated or
- * edited media survives the stripping of EXIF, GPS and the original's XMP. A rendering of a medium that declares
+ * edited media survives the stripping of EXIF, GPS and the original's XMP. With the declared data mining, the
+ * reservation of a medium, `plus:DataMining`, joins it in the same packet. A rendering of a medium that declares
  * nothing carries no metadata at all. The original the public is served, `publicOriginal()`, is stripped the same way.
  */
 final readonly class MediaLibrary
@@ -61,6 +63,7 @@ final readonly class MediaLibrary
      * @param DeclaredSourceType|null    $sourceTypes  how media declare they were made, written into their renderings; nothing written by default
      * @param LoggerInterface|null       $logger       where a failed copy that cannot be removed is reported; nowhere by default
      * @param iterable<DerivedFiles>     $derivedFiles what other packages derive from a medium, deleted with it; nothing by default
+     * @param DeclaredDataMining|null    $dataMining   whether the mining of media is reserved, written into their renderings; nothing written by default
      */
     public function __construct(
         private MediaRepository $media,
@@ -75,6 +78,7 @@ final readonly class MediaLibrary
         private ?DeclaredSourceType $sourceTypes = null,
         private ?LoggerInterface $logger = null,
         private iterable $derivedFiles = [],
+        private ?DeclaredDataMining $dataMining = null,
     ) {
     }
 
@@ -237,7 +241,7 @@ final readonly class MediaLibrary
     /**
      * The current version's file as the public is served it: an image stripped of its metadata — EXIF with its GPS
      * position and its thumbnail, XMP, IPTC, comments — without being decoded again, and marked with its declared
-     * digital source type when it has one, the only metadata it keeps. Stripped the first time it is asked for, then
+     * digital source type and its data mining reservation when it declares them, the only metadata it keeps. Stripped the first time it is asked for, then
      * kept beside the formats of its version. An image the stripper cannot read is converted whole by the format
      * `original` instead, which keeps nothing either; a GIF image it cannot read is refused. Any other file is the file.
      *
@@ -251,8 +255,7 @@ final readonly class MediaLibrary
             return $this->original($media);
         }
 
-        $sourceType = $this->sourceTypes?->uriOf($media);
-        $variant = null === $sourceType ? '' : '-'.hash('xxh3', $sourceType);
+        [$packet, $variant] = $this->marking($media);
         $key = \sprintf('formats/%s/%d/original-stripped%s', $media->id, $media->version(), $variant);
         $served = $this->storage->read($key);
 
@@ -263,7 +266,7 @@ final readonly class MediaLibrary
             $original = $this->original($media);
             $type = array_search($mimeType, self::TYPES, true);
             $served = PublicOriginal::strip($original, $mimeType) ?? $this->converted($media, $original, $type);
-            $served = null === $sourceType || false === $type ? $served : SourceTypeXmp::write($served, $type, $sourceType);
+            $served = null === $packet || false === $type ? $served : SourceTypeXmp::embed($served, $type, $packet);
             $this->storage->write($key, $served);
         }
 
@@ -342,6 +345,27 @@ final readonly class MediaLibrary
     }
 
     /**
+     * The XMP packet of the medium's renderings, `null` when it declares nothing, and the suffix of their keys: a
+     * rendering marked is a file of its own, so that declaring, or changing, a source type or a reservation renders
+     * anew. A source type alone keeps the suffix it had before the reservations, its address hashed.
+     *
+     * @return array{?string, string}
+     */
+    private function marking(Media $media): array
+    {
+        $sourceType = $this->sourceTypes?->uriOf($media);
+        $dataMining = $this->dataMining?->uriOf($media);
+
+        if (null === $dataMining) {
+            return null === $sourceType ? [null, ''] : [SourceTypeXmp::packet($sourceType), '-'.hash('xxh3', $sourceType)];
+        }
+
+        $packet = SourceTypeXmp::packet($sourceType, $dataMining, $this->dataMining->constraintsOf($media));
+
+        return [$packet, '-'.hash('xxh3', $packet)];
+    }
+
+    /**
      * The medium's image in a format and a file type, at one of the format's narrower widths or not, rendered the
      * first time, then read back.
      */
@@ -349,14 +373,13 @@ final readonly class MediaLibrary
     {
         $imageFormat = $this->renderingFormat($media, $format, $type, $width);
         [$x, $y] = $media->focalPoint();
-        $sourceType = $this->sourceTypes?->uriOf($media);
-        // A rendering marked with a source type is a file of its own: declaring one, or another, renders anew.
-        $key = \sprintf('formats/%s/%d/%s-%s%s%s.%s', $media->id, $media->version(), $format, $this->renderedKey([$x, $y]), null === $width ? '' : '@'.$width, null === $sourceType ? '' : '-'.hash('xxh3', $sourceType), $type);
+        [$packet, $variant] = $this->marking($media);
+        $key = \sprintf('formats/%s/%d/%s-%s%s%s.%s', $media->id, $media->version(), $format, $this->renderedKey([$x, $y]), null === $width ? '' : '@'.$width, $variant, $type);
         $rendered = $this->storage->read($key);
 
         if (null === $rendered) {
             $rendered = $this->images->render($this->original($media), $imageFormat, [$x, $y], $type);
-            $rendered = null === $sourceType ? $rendered : SourceTypeXmp::write($rendered, $type, $sourceType);
+            $rendered = null === $packet ? $rendered : SourceTypeXmp::embed($rendered, $type, $packet);
             $this->storage->write($key, $rendered);
         }
 

@@ -65,6 +65,21 @@ of its renderings. `CreationDisclosureSourceType`, wired when `phil/creation-dis
 A service of the application's own declares types from elsewhere — a table of its own, the generative system that
 made the image —; its result names the rendering's key, so it answers the same for the same medium.
 
+### `DeclaredDataMining`
+
+`Phil\MediaBundle\Application\Contract\DeclaredDataMining` — whether the text and data mining of a medium is reserved,
+written into the XMP of its renderings beside its source type. The bundle wires no adapter: the application aliases the
+interface to a service of its own, which the bundle then passes to `MediaLibrary` as its argument `dataMining`. Without
+one, renderings carry no reservation. See [Data mining](formats.md#data-mining).
+
+| Method | Contract |
+|---|---|
+| `uriOf(Media $media): ?string` | The address of a term of the PLUS vocabulary, `http://ns.useplus.org/ldf/vocab/DMI-PROHIBITED-AIMLTRAINING`, or `null` when the medium declares none. An address outside the vocabulary is an `InvalidMedia` on rendering |
+| `constraintsOf(Media $media): ?string` | The other constraints, in words, or `null`; read only with a term. More than 4,000 characters, or text that is not UTF-8, is an `InvalidMedia` on rendering |
+
+`DataMiningReservations::of()` of `phil/licensing-bundle` gives the reservation of a work, else the site's; its
+`DataMining::uri()` and `constraints` answer the two methods. As for source types, the result names the rendering's key.
+
 ### `DerivedFiles`
 
 `Phil\MediaBundle\Application\Contract\DerivedFiles` — files another package derives from a medium and keeps itself.

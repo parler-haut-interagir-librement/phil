@@ -88,7 +88,6 @@ final class InlineSanitizerTest extends TestCase
         yield 'unwrapped element inside a kept one' => ['<span class="cdx-tooltip" data-tooltip="t">a <span>b</span> c</span>', '<span class="cdx-tooltip" data-tooltip="t">a b c</span>'];
         yield 'void element is never open' => ['<b>a<img src="/x.png">b</b>', '<b>ab</b>'];
         yield 'lone less-than' => ['1 < 2 and <3', '1 &lt; 2 and &lt;3'];
-        yield 'unterminated tag' => ['a <b onclick="x', 'a &lt;b onclick=&quot;x'];
         yield 'quoted greater-than in an attribute' => ['<a href="/a?b>c" title=\'>\'>x</a>', '<a href="/a?b&gt;c">x</a>'];
         yield 'unquoted attribute' => ['<a href=/a>x</a>', '<a href="/a">x</a>'];
         yield 'spaced attribute' => ['<a href = "/a">x</a>', '<a href="/a">x</a>'];
@@ -128,7 +127,25 @@ final class InlineSanitizerTest extends TestCase
         yield 'comment closed by --!>' => ['a<!-- x --!>b', 'ab'];
         yield 'comment to the end of the fragment' => ["a<!-- x\n", 'a'];
         yield 'bogus comments' => ['a<!doctype html>b<![CDATA[x]]>c<?php ?>d</ a>e</>f<!x', 'abcdef'];
-        yield 'an end tag that is not one' => ['a</b', 'a&lt;/b'];
+        yield 'tags cut by the end, dropped' => ['a<b', 'a'];
+        yield 'end tag cut by the end' => ['a</b', 'a'];
+        yield 'tag cut in a quoted value' => ['a <b onclick="x>y', 'a '];
+        yield 'xmp cut by the end, not text' => ['a<xmp', 'a'];
+        yield 'unquoted value holding quotes' => ['<abbr title=a"b>c"d>e</abbr>', '<abbr title="a&quot;b">c&quot;d&gt;e</abbr>'];
+        yield 'unquoted address holding quotes' => ['<a href=x"y>z"</a>', '<a href="x&quot;y">z&quot;</a>'];
+        yield 'quote after a name, not a value' => ['<abbr title="t" x"y="1">z</abbr>', '<abbr title="t">z</abbr>'];
+        yield 'attribute name starting with =' => ['<abbr =title="t">z</abbr>', 'z'];
+        yield 'slash in an unquoted value' => ['<a href=/a/>x</a>', '<a href="/a/">x</a>'];
+        yield 'NUL in a formula as U+FFFD, ignored in its tokens' => ["<math>a\0b<mi>c\0d</mi><mrow>e\0<mtext>f\0</mtext></mrow></math>\0", "<math>a\u{FFFD}b<mi>cd</mi><mrow>e\u{FFFD}<mtext>f</mtext></mrow></math>"];
+        yield 'NUL in an unknown element, ignored' => ["<x>a\0b</x>", 'ab'];
+        yield 'NUL in HTML in a formula, ignored' => ["<math><mi><b>a\0</b></mi><b>c\0</b></math>", '<math><mi><b>a</b></mi><b>c</b></math>'];
+        yield 'svg in a dropped svg' => ['<svg><svg></svg>t</svg>u', 'u'];
+        yield 'svg in svg ended by an outer end tag' => ['<svg><g><svg></g>t</svg></svg>u', 'u'];
+        yield 'empty svg' => ['a<svg/>b<svg />c<svg x=y/>d</svg>e', 'abce'];
+        yield 'empty svg in a dropped svg' => ['<svg><svg/></svg>z', 'z'];
+        yield 'template in a dropped template' => ['<template><template></template><b>x</b></template>y', 'y'];
+        yield 'template is never empty' => ['<template/>x</template>y', 'y'];
+        yield 'svg in a dropped template' => ['<template><svg></template>x', 'x'];
         yield 'tag names running to a space, / or >' => ['<b<p>x</b<p>y<b>z</b>', 'xy<b>z</b>'];
         yield 'tag name ended by a slash' => ['<b/>x</b>', '<b>x</b>'];
     }
@@ -146,6 +163,8 @@ final class InlineSanitizerTest extends TestCase
 
         self::assertSame('<span>&lt;b&gt;&amp;</span><span>&lt;i&gt;&amp;amp;</span>', $sanitizer->sanitize('<textarea><b>&amp;</textarea><style><i>&amp;</style>', 'forms'));
         self::assertSame("a<b>x</b>\n<b>", new InlineSanitizer()->toText('a<xmp><b>x</b></xmp><br><plaintext><b>'));
+        self::assertSame("<span>a\u{FFFD}&amp;\u{FFFD}</span>", $sanitizer->sanitize("<textarea>a\0&amp;&#0;</textarea>", 'forms'));
+        self::assertSame('abc', new InlineSanitizer()->toText("a\0<math>b\0</math>c<b"));
     }
 
     #[DataProvider('richTexts')]

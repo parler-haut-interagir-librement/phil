@@ -48,8 +48,8 @@ php packages/ujo/tests/Fuzz/differential/inline-symfony.php 100000 109
 
 Neither side has written anything a browser would run. Where the texts still differ, the sanitizer reads as a browser
 does and symfony/html-sanitizer does not — a NUL a browser ignores, kept as U+FFFD; an unclosed `<title>` or
-`<plaintext>` that takes in the end of the page Symfony parses it into — or the fragment ends inside a tag, `a<b`,
-which a browser drops and the sanitizer keeps as text.
+`<plaintext>` that takes in the end of the page Symfony parses it into, a tag cut by the end of the fragment, `a<b`,
+which a browser drops.
 
 ## Benchmarks
 
