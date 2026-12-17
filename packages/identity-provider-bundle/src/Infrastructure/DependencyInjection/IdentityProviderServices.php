@@ -75,6 +75,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Console\PurgeCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Console\ReplaceClientKeysCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Console\RotateKeysCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Console\SealKeyCommand;
+use Phil\IdentityProviderBundle\Infrastructure\Console\SealTotpSecretsCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\IdentityProviderBundle\Infrastructure\Doctrine\DoctrineAccountAddressRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Doctrine\DoctrineAccountRepository;
@@ -126,8 +127,6 @@ use Phil\IdentityProviderBundle\Infrastructure\Notifier\NotifierSmsSender;
 use Phil\IdentityProviderBundle\Infrastructure\Privacy\IdentityPrivacy;
 use Phil\IdentityProviderBundle\Infrastructure\Routing\RouteLoader;
 use Phil\IdentityProviderBundle\Infrastructure\Routing\RouterLinkOrigin;
-use Phil\IdentityProviderBundle\Infrastructure\Secret\KeyManagementSecretCipher;
-use Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher;
 use Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserChecker;
 use Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserProvider;
 use Phil\IdentityProviderBundle\Infrastructure\Security\ExternalAuthenticator;
@@ -311,7 +310,7 @@ final class IdentityProviderServices
     {
         $modules = array_keys(array_filter($config['modules']));
         self::assertModules($modules, $config);
-        self::assertSecrets($modules, $config['secrets'], interface_exists(EncrypterInterface::class));
+        KeyAndAttestationServices::assertSecrets($modules, $config['secrets'], interface_exists(EncrypterInterface::class));
         $clock = new Reference($config['clock']);
 
         $activity = self::activityLog($container, $config);
@@ -408,28 +407,6 @@ final class IdentityProviderServices
     }
 
     /**
-     * The modules "totp" and "oidc" keep secrets — the TOTP secrets, the private signing keys —: they are encrypted under
-     * `secrets.kms_key`, and kept in clear only when `secrets.allow_plaintext_secrets` says so. A key without the
-     * KeyManagement component is refused rather than ignored.
-     *
-     * @param list<string>                                                $modules
-     * @param array{kms_key: ?string, allow_plaintext_secrets: bool, ...} $secrets
-     * @param bool                                                        $keyManagement whether `symfony/key-management` is installed
-     *
-     * @throws InvalidConfigurationException
-     */
-    public static function assertSecrets(array $modules, array $secrets, bool $keyManagement): void
-    {
-        if (null !== $secrets['kms_key'] && !$keyManagement) {
-            throw new InvalidConfigurationException('"secrets.kms_key" needs symfony/key-management: install it, the secrets are never kept in clear in its place.');
-        }
-
-        if (null === $secrets['kms_key'] && !$secrets['allow_plaintext_secrets'] && [] !== array_intersect([Modules::TOTP, Modules::OIDC], $modules)) {
-            throw new InvalidConfigurationException('The modules "totp" and "oidc" keep secrets: set "secrets.kms_key" to encrypt them, or "secrets.allow_plaintext_secrets" to true to keep them in clear.');
-        }
-    }
-
-    /**
      * @param list<string> $modules
      * @param Config       $config
      */
@@ -511,12 +488,7 @@ final class IdentityProviderServices
                 ->addTag('kernel.event_listener', ['event' => LoginFailureEvent::class, 'method' => 'onLoginFailure']);
         }
 
-        if (null !== $config['secrets']['kms_key']) {
-            $container->register(SecretCipher::class, KeyManagementSecretCipher::class)
-                ->setArguments([new Reference($config['secrets']['encrypter']), new Reference($config['secrets']['decrypter']), $config['secrets']['kms_key']]);
-        } else {
-            $container->register(SecretCipher::class, PlainSecretCipher::class);
-        }
+        KeyAndAttestationServices::secretCipher($container, $config['secrets']);
 
         $container->register(ChallengeStore::class, SessionChallengeStore::class)->setArguments([new Reference('request_stack')]);
 
@@ -954,6 +926,10 @@ final class IdentityProviderServices
 
         if (\in_array(Modules::EXTERNAL, $modules, true)) {
             self::controller($container, ExternalController::class, [$pages, new Reference(ExternalProviders::class), new Reference(ExternalIdentities::class), new Reference('router'), new Reference(LinkIntents::class)]);
+        }
+
+        if (class_exists(Command::class) && \in_array(Modules::TOTP, $modules, true)) {
+            $container->register(SealTotpSecretsCommand::class, SealTotpSecretsCommand::class)->setArguments([new Reference(SecondFactors::class)])->addTag('console.command');
         }
 
         if (class_exists(Command::class)) {

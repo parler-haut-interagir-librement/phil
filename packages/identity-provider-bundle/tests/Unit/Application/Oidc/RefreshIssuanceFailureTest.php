@@ -121,6 +121,12 @@ final class RefreshIssuanceFailureTest extends TestCase
 
                 return substr($sealed, 4);
             }
+
+            #[Override]
+            public function isEncrypted(string $sealed): bool
+            {
+                return true;
+            }
         };
     }
 

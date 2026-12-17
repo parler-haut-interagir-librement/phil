@@ -13,8 +13,9 @@ The package needs PHP 8.5 or later with the `mbstring`, `openssl` and `sodium` e
 Doctrine ORM 3.7 or later and `web-token/jwt-library` 4.2 or later; the Rate Limiter component counts the
 registrations and, with `login_limiter`, the sign-ins per identifier. The Mailer component sends its emails, the
 Notifier component its text messages, the KeyManagement component encrypts its secrets, StimulusBundle serves its passkey controller, and Symfony UX Twig Component with the recipes of the kit draws its
-pages: each is optional. The modules `totp` and `oidc` keep secrets, and refuse to start without `secrets.kms_key`
-unless `secrets.allow_plaintext_secrets: true` says they may stay in clear.
+pages: each is optional. The modules `totp` and `oidc` keep secrets, and refuse to start without `secrets.kms_key`:
+the TOTP secrets are always encrypted, and only the signing keys may stay in clear, with
+`secrets.allow_plaintext_secrets: true`.
 
 ## The bundle
 

@@ -269,7 +269,7 @@ final class MappingTest extends TestCase
             'table' => 'phil_identity_totp',
             'fields' => [
                 'accountId' => ['account_id', 'string', 36, false, [], true],
-                'secret' => ['secret', 'text', null, false, [], false],
+                'ciphertext' => ['secret', 'text', null, false, [], false],
                 'createdAt' => ['created_at', 'datetime_utc_immutable', null, false, [], false],
                 'confirmedAt' => ['confirmed_at', 'datetime_utc_immutable', null, true, [], false],
                 'lastCounter' => ['last_counter', 'bigint', null, true, [], false],

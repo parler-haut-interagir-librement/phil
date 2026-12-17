@@ -28,6 +28,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - `passkey/_invitation.html.twig`, une invitation à se connecter avec une clé d'accès, la même pour tous, montrée sur
   les pages du mot de passe oublié et du lien de connexion avec le module `passkeys`, et offerte au formulaire de
   connexion de l'application.
+- `phil:identity-provider:seal-totp-secrets`, avec le module `totp` : chiffre sous `secrets.kms_key` les secrets TOTP
+  qu'une version antérieure gardait en clair. À lancer une fois après la mise à jour.
 
 ### Modifié
 
@@ -40,9 +42,16 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - `GrantRepository::forget()` retire aussi les codes et les jetons qui nomment le compte parmi leurs acteurs.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+- `SecretCipher` gagne `isEncrypted()`, et `SecondFactorRepository` gagne `totpAccountIds()`. La propriété de
+  `TotpCredential` est `$ciphertext`, lue par `ciphertext()` au lieu de `storedSecret()`, et `sealAgain()` la remplace ;
+  la colonne reste `secret`.
 
 ### Sécurité
 
+- Les secrets TOTP sont toujours chiffrés : le module `totp` refuse de démarrer sans `secrets.kms_key`, et
+  `secrets.allow_plaintext_secrets` ne couvre plus que les clés privées de signature. Un secret gardé en clair par une
+  version antérieure n'ouvre aucun code, puisque quiconque pourrait écrire la ligne choisirait les codes :
+  `phil:identity-provider:seal-totp-secrets` les chiffre. Doctrine Doctor ne signale plus `TotpCredential::$secret`.
 - Une inscription par le formulaire cherche l'adresse, hache le mot de passe, écrit le nouveau compte et envoie son
   lien une fois la réponse partie (`Accounts::registerAfterResponse()`) : une adresse connue et une neuve répondent dans
   le même temps, sans que l'écriture de plus d'un nouveau compte les distingue. L'adresse, le mot de passe et le nom

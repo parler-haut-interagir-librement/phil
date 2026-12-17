@@ -100,6 +100,7 @@ process.
 | `phil:identity-provider:client:disable` | Disables a client, or rotates its secret with `--rotate-secret`. |
 | `phil:identity-provider:rotate-keys` | Rotates the signing keys of the database; `--now` activates the pending key at once; with `oidc.signing_keys.automatic_rotation: false`, only `--force` or `--now` rotates. |
 | `phil:identity-provider:seal-key` | Seals a private key file under `secrets.kms_key`, for the file source of signing keys; with `secrets.kms_key` set. |
+| `phil:identity-provider:seal-totp-secrets` | Encrypts under `secrets.kms_key` the TOTP secrets an earlier version kept in clear, which open no code until then; with the module `totp`. |
 | `phil:identity-provider:purge` | Removes expired codes, tokens, client assertions, link tokens and marks of revoked families, and closed or idle sessions. |
 
 ## Events

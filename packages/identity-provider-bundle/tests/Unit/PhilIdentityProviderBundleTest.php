@@ -202,7 +202,8 @@ final class PhilIdentityProviderBundleTest extends TestCase
             [['modules' => ['passkeys' => true], 'passkeys' => ['origins' => ['https://example.com']]], 'passkeys.rp_id'],
             [['modules' => ['oidc' => true]], 'oidc.issuer'],
             [['modules' => ['recovery_codes' => true]], 'turn on "totp"'],
-            [['modules' => ['totp' => true]], 'secrets.allow_plaintext_secrets'],
+            [['modules' => ['totp' => true]], 'secrets.kms_key'],
+            [['modules' => ['totp' => true], 'secrets' => ['allow_plaintext_secrets' => true]], 'always encrypted'],
             [['modules' => ['oidc' => true], 'oidc' => ['issuer' => 'https://example.com']], 'secrets.kms_key'],
         ] as [$config, $message]) {
             try {
@@ -216,18 +217,34 @@ final class PhilIdentityProviderBundleTest extends TestCase
 
     public function testSecretsInClearOnlyWhenTheConfigurationSaysSo(): void
     {
-        $container = $this->load([['modules' => ['totp' => true], 'secrets' => ['allow_plaintext_secrets' => true]]]);
+        $container = $this->load([['store' => 'memory', 'modules' => ['oidc' => true], 'oidc' => ['issuer' => 'https://example.com'], 'secrets' => ['allow_plaintext_secrets' => true]]]);
         self::assertSame(PlainSecretCipher::class, $container->getDefinition(SecretCipher::class)->getClass());
 
         $container = $this->load([['modules' => ['totp' => true], 'secrets' => ['kms_key' => 'identity', 'allow_plaintext_secrets' => true]]]);
         self::assertSame(KeyManagementSecretCipher::class, $container->getDefinition(SecretCipher::class)->getClass());
 
-        IdentityProviderServices::assertSecrets([Modules::ACCOUNTS], ['kms_key' => null, 'allow_plaintext_secrets' => false], false);
-        IdentityProviderServices::assertSecrets([Modules::TOTP], ['kms_key' => 'identity', 'allow_plaintext_secrets' => false], true);
-        IdentityProviderServices::assertSecrets([Modules::OIDC], ['kms_key' => null, 'allow_plaintext_secrets' => true], false);
+        KeyAndAttestationServices::assertSecrets([Modules::ACCOUNTS], ['kms_key' => null, 'allow_plaintext_secrets' => false], false);
+        KeyAndAttestationServices::assertSecrets([Modules::TOTP], ['kms_key' => 'identity', 'allow_plaintext_secrets' => false], true);
+        KeyAndAttestationServices::assertSecrets([Modules::OIDC], ['kms_key' => null, 'allow_plaintext_secrets' => true], false);
+
+        foreach ([[Modules::ACCOUNTS, Modules::TOTP], [Modules::TOTP, Modules::OIDC]] as $modules) {
+            try {
+                KeyAndAttestationServices::assertSecrets($modules, ['kms_key' => null, 'allow_plaintext_secrets' => true], true);
+                self::fail('TOTP secrets kept in clear.');
+            } catch (InvalidConfigurationException $invalidConfigurationException) {
+                self::assertStringContainsString('"totp"', $invalidConfigurationException->getMessage());
+            }
+        }
+
+        try {
+            KeyAndAttestationServices::assertSecrets([Modules::ACCOUNTS, Modules::OIDC], ['kms_key' => null, 'allow_plaintext_secrets' => false], true);
+            self::fail('Signing keys kept in clear without saying so.');
+        } catch (InvalidConfigurationException $invalidConfigurationException) {
+            self::assertStringContainsString('"oidc"', $invalidConfigurationException->getMessage());
+        }
 
         $this->expectExceptionObject(new InvalidConfigurationException('"secrets.kms_key" needs symfony/key-management: install it, the secrets are never kept in clear in its place.'));
-        IdentityProviderServices::assertSecrets([Modules::TOTP], ['kms_key' => 'identity', 'allow_plaintext_secrets' => true], false);
+        KeyAndAttestationServices::assertSecrets([Modules::TOTP], ['kms_key' => 'identity', 'allow_plaintext_secrets' => true], false);
     }
 
     public function testTheSignInLimiter(): void

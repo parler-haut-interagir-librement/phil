@@ -179,10 +179,11 @@ abstract class RepositoryTestCase extends TestCase
         $codes = RecoveryCodeSet::generate(self::ADA, ['a', 'b'], $now);
         $this->factors()->save($totp, $codes);
         $this->clear();
+        self::assertSame([self::ADA], $this->factors()->totpAccountIds());
 
         $found = $this->factors()->totp(self::ADA);
         self::assertNotNull($found);
-        self::assertSame(['plain.SECRET', false], [$found->storedSecret(), $found->isConfirmed()]);
+        self::assertSame(['plain.SECRET', false], [$found->ciphertext(), $found->isConfirmed()]);
         $found->accept(57_000_000_000, $now);
         $set = $this->factors()->recoveryCodes(self::ADA);
         self::assertNotNull($set);
@@ -581,7 +582,7 @@ abstract class RepositoryTestCase extends TestCase
         $this->factors()->save(TotpCredential::enroll(self::ADA, 'plain.SECOND', $now));
         $seen = null;
         self::assertFalse($this->factors()->apply($stale, static function (TotpCredential $current) use (&$seen): bool {
-            $seen = [$current->storedSecret(), $current->lastCounter()];
+            $seen = [$current->ciphertext(), $current->lastCounter()];
 
             return false;
         }));

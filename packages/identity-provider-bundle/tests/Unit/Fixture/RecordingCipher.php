@@ -30,4 +30,10 @@ final class RecordingCipher implements SecretCipher
 
         return substr($sealed, 7);
     }
+
+    #[Override]
+    public function isEncrypted(string $sealed): bool
+    {
+        return str_starts_with($sealed, 'sealed.');
+    }
 }

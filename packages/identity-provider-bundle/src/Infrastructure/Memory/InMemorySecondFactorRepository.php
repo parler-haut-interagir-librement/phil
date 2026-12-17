@@ -37,6 +37,12 @@ final class InMemorySecondFactorRepository implements SecondFactorRepository, Re
     }
 
     #[Override]
+    public function totpAccountIds(): array
+    {
+        return array_keys($this->totp);
+    }
+
+    #[Override]
     public function save(TotpCredential|RecoveryCodeSet ...$factors): void
     {
         foreach ($factors as $factor) {

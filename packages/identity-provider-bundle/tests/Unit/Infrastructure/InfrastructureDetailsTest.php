@@ -20,11 +20,11 @@ use Phil\IdentityProviderBundle\Infrastructure\Http\Oidc\ClientCredentials;
 use Phil\IdentityProviderBundle\Infrastructure\Mailer\MailerAccountMailer;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryPasskeyRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemorySecondFactorRepository;
-use Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher;
 use Phil\IdentityProviderBundle\Infrastructure\Security\DeviceName;
 use Phil\IdentityProviderBundle\Infrastructure\Security\Proofs;
 use Phil\IdentityProviderBundle\Infrastructure\Security\StepUpVoter;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\ArrayChallengeStore;
+use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingTransport;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -108,7 +108,7 @@ final class InfrastructureDetailsTest extends TestCase
     {
         $services = new Services();
         $passkeys = new InMemoryPasskeyRepository();
-        $factors = new SecondFactors(new InMemorySecondFactorRepository(), new PlainSecretCipher(), new RecoveryCodes(str_repeat('k', 32)), $services->journal, $services->clock, 'Example');
+        $factors = new SecondFactors(new InMemorySecondFactorRepository(), new RecordingCipher(), new RecoveryCodes(str_repeat('k', 32)), $services->journal, $services->clock, 'Example');
         $voter = new StepUpVoter($services->clock, $factors, new Passkeys(new RelyingParty('example.com', 'Example', ['https://example.com']), $passkeys, $services->accounts, new ArrayChallengeStore(), $services->journal, $services->clock));
         $account = $services->account();
         $now = $services->clock->now()->getTimestamp();

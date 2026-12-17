@@ -39,6 +39,12 @@ final class InterleavedFactors implements SecondFactorRepository
     }
 
     #[Override]
+    public function totpAccountIds(): array
+    {
+        return $this->inner->totpAccountIds();
+    }
+
+    #[Override]
     public function save(TotpCredential|RecoveryCodeSet ...$factors): void
     {
         $this->inner->save(...$factors);

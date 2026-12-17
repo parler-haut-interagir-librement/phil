@@ -31,6 +31,7 @@ use Phil\IdentityProviderBundle\Tests\Unit\Fixture\InterleavedFactors;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\InterleavedGrants;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\InterleavedKeys;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Query;
+use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\WaitingLockStore;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -195,7 +196,7 @@ final class ConcurrentUseTest extends TestCase
     public function testAWrongCodeHoldsNothing(): void
     {
         $store = new CountingFactors();
-        $factors = new SecondFactors($store, new PlainSecretCipher(), new RecoveryCodes(str_repeat('k', 32)), $this->services->journal, $this->services->clock, 'Example');
+        $factors = new SecondFactors($store, new RecordingCipher(), new RecoveryCodes(str_repeat('k', 32)), $this->services->journal, $this->services->clock, 'Example');
         $account = $this->services->account();
         $factors->enroll($account);
 
@@ -354,7 +355,7 @@ final class ConcurrentUseTest extends TestCase
 
     private function factors(InterleavedFactors $store): SecondFactors
     {
-        return new SecondFactors($store, new PlainSecretCipher(), new RecoveryCodes(str_repeat('k', 32)), $this->services->journal, $this->services->clock, 'Example');
+        return new SecondFactors($store, new RecordingCipher(), new RecoveryCodes(str_repeat('k', 32)), $this->services->journal, $this->services->clock, 'Example');
     }
 
     /**

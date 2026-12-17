@@ -6,19 +6,22 @@ namespace Phil\IdentityProviderBundle\Infrastructure\DependencyInjection;
 
 use Phil\IdentityProviderBundle\Application\Contract\SecretCipher;
 use Phil\IdentityProviderBundle\Application\Contract\SigningKeySource;
+use Phil\IdentityProviderBundle\Application\Modules;
 use Phil\IdentityProviderBundle\Application\Oidc\FileSigningKeys;
 use Phil\IdentityProviderBundle\Application\Oidc\SigningKeys;
 use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\AttestationPolicy;
+use Phil\IdentityProviderBundle\Infrastructure\Secret\KeyManagementSecretCipher;
+use Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
- * The services of two options that read files or name a source: the attestation policy of new passkeys, its trusted
- * roots read when the container is built, and the source of the signing keys.
+ * The services of the options that read files, name a source or need a key: the attestation policy of new passkeys,
+ * its trusted roots read when the container is built, the source of the signing keys, and the cipher of the secrets.
  */
 final class KeyAndAttestationServices
 {
@@ -52,7 +55,7 @@ final class KeyAndAttestationServices
         try {
             new AttestationPolicy(...$arguments);
         } catch (InvalidValue $invalidValue) {
-            throw new InvalidConfigurationException(\sprintf('"passkeys.attestation": %s', $invalidValue->getMessage()), 0, $invalidValue);
+            throw new InvalidConfigurationException(\sprintf('"passkeys.attestation": %s', $invalidValue->getMessage()), previous: $invalidValue);
         }
 
         return new Definition(AttestationPolicy::class, $arguments);
@@ -94,5 +97,49 @@ final class KeyAndAttestationServices
         }
 
         $container->setAlias(SigningKeySource::class, SigningKeys::class)->setPublic(true);
+    }
+
+    /**
+     * The modules "totp" and "oidc" keep secrets — the TOTP secrets, the private signing keys —, encrypted under
+     * `secrets.kms_key`. A TOTP secret is never kept in clear: whoever reads it makes the codes of the account, and
+     * whoever writes one chooses them. Only the signing keys may stay in clear, when `secrets.allow_plaintext_secrets`
+     * says so. A key without the KeyManagement component is refused rather than ignored.
+     *
+     * @param list<string>                                                $modules
+     * @param array{kms_key: ?string, allow_plaintext_secrets: bool, ...} $secrets
+     * @param bool                                                        $keyManagement whether `symfony/key-management` is installed
+     *
+     * @throws InvalidConfigurationException
+     */
+    public static function assertSecrets(array $modules, array $secrets, bool $keyManagement): void
+    {
+        if (null !== $secrets['kms_key'] && !$keyManagement) {
+            throw new InvalidConfigurationException('"secrets.kms_key" needs symfony/key-management: install it, the secrets are never kept in clear in its place.');
+        }
+
+        if (null !== $secrets['kms_key']) {
+            return;
+        }
+
+        if (\in_array(Modules::TOTP, $modules, true)) {
+            throw new InvalidConfigurationException('The module "totp" keeps the secrets of the authenticator applications, always encrypted: set "secrets.kms_key", a key of symfony/key-management.');
+        }
+
+        if (!$secrets['allow_plaintext_secrets'] && \in_array(Modules::OIDC, $modules, true)) {
+            throw new InvalidConfigurationException('The module "oidc" keeps the private signing keys: set "secrets.kms_key" to encrypt them, or "secrets.allow_plaintext_secrets" to true to keep them in clear.');
+        }
+    }
+
+    /**
+     * @param array{kms_key: ?string, encrypter: string, decrypter: string, ...} $secrets
+     */
+    public static function secretCipher(ContainerBuilder $container, array $secrets): void
+    {
+        if (null !== $secrets['kms_key']) {
+            $container->register(SecretCipher::class, KeyManagementSecretCipher::class)
+                ->setArguments([new Reference($secrets['encrypter']), new Reference($secrets['decrypter']), $secrets['kms_key']]);
+        } else {
+            $container->register(SecretCipher::class, PlainSecretCipher::class);
+        }
     }
 }

@@ -7,22 +7,31 @@ namespace Phil\IdentityProviderBundle\Tests\Unit\Application;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\SecondFactors;
+use Phil\IdentityProviderBundle\Domain\Encoding\Base32;
+use Phil\IdentityProviderBundle\Domain\Model\Totp\TotpCredential;
 use Phil\IdentityProviderBundle\Domain\Security\RecoveryCodes;
 use Phil\IdentityProviderBundle\Domain\Totp\Totp;
+use Phil\IdentityProviderBundle\Infrastructure\Console\SealTotpSecretsCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemorySecondFactorRepository;
-use Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher;
+use Phil\IdentityProviderBundle\Infrastructure\Secret\KeyManagementSecretCipher;
+use Phil\IdentityProviderBundle\Tests\Unit\Fixture\InterleavedFactors;
+use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\KeyManagement\Test\InMemoryKms;
 
 #[CoversClass(SecondFactors::class)]
+#[CoversClass(SealTotpSecretsCommand::class)]
 final class SecondFactorsTest extends TestCase
 {
     public function testEnrolmentConfirmationAndCodes(): void
     {
         $services = new Services();
         $store = new InMemorySecondFactorRepository();
-        $factors = new SecondFactors($store, new PlainSecretCipher(), new RecoveryCodes(str_repeat('k', 32)), $services->journal, $services->clock, 'Example');
+        $factors = new SecondFactors($store, new RecordingCipher(), new RecoveryCodes(str_repeat('k', 32)), $services->journal, $services->clock, 'Example');
         $account = $services->account();
 
         $first = $factors->enroll($account);
@@ -30,7 +39,7 @@ final class SecondFactorsTest extends TestCase
         self::assertNotSame($first['secret'], $enrolment['secret']);
         self::assertSame(32, \strlen($enrolment['secret']));
         self::assertStringStartsWith('otpauth://totp/Example:ada%40example.com?secret='.$enrolment['secret'].'&issuer=Example', $enrolment['uri']);
-        self::assertSame('plain.'.$enrolment['secret'], $store->totp($account->id())?->storedSecret());
+        self::assertSame('sealed.'.$enrolment['secret'], $store->totp($account->id())?->ciphertext());
         self::assertFalse($factors->hasTotp($account));
 
         $totp = Totp::fromBase32($enrolment['secret']);
@@ -88,7 +97,7 @@ final class SecondFactorsTest extends TestCase
     public function testAConfirmationWithoutRecoveryCodesAndAWindow(): void
     {
         $services = new Services();
-        $factors = new SecondFactors(new InMemorySecondFactorRepository(), new PlainSecretCipher(), new RecoveryCodes(str_repeat('k', 32)), $services->journal, $services->clock, 'Example', 0);
+        $factors = new SecondFactors(new InMemorySecondFactorRepository(), new RecordingCipher(), new RecoveryCodes(str_repeat('k', 32)), $services->journal, $services->clock, 'Example', 0);
         $account = $services->account();
         $totp = Totp::fromBase32($factors->enroll($account)['secret']);
         $now = $services->clock->now()->getTimestamp();
@@ -104,5 +113,62 @@ final class SecondFactorsTest extends TestCase
         self::assertSame(0, $factors->remainingRecoveryCodes($account));
         self::assertFalse($factors->useRecoveryCode($account, 'AAAAA-AAAAA'));
         self::assertFalse($factors->verifyTotp($services->account('bob@example.com'), $totp->at($now)));
+    }
+
+    public function testASecretKeptInClearOpensNoCodeUntilItIsSealedAgain(): void
+    {
+        $services = new Services();
+        $store = new InterleavedFactors();
+        $kms = new InMemoryKms();
+        $cipher = new KeyManagementSecretCipher($kms, $kms, 'identity');
+        $factors = new SecondFactors($store, $cipher, new RecoveryCodes(str_repeat('k', 32)), $services->journal, $services->clock, 'Example');
+        $now = $services->clock->now();
+        $ada = $services->account();
+        $secret = Totp::generateSecret();
+        $confirmed = TotpCredential::enroll($ada->id(), 'plain.'.Base32::encode($secret), $now);
+        $confirmed->accept(0, $now);
+
+        $sealed = $cipher->seal('JBSWY3DPEHPK3PXP', 'totp:sealed');
+        $store->save($confirmed, TotpCredential::enroll('removed', 'plain.JBSWY3DPEHPK3PXP', $now), TotpCredential::enroll('sealed', $sealed, $now), TotpCredential::enroll('pending', 'plain.JBSWY3DPEHPK3PXP', $now));
+        $code = new Totp($secret)->at($now->getTimestamp());
+
+        self::assertFalse($factors->verifyTotp($ada, $code), 'A secret in clear chose the codes.');
+
+        $store->meanwhile = static function () use ($store, $now): void {
+            $store->inner->remove(TotpCredential::enroll('removed', '', $now));
+        };
+        self::assertSame(2, $factors->sealSecretsKeptInClear());
+        self::assertSame($sealed, $store->totp('sealed')?->ciphertext());
+        self::assertNull($store->totp('removed'));
+        self::assertSame('JBSWY3DPEHPK3PXP', $cipher->open((string) $store->totp('pending')?->ciphertext(), 'totp:pending'));
+        self::assertTrue($cipher->isEncrypted((string) $store->totp($ada->id())?->ciphertext()));
+        self::assertTrue($factors->verifyTotp($ada, $code));
+
+        $store->save(TotpCredential::enroll('later', 'plain.JBSWY3DPEHPK3PXP', $now));
+        $application = new Application();
+        $application->addCommand(new SealTotpSecretsCommand($factors));
+
+        $command = new CommandTester($application->find('phil:identity-provider:seal-totp-secrets'));
+        self::assertSame(0, $command->execute([]));
+        self::assertStringContainsString('TOTP secrets encrypted: 1.', $command->getDisplay());
+        self::assertSame(0, $factors->sealSecretsKeptInClear());
+    }
+
+    public function testAnEnrolmentMeanwhileIsKeptAsItIs(): void
+    {
+        $services = new Services();
+        $store = new InterleavedFactors();
+        $kms = new InMemoryKms();
+        $cipher = new KeyManagementSecretCipher($kms, $kms, 'identity');
+        $factors = new SecondFactors($store, $cipher, new RecoveryCodes(str_repeat('k', 32)), $services->journal, $services->clock, 'Example');
+        $now = $services->clock->now();
+        $store->save(TotpCredential::enroll('ada', 'plain.JBSWY3DPEHPK3PXP', $now));
+        $enrolled = $cipher->seal('KRSXG5CTMVRXEZLU', 'totp:ada');
+        $store->meanwhile = static function () use ($store, $enrolled, $now): void {
+            $store->inner->save(TotpCredential::enroll('ada', $enrolled, $now));
+        };
+
+        self::assertSame(0, $factors->sealSecretsKeptInClear());
+        self::assertSame($enrolled, $store->totp('ada')?->ciphertext());
     }
 }
