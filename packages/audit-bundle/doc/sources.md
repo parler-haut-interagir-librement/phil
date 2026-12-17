@@ -75,6 +75,15 @@ class Customer implements Auditable
 
 A user that does not implement `AuditActor` is named by nobody.
 
+### Under an account taken
+
+Every event recorded while a `SwitchUserToken` is in the token storage — by a source or by the application, the
+`security.switch_user_exit` included — carries in its payload `impersonator_identifier`, the `AuditActor` identifier of
+the account that switched, beside the actor, which is the account taken. A payload that already has an
+`impersonator_identifier` keeps its own. An impersonator that does not implement `AuditActor` is not named. The field
+is inside the row hash like every field. Another way of switching names its impersonator by aliasing
+`ImpersonatorResolver` to the application's own service ([integrations.md](integrations.md)).
+
 ## Console
 
 `console.command` at the end of each command, by the current actor: `command`, `exit_code` and `signal`, the signal
@@ -98,4 +107,11 @@ carries `transaction_id`: 128 random bits in hexadecimal, the same for every eve
 `kernel.request` to `kernel.terminate`), one console command, or one message a worker handles. Units nest: the
 messages of `messenger:consume` each have their own, and the command's comes back after each. A payload that already
 has a `transaction_id` keeps its own. The field is inside the payload, so inside the row hash: it cannot be changed
-without breaking the chain. A message handled on a worker does not carry the identifier of the request that sent it.
+without breaking the chain.
+
+A message sent to a transport carries the unit of work that sent it in a `TransactionStamp`, and the worker that
+handles it opens that same unit: the events of the handling, and the messages it sends in turn, carry the
+`transaction_id` of the request, command or message that started it all. A message stamped already keeps its stamp
+when it is sent again for a retry. A stamp that is not an identifier of 1 to 64 letters, digits, `.`, `_`, `:` or `-`
+— a transport is not trusted — opens a unit of its own. `AuditQuery::inTransaction()` reads every row of one unit
+([reading.md](reading.md#one-unit-of-work)).

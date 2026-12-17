@@ -7,11 +7,12 @@ installed. An application that decides otherwise aliases the port to its own ser
 |---|---|---|
 | `Application\Contract\TenantScope` | `TenancyTenantScope`, on `phil/tenancy-bundle`'s `TenantContext` | `phil/tenancy-bundle` is installed and registered |
 | `Application\Contract\ActorResolver` | `SecurityActorResolver`, on the Security component's token storage | the Security component is installed and SecurityBundle registered |
+| `Application\Contract\ImpersonatorResolver` | `SecurityImpersonatorResolver`, on the same token storage | the same |
 | `Application\Contract\AuditNotifier` | `MessengerAuditNotifier`, on a Messenger bus | `dispatch_bus` names a bus |
 | `Domain\Contract\FactExporter` | `JsonLinesFactExporter`, `OtlpLogExporter` on Symfony HttpClient | `feed` names one ([dashboards.md](dashboards.md)) |
 
-The adapters of the tenant and the actor are registered when their class exists, and removed by the compiler pass
-`ContextPass` when the service they read is not in the container.
+The adapters of the tenant, the actor and the impersonator are registered when their class exists, and removed by the
+compiler pass `ContextPass` when the service they read is not in the container.
 
 ## Changes of state from Symfony Workflow
 

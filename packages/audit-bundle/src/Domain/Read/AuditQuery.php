@@ -9,6 +9,7 @@ use DateTimeZone;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
 use Phil\AuditBundle\Domain\Chain\Facts;
 use Phil\AuditBundle\Domain\Chain\Subject;
+use Phil\AuditBundle\Domain\Chain\Transaction;
 use Phil\Ddd\Exception\InvalidValue;
 
 /**
@@ -35,6 +36,8 @@ final class AuditQuery
     public private(set) ?string $segment = null;
 
     public private(set) ?string $tenant = null;
+
+    public private(set) ?string $transaction = null;
 
     public private(set) ?DateTimeImmutable $since = null;
 
@@ -148,6 +151,20 @@ final class AuditQuery
     }
 
     /**
+     * The rows of one unit of work — a request, the messages it sent, a command —, as {@see Transaction::of()} reads
+     * it from their payload.
+     */
+    public function inTransaction(string $transaction): self
+    {
+        Transaction::assert($transaction);
+
+        $query = clone $this;
+        $query->transaction = $transaction;
+
+        return $query;
+    }
+
+    /**
      * Rows recorded from `since` included to `until` excluded; either end may be open.
      *
      * @throws InvalidValue when the period ends before it starts
@@ -234,6 +251,7 @@ final class AuditQuery
             && (null === $this->subjectId || $this->subjectId === $facts->subject?->id)
             && (null === $this->segment || $this->segment === $row->segment)
             && (null === $this->tenant || $this->tenant === $facts->tenant)
+            && (null === $this->transaction || $this->transaction === Transaction::of($row))
             && (null === $this->sinceInstant() || $instant >= $this->sinceInstant())
             && (null === $this->untilInstant() || $instant < $this->untilInstant());
     }

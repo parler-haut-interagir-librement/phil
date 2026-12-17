@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae95e34c91f70c6e842f1f690716907df58ba064a2f84f9ed9404a779a8ed365 -->
+<!-- phil-dev source-sha256=0ab67fdb7d75a3a68f87e1d12d6a68ccba37f43d05b24baf852cfadb1dfdf88b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,21 @@ Tous les changements notables de `phil/audit-bundle` sont consignés dans ce fic
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- `AuditQuery::inTransaction()` lit toutes les lignes d'une unité de travail. La transaction reste dans la charge, et
+  le hachage de la ligne ne change pas : MySQL et MariaDB tirent de la charge une colonne virtuelle `transaction_id`,
+  PostgreSQL une colonne stockée, chacune indexée ; SQLite est lu sur la charge elle-même. Une ligne nomme une
+  transaction quand sa charge est un objet JSON dont `transaction_id` est un identifiant de 1 à 64 caractères
+  (`Domain\Chain\Transaction`). Une table créée avant reçoit la colonne à la prochaine différence de schéma ; sur
+  PostgreSQL, l'ajouter réécrit la table.
+- Avec `transaction_id`, un message envoyé à un transport porte l'unité de travail qui l'a envoyé dans un
+  `TransactionStamp`, et le worker qui le traite rouvre cette unité : la requête et ce que ses messages ont fait
+  partagent un même `transaction_id`. Un tampon qui n'est pas un identifiant ouvre une unité à lui.
+- Chaque événement enregistré sous un compte emprunté par le changement d'utilisateur de Symfony porte
+  `impersonator_identifier`, l'identifiant `AuditActor` du compte qui a emprunté, par le nouveau port
+  `ImpersonatorResolver` et son adaptateur `SecurityImpersonatorResolver`, inscrit avec SecurityBundle.
 
 ### Modifié
 

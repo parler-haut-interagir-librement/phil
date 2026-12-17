@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1a0376896ad0aa081145820b7954df43fce890e18aa2140718822963e8865d4 -->
+<!-- phil-dev source-sha256=4ee1685af7e9b7eb9272fa7ec75c169f5e5415321f2a618479cb8b458b610390 -->
 # Lire le journal
 
 Le bundle relit sa propre piste sous forme de services d'application : des pages de lignes trouvées par qui a agi, ce
@@ -107,6 +107,7 @@ Une requête immuable : chaque méthode en retourne une nouvelle.
 | `about(Subject)`, `aboutType(string)` | Un enregistrement, ou chaque enregistrement d'un type |
 | `inSegment(string)` | Un segment |
 | `inTenant(?string)` | Un locataire; `null`, chaque locataire et aucun |
+| `inTransaction(string)` | Une unité de travail : une requête, les messages qu'elle a envoyés, une commande ([plus bas](#une-unité-de-travail)) |
 | `between(?DateTimeImmutable, ?DateTimeImmutable)` | Du premier instant inclus au second exclu; chaque borne peut être ouverte, et une période qui finit avant de commencer est refusée |
 | `ordered(Order)` | `Order::NewestFirst` ou `Order::OldestFirst` |
 | `limitedTo(int)` | De 1 à 500 lignes par page |
@@ -133,6 +134,32 @@ foreach ($page->rows as $row) {
 
 $next = $log->page(AuditQuery::all()->withAction('workflow.order.', prefix: true)->limitedTo(100)->after($page->next));
 ```
+
+## Une unité de travail
+
+Avec `transaction_id: true`, chaque charge nomme la requête, la commande ou le message dans lequel elle a été
+enregistrée ([sources.md](sources.md#une-unité-de-travail)), et `inTransaction()` lit toutes les lignes d'une unité, à
+travers les segments :
+
+```php
+foreach ($log->each(AuditQuery::all()->inTransaction($transactionId)->ordered(Order::OldestFirst)) as $row) {
+    // the request, then what its messages did on the workers
+}
+```
+
+La transaction n'est pas un fait : elle reste dans la charge, sous l'empreinte de la ligne, et l'empreinte ne change
+pas. Une ligne en nomme une quand sa charge est un objet JSON dont `transaction_id` est une chaîne de 1 à 64 lettres,
+chiffres, `.`, `_`, `:` ou `-` (`Domain\Chain\Transaction::of()`) ; une charge dans un autre encodage n'en nomme
+aucune. MySQL et MariaDB tirent de la charge une colonne virtuelle `transaction_id`, PostgreSQL une colonne stockée (il
+ne peut pas indexer une colonne virtuelle), chacune indexée avec la clé de l'ordre : la colonne n'est jamais écrite à
+part de ce que l'empreinte couvre, et une charge changée dans la table fait passer sa ligne à une autre transaction et
+brise la chaîne. PostgreSQL laisse de côté une charge qui contient `\u0000` ou un échappement de demi-code isolé, que
+ses opérateurs JSON ne savent pas décoder, plutôt que de refuser la ligne. SQLite, qui cache une colonne générée du
+schéma qu'il relit, est lu sur la charge elle-même, sans index ; une autre plateforme ne lit pas par transaction, et
+`DbalAuditLogReader` le dit par une `LogicException`. Une table créée avant la colonne la reçoit, avec son index, à la
+prochaine différence de schéma (`doctrine:migrations:diff`) ; sur PostgreSQL, ajouter une colonne stockée réécrit la
+table. Une charge imbriquée sur plus de 100 niveaux est refusée par MySQL une fois la colonne en place : le port
+`CanonicalSerializer` ne sérialise que des champs scalaires, donc aucune ne l'est.
 
 ## `AuditLog`
 
@@ -192,8 +219,8 @@ segment partagé, n'est pas listé, et le vérifier répond un segment sans lign
   condition sur la clé, et une ligne de plus que la limite dit s'il existe une page suivante. La condition du curseur
   s'ouvre par une borne sur le seul instant, sur laquelle un index balaie une plage. La table porte un index pour
   chaque façon de lire, chacun terminé par la clé de l'ordre — `recorded_at, segment, sequence` —, de sorte qu'une page
-  n'est ni cherchée par balayage ni triée : sur la clé seule, et après `actor`, `action`, `subject_type, subject_id` ou
-  `tenant`.
+  n'est ni cherchée par balayage ni triée : sur la clé seule, et après `actor`, `action`, `subject_type, subject_id`,
+  `tenant` ou `transaction_id`.
 - `ScanningAuditLogReader` lit n'importe quel `AuditRowRepository` en balayant chaque ligne, avec
   `AuditQuery::matches()` et `AuditQuery::isAfterCursor()` : pour une application qui garde son propre dépôt et une
   petite piste, et pour les tests. Chaque page lit toute la piste.

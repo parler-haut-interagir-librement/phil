@@ -14,6 +14,7 @@ use Phil\AuditBundle\Domain\Chain\Facts;
 use Phil\AuditBundle\Domain\Chain\RowKind;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditNotifier;
 use Phil\AuditBundle\Infrastructure\Security\SecurityActorResolver;
+use Phil\AuditBundle\Infrastructure\Security\SecurityImpersonatorResolver;
 use Phil\AuditBundle\Infrastructure\Tenancy\TenancyTenantScope;
 use Phil\AuditBundle\Infrastructure\Workflow\WorkflowAuditListener;
 use Phil\AuditBundle\Tests\Unit\Fixture\ActorUser;
@@ -30,6 +31,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
+use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Workflow\Definition;
@@ -41,6 +43,7 @@ use Symfony\Component\Workflow\Workflow;
 #[CoversClass(AuditRecorded::class)]
 #[CoversClass(TenancyTenantScope::class)]
 #[CoversClass(SecurityActorResolver::class)]
+#[CoversClass(SecurityImpersonatorResolver::class)]
 #[CoversClass(WorkflowAuditListener::class)]
 final class AdaptersTest extends TestCase
 {
@@ -90,6 +93,23 @@ final class AdaptersTest extends TestCase
 
         $tokens->setToken(new UsernamePasswordToken(new ActorUser('acct-7'), 'main', ['ROLE_USER']));
         self::assertSame('acct-7', $actors->current());
+    }
+
+    public function testTheImpersonatorIsTheAccountBehindTheSwitch(): void
+    {
+        $tokens = new TokenStorage();
+        $impersonators = new SecurityImpersonatorResolver($tokens);
+
+        self::assertNull($impersonators->current());
+
+        $tokens->setToken(new UsernamePasswordToken(new ActorUser('acct-7'), 'main', ['ROLE_USER']));
+        self::assertNull($impersonators->current(), 'Nobody impersonates.');
+
+        $tokens->setToken(new SwitchUserToken(new ActorUser('acct-7'), 'main', [], new UsernamePasswordToken(new ActorUser('acct-admin'), 'main', ['ROLE_ADMIN'])));
+        self::assertSame('acct-admin', $impersonators->current());
+
+        $tokens->setToken(new SwitchUserToken(new ActorUser('acct-7'), 'main', [], new UsernamePasswordToken(new InMemoryUser('admin@example.org', null), 'main', ['ROLE_ADMIN'])));
+        self::assertNull($impersonators->current(), 'An impersonator that cannot be named by an identifier is not named.');
     }
 
     public function testEachTransitionOfAnAuditableSubjectIsRecorded(): void

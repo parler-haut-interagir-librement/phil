@@ -6,6 +6,7 @@ namespace Phil\AuditBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
+use LogicException;
 use Override;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
 use Phil\AuditBundle\Domain\Contract\AuditLogReader;
@@ -89,6 +90,11 @@ final readonly class DbalAuditLogReader implements AuditLogReader
             $parameters[] = $query->actionIsPrefix ? $this->escapedPrefix($query->action) : $query->action;
         }
 
+        if (null !== $query->transaction) {
+            $where[] = $this->transaction().' = ?';
+            $parameters[] = $query->transaction;
+        }
+
         if (null !== $query->sinceInstant()) {
             $where[] = 'recorded_at >= ?';
             $parameters[] = $query->sinceInstant();
@@ -112,6 +118,17 @@ final readonly class DbalAuditLogReader implements AuditLogReader
         }
 
         return [$where, $parameters, $types];
+    }
+
+    private function transaction(): string
+    {
+        $platform = $this->connection->getDatabasePlatform();
+
+        if (null !== AuditTable::transactionDefinition($platform)) {
+            return AuditTable::TRANSACTION;
+        }
+
+        return '('.(AuditTable::transactionExpression($platform) ?? throw new LogicException(\sprintf('The trail is read by transaction on MySQL, MariaDB, PostgreSQL and SQLite, not on %s.', $platform::class))).')';
     }
 
     /**

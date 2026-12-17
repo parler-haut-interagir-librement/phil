@@ -13,8 +13,10 @@ use Phil\AuditBundle\Application\DashboardFeed;
 use Phil\AuditBundle\Application\TrailVerification;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
 use Phil\AuditBundle\Domain\Chain\Facts;
+use Phil\AuditBundle\Domain\Chain\RowKind;
 use Phil\AuditBundle\Domain\Chain\SiteSegment;
 use Phil\AuditBundle\Domain\Chain\Subject;
+use Phil\AuditBundle\Domain\Chain\Transaction;
 use Phil\AuditBundle\Domain\Exception\ChainConflict;
 use Phil\AuditBundle\Domain\Read\AuditQuery;
 use Phil\AuditBundle\Domain\Read\Order;
@@ -140,6 +142,50 @@ abstract class SqlStorageTestCase extends TestCase
         self::assertSame(['acmé'], $tenants(AuditQuery::all()->inTenant('acmé')));
         self::assertSame(['Acme'], $tenants(AuditQuery::all()->inTenant('Acme')));
         self::assertSame(['ACME'], $tenants(AuditQuery::all()->about(Subject::of('order', 'A1'))));
+    }
+
+    public function testTheServerDerivesAndIndexesTheTransactionOfEachPayload(): void
+    {
+        $connection = $this->connection();
+        $rows = new DbalAuditRowRepository($connection);
+        $clock = new MockClock('2026-12-17 09:00:00 UTC');
+        $trail = new AuditTrail($rows, new JsonSerializer(), $clock);
+        $payloads = [
+            [Transaction::FIELD => 'tx-a', 'order' => 1],
+            [Transaction::FIELD => 'tx-b'],
+            [Transaction::FIELD => 'tx-a', 'note' => "é \u{1F600}"],
+            [Transaction::FIELD => 'TX-A'],
+            [Transaction::FIELD => str_repeat('a', 65)],
+            [Transaction::FIELD => 7],
+            ['order' => 2],
+        ];
+
+        foreach ($payloads as $fields) {
+            $trail->record('orders', $fields, Facts::of('order.created'));
+            $clock->modify('+1 second');
+        }
+
+        // Payloads that are not JSON, or that the server cannot decode, are still written: they name no transaction.
+        foreach (['14:transaction_id4:tx-a', '{"transaction_id":"tx-a","b":"\\ud800"}', '{"transaction_id":"tx-a","b":"\\udc00"}', '{"transaction_id":"tx-a\\u0000"}'] as $payload) {
+            $rows->append(AuditRow::append($rows->head('orders'), 'orders', RowKind::Event, $clock->now(), 'raw', $payload));
+            $clock->modify('+1 second');
+        }
+
+        self::assertSame(['tx-a', 'tx-b', 'tx-a', 'TX-A', null, null, null, null], \array_slice($connection->fetchFirstColumn(\sprintf('SELECT %s FROM %s ORDER BY sequence', AuditTable::TRANSACTION, AuditTable::NAME)), 0, 8));
+        self::assertEquals(2, $connection->fetchOne(\sprintf('SELECT COUNT(*) FROM %s WHERE %s = ?', AuditTable::NAME, AuditTable::TRANSACTION), ['tx-a']), 'Byte by byte: TX-A is another unit.');
+
+        $reader = new DbalAuditLogReader($connection);
+        $sequences = static fn (AuditQuery $query): array => array_map(static fn (AuditRow $row): int => $row->sequence, $reader->page($query)->rows);
+        self::assertSame([1, 3], $sequences(AuditQuery::all()->inTransaction('tx-a')->ordered(Order::OldestFirst)));
+        self::assertSame([3], $sequences(AuditQuery::all()->inTransaction('tx-a')->limitedTo(1)));
+        self::assertSame([2], $sequences(AuditQuery::all()->inTransaction('tx-b')));
+        self::assertSame([], new TrailVerification($rows)->verify()['orders']);
+
+        // The table read back compares equal to the one the bundle declares: no migration rebuilds it.
+        $manager = $connection->createSchemaManager();
+        $current = $manager->introspectSchema();
+        $others = $current->edit()->dropTableByUnquotedName(AuditTable::NAME)->dropTableByUnquotedName(AuditTable::FEED)->create();
+        self::assertSame([], $connection->getDatabasePlatform()->getAlterSchemaSQL($manager->createComparator()->compareSchemas($current, AuditTable::configure($others, $connection->getDatabasePlatform()))));
     }
 
     public function testTheFeedKeepsItsPlaces(): void

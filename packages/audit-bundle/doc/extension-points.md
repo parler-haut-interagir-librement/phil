@@ -146,6 +146,7 @@ after a failure. A checkpoint store keeps one place per feed and segment, and ig
 | `Domain\Contract\AuditLogReader` | `page(AuditQuery): AuditPage`, `row(string $segment, int $sequence): ?AuditRow` | `DbalAuditLogReader`, `ScanningAuditLogReader` ([reading.md](reading.md)) |
 | `Application\Contract\TenantScope` | `current(): ?string`, the tenant the unit of work acts in | `TenancyTenantScope` |
 | `Application\Contract\ActorResolver` | `current(): ?string`, the stable identifier of whoever acts | `SecurityActorResolver` |
+| `Application\Contract\ImpersonatorResolver` | `current(): ?string`, the stable identifier of the account that switched to the acting one, `null` when nobody did | `SecurityImpersonatorResolver` |
 | `Application\Contract\AuditNotifier` | `recorded(AuditRow): void`, once a row is in the trail | `MessengerAuditNotifier` |
 | `Application\Contract\PayloadReader` | `fields(AuditRow): ?array`, the fields of a payload for a person to read, `null` for a version it does not read | none: the inverse of the application's serializer is the application's |
 

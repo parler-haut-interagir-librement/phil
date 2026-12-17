@@ -68,6 +68,8 @@ final class QueryTest extends TestCase
         $same = $all->between(new DateTimeImmutable('2026-11-01'), new DateTimeImmutable('2026-11-01'));
         self::assertSame($same->sinceInstant(), $same->untilInstant());
         self::assertNull($all->between(null, new DateTimeImmutable('2026-11-01'))->since);
+        self::assertNull($all->transaction);
+        self::assertSame(['tx-1', null], [$all->inTransaction('tx-1')->transaction, $all->transaction]);
     }
 
     public function testEachMethodLeavesItsQueryAsItWas(): void
@@ -80,6 +82,7 @@ final class QueryTest extends TestCase
             $base->aboutType('invoice'),
             $base->inSegment('members'),
             $base->inTenant('shop-b'),
+            $base->inTransaction('tx-1'),
             $base->between(new DateTimeImmutable('2026-11-01 UTC'), new DateTimeImmutable('2026-11-02 UTC')),
             $base->ordered(Order::OldestFirst),
             $base->limitedTo(20),
@@ -92,6 +95,7 @@ final class QueryTest extends TestCase
 
         self::assertSame(['acct-7', 'order.paid', false, 'order', '42', 'orders', 'shop-a', null, null, Order::NewestFirst, 10], [$base->actor, $base->action, $base->actionIsPrefix, $base->subjectType, $base->subjectId, $base->segment, $base->tenant, $base->since, $base->until, $base->order, $base->limit]);
         self::assertInstanceOf(Cursor::class, $base->after);
+        self::assertNull($base->transaction);
     }
 
     #[TestWith([0, 'A page holds 1 to 500 rows; 0 is not.'])]
@@ -115,6 +119,7 @@ final class QueryTest extends TestCase
             [static fn (): AuditQuery => AuditQuery::all()->withAction('A'), 'An action is 1 to 64'],
             [static fn (): AuditQuery => AuditQuery::all()->aboutType('A'), 'A subject type is 1 to 64'],
             [static fn (): AuditQuery => AuditQuery::all()->inTenant(''), 'A tenant reference is 1 to 255 bytes'],
+            [static fn (): AuditQuery => AuditQuery::all()->inTransaction('a b'), 'A transaction is 1 to 64'],
         ] as [$call, $message]) {
             try {
                 $call();
@@ -168,9 +173,14 @@ final class QueryTest extends TestCase
             self::assertFalse($query->matches($row), (string) $index);
         }
 
-        foreach ([$all->byActor('acct-7'), $all->withAction('workflow.', true), $all->aboutType('order'), $all->about(Subject::of('order', '42')), $all->inTenant('shop-a')] as $index => $query) {
+        foreach ([$all->byActor('acct-7'), $all->withAction('workflow.', true), $all->aboutType('order'), $all->about(Subject::of('order', '42')), $all->inTenant('shop-a'), $all->inTransaction('tx-1')] as $index => $query) {
             self::assertFalse($query->matches($bare), (string) $index);
         }
+
+        $inTransaction = $this->row('orders', 5, '2026-11-04 12:00 UTC', null, '{"transaction_id":"tx-1"}');
+        self::assertTrue($all->inTransaction('tx-1')->matches($inTransaction));
+        self::assertFalse($all->inTransaction('tx-2')->matches($inTransaction));
+        self::assertFalse($all->inTransaction('tx-1')->byActor('acct-7')->matches($inTransaction), 'Every filter applies.');
     }
 
     public function testTheCursorComesInTheQuerysOrder(): void
@@ -265,8 +275,8 @@ final class QueryTest extends TestCase
         self::assertSame(['newest', 'oldest'], array_map(static fn (Order $order): string => $order->value, Order::cases()));
     }
 
-    private function row(string $segment, int $sequence, string $at, ?Facts $facts = null): AuditRow
+    private function row(string $segment, int $sequence, string $at, ?Facts $facts = null, string $payload = '{}'): AuditRow
     {
-        return AuditRow::restore($segment, $sequence, RowKind::Event, new DateTimeImmutable($at), 'v1', '{}', AuditRow::GENESIS, str_repeat('a', 64), $facts);
+        return AuditRow::restore($segment, $sequence, RowKind::Event, new DateTimeImmutable($at), 'v1', $payload, AuditRow::GENESIS, str_repeat('a', 64), $facts);
     }
 }

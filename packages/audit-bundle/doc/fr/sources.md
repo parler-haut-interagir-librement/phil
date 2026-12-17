@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b473bb5b40b031fb944a7e54c0840db8f07179a281e20063c72a2555b5c47a86 -->
+<!-- phil-dev source-sha256=3313c34637c993399cb83d29d9e35682a6a578fa24d6b1e3d96fd0f7d5fa8c52 -->
 # Sources automatiques
 
 **État : implémenté et testé.** Quatre sources enregistrent des événements d'elles-mêmes, chacune derrière sa clé sous
@@ -80,6 +80,15 @@ class Customer implements Auditable
 
 Un utilisateur qui n'implémente pas `AuditActor` n'est nommé par personne.
 
+### Sous un compte emprunté
+
+Chaque événement enregistré pendant qu'un `SwitchUserToken` est dans le stockage de jetons (par une source ou par
+l'application, le `security.switch_user_exit` compris) porte dans sa charge `impersonator_identifier`, l'identifiant
+`AuditActor` du compte qui a emprunté, à côté de l'acteur, qui est le compte emprunté. Une charge qui a déjà un
+`impersonator_identifier` garde le sien. Un emprunteur qui n'implémente pas `AuditActor` n'est pas nommé. Le champ est
+dans l'empreinte de la ligne comme tout champ. Une autre façon d'emprunter un compte nomme son emprunteur en faisant de
+`ImpersonatorResolver` un alias du service de l'application ([integrations.md](integrations.md)).
+
 ## Console
 
 `console.command` à la fin de chaque commande, par l'acteur courant : `command`, `exit_code` et `signal`, le signal qui
@@ -103,5 +112,11 @@ l'application) porte `transaction_id` : 128 bits aléatoires en hexadécimal, le
 requête principale (de `kernel.request` à `kernel.terminate`), d'une commande console, ou d'un message qu'un worker
 traite. Les unités s'emboîtent : les messages de `messenger:consume` ont chacun la leur, et celle de la commande revient
 après chacun. Une charge qui a déjà un `transaction_id` garde le sien. Le champ est dans la charge, donc dans
-l'empreinte de la ligne : on ne peut pas le changer sans briser la chaîne. Un message traité par un worker ne porte pas
-l'identifiant de la requête qui l'a envoyé.
+l'empreinte de la ligne : on ne peut pas le changer sans briser la chaîne.
+
+Un message envoyé à un transport porte l'unité de travail qui l'a envoyé dans un `TransactionStamp`, et le worker qui
+le traite ouvre cette même unité : les événements du traitement, et les messages qu'il envoie à son tour, portent le
+`transaction_id` de la requête, de la commande ou du message à l'origine de tout. Un message déjà estampillé garde son
+tampon quand il est renvoyé pour une nouvelle tentative. Un tampon qui n'est pas un identifiant de 1 à 64 lettres,
+chiffres, `.`, `_`, `:` ou `-` (un transport n'est pas de confiance) ouvre une unité à lui. `AuditQuery::inTransaction()`
+lit toutes les lignes d'une unité ([reading.md](reading.md#une-unité-de-travail)).

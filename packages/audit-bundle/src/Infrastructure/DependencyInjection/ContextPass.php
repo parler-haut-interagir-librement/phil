@@ -8,9 +8,11 @@ use Override;
 use Phil\AuditBundle\Application\AuditTrail;
 use Phil\AuditBundle\Application\Contract\ActorResolver;
 use Phil\AuditBundle\Application\Contract\AuditNotifier;
+use Phil\AuditBundle\Application\Contract\ImpersonatorResolver;
 use Phil\AuditBundle\Application\Contract\TenantScope;
 use Phil\AuditBundle\Infrastructure\Profiler\AuditDataCollector;
 use Phil\AuditBundle\Infrastructure\Security\SecurityActorResolver;
+use Phil\AuditBundle\Infrastructure\Security\SecurityImpersonatorResolver;
 use Phil\AuditBundle\Infrastructure\Tenancy\TenancyTenantScope;
 use Phil\TenancyBundle\Application\TenantContext;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -19,8 +21,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
- * Keeps the adapters of the context only where what they read exists: the actor of the Security component with its
- * token storage, the tenant of `phil/tenancy-bundle` with its context. An extension cannot see the other bundles'
+ * Keeps the adapters of the context only where what they read exists: the actor and the impersonator of the Security
+ * component with its token storage, the tenant of `phil/tenancy-bundle` with its context. An extension cannot see the other bundles'
  * services when it loads; this pass runs once they are all registered, and removes an adapter, with its alias, that
  * would read nothing — and the profiler's collector when no profiler collects.
  */
@@ -30,6 +32,7 @@ final class ContextPass implements CompilerPassInterface
     public function process(ContainerBuilder $container): void
     {
         $this->keepWhen($container, 'security.token_storage', SecurityActorResolver::class, ActorResolver::class);
+        $this->keepWhen($container, 'security.token_storage', SecurityImpersonatorResolver::class, ImpersonatorResolver::class);
         $this->keepWhen($container, TenantContext::class, TenancyTenantScope::class, TenantScope::class);
         $this->collectWhenProfiled($container);
     }

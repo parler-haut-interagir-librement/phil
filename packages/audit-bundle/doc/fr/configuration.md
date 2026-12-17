@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6533665e06234aab0e8cc62626437d069ea7c1d8e11012820b41ec4915556d2 -->
+<!-- phil-dev source-sha256=593eea2f40c54ab20c58458ef1d18790e8205aac06efd19a57d243f69cc06678 -->
 # Configuration
 
 ```yaml
@@ -34,7 +34,7 @@ phil_audit:
 | `dispatch_bus` | `null` | L'identifiant de service d'un bus de Messenger sur lequel chaque ligne consignée est envoyée, sous la forme d'un message `AuditRecorded` qui ne porte que son emplacement ([integrations.md](integrations.md)) |
 | `workflow_segment` | `null` | Le segment où sont consignées les transitions terminées des sujets `Auditable` d'un workflow; il exige `serializer`, et la construction du conteneur échoue sans lui |
 | `site_segments` | `false` | Si les lignes de chaque locataire vont dans un segment qui lui est propre, chaîné, ancré et vérifié séparément ([sites.md](sites.md)) |
-| `transaction_id` | `false` | Si chaque événement porte, dans sa charge sous `transaction_id`, l'identifiant aléatoire de la requête, de la commande ou du message traité par un worker auquel il appartient ([sources.md](sources.md#une-unité-de-travail)) |
+| `transaction_id` | `false` | Si chaque événement porte, dans sa charge sous `transaction_id`, l'identifiant aléatoire de la requête, de la commande ou du message traité par un worker auquel il appartient, porté jusqu'aux workers par un `TransactionStamp` ([sources.md](sources.md#une-unité-de-travail)) |
 | `sources.doctrine` | éteinte | Les changements des entités `Auditable`, dans `segment` (`entities`) ; `ignore` nomme les champs laissés hors de toute entité ; `personal_values` est l'identifiant de service d'un `PersonalValueKeeper` ([sources.md](sources.md#doctrine)) |
 | `sources.security` | éteinte | Les connexions, les échecs, les déconnexions et les changements d'utilisateur, dans `segment` (`security`) |
 | `sources.console` | éteinte | La fin de chaque commande et son code de sortie, dans `segment` (`console`), sauf les noms de `exclude` |
@@ -67,13 +67,14 @@ Avec une connexion :
 |---|---|---|
 | `DbalAuditRowRepository`, alias `AuditRowRepository` | l'alias | Sur `doctrine.dbal.<connection>_connection` |
 | `AuditSchemaListener` | non | `postGenerateSchema` sur cette connexion : les migrations créent `phil_audit_row` et `phil_audit_feed`, le locataire, l'acteur et l'identifiant de l'enregistrement dans la collation binaire de la plateforme de la connexion ([reading.md](reading.md#comparaison-exacte)) |
-| `AuditTrail` | oui | Avec `serializer`, l'horloge, le `TenantScope` et l'`AuditNotifier` quand il y en a, `site_segments`, et le `TransactionScope` quand il y en a un |
+| `AuditTrail` | oui | Avec `serializer`, l'horloge, le `TenantScope` et l'`AuditNotifier` quand il y en a, `site_segments`, et le `TransactionScope` et l'`ImpersonatorResolver` quand il y en a |
 | `DbalAuditLogReader`, alias `AuditLogReader` | non | Sur la même connexion |
 | `AuditLog` | oui | Avec l'`AuditLogReader` et le `TenantScope` quand il y en a un ([reading.md](reading.md)) |
 | `ChainStatus` | oui | Avec le dépôt, `TrailVerification` et le `TenantScope` quand il y en a un |
 | `MessengerAuditNotifier`, alias `AuditNotifier` | non | Avec `dispatch_bus` |
 | `TenancyTenantScope`, alias `TenantScope` | non | Quand `phil/tenancy-bundle` est enregistré |
 | `SecurityActorResolver`, alias `ActorResolver` | non | Quand SecurityBundle est enregistré |
+| `SecurityImpersonatorResolver`, alias `ImpersonatorResolver` | non | Quand SecurityBundle est enregistré : chaque événement sous un compte emprunté nomme l'emprunteur ([sources.md](sources.md#sous-un-compte-emprunté)) |
 | `WorkflowAuditListener` | non | Avec `workflow_segment`, sur `workflow.completed` |
 | `TrailVerification` | oui | Avec le lecteur d'ancres, s'il y en a un, et `purge.segment` |
 | `DbalSegmentPurger`, `Purging` | `Purging` | Avec `purge` : sur `purge.connection`, le lecteur d'ancres, l'`AuditTrail` et `purge.segment` |
@@ -87,7 +88,7 @@ Avec une connexion :
 | `DashboardFeed` | oui | Avec une alimentation : le dépôt, l'exportateur, les emplacements, `feed.name` et `feed.batch` |
 | `phil:audit:feed` | — | Avec une alimentation et Symfony Console |
 | `FeedOnRecorded` | non | Avec une alimentation et `dispatch_bus` : un *handler* de `AuditRecorded` |
-| `TransactionIds`, alias `TransactionScope` | non | Avec `transaction_id` : sur `kernel.request` et `kernel.terminate`, `console.command` et `console.terminate`, et les événements de message du worker, en premier et en dernier ; remis à zéro avec le conteneur |
+| `TransactionIds`, alias `TransactionScope` | non | Avec `transaction_id` : sur `kernel.request` et `kernel.terminate`, `console.command` et `console.terminate`, et les événements de message du worker, en premier et en dernier ; estampille un message envoyé à un transport, et ouvre l'unité de son tampon sur le worker ; remis à zéro avec le conteneur |
 | `EntityChangeListener` | non | Avec `sources.doctrine` : `onFlush` et `postFlush` sur chaque connexion |
 | `SecurityAuditListener`, `ConsoleAuditListener`, `MessengerAuditListener` | non | Avec `sources.security`, `sources.console`, `sources.messenger` |
 

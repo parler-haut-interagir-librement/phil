@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14835d439e8f663110d7a78514b96a974b83e60a38d470854ba9433fd05efa1e -->
+<!-- phil-dev source-sha256=cbf2902691cde6a952726c1ebdcf519b3b6879560386dd79e02f4d4b4a77b556 -->
 # phil/audit-bundle
 
 **Une piste d'audit en ajout seul qui révèle toute falsification et permet quand même d'effacer les renseignements
@@ -76,8 +76,9 @@ d'adaptateurs : il porte ce que la conception décide, et laisse des ports comme
   Security, le locataire de `phil/tenancy-bundle`, l'envoi aux tableaux de bord avec Messenger, et les lignes d'une
   requête dans le profileur de Symfony.
 - [Sources automatiques](doc/fr/sources.md) : les changements des entités Doctrine (champs personnels en engagements
-  salés, champs ignorés), les événements de Security, la fin des commandes console, les messages Messenger, et le
-  `transaction_id` qui relie les événements d'une requête ou d'un message.
+  salés, champs ignorés), les événements de Security, la fin des commandes console, les messages Messenger, le
+  `transaction_id` qui relie les événements d'une requête et des messages qu'elle a envoyés, et l'emprunteur sous un
+  compte emprunté.
 - [Purger les vieux segments](doc/fr/purge.md) : les segments plus vieux qu'une durée de conservation retirés en
   entier une fois ancrés, la ligne de purge du segment de service, comment la vérification la lit, et le compte qui
   supprime.

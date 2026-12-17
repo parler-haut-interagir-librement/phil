@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\AuditBundle\Application;
 
 use Phil\AuditBundle\Application\Contract\AuditNotifier;
+use Phil\AuditBundle\Application\Contract\ImpersonatorResolver;
 use Phil\AuditBundle\Application\Contract\TenantScope;
 use Phil\AuditBundle\Application\Contract\TransactionScope;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
@@ -13,6 +14,7 @@ use Phil\AuditBundle\Domain\Chain\Purge;
 use Phil\AuditBundle\Domain\Chain\RowKind;
 use Phil\AuditBundle\Domain\Chain\SiteSegment;
 use Phil\AuditBundle\Domain\Chain\Subject;
+use Phil\AuditBundle\Domain\Chain\Transaction;
 use Phil\AuditBundle\Domain\Contract\AuditRowRepository;
 use Phil\AuditBundle\Domain\Contract\CanonicalSerializer;
 use Phil\AuditBundle\Domain\Exception\ChainConflict;
@@ -25,14 +27,21 @@ use Psr\Clock\ClockInterface;
  * a tenant goes to that tenant's own segment ({@see SiteSegment}), so that every site has a chain of its own. A row
  * another process appended first is retried on the new head, a few times. Once recorded, a row is passed to the
  * `AuditNotifier`, when there is one. With a `TransactionScope`, an event's payload carries the unit of work it belongs
- * to under {@see self::TRANSACTION_FIELD}, inside the hash like every field.
+ * to under {@see self::TRANSACTION_FIELD}; with an `ImpersonatorResolver`, an event recorded under an account another
+ * one switched to carries that other account under {@see self::IMPERSONATOR_FIELD}: both inside the hash like every
+ * field.
  */
 final readonly class AuditTrail
 {
     /**
      * The payload key of the unit of work; a payload that already has one keeps its own.
      */
-    public const string TRANSACTION_FIELD = 'transaction_id';
+    public const string TRANSACTION_FIELD = Transaction::FIELD;
+
+    /**
+     * The payload key of the account that switched to the acting one; a payload that already has one keeps its own.
+     */
+    public const string IMPERSONATOR_FIELD = 'impersonator_identifier';
 
     private const int ATTEMPTS = 3;
 
@@ -44,6 +53,7 @@ final readonly class AuditTrail
         private ?AuditNotifier $notifier = null,
         private bool $siteSegments = false,
         private ?TransactionScope $transactions = null,
+        private ?ImpersonatorResolver $impersonators = null,
     ) {
     }
 
@@ -64,6 +74,12 @@ final readonly class AuditTrail
 
         if (null !== $transaction) {
             $fields += [self::TRANSACTION_FIELD => $transaction];
+        }
+
+        $impersonator = $this->impersonators?->current();
+
+        if (null !== $impersonator) {
+            $fields += [self::IMPERSONATOR_FIELD => $impersonator];
         }
 
         return $this->append($this->segmentFor($segment, $facts->tenant), RowKind::Event, $this->serializer->version(), $this->serializer->serialize($fields), $facts);
