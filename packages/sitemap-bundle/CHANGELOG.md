@@ -6,6 +6,35 @@ All notable changes to `phil/sitemap-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Security
+
+- The images of a private folder leave the sitemap: a service implementing `Contract\ImageVisibility`, autoconfigured
+  with the tag `phil_sitemap.image_visibility`, is asked of every image of every page — routes, providers, listeners —
+  and an image it no longer holds public is dropped, even when the image itself is still published. See
+  [Images of private folders](doc/pages.md#images-of-private-folders).
+
+### Added
+
+- `bytes_by_set`, 52,428,800 by default: a file is cut at the bytes of the protocol as well as at `items_by_set`
+  pages, whichever comes first, served or dumped. `phil:sitemap:dump` reports each file with its pages and bytes, and a
+  numbered part with the limit that closed it.
+- `Contract\ExcludableFromSitemap`: an editor leaves the page of a record out of the sitemap while keeping it published
+  and indexable; `SitemapRecords::add()` and `PopulateSitemap::addRecord()` honour it.
+- `/robots.txt`, from the routes of `config/robots.php`: the groups of `robots.groups`, checked when the container is
+  built, then the `Sitemap` line of the host asked, so each domain announces its own index.
+
+### Changed
+
+- `lastmod: now` is the moment the container was built, the last deployment, no longer the time of each request: the
+  XML, its `Last-Modified` and its `ETag` stay the same between two crawls, and a search engine does not learn to ignore
+  the site's dates. `RouteUrlProvider` takes that time as its third argument. See
+  [Last modification](doc/pages.md#last-modification).
+- Requires `phil/sitemap` 0.1.2, for the bytes of a file and `Url::withImages()`.
+
 ## 0.1.3-alpha - 2026-12-16
 
 ### Security

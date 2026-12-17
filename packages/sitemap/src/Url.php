@@ -38,6 +38,26 @@ final readonly class Url
             throw InvalidSitemap::because(\sprintf('A priority is 0.0 to 1.0, in steps of 0.1; %s is not.', $priority));
         }
 
+        $this->checkImages($images);
+    }
+
+    /**
+     * The same page showing only the images given: those of its own a site may still list.
+     *
+     * @param list<Image> $images
+     */
+    public function withImages(array $images): self
+    {
+        $this->checkImages($images);
+
+        return clone($this, ['images' => $images]);
+    }
+
+    /**
+     * @param list<Image> $images
+     */
+    private function checkImages(array $images): void
+    {
         if (\count($images) > self::MAX_IMAGES) {
             throw InvalidSitemap::because(\sprintf('A page lists %d images at most; %d is too many.', self::MAX_IMAGES, \count($images)));
         }

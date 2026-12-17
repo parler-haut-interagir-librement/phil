@@ -10,6 +10,7 @@ use Override;
 use Phil\Sitemap\InvalidSitemap;
 use Phil\Sitemap\Sitemap;
 use Phil\SitemapBundle\Infrastructure\DependencyInjection\SitemapServices;
+use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
@@ -44,6 +45,12 @@ final class PhilSitemapBundle extends AbstractBundle
                     ->min(1)
                     ->max(SitemapServices::MAX_PER_FILE)
                 ->end()
+                ->integerNode('bytes_by_set')
+                    ->info('The most bytes of XML a file holds, uncompressed; a section with more is cut into numbered parts.')
+                    ->defaultValue(Sitemap::MAX_BYTES)
+                    ->min(1)
+                    ->max(Sitemap::MAX_BYTES)
+                ->end()
                 ->scalarNode('dump_directory')
                     ->info('Where phil:sitemap:dump writes the files when no directory is given.')
                     ->defaultValue('%kernel.project_dir%/public')
@@ -65,6 +72,30 @@ final class PhilSitemapBundle extends AbstractBundle
                 ->booleanNode('route_options')
                     ->info('Whether the routes that carry a sitemap option make pages.')
                     ->defaultTrue()
+                ->end()
+                ->arrayNode('robots')
+                    ->info('/robots.txt, served by the routes of config/robots.php: its groups, followed by the Sitemap line of the host asked.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('groups')
+                            ->info('Each group: its user agents, then the paths it allows and disallows. None allows everything.')
+                            ->arrayPrototype()
+                                ->children()
+                                    ->arrayNode('user_agents')
+                                        ->requiresAtLeastOneElement()
+                                        ->scalarPrototype()
+                                            ->validate()
+                                                ->ifTrue(static fn (mixed $userAgent): bool => !\is_string($userAgent) || 1 !== preg_match('/^(?:\*|[A-Za-z_-]+)$/D', $userAgent))
+                                                ->thenInvalid('A user agent is "*" or a product token of letters, hyphens and underscores (RFC 9309); %s is not.')
+                                            ->end()
+                                        ->end()
+                                    ->end()
+                                    ->append($this->paths('allow'))
+                                    ->append($this->paths('disallow'))
+                                ->end()
+                            ->end()
+                        ->end()
+                    ->end()
                 ->end()
                 ->arrayNode('defaults')
                     ->info("What a route's sitemap option falls back on.")
@@ -90,6 +121,21 @@ final class PhilSitemapBundle extends AbstractBundle
                             ->end()
                         ->end()
                     ->end()
+                ->end()
+            ->end();
+    }
+
+    /**
+     * The paths of a robots.txt rule: each on one line, from the root or a wildcard, so that no value adds a line of
+     * its own to the file.
+     */
+    private function paths(string $rule): ArrayNodeDefinition
+    {
+        return new ArrayNodeDefinition($rule)
+            ->scalarPrototype()
+                ->validate()
+                    ->ifTrue(static fn (mixed $path): bool => !\is_string($path) || 1 !== preg_match('/^[\/*][^\x00-\x1F\x7F]*$/uD', $path))
+                    ->thenInvalid('A robots.txt path starts with "/" or "*" and holds no control character; %s does not.')
                 ->end()
             ->end();
     }
@@ -127,7 +173,7 @@ final class PhilSitemapBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{default_section: string, items_by_set: int, dump_directory: string, cache_max_age: int, route_options: bool, defaults: array{priority: ?float, changefreq: ?string, lastmod: ?string}, allow_localhost: bool, precompress: bool} $config */
+        /** @var array{default_section: string, items_by_set: int, bytes_by_set: int, dump_directory: string, cache_max_age: int, route_options: bool, robots: array{groups: list<array{user_agents: list<string>, allow: list<string>, disallow: list<string>}>}, defaults: array{priority: ?float, changefreq: ?string, lastmod: ?string}, allow_localhost: bool, precompress: bool} $config */
         SitemapServices::register($builder, $config);
     }
 }

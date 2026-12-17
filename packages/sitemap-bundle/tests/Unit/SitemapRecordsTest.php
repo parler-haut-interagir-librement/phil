@@ -8,6 +8,7 @@ use Phil\IndexingConsent\Contract\HasIndexingConsent;
 use Phil\IndexingConsent\Indexing;
 use Phil\Sitemap\Sitemap;
 use Phil\Sitemap\Url;
+use Phil\SitemapBundle\Contract\ExcludableFromSitemap;
 use Phil\SitemapBundle\Infrastructure\PopulateSitemap;
 use Phil\SitemapBundle\Infrastructure\SitemapRecords;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -47,6 +48,19 @@ final class SitemapRecordsTest extends TestCase
         self::assertSame(['news'], array_keys($sitemap->sections()));
     }
 
+    /**
+     * A campaign page left out of the sitemap by an editor stays out, whatever its consent; one not excluded is listed.
+     */
+    public function testAnEditorLeavesAPublishedPageOutOfTheSitemap(): void
+    {
+        $sitemap = new Sitemap();
+
+        self::assertFalse(SitemapRecords::add($sitemap, $this->campaign(true), new Url('https://example.com/campaign/winter'), 'pages'));
+        self::assertFalse(new PopulateSitemap($sitemap, null)->addRecord($this->campaign(true), new Url('https://example.com/campaign/spring'), 'pages'));
+        self::assertTrue(SitemapRecords::add($sitemap, $this->campaign(false), new Url('https://example.com/campaign/summer'), 'pages'));
+        self::assertSame(['https://example.com/campaign/summer'], $this->locations($sitemap));
+    }
+
     #[DataProvider('choices')]
     public function testAListenerAddsARecordThroughTheEvent(Indexing $indexing, bool $added): void
     {
@@ -55,6 +69,20 @@ final class SitemapRecordsTest extends TestCase
 
         self::assertSame($added, $event->addRecord($this->record($indexing), new Url('https://example.com/members/ada'), 'members'));
         self::assertSame($added ? ['https://example.com/members/ada'] : [], $this->locations($sitemap));
+    }
+
+    private function campaign(bool $excluded): ExcludableFromSitemap
+    {
+        return new readonly class($excluded) implements ExcludableFromSitemap {
+            public function __construct(private bool $excluded)
+            {
+            }
+
+            public function isExcludedFromSitemap(): bool
+            {
+                return $this->excluded;
+            }
+        };
     }
 
     private function record(Indexing $indexing): HasIndexingConsent

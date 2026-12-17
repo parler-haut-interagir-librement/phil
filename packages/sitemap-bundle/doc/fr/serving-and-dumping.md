@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf5a8a14b0fec05fa316b7cdd24fd0865a90b6d81d0c60f38cf9e50efe6891df -->
+<!-- phil-dev source-sha256=4d0fb8922ca2102b034ecb7c5f26e60c89722edeede6b6168bdb438b32c33467 -->
 # Servir et écrire
 
 ## Servi
@@ -27,6 +27,19 @@ donc chaque fois et n'en garde aucune copie à lui. Un worker de longue durée l
 **Un site en production qui a plus de quelques centaines de pages écrit son plan de site en fichiers** et laisse le
 serveur Web servir les fichiers, en laissant les routes non importées ou en solution de repli.
 
+## Coupé en parties
+
+Une section est coupée en parties numérotées — `news_0`, `news_1` — quand elle a plus de pages que `items_by_set` ou
+plus d'octets de XML que `bytes_by_set`, non compressé, comme les compte le protocole. Un fichier est fermé avant la
+page qui lui ferait dépasser l'une ou l'autre limite : les longues adresses, les accents encodés sur trois octets, les
+variantes et les images atteignent les 50 Mo bien avant les 50 000 pages. L'index nomme chaque partie, servie ou
+écrite. L'écriture donne chaque fichier avec ses pages et ses octets, et une partie avec la limite qui l'a fermée :
+
+```text
+sitemap.catalog_0.xml: 31204 pages, 52428417 bytes, cut at the bytes limit
+sitemap.catalog_1.xml: 8807 pages, 14803551 bytes
+```
+
 ## Écrit
 
 ```bash
@@ -54,6 +67,42 @@ les fichiers `sitemap.*.xml` d'une écriture précédente que la nouvelle n'a pa
 `.br`, `.zst` et `.gz` et celles de l'index : une section disparue ne laisse aucun fichier derrière elle et un serveur
 Web n'envoie jamais une vieille copie ; les autres fichiers du répertoire restent. Un déploiement lance l'écriture une
 fois la version en place.
+
+## robots.txt
+
+`/robots.txt` (RFC 9309), une fois sa route importée ([Installation](installation.md#routes)), donne les groupes de
+`robots.groups`, puis la ligne `Sitemap` de l'hôte demandé : chaque domaine du site — un canal d'une boutique, une
+langue sur un domaine à elle — annonce son propre index.
+
+```yaml
+phil_sitemap:
+    robots:
+        groups:
+            - { user_agents: ['*'], disallow: ['/admin', '/cart'] }
+            - { user_agents: ['GPTBot'], disallow: ['/'] }
+```
+
+```text
+User-agent: *
+Disallow: /admin
+Disallow: /cart
+
+User-agent: GPTBot
+Disallow: /
+
+Sitemap: https://shop.example.ca/sitemap.xml
+```
+
+Sans groupe, le fichier ne contient que la ligne `Sitemap`, ce qui permet tout. Un groupe sans règle s'écrit avec un
+`Disallow` vide. Un agent est `*` ou un jeton de produit fait de lettres, de traits d'union et de soulignés ; un chemin
+commence par `/` ou `*` ; un caractère de contrôle est refusé à la construction du conteneur, si bien qu'aucune valeur
+n'ajoute une ligne à elle. La ligne nomme l'index que servent les routes du bundle, ou `/sitemap.xml` à la racine de
+l'hôte, là où l'écriture le place, quand elles ne sont pas importées : un site qui passe d'un fichier à plusieurs
+continue d'annoncer le même index. Il se garde en cache comme le plan de site, pendant `cache_max_age`.
+
+**N'interdisez jamais par `Disallow` une page gardée hors des moteurs de recherche** : un robot qui ne peut pas lire une
+page ne voit jamais son `noindex`, et la page peut rester dans les résultats par ses liens. Le plan de site la laisse de
+côté, la page envoie `noindex`.
 
 ## Précompressé
 

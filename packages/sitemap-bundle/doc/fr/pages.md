@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e86e178cd836f55a4e833f25ab6f28759402f956800f78ac873cfddbb5cb6540 -->
+<!-- phil-dev source-sha256=13e107adf64bbe20a8ac5a8ba6a5abccd74a60518eef8684720f93cc3788d09b -->
 # Pages
 
 Trois sources produisent les pages du plan de site, dans cet ordre : les routes, les fournisseurs, les écouteurs de
@@ -27,7 +27,7 @@ generator_names:
 |---|---|---|
 | `priority` | `defaults.priority` | De 0,0 à 1,0, par pas de 0,1 |
 | `changefreq` | `defaults.changefreq` | telle que l'écrit le protocole |
-| `lastmod` | `defaults.lastmod` | `now`, ou une date lue dans le fuseau horaire de l'horloge |
+| `lastmod` | `defaults.lastmod` | `now`, ou une date lue dans le fuseau horaire de l'horloge ([Dernière modification](#dernière-modification)) |
 | `section` | `default_section` | |
 
 `true` prend toutes les valeurs par défaut ; `false`, ou aucune option, laisse la route de côté. La page est l'URL
@@ -36,6 +36,23 @@ absolue de la route : la route doit donc produire une URL sans paramètres. Une 
 locales comme variantes. Chaque route est lue quelle que soit la section demandée, si bien qu'une mauvaise option se
 voit tout de suite : une clé inconnue, un mot là où va un nombre, un `changefreq` inconnu, une date qui n'en est pas
 une, une route qui a besoin de paramètres — chacune est une `InvalidRouteOption` qui nomme la route.
+
+## Dernière modification
+
+`lastmod` est la date du dernier changement du contenu de la page qui compte pour un lecteur : un nouveau texte, un
+nouveau prix, pas un compteur de vues ni un pied de page déplacé. Google ne le lit que s'il se montre exact avec le
+temps, et ignore `changefreq` et `priority`, que le bundle écrit encore pour les autres moteurs. Une date qui bouge à
+chaque visite du robot apprend à un moteur de recherche à ignorer toutes les dates du site.
+
+Aussi, `lastmod: now` sur une route est le moment où le conteneur a été construit — le dernier déploiement, que
+`cache:clear` construit —, dans le fuseau horaire de l'horloge, et non l'heure de la requête : la page d'une route
+change avec le code, et deux visites entre deux déploiements lisent la même date, le même XML et le même `ETag`, si bien
+que la seconde reçoit un `304`. Un fournisseur donne la date qu'il garde de chaque fiche, son `updatedAt`, jamais
+l'heure où il construit le plan de site.
+
+Chaque date s'écrit au format W3C Datetime avec son décalage, celui que demande Google : une page modifiée à 9 h 15 à
+Toronto en hiver donne `2026-01-15T09:15:00-05:00`. Une date donnée sans fuseau horaire — `lastmod: '2026-11-01'` — est
+lue dans celui de l'horloge.
 
 ## Fournisseurs
 
@@ -63,6 +80,29 @@ autoconfiguré, avec `after: RouteUrlProvider::class`, pour que les pages des ro
 lui demande une section, un fournisseur peut retourner plus tôt : le conteneur ne garde de toute façon que cette
 section.
 
+## Les images des dossiers privés
+
+Une image dont le dossier, ou la galerie, devient privé quitte aussitôt le plan de site, même si l'image elle-même est
+encore publiée : un service qui implémente `Phil\SitemapBundle\Contract\ImageVisibility` est interrogé sur chaque image
+qu'ajoute un fournisseur ou un écouteur, et une image qu'il ne tient pas pour publique est retirée de sa page, qui reste.
+
+```php
+final readonly class GalleryImages implements ImageVisibility
+{
+    public function __construct(private Galleries $galleries) {}
+
+    public function isPublic(string $location): bool
+    {
+        // Every folder of the path, up to the root: a private parent hides the images of its public children.
+        return $this->galleries->isPublicPath(parse_url($location, PHP_URL_PATH));
+    }
+}
+```
+
+Il reçoit l'étiquette `phil_sitemap.image_visibility` par l'autoconfiguration. S'il y en a plusieurs, une image ne reste
+que si chacun la tient pour publique. La vérification porte sur les pages de toutes les sources — routes, fournisseurs,
+écouteurs, autres bundles —, si bien qu'un fournisseur écrit sans elle ne liste aucune image privée.
+
 ## L'événement de remplissage
 
 ```php
@@ -74,6 +114,18 @@ public function __invoke(PopulateSitemap $event): void
 ```
 
 `$event->section` est la section demandée, ou `null` pour toutes.
+
+## Les pages retirées du plan de site mais publiées
+
+Une équipe éditoriale peut garder une page en ligne — une page de campagne atteinte par son lien — tout en la retirant
+du plan de site. Sa fiche implémente `Phil\SitemapBundle\Contract\ExcludableFromSitemap`, et `isExcludedFromSitemap()`
+donne le choix de l'équipe ; `SitemapRecords::add()` et `PopulateSitemap::addRecord()` laissent la page de côté quand il
+vaut `true`. Une route fait de même avec `sitemap: false`, ou sans option.
+
+Le choix n'agit que sur le fichier du plan de site : la page reste publiée, liée et indexable, sans `noindex`. Le
+formulaire qui le règle le dit — « Retirer du plan de site : la page reste en ligne et les moteurs de recherche peuvent
+encore la trouver par ses liens ». Pour garder une page hors des moteurs de recherche, la fiche implémente plutôt
+`HasIndexingConsent` (plus bas).
 
 ## Les fiches gardées hors des moteurs de recherche
 

@@ -45,6 +45,23 @@ final class UrlTest extends TestCase
     }
 
     /**
+     * Keeping fewer images changes nothing else of the page, nor the page it was taken from.
+     */
+    public function testAPageKeepsTheImagesGiven(): void
+    {
+        $lastmod = new DateTimeImmutable('2026-11-04 12:00 UTC');
+        $alternates = [new Alternate('fr', 'http://localhost/fr', true)];
+        $public = new Image('https://example.com/public.png');
+        $page = new Url('http://localhost/a', $lastmod, ChangeFrequency::Daily, 0.3, $alternates, [$public, new Image('https://example.com/private.png')], allowLocalhost: true);
+        $kept = $page->withImages([$public]);
+
+        self::assertSame([$public], $kept->images);
+        self::assertSame(['http://localhost/a', $lastmod, ChangeFrequency::Daily, 0.3, $alternates], [$kept->loc, $kept->lastmod, $kept->changefreq, $kept->priority, $kept->alternates]);
+        self::assertCount(2, $page->images);
+        self::assertCount(1000, $page->withImages(array_fill(0, 1000, $public))->images);
+    }
+
+    /**
      * @return iterable<string, array{Closure(): mixed, string}>
      */
     public static function badPages(): iterable
@@ -58,6 +75,7 @@ final class UrlTest extends TestCase
         yield 'a high priority' => [static fn (): Url => new Url('https://example.com', priority: 1.1), 'A priority is 0.0 to 1.0, in steps of 0.1; 1.1 is not.'];
         yield 'a fine priority' => [static fn (): Url => new Url('https://example.com', priority: 0.85), 'A priority is 0.0 to 1.0, in steps of 0.1; 0.85 is not.'];
         yield 'too many images' => [static fn (): Url => new Url('https://example.com', images: array_fill(0, 1001, new Image('https://example.com/a.png'))), 'A page lists 1000 images at most; 1001 is too many.'];
+        yield 'too many images kept' => [static fn (): Url => new Url('https://example.com')->withImages(array_fill(0, 1001, new Image('https://example.com/a.png'))), 'A page lists 1000 images at most; 1001 is too many.'];
         yield 'a bad image' => [static fn (): Image => new Image('a.png'), 'An image is an absolute HTTP or HTTPS URL of 2048 characters at most; "a.png" is not.'];
         yield 'a bad alternate' => [static fn (): Alternate => new Alternate('fr', 'fr/a'), 'An alternate is an absolute HTTP or HTTPS URL of 2048 characters at most; "fr/a" is not.'];
         yield 'a bad hreflang' => [static fn (): Alternate => new Alternate('French', 'https://example.com'), 'A hreflang is a language, maybe followed by a script or a region — "fr", "fr-CA" —, or "x-default"; "French" is not.'];

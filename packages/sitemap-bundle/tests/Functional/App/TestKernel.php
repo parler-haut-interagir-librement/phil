@@ -12,8 +12,9 @@ use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 /**
- * An application as small as the bundle needs: FrameworkBundle, routes with a sitemap option — one localized —, a
- * provider, a listener of the populate event, and parts of two pages. The environment `localhost` sets no address for
+ * An application as small as the bundle needs: FrameworkBundle, routes with a sitemap option — one localized, one
+ * changed "now" —, a provider, a listener of the populate event, a private folder of images, parts of two pages, and
+ * robots.txt. The environment `localhost` sets no address for
  * the router; the environment `precompress` compresses the dumped files with the gzip compressor of AssetMapper.
  */
 final class TestKernel extends Kernel
@@ -56,19 +57,23 @@ final class TestKernel extends Kernel
             // The environment "localhost" is a development machine: its pages are on http://localhost.
             'allow_localhost' => 'localhost' === $this->environment,
             'precompress' => 'precompress' === $this->environment,
+            'robots' => ['groups' => [['user_agents' => ['*'], 'disallow' => ['/admin']]]],
         ]);
 
         $services = $container->services()->defaults()->autowire()->autoconfigure();
         $services->set(ArticleProvider::class);
         $services->set(ContactListener::class);
+        $services->set(PrivateFolder::class);
         $services->set('logger', NullLogger::class);
     }
 
     private function configureRoutes(RoutingConfigurator $routes): void
     {
         $routes->import('@PhilSitemapBundle/config/routes.php');
+        $routes->import('@PhilSitemapBundle/config/robots.php');
         $routes->add('home', '/')->options(['sitemap' => ['priority' => 1.0, 'changefreq' => 'daily', 'lastmod' => '2026-11-01T08:00:00+00:00']]);
         $routes->add('about', ['fr' => '/a-propos', 'en' => '/about'])->options(['sitemap' => ['section' => 'pages']]);
+        $routes->add('fresh', '/fresh')->options(['sitemap' => ['section' => 'fresh', 'lastmod' => 'now']]);
         $routes->add('hidden', '/cache')->options(['sitemap' => false]);
         $routes->add('plain', '/plain');
     }
