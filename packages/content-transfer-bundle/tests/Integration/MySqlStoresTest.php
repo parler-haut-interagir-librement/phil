@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The tables on MySQL 8.4, read from `PHIL_TEST_MYSQL_URL`, whose default collation folds case and accents: the
- * identifiers take `utf8mb4_bin`.
+ * identifiers take `utf8mb4_0900_bin`, which does not pad.
  */
 #[CoversClass(DbalIdentityMap::class)]
 #[CoversClass(DbalReceiptStore::class)]
@@ -26,7 +26,7 @@ final class MySqlStoresTest extends ServerStoresTestCase
         self::assertSame(
             ['id', 'kind', 'origin', 'origin', 'sha256', 'source', 'source_id', 'target_id'],
             $this->connection()->fetchFirstColumn(
-                "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (?, ?) AND COLLATION_NAME = 'utf8mb4_bin' ORDER BY COLUMN_NAME",
+                "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (?, ?) AND COLLATION_NAME = 'utf8mb4_0900_bin' ORDER BY COLUMN_NAME",
                 [ContentTransferTables::IDENTITIES, ContentTransferTables::RECEIPTS],
             ),
         );

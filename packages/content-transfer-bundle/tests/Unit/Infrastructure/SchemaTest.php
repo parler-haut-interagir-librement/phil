@@ -6,6 +6,8 @@ namespace Phil\ContentTransferBundle\Tests\Unit\Infrastructure;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Schema\Index\IndexedColumn;
@@ -18,6 +20,7 @@ use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Phil\ContentTransferBundle\Infrastructure\Doctrine\ContentTransferSchemaListener;
 use Phil\ContentTransferBundle\Infrastructure\Doctrine\ContentTransferTables;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ContentTransferTables::class)]
@@ -63,17 +66,27 @@ final class SchemaTest extends TestCase
         self::assertStringContainsString('package LONGTEXT', $sql);
     }
 
-    public function testTheIdentifiersCompareByteByByteOnMySql(): void
+    /**
+     * @return iterable<string, array{AbstractMySQLPlatform, string}>
+     */
+    public static function mysqlPlatforms(): iterable
     {
-        $schema = ContentTransferTables::configure(Schema::editor()->create(), new MySQLPlatform());
+        yield 'MySQL' => [new MySQLPlatform(), 'utf8mb4_0900_bin'];
+        yield 'MariaDB' => [new MariaDBPlatform(), 'utf8mb4_nopad_bin'];
+    }
+
+    #[DataProvider('mysqlPlatforms')]
+    public function testTheIdentifiersCompareByteByByteWithoutPaddingOnMySqlAndMariaDb(AbstractMySQLPlatform $platform, string $collation): void
+    {
+        $schema = ContentTransferTables::configure(Schema::editor()->create(), $platform);
 
         foreach (self::TEXT as $column) {
-            self::assertSame('utf8mb4_bin', $schema->getTable(ContentTransferTables::IDENTITIES)->getColumn($column)->getCollation(), $column);
+            self::assertSame($collation, $schema->getTable(ContentTransferTables::IDENTITIES)->getColumn($column)->getCollation(), $column);
             self::assertSame('utf8mb4', $schema->getTable(ContentTransferTables::IDENTITIES)->getColumn($column)->getCharset(), $column);
         }
 
         foreach (['id', 'origin', 'source', 'sha256'] as $column) {
-            self::assertSame('utf8mb4_bin', $schema->getTable(ContentTransferTables::RECEIPTS)->getColumn($column)->getCollation(), $column);
+            self::assertSame($collation, $schema->getTable(ContentTransferTables::RECEIPTS)->getColumn($column)->getCollation(), $column);
         }
 
         self::assertNull(ContentTransferTables::configure(Schema::editor()->create(), new PostgreSQLPlatform())->getTable(ContentTransferTables::IDENTITIES)->getColumn('origin')->getCollation());

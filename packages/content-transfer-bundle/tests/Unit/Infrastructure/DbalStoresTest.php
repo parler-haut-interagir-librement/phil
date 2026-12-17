@@ -9,10 +9,12 @@ use DateTimeZone;
 use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Schema\Schema;
 use Override;
 use Phil\ContentTransfer\ItemRef;
 use Phil\ContentTransferBundle\Application\Exception\ContentTransferBundleExceptionInterface;
+use Phil\ContentTransferBundle\Application\Exception\IdentityCollision;
 use Phil\ContentTransferBundle\Application\Exception\StoredReceiptUnreadable;
 use Phil\ContentTransferBundle\Application\Receipt;
 use Phil\ContentTransferBundle\Infrastructure\Doctrine\ContentTransferTables;
@@ -26,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DbalIdentityMap::class)]
 #[CoversClass(DbalReceiptStore::class)]
 #[CoversClass(StoredReceiptUnreadable::class)]
+#[CoversClass(IdentityCollision::class)]
 final class DbalStoresTest extends TestCase
 {
     private const string ID = '01JD5Z0000000000000000000A';
@@ -63,6 +66,53 @@ final class DbalStoresTest extends TestCase
 
         self::assertNull($map->targetOf('site-a.example', $page));
         self::assertSame('r2', $map->targetOf('site-b.example', $page));
+    }
+
+    public function testIdentifiersThatDifferByTrailingSpacesAreTwoItems(): void
+    {
+        $map = new DbalIdentityMap($this->connection);
+
+        $map->remember('site-a.example', new ItemRef('page', '42'), 'r1');
+        $map->remember('site-a.example', new ItemRef('page', '42 '), 'r2');
+
+        self::assertSame('r1', $map->targetOf('site-a.example', new ItemRef('page', '42')));
+        self::assertSame('r2', $map->targetOf('site-a.example', new ItemRef('page', '42 ')));
+
+        $map->forget('site-a.example', new ItemRef('page', '42 '));
+
+        self::assertSame('r1', $map->targetOf('site-a.example', new ItemRef('page', '42')));
+        self::assertNull($map->targetOf('site-a.example', new ItemRef('page', '42 ')));
+    }
+
+    public function testATableThatPadsNeverConfusesTwoIdentifiers(): void
+    {
+        $this->connection->executeStatement('DROP TABLE '.ContentTransferTables::IDENTITIES);
+        // The padding of `utf8mb4_bin`, as SQLite's RTRIM compares.
+        $this->connection->executeStatement('CREATE TABLE '.ContentTransferTables::IDENTITIES.' (origin VARCHAR(100) NOT NULL, kind VARCHAR(32) NOT NULL, source_id VARCHAR(191) NOT NULL COLLATE RTRIM, target_id VARCHAR(191) NOT NULL, PRIMARY KEY (origin, kind, source_id))');
+
+        $map = new DbalIdentityMap($this->connection);
+        $map->remember('site-a.example', new ItemRef('page', '42'), 'r1');
+        self::assertEquals(1, $this->connection->fetchOne('SELECT COUNT(*) FROM '.ContentTransferTables::IDENTITIES." WHERE source_id = '42 '"), 'the table pads');
+
+        self::assertNull($map->targetOf('site-a.example', new ItemRef('page', '42 ')));
+
+        try {
+            $map->remember('site-a.example', new ItemRef('page', '42 '), 'r2');
+            self::fail('An identifier was written over another.');
+        } catch (IdentityCollision $identityCollision) {
+            self::assertSame('The identity map holds another item of "site-a.example" under the key of "page:42 ": its table compares identifiers that differ as equal.', $identityCollision->getMessage());
+            self::assertInstanceOf(UniqueConstraintViolationException::class, $identityCollision->getPrevious());
+        }
+
+        $map->forget('site-a.example', new ItemRef('page', '42 '));
+
+        self::assertSame('r1', $map->targetOf('site-a.example', new ItemRef('page', '42')));
+
+        $map->remember('site-a.example', new ItemRef('page', '42'), 'r3');
+        self::assertSame('r3', $map->targetOf('site-a.example', new ItemRef('page', '42')));
+
+        $map->forget('site-a.example', new ItemRef('page', '42'));
+        self::assertSame(0, $this->rows(ContentTransferTables::IDENTITIES));
     }
 
     public function testARowWrittenMeanwhileIsUpdatedAndTheTransactionLives(): void

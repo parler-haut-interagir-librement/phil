@@ -15,7 +15,7 @@ use Phil\SafeHttp\SafeHttpClient;
 /**
  * Pulls a package from the export of a configured source site, through phil/safe-http: no private network, each
  * redirect checked, time and bytes bounded. The token goes to the source's own scheme, host and port only, never to a
- * redirect elsewhere. What comes back is received as a file would be: read without trust, then kept.
+ * redirect elsewhere, and only over HTTPS: an export the configuration let through on HTTP is refused before sending. What comes back is received as a file would be: read without trust, then kept.
  */
 final readonly class PackagePuller
 {
@@ -46,7 +46,7 @@ final readonly class PackagePuller
     /**
      * @param non-empty-list<ItemRef> $roots
      *
-     * @throws PullFailed     when the source is unknown, or its answer is not a package
+     * @throws PullFailed     when the source is unknown or its export not on HTTPS, or its answer is not a package
      * @throws InvalidPackage when the package's parts do not agree
      * @throws ForeignPackage when the package names another site than the source's
      */
@@ -54,6 +54,10 @@ final readonly class PackagePuller
     {
         $site = $this->sources[$source] ?? throw PullFailed::unknownSource($source);
         $url = $site->exportUrl(array_map(static fn (ItemRef $root): string => $root->key(), $roots), $depth);
+
+        if (!PackageSource::carriesTokenSafely($url, $site->allowLocalhost)) {
+            throw PullFailed::insecure($source);
+        }
 
         try {
             $response = $this->client->send('GET', $url, ['Authorization' => 'Bearer '.$site->token], '', new ReadRule(self::JSON, [self::JSON]));

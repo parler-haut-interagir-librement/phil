@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=8211dd3dd190a48b4d6f3a84f184d90e259b8b3d7dd5e4f0d4ebcbd65c3b67a0 -->
+<!-- phil-dev source-sha256=cf4c9aa2f9ff925cc614da6ed5e0aff6c0840a58f32db10a04a735b56cbb3afb -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
 
 | Type | Rôle |
 |---|---|
-| `Exporter` | Sur le site source : `export()` bâtit un paquet à partir de racines, jusqu'à une profondeur et une limite d'éléments. |
+| `Exporter` | Sur le site source : `export()` bâtit un paquet à partir de racines, jusqu'à une profondeur, une limite d'éléments et un budget d'octets. |
 | `Planner` | Sur le site cible : `plan()` prévisualise un import selon les règles, sans rien écrire. |
 | `Importer` | Sur le site cible : `apply()` exécute un plan en deux passes et donne un rapport. |
 | `PackageJson` | `encode()` et `decode()` : un paquet en un seul document JSON, lu sans confiance. |

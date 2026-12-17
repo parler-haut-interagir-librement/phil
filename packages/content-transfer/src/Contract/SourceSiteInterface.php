@@ -19,7 +19,8 @@ interface SourceSiteInterface
     public function load(ItemRef $ref): ?Item;
 
     /**
-     * The bytes of an item's media file.
+     * The bytes of an item's media file, read no further than `$maxBytes`, the size the file declares: a file grown
+     * longer since stays out of memory, and its bytes cut short are refused by their SHA-256.
      */
-    public function bytesOf(Item $item): string;
+    public function bytesOf(Item $item, int $maxBytes): string;
 }

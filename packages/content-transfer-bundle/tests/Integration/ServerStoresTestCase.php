@@ -24,9 +24,9 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 
 /**
- * The tables on a real server read from the environment: identifiers that differ by case or accent kept apart, a
- * receipt in UTC to the second, a package of several megabytes kept whole, and a whole transfer received, imported
- * and received again as updates.
+ * The tables on a real server read from the environment: identifiers that differ by case, accent or trailing spaces
+ * kept apart, a receipt in UTC to the second, a package of several megabytes kept whole, and a whole transfer
+ * received, imported and received again as updates.
  */
 abstract class ServerStoresTestCase extends TestCase
 {
@@ -49,6 +49,17 @@ abstract class ServerStoresTestCase extends TestCase
         self::assertSame('r1', $map->targetOf('site-a.example', new ItemRef('page', 'é')));
         self::assertSame('r4', $map->targetOf('site-a.example', new ItemRef('page', 'e')));
         self::assertSame('r3', $map->targetOf('site-a.example', new ItemRef('page', 'E')));
+    }
+
+    public function testIdentifiersThatDifferByTrailingSpacesAreKeptApart(): void
+    {
+        $map = new DbalIdentityMap($this->connection());
+
+        $map->remember('site-a.example', new ItemRef('page', '42'), 'r1');
+        $map->remember('site-a.example', new ItemRef('page', '42 '), 'r2');
+
+        self::assertSame('r1', $map->targetOf('site-a.example', new ItemRef('page', '42')));
+        self::assertSame('r2', $map->targetOf('site-a.example', new ItemRef('page', '42 ')));
     }
 
     public function testAReceiptAndALargePackageComeBackWhole(): void

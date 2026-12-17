@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c05a7c4a484f1c8f39819e8008fabb42925146013dc03f358eb9f320cee94de4 -->
+<!-- phil-dev source-sha256=bfad761e0dc576d2f638e72e1073a4546a3cd8390be25979bb2052e3dad190af -->
 # Stockage
 
 ## La table des correspondances
@@ -14,10 +14,25 @@
 | `target_id` | string(191) | L'identifiant de l'enregistrement sur le site cible. |
 
 La clé primaire est `origin`, `kind`, `source_id` ; un index sur `kind`, `target_id` retrouve l'élément d'où vient un
-enregistrement. Sur MySQL et MariaDB, les colonnes prennent la collation `utf8mb4_bin` : deux éléments qui diffèrent
-par la casse ou l'accent restent deux. Deux imports du même élément en même temps écrivent tous deux sa ligne :
+enregistrement. Sur MySQL et MariaDB, les colonnes prennent une collation binaire qui ne complète pas,
+`utf8mb4_0900_bin` (MySQL 8.0.17 ou plus récent) ou `utf8mb4_nopad_bin` (MariaDB) : deux éléments qui diffèrent par la
+casse, l'accent ou des espaces finaux restent deux. Chaque identifiant est comparé octet par octet quelle que soit la
+collation de la table ; un élément qu'une table sous une autre collation ne peut pas garder à côté d'un autre est
+refusé par `IdentityCollision`, jamais écrit par-dessus. Deux imports du même élément en même temps écrivent tous deux sa ligne :
 l'insertion refusée par la clé devient une mise à jour, dans une transaction imbriquée qui garde vivante la transaction
 de l'application sur PostgreSQL.
+
+### Migrer depuis 0.1
+
+Sur MySQL et MariaDB, la migration change la collation de chaque colonne de texte de `utf8mb4_bin` à celle ci-dessus.
+Sous `utf8mb4_bin`, aucune paire de clés ne pouvait différer par des espaces finaux seulement : le changement ne peut
+pas échouer sur des doublons. Un élément importé sous `42 ` alors que `42` était là a mis à jour, ou relié,
+l'enregistrement de `42`, et inversement : listez les lignes dont `source_id` finit par une espace, vérifiez les
+enregistrements vers lesquels elles pointent, et importez ces éléments de nouveau.
+
+```sql
+SELECT origin, kind, source_id, target_id FROM phil_content_transfer_identities WHERE source_id LIKE '% ';
+```
 
 ## Les reçus
 

@@ -19,7 +19,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The source site's export, for the target sites that pull from it: `GET ?root[]=page:42&depth=3` with a bearer token
  * the configuration lists answers the package of these roots, as a JSON document. Anything else is answered without
- * a body worth reading: 401 without a known token, 400 for roots or a depth the export refuses.
+ * a body worth reading: 401 without a known token, 400 for roots or a depth the export refuses, or for an export past
+ * its item limit or its 64 MiB budget, which the target site would refuse to read.
  *
  * The application's source site gives only what may leave the site: the export follows the references it returns.
  */
@@ -64,12 +65,12 @@ final readonly class ExportController
         try {
             $roots = $this->roots($request);
             $depth = $this->depth($request);
-            $package = new Exporter($this->source, $this->clock)->export($this->origin, $roots, $depth);
+            $json = PackageJson::encode(new Exporter($this->source, $this->clock)->export($this->origin, $roots, $depth));
         } catch (BadRequestException|ContentTransferExceptionInterface $exception) {
             return new Response($exception->getMessage(), Response::HTTP_BAD_REQUEST, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store']);
         }
 
-        return new Response(PackageJson::encode($package), Response::HTTP_OK, [
+        return new Response($json, Response::HTTP_OK, [
             'Content-Type' => 'application/json',
             'Cache-Control' => 'no-store',
             'X-Content-Type-Options' => 'nosniff',

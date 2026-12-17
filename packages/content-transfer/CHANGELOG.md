@@ -6,6 +6,24 @@ All notable changes to `phil/content-transfer` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Changed
+
+- `SourceSiteInterface::bytesOf()` takes `$maxBytes`, the size the file declares, and reads no further: an
+  implementation adds the parameter and reads a stream with `stream_get_contents($stream, $maxBytes)`, never a whole
+  file.
+
+### Security
+
+- An export no longer fills the memory of the source site with its media files. `Exporter::export()` takes a byte
+  budget, `$maxBytes`, 64 MiB by default and at most: each media file is counted in base 64, as the document carries
+  it, before it is read, and read no further than its declared size; an export past the budget, or a source site that
+  gives more bytes than asked, is refused with `InvalidTransfer`. The bytes shared by several files are read once.
+  `PackageJson::encode()` refuses a document larger than its reader reads, 64 MiB by default (audit P-54).
+
 ## 0.1.1-alpha - 2026-12-16
 
 ### Changed

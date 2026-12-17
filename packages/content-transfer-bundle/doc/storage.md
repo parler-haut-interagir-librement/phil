@@ -12,9 +12,23 @@
 | `target_id` | string(191) | The record's identifier on the target site. |
 
 The primary key is `origin`, `kind`, `source_id`; an index on `kind`, `target_id` finds the item a record came from.
-On MySQL and MariaDB the columns take the `utf8mb4_bin` collation: two items that differ by case or accent stay two.
+On MySQL and MariaDB the columns take a binary collation that does not pad, `utf8mb4_0900_bin` (MySQL 8.0.17 or later)
+or `utf8mb4_nopad_bin` (MariaDB): two items that differ by case, accent or trailing spaces stay two. Each identifier is
+matched byte for byte whatever the collation of the table; an item a table under another collation cannot hold beside
+another is refused with `IdentityCollision`, never written over it.
 Two imports of the same item at once both write its row: the second insert, refused by the key, becomes an update, in
 a nested transaction that keeps the application's transaction alive on PostgreSQL.
+
+### Upgrading from 0.1
+
+On MySQL and MariaDB, the migration changes the collation of every text column from `utf8mb4_bin` to the one above.
+Under `utf8mb4_bin` no two keys could differ by trailing spaces alone, so the change cannot fail on duplicates. An item
+imported as `42 ` while `42` was there updated, or linked to, the record of `42`, and the other way round: list the
+rows whose `source_id` ends with a space, check the records they point to, and import those items again.
+
+```sql
+SELECT origin, kind, source_id, target_id FROM phil_content_transfer_identities WHERE source_id LIKE '% ';
+```
 
 ## The receipts
 

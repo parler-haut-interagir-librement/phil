@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eab5bd828f2922347c9dc37c6e893e149b5b10194235c0868f0a9f2291ae24e8 -->
+<!-- phil-dev source-sha256=1707352868ecdc7e5bacc0c8e025ef97fb1b3f4a6a78ccc88b66bea0b4f3aaa1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/content-transfer` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- `SourceSiteInterface::bytesOf()` prend `$maxBytes`, la taille que le fichier déclare, et ne lit pas au-delà : une
+  implémentation ajoute le paramètre et lit un flux par `stream_get_contents($stream, $maxBytes)`, jamais un fichier
+  entier.
+
+### Sécurité
+
+- Un export ne remplit plus la mémoire du site source de ses fichiers médias. `Exporter::export()` prend un budget
+  d'octets, `$maxBytes`, 64 Mio par défaut et au plus : chaque fichier média est compté en base 64, tel que le document
+  le porte, avant d'être lu, et n'est pas lu au-delà de sa taille déclarée ; un export qui dépasse le budget, ou un site
+  source qui donne plus d'octets que demandé, est refusé par `InvalidTransfer`. Les octets communs à plusieurs fichiers
+  sont lus une fois. `PackageJson::encode()` refuse un document plus grand que ce que son lecteur lit, 64 Mio par
+  défaut (audit P-54).
 
 ## 0.1.1-alpha - 2026-12-16
 
