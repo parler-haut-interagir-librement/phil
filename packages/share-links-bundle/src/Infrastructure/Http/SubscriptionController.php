@@ -88,9 +88,9 @@ final readonly class SubscriptionController
             return $this->form('subscribe', $action, $link->label, 'share.subscription.expired', Response::HTTP_FORBIDDEN);
         }
 
-        $email = trim($request->request->getString('email'));
-        $byAddress = $this->requests->create('ip '.$link->id.' '.($request->getClientIp() ?? ''))->consume();
-        $byEmail = $this->requests->create('email '.$link->id.' '.$this->subscriptions->emailKey($email))->consume();
+        $email = $request->request->getString('email');
+        $byAddress = $this->requests->create(\sprintf('%s %s', $link->id, $request->getClientIp() ?? ''))->consume();
+        $byEmail = $this->requests->create(\sprintf('%s %s', $link->id, $this->subscriptions->emailKey($email)))->consume();
         if (!$byAddress->isAccepted() || !$byEmail->isAccepted()) {
             return $this->form('subscribe', $action, $link->label, 'share.subscription.too_many', Response::HTTP_TOO_MANY_REQUESTS);
         }

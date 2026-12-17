@@ -25,6 +25,13 @@ final class SubscriptionSealTest extends TestCase
         self::assertMatchesRegularExpression('/\A[A-Za-z0-9_-]+\z/', $sealed);
     }
 
+    public function testOnlyTheFirstNulSeparatesTheTokenFromTheAddress(): void
+    {
+        $seal = new SubscriptionSeal(self::SECRET);
+
+        self::assertSame(['token', "an\0address"], $seal->open($seal->seal('token', "an\0address")));
+    }
+
     public function testAnotherSecretOpensNothing(): void
     {
         $sealed = new SubscriptionSeal(self::SECRET)->seal('the-token', 'address');

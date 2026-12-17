@@ -101,6 +101,7 @@ final class SubscriptionControllerTest extends TestCase
         self::assertSame(Response::HTTP_TOO_MANY_REQUESTS, $response->getStatusCode());
         self::assertStringContainsString('Too many requests.', (string) $response->getContent());
         self::assertCount(2, $this->web->mailer->sent);
+        self::assertSame(Response::HTTP_OK, $this->controller->subscribe($this->post('/s/'.$issued->token.'/subscribe', ['email' => 'four@example.com'], ip: '192.0.2.9'), $issued->token)->getStatusCode());
     }
 
     public function testTheRequestsAreLimitedByEmailAddressWhateverTheVisitor(): void
@@ -110,7 +111,7 @@ final class SubscriptionControllerTest extends TestCase
             $this->controller->subscribe($this->post('/s/'.$issued->token.'/subscribe', ['email' => 'reader@example.com'], ip: $ip), $issued->token);
         }
 
-        $response = $this->controller->subscribe($this->post('/s/'.$issued->token.'/subscribe', ['email' => 'READER@example.com'], ip: '192.0.2.3'), $issued->token);
+        $response = $this->controller->subscribe($this->post('/s/'.$issued->token.'/subscribe', ['email' => ' READER@example.com '], ip: '192.0.2.3'), $issued->token);
 
         self::assertSame(Response::HTTP_TOO_MANY_REQUESTS, $response->getStatusCode());
         self::assertCount(2, $this->web->mailer->sent);
@@ -124,6 +125,17 @@ final class SubscriptionControllerTest extends TestCase
         $this->controller->subscribe($this->post('/s/'.$first->token.'/subscribe', ['email' => 'two@example.com']), $first->token);
 
         self::assertSame(Response::HTTP_OK, $this->controller->subscribe($this->post('/s/'.$second->token.'/subscribe', ['email' => 'one@example.com']), $second->token)->getStatusCode());
+    }
+
+    public function testEachLinkCountsItsOwnRequestsForAnEmailAddress(): void
+    {
+        $first = $this->issue();
+        $second = $this->issue('l-2');
+        foreach (['192.0.2.1', '192.0.2.2'] as $ip) {
+            $this->controller->subscribe($this->post('/s/'.$first->token.'/subscribe', ['email' => 'reader@example.com'], ip: $ip), $first->token);
+        }
+
+        self::assertSame(Response::HTTP_OK, $this->controller->subscribe($this->post('/s/'.$second->token.'/subscribe', ['email' => 'reader@example.com'], ip: '192.0.2.3'), $second->token)->getStatusCode());
     }
 
     public function testAProtectedLinkSendsItsVisitorToItsPasswordFirst(): void

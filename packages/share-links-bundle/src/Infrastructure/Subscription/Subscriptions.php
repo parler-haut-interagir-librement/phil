@@ -42,11 +42,12 @@ final readonly class Subscriptions
     }
 
     /**
-     * The keyed hash an address is known by, for its subscription and the rate limiter.
+     * The keyed hash an address is known by, for its subscription and the rate limiter; its prefix keeps it apart from
+     * the hash of a token.
      */
     public function emailKey(string $email): string
     {
-        return $this->tokens->hash('email '.mb_strtolower($email));
+        return $this->tokens->hash('email '.mb_strtolower(trim($email)));
     }
 
     /**
@@ -76,14 +77,10 @@ final readonly class Subscriptions
     }
 
     /**
-     * The subscription whose emails carry this token, while its link still exists.
+     * The subscription whose emails carry this token.
      */
     public function find(#[SensitiveParameter] string $token): ?Subscription
     {
-        if (!TokenHasher::isWellFormed($token)) {
-            return null;
-        }
-
         return $this->subscriptions->findByTokenHash($this->tokens->hash($token));
     }
 

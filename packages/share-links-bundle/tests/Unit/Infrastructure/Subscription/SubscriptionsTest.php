@@ -43,7 +43,8 @@ final class SubscriptionsTest extends TestCase
         $subscription = $this->only();
         self::assertSame(SubscriptionStatus::Pending, $subscription->status);
         self::assertSame('Reader@example.com', $subscription->email);
-        self::assertSame($this->web->subscriptions->emailKey('reader@example.com'), $subscription->emailKey);
+        self::assertSame($this->web->tokens->hash('email reader@example.com'), $subscription->emailKey);
+        self::assertMatchesRegularExpression('/\A[0-9a-f]{32}\z/', $subscription->id);
         self::assertSame([], $this->web->subscriptionStore->confirmedFor('l-1'));
         self::assertStringNotContainsString($issued->token, $subscription->sealed);
 
@@ -57,6 +58,12 @@ final class SubscriptionsTest extends TestCase
         self::assertStringNotContainsString($issued->token, (string) $email->getTextBody());
         self::assertSame($this->web->tokens->hash($token), $subscription->tokenHash);
         self::assertFalse($email->getHeaders()->has('List-Unsubscribe'));
+    }
+
+    public function testAnAddressIsKnownWhateverItsCaseAndSpaces(): void
+    {
+        self::assertSame($this->web->subscriptions->emailKey('élodie@example.com'), $this->web->subscriptions->emailKey(' ÉLODIE@Example.com '));
+        self::assertSame($this->web->tokens->hash('email élodie@example.com'), $this->web->subscriptions->emailKey('Élodie@example.com'));
     }
 
     public function testTheEmailsSpeakTheLanguageOfThePage(): void
@@ -206,6 +213,34 @@ final class SubscriptionsTest extends TestCase
 
         $recipients = array_map(static fn (Email $email): string => $email->getTo()[0]->getAddress(), $this->web->mailer->sent);
         self::assertSame(['chapter@example.com', 'covering@example.com'], $recipients);
+    }
+
+    public function testEveryLinkOfTheResourceAndEveryLinkThatCoversItIsTold(): void
+    {
+        $first = $this->issue('l-1', includeDescendants: true);
+        $second = $this->issue('l-2', includeDescendants: true);
+        $third = $this->web->links->create('l-3', 'Chapter', new SharedResource('document', 'chapter-1'), 'owner', $this->web->clock->now());
+        $fourth = $this->web->links->create('l-4', 'Chapter again', new SharedResource('document', 'chapter-1'), 'owner', $this->web->clock->now());
+        foreach ([$first, $second, $third, $fourth] as $issued) {
+            $this->subscribe($issued, email: $issued->link->id.'@example.com');
+        }
+
+        $this->web->mailer->forget();
+
+        self::assertSame(4, $this->web->subscriptions->changed(new SharedResource('document', 'chapter-1'), 'Typo fixed.'));
+    }
+
+    public function testALinkThatNoLongerOpensDoesNotSilenceTheNext(): void
+    {
+        $revoked = $this->issue('l-1');
+        $open = $this->issue('l-2');
+        $this->subscribe($revoked, email: 'one@example.com');
+        $this->subscribe($open, email: 'two@example.com');
+        $this->web->links->revoke('l-1', 'owner', $this->web->clock->now());
+        $this->web->mailer->forget();
+
+        self::assertSame(1, $this->web->subscriptions->changed(Web::handbook(), 'Changed.'));
+        self::assertSame('two@example.com', $this->web->mailer->sent[0]->getTo()[0]->getAddress());
     }
 
     public function testRevokedAndExpiredLinksAreNotTold(): void
