@@ -70,6 +70,7 @@ tells them apart.
 | `TooManyElements` | The image holds more than `maxElements` elements, kept or not |
 | `TooManyAttributes` | An element holds more than `maxAttributes` attributes, kept or not; counted before the image is parsed |
 | `TooDeep` | The elements kept nest deeper than `maxDepth` |
+| `TooManyInstances` | The elements kept draw more than `maxInstances` elements once their references are followed, or their references lead back to themselves |
 
 `describe()` gives each reason in a few words, for a message:
 

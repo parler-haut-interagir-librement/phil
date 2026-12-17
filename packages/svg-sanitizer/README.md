@@ -9,8 +9,8 @@ event handlers are dropped; every `href` must point to a fragment of the image i
 `data:` address on `<image>`, or a link of an allowed scheme on `<a>`; `style` attributes, the `<style>` elements a
 policy allows and the presentation attributes that hold more than names, numbers and colours go through
 `phil/css-sanitizer`. Limits of size, depth, number of elements and attributes per element refuse an image whole
-before it costs anything. What is removed is listed, the first hundred removals with their reason and line, for the
-author to read.
+before it costs anything, and a limit on the elements its references draw before a renderer draws them. What is
+removed is listed, the first hundred removals with their reason and line, for the author to read.
 
 It is for any PHP application that accepts SVG images from people: an import of word processing documents, a media
 library, an avatar or a logo upload, a block editor whose authors paste drawings. The output is safe to serve as an
@@ -37,7 +37,7 @@ into violations.
 | Safe inline by default: `<style>` left out, every `id` and the fragments that point to it prefixed | Implemented and tested |
 | `<style>` kept by `withStyleElements(true)`, every rule held under the image's root | Implemented and tested |
 | SMIL animation under the policy, never of a reference, a style or an event handler | Implemented and tested |
-| Limits of size, depth, number of elements and attributes per element; the first 100 removals reported with their reason and line, the others counted | Implemented and tested |
+| Limits of size, depth, number of elements, attributes per element and elements drawn through references; the first 100 removals reported with their reason and line, the others counted | Implemented and tested |
 | Symfony validator constraint `SafeSvg` | Implemented and tested |
 
 ## Documentation

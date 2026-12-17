@@ -113,6 +113,11 @@ final class Sanitization
             return new Sanitized('', $this->removals, $this->omitted);
         }
 
+        // Counted on what is kept: a reference whose target was removed draws nothing.
+        if (new Instances($this->policy->maxInstances)->exceed($svg)) {
+            return new Sanitized('', [new Removal(RemovalReason::TooManyInstances, \sprintf('more than %d elements drawn', $this->policy->maxInstances))]);
+        }
+
         return new Sanitized((string) $this->out->saveXml($svg), $this->removals, $this->omitted);
     }
 

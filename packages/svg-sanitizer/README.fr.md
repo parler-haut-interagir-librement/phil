@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=620db7571cdecb60b34aeedb32e773bfc446a48b81ed2b019f679e7acf3e19bf -->
+<!-- phil-dev source-sha256=a8603f12a741e4f540d613abe7359c2ccf0aabb6329d1edc87c642d5364d147a -->
 # phil/svg-sanitizer
 
 **Laissez les gens téléverser et coller des images SVG sans leur permettre d'exécuter du code, de charger ce qu'ils ne
@@ -11,7 +11,8 @@ avec leur contenu. Les gestionnaires d'événements sont retirés. Chaque `href`
 elle-même, être une image matricielle dans une adresse `data:` sur `<image>`, ou un lien d'un schéma permis sur `<a>`.
 Les attributs `style`, les éléments `<style>` qu'une politique permet et les attributs de présentation qui contiennent
 plus que des noms, des nombres et des couleurs passent par `phil/css-sanitizer`. Des limites de taille, de profondeur,
-de nombre d'éléments et d'attributs par élément refusent une image en entier avant qu'elle ne coûte quoi que ce soit.
+de nombre d'éléments et d'attributs par élément refusent une image en entier avant qu'elle ne coûte quoi que ce soit,
+et une limite sur les éléments que dessinent ses références avant qu'un moteur de rendu ne les dessine.
 Ce qui est retiré est énuméré, les cent premiers retraits avec leur raison et leur ligne, pour que l'auteur puisse le
 lire.
 
@@ -42,7 +43,7 @@ les retraits en violations.
 | Sûr dans la page par défaut : `<style>` laissé de côté, chaque `id` et les fragments qui pointent vers lui préfixés | Implémenté et testé |
 | `<style>` conservé par `withStyleElements(true)`, chaque règle tenue sous la racine de l'image | Implémenté et testé |
 | Animation SMIL soumise à la politique, jamais d'une référence, d'un style ou d'un gestionnaire d'événements | Implémenté et testé |
-| Limites de taille, de profondeur, de nombre d'éléments et d'attributs par élément ; les 100 premiers retraits signalés avec leur raison et leur ligne, les autres comptés | Implémenté et testé |
+| Limites de taille, de profondeur, de nombre d'éléments, d'attributs par élément et d'éléments dessinés par les références ; les 100 premiers retraits signalés avec leur raison et leur ligne, les autres comptés | Implémenté et testé |
 | Contrainte de validateur Symfony `SafeSvg` | Implémenté et testé |
 
 ## Documentation

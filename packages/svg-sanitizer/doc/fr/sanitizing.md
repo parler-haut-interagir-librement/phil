@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4b9d545089d04c1a0b5ce69ee57e96f5abf39dc5615dc9ad3510e3d9555bbf2 -->
+<!-- phil-dev source-sha256=440bc6ee64306120169cd7744d5c31463022e96c50bda22527ee78aed0ece084 -->
 # Assainir
 
 ## Une image
@@ -72,6 +72,7 @@ les distingue.
 | `TooManyElements` | L'image contient plus de `maxElements` éléments, conservés ou non |
 | `TooManyAttributes` | Un élément contient plus de `maxAttributes` attributs, conservés ou non ; compté avant l'analyse de l'image |
 | `TooDeep` | Les éléments conservés s'imbriquent plus profondément que `maxDepth` |
+| `TooManyInstances` | Les éléments conservés dessinent plus de `maxInstances` éléments une fois leurs références suivies, ou leurs références reviennent sur elles-mêmes |
 
 `describe()` donne chaque raison en quelques mots, pour un message :
 

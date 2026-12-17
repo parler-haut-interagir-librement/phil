@@ -128,6 +128,13 @@ out of the page's own ids, so that no other element answers to it.
 | `withMaxElements(int)` | 50 000 | An image with more elements, kept or not, is refused whole |
 | `withMaxDepth(int)` | 64 | An image whose kept elements nest deeper is refused whole |
 | `withMaxAttributes(int)` | 256 | An image with an element that holds more attributes, kept or not, is refused whole, before it is parsed |
+| `withMaxInstances(int)` | 100 000 | An image whose kept elements, once its references are followed, draw more elements is refused whole, as is one whose references lead back to themselves |
 
 The constructor takes the same limits, the id prefix and `styleElements` by name: `new Policy(maxBytes: 1_048_576)`.
 A limit below 1 throws `InvalidPolicy`.
+
+Each reference to a fragment draws the element it names once more, with all it holds and draws: `href` and
+`xlink:href` on any element but `<a>`, whose links the reader follows, and every `url(#…)` of an attribute. A `url(#…)`
+of a `<style>` element is counted once for each element of the image, since its rule may apply to all of them. Ten
+levels of ten `<use>` draw ten billion elements from fewer than 2 000 bytes; `maxInstances` stops them, whatever the
+renderer's own limits.

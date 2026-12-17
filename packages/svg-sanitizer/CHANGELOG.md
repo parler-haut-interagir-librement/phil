@@ -8,11 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.3-alpha.
-
-Tests only.
+The next version is 0.2.0-alpha: an image whose references draw more than 100 000 elements, or lead back to
+themselves, is now refused whole, under a new reason, `RemovalReason::TooManyInstances`.
 
 ### Added
+
+- `Policy::withMaxInstances()` and the constructor's `maxInstances`, 100 000 by default: the most elements a renderer
+  draws once the image's references are followed; `RemovalReason::TooManyInstances`, which refuses the image whole.
 
 - An HTML5 differential test: every output parsed again by `Dom\HTMLDocument`, PHP's HTML5 parser, inside a `div`, after
   a paragraph and inside a link, under the default policy, with `<style>` elements, with animations and with everything
@@ -22,6 +24,12 @@ Tests only.
 
 ### Security
 
+- Bounds the elements an image draws through its references to fragments. The size, the number of elements and the
+  depth of the XML were bounded, but `<use>`, `url(#…)` and the other references were kept with no limit on the
+  instances they draw: ten levels of ten `<use>`, fewer than 2 000 bytes, drew ten billion elements in a renderer
+  without a budget of its own. Each reference now counts the element it names once more, with all it holds and draws,
+  on the image as it is kept; past `maxInstances`, or on a reference that leads back to itself, the image is refused
+  whole. Links of `<a>` draw nothing and are not counted.
 - Refuses `symfony/validator` before 8.2.2 when installed: the package runs it when the application has it, and the
   security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
   The advisories fixed: `symfony/validator` `CVE-2026-151738` (high).

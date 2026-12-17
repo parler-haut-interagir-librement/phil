@@ -60,6 +60,12 @@ enum RemovalReason: string
     /** An element of the image holds more attributes than the policy accepts; it is refused whole. */
     case TooManyAttributes = 'too_many_attributes';
 
+    /**
+     * The image's references draw more elements than the policy accepts, or lead back to themselves; it is refused
+     * whole.
+     */
+    case TooManyInstances = 'too_many_instances';
+
     /** What was removed, in a few words, for a message. */
     public function describe(): string
     {
@@ -81,6 +87,7 @@ enum RemovalReason: string
             self::TooDeep => 'elements nested too deep',
             self::TooManyElements => 'an image with too many elements',
             self::TooManyAttributes => 'an element with too many attributes',
+            self::TooManyInstances => 'references that draw too many elements',
         };
     }
 
@@ -88,7 +95,7 @@ enum RemovalReason: string
     public function refusesWhole(): bool
     {
         return match ($this) {
-            self::EntityDeclaration, self::Malformed, self::NotSvg, self::TooLarge, self::TooDeep, self::TooManyElements, self::TooManyAttributes => true,
+            self::EntityDeclaration, self::Malformed, self::NotSvg, self::TooLarge, self::TooDeep, self::TooManyElements, self::TooManyAttributes, self::TooManyInstances => true,
             default => false,
         };
     }

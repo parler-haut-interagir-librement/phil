@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9415c6dc61efdf97df014fc7bb1a6c61638d7df490788c87a580ffb6c32e78b1 -->
+<!-- phil-dev source-sha256=67bf5e597f97784b4e991a5b9bded66a130a6bdf39a782603a78f348acefb81a -->
 # Tests
 
 ## Les tests du bundle
@@ -15,8 +15,9 @@ application (formulaires, routeur, Messenger, AssetMapper, un client HTTP qui ti
 soumet des documents et des formules (macros, couleurs, numéros et chimie, entre autres), en produit le rendu, affiche
 l'aperçu de blocs avec le jeton CSRF sans état, sert le contrôleur par AssetMapper, et lance la passe en arrière-plan,
 le style d'un diagramme étant conservé et réécrit. `tests/js` exécute les modules purs du contrôleur, et `lib.mjs` du
-service Mermaid (son limiteur, son délai, sa limite de corps, la configuration de Mermaid et de Chromium), sous
-l'exécuteur de tests de Node. Dans le monodépôt, Infection maintient le PHP à 100 % de mutants couverts.
+service Mermaid (son limiteur, son délai, le contexte de chaque diagramme, sa limite de corps, la configuration de
+Mermaid et de Chromium), sous l'exécuteur de tests de Node. Dans le monodépôt, Infection maintient le PHP à 100 % de
+mutants couverts.
 
 Le serveur du service Mermaid est vérifié avec Mermaid par le test d'intégration de `phil/svg-blocks`, à
 `PHIL_MERMAID_URL`, une fois l'image construite et lancée.

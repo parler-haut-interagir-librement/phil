@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><style>rect{fill:url(#p)}</style><defs><g id="a"><rect/></g><g id="b"><use href="#a"/><use xlink:href="#a"/></g><pattern id="p"><use href="#b"/></pattern><g id="c"><use href="#c"/></g></defs><use href="#b"/><rect fill="url(#p)" style="stroke:url(#a)"/><a href="#b"><text>x</text></a></svg>

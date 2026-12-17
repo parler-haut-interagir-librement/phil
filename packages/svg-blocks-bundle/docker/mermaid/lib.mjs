@@ -1,6 +1,6 @@
-// The parts of the Mermaid service that need neither Chromium nor Mermaid: the limiter, the deadline, the body read
-// within its limit, the identifier of a diagram's SVG, the reason given for a refusal, and the configuration of
-// Mermaid and of Chromium. Tested under Node without the browser.
+// The parts of the Mermaid service that need neither Chromium nor Mermaid: the limiter, the deadline, the context of
+// each drawing, the body read within its limit, the identifier of a diagram's SVG, the reason given for a refusal, and
+// the configuration of Mermaid and of Chromium. Tested under Node without the browser.
 
 import { createHash } from 'node:crypto';
 
@@ -88,6 +88,32 @@ export function withTimeout(promise, ms) {
             timer = setTimeout(() => reject(new Error('timeout')), ms);
         }),
     ]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * One drawing in a browser context of its own, within its deadline. Past it, that context is closed with its page, so
+ * nothing keeps drawing unseen, and the drawings other authors make in the same browser go on. A context opened after
+ * the deadline is closed at once.
+ */
+export function drawAlone(browser, draw, ms) {
+    let context = null;
+    let over = false;
+    const drawing = Promise.resolve(browser).then(async (started) => {
+        context = await started.createBrowserContext();
+
+        if (over) {
+            await context.close().catch(() => {});
+
+            throw new Error('timeout');
+        }
+
+        return draw(context);
+    });
+
+    return withTimeout(drawing, ms).finally(async () => {
+        over = true;
+        await context?.close().catch(() => {});
+    });
 }
 
 /** The body of a request as text, refused with `too large` as soon as it passes `maxBytes`. */

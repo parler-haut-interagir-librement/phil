@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\SvgSanitizer\Tests\Unit;
 
 use Dom\HTMLDocument;
-use Phil\CssSanitizer\Url\CallbackRewriter;
 use Phil\SvgSanitizer\Internal\Sanitization;
 use Phil\SvgSanitizer\Internal\ScopedStyleSheet;
 use Phil\SvgSanitizer\Policy;
@@ -31,7 +30,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Sanitized::class)]
 #[UsesClass(Removal::class)]
 #[UsesClass(RemovalReason::class)]
-#[UsesClass(CallbackRewriter::class)]
 final class Html5DifferentialTest extends TestCase
 {
     private const string NS = 'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"';

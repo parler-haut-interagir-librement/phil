@@ -28,6 +28,7 @@ final class PolicyTest extends TestCase
         self::assertSame(64, $policy->maxDepth);
         self::assertSame(50_000, $policy->maxElements);
         self::assertSame(256, $policy->maxAttributes);
+        self::assertSame(100_000, $policy->maxInstances);
         self::assertArrayHasKey('fill', $policy->css->properties);
         self::assertArrayHasKey('stroke-dasharray', $policy->css->properties);
         self::assertArrayHasKey('color', $policy->css->properties);
@@ -94,6 +95,7 @@ final class PolicyTest extends TestCase
 
         self::assertSame([1, 2, 3, 4], [$policy->maxBytes, $policy->maxDepth, $policy->maxElements, $policy->maxAttributes]);
         self::assertSame(1, new Policy(maxAttributes: 1)->maxAttributes);
+        self::assertSame([5, 6], [new Policy()->withMaxInstances(5)->maxInstances, new Policy(maxInstances: 6)->maxInstances]);
         self::assertSame([1, 2, 3], [new Policy(maxBytes: 1, maxDepth: 2, maxElements: 3)->maxBytes, new Policy(maxDepth: 2)->maxDepth, new Policy(maxElements: 3)->maxElements]);
     }
 
@@ -149,6 +151,8 @@ final class PolicyTest extends TestCase
         yield 'withMaxElements' => [static fn (): Policy => new Policy()->withMaxElements(0), 'The maximum number of elements must be at least 1; got 0.'];
         yield 'attributes' => [static fn (): Policy => new Policy(maxAttributes: 0), 'The maximum number of attributes must be at least 1; got 0.'];
         yield 'withMaxAttributes' => [static fn (): Policy => new Policy()->withMaxAttributes(0), 'The maximum number of attributes must be at least 1; got 0.'];
+        yield 'instances' => [static fn (): Policy => new Policy(maxInstances: 0), 'The maximum number of instances must be at least 1; got 0.'];
+        yield 'withMaxInstances' => [static fn (): Policy => new Policy()->withMaxInstances(0), 'The maximum number of instances must be at least 1; got 0.'];
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd41104ebc42e6195b7e9002239e2d45657b2b4caf1b123f3659da2f5f4df219 -->
+<!-- phil-dev source-sha256=8736d63eb575637a21cf190efa4a8ea1308101bc6189702def2bb1f931f5ab51 -->
 # Aperçu
 
 ## Le point de terminaison
@@ -15,7 +15,7 @@
 | `422 {"error": text}` | la source ne peut pas être dessinée : la raison, pour l'auteur |
 | `404` | le type n'est pas dessiné |
 | `400` | le corps n'est pas `{"type": text, "data": object}` |
-| `413` | le corps dépasse `preview.max_bytes` |
+| `413` | le corps dépasse `preview.max_bytes` ; il n'est pas lu au-delà d'un octet après la limite |
 | `403` | la requête ne vient pas d'une page de ce site |
 
 Les réponses sont `no-store`. Une requête est de confiance quand elle porte l'en-tête `X-Phil-Svg-Blocks: 1`, que le
