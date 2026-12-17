@@ -114,8 +114,8 @@ The body is written as it is; every value is escaped for the format of the templ
 | `Text` | Written as they are, for a plain-text email or a notification. |
 
 GFM links bare addresses — `www.example.com`, `https://example.com`, `ana@example.com` — in any text. A backslash
-inside `www.`, after the scheme and before `@` breaks the match of cmark-gfm and of league/commonmark alike, and is not
-written: a value shows the address as typed, never as a link.
+inside `www.`, after the scheme and before `@` breaks the match of `cmark-gfm` and of `league/commonmark` alike, and is
+not written: a value shows the address as typed, never as a link.
 
 ## UJO templates
 
@@ -174,10 +174,10 @@ which reads `- Time: [Time]`.
 
 ## Canned replies
 
-A help-desk reply is a template of purpose `SupportReply`, global or scoped to its queue with
-`Scope::container('queue', $queue)`; a moderation answer one of purpose `ModerationReply`, scoped to a team or global.
-An adapter in the help desk reads `offered()` for the queue of a request and calls `use()` with the values of the
-request; the agent picks an identifier, never a template.
+A help-desk reply is a template of purpose `SupportReply`, global or scoped to its queue; a moderation answer one of
+purpose `ModerationReply`, scoped to a team or global. An adapter reads `offered()` for the queue of a request, or the
+team of a moderator, and calls `use()` with the values it knows; the agent picks an identifier, never a template.
+`phil/content-templates-bundle` holds the adapters of `phil/helpdesk-bundle` and `phil/moderation-bundle`.
 
 ## Inserting and replacing a section
 

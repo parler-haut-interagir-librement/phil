@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=001f210fa447ac5e8617cfff87c9db394e4a17d8c747865055d1d2e95d6bfd15 -->
+<!-- phil-dev source-sha256=170c26b873125e520fc3988cbe79d545cd2c1ef148240467831d46bba1ecc1ad -->
 # Écrire et employer des gabarits
 
 ## Déclarer un gabarit
@@ -117,8 +117,8 @@ Le corps est écrit tel quel ; chaque valeur est échappée selon le format du g
 | `Text` | Écrites telles quelles, pour un courriel en texte brut ou une notification. |
 
 GFM fait un lien de toute adresse nue — `www.example.com`, `https://example.com`, `ana@example.com` — dans n'importe
-quel texte. Une barre oblique inverse dans `www.`, après le schéma et devant `@` rompt la reconnaissance de cmark-gfm
-comme de league/commonmark, et ne s'affiche pas : une valeur montre l'adresse telle que tapée, jamais comme un lien.
+quel texte. Une barre oblique inverse dans `www.`, après le schéma et devant `@` rompt la reconnaissance de `cmark-gfm`
+comme de `league/commonmark`, et ne s'affiche pas : une valeur montre l'adresse telle que tapée, jamais comme un lien.
 
 ## Gabarits UJO
 
@@ -179,10 +179,11 @@ contexte omet comme son chemin entre crochets, et `today` et `now` tirés de l'h
 
 ## Réponses types
 
-Une réponse du soutien est un gabarit d'usage `SupportReply`, global ou limité à sa file par
-`Scope::container('queue', $queue)` ; une réponse de modération, un gabarit d'usage `ModerationReply`, limité à une
-équipe ou global. Un adaptateur du service d'aide lit `offered()` pour la file d'une demande et appelle `use()` avec les
-valeurs de la demande ; la personne du soutien choisit un identifiant, jamais un gabarit.
+Une réponse du soutien est un gabarit d'usage `SupportReply`, global ou limité à sa file ; une réponse de modération,
+un gabarit d'usage `ModerationReply`, limité à une équipe ou global. Un adaptateur lit `offered()` pour la file d'une
+demande, ou l'équipe d'une personne modératrice, et appelle `use()` avec les valeurs qu'il connaît ; la personne du
+soutien choisit un identifiant, jamais un gabarit. `phil/content-templates-bundle` contient les adaptateurs de
+`phil/helpdesk-bundle` et de `phil/moderation-bundle`.
 
 ## Insérer et remplacer une section
 

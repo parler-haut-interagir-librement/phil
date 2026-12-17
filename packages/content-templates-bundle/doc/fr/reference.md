@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c3749cbfc211496d85e1f57ba7c8d409cfda77da69d6b4155032b816dd10199 -->
+<!-- phil-dev source-sha256=ef0da7771f8e58f32a533e19777d60dc141ce96e17bbda10333a0868b21d0622 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -12,9 +12,13 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\ContentTemplatesBundle\Infrastructure\Doctrine\TemplateRow` | Un gabarit comme ligne de la table des gabarits, et l'inverse. |
 | `Phil\ContentTemplatesBundle\Infrastructure\Http\ChooseController` | La page qui choisit un gabarit ; ses routes et l'attribut `PHIL_CONTENT_TEMPLATES_CHOOSE`. |
 | `Phil\ContentTemplatesBundle\Infrastructure\Http\Pages` | Rend les gabarits Twig du bundle avec leur mise en page. |
+| `Phil\ContentTemplatesBundle\Integration\Helpdesk\TemplateCannedReplies` | Les réponses types de `phil/helpdesk-bundle`, tirées des réponses du soutien d'une file. |
+| `Phil\ContentTemplatesBundle\Integration\Moderation\TemplateModerationReplies` | Les explications de `phil/moderation-bundle`, écrites à partir des réponses de modération d'un rôle. |
 
 | Service | Ce que c'est |
 |---|---|
 | `Phil\ContentTemplates\TemplateLibrary` | La librairie, publique. |
 | `Phil\ContentTemplates\TemplateRenderer` | Le moteur de rendu, sur le service `clock`, public. |
 | `Phil\ContentTemplates\Contract\TemplateStoreInterface` | Le magasin, public : `DbalTemplateStore` ou `InMemoryTemplateStore`. |
+| `Phil\ContentTemplatesBundle\Integration\Helpdesk\TemplateCannedReplies` | Public, quand `phil/helpdesk-bundle` est enregistré. |
+| `Phil\ContentTemplatesBundle\Integration\Moderation\TemplateModerationReplies` | Public, sur le `CurrentModerator` de la modération, quand `phil/moderation-bundle` est enregistré. |
