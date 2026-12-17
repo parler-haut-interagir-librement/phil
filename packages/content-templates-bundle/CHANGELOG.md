@@ -18,5 +18,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - `ChooseController`: the page that lists the templates offered for a purpose in a container, side by side with the
   preview of the one selected — the default at first —, its fields with their prompts and its guiding questions, behind
   the voter's `PHIL_CONTENT_TEMPLATES_CHOOSE`, with a link to the application's `use_route`; English and French.
+- `TemplateCannedReplies`: the canned replies of `phil/helpdesk-bundle`, drawn from the support replies of the queue
+  `helpdesk-queue:<queue>` then the global ones, in plain text and without a required field, with the variables
+  `ticket.queue` and `ticket.status`; registered when that bundle is, named by its `canned_reply_source`.
+- `TemplateModerationReplies`: the explanation of a statement of reasons of `phil/moderation-bundle`, written from the
+  moderation replies of the role `moderation-role:<role>` then the global ones, in plain text, with the fields the
+  moderator filled and the variables `reason`, `target.type` and `moderator.role`; registered when that bundle is.
+- `replies.timezone`, the timezone of the dates in those replies.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

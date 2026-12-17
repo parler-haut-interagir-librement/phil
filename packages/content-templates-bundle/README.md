@@ -10,8 +10,9 @@ replies of a help-desk queue — side by side with the preview of the one select
 guiding questions. Who may pick there is the application's voter; using the template picked is the application's own
 page, which the bundle links to.
 
-The library alone suits an application without Symfony. Editing templates in a page, and the help-desk and moderation
-adapters, are not part of this version.
+When `phil/helpdesk-bundle` or `phil/moderation-bundle` is registered, an adapter draws its replies from the templates:
+the canned replies of a help-desk queue, the explanation of a moderator's decision. The library alone suits an
+application without Symfony. Editing templates in a page is not part of this version.
 
 ## Status
 
@@ -21,7 +22,8 @@ adapters, are not part of this version.
 | `TemplateLibrary` and `TemplateRenderer` as services, on the clock of the application | Implemented and tested |
 | The store in Doctrine DBAL, its two tables added to the schema of their connection; a store in memory for tests | Implemented and tested |
 | The page that picks a template, side by side with its preview, behind the voter's `PHIL_CONTENT_TEMPLATES_CHOOSE` | Implemented and tested |
-| An editor of templates, the help-desk and moderation adapters | Not written |
+| The canned replies of `phil/helpdesk-bundle` and the explanations of `phil/moderation-bundle`, when those bundles are registered | Implemented and tested |
+| An editor of templates | Not written |
 
 ## Documentation
 
@@ -30,6 +32,7 @@ adapters, are not part of this version.
 | [Installation](doc/installation.md) | Requirements, installing, the tables and the routes. |
 | [Configuration](doc/configuration.md) | Every option, with an example. |
 | [Picking a template](doc/pages.md) | The page that picks a template, its access, its preview, and the link to the application's page. |
+| [Help-desk and moderation replies](doc/replies.md) | The adapters of `phil/helpdesk-bundle` and `phil/moderation-bundle`, their containers and their variables. |
 | [Extension points](doc/extension-points.md) | The services to replace, the templates to override, and when they are stable. |
 | [Testing](doc/testing.md) | The bundle's tests, and how to test code that uses the templates. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |
@@ -67,7 +70,7 @@ The page `/templates/content/book/42` then lists them side by side.
 ## Requirements
 
 PHP 8.5 or later, Symfony 8.2 or later and Doctrine DBAL 4.6; the page needs Twig and the security component, and the
-schema listener Doctrine ORM.
+schema listener Doctrine ORM. The replies need `phil/helpdesk-bundle` 0.2 or `phil/moderation-bundle` 0.3.
 
 ## Contributing
 

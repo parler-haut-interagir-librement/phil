@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentTemplatesBundle;
 
+use DateTimeZone;
 use Override;
 use Phil\ContentTemplates\Contract\TemplateStoreInterface;
 use Phil\ContentTemplates\InMemoryTemplateStore;
@@ -13,15 +14,22 @@ use Phil\ContentTemplatesBundle\Infrastructure\Doctrine\ContentTemplatesSchemaLi
 use Phil\ContentTemplatesBundle\Infrastructure\Doctrine\DbalTemplateStore;
 use Phil\ContentTemplatesBundle\Infrastructure\Http\ChooseController;
 use Phil\ContentTemplatesBundle\Infrastructure\Http\Pages;
+use Phil\ContentTemplatesBundle\Integration\Helpdesk\TemplateCannedReplies;
+use Phil\ContentTemplatesBundle\Integration\Moderation\TemplateModerationReplies;
+use Phil\HelpdeskBundle\PhilHelpdeskBundle;
+use Phil\ModerationBundle\Application\Contract\CurrentModerator;
+use Phil\ModerationBundle\PhilModerationBundle;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * Wires phil/content-templates into Symfony: `TemplateLibrary` and `TemplateRenderer` on a store in Doctrine DBAL; with
- * `chooser`, the page where a person picks a template side by side with its preview.
+ * `chooser`, the page where a person picks a template side by side with its preview. When phil/helpdesk-bundle or
+ * phil/moderation-bundle is registered, the adapter that draws its replies from the templates.
  *
  * ```yaml
  * phil_content_templates:
@@ -31,7 +39,7 @@ use Symfony\Component\DependencyInjection\Reference;
  * ```
  *
  * @phpstan-type Chooser array{enabled: bool, layout: string, use_route: ?string, timezone: string}
- * @phpstan-type Config array{enabled: bool, store: string, connection: string, chooser: Chooser}
+ * @phpstan-type Config array{enabled: bool, store: string, connection: string, chooser: Chooser, replies: array{timezone: string}}
  */
 final class PhilContentTemplatesBundle extends AbstractBundle
 {
@@ -74,6 +82,21 @@ final class PhilContentTemplatesBundle extends AbstractBundle
                             ->info('The timezone of the dates in a preview.')
                             ->cannotBeEmpty()
                             ->defaultValue('UTC')
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('replies')
+                    ->info('The replies of phil/helpdesk-bundle and phil/moderation-bundle drawn from the templates.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('timezone')
+                            ->info('The timezone of the dates in a reply.')
+                            ->cannotBeEmpty()
+                            ->defaultValue('UTC')
+                            ->validate()
+                                ->ifNotInArray(DateTimeZone::listIdentifiers())
+                                ->thenInvalid('%s is not a timezone.')
+                            ->end()
                         ->end()
                     ->end()
                 ->end()
@@ -128,5 +151,39 @@ final class PhilContentTemplatesBundle extends AbstractBundle
                 ->public()
                 ->tag('controller.service_arguments');
         }
+
+        $timezone = new Definition(DateTimeZone::class, [$config['replies']['timezone']]);
+
+        if ($this->registered($builder, PhilHelpdeskBundle::class)) {
+            $services->set(TemplateCannedReplies::class)->args([new Reference(TemplateLibrary::class), $timezone])->public();
+        }
+
+        if ($this->registered($builder, PhilModerationBundle::class)) {
+            $services->set(TemplateModerationReplies::class)
+                ->args([new Reference(TemplateLibrary::class), new Reference(CurrentModerator::class), $timezone])
+                ->public();
+        }
+    }
+
+    /**
+     * Whether a bundle this one only suggests is installed and, when the kernel lists its bundles, registered: an
+     * adapter would otherwise reach services nobody defines.
+     *
+     * @param class-string $bundle
+     */
+    private function registered(ContainerBuilder $builder, string $bundle): bool
+    {
+        if (!class_exists($bundle)) {
+            return false;
+        }
+
+        if (!$builder->hasParameter('kernel.bundles')) {
+            return true;
+        }
+
+        /** @var array<string, class-string> $bundles */
+        $bundles = $builder->getParameter('kernel.bundles');
+
+        return \in_array($bundle, $bundles, true);
     }
 }

@@ -35,10 +35,17 @@
     },
     "require-dev": {
         "ext-pdo_sqlite": "*",
+        "phil/conversation-bundle": "^0.2@dev",
+        "phil/helpdesk-bundle": "^0.2@dev",
+        "phil/moderation-bundle": "^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2"
+    },
+    "suggest": {
+        "phil/helpdesk-bundle": "Draws the canned replies of the help desk from the support replies, through TemplateCannedReplies.",
+        "phil/moderation-bundle": "Writes the explanation of a statement of reasons from the moderation replies, through TemplateModerationReplies."
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
