@@ -13,8 +13,11 @@ phil_standard_webhooks:
     # signing_keys, separated by spaces or line breaks, the current one first. null, the default, signs with
     # signing_keys.
     signing_key_secret: null
-    # How many seconds the keys of signing_key_source or signing_key_secret are kept in memory before the store is
-    # asked again. 300 when left out.
+    # The name of a secret of phil/secrets-rotation-bundle whose key ring holds the signing keys in place of
+    # signing_keys, each material a v1 HMAC secret, the current one first. null, the default, signs with signing_keys.
+    signing_key_ring: null
+    # How many seconds the keys of signing_key_source, signing_key_secret or signing_key_ring are kept in memory
+    # before the store is asked again. 300 when left out.
     signing_key_lifetime: 300
     # How many seconds past their lifetime the last keys of the store keep signing while it fails; past them, a
     # delivery fails with a retryable DeliveryFailed. 0 fails at once; 900 when left out.
@@ -76,7 +79,7 @@ guard the deliveries of `webhook.transport` the same way, `allow_private_network
 | `signing_key_lifetime: 0` | `Should be greater than or equal to 1` |
 | `signing_key_secret: 'WEBHOOK-KEYS'` | `The signing_key_secret is the name of a secret, letters, digits and "_"` |
 | `signing_key_grace: -1` | `Should be greater than or equal to 0` |
-| Two of `signing_keys`, `signing_key_source` and `signing_key_secret` | `The signing keys come from one of signing_keys, signing_key_source and signing_key_secret, not from several` |
+| Two of `signing_keys`, `signing_key_source`, `signing_key_secret` and `signing_key_ring` | `The signing keys come from one of signing_keys, signing_key_source, signing_key_secret and signing_key_ring, not from several` |
 | `receiver: 'shop partner'`, or longer than 64 bytes | `The receiver is a name of 1 to 64 letters, digits, "_", "." or "-"` |
 | `processed_retention: PT5M` with `tolerance: 300` | `A retention of PT5M, 300 seconds, is shorter than twice the timestamp tolerance, 600 seconds` |
 | `processed_retention: '7 days'` | `A retention is an ISO 8601 duration, such as "P7D"` |
@@ -99,9 +102,10 @@ The command prints the keys once and keeps nothing: put the secret in the applic
 | `Phil\StandardWebhooks\VerificationKeyProvider` | An alias of `Phil\StandardWebhooks\FixedKeys`, the configured keys |
 | `Phil\StandardWebhooks\Signer`, `Phil\StandardWebhooks\Verifier` | The library's own |
 | `Phil\StandardWebhooksBundle\Application\SigningKeys` | The configured signing keys |
-| `Phil\StandardWebhooksBundle\Application\SigningKeySource` | An alias of `SigningKeys`, or of `CachedSigningKeySource` with `signing_key_source` or `signing_key_secret`; what the senders sign with |
-| `Phil\StandardWebhooksBundle\Infrastructure\Keys\CachedSigningKeySource` | With `signing_key_source` or `signing_key_secret`; the store, asked once per `signing_key_lifetime`, its last keys standing in for it `signing_key_grace` seconds more |
+| `Phil\StandardWebhooksBundle\Application\SigningKeySource` | An alias of `SigningKeys`, or of `CachedSigningKeySource` with `signing_key_source`, `signing_key_secret` or `signing_key_ring`; what the senders sign with |
+| `Phil\StandardWebhooksBundle\Infrastructure\Keys\CachedSigningKeySource` | With `signing_key_source`, `signing_key_secret` or `signing_key_ring`; the store, asked once per `signing_key_lifetime`, its last keys standing in for it `signing_key_grace` seconds more |
 | `Phil\StandardWebhooksBundle\Infrastructure\Keys\SymfonySecretSigningKeys` | With `signing_key_secret`; the secret, revealed by `secrets.vault` |
+| `Phil\StandardWebhooksBundle\Infrastructure\Keys\KeyRingSigningKeys` | With `signing_key_ring`; the ring, read through `KeyRings` of phil/secrets-rotation-bundle |
 | `Phil\StandardWebhooksBundle\Infrastructure\Http\WebhookSender` | Public; over the `http_client` service |
 | `Phil\StandardWebhooksBundle\Infrastructure\Webhook\StandardWebhooksRequestSigner` | With `webhook_transport: true`; decorates `webhook.signer` |
 | `Phil\StandardWebhooksBundle\Infrastructure\Webhook\GuardedWebhookTransport` | With `webhook_transport: true`; decorates `webhook.transport`, inside the component's recording for tests |
@@ -194,3 +198,31 @@ A secret that is missing, cannot be decrypted or holds no key is an unavailable 
 malformed key is refused. The local vault of `secrets:set --local` and real environment variables do not override
 the secret: in development, use `signing_keys`. A secrets manager — Vault, AWS Secrets Manager — still takes a
 `signing_key_source` of the application's own.
+
+### Signing keys from a key ring of phil/secrets-rotation-bundle
+
+With [phil/secrets-rotation-bundle](https://github.com/parler-haut-interagir-librement/secrets-rotation-bundle), the
+keys are a secret of its inventory, rotated by its schedule and its commands rather than by hand:
+
+```yaml
+# config/packages/phil_secrets_rotation.yaml
+phil_secrets_rotation:
+    secrets:
+        webhooks:
+            retirement: after
+            retirement_window: P7D     # the time every receiver takes to learn the new key
+            max_age: P90D
+            placement: true            # a new key waits until the receivers are given it
+
+# config/packages/phil_standard_webhooks.yaml
+phil_standard_webhooks:
+    signing_key_ring: webhooks
+```
+
+Each material of the ring is a `v1` HMAC secret, `whsec_` followed by its bytes in base64: the current key signs
+first, the staged and previous keys sign beside it, so that a receiver that knows only one of them keeps accepting. The
+secret's generator must give 24 to 64 bytes, as the default 32 random bytes do. The ring is read through `KeyRings`,
+once per `signing_key_lifetime`, and stands in for its store `signing_key_grace` seconds more: a ring not yet
+initialized, or a store that cannot be read, is an unavailable store, covered by the grace. `signing_key_ring` refuses
+to build without `PhilSecretsRotationBundle` registered. A key published by a rotation — Ed25519, `v1a` — is not read
+from a ring: its public key must reach the receivers by a key document.

@@ -18,8 +18,9 @@
 | `Infrastructure\Doctrine\ProcessedWebhookSchemaListener` | Doctrine listener | The table in the ORM's schema |
 | `Infrastructure\Messenger\PurgeProcessedWebhooksHandler` | Messenger handler | Forgets the ids processed longer ago than the retention |
 | `Infrastructure\Scheduler\ProcessedWebhooksSchedule` | `ScheduleProviderInterface` of `symfony/scheduler` | The schedule `phil_standard_webhooks`: `PurgeProcessedWebhooks` once a day |
-| `Infrastructure\Keys\CachedSigningKeySource` | `SigningKeySource` | Around the store of `signing_key_source` or `signing_key_secret`: its keys kept in memory for `signing_key_lifetime` seconds, and standing in for it `signing_key_grace` seconds more when it fails; a failure not remembered |
+| `Infrastructure\Keys\CachedSigningKeySource` | `SigningKeySource` | Around the store of `signing_key_source`, `signing_key_secret` or `signing_key_ring`: its keys kept in memory for `signing_key_lifetime` seconds, and standing in for it `signing_key_grace` seconds more when it fails; a failure not remembered |
 | `Infrastructure\Keys\SymfonySecretSigningKeys` | `SigningKeySource` | The keys of one secret of Symfony's vault, `signing_key_secret`, separated by spaces or line breaks; revealed at each call |
+| `Infrastructure\Keys\KeyRingSigningKeys` | `SigningKeySource` | The keys of a key ring of phil/secrets-rotation-bundle, `signing_key_ring`: each material a `v1` HMAC secret, the current one first; read at each call |
 | `Infrastructure\Console\GenerateKeyCommand` | console command | `phil:standard-webhooks:generate-key` |
 
 The protocol's types — `WebhookReceiver`, `VerifiedWebhook`, the keys, the exceptions — are

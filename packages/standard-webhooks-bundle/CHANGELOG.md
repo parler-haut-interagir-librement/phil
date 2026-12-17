@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Added
 
+- `signing_key_ring`: the name of a secret of `phil/secrets-rotation-bundle` whose key ring holds the signing keys,
+  each material a `v1` HMAC secret, the current one first, the staged and previous ones signing beside it;
+  `KeyRingSigningKeys` reads it through `KeyRings` once per `signing_key_lifetime`, covered by `signing_key_grace`. A
+  rotation of the secret, by that bundle's schedule or commands, reaches the senders without a deployment. One of
+  `signing_keys`, `signing_key_source`, `signing_key_secret` and `signing_key_ring` at most; a key ring without
+  `PhilSecretsRotationBundle` registered is refused at build time.
 - `signing_key_secret`: the name of a secret of Symfony's vault (`framework.secrets`) that holds the signing keys,
   separated by spaces or line breaks, the current one first; `SymfonySecretSigningKeys` reveals it from
   `secrets.vault` once per `signing_key_lifetime`, so that a running worker sees a new value without a restart. One

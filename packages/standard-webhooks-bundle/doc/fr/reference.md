@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0940bb8bf395cb17f327b6bedad520232555fa73560c14263c190d586e140a5a -->
+<!-- phil-dev source-sha256=cdf61c43bb0050d5f280e6017df6c6fed9a33d0bcc09b55c6fe3f1f7c9a629f1 -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -19,8 +19,9 @@
 | `Infrastructure\Doctrine\ProcessedWebhookSchemaListener` | écouteur Doctrine | La table dans le schéma de l'ORM |
 | `Infrastructure\Messenger\PurgeProcessedWebhooksHandler` | handler Messenger | Oublie les identifiants traités depuis plus longtemps que la rétention |
 | `Infrastructure\Scheduler\ProcessedWebhooksSchedule` | `ScheduleProviderInterface` de `symfony/scheduler` | La planification `phil_standard_webhooks` : `PurgeProcessedWebhooks` une fois par jour |
-| `Infrastructure\Keys\CachedSigningKeySource` | `SigningKeySource` | Autour du magasin de `signing_key_source` ou de `signing_key_secret` : ses clés gardées en mémoire `signing_key_lifetime` secondes, et le remplaçant `signing_key_grace` secondes de plus quand il échoue ; un échec non retenu |
+| `Infrastructure\Keys\CachedSigningKeySource` | `SigningKeySource` | Autour du magasin de `signing_key_source`, de `signing_key_secret` ou de `signing_key_ring` : ses clés gardées en mémoire `signing_key_lifetime` secondes, et le remplaçant `signing_key_grace` secondes de plus quand il échoue ; un échec non retenu |
 | `Infrastructure\Keys\SymfonySecretSigningKeys` | `SigningKeySource` | Les clés d'un secret du coffre de Symfony, `signing_key_secret`, séparées par des espaces ou des sauts de ligne ; révélées à chaque appel |
+| `Infrastructure\Keys\KeyRingSigningKeys` | `SigningKeySource` | Les clés d'un anneau de phil/secrets-rotation-bundle, `signing_key_ring` : chaque matériau un secret HMAC `v1`, le courant d'abord ; lues à chaque appel |
 | `Infrastructure\Console\GenerateKeyCommand` | commande console | `phil:standard-webhooks:generate-key` |
 
 Les types du protocole — `WebhookReceiver`, `VerifiedWebhook`, les clés, les exceptions — sont ceux de

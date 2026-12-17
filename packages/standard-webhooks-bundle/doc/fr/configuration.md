@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=166c7138baf95f8bc025c7b32bd83fdb1ca06b87f4bc652cf8dd577654c09b91 -->
+<!-- phil-dev source-sha256=032733f3f1a1bbbe0949b024ab30d8aba5e7ea6dfb8225fa980e332c94d6f687 -->
 # Configuration
 
 ```yaml
@@ -14,8 +14,11 @@ phil_standard_webhooks:
     # signing_keys, separated by spaces or line breaks, the current one first. null, the default, signs with
     # signing_keys.
     signing_key_secret: null
-    # How many seconds the keys of signing_key_source or signing_key_secret are kept in memory before the store is
-    # asked again. 300 when left out.
+    # The name of a secret of phil/secrets-rotation-bundle whose key ring holds the signing keys in place of
+    # signing_keys, each material a v1 HMAC secret, the current one first. null, the default, signs with signing_keys.
+    signing_key_ring: null
+    # How many seconds the keys of signing_key_source, signing_key_secret or signing_key_ring are kept in memory
+    # before the store is asked again. 300 when left out.
     signing_key_lifetime: 300
     # How many seconds past their lifetime the last keys of the store keep signing while it fails; past them, a
     # delivery fails with a retryable DeliveryFailed. 0 fails at once; 900 when left out.
@@ -79,7 +82,7 @@ l'`allow_list` ([sending.md](sending.md#par-le-composant-webhook)).
 | `signing_key_lifetime: 0` | `Should be greater than or equal to 1` |
 | `signing_key_secret: 'WEBHOOK-KEYS'` | `The signing_key_secret is the name of a secret, letters, digits and "_"` |
 | `signing_key_grace: -1` | `Should be greater than or equal to 0` |
-| Deux de `signing_keys`, `signing_key_source` et `signing_key_secret` | `The signing keys come from one of signing_keys, signing_key_source and signing_key_secret, not from several` |
+| Deux de `signing_keys`, `signing_key_source`, `signing_key_secret` et `signing_key_ring` | `The signing keys come from one of signing_keys, signing_key_source, signing_key_secret and signing_key_ring, not from several` |
 | `receiver: 'shop partner'`, ou de plus de 64 octets | `The receiver is a name of 1 to 64 letters, digits, "_", "." or "-"` |
 | `processed_retention: PT5M` avec `tolerance: 300` | `A retention of PT5M, 300 seconds, is shorter than twice the timestamp tolerance, 600 seconds` |
 | `processed_retention: '7 days'` | `A retention is an ISO 8601 duration, such as "P7D"` |
@@ -103,9 +106,10 @@ l'application.
 | `Phil\StandardWebhooks\VerificationKeyProvider` | Un alias de `Phil\StandardWebhooks\FixedKeys`, les clés configurées |
 | `Phil\StandardWebhooks\Signer`, `Phil\StandardWebhooks\Verifier` | Ceux de la bibliothèque |
 | `Phil\StandardWebhooksBundle\Application\SigningKeys` | Les clés de signature configurées |
-| `Phil\StandardWebhooksBundle\Application\SigningKeySource` | Un alias de `SigningKeys`, ou de `CachedSigningKeySource` avec `signing_key_source` ou `signing_key_secret` ; ce avec quoi les expéditeurs signent |
-| `Phil\StandardWebhooksBundle\Infrastructure\Keys\CachedSigningKeySource` | Avec `signing_key_source` ou `signing_key_secret` ; le magasin, interrogé une fois par `signing_key_lifetime`, ses dernières clés le remplaçant `signing_key_grace` secondes de plus |
+| `Phil\StandardWebhooksBundle\Application\SigningKeySource` | Un alias de `SigningKeys`, ou de `CachedSigningKeySource` avec `signing_key_source`, `signing_key_secret` ou `signing_key_ring` ; ce avec quoi les expéditeurs signent |
+| `Phil\StandardWebhooksBundle\Infrastructure\Keys\CachedSigningKeySource` | Avec `signing_key_source`, `signing_key_secret` ou `signing_key_ring` ; le magasin, interrogé une fois par `signing_key_lifetime`, ses dernières clés le remplaçant `signing_key_grace` secondes de plus |
 | `Phil\StandardWebhooksBundle\Infrastructure\Keys\SymfonySecretSigningKeys` | Avec `signing_key_secret` ; le secret, révélé par `secrets.vault` |
+| `Phil\StandardWebhooksBundle\Infrastructure\Keys\KeyRingSigningKeys` | Avec `signing_key_ring` ; l'anneau, lu par `KeyRings` de phil/secrets-rotation-bundle |
 | `Phil\StandardWebhooksBundle\Infrastructure\Http\WebhookSender` | Public ; sur le service `http_client` |
 | `Phil\StandardWebhooksBundle\Infrastructure\Webhook\StandardWebhooksRequestSigner` | Avec `webhook_transport: true` ; décore `webhook.signer` |
 | `Phil\StandardWebhooksBundle\Infrastructure\Webhook\GuardedWebhookTransport` | Avec `webhook_transport: true` ; décore `webhook.transport`, à l'intérieur de l'enregistrement que fait le composant pour les tests |
@@ -202,3 +206,33 @@ une rotation. Un secret absent, indéchiffrable ou sans clé est un magasin indi
 une clé mal formée est refusée. Le coffre local de `secrets:set --local` et les vraies variables d'environnement ne
 remplacent pas le secret : en développement, utilisez `signing_keys`. Un gestionnaire de secrets — Vault, AWS Secrets
 Manager — demande toujours une `signing_key_source` propre à l'application.
+
+
+### Des clés de signature dans un anneau de phil/secrets-rotation-bundle
+
+Avec [phil/secrets-rotation-bundle](https://github.com/parler-haut-interagir-librement/secrets-rotation-bundle), les
+clés sont un secret de son inventaire, que son calendrier et ses commandes font tourner plutôt qu'une personne :
+
+```yaml
+# config/packages/phil_secrets_rotation.yaml
+phil_secrets_rotation:
+    secrets:
+        webhooks:
+            retirement: after
+            retirement_window: P7D     # the time every receiver takes to learn the new key
+            max_age: P90D
+            placement: true            # a new key waits until the receivers are given it
+
+# config/packages/phil_standard_webhooks.yaml
+phil_standard_webhooks:
+    signing_key_ring: webhooks
+```
+
+Chaque matériau de l'anneau est un secret HMAC `v1`, `whsec_` suivi de ses octets en base64 : la clé courante signe
+d'abord, la clé préparée et les précédentes signent à côté, pour qu'un destinataire qui n'en connaît qu'une continue
+d'accepter. Le générateur du secret doit donner de 24 à 64 octets, comme les 32 octets aléatoires par défaut. L'anneau
+est lu par `KeyRings` une fois par `signing_key_lifetime`, et remplace son magasin `signing_key_grace` secondes de
+plus : un anneau pas encore initialisé, ou un magasin illisible, est un magasin indisponible, couvert par la grâce.
+`signing_key_ring` refuse de construire le conteneur sans `PhilSecretsRotationBundle` enregistré. Une clé publiée par
+une rotation — Ed25519, `v1a` — ne se lit pas dans un anneau : sa clé publique doit atteindre les destinataires par un
+document de clés.

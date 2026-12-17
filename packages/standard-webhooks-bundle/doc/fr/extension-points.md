@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a306b53c995703145a481105cbca6755ed8700ee21076a1cecae19b04bd9d1eb -->
+<!-- phil-dev source-sha256=02a6cab7c28c3faccbff2938b14ed3ec38080eb79beb9c211dbbdfc8b22b6160 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou utilise. Les ports et leurs invariants sont ceux de
@@ -22,6 +22,7 @@ Chacun est un alias que l'application fait pointer vers un service à elle — v
 | `signing_keys` | Les clés avec lesquelles l'application signe, la première étant la clé courante ; les autres signent à côté pendant une rotation |
 | `signing_key_source`, `signing_key_lifetime`, `signing_key_grace` | Le service qui lit les clés de signature dans un magasin distant, combien de temps ses clés sont gardées en mémoire, et combien de temps de plus elles le remplacent quand il échoue |
 | `signing_key_secret` | Le secret du coffre de Symfony qui tient les clés de signature, à la place d'un service propre à l'application |
+| `signing_key_ring` | Le secret de phil/secrets-rotation-bundle dont l'anneau de clés tient les clés de signature, que ce bundle fait tourner |
 | `verification_keys` | Les clés avec lesquelles les livraisons sont vérifiées |
 | `tolerance`, `audience` | L'écart permis entre un horodatage et l'horloge, et le nom du récepteur |
 | `connection` | Là où les identifiants traités sont gardés ; `null` pour un stockage propre à l'application |
