@@ -1,0 +1,34 @@
+{#
+ # The request, as the holder of parental authority reads it from the emailed link, and the form of their answer:
+ # the features ticked are granted, the others refused.
+ #
+ # Variables: token, member_name, features, notice, notice_url, expires_at, refusal.
+ #}
+{% extends guardian_consent_layout %}
+{%- set domain = 'phil_guardian_consent' -%}
+{% block title %}{{ 'confirm.title'|trans({}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-guardian-consent isStack">
+    <h1>{{ 'confirm.title'|trans({}, domain) }}</h1>
+    {%- if member_name is not null %}
+    <p>{{ 'confirm.intro_named'|trans({'%name%': member_name}, domain) }}</p>
+    {%- else %}
+    <p>{{ 'confirm.intro'|trans({}, domain) }}</p>
+    {%- endif %}
+    {{ include('@PhilGuardianConsent/_messages.html.twig') }}
+    <form method="post" action="{{ path('phil_guardian_consent_decide', {token: token}) }}" class="isStack">
+        <fieldset>
+            <legend>{{ 'confirm.features'|trans({}, domain) }}</legend>
+            {%- for feature in features %}
+            <div>
+                <input type="checkbox" id="phil-guardian-consent-{{ feature.name }}" name="features[]" value="{{ feature.name }}"{% if feature.checked %} checked{% endif %}>
+                <label for="phil-guardian-consent-{{ feature.name }}">{{ feature.label|trans({}, domain) }}</label>
+            </div>
+            {%- endfor %}
+        </fieldset>
+        {{ include('@PhilGuardianConsent/_notice.html.twig') }}
+        <p>{{ 'confirm.expires'|trans({'%date%': expires_at|date('Y-m-d H:i e')}, domain) }}</p>
+        <button type="submit">{{ 'confirm.answer'|trans({}, domain) }}</button>
+    </form>
+</section>
+{% endblock %}

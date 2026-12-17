@@ -1,0 +1,16 @@
+{#
+ # The notice to the member who reached the age of consent: their guardian's consents no longer apply.
+ #
+ # Variables: link. Each block is rendered on its own, in the translation domain phil_guardian_consent.
+ #}
+{% block subject %}{{ 'email.handover.subject'|trans({}, 'phil_guardian_consent') }}{% endblock %}
+{% block text -%}
+{{ 'email.handover.intro'|trans({}, 'phil_guardian_consent') }}
+
+{{ 'email.handover.open'|trans({}, 'phil_guardian_consent') }}
+{{ link }}
+{% endblock %}
+{% block html -%}
+<p>{{ 'email.handover.intro'|trans({}, 'phil_guardian_consent') }}</p>
+<p><a href="{{ link }}">{{ 'email.handover.open'|trans({}, 'phil_guardian_consent') }}</a></p>
+{% endblock %}

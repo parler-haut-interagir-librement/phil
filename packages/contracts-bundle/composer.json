@@ -1,0 +1,70 @@
+{
+    "name": "phil/contracts-bundle",
+    "description": "Contracts for Symfony: versioned templates with escaped fields, signers in order or all at once, signatures bound to the document's SHA-256, a journal, reminders, expiry, termination, renewal and a certificate of completion.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "contract",
+        "e-signature",
+        "signature",
+        "agreement",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "ext-sodium": "*",
+        "doctrine/orm": "^3.8",
+        "phil/ddd": "^0.1@dev",
+        "phil/ddd-bundle": "^0.5@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/doctrine-bundle": "^3.4",
+        "phil/privacy-bundle": "^0.6@dev",
+        "phpunit/phpunit": "^13.4",
+        "psr/log": "^3.0",
+        "symfony/clock": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-kernel": "^8.2.2"
+    },
+    "suggest": {
+        "phil/privacy-bundle": "For the contracts and signatures in a person's access request",
+        "symfony/console": "For the daily command that reminds signers, records expiries and tells endings"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ContractsBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ContractsBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

@@ -1,0 +1,33 @@
+{#
+ # The member's request to the holder of parental authority: where each feature stands, and the form that sends the
+ # link to their address for the features ticked.
+ #
+ # Variables: features, guardian_email, done, refusal, notice, notice_url, token.
+ #}
+{% extends guardian_consent_layout %}
+{%- set domain = 'phil_guardian_consent' -%}
+{% block title %}{{ 'request.title'|trans({}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-guardian-consent isStack">
+    <h1>{{ 'request.title'|trans({}, domain) }}</h1>
+    <p>{{ 'request.intro'|trans({}, domain) }}</p>
+    {{ include('@PhilGuardianConsent/_messages.html.twig') }}
+    <form method="post" action="{{ path('phil_guardian_consent_request_send') }}" class="isStack">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <fieldset>
+            <legend>{{ 'request.features'|trans({}, domain) }}</legend>
+            {%- for feature in features %}
+            <div>
+                <input type="checkbox" id="phil-guardian-consent-{{ feature.name }}" name="features[]" value="{{ feature.name }}"{% if feature.checked %} checked{% endif %}>
+                <label for="phil-guardian-consent-{{ feature.name }}">{{ feature.label|trans({}, domain) }}</label>
+                <span>{{ ('status.' ~ feature.status)|trans({}, domain) }}</span>
+            </div>
+            {%- endfor %}
+        </fieldset>
+        <label for="phil-guardian-consent-email">{{ 'request.email'|trans({}, domain) }}</label>
+        <input type="email" id="phil-guardian-consent-email" name="guardian_email" value="{{ guardian_email }}" maxlength="254" autocomplete="off" required>
+        {{ include('@PhilGuardianConsent/_notice.html.twig') }}
+        <button type="submit">{{ 'request.send'|trans({}, domain) }}</button>
+    </form>
+</section>
+{% endblock %}

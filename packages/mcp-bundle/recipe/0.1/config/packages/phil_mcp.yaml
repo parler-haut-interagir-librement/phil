@@ -1,0 +1,7 @@
+# The site's rules for its MCP server. Off until the site turns it on; the tools that write stay unlisted until
+# allow_writes, and each of their calls then waits for the token's owner, on the page of
+# @PhilMcpBundle/config/routes.php, or for the operator: bin/console phil:mcp:approvals.
+phil_mcp:
+    # enabled: true
+    # access_scope: mcp
+    # allow_writes: true

@@ -1,0 +1,40 @@
+<!-- phil-dev source-sha256=965d7712a6933fded30a0c73d1deda37411d86d9fd7688eaa2bb38d022014836 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/mcp-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-18
+
+Il demande symfony/mcp-bundle 1.0 (bêta), sur mcp/sdk 0.9.
+
+### Ajouté
+
+- `SiteTool` et `ToolDefinition` : un module déclare un outil, sa portée, s'il écrit, et ce à quoi il expose l'agent ;
+  étiqueté `phil_mcp.tool` par autoconfiguration, listé dans chaque serveur de symfony/mcp-bundle par `SiteToolLoader`.
+- `ToolCallGuard`, les règles du site avant chaque appel : éteint par défaut, un jeton d'accès qui détient la portée
+  du serveur et celle de l'outil, lecture seule sauf avec `allow_writes`, une limite de débit par
+  jeton sur symfony/rate-limiter, et l'appel qui compléterait la triade létale refusé ; chaque décision journalisée sur
+  le canal `mcp`, sans les arguments.
+- Approbation humaine avant toute écriture d'un agent : le premier appel demande une approbation liée à son outil, à
+  ses arguments et à son appelant, et il est refusé ; une fois qu'une personne l'a approuvé, le même appel s'exécute
+  une fois. `Approvals`, et les commandes `phil:mcp:approvals` et `phil:mcp:approve` (`--deny`) ; les approbations dans
+  un pool de cache PSR-6 jusqu'à leur échéance.
+- Chaque utilisation et décision d'une approbation sous un verrou de symfony/lock (`lock_factory`) : deux appels
+  identiques faits au même instant s'exécutent une fois entre eux.
+- La page où le propriétaire du jeton approuve ou refuse les appels de ses agents, `@PhilMcpBundle/config/routes.php`,
+  avec un jeton CSRF ; un jeton d'accès y est refusé, et l'appel d'un autre propriétaire se lit comme inconnu.
+- L'autorisation OAuth 2.1 de MCP avec le pare-feu de Symfony : `RequireAccessToken` refuse un point d'accès de
+  symfony/mcp-bundle à une requête sans jeton d'accès qui accorde `access_scope` (`require_access_token`), pour que le
+  pare-feu réponde 401 avec les métadonnées de ressource protégée du RFC 9728, ou 403 `insufficient_scope` ;
+  l'appelant d'un jeton d'accès OAuth est `oauth:` suivi de son compte.
+- Les décisions dans la piste de phil/audit-bundle quand il est installé (`audit`), des identifiants seulement.
+- Un refus parvient à l'agent comme une erreur d'outil qui dit pourquoi ; les outils qui écrivent ne sont pas listés
+  tant que les écritures sont fermées.
+- Un serveur sur STDIO depuis la console n'appelle que ce que `local_scopes` lui accorde, rien par défaut.
+- La configuration `phil_mcp` et sa recette Flex.
+- Le squelette du paquet, la documentation dans `doc/`, `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`,
+  chacun avec son jumeau français à côté.

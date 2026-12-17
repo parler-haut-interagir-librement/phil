@@ -1,0 +1,38 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/mcp-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-18
+
+It needs symfony/mcp-bundle 1.0 (beta), on mcp/sdk 0.9.
+
+### Added
+
+- `SiteTool` and `ToolDefinition`: a module declares a tool, its scope, whether it writes, and what it exposes the
+  agent to; autoconfigured under the tag `phil_mcp.tool`, listed in every server of symfony/mcp-bundle by
+  `SiteToolLoader`.
+- `ToolCallGuard`, the site's rules before every call: off by default, an access token holding the server's scope
+  and the tool's, read-only unless `allow_writes`, a rate limit per token on symfony/rate-limiter,
+  and the call that would complete the lethal trifecta refused; each decision logged on the channel `mcp`, without the
+  arguments.
+- Human approval before any write of an agent: the first call asks for an approval tied to its tool, its arguments
+  and its caller, and is refused; once a person approved it, the same call runs once. `Approvals`, and the commands
+  `phil:mcp:approvals` and `phil:mcp:approve` (`--deny`); the approvals in a PSR-6 cache pool until they expire.
+- Every use and decision of an approval under a lock of symfony/lock (`lock_factory`): two identical calls made at the
+  same instant run once between them.
+- The page where the owner of the token approves or denies the calls of their agents, `@PhilMcpBundle/config/routes.php`,
+  with a CSRF token; an access token is refused there, and another owner's call reads as unknown.
+- OAuth 2.1 authorization of MCP with Symfony's firewall: `RequireAccessToken` refuses an endpoint of
+  symfony/mcp-bundle to a request without an access token granting `access_scope` (`require_access_token`), so that
+  the firewall answers 401 with the protected resource metadata of RFC 9728, or 403 `insufficient_scope`; the caller
+  of an OAuth access token is `oauth:` and its account.
+- The decisions in the trail of phil/audit-bundle when it is installed (`audit`), identifiers only.
+- A refusal reaches the agent as a tool error saying why; the tools that write are not listed while writes are off.
+- A server over STDIO from the console calls only what `local_scopes` grants it, nothing by default.
+- The configuration `phil_mcp` and its Flex recipe.
+- The package skeleton, the documentation in `doc/`, `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each
+  with its French twin beside it.

@@ -1,0 +1,64 @@
+{
+    "name": "phil/convention-bundle",
+    "description": "A convention programme on the calendar bundle: rooms and tables, sessions with seats per table, sign-ups and waiting lists, paid seats, imports, frab export.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "convention",
+        "programme",
+        "tabletop",
+        "sign-up"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-dom": "*",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "phil/calendar-bundle": "^0.3@dev",
+        "phil/reservation": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/lock": "^8.2",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/orm": "^3.8",
+        "phil/commerce-bundle": "^0.5@dev",
+        "phil/money": "^0.2@dev",
+        "phpunit/phpunit": "^13.4"
+    },
+    "suggest": {
+        "doctrine/orm": "To add the tables to the schema the ORM generates, and to its migrations",
+        "phil/commerce-bundle": "To sell the seats of the paid sessions, and sign their buyers up once the order is paid"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ConventionBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ConventionBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

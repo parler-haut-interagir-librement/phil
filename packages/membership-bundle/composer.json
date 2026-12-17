@@ -1,0 +1,73 @@
+{
+    "name": "phil/membership-bundle",
+    "description": "Paid memberships for Symfony through the commerce: levels with fixed or anniversary terms and a grace period, computed statuses, seniority, family members, counted uses, quotas, member cards.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "membership",
+        "member-card",
+        "dues",
+        "renewal",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-sodium": "*",
+        "doctrine/orm": "^3.8",
+        "phil/commerce-subscription-bundle": "^0.3@dev",
+        "phil/ddd": "^0.1@dev",
+        "phil/ddd-bundle": "^0.5@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/doctrine-bundle": "^3.4",
+        "phil/privacy-bundle": "^0.6@dev",
+        "phpunit/phpunit": "^13.4",
+        "psr/log": "^3.0",
+        "symfony/clock": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.8",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/routing": "^8.2.2"
+    },
+    "suggest": {
+        "phil/privacy-bundle": "For the memberships in a member's access request",
+        "symfony/console": "For the command that dispatches the renewal reminders",
+        "symfony/routing": "For the address a member card's QR code opens"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\MembershipBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\MembershipBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

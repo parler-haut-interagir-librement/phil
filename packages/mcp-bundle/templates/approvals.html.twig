@@ -1,0 +1,41 @@
+{#
+ # The calls of the owner's agents waiting for a decision: each with its tool, its arguments as the agent gave them —
+ # escaped, as an outsider may have written them —, when it was asked and until when it waits, and the form that
+ # approves or denies it.
+ #
+ # approvals: list of Approval. token: string.
+ #}
+{% extends layout %}
+
+{% block title %}{{ 'approvals.title'|trans({}, 'phil_mcp') }}{% endblock %}
+
+{% block main %}
+<h1>{{ 'approvals.title'|trans({}, 'phil_mcp') }}</h1>
+<p>{{ 'approvals.intro'|trans({}, 'phil_mcp') }}</p>
+{%- if approvals is empty %}
+<p class="phil-mcp__none">{{ 'approvals.none'|trans({}, 'phil_mcp') }}</p>
+{%- else %}
+<ul class="phil-mcp__approvals">
+    {%- for approval in approvals %}
+    <li class="phil-mcp__approval">
+        <h2><code>{{ approval.toolName }}</code></h2>
+        <dl>
+            <dt>{{ 'approvals.caller'|trans({}, 'phil_mcp') }}</dt>
+            <dd><code>{{ approval.callerId }}</code></dd>
+            <dt>{{ 'approvals.arguments'|trans({}, 'phil_mcp') }}</dt>
+            <dd><pre>{{ approval.arguments|json_encode(constant('JSON_PRETTY_PRINT') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE')) }}</pre></dd>
+            <dt>{{ 'approvals.asked_at'|trans({}, 'phil_mcp') }}</dt>
+            <dd><time datetime="{{ approval.requestedAt|date('c') }}">{{ approval.requestedAt|date('Y-m-d H:i', false) }} UTC</time></dd>
+            <dt>{{ 'approvals.expires_at'|trans({}, 'phil_mcp') }}</dt>
+            <dd><time datetime="{{ approval.expiresAt|date('c') }}">{{ approval.expiresAt|date('Y-m-d H:i', false) }} UTC</time></dd>
+        </dl>
+        <form method="post" action="{{ path('phil_mcp_approval_decide', {id: approval.id}) }}">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <button type="submit" name="decision" value="approve">{{ 'approvals.approve'|trans({}, 'phil_mcp') }}</button>
+            <button type="submit" name="decision" value="deny">{{ 'approvals.deny'|trans({}, 'phil_mcp') }}</button>
+        </form>
+    </li>
+    {%- endfor %}
+</ul>
+{%- endif %}
+{% endblock %}

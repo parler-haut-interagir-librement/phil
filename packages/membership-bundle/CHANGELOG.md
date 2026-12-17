@@ -1,0 +1,34 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/membership-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-18
+
+### Added
+
+- Levels configured under `phil_membership.levels`: an anniversary, fixed or lifetime term, a grace period, a count of
+  uses, parallel use, transfer, attached members, quotas, the products they open and the subscription offers that pay
+  them; a wrong level fails when the container is built.
+- Memberships: granted, renewed, extended from their source, cancelled; statuses computed from dates (pending, new,
+  current, grace, expired, cancelled); the day the member first joined and the start of their unbroken run kept across
+  renewals and sources.
+- Several sources per member, side by side: the end of a subscription cancels the membership it paid only.
+- Dues paid by phil/commerce-subscription-bundle: each paid period of an offer a level names grants or extends the
+  membership; the end of the subscription cancels it.
+- Attached members, and the organizations of phil/commerce-subscription-bundle read from them when `organizations` is
+  set.
+- Uses recorded and released, refused past the level's count, beyond the holder and attached members, or over the time
+  of another use.
+- Quotas with the level and membership they come from, and the products a level opens.
+- The roster and the count of members in good standing at a date.
+- Member cards: a random code, and the JSON address its QR code opens, route `phil_membership_card`.
+- Renewal reminders, once per end, by the event `MembershipExpiring` and the command `phil:membership:remind-renewals`.
+- Events `MembershipGranted`, `MembershipExtended`, `MembershipCancelled` and `MembershipExpiring`.
+- Storage on the Doctrine ORM, mapped on the domain models; the memberships in an access request of phil/privacy-bundle.
+- The fuzz target `membership-card-code`.
+- The package skeleton, its documentation in `doc/`, and `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`,
+  each with its French twin beside it.

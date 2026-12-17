@@ -1,0 +1,12 @@
+{#
+ # The version of the text the consent is given on, linked when the application gives its address.
+ #
+ # Variables: notice, notice_url, domain.
+ #}
+<p>
+{%- if notice_url is not null %}
+    <a href="{{ notice_url }}">{{ 'notice.link'|trans({'%version%': notice}, domain) }}</a>
+{%- else %}
+    {{ 'notice.version'|trans({'%version%': notice}, domain) }}
+{%- endif %}
+</p>

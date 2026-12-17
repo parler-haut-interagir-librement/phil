@@ -1,0 +1,27 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/guardian-consent-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-18
+
+### Added
+
+- `PhilGuardianConsentBundle` and its configuration `phil_guardian_consent`: the keys of the tokens and of the
+  guardians, the features and their labels, the version of the text, the lifetime and retention of a request, the
+  jurisdictions, the layout and the services of the application; a feature, a version or a jurisdiction the library
+  refuses stops the build.
+- The stores of phil/guardian-consent on Doctrine ORM, mapped on the models of the Domain layer: the minors, the
+  requests, consumed in one statement, and the proofs, appended to only; the library's answers written in one
+  transaction.
+- The confirmation and the handover notice by Mailer's transports, never through a queue.
+- The member's pages to ask and to confirm their own choices at the age of consent, and the guardian's page to answer
+  without an account, sealed against caches, referrers and search engines, in English and French.
+- The guardians named by HMAC-SHA256 of their address under a key of their own.
+- `phil:guardian-consent:sweep`, the daily sweep.
+- The exporter and eraser of phil/privacy-bundle, module `guardian_consent`, a guardian found by their address.
+- The fuzz target `guardian-identifier`.
+- The documentation in `doc/`, in English and French.

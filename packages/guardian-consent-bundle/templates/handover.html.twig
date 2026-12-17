@@ -1,0 +1,31 @@
+{#
+ # The member's own choices, from the age of consent: the guardian's consents no longer apply, and every feature
+ # waits for the member's answer.
+ #
+ # Variables: features, done, refusal, notice, notice_url, token.
+ #}
+{% extends guardian_consent_layout %}
+{%- set domain = 'phil_guardian_consent' -%}
+{% block title %}{{ 'handover.title'|trans({}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-guardian-consent isStack">
+    <h1>{{ 'handover.title'|trans({}, domain) }}</h1>
+    <p>{{ 'handover.intro'|trans({}, domain) }}</p>
+    {{ include('@PhilGuardianConsent/_messages.html.twig') }}
+    <form method="post" action="{{ path('phil_guardian_consent_handover_save') }}" class="isStack">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <fieldset>
+            <legend>{{ 'handover.features'|trans({}, domain) }}</legend>
+            {%- for feature in features %}
+            <div>
+                <input type="checkbox" id="phil-guardian-consent-{{ feature.name }}" name="features[]" value="{{ feature.name }}"{% if feature.checked %} checked{% endif %}>
+                <label for="phil-guardian-consent-{{ feature.name }}">{{ feature.label|trans({}, domain) }}</label>
+                <span>{{ ('status.' ~ feature.status)|trans({}, domain) }}</span>
+            </div>
+            {%- endfor %}
+        </fieldset>
+        {{ include('@PhilGuardianConsent/_notice.html.twig') }}
+        <button type="submit">{{ 'handover.save'|trans({}, domain) }}</button>
+    </form>
+</section>
+{% endblock %}

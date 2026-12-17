@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\OpenData\Tests\Unit;
+
+use Phil\OpenData\Csv;
+use Phil\OpenData\Field;
+use Phil\OpenData\FieldType;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(Csv::class)]
+final class CsvTest extends TestCase
+{
+    public function testItWritesAHeaderAndRowsWithCrlf(): void
+    {
+        $fields = [new Field('name', FieldType::String, 'Name'), new Field('total', FieldType::Integer, 'Total')];
+
+        self::assertSame("name,total\r\nEast,12\r\nWest,\r\n", Csv::write($fields, [['East', '12'], ['West', '']]));
+        self::assertSame("name,total\r\n", Csv::write($fields, []));
+    }
+
+    public function testItQuotesWhatWouldSplitACell(): void
+    {
+        $fields = [new Field('a', FieldType::String, 'A'), new Field('b', FieldType::String, 'B'), new Field('c', FieldType::String, 'C'), new Field('d', FieldType::String, 'D')];
+
+        self::assertSame("a,b,c,d\r\n\"x,y\",\"say \"\"hi\"\"\",\"one\ntwo\",\"cr\rhere\"\r\n", Csv::write($fields, [['x,y', 'say "hi"', "one\ntwo", "cr\rhere"]]));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function cells(): iterable
+    {
+        yield 'equals' => ['=SUM(A1)', "'=SUM(A1)"];
+        yield 'plus' => ['+1', "'+1"];
+        yield 'minus' => ['-1', "'-1"];
+        yield 'at' => ['@cmd', "'@cmd"];
+        yield 'tab' => ["\tx", "'\tx"];
+        yield 'carriage return' => ["\rx", "'\rx"];
+        yield 'inside' => ['a=b', 'a=b'];
+        yield 'plain' => ['Rimouski', 'Rimouski'];
+        yield 'empty' => ['', ''];
+    }
+
+    #[DataProvider('cells')]
+    public function testItNeutralisesAFormula(string $cell, string $expected): void
+    {
+        self::assertSame($expected, Csv::neutralised($cell));
+    }
+
+    public function testItNeutralisesTextOnly(): void
+    {
+        $fields = [new Field('label', FieldType::String, 'Label'), new Field('change', FieldType::Number, 'Change')];
+
+        self::assertSame("label,change\r\n'-loss,-2.5\r\n", Csv::write($fields, [['-loss', '-2.5']]));
+    }
+}

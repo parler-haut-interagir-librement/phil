@@ -1,0 +1,48 @@
+<!-- phil-dev source-sha256=2f271a119ad4bbf3668225559d5234e10c17c688511538041fcc2efb7b32693e -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/convention-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-18
+
+### Ajouté
+
+- `Programme` : les salles et leurs tables, à un lieu de `phil/calendar-bundle` ou sans lieu ; les créneaux ; les
+  séances dans un créneau et une salle, à 1 à 500 tables de `minSeats` à `maxSeats` joueurs, avec une langue BCP 47 ;
+  salles et créneaux retirés une fois qu'aucune séance ne s'en sert ; séances annulées avec leurs inscriptions.
+- Les inscriptions pour jouer ou pour mener une table : un joueur placé à la table demandée ou à celle qui a le moins
+  de joueurs, sinon en liste d'attente ; un meneur à la table demandée ou à la première qui n'en a pas ; `withdraw()`
+  donne la place libérée au premier en attente qui peut la prendre ; `seats()` et `programmeOf()`.
+- Les conflits trouvés par `phil/reservation` : les tables d'une salle réservées par les séances des créneaux qui se
+  chevauchent, une personne qui n'occupe qu'une place à la fois ; `ProgrammeConflict` et sa `ConflictReason` nomment
+  les séances en cause.
+- `ProgrammeCalendar` : une séance publiée comme événement de `phil/calendar-bundle` — les heures de son créneau, sa
+  salle et son lieu, ses places comme capacité, les étiquettes configurées —, mise à jour ou dépubliée ; `draftOf()`.
+- `Domain\Contract\ProgrammeStore`, avec `DbalProgrammeStore` sur quatre tables (`ProgrammeTables`, ajoutées au
+  schéma que l'ORM génère par `ProgrammeSchemaListener`) et `InMemoryProgrammeStore` ; chaque changement dans une
+  seule transaction.
+- Les verrous de `symfony/lock`, exigé, avec une `LockFactory` : programmer une séance sous celui de la salle puis
+  du créneau, retirer une salle sous celui de la salle, retirer un créneau sous celui du créneau, une inscription
+  sous celui de la séance puis de la personne, un retrait sous celui de la séance puis de la personne qu'il place,
+  une annulation sous celui de la séance ; tenus jusqu'à la validation de la transaction, pour que deux inscriptions
+  au même moment ne prennent jamais toutes deux la dernière place, ni une séance programmée dans un créneau retiré au
+  même moment.
+- Les séances payantes : le `Fee` d'une séance, la place d'un joueur inscrite par la commande qui l'a payée,
+  `paidBy()` ; avec `phil/commerce-bundle` enregistré, `SessionSellables` (type `convention_session`, rien de vendu
+  une fois les tables pleines), `SessionPurchases` à `OrderPurchased` et `SessionRefunds` à `OrderRefunded`.
+- Les événements signalés à un répartiteur PSR-14 une fois le changement validé : `PaidSeatReleased` quand une place
+  payée est retirée ou sa séance annulée, `GameMasterWithdrew` quand un meneur quitte une table, qui reste ouverte.
+- `ProgrammeImport` : la programmation d'une autre plateforme fusionnée sans rien écraser — salles et créneaux
+  retrouvés ou ajoutés, séances reconnues par leur source, un `ImportReport` de ce qui est créé, inchangé, changé,
+  manquant, refusé ou écarté ; `TabletopEventsReader` pour l'API de Tabletop.Events, avec une cible de fuzz.
+- `FrabExport` : la programmation en horaire frab, `schedule.xml` ou sa forme JSON du schéma C3VOC ; les meneurs nommés
+  seulement par les `PublicNames` de l'application.
+- La configuration `store`, `connection`, `clock`, `lock_factory`, `public_names`, `commerce` (`tax_category`) et
+  `calendar` (`enabled`, `tags`).
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
