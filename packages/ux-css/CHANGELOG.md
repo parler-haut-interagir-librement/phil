@@ -19,6 +19,10 @@ The next version is 0.6.3-alpha.
 ### Changed
 
 - The README shows the OpenSSF Scorecard badge.
+- `doc/elements.md`: lists without bullets. Safari with VoiceOver stops announcing a list whose bullets are gone, unless
+  it is in a `nav` or carries a role: the page names the role each component that takes the bullets off a `ul` or an
+  `ol` wants, `role="list"` or that of its widget. The examples of `doc/components.md` follow it, the dropdown menu
+  and a new example of the stepper, and a test checks both against `css/layers/components.css`.
 
 ## 0.6.2-alpha - 2026-12-11
 

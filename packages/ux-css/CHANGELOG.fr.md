@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d45ab9763572993609b43b37667ef310f8531e58b289c27131988e37e0b32c7a -->
+<!-- phil-dev source-sha256=b3e70fe674a5f9637e47a3fca518332b8b5990b6f1b60e051bac4609c95e5a50 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,11 @@ La prochaine version est la 0.6.3-alpha.
 ### Modifié
 
 - Le README montre le badge OpenSSF Scorecard.
+- `doc/elements.md` : les listes sans puces. Safari, avec VoiceOver, cesse d'annoncer une liste dont les puces sont
+  retirées, sauf si elle est dans un `nav` ou porte un rôle : la page nomme le rôle que veut chaque composant qui retire
+  les puces d'un `ul` ou d'un `ol`, `role="list"` ou celui de son widget. Les exemples de `doc/components.md` la
+  suivent, le menu déroulant et un nouvel exemple de l'étapier, et un test vérifie les deux contre
+  `css/layers/components.css`.
 
 ## 0.6.2-alpha - 2026-12-11
 

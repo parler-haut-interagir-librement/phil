@@ -133,6 +133,25 @@ spreads over the scroll range whatever its length, is put back on the document t
 declarations are `!important` in the base layer, which makes them win over every later layer and over the site's own
 styles.
 
+## Lists without bullets
+
+Safari with VoiceOver stops announcing a list, and how many items it holds, once its bullets are gone, unless the list
+is in a `nav` or carries `role="list"`. Every component that takes the bullets off a `ul` or an `ol` therefore wants a
+role on it: `role="list"`, redundant in the other browsers and harmless there, or the role of the widget the list is.
+
+| Component | On | Role |
+|---|---|---|
+| `isStepper`, `isTimeline`, `isPodiumPlaces`, `isActivityCalendar` | an `ol` | `list` |
+| `isFileInputList`, `isItemGroup`, `isHotspotsList`, `isCarousel` | a `ul` | `list` |
+| `isGallery` | the `ul` it holds | `list` |
+| `isFieldError` | the `ul` it is or holds, its bullets inherited | `list` |
+| `isChartLegend` | a `ul` | `list`, or `aria-hidden="true"` when a table carries the same data |
+| `isDropdownMenu` | a `ul` of links, or a menu | `list`; `menu` around `menuitem`, `listbox` under `isSelectContent` |
+| `isTree`, `isTreeGroup` | a `ul` | `tree`, `group` |
+
+The lists of a `nav` keep their semantics without a role. The errors Symfony writes under a field, a plain `ul` the
+base dresses without bullets, carry none: the form theme decides, and one error alone loses little.
+
 ## The reader's display preferences
 
 The page follows the system's media queries. An application that lets each reader choose writes the choice on the

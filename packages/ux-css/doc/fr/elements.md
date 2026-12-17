@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf613366a44aa22b3a2606e3af3fc86828b211d4286110eac1e2ecb2f1b13c23 -->
+<!-- phil-dev source-sha256=c4a3d2ac0f67e2153a424202a53f71f2fb7a4360a60cc2f56e1de43fced123a3 -->
 # Éléments
 
 La couche de base, `phil.base`, habille les éléments HTML sans classe.
@@ -134,6 +134,26 @@ transition se termine aussitôt, pseudo-éléments d'une transition de vue compr
 la durée s'étale sur l'étendue du défilement quelle que soit sa valeur, est remise sur la chronologie du document et se
 termine aussitôt elle aussi. Ces déclarations sont `!important` dans la couche de base, ce qui les fait l'emporter sur
 toutes les couches suivantes et sur les styles du site.
+
+## Les listes sans puces
+
+Safari, avec VoiceOver, cesse d'annoncer une liste, et le nombre de ses éléments, une fois ses puces retirées, sauf si
+la liste est dans un `nav` ou porte `role="list"`. Chaque composant qui retire les puces d'un `ul` ou d'un `ol` y veut
+donc un rôle : `role="list"`, redondant dans les autres navigateurs et sans effet nuisible, ou le rôle du widget qu'est
+la liste.
+
+| Composant | Sur | Rôle |
+|---|---|---|
+| `isStepper`, `isTimeline`, `isPodiumPlaces`, `isActivityCalendar` | un `ol` | `list` |
+| `isFileInputList`, `isItemGroup`, `isHotspotsList`, `isCarousel` | un `ul` | `list` |
+| `isGallery` | le `ul` qu'il contient | `list` |
+| `isFieldError` | le `ul` qu'il est ou qu'il contient, qui hérite de l'absence de puces | `list` |
+| `isChartLegend` | un `ul` | `list`, ou `aria-hidden="true"` quand un tableau porte les mêmes données |
+| `isDropdownMenu` | un `ul` de liens, ou un menu | `list` ; `menu` autour de `menuitem`, `listbox` sous `isSelectContent` |
+| `isTree`, `isTreeGroup` | un `ul` | `tree`, `group` |
+
+Les listes d'un `nav` gardent leur sémantique sans rôle. Les erreurs que Symfony écrit sous un champ, un `ul` nu que la
+base habille sans puces, n'en portent pas : le thème de formulaire en décide, et une erreur seule perd peu.
 
 ## Les préférences d'affichage du lecteur
 
