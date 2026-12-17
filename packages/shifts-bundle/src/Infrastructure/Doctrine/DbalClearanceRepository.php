@@ -53,7 +53,6 @@ final readonly class DbalClearanceRepository implements ClearanceRepository
         return $this->attestations(
             'SELECT volunteer, kind, issued_at, expires_at FROM '.ShiftsTables::ATTESTATIONS.' WHERE volunteer = ? ORDER BY kind LIMIT '.self::MAX,
             [$volunteer],
-            [Types::STRING],
         );
     }
 
@@ -73,7 +72,7 @@ final readonly class DbalClearanceRepository implements ClearanceRepository
     #[Override]
     public function checkOf(string $volunteer): ?BackgroundCheck
     {
-        $checks = $this->checks('SELECT volunteer, checked_at, result FROM '.ShiftsTables::CHECKS.' WHERE volunteer = ?', [$volunteer], [Types::STRING]);
+        $checks = $this->checks('SELECT volunteer, checked_at, result FROM '.ShiftsTables::CHECKS.' WHERE volunteer = ?', [$volunteer]);
 
         return $checks[0] ?? null;
     }
@@ -101,13 +100,10 @@ final readonly class DbalClearanceRepository implements ClearanceRepository
     #[Override]
     public function markNoticed(string $volunteer, string $kind, DateTimeImmutable $at): void
     {
-        if (Requirements::BACKGROUND_CHECK === $kind) {
-            $this->connection->update(ShiftsTables::CHECKS, ['noticed_at' => $at], ['volunteer' => $volunteer], ['noticed_at' => Types::DATETIME_UTC_IMMUTABLE]);
-
-            return;
-        }
-
-        $this->connection->update(ShiftsTables::ATTESTATIONS, ['noticed_at' => $at], ['volunteer' => $volunteer, 'kind' => $kind], ['noticed_at' => Types::DATETIME_UTC_IMMUTABLE]);
+        [$table, $row] = Requirements::BACKGROUND_CHECK === $kind
+            ? [ShiftsTables::CHECKS, ['volunteer' => $volunteer]]
+            : [ShiftsTables::ATTESTATIONS, ['volunteer' => $volunteer, 'kind' => $kind]];
+        $this->connection->update($table, ['noticed_at' => $at], $row, ['noticed_at' => Types::DATETIME_UTC_IMMUTABLE]);
     }
 
     #[Override]
@@ -116,7 +112,7 @@ final readonly class DbalClearanceRepository implements ClearanceRepository
         $attestations = $this->connection->executeStatement('DELETE FROM '.ShiftsTables::ATTESTATIONS.' WHERE expires_at <= ?', [$now], [Types::DATETIME_UTC_IMMUTABLE]);
         $checks = $this->connection->executeStatement('DELETE FROM '.ShiftsTables::CHECKS.' WHERE checked_at <= ?', [$checksMadeBy], [Types::DATETIME_UTC_IMMUTABLE]);
 
-        return (int) $attestations + (int) $checks;
+        return Json::int($attestations) + Json::int($checks);
     }
 
     #[Override]
@@ -132,7 +128,7 @@ final readonly class DbalClearanceRepository implements ClearanceRepository
      *
      * @return list<Attestation>
      */
-    private function attestations(string $sql, array $parameters, array $types): array
+    private function attestations(string $sql, array $parameters, array $types = []): array
     {
         return array_map(fn (array $row): Attestation => new Attestation(
             Json::string($row['volunteer']),
@@ -150,7 +146,7 @@ final readonly class DbalClearanceRepository implements ClearanceRepository
      *
      * @throws InvalidDocument when a stored result is not one
      */
-    private function checks(string $sql, array $parameters, array $types): array
+    private function checks(string $sql, array $parameters, array $types = []): array
     {
         return array_map(fn (array $row): BackgroundCheck => new BackgroundCheck(
             Json::string($row['volunteer']),

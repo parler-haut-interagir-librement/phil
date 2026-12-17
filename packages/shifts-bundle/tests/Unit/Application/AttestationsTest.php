@@ -37,6 +37,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(DbalClearanceRepository::class)]
 #[CoversClass(AttestationsCommand::class)]
 #[CoversClass(Json::class)]
+#[CoversClass(ShiftsTables::class)]
 final class AttestationsTest extends TestCase
 {
     private const array AID = ['first-aid'];
@@ -159,8 +160,25 @@ final class AttestationsTest extends TestCase
         self::assertTrue($stage->attestations->revoke('ada', 'cpr'));
         self::assertCount(1, $stage->attestations->attestationsOf('ada'));
 
+        $stage->attestations->recordCheck('ada', $this->day('2026-01-01'), CheckResult::Cleared);
+        $stage->attestations->record('bob', 'cpr', $this->day('2025-01-01'), $this->day('2026-12-01'));
+        $stage->attestations->recordCheck('bob', $this->day('2026-01-01'), CheckResult::Cleared);
         $stage->attestations->forget('ada');
         self::assertSame([], $stage->attestations->attestationsOf('ada'));
+        self::assertNull($stage->attestations->checkOf('ada'));
+        self::assertCount(1, $stage->attestations->attestationsOf('bob'));
+        self::assertNotNull($stage->attestations->checkOf('bob'));
+    }
+
+    public function testWithoutADispatcherTheNoticesAreStillRemembered(): void
+    {
+        $stage = self::stage();
+        $attestations = new Attestations($stage->clearanceRepository, $stage->clock, $stage->attestations->requirements());
+        $attestations->record('ada', 'first-aid-card', $this->day('2024-01-01'), $this->day('2026-12-20'));
+
+        self::assertCount(1, $attestations->notify());
+        self::assertSame([], $attestations->notify());
+        self::assertSame([], $stage->events());
     }
 
     public function testANoticeGoesOutOnceForWhatExpiresWithinTheDaysOfNotice(): void
@@ -240,6 +258,8 @@ final class AttestationsTest extends TestCase
         $after = $this->day('2026-01-01');
         $by = $this->day('2027-01-01');
 
+        $stage->attestations->record('ada', 'first-aid-card', $this->day('2024-01-01'), $this->day('2026-07-01'));
+
         foreach (['ada', 'bob'] as $volunteer) {
             $stage->attestations->record($volunteer, 'cpr', $this->day('2024-01-01'), $this->day('2026-06-01'));
             $stage->attestations->recordCheck($volunteer, $this->day('2026-06-01'), CheckResult::Cleared);
@@ -250,7 +270,7 @@ final class AttestationsTest extends TestCase
         $repository->markNoticed('ada', 'cpr', $by);
         $repository->markNoticed('bob', Requirements::BACKGROUND_CHECK, $by);
         $repository->markNoticed('nobody', 'cpr', $by);
-        self::assertSame(['bob'], array_map(static fn (Attestation $attestation): string => $attestation->volunteer, $repository->attestationsToNotice($after, $by, 2)));
+        self::assertSame(['bob', 'ada'], array_map(static fn (Attestation $attestation): string => $attestation->volunteer, $repository->attestationsToNotice($after, $by, 3)));
         self::assertSame(['ada'], array_map(static fn (BackgroundCheck $check): string => $check->volunteer, $repository->checksToNotice($after, $by, 2)));
 
         $stage->connection->update(ShiftsTables::CHECKS, ['result' => 'maybe'], ['volunteer' => 'ada']);

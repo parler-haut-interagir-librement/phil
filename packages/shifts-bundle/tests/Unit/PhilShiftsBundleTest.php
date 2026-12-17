@@ -254,10 +254,10 @@ final class PhilShiftsBundleTest extends TestCase
 
     public function testTheRequirementsOfTheRolesAreReadAsTheyAreWritten(): void
     {
-        $container = $this->load([['attestations' => ['required' => ['ROLE_FIRST-AID' => ['first-aid-card', 'cpr'], 'kids.corner' => ['food-handling']], 'roles_with_minors' => ['kids.corner']]]]);
+        $container = $this->load([['attestations' => ['required' => ['first-aid' => ['first-aid-card', 'cpr'], 'kids.corner' => ['food-handling']], 'roles_with_minors' => ['kids.corner']]]]);
 
         self::assertSame(
-            [['ROLE_FIRST-AID' => ['first-aid-card', 'cpr'], 'kids.corner' => ['food-handling']], ['kids.corner'], 36, 30],
+            [['first-aid' => ['first-aid-card', 'cpr'], 'kids.corner' => ['food-handling']], ['kids.corner'], 36, 30],
             $container->getDefinition(Requirements::class)->getArguments(),
         );
 

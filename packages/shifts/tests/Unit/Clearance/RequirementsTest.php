@@ -45,6 +45,7 @@ final class RequirementsTest extends TestCase
         self::assertSame(['food-handling', 'background-check'], $requirements->of(Shifts::desk(role: 'kids-corner')));
         self::assertSame(['background-check'], $requirements->of(Shifts::desk(role: 'youth.mentor')));
         self::assertSame(['first-aid-card', 'background-check'], new Requirements(['first-aid' => ['first-aid-card', 'first-aid-card']], ['first-aid'])->of(Shifts::desk(role: 'first-aid')));
+        self::assertSame(['cpr', 'first-aid-card'], new Requirements(['first-aid' => ['cpr', 'cpr', 'first-aid-card']])->of(Shifts::desk(role: 'first-aid')));
         self::assertSame(Requirements::CHECK_MONTHS, $requirements->checkMonths);
         self::assertSame(Requirements::NOTICE_DAYS, $requirements->noticeDays);
     }
