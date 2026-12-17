@@ -67,6 +67,7 @@ final class InstancesTest extends TestCase
         yield 'the first of two ids' => ['<svg><g id="g"/><g id="g"><rect/><rect/></g><use href="#g"/></svg>', 7];
         yield 'an empty fragment' => ['<svg><use href="#"/></svg>', 2];
         yield 'a removed target' => ['<svg><script id="s"/><use href="#s"/></svg>', 2];
+        yield 'a url written as text draws nothing' => ['<svg><linearGradient id="g"><stop/></linearGradient><text>url(#svg-g)</text></svg>', 4];
     }
 
     /**
@@ -133,6 +134,20 @@ final class InstancesTest extends TestCase
         $sanitized = new SvgSanitizer(new Policy(maxInstances: \PHP_INT_MAX))->sanitize($svg.'<rect id="u40000"/></svg>');
 
         self::assertNotSame('', $sanitized->svg);
+    }
+
+    /**
+     * An element that holds many others is read through once: the list of what it leads to is shortened in place.
+     */
+    public function testCountsAnElementThatHoldsManyOthersInLinearTime(): void
+    {
+        $svg = '<svg>'.str_repeat('<rect/>', 49_999).'</svg>';
+
+        $started = hrtime(true);
+        $sanitized = new SvgSanitizer()->sanitize($svg);
+
+        self::assertNotSame('', $sanitized->svg);
+        self::assertLessThan(5_000_000_000, hrtime(true) - $started);
     }
 
     /**

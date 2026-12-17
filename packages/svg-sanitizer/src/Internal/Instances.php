@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\SvgSanitizer\Internal;
 
 use Dom\Element;
-use Dom\Text;
 use SplObjectStorage;
 
 /**
@@ -66,7 +65,7 @@ final class Instances
             }
 
             // Every element is counted once the root is: the root holds them all.
-            foreach ($this->targets($this->text($element)) as $target) {
+            foreach ($this->targets($element->textContent ?? '') as $target) {
                 if (($drawn += $this->counted[$target] * \count($elements)) > $this->max) {
                     return true;
                 }
@@ -81,51 +80,45 @@ final class Instances
      */
     private function count(Element $start): ?int
     {
-        // The walk's stack: each element whose count waits for those it leads to, what it still leads to, in reverse
-        // order, and its count so far.
-        $path = [$start];
-        $pending = [array_reverse($this->edges($start))];
-        $counts = [1];
-        /** @var SplObjectStorage<Element, true> $open */
-        $open = new SplObjectStorage();
-        $open[$start] = true;
+        // The walk's stack: each element whose count waits for those it leads to, what it still leads to, and its
+        // count so far. An element is put back on the list of the one that leads to it, and read there again once
+        // counted. At the bottom, a frame that waits for the first element alone, so that the first is reached as every
+        // other one is. An element reached again that is not counted yet is on the stack: a loop.
+        /** @var non-empty-list<array{Element, list<Element>, int}> $stack */
+        $stack = [[$start, [$start], 0]];
+        /** @var SplObjectStorage<Element, null> $reached */
+        $reached = new SplObjectStorage();
 
-        while ([] !== $path) {
-            $top = \count($path) - 1;
-            $next = array_pop($pending[$top]);
+        // Each frame is taken off the stack while it is read, and put back, so that its list is never shared and
+        // shortened in place.
+        while ([] !== $stack) {
+            [$element, $pending, $count] = array_pop($stack);
+            $next = array_pop($pending);
 
             if (null === $next) {
-                $element = $path[$top];
-                $count = $counts[$top];
-                array_pop($path);
-                array_pop($pending);
-                array_pop($counts);
-                $open->offsetUnset($element);
                 $this->counted[$element] = $count;
-
-                if ($top > 0 && ($counts[$top - 1] += $count) > $this->max) {
-                    return null;
-                }
 
                 continue;
             }
 
             if ($this->counted->offsetExists($next)) {
-                if (($counts[$top] += $this->counted[$next]) > $this->max) {
+                $stack[] = [$element, $pending, $count += $this->counted[$next]];
+
+                if ($count > $this->max) {
                     return null;
                 }
 
                 continue;
             }
 
-            if ($open->offsetExists($next)) {
+            if ($reached->offsetExists($next)) {
                 return null;
             }
 
-            $open[$next] = true;
-            $path[] = $next;
-            $pending[] = array_reverse($this->edges($next));
-            $counts[] = 1;
+            $reached->offsetSet($next);
+            $pending[] = $next;
+            $stack[] = [$element, $pending, $count];
+            $stack[] = [$next, $this->edges($next), 1];
         }
 
         return $this->counted[$start];
@@ -170,20 +163,14 @@ final class Instances
     private function targets(string $value): array
     {
         preg_match_all(self::URL_FRAGMENT, $value, $matches);
+        $targets = [];
 
-        return array_values(array_filter(array_map(fn (string $id): ?Element => $this->ids[$id] ?? null, $matches[1])));
-    }
-
-    private function text(Element $element): string
-    {
-        $text = '';
-
-        foreach ($element->childNodes as $child) {
-            if ($child instanceof Text) {
-                $text .= $child->data;
+        foreach ($matches[1] as $id) {
+            if (isset($this->ids[$id])) {
+                $targets[] = $this->ids[$id];
             }
         }
 
-        return $text;
+        return $targets;
     }
 }
