@@ -41,6 +41,10 @@ Its migration creates the table `phil_media_derived_deletion`.
 - `ImageFormat::steps()`: the steps that redraw an image of a size, each with the image it starts from, refused with
   `InvalidMedia` when one would draw more pixels than a limit.
 
+### Changed
+
+- The development requirements take `phil/resource` 0.1, for the tests of the handlers that move media to the trash.
+
 ### Security
 
 - A medium deleted, replaced or moved to `phil/trash-bundle`'s trash is cut at once from every URL it had, behind a

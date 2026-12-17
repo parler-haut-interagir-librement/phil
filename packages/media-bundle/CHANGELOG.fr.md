@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e10268e8158427fd04e990d7029166ad98c9525e5d6d395374bac9a078dc0ef8 -->
+<!-- phil-dev source-sha256=e407e03070d248eaede34359408c84624ad115a5edb19008c5d25e4b9cd8fa34 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -41,6 +41,11 @@ Sa migration crée la table `phil_media_derived_deletion`.
   être `null` ; `SourceTypeXmp::embed()` écrit un paquet dans une image.
 - `ImageFormat::steps()` : les étapes qui redessinent une image d'une taille, chacune avec l'image dont elle part,
   refusées par `InvalidMedia` quand l'une dessinerait plus de pixels qu'une limite.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/resource` 0.1, pour les tests des gestionnaires qui mettent les médias
+  à la corbeille.
 
 ### Sécurité
 
