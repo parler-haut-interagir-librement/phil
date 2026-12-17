@@ -149,11 +149,12 @@ not one pixel changes:
 A medium that declares how it was made keeps that one property, its digital source type, written back as in its
 renderings (see [Images](images.md)). The stripped file is kept beside the formats of its version and read back; it is
 deleted with them. What a version before 0.7 kept, under the key `original-public`, is deleted unread: it could hold the
-metadata segments of a JPEG image after its first scan. An image the stripper cannot follow is converted whole by the format `original` to its own type,
-which keeps nothing either; a GIF image it cannot follow is refused, and its URL answers `404`. Any other file, a PDF
-among them, is served as it is: see its attachments in the [file explorer](admin.md#the-attachments-of-a-pdf).
-`MediaLibrary::original()`, `readOriginal()` and `copyOriginalTo()` still give the file as it was uploaded, for the
-application's own use.
+metadata segments of a JPEG image after its first scan. The purge erases those copies from every medium, under any
+source type they were kept for ([The purge](#the-purge)). An image the stripper cannot follow is converted whole by the
+format `original` to its own type, which keeps nothing either; a GIF image it cannot follow is refused, and its URL
+answers `404`. Any other file, a PDF among them, is served as it is: see its attachments in the [file
+explorer](admin.md#the-attachments-of-a-pdf). `MediaLibrary::original()`, `readOriginal()` and `copyOriginalTo()` still
+give the file as it was uploaded, for the application's own use.
 
 ## Deleting
 
@@ -170,6 +171,44 @@ every URL of the medium — the original, each format and width, the URLs that e
 [Formats](formats.md)). A record that still shows the medium, in a column of type `phil_media`,
 decides first: [Records that show media](doctrine.md) describes `restrict`, `set_null` and `keep`, and
 `MediaLibrary::usages($media)` lists where a medium is shown, column by column.
+
+The deletion of the derived files is noted in the table `phil_media_derived_deletion` before the record goes, and
+dropped once every package has deleted them. A package that fails is reported in the log as a warning, the medium stays
+deleted, the other packages are asked all the same, and the purge tries again: a failure, or a process stopped between
+the record and the derived files, leaves no orphan for good. A `MediaLibrary` built without `derivedDeletions` notes
+nothing and throws the first failure, once every package was asked.
+
+## The purge
+
+```sh
+bin/console phil:media:purge              # what the schedule runs, at once
+bin/console phil:media:purge --limit=50   # at most 50 deleted media retried in this run
+```
+
+`MediaPurge::purge()` does two things, and nothing else:
+
+- **Orphaned derived files**: each deletion noted and not finished is retried once it is an hour old, so that a
+  deletion under way is left alone, then an hour after each failed attempt, the least recently tried first, 500 at
+  most per run. A medium still there, whose deletion stopped before its record went, drops its deletion and keeps its
+  files.
+- **Stale public originals**: the copies of the original kept for the public before 0.7, `original-public` and
+  `original-public-<hash>`, are erased from the current version of each medium, whatever source type they were kept
+  for. The other files of the folder, `original-stripped` among them, stay. It needs a storage that names its files
+  (`ListingMediaStorage`), as both adapters of the bundle do; another storage erases none, and says so in the log.
+
+Run again, it finds nothing left. The command answers `1` while a deletion is left for the next purge. With Symfony
+Scheduler and Messenger installed, the bundle adds the schedule `phil_media`, which sends `PurgeMedia` once a day at
+03:30 UTC; a worker consumes it:
+
+```sh
+bin/console messenger:consume scheduler_phil_media
+```
+
+```yaml
+phil_media:
+    purge:
+        schedule: { enabled: true, every: '1 day', time: '03:30' }   # false: the command alone, from a cron job
+```
 
 ## Renaming and moving
 

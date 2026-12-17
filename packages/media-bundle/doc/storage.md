@@ -75,10 +75,18 @@ its `readStream()`, so a file in an S3 bucket is read as it arrives. `MediaLibra
 `MediaLibrary::copyOriginalTo()` read through it, and the memory a worker uses stays flat whatever the size of the
 file: see [The library](library.md#reading-the-original).
 
+## Listing
+
+Both adapters also implement `ListingMediaStorage`, which adds `fileNames()`: the names of the files directly in a
+folder of keys. `FilesystemStorage` reads the directory without following a symbolic link, `FlysystemStorage` asks the
+filesystem for a shallow listing. The purge reads through it the folder of each medium's version, to find the copies
+of the original an earlier version kept: see [The purge](library.md#the-purge).
+
 ## A storage of the application's own
 
 A `MediaStorage` service of the application's own, aliased to the interface, replaces both adapters. Implementing
 `StreamingMediaStorage` as well is optional: without it, the library reads a file whole, then hands it over as a
 stream. So is `NamedMediaStorage`: a storage that implements it writes each original through `writeOriginal()`, which
 is also given the name the file was sent under, which its key no longer carries; `phil/upload-scan-bundle` gives that
-name to the antivirus and to its quarantine.
+name to the antivirus and to its quarantine. So is `ListingMediaStorage`: without it, the purge erases no stale public
+original.

@@ -8,8 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.0-alpha. `ExportFileStore` has a new method, and `ExportJournal::record()` receives each export
-twice.
+The next version is 0.2.0-alpha. `ExportFileStore` has a new method, `ExportJournal::record()` receives each export
+twice, and `ExportRecord` has a status.
 
 ### Changed
 
@@ -17,20 +17,28 @@ twice.
   written, then the export once written, which replaces it. An implementation that inserts must replace a record of
   the same identifier.
 - An export refused while its file is written, a benefit that ships nothing or too many rows, leaves its reservation
-  in the journal, its file noted erased at once, as the trace of the attempt.
+  in the journal as the trace of the attempt, recorded again through `ExportJournal::record()` with the status
+  `ExportStatus::Refused` and its file noted erased at once; `ExportJournal::fileErased()` is no longer called for it.
 - `LocalExportFileStore` names its temporary files after their export, `<id>.` and random letters and digits.
 
 ### Added
 
+- `Export\ExportStatus` and `ExportRecord::$status`: an export is `Reserved` until its file is written, then `Written`,
+  or `Refused` when it stopped while its file was written. The last argument of `ExportRecord` defaults to `Written`,
+  so that the records of earlier versions read back as written; a journal stores `$status->value`. Only a written
+  export counts rows or is available for download; a refused one has its file erased. `ExportRecord::refused()`.
+- `ShippingExports` takes `$eraseFilesOlderThanSeconds`, a day by default, from the life of an export to 30 days: how
+  old a file `purge()` erases whatever the journal says of it. Raise it when the servers sharing the directory do not
+  agree on the time.
 - `ExportFileStore::eraseWrittenBefore()`: erases the files last written before a moment, with what an interrupted
   write left behind, and gives the exports whose file it erased. `LocalExportFileStore` implements it.
 
 ### Security
 
-- A shipping export no longer outlives its expiry when the process stops between writing its file and recording it:
-  the record is reserved before the file is written, and expires with it. `purge()` also erases any file older than
-  the longest life of an export, a day, whether the journal names it or not, and the temporary files left by a write
-  cut short, those of earlier versions, `export-…`, included. Before, such a file stayed in the directory with the
+- A shipping export no longer outlives its expiry when the process stops between writing its file and recording it: the
+  record is reserved before the file is written, and expires with it. `purge()` also erases any file older than the
+  longest life of an export, a day by default, whether the journal names it or not, and the temporary files left by a
+  write cut short, those of earlier versions, `export-…`, included. Before, such a file stayed in the directory with the
   addresses it held, never purged.
 
 ## 0.1.2-alpha - 2026-12-16

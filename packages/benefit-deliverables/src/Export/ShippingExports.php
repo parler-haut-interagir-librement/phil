@@ -38,19 +38,26 @@ use Throwable;
  *   want of an address.
  * - **Short-lived**: the link and the file expire after `$ttlSeconds`; `purge()` erases the files expired, the records
  *   staying as the trace. The record is reserved before the file is written, so that a file whose export stopped
- *   halfway expires all the same, and `purge()` erases as well any file older than the longest life of an export.
+ *   halfway expires all the same, and `purge()` erases as well any file older than a day, or the threshold given.
+ *   An export refused while its file is written stays in the journal as `ExportStatus::Refused`.
  */
 final readonly class ShippingExports
 {
     /** How many members each read of the checklist and of the addresses covers. */
     private const int BATCH = 500;
 
-    /** The longest an export lasts, in seconds: no file older than this is still owed to anyone. */
+    /** The longest an export lasts, in seconds, and how old a file the purge erases by default. */
     private const int LONGEST_LIFE = 86_400;
 
+    /** The oldest a file may grow before the purge erases it, whatever the journal says of it: 30 days. */
+    private const int LONGEST_KEPT = 2_592_000;
+
     /**
-     * @param int $ttlSeconds how long the link and the file of an export last, 60 seconds to a day
-     * @param int $maxRows    the most rows an export holds
+     * @param int $ttlSeconds                 how long the link and the file of an export last, 60 seconds to a day
+     * @param int $maxRows                    the most rows an export holds
+     * @param int $eraseFilesOlderThanSeconds how old a file `purge()` erases whatever the journal says of it, from
+     *                                        `$ttlSeconds` to 30 days: more than a day when the servers sharing the
+     *                                        directory do not agree on the time
      */
     public function __construct(
         private Checklist $checklist,
@@ -61,6 +68,7 @@ final readonly class ShippingExports
         private int $ttlSeconds = 3_600,
         private int $maxRows = 50_000,
         private SpreadsheetWriter $writer = new CsvWriter(),
+        private int $eraseFilesOlderThanSeconds = self::LONGEST_LIFE,
     ) {
         if ($ttlSeconds < 60 || $ttlSeconds > self::LONGEST_LIFE) {
             throw InvalidDeliverable::because('An export lasts 60 seconds to a day.');
@@ -68,6 +76,11 @@ final readonly class ShippingExports
 
         if ($maxRows < 1 || $maxRows > 1_000_000) {
             throw InvalidDeliverable::because('An export holds 1 to 1000000 rows at most.');
+        }
+
+        // Shorter than the life of an export, the purge would erase files still owed to someone.
+        if ($eraseFilesOlderThanSeconds < $ttlSeconds || $eraseFilesOlderThanSeconds > self::LONGEST_KEPT) {
+            throw InvalidDeliverable::because('The purge erases files older than the life of an export, 30 days at most.');
         }
     }
 
@@ -81,7 +94,8 @@ final readonly class ShippingExports
     {
         $id = Uuid::v7()->toRfc4122();
         $expiresAt = $at->modify(\sprintf('+%d seconds', $this->ttlSeconds));
-        $this->journal->record(new ExportRecord($id, $period, $benefit, $requestedBy, $at, $expiresAt, 0, 0));
+        $reservation = new ExportRecord($id, $period, $benefit, $requestedBy, $at, $expiresAt, 0, 0, null, ExportStatus::Reserved);
+        $this->journal->record($reservation);
         $counts = new ExportCounts();
         $columns = [
             new Column('name'),
@@ -100,8 +114,8 @@ final readonly class ShippingExports
                 $this->writer->write(Workbook::single('shipping', $this->rows($period, $benefit, $counts), $columns), $stream, new WriteOptions(Headings::Codes));
             });
         } catch (Throwable $throwable) {
-            // The store left no file: the reservation stays as the trace of the attempt, its file already erased.
-            $this->journal->fileErased($id, $at);
+            // The store left no file: the reservation stays as the trace of the attempt.
+            $this->journal->record($reservation->refused($at));
 
             throw $throwable;
         }
@@ -133,7 +147,8 @@ final readonly class ShippingExports
 
     /**
      * Erases the files of up to `$limit` exports expired at `$at`, then, within the same limit, every file the store
-     * last wrote more than a day before `$at`, whatever the journal says of it; run again, it finds nothing left.
+     * last wrote more than `$eraseFilesOlderThanSeconds` before `$at`, a day by default, whatever the journal says of
+     * it; run again, it finds nothing left.
      *
      * @return int how many files were erased
      */
@@ -156,8 +171,8 @@ final readonly class ShippingExports
         }
 
         // A file left by a process stopped between writing it and recording it, or by a write cut short, has no
-        // record that expires: none outlives the longest life of an export.
-        foreach ($this->files->eraseWrittenBefore($at->modify(\sprintf('-%d seconds', self::LONGEST_LIFE)), $limit - $erased) as $id) {
+        // record that expires: none is owed to anyone once older than the life of an export.
+        foreach ($this->files->eraseWrittenBefore($at->modify(\sprintf('-%d seconds', $this->eraseFilesOlderThanSeconds)), $limit - $erased) as $id) {
             if ($this->journal->find($id) instanceof ExportRecord) {
                 $this->journal->fileErased($id, $at);
             }

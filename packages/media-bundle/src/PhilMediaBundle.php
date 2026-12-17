@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\MediaBundle;
 
+use DateInterval;
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Type;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldConfiguratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
@@ -18,18 +20,23 @@ use Phil\MediaBundle\Application\DeleteBehaviour;
 use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\ImageProcessor;
 use Phil\MediaBundle\Application\MediaLibrary;
+use Phil\MediaBundle\Application\MediaPurge;
 use Phil\MediaBundle\Application\MediaReferences;
 use Phil\MediaBundle\Application\MediaStorage;
+use Phil\MediaBundle\Application\Message\PurgeMedia;
 use Phil\MediaBundle\Application\Transform\Transformer;
 use Phil\MediaBundle\Application\Transform\Transformers;
 use Phil\MediaBundle\Application\UrlSigner;
+use Phil\MediaBundle\Domain\Repository\DerivedFilesDeletionRepository;
 use Phil\MediaBundle\Domain\ValueObject\MediaId;
 use Phil\MediaBundle\Infrastructure\Admin\ExplorerAccess;
 use Phil\MediaBundle\Infrastructure\Admin\MediaAdminController;
 use Phil\MediaBundle\Infrastructure\Console\PlaceholdersCommand;
+use Phil\MediaBundle\Infrastructure\Console\PurgeCommand;
 use Phil\MediaBundle\Infrastructure\CreationDisclosure\CreationDisclosureSourceType;
 use Phil\MediaBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
 use Phil\MediaBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineDerivedFilesDeletionRepository;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaReferences;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
 use Phil\MediaBundle\Infrastructure\Doctrine\MediaType;
@@ -40,10 +47,12 @@ use Phil\MediaBundle\Infrastructure\Http\MediaController;
 use Phil\MediaBundle\Infrastructure\Image\BinaryEncoder;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
 use Phil\MediaBundle\Infrastructure\Image\ImageProcessors;
+use Phil\MediaBundle\Infrastructure\Messenger\PurgeMediaHandler;
 use Phil\MediaBundle\Infrastructure\Profiler\MediaDataCollector;
 use Phil\MediaBundle\Infrastructure\Profiler\MediaTrace;
 use Phil\MediaBundle\Infrastructure\Profiler\TraceableImageProcessor;
 use Phil\MediaBundle\Infrastructure\Profiler\TraceableMediaStorage;
+use Phil\MediaBundle\Infrastructure\Scheduler\MediaSchedule;
 use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Infrastructure\Storage\FlysystemStorage;
 use Phil\MediaBundle\Infrastructure\Svg\SanitizingSvgPurifier;
@@ -68,9 +77,12 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\UX\Image\Provider\ProviderFactoryInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
+use Throwable;
 use Twig\Attribute\AsTwigFunction;
 
 /**
@@ -90,6 +102,8 @@ final class PhilMediaBundle extends AbstractBundle
     public const string FORM_THEME = '@PhilMedia/form/media_picker.html.twig';
 
     public const string CONTROLLERS_DIR = __DIR__.'/../assets/src';
+
+    private const string TIME = '/^([01]\d|2[0-3]):[0-5]\d$/D';
 
     #[Override]
     protected string $extensionAlias = 'phil_media';
@@ -218,6 +232,28 @@ final class PhilMediaBundle extends AbstractBundle
                         ->integerNode('precision')->info('The decimals kept in the coordinates of paths, points and transforms.')->min(0)->max(8)->defaultValue(3)->end()
                     ->end()
                 ->end()
+                ->arrayNode('purge')
+                    ->info('The purge of the derived files of deleted media left behind and of the public originals of versions before 0.7; phil:media:purge runs it at once.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('schedule')
+                            ->info('The schedule phil_media of Symfony Scheduler, when installed, run by messenger:consume scheduler_phil_media.')
+                            ->canBeDisabled()
+                            ->children()
+                                ->scalarNode('every')
+                                    ->info('The period of the purge, such as "1 day" or "6 hours".')
+                                    ->defaultValue('1 day')
+                                    ->validate()->ifTrue(static fn (mixed $every): bool => !self::isPeriod($every))->thenInvalid('The period is a positive relative time, such as "1 day" or "6 hours"; %s is not.')->end()
+                                ->end()
+                                ->scalarNode('time')
+                                    ->info('The UTC time of day, HH:MM, the first run starts at.')
+                                    ->defaultValue('03:30')
+                                    ->validate()->ifTrue(static fn (mixed $time): bool => !\is_string($time) || 1 !== preg_match(self::TIME, $time))->thenInvalid('The time is HH:MM, in UTC; %s is not.')->end()
+                                ->end()
+                            ->end()
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('encoders')
                     ->info('How WebP and AVIF are encoded: "auto", cwebp or avifenc when found on the PATH, else GD; "gd"; or the path of the binary.')
                     ->addDefaultsIfNotSet()
@@ -264,7 +300,7 @@ final class PhilMediaBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{storage_dir: string, filesystem: ?string, secret: string, url_ttl: ?int, max_pixels: int, formats: array<string, array{width: ?int, height: ?int, mode: string, quality: int, widths: list<int>, transformers: list<array<string, mixed>>}>, original: array{quality: int, widths: list<int>}, delete_behaviour: array{default: string, fields: array<string, string>}, admin: array{layout: string, page_size: int<1, max>, max_upload_bytes: int<1, max>, attribute: string}, processor: string, vips_binary: ?string, placeholder: array{enabled: bool, width: int, quality: int}, svg: array{purify: bool, precision: int<0, 8>}, encoders: array{webp: string, avif: string}} $config */
+        /** @var array{storage_dir: string, filesystem: ?string, secret: string, url_ttl: ?int, max_pixels: int, formats: array<string, array{width: ?int, height: ?int, mode: string, quality: int, widths: list<int>, transformers: list<array<string, mixed>>}>, original: array{quality: int, widths: list<int>}, delete_behaviour: array{default: string, fields: array<string, string>}, admin: array{layout: string, page_size: int<1, max>, max_upload_bytes: int<1, max>, attribute: string}, processor: string, vips_binary: ?string, placeholder: array{enabled: bool, width: int, quality: int}, svg: array{purify: bool, precision: int<0, 8>}, purge: array{schedule: array{enabled: bool, every: string, time: string}}, encoders: array{webp: string, avif: string}} $config */
         $services = $container->services();
         $clock = new Reference('clock');
 
@@ -332,11 +368,19 @@ final class PhilMediaBundle extends AbstractBundle
             $sourceTypes = new Reference(DeclaredSourceType::class);
         }
 
+        $services->set(DoctrineDerivedFilesDeletionRepository::class)->args([new Reference('doctrine.orm.entity_manager')]);
+        $services->alias(DerivedFilesDeletionRepository::class, DoctrineDerivedFilesDeletionRepository::class);
+        $logger = new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE);
+
         // Whether media reserve their mining, written beside it, when the application aliases DeclaredDataMining.
         $services->set(MediaLibrary::class)
-            ->args([new Reference($port), new Reference(MediaStorage::class), new Reference(ImageProcessor::class), $clock, $formats, $original, new Reference(MediaReferences::class), $placeholder, $purifier, $sourceTypes, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE), new TaggedIteratorArgument(DerivedFiles::TAG), new Reference(DeclaredDataMining::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+            ->args([new Reference($port), new Reference(MediaStorage::class), new Reference(ImageProcessor::class), $clock, $formats, $original, new Reference(MediaReferences::class), $placeholder, $purifier, $sourceTypes, $logger, new TaggedIteratorArgument(DerivedFiles::TAG), new Reference(DeclaredDataMining::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(DerivedFilesDeletionRepository::class)])
             ->public();
         $builder->registerForAutoconfiguration(DerivedFiles::class)->addTag(DerivedFiles::TAG);
+        $services->set(MediaPurge::class)
+            ->args([new Reference($port), new Reference(MediaStorage::class), new Reference(DerivedFilesDeletionRepository::class), $clock, new TaggedIteratorArgument(DerivedFiles::TAG), $logger])
+            ->public();
+        $this->purge($config['purge']['schedule'], $services);
         // The policy of user content, when phil/browser-security-bundle is enabled.
         $services->set(MediaController::class)
             ->args([new Reference($port), new Reference(MediaLibrary::class), new Reference(UrlSigner::class), $clock, new Reference(UserContentPolicy::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
@@ -344,6 +388,7 @@ final class PhilMediaBundle extends AbstractBundle
             ->public();
 
         $services->set(PlaceholdersCommand::class)->args([new Reference($port), new Reference(MediaLibrary::class)])->tag('console.command');
+        $services->set(PurgeCommand::class)->args([new Reference(MediaPurge::class)])->tag('console.command');
 
         if (class_exists(ConstraintValidator::class)) {
             $services->set(MediaFileValidator::class)->args([new Reference($port)])->tag('validator.constraint_validator');
@@ -390,6 +435,43 @@ final class PhilMediaBundle extends AbstractBundle
                     ->tag('twig.component', ['key' => 'PhilMedia:'.$name, 'template' => \sprintf('@PhilMedia/components/%s.html.twig', $name)]);
             }
         }
+    }
+
+    /**
+     * The purge sent by its schedule, when Symfony Messenger and Scheduler are installed.
+     *
+     * @param array{enabled: bool, every: string, time: string} $schedule
+     */
+    private function purge(array $schedule, ServicesConfigurator $services): void
+    {
+        if (interface_exists(MessageBusInterface::class)) {
+            $services->set(PurgeMediaHandler::class)
+                ->args([new Reference(MediaPurge::class)])
+                ->tag('messenger.message_handler', ['handles' => PurgeMedia::class]);
+        }
+
+        if ($schedule['enabled'] && interface_exists(ScheduleProviderInterface::class)) {
+            $services->set(MediaSchedule::class)
+                ->args([$schedule['every'], $schedule['time']])
+                ->tag('scheduler.schedule_provider', ['name' => MediaSchedule::NAME]);
+        }
+    }
+
+    private static function isPeriod(mixed $every): bool
+    {
+        try {
+            $interval = \is_string($every) ? DateInterval::createFromDateString($every) : null;
+        } catch (Throwable) {
+            return false;
+        }
+
+        if (!$interval instanceof DateInterval) {
+            return false;
+        }
+
+        $origin = new DateTimeImmutable('@0');
+
+        return $origin->add($interval) > $origin;
     }
 
     private function isRegistered(ContainerBuilder $builder, string $bundle): bool

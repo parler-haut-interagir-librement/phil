@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=275ee21d3e4d26d8a3339517afdcb389bba1e49dc92b4c8b891c31f3c93b6e7c -->
+<!-- phil-dev source-sha256=a9aef00d09268b39930026f365266031a1dabe6c6d0c2305182a821a3d749cc8 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -25,4 +25,5 @@ requête.
 | Écrire un autre format que CSV | Passez un autre `Phil\Spreadsheet\Contract\SpreadsheetWriter` comme dernier argument de `ShippingExports` |
 | Garder les fichiers ailleurs que sur un disque local | Implémentez `ExportFileStore` sur un stockage privé, jamais servi tel quel |
 | Allonger ou raccourcir la durée des liens | Passez `$ttlSeconds`, de 60 à 86 400 |
+| Garder plus longtemps les fichiers égarés avant que la purge les efface | Passez `$eraseFilesOlderThanSeconds`, de `$ttlSeconds` à 2 592 000 |
 | Accepter plus ou moins de lignes | Passez `$maxRows`, de 1 à 1 000 000 |

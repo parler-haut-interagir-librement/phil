@@ -7,6 +7,7 @@ namespace Phil\MediaBundle\Tests\Unit\Infrastructure;
 use League\Flysystem\Filesystem;
 use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
 use League\Flysystem\Local\LocalFilesystemAdapter;
+use League\Flysystem\UnableToListContents;
 use League\Flysystem\UnableToReadFile;
 use Override;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
@@ -43,6 +44,42 @@ final class FlysystemStorageTest extends TestCase
         $storage->deletePrefix('originals/b');
         self::assertFalse($filesystem->fileExists('originals/b/1/photo.png'));
         $storage->deletePrefix('nothing/');
+    }
+
+    public function testTheFilesOfAFolderAreNamed(): void
+    {
+        $storage = new FlysystemStorage(new Filesystem(new InMemoryFilesystemAdapter()));
+        $storage->write('formats/a/1/original-public', 'one');
+        $storage->write('formats/a/1/thumb.webp', 'two');
+        $storage->write('formats/a/1/nested/deeper.webp', 'three');
+
+        $names = $storage->fileNames('formats/a/1/');
+        sort($names);
+
+        self::assertSame(['original-public', 'thumb.webp'], $names);
+        self::assertSame([], $storage->fileNames('formats/none'));
+
+        try {
+            $storage->fileNames('../outside');
+            self::fail('A folder outside was listed.');
+        } catch (InvalidMedia $invalidMedia) {
+            self::assertSame('"../outside" is not a storage key.', $invalidMedia->getMessage());
+        }
+
+        $unlisted = new FlysystemStorage(new Filesystem(new class extends InMemoryFilesystemAdapter {
+            #[Override]
+            public function listContents(string $path, bool $deep): never
+            {
+                throw new UnableToListContents('refused');
+            }
+        }));
+
+        try {
+            $unlisted->fileNames('formats/a/');
+            self::fail('A refused folder was listed.');
+        } catch (InvalidMedia $invalidMedia) {
+            self::assertStringStartsWith('The storage failed on "formats/a": ', $invalidMedia->getMessage());
+        }
     }
 
     public function testADirectoryOnTheServer(): void

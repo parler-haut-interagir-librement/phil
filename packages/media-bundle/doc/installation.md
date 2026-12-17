@@ -78,6 +78,8 @@ phil_media:
         page_size: 48
         max_upload_bytes: 33554432
         attribute: ROLE_ADMIN
+    purge:
+        schedule: { enabled: true, every: '1 day', time: '03:30' }   # with Symfony Scheduler; false, the command alone
 ```
 
 [Formats and URLs](formats.md) describes every transformation, [Storage](storage.md) the Flysystem filesystems.
@@ -102,13 +104,14 @@ picker's form theme with Twig and the form component, the Stimulus controllers w
 `symfony/ux-twig-component`, the preload of the main image with `symfony/web-link`, the EasyAdmin field and menu link
 with EasyAdmin, the profiler panel in debug.
 
-With DoctrineBundle, the bundle maps its entities itself. The application's migrations create three tables:
+With DoctrineBundle, the bundle maps its entities itself. The application's migrations create four tables:
 
 | Table | Holds |
 |---|---|
 | `phil_media` | A medium: its current file, description, license, AI disclosure and focal point |
 | `phil_media_version` | The files a medium had before, one row per replacement, deleted with it |
 | `phil_media_collection` | Collections, by a unique key |
+| `phil_media_derived_deletion` | The deletions of the files other packages derived from a deleted medium, until done ([The purge](library.md#the-purge)) |
 
 ## Collation of the keys
 
@@ -123,6 +126,7 @@ the mapping itself stays the same on every platform.
 | `phil_media` | `id`, `collection`, `storage_key` |
 | `phil_media_version` | `id`, `media`, `storage_key` |
 | `phil_media_collection` | `id`, `collection_key` |
+| `phil_media_derived_deletion` | `media` |
 
 On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation, given the
 connection's platform: the default collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL's

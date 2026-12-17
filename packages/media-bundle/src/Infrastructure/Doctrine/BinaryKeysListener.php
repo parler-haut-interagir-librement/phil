@@ -6,6 +6,7 @@ namespace Phil\MediaBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
+use Phil\MediaBundle\Domain\Model\DerivedFilesDeletion;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\Model\MediaCollection;
 use Phil\MediaBundle\Domain\Model\MediaVersion;
@@ -27,6 +28,7 @@ final readonly class BinaryKeysListener
         MediaCollection::class => ['id', 'key'],
         Media::class => ['id', 'storageKey'],
         MediaVersion::class => ['id', 'storageKey'],
+        DerivedFilesDeletion::class => ['mediaId'],
     ];
 
     public function loadClassMetadata(LoadClassMetadataEventArgs $event): void

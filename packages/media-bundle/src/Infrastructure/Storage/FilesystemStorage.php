@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MediaBundle\Infrastructure\Storage;
 
 use Override;
+use Phil\MediaBundle\Application\Contract\ListingMediaStorage;
 use Phil\MediaBundle\Application\Contract\StreamingMediaStorage;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Symfony\Component\Filesystem\Exception\IOException;
@@ -15,7 +16,7 @@ use Symfony\Component\Filesystem\Filesystem;
  * written to a temporary file then renamed, so a reader sees the old file or the new one, never half of it; a deleted
  * symbolic link is removed, not the files it points to.
  */
-final readonly class FilesystemStorage implements StreamingMediaStorage
+final readonly class FilesystemStorage implements StreamingMediaStorage, ListingMediaStorage
 {
     public function __construct(
         private string $directory,
@@ -83,6 +84,20 @@ final readonly class FilesystemStorage implements StreamingMediaStorage
         } catch (IOException $ioException) {
             throw InvalidMedia::because(\sprintf('"%s" cannot be deleted.', $prefix), $ioException);
         }
+    }
+
+    #[Override]
+    public function fileNames(string $folder): array
+    {
+        $path = rtrim($this->path($folder), '/');
+        // A symbolic link is not followed: a folder of the storage never lists another one.
+        $names = is_dir($path) && !is_link($path) ? @scandir($path, \SCANDIR_SORT_NONE) : [];
+
+        if (false === $names) {
+            throw InvalidMedia::because(\sprintf('"%s" cannot be listed.', $folder));
+        }
+
+        return array_values(array_filter($names, static fn (string $name): bool => is_file($path.'/'.$name) && !is_link($path.'/'.$name)));
     }
 
     /**

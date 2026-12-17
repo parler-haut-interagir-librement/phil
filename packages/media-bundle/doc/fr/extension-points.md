@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=875428bd34601edc77d9bbbc360e088458cc695eb452492072cdca1572d5109c -->
+<!-- phil-dev source-sha256=20de5ff24a969f73045db9a35a7694c42ee7837f4c99f291207eac6fc8054f48 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou redéfinit. Chaque port est un alias que remplace un service
@@ -96,7 +96,31 @@ versions et la forme d'onde d'un fichier audio. Voir [Supprimer](library.md#supp
 
 Une tâche qui enregistre un tel fichier pendant que le média est supprimé demande, une fois l'enregistrement fait, si
 le média est toujours là, et supprime ce qu'elle a enregistré quand il ne l'est plus : l'enregistrement du média part le
-premier, si bien que les fichiers ne lui survivent jamais.
+premier, si bien que les fichiers ne lui survivent jamais. Un `deleteFor()` qui lance une exception est réessayé par
+la purge, une heure plus tard au moins : il doit rester sans effet néfaste quand il est rappelé.
+
+### `DerivedFilesDeletionRepository`
+
+`Phil\MediaBundle\Domain\Repository\DerivedFilesDeletionRepository` : les suppressions de fichiers dérivés encore
+dues, par média. `DoctrineDerivedFilesDeletionRepository` les garde dans la table `phil_media_derived_deletion`. Voir
+[La purge](library.md#la-purge).
+
+| Méthode | Contrat |
+|---|---|
+| `request(string $mediaId, DateTimeImmutable $at): void` | Due depuis `$at` ; notée de nouveau, elle recommence |
+| `failed(string $mediaId, DateTimeImmutable $at, string $failure): void` | Un essai manqué, sa cause coupée à 255 caractères ; une suppression non notée ne fait rien |
+| `done(string $mediaId): void` | Retirée ; une suppression non notée ne fait rien |
+| `due(DateTimeImmutable $before, int $limit): list<DerivedFilesDeletion>` | Au plus `$limit` suppressions essayées pour la dernière fois avant `$before`, la moins récemment essayée d'abord |
+
+### `ListingMediaStorage`
+
+`Phil\MediaBundle\Application\Contract\ListingMediaStorage` : facultatif, étend `MediaStorage` : un stockage qui nomme
+les fichiers d'un dossier. Les deux adaptateurs l'implémentent ; sans lui, `MediaPurge` n'efface aucun original public
+périmé.
+
+| Méthode | Contrat |
+|---|---|
+| `fileNames(string $folder): list<string>` | Les noms des fichiers directement dans le dossier, dans aucun ordre ; aucun pour un dossier qui n'existe pas. Un lien symbolique de `FilesystemStorage` n'est pas suivi. Une clé refusée ou un échec du stockage est une `InvalidMedia` |
 
 ### `SvgPurifier`
 
@@ -152,6 +176,7 @@ quel `Transformer`.
 | `placeholder` | Les aperçus minuscules : actifs ou non, leur boîte et leur qualité |
 | `svg` | La purification des SVG, active ou non, et la précision des coordonnées |
 | `delete_behaviour` | Ce que fait une suppression aux enregistrements qui montrent un média, par colonne |
+| `purge` | L'horaire de la purge : actif ou non, sa période et son heure UTC |
 | `admin` | La mise en page de l'explorateur de fichiers, la taille de page, le plus gros téléversement et l'attribut d'accès |
 
 Voir [Installation](installation.md).
