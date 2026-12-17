@@ -1,5 +1,7 @@
 # phil/slides-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/slides-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/slides-bundle)
+
 **Slides in Symfony: a UJO document, or a Markdown source, cut into slides, with speaker notes the audience never
 sees, a presenter view in a second window behind an optional protected route, fragments, full screen and PDF export.**
 

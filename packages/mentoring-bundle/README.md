@@ -1,5 +1,7 @@
 # phil/mentoring-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/mentoring-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/mentoring-bundle)
+
 **Mentoring for Symfony: mentors suggested by the criteria people declare, mentorships that start once both accept,
 and a follow-up by goals, meetings and notes.**
 

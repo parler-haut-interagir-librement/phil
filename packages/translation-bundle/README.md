@@ -1,5 +1,7 @@
 # phil/translation-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/translation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/translation-bundle)
+
 **A translation screen for Symfony: segments that survive edits, a memory that remembers, a glossary that checks.**
 
 phil/translation-bundle brings `phil/translation-memory` into a Symfony application. A document written in blocks — a

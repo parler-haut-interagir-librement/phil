@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=c5ba13a98bacc82808087867600f2bfd75076f2e2efeeacfa14fb86d42a05d6f -->
+<!-- phil-dev source-sha256=5dbf7d89de7357403b7eaf19c1b1cd2b76d16cebe9ab5a813986730b8d847b60 -->
 # phil/custom-fields-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/custom-fields-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/custom-fields-bundle)
 
 **Donnez aux champs personnalisés un formulaire d'édition Symfony et un affichage Twig qui montrent chaque valeur
 seulement aux personnes autorisées à la voir, avec des schémas tirés de fichiers JSON ou de votre stockage.**

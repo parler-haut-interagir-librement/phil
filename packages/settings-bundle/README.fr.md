@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=676772e71a8650f75d42ac705b1333e6aeb59c543f8b067509f5a89848de4e8b -->
+<!-- phil-dev source-sha256=494ba14e6d021e4eed17cd188dd52a7f20f42ee446a09cbeabc1614fabf0ec6d -->
 # phil/settings-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/settings-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/settings-bundle)
 
 **Des réglages que les gens changent eux-mêmes, pour Symfony.**
 

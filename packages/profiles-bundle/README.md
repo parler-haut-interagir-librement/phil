@@ -1,5 +1,7 @@
 # phil/profiles-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/profiles-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/profiles-bundle)
+
 **Member profile pages in Symfony: each part shown to the audience its member picks, declared fields, an opt-in
 directory, links verified by rel="me".**
 

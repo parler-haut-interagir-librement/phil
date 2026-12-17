@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=64e5dd7f09ce715d21740a6a2d66e72a322ea3e2067c7d2e5778985a0e012d39 -->
+<!-- phil-dev source-sha256=2ff17b1393855d8e1e82b7b5f0ee459204994f06a2641351584bb3d6e13c912d -->
 # phil/json-canvas
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/json-canvas/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/json-canvas)
 
 **Lire et écrire le JSON Canvas 1.0 comme Obsidian : champs inconnus gardés, identifiants et arêtes vérifiés.**
 

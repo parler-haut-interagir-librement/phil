@@ -1,5 +1,7 @@
 # phil/money
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/money/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/money)
+
 **Amounts of money as exact integers in a known currency, with no float anywhere.**
 
 phil/money is a value object for money: an amount in the smallest unit of its currency, and a currency that the

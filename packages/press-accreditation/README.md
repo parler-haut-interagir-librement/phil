@@ -1,5 +1,7 @@
 # phil/press-accreditation
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/press-accreditation/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/press-accreditation)
+
 **Accredit the media at an event: requests with links to published work, decisions with their reason and audit
 trail, one appeal to another reviewer, a reduced view for the badges and the door, the coverage kept, and every
 request purged after the event.**

@@ -1,5 +1,7 @@
 # phil/markup
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/markup/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/markup)
+
 **Markdown, BBCode, MediaWiki, DokuWiki, Creole, UJO, HTML or plain text, turned into HTML that is safe to show.**
 
 phil/markup reads a text written in Markdown, in BBCode, in the syntax of MediaWiki,

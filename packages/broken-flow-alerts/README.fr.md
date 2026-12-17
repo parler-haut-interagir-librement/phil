@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=cb29699b1e728293822e8973cbc5f300930b30b2e1c7b239144d90af6a8c4758 -->
+<!-- phil-dev source-sha256=1bb13e8eb03abcb1069b00386cd1051a8f8bda49a17a1682deb70bb12ac46351 -->
 # phil/broken-flow-alerts
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/broken-flow-alerts/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/broken-flow-alerts)
 
 **Un avertissement le jour où un parcours que vos visiteurs terminent cesse d'être terminé.**
 

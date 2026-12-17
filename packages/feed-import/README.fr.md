@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=edfb82ebc19d8a5173d49cc4dbd9042309268f7bb5fe0d483e0ae01a87bd6c72 -->
+<!-- phil-dev source-sha256=e28fe5e0046d9abe4a9c9b5cffc6867525f80657aa8d5b21cccdacf2a823be26 -->
 # phil/feed-import
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/feed-import/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/feed-import)
 
 **Suivez les fils RSS et Atom d'autres sites : chaque nouvelle entrée devient un brouillon avec sa source et son lien
 canonique, son HTML purifié, des lectures espacées, les concentrateurs WebSub repérés.**

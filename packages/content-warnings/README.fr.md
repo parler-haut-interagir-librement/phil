@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ca0aa0b90fc5818cbde2908b186aa5a97d0c06a1c509a4fb1f4c6123d6c0c90b -->
+<!-- phil-dev source-sha256=732824e215687fa4f75e5cec711dde6b79602e31eff8af7dd97d7a091aeaaa2e -->
 # phil/content-warnings
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-warnings/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-warnings)
 
 **Des avertissements de contenu pour les jeux, les livres, les articles et les événements, et les thèmes que chaque
 lecteur replie ou masque.**

@@ -1,5 +1,7 @@
 # phil/doctrine-behaviours-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/doctrine-behaviours-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/doctrine-behaviours-bundle)
+
 **Timestamps, blame, soft delete, trees and eight more behaviours, switched on by configuration in a Symfony application.**
 
 phil/doctrine-behaviours-bundle brings `phil/doctrine-behaviours` into a Symfony application. It registers the listeners

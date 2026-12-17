@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=d7b14b02a178b77758b551f94a25ccc56877fb720171f7cfcacb36abecb82908 -->
+<!-- phil-dev source-sha256=9bb2dda3d4c6a2380d9bb1816d6daaa5c4bd647005a465c050dd5c7794f2cf00 -->
 # phil/product-feeds
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/product-feeds/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/product-feeds)
 
 **Flux de produits pour les comparateurs et les places de marché, écrit dans un fichier en mémoire constante puis mis
 en place d'un seul coup.**

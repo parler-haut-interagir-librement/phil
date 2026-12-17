@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=fbd149451b2df06dc74040d428412748f09966f66d4064a1479b5d275130029c -->
+<!-- phil-dev source-sha256=e5b7394b00c90fe3d87485255c3a37c48b792351e241d62c826c2971baf5c288 -->
 # phil/benefit-deliverables
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/benefit-deliverables/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/benefit-deliverables)
 
 **Les avantages dus aux membres à chaque période, en liste de contrôle, avec des exports de livraison minimaux qui
 expirent, pour les abonnements, les adhésions et les dons.**

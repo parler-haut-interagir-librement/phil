@@ -1,5 +1,7 @@
 # phil/audio-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/audio-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/audio-bundle)
+
 **phil/audio in Symfony: ffmpeg or no tool from the configuration, renditions and waveforms produced by Messenger jobs
 that carry identifiers only, uploads through phil/media-bundle, the creator's default listening policy, and a player
 that stays a browser `<audio>` without JavaScript.**

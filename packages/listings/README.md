@@ -1,5 +1,7 @@
 # phil/listings
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/listings/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/listings)
+
 **The core of listings: a classified ad, a job offer, a search for partners — written, moderated, answered and
 expired by the same rules.**
 

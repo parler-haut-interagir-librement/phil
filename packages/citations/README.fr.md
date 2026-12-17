@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=be198026067c045da2d78c567be46a5ea2a230dcf58e0f40ded245c29bae03be -->
+<!-- phil-dev source-sha256=c1de341b85dbe400f9f3f782b7477712efaf862aea48464bf02596d9e52839bb -->
 # phil/citations
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/citations/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/citations)
 
 **Citations et bibliographies dans les styles courants : références conservées en CSL-JSON, importées de BibTeX et de
 RIS, et écrites dans un style auteur-date, à notes ou numérique, en anglais ou en français, en texte ou en HTML

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=532786b76ae52e6ff4c26e1b19277efbaf9369610f9ffc34352cb1e758eaa0b9 -->
+<!-- phil-dev source-sha256=76c20627caf68ce87973ad3a6ff0a2e42e33ea160cdd1669aa7ac933ee6f76dc -->
 # phil/timed-text
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/timed-text/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/timed-text)
 
 **Lisez et écrivez des sous-titres, des chapitres et des transcriptions dans chaque format qu'exige un lecteur ou une
 application de balado, par un seul modèle.**

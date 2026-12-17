@@ -1,5 +1,7 @@
 # phil/http-cache-tags-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/http-cache-tags-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/http-cache-tags-bundle)
+
 **Cache whole pages in Varnish or a CDN, and purge exactly the ones an edit changes.**
 
 phil/http-cache-tags-bundle tags a Symfony application's responses for the HTTP cache in front of it. A response

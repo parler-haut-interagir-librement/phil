@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ab3ff315e117d2f7f4b67b21866883ca04774da975d816eaac9b7e12c0cad297 -->
+<!-- phil-dev source-sha256=13631cd7c85f76d6eec562dd0565a43da14745797d02afdec6c6f1f04017bc1e -->
 # phil/forms-autosave-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/forms-autosave-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/forms-autosave-bundle)
 
 **La saisie d'un formulaire conservée pendant qu'on le remplit : des brouillons dans le navigateur, restaurés avec un
 avis, et sur le serveur sur demande.**

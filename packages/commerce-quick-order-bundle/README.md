@@ -1,5 +1,7 @@
 # phil/commerce-quick-order-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-quick-order-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-quick-order-bundle)
+
 **Quick ordering for the commerce core: paste or scan many lines at once, see what each will do, then fill the cart.**
 
 phil/commerce-quick-order-bundle fills a cart of `phil/commerce-bundle` from many lines at once: a list pasted from a

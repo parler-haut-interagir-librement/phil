@@ -1,5 +1,7 @@
 # phil/product-bundles
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/product-bundles/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/product-bundles)
+
 **Sell products as one bundle: fixed or discounted price, stock set by the scarcest part, cost composed from its
 parts, whole returns, bundles shared by sellers.**
 

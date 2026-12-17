@@ -1,5 +1,7 @@
 # phil/print-preflight
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/print-preflight/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/print-preflight)
+
 **What a printer would refuse, before the file reaches it.**
 
 phil/print-preflight checks a document against the rules of a printer and reports what it finds. It catches images

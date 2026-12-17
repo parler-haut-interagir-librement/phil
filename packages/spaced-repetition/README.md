@@ -1,5 +1,7 @@
 # phil/spaced-repetition
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/spaced-repetition/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/spaced-repetition)
+
 **Schedule reviews so learners remember more while studying less: the FSRS-6 algorithm, learning steps, a review
 queue and review logs to replay.**
 

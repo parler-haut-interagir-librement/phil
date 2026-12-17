@@ -1,5 +1,7 @@
 # phil/typography-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/typography-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/typography-bundle)
+
 **Typographic quotes, dashes, French spaces and soft hyphens everywhere a Symfony application prints text.**
 
 phil/typography-bundle puts `phil/typography` in a Symfony application. It builds one typographer per locale from the

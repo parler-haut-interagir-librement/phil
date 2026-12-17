@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=dcbf38c0803cd79bdacb2e80f292c0f8e60af4b908e7e9486ffb624c2b4853dd -->
+<!-- phil-dev source-sha256=c7ca51498c50781e0063aeaff82f5b4bd7795595ad39533a066a2c83a6cbd5e4 -->
 # phil/digital-signage
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/digital-signage/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/digital-signage)
 
 **Des écrans d'événement en pages web plein écran : en cours et à suivre par salle depuis un horaire frab, quarts en
 poste et à combler, annonces, en direct par Mercure, hors ligne.**

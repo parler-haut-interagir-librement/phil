@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=7e864bbe51e0a20e84fb9c22e43ffa2689dedbfe3007010b879aa903150bb7b3 -->
+<!-- phil-dev source-sha256=dac40a7faaf7a09d944f321be25d8afcb98c12f5d022aa0c9f1ab0de132cd101 -->
 # phil/monitoring-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/monitoring-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/monitoring-bundle)
 
 **La surveillance d'un site Symfony : sa santé, un mode maintenance, les battements de cœur de ses tâches planifiées et
 ses files d'attente Messenger.**

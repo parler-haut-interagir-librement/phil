@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=cd926e876bcc595a4c28244a3edf4c4d19999b7191221235fd71b87dda048171 -->
+<!-- phil-dev source-sha256=1fc5ee1307297611ebfe61f41b06a899b1bc72fe1b20b10d22c36b3d2b4e661c -->
 # phil/spaced-repetition
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/spaced-repetition/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/spaced-repetition)
 
 **Planifiez des révisions pour que l'apprenant retienne plus en étudiant moins : l'algorithme FSRS-6, des étapes
 d'apprentissage, une file de révision et des journaux de révision à rejouer.**

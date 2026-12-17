@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=16a963b22ff20a6605b626eeff5f8e56b9e1f5f2a9ce01f7ce60f2036e991b9a -->
+<!-- phil-dev source-sha256=4d20e193eb1188ddd2b919d177f1dc6551846ed3c67299d55ffd28c419e5f724 -->
 # phil/lti
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/lti/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/lti)
 
 **LTI 1.3 en PHP pur, des deux côtés : un outil que les plateformes lancent, et une plateforme qui lance des outils,
 avec Deep Linking et les services de LTI Advantage.**

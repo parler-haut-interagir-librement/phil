@@ -1,5 +1,7 @@
 # phil/spreadsheet
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/spreadsheet/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/spreadsheet)
+
 **Read and write CSV, XLSX and ODS in constant memory, with explicit cell types, formula injection guarded and
 untrusted files read within limits.**
 

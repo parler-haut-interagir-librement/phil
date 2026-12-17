@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=db61617311b56bcf8a04d11b2286149b03cd2190a6127dbe3b28872dbb21f6f4 -->
+<!-- phil-dev source-sha256=661a2d0205148c1d5638001dab9273661518feae8c43dbbf0379c44eb6c55889 -->
 # phil/rules-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/rules-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/rules-bundle)
 
 **Intégration Symfony des règles : règles nommées et conservées, dont les conditions sont des services étiquetés.**
 

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=10dae07e9d95ce107b45e520b04e2835bc1c73fa40575be491f0a9750bfea0d2 -->
+<!-- phil-dev source-sha256=d8c81e2ceaa372be341bca5347b175d0cc59f90e3b5de1679468336ecc73c870 -->
 # phil/pdf-watermark
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/pdf-watermark/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/pdf-watermark)
 
 **Marquer chaque PDF vendu du nom de son acheteur et de sa commande, en PHP pur : une ligne discrète par page, muette
 pour les lecteurs d'écran, gardée dans les métadonnées.**

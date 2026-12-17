@@ -1,5 +1,7 @@
 # phil/svg-sanitizer
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/svg-sanitizer/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/svg-sanitizer)
+
 **Let people upload and paste SVG images without letting them run code, load what they should not, or embed another document.**
 
 phil/svg-sanitizer reads an SVG image as XML — without network, without a document type, refusing entity

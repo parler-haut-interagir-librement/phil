@@ -1,5 +1,7 @@
 # phil/organizations-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/organizations-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/organizations-bundle)
+
 **Organizations for Symfony, for anyone building their own identity and access service: members, roles and their
 permissions, the last owner kept, teams, units in a tree whose roles hold below them, invitations, joining by a verified
 domain and acting on behalf of an organization.**

@@ -1,5 +1,7 @@
 # phil/trust-levels
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/trust-levels/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/trust-levels)
+
 **Members earn rights as they show trust, and never see a score: levels reached by their activity, kept with a margin
 and a grace, set by hand when needed, and opening privileges such as posting links, creating a group, hiding a content
 until the moderation reviews it, or speaking under a pseudonym the moderation can still lift.**

@@ -1,5 +1,7 @@
 # phil/search-synonyms
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/search-synonyms/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/search-synonyms)
+
 **Search synonyms per language: equivalent and one-way rules, validated, read and written in the Solr synonyms format
 or JSON, kept in files or in the application's own store.**
 

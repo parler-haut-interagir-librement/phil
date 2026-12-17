@@ -1,5 +1,7 @@
 # phil/lti
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/lti/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/lti)
+
 **LTI 1.3 in plain PHP, on both sides: a tool that platforms launch, and a platform that launches tools, with Deep
 Linking and the services of LTI Advantage.**
 

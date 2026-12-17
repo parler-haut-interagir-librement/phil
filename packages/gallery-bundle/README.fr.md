@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=3bdb5dda414924b83c1148d526b23a28a1640513462a7de68a7ec46c58c99d56 -->
+<!-- phil-dev source-sha256=5f90dd5aefcf7872c407d14072811ddfb8d55bea59d63acfe5940258dfa3454f -->
 # phil/gallery-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/gallery-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/gallery-bundle)
 
 **Des galeries de photos sur la médiathèque : albums, albums intelligents, albums d'événement, partage, contributions.**
 

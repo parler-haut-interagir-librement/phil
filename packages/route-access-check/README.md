@@ -1,5 +1,7 @@
 # phil/route-access-check
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/route-access-check/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/route-access-check)
+
 **Every route has an access rule, or says why it is public: checked in continuous integration, before it ships.**
 
 phil/route-access-check reads the routes of an application and, for each one, finds the rule that decides who may

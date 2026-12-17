@@ -1,5 +1,7 @@
 # phil/phone
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/phone/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/phone)
+
 **Phone numbers read as people type them, checked against their country's plan, and formatted.**
 
 `phil/phone` reads a number into a `PhoneNumber`, with or without its country code, spaced, dotted or with an

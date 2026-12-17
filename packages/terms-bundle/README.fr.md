@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ecb3c73b844a119202b9a0fcc07f8eb5f9e29c51ea8c04683909d553c732c6ea -->
+<!-- phil-dev source-sha256=d2c178c8835029eb3bd5dcaa15071af34498f6b3c007056ca17eb523a1d4d859 -->
 # phil/terms-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/terms-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/terms-bundle)
 
 **Des conditions d'utilisation versionnées pour Symfony : chaque version publiée une seule fois, chaque acceptation
 conservée, et un membre sollicité de nouveau quand les conditions changent.**

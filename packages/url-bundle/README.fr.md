@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=16edd6f2d82e3599c057b03c454940fa921c224761491aa7cda249febc275540 -->
+<!-- phil-dev source-sha256=68b6c4c68791dcc7788fbd44101352731cb41861810a0959a5fd61132716d99d -->
 # phil/url-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/url-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/url-bundle)
 
 **Des champs de lien qui détectent leur genre, une contrainte de validation, un type de colonne et des filtres Twig.**
 

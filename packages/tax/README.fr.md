@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=2a002a2f9a62a3205eb2d923aac73e2d68314c5b2a7238d9f47ca7c4079d82fe -->
+<!-- phil-dev source-sha256=8038d1b21fe5c89c500f40e83989fae790724792760a54e3664a37cb46f8e9b1 -->
 # phil/tax
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/tax/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/tax)
 
 **Plusieurs taxes sur une même vente, chacune calculée sur la même base et détaillée au cent près.**
 

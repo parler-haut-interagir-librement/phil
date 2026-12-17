@@ -1,5 +1,7 @@
 # phil/json-canvas
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/json-canvas/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/json-canvas)
+
 **Read and write JSON Canvas 1.0 files as Obsidian writes them: unknown fields kept, ids and edges checked.**
 
 phil/json-canvas is a plain PHP library.

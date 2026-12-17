@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=3e7de5da2c58c4d8871bd894a190a72deefec61b91617c4e05972fbfe50b920d -->
+<!-- phil-dev source-sha256=ca2dc2dd98bc004575f617025be909c05114be103389dbcd862f5afafd911669 -->
 # phil/search-loupe
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/search-loupe/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/search-loupe)
 
 **Une recherche tolérante aux fautes de frappe dans des fichiers SQLite pour phil/search-bundle, sans serveur à
 exploiter.**

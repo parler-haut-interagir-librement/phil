@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=4b338adc14d1371d6506189ee702d70ef91f9332146f838ab9e6db7cb3be709d -->
+<!-- phil-dev source-sha256=ef611ce14ecc3ccf7d5f534ca81ab1e89a843dade93564553746f7417756ebc5 -->
 # phil/meal-planning
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/meal-planning/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/meal-planning)
 
 **Planifier les repas d'un événement : menus par service, allergènes et régimes des invités demandés selon le
 besoin, portions et liste d'achats pour la cuisine, étiquettes d'assiette pour le service, et chaque déclaration

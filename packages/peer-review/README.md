@@ -1,5 +1,7 @@
 # phil/peer-review
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/peer-review/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/peer-review)
+
 **Fair peer assessment for courses: dated phases, a seeded balanced allocation, calibration on pre-graded examples,
 and a double grade for the work and the reviews.**
 

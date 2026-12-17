@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=4b8454b753112a1fcfbbdfbe9d564d6428179ba77d3aa62c70a1a172782ecccd -->
+<!-- phil-dev source-sha256=8ed8726af491cd688b47975c533c907452f5f11d7c4669e3fa10450ca5d3a8d0 -->
 # phil/field-layout-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/field-layout-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/field-layout-bundle)
 
 **De longs formulaires d'édition Symfony en onglets et en rangées, déclarés en YAML, en JSON ou par attributs, leurs
 champs montrés et verrouillés par des conditions que le serveur juge de nouveau.**

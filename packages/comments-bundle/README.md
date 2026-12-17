@@ -1,5 +1,7 @@
 # phil/comments-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/comments-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/comments-bundle)
+
 **Comments on a page, and on passages of a text that they follow as it changes, with suggested replacements.**
 
 phil/comments-bundle lets readers discuss the words of a document where they stand. A reader selects a passage — in a

@@ -1,5 +1,7 @@
 # phil/habits
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/habits/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/habits)
+
 **Habits with schedules, check-ins, streaks that do not punish, and a smoothed strength from 0 to 100 %.**
 
 phil/habits keeps the habits a member sets for themselves — read every day, run three times a week, call a friend on

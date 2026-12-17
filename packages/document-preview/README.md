@@ -1,5 +1,7 @@
 # phil/document-preview
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/document-preview/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/document-preview)
+
 **In-page preview of a document (PDF, DOCX, ODT) without downloading it.**
 
 phil/document-preview is a plain PHP library.

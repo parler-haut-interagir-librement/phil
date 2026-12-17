@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=673c1101ec00218adf6c3ba063852a8ead8df8e72c169aece39d66c94bba6c85 -->
+<!-- phil-dev source-sha256=b2b3af559a2de438fac4ffd726a58d3c94bcd4abca0527baaa3bb5d05fad383d -->
 # phil/feed-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/feed-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/feed-bundle)
 
 **Atom, RSS et JSON Feed pour des nouvelles, des contenus ou des événements, écrits à partir d'une seule liste, annoncés
 dans les pages, mis en cache par HTTP et signalés aux concentrateurs WebSub.**

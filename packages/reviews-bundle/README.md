@@ -1,5 +1,7 @@
 # phil/reviews-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/reviews-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/reviews-bundle)
+
 **Moderated reviews and ratings of a product, game or place, with multi-criteria reviews and helpfulness votes from
 the first version.**
 

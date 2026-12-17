@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=1649c40a9b0f28ab216a19b98cd833db6619f00d2b3a1b6b6e39ef711a13b135 -->
+<!-- phil-dev source-sha256=19629def895c9255a10f3f925cb13c39095fd8544e37e4b07d2a3edc2ae672d1 -->
 # phil/slug-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/slug-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/slug-bundle)
 
 **Des générateurs de slugs nommés, déclarés dans la configuration, autoconnectés par leur nom et utilisables dans
 Twig.**

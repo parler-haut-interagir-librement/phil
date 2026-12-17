@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=15ae1e6d44fce2cc3c79d2cd5e721ecafeb3c8f1b51cb9ce25a1888b17d6f06b -->
+<!-- phil-dev source-sha256=853f6a4614dc115b33b1d13b73312a4b03c9d5b76009c4fdf99e180c63825408 -->
 # phil/mail-auth-check
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/mail-auth-check/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/mail-auth-check)
 
 **Savoir avant d'envoyer si les destinataires feront confiance à votre courriel : les enregistrements SPF, DKIM et
 DMARC d'un profil d'expéditeur, vérifiés selon ce qu'il attend.**

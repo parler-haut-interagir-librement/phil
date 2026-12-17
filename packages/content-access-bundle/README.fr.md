@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=1b05ef5f0b1893b76eb4d56df27449166889ce7ee1ea820f0e7fa5a12b04b33f -->
+<!-- phil-dev source-sha256=f097a2acb71882ce003621d472792b170c3015bc5092e08bea4bf78fc6a42b9f -->
 # phil/content-access-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-access-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-access-bundle)
 
 **Décidez, dans une application Symfony, qui lit chaque contenu — selon la personne connectée, ses droits et les faits
 de l'application — et n'envoyez jamais la partie réservée à qui ne peut pas la lire.**

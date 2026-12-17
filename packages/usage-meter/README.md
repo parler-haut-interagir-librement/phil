@@ -1,5 +1,7 @@
 # phil/usage-meter
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/usage-meter/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/usage-meter)
+
 **How much each subject used of what it may use, and a refusal before an action takes it past its quota.**
 
 phil/usage-meter counts what a subject uses — projects created, exports made, tokens a model spent, requests sent —

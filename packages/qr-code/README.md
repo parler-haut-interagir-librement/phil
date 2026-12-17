@@ -1,5 +1,7 @@
 # phil/qr-code
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/qr-code/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/qr-code)
+
 **QR codes drawn as SVG or PNG by PHP alone, with no service and no image library.**
 
 phil/qr-code encodes a text as a QR code (model 2, ISO/IEC 18004) and draws it as an SVG or a PNG image. The text is

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=9dd36172fc035449fc8b3a042386f727f2c8490af9325a3d125a8891d251fd9d -->
+<!-- phil-dev source-sha256=ed5d40ea70e239af98d4b3f0f0ff8d4e239bf5d0d44d5542c809f299cabcf37c -->
 # phil/document-preview
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/document-preview/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/document-preview)
 
 **Aperçu dans la page d'un document (PDF, DOCX, ODT) sans le télécharger.**
 

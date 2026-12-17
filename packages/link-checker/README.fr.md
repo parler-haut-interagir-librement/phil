@@ -1,6 +1,8 @@
-<!-- phil-dev source-sha256=75553b1bc42127e05f56642c9bdaeee825f04bf6a5f52e684b3edea906615363 -->
+<!-- phil-dev source-sha256=0f9400c76fca00cf465b85ee004af1f12bb3add1361d5be80cf08776a6e1b226 -->
 <!-- phil-dev source-sha256=x -->
 # phil/link-checker
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/link-checker/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/link-checker)
 
 **Trouve les liens morts du contenu d'un site avant ses lecteurs : chaque adresse est vérifiée une seule fois, à un
 rythme réglé par hôte, les ancres sont contrôlées et les réseaux privés sont refusés.**

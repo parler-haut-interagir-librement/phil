@@ -1,5 +1,7 @@
 # phil/ddd-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ddd-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ddd-bundle)
+
 **The few types every bounded context shares: identifiers, domain events, errors, command and query buses.**
 
 phil/ddd-bundle brings the DDD/CQRS core of [phil/ddd](https://github.com/parler-haut-interagir-librement/ddd) into a

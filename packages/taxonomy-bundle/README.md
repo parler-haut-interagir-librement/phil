@@ -1,5 +1,7 @@
 # phil/taxonomy-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/taxonomy-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/taxonomy-bundle)
+
 **Tags and a translated category tree for any kind of resource, with form types to edit them.**
 
 phil/taxonomy-bundle gives a Symfony application tags and a tree of categories. A tag is found or created by its name,

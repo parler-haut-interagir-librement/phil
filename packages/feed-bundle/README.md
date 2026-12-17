@@ -1,5 +1,7 @@
 # phil/feed-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/feed-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/feed-bundle)
+
 **Atom, RSS and JSON Feed for news, contents or events, written from one list, linked from pages, cached over HTTP
 and announced to WebSub hubs.**
 

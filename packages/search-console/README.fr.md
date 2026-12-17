@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=5982cb7c3a28c343f00f2175a6cf763987e3d4b27d1e568c4fac7e4cd68c8096 -->
+<!-- phil-dev source-sha256=170bc4bcd1520f1b7fe271f18123f6c32b5efb30349546799bed22f2ddd6b525 -->
 # phil/search-console
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/search-console/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/search-console)
 
 **Lire Google Search Console pour tout site : clics et positions par requête, page, pays ou jour, journées provisoires
 marquées, plans de site, et état d'indexation d'une adresse.**

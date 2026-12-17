@@ -1,5 +1,7 @@
 # phil/qr-menu
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/qr-menu/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/qr-menu)
+
 **Menus read from a QR code: allergens, sold-out items, accessible HTML, schema.org JSON-LD and printed cards.**
 
 phil/qr-menu is a plain PHP library.

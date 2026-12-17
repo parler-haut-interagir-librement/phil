@@ -1,5 +1,7 @@
 # phil/newsletter-archive-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/newsletter-archive-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/newsletter-archive-bundle)
+
 **The public archive of a site's sent newsletters: the issues an editor publishes, each at a clean address or behind a
 revocable link, in a web version that holds nothing of a subscriber.**
 

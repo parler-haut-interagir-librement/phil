@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=429a4101a99f5d419f79afb78f45ab77897008ede0a917a9131f0777456183dc -->
+<!-- phil-dev source-sha256=bcc8e1c0f9d459d3b5569adc1ea279ee454792394f421692ed7cb54672c23ba4 -->
 # phil/commerce-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-bundle)
 
 **Les commandes, les prix, les taxes, les paiements et les reçus d'une boutique Symfony, avec des modules branchés par-dessus.**
 

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=da9f34adb5bebac223a456113003e2ddd904ea3d393c04833e343f6de349cd20 -->
+<!-- phil-dev source-sha256=c2fc302b5df45270f63e030ecb151fab4a7b0e001e7356635ca85841d3daa2c0 -->
 # phil/lodging-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/lodging-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/lodging-bundle)
 
 **L'hébergement d'un événement dans Symfony : chambres et lits comme ressources de réservation, colocataires mutuels
 placés par affectation, blocs de chambres rendus à leur date, liste d'hébergement réduite, et chaque séjour purgé

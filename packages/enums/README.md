@@ -1,5 +1,7 @@
 # phil/enums
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/enums/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/enums)
+
 **Traits and attributes that make PHP enums easier to list, compare, describe and group into sets.**
 
 phil/enums adds what native enums leave out. It reads the cases as names, values or options, and counts, filters,

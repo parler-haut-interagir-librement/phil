@@ -1,5 +1,7 @@
 # phil/share-links
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/share-links/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/share-links)
+
 **Named, revocable links to a resource or its subtree, before or after it goes live: keyed tokens in the path,
 optional password, expiry by default, visits counted without keeping addresses, and an alert past a threshold.**
 

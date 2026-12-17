@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=595c7264a83e30004431dfee5a389e88a66c0934601f53331587c289ad736d5d -->
+<!-- phil-dev source-sha256=47ecbde2c772dc6c06951fd130d2d8fdde683c7bc62b8404f135d520cee14546 -->
 # phil/assignment
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/assignment/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/assignment)
 
 **Affectation par préférences classées — tables de jeu, ateliers, salles, rôles — par rondes de choix ou par
 optimisation globale, déterministe pour un germe et expliquée placement par placement.**

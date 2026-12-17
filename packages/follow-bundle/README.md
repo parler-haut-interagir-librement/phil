@@ -1,5 +1,7 @@
 # phil/follow-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/follow-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/follow-bundle)
+
 **Follow a content item, a thread, a listing or a member, at the level each member chooses, and hear of new activity
 through phil/notifications-bundle: requests for locked profiles, mutual relationships, followers hidden on request.**
 

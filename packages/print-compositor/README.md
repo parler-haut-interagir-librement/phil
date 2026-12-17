@@ -1,5 +1,7 @@
 # phil/print-compositor
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/print-compositor/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/print-compositor)
+
 **The mockups a shop shows and the print files a printer receives, drawn from the same layers.**
 
 phil/print-compositor composes images for printed products. A **print file** is a transparent PNG at the real size of

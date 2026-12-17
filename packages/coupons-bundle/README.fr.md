@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=67508a08c699755d6e967be30ebd2362b3b0dcfc9a776ac40448ea7c657f6ea7 -->
+<!-- phil-dev source-sha256=2cd6dd76b15d64b882ef39d075fd1232b3dd87564e95819587a87c41134c589b -->
 # phil/coupons-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/coupons-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/coupons-bundle)
 
 **Des codes promotionnels avec Symfony pour les dons, billets et adhésions vendus hors catalogue : limites par code,
 lots, liens qui appliquent un code, usages comptés à la commande.**

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=8bf16482ccd9bd4a1d3546c01d9e8717bbe9c68096dadfe1c5ba9ed07c200edd -->
+<!-- phil-dev source-sha256=c93692380bc54cb219879618ccd377207c828f05611bd631ba5d4816fc0dc2ff -->
 # phil/milestones
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/milestones/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/milestones)
 
 **Débloquez les jalons d'un but à mesure que son compteur grandit, et ne fabriquez un article que si assez de commandes
 arrivent avant une échéance.**

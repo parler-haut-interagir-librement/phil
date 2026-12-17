@@ -1,5 +1,7 @@
 # phil/duplicate-detector
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/duplicate-detector/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/duplicate-detector)
+
 **Finds the records that describe the same person, place or event, weighs each field in bits to explain why, and plans
 their merge for a person to approve.**
 

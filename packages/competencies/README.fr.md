@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b75ae5704699fbce9c0fbae5ddd20b85238330fc2fe1ea090b0e9b85795e8c0d -->
+<!-- phil-dev source-sha256=5e4754934e04cb08217b31922020178291ee2a7c7a89c40759eb6074f8d6aa04 -->
 # phil/competencies
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/competencies/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/competencies)
 
 **Décrivez ce que les gens doivent savoir faire sous forme de référentiels de compétences, suivez ce que chaque
 personne maîtrise à partir de ses évaluations, visez dans des plans d'apprentissage les niveaux qu'un rôle demande et

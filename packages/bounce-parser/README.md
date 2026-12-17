@@ -1,5 +1,7 @@
 # phil/bounce-parser
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/bounce-parser/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/bounce-parser)
+
 **Know what every message on your bounce mailbox says, and what to do about the address it names.**
 
 phil/bounce-parser reads a message received on a bounce mailbox and says what it is: a delivery status notification

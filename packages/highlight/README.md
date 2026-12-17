@@ -1,5 +1,7 @@
 # phil/highlight
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/highlight/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/highlight)
+
 **Code in 24 languages coloured on the server, as plain HTML spans any stylesheet can theme.**
 
 phil/highlight turns source code into HTML for `<pre><code>`: each piece the reader should tell apart — a keyword, a

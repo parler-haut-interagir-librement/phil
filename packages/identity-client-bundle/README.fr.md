@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=8ab91a34b2641672c05b57543432bb0819c7c0357aec349a2d54a545e989906c -->
+<!-- phil-dev source-sha256=2564fe6fc62ffdf53a703970ca0dc0368d502c56602c8053eeaeb6417596fab2 -->
 # phil/identity-client-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/identity-client-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/identity-client-bundle)
 
 **Connectez les utilisateurs d'une application Symfony par n'importe quel fournisseur OpenID Connect, de façon
 renforcée.**

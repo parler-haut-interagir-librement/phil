@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=69153d278c23a81b88844e0f28418efd81c15c07d04c18c042985fe30a80f4e6 -->
+<!-- phil-dev source-sha256=08e8d0c10736f3cd1993507e3c4c4be0aaddfd6b9d5390199c5ba14c26974821 -->
 # phil/feature-flags-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/feature-flags-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/feature-flags-bundle)
 
 **Désactivez une fonctionnalité sans déploiement, menez un test A/B et forcez l'ouverture du circuit d'un tiers
 défaillant.**

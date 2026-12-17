@@ -1,5 +1,7 @@
 # phil/fraud-signals
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/fraud-signals/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/fraud-signals)
+
 **Fraud signals for an order or a sign-up: country mismatches, card attempts, velocity by keyed digest, listed IPs and
 email domains, an explained accept, review or hold, and an observe option.**
 

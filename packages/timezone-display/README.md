@@ -1,5 +1,7 @@
 # phil/timezone-display
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/timezone-display/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/timezone-display)
+
 **Show each visitor a time in their own zone, the venue's beside it for an in-person event.**
 
 phil/timezone-display is a plain PHP library, with two Stimulus controllers.

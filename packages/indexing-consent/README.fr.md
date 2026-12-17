@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=0ee502a5afbd50e1d031a157e3c87eb1e9782627e78a7d3d8e1b24e202933714 -->
+<!-- phil-dev source-sha256=6d2771f51aa4cc947166b006128da68778976efa3dd6be4e844905e121d4f29c -->
 # phil/indexing-consent
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/indexing-consent/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/indexing-consent)
 
 **La portée d'une fiche publique, telle que la personne qu'elle concerne en décide : listée, gardée hors des moteurs de
 recherche, ou non listée.**

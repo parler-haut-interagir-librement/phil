@@ -1,5 +1,7 @@
 # phil/forms-autosave-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/forms-autosave-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/forms-autosave-bundle)
+
 **A form's input kept while it is filled: drafts in the browser, restored with a notice, and on the server when asked.**
 
 phil/forms-autosave-bundle keeps what a person types into a long form, so that a closed tab, a crash, an expired session

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=fa07af4e3547140c96b4e8f099563a7da2983ff1de9094eb2c75024a014e72f6 -->
+<!-- phil-dev source-sha256=c1e6cdf4c6ae354ed87763dbeca47ddb8285d02ec024f52cc5ee55669232ddc3 -->
 # phil/moderation-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/moderation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/moderation-bundle)
 
 **Une seule file pour tous les signalements d'un site — messages de forum, commentaires, réactions, annonces,
 messages, profils —, les décisions de ses modérateurs et leur historique, un exposé des motifs à l'auteur de chaque

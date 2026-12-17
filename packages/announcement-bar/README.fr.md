@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=bf84b6251c280f71b11ba98da496a8b84f0e59bfead891cf6c48be151c62d456 -->
+<!-- phil-dev source-sha256=466b547e4c646a96a59e7f225ca3315f77c9ee969abbdb9db4d9864f9af6b211 -->
 # phil/announcement-bar
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/announcement-bar/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/announcement-bar)
 
 **Montrez aux visiteurs la seule annonce qui les concerne, au bon moment et sur les bonnes pages, et laissez-les la
 fermer jusqu'à ce qu'elle change.**

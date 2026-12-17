@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ed4790a5593407044225fe6e53abe53d37c493c43ddbeb1680ba67084dd3e842 -->
+<!-- phil-dev source-sha256=6bf151e2ccbb8de33acd02f35826e4977b97896cf4b22ecbdf2ecc865ee50fbc -->
 # phil/status-page-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/status-page-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/status-page-bundle)
 
 **La page d'état d'un service — composants, incidents, maintenances planifiées et historique — servie par
 l'application, et un instantané statique de cette page publié hors de l'infrastructure surveillée.**

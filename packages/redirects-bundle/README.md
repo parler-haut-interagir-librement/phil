@@ -1,5 +1,7 @@
 # phil/redirects-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/redirects-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/redirects-bundle)
+
 **Redirects for Symfony, managed from an administration and resolved only when nothing else answered.**
 
 phil/redirects-bundle keeps the redirects of a site that moved: `301`, `302`, `307`, `308` and `410 Gone`, from an

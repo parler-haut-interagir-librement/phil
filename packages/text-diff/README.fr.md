@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=db0ebd83c991bd9adcfedf01d049ae099f927ba5041a9bdf9e770a8a70c29bfe -->
+<!-- phil-dev source-sha256=0feed52f2fe89cb379eabf227679909ed220e8df4cfe702b2b605690b89561c6 -->
 # phil/text-diff
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/text-diff/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/text-diff)
 
 **Ce qui a changé entre deux textes, mot par mot, paragraphe par paragraphe ou bloc par bloc — affiché en HTML ou
 énuméré.**

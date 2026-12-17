@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ff949cb4944f26650455660f3442a0f84e0806b4d9e2db735cfeb0e894296aba -->
+<!-- phil-dev source-sha256=eb9ae8bcb93be4ae2429b1a4edaa70e4f298b839ff4c37b1fe523696cf65444d -->
 # phil/assessment
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/assessment/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/assessment)
 
 **Faire passer des questionnaires et des examens : types de questions, rétroaction immédiate ou différée, notation selon
 la certitude, banque de questions versionnée et accommodements par personne.**

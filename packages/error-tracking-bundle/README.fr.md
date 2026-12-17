@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=40003ad5062b1d6d9eda6f69e56ffe41f0f1a6a5e4ea9825aa83637eb4e79858 -->
+<!-- phil-dev source-sha256=07d507ddb82d90f659d022c40864bcc74bc5524b98e79ab0767c4c905b4756d9 -->
 # phil/error-tracking-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/error-tracking-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/error-tracking-bundle)
 
 **Les erreurs d'une application Symfony, capturées où qu'elles se produisent et gardées dans sa propre base de
 données.**

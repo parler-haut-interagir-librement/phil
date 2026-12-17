@@ -1,5 +1,7 @@
 # phil/workshops-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/workshops-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/workshops-bundle)
+
 **Workshops for Symfony: sessions with a set number of seats, registrations that never overbook, and a waiting list
 that offers the freed seats in turn.**
 

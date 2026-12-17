@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=9793e19ecbe8b0055f9ffc26d935230c1290568a984137616d106d49a43608b0 -->
+<!-- phil-dev source-sha256=00d6239a8c627fb50ccfd176e17847f5e6f17b50abe1babce30206197e1d4608 -->
 # phil/fonts-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/fonts-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/fonts-bundle)
 
 **Les fichiers de police d'une application Symfony, lus une seule fois : leurs règles `@font-face`, leurs licences
 vérifiées par une commande, et les mêmes polices remises au générateur de PDF.**

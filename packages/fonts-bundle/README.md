@@ -1,5 +1,7 @@
 # phil/fonts-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/fonts-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/fonts-bundle)
+
 **The font files of a Symfony application, read once: their `@font-face` rules, their licences checked by a command,
 and the same fonts handed to the PDF writer.**
 

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=bd7f4c5e3ffee3f239b3caf11db41138295ca5170ff0846b8c38a15c162001f2 -->
+<!-- phil-dev source-sha256=a7f323f87b9e0771ca8e829f76722632377c2a2be249e036978427a44fad5f25 -->
 # phil/tasks-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/tasks-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/tasks-bundle)
 
 **Menez le travail d'une équipe sur des tableaux kanban dans Symfony : limites de travail en cours, tâches partagées
 faites quand chaque responsable l'est, listes de vérification, répétitions, liens vers tout.**

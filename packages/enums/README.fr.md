@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=d45a973309bacb15765758b2d556ddc78e584d709175d9944451cbcd3ea060aa -->
+<!-- phil-dev source-sha256=788e1e6532d5a20dedbacd758053363b1bd619302828727162ee19895a6d4ab2 -->
 # phil/enums
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/enums/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/enums)
 
 **Des traits et des attributs qui rendent les enums PHP plus faciles à énumérer, à comparer, à décrire et à regrouper en
 ensembles.**

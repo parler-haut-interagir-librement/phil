@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=4971d50adb74293167dd7634160b59ca9218585914907e9d31cfe6c1b3d84fc9 -->
+<!-- phil-dev source-sha256=a76ae96f5d0beb225340a66a007d9e1fa026fed415c5f9d57e74fc5f45b5b45c -->
 # phil/shifts
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/shifts/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/shifts)
 
 **Des quarts de bénévolat sans double réservation : quarts fixes, par tâche ou par durée, inscription, affectation ou attribution selon l'intérêt, une réserve et un tableau d'échange.**
 

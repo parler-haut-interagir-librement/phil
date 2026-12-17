@@ -1,5 +1,7 @@
 # phil/accessibility-statement-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/accessibility-statement-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/accessibility-statement-bundle)
+
 **The accessibility statement of a Symfony site: a page in English and French, its versions, and a command that keeps
 it true to the latest audit.**
 

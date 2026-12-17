@@ -1,5 +1,7 @@
 # phil/faq-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/faq-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/faq-bundle)
+
 **Frequently asked questions by section, searchable without JavaScript, each with a stable anchor, an anonymous
 "Was this answer useful?" vote, and the `FAQPage` JSON-LD of the page.**
 

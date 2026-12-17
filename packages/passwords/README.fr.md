@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=0ce9d48996bf14168c36e5c9cb68d3f2abeca88b51784f59e80edcba00858848 -->
+<!-- phil-dev source-sha256=fc4d396f1b9d737b6072a4cf491052bb0e1fe189ae3656bf72ad42340a472212 -->
 # phil/passwords
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/passwords/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/passwords)
 
 **Dites aux gens à quel point leur mot de passe se devine, refusez ceux qui ont déjà fui et donnez-leur-en de bons.**
 

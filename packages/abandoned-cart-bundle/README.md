@@ -1,5 +1,7 @@
 # phil/abandoned-cart-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/abandoned-cart-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/abandoned-cart-bundle)
+
 **One reminder of a cart left behind, sent only to a customer who expressly asked for it.**
 
 phil/abandoned-cart-bundle watches the carts of `phil/commerce-bundle` whose customer gave an email address and agreed

@@ -1,5 +1,7 @@
 # phil/well-known-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/well-known-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/well-known-bundle)
+
 **The `/.well-known/` addresses of a Symfony site, each turned on in its configuration.**
 
 phil/well-known-bundle serves the documents other software looks for at fixed addresses of a domain (RFC 8615): how to

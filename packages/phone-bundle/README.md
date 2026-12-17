@@ -1,5 +1,7 @@
 # phil/phone-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/phone-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/phone-bundle)
+
 **A phone number field, a validation constraint, a column type and Twig filters for Symfony.**
 
 `phil/phone-bundle` brings `phil/phone` into a Symfony application. `PhoneType` is a `tel` field that reads a number

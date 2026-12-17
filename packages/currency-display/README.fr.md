@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=9eec6e3f6381fc0b06bb14d935690ac469fceb19350d1519dd0424e7b32dd778 -->
+<!-- phil-dev source-sha256=ab9c91f2a3697f77163acf3255b96fb6348cf9ae9c31144a25d084377b0772b5 -->
 # phil/currency-display
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/currency-display/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/currency-display)
 
 **Affiche un prix dans la devise du visiteur.**
 

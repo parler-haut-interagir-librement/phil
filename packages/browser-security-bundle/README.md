@@ -1,5 +1,7 @@
 # phil/browser-security-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/browser-security-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/browser-security-bundle)
+
 **The protections a Symfony application asks of the browser, in one bundle: one configuration, adjustable page by
 page.**
 

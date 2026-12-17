@@ -1,5 +1,7 @@
 # phil/calendar-sync
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/calendar-sync/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/calendar-sync)
+
 **External calendar synchronization: busy times read from iCalendar feeds, CalDAV, Google Calendar and Microsoft
 Graph, and the site's events written to them, each service an adapter behind a port.**
 

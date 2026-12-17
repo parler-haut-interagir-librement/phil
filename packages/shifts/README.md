@@ -1,5 +1,7 @@
 # phil/shifts
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/shifts/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/shifts)
+
 **Volunteer shifts without double bookings: fixed, task or duration shifts, sign-up, assignment or allocation by interest, a reserve and a swap board.**
 
 phil/shifts is a plain PHP library. It holds the **shifts** of an event and the **roster** of each: who holds a place,

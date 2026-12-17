@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=4988a9d9faa4c81cc99c919f660f67ca0ab0be8695cc6f702a563ce5f1ce6abd -->
+<!-- phil-dev source-sha256=e936a78a2c13146d8869cc260b470e5a63e8d140921c3167037fe4c97db1419d -->
 # phil/route-access-check
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/route-access-check/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/route-access-check)
 
 **Chaque route a une règle d'accès, ou dit pourquoi elle est publique : c'est vérifié en intégration continue, avant
 la mise en production.**

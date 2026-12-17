@@ -1,5 +1,7 @@
 # phil/latex-mathml
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/latex-mathml/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/latex-mathml)
+
 **LaTeX formulas turned into the MathML that browsers draw, on the server, with nothing to install.**
 
 phil/latex-mathml converts a formula written in LaTeX into MathML Core: identifiers, numbers and operators, scripts

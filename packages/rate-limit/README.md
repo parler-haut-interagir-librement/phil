@@ -1,5 +1,7 @@
 # phil/rate-limit
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/rate-limit/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/rate-limit)
+
 **The production guard of rate limits over `symfony/rate-limiter`: a container that would build a limit that does not
 limit fails to build.**
 

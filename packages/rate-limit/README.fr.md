@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=d1c595966d71d2d847d49ce824aff54411edf8d05003524667d6b6739ee1df43 -->
+<!-- phil-dev source-sha256=a5ea99c7e93f3ecad19439d326e22cb5264ebc68c933569b8db3c9c22b8a6635 -->
 # phil/rate-limit
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/rate-limit/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/rate-limit)
 
 **La garde de production des limites de débit sur `symfony/rate-limiter` : un conteneur qui bâtirait une limite qui ne
 limite rien refuse de se bâtir.**

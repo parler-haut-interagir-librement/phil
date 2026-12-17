@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ec99007b63edfd7c492b9b1ab5b233088f484645ae72bc0d26181afbb9501764 -->
+<!-- phil-dev source-sha256=a4c311e5f8f2244be9ba7b197bbef48c8b8520e458000f1e9b0bdadc38c71c8f -->
 # phil/digital-downloads
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/digital-downloads/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/digital-downloads)
 
 **Vendre des fichiers et les livrer : une page de téléchargement par acheteur sans compte, des liens signés de courte
 durée, des droits fixés à l'achat, des PDF marqués.**

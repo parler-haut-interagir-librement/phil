@@ -1,5 +1,7 @@
 # phil/wiki-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/wiki-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/wiki-bundle)
+
 **Let a community write together: pages with full revisions compared word by word, [[ ]] links, backlinks, categories, a
 free tree, block locks.**
 

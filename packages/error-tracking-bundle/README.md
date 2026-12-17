@@ -1,5 +1,7 @@
 # phil/error-tracking-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/error-tracking-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/error-tracking-bundle)
+
 **The errors of a Symfony application, captured wherever they happen and kept in its own database.**
 
 phil/error-tracking-bundle brings `phil/error-tracking` into a Symfony application. The exception a request ends in,

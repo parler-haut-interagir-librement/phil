@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=f65cdb88c30521eaa389bbfd5cc0044e64d4b3660f367d3af8d6115f05567e0e -->
+<!-- phil-dev source-sha256=052dd83f17f11099da4c24248a1eaf44142a4ab19b78ea94139c8861cd5943f4 -->
 # phil/curated-lists
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/curated-lists/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/curated-lists)
 
 **Des listes de contenus de toute sorte, choisis à la main et annotés : des livres pour une première campagne, les
 articles à lire avant une conférence, les meilleurs jeux d'une année ; privées, fermées ou ouvertes aux contributions,

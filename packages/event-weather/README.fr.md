@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=9cb7b1d6e981fed57fe3a58380e1791da559c7fba7981824ab1cfcd097ce7e7e -->
+<!-- phil-dev source-sha256=4b56e7fe85abfd93d90d54f54dc635577e03b8a8c8815c02b1674b1e4d326bf2 -->
 # phil/event-weather
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/event-weather/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/event-weather)
 
 **Affichez les prévisions et les alertes météo d'un événement extérieur sur sa page, à partir du service météo de son lieu.**
 

@@ -1,5 +1,7 @@
 # phil/secret-santa
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/secret-santa/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/secret-santa)
+
 **Run a fair gift exchange: draws that keep households and last year's pairs apart, in a single loop, verifiable by
 seed, mended when someone drops out.**
 

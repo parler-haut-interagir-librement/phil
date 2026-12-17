@@ -1,5 +1,7 @@
 # phil/css-sanitizer
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/css-sanitizer/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/css-sanitizer)
+
 **Let people style their pages without letting their CSS run code, load what it should not, or leave its frame.**
 
 phil/css-sanitizer reads CSS written by people — a style sheet, or the declarations of a `style` attribute — as the

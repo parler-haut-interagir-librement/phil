@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=f6d34af7a20149a29ffae326ef8f2b51bc922420ca4ecdbf3000fe44d1ed8fa5 -->
+<!-- phil-dev source-sha256=6050ceb6b443689a3a9807ef53aa01a33cc7db69036bbe59fba1fc11653c3941 -->
 # phil/preorders-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/preorders-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/preorders-bundle)
 
 **Prenez des précommandes pour ce qui sort plus tard : un acompte maintenant, le solde facturé à la sortie, des
 commandes modifiables jusqu'au verrouillage, les articles numériques livrés aussitôt.**

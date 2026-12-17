@@ -1,5 +1,7 @@
 # phil/url-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/url-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/url-bundle)
+
 **Link fields that detect their kind, a validation constraint, a column type and Twig filters.**
 
 `phil/url-bundle` brings `phil/url` into a Symfony application. `TypedUrlType` is one text field that reads an

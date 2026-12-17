@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=3966971800d5294a6e8ce934250368396c5508e28b4308af72e4294e8a0ea635 -->
+<!-- phil-dev source-sha256=1be3cbf28e6643841354670e7d041baf1a349247838b372813ac0a3024297d2c -->
 # phil/content-templates-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-templates-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-templates-bundle)
 
 **Gabarits de contenu et réponses types pour Symfony : gardés dans Doctrine DBAL, choisis côte à côte avec l'aperçu
 de chacun, remplis par la syntaxe fermée de la librairie.**

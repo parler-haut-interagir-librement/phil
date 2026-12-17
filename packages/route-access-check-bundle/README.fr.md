@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=837d39b92770ba0d573d3673f093a46b71bea5ba26c4f03ae704b48cc8ccb9bf -->
+<!-- phil-dev source-sha256=647e0a636ffecf54d53d45bbdbc827777107f72f95075beb20bbece141101a08 -->
 # phil/route-access-check-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/route-access-check-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/route-access-check-bundle)
 
 **`bin/console phil:route-access:check` : chaque route de l'application a une règle d'accès, sinon l'étape
 d'intégration continue échoue.**

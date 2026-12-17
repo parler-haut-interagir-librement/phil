@@ -1,5 +1,7 @@
 # phil/tax
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/tax/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/tax)
+
 **Several taxes on one sale, each computed on the same base and itemised to the cent.**
 
 phil/tax computes multi-rate taxation on a shared base: a sale taxed by several taxes at once, a federal and a

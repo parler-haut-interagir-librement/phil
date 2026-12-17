@@ -1,5 +1,7 @@
 # phil/live-chat
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/live-chat/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/live-chat)
+
 **Live chat between a site's visitors and its staff, on phil/conversation-bundle: a queue, agents who take and pass on
 chats, opening hours, and transcripts on request.**
 

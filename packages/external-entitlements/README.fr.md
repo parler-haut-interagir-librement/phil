@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=f6a46e00c2bc8a8d1f3ed284d1725f5cc3ea49db6fe72ce3c2f5da1c50035691 -->
+<!-- phil-dev source-sha256=e2a3b36c3b54124d026c38499185783ff5ce702b49258f59a08c5c1d5432f3fb -->
 # phil/external-entitlements
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/external-entitlements/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/external-entitlements)
 
 **Des droits datés venus des plateformes de soutien, gardés localement et relus auprès de la plateforme ; un soutien
 qui annule garde la période payée. Adaptateurs Patreon, Ko-fi, GitHub Sponsors et Open Collective.**

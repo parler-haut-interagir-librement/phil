@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ef7a2f3cbb427ea92feaa4ee06e0fa6b058c568a38dd7ab6aab88864d7f19d65 -->
+<!-- phil-dev source-sha256=c6809cfc21ca47ba9904c7d9f59a53f458566d240d0d9c04f05a852d369a6298 -->
 # phil/checkin
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/checkin/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/checkin)
 
 **L'enregistrement à l'entrée d'un événement ou d'un lieu : un code lu à une porte, décidé aussitôt, enregistré une
 fois, en ligne ou hors ligne.**

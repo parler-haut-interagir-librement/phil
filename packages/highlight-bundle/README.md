@@ -1,5 +1,7 @@
 # phil/highlight-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/highlight-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/highlight-bundle)
+
 **Code coloured on the server in a Symfony application: in UJO documents, in templates, with a theme ready to link.**
 
 phil/highlight-bundle puts `phil/highlight` in a Symfony application. It registers the `Highlighter` as a service,

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=89c4e58e9798879b9ad6e4956fd96ab7b13bc5b63917e23eb23ae8d0bc5c9b24 -->
+<!-- phil-dev source-sha256=707f920d71e5e3a1eed1e813bbec92a250d6eb68da6ff68e8b95e6708fedc2ba -->
 # phil/resource
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/resource/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/resource)
 
 **Désignez n'importe quel enregistrement de votre application par son genre et son identifiant, comme `page:42`.**
 

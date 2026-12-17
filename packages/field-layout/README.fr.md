@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=c821ed7862357731f5282fda812df9684d199bd63721463f2168ebc5c2ff6956 -->
+<!-- phil-dev source-sha256=42949595253575786ee6998b38aead8a10d0da9d7af8387e29eed8c58506e9b4 -->
 # phil/field-layout
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/field-layout/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/field-layout)
 
 **Disposez les formulaires d'édition en onglets et en rangées de quarts de largeur, avec des textes propres à chaque
 emplacement et des conditions d'affichage et de verrouillage que le serveur impose à chaque soumission.**

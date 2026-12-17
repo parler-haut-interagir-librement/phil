@@ -1,5 +1,7 @@
 # phil/webmention-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/webmention-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/webmention-bundle)
+
 **Send and receive Webmentions with Symfony, beside ActivityPub: each source verified through phil/safe-http, replies
 and likes read from microformats2, moderation, and endpoint discovery.**
 

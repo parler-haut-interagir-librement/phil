@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ebd7363521f44ce96da136b9a9183b6875720c05f9e47405dfde837addb1c4ee -->
+<!-- phil-dev source-sha256=47ff9b94be9aab4ec2f3128c8c9e2ea51346f433a679889d652aecd7116f29b0 -->
 # phil/paged-media-weasyprint
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/paged-media-weasyprint/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/paged-media-weasyprint)
 
 **Du HTML et du CSS imprimés en PDF par WeasyPrint pour phil/paged-media-bundle, le réseau et le disque hors de sa
 portée.**

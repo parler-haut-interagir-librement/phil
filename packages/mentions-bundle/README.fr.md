@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=bb21d1d8a7bd8e2e481fd9dbd7377e20ca2df4f7ae8af3657fdd95e620415738 -->
+<!-- phil-dev source-sha256=47abafe404b3c015ed599bd63046feb9833d3b23c9725c376766f9683873cd14 -->
 # phil/mentions-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/mentions-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/mentions-bundle)
 
 **Les @mentions des membres dans un texte, et leur notification, pour les applications Symfony.**
 

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=86df0e613cfc8064714322c87817de799e40cd2ac13c7966a0af87e1f33ff3ab -->
+<!-- phil-dev source-sha256=14f3cca4fb7cfd1e5ca3dfec79ac881e3ac62a2777b323f646b0f50f800be65a -->
 # phil/commerce-promotions-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-promotions-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-promotions-bundle)
 
 **Les promotions d'une boutique construite sur phil/commerce-bundle et son catalogue : un pourcentage de rabais, un
 montant de rabais, N pour X, des prix de lots et la livraison gratuite.**
@@ -69,7 +71,7 @@ return [
 ## Prérequis
 
 PHP 8.5 ou plus récent avec `ext-mbstring` ; `phil/commerce-bundle`, `phil/commerce-catalog-bundle`,
-`phil/ddd-bundle`, `phil/doctrine-behaviours`, `phil/locale-dimensions` et `phil/money` 0.1 ; Doctrine ORM 3.7 ;
+`phil/ddd`, `phil/doctrine-behaviours`, `phil/locale-dimensions` et `phil/money` 0.1 ; Doctrine ORM 3.7 ;
 `psr/clock` 1.0, dont l'application fournit l'horloge ; `symfony/config` et `symfony/dependency-injection` 8.2 ou plus
 récent ; `symfony/translation-contracts` 3.6 ou plus récent.
 

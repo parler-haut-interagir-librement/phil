@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=6a399b51d0de5aafab3dc3dfa8e5a698f3376a47df613764365c7114d3d4ae14 -->
+<!-- phil-dev source-sha256=4f2ed18a9cbfe42c9817a013ed8895cf3240ae33febd5f53c0393b2088121df0 -->
 # phil/peer-review
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/peer-review/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/peer-review)
 
 **Évaluation équitable par les pairs pour des cours : des phases datées, une répartition équilibrée tirée d'un germe,
 un étalonnage sur des exemples déjà notés, et une double note pour le travail et pour les corrections.**

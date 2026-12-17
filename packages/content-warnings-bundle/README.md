@@ -1,5 +1,7 @@
 # phil/content-warnings-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-warnings-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-warnings-bundle)
+
 **Content warnings in Symfony applications: a catalogue from configuration, warnings on any entity, and content
 folded or hidden as each reader chooses.**
 

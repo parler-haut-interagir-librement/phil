@@ -1,5 +1,7 @@
 # phil/moderation-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/moderation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/moderation-bundle)
+
 **One queue for every report on a site — forum posts, comments, reactions, listings, messages, profiles —, the
 decisions of its moderators and their history, a statement of reasons to the author of each restricted content, the
 hooks of the first-post sandbox and the watched words, and a public journal that shows the role of a moderator and

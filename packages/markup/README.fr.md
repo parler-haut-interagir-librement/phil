@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b2de32648216e369701e4033f3e7dad215fffd2be238d07862134ff684362a10 -->
+<!-- phil-dev source-sha256=6e8961cb255c604ea2c8b6090fff4ff3fa93f127d24bc34790425c887ca6e78b -->
 # phil/markup
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/markup/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/markup)
 
 **Du Markdown, du BBCode, du MediaWiki, du DokuWiki, du Creole, de l'UJO, du HTML ou du texte brut, changés en HTML
 qu'on peut afficher sans risque.**

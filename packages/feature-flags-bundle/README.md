@@ -1,5 +1,7 @@
 # phil/feature-flags-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/feature-flags-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/feature-flags-bundle)
+
 **Turn a feature off without a deploy, run an A/B test, and force a failing third party's circuit open.**
 
 phil/feature-flags-bundle gives a Symfony application two tools. Feature flags withdraw a new feature at once.

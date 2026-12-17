@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=69f0aa26274b529766d2a2a9e781c890e4b7180d9686580b29ebda45ac1187d5 -->
+<!-- phil-dev source-sha256=c416d885aab5a76545601328ce61873f618e1fccdc02b45f3850d01d33257362 -->
 # phil/opening-hours
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/opening-hours/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/opening-hours)
 
 **Les heures d'ouverture d'un lieu, et s'il est ouvert en ce moment.**
 

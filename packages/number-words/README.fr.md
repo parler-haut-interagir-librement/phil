@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=2f91057c4db4abaf9c25b213710fb6701c09c377d4d8e8ef8b4f1960bc9293d2 -->
+<!-- phil-dev source-sha256=96b57100c241e7f96a825d272247d686cd14deb043b5bed3ed26333fcf23e513 -->
 # phil/number-words
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/number-words/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/number-words)
 
 **Les nombres en toutes lettres, dans toute langue qu'ICU épelle : cardinaux, ordinaux, genre et montants d'argent,
 corrigés là où ICU s'écarte de l'usage.**

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=222c4e8ce8c39c7321e50842bcc880f71bc9cecb889d05d55dcd61a1773d493b -->
+<!-- phil-dev source-sha256=b59e46f6aa7720066ab601cb778ee592e0b691eb324daeba572d08ab9b737607 -->
 # phil/trash-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/trash-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/trash-bundle)
 
 **Une corbeille pour les pages et les autres ressources supprimées : restaurez-les, ou purgez-les après un délai
 fixé.**

@@ -1,5 +1,7 @@
 # phil/slug
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/slug/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/slug)
+
 **URL slugs made from titles and names, as a type that accepts nothing else.**
 
 phil/slug gives slugs a value type. `Slug` is one URL segment of lowercase ASCII letters and digits, in words joined

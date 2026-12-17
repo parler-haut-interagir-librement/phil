@@ -1,5 +1,7 @@
 # phil/publishing
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/publishing/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/publishing)
+
 **The events of a page that goes online or offline: its canonical address, its language, whether it may be indexed,
 and how its owner names it.**
 

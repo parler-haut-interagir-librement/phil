@@ -1,5 +1,7 @@
 # phil/commerce-wholesale-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-wholesale-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-wholesale-bundle)
+
 **Customer groups with their own prices, minimum order and quantity rules, and sales on credit with net terms.**
 
 phil/commerce-wholesale-bundle sells to other businesses. A customer group has its own terms: a share off the base

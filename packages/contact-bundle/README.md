@@ -1,5 +1,7 @@
 # phil/contact-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/contact-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/contact-bundle)
+
 **A contact card form, a JSON column, and vCard and JSContact for Symfony applications.**
 
 phil/contact-bundle brings the cards of `phil/contact` into Symfony. `ContactCardType` is a form for a card's name,

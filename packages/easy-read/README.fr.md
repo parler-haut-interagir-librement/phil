@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=73e2258dbfe7a1ee8ae61fce05b2bfea7d8b9a56ed757bf45b925bee15f10c66 -->
+<!-- phil-dev source-sha256=3ef5cff88f14a0674f765f8e48859836ee83fcfdb22cf40b6a8054269251c1ec -->
 # phil/easy-read
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/easy-read/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/easy-read)
 
 **Des versions en langage clair et en facile à lire d'un contenu, écrites pour un public nommé, vérifiées par des règles
 mesurables, et validées par un réviseur et par leurs lecteurs.**

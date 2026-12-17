@@ -1,5 +1,7 @@
 # phil/commerce-product-template-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-product-template-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-product-template-bundle)
+
 **Every SKU of a design on a template, generated in the catalogue, kept as one page, with its mockups, its options,
 and the print files and production order of each order.**
 

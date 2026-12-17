@@ -1,5 +1,7 @@
 # phil/content-access-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-access-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-access-bundle)
+
 **Decide in a Symfony application who reads each content — from the person signed in, their grants and the
 application's facts — and never send the reserved part to whoever may not read it.**
 

@@ -1,5 +1,7 @@
 # phil/curated-lists
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/curated-lists/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/curated-lists)
+
 **Hand-picked, annotated lists of any content: books for a first campaign, the articles to read before a talk, the
 best games of a year; private, closed or open to contributions, ranked or not, exported as Markdown or OPML.**
 

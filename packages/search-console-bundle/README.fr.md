@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=49e0152ab30a2fdc3cd475d3cea11297fa4f2df80889ef25dedc8779785db1a4 -->
+<!-- phil-dev source-sha256=7fecea011a79c95b257faefa0c11f54e2a727c81c19b50497b182bab311c9504 -->
 # phil/search-console-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/search-console-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/search-console-bundle)
 
 **Copiez chaque jour les chiffres de Google Search Console dans votre base de données avec Symfony : identifiants par
 propriété, exécution par Scheduler, journées provisoires remplacées, widgets de tableau de bord.**

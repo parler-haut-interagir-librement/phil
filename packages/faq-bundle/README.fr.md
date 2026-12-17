@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b40751c24c8ad090b67927d97bcf3d15661d17a2055d142cfb419c29b033b569 -->
+<!-- phil-dev source-sha256=cabd8c40387a063b1266811d1fad0127ad5a41cb697d1d4a7da20ab441670540 -->
 # phil/faq-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/faq-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/faq-bundle)
 
 **Questions fréquentes par section, consultables sans JavaScript, chacune avec une ancre stable, un vote anonyme
 « Cette réponse a-t-elle été utile ? » et le JSON-LD `FAQPage` de la page.**

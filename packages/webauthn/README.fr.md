@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=e8f0b345af394dbbe834fffc6a6ed1cd9d02a7dc6070205f3577154f86668868 -->
+<!-- phil-dev source-sha256=bae7eff22a3fdfdd5388a81fc281b1cdd1930a72adf28cee4807cd00fd5a3df2 -->
 # phil/webauthn
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/webauthn/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/webauthn)
 
 **Vérifier les clés d'accès une seule fois, pour tous les paquets de PHIL : clés, CBOR, données client et
 d'authentificateur, signatures et compteurs.**

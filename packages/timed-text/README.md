@@ -1,5 +1,7 @@
 # phil/timed-text
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/timed-text/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/timed-text)
+
 **Read and write captions, chapters and transcripts in every format a player or a podcast app asks for, through one
 model.**
 

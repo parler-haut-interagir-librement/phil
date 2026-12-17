@@ -1,5 +1,7 @@
 # phil/event-weather
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/event-weather/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/event-weather)
+
 **Show the forecast and the weather alerts of an outdoor event on its page, from the weather service of its place.**
 
 phil/event-weather gives the forecast of an event's place and time: the periods of the event, in UTC, with their

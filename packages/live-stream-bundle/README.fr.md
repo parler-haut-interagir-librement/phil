@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=17fc30fd5e1a0392c6549ff505aa8f3fa221fd7a43bd714aeaadd84cf885503a -->
+<!-- phil-dev source-sha256=a489e4338242efe66f81446a8561bcc05674156f2f695ea94c7996cd1c24643e -->
 # phil/live-stream-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/live-stream-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/live-stream-bundle)
 
 **Diffusions en direct dans Symfony : annoncées, intégrées derrière une façade qui ne charge rien avant que la
 personne le demande, archivées avec leurs trous et leurs sous-titres, et les questions semblables de leur scène

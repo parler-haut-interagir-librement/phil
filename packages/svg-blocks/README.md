@@ -1,5 +1,7 @@
 # phil/svg-blocks
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/svg-blocks/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/svg-blocks)
+
 **Formulas, diagrams, charts and QR codes of block documents drawn once, on the server, and kept with the block.**
 
 phil/svg-blocks draws the `math`, `mermaid`, `chart` and `qrCode` blocks of UJO (Universal JSON Output) documents

@@ -1,5 +1,7 @@
 # phil/measurement-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/measurement-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/measurement-bundle)
+
 **Weights and sizes in Symfony forms, validation, Twig and Doctrine, as exact decimals with their units, per sales
 channel, written in each locale.**
 

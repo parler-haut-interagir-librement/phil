@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=c44121cf50d89e8387ddb91682634dfc75be6eaeae45815e3dd9a8b9bde0e0db -->
+<!-- phil-dev source-sha256=6546eee774afac70df649965537f83140a25f98ee83e6146ed33af3fd6aa0418 -->
 # phil/doctrine-behaviours-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/doctrine-behaviours-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/doctrine-behaviours-bundle)
 
 **Horodatage, traçabilité de l'auteur, suppression douce, arbres et huit autres comportements, activés par
 configuration dans une application Symfony.**

@@ -1,5 +1,7 @@
 # phil/recurrence-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/recurrence-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/recurrence-bundle)
+
 **A form for repeating events, a column to store the rule, and the rule in words.**
 
 phil/recurrence-bundle brings `phil/recurrence` into a Symfony application. `RecurrenceRuleType` is a form for the

@@ -1,5 +1,7 @@
 # phil/trash-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/trash-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/trash-bundle)
+
 **A trash for deleted pages and other resources: restore them, or purge them after a set time.**
 
 phil/trash-bundle gives a Symfony application a trash. A resource goes in through a `TrashHandler` the application

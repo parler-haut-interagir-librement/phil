@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=08f42f6076f850097b8181893e0a5ec432d665c8c61cc50d3da5ae67e562dc99 -->
+<!-- phil-dev source-sha256=3b5f5833653da182f10fd865ae02151850c833a8a92abe4d75cf89eb801db9f9 -->
 # phil/slides-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/slides-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/slides-bundle)
 
 **Des diapositives dans Symfony : un document UJO, ou une source Markdown, découpé en diapositives, avec des notes du
 présentateur que l'auditoire ne voit jamais, une vue du présentateur dans une seconde fenêtre derrière une route protégée facultative, des fragments, le plein

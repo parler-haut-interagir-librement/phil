@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=cc4de3bd5adf34c19b6be570900aeca04d149da5b60c917d5f0d8579d1de3dc3 -->
+<!-- phil-dev source-sha256=6f043bc1c4cbab8e70ae90c1cda15c834e8644491817cce05c9a33bc546ef018 -->
 # phil/almanac
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/almanac/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/almanac)
 
 **Pâques, les phases de la Lune, les saisons, les éclipses, le lever et le coucher du Soleil, et les dates écrites en mots, calculées pour n'importe quelle année.**
 

@@ -1,5 +1,7 @@
 # phil/mail-auth-check
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/mail-auth-check/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/mail-auth-check)
+
 **Know before you send whether receivers will trust your mail: the SPF, DKIM and DMARC records of a sender profile,
 checked against what it expects.**
 

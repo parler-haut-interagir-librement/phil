@@ -1,5 +1,7 @@
 # phil/bot-detection-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/bot-detection-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/bot-detection-bundle)
+
 **Tell a robot from a human in the browser, and let only that one word out.**
 
 phil/bot-detection-bundle produces a single output: a robot or human verdict. In the browser, a Stimulus

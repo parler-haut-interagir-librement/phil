@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=c4bcdff1c22be1bfb6520a5784fca4dc35069bbce6caa2ea63c14edcdca267ba -->
+<!-- phil-dev source-sha256=2af18c02df7bb951fd84304736d8240c03384f334c1d44066c21c0e038497b2c -->
 # phil/recurrence
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/recurrence/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/recurrence)
 
 **Des dates qui se répètent selon une règle RFC 5545 : lisez-la, vérifiez-la, écrivez-la, listez ses occurrences.**
 

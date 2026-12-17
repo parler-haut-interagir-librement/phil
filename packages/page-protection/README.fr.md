@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=2412f90161cb0ad46556c0691797a18db38db734da05f5f472e0cd5cd94a8d04 -->
+<!-- phil-dev source-sha256=41c294dbc733961de6b3e8d2b57bc4d4eda612b629afc6668eefed5fe3183ff4 -->
 # phil/page-protection
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/page-protection/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/page-protection)
 
 **Tenir les vandales loin d'une page : protéger la modification, le déplacement, la suppression ou la création, chacun
 à son niveau, avec une raison, une fin, un journal et une cascade vers les pages incluses.**

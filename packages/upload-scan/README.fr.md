@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=c2011df5bb33039e3aa6ea616a2896e40f29acb2f783d540554bfe294b05462e -->
+<!-- phil-dev source-sha256=699f17e0abf735fd4ca9bfc8503b73d1ef3eb1b198287e9d2c6f00f2e85d0744 -->
 # phil/upload-scan
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/upload-scan/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/upload-scan)
 
 **Chaque fichier téléversé passe par un antivirus avant que quiconque puisse l'ouvrir.**
 

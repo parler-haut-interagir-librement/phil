@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=af686f8d5a5fcd421e1e0f6c10080752d55778daff074577f2e70c784e45a9d5 -->
+<!-- phil-dev source-sha256=5ffadff8cd4715a5334ea5da26f1d2685c4963e820094012510dd9d4be23bd3c -->
 # phil/resource-permissions
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/resource-permissions/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/resource-permissions)
 
 **Qui peut faire quoi sur chaque ressource : des relations entre des sujets et des objets, héritées par les arbres et
 les groupes, vérifiées et listées dans les limites d'un budget.**

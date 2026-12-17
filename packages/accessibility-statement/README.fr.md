@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ca77818316e853fccb3b3988075f4030b7eba7fa091070affff43841ff7c97c7 -->
+<!-- phil-dev source-sha256=ab62c406d6cbe8d663ad30174ef90236219f498f4d9d85f496d82aa1610d22e9 -->
 # phil/accessibility-statement
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/accessibility-statement/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/accessibility-statement)
 
 **Dites à quel point un site est accessible, ce qui écarte encore des lecteurs et comment vous joindre, une version
 datée à la fois.**

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=a2656fd48df2562c05f217694141e83eb43a18a54d1329f2a2188bc92bd392fa -->
+<!-- phil-dev source-sha256=30022c83c8bbc2811a0a1613671021689b4d689c29cd95fae48fcf9480768c30 -->
 # phil/braille-export
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/braille-export/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/braille-export)
 
 **Un document mis en page en pages braille et écrit en BRF, en PEF ou en braille Unicode, en braille abrégé ou intégral.**
 

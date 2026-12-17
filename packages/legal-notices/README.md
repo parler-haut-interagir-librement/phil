@@ -1,5 +1,7 @@
 # phil/legal-notices
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/legal-notices/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/legal-notices)
+
 **The legal notice and the privacy policy of a site, as versioned documents in each locale.**
 
 phil/legal-notices models the two documents a site publishes about itself: its legal notice — the imprint that says

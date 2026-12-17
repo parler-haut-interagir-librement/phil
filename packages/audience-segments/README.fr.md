@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=cef53ac033717f4e9820d1070db6a6dee353c150ca5f6c02b9b8a9367a4bc94e -->
+<!-- phil-dev source-sha256=576010ccfacec7d332f7a5b7524e6d99d8634db6acca310d84ede42ed9828aaa -->
 # phil/audience-segments
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/audience-segments/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/audience-segments)
 
 **Choisissez qui reçoit un message par des règles JSON lisibles sur les billets, les achats, le soutien et les
 étiquettes, avec des listes de destinataires figées et des exclusions globales, sans profilage.**

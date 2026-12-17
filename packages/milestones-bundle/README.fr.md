@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=999de98ae7d6efadbb8a80d18dad65e5d058e22ecb32959c46c063a93228509a -->
+<!-- phil-dev source-sha256=4940281bb2dce9d216522e933058992dcc67b9f71e14f7acaacc5daa442d1f13 -->
 # phil/milestones-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/milestones-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/milestones-bundle)
 
 **Montrez à vos soutiens où en est un objectif et débloquez ses paliers une seule fois, comptés à partir de vos
 événements Symfony : Doctrine sous verrou, Messenger, barre Twig.**

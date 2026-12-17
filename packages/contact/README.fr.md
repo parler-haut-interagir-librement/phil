@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ec0400178d350240bf407ee57f8a30637d848f9a6202dc7073766d7d587e4183 -->
+<!-- phil-dev source-sha256=ad0fa322d69107f8bae2c2b700778d82aa47aa30d48ee6cb58a9d720c92f7fb4 -->
 # phil/contact
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/contact/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/contact)
 
 **Une fiche de contact pour une personne ou une organisation, prête à enregistrer en vCard ou en JSON-LD.**
 

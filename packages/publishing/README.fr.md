@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=a1f92e839ed952de9ec4c2aa36f86afb4fa897a631901e6428d4203d4fc700b8 -->
+<!-- phil-dev source-sha256=d7f8362b2f82b6ace24a86ee41109c2706c5f061634d39cbb39707c9c2554910 -->
 # phil/publishing
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/publishing/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/publishing)
 
 **Les événements d'une page qui passe en ligne ou hors ligne : son adresse canonique, sa langue, l'indexation permise
 ou non, et le nom que son propriétaire lui donne.**

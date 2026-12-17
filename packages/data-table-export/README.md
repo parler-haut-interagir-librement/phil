@@ -1,5 +1,7 @@
 # phil/data-table-export
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/data-table-export/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/data-table-export)
+
 **Rows written to CSV and XLSX files as they are read, in bounded memory.**
 
 phil/data-table-export is a plain PHP library. It writes a sheet — a title, the headings and rows read once from any

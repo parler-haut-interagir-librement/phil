@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=8a1ed0c589fcf27ade1c170ebb643d32795698d0b9f1631da9ed356039766b03 -->
+<!-- phil-dev source-sha256=99c582fab9fb9dc4daed5484e59f34106c85951fd90f97d5f825793e03f0a822 -->
 # phil/highlight-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/highlight-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/highlight-bundle)
 
 **Du code coloré sur le serveur dans une application Symfony : dans les documents UJO, dans les gabarits, avec un thème
 prêt à lier.**

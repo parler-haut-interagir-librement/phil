@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=20a7a2ed45ce3fedd8508e6d4640e93127c49568594fc41c5c6ce9e7e5fd7ccc -->
+<!-- phil-dev source-sha256=95f5913dc9bc7ef4ad083a5f321ac9fc7e1f8e600749d9372548c09ae397d2f0 -->
 # phil/stockroom
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/stockroom/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/stockroom)
 
 **Une réserve d'accessoires : contenants imbriqués, articles, journal de chaque mouvement et listes de chargement par événement.**
 

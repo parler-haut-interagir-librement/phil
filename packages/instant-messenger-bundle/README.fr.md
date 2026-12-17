@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=6f88c026e1da6381b93b90fe355315dd0dddaafef76b3895cb478479f42ea8c1 -->
+<!-- phil-dev source-sha256=ef11d8bc95f86ad2699445d5f5836b3c19d191a1336b7f8d7720f2c1a2b6991e -->
 # phil/instant-messenger-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/instant-messenger-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/instant-messenger-bundle)
 
 **Un champ d'identifiant de messagerie avec son service, une contrainte de validation et des filtres Twig pour
 Symfony.**

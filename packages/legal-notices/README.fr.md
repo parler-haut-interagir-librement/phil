@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=40989662fb34243a6120d4b05c3b2ae3df68b1091273fd8c97d2eeb18a1e0396 -->
+<!-- phil-dev source-sha256=b914db00f6b6bdbb593377020eacbe0d93bf877285443612bf23d09b059e0bda -->
 # phil/legal-notices
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/legal-notices/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/legal-notices)
 
 **Les mentions légales et la politique de confidentialité d'un site, sous forme de documents versionnés dans chaque
 locale.**

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=930ad2291ae2bea23094226d03aec60396cbb9063cce7cc525a152c1e544e996 -->
+<!-- phil-dev source-sha256=e53e33f1f95cb19d6d15b8f8d5370f776db79248421d41d0c0b877089fc42e34 -->
 # phil/ux-easyadmin-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-easyadmin-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-easyadmin-bundle)
 
 **L'administration EasyAdmin aux couleurs de PHIL UX, en clair et en sombre, sans restyler EasyAdmin.**
 

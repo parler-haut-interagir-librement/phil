@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=24350304852a48af935cd85fb27c087cec655c7c3949785aa4d6635f790f1df5 -->
+<!-- phil-dev source-sha256=f1c9e24ecaaa7bb39e09cc88842cffe034823a59568d9cb78fbfd07e7a374cd2 -->
 # phil/directory-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/directory-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/directory-bundle)
 
 **Un répertoire de fiches, comme des balados ou des boutiques, que les membres rédigent et que les administrateurs
 publient.**

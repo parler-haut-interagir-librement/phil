@@ -1,5 +1,7 @@
 # phil/rules-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/rules-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/rules-bundle)
+
 **Symfony integration of rules: named stored rules with conditions as tagged services.**
 
 phil/rules-bundle brings the rules of `phil/rules` into a Symfony application. A rule is stored once under a stable

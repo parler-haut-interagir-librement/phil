@@ -1,5 +1,7 @@
 # phil/user-lists
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/user-lists/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/user-lists)
+
 **Lists of members a member keeps: players to invite, friends whose posts to read apart, a group to write to; private
 unless shared, and never told to the members listed.**
 

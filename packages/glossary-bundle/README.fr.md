@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=177b643051b8370f0b86b848e98c014aa3b126083bb853b398e5d02b8f821e5a -->
+<!-- phil-dev source-sha256=457c65311725b6c7fcacf4a47b9791580974ef9ca39b8b442a12dd0b6cd20bd3 -->
 # phil/glossary-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/glossary-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/glossary-bundle)
 
 **Expliquez votre jargon là où vos lecteurs le croisent : un glossaire par langue dont les termes mènent à leur
 définition dans vos textes Symfony, et des graphies à corriger.**

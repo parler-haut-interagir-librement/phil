@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ed9157c971eb5a018eb400f70985aaae3e4130500345a63576ec8b9e8126a779 -->
+<!-- phil-dev source-sha256=d4da64846d14cb76a1afc32917a9ddb969e4bf5ef5096697aa53058b23b2be07 -->
 # phil/slug
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/slug/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/slug)
 
 **Des slugs d'URL faits à partir de titres et de noms, sous forme d'un type qui n'accepte rien d'autre.**
 

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=47f6c708555a54b7b75806f29d7511ec99956c9cb23f54cbdc7805e0300ac2a8 -->
+<!-- phil-dev source-sha256=a81e10f80c4d9cadcc177411b199e09c60dbe7f5a32d7fd80cf2155f7dbbedbc -->
 # phil/mind-map
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/mind-map/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/mind-map)
 
 **Des cartes mentales en arbres de sujets à réserver : plans OPML, Markdown, Freeplane et UJO, et JSON Canvas.**
 

@@ -1,5 +1,7 @@
 # phil/groups-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/groups-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/groups-bundle)
+
 **Run clubs and teams in Symfony: groups with visibilities, join rules and roles, recurring meetings, attendance seen
 by organizers, modules per group.**
 

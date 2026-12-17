@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=a34e52518583645791c17b2bf39c1a6bfdff26e27df1886eca510cbd1944ca0c -->
+<!-- phil-dev source-sha256=5249ad3a10fec9e1b5351248573683827b7792b97d82665ed7aaf542be9db247 -->
 # phil/taxonomy-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/taxonomy-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/taxonomy-bundle)
 
 **Des étiquettes et un arbre de catégories traduit pour toute sorte de ressource, avec des types de formulaire pour
 les modifier.**

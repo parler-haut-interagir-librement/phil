@@ -1,5 +1,7 @@
 # phil/account-lifecycle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/account-lifecycle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/account-lifecycle)
+
 **Warn inactive accounts, then delete them after a fair notice: two years and sixty days by default, reminders, a
 one-click keep-alive link, exemptions.**
 

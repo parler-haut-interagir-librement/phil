@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=e0ca97f2e2c68748aba2a6ae715431c402873cb7d8c36cee582bc3d74d7048fc -->
+<!-- phil-dev source-sha256=f6a2d175f035df7ee308ada9959806bc87ee162da2d6dd6785bc2734c46e1a70 -->
 # phil/content-transfer
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-transfer/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-transfer)
 
 **Déplacer du contenu entre des sites avec ses médias et ses liens : un paquet vérifié, un aperçu avant l'import, des
 liens réécrits, une mise à jour plutôt qu'une copie au second envoi.**

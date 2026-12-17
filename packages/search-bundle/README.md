@@ -1,5 +1,7 @@
 # phil/search-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/search-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/search-bundle)
+
 **Full-text search over your own resources, kept up to date at each Doctrine flush.**
 
 phil/search-bundle gives a Symfony application a search. A `DocumentProvider` the application writes turns one kind of

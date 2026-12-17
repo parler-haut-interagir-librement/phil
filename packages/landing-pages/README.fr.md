@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=17ef88c11aeef5fec19393552580c1c46adacdae432b7260cf4c8d1e21d2e54b -->
+<!-- phil-dev source-sha256=a986ffb2d55fd5040438ae13fba51b998fccd0fd4c995e49412f23ef625b9b07 -->
 # phil/landing-pages
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/landing-pages/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/landing-pages)
 
 **Des pages d'atterrissage pour une campagne ou un lancement, composées de sections prêtes dans le thème du site.**
 

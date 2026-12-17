@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=33ac903be81d1e4848429b1e435d4ea4010a610d4d2077ba83a6673eba74861d -->
+<!-- phil-dev source-sha256=05d68824a5d764ab642c768fe58046a958f49585355d076b9564c8f94c8417fc -->
 # phil/paged-media-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/paged-media-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/paged-media-bundle)
 
 **Des PDF dans une application Symfony : dessinés par un moteur d'écriture natif ou travaillés par Gotenberg, par un
 seul service, tout de suite ou dans un *worker* de Messenger.**

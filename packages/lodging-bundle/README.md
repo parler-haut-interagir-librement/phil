@@ -1,5 +1,7 @@
 # phil/lodging-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/lodging-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/lodging-bundle)
+
 **Event lodging in Symfony: rooms and beds as reservation resources, mutual roommates placed by assignment, room
 blocks released on their date, a reduced rooming list, and every stay purged after the event.**
 

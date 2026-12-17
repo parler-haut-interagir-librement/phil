@@ -1,5 +1,7 @@
 # phil/easy-read
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/easy-read/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/easy-read)
+
 **Plain-language and easy-read versions of a content item, written for a named audience, checked by measurable rules,
 and validated by an editor and by its readers.**
 

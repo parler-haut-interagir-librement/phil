@@ -1,5 +1,7 @@
 # phil/milestones-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/milestones-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/milestones-bundle)
+
 **Show supporters how close a goal is and unlock its milestones exactly once, counted from your Symfony events:
 Doctrine under a lock, Messenger, Twig bar.**
 

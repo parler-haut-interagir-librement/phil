@@ -1,5 +1,7 @@
 # phil/gallery-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/gallery-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/gallery-bundle)
+
 **Photo galleries on the media library: albums, smart albums, event albums, share links, moderated contributions.**
 
 phil/gallery-bundle is a Symfony bundle.

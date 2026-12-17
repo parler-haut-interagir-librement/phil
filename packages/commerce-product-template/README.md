@@ -1,5 +1,7 @@
 # phil/commerce-product-template
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-product-template/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-product-template)
+
 **One template and one design give every product of a catalogue: each SKU, its price, its channels and its
 artworks.**
 

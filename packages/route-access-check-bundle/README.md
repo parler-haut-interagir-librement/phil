@@ -1,5 +1,7 @@
 # phil/route-access-check-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/route-access-check-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/route-access-check-bundle)
+
 **`bin/console phil:route-access:check`: every route of the application has an access rule, or the CI step fails.**
 
 phil/route-access-check-bundle brings `phil/route-access-check` into a Symfony application as a console command. It

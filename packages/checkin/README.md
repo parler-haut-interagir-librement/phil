@@ -1,5 +1,7 @@
 # phil/checkin
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/checkin/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/checkin)
+
 **The check-in of an event or a venue: a code read at a door, decided at once, recorded once, online or offline.**
 
 phil/checkin is the core every kind of check-in shares. A device of the staff reads a code at a checkpoint — a door,

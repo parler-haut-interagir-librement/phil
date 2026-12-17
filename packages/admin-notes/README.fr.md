@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=f11c2b3e904f409c6d1b489458f0385e41b2ebc176aa89d15637512a79c1d414 -->
+<!-- phil-dev source-sha256=7fe1584432cf2d10046d1549ac64fe3cb3a6c07e60999f6d9dffb184e16fc8cf -->
 # phil/admin-notes
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/admin-notes/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/admin-notes)
 
 **Des notes internes sur toute fiche d'une application — un membre, une commande, un groupe, une demande — tenues à
 l'écart de ce que la personne voit : « appelé le 3, remboursement promis », « ne plus rembourser », « demande qu'on ne

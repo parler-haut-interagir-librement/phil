@@ -1,5 +1,7 @@
 # phil/paged-media-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/paged-media-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/paged-media-bundle)
+
 **PDFs in a Symfony application: drawn by a native writer or worked on by Gotenberg, through one service, now or in a
 Messenger worker.**
 

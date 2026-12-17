@@ -1,5 +1,7 @@
 # phil/almanac
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/almanac/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/almanac)
+
 **Easter, Moon phases, seasons, eclipses, sunrise and sunset, and dates written in words, computed for any year.**
 
 phil/almanac computes dates: Western and Orthodox Easter, the phases of the Moon, the equinoxes and solstices, solar and

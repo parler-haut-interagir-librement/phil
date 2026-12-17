@@ -1,5 +1,7 @@
 # phil/feed-import
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/feed-import/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/feed-import)
+
 **Follow other sites' RSS and Atom feeds: each new entry a draft with its source and canonical link, its HTML purified,
 reads spaced out, WebSub hubs found.**
 

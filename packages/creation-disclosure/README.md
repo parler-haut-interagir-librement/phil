@@ -1,5 +1,7 @@
 # phil/creation-disclosure
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/creation-disclosure/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/creation-disclosure)
+
 **How a work was made, declared part by part in the IPTC Digital Source Type vocabulary: captured, made by people,
 edited or created with generative AI, or undeclared, with the AI-free view and the requirement a contest or a shop
 sets.**

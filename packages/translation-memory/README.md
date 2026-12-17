@@ -1,5 +1,7 @@
 # phil/translation-memory
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/translation-memory/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/translation-memory)
+
 **Translate documents segment by segment, reuse what was translated before, and keep terms consistent.**
 
 phil/translation-memory cuts a document into segments — one per text field of each block of a UJO document, or one per

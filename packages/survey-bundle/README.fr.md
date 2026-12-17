@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=c3a48853a659d1bee8a8d7cc31aa8e4863c6e3d743d4ed8ee98f4bbe29b1c0e3 -->
+<!-- phil-dev source-sha256=d60a16f37151d90495c6815946905f32eee95d721183be63ca3b7d9cae8d6e76 -->
 # phil/survey-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/survey-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/survey-bundle)
 
 **Menez des sondages qui s'adaptent à chaque réponse : sections conditionnelles, questions de classement et de matrice,
 quotas croisés, anonymat par défaut, résultats affichés au-delà d'un seuil.**

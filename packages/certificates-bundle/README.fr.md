@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=9fc2f97b2ca19814783abe718182cd154a6622e6a1a5b301bd31f13f5a513aca -->
+<!-- phil-dev source-sha256=d964ddb227123f75255fd5e8337e2057f66ffd7b96c3ecd49f258dfba081d3db -->
 # phil/certificates-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/certificates-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/certificates-bundle)
 
 **Des certificats de réussite qu'une application Symfony décerne, imprime et laisse vérifier par n'importe qui : des
 formations et leurs critères de réussite, un PDF avec un code QR et l'attestation signée à l'intérieur, un registre

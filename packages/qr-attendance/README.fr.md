@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=cc75df76669875f0522563372d0b631de870e1f6b0f0f8129e533a0dd047152f -->
+<!-- phil-dev source-sha256=3b2467fe10d2efbe7ee1d63e11654a58d155a343769e9320bf425a54971c73dd -->
 # phil/qr-attendance
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/qr-attendance/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/qr-attendance)
 
 **Prenez les présences par code QR sans aucune liste sur les appareils : billets signés en Ed25519 vérifiés hors ligne,
 et code tournant affiché dans la salle que les participants lisent.**

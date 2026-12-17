@@ -1,5 +1,7 @@
 # phil/suggested-edits
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/suggested-edits/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/suggested-edits)
+
 **Let members propose an edit to a message or a page that a reviewer accepts whole or change by change, even after the
 content moved on.**
 

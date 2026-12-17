@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=f714d7d16ccf98f663560d2931fc16853ff7a30e2f293048965a570e5382463f -->
+<!-- phil-dev source-sha256=87a9b3897a1785c2ad1b26cddd663adbf6c9ca5a6a73f12e146d6a73ca16fabb -->
 # phil/onboarding-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/onboarding-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/onboarding-bundle)
 
 **L'accueil d'un nouveau membre, pour Symfony : des étapes en ordre, une liste de contrôle et une visite guidée.**
 

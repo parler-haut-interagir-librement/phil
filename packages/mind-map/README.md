@@ -1,5 +1,7 @@
 # phil/mind-map
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/mind-map/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/mind-map)
+
 **Mind maps as trees of topics with ids to lease: OPML, Markdown, Freeplane and UJO outlines, and JSON Canvas.**
 
 phil/mind-map is a plain PHP library.

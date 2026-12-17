@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b8b83452f53cfb2969e96166f683eac0ffa2b1c3efb50e53bd069c821b2b72d9 -->
+<!-- phil-dev source-sha256=a98c08d9c3836ae1dd55e4f8e4a1f5504dd9edbc3f48f359b9794033b89845a3 -->
 # phil/content-templates
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-templates/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-templates)
 
 **Partir d'un gabarit pour un nouveau contenu, ou répondre par une réponse type : champs avec consigne, variables sûres
 de date et d'auteur, paragraphes facultatifs, lignes répétées, jamais de code.**

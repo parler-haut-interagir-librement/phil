@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=adcecd9b9803ae56aac50613e6157103dfe27d51ef3317b138f509ec5993fde8 -->
+<!-- phil-dev source-sha256=dab0ec770a49cec6ebd85cd9ac63997d82fae1e2a53d8f22b9eabcc88bf1869c -->
 # phil/forms-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/forms-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/forms-bundle)
 
 **Des formulaires de contact et d'inscription définis dans la base de données, avec des entrées conservées seulement le
 temps nécessaire.**

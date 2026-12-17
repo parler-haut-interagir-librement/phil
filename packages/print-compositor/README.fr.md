@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=49a74949e3da776f1ce5bffb701955a3aafc4277f9ad302d06fa61e51ff46ad0 -->
+<!-- phil-dev source-sha256=cc08d3856e2ce5f1e7a1010212c05fbb6ab61dd46128bba45402e360300776bc -->
 # phil/print-compositor
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/print-compositor/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/print-compositor)
 
 **Les maquettes que montre une boutique et les fichiers d'impression que reçoit un imprimeur, dessinés à partir des
 mêmes calques.**

@@ -1,5 +1,7 @@
 # phil/content-transfer
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-transfer/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-transfer)
+
 **Move content between sites with its media and links: a checked package, a preview before import, links rewritten,
 updates instead of copies when sent again.**
 

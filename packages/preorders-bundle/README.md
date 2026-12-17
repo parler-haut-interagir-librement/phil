@@ -1,5 +1,7 @@
 # phil/preorders-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/preorders-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/preorders-bundle)
+
 **Take pre-orders for what comes out later: a deposit now, the balance charged at release, orders editable until the
 lock, digital items delivered at once.**
 

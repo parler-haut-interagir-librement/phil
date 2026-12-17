@@ -1,5 +1,7 @@
 # phil/svg-chart
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/svg-chart/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/svg-chart)
+
 **Charts drawn as SVG on the server, from the configuration a chart editor already writes.**
 
 phil/svg-chart reads the shape of a Chart.js configuration — the kind of chart, its labels, its series and their

@@ -1,5 +1,7 @@
 # phil/bookmarks-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/bookmarks-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/bookmarks-bundle)
+
 **Let members save what they want to come back to, in Symfony: private bookmarks on any content, lists shared by secret
 link, notes, dated reminders.**
 

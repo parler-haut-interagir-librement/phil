@@ -1,6 +1,8 @@
-<!-- phil-dev source-sha256=6f24f3e65b28d17205c4390a398d7f0354ace27919d4f801ca60f4193ee97fbb -->
+<!-- phil-dev source-sha256=e63ef36f3e1c93e8f54dd0958eac7a6b26827f4cbc073687cc5a26f78c3d1977 -->
 <!-- phil-dev source-sha256=0 -->
 # phil/natural-dates
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/natural-dates/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/natural-dates)
 
 **Lire les dates écrites en mots, en français et en anglais, et faire confirmer la lecture avant de l'enregistrer.**
 

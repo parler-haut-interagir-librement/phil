@@ -1,5 +1,7 @@
 # phil/content-access
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-access/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-access)
+
 **Decide who reads a content — public, members, tiers by rules, early access then public, drip and rolling access,
 institutions — and never send the reserved part to whoever may not read it.**
 

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=9bd83bb47b116f605fe2c8f71c237d24ac89037608ad5117264c8143a0aaaac1 -->
+<!-- phil-dev source-sha256=955fde6ea6fa6b62acb3255eadeed0813448f892a8153d37e1796aca478af432 -->
 # phil/audio
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/audio/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/audio)
 
 **L'audio en PHP : transcodage derrière un port, métadonnées, une forme d'onde calculée une fois sur le serveur, extraits,
 politique d'écoute du créateur, et chapitres et transcriptions dans le modèle de phil/timed-text.**

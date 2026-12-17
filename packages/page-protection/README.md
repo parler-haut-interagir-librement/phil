@@ -1,5 +1,7 @@
 # phil/page-protection
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/page-protection/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/page-protection)
+
 **Keep vandals off a page: protect editing, moving, deleting or creating, each at its own level, with a reason, an end,
 a journal and a cascade to included pages.**
 

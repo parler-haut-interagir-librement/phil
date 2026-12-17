@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=47b9effea5a8d22eb75a95cdbf2219f23fbd2a059b340a604e17351967ac8d7b -->
+<!-- phil-dev source-sha256=d118e31d7f68ced6c36d3942bc8dcfd457d4d91d29b56f13cc9e74a924273e35 -->
 # phil/workshops-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/workshops-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/workshops-bundle)
 
 **Ateliers pour Symfony : des séances à nombre de places fixe, des inscriptions qui ne dépassent jamais la capacité et
 une liste d'attente qui offre tour à tour les places libérées.**

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=c7d459c8104a5990b80295a883c9c49a26ea542e557486e2f26ac386e2fe9ca2 -->
+<!-- phil-dev source-sha256=20580848b394e8402a707acdcf13dec4eb64478458e9fcc2442997823e1bc963 -->
 # phil/translation-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/translation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/translation-bundle)
 
 **Un écran de traduction pour Symfony : des segments qui survivent aux modifications, une mémoire qui se souvient, un
 glossaire qui vérifie.**

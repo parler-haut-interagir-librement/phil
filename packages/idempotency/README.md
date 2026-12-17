@@ -1,5 +1,7 @@
 # phil/idempotency
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/idempotency/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/idempotency)
+
 **Each operation run once per idempotency key, whatever the retries.**
 
 phil/idempotency remembers the key of an intention — the `Idempotency-Key` header of an API request, the identifier

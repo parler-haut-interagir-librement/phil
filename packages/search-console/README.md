@@ -1,5 +1,7 @@
 # phil/search-console
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/search-console/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/search-console)
+
 **Read Google Search Console for any site: clicks and positions by query, page, country or day, provisional days
 marked, sitemaps, and an address's index status.**
 

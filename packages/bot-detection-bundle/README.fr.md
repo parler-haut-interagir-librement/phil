@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=3cb4591fc877b56534c8eef4435c7eb8292013f7dceb9f6aa27cd3f2a83d32ed -->
+<!-- phil-dev source-sha256=d22c2a046e1c429f2c515f85424f3dabf2a2354de1694a9092cce8f68b79abe0 -->
 # phil/bot-detection-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/bot-detection-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/bot-detection-bundle)
 
 **Distinguez un robot d'un humain dans le navigateur, et ne laissez sortir que ce seul mot.**
 

@@ -1,5 +1,7 @@
 # phil/local-pickup
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/local-pickup/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/local-pickup)
+
 **Let customers collect orders at a store or convention booth: slots with capacity, ready notices, one-time counter
 codes with QR, hold periods and expiry.**
 

@@ -1,5 +1,7 @@
 # phil/passwords
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/passwords/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/passwords)
+
 **Tell people how guessable their password is, refuse the ones already leaked, and give them good ones.**
 
 phil/passwords estimates how many guesses an attacker who knows how people choose passwords needs to find one. It

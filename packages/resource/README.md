@@ -1,5 +1,7 @@
 # phil/resource
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/resource/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/resource)
+
 **Point at any record of your application by its kind and identifier, such as `page:42`.**
 
 phil/resource holds one value type, `ResourceReference`: a kind and an identifier, written `kind:identifier`, as in

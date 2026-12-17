@@ -1,5 +1,7 @@
 # phil/status-page-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/status-page-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/status-page-bundle)
+
 **The status page of a service — components, incidents, planned maintenances and history — served by the
 application, and a static snapshot of it pushed outside the monitored infrastructure.**
 

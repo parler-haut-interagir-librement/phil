@@ -1,5 +1,7 @@
 # phil/commerce-promotions-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-promotions-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-promotions-bundle)
+
 **Promotions for a store built on phil/commerce-bundle and its catalogue: a share off, an amount off, N for X, bundle
 prices and free shipping.**
 
@@ -65,7 +67,7 @@ return [
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`; `phil/commerce-bundle`, `phil/commerce-catalog-bundle`, `phil/ddd-bundle`,
+PHP 8.5 or later with `ext-mbstring`; `phil/commerce-bundle`, `phil/commerce-catalog-bundle`, `phil/ddd`,
 `phil/doctrine-behaviours`, `phil/locale-dimensions` and `phil/money` 0.1; Doctrine ORM 3.7; `psr/clock` 1.0, whose
 clock the application provides; `symfony/config` and `symfony/dependency-injection` 8.2 or later;
 `symfony/translation-contracts` 3.6 or later.

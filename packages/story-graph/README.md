@@ -1,5 +1,7 @@
 # phil/story-graph
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/story-graph/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/story-graph)
+
 **Write branching lessons and gamebooks as checked graphs: choices gated by rules, variables, once-only and fallback
 choices, readings to store, Twee 3.**
 

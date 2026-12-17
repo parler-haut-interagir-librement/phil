@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=2d90e7e2bde015ac65f1045ccdcc3031cb17ccf5492bd8c426ac2a9c1283143c -->
+<!-- phil-dev source-sha256=a793e3cf16b50d86ac51d1aeed35d6c3a3af946c0ea8f4a34ae7e7e2fc451d16 -->
 # phil/svg-blocks
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/svg-blocks/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/svg-blocks)
 
 **Les formules, diagrammes, graphiques et codes QR des documents par blocs, dessinés une seule fois, sur le serveur, et
 conservés avec leur bloc.**
