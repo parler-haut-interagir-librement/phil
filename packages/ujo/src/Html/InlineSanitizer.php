@@ -326,7 +326,8 @@ final readonly class InlineSanitizer
         preg_match_all(self::ATTRIBUTE, $attributes, $matches, \PREG_SET_ORDER | \PREG_UNMATCHED_AS_NULL);
         $last = end($matches);
 
-        return false !== $last && null === $last[1] && str_ends_with($last[0], '/');
+        // Only a value holds `=`, and a value ending with `/` is unquoted; what is left is the `/` of a separator.
+        return false !== $last && str_ends_with($last[0], '/') && !str_contains($last[0], '=');
     }
 
     /**

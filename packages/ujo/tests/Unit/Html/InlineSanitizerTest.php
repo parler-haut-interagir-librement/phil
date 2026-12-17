@@ -137,6 +137,7 @@ final class InlineSanitizerTest extends TestCase
         yield 'attribute name starting with =' => ['<abbr =title="t">z</abbr>', 'z'];
         yield 'slash in an unquoted value' => ['<a href=/a/>x</a>', '<a href="/a/">x</a>'];
         yield 'NUL in a formula as U+FFFD, ignored in its tokens' => ["<math>a\0b<mi>c\0d</mi><mrow>e\0<mtext>f\0</mtext></mrow></math>\0", "<math>a\u{FFFD}b<mi>cd</mi><mrow>e\u{FFFD}<mtext>f</mtext></mrow></math>"];
+        yield 'NUL in an unknown element, ignored' => ["<x>a\0b</x>", 'ab'];
         yield 'NUL in HTML in a formula, ignored' => ["<math><mi><b>a\0</b></mi><b>c\0</b></math>", '<math><mi><b>a</b></mi><b>c</b></math>'];
         yield 'svg in a dropped svg' => ['<svg><svg></svg>t</svg>u', 'u'];
         yield 'svg in svg ended by an outer end tag' => ['<svg><g><svg></g>t</svg></svg>u', 'u'];

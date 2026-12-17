@@ -62,6 +62,10 @@ final class SourceTypeXmpTest extends TestCase
         self::assertStringNotContainsString('plus', SourceTypeXmp::packet(self::GENERATED, null, 'ignored'));
         self::assertSame([SourceTypeXmp::DATA_MINING_PROPERTY => $term, 'plus:OtherConstraints' => str_repeat('é', SourceTypeXmp::MAX_CONSTRAINTS)], Metadata::properties(SourceTypeXmp::packet(null, $term, str_repeat('é', SourceTypeXmp::MAX_CONSTRAINTS))));
         self::assertSame(SourceTypeXmp::packet(null, $term, 'a'), SourceTypeXmp::packet(null, $term, "a\0"));
+        $head = '<?xpacket begin="'."\u{FEFF}".'" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">';
+        $tail = '</rdf:RDF></x:xmpmeta><?xpacket end="r"?>';
+        self::assertSame($head.'<rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" Iptc4xmpExt:DigitalSourceType="'.self::GENERATED.'"/>'.$tail, SourceTypeXmp::packet(self::GENERATED));
+        self::assertSame($head.'<rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/" Iptc4xmpExt:DigitalSourceType="'.self::GENERATED.'"><plus:DataMining>'.$term.'</plus:DataMining></rdf:Description>'.$tail, SourceTypeXmp::packet(self::GENERATED, $term));
     }
 
     /**
