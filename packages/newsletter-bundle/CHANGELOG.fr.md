@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1670b6201413e2a97c41c516d95fd441ad7777435e78de2408d69dd3394e117c -->
+<!-- phil-dev source-sha256=0e2c03b00a78cd47e58fdb880f6e5970fa72cdc28ac788b79cd3f11c17f6e1a7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.7.1-alpha.
+La prochaine version est la 0.8.0-alpha.
+
+### Ajouté
+
+- `render_budget.max_value_bytes`, `render_budget.max_total_bytes` et `render_budget.max_loop_items` fixent ce qu'un
+  rendu de gabarit en bac à sable peut dépenser ; les défauts restent 1 Mio par chaîne, 16 Mio en tout et 10 000
+  éléments de boucle. `RenderBudget` les prend à sa construction, et `SandboxedTemplates` prend son `RenderBudget`.
+  Voir [Campagnes](doc/fr/campaigns.md).
+- `phil:newsletter:fetch-bounces` avertit quand `bounces.imap` est activée sans `bounces.verp` : la configuration est
+  acceptée, mais les rapports de la boîte ne nomment aucun envoi signé et ne changent aucun abonné. Voir
+  [Rebonds](doc/fr/bounces.md).
 
 ### Modifié
 

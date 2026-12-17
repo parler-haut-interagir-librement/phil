@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2185eb8a409ba5325c266a09924dcd2e318c88a05095342c99194e5d239db69 -->
+<!-- phil-dev source-sha256=f01b7ad00267a1e063db84fa2d4cbd6cfc5b85e47ba91085f54e82cf15916576 -->
 # Envoi
 
 ## Le courriel
@@ -49,6 +49,18 @@ qui :
   `&` ou `;`. Ce qui suit `#` n'est jamais envoyé et n'est pas lu.
 
 Un lien vers la commande, la page d'aide ou la boutique reste : la vérification refuse le pistage, pas les liens.
+
+La liste des fonctions CSS est stricte par défaut : une fonction plus récente, `anchor-size()` ou une fonction
+personnalisée `--brand()`, est refusée tant que l'application ne l'a pas permise. `TransactionalCheck` prend les noms
+qu'elle ajoute, sans égard à la casse, et est donné à `ReceiptEmails` :
+
+```php
+$emails = new ReceiptEmails($payments, $donations, $recipients, $renderer, 'receipts@example.com', new TransactionalCheck(['anchor-size']));
+```
+
+Une fonction qui charge ou s'exécute — `url()`, `src()`, `image()`, `image-set()`, `-webkit-image-set()`,
+`cross-fade()`, `-webkit-cross-fade()`, `element()`, `-moz-element()`, `paint()`, `expression()` — n'est jamais ajoutée,
+ni un nom qui n'est pas un nom CSS : le constructeur lève `InvalidReceipt`.
 
 ## Messenger
 

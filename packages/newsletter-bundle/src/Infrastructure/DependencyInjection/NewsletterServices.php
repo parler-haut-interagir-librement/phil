@@ -26,6 +26,7 @@ use Phil\NewsletterBundle\Application\ApprovalPolicy;
 use Phil\NewsletterBundle\Application\Bounces\BounceHandler;
 use Phil\NewsletterBundle\Application\Campaigns;
 use Phil\NewsletterBundle\Application\Content\ContentRenderer;
+use Phil\NewsletterBundle\Application\Content\RenderBudget;
 use Phil\NewsletterBundle\Application\Content\SandboxedTemplates;
 use Phil\NewsletterBundle\Application\Contract\AudienceWebhookSender;
 use Phil\NewsletterBundle\Application\Contract\BounceMailbox;
@@ -159,7 +160,10 @@ final class NewsletterServices
         $services->set('phil_newsletter.verp', Verp::class)->args([self::string($verp['local_part']), self::string($verp['domain']), self::string($verp['separator'])]);
         $verpService = true === $verp['enabled'] ? service('phil_newsletter.verp') : null;
 
-        $services->set(SandboxedTemplates::class)->tag('kernel.reset', ['method' => 'reset']);
+        $budget = self::array($config['render_budget']);
+        $services->set(SandboxedTemplates::class)
+            ->args([inline_service(RenderBudget::class)->args([self::integer($budget['max_value_bytes']), self::integer($budget['max_total_bytes']), self::integer($budget['max_loop_items'])])])
+            ->tag('kernel.reset', ['method' => 'reset']);
         $services->set(ContentRenderer::class)->args([service(Markup::class), service('twig'), service(SandboxedTemplates::class)]);
         $services->set(MessageComposer::class)->args([$verpService, self::derivedKey($secret, 'verp')]);
         $limiter = self::subscriptionLimiter($services, self::array(self::array($config['subscription'])['rate_limit']), self::string($config['rate_limiter_storage']), $secret);
@@ -201,7 +205,7 @@ final class NewsletterServices
                 ->args([self::string($imap['host']), self::integer($imap['port']), self::string($imap['user']), self::string($imap['password']), self::string($imap['folder']), true === $imap['delete']])
                 ->tag('kernel.reset', ['method' => 'reset']);
             $services->set(FetchBouncesHandler::class)->args([service(BounceMailbox::class), service(BounceHandler::class), service('lock.factory')->nullOnInvalid()])->tag('messenger.message_handler');
-            $services->set(FetchBouncesCommand::class)->args([service(FetchBouncesHandler::class)])->tag('console.command', ['command' => 'phil:newsletter:fetch-bounces']);
+            $services->set(FetchBouncesCommand::class)->args([service(FetchBouncesHandler::class), true === $verp['enabled']])->tag('console.command', ['command' => 'phil:newsletter:fetch-bounces']);
         }
 
         self::integrations($services, $builder, $config, $clock);

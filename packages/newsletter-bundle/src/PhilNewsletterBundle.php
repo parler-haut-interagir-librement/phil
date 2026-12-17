@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle;
 
 use Override;
+use Phil\NewsletterBundle\Application\Content\RenderBudget;
 use Phil\NewsletterBundle\Application\Handler\NewsletterSchedule;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Infrastructure\DependencyInjection\NewsletterServices;
@@ -147,6 +148,15 @@ final class PhilNewsletterBundle extends AbstractBundle
                             ->scalarNode('url')->isRequired()->cannotBeEmpty()->end()
                             ->arrayNode('events')->info('The event types sent; none for all.')->scalarPrototype()->end()->end()
                         ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('render_budget')
+                    ->info('What one render of a template written by an administrator or a member may spend while it runs, before its output, of a megabyte at most, is measured.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('max_value_bytes')->info('The bytes of each string a concatenation, a filter or an output produces.')->defaultValue(RenderBudget::MAX_VALUE_BYTES)->min(1)->end()
+                        ->integerNode('max_total_bytes')->info('The bytes of all those strings together.')->defaultValue(RenderBudget::MAX_SPENT_BYTES)->min(1)->end()
+                        ->integerNode('max_loop_items')->info('The items all the loops walk together.')->defaultValue(RenderBudget::MAX_ITERATIONS)->min(1)->end()
                     ->end()
                 ->end()
                 ->scalarNode('preview_role')->info('The role the preview of the Markdown editor answers.')->defaultValue('ROLE_ADMIN')->end()

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b8d6c25805b78bd587cb7a60e6fe9fb2c2609eeb9a2f95abdd1e604b1fade71 -->
+<!-- phil-dev source-sha256=c45df5cae0a945f0867d17e29a2b0e27039ac9a3928b320bda97a1a675e7c5fb -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -34,8 +34,17 @@ en environ 0,7 s, et lit les crêtes d'une heure et les ramène à 200 barres en
 
 ## Avec un vrai ffmpeg
 
-La suite n'a pas besoin de ffmpeg. Pour vérifier une construction de ffmpeg contre les commandes, exécutez `FfmpegAudio`
-sur un fichier à vous :
+La suite unitaire n'a pas besoin de ffmpeg. Le test d'intégration du groupe `ffmpeg`,
+`tests/Integration/FfmpegFileModeTest.php`, exécute les vrais ffmpeg et ffprobe : dans chacun des cinq formats, sous un
+umask de 022, la version que ffmpeg écrit avec `-y` garde le mode 0600 du fichier que `transcode()` lui a réservé, que la
+cible soit nouvelle ou un fichier de mode 0644. Il est sauté sur une machine sans ffmpeg ou ffprobe ; le workflow
+`.github/workflows/ffmpeg.yml` du monorepo installe ffmpeg et le lance, un test sauté y échouant.
+
+```sh
+vendor/bin/phpunit --group ffmpeg packages/audio/tests
+```
+
+Pour vérifier une construction de ffmpeg contre les autres commandes, exécutez `FfmpegAudio` sur un fichier à vous :
 
 ```php
 $ffmpeg = new Phil\Audio\Ffmpeg\FfmpegAudio();

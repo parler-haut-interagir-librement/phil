@@ -74,12 +74,12 @@ template compiles, so that no template loops more times than its data has items;
 neither the memory nor the time of a worker — a string doubled twenty times by `set`, a `replace` or a `join` that
 multiplies its input, loops nested over long lists:
 
-| Budget of one render | |
-|---|---|
-| Each string a concatenation, a filter or an output produces, captured blocks included | 1 MiB |
-| All those strings together | 16 MiB |
-| Items the loops walk, all loops together | 10,000 |
-| The output | 1 MiB |
+| Budget of one render | Default | Option |
+|---|---|---|
+| Each string a concatenation, a filter or an output produces, captured blocks included | 1 MiB | `render_budget.max_value_bytes` |
+| All those strings together | 16 MiB | `render_budget.max_total_bytes` |
+| Items the loops walk, all loops together | 10,000 | `render_budget.max_loop_items` |
+| The output | 1 MiB | — |
 
 `replace` and `join` measure their result before building it. A template past its budget, or that breaks the policy,
 throws `InvalidNewsletterValue`; `check()` tells an editor before the template is saved. The compiled templates are kept

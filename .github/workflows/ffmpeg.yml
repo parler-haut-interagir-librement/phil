@@ -1,0 +1,54 @@
+# The tests of the group "ffmpeg", which run the real ffmpeg and ffprobe and are skipped on a machine without them:
+# phil/audio checks that each rendition ffmpeg writes with -y keeps the mode 0600 of the file reserved for it, in the
+# five formats. Ubuntu's ffmpeg has the encoders the package calls: libmp3lame, aac, libopus, flac and pcm_s16le.
+#
+# Every action is pinned to the commit of the version its comment names, and the checkout keeps no credential.
+name: ffmpeg
+
+on:
+  push:
+    branches: ['main']
+    paths: ['packages/audio/**', '.github/workflows/ffmpeg.yml']
+  pull_request:
+    paths: ['packages/audio/**', '.github/workflows/ffmpeg.yml']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ffmpeg-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ffmpeg:
+    name: Tests on the real ffmpeg
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version | head -n 1
+
+      # The extensions of the root Dockerfile, which the tests of the monorepo need.
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          coverage: none
+          extensions: intl, mbstring, zip, pdo_mysql, pdo_pgsql, gd, sodium
+
+      - name: Install the dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      # --fail-on-skipped: here a skipped test means ffmpeg was not found, which the job exists to rule out.
+      - name: Run the group ffmpeg
+        run: vendor/bin/phpunit --group ffmpeg --fail-on-skipped packages/audio/tests

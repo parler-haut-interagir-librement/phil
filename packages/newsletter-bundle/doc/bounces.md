@@ -41,7 +41,8 @@ no delivery under a valid signed tag — without `bounces.verp`, every report �
 `BounceOutcome::Review` and the message is set aside for an operator, as are the reports `phil/bounce-parser` leaves to
 review, such as an abuse report its `ReportAuthenticator` does not vouch for. A message the parser does not recognise —
 spam sent to the bounce address, a reply written by a person — is ignored: marked read, or deleted with `delete: true`,
-like a handled report. Turn `bounces.verp` on with `bounces.imap`.
+like a handled report. Turn `bounces.verp` on with `bounces.imap`: the bundle accepts the mailbox without it, and
+`phil:newsletter:fetch-bounces` then warns that its reports change no subscriber.
 
 ## Providers' webhooks
 

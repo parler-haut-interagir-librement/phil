@@ -7,6 +7,7 @@ namespace Phil\NewsletterBundle\Tests\Unit\Application;
 use ArrayIterator;
 use ArrayObject;
 use Generator;
+use InvalidArgumentException;
 use Phil\NewsletterBundle\Application\Content\BudgetedExpression;
 use Phil\NewsletterBundle\Application\Content\RenderBudget;
 use Phil\NewsletterBundle\Application\Content\RenderBudgetVisitor;
@@ -20,7 +21,7 @@ use Twig\Markup;
 
 /**
  * A template spends its budget while it renders, before the output is measured: each string holds at most a megabyte,
- * all of them together at most 16, and loops walk at most 10 000 items.
+ * all of them together at most 16, and loops walk at most 10 000 items, unless the budget is built with others.
  */
 #[CoversClass(RenderBudget::class)]
 #[CoversClass(RenderBudgetVisitor::class)]
@@ -218,6 +219,82 @@ final class RenderBudgetTest extends TestCase
 
         $this->expectExceptionMessageIsOrContains('The loops of a template walk at most 10000 items.');
         $budget->iterate([1]);
+    }
+
+    public function testEachBudgetIsSetWhenTheBudgetIsBuilt(): void
+    {
+        $budget = new RenderBudget(maxValueBytes: 4, maxSpentBytes: 6, maxIterations: 3);
+        self::assertSame('abcd', $budget->charge('abcd'));
+        self::assertSame('ab', $budget->charge('ab'));
+
+        try {
+            $budget->charge('a');
+            self::fail('The render spends past its total.');
+        } catch (RuntimeError $runtimeError) {
+            self::assertSame('A template produces at most 6 bytes in all.', $runtimeError->getRawMessage());
+        }
+
+        $budget->start();
+
+        try {
+            $budget->charge('abcde');
+            self::fail('A value holds more than its budget.');
+        } catch (RuntimeError $runtimeError) {
+            self::assertSame('A value of a template holds at most 4 bytes.', $runtimeError->getRawMessage());
+        }
+
+        self::assertSame([0, 1], $budget->iterate(self::limited(2)));
+        self::assertSame([0], $budget->iterate(self::limited(1)));
+        $this->expectExceptionMessageIsOrContains('The loops of a template walk at most 3 items.');
+        $budget->iterate(self::limited(1));
+    }
+
+    public function testALoopOfATraversableReadsOnePastTheBudgetSet(): void
+    {
+        $budget = new RenderBudget(maxIterations: 3);
+        $pulled = new ArrayObject();
+        $items = (static function () use ($pulled): Generator {
+            for ($i = 0; $i < 100; ++$i) {
+                $pulled->append($i);
+
+                yield $i;
+            }
+        })();
+
+        try {
+            $budget->iterate($items);
+            self::fail('The loop walks past the budget.');
+        } catch (RuntimeError) {
+            self::assertCount(5, $pulled);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{int, int, int}>
+     */
+    public static function budgetsBelowOne(): iterable
+    {
+        yield 'value' => [0, 1, 1];
+        yield 'total' => [1, 0, 1];
+        yield 'loops' => [1, 1, 0];
+    }
+
+    #[DataProvider('budgetsBelowOne')]
+    public function testABudgetBelowOneIsRefused(int $value, int $total, int $loops): void
+    {
+        self::assertSame('x', new RenderBudget(1, 1, 1)->charge('x'));
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs('Each budget of a render is one at least.');
+        new RenderBudget($value, $total, $loops);
+    }
+
+    public function testTheSandboxRendersWithTheBudgetItIsGiven(): void
+    {
+        $templates = new SandboxedTemplates(new RenderBudget(maxIterations: 3));
+        self::assertSame('123', $templates->render('{% for item in items %}{{ item }}{% endfor %}', ['items' => [1, 2, 3]]));
+        $this->expectException(InvalidNewsletterValue::class);
+        $this->expectExceptionMessageIs('The template cannot be rendered: The loops of a template walk at most 3 items.');
+        $templates->render('{% for item in items %}{{ item }}{% endfor %}', ['items' => [1, 2, 3, 4]]);
     }
 
     /**

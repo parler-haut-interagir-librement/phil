@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98568a719dacafefe171cce15234904ccff8662a75fc2a575a5a057deafe70e9 -->
+<!-- phil-dev source-sha256=ea461a7de8f7464e3c5c15b6f68680b463892bf9999970b529b3050a4f0fe6e2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `TransactionalCheck` prend les fonctions CSS qu'une application permet en plus de celles qui ne chargent rien : la
+  liste reste stricte par défaut, et une fonction qui charge ou s'exécute — `url()`, `image-set()`, `src()`, `image()`,
+  `cross-fade()`, `element()`, `paint()`, `expression()` et leurs formes préfixées — ou un nom qui n'est pas un nom CSS
+  est refusé par `InvalidReceipt`. Voir [Envoi](doc/fr/sending.md).
 
 ### Modifié
 

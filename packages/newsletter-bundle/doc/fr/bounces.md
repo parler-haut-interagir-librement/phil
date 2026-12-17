@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98fa66c69879ebe511f6bcf88dcfa1db50c7669453929b872b8af43c10276b1a -->
+<!-- phil-dev source-sha256=bf5f402da0730a6c18785724452e47d8888c16041195bcddba01b11c7750997a -->
 # Rebonds
 
 Un rebond change l'abonné dont il s'agit :
@@ -45,7 +45,8 @@ rapport qui ne nomme aucun envoi par une étiquette signée valide — sans `bou
 `phil/bounce-parser` laisse à la revue, tel un rapport d'abus dont son `ReportAuthenticator` ne se porte pas garant. Un
 message que le parseur ne reconnaît pas — un pourriel envoyé à l'adresse des rebonds, une réponse écrite par une
 personne — est ignoré : marqué lu, ou supprimé avec `delete: true`, comme un rapport traité. Activez `bounces.verp` avec
-`bounces.imap`.
+`bounces.imap` : le bundle accepte la boîte sans lui, et `phil:newsletter:fetch-bounces` avertit alors que ses rapports
+ne changent aucun abonné.
 
 ## Les webhooks des fournisseurs
 

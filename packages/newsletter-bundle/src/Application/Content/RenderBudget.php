@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle\Application\Content;
 
 use Countable;
+use InvalidArgumentException;
 use IteratorIterator;
 use LimitIterator;
 use Override;
@@ -19,13 +20,14 @@ use Twig\TwigFilter;
  * What one render of a sandboxed template may spend, checked while it runs, so that a template exhausts neither the
  * memory nor the time of the worker before its output is measured: each string a concatenation, a filter or an output
  * produces holds at most a megabyte, all of them together at most 16 megabytes, and loops walk at most 10 000 items in
- * all. `replace` and `join` measure their result before building it, since one call can multiply its input.
+ * all, by default. `replace` and `join` measure their result before building it, since one call can multiply its input.
  *
  * `RenderBudgetVisitor` wraps the template's expressions in these checks when it compiles; `start()` opens the budget
  * of each render.
  */
 final class RenderBudget extends AbstractExtension
 {
+    /** The default budgets, which `phil_newsletter.render_budget` replaces. */
     public const int MAX_VALUE_BYTES = 1_048_576;
 
     public const int MAX_SPENT_BYTES = 16_777_216;
@@ -35,6 +37,19 @@ final class RenderBudget extends AbstractExtension
     private int $spent = 0;
 
     private int $iterations = 0;
+
+    /**
+     * @throws InvalidArgumentException when a budget is below one
+     */
+    public function __construct(
+        private readonly int $maxValueBytes = self::MAX_VALUE_BYTES,
+        private readonly int $maxSpentBytes = self::MAX_SPENT_BYTES,
+        private readonly int $maxIterations = self::MAX_ITERATIONS,
+    ) {
+        if (min($maxValueBytes, $maxSpentBytes, $maxIterations) < 1) {
+            throw new InvalidArgumentException('Each budget of a render is one at least.');
+        }
+    }
 
     public function start(): void
     {
@@ -60,15 +75,15 @@ final class RenderBudget extends AbstractExtension
     public function iterate(mixed $sequence): mixed
     {
         if ($sequence instanceof Traversable && !$sequence instanceof Countable) {
-            $sequence = iterator_to_array(new LimitIterator(new IteratorIterator($sequence), 0, self::MAX_ITERATIONS - $this->iterations + 1));
+            $sequence = iterator_to_array(new LimitIterator(new IteratorIterator($sequence), 0, $this->maxIterations - $this->iterations + 1));
         }
 
         if (\is_array($sequence) || ($sequence instanceof Traversable && $sequence instanceof Countable)) {
             $this->iterations += \count($sequence);
         }
 
-        if ($this->iterations > self::MAX_ITERATIONS) {
-            throw new RuntimeError(\sprintf('The loops of a template walk at most %d items.', self::MAX_ITERATIONS));
+        if ($this->iterations > $this->maxIterations) {
+            throw new RuntimeError(\sprintf('The loops of a template walk at most %d items.', $this->maxIterations));
         }
 
         return $sequence;
@@ -164,15 +179,15 @@ final class RenderBudget extends AbstractExtension
         $this->refuseLongerThanAValue($bytes);
         $this->spent += $bytes;
 
-        if ($this->spent > self::MAX_SPENT_BYTES) {
-            throw new RuntimeError(\sprintf('A template produces at most %d bytes in all.', self::MAX_SPENT_BYTES));
+        if ($this->spent > $this->maxSpentBytes) {
+            throw new RuntimeError(\sprintf('A template produces at most %d bytes in all.', $this->maxSpentBytes));
         }
     }
 
     private function refuseLongerThanAValue(int $bytes): void
     {
-        if ($bytes > self::MAX_VALUE_BYTES) {
-            throw new RuntimeError(\sprintf('A value of a template holds at most %d bytes.', self::MAX_VALUE_BYTES));
+        if ($bytes > $this->maxValueBytes) {
+            throw new RuntimeError(\sprintf('A value of a template holds at most %d bytes.', $this->maxValueBytes));
         }
     }
 }

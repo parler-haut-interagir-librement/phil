@@ -37,14 +37,12 @@ final class SandboxedTemplates implements ResetInterface
 
     private ?Sandbox $sandbox = null;
 
-    private readonly RenderBudget $budget;
-
     /** @var array<string, TemplateWrapper> */
     private array $compiled = [];
 
-    public function __construct()
-    {
-        $this->budget = new RenderBudget();
+    public function __construct(
+        private readonly RenderBudget $budget = new RenderBudget(),
+    ) {
     }
 
     /**

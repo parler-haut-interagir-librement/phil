@@ -5,14 +5,20 @@ declare(strict_types=1);
 namespace Phil\ReceiptEmail\Tests\Unit\Application;
 
 use Phil\ReceiptEmail\Application\RenderedReceipt;
+use Phil\ReceiptEmail\Application\StyleCheck;
 use Phil\ReceiptEmail\Application\TransactionalCheck;
+use Phil\ReceiptEmail\Domain\Exception\InvalidReceipt;
 use Phil\ReceiptEmail\Domain\Exception\NotTransactional;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(TransactionalCheck::class)]
 #[CoversClass(NotTransactional::class)]
+// The tokenizer of StyleCheck is not yet held by these tests to a mutation score: only the list of functions is.
+#[CoversMethod(StyleCheck::class, '__construct')]
+#[CoversClass(InvalidReceipt::class)]
 final class TransactionalCheckTest extends TestCase
 {
     public function testAReceiptWithEmbeddedImagesAndPlainLinksPasses(): void
@@ -152,5 +158,44 @@ final class TransactionalCheckTest extends TestCase
         $this->expectExceptionMessageIs($reason);
 
         new TransactionalCheck()->check(new RenderedReceipt('Receipt', '', '<html><body>'.$html.'</body></html>', 'Paid'));
+    }
+
+    public function testTheCssFunctionsAreStrictByDefaultAndExtendedByTheApplication(): void
+    {
+        $receipt = new RenderedReceipt('Receipt', '', '<html><body><p style="width:anchor-size(width);color:--Brand(1)">Paid</p></body></html>', 'Paid');
+
+        try {
+            new TransactionalCheck()->check($receipt);
+            self::fail('A function no one allowed was called.');
+        } catch (NotTransactional $notTransactional) {
+            self::assertSame('A style of a receipt calls only CSS functions that load nothing: no "anchor-size()".', $notTransactional->getMessage());
+        }
+
+        self::assertSame($receipt, new TransactionalCheck(['ANCHOR-SIZE', '--brand'])->check($receipt));
+        $this->expectExceptionMessageIs('A style of a receipt calls only CSS functions that load nothing: no "--brand()".');
+        new TransactionalCheck(['anchor-size'])->check($receipt);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function refusedFunctions(): iterable
+    {
+        foreach (['url', 'src', 'image', 'Image-Set', '-webkit-image-set', 'cross-fade', '-webkit-cross-fade', 'element', '-moz-element', 'paint', 'expression'] as $function) {
+            yield $function => [$function, \sprintf('A receipt never calls "%s()", which loads or runs.', strtolower($function))];
+        }
+
+        foreach (['', 'a b', 'url(', '1x', '---x', 'x:y', "x\n", 'é'] as $name) {
+            yield 'not a name: '.json_encode($name) => [$name, \sprintf('"%s" is not the name of a CSS function.', $name)];
+        }
+    }
+
+    #[DataProvider('refusedFunctions')]
+    public function testAnApplicationNeverAllowsAFunctionThatLoads(string $function, string $reason): void
+    {
+        $this->expectException(InvalidReceipt::class);
+        $this->expectExceptionMessageIs($reason);
+
+        new TransactionalCheck(['anchor', $function]);
     }
 }

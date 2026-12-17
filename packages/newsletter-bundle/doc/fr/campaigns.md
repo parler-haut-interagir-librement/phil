@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=17a4701fcbeb26b0d0ec539ca29de8c8415a6d8cbfe3ae1fe01b7d7b9ad6517c -->
+<!-- phil-dev source-sha256=62ecebdbdf031ce46992f5592d09b9b3a447e6b3dcc81337dd37a3605cea657d -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -79,12 +79,12 @@ source contient 64 Kio au plus. `RenderBudget` borne ce qu'un rendu dépense pen
 soit mesurée, pour qu'un gabarit n'épuise ni la mémoire ni le temps d'un *worker* — une chaîne doublée vingt fois par
 `set`, un `replace` ou un `join` qui multiplie son entrée, des boucles imbriquées sur de longues listes :
 
-| Budget d'un rendu | |
-|---|---|
-| Chaque chaîne que produit une concaténation, un filtre ou une sortie, blocs capturés compris | 1 Mio |
-| Toutes ces chaînes ensemble | 16 Mio |
-| Éléments que parcourent les boucles, toutes ensemble | 10 000 |
-| La sortie | 1 Mio |
+| Budget d'un rendu | Défaut | Option |
+|---|---|---|
+| Chaque chaîne que produit une concaténation, un filtre ou une sortie, blocs capturés compris | 1 Mio | `render_budget.max_value_bytes` |
+| Toutes ces chaînes ensemble | 16 Mio | `render_budget.max_total_bytes` |
+| Éléments que parcourent les boucles, toutes ensemble | 10 000 | `render_budget.max_loop_items` |
+| La sortie | 1 Mio | — |
 
 `replace` et `join` mesurent leur résultat avant de le construire. Un gabarit qui dépasse son budget, ou qui enfreint la
 politique, lève `InvalidNewsletterValue` ; `check()` avertit un éditeur avant la sauvegarde du gabarit. Les gabarits
