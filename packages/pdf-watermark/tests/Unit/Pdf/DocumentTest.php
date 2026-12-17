@@ -475,12 +475,14 @@ final class DocumentTest extends TestCase
         Document::read("%PDF-1.7\n".$section."\nstartxref\n9\n%%EOF");
     }
 
-    public function testASizePastTheLastObjectNumberIsRefused(): void
+    #[TestWith([8_388_609])]
+    #[TestWith(['99999999999999999999'])]
+    public function testASizePastTheLastObjectNumberIsRefused(int|string $size): void
     {
         $this->expectException(UnreadablePdf::class);
         $this->expectExceptionMessageIs('The PDF cannot be stamped: it numbers its objects past 8388607.');
 
-        Document::read("%PDF-1.7\nxref\n0 0\ntrailer << /Size 99999999999999999999 >>\nstartxref\n9\n%%EOF")->size();
+        Document::read("%PDF-1.7\nxref\n0 0\ntrailer << /Size ".$size." >>\nstartxref\n9\n%%EOF")->size();
     }
 
     public function testTheSizeIsTheTrailersOrPastTheLastObject(): void
