@@ -70,6 +70,7 @@ final class DeclaredSettingsPass implements CompilerPassInterface
                     $setting->htmlAttribute,
                     $setting->before,
                     $setting->after,
+                    $setting->sensitive,
                 ));
             }
         }

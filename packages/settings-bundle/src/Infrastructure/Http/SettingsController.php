@@ -175,10 +175,11 @@ final readonly class SettingsController
     }
 
     /**
-     * A setting of the preview as the template shows it: its label, and each value as the parts it is read in, a
-     * translation key with its domain or a text as it is.
+     * A setting of the preview as the template shows it: its label, each value as the parts it is read in, a
+     * translation key with its domain or a text as it is, and where each value comes from: `stored`,
+     * `cookie` or `default`.
      *
-     * @return array{key: string, label: string, translation_domain: string, current: list<array{message: string, domain: ?string}>, proposed: list<array{message: string, domain: ?string}>, changed: bool}
+     * @return array{key: string, label: string, translation_domain: string, current: list<array{message: string, domain: ?string}>, proposed: list<array{message: string, domain: ?string}>, changed: bool, current_source: string, proposed_source: string}
      */
     private function previewed(SettingPreview $preview): array
     {
@@ -191,6 +192,8 @@ final readonly class SettingsController
             'current' => $this->parts($definition, $preview->current),
             'proposed' => $this->parts($definition, $preview->proposed),
             'changed' => $preview->changed,
+            'current_source' => $preview->currentSource->value,
+            'proposed_source' => $preview->proposedSource->value,
         ];
     }
 

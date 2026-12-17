@@ -26,20 +26,27 @@ final readonly class SettingDefinition
     /** The most choices a setting may offer. */
     public const int CHOICE_LIMIT = 100;
 
+    /**
+     * The words of a key, split on dots and underscores, that name a secret: a text so named is refused unless it is
+     * declared `sensitive: false`. A pair such as `api_key` is matched as two words, so that `display.key` is not.
+     */
+    public const string SECRET_WORDS = '/(?:^|[._])(?:password|passwd|passphrase|secret|secrets|token|tokens|credential|credentials|dsn|apikey|(?:api|access|private|secret|signing|encryption|license)_key)(?:$|[._])/';
+
     /** @var bool|int|string|list<string> */
     public bool|int|string|array $default;
 
     public string $label;
 
     /**
-     * @param bool|int|string|list<string>|null $default the value until one is chosen; when null, `false`, the minimum or the integer nearest `0`, `''`, the first choice or none
-     * @param string                            $label   a translation key; `<key>.label` when empty, and each choice's `<key>.choices.<choice>`
-     * @param list<string>                      $choices the values of a choice, in the order they are shown
-     * @param ?string                           $role    for a site's setting, the role that changes it; the bundle's `site_role` when null
-     * @param list<string>                      $before  the settings of its section it comes before
-     * @param list<string>                      $after   the settings of its section it comes after
+     * @param bool|int|string|list<string>|null $default   the value until one is chosen; when null, `false`, the minimum or the integer nearest `0`, `''`, the first choice or none
+     * @param string                            $label     a translation key; `<key>.label` when empty, and each choice's `<key>.choices.<choice>`
+     * @param list<string>                      $choices   the values of a choice, in the order they are shown
+     * @param ?string                           $role      for a site's setting, the role that changes it; the bundle's `site_role` when null
+     * @param list<string>                      $before    the settings of its section it comes before
+     * @param list<string>                      $after     the settings of its section it comes after
+     * @param ?bool                             $sensitive whether it holds a secret, which is refused; when null, a text whose key names one
      *
-     * @throws InvalidSetting when the declaration contradicts itself or its default breaks its own rules
+     * @throws InvalidSetting when the declaration contradicts itself, holds a secret or its default breaks its own rules
      */
     public function __construct(
         public string $key,
@@ -60,10 +67,12 @@ final readonly class SettingDefinition
         public ?string $htmlAttribute = null,
         public array $before = [],
         public array $after = [],
+        public ?bool $sensitive = null,
     ) {
         Keys::setting($key);
         Keys::section($section);
         $this->label = '' === $label ? $key.'.label' : $label;
+        $this->checkSecret();
         $this->checkChoices();
         $this->checkRules();
         $this->checkAudience();
@@ -189,6 +198,18 @@ final readonly class SettingDefinition
     private function refused(string $reason, string $message, array $parameters = []): InvalidSettingValue
     {
         return InvalidSettingValue::of($this->key, $reason, $message, $parameters);
+    }
+
+    /**
+     * The settings table keeps its values readable, in backups and exports too, and the pages show them back: a
+     * password, a token or a key belongs in Symfony's secrets vault, encrypted at rest and read as an environment
+     * variable.
+     */
+    private function checkSecret(): void
+    {
+        if (true === $this->sensitive || (null === $this->sensitive && SettingType::Text === $this->type && 1 === preg_match(self::SECRET_WORDS, $this->key))) {
+            throw InvalidSetting::because(\sprintf('The setting "%s" would hold a secret, which the settings table keeps readable: keep it in Symfony\'s secrets ("bin/console secrets:set NAME") and read it as "%%env(NAME)%%". Declare it "sensitive: false" if it holds none.', $this->key));
+        }
     }
 
     private function checkChoices(): void

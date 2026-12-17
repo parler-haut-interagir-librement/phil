@@ -8,7 +8,23 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Security
+
+- A setting that would hold a secret is refused when the container is built, with the advice to keep it in Symfony's
+  secrets vault (`secrets:set`) and read it as `%env()%`: one declared `sensitive: true`, or a text whose key names a
+  password, a token, a key, credentials or a DSN. The settings table keeps its values readable, in its backups and
+  exports too. A text so named that holds no secret is declared `sensitive: false`.
+
+### Added
+
+- `Settings::source()` and the `ValueSource` enum say where a value comes from: stored, a visitor's cookie, or the
+  default.
+- The preview says where each value comes from, now and once saved: a setting brought back to its default shows the
+  default taking over. The template receives `current_source` and `proposed_source`, translated in English and French.
+
 ### Changed
+
+- `SettingPreview` takes the sources of its two values, `currentSource` and `proposedSource`, as required arguments.
 
 - The development requirements take `phil/notifications-bundle` 0.7, the minor version published on 2026-12-16, and no
   earlier one.

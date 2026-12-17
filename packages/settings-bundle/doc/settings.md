@@ -46,6 +46,30 @@ A text refuses control characters, a new line included. The default must keep th
 the site may name the `role` that changes it; a user's setting may be kept for visitors, `anonymous`, when it is a
 boolean or a choice; a choice may name an `html_attribute`, see [Display preferences](display.md).
 
+## Secrets
+
+A password, a token or a key is not a setting: the settings table keeps its values readable, in its backups and
+exports too, and the pages show them back. Such a value belongs in Symfony's secrets vault, encrypted at rest and read
+as an environment variable:
+
+```console
+$ php bin/console secrets:set MAILER_PASSWORD
+```
+
+```yaml
+# config/packages/mailer.yaml
+framework:
+    mailer:
+        dsn: 'smtp://mailer:%env(MAILER_PASSWORD)%@smtp.example.com:587'
+```
+
+A declaration `sensitive: true` stops the container with that advice, whatever its type. When `sensitive` is null, the
+default, a `text` whose key has, between dots or underscores, the word `password`, `passwd`, `passphrase`, `secret`,
+`secrets`, `token`, `tokens`, `credential`, `credentials`, `dsn` or `apikey`, or the pair `api_key`, `access_key`,
+`private_key`, `secret_key`, `signing_key`, `encryption_key` or `license_key`, is refused as well: `mail.smtp_password`
+and `github.token` are, `display.key` and `author.tokenizer` are not. A text so named that holds no secret, the hint
+shown beside a password field for instance, is declared `sensitive: false`.
+
 ## Order
 
 Sections and settings come in the order of their declaration — the bundle's sections first, then the configuration's,
@@ -67,7 +91,9 @@ $settings->list('author.genres');           // a list of choices
 ```
 
 A typed method refuses a setting of another type with `InvalidSetting`, an unknown key with `UnknownSetting`. A visitor
-has the defaults, and the value of their cookie for a setting kept for visitors. In Twig:
+has the defaults, and the value of their cookie for a setting kept for visitors. `source()` says where the value comes
+from, a `ValueSource`: `Stored` for the user's or the site's, `Cookie` for a visitor's, `Default` when nothing is stored
+or what is stored no longer keeps the rules. In Twig:
 
 ```twig
 {% if phil_setting('site.registrations_open') %}…{% endif %}
@@ -87,7 +113,8 @@ $settings->forget(Subject::user('u-42'));
 Every value is checked before any is written: a refused value throws `InvalidSettingValue`, whose `reason` is a
 translation key of the `phil_settings` domain, and nothing changes. Only what differs from the default is stored, so a
 default changed in the code reaches everyone who never chose. `save()` and `restoreDefaults()` return the keys whose
-value changed, `forget()` the keys erased.
+value changed, `forget()` the keys erased. After `restoreDefaults()`, `source()` gives `Default`: the declaration's
+value takes over, and a default changed later in the code reaches that subject too.
 
 ## Events
 

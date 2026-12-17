@@ -175,7 +175,7 @@ final class PhilSettingsBundleTest extends TestCase
         self::assertSame(['display.theme', 'display.motion', 'display.contrast', 'display.text_size', 'notifications.digest', 'notifications.email', 'notifications.web_push', 'notifications.quiet_start', 'notifications.quiet_end'], array_map(static fn (Definition $setting): mixed => $setting->getArgument(0), $settings));
         self::assertSame(SettingDefinition::class, $settings[0]->getClass());
         self::assertSame(
-            ['display.theme', SettingType::Choice, 'system', Scope::User, 'display', 'display.theme.label', null, 'phil_settings', ['system', 'light', 'dark'], null, null, 255, null, null, true, 'theme', [], []],
+            ['display.theme', SettingType::Choice, 'system', Scope::User, 'display', 'display.theme.label', null, 'phil_settings', ['system', 'light', 'dark'], null, null, 255, null, null, true, 'theme', [], [], null],
             $settings[0]->getArguments(),
         );
 
@@ -200,8 +200,8 @@ final class PhilSettingsBundleTest extends TestCase
 
         self::assertSame(['author', 'author.title', 'author.help', 'app', ['notifications'], ['general']], $sections[4]->getArguments());
         self::assertSame(['site', 'section.site', null, 'messages', [], []], $sections[5]->getArguments());
-        self::assertSame(['author.signature', SettingType::Text, 'Ada', Scope::User, 'author', 'signature', 'signature.help', 'app', [], null, null, 40, '/^\p{L}*$/u', null, false, null, ['author.mode'], []], $settings[0]->getArguments());
-        self::assertSame(['author.mode', SettingType::Choice, 'plain', Scope::User, 'author', 'author.mode.label', null, 'messages', ['plain', 'rich'], null, null, 255, null, null, true, 'mode', [], ['author.signature']], $settings[1]->getArguments());
+        self::assertSame(['author.signature', SettingType::Text, 'Ada', Scope::User, 'author', 'signature', 'signature.help', 'app', [], null, null, 40, '/^\p{L}*$/u', null, false, null, ['author.mode'], [], null], $settings[0]->getArguments());
+        self::assertSame(['author.mode', SettingType::Choice, 'plain', Scope::User, 'author', 'author.mode.label', null, 'messages', ['plain', 'rich'], null, null, 255, null, null, true, 'mode', [], ['author.signature'], null], $settings[1]->getArguments());
         self::assertSame([1, 4, 2], [$settings[2]->getArgument(9), $settings[2]->getArgument(10), $settings[2]->getArgument(2)]);
         self::assertSame([SettingType::Boolean, true, Scope::Site, 'ROLE_EDITOR'], [$settings[3]->getArgument(1), $settings[3]->getArgument(2), $settings[3]->getArgument(3), $settings[3]->getArgument(13)]);
         self::assertFalse($container->hasDefinition(SettingsNotificationPreferences::class));
@@ -297,9 +297,25 @@ final class PhilSettingsBundleTest extends TestCase
             'a.d' => ['type' => 'text', 'default' => 'x', 'max_length' => 1],
             'a.e' => ['type' => 'integer', 'default' => 3],
             'a.f' => ['type' => 'choice', 'choices' => ['x', 'y'], 'html_attribute' => 'f-1'],
+            'mail.password_hint' => ['type' => 'text', 'sensitive' => false],
         ]]]));
 
-        self::assertSame([false, ['y'], 'x', 3, 'f-1'], [$settings[0]->getArgument(2), $settings[1]->getArgument(2), $settings[2]->getArgument(2), $settings[3]->getArgument(2), $settings[4]->getArgument(15)]);
+        self::assertSame([false, ['y'], 'x', 3, 'f-1', false], [$settings[0]->getArgument(2), $settings[1]->getArgument(2), $settings[2]->getArgument(2), $settings[3]->getArgument(2), $settings[4]->getArgument(15), $settings[5]->getArgument(18)]);
+    }
+
+    public function testASecretIsSentToSymfonysSecrets(): void
+    {
+        foreach ([
+            ['type' => 'text'],
+            ['type' => 'boolean', 'sensitive' => true],
+        ] as $setting) {
+            try {
+                $this->load([['settings' => ['mail.smtp_password' => $setting]]]);
+                self::fail('The secret is accepted.');
+            } catch (InvalidSetting $invalidSetting) {
+                self::assertStringContainsString('keep it in Symfony\'s secrets ("bin/console secrets:set NAME")', $invalidSetting->getMessage());
+            }
+        }
     }
 
     public function testTheBundleAddsItsTokenItsControllerAndItsPreferences(): void

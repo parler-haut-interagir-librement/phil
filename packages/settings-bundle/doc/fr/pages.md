@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d6af90427072ab102ab65d40a38a6b52105bd6e299a5acba282865623e88354 -->
+<!-- phil-dev source-sha256=022f452342a8ba4aa045d217350f41dafb3aa512f7c9586cd9232ee784cdf45b -->
 # Les pages de réglages
 
 ## Les préférences et les réglages du site
@@ -29,7 +29,13 @@ libellé, un booléen par oui ou non, un texte ou une liste vide dite comme tell
 comme le ferait un enregistrement, dans une `422`. Enregistrer, c'est alors appuyer sur le bouton d'enregistrement du
 même formulaire.
 
-`Settings::preview()` donne la même comparaison à une page de l'application, sous forme de liste de `SettingPreview`.
+Chaque valeur dit d'où elle vient : choisie, gardée dans ce navigateur pour le témoin d'un visiteur, ou par défaut.
+Une valeur ramenée à sa valeur par défaut se lit comme la valeur par défaut une fois enregistrée : qui réinitialise un
+réglage voit quelle valeur reprend la main, celle de la déclaration et non celle qu'il retire. Une valeur inchangée
+garde sa provenance, y compris une valeur conservée plus tôt qui égale la valeur par défaut d'aujourd'hui.
+
+`Settings::preview()` donne la même comparaison à une page de l'application, sous forme de liste de `SettingPreview`
+dont `currentSource` et `proposedSource` sont des cas de `ValueSource`.
 
 ## Le formulaire
 
@@ -68,7 +74,7 @@ partie dont le bundle produit le rendu :
 | `section` | La `SectionDefinition` courante |
 | `scope` | `user` ou `site` |
 | `saved` | Si le dernier changement a été enregistré |
-| `preview` | Les réglages de la section avant un enregistrement, vide sauf aperçu : `key`, `label`, `translation_domain`, `current`, `proposed` et `changed`, une valeur étant des parties, chacune un `message` avec son `domain` de traduction, ou un texte quand le domaine est nul |
+| `preview` | Les réglages de la section avant un enregistrement, vide sauf aperçu : `key`, `label`, `translation_domain`, `current`, `proposed`, `changed`, `current_source` et `proposed_source`, une valeur étant des parties, chacune un `message` avec son `domain` de traduction, ou un texte quand le domaine est nul, et une provenance `stored`, `cookie` ou `default`, traduite par `phil_settings.source.<provenance>` |
 
 La partie affiche les sections dans un `nav` dont le lien courant porte `aria-current="page"`, puis le titre et l'aide
 de la section, l'état une fois enregistré, l'aperçu sous forme de tableau, et le formulaire avec ses deux boutons.

@@ -134,8 +134,27 @@ final class Settings implements ResetInterface
     }
 
     /**
+     * Where the value `get()` gives comes from.
+     *
+     * @throws UnknownSetting when no setting has the key
+     */
+    public function source(string $key, ?string $user = null): ValueSource
+    {
+        $definition = $this->catalog->get($key);
+
+        if (Scope::Site === $definition->scope) {
+            return $this->sourceOf($definition, Subject::site());
+        }
+
+        $user ??= $this->currentUser->id();
+
+        return $this->sourceOf($definition, null === $user ? null : Subject::user($user));
+    }
+
+    /**
      * What saving these values would do, without saving them: for each setting given, its value now and the value it
-     * would have, a value back to its default included. A subject of null previews the current visitor's values.
+     * would have, a value back to its default included, each with where it comes from. A subject of null previews the
+     * current visitor's values.
      *
      * @param array<SettingDefinition> $definitions the settings shown, in their order
      * @param array<string, mixed>     $values      the values proposed, by key; a setting without one keeps its value
@@ -152,7 +171,8 @@ final class Settings implements ResetInterface
         foreach ($definitions as $definition) {
             $now = $current[$definition->key];
             $proposed = \array_key_exists($definition->key, $values) ? $definition->normalize($values[$definition->key]) : $now;
-            $previews[] = new SettingPreview($definition, $now, $proposed);
+            $source = $this->sourceOf($definition, $subject);
+            $previews[] = new SettingPreview($definition, $now, $proposed, $source, $this->proposedSource($definition, $subject, $now, $proposed, $source));
         }
 
         return $previews;
@@ -277,17 +297,55 @@ final class Settings implements ResetInterface
         return $this->read[$subjectKey][$definition->key] = (null === $stored ? null : $definition->decode($stored)) ?? $definition->default;
     }
 
+    private function sourceOf(SettingDefinition $definition, ?Subject $subject): ValueSource
+    {
+        if (!$subject instanceof Subject) {
+            return null === $this->cookieValue($definition) ? ValueSource::Default : ValueSource::Cookie;
+        }
+
+        $stored = ($this->stored[$subject->key()] ??= $this->repository->values($subject))[$definition->key] ?? null;
+
+        return null === $stored || null === $definition->decode($stored) ? ValueSource::Default : ValueSource::Stored;
+    }
+
+    /**
+     * Where the value would come from once saved, as `save()` and the cookie keep it: an unchanged value keeps its
+     * source, and a value back to its default is no longer stored.
+     *
+     * @param bool|int|string|list<string> $now
+     * @param bool|int|string|list<string> $proposed
+     */
+    private function proposedSource(SettingDefinition $definition, ?Subject $subject, bool|int|string|array $now, bool|int|string|array $proposed, ValueSource $current): ValueSource
+    {
+        return match (true) {
+            $proposed === $now => $current,
+            $proposed === $definition->default => ValueSource::Default,
+            $subject instanceof Subject => ValueSource::Stored,
+            default => ValueSource::Cookie,
+        };
+    }
+
     /**
      * @return bool|int|string|list<string>
      */
     private function visitorValue(SettingDefinition $definition): bool|int|string|array
     {
+        return $this->cookieValue($definition) ?? $definition->default;
+    }
+
+    /**
+     * The value of a setting kept for visitors in their cookie, or null when the cookie has none the rules allow.
+     *
+     * @return bool|int|string|list<string>|null
+     */
+    private function cookieValue(SettingDefinition $definition): bool|int|string|array|null
+    {
         $value = $definition->anonymous ? $this->visitor->values()[$definition->key] ?? null : null;
 
         try {
-            return null === $value ? $definition->default : $definition->normalize($value);
+            return null === $value ? null : $definition->normalize($value);
         } catch (InvalidSettingValue) {
-            return $definition->default;
+            return null;
         }
     }
 }
