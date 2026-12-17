@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.2-alpha.
+
 ### Changed
 
 - Requires `phil/text-diff` 0.3 and `phil/ujo` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
@@ -18,6 +20,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
   The advisories fixed: `symfony/html-sanitizer` `CVE-2026-151736` (high), `CVE-2026-149645`, `CVE-2026-151727`,
   `CVE-2026-151731` and `CVE-2026-151732`.
+- Requires `phil/ujo` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-11-25
 

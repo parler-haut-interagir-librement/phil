@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.7.0-alpha.
+
 ### Added
 
 - `signing_key_ring`: the name of a secret of `phil/secrets-rotation-bundle` whose key ring holds the signing keys,
@@ -35,6 +37,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - `ProcessedRetention` no longer has the public property `$interval`: `before()` subtracts `$seconds`, the duration
   checked against the tolerance.
+- The development requirements take `phil/secrets-rotation` and `phil/secrets-rotation-bundle` 0.1, for the tests of
+  `signing_key_ring`.
 
 ### Security
 

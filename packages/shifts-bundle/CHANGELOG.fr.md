@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9298ee6385f56c00963c1436784de3c9ec152fca27acd31462c2a23e1462fbe7 -->
+<!-- phil-dev source-sha256=63e392ea016845979d7598ad5a7913231ef888fee5bedf610ced33b396dae616 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/shifts-bundle` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 
@@ -19,6 +21,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   seuls sa date et son résultat —, et `phil:shifts:attestations`, lancée chaque jour, répartit une fois un
   `ExpiryNotice` pour ce qui expire bientôt, puis purge ce qui a expiré. Les tables `phil_shifts_attestations` et
   `phil_shifts_background_checks`, dans l'export et l'effacement de phil/privacy-bundle.
+
+### Modifié
+
+- Accepte `phil/shifts` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ### Sécurité
 

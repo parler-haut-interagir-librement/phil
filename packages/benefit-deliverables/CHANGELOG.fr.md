@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6348404b1f1a070ff1bcd8b8a86830a4dd44703b4b33905ee23100c4a93fb299 -->
+<!-- phil-dev source-sha256=169456200384d269872264c76cffaa112c4943434872aaf51046d4b5f878567c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,8 +9,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha. `ExportFileStore` a une nouvelle méthode, `ExportJournal::record()` reçoit
-chaque export deux fois, et `ExportRecord` a un statut.
+La prochaine version est la 0.2.0-alpha.
+
+`ExportFileStore` a une nouvelle méthode, `ExportJournal::record()` reçoit chaque export deux fois, et
+`ExportRecord` a un statut.
 
 ### Modifié
 
@@ -45,6 +47,8 @@ chaque export deux fois, et `ExportRecord` a un statut.
   aussi tout fichier plus vieux que la plus longue vie d'un export, un jour par défaut, que le journal le nomme ou non,
   et les fichiers temporaires laissés par une écriture coupée, ceux des versions antérieures, `export-…`, compris.
   Avant, un tel fichier restait dans le répertoire avec les adresses qu'il contenait, jamais purgé.
+- Exige `phil/spreadsheet` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.2-alpha - 2026-12-16
 

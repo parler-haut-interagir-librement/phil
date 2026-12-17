@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62acac75fb157e5926f7d153b0ed4cbbe91b52af34de13331da2451627405d53 -->
+<!-- phil-dev source-sha256=ed5a302b1563b23c7621217b4d1c27a6a261e4cf6ae4a0f3ea1731fe7e8a34fa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 - Exige `web-token/jwt-library` 4.3.1 ou plus récente, comme `phil/identity-provider-bundle` déjà : la version de
   sécurité 4.3.1 est celle avec laquelle le paquet est testé, et les versions 4.2 ne sont plus acceptées.
+- Exige `phil/identity-provider-bundle` 0.8.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne
+  sont plus acceptées.
 
 ## 0.2.2-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4485813ed7464b2fece690db51e80fdcfdbd4a0065a47f9defaccbfd16eed5a1 -->
+<!-- phil-dev source-sha256=f0fb906235ad45e720027c8cb1104ee01150c9b759d6b68cb6398260c52efada -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,7 @@ La prochaine version est la 0.4.0-alpha.
 - Exige `phil/checkin` 0.2.1-alpha, pour `SyncReport::recorded()` et les profils d'appareil ; les versions antérieures
   ne sont plus acceptées.
 - Le profil par défaut est `scanner` : entrées, sorties, hors ligne et libellés, comme avant.
+- Accepte `phil/checkin` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.1.
 
 ### Sécurité
 

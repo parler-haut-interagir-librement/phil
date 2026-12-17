@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.3-alpha.
+
 ### Security
 
 - Refuses `symfony/http-foundation`, `symfony/mailer`, `symfony/mime` and `symfony/security-core` before 8.2.2 when

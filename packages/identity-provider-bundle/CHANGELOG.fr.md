@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9517ad8f458787b37c2765791d889c4bd9b8ff75b7efeb792d8644f1a93feea -->
+<!-- phil-dev source-sha256=a4679662279fdc0179a436452fa4ee014f6065e521d9297a6726188406d67cbb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/identity-provider-bundle` seront consign�
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.8.0-alpha.
 
 ### Ajouté
 
@@ -69,6 +71,10 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733` ;
   `symfony/mime` `CVE-2026-149604` (élevé), `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et
   `CVE-2026-149608`.
+- Exige `phil/passwords` 0.4.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/rate-limit` 0.1.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ### Corrigé
 

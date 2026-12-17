@@ -29,7 +29,7 @@
         "ext-mbstring": "*",
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
-        "phil/rate-limit": "^0.1@dev",
+        "phil/rate-limit": "^0.1.3@dev",
         "phil/standard-webhooks": "^0.2@dev",
         "phil/url": "^0.2@dev",
         "psr/clock": "^1.0",

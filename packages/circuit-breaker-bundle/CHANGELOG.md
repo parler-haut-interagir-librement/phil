@@ -8,12 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.2-alpha.
+
 ### Security
 
 - Refuses `symfony/http-client` before 8.2.2 when installed: the package runs it when the application has it, and the
   security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
   The advisories fixed: `symfony/http-client` `CVE-2026-151740` (high), `CVE-2026-149624`, `CVE-2026-149625`,
   `CVE-2026-149634`, `CVE-2026-149651`, `CVE-2026-149652`, `CVE-2026-151737`, `CVE-2026-151741` and `CVE-2026-149626`.
+- Requires `phil/rate-limit` 0.1.3-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.3.1-alpha - 2026-12-16
 

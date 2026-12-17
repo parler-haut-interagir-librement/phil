@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d26e73ffb89970992a06e956b4f8561858da94f78413c1bf0c262a5fbb9833b9 -->
+<!-- phil-dev source-sha256=de40195f246a9a843e76be03a10130a5cb5ef39d9d16165825c7613a2e43c037 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,13 @@ Tous les changements notables de `phil/doctrine-behaviours-bundle` sont consign�
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.3-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, la version mineure publiée le 2026-12-11, et
+  aucune plus ancienne.
 
 ### Sécurité
 
@@ -19,6 +26,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
   versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
   `CVE-2026-151742` et `CVE-2026-149627` ; `symfony/workflow` `CVE-2026-151742`.
+- Exige `phil/doctrine-behaviours` 0.4.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.3.2-alpha - 2026-12-11
 

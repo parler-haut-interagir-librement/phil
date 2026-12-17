@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4cb6b24f76331500af18a226312a0cb232804df6ef9ea104c8d8e7fa414b32b4 -->
+<!-- phil-dev source-sha256=09aa827334b7016a9a9c619f2d507f31679c7d4d3e74b2aafcced27f901cf90a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fi
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.4.0-alpha.
 
 ### Ajouté
 
@@ -28,6 +30,10 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   pas de branche par défaut l'ajoute.
 - Les dépendances de développement prennent `phil/edit-lock-bundle` 0.3, la version mineure publiée le 2026-12-16, et
   aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/ujo` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=590d0944f59b620a13378389c7a3a7a014676c6e7f9885747835d2f549d09e31 -->
+<!-- phil-dev source-sha256=4f2c26505df7b56fb4cbb84a9f6aa0baa254e87a5ab634b036fd9302183af88b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/short-link-bundle` sont consignés dans c
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.4-alpha.
 
 ### Modifié
 
@@ -21,6 +23,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form`
   `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ;
   `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627`.
+- Exige `phil/rate-limit` 0.1.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/redirects-bundle` 0.2.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.3-alpha - 2026-12-16
 

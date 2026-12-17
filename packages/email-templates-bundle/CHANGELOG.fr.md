@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ae332d564eb4caaa121fb053001f0ac16072ec443f7e1396d76b6555cd8c500 -->
+<!-- phil-dev source-sha256=1247bb2a41581bca63c3ba3fb852a22131b404a41936331092cb7bf139fd64f8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/email-templates-bundle` sont consignés d
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.4-alpha.
 
 ### Modifié
 
@@ -25,6 +27,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ;
   `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et
   `CVE-2026-149621` ; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627`.
+- Exige `phil/markup` 0.5.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.3-alpha - 2026-12-16
 

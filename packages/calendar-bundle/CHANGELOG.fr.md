@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0769e4851e9ae3f4e518d885a1953466679de3dec0c516e654a61477b29de837 -->
+<!-- phil-dev source-sha256=fc20b9cb16bf18a4a3d0120868ff82ce02a6550d87212bc43e1f6b720139ffcb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.2-alpha.
 
 ### Modifié
 
@@ -21,6 +23,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
   l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
   plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/doctrine-behaviours` 0.4.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.3.1-alpha - 2026-12-16
 

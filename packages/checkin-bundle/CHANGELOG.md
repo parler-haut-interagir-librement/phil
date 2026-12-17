@@ -24,6 +24,7 @@ The next version is 0.4.0-alpha.
 - Requires `phil/checkin` 0.2.1-alpha, for `SyncReport::recorded()` and the device profiles; earlier versions are no
   longer accepted.
 - The default profile is `scanner`: entries, exits, offline and labels, as before.
+- Accepts `phil/checkin` 0.3, the minor version its main branch opens, as well as 0.2.1.
 
 ### Security
 

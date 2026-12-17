@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=abf0a08fdb0d2a6bbab5c27be2e10efcba225428a1078d2e84ccbc62e9637a82 -->
+<!-- phil-dev source-sha256=3c78e013b8924f664a9af08015cba2282d6f72ed5a32084b563e973f2619d1be -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/doctrine-behaviours` sont consignés dans
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.4.1-alpha.
 
 ### Sécurité
 

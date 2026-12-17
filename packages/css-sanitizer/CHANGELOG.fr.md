@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4573b13588e087e4f3337d58b990f039f1960cad804c2b022aeb50f5fdfcb566 -->
+<!-- phil-dev source-sha256=d51f1edba36628e1aee7c08e78f3eaec1b6a56110e4736f0644634ff23d8f28d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/css-sanitizer` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.3-alpha.
 
 ### Sécurité
 

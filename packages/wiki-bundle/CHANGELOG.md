@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
 ### Added
 
 - `Pages::eraseRevision()` erases one older revision of a page, to answer a request under Law 25 or the GDPR: its
@@ -27,6 +29,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   adds it.
 - The development requirements take `phil/edit-lock-bundle` 0.3, the minor version published on 2026-12-16, and no
   earlier one.
+
+### Security
+
+- Requires `phil/ujo` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.3.0-alpha - 2026-12-16
 

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.2-alpha.
+
 ### Changed
 
 - The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
@@ -19,6 +21,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Refuses `symfony/routing` before 8.2.2 when installed: the package runs it when the application has it, and the
   security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
   The advisories fixed: `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and `CVE-2026-149621`.
+- Requires `phil/doctrine-behaviours` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.3.1-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e2c03b00a78cd47e58fdb880f6e5970fa72cdc28ac788b79cd3f11c17f6e1a7 -->
+<!-- phil-dev source-sha256=17b66ee7979dc02f5f356e3106b005d40be2ec90cde21e26cf27b4766346f216 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,10 @@ La prochaine version est la 0.8.0-alpha.
   répond `BounceOutcome::Ignored` et le message est marqué lu, ou supprimé avec `delete: true`, au lieu d'être mis de
   côté et `\Flagged`. Seuls les rapports que le parseur reconnaît mais qui ne nomment aucun envoi signé, ou qu'il laisse
   à la revue, sont mis de côté pour un opérateur. Voir [Rebonds](doc/fr/bounces.md).
+
+### Sécurité
+
+- Exige `phil/markup` 0.5.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.7.0-alpha - 2026-12-16
 

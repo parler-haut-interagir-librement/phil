@@ -8,6 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.3-alpha.
+
+### Changed
+
+- The development requirements take `phil/privacy-bundle` 0.6, the minor version published on 2026-12-11, and no earlier
+  one.
+
 ### Security
 
 - `versions.former_ciphers` names the `VersionCipher` services of the algorithms the versions were sealed with
@@ -18,6 +25,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   application has them, and the security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions,
   which are no longer accepted. The advisories fixed: `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and
   `CVE-2026-149627`; `symfony/workflow` `CVE-2026-151742`.
+- Requires `phil/doctrine-behaviours` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.3.2-alpha - 2026-12-11
 

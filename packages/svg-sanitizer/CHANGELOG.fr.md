@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c851cde755c78007c2d9895be58b5e47f54853c7597fcf1f494734f0e4678ac -->
+<!-- phil-dev source-sha256=3e53a17994ce572da5e46295740d03999e521cb2e6c25b8c881a9a281a75a638 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -37,6 +37,8 @@ reviennent sur elles-mêmes, est désormais refusée en entier, pour une nouvell
 - Refuse `symfony/validator` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
   l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/validator` `CVE-2026-151738` (élevé).
+- Exige `phil/css-sanitizer` 0.1.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.2-alpha - 2026-11-24
 

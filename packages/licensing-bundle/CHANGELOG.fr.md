@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=efd361fc19b20d1d40108ae1a24e75fa2b4553c8ae08b157c7c36e5c1890cd99 -->
+<!-- phil-dev source-sha256=fa92f1a72bda5c91cdac739c48170aef69a907eb18adafecc0bd3a4e422e27ad -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/licensing-bundle` sont consignés dans ce
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.1-alpha.
 
 ### Modifié
 

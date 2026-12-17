@@ -24,7 +24,7 @@
     "require": {
         "php": ">=8.5",
         "ext-sodium": "*",
-        "phil/checkin": "^0.2@dev",
+        "phil/checkin": "^0.3@dev",
         "psr/clock": "^1.0"
     },
     "require-dev": {

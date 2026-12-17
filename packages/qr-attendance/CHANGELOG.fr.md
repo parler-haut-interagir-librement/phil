@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac5ec36b28cbe15aa6a4aa77e82b8283083ea7b5b9fa73f6c9bd82fc217d1aec -->
+<!-- phil-dev source-sha256=36679ae3543df2e49a10f9c85eca6fc3c0936aca8235c3129071eca74cf8d857 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,7 @@ La prochaine version est la 0.1.2-alpha.
   `RevocationList` copiée avant que le réseau tombe. Testé d'après la CVE-2026-127138 de pretix, une révocation
   contournée hors ligne : un billet révoqué, le réseau coupé, la lecture refusée d'après la copie ; et une liste de
   révocation illisible n'admet personne.
+- Exige `phil/checkin` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-16
 

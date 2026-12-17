@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=effb46e6c65d47e29db20dce49fb61a065f7d672047c10f47596d81410d23a2c -->
+<!-- phil-dev source-sha256=01029b33b54218de99d23c8a307b257f54d7951e1d94956e61f6eb051aa180b1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.4-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
@@ -25,6 +25,7 @@ La prochaine version est la 0.1.4-alpha.
 ### Modifié
 
 - Exige `phil/structured-data` 0.1.2, pour `ApprovedRevision`.
+- Accepte `phil/structured-data` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.2.
 
 ## 0.1.3-alpha - 2026-12-16
 

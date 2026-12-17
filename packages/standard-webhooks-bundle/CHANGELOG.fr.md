@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d294c63867746317bf981b9394a3aad8f23e75d5ddc6837b1ebaf32bc712b8c4 -->
+<!-- phil-dev source-sha256=7486841469c534aa1ce8932d5d1fa201089f6f394576daf3b4035636db8b64ea -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/standard-webhooks-bundle` sont consignés
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.7.0-alpha.
 
 ### Ajouté
 
@@ -38,6 +40,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - `ProcessedRetention` n'a plus la propriété publique `$interval` : `before()` soustrait `$seconds`, la durée
   comparée à la tolérance.
+- Les dépendances de développement prennent `phil/secrets-rotation` et `phil/secrets-rotation-bundle` 0.1, pour les
+  tests de `signing_key_ring`.
 
 ### Sécurité
 

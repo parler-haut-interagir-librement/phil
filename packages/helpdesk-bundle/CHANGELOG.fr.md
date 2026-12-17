@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bebcf3d4de3b59c091296c0c8fd2b4b23c91280bca625fe8fdb16edd2c65f509 -->
+<!-- phil-dev source-sha256=3d58cd7d53066d3cf19b635d6fd790e29191835fc53f7c24fb888bb3b1fa2363 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/helpdesk-bundle` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.3-alpha.
 
 ### Modifié
 
@@ -23,6 +25,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et
   `CVE-2026-149627`.
+- Exige `phil/conversation-bundle` 0.2.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.2.2-alpha - 2026-12-16
 

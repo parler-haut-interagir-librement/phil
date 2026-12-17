@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eae663713017a800e13ceaee78d300a4988bb41d7e539ddf48b5e985cdc6f8d1 -->
+<!-- phil-dev source-sha256=35660ba6e694a704114adb6f6f207acaf29267241670d9404636e497953d3ab0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,8 @@ La prochaine version est la 0.2.2-alpha.
   l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
   `CVE-2026-151742` et `CVE-2026-149627`.
+- Exige `phil/accessibility-check` 0.1.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.2.1-alpha - 2026-12-16
 

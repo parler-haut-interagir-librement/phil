@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=951911593afed92b7a676f823f190c614de2184dd7c8814adc4223d8671e5f93 -->
+<!-- phil-dev source-sha256=3df5f338be3a2d79cd14316054a7ff55ec74532c9a0f42d75def2f6f7c45efe0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.1-alpha.
+
 ### Sécurité
 
 - Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
   l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
   plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/ujo` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-16
 

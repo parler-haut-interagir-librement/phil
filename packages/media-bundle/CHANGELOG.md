@@ -8,7 +8,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.7.0-alpha. Its migration creates the table `phil_media_derived_deletion`.
+The next version is 0.7.0-alpha.
+
+Its migration creates the table `phil_media_derived_deletion`.
 
 ### Added
 
@@ -38,6 +40,10 @@ The next version is 0.7.0-alpha. Its migration creates the table `phil_media_der
   `SourceTypeXmp::embed()` writes a packet into an image.
 - `ImageFormat::steps()`: the steps that redraw an image of a size, each with the image it starts from, refused with
   `InvalidMedia` when one would draw more pixels than a limit.
+
+### Changed
+
+- The development requirements take `phil/resource` 0.1, for the tests of the handlers that move media to the trash.
 
 ### Security
 

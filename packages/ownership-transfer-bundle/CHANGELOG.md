@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.1-alpha.
+
 ### Changed
 
 - The Flex recipe says to write the owner registry it names, without which the container does not build.

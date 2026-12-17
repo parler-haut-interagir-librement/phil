@@ -8,8 +8,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.0-alpha. `ExportFileStore` has a new method, `ExportJournal::record()` receives each export
-twice, and `ExportRecord` has a status.
+The next version is 0.2.0-alpha.
+
+`ExportFileStore` has a new method, `ExportJournal::record()` receives each export twice, and `ExportRecord` has a
+status.
 
 ### Changed
 
@@ -40,6 +42,7 @@ twice, and `ExportRecord` has a status.
   longest life of an export, a day by default, whether the journal names it or not, and the temporary files left by a
   write cut short, those of earlier versions, `export-…`, included. Before, such a file stayed in the directory with the
   addresses it held, never purged.
+- Requires `phil/spreadsheet` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.2-alpha - 2026-12-16
 

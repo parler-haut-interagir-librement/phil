@@ -24,6 +24,8 @@ The next version is 0.2.4-alpha.
 - Refuses `symfony/security-core` before 8.2.2 when installed: the package runs it when the application has it, and the
   security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
   The advisories fixed: `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.
+- Requires `phil/markup` 0.5.0-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/structured-data` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.2.3-alpha - 2026-12-16
 

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - Attestations and background checks by role, on phil/shifts' `Requirements`: `attestations.required`,
@@ -17,6 +19,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   records them — of a check, only its date and its result —, and `phil:shifts:attestations`, run daily, dispatches an
   `ExpiryNotice` once for what expires soon, then purges what expired. The tables `phil_shifts_attestations` and
   `phil_shifts_background_checks`, in the export and erasure of phil/privacy-bundle.
+
+### Changed
+
+- Accepts `phil/shifts` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ### Security
 

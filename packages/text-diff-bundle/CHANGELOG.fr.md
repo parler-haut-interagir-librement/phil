@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee0d30313a4ed92e275391a758d2017424f3eda4cdc0b35dfae080f44a2993e6 -->
+<!-- phil-dev source-sha256=2ec90f29ceb2e32fbe77f5cc8c4fe46e9a5b27defa2c984d4509af759437518c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/text-diff-bundle` sont consignés dans ce
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.2-alpha.
 
 ### Modifié
 
@@ -19,6 +21,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/html-sanitizer` `CVE-2026-151736` (élevé),
   `CVE-2026-149645`, `CVE-2026-151727`, `CVE-2026-151731` et `CVE-2026-151732`.
+- Exige `phil/ujo` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-11-25
 

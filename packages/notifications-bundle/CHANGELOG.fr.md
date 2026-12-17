@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b0407c2bcaaf29951c6c0bcbd83ef8fd0edd349a79c1a3b1a5709486f6e34cc -->
+<!-- phil-dev source-sha256=1e62e547d7702bf25da05e8a2aed9f5a560be0399576d27e2e9204dbebe22e66 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/notifications-bundle` sont consignés dan
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.7.1-alpha.
 
 ### Modifié
 
@@ -25,6 +27,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `CVE-2026-149652`, `CVE-2026-151737`, `CVE-2026-151741` et `CVE-2026-149626` ; `symfony/mime` `CVE-2026-149604`
   (élevé), `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et `CVE-2026-149608` ;
   `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/rate-limit` 0.1.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.7.0-alpha - 2026-12-16
 

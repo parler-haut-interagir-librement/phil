@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e252ddc60365dd7c3f854c1327bd07dd27eac5e89e971922fd11a4ada223654b -->
+<!-- phil-dev source-sha256=8e02b6b3d782eddfd0154a6bef126fb4f2504b67d875a73938b7f0ae3aec5d91 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/comments-bundle` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.3-alpha.
 
 ### Modifié
 
@@ -19,6 +21,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
   l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
   plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/ujo` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.2-alpha - 2026-12-16
 

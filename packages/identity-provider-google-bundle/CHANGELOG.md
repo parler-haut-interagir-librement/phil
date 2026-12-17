@@ -12,6 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - Requires `web-token/jwt-library` 4.3.1 or later, as `phil/identity-provider-bundle` already does: the 4.3.1 security
   release is the one the package is tested with, and the 4.2 versions are no longer accepted.
+- Requires `phil/identity-provider-bundle` 0.8.0-alpha, its latest security release; earlier versions are no longer
+  accepted.
 
 ## 0.2.2-alpha - 2026-12-16
 

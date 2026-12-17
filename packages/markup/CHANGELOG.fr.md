@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b89b65d5ff69e994ff489557986ebffe805b3c4971d2e78594580955e4f3a1f6 -->
+<!-- phil-dev source-sha256=7947ed6316ade4f240d7bba6431239aef3c9dfb17ac49cba93678fb29c54408a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,9 @@ source dont les variables se développent en plus d'octets que leur plafond, `ma
 - Une adresse nue de Markdown terminée par des parenthèses fermantes jamais ouvertes en est retirée en un seul passage.
   Elles étaient retirées une à une, les parenthèses de toute l'adresse recomptées chaque fois : une adresse suivie de
   cent mille d'entre elles prenait des secondes, en un temps quadratique en leur nombre.
+- Exige `phil/svg-sanitizer` 0.2.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/ujo` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.4.1-alpha - 2026-12-16
 

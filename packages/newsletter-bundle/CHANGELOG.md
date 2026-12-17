@@ -33,6 +33,10 @@ The next version is 0.8.0-alpha.
   reports the parser recognises but that name no signed delivery, or that it leaves to review, are set aside for an
   operator. See [Bounces](doc/bounces.md).
 
+### Security
+
+- Requires `phil/markup` 0.5.0-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.7.0-alpha - 2026-12-16
 
 A report of the bounce mailbox that names no signed delivery no longer changes a

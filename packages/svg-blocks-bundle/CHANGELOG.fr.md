@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e400c770804a2daf26b0ad83f105f28b4a5257f92caaf91f680fe07ff24ac10 -->
+<!-- phil-dev source-sha256=e9efdbd7f20ce5df8c2dd56debb1c7fce2882d820ffff95e507fa512455077d1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,9 @@ La prochaine version est la 0.1.4-alpha.
   `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628`
   (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et
   `CVE-2026-150267` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/svg-sanitizer` 0.2.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/ujo` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-12-16
 

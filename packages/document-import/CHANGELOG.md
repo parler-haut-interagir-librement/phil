@@ -52,6 +52,9 @@ the tables of a DOCX or ODT, 1 000 000 by default; the names of the entries of a
 - An archive is refused when it lists more entries than `Limits::$entries`, the names of its entries count against
   `Limits::$totalBytes`, and only the entries the format asks for are read. Every entry was read, and its name kept,
   however many the archive listed.
+- Requires `phil/markup` 0.5.0-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/svg-sanitizer` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/ujo` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.3-alpha - 2026-12-16
 

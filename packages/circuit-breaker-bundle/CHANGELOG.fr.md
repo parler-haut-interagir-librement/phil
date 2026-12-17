@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7810e8fad243504a251a3cf56a0ff4a558178dfa9ba7986b17ec8ab690098686 -->
+<!-- phil-dev source-sha256=84f7e10d40c91b232457fe6bc2950a8ad8f49fab8bbef3e56abbb10956253bbd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.2-alpha.
+
 ### Sécurité
 
 - Refuse `symfony/http-client` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
@@ -16,6 +18,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-client` `CVE-2026-151740` (élevé),
   `CVE-2026-149624`, `CVE-2026-149625`, `CVE-2026-149634`, `CVE-2026-149651`, `CVE-2026-149652`, `CVE-2026-151737`,
   `CVE-2026-151741` et `CVE-2026-149626`.
+- Exige `phil/rate-limit` 0.1.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.1-alpha - 2026-12-16
 
