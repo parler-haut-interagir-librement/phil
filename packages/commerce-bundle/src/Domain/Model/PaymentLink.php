@@ -6,7 +6,7 @@ namespace Phil\CommerceBundle\Domain\Model;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Symfony\Component\Uid\Uuid;
 
 /**

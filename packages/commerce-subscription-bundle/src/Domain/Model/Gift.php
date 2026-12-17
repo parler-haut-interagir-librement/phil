@@ -10,7 +10,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Exception\GiftRefused;
 use Phil\CommerceSubscriptionBundle\Domain\Gift\GiftRenewal;
 use Phil\CommerceSubscriptionBundle\Domain\Gift\GiftState;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\StableIdentifier;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Symfony\Component\Uid\Uuid;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\TenancyBundle\Infrastructure\Http;
 
 use Override;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Application\Contract\HostAliases;
 use Phil\TenancyBundle\Application\Contract\HostTenants;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;

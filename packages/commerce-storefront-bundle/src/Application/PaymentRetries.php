@@ -11,7 +11,7 @@ use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentStart;
 use Phil\CommerceStorefrontBundle\Application\Contract\UnitOfWork;
 use Phil\CommerceStorefrontBundle\Domain\Exception\StorefrontRefused;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Psr\Clock\ClockInterface;
 use RuntimeException;
 

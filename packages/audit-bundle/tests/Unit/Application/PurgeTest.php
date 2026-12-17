@@ -21,7 +21,7 @@ use Phil\AuditBundle\Domain\Contract\AuditRowRepository;
 use Phil\AuditBundle\Tests\Unit\Fixture\InMemoryAnchors;
 use Phil\AuditBundle\Tests\Unit\Fixture\InMemoryAuditRows;
 use Phil\AuditBundle\Tests\Unit\Fixture\JsonSerializer;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;

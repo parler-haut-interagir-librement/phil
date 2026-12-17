@@ -6,7 +6,7 @@ namespace Phil\CommerceBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommerceBundle\Domain\ValueObject\Issuer;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 
 /**

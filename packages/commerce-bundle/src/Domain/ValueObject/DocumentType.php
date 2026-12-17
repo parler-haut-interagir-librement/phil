@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Domain\ValueObject;
 
 use Phil\CommerceBundle\Domain\Channel\Visibility;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A type of commercial document of the register — a receipt, a credit note, a packing slip a module declares —,

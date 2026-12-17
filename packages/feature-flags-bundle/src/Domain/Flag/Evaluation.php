@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle\Domain\Flag;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The outcome of one flag for one context, with its reason, its error code when the reason is `ERROR`, and the

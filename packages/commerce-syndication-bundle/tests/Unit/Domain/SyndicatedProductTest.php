@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use Phil\CommerceSyndicationBundle\Domain\Model\SyndicatedProduct;
 use Phil\CommerceSyndicationBundle\Domain\ValueObject\FeedItem;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\Partners;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

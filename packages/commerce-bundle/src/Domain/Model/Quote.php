@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommerceBundle\Domain\Exception\QuoteRefused;
 use Phil\CommerceBundle\Domain\Order\QuoteState;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * An order offered as a quote, to a customer, until a date: its order is frozen while the quote is pending, placed

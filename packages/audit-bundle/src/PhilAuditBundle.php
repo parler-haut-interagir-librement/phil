@@ -46,7 +46,7 @@ use Phil\AuditBundle\Infrastructure\Security\SecurityAuditListener;
 use Phil\AuditBundle\Infrastructure\Tenancy\TenancyTenantScope;
 use Phil\AuditBundle\Infrastructure\Transaction\TransactionIds;
 use Phil\AuditBundle\Infrastructure\Workflow\WorkflowAuditListener;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\Url\Exception\InvalidUrl;
 use Phil\Url\Url;

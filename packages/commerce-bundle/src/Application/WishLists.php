@@ -14,7 +14,7 @@ use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceBundle\Domain\ValueObject\WishListItem;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Wish lists shared by a link, where others buy: a visitor who holds the link reads the list, adds what is still

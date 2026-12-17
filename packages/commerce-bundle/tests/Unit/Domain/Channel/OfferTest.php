@@ -6,7 +6,7 @@ namespace Phil\CommerceBundle\Tests\Unit\Domain\Channel;
 
 use Phil\CommerceBundle\Domain\Channel\Offer;
 use Phil\CommerceBundle\Domain\Channel\Visibility;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

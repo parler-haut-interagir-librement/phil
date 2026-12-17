@@ -11,7 +11,7 @@ use Doctrine\Persistence\Mapping\RuntimeReflectionService;
 use Phil\CommerceWholesaleBundle\Domain\Exception\WholesaleRefused;
 use Phil\CommerceWholesaleBundle\Domain\Model\CreditAccount;
 use Phil\CommerceWholesaleBundle\Domain\Model\Receivable;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

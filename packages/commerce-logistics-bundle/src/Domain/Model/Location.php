@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceLogisticsBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A place stock is kept: a warehouse, a store's back room. Locations are tried for reservations by priority, highest

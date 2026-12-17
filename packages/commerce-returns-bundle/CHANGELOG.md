@@ -12,6 +12,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/commerce-promotions-bundle` 0.2 and `phil/paged-media` 0.2, the minor versions
   published on 2026-12-16, and no earlier ones.
+- Requires `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors, identifiers and events of the bundle come
+  from `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) instead of `Phil\DddBundle\Domain\…`, with no alias. An
+  application that catches them by their former names changes its `use`.
 
 ## 0.2.2-alpha - 2026-12-16
 

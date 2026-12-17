@@ -7,7 +7,7 @@ namespace Phil\CommerceBundle\Application;
 use Phil\CommerceBundle\Application\Contract\DocumentSeries;
 use Phil\CommerceBundle\Application\Contract\DocumentTypes;
 use Phil\CommerceBundle\Domain\ValueObject\DocumentType;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The register of document types: every type the core and the modules declare, each numbered in its own series

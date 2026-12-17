@@ -7,7 +7,7 @@ namespace Phil\CommerceLogisticsBundle\Domain\Event;
 use DateTimeImmutable;
 use DateTimeZone;
 use Override;
-use Phil\DddBundle\Domain\Event\DomainEvent;
+use Phil\Ddd\Event\DomainEvent;
 
 /**
  * A shipment received its tracking number after it left — the receipt of a parcel dropped off at the post office

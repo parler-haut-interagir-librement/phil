@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ef7bb836462ea90587e59ccce312fbe85c8b9a33cfad31ae98d541337c2c8e8 -->
+<!-- phil-dev source-sha256=aa7b4f0e52fb0ce4e0f727cd6d8a6a99ea3f118648ac4a2e1bd412056ff0d07c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/directory-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
+  viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
+  application qui les attrape sous leurs anciens noms change ses `use`.
 
 ## 0.3.4-alpha - 2026-12-16
 

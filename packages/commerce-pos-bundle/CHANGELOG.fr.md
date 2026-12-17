@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a23fa0b3922837a0ebfbb471823a0e6af6cf5ad9f5aa90720ce48ccd1ea277b -->
+<!-- phil-dev source-sha256=40effb17cd51d6290505b4dde9d6380e784239655be63a81ae619ddb668c2095 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.2-alpha.
+
+### Modifié
+
+- Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
+  viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
+  application qui les attrape sous leurs anciens noms change ses `use`.
 
 ### Sécurité
 

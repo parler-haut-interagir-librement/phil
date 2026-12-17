@@ -1,6 +1,6 @@
 # Domain events
 
-`Phil\DddBundle\Domain\Event\DomainEvent` is the interface of a past fact inside one bounded context.
+`Phil\Ddd\Event\DomainEvent` is the interface of a past fact inside one bounded context.
 
 ```php
 interface DomainEvent
@@ -15,7 +15,7 @@ interface DomainEvent
 namespace App\Ordering\Domain\Event;
 
 use DateTimeImmutable;
-use Phil\DddBundle\Domain\Event\DomainEvent;
+use Phil\Ddd\Event\DomainEvent;
 
 final readonly class OrderPlaced implements DomainEvent
 {

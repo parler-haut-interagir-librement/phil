@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle\Domain\Flag;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The stable bucket, 0 to 99, that a targeting key falls into for a given flag.

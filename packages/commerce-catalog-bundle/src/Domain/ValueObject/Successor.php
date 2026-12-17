@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceCatalogBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Where the page of a product withdrawn for good sends its visitors: to the product that replaces it, to another page

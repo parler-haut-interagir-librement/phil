@@ -6,7 +6,7 @@ namespace Phil\AuditBundle\Domain\Chain;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A row of the trail: its place in its segment, what it records, the facts it is indexed by, the serialization its

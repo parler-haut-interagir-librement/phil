@@ -11,7 +11,7 @@ use Phil\AnalyticsBundle\Domain\ValueObject\CollectionSite;
 use Phil\AnalyticsBundle\Domain\ValueObject\DeclaredRoutes;
 use Phil\AnalyticsBundle\Domain\ValueObject\Origin;
 use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

@@ -13,7 +13,7 @@ use Phil\CommercePosBundle\Application\DiscountLabels;
 use Phil\CommercePosBundle\Domain\Exception\PosRefused;
 use Phil\CommercePosBundle\Domain\ValueObject\DiscountLabel;
 use Phil\CommercePosBundle\Tests\Unit\Support\Till;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

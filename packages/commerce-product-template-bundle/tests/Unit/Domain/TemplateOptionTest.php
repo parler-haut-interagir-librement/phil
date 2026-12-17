@@ -13,7 +13,7 @@ use Phil\CommerceBundle\Domain\ValueObject\TextConstraints;
 use Phil\CommerceProductTemplateBundle\Domain\Exception\TemplateRefused;
 use Phil\CommerceProductTemplateBundle\Domain\ValueObject\TemplateOption;
 use Phil\CommerceProductTemplateBundle\Tests\Unit\Support\Shirts;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

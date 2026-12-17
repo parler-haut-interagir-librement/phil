@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use Phil\CommercePosBundle\Domain\Exception\CashierPinRefused;
 use Phil\CommercePosBundle\Domain\Model\CashierPin;
 use Phil\CommercePosBundle\Domain\Repository\RegisterRepository;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use SensitiveParameter;
 use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;

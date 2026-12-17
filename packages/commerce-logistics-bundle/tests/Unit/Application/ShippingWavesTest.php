@@ -10,7 +10,7 @@ use Phil\CommerceLogisticsBundle\Domain\Exception\StockRefused;
 use Phil\CommerceLogisticsBundle\Domain\Model\ShippingWave;
 use Phil\CommerceLogisticsBundle\Domain\Model\WaveAssignment;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\InMemoryLogistics;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Identifier\Identifier;
+use Phil\Ddd\Identifier\Identifier;
 
 /**
  * The identifier of a listing, a UUIDv7.

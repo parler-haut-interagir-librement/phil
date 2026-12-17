@@ -11,7 +11,7 @@ use Phil\CommerceBundle\Domain\Exception\OrderChangeRefused;
 use Phil\CommerceBundle\Domain\ValueObject\Identifier;
 use Phil\CommerceBundle\Domain\ValueObject\OrderChangeLine;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Symfony\Component\Uid\Uuid;

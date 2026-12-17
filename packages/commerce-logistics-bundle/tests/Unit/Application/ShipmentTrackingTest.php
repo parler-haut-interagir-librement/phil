@@ -13,7 +13,7 @@ use Phil\CommerceLogisticsBundle\Domain\Model\Shipment;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\InMemoryLogistics;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\RecordingDispatcher;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\SwitchableAuthorization;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;

@@ -7,7 +7,7 @@ namespace Phil\CommerceLogisticsBundle\Domain\Event;
 use DateTimeImmutable;
 use DateTimeZone;
 use Override;
-use Phil\DddBundle\Domain\Event\DomainEvent;
+use Phil\Ddd\Event\DomainEvent;
 
 /**
  * Units of an order left the shelf: what a ledger of owners, a sales report or a notification listens to, without the

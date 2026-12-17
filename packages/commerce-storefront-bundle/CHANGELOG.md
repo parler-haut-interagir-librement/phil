@@ -44,3 +44,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   payment page that a processor's script finishes among them —, a stylesheet for AssetMapper, and the Flex recipe.
 - The documentation in `doc/`, one file per topic, indexed by the README; `CONTRIBUTING.md`, `SECURITY.md` and
   `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Changed
+
+- Requires `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors, identifiers and events of the bundle come
+  from `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) instead of `Phil\DddBundle\Domain\…`, with no alias. An
+  application that catches them by their former names changes its `use`.

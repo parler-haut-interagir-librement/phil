@@ -16,7 +16,7 @@ use Phil\CommerceBundle\Domain\ValueObject\OptionSet;
 use Phil\CommerceBundle\Domain\ValueObject\OptionValue;
 use Phil\CommerceBundle\Domain\ValueObject\PrintZone;
 use Phil\CommerceBundle\Domain\ValueObject\TextConstraints;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

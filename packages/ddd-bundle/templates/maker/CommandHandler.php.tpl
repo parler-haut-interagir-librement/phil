@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace {{namespace}};
 
-use Phil\DddBundle\Application\Bus\CommandHandler;
+use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 
 /**
  * Handles {{message}}, in the transaction of the command bus.
  */
-final readonly class {{class}} implements CommandHandler
+#[AsCommandHandler]
+final readonly class {{class}}
 {
     public function __invoke({{message}} $command): void
     {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle\Domain\Flag;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * What a flag is evaluated against: the tenant, the project and the subject of the current request, each

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AuditBundle\Domain\Commitment;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The salt of a commitment, specific to one row and one field.

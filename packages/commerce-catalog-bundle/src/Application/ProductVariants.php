@@ -8,7 +8,7 @@ use Phil\CommerceCatalogBundle\Application\Contract\ProductFamilies;
 use Phil\CommerceCatalogBundle\Domain\Exception\CatalogRefused;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**

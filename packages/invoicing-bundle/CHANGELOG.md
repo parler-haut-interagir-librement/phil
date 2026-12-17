@@ -6,6 +6,13 @@ All notable changes to `phil/invoicing-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The tests require `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors they use come from `Phil\Ddd\…`
+  instead of `Phil\DddBundle\Domain\…`.
+
 ## 0.1.1-alpha - 2026-12-16
 
 ### Changed

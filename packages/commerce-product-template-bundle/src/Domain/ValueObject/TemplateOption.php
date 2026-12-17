@@ -13,7 +13,7 @@ use Phil\CommerceBundle\Domain\ValueObject\TextConstraints;
 use Phil\CommerceProductTemplate\Combination;
 use Phil\CommerceProductTemplate\Exception\InvalidDefinition;
 use Phil\CommerceProductTemplateBundle\Domain\Exception\TemplateRefused;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Exception\MoneyException;
 use Phil\Money\Money;

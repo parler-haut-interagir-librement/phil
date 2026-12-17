@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\TenancyDatabaseBundle\Tests\Unit\Domain\ValueObject;
 
 use LogicException;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyDatabaseBundle\Domain\ValueObject\DatabaseCredentials;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

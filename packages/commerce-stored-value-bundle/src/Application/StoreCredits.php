@@ -9,7 +9,7 @@ use Phil\CommerceStoredValueBundle\Domain\Instrument\MovementKind;
 use Phil\CommerceStoredValueBundle\Domain\Model\Instrument;
 use Phil\CommerceStoredValueBundle\Domain\Model\Movement;
 use Phil\CommerceStoredValueBundle\Domain\Repository\InstrumentRepository;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 

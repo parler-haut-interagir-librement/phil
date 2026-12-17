@@ -8,7 +8,7 @@ use DateInterval;
 use DateMalformedIntervalStringException;
 use DateTimeImmutable;
 use DateTimeZone;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The removal of a segment's rows, from its first row to its anchored head, as the purge row of the service segment

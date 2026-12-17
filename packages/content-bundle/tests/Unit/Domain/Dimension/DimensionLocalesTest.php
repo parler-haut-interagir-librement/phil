@@ -6,7 +6,7 @@ namespace Phil\ContentBundle\Tests\Unit\Domain\Dimension;
 
 use Phil\ContentBundle\Domain\Dimension\DimensionLocales;
 use Phil\ContentBundle\Domain\Exception\InvalidDimension;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\LocaleDimensions\Exception\InvalidLocaleDimension;
 use Phil\LocaleDimensions\Locale;

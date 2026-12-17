@@ -7,7 +7,7 @@ namespace Phil\CommercePosBundle\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommercePosBundle\Domain\Register\RegisterRole;
 use Phil\CommercePosBundle\Domain\ValueObject\CashRounding;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 
 /**

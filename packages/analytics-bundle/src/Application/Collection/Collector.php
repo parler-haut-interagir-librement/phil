@@ -23,7 +23,7 @@ use Phil\AnalyticsBundle\Domain\ValueObject\Origin;
 use Phil\AnalyticsBundle\Domain\ValueObject\PrivacySignals;
 use Phil\AnalyticsBundle\Domain\ValueObject\UtcDay;
 use Phil\BotDetectionBundle\Domain\Verdict\Verdict;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Psr\Clock\ClockInterface;
 
 /**

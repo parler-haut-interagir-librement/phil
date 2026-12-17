@@ -1,15 +1,16 @@
-<!-- phil-dev source-sha256=14c10eed3e0452d40c6e55ade8c89f8673eb6e818de0342e293acde4656bf816 -->
+<!-- phil-dev source-sha256=878864e2d900cd1df20a495da6ed878e8423b55db750f9379f9a19ae25966510 -->
 # phil/ddd-bundle
 
 **Les quelques types que partagent tous les contextes délimités : identifiants, événements du domaine, erreurs, bus de
 commandes et de requêtes.**
 
-phil/ddd-bundle est le noyau DDD/CQRS d'une application Symfony découpée en contextes délimités. Il fournit des
-identifiants d'agrégat UUIDv7 que l'appelant génère, une interface d'événement du domaine, des erreurs du domaine, et
-des ports de bus de commandes et de requêtes avec leurs adaptateurs Messenger, le bus de requêtes facultatif et
-désactivé par défaut. Les *handlers* de commande sont autoconfigurés sur le bus de commandes. Deux attributs,
-`#[SharedContract]` et `#[IntegrationEvent]`, marquent ce qu'un contexte partage avec les autres, et une règle PHPStan
-tient la forme plate d'un événement d'intégration. Un type de colonne Doctrine DBAL facultatif stocke les
+phil/ddd-bundle amène le noyau DDD/CQRS de [phil/ddd](https://github.com/parler-haut-interagir-librement/ddd) dans
+une application Symfony découpée en contextes délimités. phil/ddd, que le bundle exige, fournit des identifiants
+d'agrégat UUIDv7 que l'appelant génère, une interface d'événement du domaine, des erreurs du domaine, les ports des bus
+de commandes et de requêtes, et deux attributs, `#[SharedContract]` et `#[IntegrationEvent]`, avec les règles PHPStan
+qui les tiennent. Le bundle ajoute les adaptateurs Messenger des deux bus, le bus de requêtes facultatif et désactivé
+par défaut, et deux attributs, `#[AsCommandHandler]` et `#[AsQueryHandler]`, qui mettent un *handler* sur le bus que
+nomme la configuration. Un type de colonne Doctrine DBAL facultatif stocke les
 identifiants dans une colonne `uuid` native, ou en
 `BINARY(16)` quand la plateforme n'en a pas ; avec DoctrineBundle, le bundle enregistre un type par classe
 d'identifiant, et une colonne typée avec une classe d'identifiant ne nomme aucun type. Quand l'application les a, un argument de contrôleur typé avec une classe
@@ -26,7 +27,7 @@ D'autres bundles phil/* qui ont besoin d'identifiants ou d'erreurs du domaine s'
 `phil/audit-bundle` et `phil/tenancy-bundle`. Une application à un seul contexte, faite de simples services, en a peu
 l'usage.
 
-C'est un bundle Symfony sur Messenger et le composant Uid, avec Doctrine DBAL en option. La conception suit les ports
+C'est un bundle Symfony sur phil/ddd, Messenger et le composant Uid, avec Doctrine DBAL en option. La conception suit les ports
 et adaptateurs : les couches du domaine et de l'application ne voient que `CommandBus` et `QueryBus`, et les classes
 Messenger se trouvent derrière eux, dans la couche d'infrastructure.
 
@@ -34,13 +35,13 @@ Messenger se trouvent derrière eux, dans la couche d'infrastructure.
 
 | Partie | État |
 |---|---|
-| `Identifier`, `DomainEvent`, `DomainError`, `InvalidValue` | Implémenté et testé |
-| `Command`, `Query`, `CommandBus`, `QueryBus`, `CommandHandler`, `QueryHandler` | Implémenté et testé |
+| `Identifier`, `DomainEvent`, `DomainError`, `InvalidValue`, `Command`, `Query`, `CommandBus`, `QueryBus` | Dans phil/ddd |
+| `#[AsCommandHandler]`, `#[AsQueryHandler]` | Implémenté et testé |
 | `MessengerCommandBus`, `MessengerQueryBus`, `PhilDddBundle` (configuration `phil_ddd`) | Implémenté et testé |
 | `IdentifierType` (DBAL, facultatif), un type par classe d'identifiant avec DoctrineBundle | Implémenté ; tests unitaires sur cinq plateformes, tests d'intégration sur MySQL 8 et PostgreSQL |
 | `IdentifierValueResolver` (arguments de contrôleur, facultatif), `IdentifierNormalizer` (Serializer, facultatif) | Implémenté et testé |
 | `make:ddd:context`, `make:ddd:identifier`, `make:ddd:command`, `make:ddd:query`, `make:ddd:event` (MakerBundle, facultatif) | Implémenté et testé |
-| `#[SharedContract]`, `#[IntegrationEvent]` et leurs règles PHPStan (`extension.neon`) | Implémenté et testé |
+| `#[SharedContract]`, `#[IntegrationEvent]` et leurs règles PHPStan (`extension.neon`) | Dans phil/ddd |
 | Répartition des événements du domaine après le *flush* de Doctrine, dans la transaction | Non commencé |
 | Configuration documentée d'une boîte de réception Messenger | Non commencé |
 
@@ -57,7 +58,7 @@ Messenger se trouvent derrière eux, dans la couche d'infrastructure.
 - [Erreurs du domaine](doc/fr/errors.md) : `DomainError` et `InvalidValue`, et la façon dont les objets-valeurs se
   valident eux-mêmes.
 - [Bus de commandes et de requêtes](doc/fr/command-and-query-buses.md) : commandes, requêtes, *handlers*, pourquoi les
-  marqueurs décident du bus, comment sortent les échecs, et les messages sur un transport.
+  attributs décident du bus, comment sortent les échecs, et les messages sur un transport.
 - [Entre contextes](doc/fr/between-contexts.md) : `#[SharedContract]` et `#[IntegrationEvent]`, les règles PHPStan
   d'un événement d'intégration, les couches Deptrac qui ne laissent passer qu'eux, et le routage vers la boîte
   d'envoi.
@@ -77,6 +78,7 @@ Messenger se trouvent derrière eux, dans la couche d'infrastructure.
 - [Tests](doc/fr/testing.md) : les suites unitaires et d'intégration du bundle, leurs variables d'environnement, et la
   façon dont une application teste ses *handlers* et son câblage.
 - [Référence](doc/fr/reference.md) : l'API publique par couche, une ligne par type.
+- [Mise à niveau](UPGRADE.fr.md) : ce qui change d'une version mineure à la suivante, et quoi faire.
 
 ## Démarrage rapide
 
@@ -106,7 +108,8 @@ final readonly class PlaceOrder implements Command
     public function __construct(public string $orderId) {}
 }
 
-final readonly class PlaceOrderHandler implements CommandHandler
+#[AsCommandHandler]
+final readonly class PlaceOrderHandler
 {
     public function __invoke(PlaceOrder $command): void { /* … */ }
 }
@@ -117,7 +120,7 @@ $commandBus->dispatch(new PlaceOrder($orderId->toString()));
 
 ## Prérequis
 
-PHP 8.5 ou plus récent ; `symfony/config`, `symfony/dependency-injection`, `symfony/messenger` et `symfony/uid` 8.2 ou
+PHP 8.5 ou plus récent ; `phil/ddd` 0.1 ; `symfony/config`, `symfony/dependency-injection`, `symfony/messenger` et `symfony/uid` 8.2 ou
 plus récents ; `doctrine/dbal` 4.6 ou plus récent seulement pour le type de colonne des identifiants, et
 `doctrine/doctrine-bundle` 3.4 ou plus récent pour son enregistrement ; `symfony/http-kernel` et `symfony/serializer`
 8.2 ou plus récents seulement pour le résolveur d'arguments de contrôleur et le normaliseur des identifiants ;

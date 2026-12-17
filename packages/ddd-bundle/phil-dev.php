@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Rector\DeadCode\Rector\ClassMethod\RemoveEmptyClassMethodRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPublicMethodParameterRector;
+
 /*
  * What phil/dev-tools reads of this package: its paths and its exceptions to the shared configurations.
  */
@@ -9,20 +12,19 @@ return [
     'paths' => ['src', 'tests'],
     'deptrac' => [
         // The directories that use a package the bundle only suggests: Doctrine DBAL, the HttpKernel and Serializer
-        // components, and MakerBundle. The bundle class registers each one when its package is installed. PHPStan
-        // loads the rules of Infrastructure/PHPStan itself, through extension.neon.
+        // components, and MakerBundle. The bundle class registers each one when its package is installed.
         'integrations' => [
             'Infrastructure/Doctrine',
             'Infrastructure/HttpKernel',
             'Infrastructure/Serializer',
             'Infrastructure/Maker',
-            'Infrastructure/PHPStan',
         ],
-        // The rules of the integration are the default ones, plus Doctrine DBAL: other packages of the monorepo allow
-        // it, so it is a layer of its own rather than a suggested package, and only the Doctrine integration uses it.
+        // The rules of the integration are the default ones, with phil/ddd, plus Doctrine DBAL: other packages of the
+        // monorepo allow it, so it is a layer of its own rather than a suggested package, and only the Doctrine
+        // integration uses it.
         'ruleset' => [
             'PhilDddBundleIntegration' => [
-                'PhilDddBundleDomain',
+                'PhilDdd',
                 'PhilDddBundleApplication',
                 'PhilDddBundleInfrastructure',
                 'DefaultAllowed',
@@ -41,63 +43,23 @@ return [
             ],
         ],
     ],
+    'rector' => [
+        'skip' => [
+            // Handlers that Messenger calls with their message, which an attribute registers: Rector sees no interface,
+            // and would remove the message argument a handler of the tests leaves unused, or the empty method itself.
+            RemoveUnusedPublicMethodParameterRector::class => [
+                'tests/Functional/App/Membership/CountMembersHandler.php',
+                'tests/Functional/App/Membership/ShoutingHandler.php',
+                'tests/Unit/Infrastructure/Messenger/Fixture/*',
+            ],
+            RemoveEmptyClassMethodRector::class => [
+                'tests/Unit/Infrastructure/Messenger/Fixture/*',
+            ],
+        ],
+    ],
     'phpstan' => [
-        // The PHPStan rules the bundle ships, which every project that installs it loads the same way.
-        'includes' => ['extension.neon'],
         // La dette de phil/dev-tools v2 : ce que ses règles relèvent et qui reste à corriger.
         'ignoreErrors' => [
-            // The fixtures of the rule tests, which carry no @phpstan-ignore since the tests would not see an ignored
-            // error: the counts fail the analysis if a rule stops reporting one.
-            [
-                'identifier' => 'philDdd.integrationEventNotFinalReadonly',
-                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/Mutable.php',
-                'count' => 1,
-            ],
-            [
-                'identifier' => 'philDdd.integrationEventId',
-                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/Mutable.php',
-                'count' => 1,
-            ],
-            [
-                'identifier' => 'philDdd.integrationEventOccurredAt',
-                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/Mutable.php',
-                'count' => 1,
-            ],
-            [
-                'identifier' => 'philDdd.sharedContractNotInterface',
-                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/Mutable.php',
-                'count' => 1,
-            ],
-            [
-                'identifier' => 'philDdd.sharedContractNotInterface',
-                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/PriceList.php',
-                'count' => 1,
-            ],
-            [
-                'identifier' => 'philDdd.integrationEventNotFinalReadonly',
-                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/ProductAbstracted.php',
-                'count' => 1,
-            ],
-            [
-                'identifier' => 'philDdd.integrationEventNotFinalReadonly',
-                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/ProductLeaked.php',
-                'count' => 1,
-            ],
-            [
-                'identifier' => 'philDdd.integrationEventId',
-                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/ProductLeaked.php',
-                'count' => 1,
-            ],
-            [
-                'identifier' => 'philDdd.integrationEventOccurredAt',
-                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/ProductLeaked.php',
-                'count' => 1,
-            ],
-            [
-                'identifier' => 'philDdd.integrationEventProperty',
-                'path' => 'tests/Unit/Infrastructure/PHPStan/Fixture/ProductLeaked.php',
-                'count' => 5,
-            ],
             // Sans gestionnaire d'entités, l'extension Doctrine de PHPStan ne passe pas par le mapper de types par
             // propriété : une colonne d'identifiant sans type lui semble une chaîne.
             [
@@ -111,12 +73,6 @@ return [
                 'path' => 'tests/Integration/Infrastructure/Doctrine/IdentifierTypeRoundTripTestCase.php',
                 'count' => 1,
             ],
-            // à corriger : new static() dans une classe abstraite, constructeur à rendre final ou fabrique à revoir.
-            [
-                'identifier' => 'new.staticInAbstractClassStaticMethod',
-                'path' => 'src/Domain/Identifier/Identifier.php',
-                'count' => 2,
-            ],
             // à corriger : déplacer les exceptions dans un espace de noms Exception (rupture de l’API publique).
             [
                 'identifier' => 'symplify.requireExceptionNamespace',
@@ -124,19 +80,6 @@ return [
                     'tests/Functional/App/Membership/EmailAlreadyRegistered.php',
                     'tests/Functional/App/Membership/UnknownMember.php',
                     'tests/Unit/Infrastructure/Messenger/Fixture/ExampleDomainError.php',
-                ],
-            ],
-            // à corriger : déplacer les interfaces dans un espace de noms Contract (rupture de l’API publique).
-            [
-                'identifier' => 'symplify.requiredInterfaceContractNamespace',
-                'paths' => [
-                    'src/Application/Bus/Command.php',
-                    'src/Application/Bus/CommandBus.php',
-                    'src/Application/Bus/CommandHandler.php',
-                    'src/Application/Bus/Query.php',
-                    'src/Application/Bus/QueryBus.php',
-                    'src/Application/Bus/QueryHandler.php',
-                    'src/Domain/Event/DomainEvent.php',
                 ],
             ],
         ],

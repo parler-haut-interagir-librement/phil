@@ -1,7 +1,7 @@
-<!-- phil-dev source-sha256=3917ce55eb2c6472f78413d5cdd2d25467d7ecf1f1134bfaad9f867adfa66c96 -->
+<!-- phil-dev source-sha256=f6795e04c0857a1374855636d73e252276c2b5a6eafa63b0ba234c0997b21c30 -->
 # Événements du domaine
 
-`Phil\DddBundle\Domain\Event\DomainEvent` est l'interface d'un fait passé à l'intérieur d'un contexte délimité.
+`Phil\Ddd\Event\DomainEvent` est l'interface d'un fait passé à l'intérieur d'un contexte délimité.
 
 ```php
 interface DomainEvent
@@ -16,7 +16,7 @@ interface DomainEvent
 namespace App\Ordering\Domain\Event;
 
 use DateTimeImmutable;
-use Phil\DddBundle\Domain\Event\DomainEvent;
+use Phil\Ddd\Event\DomainEvent;
 
 final readonly class OrderPlaced implements DomainEvent
 {

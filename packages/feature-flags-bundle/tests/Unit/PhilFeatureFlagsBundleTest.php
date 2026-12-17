@@ -8,7 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Phil\CircuitBreaker\CircuitBreakers;
 use Phil\CircuitBreaker\CircuitKey;
 use Phil\CircuitBreakerBundle\PhilCircuitBreakerBundle;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Application\Admin\ActorProvider;
 use Phil\FeatureFlagsBundle\Application\Circuit\FlagCircuitOverride;
 use Phil\FeatureFlagsBundle\Application\Edit\FlagEditor;

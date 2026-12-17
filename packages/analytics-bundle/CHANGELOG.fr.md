@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25824177f0a6e4b3c57911654615b28e128b01c1cce8a34d4e4bbe8ad44e5715 -->
+<!-- phil-dev source-sha256=9f2d30ec970295336bd9b61801a2f84f6f16c48fc2b6138ae24c8f2fc84233af -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/analytics-bundle` sont consignés dans ce
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
+  viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
+  application qui les attrape sous leurs anciens noms change ses `use`.
 
 ### Sécurité
 

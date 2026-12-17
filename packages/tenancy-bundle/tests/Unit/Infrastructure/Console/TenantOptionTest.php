@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyBundle\Tests\Unit\Infrastructure\Console;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Infrastructure\Console\TenantOption;
 use Phil\TenancyBundle\Tests\Unit\Application\Fixture\RecordingActivation;

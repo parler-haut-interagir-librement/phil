@@ -7,7 +7,7 @@ namespace Phil\CommerceSubscriptionBundle\Domain\ValueObject;
 use Phil\Address\Address;
 use Phil\Address\AddressArray;
 use Phil\Address\Exception\AddressException;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Where a subscription's shipments go: a postal address, the delivery method that carries them, and a telephone number

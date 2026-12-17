@@ -6,7 +6,7 @@ namespace Phil\CommerceSyndicationBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommerceSyndicationBundle\Domain\Partner\PartnerRole;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Url\Exception\UrlException;
 use Phil\Url\Url;
 

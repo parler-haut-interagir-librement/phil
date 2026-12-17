@@ -11,7 +11,7 @@ use Phil\CommercePosBundle\Domain\Repository\CashSessionRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterSaleRepository;
 use Phil\CommercePosBundle\Domain\Session\CashMovementKind;
 use Phil\CommercePosBundle\Domain\ValueObject\DrawerCount;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**

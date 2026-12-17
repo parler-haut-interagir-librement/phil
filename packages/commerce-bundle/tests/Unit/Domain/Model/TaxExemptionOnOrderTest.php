@@ -13,7 +13,7 @@ use Phil\CommerceBundle\Domain\ValueObject\Issuer;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceBundle\Domain\ValueObject\StoredTaxExemption;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Phil\Tax\TaxExemption;

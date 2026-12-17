@@ -7,7 +7,7 @@ namespace Phil\CommercePosBundle\Domain\ValueObject;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\ManualDiscount;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**

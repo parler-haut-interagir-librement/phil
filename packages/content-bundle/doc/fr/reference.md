@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd2afae21c34c385b60d27b8f4ffe8fe9418ba0c49f4b1afa0e79c68ae29f44d -->
+<!-- phil-dev source-sha256=1c5916c914d380a7379154dc77fc8b5d0d07f8f97256462cbfee6a3fceb2b3b0 -->
 # Référence de l'API
 
 Chaque classe et interface du bundle, par couche. Tous les espaces de noms sont sous `Phil\ContentBundle`. « Port »
@@ -89,7 +89,7 @@ bundle. Chaque entrée ici est implémentée et testée ; ce qui n'est pas comme
 
 ### `Domain\Exception`
 
-Chaque classe implémente `Phil\DddBundle\Domain\Exception\DomainError`.
+Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 
 | Classe | Étend | Quand |
 |---|---|---|

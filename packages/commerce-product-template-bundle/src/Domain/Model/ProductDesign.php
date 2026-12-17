@@ -9,7 +9,7 @@ use Phil\CommerceProductTemplate\Design;
 use Phil\CommerceProductTemplate\DesignArray;
 use Phil\CommerceProductTemplateBundle\Domain\ValueObject\PrintElement;
 use Phil\CommerceProductTemplateBundle\Domain\ValueObject\TemplateOption;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A design as the store keeps it: its definition — languages, artworks, templates and values allowed —, the options of

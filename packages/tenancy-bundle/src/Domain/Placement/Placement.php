@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyBundle\Domain\Placement;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Where a tenant's data lives: in the shared database, beside the other shared tenants and kept apart by the

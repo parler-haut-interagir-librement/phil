@@ -11,7 +11,7 @@ use Phil\CommerceBundle\Domain\Payment\PaymentEvent;
 use Phil\CommerceBundle\Domain\Payment\PaymentState;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentNotification;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentStart;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Exception\CurrencyMismatch;
 use Phil\Money\Money;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle\Tests\Unit\Domain\Flag;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Domain\Flag\Bucket;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagName;
 use Phil\FeatureFlagsBundle\Domain\Flag\Percentage;

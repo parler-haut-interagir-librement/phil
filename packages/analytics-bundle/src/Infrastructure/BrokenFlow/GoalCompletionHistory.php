@@ -12,7 +12,7 @@ use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
 use Phil\AnalyticsBundle\Domain\ValueObject\UtcDay;
 use Phil\BrokenFlowAlerts\Contract\CompletionHistory;
 use Phil\BrokenFlowAlerts\Flow;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The goals of the sites as flows for `phil/broken-flow-alerts`: a flow's completions on a day are its goal's counter

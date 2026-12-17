@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\AnalyticsBundle\Tests\Unit\Domain\ValueObject;
 
 use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

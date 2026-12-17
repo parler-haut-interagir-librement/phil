@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\DddBundle\Infrastructure\Messenger;
 
-use Phil\DddBundle\Application\Bus\Command;
-use Phil\DddBundle\Application\Bus\CommandBus;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Bus\Command;
+use Phil\Ddd\Bus\CommandBus;
+use Phil\Ddd\Exception\DomainError;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
 

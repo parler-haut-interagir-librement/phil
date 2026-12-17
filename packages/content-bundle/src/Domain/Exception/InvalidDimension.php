@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\ContentBundle\Domain\Exception;
 
 use InvalidArgumentException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\LocaleDimensions\Exception\InvalidLocaleDimension;
 
 /**

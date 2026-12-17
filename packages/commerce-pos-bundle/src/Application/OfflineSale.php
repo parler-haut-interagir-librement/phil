@@ -6,7 +6,7 @@ namespace Phil\CommercePosBundle\Application;
 
 use DateTimeImmutable;
 use Exception;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A sale a register rang up offline, as it sends it once back online:

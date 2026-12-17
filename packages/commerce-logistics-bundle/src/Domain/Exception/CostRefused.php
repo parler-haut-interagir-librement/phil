@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceLogisticsBundle\Domain\Exception;
 
 use DomainException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\Money\Money;
 
 /**

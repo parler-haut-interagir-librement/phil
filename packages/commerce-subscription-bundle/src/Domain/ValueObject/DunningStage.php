@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceSubscriptionBundle\Domain\ValueObject;
 
 use Phil\CommerceSubscriptionBundle\Domain\Dunning\DunningAccess;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * One stage of an offer's dunning: from so many days past due on, the subscriber keeps every feature, some of them,

@@ -29,7 +29,7 @@ use Phil\CommerceBundle\Tests\Unit\Support\FakeGateway;
 use Phil\CommerceBundle\Tests\Unit\Support\InMemoryDeferredSales;
 use Phil\CommerceBundle\Tests\Unit\Support\InMemoryPayments;
 use Phil\CommerceBundle\Tests\Unit\Support\RecordingStockCommitments;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

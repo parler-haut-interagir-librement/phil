@@ -7,7 +7,7 @@ namespace Phil\CommerceBundle\Tests\Unit\Domain\ValueObject;
 use DateTimeImmutable;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentAttemptPolicy;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentAttemptState;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;

@@ -6,7 +6,7 @@ namespace Phil\FeatureFlagsBundle\Infrastructure\Http;
 
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use JsonException;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Application\Admin\ActorProvider;
 use Phil\FeatureFlagsBundle\Application\Edit\FlagEditor;
 use Phil\FeatureFlagsBundle\Application\Edit\WritableFlagDefinitions;

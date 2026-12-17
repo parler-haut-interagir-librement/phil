@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Domain\Exception;
 
 use DomainException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * No open channel answers on a domain, or is known by a code.

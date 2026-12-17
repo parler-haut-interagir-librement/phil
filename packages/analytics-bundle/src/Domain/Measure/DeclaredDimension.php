@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\AnalyticsBundle\Domain\Measure;
 
 use Phil\AnalyticsBundle\Domain\ValueObject\CounterKey;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A dimension a site adds to its counters, with its closed list of values: the variant of an experiment, a plan, a

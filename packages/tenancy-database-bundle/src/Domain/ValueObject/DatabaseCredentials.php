@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\TenancyDatabaseBundle\Domain\ValueObject;
 
 use LogicException;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use SensitiveParameter;
 
 /**

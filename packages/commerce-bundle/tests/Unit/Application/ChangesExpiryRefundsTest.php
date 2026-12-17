@@ -52,7 +52,7 @@ use Phil\CommerceBundle\Tests\Unit\Support\InMemoryPayments;
 use Phil\CommerceBundle\Tests\Unit\Support\InMemoryReceipts;
 use Phil\CommerceBundle\Tests\Unit\Support\PricedProducts;
 use Phil\CommerceBundle\Tests\Unit\Support\RecordingDispatcher;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

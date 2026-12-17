@@ -6,7 +6,7 @@ namespace Phil\DddBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Types\Type;
 use Override;
-use Phil\DddBundle\Domain\Identifier\Identifier;
+use Phil\Ddd\Identifier\Identifier;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;

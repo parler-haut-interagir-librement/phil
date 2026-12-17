@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyDatabaseBundle\Tests\Unit\Infrastructure\Placement;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Domain\Placement\Placement;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyDatabaseBundle\Infrastructure\Placement\ConfiguredPlacements;

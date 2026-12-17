@@ -124,7 +124,7 @@ final class MakeDddTest extends TestCase
         self::assertStringContainsString('Next: describe the context in src/Catalog/README.md. Its entities go in src/Catalog/Domain/Model, mapped', $output);
         self::assertStringContainsString('by Doctrine attributes, its values in Domain/ValueObject, and the interfaces of its repositories, named', $output);
         self::assertStringContainsString('*RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add', $output);
-        self::assertStringContainsString('"Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping only.', $output);
+        self::assertStringContainsString('"Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping and phil/ddd only.', $output);
         self::assertStringContainsString('Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.', $output);
     }
 
@@ -146,9 +146,9 @@ final class MakeDddTest extends TestCase
         $query = $this->generate(new MakeDddQuery(), ['context' => 'Catalog', 'name' => 'FindProduct']);
 
         self::assertFileExists($this->directory.'/src/Catalog/Application/AddProductCommand.php');
-        self::assertStringContainsString('implements CommandHandler', (string) file_get_contents($this->directory.'/src/Catalog/Application/AddProductHandler.php'));
+        self::assertStringContainsString('#[AsCommandHandler]', (string) file_get_contents($this->directory.'/src/Catalog/Application/AddProductHandler.php'));
         self::assertFileExists($this->directory.'/src/Catalog/Application/FindProductQuery.php');
-        self::assertStringContainsString('implements QueryHandler', (string) file_get_contents($this->directory.'/src/Catalog/Application/FindProductHandler.php'));
+        self::assertStringContainsString('#[AsQueryHandler]', (string) file_get_contents($this->directory.'/src/Catalog/Application/FindProductHandler.php'));
         self::assertStringContainsString('Next: give the command its properties', $command);
         self::assertStringContainsString('Next: give the query its properties, and replace null', $query);
         self::assertStringContainsString('Inject the handler where the answer is needed, and call it; or name a query bus in phil_ddd.query_bus, and ask it.', $query);

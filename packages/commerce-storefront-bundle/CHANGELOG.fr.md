@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0bd1552c07c6fd047b79ee02afc667425c9556c684430cabce72c91cfed7a61 -->
+<!-- phil-dev source-sha256=490fd1ee82413395602c8b6ec729350afbf29983e276b67764a3631c3d9b7dff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -49,3 +49,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   AssetMapper, et la recette Flex.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README ; `CONTRIBUTING.md`, `SECURITY.md` et
   `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Modifié
+
+- Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
+  viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
+  application qui les attrape sous leurs anciens noms change ses `use`.

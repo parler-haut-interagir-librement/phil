@@ -6,7 +6,7 @@ namespace Phil\CommerceStoredValueBundle\Infrastructure\Pdf;
 
 use DateTimeImmutable;
 use Phil\CommerceStoredValueBundle\Application\IssuedGiftCard;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\PagedMedia\Font\StandardFont;
 use Phil\PagedMedia\Font\TrueTypeFont;
 use Phil\PagedMedia\Pdf\Color;

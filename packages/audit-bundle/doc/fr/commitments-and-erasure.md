@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b554fafde88146f33c47dcc578d853bd667fda62ee0e13bf65a6c673c5e0446 -->
+<!-- phil-dev source-sha256=823e9a9db4af0ca4ea04ec1dc822a73ef85cb59fe829af415b56ec18ffffe8fd -->
 # Engagements salés et effacement
 
 **État : `Salt` et `Commitment` sont implémentés et testés.** L'opération d'effacement sur les lignes d'audit n'est pas
@@ -101,5 +101,5 @@ Quels champs sont personnels, et quand les effacer, relèvent des décisions de 
 
 ## Erreurs
 
-Les deux objets-valeurs lèvent `Phil\DddBundle\Domain\Exception\InvalidValue` (une `InvalidArgumentException` qui
-implémente `Phil\DddBundle\Domain\Exception\DomainError`).
+Les deux objets-valeurs lèvent `Phil\Ddd\Exception\InvalidValue` (une `InvalidArgumentException` qui
+implémente `Phil\Ddd\Exception\DomainError`).

@@ -22,7 +22,7 @@ use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\InMemoryOffers;
 use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\InMemorySeats;
 use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\InMemorySubscriptions;
 use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\Offers;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

@@ -9,7 +9,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Dunning\DunningAccess;
 use Phil\CommerceSubscriptionBundle\Domain\Offer\BillingUnit;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\BillingPeriod;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\DunningStage;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 

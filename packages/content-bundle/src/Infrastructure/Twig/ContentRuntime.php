@@ -16,7 +16,7 @@ use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentBundle\Infrastructure\Http\ContentUrlGenerator;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\LocaleDimensions\Locale;
 use Symfony\Component\HttpFoundation\RequestStack;

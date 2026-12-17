@@ -7,7 +7,7 @@ namespace Phil\CommerceSyndicationBundle\Tests\Unit\Domain;
 use Phil\CommerceSyndicationBundle\Domain\Model\Partner;
 use Phil\CommerceSyndicationBundle\Domain\Partner\PartnerRole;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\Partners;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

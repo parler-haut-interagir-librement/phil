@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentBundle\Domain\Exception;
 
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use RuntimeException;
 
 /**

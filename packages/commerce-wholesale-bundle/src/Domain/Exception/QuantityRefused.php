@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceWholesaleBundle\Domain\Exception;
 
 use DomainException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A quantity of a SKU its rule refuses, raised while a line is added or changed. It carries the messages of the

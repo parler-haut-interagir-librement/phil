@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AnalyticsBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The closed list of routes a site counts, and the normalization of a received path into one of them.

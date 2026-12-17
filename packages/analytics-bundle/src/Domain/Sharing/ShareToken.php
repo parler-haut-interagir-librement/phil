@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AnalyticsBundle\Domain\Sharing;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use SensitiveParameter;
 
 /**

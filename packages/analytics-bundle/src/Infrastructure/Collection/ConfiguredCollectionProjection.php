@@ -18,7 +18,7 @@ use Phil\AnalyticsBundle\Domain\ValueObject\DeclaredRoute;
 use Phil\AnalyticsBundle\Domain\ValueObject\DeclaredRoutes;
 use Phil\AnalyticsBundle\Domain\ValueObject\Origin;
 use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The sites declared under `phil_analytics.sites`: a projection for an application whose sites are known when it is

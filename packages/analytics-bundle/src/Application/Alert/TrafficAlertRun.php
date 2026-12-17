@@ -11,7 +11,7 @@ use Phil\AnalyticsBundle\Domain\Alert\TrafficAlertRule;
 use Phil\AnalyticsBundle\Domain\Measure\MeasureNames;
 use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
 use Phil\AnalyticsBundle\Domain\ValueObject\UtcDay;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The visits of the day before, for each watched site, compared with the days before it. Run once a day: the day

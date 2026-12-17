@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\AnalyticsBundle\Domain\Collection;
 
 use Phil\AnalyticsBundle\Domain\ValueObject\ClientDigest;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IpAnonymizer\Contract\SaltProvider;
 use Phil\IpAnonymizer\IpAddress;
 use Phil\IpAnonymizer\KeyedHash;

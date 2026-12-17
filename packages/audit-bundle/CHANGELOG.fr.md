@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5cf32a8060ef2080dfd2562221aef8b072ef8e5da309ea78245c4a1ee5d71514 -->
+<!-- phil-dev source-sha256=ae95e34c91f70c6e842f1f690716907df58ba064a2f84f9ed9404a779a8ed365 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/audit-bundle` sont consignés dans ce fic
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
+  viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
+  application qui les attrape sous leurs anciens noms change ses `use`.
 
 ### Sécurité
 

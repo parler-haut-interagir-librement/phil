@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbae4aa34ebe38a2cb4a2af4f1a2652f0c4721f7d7e6368e08d79d71c3e895bb -->
+<!-- phil-dev source-sha256=90e523ab3c6a1d84f3e64c61892773d88f23e64a2e06f94ef99cc895b31c183c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,34 @@ Tous les changements notables de `phil/ddd-bundle` sont consignés dans ce fichi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+Le noyau passe dans `phil/ddd`, et des attributs remplacent les interfaces marqueurs des *handlers* : voir les
+[notes de mise à niveau](UPGRADE.fr.md).
+
+### Ajouté
+
+- `#[AsCommandHandler]` et `#[AsQueryHandler]`, dans `Phil\DddBundle\Application\Attribute`, sur une classe ou une
+  méthode : le bundle l'étiquette `messenger.message_handler` sur le bus que nomme `phil_ddd.command_bus` ou
+  `phil_ddd.query_bus`, la route que Symfony a prise avec `#[AsMessageHandler]`. Aucun des deux ne nomme de bus ;
+  chacun porte les options de Messenger utiles ici : `handles`, `method`, `priority` et `fromTransport`.
+- La construction du conteneur refuse un *handler* qui porte aussi `#[AsMessageHandler]`, sur la classe ou sur une
+  méthode : cet attribut le mettrait aussi sur tous les bus, une commande sur le bus de requêtes hors de sa transaction.
+
+### Modifié
+
+- Exige `phil/ddd` 0.1, qui tient désormais le noyau sans Symfony, sous `Phil\Ddd\`, sans alias : `Identifier`,
+  `DomainError`, `InvalidValue`, `DomainEvent`, `#[IntegrationEvent]`, `#[SharedContract]` (auparavant dans
+  `Phil\DddBundle\Domain\`), `Command`, `Query`, `CommandBus`, `QueryBus` (auparavant dans
+  `Phil\DddBundle\Application\Bus\`), et les règles PHPStan `IntegrationEventRule` et `SharedContractRule` avec leur
+  `extension.neon` (auparavant dans `Phil\DddBundle\Infrastructure\PHPStan\`). Le bundle garde le côté Symfony.
+- `make:ddd:command` et `make:ddd:query` écrivent un *handler* qui porte `#[AsCommandHandler]` ou `#[AsQueryHandler]`,
+  et les fichiers qu'ils écrivent emploient `Phil\Ddd\` ; `make:ddd:context` nomme phil/ddd dans les règles Deptrac
+  du domaine.
+
+### Retiré
+
+- Les interfaces marqueurs `CommandHandler` et `QueryHandler`, remplacées par les deux attributs, sans transition : un
+  *handler* qui en implémente une n'est plus étiqueté.
 
 ### Sécurité
 

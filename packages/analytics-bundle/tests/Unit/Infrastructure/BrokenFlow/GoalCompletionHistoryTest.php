@@ -11,7 +11,7 @@ use Phil\AnalyticsBundle\Domain\ValueObject\UtcDay;
 use Phil\AnalyticsBundle\Infrastructure\BrokenFlow\GoalCompletionHistory;
 use Phil\AnalyticsBundle\Tests\Unit\Fixture\InMemoryCounters;
 use Phil\BrokenFlowAlerts\Flow;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

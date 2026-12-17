@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\DirectoryBundle\Infrastructure\Http;
 
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\DirectoryBundle\Application\Actor;
 use Phil\DirectoryBundle\Application\Directory;
 use Phil\DirectoryBundle\Application\Genres;

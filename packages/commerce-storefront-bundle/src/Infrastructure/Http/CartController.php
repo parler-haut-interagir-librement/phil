@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceStorefrontBundle\Infrastructure\Http;
 
 use Phil\CommerceStorefrontBundle\Application\Carts;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

@@ -7,7 +7,7 @@ namespace Phil\FeatureFlagsBundle\Infrastructure\Configuration;
 use Override;
 use Phil\CircuitBreaker\CircuitKey;
 use Phil\CircuitBreaker\Exception\InvalidCircuit;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Application\Circuit\FlagCircuitOverride;
 use Phil\FeatureFlagsBundle\Domain\Flag\EnumerableFlagProvider;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagDefinition;

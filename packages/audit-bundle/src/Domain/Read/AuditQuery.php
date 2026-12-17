@@ -9,7 +9,7 @@ use DateTimeZone;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
 use Phil\AuditBundle\Domain\Chain\Facts;
 use Phil\AuditBundle\Domain\Chain\Subject;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * What to read of the log: filters that all apply, an order, a page size and where the page starts. Each filter is

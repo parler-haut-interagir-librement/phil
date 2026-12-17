@@ -6,7 +6,7 @@ namespace Phil\FeatureFlagsBundle\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Application\Flag\FlagEvaluator;
 use Phil\FeatureFlagsBundle\Domain\Flag\EvaluationErrorCode;
 use Phil\FeatureFlagsBundle\Domain\Flag\EvaluationReason;

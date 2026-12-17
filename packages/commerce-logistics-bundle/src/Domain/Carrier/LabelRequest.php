@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceLogisticsBundle\Domain\Carrier;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * What a carrier is asked to produce a label for: a parcel between two complete addresses, by one of its services,

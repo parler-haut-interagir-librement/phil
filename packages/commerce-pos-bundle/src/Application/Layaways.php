@@ -12,7 +12,7 @@ use Phil\CommercePosBundle\Domain\Exception\PosRefused;
 use Phil\CommercePosBundle\Domain\Layaway\LayawayState;
 use Phil\CommercePosBundle\Domain\Model\Layaway;
 use Phil\CommercePosBundle\Domain\Repository\RegisterSaleRepository;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**

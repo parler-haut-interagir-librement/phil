@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=83e75c01265b6eebeece094ddd48c340b42f4069132e40387786378141085a8c -->
+<!-- phil-dev source-sha256=49507f0c668afcd61fabbd361e48aaeef7f9a290c34590b3560a85fe7317d3a9 -->
 # Référence de l'API
 
 Chaque type public du bundle, par couche, avec son rôle et son état. Les espaces de noms sont relatifs à
 `Phil\AnalyticsBundle`. Tous les objets-valeurs sont `final readonly`, construits par des constructeurs nommés, et
-lancent `Phil\DddBundle\Domain\Exception\InvalidValue` sur une valeur invalide.
+lancent `Phil\Ddd\Exception\InvalidValue` sur une valeur invalide.
 
 ## Bundle
 

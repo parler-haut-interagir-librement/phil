@@ -15,7 +15,7 @@ use Phil\CommerceLogisticsBundle\Domain\Model\StockMovement;
 use Phil\CommerceLogisticsBundle\Domain\Purchasing\PurchaseState;
 use Phil\CommerceLogisticsBundle\Domain\Stock\MovementKind;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\InMemoryLogistics;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

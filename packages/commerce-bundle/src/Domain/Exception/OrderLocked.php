@@ -7,7 +7,7 @@ namespace Phil\CommerceBundle\Domain\Exception;
 use DomainException;
 use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A change an order in its state no longer allows: lines and adjustments change only in a cart, draws are recorded

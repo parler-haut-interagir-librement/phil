@@ -7,7 +7,7 @@ namespace Phil\CommerceBundle\Tests\Unit\Domain\ValueObject;
 use Phil\CommerceBundle\Domain\Payment\GatewayCapability;
 use Phil\CommerceBundle\Domain\ValueObject\GatewayCapabilities;
 use Phil\CommerceBundle\Domain\ValueObject\SavedPaymentMethod;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

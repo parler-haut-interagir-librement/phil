@@ -7,7 +7,7 @@ namespace Phil\CommerceSubscriptionBundle\Domain\Model;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\DeliveryAddress;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The delivery address an order of a subscription was placed with, frozen: the subscriber who moves changes the

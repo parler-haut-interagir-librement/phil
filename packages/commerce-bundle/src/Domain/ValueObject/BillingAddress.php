@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Who the order is billed to, as the receipt prints it: a name — a person, a business — and the lines of the address,

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceLogisticsBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * How one SKU behaves when its stock runs out: refused, by default, or sold without stock — a backorder, with neither

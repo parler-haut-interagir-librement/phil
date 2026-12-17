@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceProductTemplateBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A product of a group, by its SKU: the values it has on each axis, its language version, whether the group still

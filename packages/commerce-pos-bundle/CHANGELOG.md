@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.2-alpha.
 
+### Changed
+
+- Requires `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors, identifiers and events of the bundle come
+  from `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) instead of `Phil\DddBundle\Domain\…`, with no alias. An
+  application that catches them by their former names changes its `use`.
+
 ### Security
 
 - An offline sale already imported is answered to its own session only. Sent again with another session, its id is

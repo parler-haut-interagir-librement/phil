@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39dd20273ed7fca49b693ca651f6825f5291bd8ca2833ee1cb881cc75725ada7 -->
+<!-- phil-dev source-sha256=d5586597c3a92e5814f645dd8014c8d72bf393b284fbc72aa58cf75d60535055 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/commerce-logistics-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
+  viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
+  application qui les attrape sous leurs anciens noms change ses `use`.
 
 ## 0.5.1-alpha - 2026-12-16
 

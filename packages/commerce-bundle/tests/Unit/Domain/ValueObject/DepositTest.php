@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Tests\Unit\Domain\ValueObject;
 
 use Phil\CommerceBundle\Domain\ValueObject\Deposit;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Exception\CurrencyMismatch;
 use Phil\Money\Money;

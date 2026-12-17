@@ -13,7 +13,7 @@ use Phil\CommerceBundle\Domain\Exception\InvalidConfiguration;
 use Phil\CommerceBundle\Domain\ValueObject\AmountRange;
 use Phil\CommerceBundle\Domain\ValueObject\OptionDefinition;
 use Phil\CommerceBundle\Domain\ValueObject\OptionValue;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 

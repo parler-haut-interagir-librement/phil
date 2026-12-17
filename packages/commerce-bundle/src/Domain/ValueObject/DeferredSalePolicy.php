@@ -7,7 +7,7 @@ namespace Phil\CommerceBundle\Domain\ValueObject;
 use Phil\CommerceBundle\Domain\Deferred\BalanceTrigger;
 use Phil\CommerceBundle\Domain\Deferred\Fulfilment;
 use Phil\CommerceBundle\Domain\Deferred\StockCommitment;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * How a sale is paid later: what is asked first, what calls the balance, when the stock is committed and when the

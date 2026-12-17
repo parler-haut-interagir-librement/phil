@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentBundle\Domain\Draft;
 
-use Phil\DddBundle\Domain\Identifier\Identifier;
+use Phil\Ddd\Identifier\Identifier;
 
 /**
  * The identifier of a working copy, a UUIDv7.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceReturnsBundle\Domain\ValueObject;
 
 use Phil\CommerceReturnsBundle\Domain\Rma\ReturnReason;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A reason of return the shop keeps in its own list — a scratched disc, a missing part —, under one of the module's

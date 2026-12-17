@@ -10,7 +10,7 @@ use Phil\CommercePosBundle\Application\OfflineSale;
 use Phil\CommercePosBundle\Application\OfflineSales;
 use Phil\CommercePosBundle\Domain\Exception\OfflineSaleForbidden;
 use Phil\CommercePosBundle\Domain\Exception\PosRefused;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\Money\Exception\MoneyException;
 use Phil\SafeHttp\Exception\RequestBodyTooLarge;
 use Phil\SafeHttp\RequestBody;

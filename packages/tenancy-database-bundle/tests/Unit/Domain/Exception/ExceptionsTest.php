@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyDatabaseBundle\Tests\Unit\Domain\Exception;
 
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\TenancyBundle\Domain\Placement\Placement;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyDatabaseBundle\Domain\Exception\QueueFollowsTenant;

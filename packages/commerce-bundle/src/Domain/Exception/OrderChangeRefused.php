@@ -6,7 +6,7 @@ namespace Phil\CommerceBundle\Domain\Exception;
 
 use DomainException;
 use Phil\CommerceBundle\Domain\Change\OrderChangeState;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A change of a placed order that cannot be prepared or confirmed.

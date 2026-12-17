@@ -7,7 +7,7 @@ namespace Phil\CommerceLogisticsBundle\Domain\Model;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommerceLogisticsBundle\Domain\Exception\StockRefused;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Orders planned to ship together on an estimated day — a preorder's goods arriving, a print run —, released when the

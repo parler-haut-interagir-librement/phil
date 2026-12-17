@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The stable identifier of a person the core keeps — a customer, a wish list's owner, an employee who forces a

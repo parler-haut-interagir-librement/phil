@@ -6,7 +6,7 @@ namespace Phil\FeatureFlagsBundle\Infrastructure\Configuration;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Application\Circuit\FlagCircuitOverride;
 use Phil\FeatureFlagsBundle\Domain\Flag\Experiment;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagDefinition;

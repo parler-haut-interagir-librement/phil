@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyBundle\Tests\Unit\Infrastructure\Messenger;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Infrastructure\Messenger\TenantStamp;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;

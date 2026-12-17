@@ -42,8 +42,9 @@ final class TestKernel extends Kernel
 
     /**
      * @param array<string, mixed> $configuration the `phil_ddd` configuration
+     * @param list<class-string>   $handlers      handlers registered next to those of the membership context
      */
-    public function __construct(string $environment = 'test', bool $debug = true, private readonly array $configuration = self::CONFIGURATION)
+    public function __construct(string $environment = 'test', bool $debug = true, private readonly array $configuration = self::CONFIGURATION, private readonly array $handlers = [])
     {
         parent::__construct($environment, $debug);
     }
@@ -69,7 +70,7 @@ final class TestKernel extends Kernel
 
     private function fingerprint(): string
     {
-        return hash('xxh128', __DIR__.json_encode($this->configuration, \JSON_THROW_ON_ERROR));
+        return hash('xxh128', __DIR__.json_encode([$this->configuration, $this->handlers], \JSON_THROW_ON_ERROR));
     }
 
     private function configureContainer(ContainerConfigurator $container): void
@@ -100,6 +101,10 @@ final class TestKernel extends Kernel
         $services->set(RegisterMemberHandler::class);
         $services->set(CountMembersHandler::class);
         $services->set(FindMemberEmailHandler::class);
+
+        foreach ($this->handlers as $handler) {
+            $services->set($handler);
+        }
         $services->set(MemberController::class)->public()->tag('controller.service_arguments');
 
         $container->extension('phil_ddd', $this->configuration);

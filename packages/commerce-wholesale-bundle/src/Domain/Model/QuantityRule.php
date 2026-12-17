@@ -6,7 +6,7 @@ namespace Phil\CommerceWholesaleBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommerceWholesaleBundle\Domain\Quantity\QuantityBreach;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * How many units of a SKU a line may hold: at least a minimum, at most a maximum when there is one, and only in steps

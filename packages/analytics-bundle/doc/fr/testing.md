@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c2534606c5931b9841a4e65397a67588e6770ea077abbdff51ecfacc666ac0a -->
+<!-- phil-dev source-sha256=2f7ba423172d84d080333a74b265d56441339b4e17470e6db168e0834249637f -->
 # Tests
 
 ## Comment le bundle est testé
@@ -37,7 +37,7 @@ bundle configure d'après sa configuration ; `CollectionTest` démarre le bundle
 site déclaré, envoie des pages vues à la route `phil_analytics_collect`, et relit les compteurs. Elle ne demande ni
 serveur ni variable d'environnement : `vendor/bin/phpunit packages/analytics-bundle/tests/Functional`.
 
-Les tests utilisent `Phil\BotDetectionBundle\Domain\Verdict\Verdict` et `Phil\DddBundle\Domain\Exception\InvalidValue`
+Les tests utilisent `Phil\BotDetectionBundle\Domain\Verdict\Verdict` et `Phil\Ddd\Exception\InvalidValue`
 des bundles voisins, qui sont donc nécessaires pour les lancer.
 
 ## Lancer les tests

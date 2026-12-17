@@ -14,6 +14,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
+        "phil/ddd": "^0.1@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/messenger": "^8.2",
@@ -24,7 +25,6 @@
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/console": "^8.2",
@@ -69,12 +69,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
-        },
-        "phpstan": {
-            "includes": [
-                "extension.neon"
-            ]
+            "dev-main": "0.5.x-dev"
         }
     }
 }

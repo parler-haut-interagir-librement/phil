@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\FeatureFlagsBundle\Tests\Unit\Fixture;
 
 use Override;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Domain\Flag\DiagnosableFlagProvider;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagDefinition;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagName;

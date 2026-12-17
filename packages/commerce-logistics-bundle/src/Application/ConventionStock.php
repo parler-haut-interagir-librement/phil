@@ -15,7 +15,7 @@ use Phil\CommerceLogisticsBundle\Domain\Model\PrintJob;
 use Phil\CommerceLogisticsBundle\Domain\Repository\ConventionRepository;
 use Phil\CommerceLogisticsBundle\Domain\Repository\LocationRepository;
 use Phil\CommerceLogisticsBundle\Domain\Repository\StockRepository;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The stock of convention items — printed shirts, one SKU per size —, prepared per convention by the quantities

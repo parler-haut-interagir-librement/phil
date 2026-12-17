@@ -13,7 +13,7 @@ use Phil\CommerceSubscriptionBundle\Domain\ValueObject\BillingPeriod;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\DeliveryAddress;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\ImmediateChange;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\StableIdentifier;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Symfony\Component\Uid\Uuid;

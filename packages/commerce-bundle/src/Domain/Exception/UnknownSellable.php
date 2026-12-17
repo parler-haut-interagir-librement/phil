@@ -6,7 +6,7 @@ namespace Phil\CommerceBundle\Domain\Exception;
 
 use DomainException;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * No `SellableResolver` supports the reference's type, or the one that does knows nothing by that identifier.

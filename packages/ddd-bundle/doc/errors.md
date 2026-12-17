@@ -1,6 +1,6 @@
 # Domain errors
 
-Two types in `Phil\DddBundle\Domain\Exception`.
+Two types in `Phil\Ddd\Exception`.
 
 | Type | Kind | Role |
 |---|---|---|
@@ -16,7 +16,7 @@ the application boundary still catches them all with one `catch`:
 namespace App\Ordering\Domain\Exception;
 
 use DomainException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 final class OrderAlreadyShipped extends DomainException implements DomainError
 {

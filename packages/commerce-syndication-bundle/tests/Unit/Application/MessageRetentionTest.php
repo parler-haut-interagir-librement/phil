@@ -11,7 +11,7 @@ use Phil\CommerceSyndicationBundle\Domain\Model\ReceivedMessage;
 use Phil\CommerceSyndicationBundle\Infrastructure\Console\PurgeMessagesCommand;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\InMemorySyndication;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\Partners;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;

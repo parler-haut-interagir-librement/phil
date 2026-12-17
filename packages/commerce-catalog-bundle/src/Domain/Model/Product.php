@@ -21,7 +21,7 @@ use Phil\CommerceCatalogBundle\Domain\ValueObject\ProductComponent;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\ReferencePrice;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\SafetyInformation;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\Successor;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\DoctrineBehaviours\Contract\Translatable;
 use Phil\LocaleDimensions\Locale;
 use Phil\Money\Currency;

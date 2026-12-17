@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommercePosBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A light sale preset over the core's channels: a button at the register — a convention, a member, a wholesale buyer,

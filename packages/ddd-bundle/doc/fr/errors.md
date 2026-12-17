@@ -1,7 +1,7 @@
-<!-- phil-dev source-sha256=f84ead24e9d06ff09a541f5f7fefe9dc6aa3a169451c432fd1ef45294ee2dfbc -->
+<!-- phil-dev source-sha256=c4d3e1cd076be0da7337ba2eb8606bd280d27f892d20bfc8ed3b81bbe50bd530 -->
 # Erreurs du domaine
 
-Deux types dans `Phil\DddBundle\Domain\Exception`.
+Deux types dans `Phil\Ddd\Exception`.
 
 | Type | Nature | Rôle |
 |---|---|---|
@@ -17,7 +17,7 @@ limite de l'application les attrape quand même toutes avec un seul `catch` :
 namespace App\Ordering\Domain\Exception;
 
 use DomainException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 final class OrderAlreadyShipped extends DomainException implements DomainError
 {

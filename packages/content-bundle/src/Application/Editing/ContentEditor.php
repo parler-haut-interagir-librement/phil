@@ -18,7 +18,7 @@ use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\ContentBundle\Domain\Exception\SlugTaken;
 use Phil\ContentBundle\Domain\Repository\DimensionContentRepository;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\LocaleDimensions\Locale;
 use Phil\LocaleDimensions\Version;
 use Phil\Slug\Slug;

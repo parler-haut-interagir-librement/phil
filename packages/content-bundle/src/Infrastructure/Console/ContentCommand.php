@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\ContentBundle\Infrastructure\Console;
 
 use Phil\ContentBundle\Application\ContentManager;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;

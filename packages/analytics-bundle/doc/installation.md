@@ -5,7 +5,7 @@
 | Requirement | Constraint | Why |
 |---|---|---|
 | PHP | `>=8.5` | The code uses PHP 8.5 syntax and functions (`array_any()`, `array_all()`, `new Foo()->bar()` without parentheses, typed class constants). |
-| `phil/ddd-bundle` | `^0.1@dev` | Every value object refuses an invalid value by throwing `Phil\DddBundle\Domain\Exception\InvalidValue` (an `InvalidArgumentException`). |
+| `phil/ddd-bundle` | `^0.1@dev` | Every value object refuses an invalid value by throwing `Phil\Ddd\Exception\InvalidValue` (an `InvalidArgumentException`). |
 | `phil/bot-detection-bundle` | `^0.1@dev` | `AdmissionRule` decides on the browser's `Verdict`. |
 | `phil/ip-anonymizer` | `^0.1@dev` | `ClientDigester` composes its `Pipeline`, `KeyedHash` and `Truncation`, under one of its salt providers. |
 | `phil/rate-limit` | `^0.1@dev` | `RateLimitGuard` refuses, in `prod`, a salt or limiter pool local to each server. |

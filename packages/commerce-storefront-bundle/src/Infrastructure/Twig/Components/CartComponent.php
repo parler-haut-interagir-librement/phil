@@ -10,7 +10,7 @@ use Phil\CommerceStorefrontBundle\Application\ActiveCart;
 use Phil\CommerceStorefrontBundle\Application\Carts;
 use Phil\CommerceStorefrontBundle\Infrastructure\Http\CartCookie;
 use Phil\CommerceStorefrontBundle\Infrastructure\Http\StorefrontGuard;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Translation\TranslatorInterface;

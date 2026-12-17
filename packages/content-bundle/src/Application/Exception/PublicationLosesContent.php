@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\ContentBundle\Application\Exception;
 
 use Phil\ContentBundle\Application\Publication\ConversionLoss;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use RuntimeException;
 
 /**

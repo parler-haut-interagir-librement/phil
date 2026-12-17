@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AnalyticsBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A route a site declares for counting: a name, and a path pattern such as `/events/{slug}`.

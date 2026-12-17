@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DddBundle\Tests\Functional\App\Membership;
 
-use Phil\DddBundle\Application\Bus\Command;
+use Phil\Ddd\Bus\Command;
 
 /**
  * The caller generates the identifier and passes it in, so that the command returns nothing.

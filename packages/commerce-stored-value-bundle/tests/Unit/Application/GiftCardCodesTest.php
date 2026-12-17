@@ -14,7 +14,7 @@ use Phil\CommerceStoredValueBundle\Application\GiftCardRecipient;
 use Phil\CommerceStoredValueBundle\Application\IssuedGiftCard;
 use Phil\CommerceStoredValueBundle\Domain\Model\Instrument;
 use Phil\CommerceStoredValueBundle\Domain\ValueObject\GiftCardCode;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

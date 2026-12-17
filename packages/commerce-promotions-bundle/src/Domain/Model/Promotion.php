@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Override;
 use Phil\CommercePromotionsBundle\Domain\Promotion\PromotionAction;
 use Phil\CommercePromotionsBundle\Domain\ValueObject\BundleGroup;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\DoctrineBehaviours\Contract\Translatable;
 use Phil\LocaleDimensions\Locale;
 use Phil\Money\Currency;

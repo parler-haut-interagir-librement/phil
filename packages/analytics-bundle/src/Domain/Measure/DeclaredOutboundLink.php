@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\AnalyticsBundle\Domain\Measure;
 
 use Phil\AnalyticsBundle\Domain\ValueObject\CounterKey;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A link an application knows it wrote into an author's page, the only kind counted link by link.

@@ -23,7 +23,7 @@ use Phil\CommerceReturnsBundle\Tests\Unit\Support\CardGateway;
 use Phil\CommerceReturnsBundle\Tests\Unit\Support\InMemoryOrders;
 use Phil\CommerceReturnsBundle\Tests\Unit\Support\InMemoryPayments;
 use Phil\CommerceReturnsBundle\Tests\Unit\Support\InMemoryReturns;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

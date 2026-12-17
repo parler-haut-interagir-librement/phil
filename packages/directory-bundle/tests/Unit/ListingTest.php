@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Tests\Unit;
 
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\DirectoryBundle\Application\Genre;
 use Phil\DirectoryBundle\Application\Genres;
 use Phil\DirectoryBundle\Domain\Exception\ListingRefused;

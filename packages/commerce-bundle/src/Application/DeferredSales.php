@@ -15,7 +15,7 @@ use Phil\CommerceBundle\Domain\Exception\DeferredSaleRefused;
 use Phil\CommerceBundle\Domain\Model\DeferredSale;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\DeferredSalePolicy;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 

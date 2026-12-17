@@ -19,7 +19,7 @@ use Phil\CommercePromotionsBundle\Domain\ValueObject\BundleGroup;
 use Phil\CommercePromotionsBundle\Domain\ValueObject\GiftOffer;
 use Phil\CommercePromotionsBundle\Tests\Unit\Support\InMemoryProducts;
 use Phil\CommercePromotionsBundle\Tests\Unit\Support\InMemoryPromotions;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

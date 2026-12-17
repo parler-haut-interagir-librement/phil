@@ -6,7 +6,7 @@ namespace Phil\CommerceReturnsBundle\Domain\ValueObject;
 
 use Phil\CommerceReturnsBundle\Domain\Rma\ItemCondition;
 use Phil\CommerceReturnsBundle\Domain\Rma\ReturnReason;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * One line of a return: which order line, how many units, why — the module's reason, and the shop's own when it named

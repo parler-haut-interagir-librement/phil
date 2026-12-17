@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommercePosBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A connected payment terminal, driven by the server: the register it sits at, the adapter that speaks to its

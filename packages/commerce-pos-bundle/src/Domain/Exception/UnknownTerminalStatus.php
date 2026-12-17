@@ -6,7 +6,7 @@ namespace Phil\CommercePosBundle\Domain\Exception;
 
 use DomainException;
 use Phil\CommerceBundle\Domain\Exception\InvalidNotification;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A notification whose signature verifies, for a payment it names, with a status the adapter does not know: neither

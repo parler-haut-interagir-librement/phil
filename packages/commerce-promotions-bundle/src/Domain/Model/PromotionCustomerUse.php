@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommercePromotionsBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The uses one customer made of one promotion, counted against its limit per customer: one row per promotion and

@@ -23,8 +23,6 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  *   whose service the bundle registers only when the component is installed — the bundle class names them to check.
  * - `symfony/maker-bundle` is optional the same way: only `Infrastructure/Maker` imports it, with `symfony/console`,
  *   which MakerBundle requires, and the bundle registers the `make:ddd:*` commands only when MakerBundle is installed.
- * - `phpstan/phpstan`, and the `PhpParser` nodes its rule signatures name, are a development requirement, for the rule
- *   tests: only `Infrastructure/PHPStan` imports them, and only PHPStan loads that directory, through `extension.neon`.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -60,12 +58,6 @@ return new Configuration()
         [__DIR__.'/src/Infrastructure/Maker', __DIR__.'/src/PhilDddBundle.php'],
         [ErrorType::DEV_DEPENDENCY_IN_PROD],
     )
-    ->ignoreErrorsOnPackageAndPath(
-        'phpstan/phpstan',
-        __DIR__.'/src/Infrastructure/PHPStan',
-        [ErrorType::DEV_DEPENDENCY_IN_PROD],
-    )
-    ->ignoreErrorsOnPackage('nikic/php-parser', [ErrorType::SHADOW_DEPENDENCY])
     // `doctrine/orm` is optional too: only the typed field mapper of `TypedColumnsPass` names it, by class name, after
     // checking that the ORM is installed.
     ->ignoreErrorsOnPackageAndPath(

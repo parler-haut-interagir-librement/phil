@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AuditBundle\Domain\Chain;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * What a row is indexed by, beside its payload: who acted, what was done, to which record, in which tenant. Each is an

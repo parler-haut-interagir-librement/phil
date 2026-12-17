@@ -8,7 +8,7 @@ use Phil\CommerceProductTemplate\Combination;
 use Phil\CommerceProductTemplate\Exception\InvalidDefinition;
 use Phil\CommerceProductTemplateBundle\Domain\Exception\TemplateRefused;
 use Phil\CommerceProductTemplateBundle\Domain\Print\PrintElementKind;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\PrintCompositor\Box;
 use Phil\PrintCompositor\Colour;
 use Phil\PrintCompositor\Exception\InvalidLayout;

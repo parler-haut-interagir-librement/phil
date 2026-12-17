@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\DddBundle\Infrastructure\Messenger;
 
-use Phil\DddBundle\Application\Bus\Query;
-use Phil\DddBundle\Application\Bus\QueryBus;
+use Phil\Ddd\Bus\Query;
+use Phil\Ddd\Bus\QueryBus;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\HandleTrait;
 use Symfony\Component\Messenger\MessageBusInterface;

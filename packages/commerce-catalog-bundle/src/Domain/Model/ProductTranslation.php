@@ -6,7 +6,7 @@ namespace Phil\CommerceCatalogBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Override;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\DoctrineBehaviours\Contract\Translation;
 use Phil\LocaleDimensions\Locale;
 

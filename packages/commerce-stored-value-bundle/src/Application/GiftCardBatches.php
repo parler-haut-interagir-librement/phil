@@ -12,7 +12,7 @@ use Phil\CommerceStoredValueBundle\Domain\Model\GiftCardBatch;
 use Phil\CommerceStoredValueBundle\Domain\Model\Instrument;
 use Phil\CommerceStoredValueBundle\Domain\Repository\InstrumentRepository;
 use Phil\CommerceStoredValueBundle\Domain\ValueObject\GiftCardCode;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**

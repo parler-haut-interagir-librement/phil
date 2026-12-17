@@ -9,7 +9,7 @@ use Phil\CommerceProductTemplateBundle\Domain\Print\PrintElementKind;
 use Phil\CommerceProductTemplateBundle\Domain\ValueObject\DiceSlot;
 use Phil\CommerceProductTemplateBundle\Domain\ValueObject\PrintElement;
 use Phil\CommerceProductTemplateBundle\Tests\Unit\Support\LootShirts;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\PrintCompositor\Box;
 use Phil\PrintCompositor\Colour;
 use PHPUnit\Framework\Attributes\CoversClass;

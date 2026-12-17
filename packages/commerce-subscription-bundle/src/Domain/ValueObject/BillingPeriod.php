@@ -6,7 +6,7 @@ namespace Phil\CommerceSubscriptionBundle\Domain\ValueObject;
 
 use DateTimeImmutable;
 use Phil\CommerceSubscriptionBundle\Domain\Offer\BillingUnit;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * How long one paid period lasts: a count of a unit, `1 month`, `3 months`, `1 year`.

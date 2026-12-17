@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Domain\Exception;
 
 use DomainException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * The option values of a line do not suit the sellable: an option it does not have, a required one missing, or a

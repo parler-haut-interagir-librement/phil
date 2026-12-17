@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Domain\ValueObject;
 
 use Phil\CommerceBundle\Domain\Option\TextSource;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * What a text option accepts: its length in characters, the characters allowed, the font and the zone it is printed

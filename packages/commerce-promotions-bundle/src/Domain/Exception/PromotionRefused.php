@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommercePromotionsBundle\Domain\Exception;
 
 use DomainException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A change the promotions refuse.

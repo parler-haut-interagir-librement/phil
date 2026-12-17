@@ -58,7 +58,7 @@ A locale is a `Locale` or its string form. Data uses the keys of the normalized 
 ### Errors
 
 Every method that takes a locale refuses one that `phil_content.locales` does not serve, or that is malformed,
-with `InvalidDimension`. The refusals of the domain all implement `Phil\DddBundle\Domain\Exception\DomainError`:
+with `InvalidDimension`. The refusals of the domain all implement `Phil\Ddd\Exception\DomainError`:
 
 | Exception | When |
 |---|---|

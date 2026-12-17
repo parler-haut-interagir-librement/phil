@@ -6,7 +6,7 @@ namespace Phil\AnalyticsBundle\Domain\Reading;
 
 use Phil\AnalyticsBundle\Domain\ValueObject\CounterKey;
 use Phil\AnalyticsBundle\Domain\ValueObject\SmallNumberThreshold;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The small-number rule, applied **when counters are read**, never when they are stored: the stored counter stays

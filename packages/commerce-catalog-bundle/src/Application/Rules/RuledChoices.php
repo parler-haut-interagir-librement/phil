@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceCatalogBundle\Application\Rules;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Rules\Evaluation\Result;
 use Phil\Rules\Fact\FactSource;
 

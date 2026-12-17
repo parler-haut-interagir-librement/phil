@@ -16,7 +16,7 @@ use Phil\AuditBundle\Domain\Read\ChainState;
 use Phil\AuditBundle\Domain\Read\Cursor;
 use Phil\AuditBundle\Domain\Read\Order;
 use Phil\AuditBundle\Domain\Read\SegmentStatus;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;

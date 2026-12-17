@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceCatalogBundle\Domain\ValueObject;
 
 use Phil\CommerceBundle\Domain\ValueObject\Identifier;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Who looks at the catalogue, as a reserved sale asks: the customer, by the stable identifier the application gives

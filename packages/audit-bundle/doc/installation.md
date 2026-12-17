@@ -5,7 +5,7 @@
 | Requirement | Constraint | Why |
 |---|---|---|
 | PHP | `>=8.5` | The declared floor. `hash_hmac()`, `hash_equals()` and `random_bytes()` are part of every PHP build. |
-| `phil/ddd-bundle` | `^0.1@dev` | `Salt` and `Commitment` throw its `Phil\DddBundle\Domain\Exception\InvalidValue`, so an application catches the audit bundle's value errors with the same `DomainError` as its own. |
+| `phil/ddd-bundle` | `^0.1@dev` | `Salt` and `Commitment` throw its `Phil\Ddd\Exception\InvalidValue`, so an application catches the audit bundle's value errors with the same `DomainError` as its own. |
 | `psr/clock` | `^1.0` | The time a row is recorded and an anchor taken at; the container's `clock` service, which FrameworkBundle registers once `symfony/clock` is installed. |
 | `symfony/dependency-injection` | `^8.2` | The bundle class extends `AbstractBundle`. |
 | `symfony/config` | `^8.2` | Imported nowhere in the bundle, but `AbstractBundle` implements an interface from `symfony/config`, which `symfony/dependency-injection` requires only in development: without it the bundle class cannot load when the bundle is installed on its own. |

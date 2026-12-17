@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AnalyticsBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * What a counter counts: a site, a UTC day, a metric, and one value of one declared dimension.

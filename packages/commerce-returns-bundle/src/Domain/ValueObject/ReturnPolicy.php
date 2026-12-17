@@ -6,7 +6,7 @@ namespace Phil\CommerceReturnsBundle\Domain\ValueObject;
 
 use DateTimeImmutable;
 use Phil\CommerceReturnsBundle\Domain\Rma\DeliveryRefund;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The shop's rules of returns: how long goods may come back and from when, the restocking fee, when the delivery is

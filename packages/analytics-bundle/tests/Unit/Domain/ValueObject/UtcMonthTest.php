@@ -6,7 +6,7 @@ namespace Phil\AnalyticsBundle\Tests\Unit\Domain\ValueObject;
 
 use Phil\AnalyticsBundle\Domain\ValueObject\UtcDay;
 use Phil\AnalyticsBundle\Domain\ValueObject\UtcMonth;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

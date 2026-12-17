@@ -13,7 +13,7 @@ use Phil\CommerceLogisticsBundle\Domain\Model\SerialNumber;
 use Phil\CommerceLogisticsBundle\Domain\Model\StockLevel;
 use Phil\CommerceLogisticsBundle\Domain\Serial\SerialState;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\InMemoryLogistics;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

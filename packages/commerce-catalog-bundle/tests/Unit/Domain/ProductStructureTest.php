@@ -12,7 +12,7 @@ use Phil\CommerceCatalogBundle\Domain\Model\ProductTranslation;
 use Phil\CommerceCatalogBundle\Domain\Product\AxisValues;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\ProductComponent;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\LocaleDimensions\Locale;
 use Phil\Money\Currency;
 use Phil\Money\Money;

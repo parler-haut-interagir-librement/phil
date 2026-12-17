@@ -6,7 +6,7 @@ namespace Phil\TenancyBundle\Infrastructure\Session;
 
 use LogicException;
 use Override;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Application\Contract\ActiveTenantStore;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Symfony\Component\HttpFoundation\Request;

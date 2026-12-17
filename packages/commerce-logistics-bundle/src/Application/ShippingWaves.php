@@ -9,7 +9,7 @@ use Phil\CommerceLogisticsBundle\Domain\Exception\StockRefused;
 use Phil\CommerceLogisticsBundle\Domain\Model\ShippingWave;
 use Phil\CommerceLogisticsBundle\Domain\Model\WaveAssignment;
 use Phil\CommerceLogisticsBundle\Domain\Repository\ShippingWaveRepository;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Shipping waves: orders planned to leave together on an estimated day, which the shop shows the buyer and moves when

@@ -6,7 +6,7 @@ namespace Phil\CommerceSubscriptionBundle\Domain\Exception;
 
 use DomainException;
 use Phil\CommerceSubscriptionBundle\Domain\Gift\GiftState;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A gift that cannot be bought, paid, redeemed or cancelled as asked.

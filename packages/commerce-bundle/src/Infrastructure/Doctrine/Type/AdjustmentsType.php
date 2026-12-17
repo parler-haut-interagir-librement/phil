@@ -13,7 +13,7 @@ use Override;
 use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\Money\Currency;
 use Phil\Money\Exception\MoneyException;
 use Phil\Money\Money;

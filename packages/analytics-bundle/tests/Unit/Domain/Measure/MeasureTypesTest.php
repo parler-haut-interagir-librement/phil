@@ -14,7 +14,7 @@ use Phil\AnalyticsBundle\Domain\Measure\Goal;
 use Phil\AnalyticsBundle\Domain\Measure\MeasureEvent;
 use Phil\AnalyticsBundle\Domain\Measure\MeasurePlan;
 use Phil\AnalyticsBundle\Domain\ValueObject\SmallNumberThreshold;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

@@ -51,7 +51,8 @@ rules a change follows.
 | Package | Description |
 |---|---|
 | [`phil/resource`](https://github.com/parler-haut-interagir-librement/resource) | Point at any record of your application by its kind and identifier, such as `page:42`. |
-| [`phil/ddd-bundle`](https://github.com/parler-haut-interagir-librement/ddd-bundle) | The few types every bounded context shares: identifiers, domain events, errors, command and query buses. |
+| [`phil/ddd`](https://github.com/parler-haut-interagir-librement/ddd) | The few types every bounded context shares, without a framework: identifiers, domain events, errors, command and query bus contracts. |
+| [`phil/ddd-bundle`](https://github.com/parler-haut-interagir-librement/ddd-bundle) | phil/ddd in Symfony: command and query buses on Messenger, handler attributes, Doctrine identifier types and `make:ddd:*` commands. |
 | [`phil/references-bundle`](https://github.com/parler-haut-interagir-librement/references-bundle) | Know where each resource is used, and refuse to delete one that something still needs. |
 | [`phil/trash-bundle`](https://github.com/parler-haut-interagir-librement/trash-bundle) | A trash for deleted pages and other resources: restore them, or purge them after a set time. |
 | [`phil/tenancy-bundle`](https://github.com/parler-haut-interagir-librement/tenancy-bundle) | The active tenant of a multi-tenant application: resolved from the account or the host, kept by a fail-closed Doctrine filter, carried across Messenger, sessions, mail and caches. |

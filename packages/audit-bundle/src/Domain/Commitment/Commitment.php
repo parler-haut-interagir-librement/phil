@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AuditBundle\Domain\Commitment;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A row's salted commitment on a personal field: `HMAC-SHA256(key = salt, message = value)`.

@@ -31,7 +31,7 @@ use Phil\CommerceStoredValueBundle\Domain\Model\Movement;
 use Phil\CommerceStoredValueBundle\Tests\Unit\Support\InMemoryInstruments;
 use Phil\CommerceStoredValueBundle\Tests\Unit\Support\InMemoryPayments;
 use Phil\CommerceStoredValueBundle\Tests\Unit\Support\InstrumentsView;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

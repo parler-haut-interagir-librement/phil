@@ -15,7 +15,7 @@ use Phil\CommercePromotionsBundle\Domain\Model\PromotionCustomerUse;
 use Phil\CommercePromotionsBundle\Domain\Model\PromotionRedemption;
 use Phil\CommercePromotionsBundle\Domain\Model\PromotionTranslation;
 use Phil\CommercePromotionsBundle\Domain\Promotion\PromotionAction;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\LocaleDimensions\Locale;
 use Phil\Money\Currency;
 use PHPUnit\Framework\Attributes\CoversClass;

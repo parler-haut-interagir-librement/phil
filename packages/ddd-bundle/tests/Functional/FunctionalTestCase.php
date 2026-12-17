@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Phil\DddBundle\Tests\Functional;
 
 use Override;
-use Phil\DddBundle\Application\Bus\CommandBus;
-use Phil\DddBundle\Application\Bus\QueryBus;
+use Phil\Ddd\Bus\CommandBus;
+use Phil\Ddd\Bus\QueryBus;
 use Phil\DddBundle\Tests\Functional\App\Membership\Membership;
 use Phil\DddBundle\Tests\Functional\App\TestKernel;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;

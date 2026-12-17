@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e240b52eb0c9d93a5a181b24288c5f20a39e3fa436a022e338ffc551f3dc103 -->
+<!-- phil-dev source-sha256=daf6b19c2ce66d61420dad14727a2c36611275dd1eb518f0e6db760c7d89ec79 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/feature-flags-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
+  viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
+  application qui les attrape sous leurs anciens noms change ses `use`.
 
 ## 0.2.1-alpha - 2026-12-16
 

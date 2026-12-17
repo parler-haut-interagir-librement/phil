@@ -6,7 +6,7 @@ namespace Phil\CommerceReturnsBundle\Domain\Event;
 
 use DateTimeImmutable;
 use Override;
-use Phil\DddBundle\Domain\Event\DomainEvent;
+use Phil\Ddd\Event\DomainEvent;
 use Phil\Money\Money;
 
 /**

@@ -6,6 +6,7 @@ namespace Phil\DddBundle\Tests\Functional;
 
 use Phil\DddBundle\PhilDddBundle;
 use Phil\DddBundle\Tests\Functional\App\Membership\CountMembersHandler;
+use Phil\DddBundle\Tests\Functional\App\Membership\FindMemberEmailHandler;
 use Phil\DddBundle\Tests\Functional\App\Membership\RegisterMemberHandler;
 use Phil\DddBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -25,6 +26,7 @@ final class DebugMessengerCommandTest extends FunctionalTestCase
 
         self::assertStringContainsString(CountMembersHandler::class, $this->handlersOf(TestKernel::QUERY_BUS));
         self::assertStringNotContainsString(RegisterMemberHandler::class, $this->handlersOf(TestKernel::QUERY_BUS));
+        self::assertStringContainsString(FindMemberEmailHandler::class.' (when method=email', $this->handlersOf(TestKernel::QUERY_BUS));
     }
 
     private function handlersOf(string $bus): string

@@ -12,7 +12,7 @@ The bounded context {{context}}: what it models, in a few sentences, and the wor
 | `Infrastructure` | `{{namespace}}\Infrastructure` | Controllers, adapters of the ports, repositories, DBAL types in `Doctrine/Type`, and `translations/` |
 
 The context uses its own layers and those of `Shared`. Of another context, it reaches only the interfaces marked
-`#[SharedContract]` and the events marked `#[IntegrationEvent]`, both from `Phil\DddBundle\Domain\Attribute`.
+`#[SharedContract]` and the events marked `#[IntegrationEvent]`, both from `Phil\Ddd\Attribute`.
 
 ## Doctrine mapping
 

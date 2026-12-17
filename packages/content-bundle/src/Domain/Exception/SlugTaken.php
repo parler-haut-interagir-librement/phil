@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\ContentBundle\Domain\Exception;
 
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\LocaleDimensions\Locale;
 use Phil\Slug\Slug;
 use RuntimeException;

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=607416eeb4e86e7893c2d4e67d3f9869b90e5b45ac3c1d57d4039771e063a4f6 -->
+<!-- phil-dev source-sha256=6da989df0109181735db485599493829ab3f6df21ca252360819f0bae1b350f6 -->
 # Installation
 
 ## Prérequis
@@ -6,7 +6,7 @@
 | Prérequis | Contrainte | Pourquoi |
 |---|---|---|
 | PHP | `>=8.5` | Le code utilise la syntaxe et les fonctions de PHP 8.5 (`array_any()`, `array_all()`, `new Foo()->bar()` sans parenthèses, constantes de classe typées). |
-| `phil/ddd-bundle` | `^0.1@dev` | Chaque objet-valeur refuse une valeur invalide en lançant `Phil\DddBundle\Domain\Exception\InvalidValue` (une `InvalidArgumentException`). |
+| `phil/ddd-bundle` | `^0.1@dev` | Chaque objet-valeur refuse une valeur invalide en lançant `Phil\Ddd\Exception\InvalidValue` (une `InvalidArgumentException`). |
 | `phil/bot-detection-bundle` | `^0.1@dev` | `AdmissionRule` décide d'après le `Verdict` du navigateur. |
 | `phil/ip-anonymizer` | `^0.1@dev` | `ClientDigester` compose son `Pipeline`, `KeyedHash` et `Truncation`, sous l'un de ses fournisseurs de sel. |
 | `phil/rate-limit` | `^0.1@dev` | `RateLimitGuard` refuse, en `prod`, un pool du sel ou du limiteur propre à chaque serveur. |

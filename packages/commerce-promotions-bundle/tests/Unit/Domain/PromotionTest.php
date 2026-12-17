@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use Phil\CommercePromotionsBundle\Domain\Model\Promotion;
 use Phil\CommercePromotionsBundle\Domain\Model\PromotionCode;
 use Phil\CommercePromotionsBundle\Domain\Promotion\PromotionAction;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

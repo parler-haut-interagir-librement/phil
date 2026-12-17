@@ -55,7 +55,7 @@ return [
         // the integration of phil/ddd-bundle as well: the Doctrine type of the listing identifier extends its
         // `IdentifierType`, which sits in that integration.
         'ruleset' => [
-            'PhilDirectoryBundleDomain' => ['DefaultAllowed', 'PhilAddress', 'PhilAddressBundleDomain', 'PhilContact', 'PhilContactBundleDomain', 'PhilContentBundleDomain', 'PhilDddBundleDomain', 'PhilGeo', 'PhilGeoBundleDomain', 'PhilIndexingConsent', 'PhilLocaleDimensions', 'PhilSitemap', 'PhilSlug', 'PhilUrl', 'PhilMarkup'],
+            'PhilDirectoryBundleDomain' => ['DefaultAllowed', 'PhilAddress', 'PhilAddressBundleDomain', 'PhilContact', 'PhilContactBundleDomain', 'PhilContentBundleDomain', 'PhilDdd', 'PhilGeo', 'PhilGeoBundleDomain', 'PhilIndexingConsent', 'PhilLocaleDimensions', 'PhilSitemap', 'PhilSlug', 'PhilUrl', 'PhilMarkup'],
             'PhilDirectoryBundleInfrastructure' => [
                 'PhilDirectoryBundleDomain',
                 'PhilDirectoryBundleApplication',
@@ -75,7 +75,7 @@ return [
                 'PhilContentBundleApplication',
                 'PhilContentBundleInfrastructure',
                 'PhilContentBundle',
-                'PhilDddBundleDomain',
+                'PhilDdd',
                 'PhilDddBundleApplication',
                 'PhilDddBundleInfrastructure',
                 'PhilDddBundleIntegration',

@@ -8,7 +8,7 @@ use Phil\CommerceBundle\Application\OrderLifecycle;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\PhilCommerceBundle;
 use Phil\CommerceBundle\Tests\Functional\App\TestKernel;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Exception\InvalidAmount;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

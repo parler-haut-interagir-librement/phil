@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceSubscriptionBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The identifier of a person or an organization that never changes: the immutable identifier of an account, or the

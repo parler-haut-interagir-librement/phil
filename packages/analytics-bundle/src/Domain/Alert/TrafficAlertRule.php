@@ -6,7 +6,7 @@ namespace Phil\AnalyticsBundle\Domain\Alert;
 
 use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
 use Phil\AnalyticsBundle\Domain\ValueObject\UtcDay;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Whether a day's count stands out from the days before it. A site whose usual day is under the minimum raises no

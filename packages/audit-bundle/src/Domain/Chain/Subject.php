@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AuditBundle\Domain\Chain;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The record an audited event is about: a type the application names, such as `order` or `page`, and the stable

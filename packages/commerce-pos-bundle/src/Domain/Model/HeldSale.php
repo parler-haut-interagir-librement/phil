@@ -6,7 +6,7 @@ namespace Phil\CommercePosBundle\Domain\Model;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A cart parked at a register while the customer fetches something, to be picked up again by its number.

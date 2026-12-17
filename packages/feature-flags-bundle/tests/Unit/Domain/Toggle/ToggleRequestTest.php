@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle\Tests\Unit\Domain\Toggle;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagName;
 use Phil\FeatureFlagsBundle\Domain\Toggle\ToggleReason;
 use Phil\FeatureFlagsBundle\Domain\Toggle\ToggleRequest;

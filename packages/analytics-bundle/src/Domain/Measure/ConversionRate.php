@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\AnalyticsBundle\Domain\Measure;
 
 use Phil\AnalyticsBundle\Domain\ValueObject\SmallNumberThreshold;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Goals reached per visit, both taken from aggregate counters: no visit is followed, so one visit that reaches a goal

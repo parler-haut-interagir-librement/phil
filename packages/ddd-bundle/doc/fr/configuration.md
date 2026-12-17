@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63a8bb790d61ddeff1de500874dad247559481cfd5858760aeba34f7c8a948ec -->
+<!-- phil-dev source-sha256=3787f5f887ad02a957123f556d8287b9c3583059e442782ca290a5892c80b0af -->
 # Référence de la configuration
 
 La configuration se trouve sous la clé `phil_ddd`. Elle a trois clés, toutes facultatives.
@@ -29,8 +29,8 @@ phil_ddd:
 
 | Clé | Type | Valeur par défaut | Effet |
 |---|---|---|---|
-| `command_bus` | chaîne non vide, un identifiant de service | `command.bus` | Le bus vers lequel `MessengerCommandBus` répartit, et le bus sur lequel chaque `CommandHandler` est étiqueté |
-| `query_bus` | chaîne non vide, un identifiant de service, ou `null` | `null` | Le bus vers lequel `MessengerQueryBus` répartit, et le bus sur lequel chaque `QueryHandler` est étiqueté ; `null` laisse le bus de requêtes de côté (voir [Sans bus de requêtes](#sans-bus-de-requêtes)) |
+| `command_bus` | chaîne non vide, un identifiant de service | `command.bus` | Le bus vers lequel `MessengerCommandBus` répartit, et le bus de chaque `#[AsCommandHandler]` |
+| `query_bus` | chaîne non vide, un identifiant de service, ou `null` | `null` | Le bus vers lequel `MessengerQueryBus` répartit, et le bus de chaque `#[AsQueryHandler]` ; `null` laisse le bus de requêtes de côté (voir [Sans bus de requêtes](#sans-bus-de-requêtes)) |
 | `context_translations.enabled` | booléen | `true` | Si le dossier de traductions de chaque contexte est un chemin du traducteur |
 | `context_translations.source_directory` | chaîne non vide, un chemin | `%kernel.project_dir%/src` | Le répertoire dont les dossiers sont les contextes |
 
@@ -73,19 +73,19 @@ phil_ddd:
 | Identifiant de service | Classe | Visibilité | Argument |
 |---|---|---|---|
 | `Phil\DddBundle\Infrastructure\Messenger\MessengerCommandBus` | `MessengerCommandBus` | privé | une référence au service `command_bus` |
-| `Phil\DddBundle\Application\Bus\CommandBus` | alias de `MessengerCommandBus` | privé | |
+| `Phil\Ddd\Bus\CommandBus` | alias de `MessengerCommandBus` | privé | |
 | `Phil\DddBundle\Infrastructure\Messenger\MessengerQueryBus` | `MessengerQueryBus` | privé | une référence au service `query_bus`, quand il est défini |
-| `Phil\DddBundle\Application\Bus\QueryBus` | alias de `MessengerQueryBus`, quand `query_bus` est défini | privé | |
+| `Phil\Ddd\Bus\QueryBus` | alias de `MessengerQueryBus`, quand `query_bus` est défini | privé | |
 
 Injectez les interfaces, `CommandBus` et `QueryBus` ; l'autoconfiguration des arguments (*autowiring*) les résout par
 les alias.
 
-Le bundle enregistre aussi deux règles d'autoconfiguration :
+Le bundle enregistre aussi deux attributs pour l'autoconfiguration, sur une classe ou une méthode :
 
-| Interface | Étiquette ajoutée | Attribut de l'étiquette |
+| Attribut | Étiquette ajoutée | Attributs de l'étiquette |
 |---|---|---|
-| `Phil\DddBundle\Application\Bus\CommandHandler` | `messenger.message_handler` | `bus: <command_bus>` |
-| `Phil\DddBundle\Application\Bus\QueryHandler` | `messenger.message_handler`, quand `query_bus` est défini | `bus: <query_bus>` |
+| `Phil\DddBundle\Application\Attribute\AsCommandHandler` | `messenger.message_handler` | `bus: <command_bus>`, et `handles`, `method`, `priority`, `from_transport` quand l'attribut les définit |
+| `Phil\DddBundle\Application\Attribute\AsQueryHandler` | `messenger.message_handler`, quand `query_bus` est défini | `bus: <query_bus>`, et les mêmes options |
 
 Deux autres services suivent les composants que l'application installe :
 
@@ -112,12 +112,14 @@ chaque gestionnaire d'entités ([doctrine-identifier-type.md](doctrine-identifie
 | Une valeur qui n'est pas une chaîne, comme `5` ou `true` | `InvalidConfigurationException` : `"phil_ddd.<key>" must be a service id.` |
 | `context_translations: { source_directory: '' }` | `InvalidConfigurationException` : le chemin `phil_ddd.context_translations.source_directory` ne peut pas contenir de valeur vide |
 | Toute autre clé sous `phil_ddd` | `InvalidConfigurationException` : option non reconnue |
+| Un *handler* qui porte aussi `#[AsMessageHandler]`, sur la classe ou une méthode | `LogicException` : `"<class>" carries #[AsCommandHandler] and #[AsMessageHandler]: keep only the first, which decides the bus.` |
+| `method` défini sur un attribut posé sur une méthode | `LogicException` : l'attribut ne peut nommer une autre méthode |
 | Un identifiant de bus qui ne nomme aucun service | Symfony refuse de compiler le conteneur : l'adaptateur référence un service qui n'existe pas, et Messenger refuse une étiquette de *handler* qui nomme un bus inconnu |
 
 ## Sans bus de requêtes
 
 `query_bus` vaut `null` par défaut : le bundle ne déclare ni `MessengerQueryBus` ni l'alias `QueryBus`, et une classe
-qui implémente `QueryHandler` ne reçoit aucune étiquette. Un *handler* de requête est alors un service comme un autre,
+qui porte `#[AsQueryHandler]` ne reçoit aucune étiquette. Un *handler* de requête est alors un service comme un autre,
 qui lit par DBAL ou par un dépôt de lecture, et le code qui a besoin de la réponse l'injecte et l'appelle :
 
 ```php

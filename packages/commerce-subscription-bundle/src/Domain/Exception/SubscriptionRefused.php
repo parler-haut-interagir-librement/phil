@@ -6,7 +6,7 @@ namespace Phil\CommerceSubscriptionBundle\Domain\Exception;
 
 use DomainException;
 use Phil\CommerceSubscriptionBundle\Domain\Subscription\SubscriptionState;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A subscription that cannot start, renew, change or end as asked.

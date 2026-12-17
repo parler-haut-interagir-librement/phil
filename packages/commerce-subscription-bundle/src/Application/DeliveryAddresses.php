@@ -13,7 +13,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Model\OrderAddress;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\SubscriptionRepository;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\DeliveryAddress;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The delivery addresses of the subscriptions that ship something, and their copies frozen in each order.

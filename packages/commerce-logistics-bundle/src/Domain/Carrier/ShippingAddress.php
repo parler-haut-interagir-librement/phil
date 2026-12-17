@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceLogisticsBundle\Domain\Carrier;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Where a parcel leaves from or goes to. A rate needs the country and the postal code only; a label needs the name,

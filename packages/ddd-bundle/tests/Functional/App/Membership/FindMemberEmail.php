@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DddBundle\Tests\Functional\App\Membership;
 
-use Phil\DddBundle\Application\Bus\Query;
+use Phil\Ddd\Bus\Query;
 
 /**
  * @implements Query<string>

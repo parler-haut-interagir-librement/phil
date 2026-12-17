@@ -8,7 +8,7 @@ use Phil\Barcode\Exception\InvalidBarcode;
 use Phil\Barcode\Gtin;
 use Phil\Barcode\Isbn;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductCodeKind;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * An EAN, a UPC or an ISBN of a product, its check digit verified by `phil/barcode`. `$text` is the form the catalogue

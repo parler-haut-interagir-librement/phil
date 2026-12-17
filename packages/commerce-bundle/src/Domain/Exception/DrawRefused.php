@@ -6,7 +6,7 @@ namespace Phil\CommerceBundle\Domain\Exception;
 
 use DomainException;
 use Phil\CommerceBundle\Domain\Payment\OrderPaymentState;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * The draws of an order cannot be made: it is not paid yet, or no `OptionDrawer` supports the drawer an option names.

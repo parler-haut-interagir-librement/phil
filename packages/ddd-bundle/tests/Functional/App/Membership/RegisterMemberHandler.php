@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\DddBundle\Tests\Functional\App\Membership;
 
-use Phil\DddBundle\Application\Bus\CommandHandler;
+use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 
 /**
- * Registered without any tag: the marker interface puts it on the command bus.
+ * Registered without any tag: the attribute puts it on the command bus.
  */
-final readonly class RegisterMemberHandler implements CommandHandler
+#[AsCommandHandler]
+final readonly class RegisterMemberHandler
 {
     public function __construct(
         private MemberRegistry $members,

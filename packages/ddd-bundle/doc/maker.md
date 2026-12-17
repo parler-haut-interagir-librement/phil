@@ -146,8 +146,9 @@ doctrine:
 ### The rules that hold it
 
 Two tools check the rule, since each sees only half of it. Deptrac checks the direction — what may reference what —:
-of Doctrine, the domain may reference `Doctrine\ORM\Mapping` and nothing else. An application that lists its contexts in
-its layers adds each new one, as the maker says; the collector below covers the domain of every context:
+of Doctrine, the domain may reference `Doctrine\ORM\Mapping` and nothing else; of PHIL, the types of phil/ddd. An
+application that lists its contexts in its layers adds each new one, as the maker says; the collector below covers the
+domain of every context:
 
 ```yaml
 # deptrac.yaml
@@ -159,8 +160,11 @@ deptrac:
         - name: DoctrineMapping
           collectors:
               - { type: classLike, value: '^Doctrine\\ORM\\Mapping\\.*' }
+        - name: PhilDdd
+          collectors:
+              - { type: classLike, value: '^Phil\\Ddd\\(?!PHPStan\\).*' }
     ruleset:
-        Domain: [DoctrineMapping]
+        Domain: [DoctrineMapping, PhilDdd]
 ```
 
 Deptrac sees no shape. PHPArkitect (`phparkitect/phparkitect`) checks that the classes of `Domain\Model` are `final`
@@ -265,7 +269,7 @@ $ bin/console make:ddd:context Catalog
  Next: describe the context in src/Catalog/README.md. Its entities go in src/Catalog/Domain/Model, mapped
  by Doctrine attributes, its values in Domain/ValueObject, and the interfaces of its repositories, named
  *RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add
- "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping only.
+ "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping and phil/ddd only.
  Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.
 
 $ bin/console make:ddd:identifier Catalog Product
@@ -315,12 +319,13 @@ declare(strict_types=1);
 
 namespace App\Catalog\Application;
 
-use Phil\DddBundle\Application\Bus\CommandHandler;
+use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 
 /**
  * Handles AddProductCommand, in the transaction of the command bus.
  */
-final readonly class AddProductHandler implements CommandHandler
+#[AsCommandHandler]
+final readonly class AddProductHandler
 {
     public function __invoke(AddProductCommand $command): void
     {

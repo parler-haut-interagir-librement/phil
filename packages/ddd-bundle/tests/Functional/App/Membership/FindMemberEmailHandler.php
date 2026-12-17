@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\DddBundle\Tests\Functional\App\Membership;
 
-use Phil\DddBundle\Application\Bus\QueryHandler;
+use Phil\DddBundle\Application\Attribute\AsQueryHandler;
 
-final readonly class FindMemberEmailHandler implements QueryHandler
+/**
+ * The attribute on the method that answers, rather than on the class.
+ */
+final readonly class FindMemberEmailHandler
 {
     public function __construct(
         private MemberRegistry $members,
@@ -16,7 +19,8 @@ final readonly class FindMemberEmailHandler implements QueryHandler
     /**
      * @throws UnknownMember
      */
-    public function __invoke(FindMemberEmail $query): string
+    #[AsQueryHandler]
+    public function email(FindMemberEmail $query): string
     {
         return $this->members->email(MemberId::fromString($query->memberId));
     }

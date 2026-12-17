@@ -9,7 +9,7 @@ use Phil\CommerceBundle\Domain\Deferred\Fulfilment;
 use Phil\CommerceBundle\Domain\Deferred\StockCommitment;
 use Phil\CommerceBundle\Domain\ValueObject\DeferredSalePolicy;
 use Phil\CommerceBundle\Domain\ValueObject\Deposit;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

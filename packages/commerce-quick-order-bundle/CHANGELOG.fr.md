@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38217f72fc738fcdf855d8ef434f93819d24ef1c7141c8a82bd5c62eeffb5417 -->
+<!-- phil-dev source-sha256=cb4f14ca08d28756401345a1b671adf953efe73199e3de0b7820ce4a5d327e46 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -40,6 +40,8 @@ La prochaine version est la 0.2.0-alpha.
   aucune plus ancienne.
 - Les dépendances de développement prennent `phil/ddd-bundle` 0.4 et `phil/money` 0.2, les versions mineures publiées le
   2026-12-15, et aucune plus ancienne.
+- Les tests exigent `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs du domaine qu'ils emploient viennent de
+  `Phil\Ddd\…` au lieu de `Phil\DddBundle\Domain\…`.
 
 ### Sécurité
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommercePromotionsBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * One promotion counted for one placed order, with the code that unlocked it and the customer who bought: the record

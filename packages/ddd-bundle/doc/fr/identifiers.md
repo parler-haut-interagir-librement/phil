@@ -1,7 +1,7 @@
-<!-- phil-dev source-sha256=eb398e0f4fb012966582ced9d9c961d101fb28bec1e864727e3d87a7d79afc9d -->
+<!-- phil-dev source-sha256=9610881623eaf7fac802f6c4c81745b4a84e58ef9940ec50e06c927968e2f698 -->
 # Identifiants
 
-`Phil\DddBundle\Domain\Identifier\Identifier` est la base abstraite de tout identifiant d'agrégat. Elle enveloppe un
+`Phil\Ddd\Identifier\Identifier` est la base abstraite de tout identifiant d'agrégat. Elle enveloppe un
 UUIDv7 de `symfony/uid`.
 
 ## Déclarer un identifiant
@@ -11,7 +11,7 @@ Une sous-classe vide par agrégat :
 ```php
 namespace App\Ordering\Domain;
 
-use Phil\DddBundle\Domain\Identifier\Identifier;
+use Phil\Ddd\Identifier\Identifier;
 
 final readonly class OrderId extends Identifier
 {

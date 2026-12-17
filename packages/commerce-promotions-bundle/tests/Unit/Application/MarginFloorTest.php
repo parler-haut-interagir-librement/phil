@@ -26,7 +26,7 @@ use Phil\CommercePromotionsBundle\Domain\Promotion\MarginFloorAction;
 use Phil\CommercePromotionsBundle\Domain\ValueObject\MarginBreach;
 use Phil\CommercePromotionsBundle\Tests\Unit\Support\InMemoryProducts;
 use Phil\CommercePromotionsBundle\Tests\Unit\Support\InMemoryPromotions;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
