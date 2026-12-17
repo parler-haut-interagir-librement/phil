@@ -1,5 +1,15 @@
 # Upgrading
 
+## From 0.2 to 0.3
+
+### The stamp of a message
+
+`TenantStampMiddleware` now stamps a message with the tenant it is dispatched in, before `dispatch_after_current_bus`;
+`TenantMiddleware` no longer does. Both are on every bus by their `#[AsMessageMiddleware]`, and nothing changes for an
+application that keeps them there. One that redefined `TenantMiddleware` without autoconfiguration, to list it on some
+buses only, does the same for `TenantStampMiddleware` and lists it on the same buses, or their messages leave without a
+tenant ([integrations.md](integrations.md#messenger)).
+
 ## From 0.1 to 0.2
 
 0.2 closes two paths between tenants in a shared database: Doctrine's identity map, which answered `find()`,

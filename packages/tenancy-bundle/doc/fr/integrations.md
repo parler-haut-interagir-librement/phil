@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8063ff4f438b57ab6d54fde4727ad1e73783f65733f53aa787c832100430c5fa -->
+<!-- phil-dev source-sha256=2a34f947108ae66e9808d61f2c1bb18509dfd53bef072b9793434bfa009314cc -->
 # Intégrations
 
 Ce que le bundle branche autour d'`ActiveTenant` : le contexte du locataire, l'écouteur de requêtes, le changement,
@@ -130,7 +130,9 @@ middleware de Doctrine d'un gestionnaire d'entités, `doctrine_ping_connection`,
 `doctrine_open_transaction_logger` et `doctrine_transaction`, et d'une connexion DBAL seule,
 `doctrine_dbal_ping_connection`, `doctrine_dbal_close_connection`, `doctrine_dbal_open_transaction_logger` et
 `doctrine_dbal_transaction`, pour que la connexion qu'ils sondent, ferment ou sur laquelle ils ouvrent une transaction
-soit celle du locataire. `TenantMiddleware::BEFORE` liste les huit. Rien n'est à lister.
+soit celle du locataire. `TenantMiddleware::BEFORE` liste les huit. `TenantStampMiddleware`, enregistré de la même
+façon, va avant `dispatch_after_current_bus` : il estampille un message du locataire dans lequel il est réparti, au
+moment même où il est réparti. Rien n'est à lister.
 
 `debug:messenger --middleware` affiche les middleware de chaque bus dans l'ordre de leur appel : l'ordre auquel le
 conteneur est arrivé se lit au lieu de se supposer.
@@ -170,21 +172,33 @@ framework:
                     - Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware
 ```
 
-Pour le garder hors des bus que la configuration ne liste pas, redéfinissez le service sans autoconfiguration :
+`TenantStampMiddleware` reste sur chaque bus, devant `dispatch_after_current_bus`, que la configuration liste
+`TenantMiddleware` ou non.
+
+Pour les garder hors des bus que la configuration ne liste pas, redéfinissez les services sans autoconfiguration :
 
 ```yaml
 # config/services.yaml
 services:
+    Phil\TenancyBundle\Infrastructure\Messenger\TenantStampMiddleware:
+        autoconfigure: false
+        arguments: ['@Phil\TenancyBundle\Application\TenantContext']
     Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware:
         autoconfigure: false
         arguments: ['@Phil\TenancyBundle\Application\TenantContext']
 ```
 
-| Enveloppe | Ce que fait le *middleware* |
+Listé dans la configuration d'un bus, un *middleware* vient après ceux de Messenger, `dispatch_after_current_bus`
+compris : un message qu'un *handler* répartit avec `DispatchAfterCurrentBusStamp` n'est alors estampillé qu'une fois
+relâché, dans un *worker* après que le locataire a été quitté. Gardez `TenantStampMiddleware` autoconfiguré là où cela
+compte.
+
+| Enveloppe | Ce que font les *middleware* |
 |---|---|
-| Répartie dans un locataire, sans `TenantStamp` | Ajoute un `TenantStamp` avec la référence du locataire |
-| Répartie avec un `TenantStamp` déjà présent | Le garde |
-| Répartie hors de tout locataire | N'ajoute rien |
+| Répartie dans un locataire, sans `TenantStamp` | `TenantStampMiddleware` ajoute un `TenantStamp` avec la référence du locataire |
+| Répartie dans un locataire, avec un `TenantStamp` déjà présent | Le gardent; traitée de façon synchrone, dans le locataire de celui qui l'a répartie |
+| Répartie hors de tout locataire, avec un `TenantStamp` | La traitent dans ce locataire, puis reviennent à aucun |
+| Répartie hors de tout locataire, sans estampille | N'ajoutent rien |
 | Consommée par un *worker*, avec un `TenantStamp` | La traite dans ce locataire, puis quitte le locataire, même quand les *handlers* sont entrés dans un autre ou ont échoué |
 | Consommée par un *worker*, sans estampille | La traite dans le locataire alors actif — aucun dans un *worker*, où le filtre échoue en mode fermé —, puis quitte le locataire |
 | Reçue du transport `sync://`, avec un `TenantStamp` | La traite dans ce locataire, puis revient au locataire de la requête ou de la commande |
@@ -192,7 +206,20 @@ services:
 
 L'estampille porte la référence sous forme de chaîne, que tout sérialiseur de transport conserve, et rien d'autre du
 locataire : ni nom, ni réglage, ni donnée personnelle. Son constructeur refuse une valeur qui n'est pas une référence
-valide. Un message traité de façon synchrone est traité dans le locataire de celui qui l'a réparti.
+valide. Un message traité de façon synchrone est traité dans le locataire de celui qui l'a réparti. L'estampille est
+crue telle quelle : construisez-la à partir du locataire actif, jamais à partir de ce qu'une requête apporte.
+
+### Les messages qu'un *handler* répartit
+
+Un *handler* s'exécute dans le locataire de son message : un message qu'il répartit est donc estampillé de ce
+locataire, qu'il aille à un transport ou soit traité tout de suite. Un message réparti avec
+`DispatchAfterCurrentBusStamp` est retenu par Messenger jusqu'à ce que le message en cours soit traité;
+`TenantStampMiddleware` l'estampille avant qu'il soit retenu, et dans un *worker*, qui a quitté le locataire quand
+vient son tour, `TenantMiddleware` le traite dans le locataire de son estampille. Un *handler* qui entre dans un autre
+locataire avec `TenantContext::within()` répartit dans celui-là.
+
+`TenantStamp` n'est pas, à dessein, une des estampilles `PropagatedStampInterface` de Messenger : une estampille
+propagée suivrait le message en cours, et un message réparti dans un autre locataire porterait la mauvaise.
 
 Les messages restent courts et portent des identifiants : un message qui agit sur un contenu lourd porte l'identifiant
 de ce contenu, ou emploie le *claim check* de Messenger, plutôt que le contenu lui-même. Un message qu'un *worker* a

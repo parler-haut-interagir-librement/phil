@@ -19,15 +19,15 @@ and resolution never guesses: with several tenants and no usable choice, the acc
 It is a Symfony bundle on Doctrine ORM and `phil/ddd-bundle`. It wires the choice remembered in the application's
 session, a request listener that sends an account that must choose to the selector, a same-origin switch, a
 `#[CurrentTenant]` controller argument, the tenant carried across Messenger transports, a `--tenant` option on every
-command, and two Twig functions. Several sites can live in one application: each host, and each alias of it, serves
-its tenant, shops by domain share one checkout and one customer account, a session signed in on one tenant is not
-signed in on another, a tenant can sign its members in with its own firewall and load them from its own user provider,
-and each tenant's mail leaves through its own transport and sender. Each tenant reads and writes its own part of
-`cache.app` and of the pools built on it, tags included. With a data key store of Symfony's KeyManagement, the
-encrypted columns of each tenant get data keys of their own, which are destroyed when the tenant leaves. Messenger,
-the Console component, Twig, the Security component, the Mailer component, the Cache component and KeyManagement are
-optional. The application supplies the reachable tenants through the `ReachableTenantsProvider` port, and the store of
-the choice is a port as well.
+command, and two Twig functions. Several sites can live in one application: each host, and each alias of it, serves its
+tenant, shops by domain share one checkout and one customer account, a session signed in on one tenant is not signed in
+on another, a tenant can sign its members in with its own firewall and load them from its own user provider, and each
+tenant's mail leaves through its own transport and sender. Each tenant reads and writes its own part of `cache.app` and
+of the pools built on it, tags included, and its own directory of the Flysystem storages the application lists. With a
+data key store of Symfony's KeyManagement, the encrypted columns of each tenant get data keys of their own, which are
+destroyed when the tenant leaves. Messenger, the Console component, Twig, the Security component, the Mailer component,
+the Cache component, KeyManagement and Flysystem are optional. The application supplies the reachable tenants through
+the `ReachableTenantsProvider` port, and the store of the choice is a port as well.
 
 ## Status
 
@@ -39,7 +39,7 @@ the choice is a port as well.
 | `ActiveTenant`, `TenantContext`, `TenantActivation`, `DoctrineTenantActivation` | Implemented and tested |
 | `SessionActiveTenantStore` | Implemented and tested; the default store |
 | `ResolveActiveTenant`, `SwitchActiveTenant`, `#[CurrentTenant]` | Implemented and tested |
-| `TenantMiddleware`, `TenantStamp`, `TenantOption`, `TenancyExtension` | Implemented and tested; registered when their component is installed |
+| `TenantMiddleware`, `TenantStampMiddleware`, `TenantStamp`, `TenantOption`, `TenancyExtension` | Implemented and tested; registered when their component is installed |
 | `HostTenants`, `ConfiguredHostTenants`, `ResolveHostTenant`, `HostTenantResolved` | Implemented and tested; registered with `hosts` |
 | `HostAliases`, `RedirectHostAlias` | Implemented and tested; registered with `host_aliases` |
 | `ShopNetwork`, `OrderOrigin`, `ShopContext` | Implemented and tested |
@@ -47,6 +47,7 @@ the choice is a port as well.
 | `TenantRequestMatcher`, `TenantUserProviders` | Implemented and tested; registered with `authentication.tenant_firewalls` and `tenant_user_providers` |
 | `TenantMailSettings`, `ConfiguredTenantMailSettings`, `TenantMail`, `TenantTransports` | Implemented and tested; registered with `mailer` settings |
 | `TenantScopedPool`, `TenantScopedTagAwarePool`, `TenantCacheNamespace`, `TenantCachePass` | Implemented and tested; `cache.app` and the pools built on it scoped when `symfony/cache` is installed |
+| `TenantScopedFilesystem`, `TenantDirectory` | Implemented and tested; registered with `storage.filesystems` |
 | `TenantScopedEnvelopes`, `TenantEncryptedColumns`, `TenantKeyGuard`, `TenantDataKeys`, `TenantKeyScope`, `TenantKeyRefused` | Implemented and tested; registered with a KeyManagement data key store |
 | `ReachableTenantsProvider` | Port; the application implements it |
 | `TenantPlacement`, `Placement` | Port and value object; a database bundle or the application implements the port |
@@ -67,6 +68,8 @@ the choice is a port as well.
 - [Mail per tenant](doc/mail.md): each tenant's transport, sender and reply address.
 - [Cache per tenant](doc/cache.md): `cache.app` and the pools built on it scoped to the active tenant, a
   sub-namespace and prefixed tags for each tenant, the pools every tenant shares, and the behaviour in a worker.
+- [Files per tenant](doc/storage.md): the Flysystem storages scoped to the active tenant, the directory of each
+  tenant, the paths that cannot leave it, and the limits.
 - [Data keys per tenant](doc/tenant-keys.md): the encrypted columns of each tenant under data keys of their own, the
   writes refused in another tenant, the destruction of the keys of a tenant that leaves, and what it does not reach.
 - [The active tenant](doc/active-tenant.md): why the active tenant belongs to the application, `TenantId` and its
@@ -113,7 +116,7 @@ public function orders(#[CurrentTenant] TenantId $tenant, OrderRepository $order
 PHP 8.5 or later; `doctrine/orm` 3.5 or later; `phil/ddd-bundle` 0.1; `symfony/config`,
 `symfony/dependency-injection`, `symfony/http-foundation`, `symfony/http-kernel` and `symfony/routing` 8.2 or
 later; `phil/url` 0.1; `psr/event-dispatcher` 1.0. `symfony/console`, `symfony/messenger`, `symfony/security-http`,
-`symfony/mailer` and `twig/twig` are suggested.
+`symfony/mailer`, `league/flysystem` and `twig/twig` are suggested.
 
 ## Contributing
 

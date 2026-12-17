@@ -16,9 +16,11 @@ use Symfony\Component\Messenger\Stamp\ReceivedStamp;
 use Symfony\Component\Messenger\Stamp\StampInterface;
 
 /**
- * Carries the active tenant across a transport: a message dispatched in a tenant is stamped with it, and a
- * message received from a transport is handled in the tenant of its stamp. A message received without a stamp is
- * handled in the tenant active then — none in a worker, where the Doctrine filter fails closed.
+ * Carries the active tenant across a transport: a message {@see TenantStampMiddleware} stamped with the tenant it was
+ * dispatched in is handled in that tenant once received from a transport. A message received without a stamp is
+ * handled in the tenant active then — none in a worker, where the Doctrine filter fails closed. A stamped message
+ * dispatched in no tenant, such as one held back by `DispatchAfterCurrentBusStamp` until a worker has left the tenant
+ * of the message that dispatched it, is handled in the tenant of its stamp too; dispatched in a tenant, in that tenant.
  *
  * A message a worker consumed is a unit of work of its own: whatever happens in its handlers, the tenant is left once
  * it is handled or has failed, in the process that handled it. With `messenger:consume --concurrency`, that process is
@@ -59,10 +61,8 @@ final readonly class TenantMiddleware implements MiddlewareInterface
         $stamp = $envelope->last(TenantStamp::class);
 
         if (!$envelope->last(ReceivedStamp::class) instanceof StampInterface) {
-            $tenant = $this->context->current();
-
-            if (!$stamp instanceof StampInterface && $tenant instanceof TenantId) {
-                $envelope = $envelope->with(new TenantStamp($tenant->value));
+            if ($stamp instanceof StampInterface && !$this->context->current() instanceof TenantId) {
+                return $this->context->within(TenantId::fromString($stamp->tenant), static fn (): Envelope => $stack->next()->handle($envelope, $stack));
             }
 
             return $stack->next()->handle($envelope, $stack);

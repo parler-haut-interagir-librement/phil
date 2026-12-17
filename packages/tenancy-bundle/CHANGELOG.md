@@ -10,6 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.0-alpha.
 
+### Added
+
+- Files per tenant: the Flysystem storages `storage.filesystems` lists are decorated by `TenantScopedFilesystem`, which
+  puts every path in a directory of the active tenant, `tenant.<reference>` or `tenant-<SHA-256 of the reference>`, and
+  shows that directory only in a listing. With no tenant active, every call fails with `NoActiveTenant`; a path that
+  climbs above the tenant's directory is refused with Flysystem's `PathTraversalDetected`. Needs `league/flysystem`,
+  suggested.
+
 ### Changed
 
 - Requires `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors, identifiers and events of the bundle come
@@ -18,6 +26,13 @@ The next version is 0.3.0-alpha.
 
 ### Security
 
+- A message a handler dispatches with `DispatchAfterCurrentBusStamp` keeps the tenant of the message being handled. In
+  a worker, Messenger held it back until that message was handled, by when the worker had left the tenant: it was sent
+  without `TenantStamp`, or handled in no tenant, where the Doctrine filter fails closed but `cache.app` is the
+  namespace every tenant shares. `TenantStampMiddleware`, new, stamps a message with the tenant it is dispatched in
+  before `dispatch_after_current_bus`, and `TenantMiddleware` handles a stamped message dispatched in no tenant in the
+  tenant of its stamp, then returns to none. `TenantMiddleware` no longer stamps: an application that redefined it without
+  autoconfiguration, to list it on some buses only, does the same for `TenantStampMiddleware`.
 - `phil:tenancy:rls:check` weighs every policy that applies to the role of the connection, not only the bundle's:
   another permissive policy of the role, whatever it reads, fails the check, since PostgreSQL adds the permissive
   policies of a command together and one of them can open the rows of every tenant. The bundle's policy must be

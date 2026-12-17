@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c21292661cfa77934c8f1a04a62a20bbc79b4eac669823c876b23de97e5b3bbb -->
+<!-- phil-dev source-sha256=fcabb8c097b47e13b62b7fa37babdd818ed3133a37f969514fd3db3c615998a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.0-alpha.
 
+### Ajouté
+
+- Fichiers par locataire : les stockages Flysystem que `storage.filesystems` énumère sont décorés par
+  `TenantScopedFilesystem`, qui place chaque chemin dans un répertoire du locataire actif, `tenant.<référence>` ou
+  `tenant-<SHA-256 de la référence>`, et ne montre que ce répertoire dans une liste. Sans locataire actif, chaque appel
+  échoue avec `NoActiveTenant`; un chemin qui remonte au-dessus du répertoire du locataire est refusé avec
+  `PathTraversalDetected` de Flysystem. Exige `league/flysystem`, suggéré.
+
 ### Modifié
 
 - Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
@@ -19,6 +27,14 @@ La prochaine version est la 0.3.0-alpha.
 
 ### Sécurité
 
+- Un message qu'un *handler* répartit avec `DispatchAfterCurrentBusStamp` garde le locataire du message en cours. Dans
+  un *worker*, Messenger le retenait jusqu'à ce que ce message soit traité, moment où le *worker* avait quitté le
+  locataire : il partait sans `TenantStamp`, ou était traité hors de tout locataire, où le filtre Doctrine échoue fermé
+  mais où `cache.app` est l'espace de noms que tous les locataires partagent. `TenantStampMiddleware`, nouveau,
+  estampille un message du locataire dans lequel il est réparti avant `dispatch_after_current_bus`, et
+  `TenantMiddleware` traite un message estampillé réparti hors de tout locataire dans le locataire de son estampille,
+  puis revient à aucun. `TenantMiddleware` n'estampille plus : une application qui l'a redéfini sans autoconfiguration,
+  pour ne le lister que sur certains bus, fait de même pour `TenantStampMiddleware`.
 - `phil:tenancy:rls:check` pèse toutes les politiques qui s'appliquent au rôle de la connexion, pas seulement celle du
   bundle : une autre politique permissive du rôle, quoi qu'elle lise, fait échouer la vérification, puisque PostgreSQL
   additionne les politiques permissives d'une commande et qu'une seule peut ouvrir les lignes de tous les locataires.

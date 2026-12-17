@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4c6a11859d79a6531f97010a8c3d11b2aceacf7b3dfa98f8956381ad3518d9a5 -->
+<!-- phil-dev source-sha256=3462fe0bbe3a5caf17e00b7090d3f41269f59f6aaf8d91fb0f1e8d8188dc5d7c -->
 # Référence
 
 Chaque type public du bundle, par couche.
@@ -70,13 +70,16 @@ Chaque type public du bundle, par couche.
 | `Mailer\Contract\TenantMailSettings` | port | Les réglages de courrier de chaque locataire | `ConfiguredTenantMailSettings` dans le bundle, ou celui de l'application |
 | `Mailer\ConfiguredTenantMailSettings` | `final readonly class`, `TenantMailSettings` | Les réglages de `phil_tenancy.mailer`, vérifiés | Implémenté et testé |
 | `Messenger\TenantStamp` | `final readonly class`, `StampInterface` | La référence du locataire dans lequel un message a été réparti, vérifiée | Implémenté et testé |
-| `Messenger\TenantMiddleware` | `final readonly class`, `MiddlewareInterface`, `#[AsMessageMiddleware]` sur chaque bus | Estampille à la répartition, traite dans le locataire de l'estampille à la réception, quitte le locataire après un message qu'un *worker* a consommé ; constante `BEFORE`, les middleware de Doctrine d'un gestionnaire d'entités et d'une connexion DBAL seule devant lesquels il passe | Implémenté et testé |
+| `Messenger\TenantStampMiddleware` | `final readonly class`, `MiddlewareInterface`, `#[AsMessageMiddleware]` sur chaque bus, avant `dispatch_after_current_bus` | Estampille un message du locataire dans lequel il est réparti, avant que Messenger le retienne | Implémenté et testé |
+| `Messenger\TenantMiddleware` | `final readonly class`, `MiddlewareInterface`, `#[AsMessageMiddleware]` sur chaque bus | Traite dans le locataire de l'estampille un message estampillé réparti hors de tout locataire, traite dans le locataire de l'estampille à la réception, quitte le locataire après un message qu'un *worker* a consommé ; constante `BEFORE`, les middleware de Doctrine d'un gestionnaire d'entités et d'une connexion DBAL seule devant lesquels il passe | Implémenté et testé |
 | `Console\TenantOption` | `final readonly class`, écouteur de console | L'option `--tenant` de chaque commande | Implémenté et testé |
 | `Cache\TenantScopedPool` | `final class`, `AdapterInterface`, `CacheInterface`, `NamespacedPoolInterface`, `TenantActivation` | Un pool limité au locataire actif : le sous-espace de noms du locataire à chaque appel, le pool lui-même sans locataire | Implémenté et testé ; décore `cache.app` et les pools construits dessus |
 | `Cache\TenantScopedTagAwarePool` | `final class`, `TagAwareAdapterInterface`, `TagAwareCacheInterface`, `NamespacedPoolInterface`, `TenantActivation` | Les étiquettes préfixées pour le locataire actif ; le sous-espace de noms aussi au-dessus d'un pool nativement à étiquettes | Implémenté et testé ; décore `cache.app.taggable` et les pools à étiquettes |
 | `Cache\TenantCacheNamespace` | `final class`, fonctions statiques | Le sous-espace de noms et le préfixe d'étiquette d'un locataire ; les noms réservés | Implémenté et testé |
 | `Cache\TenantPools` | `final class` | Le pool de chaque locataire dérivé par `withSubNamespace()`, gardé tant qu'il sert | Implémenté et testé |
 | `Cache\TenantTags` | `final class`, fonctions statiques | Les étiquettes d'un élément préfixées à l'enregistrement, retirées à la lecture | Implémenté et testé |
+| `Storage\TenantScopedFilesystem` | `final readonly class`, `FilesystemOperator` | Un stockage Flysystem limité au locataire actif : le répertoire du locataire à chaque appel, `NoActiveTenant` sans locataire | Implémenté et testé ; décore les stockages que `storage.filesystems` énumère |
+| `Storage\TenantDirectory` | `final class`, fonction statique | Le répertoire d'un locataire dans un stockage limité | Implémenté et testé |
 | `Cache\TenantCachePass` | `final readonly class`, passe de compilation | Décore les pools construits sur `cache.app`, sauf ceux qui sont partagés | Implémenté et testé |
 | `KeyManagement\TenantKeyScope` | `final class`, fonctions statiques | La portée de la clé de données d'un locataire et d'une colonne ; le préfixe que partagent toutes les portées d'un locataire | Implémenté et testé |
 | `KeyManagement\TenantEncryptedColumns` | `final class` | Les portées et les champs des colonnes chiffrées des entités limitées au locataire, lus une seule fois dans le mappage | Implémenté et testé |

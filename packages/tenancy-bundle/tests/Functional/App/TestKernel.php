@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\TenancyBundle\Tests\Functional\App;
 
+use League\Flysystem\Filesystem;
+use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
 use Override;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -11,10 +13,13 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
+
 /**
  * An application as small as the bundle needs: FrameworkBundle with a mock session and three cache pools built on
- * `cache.app`, DoctrineBundle on SQLite — or on the server `PHIL_TENANCY_TEST_DATABASE_URL` names —, and the bundle
- * (`config/bundles.php`) configured with two adapters and a selector route. The account's entitlements come from
+ * `cache.app`, two Flysystem storages in memory, DoctrineBundle on SQLite — or on the server
+ * `PHIL_TENANCY_TEST_DATABASE_URL` names —, and the bundle (`config/bundles.php`) configured with two adapters and a
+ * selector route. The account's entitlements come from
  * `X-Reachable-Tenants`, or from `X-Account` through a stand-in for the firewall, its remembered choice from
  * `X-Active-Tenant`.
  *
@@ -90,7 +95,7 @@ final class TestKernel extends Kernel
             'messenger' => [
                 'transports' => ['async' => 'in-memory://'],
                 // TenantMiddleware is on the bus through its #[AsMessageMiddleware], not listed here.
-                'routing' => [CountInvoices::class => 'async'],
+                'routing' => [CountInvoices::class => 'async', RemindCustomers::class => 'async'],
             ],
         ]);
 
@@ -120,6 +125,11 @@ final class TestKernel extends Kernel
         $services->set(TenancyController::class)->tag('controller.service_arguments')->public();
         $services->set(TenantCommand::class)->tag('console.command')->public();
         $services->set(CountInvoicesHandler::class)->tag('messenger.message_handler')->public();
+        $services->set(RemindCustomersHandler::class)->tag('messenger.message_handler');
+        $services->set(TallyInvoicesHandler::class)->tag('messenger.message_handler')->public();
+        // Two storages in memory: phil_tenancy.storage.filesystems lists the first when a test scopes it.
+        $services->set('app.storage', Filesystem::class)->args([inline_service(InMemoryFilesystemAdapter::class)])->public();
+        $services->set('app.shared_storage', Filesystem::class)->args([inline_service(InMemoryFilesystemAdapter::class)])->public();
 
         $container->extension('phil_tenancy', [
             'store' => HeaderActiveTenantStore::class,
