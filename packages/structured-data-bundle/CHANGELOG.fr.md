@@ -25,6 +25,7 @@ La prochaine version est la 0.2.0-alpha.
 ### Modifié
 
 - Exige `phil/structured-data` 0.1.2, pour `ApprovedRevision`.
+- Accepte `phil/structured-data` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.2.
 
 ## 0.1.3-alpha - 2026-12-16
 

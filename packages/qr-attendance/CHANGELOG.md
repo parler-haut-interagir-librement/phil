@@ -17,6 +17,7 @@ The next version is 0.1.2-alpha.
   `phil/checkin` that runs where the network does not reach verifies them with a `RevocationList` copied before the
   network goes. Tested after CVE-2026-127138 of pretix, a revocation bypassed offline: a ticket revoked, the network
   cut, the scan refused from the copy; and a revocation list that cannot be read admits nobody.
+- Requires `phil/checkin` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-12-16
 

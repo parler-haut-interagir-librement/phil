@@ -34,6 +34,10 @@ La prochaine version est la 0.8.0-alpha.
   côté et `\Flagged`. Seuls les rapports que le parseur reconnaît mais qui ne nomment aucun envoi signé, ou qu'il laisse
   à la revue, sont mis de côté pour un opérateur. Voir [Rebonds](doc/fr/bounces.md).
 
+### Sécurité
+
+- Exige `phil/markup` 0.5.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
+
 ## 0.7.0-alpha - 2026-12-16
 
 Un rapport de la boîte des rebonds qui ne nomme aucun envoi signé ne change plus

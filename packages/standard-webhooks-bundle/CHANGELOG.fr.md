@@ -40,6 +40,8 @@ La prochaine version est la 0.7.0-alpha.
 
 - `ProcessedRetention` n'a plus la propriété publique `$interval` : `before()` soustrait `$seconds`, la durée
   comparée à la tolérance.
+- Les dépendances de développement prennent `phil/secrets-rotation` et `phil/secrets-rotation-bundle` 0.1, pour les
+  tests de `signing_key_ring`.
 
 ### Sécurité
 

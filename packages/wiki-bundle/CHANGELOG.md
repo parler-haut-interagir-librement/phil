@@ -30,6 +30,10 @@ The next version is 0.4.0-alpha.
 - The development requirements take `phil/edit-lock-bundle` 0.3, the minor version published on 2026-12-16, and no
   earlier one.
 
+### Security
+
+- Requires `phil/ujo` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.3.0-alpha - 2026-12-16
 
 ### Added

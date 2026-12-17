@@ -24,7 +24,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/digital-downloads": "^0.2@dev",
-        "phil/pdf-watermark": "^0.1@dev",
+        "phil/pdf-watermark": "^0.2@dev",
         "psr/log": "^3.0",
         "symfony/cache-contracts": "^3.8",
         "symfony/config": "^8.2",

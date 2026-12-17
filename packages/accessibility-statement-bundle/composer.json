@@ -22,7 +22,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "phil/accessibility-check": "^0.1@dev",
+        "phil/accessibility-check": "^0.1.3@dev",
         "phil/accessibility-statement": "^0.1.4@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",

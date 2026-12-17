@@ -15,6 +15,8 @@ The next version is 0.1.6-alpha.
 - Refuses `symfony/form` before 8.2.2 when installed: the package runs it when the application has it, and the security
   releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The
   advisories fixed: `symfony/form` `CVE-2026-151734` and `CVE-2026-149616`.
+- Requires `phil/markup` 0.5.0-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/ujo` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.5-alpha - 2026-12-16
 

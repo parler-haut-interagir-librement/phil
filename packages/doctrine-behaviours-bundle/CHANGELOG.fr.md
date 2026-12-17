@@ -11,6 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.3-alpha.
 
+### Modifié
+
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, la version mineure publiée le 2026-12-11, et
+  aucune plus ancienne.
+
 ### Sécurité
 
 - `versions.former_ciphers` nomme les services `VersionCipher` des algorithmes qui ont scellé les versions avant
@@ -21,6 +26,8 @@ La prochaine version est la 0.3.3-alpha.
   l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
   versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
   `CVE-2026-151742` et `CVE-2026-149627` ; `symfony/workflow` `CVE-2026-151742`.
+- Exige `phil/doctrine-behaviours` 0.4.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.3.2-alpha - 2026-12-11
 

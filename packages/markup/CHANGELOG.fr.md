@@ -22,6 +22,9 @@ source dont les variables se développent en plus d'octets que leur plafond, `ma
 - Une adresse nue de Markdown terminée par des parenthèses fermantes jamais ouvertes en est retirée en un seul passage.
   Elles étaient retirées une à une, les parenthèses de toute l'adresse recomptées chaque fois : une adresse suivie de
   cent mille d'entre elles prenait des secondes, en un temps quadratique en leur nombre.
+- Exige `phil/svg-sanitizer` 0.2.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/ujo` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.4.1-alpha - 2026-12-16
 

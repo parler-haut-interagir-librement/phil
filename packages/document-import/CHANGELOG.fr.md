@@ -57,6 +57,10 @@ archive comptent dans `Limits::$totalBytes`.
 - Une archive est refusée quand elle liste plus d'entrées que `Limits::$entries`, les noms de ses entrées comptent dans
   `Limits::$totalBytes`, et seules les entrées que demande le format sont lues. Chaque entrée était lue, et son nom
   gardé, quel que soit le nombre qu'en listait l'archive.
+- Exige `phil/markup` 0.5.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/svg-sanitizer` 0.2.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/ujo` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-12-16
 

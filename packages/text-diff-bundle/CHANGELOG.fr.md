@@ -21,6 +21,7 @@ La prochaine version est la 0.1.2-alpha.
   l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/html-sanitizer` `CVE-2026-151736` (élevé),
   `CVE-2026-149645`, `CVE-2026-151727`, `CVE-2026-151731` et `CVE-2026-151732`.
+- Exige `phil/ujo` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-11-25
 

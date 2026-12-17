@@ -9,8 +9,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha. `ExportFileStore` a une nouvelle méthode, `ExportJournal::record()` reçoit
-chaque export deux fois, et `ExportRecord` a un statut.
+La prochaine version est la 0.2.0-alpha.
+
+`ExportFileStore` a une nouvelle méthode, `ExportJournal::record()` reçoit chaque export deux fois, et
+`ExportRecord` a un statut.
 
 ### Modifié
 

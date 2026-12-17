@@ -20,6 +20,8 @@ bytes than their ceiling, `maxBytes`, by `InputTooComplex`.
 - A bare address of Markdown ended by closing parentheses never opened is trimmed of them in one pass. They were
   dropped one at a time, the parentheses of the whole address counted again each time: an address followed by a
   hundred thousand of them took seconds, in a time quadratic in their number.
+- Requires `phil/svg-sanitizer` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/ujo` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.4.1-alpha - 2026-12-16
 

@@ -31,8 +31,8 @@
         "ext-libxml": "*",
         "ext-mbstring": "*",
         "phil/email-address": "^0.1.1@dev",
-        "phil/svg-sanitizer": "^0.1@dev",
-        "phil/ujo": "^0.1.2@dev || ^0.2@dev",
+        "phil/svg-sanitizer": "^0.2@dev",
+        "phil/ujo": "^0.3@dev",
         "phil/url": "^0.1.6@dev || ^0.2@dev",
         "symfony/html-sanitizer": "^8.2.2",
         "symfony/yaml": "^8.2"

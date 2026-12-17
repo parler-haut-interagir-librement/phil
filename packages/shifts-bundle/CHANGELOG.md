@@ -20,6 +20,10 @@ The next version is 0.2.0-alpha.
   `ExpiryNotice` once for what expires soon, then purges what expired. The tables `phil_shifts_attestations` and
   `phil_shifts_background_checks`, in the export and erasure of phil/privacy-bundle.
 
+### Changed
+
+- Accepts `phil/shifts` 0.3, the minor version its main branch opens, as well as 0.2.
+
 ### Security
 
 - Refuses `symfony/form` before 8.2.2 when installed: the package runs it when the application has it, and the security

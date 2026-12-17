@@ -19,6 +19,7 @@ La prochaine version est la 0.1.2-alpha.
   `RevocationList` copiée avant que le réseau tombe. Testé d'après la CVE-2026-127138 de pretix, une révocation
   contournée hors ligne : un billet révoqué, le réseau coupé, la lecture refusée d'après la copie ; et une liste de
   révocation illisible n'admet personne.
+- Exige `phil/checkin` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-16
 

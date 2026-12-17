@@ -14,6 +14,7 @@ La prochaine version est la 0.1.3-alpha.
 ### Modifié
 
 - Exige `phil/ujo` 0.2.1, pour `isBlank()`.
+- Accepte `phil/ujo` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.1.
 
 ### Corrigé
 

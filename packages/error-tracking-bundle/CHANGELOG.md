@@ -21,6 +21,7 @@ The next version is 0.2.2-alpha.
   application has them, and the security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions,
   which are no longer accepted. The advisories fixed: `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and
   `CVE-2026-149621`; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.
+- Requires `phil/rate-limit` 0.1.3-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.2.1-alpha - 2026-12-16
 
