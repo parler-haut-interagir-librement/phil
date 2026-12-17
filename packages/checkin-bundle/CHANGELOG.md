@@ -6,7 +6,7 @@ All notable changes to `phil/checkin-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## 0.3.1-alpha - 2026-12-16
+## Unreleased
 
 The next version is 0.4.0-alpha.
 
@@ -23,6 +23,10 @@ The next version is 0.4.0-alpha.
   never the scans sent. Before, the statuses were matched back to the scans by identifier, the last one winning: a scan
   recorded, then a collision under its identifier, dispatched nothing, and a scan rejected, then one recorded under its
   identifier, dispatched both.
+
+## 0.3.1-alpha - 2026-12-16
+
+### Security
 
 - Requires `symfony/expression-language`, `symfony/http-foundation` and `symfony/security-core` 8.2.2: the security
   releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The

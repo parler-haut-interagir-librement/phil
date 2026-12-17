@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1076bb0f9ac858b4872b7591cfb1d5379c7dd4f730e94c5636168496e6eb75ab -->
+<!-- phil-dev source-sha256=ce10e8ca06326ef051176cab2caefaaad6b04b734e419ecf5cf17a6ecc3fc1a2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/checkin-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.3.1-alpha - 2026-12-16
+## Non publié
 
 La prochaine version est la 0.4.0-alpha.
 
@@ -24,6 +24,10 @@ La prochaine version est la 0.4.0-alpha.
   synchronisation a écrites, jamais les lectures envoyées. Avant, les états étaient rapprochés des lectures par
   identifiant, le dernier l'emportant : une lecture inscrite, puis une collision sous son identifiant, ne transmettait
   rien, et une lecture rejetée, puis une inscrite sous son identifiant, transmettait les deux.
+
+## 0.3.1-alpha - 2026-12-16
+
+### Sécurité
 
 - Exige `symfony/expression-language`, `symfony/http-foundation` et `symfony/security-core` en 8.2.2 : les versions de
   sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les
