@@ -21,9 +21,9 @@ enum BounceOutcome: string
     /** A request to leave, by mail or from the provider. */
     case Unsubscribed = 'unsubscribed';
 
-    /** Nothing to do: an automatic reply, a provider's event about no subscriber. */
+    /** Nothing to do: an automatic reply, a message the parser does not recognise, a provider's event about no subscriber. */
     case Ignored = 'ignored';
 
-    /** Nothing changed: a message of the mailbox that names no delivery under a signed tag, or that the parser could not decide, left for an operator. */
+    /** Nothing changed: a recognised report of the mailbox that names no delivery under a signed tag, or that the parser could not decide, left for an operator. */
     case Review = 'review';
 }

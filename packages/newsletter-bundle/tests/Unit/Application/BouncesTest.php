@@ -117,7 +117,17 @@ final class BouncesTest extends TestCase
         $this->subscriber('ada@example.org');
 
         self::assertSame([BounceOutcome::Ignored], $this->handler()->handleMessage("From: ada@example.org\r\nTo: bounces@example.com\r\nSubject: Out of office\r\nAuto-Submitted: auto-replied\r\n\r\nI am away."));
-        self::assertSame([BounceOutcome::Review], $this->handler()->handleMessage('not a message'));
+    }
+
+    public function testAMessageTheParserDoesNotRecogniseIsIgnoredNotSetAside(): void
+    {
+        $ada = $this->subscriber('ada@example.org');
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $this->newsletter->clock->now()));
+        $spam = "From: seller@example.net\r\nTo: {$this->verp->encodeSigned('d1', self::KEY)}\r\nSubject: Cheap watches\r\n\r\nBuy now.";
+
+        self::assertSame([BounceOutcome::Ignored], $this->handler()->handleMessage('not a message'));
+        self::assertSame([BounceOutcome::Ignored], $this->handler()->handleMessage($spam));
+        self::assertSame(SubscriberStatus::Active, $this->newsletter->subscribers->get($ada->id)?->status);
     }
 
     public function testProviderEvents(): void
@@ -153,8 +163,8 @@ final class BouncesTest extends TestCase
         ]);
 
         self::assertSame(4, new FetchBouncesHandler($mailbox, $this->handler())(new FetchBounces(5)));
-        self::assertSame(['7', '10'], $mailbox->acknowledged);
-        self::assertSame(['8', '9'], $mailbox->setAside);
+        self::assertSame(['7', '9', '10'], $mailbox->acknowledged);
+        self::assertSame(['8'], $mailbox->setAside);
         self::assertSame(5, $mailbox->limit);
         self::assertSame(0, new FetchBouncesHandler(new ScriptedMailbox([]), $this->handler())(new FetchBounces(0)));
     }
@@ -165,7 +175,7 @@ final class BouncesTest extends TestCase
         $mailbox = new ScriptedMailbox(['7' => 'nothing', '9' => 'nothing']);
 
         self::assertSame(2, new FetchBouncesHandler($mailbox, $this->handler(), new LockFactory($store))(new FetchBounces(5)));
-        self::assertSame(['7', '9'], $mailbox->setAside);
+        self::assertSame(['7', '9'], $mailbox->acknowledged);
         self::assertSame([FetchBouncesHandler::LOCK], $store->resources);
         self::assertSame([300.0, 300.0, 300.0], $store->ttls);
         self::assertSame(1, $store->deleted);
@@ -180,11 +190,11 @@ final class BouncesTest extends TestCase
         $handler = new FetchBouncesHandler($mailbox, $this->handler(), $locks);
 
         self::assertSame(0, $handler(new FetchBounces(5)));
-        self::assertSame([], $mailbox->setAside);
+        self::assertSame([], $mailbox->acknowledged);
 
         $held->release();
         self::assertSame(1, $handler(new FetchBounces(5)));
-        self::assertSame(['7'], $mailbox->setAside);
+        self::assertSame(['7'], $mailbox->acknowledged);
     }
 
     public function testTheLockIsReleasedWhenTheMailboxFails(): void

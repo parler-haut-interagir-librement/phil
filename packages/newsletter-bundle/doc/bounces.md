@@ -38,9 +38,10 @@ of the message an abuse report returns.
 
 Anyone can mail the bounce mailbox, and the address a report names is written by whoever sends it: a report that names
 no delivery under a valid signed tag — without `bounces.verp`, every report — changes nothing. `BounceHandler` answers
-`BounceOutcome::Review` and the message is set aside for an operator, as are those `phil/bounce-parser` leaves to
-review, such as an abuse report its `ReportAuthenticator` does not vouch for. Turn `bounces.verp` on with
-`bounces.imap`.
+`BounceOutcome::Review` and the message is set aside for an operator, as are the reports `phil/bounce-parser` leaves to
+review, such as an abuse report its `ReportAuthenticator` does not vouch for. A message the parser does not recognise —
+spam sent to the bounce address, a reply written by a person — is ignored: marked read, or deleted with `delete: true`,
+like a handled report. Turn `bounces.verp` on with `bounces.imap`.
 
 ## Providers' webhooks
 

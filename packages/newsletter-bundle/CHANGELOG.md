@@ -8,10 +8,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.7.1-alpha.
+
 ### Changed
 
 - The development requirements accept `phil/standard-webhooks-bundle` 0.6, the minor version its main branch opens, as
   well as 0.5.
+
+### Fixed
+
+- A message of the bounce mailbox that `phil/bounce-parser` does not recognise — spam sent to the bounce address, a
+  reply written by a person — is ignored again, as before 0.7.0-alpha: `BounceHandler` answers `BounceOutcome::Ignored`
+  and the message is marked read, or deleted with `delete: true`, instead of being set aside and `\Flagged`. Only the
+  reports the parser recognises but that name no signed delivery, or that it leaves to review, are set aside for an
+  operator. See [Bounces](doc/bounces.md).
 
 ## 0.7.0-alpha - 2026-12-16
 
