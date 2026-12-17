@@ -28,8 +28,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * once, instead of being served for a year to whoever holds its URL.
  *
  * A file is shown in the browser only when its type cannot carry a script on the site's origin — a raster image or a
- * PDF —; any other file, an HTML page among them, is downloaded as `application/octet-stream`. Every response forbids
- * type sniffing, and every one but a PDF is sandboxed.
+ * PDF —; any other file, an HTML page among them, is downloaded as `application/octet-stream`, and so are a CSV table,
+ * SubRip subtitles, a WebAssembly module and a QuickTime video, whatever their type (`ATTACHMENT_EXTENSIONS`). Every
+ * response forbids type sniffing, and every one but a PDF is sandboxed.
  *
  * An original image is served stripped of its metadata — EXIF with its GPS position and its thumbnail, XMP, IPTC,
  * comments —, its declared digital source type the only metadata it keeps: see `MediaLibrary::publicOriginal()`.
@@ -39,9 +40,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * opened directly. Without a purifier, it is downloaded as `application/octet-stream` like any other file.
  *
  * When phil/browser-security-bundle is installed, its policy of user content decides instead: the types it shows
- * inline are shown, every other file is downloaded as `application/octet-stream` — a purified SVG image keeps its
- * type, as an attachment —, and every response carries its headers — its own `Content-Security-Policy`, `nosniff`,
- * the disposition, `Cross-Origin-Resource-Policy`, `Referrer-Policy: no-referrer`.
+ * inline are shown, the files above aside, every other file is downloaded as `application/octet-stream` — a purified
+ * SVG image keeps its type, as an attachment —, and every response carries its headers — its own
+ * `Content-Security-Policy`, `nosniff`, the disposition, `Cross-Origin-Resource-Policy`, `Referrer-Policy: no-referrer`.
  */
 final readonly class MediaController
 {
@@ -49,6 +50,15 @@ final readonly class MediaController
      * The media types a browser is let show: none of them runs a script on the site's origin.
      */
     public const array INLINE_TYPES = ['image/avif', 'image/gif', 'image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+
+    /**
+     * The files always downloaded, by the extension of their name or by the type found in their bytes, even when the
+     * policy of user content shows their type inline: a CSV table or SubRip subtitles is often read as `text/plain`,
+     * a WebAssembly module is a program, and a QuickTime video is not one every browser plays.
+     */
+    public const array ATTACHMENT_EXTENSIONS = ['csv', 'mov', 'srt', 'wasm'];
+
+    public const array ATTACHMENT_TYPES = ['text/csv', 'video/quicktime', 'application/x-subrip', 'text/x-subrip', 'application/wasm'];
 
     private const int YEAR = 31_536_000;
 
@@ -88,7 +98,7 @@ final readonly class MediaController
             throw new NotFoundHttpException($invalidMedia->getMessage(), $invalidMedia);
         }
 
-        $inline = $this->userContent?->isInline($file->mimeType) ?? \in_array($file->mimeType, self::INLINE_TYPES, true);
+        $inline = !$this->downloaded($file) && ($this->userContent?->isInline($file->mimeType) ?? \in_array($file->mimeType, self::INLINE_TYPES, true));
         $disposition = $this->disposition($inline ? HeaderUtils::DISPOSITION_INLINE : HeaderUtils::DISPOSITION_ATTACHMENT, $file);
 
         return $this->response($request, $media, $contents, $inline ? $file->mimeType : 'application/octet-stream', ['Content-Disposition' => $disposition], $file->filename);
@@ -122,6 +132,12 @@ final readonly class MediaController
         }
 
         return $media;
+    }
+
+    private function downloaded(FileInfo $file): bool
+    {
+        return \in_array(strtolower(pathinfo($file->filename, \PATHINFO_EXTENSION)), self::ATTACHMENT_EXTENSIONS, true)
+            || \in_array($file->mimeType, self::ATTACHMENT_TYPES, true);
     }
 
     /**

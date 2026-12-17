@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f64a3d29a877abea8f46318ca9ecab7bb4379c45a996febf2feca6bfaa4ed00f -->
+<!-- phil-dev source-sha256=e6ef102fa1e23fbad059ea4e470b5aeb24ad223948741efc5e070c6b43a01939 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
   `CVE-2026-151742` et `CVE-2026-149627`.
+- Les fichiers d'un paquet nommés `.wasm`, `.mov`, `.csv` ou `.srt` restent des téléchargements, en
+  `application/octet-stream` avec `Content-Disposition: attachment`, chacun épinglé par un test : ils sont laissés hors
+  de la table des types servis en ligne à dessein.
 
 ## 0.7.1-alpha - 2026-12-16
 

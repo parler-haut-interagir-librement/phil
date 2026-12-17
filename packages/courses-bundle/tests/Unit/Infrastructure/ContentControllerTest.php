@@ -147,6 +147,31 @@ final class ContentControllerTest extends TestCase
         self::assertNull($response->headers->get('Content-Disposition'));
     }
 
+    /**
+     * Left out of the table on purpose: a table or subtitles to read are downloaded, a WebAssembly module is a program
+     * of its own, and a QuickTime video is not one every browser plays.
+     */
+    public static function downloads(): Iterator
+    {
+        yield 'wasm' => ['wasm'];
+        yield 'mov' => ['mov'];
+        yield 'csv' => ['csv'];
+        yield 'srt' => ['srt'];
+        yield 'SRT' => ['SRT'];
+    }
+
+    #[DataProvider('downloads')]
+    public function testAnExtensionLeftOutOfTheTableIsServedAsAnAttachment(string $extension): void
+    {
+        $storage = new MemoryStorage();
+        $storage->files = [self::COURSE.'/file.'.$extension => 'x'];
+
+        $this->controller = new ContentController($storage, $this->urls, 'https://learn.example.org', 'https://learn.example.org');
+        $response = $this->get($this->urls->url(CourseId::of(self::COURSE), self::LAUNCH, 'file.'.$extension));
+
+        self::assertSame(['application/octet-stream', 'attachment', 'nosniff'], [$response->headers->get('Content-Type'), $response->headers->get('Content-Disposition'), $response->headers->get('X-Content-Type-Options')]);
+    }
+
     public function testTheRelativeAddressesOfThePackageInheritTheSignedPrefix(): void
     {
         $launch = $this->urls->url(CourseId::of(self::COURSE), self::LAUNCH, 'tools/index.html');

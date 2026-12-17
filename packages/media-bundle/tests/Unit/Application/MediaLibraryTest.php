@@ -125,11 +125,16 @@ final class MediaLibraryTest extends TestCase
         self::assertSame(['application/pdf', null, null], [$media->file()->mimeType, $media->file()->width, $media->file()->height]);
         self::assertSame('%PDF-1.4 a document', $this->library->original($media));
 
+        $locked = Images::file(Images::png(4, 4));
+        chmod($locked, 0o000);
+
         foreach ([
             [fn (): string => $this->library->rendered($media, 'thumb', 'webp'), $media->id.' is not an image.'],
             [fn (): string => $this->library->rendered($media, 'poster', 'webp'), 'There is no format "poster".'],
             [fn (): string => $this->library->rendered($media, 'thumb', 'gif'), 'An image is rendered as webp, avif, jpeg, png; not as "gif".'],
             [fn (): Media => $this->library->upload($this->directory.'/missing.png', 'missing.png'), 'The file "missing.png" cannot be read.'],
+            [fn (): Media => $this->library->upload($this->directory, 'originals'), 'The file "originals" cannot be read.'],
+            [fn (): Media => $this->library->upload($locked, 'locked.png'), 'The file "locked.png" cannot be read.'],
         ] as [$call, $message]) {
             try {
                 $call();
