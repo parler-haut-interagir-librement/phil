@@ -9,6 +9,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Schema\Column;
@@ -100,7 +101,7 @@ final class StorageTest extends TestCase
         $schema = AuditTable::configure($this->emptySchema(), new MySQLPlatform());
         $table = $schema->getTable('phil_audit_row');
 
-        self::assertSame(['segment', 'sequence', 'kind', 'recorded_at', 'serialization_version', 'payload', 'previous_hash', 'hash', 'action', 'actor', 'subject_type', 'subject_id', 'tenant'], array_map(static fn (Column $column): string => $column->getName(), $table->getColumns()));
+        self::assertSame(['segment', 'sequence', 'kind', 'recorded_at', 'serialization_version', 'payload', 'previous_hash', 'hash', 'action', 'actor', 'subject_type', 'subject_id', 'tenant', 'transaction_id'], array_map(static fn (Column $column): string => $column->getName(), $table->getColumns()));
         self::assertSame([64, 128, 64, 128, 255], array_map(static fn (string $column): ?int => $table->getColumn($column)->getLength(), ['action', 'actor', 'subject_type', 'subject_id', 'tenant']));
         self::assertSame([false, false, false, false, false], array_map(static fn (string $column): bool => $table->getColumn($column)->getNotnull(), ['action', 'actor', 'subject_type', 'subject_id', 'tenant']));
         self::assertTrue($table->getColumn('hash')->getNotnull());
@@ -111,6 +112,7 @@ final class StorageTest extends TestCase
                 'phil_audit_row_action' => ['action', 'recorded_at', 'segment', 'sequence'],
                 'phil_audit_row_subject' => ['subject_type', 'subject_id', 'recorded_at', 'segment', 'sequence'],
                 'phil_audit_row_tenant' => ['tenant', 'recorded_at', 'segment', 'sequence'],
+                'phil_audit_row_transaction' => ['transaction_id', 'recorded_at', 'segment', 'sequence'],
             ],
             array_map(static fn (Index $index): array => array_map(static fn (IndexedColumn $column): string => $column->getColumnName()->toString(), $index->getIndexedColumns()), array_filter($table->getIndexes(), static fn (string $name): bool => str_starts_with($name, 'phil_audit_row_'), \ARRAY_FILTER_USE_KEY)),
         );
@@ -153,6 +155,31 @@ final class StorageTest extends TestCase
         }
 
         self::assertStringContainsString('tenant VARCHAR(255) DEFAULT NULL COLLATE `utf8mb4_bin`', implode(';', AuditTable::configure($this->emptySchema(), new MySQLPlatform())->toSql(new MySQLPlatform())));
+    }
+
+    public function testTheDatabaseDerivesTheTransactionFromThePayload(): void
+    {
+        $member = "JSON_UNQUOTE(JSON_EXTRACT(payload, '$.transaction_id'))";
+        $mysql = \sprintf("VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin GENERATED ALWAYS AS (CASE WHEN JSON_VALID(payload) THEN CASE WHEN JSON_TYPE(JSON_EXTRACT(payload, '$.transaction_id')) = 'STRING' AND CHAR_LENGTH(%1\$s) <= 64 THEN %1\$s END END) VIRTUAL", $member);
+        $postgresql = "VARCHAR(64) COLLATE \"C\" GENERATED ALWAYS AS (CASE WHEN payload IS JSON OBJECT AND payload !~ '\\\\u0000|\\\\u[dD][89abAB][0-9a-fA-F]{2}(?!\\\\u[dD][c-fC-F])|(?<!\\\\u[dD][89abAB][0-9a-fA-F]{2})\\\\u[dD][c-fC-F]' THEN CASE WHEN (payload::json -> 'transaction_id')::text ~ '^\"[A-Za-z0-9._:-]{1,64}\"$' THEN payload::json ->> 'transaction_id' END END) STORED";
+
+        foreach ([[new MySQLPlatform(), $mysql, 'utf8mb4_bin'], [new MariaDBPlatform(), $mysql, 'utf8mb4_bin'], [new PostgreSQLPlatform(), $postgresql, 'C']] as [$platform, $definition, $collation]) {
+            self::assertSame($definition, AuditTable::transactionDefinition($platform), $platform::class);
+            $column = AuditTable::configure($this->emptySchema(), $platform)->getTable(AuditTable::NAME)->getColumn(AuditTable::TRANSACTION);
+            self::assertSame([$definition, 64, false, $collation], [$column->getColumnDefinition(), $column->getLength(), $column->getNotnull(), $column->getCollation()], 'What the schema reads back, the generation aside.');
+        }
+
+        self::assertSame("CASE WHEN json_valid(payload) THEN CASE WHEN json_type(payload, '$.transaction_id') = 'text' AND length(json_extract(payload, '$.transaction_id')) <= 64 THEN json_extract(payload, '$.transaction_id') END END", AuditTable::transactionExpression(new SQLitePlatform()));
+
+        foreach ([new SQLitePlatform(), new OraclePlatform()] as $platform) {
+            self::assertNull(AuditTable::transactionDefinition($platform));
+            $table = AuditTable::configure($this->emptySchema(), $platform)->getTable(AuditTable::NAME);
+            self::assertFalse($table->hasColumn(AuditTable::TRANSACTION), $platform::class);
+            self::assertFalse($table->hasIndex('phil_audit_row_transaction'));
+        }
+
+        self::assertNull(AuditTable::transactionExpression(new OraclePlatform()));
+        self::assertSame('transaction_id', AuditTable::TRANSACTION);
     }
 
     public function testAnchorsAreAppendedAndReadBack(): void

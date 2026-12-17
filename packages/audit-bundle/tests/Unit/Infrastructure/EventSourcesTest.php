@@ -8,13 +8,17 @@ use LogicException;
 use Override;
 use Phil\AuditBundle\Application\AuditTrail;
 use Phil\AuditBundle\Application\Contract\ActorResolver;
+use Phil\AuditBundle\Application\Contract\ImpersonatorResolver;
 use Phil\AuditBundle\Application\Contract\TransactionScope;
 use Phil\AuditBundle\Application\Message\AuditRecorded;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
+use Phil\AuditBundle\Domain\Chain\Facts;
+use Phil\AuditBundle\Domain\Chain\Subject;
 use Phil\AuditBundle\Infrastructure\Console\ConsoleAuditListener;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditListener;
 use Phil\AuditBundle\Infrastructure\Security\SecurityAuditListener;
 use Phil\AuditBundle\Infrastructure\Transaction\TransactionIds;
+use Phil\AuditBundle\Infrastructure\Transaction\TransactionStamp;
 use Phil\AuditBundle\Tests\Unit\Fixture\ActorUser;
 use Phil\AuditBundle\Tests\Unit\Fixture\InMemoryAuditRows;
 use Phil\AuditBundle\Tests\Unit\Fixture\JsonSerializer;
@@ -35,6 +39,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Event\SendMessageToTransportsEvent;
 use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
 use Symfony\Component\Messenger\Event\WorkerMessageHandledEvent;
+use Symfony\Component\Messenger\Event\WorkerMessageReceivedEvent;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
@@ -57,6 +62,7 @@ use Symfony\Component\Security\Http\Event\SwitchUserEvent;
 #[CoversClass(ConsoleAuditListener::class)]
 #[CoversClass(MessengerAuditListener::class)]
 #[CoversClass(TransactionIds::class)]
+#[CoversClass(TransactionStamp::class)]
 #[CoversClass(AuditTrail::class)]
 final class EventSourcesTest extends TestCase
 {
@@ -221,6 +227,76 @@ final class EventSourcesTest extends TestCase
         self::assertSame(['total' => 6], $this->payload($rows[2]));
         self::assertSame(['discontinuity' => 'restore'], $this->payload($rows[3]));
         self::assertSame('transaction_id', AuditTrail::TRANSACTION_FIELD);
+    }
+
+    public function testAMessageCarriesTheUnitOfWorkThatSentItToItsWorker(): void
+    {
+        $ids = new TransactionIds();
+        $message = new stdClass();
+        $sending = new SendMessageToTransportsEvent(new Envelope($message), []);
+
+        $ids->onSend($sending);
+        self::assertNull($sending->getEnvelope()->last(TransactionStamp::class), 'Outside a unit of work, nothing to carry.');
+
+        $ids->begin();
+        $request = (string) $ids->current();
+        $ids->onSend($sending);
+        self::assertSame($request, $sending->getEnvelope()->last(TransactionStamp::class)?->transactionId);
+        self::assertSame($message, $sending->getEnvelope()->getMessage());
+
+        $retried = new SendMessageToTransportsEvent(new Envelope($message, [new TransactionStamp('first')]), []);
+        $ids->onSend($retried);
+        self::assertSame(['first'], array_map(static fn (TransactionStamp $stamp): string => $stamp->transactionId, $retried->getEnvelope()->all(TransactionStamp::class)), 'A message stamped already keeps its own.');
+        $ids->reset();
+
+        $ids->onReceived(new WorkerMessageReceivedEvent($sending->getEnvelope(), 'async'));
+        self::assertSame($request, $ids->current(), 'The worker opens the unit of work of the request.');
+        $ids->begin();
+        $ids->onSend($inner = new SendMessageToTransportsEvent(new Envelope($message), []));
+        self::assertNotSame($request, $inner->getEnvelope()->last(TransactionStamp::class)?->transactionId);
+        $ids->end();
+        $ids->end();
+        self::assertNull($ids->current());
+
+        foreach ([new Envelope($message), new Envelope($message, [new TransactionStamp("x\n")]), new Envelope($message, [new TransactionStamp(str_repeat('a', 65))])] as $envelope) {
+            $ids->onReceived(new WorkerMessageReceivedEvent($envelope, 'async'));
+            self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', (string) $ids->current(), 'No stamp, or one that is not an identifier: a unit of its own.');
+            $ids->end();
+        }
+
+        $ids->onReceived(new WorkerMessageReceivedEvent(new Envelope($message, [new TransactionStamp('older'), new TransactionStamp(str_repeat('b', 64))]), 'async'));
+        self::assertSame(str_repeat('b', 64), $ids->current(), 'The last stamp counts.');
+    }
+
+    public function testAnEventUnderAnAccountTakenNamesTheImpersonator(): void
+    {
+        $impersonators = new class implements ImpersonatorResolver {
+            public ?string $id = 'acct-admin';
+
+            #[Override]
+            public function current(): ?string
+            {
+                return $this->id;
+            }
+        };
+        $trail = new AuditTrail($this->rows, new JsonSerializer(), new MockClock(), impersonators: $impersonators);
+
+        $trail->record('orders', ['total' => 5], Facts::of('order.paid', 'acct-7'));
+        $trail->record('orders', [AuditTrail::IMPERSONATOR_FIELD => 'own']);
+        $trail->recordRead('orders', 'order.invoice', Subject::of('order', '42'), 'acct-7');
+
+        $impersonators->id = null;
+        $trail->record('orders', ['total' => 6]);
+        $trail->recordDiscontinuity('orders', 'restore');
+
+        $rows = $this->rows('orders');
+        self::assertSame(['impersonator_identifier' => 'acct-admin', 'total' => 5], $this->payload($rows[0]));
+        self::assertSame('acct-7', $rows[0]->facts->actor, 'The actor is the account taken.');
+        self::assertSame(['impersonator_identifier' => 'own'], $this->payload($rows[1]));
+        self::assertSame(['impersonator_identifier' => 'acct-admin'], $this->payload($rows[2]));
+        self::assertSame(['total' => 6], $this->payload($rows[3]));
+        self::assertSame(['discontinuity' => 'restore'], $this->payload($rows[4]));
+        self::assertSame('impersonator_identifier', AuditTrail::IMPERSONATOR_FIELD);
     }
 
     private function actor(): ActorResolver

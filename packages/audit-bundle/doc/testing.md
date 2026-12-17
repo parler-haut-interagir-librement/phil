@@ -74,14 +74,15 @@ composer bench -- packages/audit-bundle/tests/Benchmark
 
 ## Fuzzing
 
-Three fuzz targets give inputs nobody wrote, from the seeds of `tests/Fuzz/corpus/<target>`: `cursor-token`, where a
+Four fuzz targets give inputs nobody wrote, from the seeds of `tests/Fuzz/corpus/<target>`: `cursor-token`, where a
 page cursor either writes back to the very token it read or is refused with `InvalidValue`; `site-segment`, where a
 site segment is built or refused, and one built names its own tenant alone, fits the table and gives back its base;
-and `purge-row`, where the payload of a purge row reads without throwing, and one that reads writes back byte for
-byte. From the monorepo root:
+`purge-row`, where the payload of a purge row reads without throwing, and one that reads writes back byte for byte;
+and `transaction-payload`, where any payload is read for its transaction without throwing, and a transaction found is
+the identifier the payload holds. From the monorepo root:
 
 ```bash
-composer fuzz -- cursor-token site-segment purge-row
+composer fuzz -- cursor-token site-segment purge-row transaction-payload
 ```
 
 ## Testing your adapters

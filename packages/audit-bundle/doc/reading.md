@@ -100,6 +100,7 @@ An immutable query: each method returns a new one.
 | `about(Subject)`, `aboutType(string)` | One record, or every record of a type |
 | `inSegment(string)` | One segment |
 | `inTenant(?string)` | One tenant; `null`, every tenant and none |
+| `inTransaction(string)` | One unit of work: a request, the messages it sent, a command ([below](#one-unit-of-work)) |
 | `between(?DateTimeImmutable, ?DateTimeImmutable)` | From the first instant included to the second excluded; either end may be open, and a period that ends before it starts is refused |
 | `ordered(Order)` | `Order::NewestFirst` or `Order::OldestFirst` |
 | `limitedTo(int)` | 1 to 500 rows a page |
@@ -125,6 +126,30 @@ foreach ($page->rows as $row) {
 
 $next = $log->page(AuditQuery::all()->withAction('workflow.order.', prefix: true)->limitedTo(100)->after($page->next));
 ```
+
+## One unit of work
+
+With `transaction_id: true`, each payload names the request, command or message it was recorded in
+([sources.md](sources.md#one-unit-of-work)), and `inTransaction()` reads every row of one, across segments:
+
+```php
+foreach ($log->each(AuditQuery::all()->inTransaction($transactionId)->ordered(Order::OldestFirst)) as $row) {
+    // the request, then what its messages did on the workers
+}
+```
+
+The transaction is not a fact: it stays in the payload, under the row hash, and the hash does not change. A row
+names one when its payload is a JSON object whose `transaction_id` is a string of 1 to 64 letters, digits, `.`, `_`,
+`:` or `-` (`Domain\Chain\Transaction::of()`); a payload in another encoding names none. MySQL and MariaDB derive a
+virtual column `transaction_id` from the payload, PostgreSQL a stored one — it cannot index a virtual column —, each
+indexed with the key of the order: the column is never written apart from what the hash covers, and a payload changed
+in the table moves its row to another transaction and breaks the chain. PostgreSQL leaves out a payload that holds
+`\u0000` or a lone surrogate escape, which its JSON operators cannot decode, rather than refuse the row. SQLite, which
+hides a generated column from the schema it reads back, is read on the payload itself, without an index; another
+platform cannot read by transaction, and `DbalAuditLogReader` says so with a `LogicException`. A table created before
+the column gets it, and its index, at the next schema difference (`doctrine:migrations:diff`); on PostgreSQL adding a
+stored column rewrites the table. A payload nested deeper than 100 levels is refused by MySQL once the column exists:
+the `CanonicalSerializer` port serializes scalar fields only, so none is.
 
 ## `AuditLog`
 
@@ -182,7 +207,7 @@ and verifying it answers a segment without rows ([sites.md](sites.md)). A `Segme
   row more than the limit tells whether a next page exists. The cursor's condition opens with a bound on the instant
   alone, which an index ranges over. The table carries an index for each way of reading, each ending with the key of
   the order — `recorded_at, segment, sequence` —, so that a page is neither scanned for nor sorted: on the key alone,
-  and after `actor`, `action`, `subject_type, subject_id` or `tenant`.
+  and after `actor`, `action`, `subject_type, subject_id`, `tenant` or `transaction_id`.
 - `ScanningAuditLogReader` reads any `AuditRowRepository` by scanning every row, with `AuditQuery::matches()` and
   `AuditQuery::isAfterCursor()`: for an application that keeps its own repository and a small trail, and for tests.
   Each page reads the whole trail.

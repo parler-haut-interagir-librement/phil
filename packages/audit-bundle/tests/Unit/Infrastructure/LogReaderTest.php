@@ -7,11 +7,14 @@ namespace Phil\AuditBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Platforms\OraclePlatform;
+use LogicException;
 use Override;
 use Phil\AuditBundle\Application\AuditTrail;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
 use Phil\AuditBundle\Domain\Chain\Facts;
 use Phil\AuditBundle\Domain\Chain\Subject;
+use Phil\AuditBundle\Domain\Chain\Transaction;
 use Phil\AuditBundle\Domain\Contract\AuditLogReader;
 use Phil\AuditBundle\Domain\Read\AuditQuery;
 use Phil\AuditBundle\Domain\Read\Order;
@@ -60,7 +63,9 @@ final class LogReaderTest extends TestCase
         ];
 
         foreach ($facts as $index => $fact) {
-            $trail->record(0 === $index % 3 ? 'members' : 'orders', ['i' => $index], $fact);
+            // Two units of work across both segments; a member that is no identifier names none.
+            $transaction = [0 => 'tx-a', 2 => 'tx-a', 3 => 'tx-b', 4 => 'tx b'][$index] ?? null;
+            $trail->record(0 === $index % 3 ? 'members' : 'orders', ['i' => $index] + (null === $transaction ? [] : [Transaction::FIELD => $transaction]), $fact);
 
             if (1 === $index % 2) {
                 $clock->modify('+1 millisecond');
@@ -92,6 +97,10 @@ final class LogReaderTest extends TestCase
             $all->between(null, new DateTimeImmutable('2026-11-04 12:00:00.001 UTC')),
             $all->byActor('acct-9')->aboutType('order'),
             $all->byActor('nobody'),
+            $all->inTransaction('tx-a'),
+            $all->inTransaction('tx-b'),
+            $all->inTransaction('tx-a')->inSegment('orders'),
+            $all->inTransaction('nothing'),
         ];
 
         foreach ($queries as $index => $query) {
@@ -108,7 +117,36 @@ final class LogReaderTest extends TestCase
         $pageOf = static fn (AuditQuery $query): array => array_map(static fn (AuditRow $row): string => $row->segment.'#'.$row->sequence, $dbal->page($query->limitedTo(1))->rows);
         self::assertSame(['orders#2'], $pageOf($all->byActor('acct-7')), 'The table narrows by the actor itself: the first row read is one of acct-7.');
         self::assertSame(['members#2'], $pageOf($all->withAction('workflow.order_', true)), 'The table narrows by the prefix with "_" escaped, so the first row read matches.');
+        self::assertSame(['orders#2'], $pageOf($all->inTransaction('tx-a')), 'The table narrows by the transaction read from the payload.');
+        self::assertSame(['orders#2', 'members#1'], $this->walk($dbal, $all->inTransaction('tx-a')));
+        self::assertSame([], $this->walk($dbal, $all->inTransaction('tx')));
         self::assertSame(['orders#5', 'members#3', 'orders#4', 'orders#3', 'orders#2', 'members#2', 'orders#1', 'members#1'], $this->walk($dbal, $all), 'By instant, then segment, then sequence.');
+    }
+
+    public function testAPlatformThatCannotReadTheTransactionSaysSo(): void
+    {
+        $connection = self::createStub(Connection::class);
+        $connection->method('getDatabasePlatform')->willReturn(new OraclePlatform());
+        $reader = new DbalAuditLogReader($connection);
+
+        self::assertTrue($reader->page(AuditQuery::all())->isLast(), 'Every other filter reads.');
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessageIsOrContains('The trail is read by transaction on MySQL, MariaDB, PostgreSQL and SQLite, not on '.OraclePlatform::class.'.');
+
+        $reader->page(AuditQuery::all()->inTransaction('tx-a'));
+    }
+
+    public function testAPayloadChangedInTheTableMovesItsRowToAnotherTransactionAndBreaksIt(): void
+    {
+        $this->connection->update(AuditTable::NAME, ['payload' => '{"i":2,"transaction_id":"tx-b"}'], ['segment' => 'orders', 'sequence' => 2]);
+        $dbal = new DbalAuditLogReader($this->connection);
+
+        self::assertSame(['members#1'], $this->walk($dbal, AuditQuery::all()->inTransaction('tx-a')));
+        $moved = $dbal->page(AuditQuery::all()->inTransaction('tx-b')->ordered(Order::OldestFirst))->rows;
+        self::assertSame(['members#2', 'orders#2'], array_map(static fn (AuditRow $row): string => $row->segment.'#'.$row->sequence, $moved));
+        self::assertTrue($moved[0]->isIntact());
+        self::assertFalse($moved[1]->isIntact(), 'The transaction is read from what the hash covers.');
     }
 
     public function testAPageHoldsTheLimitAndNoNextOneWhenTheLogEndsThere(): void

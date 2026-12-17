@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=91b2e333065068f32f17413041bc4c59791e85b59c6ce9ad0ddadf5693ae0748 -->
+<!-- phil-dev source-sha256=d7ac0c0ff86c9ea77babeb26bdedc8aebe8398b6e923f9c5fb62f24dd8a9d5dc -->
 # Points d'extension
 
 Le bundle fournit des ports de deux sortes. Sous `Phil\AuditBundle\Domain\Contract`, les deux que l'application écrit
@@ -152,6 +152,7 @@ et ignore une séquence qui lui est égale ou inférieure.
 | `Domain\Contract\AuditLogReader` | `page(AuditQuery): AuditPage`, `row(string $segment, int $sequence): ?AuditRow` | `DbalAuditLogReader`, `ScanningAuditLogReader` ([reading.md](reading.md)) |
 | `Application\Contract\TenantScope` | `current(): ?string`, le locataire dans lequel agit l'unité de travail | `TenancyTenantScope` |
 | `Application\Contract\ActorResolver` | `current(): ?string`, l'identifiant stable de qui agit | `SecurityActorResolver` |
+| `Application\Contract\ImpersonatorResolver` | `current(): ?string`, l'identifiant stable du compte qui a emprunté celui qui agit, `null` quand personne ne l'a fait | `SecurityImpersonatorResolver` |
 | `Application\Contract\AuditNotifier` | `recorded(AuditRow): void`, une fois qu'une ligne est dans la piste | `MessengerAuditNotifier` |
 | `Application\Contract\PayloadReader` | `fields(AuditRow): ?array`, les champs d'une charge utile que lit une personne, `null` pour une version qu'il ne lit pas | aucun : l'inverse du sérialiseur de l'application relève de l'application |
 

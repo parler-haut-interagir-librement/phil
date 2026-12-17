@@ -11,6 +11,7 @@ use Phil\AuditBundle\Application\AuditTrail;
 use Phil\AuditBundle\Application\ChainStatus;
 use Phil\AuditBundle\Application\Contract\ActorResolver;
 use Phil\AuditBundle\Application\Contract\AuditNotifier;
+use Phil\AuditBundle\Application\Contract\ImpersonatorResolver;
 use Phil\AuditBundle\Application\Contract\TenantScope;
 use Phil\AuditBundle\Application\Contract\TransactionScope;
 use Phil\AuditBundle\Application\DashboardFeed;
@@ -40,6 +41,7 @@ use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditNotifier;
 use Phil\AuditBundle\Infrastructure\Profiler\AuditDataCollector;
 use Phil\AuditBundle\Infrastructure\Security\SecurityActorResolver;
 use Phil\AuditBundle\Infrastructure\Security\SecurityAuditListener;
+use Phil\AuditBundle\Infrastructure\Security\SecurityImpersonatorResolver;
 use Phil\AuditBundle\Infrastructure\Tenancy\TenancyTenantScope;
 use Phil\AuditBundle\Infrastructure\Transaction\TransactionIds;
 use Phil\AuditBundle\Infrastructure\Workflow\WorkflowAuditListener;
@@ -81,7 +83,7 @@ final class PhilAuditBundleTest extends TestCase
         self::assertEquals([$connection], $container->getDefinition(AuditSchemaListener::class)->getArguments());
         self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'audit']], $container->getDefinition(AuditSchemaListener::class)->getTag('doctrine.event_listener'));
         $optional = static fn (string $id): Reference => new Reference($id, ContainerInterface::NULL_ON_INVALID_REFERENCE);
-        self::assertEquals([$port, new Reference('app.serializer'), $clock, $optional(TenantScope::class), $optional(AuditNotifier::class), false, $optional(TransactionScope::class)], $container->getDefinition(AuditTrail::class)->getArguments());
+        self::assertEquals([$port, new Reference('app.serializer'), $clock, $optional(TenantScope::class), $optional(AuditNotifier::class), false, $optional(TransactionScope::class), $optional(ImpersonatorResolver::class)], $container->getDefinition(AuditTrail::class)->getArguments());
         self::assertEquals([$connection], $container->getDefinition(DbalAuditLogReader::class)->getArguments());
         self::assertSame(DbalAuditLogReader::class, (string) $container->getAlias(AuditLogReader::class));
         self::assertEquals([new Reference(AuditLogReader::class), $optional(TenantScope::class)], $container->getDefinition(AuditLog::class)->getArguments());
@@ -90,6 +92,8 @@ final class PhilAuditBundleTest extends TestCase
         self::assertSame(TenancyTenantScope::class, (string) $container->getAlias(TenantScope::class));
         self::assertEquals([new Reference('security.token_storage')], $container->getDefinition(SecurityActorResolver::class)->getArguments());
         self::assertSame(SecurityActorResolver::class, (string) $container->getAlias(ActorResolver::class));
+        self::assertEquals([new Reference('security.token_storage')], $container->getDefinition(SecurityImpersonatorResolver::class)->getArguments());
+        self::assertSame(SecurityImpersonatorResolver::class, (string) $container->getAlias(ImpersonatorResolver::class));
         self::assertFalse($container->hasDefinition(MessengerAuditNotifier::class));
         self::assertFalse($container->hasDefinition(WorkflowAuditListener::class));
         self::assertEquals([$port, new Reference('app.reader'), 'audit.purges'], $container->getDefinition(TrailVerification::class)->getArguments());
@@ -248,6 +252,8 @@ final class PhilAuditBundleTest extends TestCase
         new ContextPass()->process($bare);
         self::assertFalse($bare->hasDefinition(SecurityActorResolver::class));
         self::assertFalse($bare->hasAlias(ActorResolver::class));
+        self::assertFalse($bare->hasDefinition(SecurityImpersonatorResolver::class));
+        self::assertFalse($bare->hasAlias(ImpersonatorResolver::class));
         self::assertFalse($bare->hasDefinition(TenancyTenantScope::class));
         self::assertFalse($bare->hasAlias(TenantScope::class));
 
@@ -257,6 +263,7 @@ final class PhilAuditBundleTest extends TestCase
         new ContextPass()->process($full);
         self::assertTrue($full->hasDefinition(SecurityActorResolver::class));
         self::assertSame(SecurityActorResolver::class, (string) $full->getAlias(ActorResolver::class));
+        self::assertSame(SecurityImpersonatorResolver::class, (string) $full->getAlias(ImpersonatorResolver::class));
         self::assertTrue($full->hasDefinition(TenancyTenantScope::class));
         self::assertSame(TenancyTenantScope::class, (string) $full->getAlias(TenantScope::class));
 
@@ -372,7 +379,8 @@ final class PhilAuditBundleTest extends TestCase
             ['event' => 'kernel.terminate', 'method' => 'end', 'priority' => -4096],
             ['event' => 'console.command', 'method' => 'begin', 'priority' => 4096],
             ['event' => 'console.terminate', 'method' => 'end', 'priority' => -4096],
-            ['event' => WorkerMessageReceivedEvent::class, 'method' => 'begin', 'priority' => 4096],
+            ['event' => SendMessageToTransportsEvent::class, 'method' => 'onSend', 'priority' => 4096],
+            ['event' => WorkerMessageReceivedEvent::class, 'method' => 'onReceived', 'priority' => 4096],
             ['event' => WorkerMessageHandledEvent::class, 'method' => 'end', 'priority' => -4096],
             ['event' => WorkerMessageFailedEvent::class, 'method' => 'end', 'priority' => -4096],
         ], $ids->getTag('kernel.event_listener'));

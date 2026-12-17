@@ -32,12 +32,13 @@ return [
         ],
     ],
     'fuzz' => [
-        // The page cursor, the site segments and the purge rows on inputs nobody wrote, from the seeds of
-        // tests/Fuzz/corpus/<target>.
+        // The page cursor, the site segments, the purge rows and the transaction of a payload on inputs nobody wrote,
+        // from the seeds of tests/Fuzz/corpus/<target>.
         'targets' => [
             'cursor-token' => 'tests/Fuzz/cursor-token.php',
             'purge-row' => 'tests/Fuzz/purge-row.php',
             'site-segment' => 'tests/Fuzz/site-segment.php',
+            'transaction-payload' => 'tests/Fuzz/transaction-payload.php',
         ],
     ],
     'docs' => ['public' => true, 'words' => ['HMAC', 'notificateur']],

@@ -69,8 +69,8 @@ what the design decides, and leaves ports such as `CanonicalSerializer`, `Anchor
   Security component, the tenant from `phil/tenancy-bundle`, the dispatch to dashboards with Messenger, and the rows
   of a request in the Symfony profiler.
 - [Automatic sources](doc/sources.md) — changes of Doctrine entities (personal fields as salted commitments, ignored
-  fields), events of Security, the end of console commands, Messenger messages, and the `transaction_id` that links
-  the events of one request or message.
+  fields), events of Security, the end of console commands, Messenger messages, the `transaction_id` that links
+  the events of one request and of the messages it sent, and the impersonator under an account taken.
 - [Purging old segments](doc/purge.md) — segments older than a retention removed whole once anchored, the purge row
   of the service segment, how verification reads it, and the account that deletes.
 - [One chain per site](doc/sites.md) — site segments, what verification adds, what a tenant sees, and

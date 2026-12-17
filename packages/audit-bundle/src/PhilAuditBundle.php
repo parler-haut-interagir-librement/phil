@@ -13,6 +13,7 @@ use Phil\AuditBundle\Application\AuditTrail;
 use Phil\AuditBundle\Application\ChainStatus;
 use Phil\AuditBundle\Application\Contract\ActorResolver;
 use Phil\AuditBundle\Application\Contract\AuditNotifier;
+use Phil\AuditBundle\Application\Contract\ImpersonatorResolver;
 use Phil\AuditBundle\Application\Contract\TenantScope;
 use Phil\AuditBundle\Application\Contract\TransactionScope;
 use Phil\AuditBundle\Application\DashboardFeed;
@@ -43,6 +44,7 @@ use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditNotifier;
 use Phil\AuditBundle\Infrastructure\Profiler\AuditDataCollector;
 use Phil\AuditBundle\Infrastructure\Security\SecurityActorResolver;
 use Phil\AuditBundle\Infrastructure\Security\SecurityAuditListener;
+use Phil\AuditBundle\Infrastructure\Security\SecurityImpersonatorResolver;
 use Phil\AuditBundle\Infrastructure\Tenancy\TenancyTenantScope;
 use Phil\AuditBundle\Infrastructure\Transaction\TransactionIds;
 use Phil\AuditBundle\Infrastructure\Workflow\WorkflowAuditListener;
@@ -306,7 +308,7 @@ final class PhilAuditBundle extends AbstractBundle
 
         if (null !== $config['serializer']) {
             $services->set(AuditTrail::class)
-                ->args([new Reference($port), new Reference($config['serializer']), $clock, $this->optional(TenantScope::class), $this->notifier($builder, $container), $config['site_segments'], $this->optional(TransactionScope::class)])
+                ->args([new Reference($port), new Reference($config['serializer']), $clock, $this->optional(TenantScope::class), $this->notifier($builder, $container), $config['site_segments'], $this->optional(TransactionScope::class), $this->optional(ImpersonatorResolver::class)])
                 ->public();
         }
 
@@ -389,7 +391,7 @@ final class PhilAuditBundle extends AbstractBundle
      * What the trail reads of its context, each registered when the component or the bundle it reads is installed —
      * `ContextPass` removes it when that bundle is not registered —, and aliased to its port unless the application
      * aliased its own: the Messenger bus rows are dispatched on, the tenant of `phil/tenancy-bundle`, and the account
-     * of the Security component.
+     * of the Security component with the one that switched to it.
      *
      * @param string|null $bus the `dispatch_bus` key
      */
@@ -410,6 +412,8 @@ final class PhilAuditBundle extends AbstractBundle
         if (interface_exists(TokenStorageInterface::class)) {
             $services->set(SecurityActorResolver::class)->args([new Reference('security.token_storage')]);
             $services->alias(ActorResolver::class, SecurityActorResolver::class);
+            $services->set(SecurityImpersonatorResolver::class)->args([new Reference('security.token_storage')]);
+            $services->alias(ImpersonatorResolver::class, SecurityImpersonatorResolver::class);
         }
     }
 
@@ -489,7 +493,8 @@ final class PhilAuditBundle extends AbstractBundle
 
     /**
      * The unit of work of each event: opened before any other listener of a request, a command or a message handled by
-     * a worker, closed after every other one.
+     * a worker, closed after every other one; a message sent to a transport is stamped with it, before the messenger
+     * source records the sending.
      */
     private function registerTransactions(bool $enabled, ContainerConfigurator $container): void
     {
@@ -503,7 +508,8 @@ final class PhilAuditBundle extends AbstractBundle
             ->tag('kernel.event_listener', ['event' => 'kernel.terminate', 'method' => 'end', 'priority' => -4096])
             ->tag('kernel.event_listener', ['event' => 'console.command', 'method' => 'begin', 'priority' => 4096])
             ->tag('kernel.event_listener', ['event' => 'console.terminate', 'method' => 'end', 'priority' => -4096])
-            ->tag('kernel.event_listener', ['event' => WorkerMessageReceivedEvent::class, 'method' => 'begin', 'priority' => 4096])
+            ->tag('kernel.event_listener', ['event' => SendMessageToTransportsEvent::class, 'method' => 'onSend', 'priority' => 4096])
+            ->tag('kernel.event_listener', ['event' => WorkerMessageReceivedEvent::class, 'method' => 'onReceived', 'priority' => 4096])
             ->tag('kernel.event_listener', ['event' => WorkerMessageHandledEvent::class, 'method' => 'end', 'priority' => -4096])
             ->tag('kernel.event_listener', ['event' => WorkerMessageFailedEvent::class, 'method' => 'end', 'priority' => -4096])
             ->tag('kernel.reset', ['method' => 'reset']);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=807c3c0085c5ed85fa510caf847a23c9235ba6b3377a4372d10aab66faf479fc -->
+<!-- phil-dev source-sha256=7431ea1d7690b837795a81d33c764a5c488cfd7bc3c7996b5ed84a71fc89be93 -->
 # Référence de l'API
 
 Chaque type sous `Phil\AuditBundle\`, par couche.
@@ -27,6 +27,7 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 | `ChainVerifier`, `ChainBreak` | Vérifie un segment par rapport à ses ancres et à ses purges en une seule passe; ce qui ne va pas, une alarme ou une rupture expliquée par une discontinuité ancrée (`isAlarm()`) | Implémenté et testé |
 | `Facts`, `Subject` | Ce qui indexe une ligne et que son empreinte couvre : action, acteur, sujet, locataire; `of()`, `read()`, `none()`, `inTenant()`, `restore()`, `isWellFormed()`, `isRead()` | Implémenté et testé |
 | `Purge` | Le retrait des lignes d'un segment tel que sa ligne de purge le consigne : `of()`, `fromRow()`, `payload()`, `retires($anchor)`, `retention($duration)` ; `VERSION = 'phil-audit-purge-1'`, `ACTION`, `SUBJECT_TYPE` ([purge.md](purge.md)) | Implémenté et testé |
+| `Transaction` | L'unité de travail qu'une charge nomme : `of($row)`, `isValid()`, `assert()`; `FIELD = 'transaction_id'`, `PATTERN` ([reading.md](reading.md#une-unité-de-travail)) | Implémenté et testé |
 | `SiteSegment` | Le segment d'un locataire : `of()`, `isSite()`, `belongsTo()`, `base()`; `DIGEST_LENGTH = 32` (128 bits), `MAX_BASE_LENGTH = 29` | Implémenté et testé |
 
 ### `Domain\Contract`
@@ -53,7 +54,7 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 
 | Type | Rôle | État |
 |---|---|---|
-| `AuditQuery`, `Order` | Les filtres, l'ordre, la taille de page et le curseur d'une lecture, `reads()` pour les lectures seulement; `matches()` et `isAfterCursor()` pour un adaptateur qui balaie | Implémenté et testé |
+| `AuditQuery`, `Order` | Les filtres, l'ordre, la taille de page et le curseur d'une lecture, `reads()` pour les lectures seulement, `inTransaction()` pour une unité de travail; `matches()` et `isAfterCursor()` pour un adaptateur qui balaie | Implémenté et testé |
 | `Cursor`, `AuditPage` | Où une page s'est arrêtée, sous forme de jeton; une page et le curseur de la suivante | Implémenté et testé |
 | `SegmentStatus`, `ChainState` | La tête d'un segment et, une fois vérifié, ses ruptures et son état; son site (`site()`) et le segment nommé (`base()`) | Implémenté et testé |
 
@@ -61,12 +62,12 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 
 | Type | Rôle | État |
 |---|---|---|
-| `AuditTrail` | `record($segment, $fields, $facts)`, `recordRead($segment, $what, $subject, $actor, $fields)`, `recordDiscontinuity($segment, $reason, $tenant)`, `recordPurge($serviceSegment, $purge)`, `segmentFor($segment, $tenant)`, retenté en cas de concurrence, estampillé du locataire, dans le segment du site avec les segments de site, passé au notificateur ; avec un `TransactionScope`, la charge porte `transaction_id` | Implémenté et testé |
+| `AuditTrail` | `record($segment, $fields, $facts)`, `recordRead($segment, $what, $subject, $actor, $fields)`, `recordDiscontinuity($segment, $reason, $tenant)`, `recordPurge($serviceSegment, $purge)`, `segmentFor($segment, $tenant)`, retenté en cas de concurrence, estampillé du locataire, dans le segment du site avec les segments de site, passé au notificateur ; avec un `TransactionScope`, la charge porte `transaction_id` ; avec un `ImpersonatorResolver`, `impersonator_identifier` sous un compte emprunté | Implémenté et testé |
 | `AuditLog` | `page()`, `history()`, `row()`, `each()`, limité au locataire courant, chaque ligne soumise à la requête avec `===` | Implémenté et testé |
 | `ChainStatus` | `segments()`, `verify($segment)`, limité au site du locataire courant | Implémenté et testé |
 | `DashboardFeed` | `feed($segments, $max)`, `feedSegment($segment, $max)`, `lag($segment)` : les faits depuis l'emplacement de l'alimentation | Implémenté et testé |
 | `Exception\ExportFailed` | Un lot qui n'est pas arrivé à destination | Exception |
-| `Contract\TenantScope`, `Contract\ActorResolver`, `Contract\AuditNotifier`, `Contract\PayloadReader`, `Contract\TransactionScope` | Les ports du contexte et de la lecture | Ports |
+| `Contract\TenantScope`, `Contract\ActorResolver`, `Contract\AuditNotifier`, `Contract\PayloadReader`, `Contract\TransactionScope`, `Contract\ImpersonatorResolver` | Les ports du contexte et de la lecture | Ports |
 | `Contract\PersonalValueKeeper` | Où vont le clair et le sel d'un champ personnel que la source Doctrine a engagé | Port |
 | `Attribute\AuditIgnore`, `Attribute\AuditPersonal` | Une propriété laissée hors des changements enregistrés ; une propriété écrite en engagement salé | Attributs |
 | `PayloadValue` | Une valeur de l'application telle qu'une charge la garde | Implémenté et testé |
@@ -80,7 +81,7 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 
 | Type | Rôle | État |
 |---|---|---|
-| `DbalAuditRowRepository`, `AuditTable`, `AuditSchemaListener` | Les tables `phil_audit_row` et `phil_audit_feed` d'une connexion Doctrine, pour sa plateforme (`AuditTable::configure($schema, $platform)`); le locataire, l'acteur et l'identifiant de l'enregistrement dans une collation binaire (`AuditTable::binaryCollation()`) | Implémenté et testé |
+| `DbalAuditRowRepository`, `AuditTable`, `AuditSchemaListener` | Les tables `phil_audit_row` et `phil_audit_feed` d'une connexion Doctrine, pour sa plateforme (`AuditTable::configure($schema, $platform)`); le locataire, l'acteur et l'identifiant de l'enregistrement dans une collation binaire (`AuditTable::binaryCollation()`); la transaction dans une colonne que le serveur tire de la charge (`AuditTable::transactionDefinition()`, `transactionExpression()`) | Implémenté et testé |
 | `DbalFeedCheckpoints` | Les emplacements des alimentations dans `phil_audit_feed`, toujours déplacés vers l'avant seulement | Implémenté et testé |
 | `JsonLinesFactExporter`, `OtlpLogExporter` | Des faits en JSON Lines; des faits en enregistrements de journal OpenTelemetry sur OTLP/HTTP | Implémenté et testé |
 | `JsonLinesAnchorStore` | Des ancres ajoutées à un fichier : développement et tests | Implémenté et testé |
@@ -88,10 +89,10 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 | `DbalSegmentPurger` | La purge sur `phil_audit_row`, par une connexion dont le compte peut supprimer | Implémenté et testé |
 | `AuditDataCollector`, `AuditReport` | Le panneau du profileur : les lignes d'une requête, sans leur charge | Implémenté et testé |
 | `DbalAuditLogReader`, `ScanningAuditLogReader` | Le journal lu sur les index de la table, chaque ligne soumise à la requête avec `===`, ou en balayant un dépôt | Implémenté et testé |
-| `MessengerAuditNotifier`, `TenancyTenantScope`, `SecurityActorResolver`, `WorkflowAuditListener` | Les adaptateurs du contexte | Implémenté et testé |
+| `MessengerAuditNotifier`, `TenancyTenantScope`, `SecurityActorResolver`, `SecurityImpersonatorResolver`, `WorkflowAuditListener` | Les adaptateurs du contexte | Implémenté et testé |
 | `FeedOnRecorded` | Alimente le segment de chaque message `AuditRecorded` | Implémenté et testé |
 | `EntityChangeListener`, `SecurityAuditListener`, `ConsoleAuditListener`, `MessengerAuditListener` | Les sources automatiques : changements d'entités, événements de Security, fin des commandes, messages ([sources.md](sources.md)) | Implémenté et testé |
-| `TransactionIds` | L'unité de travail d'une requête, d'une commande ou d'un message traité par un worker | Implémenté et testé |
+| `TransactionIds`, `TransactionStamp` | L'unité de travail d'une requête, d'une commande ou d'un message traité par un worker, portée de l'expéditeur au worker par un tampon | Implémenté et testé |
 | `ContextPass` | Retire un adaptateur du contexte dont le service manque | Implémenté et testé |
 
 ## Erreurs
