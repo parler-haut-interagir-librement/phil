@@ -100,6 +100,8 @@ final class KnownAttacksTest extends TestCase
             'an expiry added' => $path.'?expires='.$signed['expires'].'&'.$query,
             'a sign before the expiry' => $expiringPath.'?expires=%2B'.$signed['expires'].'&signature='.$signed['signature'],
             'a zero before the expiry' => $expiringPath.'?expires=0'.$signed['expires'].'&signature='.$signed['signature'],
+            'a letter after the expiry' => $expiringPath.'?expires='.$signed['expires'].'x&signature='.$signed['signature'],
+            'a line break after the expiry' => $expiringPath.'?expires='.$signed['expires'].'%0A&signature='.$signed['signature'],
             'an expiry that is no number' => $expiringPath.'?expires=soon&signature='.$signed['signature'],
             'a signature in capitals' => $path.'?'.strtoupper($query),
         ] as $case => $url) {

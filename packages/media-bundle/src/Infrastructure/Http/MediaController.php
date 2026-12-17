@@ -167,11 +167,10 @@ final readonly class MediaController
     private function cached(Request $request, Media $media, Response $response): Response
     {
         $expires = $this->expires($request);
-        $response->setPublic();
         // A URL that expires is not kept past that moment, by a browser or by a shared cache.
         $response->setMaxAge(null === $expires ? self::YEAR : max(0, min(self::YEAR, $expires - $this->now())));
-        // A shared cache asks the origin each time, so that a medium gone from the library is gone from it too; s-maxage
-        // implies proxy-revalidate (RFC 9111, 5.2.2.10).
+        // Public, but a shared cache asks the origin each time, so that a medium gone from the library is gone from it
+        // too; s-maxage implies proxy-revalidate (RFC 9111, 5.2.2.10).
         $response->setSharedMaxAge(0);
         $response->headers->addCacheControlDirective('immutable');
         // The version is in the path; the focal point and the declared source type change a rendering without it.

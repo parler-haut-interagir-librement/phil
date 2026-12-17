@@ -6,9 +6,11 @@ namespace Phil\MediaBundle\Tests\Unit\Infrastructure;
 
 use Doctrine\ORM\EntityManager;
 use Override;
+use Phil\CreationDisclosure\DigitalSourceType;
 use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\UrlSigner;
+use Phil\MediaBundle\Domain\Media\AiDisclosure;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
 use Phil\MediaBundle\Infrastructure\Http\MediaController;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
@@ -159,6 +161,7 @@ final class TrashTest extends TestCase
         self::assertStringContainsString('valid', (string) $served->headers->get('X-Symfony-Cache'), 'asked again with its ETag');
         self::assertSame([true, true, '0'], [$served->headers->hasCacheControlDirective('immutable'), $served->headers->hasCacheControlDirective('max-age'), $served->headers->getCacheControlDirective('s-maxage')]);
         self::assertIsString($etag);
+        self::assertSame('"'.hash('xxh128', explode('?', $url)[0].'|0.5|0.5||none').'"', $etag, 'the path, the focal point, the declared source type and the AI disclosure');
         $this->library->focus($media, 0.1, 0.9);
         $moved = $this->get($url);
         self::assertNotSame($etag, $moved->getEtag(), 'another focal point is another rendering at the same path');
@@ -183,6 +186,34 @@ final class TrashTest extends TestCase
         } catch (NotFoundHttpException $notFoundHttpException) {
             self::assertSame('There is no format "thumb".', $notFoundHttpException->getMessage());
         }
+    }
+
+    public function testTheTagFollowsWhatAMediumDeclaresAndTheOriginalIsAnsweredWithoutBeingRead(): void
+    {
+        $media = $this->library->upload(Images::file(Images::png(40, 20)), 'a.png');
+        $url = $this->urls->url($media);
+        $converted = $this->urls->url($media, 'original', 'png');
+        $tags = [$this->get($url)->getEtag(), $this->get($converted)->getEtag()];
+        $media->license('CC0-1.0', AiDisclosure::Assisted);
+        $tags[] = $this->get($converted)->getEtag();
+        $media->disclose(DigitalSourceType::CompositeWithTrainedAlgorithmicMedia);
+        $tags[] = $this->get($converted)->getEtag();
+        $media->focus(0.5, 0.25);
+        $tags[] = $this->get($converted)->getEtag();
+        $media->focus(0.25, 0.25);
+        $tags[] = $this->get($converted)->getEtag();
+
+        self::assertNotContains(null, $tags);
+        self::assertSame($tags, array_values(array_unique($tags)), 'the path, the AI disclosure, the source type, each coordinate');
+
+        $etag = $this->get($url)->getEtag();
+        self::assertIsString($etag);
+        $this->storage->deletePrefix('originals/'.$media->id);
+        $this->storage->deletePrefix('formats/'.$media->id);
+
+        $request = Request::create('http://localhost'.$url, server: ['HTTP_IF_NONE_MATCH' => $etag]);
+        $notModified = new MediaController($this->repository, $this->library, new UrlSigner('secret'), new NativeClock())->original($request, $media->id, 1);
+        self::assertSame([Response::HTTP_NOT_MODIFIED, ''], [$notModified->getStatusCode(), $notModified->getContent()]);
     }
 
     private function get(string $url): Response
