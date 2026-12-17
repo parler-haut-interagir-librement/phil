@@ -16,7 +16,14 @@ The next version is 0.7.0-alpha.
   before anything is read, as `rendered()` checks them.
 - `Application\Contract\DerivedFiles`: the files another package derives from a medium and keeps itself.
   `MediaLibrary::delete()` deletes them through each service tagged `phil_media.derived_files`, autoconfigured from the
-  interface, after the record of the medium; `MediaLibrary` takes them as its last argument, `derivedFiles`.
+  interface, after the record of the medium; `MediaLibrary` takes them as its argument `derivedFiles`.
+- `Application\Contract\DeclaredDataMining` (question 39): whether the text and data mining of a medium is reserved,
+  as the address of a PLUS term and its other constraints. With a service behind it, aliased by the application, the
+  XMP packet of each rendering and of the public original carries `plus:DataMining`, and `plus:OtherConstraints` when
+  given, beside `Iptc4xmpExt:DigitalSourceType`; a medium that reserves its mining alone carries the reservation
+  alone. `MediaLibrary` takes it as its last argument, `dataMining`.
+- `SourceTypeXmp::packet()` takes a data mining term and its constraints after the source type, which may be `null`;
+  `SourceTypeXmp::embed()` writes a packet into an image.
 - `ImageFormat::steps()`: the steps that redraw an image of a size, each with the image it starts from, refused with
   `InvalidMedia` when one would draw more pixels than a limit.
 

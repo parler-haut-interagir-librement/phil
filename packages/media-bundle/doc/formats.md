@@ -144,6 +144,29 @@ the `DeclaredSourceType` port ([extension points](extension-points.md#declaredso
 type is kept under a key of its own, so declaring a type, or changing it, renders the formats anew on their next
 request; the renderings made before stay in storage until the next version or focal point of the medium deletes them.
 
+### Data mining
+
+The reservation of the text and data mining of a medium, article 4 of the EU directive 2019/790, joins the source type
+in the same packet when the application puts a service behind the `DeclaredDataMining` port
+([extension points](extension-points.md#declareddatamining)): the IPTC property "Data Mining", `plus:DataMining`, the
+address of a term of the PLUS vocabulary, and, when given, "Other Constraints", `plus:OtherConstraints`, a language
+alternative in `x-default`:
+
+```xml
+<rdf:Description rdf:about=""
+    xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/"
+    xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"
+    Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+  <plus:DataMining>http://ns.useplus.org/ldf/vocab/DMI-PROHIBITED-SEECONSTRAINT</plus:DataMining>
+  <plus:OtherConstraints><rdf:Alt><rdf:li xml:lang="x-default">Ask first.</rdf:li></rdf:Alt></plus:OtherConstraints>
+</rdf:Description>
+```
+
+A medium that reserves its mining without declaring how it was made carries the reservation alone. The public original
+carries the same packet. The constraints are written up to 4,000 characters, those `phil/licensing-bundle` keeps, the
+characters XML cannot hold left out. Declaring a reservation, or changing it, renders anew as a source type does; a
+medium with a source type alone keeps the key it had.
+
 ## Signed URLs
 
 ```twig

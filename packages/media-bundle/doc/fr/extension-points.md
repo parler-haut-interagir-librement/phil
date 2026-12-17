@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a5127034729e280fb5fcd02899fa5ead86e659a1caf2ad54455b88c38bdac1d -->
+<!-- phil-dev source-sha256=875428bd34601edc77d9bbbc360e088458cc695eb452492072cdca1572d5109c -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou redéfinit. Chaque port est un alias que remplace un service
@@ -65,6 +65,23 @@ que `Media::disclose()` a gardé. Sans service derrière le port, les rendus ne 
 
 Un service propre à l'application déclare des types d'ailleurs — une table à elle, le système génératif qui a fait
 l'image — ; son résultat nomme la clé du rendu, il répond donc la même chose pour le même média.
+
+### `DeclaredDataMining`
+
+`Phil\MediaBundle\Application\Contract\DeclaredDataMining` : si la fouille de textes et de données d'un média est
+réservée, écrit dans le XMP de ses rendus à côté de son type de source. Le bundle ne câble aucun adaptateur :
+l'application fait de l'interface un alias d'un service à elle, que le bundle passe alors à `MediaLibrary` comme
+argument `dataMining`. Sans lui, les rendus ne portent aucune réserve. Voir
+[Fouille de données](formats.md#fouille-de-données).
+
+| Méthode | Contrat |
+|---|---|
+| `uriOf(Media $media): ?string` | L'adresse d'un terme du vocabulaire PLUS, `http://ns.useplus.org/ldf/vocab/DMI-PROHIBITED-AIMLTRAINING`, ou `null` quand le média n'en déclare aucun. Une adresse hors du vocabulaire donne une `InvalidMedia` au rendu |
+| `constraintsOf(Media $media): ?string` | Les autres contraintes, en mots, ou `null` ; lues seulement avec un terme. Plus de 4 000 caractères, ou un texte qui n'est pas de l'UTF-8, donne une `InvalidMedia` au rendu |
+
+`DataMiningReservations::of()` de `phil/licensing-bundle` donne la réserve d'une œuvre, sinon celle du site ; son
+`DataMining::uri()` et ses `constraints` répondent aux deux méthodes. Comme pour les types de source, le résultat nomme
+la clé du rendu.
 
 ### `DerivedFiles`
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f66f64496eb8d35328c1b211e5313e0e8d42ce60866a06ef5db19ecfb38f8379 -->
+<!-- phil-dev source-sha256=b18ce72c59e055853933f694a13a74cb39ac72de4af3900dcc107b7e43faa099 -->
 # Formats et URL
 
 ## Formats
@@ -148,6 +148,29 @@ le port `DeclaredSourceType` ([points d'extension](extension-points.md#declareds
 est gardé sous une clé à lui, de sorte que déclarer un type, ou le changer, produit de nouveau le rendu des formats à
 leur prochaine requête ; les rendus faits avant restent en stockage jusqu'à ce que la prochaine version ou le prochain
 point focal du média les supprime.
+
+### Fouille de données
+
+La réserve de la fouille de textes et de données d'un média, article 4 de la directive européenne 2019/790, rejoint le
+type de source dans le même paquet quand l'application met un service derrière le port `DeclaredDataMining`
+([points d'extension](extension-points.md#declareddatamining)) : la propriété IPTC « Data Mining », `plus:DataMining`,
+l'adresse d'un terme du vocabulaire PLUS, et, quand elles sont données, les « Other Constraints »,
+`plus:OtherConstraints`, une alternative de langue en `x-default` :
+
+```xml
+<rdf:Description rdf:about=""
+    xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/"
+    xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"
+    Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+  <plus:DataMining>http://ns.useplus.org/ldf/vocab/DMI-PROHIBITED-SEECONSTRAINT</plus:DataMining>
+  <plus:OtherConstraints><rdf:Alt><rdf:li xml:lang="x-default">Ask first.</rdf:li></rdf:Alt></plus:OtherConstraints>
+</rdf:Description>
+```
+
+Un média qui réserve sa fouille sans déclarer comment il a été fait porte la réserve seule. L'original public porte le
+même paquet. Les contraintes sont écrites jusqu'à 4 000 caractères, ceux que garde `phil/licensing-bundle`, sans les
+caractères que XML ne peut pas contenir. Déclarer une réserve, ou la changer, produit de nouveau le rendu comme un type
+de source ; un média qui n'a qu'un type de source garde la clé qu'il avait.
 
 ## URL signées
 

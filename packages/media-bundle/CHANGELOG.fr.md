@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a74c485b77bb7f54f59be5aaeab1bfd96c273c5de939a62d609fefa10468ce1 -->
+<!-- phil-dev source-sha256=5012985245e055274583a3ca0ea2b4efb5d7ef0ddf1e25a4cfb8b19da90edc9b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,7 +17,14 @@ La prochaine version est la 0.7.0-alpha.
   vérifiés avant toute lecture, comme `rendered()` les vérifie.
 - `Application\Contract\DerivedFiles` : les fichiers qu'un autre paquet tire d'un média et conserve lui-même.
   `MediaLibrary::delete()` les supprime par chaque service étiqueté `phil_media.derived_files`, autoconfiguré depuis
-  l'interface, après l'enregistrement du média ; `MediaLibrary` les prend comme dernier argument, `derivedFiles`.
+  l'interface, après l'enregistrement du média ; `MediaLibrary` les prend comme argument `derivedFiles`.
+- `Application\Contract\DeclaredDataMining` (question 39) : si la fouille de textes et de données d'un média est
+  réservée, comme l'adresse d'un terme PLUS et ses autres contraintes. Avec un service derrière, dont l'application
+  fait un alias, le paquet XMP de chaque rendu et de l'original public porte `plus:DataMining`, et
+  `plus:OtherConstraints` quand elles sont données, à côté de `Iptc4xmpExt:DigitalSourceType` ; un média qui réserve
+  seulement sa fouille porte la réserve seule. `MediaLibrary` le prend comme dernier argument, `dataMining`.
+- `SourceTypeXmp::packet()` prend un terme de fouille de données et ses contraintes après le type de source, qui peut
+  être `null` ; `SourceTypeXmp::embed()` écrit un paquet dans une image.
 - `ImageFormat::steps()` : les étapes qui redessinent une image d'une taille, chacune avec l'image dont elle part,
   refusées par `InvalidMedia` quand l'une dessinerait plus de pixels qu'une limite.
 

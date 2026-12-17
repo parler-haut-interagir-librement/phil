@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15a7c556ccc6192f9355d0dca2b492a3526aa7c50b4ef2eb1c1b95066a795d9c -->
+<!-- phil-dev source-sha256=4820000a154f949ebbb59adae7d2985964033e389d35f86f225aa9e83bf67ce6 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -24,8 +24,9 @@
 | `Application\Contract\StreamingMediaStorage` | interface | Un stockage qui lit aussi un fichier comme un flux ; facultatif |
 | `Application\Contract\NamedMediaStorage` | interface | Un stockage à qui l'on donne le nom sous lequel chaque original a été envoyé ; facultatif |
 | `Application\Contract\DeclaredSourceType` | interface | Comment un média déclare comment il a été fait, comme l'adresse d'un type de source numérique de l'IPTC |
+| `Application\Contract\DeclaredDataMining` | interface | Si la fouille d'un média est réservée, comme l'adresse d'un terme PLUS, avec ses autres contraintes |
 | `Application\Contract\DerivedFiles` | interface | Les fichiers qu'un autre paquet tire d'un média et conserve lui-même, supprimés avec le média |
-| `Application\Xmp\SourceTypeXmp` | `final class` | Le paquet XMP d'un type de source numérique, écrit dans une image JPEG, PNG, WebP ou AVIF rendue ; `XMP_PROPERTY`, `XMP_NAMESPACE` |
+| `Application\Xmp\SourceTypeXmp` | `final class` | Le paquet XMP d'un type de source numérique, d'un terme de fouille de données, ou des deux, écrit dans une image JPEG, PNG, WebP ou AVIF rendue par `write()` et `embed()` ; `XMP_PROPERTY`, `XMP_NAMESPACE`, `DATA_MINING_PROPERTY`, `PLUS_NAMESPACE`, `MAX_CONSTRAINTS` |
 | `Infrastructure\CreationDisclosure\CreationDisclosureSourceType` | adaptateur | Le type déclaré avec `phil/creation-disclosure`, un type retiré comme son remplaçant |
 | `Infrastructure\Storage\FilesystemStorage` | adaptateur | Un répertoire |
 | `Infrastructure\Storage\FlysystemStorage` | adaptateur | Un système de fichiers Flysystem : local, S3, SFTP |

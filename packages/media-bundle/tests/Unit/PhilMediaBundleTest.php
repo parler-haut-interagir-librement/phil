@@ -6,6 +6,7 @@ namespace Phil\MediaBundle\Tests\Unit;
 
 use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Phil\BrowserSecurityBundle\Application\UserContentPolicy;
+use Phil\MediaBundle\Application\Contract\DeclaredDataMining;
 use Phil\MediaBundle\Application\Contract\DeclaredSourceType;
 use Phil\MediaBundle\Application\Contract\DerivedFiles;
 use Phil\MediaBundle\Application\Contract\SvgPurifier;
@@ -95,6 +96,7 @@ final class PhilMediaBundleTest extends TestCase
         self::assertSame(SanitizingSvgPurifier::class, (string) $container->getAlias(SvgPurifier::class));
         self::assertEquals(new Reference(DeclaredSourceType::class), $library->getArgument(9));
         self::assertEquals(new TaggedIteratorArgument(DerivedFiles::TAG), $library->getArgument(11));
+        self::assertEquals(new Reference(DeclaredDataMining::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), $library->getArgument(12));
         self::assertSame([DerivedFiles::TAG => [[]]], $container->getAutoconfiguredInstanceof()[DerivedFiles::class]->getTags());
         self::assertSame(CreationDisclosureSourceType::class, (string) $container->getAlias(DeclaredSourceType::class));
         self::assertEquals([new Definition(SvgSanitizer::class), new Reference(SvgMinifier::class)], $container->getDefinition(SanitizingSvgPurifier::class)->getArguments());
