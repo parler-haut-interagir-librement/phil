@@ -21,11 +21,14 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\KeyManagement\KeyLoader\InMemoryKeyLoader;
+use Symfony\Component\KeyManagement\Local\SodiumKms;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
@@ -145,6 +148,10 @@ final class TestKernel extends Kernel
         $container->services()->set(FakeProvider::class)->tag('phil_identity_provider.external_provider');
         // The reporter phil/rate-limit-bundle defines, without the rest of that bundle.
         $container->services()->set(AbuseReporter::class)->args([null, new Reference('event_dispatcher')]);
+        // A key of the tests, the TOTP secrets being always encrypted.
+        $container->services()->set('test.kms', SodiumKms::class)->args([new Definition(InMemoryKeyLoader::class, [['identity' => 'a key of the tests, of 32 bytes.']])]);
+        $container->services()->alias('key_management.encrypter', 'test.kms');
+        $container->services()->alias('key_management.decrypter', 'test.kms');
         $container->services()->set('test.abuse', RecordedAbuse::class)->tag('kernel.event_listener', ['event' => AbuseDetected::class])->public();
 
         $container->extension('doctrine', [
@@ -180,7 +187,7 @@ final class TestKernel extends Kernel
             'passkeys' => ['rp_id' => 'localhost', 'origins' => ['http://localhost']],
             'sms' => ['sender' => 'test.sms'],
             'oidc' => ['issuer' => 'http://localhost', 'allow_localhost' => true],
-            'secrets' => ['allow_plaintext_secrets' => true],
+            'secrets' => ['kms_key' => 'identity'],
             'audit' => 'none',
         ], $this->identity));
     }

@@ -101,6 +101,7 @@ horaire du processus.
 | `phil:identity-provider:client:disable` | Désactive un client, ou renouvelle son secret avec `--rotate-secret`. |
 | `phil:identity-provider:rotate-keys` | Fait tourner les clés de signature de la base de données ; `--now` active tout de suite la clé en attente ; avec `oidc.signing_keys.automatic_rotation: false`, seuls `--force` ou `--now` font tourner les clés. |
 | `phil:identity-provider:seal-key` | Scelle un fichier de clé privée sous `secrets.kms_key`, pour la source `file` des clés de signature ; avec `secrets.kms_key` réglé. |
+| `phil:identity-provider:seal-totp-secrets` | Chiffre sous `secrets.kms_key` les secrets TOTP qu'une version antérieure gardait en clair, qui n'ouvrent aucun code d'ici là ; avec le module `totp`. |
 | `phil:identity-provider:purge` | Retire les codes, les jetons, les assertions de client, les jetons de lien et les marques de familles révoquées expirés et les sessions fermées ou inactives. |
 
 ## Événements

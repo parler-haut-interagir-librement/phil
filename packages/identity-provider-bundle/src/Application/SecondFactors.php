@@ -57,7 +57,7 @@ final readonly class SecondFactors
         }
 
         $totp = new Totp(Totp::generateSecret(), $this->window);
-        $this->factors->save(TotpCredential::enroll($account->id(), $this->cipher->seal($totp->base32Secret(), $this->context($account)), $this->clock->now()));
+        $this->factors->save(TotpCredential::enroll($account->id(), $this->cipher->seal($totp->base32Secret(), $this->context($account->id())), $this->clock->now()));
 
         return ['secret' => $totp->base32Secret(), 'uri' => $totp->provisioningUri($this->issuer, $account->email())];
     }
@@ -178,9 +178,52 @@ final readonly class SecondFactors
         return $used;
     }
 
+    /**
+     * Seals again the secrets an earlier version kept in clear, which no code opens until then; one at a time, each read
+     * again and held, so that a new enrolment meanwhile is kept as it is.
+     *
+     * @return int how many were sealed
+     */
+    public function sealSecretsKeptInClear(): int
+    {
+        $sealed = 0;
+
+        foreach ($this->factors->totpAccountIds() as $accountId) {
+            $credential = $this->factors->totp($accountId);
+
+            if (!$credential instanceof TotpCredential || $this->cipher->isEncrypted($credential->ciphertext())) {
+                continue;
+            }
+
+            $kept = $credential->ciphertext();
+            $ciphertext = $this->cipher->seal($this->cipher->open($kept, $this->context($accountId)), $this->context($accountId));
+
+            if ($this->factors->apply($credential, static function (TotpCredential $current) use ($kept, $ciphertext): bool {
+                if ($current->ciphertext() !== $kept) {
+                    return false;
+                }
+
+                $current->sealAgain($ciphertext);
+
+                return true;
+            })) {
+                ++$sealed;
+            }
+        }
+
+        return $sealed;
+    }
+
+    /**
+     * A secret kept in clear is refused: anyone who could write the row would choose the codes.
+     */
     private function accept(Account $account, TotpCredential $credential, #[SensitiveParameter] string $code): bool
     {
-        $totp = Totp::fromBase32($this->cipher->open($credential->storedSecret(), $this->context($account)), $this->window);
+        if (!$this->cipher->isEncrypted($credential->ciphertext())) {
+            return false;
+        }
+
+        $totp = Totp::fromBase32($this->cipher->open($credential->ciphertext(), $this->context($account->id())), $this->window);
         $now = $this->clock->now();
         $counter = $totp->verify($code, $now->getTimestamp(), $credential->lastCounter());
 
@@ -188,10 +231,10 @@ final readonly class SecondFactors
             return false;
         }
 
-        $secret = $credential->storedSecret();
+        $secret = $credential->ciphertext();
 
         return $this->factors->apply($credential, static function (TotpCredential $current) use ($secret, $counter, $now): bool {
-            if ($current->storedSecret() !== $secret || (null !== $current->lastCounter() && $counter <= $current->lastCounter())) {
+            if ($current->ciphertext() !== $secret || (null !== $current->lastCounter() && $counter <= $current->lastCounter())) {
                 return false;
             }
 
@@ -201,8 +244,8 @@ final readonly class SecondFactors
         });
     }
 
-    private function context(Account $account): string
+    private function context(string $accountId): string
     {
-        return 'totp:'.$account->id();
+        return 'totp:'.$accountId;
     }
 }

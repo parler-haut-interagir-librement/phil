@@ -15,9 +15,10 @@ use Symfony\Component\KeyManagement\EncrypterInterface;
 
 /**
  * Secrets encrypted by the KeyManagement component of Symfony under the configured key, the context as additional
- * authenticated data: `kms.<key id>.<ciphertext>`, both in base64url. A value kept in clear before the key was
+ * authenticated data: `kms.<key id>.<ciphertext>`, both in base64url. A signing key kept in clear before the key was
  * configured still opens, so that the encryption can be turned on without a migration; it is sealed again at its
- * next write.
+ * next write. A TOTP secret in clear is refused by `SecondFactors`, after `isEncrypted()`, until
+ * `phil:identity-provider:seal-totp-secrets` seals it.
  */
 final readonly class KeyManagementSecretCipher implements SecretCipher
 {
@@ -52,5 +53,11 @@ final readonly class KeyManagementSecretCipher implements SecretCipher
         }
 
         return $this->decrypter->decrypt(new Ciphertext(Base64Url::decode($parts[1]), Base64Url::decode($parts[0])), $context);
+    }
+
+    #[Override]
+    public function isEncrypted(string $sealed): bool
+    {
+        return str_starts_with($sealed, self::PREFIX);
     }
 }

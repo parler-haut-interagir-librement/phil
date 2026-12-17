@@ -65,8 +65,8 @@ phil_identity_provider:
 | `audit` | `auto` | `auto` écrit dans `phil/audit-bundle` quand il est installé, `none` nulle part, ou l'identifiant d'un `AuditRecorder`. |
 | `activity.log` | `auto` | Où lit la page d'[activité récente](activity.md) : `auto` lit `phil/audit-bundle` quand les événements y sont écrits, `none` désactive la page, ou l'identifiant d'un `ActivityLog`. |
 | `activity.days`, `activity.limit` | `90`, `50` | Jusqu'où la page remonte, de 1 à 3660 jours, et le plus d'événements qu'elle montre, de 1 à 500. |
-| `secrets.kms_key` | `null` | La clé du composant KeyManagement qui chiffre les secrets TOTP et les clés privées de signature. Avec les modules `totp` ou `oidc`, nulle, elle est refusée sauf si `secrets.allow_plaintext_secrets` vaut true ; une clé sans `symfony/key-management` est refusée. |
-| `secrets.allow_plaintext_secrets` | `false` | Si les secrets TOTP et les clés privées de signature peuvent être gardés en clair quand aucune clé n'est réglée, comme dans les tests ; les contrôles d'accès de la base sont alors leur seule protection. |
+| `secrets.kms_key` | `null` | La clé du composant KeyManagement qui chiffre les secrets TOTP et les clés privées de signature. Avec le module `totp`, nulle, elle est refusée ; avec `oidc`, sauf si `secrets.allow_plaintext_secrets` vaut true. Une clé sans `symfony/key-management` est refusée. |
+| `secrets.allow_plaintext_secrets` | `false` | Si les clés privées de signature peuvent être gardées en clair quand aucune clé n'est réglée, comme dans les tests ; les contrôles d'accès de la base sont alors leur seule protection. Les secrets TOTP sont toujours chiffrés. |
 | `secrets.encrypter`, `secrets.decrypter` | `key_management.encrypter`, `key_management.decrypter` | Les services du composant KeyManagement. |
 
 ## Modules

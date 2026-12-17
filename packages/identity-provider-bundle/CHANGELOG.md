@@ -25,6 +25,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   lists `act` once the application wires a `Delegations` service.
 - `passkey/_invitation.html.twig`, an invitation to sign in with a passkey, the same for everyone, shown on the pages of
   a forgotten password and of a sign-in link with the module `passkeys`, and offered to the application's sign-in form.
+- `phil:identity-provider:seal-totp-secrets`, with the module `totp`: encrypts under `secrets.kms_key` the TOTP secrets
+  an earlier version kept in clear. To run once after the upgrade.
 
 ### Changed
 
@@ -36,9 +38,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - `Tokens::bearer()` returns the `act` claim of the token as a fourth element.
 - `GrantRepository::forget()` also removes the codes and tokens that name the account among their actors.
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
+- `SecretCipher` gains `isEncrypted()`, and `SecondFactorRepository` gains `totpAccountIds()`. The property of
+  `TotpCredential` is `$ciphertext`, read by `ciphertext()` in place of `storedSecret()`, and `sealAgain()` replaces it;
+  the column stays `secret`.
 
 ### Security
 
+- The TOTP secrets are always encrypted: the module `totp` refuses to start without `secrets.kms_key`, and
+  `secrets.allow_plaintext_secrets` now covers the private signing keys only. A secret kept in clear by an earlier
+  version opens no code, since whoever could write the row would choose the codes:
+  `phil:identity-provider:seal-totp-secrets` encrypts them. Doctrine Doctor no longer reports `TotpCredential::$secret`.
 - A registration from the form looks the address up, hashes the password, writes the new account and sends its link
   once the response is out (`Accounts::registerAfterResponse()`): a known address and a new one answer in the same
   time, without the extra write of a new account telling them apart. The address, the password and the name are still

@@ -11,8 +11,9 @@ use SensitiveParameter;
 
 /**
  * Secrets kept as they are, behind a `plain.` prefix, when no key management service is configured: the database
- * then holds them in clear, and its access controls are their only protection. The configuration's `secrets.kms_key`
- * turns on the encryption by `KeyManagementSecretCipher`; a value sealed by either is told apart by its prefix.
+ * then holds them in clear, and its access controls are their only protection. Only the private signing keys, with
+ * `secrets.allow_plaintext_secrets`, are kept so; the module "totp" refuses to start without `secrets.kms_key`, which
+ * turns on the encryption by `KeyManagementSecretCipher`. A value sealed by either is told apart by its prefix.
  */
 final readonly class PlainSecretCipher implements SecretCipher
 {
@@ -32,5 +33,11 @@ final readonly class PlainSecretCipher implements SecretCipher
         }
 
         return substr($sealed, \strlen(self::PREFIX));
+    }
+
+    #[Override]
+    public function isEncrypted(string $sealed): bool
+    {
+        return false;
     }
 }

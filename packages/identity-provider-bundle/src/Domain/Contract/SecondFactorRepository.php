@@ -17,6 +17,13 @@ interface SecondFactorRepository
 
     public function recoveryCodes(string $accountId): ?RecoveryCodeSet;
 
+    /**
+     * The accounts that have an authenticator application, confirmed or not.
+     *
+     * @return list<string>
+     */
+    public function totpAccountIds(): array;
+
     public function save(TotpCredential|RecoveryCodeSet ...$factors): void;
 
     public function remove(TotpCredential|RecoveryCodeSet $factor): void;

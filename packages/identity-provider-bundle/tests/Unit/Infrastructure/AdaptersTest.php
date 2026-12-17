@@ -113,6 +113,7 @@ final class AdaptersTest extends TestCase
         self::assertStringNotContainsString('secret', $sealed);
         self::assertSame('secret', $cipher->open($sealed, 'totp:a'));
         self::assertSame('kept', $cipher->open('plain.kept', 'totp:a'));
+        self::assertSame([false, false, true, false], [$plain->isEncrypted('plain.secret'), $plain->isEncrypted($sealed), $cipher->isEncrypted($sealed), $cipher->isEncrypted('plain.kept')]);
 
         foreach ([[$plain, $sealed], [$cipher, 'kms.one-part'], [$cipher, 'other.a.b']] as [$opener, $value]) {
             try {

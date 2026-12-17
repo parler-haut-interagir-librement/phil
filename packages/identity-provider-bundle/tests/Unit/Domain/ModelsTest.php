@@ -320,10 +320,12 @@ final class ModelsTest extends TestCase
         $now = new DateTimeImmutable('2026-11-14 10:00:00');
         $totp = TotpCredential::enroll(self::ID, 'sealed', $now);
 
-        self::assertSame([self::ID, 'sealed', $now, null, null, false], [$totp->accountId(), $totp->storedSecret(), $totp->createdAt(), $totp->confirmedAt(), $totp->lastCounter(), $totp->isConfirmed()]);
+        self::assertSame([self::ID, 'sealed', $now, null, null, false], [$totp->accountId(), $totp->ciphertext(), $totp->createdAt(), $totp->confirmedAt(), $totp->lastCounter(), $totp->isConfirmed()]);
         $totp->accept(7, $now);
         $totp->accept(8, $now->modify('+1 hour'));
         self::assertSame([8, $now, true], [$totp->lastCounter(), $totp->confirmedAt(), $totp->isConfirmed()]);
+        $totp->sealAgain('sealed again');
+        self::assertSame(['sealed again', 8, true], [$totp->ciphertext(), $totp->lastCounter(), $totp->isConfirmed()]);
 
         $codes = RecoveryCodeSet::generate(self::ID, ['a', 'b', 'c'], $now);
         self::assertSame([self::ID, ['a', 'b', 'c'], 3, $now], [$codes->accountId(), $codes->hashes(), $codes->remaining(), $codes->createdAt()]);

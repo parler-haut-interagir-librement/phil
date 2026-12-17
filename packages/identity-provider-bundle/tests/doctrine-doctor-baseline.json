@@ -49,13 +49,6 @@
             "type": "property_type_mismatch",
             "title": "Type Mismatch: TotpCredential::$lastCounter",
             "file": "packages/identity-provider-bundle/src/Domain/Model/Totp/TotpCredential.php"
-        },
-        {
-            "id": "ee70011491",
-            "severity": "warning",
-            "type": "security",
-            "title": "Unprotected sensitive field: TotpCredential::$secret",
-            "file": "packages/identity-provider-bundle/src/Domain/Model/Totp/TotpCredential.php"
         }
     ]
 }

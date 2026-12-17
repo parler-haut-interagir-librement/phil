@@ -38,6 +38,13 @@ final readonly class DoctrineSecondFactorRepository implements SecondFactorRepos
     }
 
     #[Override]
+    public function totpAccountIds(): array
+    {
+        /** @var list<string> */
+        return $this->entityManager->createQuery('SELECT t.accountId FROM '.TotpCredential::class.' t ORDER BY t.accountId')->getSingleColumnResult();
+    }
+
+    #[Override]
     public function save(TotpCredential|RecoveryCodeSet ...$factors): void
     {
         foreach ($factors as $factor) {

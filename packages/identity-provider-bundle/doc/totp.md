@@ -7,12 +7,33 @@ The module `totp` lets an account add an authenticator application, which comput
 
 `/account/two-factor`, after a recent proof, generates a secret of 160 bits and shows its `otpauth://` address — the
 link an application on the same device opens, the content of a QR code — and the secret in base32 for typing by hand.
-The secret is kept sealed by the `SecretCipher`: encrypted by the KeyManagement component under `secrets.kms_key`, or,
-with `secrets.allow_plaintext_secrets: true` only, in clear. It counts for nothing until a first code confirms it. A
-code is accepted within `totp.window` periods before and after the current one, and once: the counter it matched is
-kept, and the same code, or an older one, never verifies again. Every counter of the window is computed, so that the
-time taken says nothing of which one matched. The counter is read again, and held, before it is saved: of two requests
-presenting the same code at the same time, only one is accepted.
+The secret is always encrypted by the KeyManagement component under `secrets.kms_key`, the account bound to it as
+additional authenticated data: the module refuses to start without the key, `secrets.allow_plaintext_secrets` or not. It
+counts for nothing until a first code confirms it. A code is accepted within `totp.window` periods before and after the
+current one, and once: the counter it matched is kept, and the same code, or an older one, never verifies again. Every
+counter of the window is computed, so that the time taken says nothing of which one matched. The counter is read again,
+and held, before it is saved: of two requests presenting the same code at the same time, only one is accepted.
+
+## Secrets kept in clear by an earlier version
+
+Before 0.8, `secrets.allow_plaintext_secrets: true` kept the secrets in clear. Such a secret now opens no code, since
+anyone who could write the row would choose the codes: once `secrets.kms_key` is set, run
+`bin/console phil:identity-provider:seal-totp-secrets` right after the upgrade, which encrypts them, each read again
+and held so that an enrolment meanwhile stays as it is. A second run finds nothing left. Until then, the accounts
+concerned sign in with a recovery code or a passkey.
+
+The key comes from the KeyManagement component, for instance a local key kept in the secrets vault:
+
+```yaml
+# config/packages/key_management.yaml, the key made by
+#   php -r 'echo sodium_bin2base64(sodium_crypto_aead_xchacha20poly1305_ietf_keygen(), SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);'
+# and kept by bin/console secrets:set IDENTITY_KMS_KEY
+key_management: 'sodium://?keys[identity]=%env(IDENTITY_KMS_KEY)%'
+
+# config/packages/phil_identity_provider.yaml
+phil_identity_provider:
+    secrets: { kms_key: identity }
+```
 
 ## Recovery codes
 

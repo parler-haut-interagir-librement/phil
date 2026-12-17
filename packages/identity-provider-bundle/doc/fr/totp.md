@@ -8,13 +8,34 @@ unique fondés sur le temps (RFC 6238) : HMAC-SHA-1 du nombre de périodes de 30
 
 `/account/two-factor`, après une preuve récente, génère un secret de 160 bits et montre son adresse `otpauth://` — le
 lien qu'ouvre une application du même appareil, le contenu d'un code QR — ainsi que le secret en base32 pour le saisir à
-la main. Le secret est conservé scellé par le `SecretCipher` : chiffré par le composant KeyManagement sous
-`secrets.kms_key`, ou, avec `secrets.allow_plaintext_secrets: true` seulement, en clair. Il ne compte pour rien tant
-qu'un premier code ne l'a pas confirmé. Un code est accepté dans les `totp.window` périodes avant et après la période
-courante, et une seule fois : le compteur qu'il a trouvé est conservé, et le même code, ou un plus ancien, ne se vérifie
-plus jamais. Chaque compteur de la fenêtre est calculé, de sorte que le temps pris ne dit rien de celui qui a
-correspondu. Le compteur est relu, et retenu, avant d'être enregistré : de deux requêtes qui présentent le même code en
-même temps, une seule est acceptée.
+la main. Le secret est toujours chiffré par le composant KeyManagement sous `secrets.kms_key`, le compte lié à lui comme
+donnée authentifiée additionnelle : le module refuse de démarrer sans la clé, `secrets.allow_plaintext_secrets` ou non.
+Il ne compte pour rien tant qu'un premier code ne l'a pas confirmé. Un code est accepté dans les `totp.window` périodes
+avant et après la période courante, et une seule fois : le compteur qu'il a trouvé est conservé, et le même code, ou un
+plus ancien, ne se vérifie plus jamais. Chaque compteur de la fenêtre est calculé, de sorte que le temps pris ne dit
+rien de celui qui a correspondu. Le compteur est relu, et retenu, avant d'être enregistré : de deux requêtes qui
+présentent le même code en même temps, une seule est acceptée.
+
+## Secrets gardés en clair par une version antérieure
+
+Avant la 0.8, `secrets.allow_plaintext_secrets: true` gardait les secrets en clair. Un tel secret n'ouvre plus aucun
+code, puisque quiconque pourrait écrire la ligne choisirait les codes : une fois `secrets.kms_key` réglé, lancez
+`bin/console phil:identity-provider:seal-totp-secrets` juste après la mise à jour, qui les chiffre, chacun relu et
+retenu pour qu'un enrôlement entre-temps reste tel quel. Un second passage ne trouve plus rien. D'ici là, les comptes
+concernés se connectent avec un code de récupération ou une clé d'accès.
+
+La clé vient du composant KeyManagement, par exemple une clé locale gardée dans le coffre de secrets :
+
+```yaml
+# config/packages/key_management.yaml, la clé faite par
+#   php -r 'echo sodium_bin2base64(sodium_crypto_aead_xchacha20poly1305_ietf_keygen(), SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);'
+# et gardée par bin/console secrets:set IDENTITY_KMS_KEY
+key_management: 'sodium://?keys[identity]=%env(IDENTITY_KMS_KEY)%'
+
+# config/packages/phil_identity_provider.yaml
+phil_identity_provider:
+    secrets: { kms_key: identity }
+```
 
 ## Codes de récupération
 

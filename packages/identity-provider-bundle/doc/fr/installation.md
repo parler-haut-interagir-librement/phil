@@ -18,8 +18,8 @@ inscriptions et, avec `login_limiter`, les connexions par identifiant. Le compos
 composant Notifier ses messages texte, le composant KeyManagement chiffre ses secrets, StimulusBundle sert son
 contrôleur de clés d'accès, et Symfony UX Twig Component avec les recettes du kit dessine ses pages : chacun est
 facultatif. Les modules `totp` et `oidc` gardent des secrets, et
-refusent de démarrer sans `secrets.kms_key` sauf si `secrets.allow_plaintext_secrets: true` permet de les garder en
-clair.
+refusent de démarrer sans `secrets.kms_key` : les secrets TOTP sont toujours chiffrés, et seules les clés de signature
+peuvent rester en clair, avec `secrets.allow_plaintext_secrets: true`.
 
 ## Le bundle
 
