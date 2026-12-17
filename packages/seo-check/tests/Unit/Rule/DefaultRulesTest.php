@@ -18,7 +18,7 @@ final class DefaultRulesTest extends TestCase
     public function testTheRulesComeInTheOrderOfTheReport(): void
     {
         self::assertSame(
-            ['http-status', 'page-size', 'document-title', 'meta-description', 'document-language', 'single-h1', 'canonical', 'indexing', 'hreflang', 'crawlable-links', 'link-text', 'image-alt'],
+            ['http-status', 'page-size', 'document-title', 'meta-description', 'document-language', 'single-h1', 'canonical', 'indexing', 'hreflang', 'crawlable-links', 'repeated-filters', 'link-text', 'image-alt'],
             array_map(static fn (SeoRule $rule): string => $rule->name(), DefaultRules::create()),
         );
     }
@@ -27,8 +27,8 @@ final class DefaultRulesTest extends TestCase
     {
         $rules = DefaultRules::create(statuses: new MemoryLinkStatuses());
 
-        self::assertCount(13, $rules);
-        self::assertSame('broken-links', $rules[12]->name());
+        self::assertCount(14, $rules);
+        self::assertSame('broken-links', $rules[13]->name());
     }
 
     public function testTheTranslationsAreReadThroughTheRenderedPages(): void

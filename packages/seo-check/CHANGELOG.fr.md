@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f1b491755de1d280e3b14367028d40fea92317b02470304a157b4cbc8bdb746 -->
+<!-- phil-dev source-sha256=7ff737833a812835e1b3ef95e1bdf60be591e4fc1fc3426f10b98da59f3761fd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.2-alpha.
+
+### Ajouté
+
+- La règle `repeated-filters`, parmi les règles par défaut après `crawlable-links` : un rendu dont l'adresse répète un
+  paramètre avec la même valeur et qui répond par un succès est une erreur, puisque Google demande à la navigation à
+  facettes de répondre à une telle adresse par 404 ; un lien de la page vers une telle adresse est un avertissement.
 
 ### Modifié
 

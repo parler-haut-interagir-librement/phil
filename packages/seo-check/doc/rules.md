@@ -134,6 +134,21 @@ Search engines follow the links of a page by their `href`. A link with text but 
 `javascript:…` — in any case, or split by tabs and line breaks a browser drops —, leads them nowhere: a warning. An
 `<a>` without `href` nor text is an anchor, not a link.
 
+## `repeated-filters`
+
+An address that repeats a filter — the same parameter with the same value twice, `?genre=jdr&genre=jdr` — shows the
+results of a page reached already, and crawlers would explore such duplicates without end. Google asks faceted
+navigation to answer them with 404.
+
+| Finding | Severity |
+|---|---|
+| A rendering whose address repeats a filter answers with a success, a status below 300 | error |
+| A link of the page leads to an address that repeats a filter | warning |
+
+The parameters are compared decoded, `+` and `%20` alike; `filter[genre][]` and `filter[genre][0]` are one parameter,
+as PHP reads them. A combination of filters that finds nothing should answer 404 too, which the page's markup does not
+show: `phil/search-bundle` answers both with `SearchRequest::status()`.
+
 ## `link-text`
 
 The text of a link says where it leads: search engines read it as a description of the page it links to, and a reader

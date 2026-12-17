@@ -22,6 +22,33 @@ $result = $search->search('games', SearchQuery::of(
 that is not one — 1 to 64 lower-case letters, digits or `_`, starting with a letter — is refused with
 `InvalidSearch` before any adapter sees it, so a name taken from a request never reaches a path or a URL.
 
+## What the person may see
+
+The index may be older than the resources: a page turned private, or deleted, is in it until the index learns of it,
+after the relay of the outbox. A provider that also implements `VisibleDocuments` is asked, at each search, which of
+the documents found on the page the person asking may still see; the others are left out of `$ids`, and `$total` counts
+them as gone. The counts of the facets stay those of the index until it is updated. See
+[`VisibleDocuments`](extension-points.md#visibledocuments).
+
+## Today, in the person's time zone
+
+"Today" for a reader in Montréal is still Saturday when the server is already on Sunday. `Day::at($clock->now(), $zone)`
+is the day of the person, `$zone` their time zone:
+
+| Field of the document | Indexed as | Filtered by |
+|---|---|---|
+| A calendar date, an event on Saturday | `2026-12-19` | `$day->date()` |
+| An instant, a post published Saturday at 22:00 | `Day::quarterOf($publishedAt)`, its quarter of an hour in UTC, `2026-12-20T03:00Z` | `$day->quarters()`, the quarters the day covers, 92 to 100 with summer time |
+
+```php
+$today = Day::at($clock->now(), new DateTimeZone($user->timeZone));
+$events = $search->search('events', SearchQuery::of('', ['date' => $today->date()]));
+$posts = $search->search('posts', SearchQuery::of('', ['published' => $today->quarters()]));
+```
+
+Every time zone in use starts on a quarter of an hour, so the quarters of a day match its bounds exactly; a midnight
+that summer time skips starts the day at the first instant that exists.
+
 ## Facets
 
 `SearchResult::facet('genre')` gives the values of a facet as `FacetValue` — `$value`, always text, and `$count` —,

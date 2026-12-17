@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b634cc851045ec68b86f7b21b9ef2887d90cf7a1af3323faabaaa7945ed1100 -->
+<!-- phil-dev source-sha256=589a8a3bf32d2ae565218933f6fe8c44846ca281698f104955a7dd36ac045e8e -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les noms sont relatifs à `Phil\SeoCheck`.
@@ -42,6 +42,7 @@ Chaque type public du paquet, avec son rôle. Les noms sont relatifs à `Phil\Se
 | `Rule\Indexing` | `indexing` | Les directives d'indexation concordent avec l'indicateur « indexable », par canal. |
 | `Rule\Hreflang` | `hreflang` | Des traductions valides et réciproques, `MAX_PAGES` (50) lues au plus. |
 | `Rule\CrawlableLinks` | `crawlable-links` | Des liens avec un `href`, pas `javascript:`. |
+| `Rule\RepeatedFilters` | `repeated-filters` | Aucune adresse qui répète un filtre ne répond par un succès ni n'est liée ; `repeated()`, le premier paramètre donné deux fois avec sa valeur. |
 | `Rule\LinkText` | `link-text` | Des textes de lien qui disent où ils mènent. |
 | `Rule\GenericLinkTexts` | — | `DEFAULTS`, les textes de lien génériques par langue principale, et `normalize()`. |
 | `Rule\ImageAlt` | `image-alt` | Des images avec un `alt`, vide pour la décoration. |

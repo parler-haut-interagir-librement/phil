@@ -57,6 +57,6 @@ final readonly class GamesController
             'request' => $asked,
             'result' => $result,
             'titles' => array_map(static fn (string $id): string => $titles[$id] ?? $id, $result->ids),
-        ]));
+        ]), $asked->status($result));
     }
 }

@@ -38,6 +38,7 @@ final class DefaultRules
             new Indexing(),
             new Hreflang($pages),
             new CrawlableLinks(),
+            new RepeatedFilters(),
             new LinkText(),
             new ImageAlt(),
         ];

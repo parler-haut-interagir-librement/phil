@@ -91,8 +91,24 @@ final class FiltersPageTest extends WebTestCase
         self::assertSame('2 résultats', trim($page->filter('[role=status]')->text()));
 
         $page = $client->request('GET', '/games?filter[genre][]=nothing');
+        self::assertResponseStatusCodeSame(404, 'a combination that finds nothing is not crawled');
         self::assertSame('Aucun résultat', trim($page->filter('[role=status]')->text()));
         self::assertNotNull($page->filter('input[value=nothing]')->attr('checked'), 'a value chosen and found nowhere can still be unticked');
+    }
+
+    public function testARepeatedOrEmptyCombinationAnswersNotFoundWithItsLinks(): void
+    {
+        $client = self::createClient();
+        $page = $client->request('GET', '/games?filter[genre][]=jdr&filter[genre][]=jdr');
+        self::assertResponseStatusCodeSame(404, 'the same value twice is a duplicate of a page');
+        self::assertSame('2 résultats', trim($page->filter('[role=status]')->text()));
+        self::assertSame('?', $page->filter('.phil-search-filters__chips a')->attr('href'), 'the page still offers its way out');
+
+        $client->request('GET', '/games?filter[genre][]=jdr&page=2');
+        self::assertResponseStatusCodeSame(404, 'past the last page');
+
+        $client->request('GET', '/games?q=nothing');
+        self::assertResponseIsSuccessful('words that find nothing are no combination of facets');
     }
 
     private function page(string $uri): Crawler

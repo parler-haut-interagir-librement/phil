@@ -54,6 +54,8 @@ final class French
         'hreflang.not-reciprocal' => 'La traduction {code}, {href}, ne liste pas cette page en retour : les moteurs de recherche ignorent une traduction qui n’est pas réciproque.',
         'crawlable-links.no-href' => 'Le lien « {text} » n’a pas de href : les moteurs de recherche ne peuvent pas le suivre.',
         'crawlable-links.javascript' => 'Le lien « {text} » exécute un script, {href} : les moteurs de recherche ne peuvent pas le suivre.',
+        'repeated-filters.address' => 'La page à {path} répond par le code {status} alors que son adresse répète le filtre {filter} : elle devrait répondre 404, pour que les moteurs de recherche n’explorent pas deux fois les mêmes résultats.',
+        'repeated-filters.link' => 'Le lien « {text} » mène à {href}, qui répète le filtre {filter} : faites le lien vers l’adresse sans le filtre répété.',
         'link-text.generic' => 'Le texte du lien vers {href}, « {text} », ne dit pas où il mène : décrivez sa destination.',
         'image-alt.missing' => 'L’image {src} n’a pas d’attribut alt : décrivez-la, ou donnez-lui alt="" si elle n’est qu’une décoration.',
         'broken-links.broken' => 'Le lien vers {href} répond par le code {status} : corrigez-le ou retirez-le.',

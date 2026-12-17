@@ -48,6 +48,19 @@ final readonly class SearchResult
     }
 
     /**
+     * The same page with only these of its documents, in its order; the total counts the others as gone. The counts of
+     * the facets stay those of the index.
+     *
+     * @param list<string> $ids
+     */
+    public function keeping(array $ids): self
+    {
+        $kept = array_values(array_intersect($this->ids, $ids));
+
+        return clone($this, ['ids' => $kept, 'total' => max(0, $this->total - \count($this->ids) + \count($kept))]);
+    }
+
+    /**
      * The values of a facet, most found first; none for a facet that was not asked.
      *
      * @return list<FacetValue>

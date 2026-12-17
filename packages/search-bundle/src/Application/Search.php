@@ -6,6 +6,7 @@ namespace Phil\SearchBundle\Application;
 
 use Generator;
 use Phil\SearchBundle\Application\Contract\SynonymAwareIndex;
+use Phil\SearchBundle\Application\Contract\VisibleDocuments;
 use Phil\SearchBundle\Domain\Exception\InvalidSearch;
 use Phil\SearchBundle\Domain\ValueObject\Document;
 use Phil\SearchBundle\Domain\ValueObject\Index;
@@ -15,6 +16,9 @@ use Phil\SearchBundle\Domain\ValueObject\SearchResult;
 /**
  * Resources in their index: indexed when they change — or removed, when they must no longer be found —, searched,
  * and rebuilt from their provider.
+ *
+ * A search shows only the documents found that the providers implementing `VisibleDocuments` still let the person
+ * asking see: what the index holds may be older than the resource.
  *
  * With synonyms, a search reads the words of its language with their alternatives; an index that keeps synonyms
  * itself is given those of the configured languages instead, at each rebuild and when asked.
@@ -107,6 +111,25 @@ final readonly class Search
     }
 
     /**
+     * Where a resource must no longer be found: each index whose provider gives no document for it now, and the
+     * resource's identifier there.
+     *
+     * @return list<array{string, string}>
+     */
+    public function hiddenAt(object $resource): array
+    {
+        $addresses = [];
+
+        foreach ($this->providersOf($resource) as $provider) {
+            if (!$provider->document($resource) instanceof Document) {
+                $addresses[] = [$provider->index(), $provider->id($resource)];
+            }
+        }
+
+        return $addresses;
+    }
+
+    /**
      * Removes documents from an index by their identifiers.
      */
     public function forget(string $index, string ...$ids): void
@@ -122,7 +145,17 @@ final readonly class Search
             $query = $this->synonyms->expand($query);
         }
 
-        return $this->searchIndex->search($index, $query);
+        $result = $this->searchIndex->search($index, $query);
+        $ids = $result->ids;
+
+        foreach ($this->providers as $provider) {
+            if ([] !== $ids && $provider instanceof VisibleDocuments && $provider->index() === $index) {
+                $ids = $provider->visible($ids);
+            }
+        }
+
+        // An identifier a provider adds is not one the index found: `keeping()` leaves it out.
+        return $result->keeping($ids);
     }
 
     /**

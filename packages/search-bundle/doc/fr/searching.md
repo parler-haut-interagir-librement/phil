@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=468f1545fd53a0626e15436b9735eb928d121e2fcf8e01945f55bf984dbdde8f -->
+<!-- phil-dev source-sha256=8f7cccaecbc8a4cbe04a4f5a8bf4d01409840e9f0523a998265861fb1b8f3e3a -->
 # Recherche
 
 ```php
@@ -23,6 +23,33 @@ $result = $search->search('games', SearchQuery::of(
 d'index qui n'en est pas un — de 1 à 64 lettres minuscules, chiffres ou `_`, commençant par une lettre — est refusé
 avec `InvalidSearch` avant qu'un adaptateur le voie : un nom tiré d'une requête n'atteint donc jamais un chemin ni une
 URL.
+
+## Ce que la personne peut voir
+
+L'index peut être plus ancien que les ressources : une page devenue privée, ou supprimée, y reste jusqu'à ce que l'index
+l'apprenne, après le relais de l'outbox. Un fournisseur qui implémente aussi `VisibleDocuments` est consulté, à chaque
+recherche, sur les documents trouvés dans la page que la personne qui cherche peut encore voir ; les autres sont
+écartés de `$ids`, et `$total` les compte comme disparus. Les comptes des facettes restent ceux de l'index jusqu'à sa
+mise à jour. Voir [`VisibleDocuments`](extension-points.md#visibledocuments).
+
+## Aujourd'hui, dans le fuseau de la personne
+
+« Aujourd'hui » pour une lectrice de Montréal est encore samedi quand le serveur est déjà dimanche.
+`Day::at($clock->now(), $zone)` est le jour de la personne, `$zone` son fuseau horaire :
+
+| Champ du document | Indexé comme | Filtré par |
+|---|---|---|
+| Une date du calendrier, un événement le samedi | `2026-12-19` | `$day->date()` |
+| Un instant, un billet publié samedi à 22 h | `Day::quarterOf($publishedAt)`, son quart d'heure en UTC, `2026-12-20T03:00Z` | `$day->quarters()`, les quarts d'heure que couvre le jour, de 92 à 100 avec l'heure d'été |
+
+```php
+$today = Day::at($clock->now(), new DateTimeZone($user->timeZone));
+$events = $search->search('events', SearchQuery::of('', ['date' => $today->date()]));
+$posts = $search->search('posts', SearchQuery::of('', ['published' => $today->quarters()]));
+```
+
+Tous les fuseaux en usage commencent sur un quart d'heure : les quarts d'heure d'un jour en suivent donc exactement les
+bornes ; un minuit que l'heure d'été saute fait commencer le jour au premier instant qui existe.
 
 ## Facettes
 

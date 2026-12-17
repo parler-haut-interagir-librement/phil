@@ -113,7 +113,7 @@ final class PhilSearchBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(IndexOnFlushListener::class));
         $listener = $container->getDefinition(OutboxIndexingListener::class);
         self::assertEquals([new Reference(Search::class), new Reference(Outbox::class)], $listener->getArguments());
-        self::assertSame(array_map(static fn (string $event): array => ['event' => $event, 'connection' => 'content'], ['onFlush', 'postPersist', 'postUpdate', 'postRemove', 'onClear']), $listener->getTag('doctrine.event_listener'));
+        self::assertSame(array_map(static fn (string $event): array => ['event' => $event, 'connection' => 'content'], ['onFlush', 'postPersist', 'postUpdate', 'postRemove', 'postFlush', 'onClear']), $listener->getTag('doctrine.event_listener'));
         self::assertSame([['method' => 'reset']], $listener->getTag('kernel.reset'));
         self::assertEquals([new Reference('doctrine')], $container->getDefinition(SearchOutboxCodec::class)->getArguments());
         self::assertSame([[]], $container->getDefinition(SearchOutboxCodec::class)->getTag('phil_outbox.codec'));

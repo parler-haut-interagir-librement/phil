@@ -298,7 +298,7 @@ final class PhilSearchBundle extends AbstractBundle
             ->args([new Reference(Search::class), new Reference($this->outbox)])
             ->tag('kernel.reset', ['method' => 'reset']);
 
-        foreach (['onFlush', 'postPersist', 'postUpdate', 'postRemove', 'onClear'] as $event) {
+        foreach (['onFlush', 'postPersist', 'postUpdate', 'postRemove', 'postFlush', 'onClear'] as $event) {
             $listener->tag('doctrine.event_listener', ['event' => $event, 'connection' => $connection]);
         }
 

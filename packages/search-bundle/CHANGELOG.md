@@ -8,6 +8,24 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Security
+
+- `VisibleDocuments`, which a provider implements: at each search, `Search::search()` asks it which of the documents
+  found the person asking may still see, and leaves the others out of the page and of its total. A page turned
+  private, or deleted, is no longer shown while the index is being updated.
+- With `index_entities: outbox`, what must no longer be found leaves the index as soon as the flush commits, without
+  waiting for the relay: the documents of an entity deleted, and those of an entity updated that its provider no longer
+  gives (`Search::hiddenAt()`). The records still remove them once relayed; a flush inside a transaction still open
+  leaves them to the relay.
+
+### Added
+
+- `SearchRequest::status()`: 404 for a results page whose address repeats a value, whose values chosen find nothing,
+  or past its last page, as Google asks of faceted navigation; 200 otherwise.
+- `Day`, a day in a person's time zone: its calendar date, `date()`, and the quarters of an hour in UTC it covers,
+  `quarters()`, which find the instants a provider indexes with `Day::quarterOf()`.
+- `SearchResult::keeping()`, the same page with some of its documents only.
+
 ### Changed
 
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.

@@ -59,6 +59,19 @@ with `phil:search:synonyms`.
 |---|---|
 | `replaceSynonyms(string $index, array<string, list<string>> $synonyms): void` | Replaces the synonyms of an index: each phrase and the others it also finds |
 
+### `VisibleDocuments`
+
+`Phil\SearchBundle\Application\Contract\VisibleDocuments` — implemented by a `DocumentProvider` whose documents may stop
+being visible between their indexing and a search, or that some people may not see. `Search::search()` asks it, once
+per page, which of the identifiers found in its index to show.
+
+| Method | Contract |
+|---|---|
+| `visible(list<string> $ids): list<string>` | Of these identifiers, those the person asking may see now. One it does not give, another provider's of the same index, it keeps; one of its own it no longer finds, or that the person may not see, it leaves out |
+
+The check reads the resources, by their identifiers, in one query: a page of 20 documents is one query more per
+search.
+
 ## Configuration
 
 | Option | What it extends |

@@ -150,6 +150,87 @@ final class OutboxIndexingTest extends KernelTestCase
         self::assertSame(['rules'], $this->found('pages', 'règles'));
     }
 
+    public function testAPageDeletedOrMadePrivateLeavesTheIndexBeforeTheRelay(): void
+    {
+        $entityManager = $this->entityManager();
+        $about = new Page('about', 'À propos de nous');
+        $entityManager->persist($about);
+        $entityManager->persist(new Page('games', 'Jeux de rôle'));
+        $entityManager->flush();
+        $this->relay();
+
+        $about->private = true;
+        $entityManager->flush();
+        self::assertSame([], $this->held('pages', 'propos'), 'gone from the index as the flush commits');
+
+        $entityManager->remove($entityManager->find(Page::class, 'games') ?? throw new RuntimeException('No page.'));
+        $entityManager->flush();
+        self::assertSame([], $this->held('pages', 'rôle'));
+
+        self::assertSame(2, $this->pending(), 'the records still go to the relay');
+        self::assertSame(2, $this->relay()->delivered);
+        self::assertSame([], $this->found('pages', 'propos'));
+    }
+
+    public function testAFlushInsideAnOpenTransactionLeavesTheRemovalToTheRelayAndIsHiddenMeanwhile(): void
+    {
+        $entityManager = $this->entityManager();
+        $entityManager->persist(new Page('games', 'Jeux de rôle'));
+        $entityManager->flush();
+        $this->relay();
+
+        $connection = $entityManager->getConnection();
+        $connection->beginTransaction();
+
+        $entityManager->remove($entityManager->find(Page::class, 'games') ?? throw new RuntimeException('No page.'));
+        $entityManager->flush();
+
+        self::assertSame(['games'], $this->held('pages', 'rôle'), 'the transaction may yet be rolled back');
+        self::assertSame([], $this->found('pages', 'rôle'), 'the search checks the page itself');
+
+        $connection->commit();
+        self::assertSame(1, $this->relay()->delivered);
+        self::assertSame([], $this->held('pages', 'rôle'));
+    }
+
+    public function testAnEngineDownLeavesTheRemovalToTheRelay(): void
+    {
+        $entityManager = $this->entityManager();
+        $entityManager->persist(new Page('games', 'Jeux de rôle'));
+        $entityManager->flush();
+        $this->relay();
+
+        $index = self::getContainer()->get(SwitchableIndex::class);
+        self::assertInstanceOf(SwitchableIndex::class, $index);
+        $index->down = true;
+        $entityManager->remove($entityManager->find(Page::class, 'games') ?? throw new RuntimeException('No page.'));
+        $entityManager->flush();
+
+        self::assertNull($entityManager->find(Page::class, 'games'), 'the deletion is saved');
+        self::assertSame(['games'], $this->held('pages', 'rôle'));
+        self::assertSame([], $this->found('pages', 'rôle'));
+
+        $index->down = false;
+        $clock = self::getContainer()->get('test.clock');
+        self::assertInstanceOf(MockClock::class, $clock);
+        $clock->modify('+2 minutes');
+        $this->relay();
+        self::assertSame([], $this->held('pages', 'rôle'));
+    }
+
+    /**
+     * What the index itself holds, without the check of each search.
+     *
+     * @return list<string>
+     */
+    private function held(string $index, string $text): array
+    {
+        $searchIndex = self::getContainer()->get(SwitchableIndex::class);
+        self::assertInstanceOf(SwitchableIndex::class, $searchIndex);
+
+        return $searchIndex->search($index, SearchQuery::of($text))->ids;
+    }
+
     private function relay(): RelayReport
     {
         $relay = self::getContainer()->get(Relay::class);
