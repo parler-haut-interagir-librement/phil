@@ -159,7 +159,7 @@ final class PdfContentTest extends TestCase
         self::assertIsArray($kids);
         $page = $document->dictionary($kids[\count($kids) - 1]);
 
-        return [new PdfContent($document, new PdfImages($document, $out), $out, $depth, new PdfBudget(1_000_000)), $document->dictionary($page->get('Resources'))];
+        return [new PdfContent($document, new PdfImages($document, $out), $out, $depth, new PdfBudget(1_000_000, 1_000_000)), $document->dictionary($page->get('Resources'))];
     }
 
     /**

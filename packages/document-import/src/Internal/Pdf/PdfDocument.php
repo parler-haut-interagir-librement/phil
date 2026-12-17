@@ -34,7 +34,7 @@ final class PdfDocument
     /** @var array<int, mixed> */
     private array $objects = [];
 
-    /** @var array<int, array<int, mixed>> */
+    /** @var array<int, list<array{int, mixed}>> the number and value of each object of an object stream, in order */
     private array $streams = [];
 
     /** @var list<int> the objects being parsed, against an object whose parsing asks for itself */
@@ -365,7 +365,7 @@ final class PdfDocument
             $object = $this->object($number);
 
             if ($object instanceof PdfStream && 'ObjStm' === $object->dictionary->name('Type')) {
-                foreach (array_keys($this->streamObjects($number)) as $index => $inner) {
+                foreach ($this->streamObjects($number) as $index => [$inner]) {
                     $this->compressed[$inner] ??= [$number, $index];
                 }
             }
@@ -430,15 +430,16 @@ final class PdfDocument
      */
     private function fromStream(int $stream, int $index): mixed
     {
-        return array_values($this->streamObjects($stream))[$index] ?? null;
+        return $this->streamObjects($stream)[$index][1] ?? null;
     }
 
     /**
-     * The objects an object stream holds, by number.
+     * The objects an object stream holds, in the order of its header, each with its number: the index a
+     * cross-reference stream gives is a position in that order, read without going through the list again.
      *
-     * @return array<int, mixed>
+     * @return list<array{int, mixed}>
      *
-     * @throws LimitExceeded
+     * @throws LimitExceeded when its objects, together, are read from more bytes than it has
      */
     private function streamObjects(int $number): array
     {
@@ -458,6 +459,9 @@ final class PdfDocument
         $first = $stream->dictionary->get('First');
         $header = new PdfParser($data, 0, $this->limits->depth);
         $objects = [];
+        // The objects of a stream follow one another: a header whose offsets all point to the same large object
+        // would have it parsed again for each of them.
+        $unread = \strlen($data);
 
         for ($index = 0; \is_int($count) && \is_int($first) && $index < min($count, $this->limits->objects); ++$index) {
             $inner = $header->value();
@@ -467,7 +471,13 @@ final class PdfDocument
                 break;
             }
 
-            $objects[$inner] = new PdfParser($data, $first + $offset, $this->limits->depth)->value();
+            $parser = new PdfParser($data, $first + $offset, $this->limits->depth);
+            $objects[] = [$inner, $parser->value()];
+            $unread -= $parser->at - $first - $offset;
+
+            if ($unread < 0) {
+                throw LimitExceeded::because(\sprintf('The objects of object stream %d are read from more bytes than it holds.', $number));
+            }
         }
 
         return $this->streams[$number] = $objects;

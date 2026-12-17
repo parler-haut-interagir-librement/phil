@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc0d9ce050ab7a1fae922b43810c74907a0cafdcedf66ddad843c640d85b713d -->
+<!-- phil-dev source-sha256=85d4ab304e81c16509bfa915dfc4460bf6ec19a01669c264e1d5a75fbc27ed19 -->
 # PDF
 
 Un PDF décrit des pages, pas un document : il place des glyphes à des positions et dessine des images, et ne dit rien
@@ -69,5 +69,8 @@ et tous ensemble pas plus grands que `$totalBytes` ; les tableaux, les dictionna
 s'imbriquent pas plus profondément que `$depth`, les XObjects de formulaire pas plus profondément que 32 ; le fichier ne
 déclare pas plus de `$objects` objets ; la lecture de ses pages ne prend pas plus de `$operations` opérations (chaque
 opérateur de contenu, ceux d'un formulaire chaque fois qu'il est dessiné, et chaque suite de texte contre laquelle une
-annotation de lien est vérifiée). Une boucle dans l'arbre des pages ou dans les références prend fin ; rien du
-fichier n'est jamais exécuté.
+annotation de lien est vérifiée) ; ses pages ne montrent pas plus de `$textBytes` de texte (les octets de chaque chaîne
+montrée, chaque fois qu'un formulaire la montre, et les octets du texte que donnent leurs codes, comptés avant que le
+texte soit gardé). Les objets d'un flux d'objets ne sont pas lus dans plus d'octets qu'il n'en contient, et les rangées
+d'un prédicteur sont comptées avant d'être reconstituées. Une boucle dans l'arbre des pages ou dans les références prend
+fin ; rien du fichier n'est jamais exécuté.

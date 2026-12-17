@@ -76,11 +76,15 @@ Markdown file gives its front matter, an HTML page its title and named `<meta>`.
 | `depth` | 100 | The nesting of RTF groups, of PDF arrays, dictionaries and page tree |
 | `objects` | 500 000 | The objects a PDF declares |
 | `operations` | 1 000 000 | The work of reading the pages of a PDF: each content operator, those of a form each time it is drawn, and each run of text a link is checked against |
+| `textBytes` | 64 MiB | The text the pages of a PDF show: the bytes of each string shown, each time a form shows it, and the bytes of text their codes give |
 
 The sizes an archive declares are checked before an entry is read, and an entry whose bytes do not match its declared
 size or checksum cannot be read: a compression bomb is refused before it is inflated. A PDF stream is inflated no
 further than its limit. A PDF of a few kilobytes whose forms draw one another a thousand times over asks for billions
-of operations: it is refused once it goes past `operations`, within seconds.
+of operations: it is refused once it goes past `operations`, within seconds. Its text is counted before it is kept: a
+font whose `ToUnicode` CMap gives a long text for each code is refused once the text goes past `textBytes`.
+`importFile()` reads no more than one byte past the larger of `entryBytes` and `totalBytes`: a file larger than its
+limit is refused without being read whole.
 
 ```php
 new DocumentImporter(limits: new Limits(entryBytes: 8 * 1024 * 1024, totalBytes: 32 * 1024 * 1024, depth: 50));

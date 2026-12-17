@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DocumentImport\Internal\Pdf;
 
+use Generator;
 use Phil\DocumentImport\Exception\LimitExceeded;
 use Phil\DocumentImport\Internal\Codepage;
 
@@ -60,13 +61,13 @@ final class PdfFont
     }
 
     /**
-     * The codes of a string, each with its text and its width in thousandths of the font size.
+     * The codes of a string, each with its text and its width in thousandths of the font size, given one at a time:
+     * a list of them all would take many times the memory of the string before its text could be counted.
      *
-     * @return list<array{string, float, bool}> the text, the width and whether the code is the single byte 32
+     * @return Generator<int, array{string, float, bool}> the text, the width and whether the code is the single byte 32
      */
-    public function glyphs(string $bytes): array
+    public function glyphs(string $bytes): Generator
     {
-        $glyphs = [];
         $at = 0;
         $length = \strlen($bytes);
 
@@ -75,10 +76,9 @@ final class PdfFont
             $code = substr($bytes, $at, $size);
             $at += $size;
             $value = (int) hexdec(sodium_bin2hex($code));
-            $glyphs[] = [$this->text($code, $value), $this->widths[$value] ?? $this->defaultWidth, 1 === $size && 32 === $value];
-        }
 
-        return $glyphs;
+            yield [$this->text($code, $value), $this->widths[$value] ?? $this->defaultWidth, 1 === $size && 32 === $value];
+        }
     }
 
     private function codeLength(string $bytes, int $at): int

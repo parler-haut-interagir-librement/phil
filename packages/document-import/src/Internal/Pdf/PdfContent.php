@@ -171,6 +171,9 @@ final class PdfContent
         $this->move($x, $y);
     }
 
+    /**
+     * @throws LimitExceeded
+     */
     private function nextLine(mixed $string): void
     {
         $this->move(0.0, -$this->leading);
@@ -179,6 +182,8 @@ final class PdfContent
 
     /**
      * @param list<float> $numbers
+     *
+     * @throws LimitExceeded
      */
     private function spacedLine(array $numbers, mixed $string): void
     {
@@ -187,6 +192,9 @@ final class PdfContent
         $this->nextLine($string);
     }
 
+    /**
+     * @throws LimitExceeded
+     */
     private function showArray(mixed $items): void
     {
         foreach (\is_array($items) ? $items : [] as $item) {
@@ -200,6 +208,7 @@ final class PdfContent
                 $this->tm = $this->translated(-$item / 1000 * $this->size * $this->scale, $this->tm);
 
                 if ($item < -200) {
+                    $this->budget->show(1);
                     $this->emit(' ', 0.0);
                 }
             }
@@ -207,7 +216,10 @@ final class PdfContent
     }
 
     /**
-     * A string shown in the current font: its text placed where the text matrix stands, which moves past it.
+     * A string shown in the current font: its text placed where the text matrix stands, which moves past it. The
+     * string is counted before its codes are read, and the text of each code before it is kept.
+     *
+     * @throws LimitExceeded
      */
     private function show(mixed $string): void
     {
@@ -215,10 +227,12 @@ final class PdfContent
             return;
         }
 
+        $this->budget->show(\strlen($string));
         $text = '';
         $advance = 0.0;
 
         foreach ($this->font->glyphs($string) as [$glyph, $width, $space]) {
+            $this->budget->show(\strlen($glyph));
             $text .= $glyph;
             $advance += ($width / 1000 * $this->size + $this->charSpacing + ($space ? $this->wordSpacing : 0.0)) * $this->scale;
         }

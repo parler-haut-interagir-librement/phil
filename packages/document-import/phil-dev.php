@@ -67,6 +67,10 @@ return [
                     // PdfFilters::predicted(): the row is bounded by the data before it reaches 2 to the 19th
                     // columns.
                     '.*\$columns = max\(1, min\(1 << 20,.*',
+                    // DocumentImporter::importFile(): the floor of the length only matters for a negative limit, which
+                    // refuses every file anyway, and a file one byte past its limit is refused however many more bytes
+                    // are read.
+                    '.*\$length = max\(1, max\(\$this->limits->totalBytes, \$this->limits->entryBytes\) \+ 1\);.*',
                 ],
             ],
             'DecrementInteger' => [
@@ -76,6 +80,7 @@ return [
                     '.*zlib_decode\(\$bytes, \$this->entryBytes \+ 1\);.*',
                     '.*str_split\(\$bytes, 1024\);.*',
                     '.*\$columns = max\(1, min\(1 << 20,.*',
+                    '.*\$length = max\(1, max\(\$this->limits->totalBytes, \$this->limits->entryBytes\) \+ 1\);.*',
                     // PdfFilters::predicted(): a default of no colour is raised to one by max().
                     '.*\$colors = max\(1, min\(32,.*',
                     // PdfFilters::png(): before the first pixel the left byte is 0, and Paeth then picks the byte

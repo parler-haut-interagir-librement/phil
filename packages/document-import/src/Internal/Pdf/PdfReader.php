@@ -49,7 +49,7 @@ final class PdfReader
         private readonly Limits $limits,
     ) {
         $this->document = new PdfDocument($pdf, $limits);
-        $this->budget = new PdfBudget($limits->operations);
+        $this->budget = new PdfBudget($limits->operations, $limits->textBytes);
     }
 
     /**
@@ -69,7 +69,10 @@ final class PdfReader
         $pages = [];
 
         // A page without media box is a US letter page: from 0 to 792 points up.
-        foreach ($this->pages($catalog->get('Pages'), new PdfDictionary(), [0.0, 792.0], 0) as $index => [$page, $resources, $span]) {
+        $found = [];
+        $this->pages($catalog->get('Pages'), new PdfDictionary(), [0.0, 792.0], 0, $found);
+
+        foreach ($found as $index => [$page, $resources, $span]) {
             $runs = $this->linked($content->page($this->content($page->get('Contents')), $resources), $page);
             $pages[] = [PdfLayout::lines($runs, $index), $span];
         }
@@ -80,20 +83,20 @@ final class PdfReader
     }
 
     /**
-     * The pages under a node of the page tree, in order, each with the resources it has or inherits and the bottom
-     * and top of the media box it has or inherits.
+     * The pages under a node of the page tree added in order, each with the resources it has or inherits and the
+     * bottom and top of the media box it has or inherits. They are added to one list rather than returned: each level
+     * of a deep tree copying the pages below it would make the work grow with the square of the depth.
      *
-     * @param array{float, float} $span
-     *
-     * @return list<array{PdfDictionary, PdfDictionary, array{float, float}}>
+     * @param array{float, float}                                            $span
+     * @param list<array{PdfDictionary, PdfDictionary, array{float, float}}> $found
      *
      * @throws LimitExceeded
      */
-    private function pages(mixed $node, PdfDictionary $resources, array $span, int $level): array
+    private function pages(mixed $node, PdfDictionary $resources, array $span, int $level, array &$found): void
     {
         if ($node instanceof PdfReference) {
             if (isset($this->visited[$node->number])) {
-                return [];
+                return;
             }
 
             $this->visited[$node->number] = $node->number;
@@ -110,17 +113,13 @@ final class PdfReader
         $span = null === $box ? $span : [$box[1], $box[3]];
         $kids = $this->document->resolve($dictionary->get('Kids'));
 
-        if ('Pages' !== $dictionary->name('Type') && !\is_array($kids)) {
-            return [] === $dictionary->entries ? [] : [[$dictionary, $resources, $span]];
+        if ('Pages' === $dictionary->name('Type') || \is_array($kids)) {
+            foreach (\is_array($kids) ? $kids : [] as $kid) {
+                $this->pages($kid, $resources, $span, $level + 1, $found);
+            }
+        } elseif ([] !== $dictionary->entries) {
+            $found[] = [$dictionary, $resources, $span];
         }
-
-        $pages = [];
-
-        foreach (\is_array($kids) ? $kids : [] as $kid) {
-            array_push($pages, ...$this->pages($kid, $resources, $span, $level + 1));
-        }
-
-        return $pages;
     }
 
     /**

@@ -216,6 +216,71 @@ final class PdfFiltersTest extends TestCase
         self::assertSame("\x80\x30\xF8", $decode('J2$c'));
     }
 
+    public function testAscii85IsBoundedByTheEntryLimit(): void
+    {
+        self::assertSame(str_repeat("\0", 8), new PdfFilters(8, 1000)->decode('zz', new PdfName('A85'), null)[0]);
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        try {
+            new PdfFilters(8, 1000)->decode(str_repeat('z', 2_000_000), new PdfName('A85'), null);
+            self::fail('A stream past the limit is decoded.');
+        } catch (LimitExceeded $limitExceeded) {
+            self::assertSame('A stream of the PDF is larger than 8 bytes once decoded.', $limitExceeded->getMessage());
+        }
+
+        // Decoding stops one group past the limit, instead of writing the 8 MB the stream asks for.
+        self::assertLessThan(4_000_000, memory_get_peak_usage() - $before);
+    }
+
+    public function testAscii85ReadsItsDataWithoutSplittingIt(): void
+    {
+        $data = str_repeat('9jqo^', 200_000);
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        self::assertSame(800_000, \strlen($this->filters()->decode($data, new PdfName('A85'), null)[0]));
+        // A string of each of the million characters took more than 40 MB.
+        self::assertLessThan(8_000_000, memory_get_peak_usage() - $before);
+    }
+
+    public function testThePredictorsRestoreRowsWithoutSplittingTheData(): void
+    {
+        $flate = new PdfName('FlateDecode');
+        $png = (string) gzcompress(str_repeat("\x00\x01", 500_000));
+        $tiff = (string) gzcompress(str_repeat("\x01", 1_000_000));
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        self::assertSame(str_repeat("\x01", 500_000), $this->filters()->decode($png, $flate, new PdfDictionary(['Predictor' => 12]))[0]);
+        self::assertSame(str_repeat("\x01\x02", 500_000), $this->filters()->decode($tiff, $flate, new PdfDictionary(['Predictor' => 2, 'Columns' => 2]))[0]);
+        // A string of each row of one or two bytes took more than 30 MB.
+        self::assertLessThan(8_000_000, memory_get_peak_usage() - $before);
+    }
+
+    public function testTheSizeAPngPredictorGivesIsCountedBeforeItsRowsAreRestored(): void
+    {
+        $options = new PdfDictionary(['Predictor' => 12, 'Columns' => 2]);
+        // Two rows of two bytes, the last one padded.
+        $data = (string) gzcompress("\x00ab\x00c");
+
+        self::assertSame("abc\0", new PdfFilters(100, 4)->decode($data, new PdfName('Fl'), $options)[0]);
+
+        $this->expectExceptionObject(LimitExceeded::because('The streams of the PDF are larger than 3 bytes once decoded.'));
+        new PdfFilters(100, 3)->decode($data, new PdfName('Fl'), $options);
+    }
+
+    public function testTheSizeATiffPredictorGivesIsCounted(): void
+    {
+        $options = new PdfDictionary(['Predictor' => 2, 'Columns' => 2]);
+        $data = (string) gzcompress("\x01\x01\x01");
+
+        self::assertSame("\x01\x02\x01", new PdfFilters(3, 100)->decode($data, new PdfName('Fl'), $options)[0]);
+
+        $this->expectExceptionObject(LimitExceeded::because('A stream of the PDF is larger than 2 bytes once decoded.'));
+        new PdfFilters(2, 100)->decode($data, new PdfName('Fl'), $options);
+    }
+
     public function testAsciiHex(): void
     {
         $decode = fn (string $data): string => $this->filters()->decode($data, new PdfName('AHx'), null)[0];

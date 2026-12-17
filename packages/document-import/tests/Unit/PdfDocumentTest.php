@@ -439,6 +439,66 @@ final class PdfDocumentTest extends TestCase
         self::assertNull($document->object(7));
     }
 
+    public function testTheIndexOfACompressedObjectIsItsPositionInTheHeader(): void
+    {
+        $pdf = new RawPdf();
+        $catalog = $pdf->object(1, self::CATALOG);
+        $pages = $pdf->object(2, self::PAGES);
+        // Object 3 is written twice; object 4 is the third of the stream.
+        $objects = $pdf->stream(5, '/Type /ObjStm /N 3 /First 12', '3 0 3 4 4 8 (a) (b) (c)');
+        $row = static fn (int $type, int $value, int $index): string => \chr($type).pack('n', $value).\chr($index);
+        $stream = $pdf->xrefStream(9, '/W [1 2 1] /Size 6 /Root 1 0 R', $row(0, 0, 0).$row(1, $catalog, 0).$row(1, $pages, 0).$row(2, 5, 1).$row(2, 5, 2).$row(1, $objects, 0));
+        $document = new PdfDocument($pdf->startxref($stream), new Limits());
+
+        self::assertSame('b', $document->object(3));
+        self::assertSame('c', $document->object(4));
+    }
+
+    public function testEachCompressedObjectIsFoundWithoutGoingThroughTheStreamAgain(): void
+    {
+        $count = 100_000;
+        $header = '';
+
+        for ($index = 0; $index < $count; ++$index) {
+            $header .= (10 + $index).' '.(2 * $index).' ';
+        }
+
+        $pdf = new RawPdf();
+        $pdf->object(1, self::CATALOG);
+        $pdf->object(2, self::PAGES);
+        $pdf->stream(5, '/Type /ObjStm /N '.$count.' /First '.\strlen($header), $header.str_repeat('7 ', $count));
+
+        $document = new PdfDocument($pdf->bytes, new Limits());
+        $start = hrtime(true);
+
+        for ($index = 0; $index < $count; ++$index) {
+            $document->object(10 + $index);
+        }
+
+        self::assertSame(7, $document->object(10 + $count - 1));
+        // Each object found by copying the list of the stream again took about half a minute.
+        self::assertLessThan(5_000_000_000, hrtime(true) - $start);
+    }
+
+    public function testTheObjectsOfAStreamAreReadFromNoMoreBytesThanItHolds(): void
+    {
+        $pdf = new RawPdf();
+        $pdf->object(1, self::CATALOG);
+        $pdf->object(2, self::PAGES);
+        // Two objects at the same offset, read from 14 bytes: as many as the stream holds.
+        $pdf->stream(5, '/Type /ObjStm /N 2 /First 7', '3 0 4 0(abcde)');
+
+        self::assertSame('abcde', new PdfDocument($pdf->bytes, new Limits())->object(4));
+
+        $pdf = new RawPdf();
+        $pdf->object(1, self::CATALOG);
+        $pdf->object(2, self::PAGES);
+        $pdf->stream(5, '/Type /ObjStm /N 2 /First 7', '3 0 4 0(abcdef)');
+
+        $this->expectExceptionObject(LimitExceeded::because('The objects of object stream 5 are read from more bytes than it holds.'));
+        new PdfDocument($pdf->bytes, new Limits());
+    }
+
     public function testAnObjectStreamIsDecodedOnce(): void
     {
         $data = (string) gzcompress('3 0 4 6 (one) (two)');
