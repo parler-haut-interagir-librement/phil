@@ -1,0 +1,4 @@
+# The storefront's pages, under the prefix of your choice.
+phil_commerce_storefront:
+    resource: '@PhilCommerceStorefrontBundle/config/routes.php'
+    prefix: /shop

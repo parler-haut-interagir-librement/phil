@@ -1,0 +1,11 @@
+{% extends share_links_layout %}
+{% trans_default_domain 'phil_share_links' %}
+{% block title %}{{ 'share.created.title'|trans }}{% endblock %}
+{% block share_links %}
+<h1>{{ 'share.created.title'|trans }}</h1>
+<p>{{ 'share.created.intro'|trans({'%label%': link.label}) }}</p>
+<label for="phil-share-links-url">{{ 'share.created.url'|trans }}</label>
+<input id="phil-share-links-url" type="text" value="{{ url }}" readonly>
+<p>{{ 'share.created.once'|trans }}</p>
+<p><a href="{{ path('phil_share_links_manage', {type: resource.type, id: resource.id}) }}">{{ 'share.created.back'|trans }}</a></p>
+{% endblock %}

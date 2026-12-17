@@ -1,0 +1,9 @@
+{#- One page for every link that opens nothing, so that it tells nothing of why. -#}
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.pay_again.title'|trans }}{% endblock %}
+{% block storefront %}
+<h1>{{ 'storefront.pay_again.title'|trans }}</h1>
+<p>{{ 'storefront.pay_again.closed'|trans }}</p>
+<p><a class="isButton isOutline" href="{{ path('phil_commerce_storefront_catalogue') }}">{{ 'storefront.cart.continue'|trans }}</a></p>
+{% endblock %}

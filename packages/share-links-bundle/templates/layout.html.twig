@@ -1,0 +1,20 @@
+{#
+ # The page every page of the share links extends unless `phil_share_links.layout` names the application's own, which
+ # then defines the blocks `title` and `share_links`. It loads no script and no stylesheet of a third party.
+ #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en') }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <title>{% block title %}{{ 'share.title'|trans({}, 'phil_share_links') }}{% endblock %}</title>
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+<main class="phil-share-links">
+    {% block share_links %}{% endblock %}
+</main>
+</body>
+</html>

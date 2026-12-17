@@ -1,0 +1,6 @@
+{{#each r}}
+| {{ c }} | {{ a }} |
+{{else}}
+none
+{{/each}}
+{{ "{{" }} {{ author.name }}

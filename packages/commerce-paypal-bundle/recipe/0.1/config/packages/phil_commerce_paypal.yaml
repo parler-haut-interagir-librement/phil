@@ -1,0 +1,14 @@
+# PayPal for phil/commerce-bundle. The credentials of the REST app and the webhook's id go in Symfony secrets, never in
+# a file:
+#   php bin/console secrets:set PAYPAL_CLIENT_ID
+#   php bin/console secrets:set PAYPAL_CLIENT_SECRET
+#   php bin/console secrets:set PAYPAL_WEBHOOK_ID
+phil_commerce_paypal:
+    client_id: '%env(PAYPAL_CLIENT_ID)%'
+    client_secret: '%env(PAYPAL_CLIENT_SECRET)%'
+    webhook_id: '%env(PAYPAL_WEBHOOK_ID)%'
+    # "live" once the sandbox is behind you.
+    environment: sandbox
+    return_url: 'https://shop.example/orders/{order}/paid'
+    cancel_url: 'https://shop.example/orders/{order}'
+    # manual_capture: true

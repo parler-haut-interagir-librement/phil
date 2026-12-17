@@ -1,0 +1,115 @@
+<!-- phil-dev source-sha256=6828f694630e363a9a1d68e0ba205b25e54ba0b1ebcb3c4fe0e7e6a52e2bff18 -->
+<!-- phil-dev source-sha256=x -->
+# Parcours
+
+Chaque page de la vitrine, sous le préfixe avec lequel l'application importe les routes. Une page GET ne change rien ;
+chaque changement est un POST qui porte le jeton CSRF et répond par un 303 vers une page GET, de sorte qu'un
+rechargement répète le GET. Les pages d'une personne — panier, passage à la caisse, compte, revendication — sont
+envoyées avec `Cache-Control: no-store, private`, `Referrer-Policy: same-origin` (`no-referrer` sur la page de
+revendication) et `X-Robots-Tag: noindex`.
+
+## Liste — `GET /`
+
+Les produits que le canal affiche, par SKU (UGS), avec le `ProductListing` du catalogue : les familles et les produits
+à part entière, jamais les variantes, que la page de leur famille offre, ni ce que le canal réserve à son lien direct
+ou cache.
+
+La chaîne de requête porte les filtres et le curseur, de sorte qu'une page filtrée est un lien à partager :
+
+| Paramètre | Ce qu'il retient |
+|---|---|
+| `category` | Les produits d'une catégorie du `ProductClassification` du catalogue, toute sa branche comprise. |
+| `available=1` | Seulement ce qui peut être commandé maintenant. |
+| `min`, `max` | Une plage de prix de base, en unités mineures. |
+| `after` | Le curseur de la page suivante, que donne le lien « Page suivante » de la page. |
+
+Une valeur qui ne peut pas en être une est écartée plutôt que refusée. Le `ProductListing` n'a aucun filtre propre : la
+liste le lit donc par tranches de 100 et garde ce qui passe ; cinq tranches au plus sont lues pour une page, et une
+page qui a trouvé moins de produits que demandé donne tout de même le curseur où la lecture s'est arrêtée.
+
+## Page de produit — `GET /products/{sku}`
+
+Le nom du produit dans la locale de la page, ses attributs, son prix selon les résolveurs de prix unitaire du noyau —
+dont les listes de prix du canal, comme le panier le fixera —, sauf si le canal le cache, et le formulaire qui
+l'ajoute au panier tant qu'il peut être commandé. Une famille offre en liste ses variantes encore vendues. Un produit
+retiré ou caché répond 404 ; celui que le canal réserve à son lien direct a sa page.
+
+La page porte le `Product` de schema.org du produit dans un `<script type="application/ld+json">`, sans jeton et sans
+offre quand le prix est caché ou que le produit est une famille.
+
+## Panier — `GET /cart`, `POST /cart/add`, `POST /cart/update`
+
+Le premier produit ajouté ouvre un panier : une commande du canal à l'état de panier, numérotée par `OrderNumbers`, et
+un jeton aléatoire de 192 bits dans le témoin de connexion, dont seul le SHA-256 est stocké. Les produits suivants vont
+dans le même panier ; une fois sa commande passée, le produit suivant en ouvre un nouveau.
+
+- `POST /cart/add` prend `sku` et `quantity` ; le prix est toujours celui du serveur.
+- `POST /cart/update` prend `lines[]` et `quantities[]`, une quantité de 0 retirant la ligne, ou `remove`, la référence
+  de la ligne.
+- La page du panier affiche le Live Component `PhilStorefrontCart`, un simple formulaire qui envoie à `/cart/update`,
+  dont le composant reprend les boutons quand JavaScript s'exécute.
+
+Une ligne contient de 1 à `max_quantity` unités. Un produit que le canal ne laisse pas commander, un SKU inconnu ou
+une quantité hors des bornes répond 422 avec une page qui le dit.
+
+## Passage à la caisse — `/checkout`, `/checkout/delivery`, `/checkout/review`, `POST /checkout/place`
+
+1. **Coordonnées** (`/checkout`) : le courriel et l'adresse de livraison, copiés dans le passage à la caisse à côté de
+   la commande, et, quand la boutique crée des fiches de client et que l'acheteur est déconnecté, la case qui en
+   demande une. L'adresse fixe la zone de taxation de la commande par `TaxZones`, et les processeurs du noyau la
+   taxent.
+2. **Livraison** (`/checkout/delivery`) : les méthodes de `DeliveryOptionSource`, avec ce que chacune coûte à la
+   commande. S'il n'y en a aucune, l'étape est sautée.
+3. **Révision** (`/checkout/review`) : les lignes, les taxes et le total, l'adresse, la méthode de paiement parmi les
+   `payment_methods` que le noyau accepte en ce moment — une méthode qu'aucun *gateway* ne sert est écartée —, et une
+   clé d'idempotence de 192 bits aléatoires dans le formulaire. Les problèmes que le noyau garde sur le panier sont
+   énumérés au-dessus : un prix changé, avec le prix que l'acheteur a vu et le nouveau, et le formulaire
+   `POST /checkout/acknowledge` qui accepte les nouveaux prix ; une ligne qui n'est plus vendue, avec le retour au
+   panier ; un mode de paiement retiré, qu'un autre choix règle.
+4. **Passation** (`POST /checkout/place`) : le `OrderModifier` du noyau revoit le panier selon ce qui est vendu en ce
+   moment et le passe, puis son paiement est lancé par les `Payments` du noyau pour ce qui reste à payer. Une revue qui
+   trouve un problème ne passe rien : le problème est enregistré avec le panier et l'acheteur retourne à la révision.
+   La même clé sur une commande déjà passée répond par un 303 vers la confirmation et ne lance aucun second paiement ;
+   une autre clé est refusée.
+
+   - Un *gateway* qui donne une redirection envoie l'acheteur à la page https du processeur.
+   - Celui qui donne un secret client affiche `checkout/pay.html.twig`, qu'une application dont le processeur exécute
+     un script dans la page remplace : la vitrine ne charge aucun script tiers.
+   - Sinon, l'acheteur arrive à la confirmation.
+   - Un paiement qui ne démarre pas — le noyau le refuse, ou le processeur ne répond pas — laisse la commande passée,
+     et l'acheteur arrive à la confirmation, qui offre de la payer de nouveau.
+
+## Confirmation — `GET /checkout/complete`
+
+Le numéro, les lignes et les totaux de la commande, lus par le témoin de connexion du panier : ni pixel, ni script, ni
+paramètre de campagne. Pour la commande d'un invité, avec les revendications activées, un formulaire offre d'envoyer un
+lien de revendication. Une commande qui doit encore, sans paiement en cours, offre un formulaire pour la payer de
+nouveau.
+
+## Payer de nouveau — `POST /checkout/pay-again`, `GET|POST /pay?token=…`
+
+`POST /checkout/pay-again` crée un lien de paiement des `PaymentLinks` du noyau pour la commande du panier du
+navigateur, révoque ses liens encore ouverts et envoie l'acheteur à `/pay?token=…`. Le lien ouvre la commande telle
+qu'elle a été passée, ses lignes et ses prix gardés, pendant les `payment_links.default_hours` du noyau (72 par
+défaut), et jamais une fois la commande payée, annulée ou expirée. Sa page montre le numéro, les lignes et les totaux
+de la commande, jamais le courriel ni l'adresse de l'acheteur, et le formulaire qui paie ce qui reste par une méthode
+offerte ; un lien remplacé, utilisé, expiré ou inconnu ouvre la même page fermée, avec un 404.
+`Application\PaymentRetries::link()` donne le jeton à une application qui envoie le lien elle-même, par courriel après
+un paiement échoué par exemple.
+
+## Revendication — `POST /checkout/claim`, `GET|POST /claim?token=…`
+
+`POST /checkout/claim` envoie un lien à usage unique à l'adresse avec laquelle la commande a été passée, une fois par
+commande, et répond de la même façon qu'un lien soit parti ou non. Avec `claims.bus`, la requête envoie un message
+`SendClaimLink`, qui porte le numéro de la commande et la locale, et le *worker* qui le traite émet le lien et envoie
+le courriel. Le lien ouvre une page qui nomme la commande et ne change rien ; un client connecté la confirme par un
+formulaire, qui lui rattache la commande. Le lien n'ouvre ensuite plus rien.
+
+## Compte — `GET /account/orders`, `GET /account/orders/{number}`, `POST /account/orders/{number}/pay-again`
+
+Les commandes du client connecté — celui pour qui elles ont été passées, ou qui les a revendiquées —, la plus récemment
+passée d'abord, vingt par page. Un visiteur qui n'est pas client est envoyé se connecter par Symfony Security ; la
+commande d'un autre client est refusée par le *voter* `phil_commerce_storefront.view_order`. La page d'une commande qui
+doit encore quelque chose, sans paiement en cours, offre le formulaire qui la paie de nouveau :
+`POST /account/orders/{number}/pay-again` crée un lien de paiement comme le fait la confirmation et envoie le client à
+`/pay?token=…` ; une commande qui ne doit rien revient à sa page.

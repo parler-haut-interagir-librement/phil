@@ -1,0 +1,17 @@
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.checkout.title'|trans }}{% endblock %}
+{% block storefront %}
+<h1>{{ 'storefront.checkout.delivery'|trans }}</h1>
+{% if error %}<p class="phil-storefront__error" role="alert">{{ error }}</p>{% endif %}
+<form class="phil-storefront__form" method="post" action="{{ path('phil_commerce_storefront_checkout_delivery') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token }}">
+    <fieldset>
+        <legend>{{ 'storefront.checkout.delivery'|trans }}</legend>
+        {% for option in options %}
+        <label class="phil-storefront__check"><input type="radio" name="method" value="{{ option.code }}" required{% if chosen is same as(option.code) %} checked{% endif %}> {{ option.label }} — {{ include('@PhilCommerceStorefront/_money.html.twig', {money: option.cost}, false) }}</label>
+        {% endfor %}
+    </fieldset>
+    <button class="isButton isPrimary" type="submit">{{ 'storefront.checkout.continue'|trans }}</button>
+</form>
+{% endblock %}

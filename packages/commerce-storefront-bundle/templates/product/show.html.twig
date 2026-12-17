@@ -1,0 +1,35 @@
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ view.name }}{% endblock %}
+{% block storefront %}
+<article class="phil-storefront__detail">
+    <h1>{{ view.name }}</h1>
+    {% if view.price %}<p class="phil-storefront__price">{{ include('@PhilCommerceStorefront/_money.html.twig', {money: view.price}, false) }}</p>{% endif %}
+    {% if view.attributes is not empty %}
+    <dl class="phil-storefront__attributes">
+        {% for name, value in view.attributes %}<dt>{{ name }}</dt><dd>{{ value }}</dd>{% endfor %}
+    </dl>
+    {% endif %}
+    {% if view.canBeAdded %}
+    <form class="phil-storefront__add" method="post" action="{{ path('phil_commerce_storefront_cart_add') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token }}">
+        {% if view.product.isFamily %}
+        <label>{{ 'storefront.product.variant'|trans }}
+            <select name="sku" required>
+                {% for variant in view.variants %}
+                <option value="{{ variant.sku }}"{% if not variant.orderable %} disabled{% endif %}>{{ variant.options|join(', ') }}{% if variant.price %} — {{ include('@PhilCommerceStorefront/_money.html.twig', {money: variant.price}, false) }}{% endif %}{% if not variant.orderable %} ({{ 'storefront.unavailable'|trans }}){% endif %}</option>
+                {% endfor %}
+            </select>
+        </label>
+        {% else %}
+        <input type="hidden" name="sku" value="{{ view.product.sku }}">
+        {% endif %}
+        <label>{{ 'storefront.quantity'|trans }} <input type="number" name="quantity" value="1" min="1" step="1" inputmode="numeric" required></label>
+        <button class="isButton isPrimary" type="submit">{{ 'storefront.product.add'|trans }}</button>
+    </form>
+    {% else %}
+    <p><span class="isBadge isSecondary">{{ 'storefront.unavailable'|trans }}</span></p>
+    {% endif %}
+</article>
+<script type="application/ld+json">{{ view.schema|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{#
+ # The page every storefront page extends unless `phil_commerce_storefront.layout` names the application's own, which
+ # then defines the blocks `title` and `storefront`. It loads no script and no stylesheet of a third party: the
+ # stylesheet of the PHIL UX kit and the bundle's own come from the application's AssetMapper.
+ #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en') }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ 'storefront.title'|trans({}, 'phil_commerce_storefront') }}{% endblock %}</title>
+    {% block stylesheets %}{% endblock %}
+    {% block javascripts %}{% endblock %}
+</head>
+<body>
+<main class="phil-storefront">
+    {% block storefront %}{% endblock %}
+</main>
+</body>
+</html>

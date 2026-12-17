@@ -1,0 +1,52 @@
+{#
+ # The templates offered side by side with the preview of the one selected. Each preview is the template's text, shown
+ # as text: Markdown, HTML and UJO alike are never rendered here.
+ #}
+{% extends content_templates_layout %}
+
+{% trans_default_domain 'phil_content_templates' %}
+
+{% block content_templates %}
+    <h1>{{ ('templates.purpose.' ~ purpose.value)|trans }}</h1>
+    {% if templates is empty %}
+        <p>{{ 'templates.none'|trans }}</p>
+    {% else %}
+        <div class="phil-content-templates__side-by-side">
+            <nav aria-label="{{ 'templates.list'|trans }}">
+                <ul>
+                    {% for template in templates %}
+                        <li>
+                            <a href="{{ path(choose_route, choose_parameters|merge({template: template.id})) }}"{% if selected is same as(template) %} aria-current="page"{% endif %}>{{ template.label }}</a>
+                            {% if template.id == default %}<em>{{ 'templates.default'|trans }}</em>{% endif %}
+                            {% if template.description is not empty %}<p>{{ template.description }}</p>{% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+            <section aria-labelledby="phil-content-templates-preview">
+                <h2 id="phil-content-templates-preview">{{ 'templates.preview'|trans({'%label%': selected.label}) }}</h2>
+                <pre>{{ preview }}</pre>
+                {% if selected.fields is not empty %}
+                    <h3>{{ 'templates.fields'|trans }}</h3>
+                    <dl>
+                        {% for field in selected.fields %}
+                            <dt>{{ field.label }}{% if field.required %} ({{ 'templates.required'|trans }}){% endif %}</dt>
+                            {% if field.prompt is not empty %}<dd>{{ field.prompt }}</dd>{% endif %}
+                        {% endfor %}
+                    </dl>
+                {% endif %}
+                {% if selected.guides is not empty %}
+                    <h3>{{ 'templates.guides'|trans }}</h3>
+                    <ul>
+                        {% for guide in selected.guides %}
+                            <li>{{ guide }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                {% if use_url is not null %}
+                    <p><a href="{{ use_url }}">{{ 'templates.use'|trans({'%label%': selected.label}) }}</a></p>
+                {% endif %}
+            </section>
+        </div>
+    {% endif %}
+{% endblock %}

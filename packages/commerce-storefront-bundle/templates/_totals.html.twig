@@ -1,0 +1,8 @@
+{% trans_default_domain 'phil_commerce_storefront' %}
+<dl class="phil-storefront__totals">
+    <dt>{{ 'storefront.cart.items_total'|trans }}</dt><dd>{{ include('@PhilCommerceStorefront/_money.html.twig', {money: order.itemsTotal}, false) }}</dd>
+    {% for adjustment in order.adjustments %}
+    {% if not adjustment.neutral %}<dt>{{ adjustment.label }}</dt><dd>{{ include('@PhilCommerceStorefront/_money.html.twig', {money: adjustment.amount}, false) }}</dd>{% endif %}
+    {% endfor %}
+    <dt>{{ 'storefront.cart.total'|trans }}</dt><dd><strong>{{ include('@PhilCommerceStorefront/_money.html.twig', {money: order.total}, false) }}</strong></dd>
+</dl>

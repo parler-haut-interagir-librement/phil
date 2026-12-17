@@ -1,0 +1,7 @@
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.cart.title'|trans }}{% endblock %}
+{% block storefront %}
+<h1>{{ 'storefront.cart.title'|trans }}</h1>
+{{ component('PhilStorefrontCart') }}
+{% endblock %}

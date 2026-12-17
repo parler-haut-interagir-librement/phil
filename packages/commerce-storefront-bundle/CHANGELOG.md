@@ -1,0 +1,46 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/commerce-storefront-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-18
+
+### Added
+
+- The list of a channel's products, page by page with the catalogue's cursor, filtered by category, availability and
+  price in a link to share, read in bounded chunks.
+- The product page: the variants of a family, the price of the core's unit price resolvers, the availability, the
+  add-to-cart form, and the schema.org `Product` in JSON-LD, without an offer when the price is hidden.
+- The cart: an order in the cart state, found by a random token in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie and
+  stored as its SHA-256; bounded quantities; the Live Component `PhilStorefrontCart` over a plain form, on
+  `symfony/ux-live-component` 3.8.1 or later and Twig 3.31.1 or later: served by its name only, never by its class,
+  nothing rendered for an action refused before it runs, and the cart never written into the address bar.
+- Checkout: the buyer's details copied into `phil_storefront_checkout`, the tax zone of the address, the delivery
+  methods of `DeliveryOptionSource`, the placement once per idempotency key, the payment through the core's
+  `Payments`, and a confirmation without tracking.
+- The core's API used where the storefront kept its own: the methods offered are the `payment_methods` the core's
+  `PaymentMethods` accepts now, the method chosen is kept on the order, and the review lists the issues the core's
+  `OrderModifier` keeps on the cart — a price changed, accepted by `POST /checkout/acknowledge`; a line no longer sold;
+  a method withdrawn — which block the placement until resolved.
+- Pay again: a payment that fails to start leaves the order placed; the confirmation of an order that still owes
+  offers `POST /checkout/pay-again`, which creates a payment link of the core's `PaymentLinks` and revokes those still
+  open; `/pay?token=…` shows the order as placed, never the buyer's email or address, and pays what is left;
+  `Application\PaymentRetries` for an application that sends the link itself.
+- Guest checkout: no customer record unless the buyer asks for one, and the claim of the order afterwards by a
+  one-time link of `phil/access-links` sent to the order's address, through Mailer's transports so that no queue
+  keeps the address or the link; with `claims.bus`, a worker sends it from a `SendClaimLink` message that holds the
+  order's number and the locale only.
+- The account: the orders of the signed-in customer through `CustomerAccounts`, the voter
+  `phil_commerce_storefront.view_order`, and `POST /account/orders/{number}/pay-again`, which pays again from its page
+  an order that still owes.
+- The ports `CustomerAccounts`, `CustomerOrders`, `DeliveryOptionSource`, `TaxZones`, `OrderNumbers`, `ClaimLinks`,
+  `ClaimLinkSender`, `ClaimLinkRequests` and `UnitOfWork`, with their defaults and adapters,
+  `phil/commerce-logistics-bundle`'s among them.
+- The command `phil:storefront:sweep`: idle carts let go, the details of guests forgotten after their retention.
+- Stateless CSRF on every form, private pages never cached, replaceable Twig templates in English and French — the
+  payment page that a processor's script finishes among them —, a stylesheet for AssetMapper, and the Flex recipe.
+- The documentation in `doc/`, one file per topic, indexed by the README; `CONTRIBUTING.md`, `SECURITY.md` and
+  `CODE_OF_CONDUCT.md`, each with its French twin beside it.

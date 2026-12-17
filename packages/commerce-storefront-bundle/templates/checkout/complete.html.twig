@@ -1,0 +1,29 @@
+{#
+ # The confirmation: the order's number, lines and totals, and nothing that tracks — no pixel, no script, no
+ # parameter of a campaign.
+ #}
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.complete.title'|trans }}{% endblock %}
+{% block storefront %}
+<h1>{{ 'storefront.complete.title'|trans }}</h1>
+<p>{{ 'storefront.complete.number'|trans({'%number%': order.number}) }}</p>
+{{ include('@PhilCommerceStorefront/_lines.html.twig') }}
+{% if pays_again %}
+<form method="post" action="{{ path('phil_commerce_storefront_checkout_pay_again') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token }}">
+    <p>{{ 'storefront.pay_again.offer'|trans }}</p>
+    <button class="isButton isPrimary" type="submit">{{ 'storefront.pay_again.start'|trans }}</button>
+</form>
+{% endif %}
+{% if claim_sent %}
+<p role="status">{{ 'storefront.claim.sent'|trans }}</p>
+{% elseif offers_claim %}
+<form method="post" action="{{ path('phil_commerce_storefront_checkout_claim') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token }}">
+    <p>{{ 'storefront.claim.offer'|trans }}</p>
+    <button class="isButton isOutline" type="submit">{{ 'storefront.claim.send'|trans }}</button>
+</form>
+{% endif %}
+<p><a class="isButton isOutline" href="{{ path('phil_commerce_storefront_catalogue') }}">{{ 'storefront.cart.continue'|trans }}</a></p>
+{% endblock %}

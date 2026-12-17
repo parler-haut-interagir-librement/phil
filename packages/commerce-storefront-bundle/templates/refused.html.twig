@@ -1,0 +1,10 @@
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.refused.title'|trans }}{% endblock %}
+{% block storefront %}
+<section class="isCard phil-storefront__refused" role="alert">
+    <h1>{{ 'storefront.refused.title'|trans }}</h1>
+    <p>{{ message }}</p>
+    <p><a class="isButton isOutline" href="{{ back }}">{{ 'storefront.back'|trans }}</a></p>
+</section>
+{% endblock %}
