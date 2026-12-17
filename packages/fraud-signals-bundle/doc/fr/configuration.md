@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1187d9b1802a0e39f4c39dffc896d848de05820b10a6b7aa5b03ef1156d4003e -->
+<!-- phil-dev source-sha256=4a77c7adf77b673b5522718e5b810fc5e0cf58eba4fc8b4d3614a689883a430a -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_fraud_signals` :
@@ -35,7 +35,7 @@ phil_fraud_signals:
 | `secret` | `%kernel.secret%` | Le secret qui donne leur clé aux condensés de vélocité, 32 octets au moins. |
 | `policy.review` | `30` | Le score, de 1 à 100, à partir duquel une soumission est revue. |
 | `policy.hold` | `70` | Le score, de `review` à 100, à partir duquel une soumission est retenue. |
-| `policy.observe` | `false` | Chaque signal est seulement observé : la décision reste `accept`, et un avertissement dit ce qu'elle aurait été. |
+| `policy.observe` | `true` | Chaque signal est seulement observé : la décision reste `accept`, et un avertissement dit ce qu'elle aurait été. Mettez-le à `false` une fois les scores réglés. |
 | `policy.observing` | `[]` | Les noms des signaux observés un à un pendant que les autres décident. |
 | `store` | `cache` | Où comptent les signaux de vélocité : `cache`, `memory` pour un seul processus, ou l'identifiant d'un service qui implémente `CounterStoreInterface`. |
 | `cache_pool` | `cache.app` | Le pool du magasin `cache`. |

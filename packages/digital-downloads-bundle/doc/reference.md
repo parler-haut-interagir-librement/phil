@@ -18,6 +18,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Mailer\DownloadPages` | Issues a new download page for an address and emails it there. |
 | `Infrastructure\Storage\DirectoryFiles` | The files under one directory, by storage key; a key that leaves the directory names nothing. |
 | `Infrastructure\Console\PurgeCommand` | `phil:digital-downloads:purge`: removes the requests for free products never confirmed. |
+| `Infrastructure\Console\MigrateKeysCommand` | `phil:digital-downloads:migrate-keys`: moves the rights of `phil/digital-downloads` 0.1 to the address of their order, with `commerce` and the `doctrine` store. |
 
 ## Services
 

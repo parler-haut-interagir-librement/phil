@@ -6,6 +6,14 @@ All notable changes to `phil/digital-downloads` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.3.0-alpha - 2026-12-18
+
+### Added
+
+- `Doctrine\KeyMigration` and `Doctrine\KeyPlan`: the rights that 0.1 kept under the address wholly in lowercase
+  moved to the address the shop received for their order, in one transaction; a key whose orders give two addresses is
+  shared by two mailboxes, refused and listed; a right whose order gives no address of its key stays.
+
 ## 0.2.0-alpha - 2026-12-16
 
 ### Security

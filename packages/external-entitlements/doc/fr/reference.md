@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9b241db8955a3c97002453d3c1b6135882a267c01308171cd4d0f6de3dafd89 -->
+<!-- phil-dev source-sha256=c6c97b4c0e2f4e7ba835d7744b08c4dae74972f193cdd854c967abb9284238bf -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -14,6 +14,8 @@ Chaque type public du paquet, avec son rôle.
 | `ChangeKind` | Accordé, prolongé, raccourci ou terminé. |
 | `Contract\EntitlementStore` | Où les droits sont gardés, un par source, membre et fonction. |
 | `InMemoryEntitlementStore` | Un magasin en mémoire, pour les tests et les scripts ponctuels. |
+| `Contract\EmailMembers` | L'identifiant de membre du soutien qui a payé avec une adresse courriel, rapprochée d'une adresse confirmée. |
+| `HashedEmailMembers` | L'identifiant de membre d'une adresse par défaut : `sha256:` et le SHA-256 de l'adresse, sans espaces autour et en minuscules. |
 | `Patreon\PatreonMember` | Lit une ressource de membre de l'API v2 de Patreon en une adhésion. |
 | `Patreon\PatreonWebhook` | Vérifie la signature d'un webhook de Patreon et lit l'adhésion qu'il rapporte. |
 | `Patreon\PatreonMembers` | Lit chaque membre d'une campagne par l'API v2 de Patreon, page après page. |

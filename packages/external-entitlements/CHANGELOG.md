@@ -6,6 +6,20 @@ All notable changes to `phil/external-entitlements` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.0-alpha - 2026-12-18
+
+### Added
+
+- `Contract\EmailMembers`, the port by which the application names the member who paid with an email address,
+  matched to an address the account has confirmed, and `HashedEmailMembers`, its default: the SHA-256 of the address,
+  so that nothing is kept in clear. `KofiWebhook`, `KofiPayment::fromJson()` and `fromDocument()` take it.
+
+### Changed
+
+- `Ledger`: a level changed at a payment of a lapsed or cancelled membership, as on Ko-fi, takes effect with that
+  payment; the features of the former level keep the end they were paid until, where they were extended to the end of
+  the new period before.
+
 ## 0.1.0-alpha - 2026-12-16
 
 ### Added

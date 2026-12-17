@@ -34,7 +34,7 @@ phil_fraud_signals:
 | `secret` | `%kernel.secret%` | The secret the velocity digests are keyed by, at least 32 bytes. |
 | `policy.review` | `30` | The score, 1 to 100, from which a submission is reviewed. |
 | `policy.hold` | `70` | The score, from `review` to 100, from which a submission is held. |
-| `policy.observe` | `false` | Every signal is only observed: the decision stays `accept`, and a warning says what it would have been. |
+| `policy.observe` | `true` | Every signal is only observed: the decision stays `accept`, and a warning says what it would have been. Set it to `false` once the scores are set. |
 | `policy.observing` | `[]` | The names of the signals observed one by one while the others decide. |
 | `store` | `cache` | Where the velocity signals count: `cache`, `memory` for one process, or the id of a service that implements `CounterStoreInterface`. |
 | `cache_pool` | `cache.app` | The pool of the `cache` store. |

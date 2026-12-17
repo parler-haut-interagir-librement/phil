@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc3d80b144d5b8c38202d4e2f30856772a77d69c447e92afa1c7aa6e6832cb86 -->
+<!-- phil-dev source-sha256=8643a5ca42d89c23ad18d54edc2821aa410fb447cdcdea05c6e4c006c9adfc85 -->
 # phil/fraud-signals-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/fraud-signals-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/fraud-signals-bundle)
@@ -23,7 +23,7 @@ bloc ; le bundle ne nomme aucune liste, l'application choisit chacune selon sa l
 |---|---|
 | `PhilFraudSignalsBundle` et sa configuration `phil_fraud_signals` : politique, signaux, magasin, listes | Implémenté et testé |
 | Les compteurs de vélocité dans un pool de cache, sous verrou quand l'application a une fabrique de verrous | Implémenté et testé |
-| Les listes lues depuis leurs fichiers, et la commande qui les télécharge | Implémenté et testé |
+| Les listes lues depuis leurs fichiers, de nouveau quand un fichier change, et la commande qui les télécharge | Implémenté et testé |
 | Les signaux propres à l'application, par autoconfiguration | Implémenté et testé |
 | La recette Flex : le bundle et une configuration qui observe | Implémenté et testé |
 | La file de revue manuelle et son écran | Prévu |

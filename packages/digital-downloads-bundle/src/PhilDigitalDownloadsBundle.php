@@ -17,6 +17,7 @@ use Phil\DigitalDownloads\Contract\EntitlementStore;
 use Phil\DigitalDownloads\Contract\FileReader;
 use Phil\DigitalDownloads\Doctrine\DbalClaimStore;
 use Phil\DigitalDownloads\Doctrine\DbalEntitlementStore;
+use Phil\DigitalDownloads\Doctrine\KeyMigration;
 use Phil\DigitalDownloads\Downloads;
 use Phil\DigitalDownloads\FileContents;
 use Phil\DigitalDownloads\Giveaways;
@@ -24,6 +25,7 @@ use Phil\DigitalDownloads\Memory\InMemoryClaimStore;
 use Phil\DigitalDownloads\Memory\InMemoryEntitlementStore;
 use Phil\DigitalDownloadsBundle\Application\Port\Recipients;
 use Phil\DigitalDownloadsBundle\Infrastructure\Commerce\CommercePurchases;
+use Phil\DigitalDownloadsBundle\Infrastructure\Console\MigrateKeysCommand;
 use Phil\DigitalDownloadsBundle\Infrastructure\Console\PurgeCommand;
 use Phil\DigitalDownloadsBundle\Infrastructure\Doctrine\DownloadsSchemaListener;
 use Phil\DigitalDownloadsBundle\Infrastructure\Http\DownloadsGuard;
@@ -180,6 +182,7 @@ final class PhilDigitalDownloadsBundle extends AbstractBundle
             $services->alias(EntitlementStore::class, DbalEntitlementStore::class)->public();
             $services->set(DbalClaimStore::class)->args([$connection]);
             $services->alias(ClaimStore::class, DbalClaimStore::class)->public();
+            $services->set(KeyMigration::class)->args([$connection]);
             $services->set(DownloadsSchemaListener::class)
                 ->args([$connection])
                 ->tag('doctrine.event_listener', ['event' => 'postGenerateSchema', 'connection' => $config['connection']]);
@@ -202,6 +205,13 @@ final class PhilDigitalDownloadsBundle extends AbstractBundle
 
         if ($config['commerce']['enabled']) {
             $this->wireCommerce($config['commerce'], $config['pages']['enabled'], $container);
+
+            // The rights of 0.1 are only in a database, and only the orders give the case of their addresses.
+            if ('doctrine' === $config['store']) {
+                $services->set(MigrateKeysCommand::class)
+                    ->args([new Reference(KeyMigration::class), new Reference(OrderRepository::class), new Reference(Recipients::class)])
+                    ->tag('console.command', ['command' => MigrateKeysCommand::NAME, 'description' => 'Moves the rights kept under an address in lowercase to the address of their order']);
+            }
         }
     }
 

@@ -4,19 +4,23 @@ declare(strict_types=1);
 
 namespace Phil\ExternalEntitlements\Kofi;
 
+use Phil\ExternalEntitlements\Contract\EmailMembers;
 use Phil\ExternalEntitlements\Exception\InvalidEntitlement;
 use Phil\ExternalEntitlements\Exception\InvalidPayload;
+use Phil\ExternalEntitlements\HashedEmailMembers;
 use Phil\ExternalEntitlements\Internal\Json;
 use Phil\ExternalEntitlements\Internal\Moment;
 use Phil\ExternalEntitlements\Internal\Name;
 use Phil\ExternalEntitlements\Membership;
 use Phil\ExternalEntitlements\MembershipStatus;
+use SensitiveParameter;
 
 /**
  * Reads a Ko-fi payment into a membership. Ko-fi tells only of payments, never of a cancellation nor of the next
  * one: a subscription payment pays one month from its moment and promises nothing after, so it is read as a cancelled
  * membership whose paid period runs a month. An older payment received late thus never opens an entitlement without
- * end. Donations, commissions and shop orders are not memberships.
+ * end. A change of tier thus takes effect at the payment of the new tier, and the former tier runs to the end of the
+ * month it paid. Donations, commissions and shop orders are not memberships.
  *
  * @see https://help.ko-fi.com/hc/en-us/articles/360004162298
  */
@@ -31,17 +35,18 @@ final class KofiPayment
      *
      * @throws InvalidPayload when the document is not a Ko-fi payment
      */
-    public static function fromJson(string $json, string $source = self::SOURCE): ?Membership
+    public static function fromJson(string $json, string $source = self::SOURCE, ?EmailMembers $members = null): ?Membership
     {
-        return self::fromDocument(Json::object($json), $source);
+        return self::fromDocument(Json::object($json), $source, $members);
     }
 
     /**
      * @param array<array-key, mixed> $payment
+     * @param ?EmailMembers           $members who paid, from the address; the hash of the address when null
      *
-     * @throws InvalidPayload when the document is not a Ko-fi payment
+     * @throws InvalidPayload when the document is not a Ko-fi payment, or the member id is not an id
      */
-    public static function fromDocument(array $payment, string $source = self::SOURCE): ?Membership
+    public static function fromDocument(array $payment, string $source = self::SOURCE, ?EmailMembers $members = null): ?Membership
     {
         if (self::SUBSCRIPTION !== self::string($payment, 'type')) {
             return null;
@@ -63,19 +68,19 @@ final class KofiPayment
         $level = null === $tierName ? null : self::level($tierName);
 
         try {
-            return Membership::of($source, self::memberId($email), MembershipStatus::Cancelled, null === $level ? [] : [$level], Moment::addMonths($paidAt, 1));
+            return Membership::of($source, ($members ?? new HashedEmailMembers())->memberId($email), MembershipStatus::Cancelled, null === $level ? [] : [$level], Moment::addMonths($paidAt, 1));
         } catch (InvalidEntitlement $invalidEntitlement) {
             throw InvalidPayload::at('', $invalidEntitlement->getMessage());
         }
     }
 
     /**
-     * The member id of a supporter: Ko-fi names them only by their email address, kept hashed so that the store holds
-     * no address. The application computes the same id from the address of its user.
+     * The member id of an address by default, that of `HashedEmailMembers`: the application computes the same id from
+     * the confirmed address of its user.
      */
-    public static function memberId(string $email): string
+    public static function memberId(#[SensitiveParameter] string $email): string
     {
-        return 'sha256:'.hash('sha256', strtolower(trim($email)));
+        return new HashedEmailMembers()->memberId($email);
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ddf2bac20145ca53aa968c7aa3295ccba8a92a9f7c4918c7c5f62ee57ffeb96b -->
+<!-- phil-dev source-sha256=36c7c001404a2b42c207bb18bbabdc98b1d7ce6d5e35c1c844fd18fb6d9b9599 -->
 # Installation
 
 ```sh
@@ -28,3 +28,17 @@ produits gratuits jamais confirmées une fois par jour, par une tâche cron ou S
 ```sh
 bin/console phil:digital-downloads:purge
 ```
+
+Une application qui a vendu avec `phil/digital-downloads` 0.1 déplace ses droits, une fois, vers l'adresse de leur
+commande : jusqu'à la 0.1.1, ils étaient gardés sous l'adresse entièrement en minuscules. Avec `commerce`, la commande
+demande à `Recipients` l'adresse de chaque commande, dit ce qu'elle déplacerait, et le déplace avec `--force` :
+
+```sh
+bin/console phil:digital-downloads:migrate-keys
+bin/console phil:digital-downloads:migrate-keys --force
+```
+
+Une clé dont les commandes donnent deux adresses, comme `Zoe@example.org` et `zoe@example.org`, est partagée par deux
+boîtes : la commande ne déplace aucun de ses droits, la liste et se termine en échec, pour qu'une personne décide à qui
+revient chacun. Les droits des produits gratuits, et des commandes dont `Recipients` ne donne pas l'adresse, restent où
+ils sont. Un acheteur dont les droits ont été déplacés redemande sa page de téléchargement.

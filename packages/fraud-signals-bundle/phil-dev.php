@@ -23,8 +23,18 @@ return [
             ],
             // Either check alone keeps a directory or an unreadable file from being read: file_get_contents() then fails
             // on it too, only with a PHP warning, and the list reads as empty with the same warning of its own.
-            'LogicalAnd' => [
-                'ignore' => [ListFiles::class.'::read'],
+            'LogicalOr' => [
+                'ignore' => [ListFiles::class.'::version'],
+            ],
+            // PHP 8.5 caches no stat() of a plain file between two calls here, so a file written in place is read again
+            // without it; the call stays for the stream wrappers that do cache.
+            'FunctionCallRemoval' => [
+                'ignoreSourceCodeByRegex' => ['clearstatcache\\(true, \\$file\\);'],
+            ],
+            // The inode in the version already tells two files of one filesystem apart; the path keeps apart two files
+            // of two filesystems that share an inode number, a time and a size, which no test can make.
+            'ArrayItemRemoval' => [
+                'ignoreSourceCodeByRegex' => ['.*json_encode\\(\\[\\$path, \\$maxEntries, \\$version\\].*'],
             ],
             // Reading two bytes past the bound instead of one refuses the same files: the library refuses any text
             // longer than the bound.

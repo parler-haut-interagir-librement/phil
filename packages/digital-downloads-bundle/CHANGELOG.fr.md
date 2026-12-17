@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=758c2139c1a16dba06c2e2669836676b4deb34f2073e34219ca9bc52bdea1223 -->
+<!-- phil-dev source-sha256=4d6a7e3669d192ccacb1f3c2a90248453c0881aed84383cb1dce08de1c50ee5a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   transport refuse est journalisé. `Recipient` porte la langue de ce courriel.
 - `Giveaways` de `phil/digital-downloads`, avec `confirmation_lifetime`, ses demandes dans Doctrine DBAL ou en mémoire,
   et la commande `phil:digital-downloads:purge` qui retire les demandes jamais confirmées.
+- `MigrateKeysCommand`, `phil:digital-downloads:migrate-keys`, avec `commerce` et le magasin Doctrine : les droits que
+  `phil/digital-downloads` 0.1 gardait sous l'adresse entièrement en minuscules déplacés vers l'adresse que `Recipients`
+  donne pour leur commande ; une clé que deux boîtes partagent est refusée et listée, et la commande se termine alors
+  en échec ; rien n'est déplacé sans `--force`.
 - Sous `pages`, les routes de `config/routes.php` : la page de téléchargement à son adresse secrète, chaque format signé
   pour la route de téléchargement ; le formulaire qui renvoie la page, avec la même réponse que l'adresse ait acheté ou
   non ; le téléchargement, servi depuis `directory` par `BinaryFileResponse` ou lu par le service `reader`, un PDF

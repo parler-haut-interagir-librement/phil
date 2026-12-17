@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd1edde3fd4d16cf6c9986e6c924ee1aabd6719e83b666faeec40868f7029ad2 -->
+<!-- phil-dev source-sha256=a9d463a11189c584d8910163fc6669e7325797fdf83ca3bd34755b84840b74b7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/external-entitlements` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.0-alpha - 2026-12-18
+
+### Ajouté
+
+- `Contract\EmailMembers`, le port par lequel l'application nomme le membre qui a payé avec une adresse courriel,
+  rapprochée d'une adresse que le compte a confirmée, et `HashedEmailMembers`, son implémentation par défaut : le
+  SHA-256 de l'adresse, pour que rien ne soit gardé en clair. `KofiWebhook`, `KofiPayment::fromJson()` et
+  `fromDocument()` le prennent.
+
+### Modifié
+
+- `Ledger` : un niveau changé au paiement d'une adhésion échue ou annulée, comme sur Ko-fi, prend effet avec ce
+  paiement ; les fonctions de l'ancien niveau gardent la fin jusqu'à laquelle elles étaient payées, alors qu'elles
+  étaient avant prolongées jusqu'à la fin de la nouvelle période.
 
 ## 0.1.0-alpha - 2026-12-16
 

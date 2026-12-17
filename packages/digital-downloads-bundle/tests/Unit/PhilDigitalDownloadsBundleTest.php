@@ -16,6 +16,7 @@ use Phil\DigitalDownloads\Contract\EntitlementStore;
 use Phil\DigitalDownloads\Contract\FileReader;
 use Phil\DigitalDownloads\Doctrine\DbalClaimStore;
 use Phil\DigitalDownloads\Doctrine\DbalEntitlementStore;
+use Phil\DigitalDownloads\Doctrine\KeyMigration;
 use Phil\DigitalDownloads\Downloads;
 use Phil\DigitalDownloads\FileContents;
 use Phil\DigitalDownloads\Giveaways;
@@ -23,6 +24,7 @@ use Phil\DigitalDownloads\Memory\InMemoryClaimStore;
 use Phil\DigitalDownloads\Memory\InMemoryEntitlementStore;
 use Phil\DigitalDownloadsBundle\Application\Port\Recipients;
 use Phil\DigitalDownloadsBundle\Infrastructure\Commerce\CommercePurchases;
+use Phil\DigitalDownloadsBundle\Infrastructure\Console\MigrateKeysCommand;
 use Phil\DigitalDownloadsBundle\Infrastructure\Console\PurgeCommand;
 use Phil\DigitalDownloadsBundle\Infrastructure\Doctrine\DownloadsSchemaListener;
 use Phil\DigitalDownloadsBundle\Infrastructure\Http\DownloadsGuard;
@@ -208,6 +210,20 @@ final class PhilDigitalDownloadsBundleTest extends TestCase
             ['event' => OrderCancelled::class, 'method' => 'cancelled'],
         ], $bridge->getTag('kernel.event_listener'));
         self::assertTrue($bridge->isPublic());
+        self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(KeyMigration::class)->getArguments());
+        $migrate = $container->getDefinition(MigrateKeysCommand::class);
+        self::assertEquals([new Reference(KeyMigration::class), new Reference(OrderRepository::class), new Reference(Recipients::class)], $migrate->getArguments());
+        self::assertSame([['command' => 'phil:digital-downloads:migrate-keys', 'description' => 'Moves the rights kept under an address in lowercase to the address of their order']], $migrate->getTag('console.command'));
+    }
+
+    public function testTheKeysMigrateOnlyFromADatabaseAndWithTheOrders(): void
+    {
+        self::assertTrue($this->load([self::CATALOG])->hasDefinition(KeyMigration::class));
+        self::assertFalse($this->load([self::CATALOG])->hasDefinition(MigrateKeysCommand::class));
+
+        $memory = $this->load([self::CATALOG + ['store' => 'memory', 'commerce' => ['recipients' => 'app.recipients']]]);
+        self::assertFalse($memory->hasDefinition(KeyMigration::class));
+        self::assertFalse($memory->hasDefinition(MigrateKeysCommand::class));
     }
 
     public function testTheDownloadsAreTheDefaultSellableType(): void

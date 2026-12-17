@@ -21,7 +21,7 @@ each one under its licence.
 |---|---|
 | `PhilFraudSignalsBundle` and its configuration `phil_fraud_signals`: policy, signals, store, lists | Implemented and tested |
 | The velocity counters in a cache pool, under a lock when the application has a lock factory | Implemented and tested |
-| The lists read from their files, and the command that downloads them | Implemented and tested |
+| The lists read from their files, again when a file changes, and the command that downloads them | Implemented and tested |
 | The application's own signals, by autoconfiguration | Implemented and tested |
 | The Flex recipe: the bundle and a configuration that observes | Implemented and tested |
 | The manual review queue and its screen | Planned |

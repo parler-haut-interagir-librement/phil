@@ -41,10 +41,11 @@ who reviews it. Each call counts the submission in the velocity signals: assess 
 
 ## Observing first
 
-The recipe sets `policy.observe: true`: the signals run, count and report, the decision stays `accept`, and a warning
-on the `fraud_signals` channel names the signals and the decision they would give, never a fact of the submission.
-Read the warnings and the assessments for a while, adjust the weights and the scores, then set `observe` to `false`.
-To try one new signal or one new list once the others decide, name it in `policy.observing`.
+`policy.observe` is `true` until the application sets it, and the recipe writes it too: nothing is held or reviewed
+before the application has set its scores. The signals run, count and report, the decision stays `accept`, and a warning
+on the `fraud_signals` channel names the signals and the decision they would give, never a fact of the submission. Read
+the warnings and the assessments for a while, adjust the weights and the scores, then set `observe` to `false`. To try
+one new signal or one new list once the others decide, name it in `policy.observing`.
 
 ## The lists
 
@@ -64,8 +65,10 @@ and the command ends in failure. Name signals to download only theirs: `phil:fra
 Schedule the command as often as the lists change, with cron or Symfony Scheduler.
 
 A list without an address is a file the application writes itself. Until its file exists, a list reads as empty, with
-a warning; a file that is not a list is refused, as the library refuses it. A worker reads the lists once, when it
-builds the assessor: restart the workers after a download.
+a warning; a file that is not a list is refused, as the library refuses it. A list is read again when its file
+changes, at the next submission, without restarting the workers: the bundle compares the modification time, the size
+and the inode of the file, and keeps each version it analyses in `cache.system`, so that a list is analysed once per
+version for every worker and request.
 
 An IP address on such a list is often a person protecting their privacy: keep the weight of these signals low, and let
 them add to other signals rather than hold anyone on their own.

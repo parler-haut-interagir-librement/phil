@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a8970052beaf9b4e1e8f7f00edee33a7a7db38078b8de123bdbe59fcac769c3 -->
+<!-- phil-dev source-sha256=b1f38997d8d188630dfb5c43952802693cf189ef1e367ecd4a6a4477df147751 -->
 # Utilisation
 
 ## Associer les niveaux aux fonctions
@@ -64,12 +64,14 @@ documents sont lus.
 | État | Fonctions de ses niveaux | Fonctions déjà détenues |
 |---|---|---|
 | `Active` | Détenues jusqu'au prochain paiement, ou sans fin quand il est inconnu ou déjà passé | Celles qui ne sont plus accordées prennent fin maintenant |
-| `Lapsed`, `Cancelled` | Détenues jusqu'à la fin de la période payée | Gardées jusqu'à la fin de la période payée |
+| `Lapsed`, `Cancelled` | Détenues jusqu'à la fin de la période payée | Gardées jusqu'à la fin de la période payée ; celles qui ne sont plus accordées gardent la fin qu'elles avaient |
 | `Revoked` | Aucune | Prennent fin maintenant |
 | `None` | Aucune | Prennent fin maintenant |
 
 Quand une adhésion échue ou annulée ne dit pas quand sa période payée finit, un droit qui a une fin la garde, et un
 droit sans fin prend fin maintenant. Une fonction accordée de nouveau après sa fin recommence, à partir de maintenant.
+Un niveau changé à un paiement, comme sur Ko-fi, prend effet avec ce paiement : les fonctions de l'ancien niveau
+gardent la fin jusqu'à laquelle elles étaient payées, jamais repoussée par la nouvelle période.
 
 Appliquer deux fois la même adhésion ne change rien la seconde fois.
 

@@ -21,6 +21,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   locale of that email.
 - `Giveaways` of `phil/digital-downloads`, with `confirmation_lifetime`, its requests in Doctrine DBAL or in memory, and
   the command `phil:digital-downloads:purge` that removes the requests never confirmed.
+- `MigrateKeysCommand`, `phil:digital-downloads:migrate-keys`, with `commerce` and the Doctrine store: the rights that
+  `phil/digital-downloads` 0.1 kept under the address wholly in lowercase moved to the address `Recipients` gives for
+  their order; a key two mailboxes share refused and listed, and the command then ends in failure; nothing moved
+  without `--force`.
 - Under `pages`, the routes of `config/routes.php`: the download page at its secret address, with each format signed
   for the download route; the form that sends the page again, the same answer whether the address bought or not; the
   download, served from `directory` by `BinaryFileResponse` or read by the `reader` service, a stamped PDF kept in

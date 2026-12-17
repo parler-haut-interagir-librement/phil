@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3a75d3a75e0af2ab37618747d51bb0c0c19710d2ac0fe986bc11c302e86370d -->
+<!-- phil-dev source-sha256=ec99007b63edfd7c492b9b1ab5b233088f484645ae72bc0d26181afbb9501764 -->
 # phil/digital-downloads
 
 **Vendre des fichiers et les livrer : une page de téléchargement par acheteur sans compte, des liens signés de courte
@@ -41,6 +41,7 @@ gabarits appartiennent à l'application, ou à phil/digital-downloads-bundle ; l
 | Les produits gratuits contre une adresse confirmée, par double inscription | Implémenté et testé |
 | Les PDF marqués du nom du détenteur et de la commande, par défaut pour les produits gratuits seulement | Implémenté et testé |
 | Les magasins en mémoire et Doctrine DBAL, avec leurs tables | Implémenté et testé |
+| Les droits de la 0.1 déplacés vers l'adresse de leur commande, les clés que deux boîtes partagent refusées | Implémenté et testé |
 | Les courriels, les routes et les gabarits | Hors de la bibliothèque : phil/digital-downloads-bundle les fournit |
 
 ## Documentation

@@ -38,6 +38,7 @@ templates belong to the application, or to phil/digital-downloads-bundle; the ap
 | Free products against a confirmed address, by double opt-in | Implemented and tested |
 | The PDF stamped with the holder's name and order, by default for free products only | Implemented and tested |
 | The stores in memory and in Doctrine DBAL, with their tables | Implemented and tested |
+| The rights of 0.1 moved to the address of their order, the keys two mailboxes share refused | Implemented and tested |
 | The emails, the routes and the templates | Not in the library: phil/digital-downloads-bundle provides them |
 
 ## Documentation
