@@ -18,12 +18,18 @@ final class CompromiseCommandTest extends TestCase
     {
         $rings = new Rings();
         $tester = new CommandTester(new CompromiseCommand($rings->rotator));
-        $leaked = $rings->rotator->initialize('cookies')->current()->material();
+        $rings->rotator->initialize('cookies');
+        $rings->rotator->create('cookies');
+        $rings->rotator->stage('cookies');
+
+        $leaked = $rings->rotator->promote('cookies')->current()->material();
+        $rings->rotator->initialize('payments');
         $tester->setInputs(['yes']);
 
-        self::assertSame(Command::SUCCESS, $tester->execute(['secrets' => ['cookies']]));
-        self::assertStringContainsString('Compromise cookies? What their keys signed is refused at once.', $tester->getDisplay());
-        self::assertStringEndsWith("cookies: version 2 signs; 1 keys compromised\n", $tester->getDisplay());
+        self::assertSame(Command::SUCCESS, $tester->execute(['secrets' => ['cookies', 'payments']]));
+        self::assertStringContainsString('Compromise cookies, payments? What their keys signed is refused at once.', $tester->getDisplay());
+        self::assertStringEndsWith("cookies: version 3 signs; 1 keys compromised\npayments: version 2 signs; 1 keys compromised\n", $tester->getDisplay());
+        self::assertCount(2, $rings->rotator->ring('cookies')->materials(), 'The previous key, not leaked, still verifies.');
         self::assertNotContains($leaked, $rings->rotator->ring('cookies')->materials());
         self::assertFalse($rings->leaks($tester->getDisplay()));
     }

@@ -47,7 +47,7 @@ final class StatusCommand extends Command
     }
 
     /**
-     * @return list<string>
+     * @return list<int|string|null>
      */
     private function row(SecretStatus $status): array
     {
@@ -65,12 +65,12 @@ final class StatusCommand extends Command
 
         return [
             $status->secret,
-            (string) $status->currentVersion,
-            (string) intdiv((int) $status->ageInSeconds, self::SECONDS_PER_DAY),
+            $status->currentVersion,
+            intdiv((int) $status->ageInSeconds, self::SECONDS_PER_DAY),
             $due,
             $status->inFlight->value ?? '',
-            (string) $status->keys,
-            (string) $status->compromisedKeys,
+            $status->keys,
+            $status->compromisedKeys,
         ];
     }
 }

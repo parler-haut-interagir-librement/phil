@@ -40,7 +40,7 @@ final class PhilSecretsRotationBundleTest extends TestCase
             'secrets' => [
                 'remember-me' => ['retirement' => 'after', 'retirement_window' => 'P90D', 'max_age' => 'P30D', 'propagation' => 'PT10M', 'impact' => 'Cookies older than 90 days', 'testers' => ['app.tester']],
                 'totp.seeds' => ['retirement' => 'after_rewrap', 'rewrap' => 'app.rewrap', 'generator' => 'text', 'length' => 43, 'placement' => true],
-                'lookups' => ['retirement' => 'forever'],
+                'lookups' => ['retirement' => 'forever', 'generator' => 'bytes'],
             ],
         ]]);
 

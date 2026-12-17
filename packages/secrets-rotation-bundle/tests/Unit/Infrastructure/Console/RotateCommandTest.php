@@ -68,6 +68,7 @@ final class RotateCommandTest extends TestCase
         $rings = new Rings();
         $tester = new CommandTester(new RotateCommand($rings->rotator));
 
+        self::assertSame('One step only: create, stage, test, promote, retire', new RotateCommand($rings->rotator)->getDefinition()->getOption('step')->getDescription());
         self::assertSame(Command::INVALID, $tester->execute(['secret' => 'cookies', '--step' => 'finish']));
         self::assertSame("The step is one of create, stage, test, promote, retire.\n", $tester->getDisplay());
         self::assertSame(Command::FAILURE, $tester->execute(['secret' => 'cookies']));
