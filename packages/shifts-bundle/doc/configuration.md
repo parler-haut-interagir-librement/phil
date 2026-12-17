@@ -17,6 +17,11 @@ phil_shifts:
     absences:
         threshold: null
         window_days: 365
+    attestations:
+        required: {}
+        roles_with_minors: []
+        check_months: 36
+        notice_days: 30
 ```
 
 | Option | Default | What it does |
@@ -33,8 +38,13 @@ phil_shifts:
 | `minors.age_of_majority` | `18` | The age from which a volunteer joins a shift without the consent of a guardian, 1 to 30. |
 | `absences.threshold` | `null` | The unannounced absences from which a volunteer no longer joins a shift by themselves, 1 to 100; never when null. |
 | `absences.window_days` | `365` | The days over which the absences count, 1 to 3,650. |
+| `attestations.required` | `{}` | The kinds of attestation each role a shift requires asks, valid for the whole shift. |
+| `attestations.roles_with_minors` | `[]` | The roles whose volunteers work with minors, and need a background check cleared. |
+| `attestations.check_months` | `36` | The months a background check holds, 1 to 120; it is purged after them. |
+| `attestations.notice_days` | `30` | The days before an expiry its notice goes out, 1 to 365. |
 
-[Minors and absences](minors-and-absences.md) describes both rules.
+[Minors and absences](minors-and-absences.md) describes both rules; [Attestations](attestations.md), the attestations
+and the background checks.
 
 The roles are checked through Symfony's access decision manager, so that the role hierarchy of the application counts:
 
@@ -51,13 +61,13 @@ roles of their token. A `CurrentPerson` of the application may give others, read
 
 | Service | Registered |
 |---|---|
-| The repositories, the transaction, `Conflicts`, `FairAllocator`, `Minors`, `Absences`, `Rosters`, `SwapBoard`, `ShiftsVoter` | always |
+| The repositories, the transaction, `Conflicts`, `FairAllocator`, `Minors`, `Absences`, `Requirements`, `Attestations`, `Rosters`, `SwapBoard`, `ShiftsVoter` | always |
 | The schema listener | with the ORM |
 | `ShiftType` | with Symfony Forms |
 | The controllers, the CSRF guard, the person signed in | with `pages` and TwigBundle |
 | The components `PhilShifts:ShiftCard` and `PhilShifts:MyShifts` | with `pages`, TwigBundle and Symfony UX Twig Component |
 | The handler of `AllocateInterest` | with Messenger |
-| `phil:shifts:import` | with Console |
+| `phil:shifts:import` and `phil:shifts:attestations` | with Console |
 | The exporter and the eraser | with phil/privacy-bundle |
 
 Every service keeps no state between requests, so that the bundle runs in a worker.

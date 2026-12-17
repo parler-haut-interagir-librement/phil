@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba3589dc5280ae8b27c8dbc274f3f806da037301279c829571835b77e03bae1e -->
+<!-- phil-dev source-sha256=30dcc4890eb1136bac4d0e40e925d7822d9484b5066d938eca318b9563882ff0 -->
 # Configuration
 
 ```yaml
@@ -18,6 +18,11 @@ phil_shifts:
     absences:
         threshold: null
         window_days: 365
+    attestations:
+        required: {}
+        roles_with_minors: []
+        check_months: 36
+        notice_days: 30
 ```
 
 | Option | Valeur par défaut | Rôle |
@@ -34,8 +39,13 @@ phil_shifts:
 | `minors.age_of_majority` | `18` | L'âge à partir duquel un bénévole rejoint un quart sans le consentement d'un tuteur, de 1 à 30. |
 | `absences.threshold` | `null` | Le nombre d'absences non annoncées à partir duquel un bénévole ne rejoint plus un quart de lui-même, de 1 à 100 ; jamais quand `null`. |
 | `absences.window_days` | `365` | Les jours pendant lesquels les absences comptent, de 1 à 3 650. |
+| `attestations.required` | `{}` | Les types d'attestation que demande chaque rôle exigé par un quart, valides pour tout le quart. |
+| `attestations.roles_with_minors` | `[]` | Les rôles dont les bénévoles travaillent auprès de mineurs, et ont besoin d'une vérification des antécédents favorable. |
+| `attestations.check_months` | `36` | Les mois de validité d'une vérification des antécédents, de 1 à 120 ; elle est purgée ensuite. |
+| `attestations.notice_days` | `30` | Les jours avant une expiration pour en donner l'avis, de 1 à 365. |
 
-[Mineurs et absences](minors-and-absences.md) décrit les deux règles.
+[Mineurs et absences](minors-and-absences.md) décrit les deux règles ; [Attestations](attestations.md), les
+attestations et les vérifications des antécédents.
 
 Les rôles sont vérifiés par le gestionnaire de décision d'accès de Symfony, de sorte que la hiérarchie des rôles de
 l'application compte :
@@ -53,13 +63,13 @@ les rôles de son jeton. Un `CurrentPerson` de l'application peut en donner d'au
 
 | Service | Enregistré |
 |---|---|
-| Les dépôts, la transaction, `Conflicts`, `FairAllocator`, `Minors`, `Absences`, `Rosters`, `SwapBoard`, `ShiftsVoter` | toujours |
+| Les dépôts, la transaction, `Conflicts`, `FairAllocator`, `Minors`, `Absences`, `Requirements`, `Attestations`, `Rosters`, `SwapBoard`, `ShiftsVoter` | toujours |
 | L'écouteur de schéma | avec l'ORM |
 | `ShiftType` | avec Symfony Forms |
 | Les contrôleurs, la garde CSRF, la personne connectée | avec `pages` et TwigBundle |
 | Les composants `PhilShifts:ShiftCard` et `PhilShifts:MyShifts` | avec `pages`, TwigBundle et Symfony UX Twig Component |
 | Le *handler* de `AllocateInterest` | avec Messenger |
-| `phil:shifts:import` | avec Console |
+| `phil:shifts:import` et `phil:shifts:attestations` | avec Console |
 | L'exportateur et l'effaceur | avec phil/privacy-bundle |
 
 Aucun service ne garde d'état entre les requêtes, de sorte que le bundle fonctionne dans un *worker*.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b105ecf1013b5c053645efaab67475d1855f5667b6d7dc05f610ee6e8bd98c66 -->
+<!-- phil-dev source-sha256=8f15618905a9c689c8778f21b9ab8290582b9d3172d0691ca1c66b1833fa10f8 -->
 # Référence
 
 ## `Phil\ShiftsBundle`
@@ -15,6 +15,7 @@
 | `SwapBoard` | Le tableau d'échange : `offer()`, `take()`, `approve()`, `refuse()`, `cancel()`, `find()`, `board()`. |
 | `Minors` | Les bénévoles mineurs et leurs tuteurs : `isEnabled()`, `isMinor()`, `mayJoin()`, `assertMayJoin()`, `record()`, `consent()`, `withdrawConsent()`, `contactOf()`, `forget()`. |
 | `Absences` | Les absences non annoncées : `record()`, `hasStarted()`, `forgive()`, `count()`, `isBlocked()`, `assertMayJoinFreely()`, `lift()`, `ofVolunteer()`, `absentFrom()`. |
+| `Attestations` | Les attestations et vérifications des antécédents que demandent les rôles : `requirements()`, `record()`, `revoke()`, `recordCheck()`, `attestationsOf()`, `checkOf()`, `missing()`, `mayJoin()`, `assertMayJoin()`, `notify()`, `purge()`, `forget()`. |
 | `Contract\BirthDates` | Les dates de naissance que l'application connaît de ses bénévoles. |
 | `Contract\CurrentPerson` | La personne connectée et ses rôles. |
 | `Contract\Transaction` | Des écritures exécutées toutes ensemble ou pas du tout. |
@@ -36,6 +37,7 @@
 | `Repository\SwapRepository` | Les offres du tableau d'échange. |
 | `Repository\GuardianRepository` | Les contacts des tuteurs. |
 | `Repository\AbsenceRepository` | Les absences non annoncées. |
+| `Repository\ClearanceRepository` | Les attestations et les vérifications des antécédents, avec leurs avis et leur purge. |
 
 ## `Phil\ShiftsBundle\Infrastructure`
 
@@ -43,7 +45,7 @@
 |---|---|
 | `Doctrine\ShiftsTables` | Les tables ; `configure()`. |
 | `Doctrine\ShiftsSchemaListener` | Ajoute les tables au schéma que génère l'ORM. |
-| `Doctrine\DbalRosterRepository`, `Doctrine\DbalSwapRepository`, `Doctrine\DbalGuardianRepository`, `Doctrine\DbalAbsenceRepository` | Les dépôts par Doctrine DBAL. |
+| `Doctrine\DbalRosterRepository`, `Doctrine\DbalSwapRepository`, `Doctrine\DbalGuardianRepository`, `Doctrine\DbalAbsenceRepository`, `Doctrine\DbalClearanceRepository` | Les dépôts par Doctrine DBAL. |
 | `Doctrine\DbalTransaction` | Une transaction de la connexion du bundle. |
 | `Doctrine\Json` | Interne : le JSON des colonnes stockées. |
 | `Form\ShiftType` | Le formulaire d'un quart ; `data()`, `shift()`. |
@@ -55,6 +57,7 @@
 | `Twig\Components\ShiftCardComponent` | `<twig:PhilShifts:ShiftCard>`. |
 | `Twig\Components\MyShiftsComponent` | `<twig:PhilShifts:MyShifts>`. |
 | `Console\ImportPlanCommand` | `phil:shifts:import <file> [--update]`. |
+| `Console\AttestationsCommand` | `phil:shifts:attestations` : les avis, puis la purge. |
 | `Privacy\ShiftsPrivacy` | L'export et l'effacement de phil/privacy-bundle, module `shifts`. |
 | `DependencyInjection\ShiftsServices`, `DependencyInjection\CsrfProtectionPass` | Les services, et la vérification de CSRF, de Security et de Forms. |
 

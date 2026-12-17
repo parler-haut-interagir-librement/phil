@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e51986eb964ef30e86fd4f3e50ea0052f0ccac0672d13ec96b38e3bbdcad1a5a -->
+<!-- phil-dev source-sha256=95fcaa79d3d03305cb372a6266e38cde72648452f7056d8b4ed5a22285d6644d -->
 # phil/shifts-bundle
 
 **Les quarts de bénévolat dans Symfony : listes et tableau d'échange stockés avec Doctrine, pages de bénévoles et de coordonnateurs, formulaire de quart, composants Twig, Messenger.**
@@ -27,10 +27,13 @@ portent que des identifiants, vont au répartiteur d'événements de l'applicati
 Deux règles facultatives gardent l'accès aux quarts. Un bénévole **mineur** le jour d'un quart, selon la date de
 naissance que donne l'application, le rejoint une fois enregistré le contact d'un parent ou d'un tuteur avec son
 consentement. Un coordonnateur enregistre les **absences non annoncées** ; au-delà d'un seuil configuré, un bénévole ne
-s'inscrit plus de lui-même tant qu'un organisateur n'a pas levé le blocage.
+s'inscrit plus de lui-même tant qu'un organisateur n'a pas levé le blocage. Un rôle peut demander des **attestations**
+— premiers soins — et, s'il se fait auprès de mineurs, une **vérification des antécédents**, dont seuls la date et le
+résultat sont gardés : sans elles, personne ne rejoint ses quarts, même par un coordonnateur ; `phil:shifts:attestations`
+avise de ce qui expire bientôt et purge ce qui a expiré.
 
-Les quarts, les offres, le contact du tuteur et les absences d'un bénévole sont **exportés et effacés** par les contrats
-de phil/privacy-bundle. Une recette Flex enregistre le bundle, sa configuration et ses routes.
+Les quarts, les offres, le contact du tuteur, les absences et les attestations d'un bénévole sont **exportés et
+effacés** par les contrats de phil/privacy-bundle. Une recette Flex enregistre le bundle, sa configuration et ses routes.
 
 ## État
 
@@ -42,6 +45,7 @@ de phil/privacy-bundle. Une recette Flex enregistre le bundle, sa configuration 
 | Les composants `PhilShifts:ShiftCard` et `PhilShifts:MyShifts` | Implémenté et testé |
 | Les voters, les jetons CSRF, les événements, la commande `phil:shifts:import` | Implémenté et testé |
 | Les tuteurs des bénévoles mineurs, les absences non annoncées et leur seuil | Implémenté et testé |
+| Les attestations et vérifications des antécédents qu'un rôle demande, leurs avis et leur purge | Implémenté et testé |
 | L'export et l'effacement de phil/privacy-bundle | Implémenté et testé |
 | La recette Flex | Préparée dans `recipe/0.1` |
 | Rappels avant un quart, un fil iCalendar personnel | Non écrit |
@@ -54,6 +58,7 @@ de phil/privacy-bundle. Une recette Flex enregistre le bundle, sa configuration 
 | [Configuration](doc/fr/configuration.md) | Chaque option, les rôles, et ce que le bundle enregistre. |
 | [Pages et composants](doc/fr/pages-and-components.md) | Les pages des bénévoles et des coordonnateurs, le formulaire, les composants, l'accessibilité. |
 | [Mineurs et absences](doc/fr/minors-and-absences.md) | Le consentement d'un tuteur pour un bénévole mineur, les absences non annoncées et leur seuil. |
+| [Attestations](doc/fr/attestations.md) | Les attestations et vérifications des antécédents qu'un rôle demande, les avis et la purge quotidiens. |
 | [Stockage et vie privée](doc/fr/storage-and-privacy.md) | Les tables, les révisions, la migration, les événements, Messenger, et les données d'un bénévole. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services qu'une application remplace, et ce qui est stable. |
 | [Tests](doc/fr/testing.md) | Les tests et l'application dans laquelle ils s'exécutent. |

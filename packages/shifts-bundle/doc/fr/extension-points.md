@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d7f6ef0fad8de394794845df8ceaf34add8143edcc6657f20d61f43d4fdf3b86 -->
+<!-- phil-dev source-sha256=1b24a4fa26dafb3a6faaf58c46f60800248f9a2e6064138b2c8fca038c6cf89c -->
 # Points d'extension
 
 Le bundle est dans ses versions `0.x` : ses services, ses routes et ses gabarits peuvent changer dans une version
@@ -11,11 +11,11 @@ mineure, ce que dit le journal des modifications. Ils sont destinés à être st
 | Réagir à un changement | Écoutez les événements de phil/shifts sur le répartiteur d'événements. |
 | Attribuer dans un *worker* | Acheminez `Application\Message\AllocateInterest` vers un transport Messenger. |
 | Donner les dates de naissance des bénévoles | Implémentez `Application\Contract\BirthDates`, et nommez le service dans `phil_shifts.minors.birth_dates`. |
-| Stocker ailleurs | Implémentez `Domain\Repository\RosterRepository`, `SwapRepository`, `GuardianRepository` et `AbsenceRepository`, et créez-leur des alias. |
+| Stocker ailleurs | Implémentez `Domain\Repository\RosterRepository`, `SwapRepository`, `GuardianRepository`, `AbsenceRepository` et `ClearanceRepository`, et créez-leur des alias. |
 | Changer une page | Remplacez un gabarit sous `templates/bundles/PhilShiftsBundle/`. |
 | Changer un texte | Remplacez une clé du domaine `phil_shifts` dans les traductions de l'application. |
 | Changer un texte qui suit un nombre | Remplacez la clé dans le catalogue `phil_shifts+intl-icu`, en ICU MessageFormat, où `{count}` choisit la forme du pluriel : `shift.minutes`, `shift.places_left`, `mine.served`, `manage.interested`. |
-| Utiliser les services des pages | Injectez `Application\Rosters`, `Application\SwapBoard`, `Application\Minors` et `Application\Absences`. |
+| Utiliser les services des pages | Injectez `Application\Rosters`, `Application\SwapBoard`, `Application\Minors`, `Application\Absences` et `Application\Attestations`. |
 
 ## La personne connectée
 
@@ -47,8 +47,9 @@ phil_shifts:
 ## Le stockage
 
 Un stockage à soi implémente les dépôts et tient leurs promesses : une écriture sur la révision lue qui retourne
-`false` quand une autre est passée avant, les places interrogeables par bénévole, un tuteur par bénévole et une absence
-par bénévole et par quart, les listes bornées. `Rosters` et `SwapBoard` prennent les dépôts par leurs interfaces :
+`false` quand une autre est passée avant, les places interrogeables par bénévole, un tuteur par bénévole, une absence
+par bénévole et par quart, une attestation par bénévole et par type et une vérification par bénévole, les listes
+bornées. `Rosters` et `SwapBoard` prennent les dépôts par leurs interfaces :
 
 ```yaml
 services:

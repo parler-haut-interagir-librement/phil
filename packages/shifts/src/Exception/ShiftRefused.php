@@ -8,8 +8,8 @@ use RuntimeException;
 
 /**
  * An operation a roster or a swap offer refuses in its state: a sign-up on a full or started shift, a role the
- * volunteer lacks, a swap taken by the one who offered it. The reason is one of the constants, which a screen
- * translates.
+ * volunteer lacks, an attestation or a background check missing, a swap taken by the one who offered it. The reason
+ * is one of the constants, which a screen translates.
  */
 final class ShiftRefused extends RuntimeException implements ShiftsException
 {
@@ -28,6 +28,10 @@ final class ShiftRefused extends RuntimeException implements ShiftsException
     public const string NOT_CONFIRMED = 'shift.not_confirmed';
 
     public const string CONFLICT = 'shift.conflict';
+
+    public const string ATTESTATION_REQUIRED = 'shift.attestation_required';
+
+    public const string BACKGROUND_CHECK_REQUIRED = 'shift.background_check_required';
 
     public const string SWAP_NOT_OPEN = 'swap.not_open';
 
