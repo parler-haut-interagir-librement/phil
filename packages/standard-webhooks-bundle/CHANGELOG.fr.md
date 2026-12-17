@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61ec4e11a48467cfc8ffbf9cf21fd180e25f122edb76b932d2f3e9e44a188ba6 -->
+<!-- phil-dev source-sha256=d294c63867746317bf981b9394a3aad8f23e75d5ddc6837b1ebaf32bc712b8c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Ajouté
 
+- `signing_key_ring` : le nom d'un secret de `phil/secrets-rotation-bundle` dont l'anneau de clés tient les clés de
+  signature, chaque matériau un secret HMAC `v1`, le courant d'abord, la clé préparée et les précédentes signant à
+  côté ; `KeyRingSigningKeys` le lit par `KeyRings` une fois par `signing_key_lifetime`, couvert par
+  `signing_key_grace`. Une rotation du secret, par le calendrier ou les commandes de ce bundle, atteint les expéditeurs
+  sans déploiement. Un seul de `signing_keys`, `signing_key_source`, `signing_key_secret` et `signing_key_ring` ; un
+  anneau sans `PhilSecretsRotationBundle` enregistré est refusé à la construction.
 - `signing_key_secret` : le nom d'un secret du coffre de Symfony (`framework.secrets`) qui tient les clés de
   signature, séparées par des espaces ou des sauts de ligne, la clé courante en premier ; `SymfonySecretSigningKeys`
   le révèle depuis `secrets.vault` une fois par `signing_key_lifetime`, pour qu'un travailleur en cours voie une

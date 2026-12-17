@@ -26,6 +26,7 @@ the work it guards share one transaction.
 | `VerifiedWebhookResolver`: the `VerifiedWebhook` controller argument | Implemented and tested |
 | `signing_key_source`: signing keys from a remote store, kept in memory for `signing_key_lifetime`, standing in for it `signing_key_grace` when it fails | Implemented and tested |
 | `signing_key_secret`: signing keys from a secret of Symfony's vault | Implemented and tested |
+| `signing_key_ring`: signing keys from a key ring of phil/secrets-rotation-bundle, rotated by its schedule | Implemented and tested |
 | `WebhookSender` and `DeliveryFailed` | Implemented and tested |
 | `webhook.transport` of the Webhook component, signed and guarded (`webhook_transport`) | Implemented and tested |
 | `DbalProcessedWebhooks`, its table and schema listener | Implemented and tested |

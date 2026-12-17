@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4714baf1cd8eb9a19aec44c02398e044de221ca2c4ee95e9a38212de472e9c18 -->
+<!-- phil-dev source-sha256=55809b5e1800406b9479f3d4fb37410adca6941c6d620688f3d188da8d35e1aa -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -425,6 +425,7 @@ règles que suit un changement.
 | [`phil/audit-viewer-bundle`](https://github.com/parler-haut-interagir-librement/audit-viewer-bundle) | Le journal d'audit lu dans EasyAdmin : filtres, historique d'un enregistrement, état de chaque chaîne et export CSV journalisé. |
 | [`phil/user-secrets-bundle`](https://github.com/parler-haut-interagir-librement/user-secrets-bundle) | Les clés d'API et jetons OAuth que les gens confient à un site : scellés par chiffrement d'enveloppe à clés tournantes, rafraîchis sous verrou, révocables et effacés avec le compte. |
 | [`phil/secrets-rotation`](https://github.com/parler-haut-interagir-librement/secrets-rotation) | Fait tourner les secrets d'une application en quatre étapes rejouables sur des anneaux de clés ordonnés : la clé courante signe, les autres vérifient jusqu'à leur retrait ou leur compromission. |
+| [`phil/secrets-rotation-bundle`](https://github.com/parler-haut-interagir-librement/secrets-rotation-bundle) | Branche phil/secrets-rotation dans Symfony : l'inventaire des secrets en configuration, des anneaux de clés gardés dans des fichiers, une avance quotidienne sur le Scheduler, des commandes de rotation et de compromission, et KeyRings pour les bundles qui signent. |
 | [`phil/api-keys-bundle`](https://github.com/parler-haut-interagir-librement/api-keys-bundle) | Des jetons d'accès pour une API publique : conservés en empreinte et montrés une seule fois, à portée limitée, expirants, révocables et renouvelés, vérifiés par Symfony Security. |
 | [`phil/guardian-consent`](https://github.com/parler-haut-interagir-librement/guardian-consent) | Le consentement parental des membres sous l'âge du consentement : tranches d'âge par juridiction, consentement par fonction par lien courriel signé, preuves datées et retrait. |
 | [`phil/delegated-accounts`](https://github.com/parler-haut-interagir-librement/delegated-accounts) | Des délégations datées entre comptes, un parent pour un mineur ou un collègue à l'accueil : droits exacts vérifiés au moment d'agir, et délégations qui finissent pendant un quart. |
