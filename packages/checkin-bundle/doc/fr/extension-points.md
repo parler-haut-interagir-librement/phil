@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69eb881309dd065cbe473db1009b2df4a4989399c48dfb77ab082bcd96fb2670 -->
+<!-- phil-dev source-sha256=27bb99db4b22456291be79e0d123d5452881200981870f0c0d18f58e9098d20b -->
 # Points d'extension
 
 ## Résolveurs
@@ -123,6 +123,32 @@ l'application ; les registres du bundle le reçoivent d'office.
 Un *voter* de l'application accorde `PhilCheckinBundle::SCAN` (`PHIL_CHECKIN_SCAN`) sur un `CheckpointId` : qui garde
 quelle porte. Voyez [Installation](installation.md#la-sécurité).
 
+## Profils d'appareil
+
+Le profil de l'appareil qui demande à un point de contrôle ferme la liste de ce qu'il peut y faire : voyez
+[Configuration](configuration.md#profils). Une application qui connecte ses bornes sous des comptes à elles le répond
+d'après l'utilisateur connecté, avec un service qui implémente `Phil\CheckinBundle\Application\Contract\DeviceProfiles`,
+nommé dans `profiles.provider` :
+
+```php
+final readonly class AccountProfiles implements DeviceProfiles
+{
+    public function profileAt(CheckpointId $checkpoint): DeviceProfile
+    {
+        return $this->security->isGranted('ROLE_KIOSK') ? DeviceProfile::Kiosk : DeviceProfile::Scanner;
+    }
+}
+```
+
+Le bundle ne cherche aucun titre d'accès par nom. La recherche propre à une application — pour qui a perdu son code —
+interroge le même service, et ne sert qu'un profil qui permet `DeviceAction::SearchByName`, celui d'un `desk` :
+
+```php
+if (!$this->profiles->profileAt($checkpoint)->allows(DeviceAction::SearchByName)) {
+    throw new AccessDeniedHttpException();
+}
+```
+
 ## Lecteurs
 
 Un paquet qui lit les codes autrement — une caméra, le NFC — déclenche `phil-checkin:code` avec `{code}` sur
@@ -132,7 +158,8 @@ l'élément du contrôleur du poste ; le contrôleur l'envoie, ou le décide hor
 ## Codes que le manifeste ne peut pas contenir
 
 Hors ligne, un code que le manifeste ne contient pas est proposé à la page par `phil-checkin:lookup` ; un paquet qui le
-reconnaît — un code qui porte son titre d'accès, signé — répond avec l'entrée qu'il représente. Voyez
+reconnaît — un code qui porte son titre d'accès, signé — répond avec l'entrée qu'il représente, révoquée quand sa liste
+de révocation la contient. Aucun paquet n'y répond encore. Voyez
 [JavaScript](javascript.md#répondre-à-phil-checkinlookup).
 
 ## Réactions
@@ -164,12 +191,13 @@ identifiants pour message.
 
 ## Paquets construits sur le bundle
 
-Le bundle est le noyau que d'autres paquets prolongent sans le modifier. Deux sont prévus :
+Le bundle est le noyau que d'autres paquets prolongent sans le modifier. L'un est publié, l'autre prévu :
 
 | Paquet | Ce qu'il apporte | Par |
 |---|---|---|
-| `phil/qr-attendance` | Des codes de billet signés avec Ed25519, valides hors ligne sans entrée de manifeste ; un code tournant de courte durée affiché dans une salle, que les participants lisent | Un `CredentialResolver` qui vérifie un code signé ; un écouteur de `phil-checkin:lookup` qui le vérifie dans le navigateur ; son catalogue qui trouve les titres d'accès signés par identifiant ; pour le code de la salle, son propre point de terminaison sur le `CheckInLedger` et `CheckpointDesks` |
+| `phil/qr-attendance`, publié | Des codes de billet signés avec Ed25519, vérifiés sur le serveur sans liste de billets ; un code tournant de courte durée affiché dans une salle, que les participants lisent | `SignedTicketResolver`, un `CredentialResolver` que l'application enregistre et que la configuration automatique étiquette, avec la liste de révocation que l'application tient ; `RoomAttendance`, qui inscrit une lecture de salle par un `CheckInDesk` sur le `CheckInLedger`, derrière un point de terminaison de l'application. Il n'a ni écouteur de `phil-checkin:lookup` ni catalogue : hors ligne, un code signé que le manifeste ne contient pas est refusé, et le catalogue de l'application trouve les titres d'accès signés par identifiant pour la synchronisation |
 | Un enregistrement pour les jeux de rôle grandeur nature | Des personnages, des décharges et des trousses remises à la porte | `CredentialAttributes` qui répond pour la décharge et le personnage ; une règle comme `attributes['waiver'] == true` ; un écouteur de `CheckInRecorded` qui prépare la trousse ; un lecteur qui déclenche `phil-checkin:code` |
 
 Aucun des deux n'est dans le bundle : le bundle ne nomme ni l'un ni l'autre, et ce dont ils ont besoin est listé
-ci-dessus.
+ci-dessus. Un écouteur de `phil-checkin:lookup` qui vérifie les codes signés dans le navigateur, avec la liste de
+révocation envoyée avec le manifeste, est laissé à un futur bundle de `phil/qr-attendance`.

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Phil\CheckinBundle\Tests\Unit;
 
 use Phil\Checkin\CheckpointId;
+use Phil\Checkin\DeviceProfile;
 use Phil\CheckinBundle\Infrastructure\Http\CheckinRequest;
 use Phil\CheckinBundle\Infrastructure\Http\DeskConfig;
 use Phil\CheckinBundle\Infrastructure\Http\Routes;
+use Phil\CheckinBundle\Infrastructure\Profiles\ConfiguredDeviceProfiles;
 use Phil\CheckinBundle\Tests\Unit\Fixture\FixedTokens;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -18,6 +20,7 @@ use Symfony\Component\Routing\RouteCollection;
 
 #[CoversClass(DeskConfig::class)]
 #[CoversClass(Routes::class)]
+#[CoversClass(ConfiguredDeviceProfiles::class)]
 final class DeskConfigTest extends TestCase
 {
     public function testTheConfigurationNamesTheEndpointsAndTheToken(): void
@@ -27,6 +30,8 @@ final class DeskConfigTest extends TestCase
         self::assertSame([
             'checkpoint' => 'hall',
             'offline' => true,
+            'profile' => 'scanner',
+            'actions' => ['check_in', 'check_out', 'work_offline', 'show_holder'],
             'urls' => ['scan' => '/_checkin/scan', 'manifest' => '/_checkin/manifest', 'sync' => '/_checkin/sync'],
             'csrfCookie' => 'csrf-token',
         ], $config->for(CheckpointId::of('hall')));
@@ -38,6 +43,20 @@ final class DeskConfigTest extends TestCase
 
         self::assertSame(['scan' => '/_checkin/scan', 'manifest' => null, 'sync' => null], $config->for(CheckpointId::of('hall'))['urls']);
         self::assertFalse($config->for(CheckpointId::of('hall'))['offline']);
+    }
+
+    public function testAKioskIsGivenNeitherTheOfflineEndpointsNorTheActionsItDoesNotHave(): void
+    {
+        $profiles = new ConfiguredDeviceProfiles(checkpoints: ['lobby' => DeviceProfile::Kiosk]);
+        $config = new DeskConfig(new CheckinRequest(new FixedTokens()), $this->router(), true, $profiles);
+
+        $kiosk = $config->for(CheckpointId::of('lobby'));
+
+        self::assertFalse($kiosk['offline']);
+        self::assertSame('kiosk', $kiosk['profile']);
+        self::assertSame(['check_in'], $kiosk['actions']);
+        self::assertSame(['scan' => '/_checkin/scan', 'manifest' => null, 'sync' => null], $kiosk['urls']);
+        self::assertTrue($config->for(CheckpointId::of('hall'))['offline']);
     }
 
     public function testWithoutRoutingNoEndpointIsNamed(): void

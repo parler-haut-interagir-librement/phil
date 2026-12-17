@@ -148,6 +148,11 @@ export class Manifest {
         );
     }
 
+    /** Whether the manifest, as the server issued it, holds a credential revoked under any of its codes. */
+    revokes(id) {
+        return this.data.credentials.some((credential) => id === credential[1] && true === credential[8]);
+    }
+
     /** The key of a credential's entry by its identifier, or undefined. */
     printOf(id) {
         if (null === this.ids) {

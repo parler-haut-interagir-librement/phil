@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd890b4409b01380c5511cd596da777a8657048f0432296d35e32c3249ca2582 -->
+<!-- phil-dev source-sha256=ac5ec36b28cbe15aa6a4aa77e82b8283083ea7b5b9fa73f6c9bd82fc217d1aec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/qr-attendance` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- La documentation ne dit plus qu'un appareil hors ligne admet un billet signé dès son émission : le poste dans le
+  navigateur de `phil/checkin-bundle` ne vérifie pas les codes signés, et refuse hors ligne ceux que son manifeste ne
+  contient pas. Un poste de `phil/checkin` qui tourne là où le réseau ne se rend pas les vérifie avec une
+  `RevocationList` copiée avant que le réseau tombe. Testé d'après la CVE-2026-127138 de pretix, une révocation
+  contournée hors ligne : un billet révoqué, le réseau coupé, la lecture refusée d'après la copie ; et une liste de
+  révocation illisible n'admet personne.
 
 ## 0.1.1-alpha - 2026-12-16
 

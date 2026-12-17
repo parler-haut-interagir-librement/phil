@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3fd8fe1550882e3548f90ef6e381ca3917e8b63258a91ecc2b22a71f8da5b9b5 -->
+<!-- phil-dev source-sha256=4485813ed7464b2fece690db51e80fdcfdbd4a0065a47f9defaccbfd16eed5a1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,11 +11,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.4.0-alpha.
 
+### Ajouté
+
+- `profiles` : le profil des appareils — `kiosk`, `scanner` ou `desk` de `phil/checkin` — par défaut et par point de
+  contrôle, ou répondu par l'`Application\Contract\DeviceProfiles` de l'application nommé dans `profiles.provider` ; le
+  service reçoit un alias pour que les écrans de l'application, comme une recherche par nom, l'interrogent.
+- `DeskConfig::for()` donne au contrôleur le profil et ses `actions` ; le contrôleur s'y tient.
+
 ### Modifié
 
 - `CheckInRecorded::synchronised()` prend le `CheckIn` que la synchronisation a écrit, au lieu de la lecture, du point
   de contrôle, de l'appareil et du conflit.
-- Exige `phil/checkin` 0.2.1-alpha, pour `SyncReport::recorded()` ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/checkin` 0.2.1-alpha, pour `SyncReport::recorded()` et les profils d'appareil ; les versions antérieures
+  ne sont plus acceptées.
+- Le profil par défaut est `scanner` : entrées, sorties, hors ligne et libellés, comme avant.
 
 ### Sécurité
 
@@ -24,6 +33,16 @@ La prochaine version est la 0.4.0-alpha.
   synchronisation a écrites, jamais les lectures envoyées. Avant, les états étaient rapprochés des lectures par
   identifiant, le dernier l'emportant : une lecture inscrite, puis une collision sous son identifiant, ne transmettait
   rien, et une lecture rejetée, puis une inscrite sous son identifiant, transmettait les deux.
+- Les points de terminaison s'en tiennent à la liste fermée d'actions du profil de l'appareil, d'après la
+  CVE-2026-131166 de pretix, où une borne pouvait chercher les participants par nom : un `kiosk` fait entrer, en ligne,
+  et reçoit 403 `not_allowed` pour une sortie, un manifeste ou un journal ; ses réponses ne portent aucun libellé, et le
+  contrôleur n'en affiche aucun, n'envoie aucune sortie et ne garde rien hors ligne. Le bundle ne cherche personne par
+  nom ; la recherche d'une application ne sert qu'un `desk`.
+- Hors ligne, un titre d'accès que le manifeste révoque reste révoqué quand un écouteur de `phil-checkin:lookup` répond
+  pour son code : un code signé survit à sa révocation, et la réponse d'un écouteur pouvait l'admettre. Testé d'après la
+  CVE-2026-127138 de pretix : un billet révoqué, le réseau coupé, la lecture refusée et journalisée comme révoquée.
+- La documentation ne prête plus à `phil/qr-attendance` un écouteur de `phil-checkin:lookup` : aucun paquet n'y répond
+  encore, et hors ligne un code signé que le manifeste ne contient pas est refusé.
 - Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
   l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
   plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=905c52f460c0746be92e03948236b41d2634b0b4141304a5aef0dc9d5b3ec1d8 -->
+<!-- phil-dev source-sha256=a950adcba2d4434560e2fbefcdb174765a18fb11732a91ca8ad9bc29e756c7d7 -->
 # Hors ligne
 
 Une porte ne ferme pas quand le réseau tombe. Un appareil qui s'attend à le perdre télécharge d'avance un manifeste hors
@@ -61,6 +61,14 @@ Les libellés — souvent le nom des détenteurs — sont laissés de côté, sa
 `labels: true`. La limite (10 000 par défaut, au plus 100 000) borne ce qu'un appareil stocke ; un catalogue qui la
 dépasse lève `ManifestTooLarge`.
 
+### Titres d'accès révoqués
+
+Un titre d'accès révoqué reste dans le manifeste, marqué révoqué, au lieu d'en être retiré : l'appareil refuse ses
+lectures hors ligne comme `Revoked`, à l'entrée comme à la sortie, et dit pourquoi. Un titre d'accès révoqué après
+l'émission du manifeste est admis hors ligne jusqu'à ce que l'appareil télécharge le suivant ; la synchronisation inscrit
+alors l'admission avec `Revoked` comme conflit. Gardez `seconds` assez court pour couvrir une panne sans allonger cette
+fenêtre.
+
 ## Le journal
 
 Hors ligne, l'appareil décide chaque lecture à partir de son manifeste avec la même politique, met à jour sa propre
@@ -88,7 +96,7 @@ un `SyncReport` avec un `SyncStatus` par lecture :
 | `Conflict` | Inscrite avec la décision de l'appareil, le registre décidant autrement. |
 | `Duplicate` | Déjà inscrite sous son identifiant : la même lecture, faite hors ligne par le même appareil au même point de contrôle, du même titre d'accès, dans la même direction, avec le même résultat. |
 | `Collision` | Non inscrite : son identifiant est inscrit pour une autre lecture. |
-| `Rejected` | Son titre d'accès n'est plus au catalogue, ou son instant est hors des bornes. |
+| `Rejected` | Son titre d'accès n'est plus au catalogue, son instant est hors des bornes, ou le profil de l'appareil ne la permet pas. |
 
 Chaque lecture est décidée de nouveau par la politique selon la fréquentation du registre à son instant. Elle est
 inscrite avec la décision de l'appareil, hors ligne, parce que le détenteur l'a déjà reçue à la porte : une entrée que
@@ -113,5 +121,9 @@ Un instant plus ancien que l'âge maximal (deux jours par défaut) ou postérieu
 (cinq minutes par défaut) est rejeté ; un instant futur dans les limites du décalage est inscrit comme maintenant. Les
 lectures faites hors ligne sont ordonnées entre elles ; une lecture faite avant une lecture en ligne déjà inscrite est
 tout de même comptée après elle.
+
+`apply()` prend le profil de l'appareil en quatrième argument : chaque lecture d'un profil qui ne travaille pas hors
+ligne, un `Kiosk`, et chaque sortie d'un profil qui ne fait sortir personne, est rejetée. Sans lui, l'appareil reçoit
+toute action.
 
 L'appareil oublie chaque lecture que nomme le rapport, quel que soit son état, et renvoie les autres plus tard.

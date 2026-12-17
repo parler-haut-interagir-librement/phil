@@ -15,6 +15,10 @@ phil_checkin:
         provider: null             # the service id of an AdmissionRules that gives the rules instead
         attributes: null           # the service id of a CredentialAttributes the rules read
         timezone: null             # the time zone of `now` in the rules; null keeps the clock's
+    profiles:
+        default: scanner           # kiosk, scanner or desk: the profile of the devices of a checkpoint not named
+        checkpoints: {}            # the profile of the devices of each checkpoint, by its name
+        provider: null             # the service id of a DeviceProfiles that answers the profile instead
     offline:
         manifest_seconds: 43200    # 60 to 604800: how long a device may use a manifest
         max_credentials: 10000     # 1 to 100000: how many credentials a manifest carries
@@ -32,6 +36,7 @@ phil_checkin:
 | `catalog` | The catalog of the offline devices: it gives `CheckpointDesks` its manifests, registers `OfflineSync`, opens the manifest and synchronisation endpoints, and tells the controller it may go offline. Null asks together the services tagged `phil_checkin.credential_catalog`, which autoconfiguration tags; without any, the desks check in online only and those endpoints answer 404. |
 | `policy` | The `AdmissionPolicy` of the desk, the manifests and the synchronisation. |
 | `rules` | The admission rule of each checkpoint, below. |
+| `profiles` | The profile of the devices, which closes the list of what they may do, below. |
 | `offline` | The bounds of `ManifestIssuer`, `OfflineSync` and of a journal's length. A manifest carries its key, so `min_code_bits` keeps out codes short enough to be guessed from a lost device: lower it only for codes known to be random. |
 
 A value out of its bounds fails the container build with its path.
@@ -74,3 +79,34 @@ variables they read: `bin/console lint:expressions` checks them beside the `allo
 of debug mode the cache warmer compiles them, so that a scan evaluates PHP code rather than parsing the rule. A rule
 that fails on a credential — an attribute missing, a method that throws — refuses it. `rules.provider` replaces the
 configuration: see [Extension points](extension-points.md#admission-rules).
+
+## Profiles
+
+A device checks in under a profile of `phil/checkin`, `DeviceProfile`, whose closed list of actions the endpoints and
+the controller keep to:
+
+| Profile | Entries | Exits | Offline | Names | Search by name |
+|---|---|---|---|---|---|
+| `kiosk` | yes | no | no | no | no |
+| `scanner` | yes | yes | yes | yes | no |
+| `desk` | yes | yes | yes | yes | yes |
+
+A self-service kiosk nobody staffs is a `kiosk`: whoever stands in front of it can try codes, so it answers no name and
+lets nobody out, and whoever carries it away holds no manifest. A door scanner held by the staff is a `scanner`, the
+default. A staffed welcome desk is a `desk`, the only profile an application's search by name may serve.
+
+```yaml
+phil_checkin:
+    profiles:
+        default: scanner
+        checkpoints:
+            lobby-kiosk: kiosk
+```
+
+`profiles.checkpoints` gives the profile by checkpoint: a door of kiosks is a checkpoint of its own. An application that
+signs its kiosks in under accounts of their own answers the profile from the signed-in user instead, with
+`profiles.provider`: see [Extension points](extension-points.md#device-profiles). The profile never comes from what the
+device sends: its identifier is drawn by the device itself.
+
+`names` needs `offline.labels` too for the manifests; a scan answered online carries the label whenever the profile
+shows names.

@@ -5,6 +5,9 @@
 // to the page by `phil-checkin:lookup`, whose listener — a reader of signed codes, say — may answer with the entry it
 // stands for through `detail.respond(entry)`, an entry or the promise of one.
 //
+// The device's profile closes the list of what it may do: `config.actions`, which the server gives and enforces too, keeps
+// a kiosk from seeing holders out, from working offline and from showing names. Without it, every action is allowed.
+//
 // What the device keeps — its identifier, the manifest, the attendance it changed and the journal — goes to IndexedDB,
 // or to `localStorage`, or to the memory of the page, the first the browser grants: see `lib/store.js`.
 //
@@ -56,6 +59,8 @@ export default class extends Controller {
         const config = this.configValue ?? {};
         const window = this.element.ownerDocument.defaultView;
         this.config = config;
+        this.actions = Array.isArray(config.actions) ? config.actions : null;
+        this.offline = Boolean(config.offline) && this.allows('work_offline');
         this.checkpoint = String(config.checkpoint ?? '');
         this.t = translator(config.locale ?? this.element.ownerDocument.documentElement.lang, config.messages ?? {});
         this.manifest = null;
@@ -81,7 +86,7 @@ export default class extends Controller {
         this.element.dataset.store = this.store.kind;
         this.device = await this.deviceId(this.config.device);
         this.journal = new Journal(this.store, this.checkpoint);
-        this.manifest = this.config.offline ? await Manifest.load(this.store, this.checkpoint) : null;
+        this.manifest = this.offline ? await Manifest.load(this.store, this.checkpoint) : null;
         this.pending = (await this.journal.all()).length;
         this.timer = setInterval(() => this.refresh(), REFRESH);
         await this.refresh();
@@ -107,6 +112,13 @@ export default class extends Controller {
 
         await this.ready;
         const direction = this.hasDirectionTarget && 'out' === this.directionTarget.value ? 'out' : 'in';
+
+        if (!this.allows('out' === direction ? 'check_out' : 'check_in')) {
+            this.show('not_allowed', {}, false);
+
+            return;
+        }
+
         const id = randomId();
         const answer = await this.send('scan', {
             code,
@@ -159,7 +171,8 @@ export default class extends Controller {
 
     /**
      * Offers a code the manifest does not hold to the page's listeners of `phil-checkin:lookup`; the entry the first
-     * one answers, with the attendance the device kept for it, or the manifest's miss.
+     * one answers, with the attendance the device kept for it, or the manifest's miss. A credential the manifest
+     * revokes stays revoked whatever the listener answers: a signed code outlives its revocation.
      */
     async lookup(code, miss) {
         let answer = null;
@@ -186,8 +199,8 @@ export default class extends Controller {
                 validFrom: null,
                 validUntil: null,
                 maxEntries: 1,
-                revoked: false,
                 ...entry,
+                revoked: true === entry.revoked || this.manifest.revokes(entry.id),
                 entries: kept?.entries ?? 0,
                 inside: kept?.inside ?? false,
             },
@@ -200,7 +213,7 @@ export default class extends Controller {
             return;
         }
 
-        if (this.config.offline) {
+        if (this.offline) {
             const scans = (await this.journal.all()).slice(0, BATCH);
 
             if (scans.length > 0) {
@@ -257,14 +270,15 @@ export default class extends Controller {
         const time = Number.isInteger(lastEntryAt) ? new Date(lastEntryAt * 1000).toLocaleTimeString() : null;
         const text =
             'already_admitted' === key && null !== time ? this.t('already_admitted_at', { time }) : this.t(key);
-        const label = answer.credential?.label;
+        const credential = answer.credential ?? null;
+        const shown = null === credential || this.allows('show_holder') ? credential : { ...credential, label: null };
 
         this.element.dataset.outcome = key;
 
         if (this.hasResultTarget) {
             this.resultTarget.textContent = [
                 text,
-                label,
+                shown?.label,
                 offline ? `(${this.t('decidedOffline')})` : null,
                 kept ? null : this.t('notKept'),
             ]
@@ -272,7 +286,12 @@ export default class extends Controller {
                 .join(' — ');
         }
 
-        this.dispatch('checked', { detail: { outcome: key, offline, kept, credential: answer.credential ?? null } });
+        this.dispatch('checked', { detail: { outcome: key, offline, kept, credential: shown } });
+    }
+
+    /** Whether the device's profile allows an action; without a list of actions, every one. */
+    allows(action) {
+        return null === this.actions || this.actions.includes(action);
     }
 
     state() {

@@ -1,8 +1,13 @@
 # Signed tickets
 
 A signed ticket's QR code carries its credential, signed with Ed25519: whoever holds the public key checks it without
-asking the server and without a list of tickets. The check-in desk admits it online like any other code, and a device
-that scans offline admits it from the moment it is issued, even when its manifest was drawn before the sale.
+asking the server and without a list of tickets. The check-in desk admits it online like any other code, and a desk
+of phil/checkin that runs where the network does not reach — a PHP process on the site, given the verifying keys and a
+copy of the revocation list — admits it from the moment it is issued, without a manifest entry.
+
+The browser desk of phil/checkin-bundle does not verify signed codes yet: offline, a signed code its manifest does not
+hold is unknown, and refused. A listener of its `phil-checkin:lookup` event that verifies them in the browser is left to
+a future bundle of this package.
 
 ## The code
 
@@ -78,9 +83,11 @@ revocation list: the resolver gives back its credential with the status `Credent
 records the scan as `ScanOutcome::Revoked`, so the staff sees why.
 
 `RevocationList` holds the identifiers the application read, looked up in constant time; implement
-`RevocationListInterface` to read them elsewhere. Send the list to the devices that check offline along with their
-manifest: a device that has not received it admits a revoked ticket until it synchronises, and the ledger records the
-conflict then.
+`RevocationListInterface` to read them elsewhere. Copy the list to every desk that checks offline before the network
+goes, and refresh it with the manifest: a desk that has not received a revocation admits the ticket until it
+synchronises, and the ledger records the conflict then. A list the resolver cannot read — an implementation that asks a
+server out of reach — throws, and the scan admits nobody: build an offline desk on a `RevocationList` copy, never on a
+list read over the network.
 
 ## Key rotation
 

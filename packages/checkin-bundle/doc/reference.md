@@ -5,6 +5,7 @@
 | `PhilCheckinBundle` | The bundle: configuration, prepended CSRF token and assets, `RESOLVER_TAG`, `CATALOG_TAG`, `SCAN`. |
 | `Application\Contract\AdmissionRules` | The rule of each checkpoint, from the configuration or the application; `ruleFor()`. |
 | `Application\Contract\CredentialAttributes` | What the rules read of a credential as `attributes`; `of()`. |
+| `Application\Contract\DeviceProfiles` | The profile of the device asking at a checkpoint; `profileAt()`. |
 | `Application\Event\CheckInRecorded` | A scan the endpoints recorded, online or synchronised: identifiers, direction, outcome, `offline`, `conflict`. |
 | `Infrastructure\DependencyInjection\CheckinServices` | Registers the services of the configuration. |
 | `Infrastructure\DependencyInjection\CsrfProtectionPass` | Stops a container without CSRF protection. |
@@ -21,6 +22,7 @@
 | `Infrastructure\Rules\RuledCredentials` | The resolver and catalog as a checkpoint's rule sees them. |
 | `Infrastructure\Rules\ConfiguredAdmissionRules` | The rules of `rules.checkpoints`. |
 | `Infrastructure\Rules\NoCredentialAttributes` | No attributes, without `rules.attributes`. |
+| `Infrastructure\Profiles\ConfiguredDeviceProfiles` | The profiles of `profiles.default` and `profiles.checkpoints`. |
 
 | Service | Class |
 |---|---|
@@ -29,6 +31,7 @@
 | `phil_checkin.expression_language` | The `ExpressionLanguage` of the rules, tagged `expression_language.compiled` with the rules of the configuration, for `lint:expressions` and the cache warmer. |
 | `Phil\CheckinBundle\Application\Contract\AdmissionRules` | Alias of `ConfiguredAdmissionRules`, or of `rules.provider`. |
 | `Phil\CheckinBundle\Application\Contract\CredentialAttributes` | Alias of `NoCredentialAttributes`, or of `rules.attributes`. |
+| `Phil\CheckinBundle\Application\Contract\DeviceProfiles` | Alias of `ConfiguredDeviceProfiles`, or of `profiles.provider`; for the application's own screens too. |
 | `Phil\Checkin\CredentialResolvers` | The tagged resolvers asked together. |
 | `Phil\CheckinBundle\Infrastructure\Catalog\CredentialCatalogs` | The tagged catalogs asked together, when `catalog` is null and one is tagged. |
 | `Phil\Checkin\AdmissionPolicy` | The policy of `policy`. |

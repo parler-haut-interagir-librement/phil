@@ -11,7 +11,9 @@ use Phil\Checkin\CheckpointId;
 use Phil\Checkin\Contract\CheckInLedger;
 use Phil\Checkin\Contract\CredentialCatalog;
 use Phil\Checkin\Credential;
+use Phil\Checkin\DeviceAction;
 use Phil\Checkin\DeviceId;
+use Phil\Checkin\DeviceProfile;
 use Phil\Checkin\Exception\InvalidCheckin;
 use Phil\Checkin\Exception\LedgerContention;
 use Phil\Checkin\ScanOutcome;
@@ -27,7 +29,8 @@ use Psr\Clock\ClockInterface;
  * credential, at the same checkpoint, by the same device, in the same direction, with the same outcome — and a
  * collision otherwise, recorded neither way; a scan whose credential the catalog no longer knows, or whose
  * instant is older than the maximum age or later than now plus the clock skew, is rejected. An instant in the future
- * within the skew is recorded as now.
+ * within the skew is recorded as now. Given the profile of the device, a scan its profile does not allow — any scan
+ * of a profile that does not work offline, an exit of one that does not see holders out — is rejected too.
  *
  * The ledger's attendance follows the device's claim: a scan is not checked against the manifest issued to the
  * device, so whoever posts a journal is trusted as much as a door scanner, and the application authenticates devices.
@@ -61,10 +64,11 @@ final readonly class OfflineSync
 
     /**
      * @param list<OfflineScan> $scans
+     * @param ?DeviceProfile    $profile the profile of the device that sends the journal; null trusts it with every action
      *
      * @throws LedgerContention when the attendance of a credential kept changing under one of the scans
      */
-    public function apply(CheckpointId $checkpoint, DeviceId $device, array $scans): SyncReport
+    public function apply(CheckpointId $checkpoint, DeviceId $device, array $scans, ?DeviceProfile $profile = null): SyncReport
     {
         usort($scans, static fn (OfflineScan $a, OfflineScan $b): int => [$a->scannedAt->getTimestamp(), $a->id->value] <=> [$b->scannedAt->getTimestamp(), $b->id->value]);
 
@@ -72,11 +76,19 @@ final readonly class OfflineSync
         $report = new SyncReport();
 
         foreach ($scans as $scan) {
-            [$status, $recorded] = $this->record($scan, $checkpoint, $device, $now);
+            [$status, $recorded] = $this->allows($profile, $scan)
+                ? $this->record($scan, $checkpoint, $device, $now)
+                : [SyncStatus::Rejected, null];
             $report->add($scan->id, $status, $recorded);
         }
 
         return $report;
+    }
+
+    private function allows(?DeviceProfile $profile, OfflineScan $scan): bool
+    {
+        return !$profile instanceof DeviceProfile
+            || ($profile->allows(DeviceAction::WorkOffline) && $profile->allows(DeviceAction::scan($scan->direction)));
     }
 
     /**

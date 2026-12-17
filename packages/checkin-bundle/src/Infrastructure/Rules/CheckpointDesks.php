@@ -57,9 +57,11 @@ final readonly class CheckpointDesks
     /**
      * The manifest issuer of a checkpoint, or null when the application has no catalog and checks in online only.
      *
+     * @param bool $labels whether the device may carry the labels, which the configuration must allow too
+     *
      * @throws InvalidCheckin when the bounds of the manifest are out of range
      */
-    public function manifests(CheckpointId $checkpoint): ?ManifestIssuer
+    public function manifests(CheckpointId $checkpoint, bool $labels = true): ?ManifestIssuer
     {
         if (!$this->catalog instanceof CredentialCatalog) {
             return null;
@@ -67,6 +69,6 @@ final readonly class CheckpointDesks
 
         $catalog = $this->rules->has($checkpoint) ? new RuledCredentials($this->rules, $checkpoint, catalog: $this->catalog) : $this->catalog;
 
-        return new ManifestIssuer($catalog, $this->ledger, $this->clock, $this->policy, $this->manifestSeconds, $this->maxCredentials, $this->labels, $this->minCodeBits);
+        return new ManifestIssuer($catalog, $this->ledger, $this->clock, $this->policy, $this->manifestSeconds, $this->maxCredentials, $this->labels && $labels, $this->minCodeBits);
     }
 }

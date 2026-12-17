@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf6f450abf97d40ec85e4099caecb55800af17333f7a201f46f3572617f51ffb -->
+<!-- phil-dev source-sha256=1fbf62f6c05db6ba384e4376f40e46832724904ac8eac30b2e491daa7aa7872b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.2.1-alpha.
 
 - `Offline\SyncReport::recorded()` : les inscriptions que la synchronisation a écrites, `Recorded` et `Conflict`, dans
   l'ordre appliqué, et `SyncReport::add()` prend l'inscription écrite pour une lecture comme troisième argument.
+- `DeviceProfile` (`Kiosk`, `Scanner`, `Desk`) et `DeviceAction` (`CheckIn`, `CheckOut`, `WorkOffline`, `ShowHolder`,
+  `SearchByName`) : le genre d'appareil qui enregistre, avec la liste fermée de ce qu'il peut faire ; `actions()`,
+  `allows()` et `DeviceAction::scan()`.
+- `Offline\OfflineSync::apply()` prend le profil de l'appareil en quatrième argument facultatif, et rejette les lectures
+  qu'il ne permet pas.
 
 ### Sécurité
 
@@ -22,6 +27,13 @@ La prochaine version est la 0.2.1-alpha.
   répéter un identifiant pour une autre lecture : le rapport nomme alors cet identifiant deux fois, et une application
   qui rapprocherait ses états des lectures par identifiant pourrait publier une lecture jamais inscrite, ou manquer celle
   qui l'a été.
+- Les profils d'appareil ferment la liste de ce qu'un appareil peut faire, d'après la CVE-2026-131166 de pretix, où une
+  borne pouvait chercher les participants par nom : un `Kiosk` fait entrer par le code, en ligne, et rien d'autre — ni
+  sortie, ni manifeste, ni libellé, ni recherche par nom ; seul un `Desk` cherche par nom. Un journal envoyé sous un
+  profil qui ne travaille pas hors ligne est rejeté en entier.
+- Testé d'après la CVE-2026-127138 de pretix, une révocation contournée hors ligne : un titre d'accès révoqué reste dans
+  le manifeste, marqué révoqué, et en est refusé une fois le réseau coupé ; une admission faite hors ligne sur un
+  manifeste plus ancien que la révocation est inscrite avec `Revoked` comme conflit.
 
 ## 0.2.0-alpha - 2026-12-15
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f586f8309caef224afa2bdaa450240ca17de8e0bf330df7624efed226f014008 -->
+<!-- phil-dev source-sha256=a0beba7a551ba2ce14c7c3b0edf19995a2184205fe55e605d3bf76da9dcd6d0d -->
 # Enregistrer les entrées
 
 ## Codes
@@ -112,3 +112,30 @@ Une admission ou une sortie porte sa séquence, soit un de plus que la version d
 même temps le même billet à entrée unique, l'un inscrit en premier ; l'inscription de l'autre est refusée, et le guichet
 décide de nouveau sur la nouvelle fréquentation — cette fois `AlreadyAdmitted`. Après trois refus de suite, il lève
 `LedgerContention`, et la lecture peut être renvoyée sous le même identifiant.
+
+## Profils d'appareil
+
+Un `DeviceProfile` ferme la liste de ce qu'un appareil peut faire à un point de contrôle, en cas de `DeviceAction` ;
+une action qu'aucun profil ne liste est refusée, quoi que l'appareil demande :
+
+| Profil | `CheckIn` | `CheckOut` | `WorkOffline` | `ShowHolder` | `SearchByName` |
+|---|---|---|---|---|---|
+| `Kiosk` | oui | non | non | non | non |
+| `Scanner` | oui | oui | oui | oui | non |
+| `Desk` | oui | oui | oui | oui | oui |
+
+Une borne libre-service que personne ne surveille ne fait entrer les détenteurs que par leur code : quiconque se tient
+devant peut essayer des codes ou des noms, alors elle ne montre aucun libellé et ne trouve personne par nom, et qui
+l'emporte n'a aucun manifeste. Un lecteur de porte tenu par l'équipe fait aussi sortir, travaille hors ligne et montre
+le libellé ; seul un comptoir d'accueil avec du personnel trouve un détenteur par nom.
+
+```php
+if (!$profile->allows(DeviceAction::scan($direction))) {
+    // refuse the scan before the desk records anything
+}
+```
+
+L'application donne à chaque appareil son profil d'après qui y est connecté, jamais d'après ce que l'appareil dit de
+lui-même. Le guichet ne lit pas le profil : l'appelant le consulte avant la lecture, et `OfflineSync::apply()` le prend
+pour rejeter les lectures d'un journal qu'il ne permet pas. `phil/checkin-bundle` fait les deux pour ses points de
+terminaison.

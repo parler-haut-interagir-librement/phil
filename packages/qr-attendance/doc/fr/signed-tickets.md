@@ -1,9 +1,14 @@
-<!-- phil-dev source-sha256=4fde246d4bc8088ec7343103346e6091bf7c59c20e6d73e07260eac1b3d59982 -->
+<!-- phil-dev source-sha256=d4131ff986be4fe99037677ff2ad940abeb01c677fe355025da6ee614c1566ff -->
 # Billets signés
 
 Le code QR d'un billet signé porte son titre d'accès, signé en Ed25519 : qui détient la clé publique le vérifie sans
-interroger le serveur et sans liste de billets. Le poste de pointage l'admet en ligne comme tout autre code, et un
-appareil qui lit hors ligne l'admet dès son émission, même quand son manifeste a été tiré avant la vente.
+interroger le serveur et sans liste de billets. Le poste de pointage l'admet en ligne comme tout autre code, et un poste
+de phil/checkin qui tourne là où le réseau ne se rend pas — un processus PHP sur le site, muni des clés de vérification
+et d'une copie de la liste de révocation — l'admet dès son émission, sans entrée de manifeste.
+
+Le poste dans le navigateur de phil/checkin-bundle ne vérifie pas encore les codes signés : hors ligne, un code signé
+que son manifeste ne contient pas est inconnu, donc refusé. Un écouteur de son événement `phil-checkin:lookup` qui les
+vérifie dans le navigateur est laissé à un futur bundle de ce paquet.
 
 ## Le code
 
@@ -81,9 +86,11 @@ une liste de révocation : le résolveur rend son titre avec le statut `Credenti
 la lecture comme `ScanOutcome::Revoked`, pour que le personnel voie pourquoi.
 
 `RevocationList` contient les identifiants que l'application a lus, cherchés en temps constant ; implémentez
-`RevocationListInterface` pour les lire ailleurs. Envoyez la liste aux appareils qui vérifient hors ligne avec leur
-manifeste : un appareil qui ne l'a pas reçue admet un billet révoqué jusqu'à sa synchronisation, et le registre
-consigne alors le conflit.
+`RevocationListInterface` pour les lire ailleurs. Copiez la liste sur chaque poste qui vérifie hors ligne avant que le
+réseau tombe, et rafraîchissez-la avec le manifeste : un poste qui n'a pas reçu une révocation admet le billet jusqu'à
+sa synchronisation, et le registre consigne alors le conflit. Une liste que le résolveur ne peut pas lire — une
+implémentation qui interroge un serveur hors d'atteinte — lève une exception, et la lecture n'admet personne : bâtissez
+un poste hors ligne sur une copie `RevocationList`, jamais sur une liste lue par le réseau.
 
 ## Rotation des clés
 

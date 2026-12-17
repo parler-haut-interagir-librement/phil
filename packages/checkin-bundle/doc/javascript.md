@@ -39,7 +39,8 @@ The `config` value is what `DeskConfig::for()` gives, plus optional keys:
 |---|---|
 | `checkpoint` | The checkpoint of the desk. |
 | `urls` | The endpoints; `manifest` and `sync` are null without a catalog. |
-| `offline` | Whether the desk downloads a manifest and keeps a journal. |
+| `offline` | Whether the desk downloads a manifest and keeps a journal; false for a profile that does not work offline. |
+| `profile`, `actions` | The device's profile and its actions: without `check_out`, an exit is answered `not_allowed` without being sent; without `work_offline`, nothing is kept offline; without `show_holder`, no label is shown nor dispatched. Without `actions`, every action is allowed and the server alone refuses. |
 | `csrfCookie` | The name of the cookie and header of the double-submitted CSRF token. |
 | `device` | Optional: the device's identifier; otherwise one is drawn once and kept in the device's store. |
 | `locale`, `messages` | The labels' language — the page's `lang` by default — and labels replaced by key. |
@@ -141,6 +142,13 @@ no answer. An entry has the shape of the manifest's:
 
 The controller keeps the attendance of such a credential under its identifier, across manifests, and journals its
 scans like the others: the application's catalog must find it by identifier, for the synchronisation to record it.
+
+A signature stays valid after its ticket is revoked, so the listener checks the revocation list it was given with the
+manifest and answers `revoked: true`. The controller also keeps revoked a credential the manifest revokes under any of
+its codes, whatever the listener answers.
+
+No package answers `phil-checkin:lookup` yet: `phil/qr-attendance` verifies signed codes on the server, not in the
+browser. Until one does, a signed code the manifest does not hold is unknown offline, and refused.
 
 ```js
 form.addEventListener('phil-checkin:lookup', (event) => {

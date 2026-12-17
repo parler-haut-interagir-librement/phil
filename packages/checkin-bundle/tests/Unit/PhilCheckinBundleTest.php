@@ -11,10 +11,12 @@ use Phil\Checkin\Contract\CheckInLedger;
 use Phil\Checkin\Contract\CredentialCatalog;
 use Phil\Checkin\Contract\CredentialResolver;
 use Phil\Checkin\CredentialResolvers;
+use Phil\Checkin\DeviceProfile;
 use Phil\Checkin\InMemoryCheckInLedger;
 use Phil\Checkin\Offline\OfflineSync;
 use Phil\CheckinBundle\Application\Contract\AdmissionRules;
 use Phil\CheckinBundle\Application\Contract\CredentialAttributes;
+use Phil\CheckinBundle\Application\Contract\DeviceProfiles;
 use Phil\CheckinBundle\Infrastructure\Catalog\CredentialCatalogs;
 use Phil\CheckinBundle\Infrastructure\DependencyInjection\CheckinServices;
 use Phil\CheckinBundle\Infrastructure\DependencyInjection\CredentialCatalogPass;
@@ -24,6 +26,7 @@ use Phil\CheckinBundle\Infrastructure\Doctrine\DoctrineCheckInLedger;
 use Phil\CheckinBundle\Infrastructure\Http\CheckinController;
 use Phil\CheckinBundle\Infrastructure\Http\CheckinRequest;
 use Phil\CheckinBundle\Infrastructure\Http\DeskConfig;
+use Phil\CheckinBundle\Infrastructure\Profiles\ConfiguredDeviceProfiles;
 use Phil\CheckinBundle\Infrastructure\Rules\CheckpointDesks;
 use Phil\CheckinBundle\Infrastructure\Rules\CheckpointRules;
 use Phil\CheckinBundle\Infrastructure\Rules\ConfiguredAdmissionRules;
@@ -64,7 +67,7 @@ final class PhilCheckinBundleTest extends TestCase
 
         self::assertSame('phil_checkin', $this->extension()->getAlias());
         self::assertSame(
-            ['service_container', DoctrineCheckInLedger::class, CheckInSchemaListener::class, CredentialResolvers::class, AdmissionPolicy::class, ConfiguredAdmissionRules::class, NoCredentialAttributes::class, CheckinServices::EXPRESSION_LANGUAGE, CheckpointRules::class, CheckpointDesks::class, CheckinRequest::class, DeskConfig::class, CheckinController::class],
+            ['service_container', DoctrineCheckInLedger::class, CheckInSchemaListener::class, CredentialResolvers::class, AdmissionPolicy::class, ConfiguredAdmissionRules::class, NoCredentialAttributes::class, CheckinServices::EXPRESSION_LANGUAGE, CheckpointRules::class, CheckpointDesks::class, ConfiguredDeviceProfiles::class, CheckinRequest::class, DeskConfig::class, CheckinController::class],
             array_keys($container->getDefinitions()),
         );
 
@@ -86,7 +89,9 @@ final class PhilCheckinBundleTest extends TestCase
         self::assertSame(['expression_language.compiled' => [['expressions' => [], 'variables' => ['credential', 'attributes', 'checkpoint', 'now'], 'source' => 'the "phil_checkin.rules.checkpoints" option']]], $container->getDefinition('phil_checkin.expression_language')->getTags());
         self::assertFalse($container->hasDefinition(OfflineSync::class));
         self::assertEquals([new Reference('security.csrf.token_manager')], $container->getDefinition(CheckinRequest::class)->getArguments());
-        self::assertEquals([new Reference(CheckinRequest::class), new Reference('router', ContainerInterface::NULL_ON_INVALID_REFERENCE), false], $container->getDefinition(DeskConfig::class)->getArguments());
+        self::assertEquals([new Reference(CheckinRequest::class), new Reference('router', ContainerInterface::NULL_ON_INVALID_REFERENCE), false, new Reference(DeviceProfiles::class)], $container->getDefinition(DeskConfig::class)->getArguments());
+        self::assertSame([DeviceProfile::Scanner, []], $container->getDefinition(ConfiguredDeviceProfiles::class)->getArguments());
+        self::assertSame(ConfiguredDeviceProfiles::class, (string) $container->getAlias(DeviceProfiles::class));
 
         $controller = $container->getDefinition(CheckinController::class);
         self::assertEquals([
@@ -97,6 +102,7 @@ final class PhilCheckinBundleTest extends TestCase
             500,
             false,
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference(DeviceProfiles::class),
         ], $controller->getArguments());
         self::assertTrue($controller->isPublic());
         self::assertSame(['controller.service_arguments' => [[]]], $controller->getTags());
@@ -196,6 +202,8 @@ final class PhilCheckinBundleTest extends TestCase
             ['rules' => ['checkpoints' => ['hall' => str_repeat('1', 1_001)]]],
             ['rules' => ['checkpoints' => ['hall' => ['a list']]]],
             ['rules' => ['timezone' => 'Mars/Olympus']],
+            ['profiles' => ['default' => 'guard']],
+            ['profiles' => ['checkpoints' => ['hall' => 'Kiosk']]],
         ] as $config) {
             try {
                 $this->load($config);
@@ -255,6 +263,19 @@ final class PhilCheckinBundleTest extends TestCase
 
         $provided = $this->load(['rules' => ['provider' => 'app.rules']]);
         self::assertSame('app.rules', (string) $provided->getAlias(AdmissionRules::class));
+    }
+
+    public function testTheProfilesOfTheConfigurationReachTheDesksAndTheEndpoints(): void
+    {
+        $container = $this->load(['profiles' => ['default' => 'desk', 'checkpoints' => ['lobby-kiosk' => 'kiosk', 'hall' => 'scanner']]]);
+
+        self::assertSame([DeviceProfile::Desk, ['lobby-kiosk' => DeviceProfile::Kiosk, 'hall' => DeviceProfile::Scanner]], $container->getDefinition(ConfiguredDeviceProfiles::class)->getArguments());
+        self::assertSame(ConfiguredDeviceProfiles::class, (string) $container->getAlias(DeviceProfiles::class));
+
+        $provided = $this->load(['profiles' => ['provider' => 'app.profiles']]);
+        self::assertSame('app.profiles', (string) $provided->getAlias(DeviceProfiles::class));
+        self::assertEquals(new Reference(DeviceProfiles::class), $provided->getDefinition(CheckinController::class)->getArgument(7));
+        self::assertEquals(new Reference(DeviceProfiles::class), $provided->getDefinition(DeskConfig::class)->getArgument(3));
     }
 
     public function testTheNamesOfTheCheckpointsAndARuleOfTheLongestSizeAreKept(): void

@@ -402,3 +402,78 @@ test('once disconnected, the controller hears neither codes nor the network', as
 
     assert.equal(requests.length, before);
 });
+
+test('a ticket revoked, the network cut: the scan is refused from the manifest and journaled as such', async (t) => {
+    const revoked = { ...manifest(), credentials: [[print('CODE-1'), 'T-1', null, null, null, 1, 0, false, true]] };
+    answers['/_checkin/manifest'] = { status: 200, body: revoked };
+    const { controller, element, result } = await desk(offlineConfig);
+    t.after(() => controller.disconnect());
+    online = false;
+
+    await controller.check('CODE-1');
+
+    assert.equal(element.dataset.outcome, 'revoked');
+    assert.equal(result.textContent, 'Revoked — (decided offline)');
+    assert.deepEqual(
+        (await controller.journal.all()).map((scan) => [scan.credential, scan.outcome]),
+        [['T-1', 'revoked']],
+    );
+    assert.equal(controller.manifest.entry(print('CODE-1')).entries, 0);
+});
+
+test('a code a listener answers offline stays revoked when the manifest revokes its credential', async (t) => {
+    const revoked = { ...manifest(), credentials: [[print('CODE-1'), 'T-1', null, null, null, 1, 0, false, true]] };
+    answers['/_checkin/manifest'] = { status: 200, body: revoked };
+    const { controller, element } = await desk(offlineConfig);
+    t.after(() => controller.disconnect());
+    element.addEventListener('phil-checkin:lookup', (event) => {
+        const answers = { 'SIGNED-T1': { id: 'T-1', revoked: false }, 'SIGNED-S9': { id: 'S-9', revoked: true }, 'SIGNED-S8': { id: 'S-8' } };
+        event.detail.respond(answers[event.detail.code]);
+    });
+    online = false;
+
+    await controller.check('SIGNED-T1');
+    assert.equal(element.dataset.outcome, 'revoked');
+    await controller.check('SIGNED-S9');
+    assert.equal(element.dataset.outcome, 'revoked');
+    await controller.check('SIGNED-S8');
+    assert.equal(element.dataset.outcome, 'admitted');
+});
+
+test('a kiosk sees nobody out, shows no name and keeps nothing offline', async (t) => {
+    answers['/_checkin/scan'] = { status: 200, body: { outcome: 'admitted', credential: { id: 'T-1', label: 'Élise' } } };
+    answers['/_checkin/manifest'] = { status: 200, body: manifest() };
+    const config = { ...offlineConfig, actions: ['check_in'] };
+    const { controller, element, result } = await desk(config, { targets: { direction: { value: 'out' } } });
+    t.after(() => controller.disconnect());
+
+    assert.equal(controller.manifest, null);
+    assert.equal(requests.length, 0, 'no manifest is asked for');
+
+    await controller.check('CODE-1');
+    assert.equal(element.dataset.outcome, 'not_allowed');
+    assert.equal(result.textContent, 'Not allowed on this device');
+    assert.equal(requests.length, 0, 'an exit is not sent');
+
+    controller.directionTarget.value = 'in';
+    await controller.check('CODE-1');
+    assert.equal(result.textContent, 'Admitted');
+    assert.deepEqual(controller.dispatched.at(-1)[1].credential, { id: 'T-1', label: null });
+
+    online = false;
+    await controller.check('CODE-1');
+    assert.equal(element.dataset.outcome, 'offlineNoManifest');
+});
+
+test('a scanner shows the names and works offline', async (t) => {
+    answers['/_checkin/scan'] = { status: 200, body: { outcome: 'admitted', credential: { id: 'T-1', label: 'Élise' } } };
+    answers['/_checkin/manifest'] = { status: 200, body: manifest() };
+    const config = { ...offlineConfig, actions: ['check_in', 'check_out', 'work_offline', 'show_holder'] };
+    const { controller, result } = await desk(config);
+    t.after(() => controller.disconnect());
+
+    await controller.check('CODE-1');
+
+    assert.equal(result.textContent, 'Admitted — Élise');
+    assert.notEqual(controller.manifest, null);
+});
