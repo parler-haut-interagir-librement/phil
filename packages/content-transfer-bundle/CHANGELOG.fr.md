@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1528c930e37b5aa1d2510467f8eacde671fb02eb53f6f2f17c2470d450e6376e -->
+<!-- phil-dev source-sha256=4fc3dcf61efabee12a297596ac19a65dc38ba2c59ab0016eb38e248f1ff37839 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/content-transfer-bundle` sont consignés 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Modifié
 
@@ -21,8 +23,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
   `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/routing`
   `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
-
-### Sécurité
 
 - Le jeton d'une source n'est plus envoyé en clair. L'export d'une source est une adresse `https` : la configuration
   refuse `http`, et `PackagePuller` le vérifie de nouveau juste avant l'envoi, par `PullFailed`, sauf pour `localhost`

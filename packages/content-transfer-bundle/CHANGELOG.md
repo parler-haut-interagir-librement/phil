@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Changed
 
 - Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
@@ -20,8 +22,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`,
   `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and
   `CVE-2026-149621`.
-
-### Security
 
 - A source's token is no longer sent in clear. The export of a source is an `https` address: the configuration refuses
   `http`, and `PackagePuller` checks it again just before sending, with `PullFailed`, but for `localhost` and the names
