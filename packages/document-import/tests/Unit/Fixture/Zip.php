@@ -14,8 +14,9 @@ final class Zip
 {
     /**
      * @param array<string, string> $entries
+     * @param list<string>          $stored  the entries kept uncompressed besides `mimetype`
      */
-    public static function of(array $entries): string
+    public static function of(array $entries, array $stored = []): string
     {
         $path = tempnam(sys_get_temp_dir(), 'import-test');
 
@@ -29,7 +30,7 @@ final class Zip
         foreach ($entries as $name => $bytes) {
             $zip->addFromString($name, $bytes);
 
-            if ('mimetype' === $name) {
+            if ('mimetype' === $name || \in_array($name, $stored, true)) {
                 $zip->setCompressionName($name, ZipArchive::CM_STORE);
             }
         }

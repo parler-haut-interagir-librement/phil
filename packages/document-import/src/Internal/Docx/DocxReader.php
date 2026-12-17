@@ -7,6 +7,7 @@ namespace Phil\DocumentImport\Internal\Docx;
 use Dom\Element;
 use Dom\XMLDocument;
 use Phil\DocumentImport\Exception\InvalidDocument;
+use Phil\DocumentImport\Exception\LimitExceeded;
 use Phil\DocumentImport\Internal\Archive;
 use Phil\DocumentImport\Internal\Builder;
 use Phil\DocumentImport\Internal\Line;
@@ -455,6 +456,9 @@ final class DocxReader
         return $line->inline->toHtml();
     }
 
+    /**
+     * @throws LimitExceeded
+     */
     private function nestedTable(Element $table): string
     {
         $this->out->report->add(Omitted::NestedTable);
@@ -462,35 +466,72 @@ final class DocxReader
 
         foreach (Xml::children($table, self::W, 'tr') as $row) {
             foreach (Xml::children($row, self::W, 'tc') as $cell) {
-                $cells[] = $this->text($cell);
+                $cells[] = $cell;
             }
         }
 
-        return trim(implode(' ', $cells));
+        $this->out->cells([\count($cells)], 1);
+
+        return trim(implode(' ', array_map($this->text(...), $cells)));
     }
 
+    /**
+     * @throws LimitExceeded
+     */
     private function table(Element $table): void
     {
+        // The spans are read and counted first: the cells they lay out are built once the table fits the limits.
+        $layout = array_map($this->layout(...), Xml::children($table, self::W, 'tr'));
+        $this->out->cells(array_column($layout, 1), \count($layout));
         $rows = [];
         $headings = false;
 
-        foreach (Xml::children($table, self::W, 'tr') as $row) {
+        foreach ($layout as [$row, , $cells]) {
             $headings = $headings || ([] === $rows && DocxStyles::on(Xml::child(Xml::child($row, self::W, 'trPr'), self::W, 'tblHeader')));
-            $cells = [];
-
-            foreach (Xml::children($row, self::W, 'tc') as $cell) {
-                $properties = Xml::child($cell, self::W, 'tcPr');
-                $merge = Xml::child($properties, self::W, 'vMerge');
-                $continued = $merge instanceof Element && 'restart' !== DocxStyles::value($merge);
-                $cells = [...$cells, ...$this->spanned($continued ? '' : $this->text($cell), (int) DocxStyles::value(Xml::child($properties, self::W, 'gridSpan')), $continued)];
-            }
-
-            $rows[] = $cells;
+            $rows[] = $this->cells($cells);
         }
 
         if ([] !== $rows) {
             $this->out->table($rows, $headings);
         }
+    }
+
+    /**
+     * A row, the columns its cells span — each span counted no further than one past the limit, so that the sum stays
+     * an integer —, and each cell with its span.
+     *
+     * @return array{Element, int, list<array{Element, int}>}
+     */
+    private function layout(Element $row): array
+    {
+        $cells = [];
+        $columns = 0;
+
+        foreach (Xml::children($row, self::W, 'tc') as $cell) {
+            $span = max(1, (int) DocxStyles::value(Xml::child(Xml::child($cell, self::W, 'tcPr'), self::W, 'gridSpan')));
+            $columns += min($span, $this->out->limits->cells + 1);
+            $cells[] = [$cell, $span];
+        }
+
+        return [$row, $columns, $cells];
+    }
+
+    /**
+     * @param list<array{Element, int}> $cells
+     *
+     * @return list<string>
+     */
+    private function cells(array $cells): array
+    {
+        $line = [];
+
+        foreach ($cells as [$cell, $span]) {
+            $merge = Xml::child(Xml::child($cell, self::W, 'tcPr'), self::W, 'vMerge');
+            $continued = $merge instanceof Element && 'restart' !== DocxStyles::value($merge);
+            array_push($line, ...$this->spanned($continued ? '' : $this->text($cell), $span, $continued));
+        }
+
+        return $line;
     }
 
     /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\DocumentImport\Internal;
 
+use Phil\DocumentImport\Exception\LimitExceeded;
+use Phil\DocumentImport\Limits;
 use Phil\DocumentImport\Media;
 use Phil\DocumentImport\MediaStore;
 use Phil\DocumentImport\Omitted;
@@ -55,12 +57,57 @@ final class Builder
     /** @var list<array{string, string, bool}> the address and text alternative of each image waiting for its block, and whether it waits for the list */
     private array $deferred = [];
 
+    private int $cellsLeft;
+
+    private int $textLeft;
+
     public function __construct(
         private readonly MediaStore $store,
         private readonly SvgSanitizer $svg,
         public readonly StyleMap $styles = new StyleMap(),
+        public readonly Limits $limits = new Limits(),
     ) {
         $this->report = new Report();
+        $this->cellsLeft = $limits->cells;
+        $this->textLeft = $limits->textBytes;
+    }
+
+    /**
+     * The cells of a table, `$height` rows as wide as the widest of `$widths` once laid out, as `table()` lays them
+     * out, counted against `Limits::$cells` before a reader builds them.
+     *
+     * @param list<int> $widths
+     *
+     * @throws LimitExceeded
+     */
+    public function cells(array $widths, int $height): void
+    {
+        if ([] === $widths) {
+            return;
+        }
+
+        $width = max($widths);
+
+        // Divided rather than multiplied: a width declared by a document may be as large as an integer allows.
+        if ($width > intdiv($this->cellsLeft, $height)) {
+            throw LimitExceeded::because(\sprintf('The tables of the document hold more than %d cells.', $this->limits->cells));
+        }
+
+        $this->cellsLeft -= $width * $height;
+    }
+
+    /**
+     * Bytes of text a document repeats rather than holds, counted against `Limits::$textBytes` before they are made.
+     *
+     * @throws LimitExceeded
+     */
+    public function repeated(int $bytes): void
+    {
+        if ($bytes > $this->textLeft) {
+            throw LimitExceeded::because(\sprintf('The document repeats more than %d bytes of text.', $this->limits->textBytes));
+        }
+
+        $this->textLeft -= $bytes;
     }
 
     /**

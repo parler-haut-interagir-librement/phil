@@ -7,6 +7,7 @@ namespace Phil\DocumentImport\Internal\Odt;
 use Dom\Element;
 use Dom\Text;
 use Phil\DocumentImport\Exception\InvalidDocument;
+use Phil\DocumentImport\Exception\LimitExceeded;
 use Phil\DocumentImport\Internal\Archive;
 use Phil\DocumentImport\Internal\Base64;
 use Phil\DocumentImport\Internal\Builder;
@@ -44,6 +45,9 @@ final class OdtReader
     /** The most times a repeated row or cell is written, against a table that claims millions. */
     private const int REPEAT = 256;
 
+    /** The elements that group the rows of a table. */
+    private const array ROW_GROUPS = ['table-header-rows', 'table-rows', 'table-row-group'];
+
     private const array METADATA = [
         'title' => 'title',
         'subject' => 'subject',
@@ -56,6 +60,9 @@ final class OdtReader
     ];
 
     private OdtStyles $styles;
+
+    /** How many tables inside cells hold the cell being read. */
+    private int $nesting = 0;
 
     public function __construct(
         private readonly Archive $archive,
@@ -200,7 +207,7 @@ final class OdtReader
         match ([$node->namespaceURI, $node->localName]) {
             [self::TEXT, 'span'] => $this->span($node, $line, $marks, $link),
             [self::TEXT, 'a'] => $this->inline($node, $line, $marks, $this->link($node) ?? $link),
-            [self::TEXT, 's'] => $line->inline->text(str_repeat(' ', max(1, (int) $node->getAttributeNS(self::TEXT, 'c'))), $tags),
+            [self::TEXT, 's'] => $line->inline->text($this->spaces($node), $tags),
             [self::TEXT, 'tab'] => $line->inline->text(' ', $tags),
             [self::TEXT, 'line-break'] => $line->inline->lineBreak($tags),
             [self::TEXT, 'note'] => $this->note($node, $line),
@@ -385,26 +392,105 @@ final class OdtReader
         }
     }
 
+    /**
+     * The spaces of a `text:s`, counted against the text a document may repeat before they are made.
+     *
+     * @throws LimitExceeded
+     */
+    private function spaces(Element $node): string
+    {
+        $count = max(1, (int) $node->getAttributeNS(self::TEXT, 'c'));
+        $this->out->repeated($count);
+
+        return str_repeat(' ', $count);
+    }
+
+    /**
+     * The text of a table inside a cell, its own cells only: the cells of a table nested in one of them are read
+     * once, by the text of that cell.
+     *
+     * @throws LimitExceeded
+     */
     private function nestedTable(Element $table): string
     {
         $this->out->report->add(Omitted::NestedTable);
-        $cells = [];
 
-        foreach ($table->getElementsByTagNameNS(self::TABLE, 'table-cell') as $cell) {
-            $cells[] = $this->text($cell);
+        if (++$this->nesting > $this->out->limits->depth) {
+            throw LimitExceeded::because(\sprintf('The document nests tables deeper than %d.', $this->out->limits->depth));
         }
 
-        return trim(implode(' ', $cells));
+        $cells = [];
+
+        foreach ($this->rowElements($table) as $row) {
+            foreach (Xml::children($row, self::TABLE, 'table-cell') as $cell) {
+                $cells[] = $cell;
+            }
+        }
+
+        $this->out->cells([\count($cells)], 1);
+        $texts = array_map($this->text(...), $cells);
+        --$this->nesting;
+
+        return trim(implode(' ', $texts));
     }
 
+    /**
+     * @throws LimitExceeded
+     */
     private function table(Element $table): void
     {
+        $this->out->cells(...$this->shape($table));
         $rows = [];
         $headings = $this->rows($table, $rows);
 
         if ([] !== $rows) {
             $this->out->table($rows, $headings);
         }
+    }
+
+    /**
+     * The width of each row of a table and the count of its rows once its repeated rows and columns are laid out,
+     * read from its attributes before any cell is built.
+     *
+     * @return array{list<int>, int}
+     */
+    private function shape(Element $table): array
+    {
+        $widths = [];
+        $height = 0;
+
+        foreach ($this->rowElements($table) as $row) {
+            $columns = 0;
+
+            foreach (Xml::children($row, self::TABLE) as $cell) {
+                $columns += $this->repeat($cell, 'number-columns-repeated');
+            }
+
+            $widths[] = $columns;
+            $height += $this->repeat($row, 'number-rows-repeated');
+        }
+
+        return [$widths, $height];
+    }
+
+    /**
+     * The rows of a table or of a group of rows, those of the groups it holds included, in order.
+     *
+     * @return list<Element>
+     */
+    private function rowElements(Element $group): array
+    {
+        $rows = [];
+
+        foreach (Xml::children($group, self::TABLE) as $node) {
+            if ('table-row' === $node->localName) {
+                $rows[] = $node;
+            } elseif (\in_array($node->localName, self::ROW_GROUPS, true)) {
+                array_push($rows, ...$this->rowElements($node));
+            }
+        }
+
+        return $rows;
     }
 
     /**
@@ -424,7 +510,7 @@ final class OdtReader
 
             if ('table-row' === $node->localName) {
                 $rows = array_pad($rows, \count($rows) + $this->repeat($node, 'number-rows-repeated'), $this->cells($node));
-            } elseif (\in_array($node->localName, ['table-header-rows', 'table-rows', 'table-row-group'], true)) {
+            } elseif (\in_array($node->localName, self::ROW_GROUPS, true)) {
                 $this->rows($node, $rows);
             }
         }

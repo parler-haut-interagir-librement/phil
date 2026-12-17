@@ -8,12 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.0-alpha: `Limits::$textBytes` bounds the text a PDF shows, 64 MiB by default.
+The next version is 0.2.0-alpha: `Limits::$textBytes` bounds the text a PDF shows and the spaces an ODT repeats, 64 MiB
+by default; `Limits::$entries` bounds the entries of an archive, 10 000 by default, and `Limits::$cells` the cells of
+the tables of a DOCX or ODT, 1 000 000 by default; the names of the entries of an archive count against
+`Limits::$totalBytes`.
 
 ### Added
 
 - `Limits::$textBytes`: how much text the pages of a PDF may show, 64 MiB by default — the bytes of each string shown,
-  each time a form shows it, and the bytes of text their codes give.
+  each time a form shows it, and the bytes of text their codes give; also the spaces an ODT repeats.
+- `Limits::$entries`: how many entries a DOCX or ODT archive may list, 10 000 by default.
+- `Limits::$cells`: how many cells the tables of a DOCX or ODT may hold once their spans and repeats are laid out,
+  nested tables included, 1 000 000 by default.
 
 ### Security
 
@@ -32,6 +38,20 @@ The next version is 0.2.0-alpha: `Limits::$textBytes` bounds the text a PDF show
   predictor gives is counted before its rows are restored; ASCII base-85 stops at the entry limit. A row, or a
   character, became a string of its own before any limit was checked: a stream of a few megabytes took gigabytes of
   memory, and a deep page tree copied its pages at each level.
+- The spaces a `text:s` of an ODT repeats are counted against `Limits::$textBytes` before they are made. Its count was
+  taken as given: a few bytes asked for as many spaces as an integer holds and exhausted the memory of the process.
+- A table nested in a cell of an ODT is read through its own cells, and tables nested deeper than `Limits::$depth` are
+  refused. Each nested table went through every cell below it, those of the tables it held included, so the text of
+  the deepest cells doubled at each level.
+- The spans of the cells of a DOCX are counted against `Limits::$cells` before the grid is laid out, and a row is no
+  longer copied for each of its cells. A `gridSpan` as large as an integer, or a wide row above many narrow ones,
+  filled the memory of the process with empty cells.
+- The repeated rows and columns of the tables of an ODT are counted against `Limits::$cells` before they are laid out,
+  the shorter rows filled to the widest. Each row and cell repeated 256 times at most, but a table of many such rows
+  asked for millions of cells.
+- An archive is refused when it lists more entries than `Limits::$entries`, the names of its entries count against
+  `Limits::$totalBytes`, and only the entries the format asks for are read. Every entry was read, and its name kept,
+  however many the archive listed.
 
 ## 0.1.3-alpha - 2026-12-16
 
