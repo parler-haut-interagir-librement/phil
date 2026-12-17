@@ -16,7 +16,6 @@ use Phil\DataTableBundle\Application\Query\BooleanCriterion;
 use Phil\DataTableBundle\Application\Query\ChoiceCriterion;
 use Phil\DataTableBundle\Application\Query\DateRangeCriterion;
 use Phil\DataTableBundle\Application\Query\ResultPage;
-use Phil\DataTableBundle\Application\Query\SortDirection;
 use Phil\DataTableBundle\Application\Query\TableQuery;
 use Phil\DataTableBundle\Application\Query\TextCriterion;
 
@@ -51,7 +50,7 @@ final readonly class DoctrineDataSource implements DataSource
         }
 
         foreach ($query->sorts as $sort) {
-            $builder->addOrderBy($this->field($sort->field), SortDirection::Desc === $sort->direction ? 'DESC' : 'ASC');
+            $builder->addOrderBy($this->field($sort->field), $sort->direction);
         }
 
         $page = new OffsetPaginator($this->fetchJoinCollection)->paginate($builder->getQuery(), new Window(max(0, $query->offset()), max(1, $query->pageSize)));

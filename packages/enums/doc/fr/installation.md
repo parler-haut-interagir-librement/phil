@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e13812700599c86b9cc7a07635455ebf8af1df1571b61af6159117ac0317a77 -->
+<!-- phil-dev source-sha256=4b7e7f7d8d08e4897b8c1a0986d0bc207a7f5621956ffd778e3c545335fcf4b9 -->
 # Installation
 
 ## Prérequis
@@ -8,8 +8,9 @@
 | PHP 8.5 ou plus récent | Les traits utilisent `array_any()` et `array_first()`, et la bibliothèque est testée sur PHP 8.5. |
 | `ext-mbstring` | Les libellés par défaut de `stringOptions()` changent la casse de noms qui peuvent contenir des lettres hors ASCII. |
 
-La bibliothèque n'a aucune dépendance à un paquet. Ses extensions PHPStan utilisent les propres classes de PHPStan, que
-PHPStan fournit lorsqu'il les charge.
+La bibliothèque dépend d'un seul paquet, `symfony/polyfill-php86`, qui déclare le `\SortDirection` de PHP 8.6 sur
+PHP 8.5 et rien sur PHP 8.6. Ses extensions PHPStan utilisent les propres classes de PHPStan, que PHPStan fournit
+lorsqu'il les charge.
 
 ## Installer
 

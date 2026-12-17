@@ -95,6 +95,7 @@ final class TestKernel extends Kernel
 
         $container->extension('phil_enums', [
             'paths' => [__DIR__.'/src'],
+            'expression_language' => ['allowed_classes' => ['Phil\\EnumsBundle\\Tests\\Functional\\App\\src\\Enum\\*']],
             'doctrine' => ['sets' => ['parcel_options' => ['enum' => ParcelOption::class, 'storage' => 'bitmask']]],
             'workflows' => ['parcel' => ['enum' => ParcelStatus::class, 'supports' => [Parcel::class]]],
         ]);

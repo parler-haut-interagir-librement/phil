@@ -17,7 +17,7 @@
 | `Traits\AsDefaultableEnumTrait` | `default()` and `tryDefault()`: the case marked `#[DefaultCase]`. |
 | `Traits\AsStatefulEnumTrait` | `canTransitionTo()`, `nextStates()`, `isFinal()`, `initialStates()`, `transitions()`: the moves `#[TransitionsTo]` declares. |
 | `Traits\AsEnumerableEnumTrait` | Every trait except `AsStringSelectableEnumTrait`. |
-| `Sort\SortDirection` | `asc` or `desc`, parsed leniently; its SQL keyword, its comparison, its reverse ([Operations](operations.md)). |
+| `Sort\SortDirections` | What PHP's `\SortDirection` lacks: reading `asc` or `desc` leniently, writing it back, its comparison, its reverse ([Operations](operations.md)). |
 | `Collection\CaseCollection` | An immutable list of cases of one enum, with the operations ([Operations](operations.md)). |
 | `Collection\EnumSet` | An immutable set of cases of one enum, with set operations and bitmasks ([Sets and maps](sets-and-maps.md)). |
 | `Collection\EnumMap` | An immutable map holding a value for every case of one enum ([Sets and maps](sets-and-maps.md)). |

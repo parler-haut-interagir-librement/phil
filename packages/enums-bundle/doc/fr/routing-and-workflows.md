@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89eec96dd7312efeb0c7495208f7c458ac9b0f732babc768e442a4b074d7869b -->
+<!-- phil-dev source-sha256=3d9ca448b6fd5b77c7df6919bdbe65d87a3f0ab140c157a0953420f9151dda7c -->
 # Routage, expressions et workflows
 
 Hors des formulaires et des gabarits, les déclarations d'une enum comptent à trois endroits : un argument de contrôleur
@@ -34,18 +34,45 @@ jamais pour un argument sans l'attribut.
 
 Elles sont enregistrées avec `symfony/expression-language` pour les expressions de la sécurité (`is_granted` avec une
 expression), du routage (`condition`), de la validation (`Expression`), des attributs de contrôleur (`#[Cache]`,
-`#[RateLimit]`, `#[Lock]`) et des gardes de workflow, à côté du `enum()` natif du langage, qui lit un cas par sa
-constante :
+`#[RateLimit]`, `#[Lock]`) et des gardes de workflow :
 
 | Fonction | Retourne |
 |---|---|
-| `enum_meta(case, 'App\\Color')` | La valeur d'une méta-propriété sur le cas. |
+| `enum_meta(case, 'App\\Enum\\Color')` | La valeur d'une méta-propriété sur le cas. |
 | `enum_in_group(case, 'staff', …)` | Si le cas appartient à l'un des groupes ; `false` pour `null`. |
-| `enum_from(value, 'App\\OrderStatus')` | Le cas d'une valeur (un nom pour une enum pure), ou `null`. |
+| `enum_from(value, 'App\\Enum\\OrderStatus')` | Le cas d'une valeur (un nom pour une enum pure), ou `null`. |
 
 ```php
 $routes->add('open_orders', '/orders/{status}')
-    ->condition("enum_in_group(enum_from(params['status'], 'App\\\\OrderStatus'), 'open')");
+    ->condition("enum_in_group(enum_from(params['status'], 'App\\\\Enum\\\\OrderStatus'), 'open')");
+```
+
+**`enum_from()` et `enum_meta()` ne prennent que les classes d'une liste.** Leur classe est une chaîne, qu'une
+expression peut lire dans une variable ou une requête : une classe hors de la liste lève une `RuntimeException` du
+composant avant d'être chargée. La liste contient `App\Enum\*` par défaut, et `*` correspond à tout caractère sauf
+`::` : les enums de chaque espace de noms sous `App\Enum` sont donc permises. Les méta-propriétés de `phil/enums` et du
+bundle — `Label`, `Group`, `Color`, `Icon`… — sont toujours permises à `enum_meta()`.
+
+```yaml
+phil_enums:
+    expression_language:
+        allowed_classes: ['App\Enum\*', 'App\Billing\InvoiceStatus']
+```
+
+**Un cas par sa constante** se lit par la fonction `enum()` du `ConstantFunctionProvider` de Symfony, que les langages
+d'expression du framework enregistrent : `enum('App\\Enum\\OrderStatus::Paid')`. Le `enum()` natif du langage est
+déprécié depuis Symfony 8.2. Dans un `ExpressionLanguage` à vous, enregistrez le fournisseur à côté de celui du bundle,
+avec la même liste : une entrée écrite pour les constantes, `App\Enum\*::*`, est lue par `EnumsExpressionProvider`
+comme sa partie de classe.
+
+```php
+use Phil\EnumsBundle\Infrastructure\ExpressionLanguage\EnumsExpressionProvider;
+use Symfony\Component\ExpressionLanguage\ConstantFunctionProvider;
+use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
+
+$allowed = ['App\Enum\*::*'];
+$language = new ExpressionLanguage(null, [new ConstantFunctionProvider($allowed), new EnumsExpressionProvider($allowed)]);
+$language->evaluate("enum_from(status, 'App\\\\Enum\\\\OrderStatus') === enum('App\\\\Enum\\\\OrderStatus::Paid')", ['status' => 'paid']);
 ```
 
 Le `bin/console lint:expressions` de Symfony connaît ces fonctions partout où il vérifie une expression — les attributs

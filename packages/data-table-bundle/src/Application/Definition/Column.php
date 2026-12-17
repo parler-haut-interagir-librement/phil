@@ -64,11 +64,13 @@ final readonly class Column
     }
 
     /**
-     * @param array<int|string, string>|class-string<BackedEnum> $choices value to translation key, or a backed enum
+     * @param array<int|string, string>|class-string<BackedEnum> $choices     value to translation key, or a backed enum
+     * @param (Closure(BackedEnum): string)|null                 $choiceLabel the translation key of a case of the enum,
+     *                                                                        its name when null
      */
-    public static function enum(string $name, string $label, array|string $choices): self
+    public static function enum(string $name, string $label, array|string $choices, ?Closure $choiceLabel = null): self
     {
-        return new self($name, ColumnType::Enum, $label, choices: Choices::of($choices), enum: \is_string($choices) ? $choices : null);
+        return new self($name, ColumnType::Enum, $label, choices: Choices::of($choices, $choiceLabel), enum: \is_string($choices) ? $choices : null);
     }
 
     public static function boolean(string $name, string $label): self

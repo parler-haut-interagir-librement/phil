@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1f671e990de39098d27057aebf13261c3b532c3799fa3a746bd7425a321290e -->
+<!-- phil-dev source-sha256=0181ac61ec0846707fe42dbcf3763297218c96d7e641b875e04681ffdb2b0fea -->
 # Opérations sur les cas
 
 Comptez les cas d'une enum, prenez le premier ou le dernier, filtrez-les par une fonction de rappel ou par une propriété
@@ -46,7 +46,7 @@ Status::sortBy(fn (Status $s): string => $s->label(), descending: true)->names()
 | `filter(callable $accept)` | Les cas que la fonction de rappel accepte. |
 | `whereMeta(string $metaProperty, mixed $value)` | Les cas dont la propriété méta a cette valeur. |
 | `inGroup(string ...$groups)` | Les cas d'au moins un de ces groupes : les valeurs de leurs métadonnées `#[Group]`, un cas pouvant en porter plusieurs. |
-| `sortBy(callable $key, bool\|SortDirection $descending = false)` | Les cas ordonnés selon la clé que la fonction de rappel donne à chacun. |
+| `sortBy(callable $key, bool\|\SortDirection $descending = false)` | Les cas ordonnés selon la clé que la fonction de rappel donne à chacun. |
 | `groupBy(callable $key)`, `groupByMeta(string $metaProperty)` | Les cas par clé, sous forme de collections. |
 | `withoutDeprecated()` | Les cas sans le `#[\Deprecated]` de PHP ([Ordre, analyse et valeurs par défaut](order-and-parsing.md)). |
 | `random(?Randomizer $randomizer = null)` | Un cas tiré au sort, chacun aussi souvent que son `Weight`. |
@@ -62,8 +62,8 @@ Status::sortBy(fn (Status $s): string => $s->label(), descending: true)->names()
 | `contains(UnitEnum $case)` | Si la collection contient le cas. |
 | `reject(callable $refuse)` | Les cas que la fonction de rappel refuse. |
 | `only(UnitEnum ...$cases)`, `except(UnitEnum ...$cases)` | Les cas parmi ceux qui sont donnés, ou autres que ceux-ci — dans l'ordre de la collection, et non dans celui des arguments. |
-| `sortByName(bool\|SortDirection $descending = false)` | Les cas ordonnés par nom. |
-| `sortByValue(bool\|SortDirection $descending = false)` | Les cas ordonnés par valeur, ou par nom pour une enum pure. |
+| `sortByName(bool\|\SortDirection $descending = false)` | Les cas ordonnés par nom. |
+| `sortByValue(bool\|\SortDirection $descending = false)` | Les cas ordonnés par valeur, ou par nom pour une enum pure. |
 | `reverse()` | Les cas dans l'ordre inverse. |
 | `map(callable $map)` | Ce que la fonction de rappel fait de chaque cas, sous forme de liste. |
 | `names()`, `values()`, `options()` | Comme les traits du même nom, pour les cas conservés : les `options()` d'une collection filtrée forment la liste de choix d'un formulaire qui n'offre que ces cas. |
@@ -136,9 +136,11 @@ répéter. Un poids négatif lève une `InvalidArgumentException` à la lecture 
 - **Les groupes sont des sous-ensembles nommés.** `Group` est répétable, et `inGroup()` lit chaque groupe que porte un
   cas : déclarez les sous-ensembles qu'offre une enum — aux clients, au personnel — une seule fois, sur ses cas, plutôt
   que sous forme de listes dans chaque formulaire.
-- **Un seul sens partout.** Chaque tri prend `true` ou une `Sort\SortDirection`, l'enum que partagent une chaîne de
-  requête, un dépôt et le SQL : `SortDirection::parse('DESC', ignoreCase: true)` la lit avec souplesse — `asc`, `desc`,
-  `ascending`, `descending`, `up`, `down` —, `sql()` donne `ASC` ou `DESC`, `compare($a, $b)` trie avec `usort()`,
-  `reverse()` l'inverse, `descendingIf($bool)` la construit.
+- **Un seul sens partout.** Chaque tri prend `true` ou le `\SortDirection` de PHP, l'enum selon laquelle l'ORM et
+  Collections de Doctrine ordonnent, déclarée sur PHP 8.5 par `symfony/polyfill-php86`. `Sort\SortDirections` ajoute
+  ce qui lui manque pour une adresse et un `usort()` : `SortDirections::parse('DESC', ignoreCase: true)` la lit avec
+  souplesse — `asc`, `desc`, `ascending`, `descending`, `up`, `down` —, `toQuery()` réécrit `asc` ou `desc`,
+  `comparator($direction)` trie avec `usort()`, `compare()` compare deux valeurs, `reverse()` l'inverse,
+  `descendingIf($bool)` la construit.
 - **Les métadonnées sont lues une seule fois.** `whereMeta()` et un `sortBy()` sur un accesseur lisent les valeurs des
   propriétés méta dans la mémoire du lecteur après la première lecture de chaque cas ([Métadonnées](metadata.md)).

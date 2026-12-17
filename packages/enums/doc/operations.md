@@ -45,7 +45,7 @@ Status::sortBy(fn (Status $s): string => $s->label(), descending: true)->names()
 | `filter(callable $accept)` | The cases the callback accepts. |
 | `whereMeta(string $metaProperty, mixed $value)` | The cases whose meta property has this value. |
 | `inGroup(string ...$groups)` | The cases in at least one of these groups: the values of their `#[Group]` metadata, a case may carry several. |
-| `sortBy(callable $key, bool\|SortDirection $descending = false)` | The cases ordered by the key the callback gives each one. |
+| `sortBy(callable $key, bool\|\SortDirection $descending = false)` | The cases ordered by the key the callback gives each one. |
 | `groupBy(callable $key)`, `groupByMeta(string $metaProperty)` | The cases by key, as collections. |
 | `withoutDeprecated()` | The cases without PHP's `#[\Deprecated]` ([Order, parsing and defaults](order-and-parsing.md)). |
 | `random(?Randomizer $randomizer = null)` | A case drawn at random, each as often as its `Weight`. |
@@ -61,8 +61,8 @@ Status::sortBy(fn (Status $s): string => $s->label(), descending: true)->names()
 | `contains(UnitEnum $case)` | Whether the collection holds the case. |
 | `reject(callable $refuse)` | The cases the callback refuses. |
 | `only(UnitEnum ...$cases)`, `except(UnitEnum ...$cases)` | The cases among, or other than, those given — in the order of the collection, not of the arguments. |
-| `sortByName(bool\|SortDirection $descending = false)` | The cases ordered by name. |
-| `sortByValue(bool\|SortDirection $descending = false)` | The cases ordered by value, or by name for a pure enum. |
+| `sortByName(bool\|\SortDirection $descending = false)` | The cases ordered by name. |
+| `sortByValue(bool\|\SortDirection $descending = false)` | The cases ordered by value, or by name for a pure enum. |
 | `reverse()` | The cases in reverse order. |
 | `map(callable $map)` | What the callback makes of each case, as a list. |
 | `names()`, `values()`, `options()` | As the traits of the same names, for the cases kept: `options()` of a filtered collection is the choice list of a form that offers only those cases. |
@@ -131,9 +131,11 @@ drawn by; list it to read it with `->weight()`.
   ascending or descending.
 - **Groups are named subsets.** `Group` is repeatable, and `inGroup()` reads every group a case carries: declare
   the subsets an enum offers — to customers, to staff — once, on its cases, rather than as lists in every form.
-- **One direction everywhere.** Each sort takes `true` or a `Sort\SortDirection`, the enum a query string, a
-  repository and SQL share: `SortDirection::parse('DESC', ignoreCase: true)` reads it leniently — `asc`, `desc`,
-  `ascending`, `descending`, `up`, `down` —, `sql()` gives `ASC` or `DESC`, `compare($a, $b)` sorts with
-  `usort()`, `reverse()` turns it, `descendingIf($bool)` builds it.
+- **One direction everywhere.** Each sort takes `true` or PHP's `\SortDirection`, the enum Doctrine's ORM and
+  Collections order by, declared on PHP 8.5 by `symfony/polyfill-php86`. `Sort\SortDirections` adds what it lacks
+  for an address and a `usort()`: `SortDirections::parse('DESC', ignoreCase: true)` reads it leniently — `asc`,
+  `desc`, `ascending`, `descending`, `up`, `down` —, `toQuery()` writes `asc` or `desc` back,
+  `comparator($direction)` sorts with `usort()`, `compare()` compares two values, `reverse()` turns it,
+  `descendingIf($bool)` builds it.
 - **The metadata is read once.** `whereMeta()` and a `sortBy()` on an accessor read the meta property values from
   the reader's memory after the first reading of each case ([Metadata](metadata.md)).

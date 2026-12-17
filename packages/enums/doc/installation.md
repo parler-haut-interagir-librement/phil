@@ -7,8 +7,8 @@
 | PHP 8.5 or later | The traits use `array_any()` and `array_first()`, and the library is tested on PHP 8.5. |
 | `ext-mbstring` | The default labels of `stringOptions()` change the case of names that may hold letters outside ASCII. |
 
-The library has no package dependency. Its PHPStan extensions use PHPStan's own classes, which PHPStan provides
-when it loads them.
+The library depends on one package, `symfony/polyfill-php86`, which declares PHP 8.6's `\SortDirection` on PHP 8.5
+and nothing on PHP 8.6. Its PHPStan extensions use PHPStan's own classes, which PHPStan provides when it loads them.
 
 ## Installing
 

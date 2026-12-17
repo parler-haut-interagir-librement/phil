@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31f4dbbf534d431ca154b988f8723a85ade7b69a914e651edbd7455c18ba34d5 -->
+<!-- phil-dev source-sha256=c5ee5669f9f772a50fc2a845ca515ec3700aec37111b5d13af4a541c767067d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,29 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.2.
+La prochaine version est la 0.4.0.
+
+### Ajouté
+
+- `Sort\SortDirections`, ce qui manque au `\SortDirection` de PHP pour une adresse et un `usort()` : `parse()` et
+  `tryParse()`, qui lisent `asc`, `desc`, le nom du cas, `ascending`, `descending`, `up` et `down`, avec ou sans égard
+  à la casse ; `toQuery()`, qui réécrit `asc` ou `desc` ; `compare()`, `comparator()`, `reverse()` et `descendingIf()`.
+- L'exigence de `symfony/polyfill-php86`, qui déclare `\SortDirection` sur PHP 8.5.
+
+### Modifié
+
+- `sortBy()`, `sortByName()` et `sortByValue()`, des collections et d'`AsCollectableEnumTrait`, prennent `true` ou le
+  `\SortDirection` de PHP au lieu de `Sort\SortDirection` : un seul sens pour les tris et pour l'ORM et Collections de
+  Doctrine, qui ordonnent selon lui, et que l'ORM 4.0 exige. Remplacez `SortDirection::parse($input)` par
+  `SortDirections::parse($input)`, `$direction->compare(...)` par `SortDirections::comparator($direction)` et
+  `$direction->value` par `SortDirections::toQuery($direction)`.
+
+### Retiré
+
+- `Sort\SortDirection`, remplacée par l'enum de PHP et par `Sort\SortDirections`, et avec elle `sql()` : l'ORM de
+  Doctrine prend `\SortDirection` lui-même.
+
+## 0.3.2 - 2026-12-02
 
 ### Ajouté
 

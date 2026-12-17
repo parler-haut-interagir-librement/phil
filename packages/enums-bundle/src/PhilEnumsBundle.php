@@ -67,6 +67,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  * ```yaml
  * phil_enums:
  *     paths: ['%kernel.project_dir%/src']   # where the commands look for enums
+ *     expression_language:
+ *         allowed_classes: ['App\Enum\*']   # what enum_from() and enum_meta() may name
  *     doctrine:
  *         sets:
  *             permissions: { enum: App\Permission, storage: bitmask }
@@ -110,6 +112,21 @@ final class PhilEnumsBundle extends AbstractBundle
                                     ->end()
                                 ->end()
                             ->end()
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('expression_language')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('allowed_classes')
+                            ->info('The enums and meta properties enum_from() and enum_meta() may name; "*" matches any characters but "::".')
+                            ->scalarPrototype()
+                                ->validate()
+                                    ->ifTrue(static fn (mixed $class): bool => !\is_string($class) || (str_contains($class, '::') && !str_ends_with($class, '::*')))
+                                    ->thenInvalid('%s is not a class name.')
+                                ->end()
+                            ->end()
+                            ->defaultValue(['App\\Enum\\*'])
                         ->end()
                     ->end()
                 ->end()
@@ -170,7 +187,7 @@ final class PhilEnumsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{paths: list<string>, doctrine: array{sets: array<string, array{enum: class-string<UnitEnum>, storage: string}>}, workflows: array<string, mixed>} $config */
+        /** @var array{paths: list<string>, doctrine: array{sets: array<string, array{enum: class-string<UnitEnum>, storage: string}>}, expression_language: array{allowed_classes: list<string>}, workflows: array<string, mixed>} $config */
         $container->parameters()->set('phil_enums.doctrine.sets', $config['doctrine']['sets']);
 
         $services = $container->services();
@@ -250,6 +267,7 @@ final class PhilEnumsBundle extends AbstractBundle
 
         if (interface_exists(ExpressionFunctionProviderInterface::class)) {
             $services->set(EnumsExpressionProvider::class)
+                ->args([$config['expression_language']['allowed_classes']])
                 ->tag('security.expression_language_provider')
                 ->tag('routing.expression_language_provider')
                 ->tag('validator.expression_language_provider');

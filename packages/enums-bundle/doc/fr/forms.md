@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0fdfcc35d9e2af2c2c9429555b316edf2612e42b94da64c97b8886d6f5dd739 -->
+<!-- phil-dev source-sha256=0a5b899e3966dc1e87c77784bbfd295a1b33122e9114a36b9e0454c2f2c3dc2f -->
 # Formulaires
 
 Le bundle étend le `EnumType` de Symfony. Sans ses options, un champ offre tous les cas, comme celui de Symfony ; avec
@@ -55,6 +55,28 @@ Le libellé d'un choix est, dans l'ordre :
 2. le cas lui-même, lorsque l'enum est traduisible : Symfony le traduit ([Traduction](translation.md)) ;
 3. le `Label` du cas ;
 4. le nom du cas.
+
+Un `choice_label` à vous remplace cet ordre. Depuis Symfony 8.3, `#[FormField]` accepte une fermeture dans ses options,
+ce que PHP 8.5 permet dans un attribut lorsqu'elle est `static` : un libellé calculé n'a pas besoin d'une classe de
+type de formulaire à lui.
+
+```php
+use Symfony\Component\Form\Attribute\AsFormType;
+use Symfony\Component\Form\Attribute\FormField;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
+
+#[AsFormType]
+final class ShipmentData
+{
+    #[FormField(EnumType::class, options: ['class' => Carrier::class, 'group' => 'domestic', 'choice_label' => static function (Carrier $carrier): string {
+        return $carrier->label().' ('.$carrier->delay().')';
+    }])]
+    public ?Carrier $carrier = null;
+}
+```
+
+Symfony 8.2 refuse une fermeture à cet endroit lorsqu'il compile le conteneur : déclarez le champ dans un type de
+formulaire d'ici là.
 
 ## Ensembles : EnumSetType
 

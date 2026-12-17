@@ -12,7 +12,6 @@ use Phil\DataTableBundle\Application\Query\BooleanCriterion;
 use Phil\DataTableBundle\Application\Query\ChoiceCriterion;
 use Phil\DataTableBundle\Application\Query\DateRangeCriterion;
 use Phil\DataTableBundle\Application\Query\Sort;
-use Phil\DataTableBundle\Application\Query\SortDirection;
 use Phil\DataTableBundle\Application\Query\TextCriterion;
 use Phil\DataTableBundle\Application\State\ResolvedState;
 use Phil\DataTableBundle\Application\State\StateResolver;
@@ -20,6 +19,7 @@ use Phil\DataTableBundle\Application\State\TableState;
 use Phil\DataTableBundle\Tests\Fixtures\Status;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use SortDirection;
 
 #[CoversClass(StateResolver::class)]
 #[CoversClass(ResolvedState::class)]
@@ -36,8 +36,8 @@ final class StateResolverTest extends TestCase
         $resolved = $this->resolve(new TableState());
 
         self::assertSame('', $resolved->sort);
-        self::assertSame(['title', SortDirection::Asc], [$resolved->active?->field, $resolved->active?->direction]);
-        self::assertSame([['b.title', SortDirection::Asc], ['id', SortDirection::Asc]], $this->sorts($resolved));
+        self::assertSame(['title', SortDirection::Ascending], [$resolved->active?->field, $resolved->active?->direction]);
+        self::assertSame([['b.title', SortDirection::Ascending], ['id', SortDirection::Ascending]], $this->sorts($resolved));
         self::assertSame([1, 10], [$resolved->page, $resolved->pageSize]);
         self::assertSame([[], [], [], []], [$resolved->filters, $resolved->criteria, $resolved->columns, $resolved->selected]);
     }
@@ -46,10 +46,10 @@ final class StateResolverTest extends TestCase
     {
         $asked = $this->resolve(new TableState(sort: '-pages'));
         self::assertSame('-pages', $asked->sort);
-        self::assertSame(['pages', SortDirection::Desc], [$asked->active?->field, $asked->active?->direction]);
-        self::assertSame([['pages', SortDirection::Desc], ['id', SortDirection::Asc]], $this->sorts($asked));
+        self::assertSame(['pages', SortDirection::Descending], [$asked->active?->field, $asked->active?->direction]);
+        self::assertSame([['pages', SortDirection::Descending], ['id', SortDirection::Ascending]], $this->sorts($asked));
 
-        self::assertSame(SortDirection::Asc, $this->resolve(new TableState(sort: 'pages'))->active?->direction);
+        self::assertSame(SortDirection::Ascending, $this->resolve(new TableState(sort: 'pages'))->active?->direction);
 
         foreach (['nope', '-nope', 'title OR 1=1', 'note', '--pages'] as $unknown) {
             $resolved = $this->resolve(new TableState(sort: $unknown));
@@ -59,9 +59,9 @@ final class StateResolverTest extends TestCase
 
     public function testTheIdentifierTiesTheSortOnce(): void
     {
-        $table = new TableBuilder('t')->caption('C')->column(Column::number('id', 'Id')->sortable())->sortBy('id', SortDirection::Desc)->build();
+        $table = new TableBuilder('t')->caption('C')->column(Column::number('id', 'Id')->sortable())->sortBy('id', SortDirection::Descending)->build();
 
-        self::assertSame([['id', SortDirection::Desc]], $this->sorts(new StateResolver()->resolve($table, new TableState())));
+        self::assertSame([['id', SortDirection::Descending]], $this->sorts(new StateResolver()->resolve($table, new TableState())));
     }
 
     public function testNoSortByDefaultStillTiesOnTheIdentifier(): void
@@ -70,7 +70,7 @@ final class StateResolverTest extends TestCase
         $resolved = new StateResolver()->resolve($table, new TableState());
 
         self::assertNull($resolved->active);
-        self::assertSame([['id', SortDirection::Asc]], $this->sorts($resolved));
+        self::assertSame([['id', SortDirection::Ascending]], $this->sorts($resolved));
     }
 
     public function testThePageAndItsSizeStayWithinTheDeclaration(): void

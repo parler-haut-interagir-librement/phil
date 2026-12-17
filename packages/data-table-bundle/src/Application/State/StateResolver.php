@@ -15,8 +15,8 @@ use Phil\DataTableBundle\Application\Query\BooleanCriterion;
 use Phil\DataTableBundle\Application\Query\ChoiceCriterion;
 use Phil\DataTableBundle\Application\Query\DateRangeCriterion;
 use Phil\DataTableBundle\Application\Query\Sort;
-use Phil\DataTableBundle\Application\Query\SortDirection;
 use Phil\DataTableBundle\Application\Query\TextCriterion;
+use SortDirection;
 
 /**
  * Checks what the address says against the table's declaration: only a declared column sorts, only a declared filter
@@ -65,7 +65,7 @@ final readonly class StateResolver
             return null;
         }
 
-        return new Sort($name, $descending ? SortDirection::Desc : SortDirection::Asc);
+        return new Sort($name, $descending ? SortDirection::Descending : SortDirection::Ascending);
     }
 
     /**

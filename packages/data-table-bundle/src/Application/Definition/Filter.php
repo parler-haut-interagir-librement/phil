@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\DataTableBundle\Application\Definition;
 
 use BackedEnum;
+use Closure;
 
 /**
  * A filter of a table. Each one names the fields of the data source it reads.
@@ -36,11 +37,13 @@ final readonly class Filter
     }
 
     /**
-     * @param array<int|string, string>|class-string<BackedEnum> $choices value to translation key, or a backed enum
+     * @param array<int|string, string>|class-string<BackedEnum> $choices     value to translation key, or a backed enum
+     * @param (Closure(BackedEnum): string)|null                 $choiceLabel the translation key of a case of the enum,
+     *                                                                        its name when null
      */
-    public static function enum(string $name, string $label, array|string $choices, ?string $field = null): self
+    public static function enum(string $name, string $label, array|string $choices, ?string $field = null, ?Closure $choiceLabel = null): self
     {
-        return new self($name, FilterType::Enum, $label, [$field ?? $name], Choices::of($choices));
+        return new self($name, FilterType::Enum, $label, [$field ?? $name], Choices::of($choices, $choiceLabel));
     }
 
     /**

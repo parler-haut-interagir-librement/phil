@@ -36,7 +36,7 @@ Platform, NelmioApiDoc and the maker.
 | Doctrine: `EnumSet` column types, bitmask or JSON; `phil:enums:check-sets` | Implemented and tested |
 | Validation: `EnumSetOf`; serializer reads sets and maps back | Implemented and tested |
 | Validation: `Transition`, a change of state the enum declares | Implemented and tested |
-| `#[ParseEnum]` controller arguments, expression functions, workflows from `#[TransitionsTo]` | Implemented and tested |
+| `#[ParseEnum]` controller arguments, expression functions on a list of allowed classes, workflows from `#[TransitionsTo]` | Implemented and tested |
 | TypeScript export with descriptions, groups, default and `--check`; `phil:enums:icu` | Implemented and tested |
 | Enum schemas in API Platform and NelmioApiDoc; `make:enum` | Implemented and tested |
 | A kernel test of every integration | Implemented |

@@ -189,6 +189,29 @@ final class PhilEnumsBundleTest extends TestCase
         }
     }
 
+    public function testTheExpressionFunctionsAllowTheEnumsOfTheApplicationByDefault(): void
+    {
+        self::assertSame([['App\\Enum\\*']], $this->load()->getDefinition(EnumsExpressionProvider::class)->getArguments());
+        self::assertSame([['App\\Status', 'App\\Meta\\*::*']], $this->load(['expression_language' => ['allowed_classes' => ['App\\Status', 'App\\Meta\\*::*']]])->getDefinition(EnumsExpressionProvider::class)->getArguments());
+    }
+
+    public function testAnAllowedClassIsNotAConstant(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        // The message writes the entry as JSON, its backslash doubled.
+        $this->expectExceptionMessageIsOrContains('"App\\\\Status::Open" is not a class name.');
+
+        $this->load(['expression_language' => ['allowed_classes' => ['App\\Status::Open']]]);
+    }
+
+    public function testAnAllowedClassIsAString(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('is not a class name.');
+
+        $this->load(['expression_language' => ['allowed_classes' => [12]]]);
+    }
+
     public function testTheBundleAddsThePassOfTheOtherExpressionLanguages(): void
     {
         $container = new ContainerBuilder();

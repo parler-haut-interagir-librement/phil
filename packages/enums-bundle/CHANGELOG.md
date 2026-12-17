@@ -8,8 +8,28 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
+### Added
+
+- The `expression_language.allowed_classes` setting: the enums and meta properties `enum_from()` and `enum_meta()` may
+  name, `App\Enum\*` by default, in the format of Symfony's `ConstantFunctionProvider`.
+- The forms documentation shows a `choice_label` closure in the options of `#[FormField]`, which Symfony 8.3 accepts.
+
+### Changed
+
+- `EnumsExpressionProvider` takes the list of allowed classes, and its static `from()` and `meta()`, which compiled
+  expressions call, take the expression of that list; both are internal. An expression that named an enum outside
+  `App\Enum` needs its class added to the list.
+- The documentation reads a case by its constant with the `enum()` of Symfony's `ConstantFunctionProvider`, instead of
+  the language's own `enum()`, deprecated since Symfony 8.2.
+
 ### Security
 
+- `enum_from()` and `enum_meta()` refuse a class outside `expression_language.allowed_classes` with a
+  `RuntimeException`, before the class is loaded: the class is a string, which an expression may read from a request,
+  and `enum_from()` called `cases()` on whatever class it named. A class of the list must be an enum for `enum_from()`
+  and a meta property for `enum_meta()`.
 - Refuses `symfony/expression-language`, `symfony/http-foundation`, `symfony/http-kernel`, `symfony/serializer` and
   `symfony/workflow` before 8.2.2 when installed: the package runs them when the application has them, and the security
   releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22fc17340183c410538c0e16a7f4b5dc3dcac7bfcc015fabeedfd0bf67b2be36 -->
+<!-- phil-dev source-sha256=51911dd2796945badb0bbdd78e2238e1c8384d537e9f9088a47b7b0a6be5a1c8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,26 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.7-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Column::enum()`, `Filter::enum()` et `Choices::of()` prennent une fermeture `choiceLabel`, qui donne la clé de
+  traduction de chaque cas d'une enum à valeurs au lieu de son nom.
 
 ### Modifié
 
+- Un tri est dans le `\SortDirection` de PHP, `Ascending` ou `Descending`, déclaré sur PHP 8.5 par
+  `symfony/polyfill-php86`, désormais exigé : `Sort::$direction` et `TableBuilder::sortBy()` le prennent, et
+  `DoctrineDataSource` le donne à `addOrderBy()` comme le demande l'ORM 3.7 de Doctrine, au lieu de `'ASC'` ou `'DESC'`,
+  que l'ORM 4.0 refuse. Remplacez `SortDirection::Asc` par `\SortDirection::Ascending` et `SortDirection::Desc` par
+  `\SortDirection::Descending`.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+
+### Retiré
+
+- `Application\Query\SortDirection`, remplacée par le `\SortDirection` de PHP.
 
 ### Sécurité
 

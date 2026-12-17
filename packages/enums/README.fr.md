@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=788e1e6532d5a20dedbacd758053363b1bd619302828727162ee19895a6d4ab2 -->
+<!-- phil-dev source-sha256=fc39a717fd74d55c94989d5f7af4be9f5a54f1a813664f199752c6937c95a071 -->
 # phil/enums
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/enums/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/enums)
@@ -17,9 +17,10 @@ n'associe pas les enums à une base de données ou à un formulaire et ne tradui
 l'enum elle-même plus utile. Dans une application Symfony, `phil/enums-bundle` ajoute par-dessus la traduction, les
 formulaires, la validation, Twig, Doctrine et les contrats d'API.
 
-C'est une simple bibliothèque PHP, sans dépendance à un paquet, utilisable dans n'importe quel code. Chaque trait ajoute
-des méthodes publiques à l'API de l'enum : une enum n'utilise donc que les traits dont elle a besoin. Des extensions
-PHPStan typent les méthodes qu'ajoutent les traits et vérifient les métadonnées requises.
+C'est une simple bibliothèque PHP, utilisable dans n'importe quel code, dont la seule dépendance est le polyfill du
+`\SortDirection` de PHP 8.6. Chaque trait ajoute des méthodes publiques à l'API de l'enum : une enum n'utilise donc que
+les traits dont elle a besoin. Des extensions PHPStan typent les méthodes qu'ajoutent les traits et vérifient les
+métadonnées requises.
 
 ## État
 
@@ -34,7 +35,7 @@ PHPStan typent les méthodes qu'ajoutent les traits et vérifient les métadonn�
 | `EnumSet` (opérations d'ensemble, masques de bits) et `EnumMap` totale | Implémenté et testé |
 | Ordinaux, `parse()` avec `#[Alias]`, `#[DefaultCase]`, cas obsolètes | Implémenté et testé |
 | `#[TransitionsTo]` et `AsStatefulEnumTrait` | Implémenté et testé |
-| `SortDirection`, partagé par les tris, les requêtes et le SQL | Implémenté et testé |
+| Le `\SortDirection` de PHP dans les tris, `SortDirections` pour le lire et l'écrire dans une adresse | Implémenté et testé |
 | `EnumSet::fromValues()`, `EnumMap::fromPartial()`, `#[BitFlags]` | Implémenté et testé |
 | `#[RequiredMeta]` : règle PHPStan et vérification à l'exécution | Implémenté et testé |
 | Règles PHPStan des déclarations d'enums et des ordinaux stockés | Implémenté, vérifié par l'analyse des jeux de données d'essai |

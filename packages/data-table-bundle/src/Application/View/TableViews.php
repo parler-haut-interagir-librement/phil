@@ -13,7 +13,6 @@ use Phil\DataTableBundle\Application\Exception\AccessDenied;
 use Phil\DataTableBundle\Application\Exception\NotFound;
 use Phil\DataTableBundle\Application\OpenTable;
 use Phil\DataTableBundle\Application\Query\ResultPage;
-use Phil\DataTableBundle\Application\Query\SortDirection;
 use Phil\DataTableBundle\Application\Query\TableQuery;
 use Phil\DataTableBundle\Application\RowValues;
 use Phil\DataTableBundle\Application\State\ResolvedState;
@@ -21,6 +20,7 @@ use Phil\DataTableBundle\Application\State\StateResolver;
 use Phil\DataTableBundle\Application\State\TableLinks;
 use Phil\DataTableBundle\Application\State\TableState;
 use Phil\DataTableBundle\Application\TableOperations;
+use SortDirection;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -108,7 +108,7 @@ final readonly class TableViews
 
         foreach ($renderer->columns() as $column) {
             $sorted = $active?->field === $column->name;
-            $ascending = $sorted && SortDirection::Asc === $active->direction;
+            $ascending = $sorted && SortDirection::Ascending === $active->direction;
             $headers[] = new HeaderView(
                 $column->name,
                 $renderer->label($column),

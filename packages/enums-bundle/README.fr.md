@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=24533ed8fbc768a85c76a3f2fe8f34c796acd27bc08f294b64bb40365813b94f -->
+<!-- phil-dev source-sha256=043fc1be7b0de37c7a0bdbebfd8cc28b9ce9c4f339ef9f555c44a2d05478fee0 -->
 # phil/enums-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/enums-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/enums-bundle)
@@ -38,7 +38,7 @@ d'expression, Symfony Workflow, API Platform, NelmioApiDoc et le maker.
 | Doctrine : types de colonne `EnumSet`, masque de bits ou JSON ; `phil:enums:check-sets` | Implémenté et testé |
 | Validation : `EnumSetOf` ; le sérialiseur relit les ensembles et les tables de correspondance | Implémenté et testé |
 | Validation : `Transition`, un changement d'état que l'enum déclare | Implémenté et testé |
-| Arguments de contrôleur `#[ParseEnum]`, fonctions d'expression, workflows tirés de `#[TransitionsTo]` | Implémenté et testé |
+| Arguments de contrôleur `#[ParseEnum]`, fonctions d'expression sur une liste de classes permises, workflows tirés de `#[TransitionsTo]` | Implémenté et testé |
 | Export TypeScript avec descriptions, groupes, valeur par défaut et `--check` ; `phil:enums:icu` | Implémenté et testé |
 | Schémas d'enum dans API Platform et NelmioApiDoc ; `make:enum` | Implémenté et testé |
 | Un test de noyau pour chaque intégration | Implémenté |

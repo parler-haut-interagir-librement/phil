@@ -18,7 +18,8 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "symfony/polyfill-php86": "^1.43"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.3",
