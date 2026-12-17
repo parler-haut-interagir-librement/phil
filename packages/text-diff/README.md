@@ -1,5 +1,7 @@
 # phil/text-diff
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/text-diff/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/text-diff)
+
 **What changed between two texts, word by word, paragraph by paragraph, or block by block — shown in HTML or listed.**
 
 phil/text-diff compares two texts and gives the shortest set of deletions and insertions that turns the old one into the

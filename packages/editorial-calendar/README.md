@@ -1,5 +1,7 @@
 # phil/editorial-calendar
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/editorial-calendar/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/editorial-calendar)
+
 **An editorial calendar of planned publications, with batches published whole or not at all.**
 
 phil/editorial-calendar plans what a site publishes and when. Each planned item names the content it publishes by

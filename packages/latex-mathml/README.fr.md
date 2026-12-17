@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=3fc9b73dc0c9751e90e6e8b55e82324875f88a239a91564b6f79d9f6a1f66695 -->
+<!-- phil-dev source-sha256=6985dcf123b38727b98c3c126c82d1ab1a0ba7f59b845a3b002e6e1698a34a8b -->
 # phil/latex-mathml
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/latex-mathml/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/latex-mathml)
 
 **Des formules LaTeX changées côté serveur en MathML que les navigateurs dessinent, sans rien à installer.**
 

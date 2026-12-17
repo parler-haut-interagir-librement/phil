@@ -1,5 +1,7 @@
 # phil/licensing-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/licensing-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/licensing-bundle)
+
 **The license a work is published under, what that license asks, and the page that gives it: declared, checked, and
 shown in HTML, UJO (Universal JSON Output) or JSON-LD.**
 

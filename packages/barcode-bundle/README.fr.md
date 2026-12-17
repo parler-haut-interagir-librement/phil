@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=a4640d3da8f948077219292a1b2a4a4eb6a038941412e053959c26cf33c21853 -->
+<!-- phil-dev source-sha256=71ee9b01ebaa4ba5b0ba968ad36332c890528371439088199addb4d183cdc6f9 -->
 # phil/barcode-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/barcode-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/barcode-bundle)
 
 **Des codes-barres dans une boutique Symfony : codes EAN, UPC, ISBN et GS1 dessinés dans Twig, contraintes GTIN, UPC,
 Code 128 et GS1, et un champ de lecture alimenté par un lecteur à main ou par la caméra.**

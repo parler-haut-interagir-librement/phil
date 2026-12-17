@@ -1,5 +1,7 @@
 # phil/virtual-queue
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/virtual-queue/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/virtual-queue)
+
 **Let visitors queue for a booth or an activity from their phone: calls by turn or boarding group, a return window,
 and waits estimated on the real pace.**
 

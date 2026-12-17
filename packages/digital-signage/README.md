@@ -1,5 +1,7 @@
 # phil/digital-signage
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/digital-signage/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/digital-signage)
+
 **Event screens as full-screen web pages: now and next by room from a frab schedule, shifts on duty and to fill,
 announcements, live by Mercure, offline.**
 

@@ -1,5 +1,7 @@
 # phil/commerce-subscription-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-subscription-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-subscription-bundle)
+
 **Recurring offers in tiers, with trials, renewal, dunning, proration, gifts and the features each tier unlocks.**
 
 phil/commerce-subscription-bundle is the subscription module of `phil/commerce-bundle`. It holds offers ranked as

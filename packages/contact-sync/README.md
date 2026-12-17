@@ -1,5 +1,7 @@
 # phil/contact-sync
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/contact-sync/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/contact-sync)
+
 **Keep an application's contact cards in step with an address book on a CardDAV server.**
 
 phil/contact-sync is a CardDAV client (RFC 6352) for the contact cards of `phil/contact`. It reads an address book on

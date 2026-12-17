@@ -1,5 +1,7 @@
 # phil/content-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-bundle)
+
 **Pages and articles stored by locale, stage and version, and published from draft to live.**
 
 phil/content-bundle stores the content of a Symfony site with Doctrine. A piece of content is a **root** and its

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=499f5a5b0b8b631d5f4f684f7fbeab50e2927aefc0184705562418925e62f13e -->
+<!-- phil-dev source-sha256=289e7cd3cb0ff34df26c28c5885c2a552c897503c21a051de3eeb19903573c6e -->
 # phil/contact-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/contact-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/contact-bundle)
 
 **Un formulaire de fiche de contact, une colonne JSON, et du vCard et du JSContact pour les applications Symfony.**
 

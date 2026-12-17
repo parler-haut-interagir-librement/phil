@@ -1,5 +1,7 @@
 # phil/pdf-watermark
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/pdf-watermark/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/pdf-watermark)
+
 **Mark each sold PDF with its buyer's name and order, in plain PHP: one discreet line per page, silent to screen readers,
 kept in the metadata.**
 

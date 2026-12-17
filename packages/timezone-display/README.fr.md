@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=84dfaaf1c67012124e30abec61612663bd6dc6b3a198469fdb44a0e5f52c3a1d -->
+<!-- phil-dev source-sha256=7a2946c75b4b84876e2f33f75e08da259a38316bf457048b8894ec4daf2010bc -->
 # phil/timezone-display
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/timezone-display/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/timezone-display)
 
 **Montrer à chaque visiteur une heure dans son fuseau, celle du lieu à côté pour un événement en personne.**
 

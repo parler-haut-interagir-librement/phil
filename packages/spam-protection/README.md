@@ -1,5 +1,7 @@
 # phil/spam-protection
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/spam-protection/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/spam-protection)
+
 **Spot spam in a form submission without a captcha, in plain PHP.**
 
 phil/spam-protection checks a submission against several signals. A signed token (HMAC-SHA256) says where and when

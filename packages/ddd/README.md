@@ -1,5 +1,7 @@
 # phil/ddd
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ddd/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ddd)
+
 **The few types every bounded context shares, without a framework: identifiers, domain events, domain errors, and
 command and query bus contracts.**
 

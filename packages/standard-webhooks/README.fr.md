@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=6480ca973d02810f7914c9cbf2f37137e2a18a7518b0b76a8d686ed9a9f94869 -->
+<!-- phil-dev source-sha256=ecddef1b04a416821225f1736e6a3f684209ea6a8e303922b6157aa351a185e0 -->
 # phil/standard-webhooks
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/standard-webhooks/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/standard-webhooks)
 
 **Signez et vérifiez des webhooks que n'importe quelle bibliothèque Standard Webhooks peut envoyer ou vérifier.**
 

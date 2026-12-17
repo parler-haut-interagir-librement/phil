@@ -1,5 +1,7 @@
 # phil/mentions-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/mentions-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/mentions-bundle)
+
 **@mentions of members in a text, and their notification, for Symfony applications.**
 
 phil/mentions-bundle lets a writer name another member in what they write — `@ada` in a comment, a proposal, a page —

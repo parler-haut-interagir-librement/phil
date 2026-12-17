@@ -1,5 +1,7 @@
 # phil/certificates-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/certificates-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/certificates-bundle)
+
 **Certificates of completion a Symfony application awards, prints and lets anyone verify: courses and their pass
 criteria, a PDF with a QR code and the signed credential inside, a public register, revocation, expiry reminders,
 recertification and credits of continuing education.**

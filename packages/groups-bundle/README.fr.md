@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=c5f6563661d5e74894028e99552e5b24b9d5bde5d01f093a419f8180291af553 -->
+<!-- phil-dev source-sha256=23e587085cffe08b2accbeb88007e0e27c4b5bb34831228b6a3f14d709d2b9f4 -->
 # phil/groups-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/groups-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/groups-bundle)
 
 **Animez des clubs et des équipes dans Symfony : des groupes avec visibilités, règles d'adhésion et rôles, des
 rencontres récurrentes, des présences vues par les organisateurs, des modules par groupe.**

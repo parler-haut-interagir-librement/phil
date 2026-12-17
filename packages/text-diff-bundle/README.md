@@ -1,5 +1,7 @@
 # phil/text-diff-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/text-diff-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/text-diff-bundle)
+
 **What changed between two versions, shown in a template and walked through change by change.**
 
 phil/text-diff-bundle brings `phil/text-diff` into a Symfony application. It registers the differ with the bound of

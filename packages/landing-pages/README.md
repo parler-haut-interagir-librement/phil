@@ -1,5 +1,7 @@
 # phil/landing-pages
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/landing-pages/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/landing-pages)
+
 **Landing pages for a campaign or a launch, composed from ready-made sections in the site's theme.**
 
 phil/landing-pages is a plain PHP library.

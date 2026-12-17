@@ -1,5 +1,7 @@
 # phil/admin-notes
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/admin-notes/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/admin-notes)
+
 **Internal notes on any record of an application — a member, an order, a group, a request — kept apart from what the
 person sees: "called on the 3rd, refund promised", "do not refund again", "asked us not to phone".**
 

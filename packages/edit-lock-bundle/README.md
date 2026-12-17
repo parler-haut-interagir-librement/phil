@@ -1,5 +1,7 @@
 # phil/edit-lock-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/edit-lock-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/edit-lock-bundle)
+
 **One writer per block: edit leases, presence and block saves pushed through Mercure, for Symfony applications.**
 
 phil/edit-lock-bundle lets several people edit the same resource without overwriting each other. A writer who enters

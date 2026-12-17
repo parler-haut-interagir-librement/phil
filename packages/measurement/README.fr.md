@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b0503f174342f5695bcee4b0af2c4779e41bc9963b7210d2169298e64f282710 -->
+<!-- phil-dev source-sha256=3c497d42764240ae85a7f6f1b3ccfbe17bb207668c75914f0f9fc87586f54594 -->
 # phil/measurement
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/measurement/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/measurement)
 
 **Poids, dimensions et volumes exacts, convertis d'une unité à l'autre sans dérive de nombre à virgule flottante,
 affichés par canal de vente et écrits comme l'attendent chaque région et chaque langue.**

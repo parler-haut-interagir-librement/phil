@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=fcd3772084e2ee79f949cd9901fb3010829510042a1151c739e86494f5247ff6 -->
+<!-- phil-dev source-sha256=d6949365cee111e905dfc1b9a5d9bf35e4ae1fec3f76352ae2797e692efd3ade -->
 # phil/http-cache-tags-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/http-cache-tags-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/http-cache-tags-bundle)
 
 **Mettez des pages entières en cache dans Varnish ou un CDN, et purgez exactement celles qu'une modification change.**
 

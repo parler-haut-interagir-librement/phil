@@ -1,5 +1,7 @@
 # phil/live-stream-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/live-stream-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/live-stream-bundle)
+
 **Live streams in Symfony: announced, embedded behind a facade that loads nothing before the viewer asks, archived with
 their gaps and captions, and the similar questions of their stage set side by side.**
 

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=20a3071d2e4a4d108678ff07cbcc5df92513d272ede38349083ca353771e3106 -->
+<!-- phil-dev source-sha256=394a4c0a294535527f4496a2a2d5646c54413ca08f80baa36aba9acff8216d26 -->
 # phil/accessibility-statement-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/accessibility-statement-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/accessibility-statement-bundle)
 
 **La déclaration d'accessibilité d'un site Symfony : une page en anglais et en français, ses versions, et une commande
 qui la garde fidèle au dernier audit.**

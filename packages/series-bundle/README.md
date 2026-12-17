@@ -1,5 +1,7 @@
 # phil/series-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/series-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/series-bundle)
+
 **Publish articles, tutorials or lessons as a series: ordered entries and seasons, previous and next, reader progress,
 entries opened by date, in turn or by drip.**
 

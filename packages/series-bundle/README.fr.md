@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=390cfd214093eb119ca5353011196f0bb8ed45e05a9be1d8932c49dc64adf481 -->
+<!-- phil-dev source-sha256=7783c47de325685bae54354d7d32956f9615735fc4dbf6d44e643a80e58d2f0f -->
 # phil/series-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/series-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/series-bundle)
 
 **Publiez articles, tutoriels ou leçons en série : entrées et saisons ordonnées, précédent et suivant, progression du
 lecteur, entrées ouvertes par date, à tour de rôle ou au compte-gouttes.**

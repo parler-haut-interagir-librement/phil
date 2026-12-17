@@ -1,5 +1,7 @@
 # phil/qr-code-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/qr-code-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/qr-code-bundle)
+
 **QR codes in a Symfony application: in Twig, in an accessible component, at a cached address, in UJO documents and
 in PDF documents.**
 

@@ -1,5 +1,7 @@
 # phil/meal-planning
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/meal-planning/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/meal-planning)
+
 **Plan the meals of an event: menus by course, guests' allergens and diets asked only as needed, portions and a
 shopping list for the kitchen, plate labels for the service, and every intake purged after the event.**
 

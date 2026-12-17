@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b3332396f1eb33dbfd74afea9f30b60d534c3e40d43393f993bf88ee1c8cc4b3 -->
+<!-- phil-dev source-sha256=60c34c861382cfceee8ad753e2089a75ba254cfc2a02f5298215a69a37d75f84 -->
 # phil/pwa-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/pwa-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/pwa-bundle)
 
 **Un site installable et lisible hors ligne : un manifeste produit à partir de la configuration, un court service
 worker maison servi par AssetMapper, une page hors ligne, et des contrôleurs Stimulus pour installer, mettre à jour,

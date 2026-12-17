@@ -1,5 +1,7 @@
 # phil/audit-viewer-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/audit-viewer-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/audit-viewer-bundle)
+
 **The audit log of `phil/audit-bundle`, read in an EasyAdmin back office.**
 
 phil/audit-viewer-bundle adds the pages of the audit log to every EasyAdmin dashboard of a Symfony application: the log

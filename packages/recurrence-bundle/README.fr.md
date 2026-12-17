@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=8263b32cf89e586a3a4075f76de097e2b51ea1ff07bd18043aa49423153b959b -->
+<!-- phil-dev source-sha256=c313099ee1b11e64131ebd82cfa69d7c1c1dd4171fa48a8e551f458826900a4b -->
 # phil/recurrence-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/recurrence-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/recurrence-bundle)
 
 **Un formulaire pour les événements qui se répètent, une colonne pour enregistrer la règle, et la règle en mots.**
 

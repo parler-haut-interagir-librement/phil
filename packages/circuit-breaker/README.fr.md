@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ca41a13c640d18bb2f239261b7933a949a2f970c7e50ce7744dbfd2eb3f04ef5 -->
+<!-- phil-dev source-sha256=ac709d17dfbd68f2d5333c81f62b4b6e74b16eef836d24aab5d18d0fc18c8af4 -->
 # phil/circuit-breaker
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/circuit-breaker/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/circuit-breaker)
 
 **Un disjoncteur par tiers : les appels cessent aussitôt quand il échoue sans arrêt, et reprennent quand il se
 rétablit.**

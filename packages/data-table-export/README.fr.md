@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=a991307c798ebc0abe302d7ed61c6162d3a81c623d8a194dda8b7980e5114886 -->
+<!-- phil-dev source-sha256=456b71a72faec8efb86c5d2ffcbcdd065ad2de69c7c8b9731a6ae3843984db30 -->
 # phil/data-table-export
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/data-table-export/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/data-table-export)
 
 **Des lignes écrites en fichiers CSV et XLSX à mesure qu'elles sont lues, en mémoire bornée.**
 

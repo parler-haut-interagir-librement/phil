@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=04b01d27cedf4922f13ac4bce4622625e4ec5a30941b05e8ab37ab1d5bb98a9e -->
+<!-- phil-dev source-sha256=8196b746292650d4b0c3abd700f54435950be73e6713dd17005768c9cbfb865f -->
 # phil/user-blocks
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/user-blocks/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/user-blocks)
 
 **Les membres gardent hors de leur chemin les personnes et les sujets indésirables : mettre en sourdine, ignorer ou
 bloquer un membre, mettre en sourdine ou ignorer un groupe ou un domaine, et filtrer des mots-clés pour un temps ; le

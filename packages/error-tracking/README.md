@@ -1,5 +1,7 @@
 # phil/error-tracking
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/error-tracking/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/error-tracking)
+
 **The errors of an application, kept at home: grouped, scrubbed of personal data, and told apart as new, repeated or
 back again.**
 

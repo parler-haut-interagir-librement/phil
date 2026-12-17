@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=64e1ca9e4f66d8925657345dbd385b7e3e1268a5b8c42226daf1b2c52240bb1d -->
+<!-- phil-dev source-sha256=ec8435a9ad29fbeb629e93fec2de5eb9bf2bbb36217c4683060927e4fed56549 -->
 # phil/fraud-signals
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/fraud-signals/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/fraud-signals)
 
 **Signaux de fraude pour une commande ou une inscription : pays qui diffèrent, essais de carte, vélocité par condensé à
 clé, adresses IP et domaines de courriel listés, une décision expliquée — accepter, revoir ou retenir — et une option

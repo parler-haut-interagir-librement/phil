@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=c76303114146c1ededeb162fc5301468a454384f9bf2840e8ae0b68936b10fe0 -->
+<!-- phil-dev source-sha256=f537568926c2c90ce2c1d5dc28614769fb0e2f0aba50e221bf07e2ef98c2e82d -->
 # phil/api-contract-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/api-contract-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/api-contract-bundle)
 
 **Des détails de problème, des requêtes idempotentes rejouées, des avis d'obsolescence et la vérification OpenAPI,
 branchés dans une application Symfony.**

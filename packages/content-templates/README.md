@@ -1,5 +1,7 @@
 # phil/content-templates
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-templates/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-templates)
+
 **Start new content from a template, or answer from a canned reply: fields with prompts, safe date and author
 variables, optional paragraphs, repeated rows, never code.**
 

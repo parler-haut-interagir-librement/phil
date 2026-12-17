@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=61f3811f9ece69a52b0f1cfd2302f8b0e968cb63a2bea82957f85aef91cb4ffb -->
+<!-- phil-dev source-sha256=8b5b3254a71a9c3879b7950303ae98619a727c01ba61f15342718155702e73a7 -->
 # phil/tenancy-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/tenancy-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/tenancy-bundle)
 
 **Le locataire dans lequel un compte agit en ce moment, changé instantanément et imposé dans chaque requête.**
 

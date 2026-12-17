@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=59bd02774fa8d7a25a9eee61cc50a96cbe574495a268bcb4263eb23dbe9fd080 -->
+<!-- phil-dev source-sha256=7825b80fe72a73609ae909af824c5ec5e7929362ee10c930a7a1bba4bf7c0d06 -->
 # phil/checkin-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/checkin-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/checkin-bundle)
 
 **L'enregistrement à l'entrée d'une application Symfony : lu en ligne, décidé hors ligne, enregistré une seule fois.**
 

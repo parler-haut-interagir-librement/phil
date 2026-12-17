@@ -1,5 +1,7 @@
 # phil/recurrence
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/recurrence/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/recurrence)
+
 **Repeating dates from an RFC 5545 rule: read it, check it, write it, list its occurrences.**
 
 phil/recurrence reads the `RRULE`s of iCalendar: yearly, monthly, weekly and daily, every so many periods, by weekday

@@ -1,5 +1,7 @@
 # phil/instant-messenger-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/instant-messenger-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/instant-messenger-bundle)
+
 **A messaging handle field with its service, a validation constraint and Twig filters for Symfony.**
 
 `phil/instant-messenger-bundle` brings `phil/instant-messenger` into a Symfony application. `HandleType` is two

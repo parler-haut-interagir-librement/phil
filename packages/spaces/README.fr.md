@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=4a36c4ea6fd0c36f517ce7a704ad36fc8f6e6710c4a8165723f736bf7e25faa8 -->
+<!-- phil-dev source-sha256=76598baa16c82e0163bbb4bb481e85b231c70add7b11c1d6ff2cf6807083cbb9 -->
 # phil/spaces
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/spaces/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/spaces)
 
 **Les groupes, les organisations et les cours choisissent chacun leurs modules — forum, sondages, cours, fichiers — dans
 un seul registre de ce qu'apporte chaque module : activés espace par espace, avec leurs réglages, leur onglet dans

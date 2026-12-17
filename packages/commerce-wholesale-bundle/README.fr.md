@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=61cc069e1d1c0c4cce3906718110b04ca13d8be4649de07b9b07005a7b866bf5 -->
+<!-- phil-dev source-sha256=5fba6a8a6e6514cac0f657eb81cbe20d4a4932f0796aa4f5d991103bb09f1936 -->
 # phil/commerce-wholesale-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-wholesale-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-wholesale-bundle)
 
 **Des groupes de clients avec leurs propres prix, leur commande minimale et leurs règles de quantité, et des ventes à
 crédit avec modalités nettes.**

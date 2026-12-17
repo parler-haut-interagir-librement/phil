@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=92e00786184448f8c1af8acb9df27f5c307738bf4f554539bd339c0d92111569 -->
+<!-- phil-dev source-sha256=f6aec74be888aed7217ded84c17f6166854b61ba2f4319d5b510a7e0fa79709c -->
 # phil/spreadsheet
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/spreadsheet/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/spreadsheet)
 
 **Lit et écrit du CSV, du XLSX et de l'ODS en mémoire constante, avec des types de cellule explicites, une protection
 contre l'injection de formules et des fichiers non fiables lus dans des limites.**

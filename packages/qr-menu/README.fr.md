@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=33236b62153c882fc494a93718b28b9b137d831e84a0b372e7cbf13f0aeff613 -->
+<!-- phil-dev source-sha256=d5f4e92036ae4528b035b5b30229176f5ed475aa41e90eea3486cb7d466b0bd9 -->
 # phil/qr-menu
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/qr-menu/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/qr-menu)
 
 **Des menus lus par code QR : allergènes, articles épuisés, HTML accessible, JSON-LD schema.org et cartes imprimées.**
 

@@ -1,5 +1,7 @@
 # phil/contact
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/contact/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/contact)
+
 **A contact card for a person or an organisation, ready to save as vCard or JSON-LD.**
 
 phil/contact holds a contact card as an immutable value object. A card names a person, who may work for an

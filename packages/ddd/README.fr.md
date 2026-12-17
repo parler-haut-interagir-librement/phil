@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b25acffbac08cc79f354ab5338737798fa98f98e92d99443572aeeb6eb1ffe5b -->
+<!-- phil-dev source-sha256=935d303d744a24439ea74fe42931239e78232c650d5fcfd98d28051d88dd2904 -->
 # phil/ddd
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ddd/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ddd)
 
 **Les quelques types que partagent tous les contextes délimités, sans cadre d'application : identifiants, événements
 du domaine, erreurs du domaine, et contrats des bus de commandes et de requêtes.**

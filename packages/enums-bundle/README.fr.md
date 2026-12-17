@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=10eda6f95858fd615e690166cb98e34ba390f247fd68b7c65607587c44f072bd -->
+<!-- phil-dev source-sha256=24533ed8fbc768a85c76a3f2fe8f34c796acd27bc08f294b64bb40365813b94f -->
 # phil/enums-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/enums-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/enums-bundle)
 
 **Vos enums PHP dans les formulaires, les traductions, Twig, la validation, Doctrine et les contrats d'API de Symfony.**
 

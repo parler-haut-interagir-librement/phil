@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=62bae0f89dc998615defd6d22c62a98b60c0b122527d0e872319013e8414870b -->
+<!-- phil-dev source-sha256=f4690da643066c873aac291344c50dd3f5d0acd1d628ce5276fc68b0e7cf13c1 -->
 # phil/content-access
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-access/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-access)
 
 **Décidez qui lit un contenu — public, membres, paliers par règles, accès anticipé puis public, accès goutte-à-goutte
 et glissant, institutions — et n'envoyez jamais la partie réservée à qui ne peut pas la lire.**

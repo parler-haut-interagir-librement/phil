@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=df8efe283a82acf39104b44d60fad6f338e2ae51164155f05ad479fa52278cec -->
+<!-- phil-dev source-sha256=031cfd9e8516695618638a1bc99864b061c7e46de7b4f3b2f8a008227fadbcc5 -->
 # phil/search-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/search-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/search-bundle)
 
 **La recherche plein texte dans vos propres ressources, tenue à jour à chaque `flush` de Doctrine.**
 

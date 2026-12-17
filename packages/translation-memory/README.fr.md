@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=3be183b78365bc22733e1d6000e79e5c1ffd82532e368fc73c2d3d309daf6141 -->
+<!-- phil-dev source-sha256=d3f521d2ad1fed81609e2362cd3bfbcee42899b7ec8edf8e4d0b3a08f565a444 -->
 # phil/translation-memory
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/translation-memory/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/translation-memory)
 
 **Traduire des documents segment par segment, réutiliser ce qui a déjà été traduit, et garder des termes cohérents.**
 

@@ -1,5 +1,7 @@
 # phil/milestones
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/milestones/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/milestones)
+
 **Unlock a goal's milestones as its counter grows, and make an item only when enough orders come in before a
 deadline.**
 

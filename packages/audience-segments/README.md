@@ -1,5 +1,7 @@
 # phil/audience-segments
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/audience-segments/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/audience-segments)
+
 **Pick who receives a message by readable JSON rules on tickets, purchases, support and tags, with frozen recipient
 lists and global exclusions, no profiling.**
 

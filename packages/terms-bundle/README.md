@@ -1,5 +1,7 @@
 # phil/terms-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/terms-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/terms-bundle)
+
 **Versioned terms of use for Symfony: each version published once, each acceptance kept, and a member asked again when
 the terms change.**
 

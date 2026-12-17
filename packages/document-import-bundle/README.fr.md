@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b002709fcbfe0150e75be1618c1400643d27e6b36e483dd57699a419a557346c -->
+<!-- phil-dev source-sha256=7379ad4e3a9e0d6b412f72a7e9c702c95c64c9a8f56182d284563df79c36a7fe -->
 # phil/document-import-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/document-import-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/document-import-bundle)
 
 **Des documents de traitement de texte et des PDF importés dans une application Symfony, leurs images assainies et
 conservées dans la médiathèque, et des documents exportés en DOCX ou en ODT.**

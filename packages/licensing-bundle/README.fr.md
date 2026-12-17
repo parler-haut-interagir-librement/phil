@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=c898450366c6e5ae1b1f8a9bcf198c9b34758fe1af40d72e6072da33a19b5c6b -->
+<!-- phil-dev source-sha256=5bc67b2484adad7692f60b877e248c93e2645ad70e6091d54252673d0208be84 -->
 # phil/licensing-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/licensing-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/licensing-bundle)
 
 **La licence sous laquelle une œuvre est publiée, ce que cette licence demande et la page qui la présente : déclarée,
 vérifiée et affichée en HTML, en UJO (Universal JSON Output) ou en JSON-LD.**

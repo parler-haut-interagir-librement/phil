@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=f0c8abc6370402f840ecd6c18bcfa0ac51bfa85a27ec950260c78b284edbdb8f -->
+<!-- phil-dev source-sha256=2f50355017456313dd45cd7441fa81106d353062e31cc11da46ee7340814e9ab -->
 # phil/trust-levels
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/trust-levels/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/trust-levels)
 
 **Les membres gagnent des droits à mesure qu'ils montrent leur fiabilité, sans jamais voir de score : des niveaux
 atteints par leur activité, gardés avec une marge et un délai de grâce, fixés à la main au besoin, et qui ouvrent des

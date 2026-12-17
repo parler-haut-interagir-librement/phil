@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=dde743b80e63bdcddf3bd09f9009d021b7d2b1af1cf5df6573eba08cf79acaca -->
+<!-- phil-dev source-sha256=8213138e7cfab7750e9f43afc5d1662b9376acddf91f3cf573094baef8e13d9d -->
 # phil/comments-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/comments-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/comments-bundle)
 
 **Des commentaires sur une page, et sur des passages d'un texte qu'ils suivent quand il change, avec des remplacements suggérés.**
 

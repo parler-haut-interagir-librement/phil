@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=92864f859a87961f1c9a63af8e90fc141a093fefb7cce21c89dade922868d031 -->
+<!-- phil-dev source-sha256=3fa776d32301b3d4e6e703770b61f2bb6013b4bf27d44fcdfb426eb094c77478 -->
 # phil/qa-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/qa-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/qa-bundle)
 
 **Questions et réponses dans une application Symfony : des votes sans votes contre, une seule réponse acceptée, des
 doublons fermés vers leur question canonique, un ordre Hot que la base de données sait trier, et la reconnaissance des

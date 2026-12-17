@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=628ba8c02d9e2fadae2c120f2aef90925eb6315f4e1e5390e216f08f68dfb831 -->
+<!-- phil-dev source-sha256=1a0af3660e84c574a8d2dc20401b2f7a611e61a661f968c3fd2c2efcc2c12e95 -->
 # phil/inbound-mail-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/inbound-mail-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/inbound-mail-bundle)
 
 **Faire du courriel que les gens envoient un contenu : d'un serveur de courrier, d'IMAP, de Postmark, de Mailgun ou de
 SES, vérifié par DMARC, analysé, réponses rattachées à leur fil, livré ou retenu.**

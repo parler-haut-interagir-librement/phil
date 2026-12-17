@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=fa1d7fc49dde37224ea1532b33b903e6fd9c2a385ae22250bdd1b1860f8b01f9 -->
+<!-- phil-dev source-sha256=7dcf30bd4b4d25c0815633a9c8d83060bf43b3cf37299e284baa67f1036e5a58 -->
 # phil/svg-chart
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/svg-chart/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/svg-chart)
 
 **Des graphiques dessinés en SVG sur le serveur, à partir de la configuration qu'écrit déjà un éditeur de graphiques.**
 

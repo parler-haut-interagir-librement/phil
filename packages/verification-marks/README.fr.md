@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=8acdfe443edb9749a73ba5c9a6b401a99b9e902098755f6abfe285b4791961a9 -->
+<!-- phil-dev source-sha256=13e1b533f1ca829b5367221928f8919de9c9478e06d75edb886f4bd43fe4474a -->
 # phil/verification-marks
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/verification-marks/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/verification-marks)
 
 **Des marques qui disent aux lecteurs ce que l'on sait d'un compte : un site qui renvoie au profil, un domaine prouvé,
 la déclaration d'un vérificateur de confiance, le membre d'un organisme, ou un robot.**

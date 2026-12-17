@@ -1,5 +1,7 @@
 # phil/number-words
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/number-words/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/number-words)
+
 **Numbers in words, in any language ICU spells: cardinals, ordinals, gender and amounts of money, corrected where ICU
 differs from usage.**
 

@@ -1,5 +1,7 @@
 # phil/migration-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/migration-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/migration-bundle)
+
 **Each run of `doctrine:migrations:migrate` announced once on your chat channels.**
 
 phil/migration-bundle brings `phil/migration` into a Symfony application. The migrations of

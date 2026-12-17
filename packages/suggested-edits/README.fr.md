@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b5bee21699848db0d03cf671d8bfa4e0f90560bb5b071f3e1ac41b06a7ce3270 -->
+<!-- phil-dev source-sha256=2e7e2cef03b63c6ada342f8fbe8374286cb9d02985229adf8b14e9e4b1a5d0e1 -->
 # phil/suggested-edits
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/suggested-edits/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/suggested-edits)
 
 **Laisser les membres proposer une modification d'un message ou d'une page, qu'une personne qui relit accepte en entier
 ou changement par changement, même après que le contenu a changé.**

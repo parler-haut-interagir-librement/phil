@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=878864e2d900cd1df20a495da6ed878e8423b55db750f9379f9a19ae25966510 -->
+<!-- phil-dev source-sha256=fc4c6bad93ccc0925afef01d6284ae8a597b6746f056a08fdd283ad4fd327e9a -->
 # phil/ddd-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ddd-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ddd-bundle)
 
 **Les quelques types que partagent tous les contextes délimités : identifiants, événements du domaine, erreurs, bus de
 commandes et de requêtes.**

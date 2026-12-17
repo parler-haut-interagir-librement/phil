@@ -1,5 +1,7 @@
 # phil/product-feeds
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/product-feeds/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/product-feeds)
+
 **Product feeds for comparison sites and marketplaces, written to a file in constant memory and swapped into place
 whole.**
 

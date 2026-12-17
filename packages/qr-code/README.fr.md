@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=453f6002c2beb6120a3d76f967ea9c561b8c5936522aa323e3a7a8f65d10442d -->
+<!-- phil-dev source-sha256=db268ba945a2d94c0c091653a5bb899b0e1d3b5063c1f7c9ba19a08623e1f820 -->
 # phil/qr-code
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/qr-code/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/qr-code)
 
 **Des codes QR dessinés en SVG ou en PNG par PHP seul, sans service et sans bibliothèque d'images.**
 

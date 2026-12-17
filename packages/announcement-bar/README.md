@@ -1,5 +1,7 @@
 # phil/announcement-bar
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/announcement-bar/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/announcement-bar)
+
 **Show visitors the one announcement that matters to them, at the right time and on the right pages, and let them
 close it until it changes.**
 

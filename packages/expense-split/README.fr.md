@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=69b816ed186c6d3cf3bd44d8183880a8c06e2f0f51cc073df3659a9b1ed92d12 -->
+<!-- phil-dev source-sha256=ae362803e619c359c53d9261278efb6d070e67c8ab44d741cc4115849fd21b00 -->
 # phil/expense-split
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/expense-split/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/expense-split)
 
 **Les dépenses partagées d'un groupe : partages au cent près, taux de change figés, litiges et plan de règlement.**
 

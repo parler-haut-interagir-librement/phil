@@ -1,5 +1,7 @@
 # phil/external-entitlements
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/external-entitlements/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/external-entitlements)
+
 **Dated entitlements from supporter platforms, kept locally and reread from the platform; a supporter who cancels
 keeps the paid period. Patreon, Ko-fi, GitHub Sponsors and Open Collective adapters.**
 

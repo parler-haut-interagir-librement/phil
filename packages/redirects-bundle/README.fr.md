@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=baf9b9c4c318829cade897830c4fe7b3d7177315c7b13fe39dd013968d54338d -->
+<!-- phil-dev source-sha256=c2ebcae3e29cbf971b194a6aab8e09f050f01541f5093b4de6c50c6a5061a940 -->
 # phil/redirects-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/redirects-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/redirects-bundle)
 
 **Des redirections pour Symfony, gérées depuis une administration et résolues seulement quand rien d'autre n'a
 répondu.**

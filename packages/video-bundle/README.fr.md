@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=98923911deea0d539c7f96eb539eb9abbadc6d79293ec346ed0121a838ec40b8 -->
+<!-- phil-dev source-sha256=56ab3e80711f8e6a9ca2b33ebc8cb661dc7d5e3c18dbc89f1456802e181fa1b0 -->
 # phil/video-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/video-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/video-bundle)
 
 **Les vidéos dans Symfony : fichiers hébergés ou flux HLS joués par l'élément vidéo du navigateur, YouTube et Vimeo
 derrière une façade qui ne charge rien avant que le spectateur le demande, sous-titres WebVTT, chapitres et transcription

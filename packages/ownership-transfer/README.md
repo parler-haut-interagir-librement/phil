@@ -1,5 +1,7 @@
 # phil/ownership-transfer
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ownership-transfer/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ownership-transfer)
+
 **Hand a page, a course or a group to another member: an offer they accept or decline, a role the former owner keeps,
 transfers forced by an administrator, a history.**
 

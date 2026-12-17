@@ -1,5 +1,7 @@
 # phil/broken-flow-alerts
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/broken-flow-alerts/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/broken-flow-alerts)
+
 **A warning on the day a path your visitors finish stops being finished.**
 
 phil/broken-flow-alerts watches the flows of a site — a purchase, a registration, a contact form, any path whose last

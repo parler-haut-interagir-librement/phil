@@ -1,5 +1,7 @@
 # phil/natural-dates
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/natural-dates/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/natural-dates)
+
 **Read dates typed in words, in French and English, and have the person confirm the reading before it is saved.**
 
 phil/natural-dates is a plain PHP library.

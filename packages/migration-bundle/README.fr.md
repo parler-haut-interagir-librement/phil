@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=67b75b3ea9362ebee86001452cf03b2740e6062a95b0f00be156cf0f7960c385 -->
+<!-- phil-dev source-sha256=438c94b39df705f9cc808f419f5f0a89ab1eab922042ebb898bf8cf010073a6e -->
 # phil/migration-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/migration-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/migration-bundle)
 
 **Chaque exécution de `doctrine:migrations:migrate` annoncée une seule fois sur vos canaux de clavardage.**
 

@@ -1,5 +1,7 @@
 # phil/geo
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/geo/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/geo)
+
 **Coordinates, distances and bounding boxes as PHP values, and geocoding through the provider you pick.**
 
 `phil/geo` holds a point on the Earth as `Coordinates`, in decimal degrees of WGS 84. It measures the great-circle

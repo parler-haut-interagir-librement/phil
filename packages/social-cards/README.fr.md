@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=d176392289a75f7a3a34cb2a11c4ccd339dcc0b545b3be3ba814ada86a24a6e5 -->
+<!-- phil-dev source-sha256=55901b3006f0bd68a3873331be8720e5d1155d7865da330c501bfb5e6fdc8952 -->
 # phil/social-cards
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/social-cards/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/social-cards)
 
 **Ce qu'une page dit d'elle-même quand on la partage : les balises Open Graph, X et du fédivers, une carte de 1200×630
 dessinée à partir d'un gabarit, et les balises des pages liées lues et vérifiées.**

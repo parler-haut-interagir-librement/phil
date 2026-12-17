@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ed4ce0c5c79e470616cee8a61cca539e4fb74bad4beb0a5686fc0d2af6ddf631 -->
+<!-- phil-dev source-sha256=63a743f1144d15cd2bcc611d47a72954b008452c79a2e174f096bcc539411ef3 -->
 # phil/menu-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/menu-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/menu-bundle)
 
 **Des menus de navigation et des fils d'Ariane pour Symfony, avec la page courante du visiteur marquée.**
 

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b4cbd5ccb0248419924feab6b03f716d08b355f2571eaaaf75fc1afbe8ac3687 -->
+<!-- phil-dev source-sha256=b0f09a18212caaca9f42ad18b33112db6229431a8a6036c70b39224e5cb2f9d2 -->
 # phil/audit-viewer-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/audit-viewer-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/audit-viewer-bundle)
 
 **Le journal d'audit de `phil/audit-bundle`, lu dans une interface d'administration EasyAdmin.**
 

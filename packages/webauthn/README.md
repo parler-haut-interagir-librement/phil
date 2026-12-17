@@ -1,5 +1,7 @@
 # phil/webauthn
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/webauthn/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/webauthn)
+
 **Verify passkeys once, for every PHIL package: keys, CBOR, client and authenticator data, signatures and counters.**
 
 phil/webauthn holds the verification of WebAuthn responses that `phil/identity-provider-bundle` and

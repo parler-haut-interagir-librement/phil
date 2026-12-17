@@ -1,5 +1,7 @@
 # phil/coupons-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/coupons-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/coupons-bundle)
+
 **Promo codes in Symfony for donations, tickets and memberships sold off the catalogue: limits per code, batches, links
 that apply a code, uses counted on order.**
 

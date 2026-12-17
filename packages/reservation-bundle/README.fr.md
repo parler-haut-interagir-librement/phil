@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=a8360c1f4eab8560d070388de480062953927b276d22d5609a544c2ff6bffdbb -->
+<!-- phil-dev source-sha256=2142493aad86dd83934d44a9f6065d86a94ed22672bbb8cee41d3056b434ce05 -->
 # phil/reservation-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/reservation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/reservation-bundle)
 
 **Des réservations pour Symfony : les ressources et leurs réservations dans Doctrine, réservées une requête à la fois
 par ressource.**

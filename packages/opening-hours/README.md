@@ -1,5 +1,7 @@
 # phil/opening-hours
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/opening-hours/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/opening-hours)
+
 **A place's opening hours, and whether it is open right now.**
 
 phil/opening-hours holds a place's hours as value objects. A week has its hours, with ranges that may close past

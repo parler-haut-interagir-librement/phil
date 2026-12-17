@@ -1,5 +1,7 @@
 # phil/qr-attendance
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/qr-attendance/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/qr-attendance)
+
 **Take attendance by QR code with no list on the devices: Ed25519-signed tickets checked offline, and a rotating code
 shown in the room that attendees scan.**
 

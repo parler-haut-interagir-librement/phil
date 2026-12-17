@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=bb25df20282847ff0955ed2dd5b78a5025cea0dc8984b28ce9835cc3ea76c7fb -->
+<!-- phil-dev source-sha256=3344889d1cc9f71df8ba3b43f64bd40db02851e329bd5731d97e32d6cb18b196 -->
 # phil/email-address
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/email-address/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/email-address)
 
 **Acceptez les adresses auxquelles un serveur de courriel peut livrer, refusez les autres, et attrapez la faute de
 frappe avant qu'elle ne rebondisse.**

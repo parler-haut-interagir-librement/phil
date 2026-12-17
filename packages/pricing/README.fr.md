@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=0a02c2d85c49286d85645e87c35940389fcf21f92e3245e9e3668181319c6b71 -->
+<!-- phil-dev source-sha256=5a83e212ebf38f4a0833d83eb627e1fa08fceadd949e2362215a04368fa84f2c -->
 # phil/pricing
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/pricing/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/pricing)
 
 **Des prix à partir des coûts, des marges et des remises, exacts à l'unité, sans aucun nombre à virgule flottante.**
 

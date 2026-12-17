@@ -1,5 +1,7 @@
 # phil/benefit-deliverables
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/benefit-deliverables/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/benefit-deliverables)
+
 **Benefits owed to members each period as a checklist, with minimal shipping exports that expire, for subscriptions,
 memberships and donations.**
 

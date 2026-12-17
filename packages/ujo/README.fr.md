@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=e00a326e1b4f7cf15868e8753faa7d729a1759731386207ada6d00af86bc2ba5 -->
+<!-- phil-dev source-sha256=ca3e589bb0c39c49277ca1f07b8dad8c9b0900ddd22cf81ef9de8fd135beeec8 -->
 # phil/ujo
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ujo/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ujo)
 
 **Des documents UJO (Universal JSON Output) comme des valeurs fiables : lus strictement, vérifiés bloc par bloc, rendus
 en HTML sûr.**

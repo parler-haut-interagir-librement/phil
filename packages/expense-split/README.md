@@ -1,5 +1,7 @@
 # phil/expense-split
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/expense-split/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/expense-split)
+
 **A group's shared expenses: splits to the cent, frozen exchange rates, disputes and a settlement plan.**
 
 phil/expense-split is a plain PHP library.

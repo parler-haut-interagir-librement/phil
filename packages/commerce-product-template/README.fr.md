@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=203437196af985ff76053023041dfd39f009414d12a6aa9f6c5b59421ac4bad1 -->
+<!-- phil-dev source-sha256=4250afe5c8d98d52a286da80d659bebc449c3b2eb141e33a9194e200ea953c82 -->
 # phil/commerce-product-template
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-product-template/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-product-template)
 
 **Un gabarit et un visuel donnent chaque produit d'un catalogue : chaque UGS, son prix, ses canaux et ses
 illustrations.**

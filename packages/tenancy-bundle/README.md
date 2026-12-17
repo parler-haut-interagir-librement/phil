@@ -1,5 +1,7 @@
 # phil/tenancy-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/tenancy-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/tenancy-bundle)
+
 **Which tenant an account acts in right now, switched instantly and enforced in every query.**
 
 phil/tenancy-bundle manages the active tenant of a multi-tenant Symfony application, whether the account chooses it

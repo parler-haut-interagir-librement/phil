@@ -1,5 +1,7 @@
 # phil/onboarding-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/onboarding-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/onboarding-bundle)
+
 **The welcome of a new member, for Symfony: steps in order, a checklist and a guided tour.**
 
 phil/onboarding-bundle walks a new member through the first things to do on a site. The application and its packages

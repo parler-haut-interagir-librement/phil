@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=677030d01c0e3fe3ab11adf160442679019b5ca725db832bf76e1729d2aebc5c -->
+<!-- phil-dev source-sha256=51a12c18231abc6506481327bea74e998c2245e3e0da5033b78169de18c087fe -->
 # phil/print-preflight-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/print-preflight-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/print-preflight-bundle)
 
 **Ce qu'un imprimeur refuserait, vérifié dans une application Symfony par rapport aux imprimeurs à qui elle envoie ses
 fichiers.**

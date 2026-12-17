@@ -1,5 +1,7 @@
 # phil/resource-permissions
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/resource-permissions/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/resource-permissions)
+
 **Who may do what on each resource: relations between subjects and objects, inherited through trees and groups, checked
 and listed within a budget.**
 

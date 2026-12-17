@@ -1,5 +1,7 @@
 # phil/measurement
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/measurement/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/measurement)
+
 **Weights, sizes and volumes kept exact, converted between units without float drift, shown per sales channel and
 written as each region and language expects.**
 

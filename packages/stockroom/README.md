@@ -1,5 +1,7 @@
 # phil/stockroom
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/stockroom/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/stockroom)
+
 **A props stockroom: nested containers, items, a journal of every movement, and per-event load lists.**
 
 phil/stockroom keeps what a troupe, a convention or a school owns and lends: containers nested in one another — a

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=0e34de70984710b016c64b13bc8d9255eb2b006c3fd46148e2737ca2a2ed6c87 -->
+<!-- phil-dev source-sha256=6daae0c05d92ca62846e4618f2e0b6c1992b4901dc342d7b1cd491e46e217333 -->
 # phil/structured-data
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/structured-data/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/structured-data)
 
 **Le graphe schema.org d'une page sous forme de valeurs : des nœuds venus de toutes les parties d'un site, fusionnés
 par `@id`, vérifiés, puis imprimés dans un seul élément de script JSON-LD.**

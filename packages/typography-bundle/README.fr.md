@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=c2c5474fa99152c2a114aecd3637bb9f93ed6a8e2b192b0903f8e20ce3289ca6 -->
+<!-- phil-dev source-sha256=23793e512ceabb09f947d35d6637074f5baaa0daf464bdc076cc23c1815d031b -->
 # phil/typography-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/typography-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/typography-bundle)
 
 **Des guillemets typographiques, des tirets, des espaces françaises et des césures conditionnelles partout où une
 application Symfony affiche du texte.**

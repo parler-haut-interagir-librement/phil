@@ -1,5 +1,7 @@
 # phil/share-links-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/share-links-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/share-links-bundle)
+
 **Wires phil/share-links into Symfony: its stores in Doctrine DBAL, the routes a link opens with its password form and
 the headers of a shared page, the page that manages the links of a resource, and the alert of a link as an event.**
 

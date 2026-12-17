@@ -1,5 +1,7 @@
 # phil/epub
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/epub/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/epub)
+
 **EPUB 3 books from the HTML you already have, valid for EPUBCheck and readable by assistive technologies.**
 
 phil/epub writes EPUB 3 publications. It takes chapters as fragments of purified HTML, turns them into well-formed

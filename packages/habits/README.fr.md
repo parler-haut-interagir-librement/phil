@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=24dbb306b7665f2a2072d7ab23d2130f98917e094a5a3269af13e9eec37b03cd -->
+<!-- phil-dev source-sha256=de972cec90a9d86ef1190ab479e915c14635fd365e518763620338fd3dbee333 -->
 # phil/habits
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/habits/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/habits)
 
 **Des habitudes avec horaires, validations, séries qui ne punissent pas et une force lissée de 0 à 100 %.**
 

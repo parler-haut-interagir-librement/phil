@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=51bb5c8045b290aae7229d8b6b931dc8de8ea82f7ed862336613129588811751 -->
+<!-- phil-dev source-sha256=9346c09b7ea4ddfa9b23eece3e2604c5f552418cfa75520c99c1c88901c9ce2f -->
 # phil/abandoned-cart-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/abandoned-cart-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/abandoned-cart-bundle)
 
 **Un seul rappel d'un panier laissé en plan, envoyé seulement au client qui l'a expressément demandé.**
 

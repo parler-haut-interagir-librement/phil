@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=16461f1c7da3970f15d158dbf2cc0b793f27be513db6229187df1bd46619ae47 -->
+<!-- phil-dev source-sha256=601c144eb6a5d4ec0c36c3deaf26badfcafd14242c262fc897b36ead2c4b721c -->
 # phil/phone
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/phone/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/phone)
 
 **Des numéros de téléphone lus comme les gens les saisissent, vérifiés selon le plan de leur pays, puis formatés.**
 

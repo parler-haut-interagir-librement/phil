@@ -1,5 +1,7 @@
 # phil/directory-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/directory-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/directory-bundle)
+
 **A directory of listings, such as podcasts or shops, that members write and administrators publish.**
 
 phil/directory-bundle keeps listings sorted into genres, such as podcasts, local shops or larp sites, in a single

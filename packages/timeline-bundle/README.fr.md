@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=db1acbd711c9c4845963d1e6e41c398f948f386323d73e0859927c89d474cd2d -->
+<!-- phil-dev source-sha256=cb89567fcd5a313c6f81ea3d2eb1a3e9d66aa6e9b9c96059a6e19daa745b9eaf -->
 # phil/timeline-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/timeline-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/timeline-bundle)
 
 **Raconter une histoire en dates : des lignes du temps d'ères et de fils parallèles, aux dates floues comme « 18XX ».**
 

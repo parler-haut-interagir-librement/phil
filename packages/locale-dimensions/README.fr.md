@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=9be19ee95c1a852222812890f48932c67c8c403076a86337372baa424c7135af -->
+<!-- phil-dev source-sha256=1033a248a8a4a1b207762b65ae0cfba32ba52d5eb14d3c495e2c2d4fa2f6a4a3 -->
 # phil/locale-dimensions
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/locale-dimensions/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/locale-dimensions)
 
 **Des locales, des versions et des chaînes de repli déclarées entre locales, en objets valeur simples.**
 

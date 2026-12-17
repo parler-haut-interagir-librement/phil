@@ -1,5 +1,7 @@
 # phil/accessibility-info
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/accessibility-info/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/accessibility-info)
+
 **Publish what a venue or an event offers for accessibility: measured entrances, toilets, supports on request,
 emergency exits, contact and disruptions, checked against CAN-ASC-5.2.1.**
 

@@ -1,5 +1,7 @@
 # phil/content-templates-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-templates-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-templates-bundle)
+
 **Content templates and canned replies for Symfony: kept in Doctrine DBAL, picked side by side with a preview of
 each, filled by the library's closed syntax.**
 

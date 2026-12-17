@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=4f2cfea3a6603ee6b5c6e155a62232f38c1df9faa0996f81a8bbd60478f2f6b8 -->
+<!-- phil-dev source-sha256=f085406208e99e94d42e234ea51542f52eda31e13368840bfc1ab25859b3ff6c -->
 # phil/organizations-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/organizations-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/organizations-bundle)
 
 **Des organisations pour Symfony, destinées à quiconque construit son propre service d'identité et d'accès : membres,
 rôles et leurs permissions, dernier propriétaire protégé, équipes, unités en arbre dont les rôles valent en dessous

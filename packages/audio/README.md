@@ -1,5 +1,7 @@
 # phil/audio
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/audio/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/audio)
+
 **Audio for PHP: transcoding behind a port, metadata, a waveform computed once on the server, excerpts, the creator's
 listening policy, and chapters and transcripts in the model of phil/timed-text.**
 

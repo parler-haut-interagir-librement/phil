@@ -1,5 +1,7 @@
 # phil/competencies
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/competencies/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/competencies)
+
 **Describe what people must know how to do as competency frameworks, follow what each person masters from their
 ratings, aim learning plans at the levels a role needs, and align badges with the competencies they recognize — with
 frameworks read from CASE packages and CSV files.**

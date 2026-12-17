@@ -1,5 +1,7 @@
 # phil/age-gate
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/age-gate/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/age-gate)
+
 **Ask a visitor for an age bracket, never a date of birth, and open content by its minimum age.**
 
 phil/age-gate is a plain PHP library.

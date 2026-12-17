@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=00bd2c8274ad8215614aaab2f94976ab52665d0586f5cab6e67fb1647604e641 -->
+<!-- phil-dev source-sha256=98fa7bbf046bd979ce292b8f85fcda590b57a5e9ceebd84affbb02de8f54d3cb -->
 # phil/css-sanitizer
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/css-sanitizer/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/css-sanitizer)
 
 **Laissez les gens styliser leurs pages sans que leur CSS exécute du code, charge ce qu'il ne doit pas ou sorte de son
 cadre.**

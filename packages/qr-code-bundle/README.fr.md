@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=91ea9d0628dde12b0ae2fb66cd808b43d4802cf1632ff67877cd5b73b695e6c2 -->
+<!-- phil-dev source-sha256=866c01a500e9f836cd5eab21061dee30d1e551cbf7b1ac8d2ec4668d6331b3dc -->
 # phil/qr-code-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/qr-code-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/qr-code-bundle)
 
 **Des codes QR dans une application Symfony : dans Twig, dans un composant accessible, à une adresse mise en cache,
 dans les documents UJO et dans les documents PDF.**

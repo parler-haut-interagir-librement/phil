@@ -1,5 +1,7 @@
 # phil/braille-export
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/braille-export/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/braille-export)
+
 **A document laid out in braille pages and written as BRF, PEF or Unicode braille, in contracted or uncontracted braille.**
 
 phil/braille-export is a plain PHP library. It takes a simple structured document — headings, paragraphs, lists,

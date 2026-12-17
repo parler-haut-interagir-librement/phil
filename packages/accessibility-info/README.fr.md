@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b65f5f92ac77a554f789bcf7f8edb50ca5975f9456651ececbf50285b19b9d9c -->
+<!-- phil-dev source-sha256=efb4f6bf6b41be067a69bbf5be5f462194aa5aab99f593435378fa6f6c774785 -->
 # phil/accessibility-info
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/accessibility-info/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/accessibility-info)
 
 **Publier ce qu'un lieu ou un événement offre en accessibilité : entrées mesurées, toilettes, soutiens sur demande,
 sorties d'urgence, contact et interruptions, vérifiés d'après CAN-ASC-5.2.1.**

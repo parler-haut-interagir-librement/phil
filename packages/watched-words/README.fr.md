@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=6dc3aeedd348722be8ad8aa5da5acddea0ca78e8b77c71d67e59ae03968cc667 -->
+<!-- phil-dev source-sha256=e2f27957dae02b90d3d542e5d01c034453f84cbd0b32166f7a289a960e1b240f -->
 # phil/watched-words
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/watched-words/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/watched-words)
 
 **Gardez les insultes, le pourriel et les expressions interdites hors des publications : des mots surveillés qui
 bloquent, retiennent, signalent, censurent, remplacent, lient ou étiquettent, et qui voient à travers le leetspeak.**

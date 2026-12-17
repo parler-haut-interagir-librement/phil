@@ -1,5 +1,7 @@
 # phil/circuit-breaker
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/circuit-breaker/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/circuit-breaker)
+
 **One circuit breaker per third party: calls stop at once when it keeps failing, and resume when it recovers.**
 
 phil/circuit-breaker guards the calls an application makes to a third party — an HTTP API, a webhook endpoint, a mail

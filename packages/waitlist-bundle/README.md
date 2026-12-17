@@ -1,5 +1,7 @@
 # phil/waitlist-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/waitlist-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/waitlist-bundle)
+
 **Full sessions, workshops and events lose the places freed by cancellations: a waiting list offers them in turn, with
 a deadline, and passes lapsed offers on.**
 

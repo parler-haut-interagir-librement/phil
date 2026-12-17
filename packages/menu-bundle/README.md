@@ -1,5 +1,7 @@
 # phil/menu-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/menu-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/menu-bundle)
+
 **Navigation menus and breadcrumbs for Symfony, with the visitor's current page marked.**
 
 phil/menu-bundle builds menus as trees of immutable items. Each item has a key, a label, a route or a URL, and may

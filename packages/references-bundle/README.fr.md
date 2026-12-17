@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=5acdff031479f1792bb3896f3c46b424975154ef4e8a5763f5a0de6499b981e5 -->
+<!-- phil-dev source-sha256=46df655123814cbbc75122b0b9ec1432d102f75461a7695b614c167a43cc714d -->
 # phil/references-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/references-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/references-bundle)
 
 **Sachez où chaque ressource est utilisée, et refusez d'en supprimer une dont quelque chose a encore besoin.**
 

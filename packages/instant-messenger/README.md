@@ -1,5 +1,7 @@
 # phil/instant-messenger
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/instant-messenger/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/instant-messenger)
+
 **Messaging handles read, shown and linked per service: WhatsApp, Telegram, Signal, Matrix and more.**
 
 `phil/instant-messenger` reads a messaging handle as people type it, or from the service's own link, and keeps it

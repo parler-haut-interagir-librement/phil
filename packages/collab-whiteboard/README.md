@@ -1,5 +1,7 @@
 # phil/collab-whiteboard
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/collab-whiteboard/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/collab-whiteboard)
+
 **Draw, write and link cards on a board shared in real time: JSON Canvas files, Mercure, laser pointer, exports.**
 
 phil/collab-whiteboard is a plain PHP library.

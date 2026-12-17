@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=0265a9ba37c19552b658338a65797c8b3b7fbe21a37248effe1e00e0920ef05c -->
+<!-- phil-dev source-sha256=c7a8ce824dcc9e0671c416a9093aa8d93ed55ef2530eccabb190d4b3d1dd8255 -->
 # phil/ownership-transfer
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ownership-transfer/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ownership-transfer)
 
 **Confier une page, un cours ou un groupe à un autre membre : une offre qu'il accepte ou refuse, un rôle que l'ancien
 propriétaire garde, des transferts imposés par un administrateur, un historique.**

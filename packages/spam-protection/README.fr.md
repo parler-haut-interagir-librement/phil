@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=1e6ab3eb520fe8e18d97324be751eb13a09db6e287f9d28fa8ef3437c0b6d61d -->
+<!-- phil-dev source-sha256=bfab46c40b16b4bfbb4d382212d552bab5654398ceea1dd47fe7eaf3be74db4d -->
 # phil/spam-protection
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/spam-protection/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/spam-protection)
 
 **Repérez le pourriel dans l'envoi d'un formulaire sans captcha, en PHP simple.**
 

@@ -1,5 +1,7 @@
 # phil/secrets-rotation
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/secrets-rotation/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/secrets-rotation)
+
 **Rotates an application's secrets in four replayable steps over ordered key rings: the current key signs, the others
 verify until retired or compromised.**
 

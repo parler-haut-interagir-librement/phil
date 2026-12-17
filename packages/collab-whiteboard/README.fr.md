@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=564a0bf3e548cf4661181dc992de183ee56a24dba32876cf42e09af6393a8d33 -->
+<!-- phil-dev source-sha256=779bbee96ca609296543be97c7c84c2b222134c26d34058698abf22920882248 -->
 # phil/collab-whiteboard
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/collab-whiteboard/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/collab-whiteboard)
 
 **Dessiner, écrire et relier des cartes sur un tableau partagé en temps réel : JSON Canvas, Mercure, laser, exports.**
 

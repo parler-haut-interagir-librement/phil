@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=854f668c4198b4622f51a650642c4aea7a86ad2184bdd982b3b5459d040a0035 -->
+<!-- phil-dev source-sha256=da147cbe090f946be981c2949eabc0992cc98def8da59a18c619c0ec4219b8ed -->
 # phil/epub-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/epub-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/epub-bundle)
 
 **Des livres numériques produits par une application Symfony : construits à partir des enregistrements de l'application,
 écrits sur-le-champ ou dans un worker, conservés là où l'application garde ses fichiers, avec les polices qu'elle a le

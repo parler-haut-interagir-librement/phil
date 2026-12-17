@@ -1,5 +1,7 @@
 # phil/ip-anonymizer
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ip-anonymizer/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ip-anonymizer)
+
 **IP addresses anonymized before they are kept: truncated, digested with a salt that is forgotten, or generalised.**
 
 phil/ip-anonymizer turns a client address into what a log line, a visit counter or a rate limiter may keep in its

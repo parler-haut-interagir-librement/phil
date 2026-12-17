@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=1b32e844df2124131833567bba51c2212f2c359d1730a7c8bd8df6e7c0312a4d -->
+<!-- phil-dev source-sha256=c0c5b4d5a7af1529ba75395e68cfd2bd6eb1dae38c5d11f3f4d2a088b8a2875a -->
 # phil/highlight
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/highlight/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/highlight)
 
 **Du code en 24 langages coloré sur le serveur, en simples balises span HTML que n'importe quelle feuille de style peut
 habiller.**

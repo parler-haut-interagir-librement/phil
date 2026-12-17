@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=d14401439e766963bd9a819fadacec6a5802c7636280153727562ca40de308e0 -->
+<!-- phil-dev source-sha256=9e605ef725b3d66e108054ddc2e3c742284f18fbc1696e53ac89c9779c2e0fc1 -->
 # phil/newsletter-archive-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/newsletter-archive-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/newsletter-archive-bundle)
 
 **L'archive publique des infolettres envoyées d'un site : les numéros qu'un éditeur publie, chacun à une adresse propre
 ou derrière un lien révocable, dans une version Web qui ne contient rien d'un abonné.**

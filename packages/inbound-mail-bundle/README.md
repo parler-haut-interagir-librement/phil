@@ -1,5 +1,7 @@
 # phil/inbound-mail-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/inbound-mail-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/inbound-mail-bundle)
+
 **Turn the email people send into content: from a mail server, IMAP, Postmark, Mailgun or SES, checked by DMARC,
 scanned, replies threaded, delivered or held.**
 

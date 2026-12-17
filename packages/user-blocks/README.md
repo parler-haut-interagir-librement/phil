@@ -1,5 +1,7 @@
 # phil/user-blocks
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/user-blocks/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/user-blocks)
+
 **Members keep unwanted people and topics out of their way: mute, ignore or block a member, mute or ignore a group or
 a domain, and filter keywords for a while; forum, messages, comments, mentions, reactions and follows all read the
 same measures through one service.**

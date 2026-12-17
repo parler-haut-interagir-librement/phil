@@ -1,5 +1,7 @@
 # phil/upload-scan
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/upload-scan/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/upload-scan)
+
 **Every uploaded file through an antivirus before anyone else can open it.**
 
 phil/upload-scan scans the files an application receives — manuscripts, images, attachments — behind one port,

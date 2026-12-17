@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=7c5dec97061a3aa7960d6216fd4fcc51791cdd3c2c32d13cc3af9aaa9838cfb0 -->
+<!-- phil-dev source-sha256=ef3c4879d6dc3743e7ef14141fb3773887f360a0603f140ea44d1abb4cc7162a -->
 # phil/contact-sync
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/contact-sync/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/contact-sync)
 
 **Tenir les fiches de contact d'une application au diapason d'un carnet d'adresses sur un serveur CardDAV.**
 

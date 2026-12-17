@@ -1,5 +1,7 @@
 # phil/print-preflight-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/print-preflight-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/print-preflight-bundle)
+
 **What a printer would refuse, checked in a Symfony application against the printers it sends to.**
 
 phil/print-preflight-bundle puts `phil/print-preflight` in a Symfony application. The printers' rules — trim sizes,

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=1d04ef43fd17ef813020b49d46e09eef68c85a85bbf0d34ac6d9d8c542de0bec -->
+<!-- phil-dev source-sha256=61b0a1d5104854c02336eac8ada059f9f204ee22c89a4d10443a16622159bb59 -->
 # phil/profiles-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/profiles-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/profiles-bundle)
 
 **Les pages de profil des membres dans Symfony : chaque partie montrée à l'audience que choisit son membre, des champs
 déclarés, un annuaire sur adhésion, des liens vérifiés par rel="me".**

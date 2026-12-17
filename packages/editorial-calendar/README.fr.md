@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=458a7c4fa87d5e01123e8c67bf4b8926fd96a399131d032d607003c71bc11091 -->
+<!-- phil-dev source-sha256=afa5ebaf23b4a11d09c7a43732d5a7639ba1aa3bc4a5ac684e4c69e337afecd3 -->
 # phil/editorial-calendar
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/editorial-calendar/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/editorial-calendar)
 
 **Un calendrier éditorial des publications prévues, avec des lots publiés en entier ou pas du tout.**
 

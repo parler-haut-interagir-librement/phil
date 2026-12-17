@@ -1,5 +1,7 @@
 # phil/currency-display
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/currency-display/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/currency-display)
+
 **Displays a price in the visitor's currency.**
 
 phil/currency-display is a PHP library, with a Symfony bundle that puts it in templates.

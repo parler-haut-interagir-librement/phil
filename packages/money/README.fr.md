@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b4fc0e5df8b7e377c6b1f79726f52d8cdc07f65650b08040dbe7f5cb2e92092f -->
+<!-- phil-dev source-sha256=ffd168cd471a975866c6ce10e14759958245707316c5924c71d393db299f647a -->
 # phil/money
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/money/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/money)
 
 **Des montants d'argent sous forme d'entiers exacts dans une devise connue, sans aucun nombre à virgule flottante.**
 

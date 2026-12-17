@@ -1,5 +1,7 @@
 # phil/link-checker
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/link-checker/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/link-checker)
+
 **Find the dead links in a site's content before readers do: each address checked once, paced per host, anchors
 verified, private networks refused.**
 

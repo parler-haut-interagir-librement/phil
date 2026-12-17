@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=5a36d283b8143eb31404fabae5919957d16fed6482f276b1edaa4fc6162bf7ba -->
+<!-- phil-dev source-sha256=796407c3213433651faf21a5213e3efb12f3a8be702d409b82c87a9d22ebc2be -->
 # phil/delegated-accounts
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/delegated-accounts/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/delegated-accounts)
 
 **Délégations datées d'un compte à un autre, d'un parent pour un mineur ou d'une collègue à l'accueil : droits exacts,
 vérifiés au moment d'agir, comptes pour lesquels une session agit, et délégations qui finissent pendant un quart.**

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=96c2cadf9143f66543b72664ecbc41f96b5a85e9df767556609de90c0070e6a5 -->
+<!-- phil-dev source-sha256=e9d21afd6423fb8a5afcc163fc081a827dc6ff2c315abf20d87a63497cdd3eda -->
 # phil/content-warnings-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-warnings-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-warnings-bundle)
 
 **Des avertissements de contenu dans les applications Symfony : un catalogue tiré de la configuration, des
 avertissements sur n'importe quelle entité, et du contenu replié ou masqué selon le choix de chaque lecteur.**

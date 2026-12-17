@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=0424eda2550ee594a8d82f8f345825f4439e4fb5d66441a5e3b649dbb825a883 -->
+<!-- phil-dev source-sha256=bee02aa495a2870f77f024e702d98de4b3d0eaea1c1867a2d241648295c064c9 -->
 # phil/bookmarks-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/bookmarks-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/bookmarks-bundle)
 
 **Laissez vos membres garder ce à quoi ils veulent revenir, dans Symfony : signets privés sur tout contenu, listes
 partagées par lien secret, notes, rappels datés.**

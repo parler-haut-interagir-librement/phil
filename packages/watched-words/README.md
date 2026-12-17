@@ -1,5 +1,7 @@
 # phil/watched-words
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/watched-words/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/watched-words)
+
 **Keep slurs, spam and banned phrases out of posts: watched words that block, hold, flag, censor, replace, link or
 tag, seeing through leetspeak.**
 

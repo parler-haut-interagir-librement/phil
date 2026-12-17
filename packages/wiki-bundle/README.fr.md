@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=64d09f77979aa386325af4be9c089402d6d9c5b536813ad5440f9a3f7328bd01 -->
+<!-- phil-dev source-sha256=6a7e4ae22c1f68f3f5ca4144a37582045c55aa62c54d2282409dd6102e4a813c -->
 # phil/wiki-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/wiki-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/wiki-bundle)
 
 **Faire écrire une communauté ensemble : pages aux révisions complètes comparées mot à mot, liens [[ ]], rétroliens,
 catégories, arbre libre, verrous par bloc.**

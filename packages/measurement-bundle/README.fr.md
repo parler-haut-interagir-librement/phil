@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=9bd98911946d65e2630b2f552aaf7149700520335a436b08862ac1e78e9c18c7 -->
+<!-- phil-dev source-sha256=640dcce7da22e8a998939dd6b3903026287bd0ec4c5d5d3f91a7a5245a66f9fe -->
 # phil/measurement-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/measurement-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/measurement-bundle)
 
 **Poids et dimensions dans les formulaires, la validation, Twig et Doctrine de Symfony, sous forme de nombres décimaux
 exacts avec leurs unités, par canal de vente, écrits dans chaque locale.**

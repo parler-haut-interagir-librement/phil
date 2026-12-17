@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=35f6f3680d91e26de6b3e91491e36449402a2b86b131383be0d057f96d573947 -->
+<!-- phil-dev source-sha256=a64cc9af6546d6b252916f05dfc906769e94adde2a5bba35784276cb1975d15f -->
 # phil/edit-lock-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/edit-lock-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/edit-lock-bundle)
 
 **Un rédacteur par bloc : des baux d'édition, la présence et les enregistrements de blocs poussés par Mercure, pour les
 applications Symfony.**

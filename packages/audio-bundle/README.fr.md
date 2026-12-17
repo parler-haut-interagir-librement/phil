@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=6d9d854bfd6d6d23b8e7ecbab109e2c2dc14f4afd5801cc4d01421811ead6f4b -->
+<!-- phil-dev source-sha256=44471bd4099418865c0d15c8877f93cbe4788bda6e6865b776eddecef0ed8d30 -->
 # phil/audio-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/audio-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/audio-bundle)
 
 **phil/audio dans Symfony : ffmpeg ou aucun outil selon la configuration, versions et formes d'onde produites par des
 tâches Messenger qui ne portent que des identifiants, téléversements par phil/media-bundle, politique d'écoute par défaut

@@ -1,5 +1,7 @@
 # phil/pricing
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/pricing/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/pricing)
+
 **Prices from costs, margins and discounts, exact to the unit, with no float anywhere.**
 
 phil/pricing computes what a store prices with: the margin and the markup of a sale, the conversion of one rate to

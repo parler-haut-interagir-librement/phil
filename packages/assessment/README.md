@@ -1,5 +1,7 @@
 # phil/assessment
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/assessment/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/assessment)
+
 **Run quizzes and exams: question types, interactive or deferred feedback, certainty-based marking, a versioned
 question bank and per-person accommodations.**
 

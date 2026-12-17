@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=7263adc8ef2d8d544adecd5560e92de686fa5b5abe9eecc9b8ebe2eef262814e -->
+<!-- phil-dev source-sha256=b37bebc5a30023bb884ec87969fd1e84e68c97699cfd05cea9e82b71f05bc371 -->
 # phil/listings
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/listings/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/listings)
 
 **Le noyau des annonces : une petite annonce, une offre d'emploi, une recherche de partenaires, rédigées, modérées,
 reçoivent des réponses et expirent selon les mêmes règles.**

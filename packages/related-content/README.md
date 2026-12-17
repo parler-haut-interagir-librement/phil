@@ -1,5 +1,7 @@
 # phil/related-content
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/related-content/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/related-content)
+
 **Show related pages and products without profiling readers: weighted shared terms, manual pins and accessories,
 bought-together counts by pair, never by person.**
 

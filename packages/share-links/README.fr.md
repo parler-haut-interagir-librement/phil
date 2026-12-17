@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=9bd77525c2ca9a3d43cc39814fa12be0b0a7301bad906110383864427bd8d500 -->
+<!-- phil-dev source-sha256=36ac6b800902b85c3105c01aa1491e25f73890714183477957eda0c64ba664c6 -->
 # phil/share-links
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/share-links/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/share-links)
 
 **Liens nommés et révocables vers une ressource ou sa branche, avant ou après sa mise en ligne : jetons à clé dans le
 chemin, mot de passe facultatif, expiration par défaut, visites comptées sans garder d'adresse, et alerte passé un

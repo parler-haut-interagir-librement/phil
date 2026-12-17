@@ -1,5 +1,7 @@
 # phil/settings-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/settings-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/settings-bundle)
+
 **Settings people change themselves, for Symfony.**
 
 phil/settings-bundle keeps the settings each user changes — their preferences — and those of the site, which the users

@@ -1,5 +1,7 @@
 # phil/poll-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/poll-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/poll-bundle)
+
 **Polls and their ballots for Symfony applications: single, multiple, ranked or a mark on a scale, anonymous or not,
 counted on demand, with the single transferable vote for several seats, the Net Promoter Score and a voting interface
 to show them.**

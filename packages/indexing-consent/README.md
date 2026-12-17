@@ -1,5 +1,7 @@
 # phil/indexing-consent
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/indexing-consent/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/indexing-consent)
+
 **The reach of a public record, as the person it is about decides it: listed, kept out of search engines, or
 unlisted.**
 

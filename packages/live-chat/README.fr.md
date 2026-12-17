@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=22f72884ce58faf922576b0021571beae19a998b1bc3b04ed9eb04229624aed0 -->
+<!-- phil-dev source-sha256=4916e0903731d6d9bff85a89fc80f2e51f107d141f9fe3e66ee7d33b0827dae1 -->
 # phil/live-chat
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/live-chat/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/live-chat)
 
 **Clavardage en direct entre les visiteurs d'un site et son équipe, sur phil/conversation-bundle : une file, des agents
 qui prennent et se passent les clavardages, des heures d'ouverture, et des transcriptions sur demande.**

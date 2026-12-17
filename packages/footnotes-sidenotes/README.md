@@ -1,5 +1,7 @@
 # phil/footnotes-sidenotes
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/footnotes-sidenotes/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/footnotes-sidenotes)
+
 **Footnotes and margin notes for UJO (Universal JSON Output) documents, on screen and in print.**
 
 phil/footnotes-sidenotes works on the notes a UJO document already holds: `footnote` blocks and the

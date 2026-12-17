@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=aa5ec7e2db48e3f58518c75f8d2a8461c43bd9478712693cb157490953031641 -->
+<!-- phil-dev source-sha256=687758ebeb0eeb3e0f32965c6a307c7270f6e189216e4f0be59330efb1abb254 -->
 # phil/phone-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/phone-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/phone-bundle)
 
 **Un champ de numéro de téléphone, une contrainte de validation, un type de colonne et des filtres Twig pour
 Symfony.**

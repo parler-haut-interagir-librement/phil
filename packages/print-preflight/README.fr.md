@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=48e15b0a2149d6ffd2037d240edf993382e1c071ad894be7505e2e91136e5d57 -->
+<!-- phil-dev source-sha256=78a793ab5f2b9e1ea4dd2c3b4ff6edd1505291bc015786ad139d8d211ff26c77 -->
 # phil/print-preflight
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/print-preflight/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/print-preflight)
 
 **Ce qu'un imprimeur refuserait, avant que le fichier lui parvienne.**
 

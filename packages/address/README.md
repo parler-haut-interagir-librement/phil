@@ -1,5 +1,7 @@
 # phil/address
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/address/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/address)
+
 **Postal addresses checked and written the way each country writes them.**
 
 phil/address holds a postal address as a value object and knows the address format of each country. A format gives

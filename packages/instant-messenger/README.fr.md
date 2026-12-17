@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=f4913b56edd47b20af9cb8b0dc9f3c5b09a57ac5c9cc25d2c488f9a52edb7d3b -->
+<!-- phil-dev source-sha256=474f72fb624362294b30a0ab15926a3032ffab44108bb1c92259fe72265a5efc -->
 # phil/instant-messenger
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/instant-messenger/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/instant-messenger)
 
 **Des identifiants de messagerie lus, affichés et liés selon chaque service : WhatsApp, Telegram, Signal, Matrix et
 d'autres.**

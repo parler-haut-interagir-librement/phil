@@ -1,5 +1,7 @@
 # phil/structured-data
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/structured-data/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/structured-data)
+
 **The schema.org graph of a page as values: nodes from every part of a site, merged by `@id`, checked, and printed
 as one JSON-LD script element.**
 

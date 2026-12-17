@@ -1,5 +1,7 @@
 # phil/verification-marks
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/verification-marks/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/verification-marks)
+
 **Marks that tell readers what is known of an account: a site that links back, a proven domain, a trusted verifier's
 statement, an organization's member, or a robot.**
 

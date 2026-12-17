@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=626c0d9a75cbb4e715bbfe71cc6ed678575e952e3b507d8757c9875bf02b59cd -->
+<!-- phil-dev source-sha256=29f5f057e9f21f2cc08c664c260a77b053bd9584526ac7e9dc8d62e4f5b7aa62 -->
 # phil/account-lifecycle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/account-lifecycle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/account-lifecycle)
 
 **Avertir les comptes inactifs, puis les supprimer après un juste préavis : deux ans et soixante jours par défaut,
 rappels, lien de maintien en un clic, exemptions.**

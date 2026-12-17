@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=705d63dd95a61b0f55ab39b31d37d4089055609900d0fc47f9fcb2225ec0fd50 -->
+<!-- phil-dev source-sha256=2185cdc832c878bd2b5b4893102ba501d24f4517f37b54279b00e0ce4b98f758 -->
 # phil/virtual-classroom
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/virtual-classroom/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/virtual-classroom)
 
 **Des cours en ligne en direct par un seul port : ouvrir une salle sur un serveur de conférence, écrire le lien par
 lequel chaque participant la rejoint — signé pour un modérateur ou un participant —, la terminer, savoir qui a assisté

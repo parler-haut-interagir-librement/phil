@@ -1,5 +1,7 @@
 # phil/virtual-classroom
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/virtual-classroom/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/virtual-classroom)
+
 **Live online classes through one port: open a room on a conferencing server, write the link each participant joins
 by — signed for a moderator or an attendee —, end it, know who attended and for how long, and find its recordings;
 BigBlueButton and Jitsi first.**

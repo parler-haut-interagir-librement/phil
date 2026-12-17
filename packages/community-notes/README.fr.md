@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=5a5fb6ab8629deaccbb14fe0a25e20f6a87931158cd3c5d3c79fd4739e72d203 -->
+<!-- phil-dev source-sha256=a0f31e15a39cacac6605462e601c9ade4ebe5b7521a6451bcad269d4fe8a7c7f -->
 # phil/community-notes
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/community-notes/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/community-notes)
 
 **Notes communautaires rédigées par des membres qualifiés et publiées selon une règle d'accord croisé explicable.**
 

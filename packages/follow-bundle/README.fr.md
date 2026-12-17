@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=4a4854ccf0ccb864136416f228cccc1f211424e6d89c7191427f89d1a64ae3c5 -->
+<!-- phil-dev source-sha256=ea5e9a2a1816c45a32df4fb135e743f095e22d52a501ec73c4cd25a459939464 -->
 # phil/follow-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/follow-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/follow-bundle)
 
 **Suivez un contenu, un fil, une annonce ou un membre au niveau que chaque membre choisit, et apprenez les nouveautés par
 phil/notifications-bundle : demandes pour les profils verrouillés, relations mutuelles, abonnés cachés sur demande.**

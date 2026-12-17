@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=bdbd486f22060118514895a463d57dcc14a2efbf4c8563df1f1b319bde85f74e -->
+<!-- phil-dev source-sha256=1cda15b6afa8b54735058272ab098d2575456c1a55c93094ea494df7bd3d6a7d -->
 # phil/waitlist-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/waitlist-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/waitlist-bundle)
 
 **Les séances, ateliers et événements complets perdent les places libérées par les annulations : une liste d'attente
 les offre tour à tour, avec une échéance, et passe aux suivants les offres expirées.**

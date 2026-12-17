@@ -1,6 +1,8 @@
-<!-- phil-dev source-sha256=95e04429d8fe36034bf62756cc6d4583564883aaca47b17e0daa53010d8a265a -->
+<!-- phil-dev source-sha256=11eb89de5ffa71b57f66d7a1a7971b69a1b0e255d7aa8205c92bf9a0670f20c6 -->
 <!-- phil-dev source-sha256=0 -->
 # phil/age-gate
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/age-gate/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/age-gate)
 
 **Demander au visiteur une tranche d'âge, jamais une date de naissance, et ouvrir un contenu selon son âge minimal.**
 

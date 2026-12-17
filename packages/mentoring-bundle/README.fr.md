@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=78b24546c0046cfac1f9717ff942a17484067db7d7759e4eb947ebbd5cc5ff17 -->
+<!-- phil-dev source-sha256=a9e2705c82c3af2fe9038a663b77c2a42e1281920cf28f8918bcc575f5ea0131 -->
 # phil/mentoring-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/mentoring-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/mentoring-bundle)
 
 **Le mentorat pour Symfony : des mentors suggérés selon les critères que chacun déclare, des mentorats qui commencent
 une fois acceptés par les deux personnes, et un suivi par objectifs, rencontres et notes.**

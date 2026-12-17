@@ -1,5 +1,7 @@
 # phil/slug-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/slug-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/slug-bundle)
+
 **Named sluggers declared in the configuration, autowired by name and usable in Twig.**
 
 phil/slug-bundle brings phil/slug into a Symfony application. The configuration names the sluggers an application

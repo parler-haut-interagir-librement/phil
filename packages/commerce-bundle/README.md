@@ -1,5 +1,7 @@
 # phil/commerce-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-bundle)
+
 **Orders, prices, taxes, payments and receipts for a Symfony store, with modules plugged on top.**
 
 phil/commerce-bundle is the core of commerce in a Symfony application. It holds orders and their adjustments, with

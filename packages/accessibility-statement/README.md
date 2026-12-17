@@ -1,5 +1,7 @@
 # phil/accessibility-statement
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/accessibility-statement/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/accessibility-statement)
+
 **Say how accessible a site is, what still keeps readers out, and how to reach you — one dated version at a time.**
 
 phil/accessibility-statement models an accessibility statement: the version of WCAG and the level it measures the

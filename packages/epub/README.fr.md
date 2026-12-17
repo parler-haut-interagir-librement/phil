@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ec2943691c1d9499b1a9e9c71a699ccf1e2576c7709dfffa524b12532c3a962a -->
+<!-- phil-dev source-sha256=911271da1f6c87cc717b048d007e0cfb61e2a9aa7b1af1f5f01e9b33f2bd8c66 -->
 # phil/epub
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/epub/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/epub)
 
 **Des livres EPUB 3 à partir du HTML que vous avez déjà, valides pour EPUBCheck et lisibles par les technologies
 d'assistance.**

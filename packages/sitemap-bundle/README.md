@@ -1,5 +1,7 @@
 # phil/sitemap-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/sitemap-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/sitemap-bundle)
+
 **`/sitemap.xml` for a Symfony site, from route options, URL providers and an event.**
 
 phil/sitemap-bundle brings phil/sitemap into a Symfony application. Three sources make the pages: the routes that

@@ -1,5 +1,7 @@
 # phil/field-layout
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/field-layout/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/field-layout)
+
 **Lay out edit forms in tabs and quarter-width rows, with per-placement texts and show or lock conditions the
 server enforces on every submit.**
 

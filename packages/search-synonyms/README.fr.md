@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=db463483ca9d65cc300fa6a0fb3cafd3b977ca6f8827f5329d932f6dbeb6bfb0 -->
+<!-- phil-dev source-sha256=06bfe3890617b7216412f853bff40b31caa3c3102da1df3cb11e14e8fa4040d4 -->
 # phil/search-synonyms
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/search-synonyms/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/search-synonyms)
 
 **Synonymes de recherche par langue : règles d'équivalence et à sens unique, validées, lues et écrites au format de
 synonymes de Solr ou en JSON, gardées dans des fichiers ou dans le magasin propre à l'application.**

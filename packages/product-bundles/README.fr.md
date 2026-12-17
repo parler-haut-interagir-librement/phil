@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=1722e7923c185460baa64a0ba91c6de9eae0ee52b679212b6c09de6296e35913 -->
+<!-- phil-dev source-sha256=efee16cc5bc6f92116c608ef4d03007e1563e37f67f3794b94786f8465a0893a -->
 # phil/product-bundles
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/product-bundles/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/product-bundles)
 
 **Vendez des produits comme un seul lot : prix fixe ou rabaissé, stock fixé par la pièce la plus rare, coût composé de
 ses pièces, retours complets, lots partagés entre vendeurs.**

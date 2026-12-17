@@ -1,5 +1,7 @@
 # phil/open-badges
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/open-badges/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/open-badges)
+
 **Open Badges 3.0 that anyone can verify: issued, signed, baked into the image, revoked, endorsed and gathered in a
 learner record.**
 

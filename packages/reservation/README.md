@@ -1,5 +1,7 @@
 # phil/reservation
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/reservation/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/reservation)
+
 **The core of bookings: a resource, its slots, its rules, its conflicts and its reminders.**
 
 phil/reservation decides whether something can be booked. A resource — a room, a table and its seats, a person's

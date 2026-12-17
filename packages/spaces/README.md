@@ -1,5 +1,7 @@
 # phil/spaces
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/spaces/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/spaces)
+
 **Groups, organizations and courses each choose their modules — forum, polls, courses, files — from one registry of
 what each module brings: enabled space by space, with its settings, its tab in the order the space likes and its
 permissions given to the roles of the space.**

@@ -1,5 +1,7 @@
 # phil/document-import-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/document-import-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/document-import-bundle)
+
 **Word processing documents and PDFs imported in a Symfony application, their images sanitized and kept in the media
 library, and documents exported back to DOCX or ODT.**
 

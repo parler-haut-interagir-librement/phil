@@ -1,5 +1,7 @@
 # phil/delegated-accounts
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/delegated-accounts/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/delegated-accounts)
+
 **Dated delegations from one account to another, a parent for a minor or a colleague at the desk: exact rights,
 checked when acting, the accounts a session acts for, and the delegations that end during a shift.**
 

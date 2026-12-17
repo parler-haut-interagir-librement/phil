@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=7f6c80e8654e85e91e4ffe6c1b495e5756361345480f7d463d590e3b5cce017c -->
+<!-- phil-dev source-sha256=3f4629b9d136d267a68ed04e147ef5aa2ca67be19c7283b5eb3a5722fbe94d1e -->
 # phil/duplicate-detector
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/duplicate-detector/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/duplicate-detector)
 
 **Trouve les fiches qui décrivent la même personne, le même lieu ou le même événement, pèse chaque champ en bits pour
 dire pourquoi, et prépare leur fusion pour qu'une personne l'approuve.**

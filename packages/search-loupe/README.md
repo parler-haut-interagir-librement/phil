@@ -1,5 +1,7 @@
 # phil/search-loupe
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/search-loupe/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/search-loupe)
+
 **Typo-tolerant search in SQLite files for phil/search-bundle, with no server to run.**
 
 phil/search-loupe is the Loupe adapter of `phil/search-bundle`. It keeps each of the bundle's indexes in SQLite files,

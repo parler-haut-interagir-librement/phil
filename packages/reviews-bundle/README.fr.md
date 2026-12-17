@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=885d0c57e4ac166abde95bed7400dd61f80ed449acc50182ac348e3209c307ec -->
+<!-- phil-dev source-sha256=d40b33d2049088a26e784443ecd1216ba2ccc15a81ee0e612073a45ed922da99 -->
 # phil/reviews-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/reviews-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/reviews-bundle)
 
 **Avis et notes modérés sur un produit, un jeu ou un lieu, avec avis multicritères et votes d'utilité dès la première
 version.**

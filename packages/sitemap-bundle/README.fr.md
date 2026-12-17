@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=7d24e7a362027d2eb514315bfc6b42583c2ed0782dbc850d206146338a39e75a -->
+<!-- phil-dev source-sha256=538d16dfab998a2ba49c3b9899fa876f636296f779a6ea1e5b83d6fd96dca6d2 -->
 # phil/sitemap-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/sitemap-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/sitemap-bundle)
 
 **`/sitemap.xml` pour un site Symfony, à partir d'options de route, de fournisseurs d'URL et d'un événement.**
 

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=f06165105203599ab6b838ba27d621010a8c034492ba41e065154560b6f6476f -->
+<!-- phil-dev source-sha256=23914771662c2d6afc2f6fcbd0542366ac5d66d46a82a669384223d7c92d0c3c -->
 # phil/usage-meter
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/usage-meter/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/usage-meter)
 
 **Ce que chaque sujet a utilisé de ce qu'il peut utiliser, et un refus avant qu'une action ne lui fasse dépasser son
 quota.**

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=83299dd85fcc9662bc07a468a0d9b47290c4429028030f754180bec912a7b79b -->
+<!-- phil-dev source-sha256=1f41812c1e2f6dd99ed93ad4f9f397bd219e2172c7b16dc3ffaba4d855e25103 -->
 # phil/reservation
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/reservation/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/reservation)
 
 **Le cœur des réservations : une ressource, ses créneaux, ses règles, ses conflits et ses rappels.**
 

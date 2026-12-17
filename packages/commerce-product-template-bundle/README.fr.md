@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=9644d0dcf8abf69e641c03056fd519ede7edb751220338cd2baec76f329f85cb -->
+<!-- phil-dev source-sha256=ec64cf07b87cb148b01b7533fbf9057aae36e969734ebb153ab7c9e1d27e4a71 -->
 # phil/commerce-product-template-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-product-template-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-product-template-bundle)
 
 **Chaque SKU d'un motif sur un gabarit, généré dans le catalogue, réuni en une seule page, avec ses maquettes, ses
 options, et les fichiers d'impression et l'ordre de production de chaque commande.**

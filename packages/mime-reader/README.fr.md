@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=22ffb548d276b4b74fb33a2380ec6261b7b00a65f224386bd05f9dc93d58e917 -->
+<!-- phil-dev source-sha256=7d9e85cdb2fb3a2b5c6938b4a5a89df5008a01bb7f144d40e96738f58f39f9ef -->
 # phil/mime-reader
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/mime-reader/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/mime-reader)
 
 **Des messages Internet lus avec leur structure MIME, en sécurité, quoi que l'expéditeur ait écrit.**
 

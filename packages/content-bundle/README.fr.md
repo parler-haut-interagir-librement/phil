@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=aa220bc1df3294ff8582d3c29affe51b63b4c8f5180cd649c7a593f57e2a64ce -->
+<!-- phil-dev source-sha256=0c6104f544cf15b31999720c0a6525bac9c323d168f720b12051ffab53edbcd7 -->
 # phil/content-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-bundle)
 
 **Des pages et des articles enregistrés par locale, par étape et par version, et publiés du brouillon à la version en
 ligne.**

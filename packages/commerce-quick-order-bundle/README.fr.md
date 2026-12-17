@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=44c580681edd6e50636e87a9ea13340833904f3bac5ae2b0d1dfb7c5e509bb54 -->
+<!-- phil-dev source-sha256=ed0bd91d103ce14112f0112d8abc0b63d5e6b7557ec1c36d113af3185e453f3f -->
 # phil/commerce-quick-order-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-quick-order-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-quick-order-bundle)
 
 **Commande rapide pour le noyau du commerce : coller ou lire beaucoup de lignes d'un coup, voir ce que
 chacune fera, puis remplir le panier.**

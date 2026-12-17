@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=edd181f43fdc9f9491f94ae2bea261d8da4196bf3fa1103df775e0c0e7853e84 -->
+<!-- phil-dev source-sha256=c9fae6f34ba4d0274137a39111a62eb334bd853d033b96e712c879279599a6b3 -->
 # phil/share-links-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/share-links-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/share-links-bundle)
 
 **Branche phil/share-links dans Symfony : ses magasins dans Doctrine DBAL, les routes qu'ouvre un lien avec son
 formulaire de mot de passe et les en-têtes d'une page partagée, la page qui gère les liens d'une ressource, et

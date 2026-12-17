@@ -1,5 +1,7 @@
 # phil/social-cards
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/social-cards/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/social-cards)
+
 **What a page says of itself when it is shared: Open Graph, X and fediverse tags, a 1200×630 card drawn from a
 template, and the tags of linked pages read and checked.**
 

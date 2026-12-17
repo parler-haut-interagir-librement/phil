@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=f1a88504549684d64034b15ad7b8e47693435faa1720a4ed0cc8eff220f01a53 -->
+<!-- phil-dev source-sha256=dae9e79c151e6f374b38d8ee92976325b8f38af011c4e2bb6ec10741186cb11e -->
 # phil/secret-santa
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/secret-santa/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/secret-santa)
 
 **Un échange de cadeaux équitable : des tirages qui séparent les foyers et les paires de l'an dernier, en une seule
 boucle, vérifiables par un germe, rapiécés quand quelqu'un se retire.**

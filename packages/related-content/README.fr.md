@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=d08477b1c41aeaf2eb6b1aa225404ef202095c5b8eefc79c1daab00279abb3b0 -->
+<!-- phil-dev source-sha256=3ec6d037ae9b32433f4a4a1b97904f6829dcbe3baf46c4c8204055002ebee9d4 -->
 # phil/related-content
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/related-content/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/related-content)
 
 **Afficher des pages et des produits liés sans profiler les lecteurs : termes communs pondérés, épingles et accessoires
 manuels, comptes d'achats groupés par paire, jamais par personne.**

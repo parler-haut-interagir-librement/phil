@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=a0d1ff9a70cc3b09050a4777ade21bc9dd5a76867c1316189d9f2d5365ceb221 -->
+<!-- phil-dev source-sha256=0ef8cd33e3a77b7b4b04a4858b0353b3b956209a974fcacce4b2851246e9c576 -->
 # phil/poll-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/poll-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/poll-bundle)
 
 **Des sondages et leurs bulletins pour les applications Symfony : à choix unique, multiple, classé ou une note sur une
 échelle, anonymes ou non, dépouillés à la demande, avec le vote unique transférable pour plusieurs sièges, le Net

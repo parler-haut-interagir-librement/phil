@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=4447da8daf92571973c0602190d05676a196769aeceadc26447a8f20b9422841 -->
+<!-- phil-dev source-sha256=ea6fef0a72de0c88e7bf27251bf3814b043db5d7eb0973b7a00db16a494d01ab -->
 # phil/text-diff-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/text-diff-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/text-diff-bundle)
 
 **Ce qui a changé entre deux versions, affiché dans un gabarit et parcouru changement par changement.**
 

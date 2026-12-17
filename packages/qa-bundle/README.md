@@ -1,5 +1,7 @@
 # phil/qa-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/qa-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/qa-bundle)
+
 **Questions and answers in a Symfony application: votes without votes against, one accepted answer, duplicates closed
 to their canonical question, a Hot order a database can sort, and the recognition of helpful members.**
 

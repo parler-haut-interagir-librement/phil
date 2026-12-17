@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=97d529302d74bcaf28463791065bd812df7e6c9d61704f6389e90a55bbfdcb55 -->
+<!-- phil-dev source-sha256=76e73ffd879cb330018c318f9e0f7a6850f2360bcca315323496dfa26bcaf7e0 -->
 # phil/creation-disclosure
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/creation-disclosure/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/creation-disclosure)
 
 **Comment une œuvre a été faite, déclarée partie par partie dans le vocabulaire Digital Source Type de l'IPTC :
 captée, faite par des personnes, retouchée ou créée par l'IA générative, ou non déclarée, avec la vue « sans IA » et

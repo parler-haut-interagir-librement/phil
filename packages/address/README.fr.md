@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=6205d60dd1b785bfe73026989bdfa3007f408fbde476ec08408d4076eb9f3011 -->
+<!-- phil-dev source-sha256=98190d68dd11e72f8d61f60118dd720fc8f26afb4dd45beb91620ce0d363d2c5 -->
 # phil/address
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/address/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/address)
 
 **Des adresses postales vérifiées et écrites comme chaque pays les écrit.**
 

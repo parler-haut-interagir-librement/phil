@@ -1,5 +1,7 @@
 # phil/assignment
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/assignment/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/assignment)
+
 **Assignment by ranked preferences — game tables, workshops, rooms, roles — in rounds of choices or by a global
 optimisation, deterministic for a seed and explained placement by placement.**
 

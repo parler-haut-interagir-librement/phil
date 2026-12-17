@@ -1,5 +1,7 @@
 # phil/checkin-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/checkin-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/checkin-bundle)
+
 **Check-in at the door of a Symfony application: scanned online, decided offline, recorded once.**
 
 phil/checkin-bundle puts `phil/checkin` in a Symfony application. It builds the desk on the application's resolvers

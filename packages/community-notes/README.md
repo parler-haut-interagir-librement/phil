@@ -1,5 +1,7 @@
 # phil/community-notes
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/community-notes/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/community-notes)
+
 **Community notes written by qualified members and published by an explainable cross-agreement rule.**
 
 phil/community-notes lets the members of a community add context under a post, a page or a message: a short note

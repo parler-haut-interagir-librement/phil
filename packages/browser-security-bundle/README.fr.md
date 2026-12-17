@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=f5432bbb224451585d5ddab35c62c4b42fa02c766342f13c1553ab41768fcd8a -->
+<!-- phil-dev source-sha256=4b8b032f45d61affea1f3eb9b88017d497e7bfa682f0c10f67ec4bae9263b587 -->
 # phil/browser-security-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/browser-security-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/browser-security-bundle)
 
 **Les protections qu'une application Symfony demande au navigateur, en un seul bundle : une configuration, ajustable
 page par page.**

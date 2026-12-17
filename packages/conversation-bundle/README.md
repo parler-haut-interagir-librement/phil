@@ -1,5 +1,7 @@
 # phil/conversation-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/conversation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/conversation-bundle)
+
 **Private messages for Symfony: conversations between two members or in groups, sealed at rest.**
 
 phil/conversation-bundle gives an application private messages. A member writes to another, and the two share one

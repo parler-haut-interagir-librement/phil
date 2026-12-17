@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=dc50162a86efe436fd4e569c6465f9018356ac6db1fea5fb7696854326316756 -->
+<!-- phil-dev source-sha256=4c388a1bb093351970a1f01893bff71abf41707d86e8f28c45c770f07a09e657 -->
 # phil/local-pickup
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/local-pickup/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/local-pickup)
 
 **Permettez aux clients de ramasser leur commande en magasin ou à un kiosque de congrès : plages avec capacité, avis de
 disponibilité, codes de comptoir à usage unique avec code QR, délais de garde et expiration.**

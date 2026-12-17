@@ -1,5 +1,7 @@
 # phil/backup
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/backup/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/backup)
+
 **Back a database and its media files up, encrypted and rotated, restore them behind a guard, and prove that they restore.**
 
 phil/backup copies a database to a file with its platform's own client tools — `sqlite3`, `mysqldump` or

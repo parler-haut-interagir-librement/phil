@@ -1,5 +1,7 @@
 # phil/search-console-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/search-console-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/search-console-bundle)
+
 **Copy Google Search Console figures into your database each day with Symfony: credentials per property, Scheduler
 runs, provisional days replaced, dashboard widgets.**
 

@@ -1,5 +1,7 @@
 # phil/barcode-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/barcode-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/barcode-bundle)
+
 **Barcodes in a Symfony shop: EAN, UPC, ISBN and GS1 codes drawn in Twig, GTIN, UPC, Code 128 and GS1 constraints,
 and a scanner field fed by a handheld scanner or the camera.**
 

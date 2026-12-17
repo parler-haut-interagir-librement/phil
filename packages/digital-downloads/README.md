@@ -1,5 +1,7 @@
 # phil/digital-downloads
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/digital-downloads/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/digital-downloads)
+
 **Sell files and deliver them: one download page per buyer without an account, short-lived signed links, rights fixed
 at purchase, PDF stamped.**
 

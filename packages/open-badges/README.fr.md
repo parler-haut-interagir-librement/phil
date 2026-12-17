@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=a156fcb2e91b68deec8c07ca7ef10715ea8bb8b909bbf16d3acb90abbce3934a -->
+<!-- phil-dev source-sha256=5e5f01e817d45e0da1932014973cc2526fbff58485354b8ef775e88f29512ff8 -->
 # phil/open-badges
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/open-badges/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/open-badges)
 
 **Des Open Badges 3.0 que tout le monde peut vérifier : émis, signés, intégrés à l'image, révoqués, appuyés et
 réunis dans un relevé d'apprentissage.**

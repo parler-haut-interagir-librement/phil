@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=2ea26ce4483c117875e09e99040e6b304f7e60bb42d34d41687f9c3bd6abd693 -->
+<!-- phil-dev source-sha256=8acbf15d4dec1e6bd733cafc4bf9bfbd3716179b4f0ab657f69d0a6952f6a320 -->
 # phil/error-tracking
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/error-tracking/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/error-tracking)
 
 **Les erreurs d'une application, gardées chez elle : groupées, débarrassées des renseignements personnels, et
 distinguées comme nouvelles, répétées ou revenues.**

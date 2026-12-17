@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=4572ff1e39b32a7f2b2d55732722e68e28be32dc131a90f7d7cad5181c45ad74 -->
+<!-- phil-dev source-sha256=3a9271ba5519d5724931caba320efd456a0c5a8c77cbfa95e3115bc8d0a30235 -->
 # phil/bounce-parser
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/bounce-parser/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/bounce-parser)
 
 **Sachez ce que dit chaque message de votre boîte de rebonds, et quoi faire de l'adresse qu'il nomme.**
 

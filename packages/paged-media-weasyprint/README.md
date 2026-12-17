@@ -1,5 +1,7 @@
 # phil/paged-media-weasyprint
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/paged-media-weasyprint/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/paged-media-weasyprint)
+
 **HTML and CSS printed as a PDF by WeasyPrint for phil/paged-media-bundle, with the network and the disk out of its reach.**
 
 phil/paged-media-weasyprint is the WeasyPrint engine of `phil/paged-media-bundle`. `WeasyPrintEngine` implements the

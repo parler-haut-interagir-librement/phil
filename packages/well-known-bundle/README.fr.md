@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=4bcf6ab287487ea335f908bd032f524f99db09129d557168a1412dcd9ca686dc -->
+<!-- phil-dev source-sha256=a2dce45a9119cdaeae6f421c89f783807d9817cdb1c4d555a0f92a26527ae557 -->
 # phil/well-known-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/well-known-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/well-known-bundle)
 
 **Les adresses `/.well-known/` d'un site Symfony, chacune activée dans sa configuration.**
 

@@ -1,5 +1,7 @@
 # phil/citations
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/citations/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/citations)
+
 **Citations and bibliographies in common styles: references kept as CSL-JSON, imported from BibTeX and RIS, and
 written in an author-date, a notes or a numeric style, in English or French, as text or escaped HTML.**
 

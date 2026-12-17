@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b0e3a6fdba40d22a831eb81cc2046893e57ecd22d5752659f8584bc4e82afb9c -->
+<!-- phil-dev source-sha256=04c2e097c44519ce66f49fbe9f7452f91c55c661b5351f515b0124e19899521c -->
 # phil/secrets-rotation
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/secrets-rotation/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/secrets-rotation)
 
 **Fait tourner les secrets d'une application en quatre étapes rejouables sur des anneaux de clés ordonnés : la clé
 courante signe, les autres vérifient jusqu'à leur retrait ou leur compromission.**

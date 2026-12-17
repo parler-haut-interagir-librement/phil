@@ -1,5 +1,7 @@
 # phil/email-address
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/email-address/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/email-address)
+
 **Accept the addresses a mail server can deliver to, refuse the rest, and catch the slip before it bounces.**
 
 phil/email-address reads an email address as people type it and checks it in order: its syntax, as the mailbox of

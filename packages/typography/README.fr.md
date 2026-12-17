@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=081d575584a1d03e5b2ea1618b8337b0bc2c4cd1efab56035161bff3c98b4cac -->
+<!-- phil-dev source-sha256=7a728ff7e8381da6c4cfee5266529227284ba1293be171335d020e174e95a672 -->
 # phil/typography
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/typography/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/typography)
 
 **De vrais guillemets, des tirets, les espaces du français et des traits d'union conditionnels dans votre HTML, dans
 toutes les langues, sans toucher au balisage.**

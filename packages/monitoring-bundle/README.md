@@ -1,5 +1,7 @@
 # phil/monitoring-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/monitoring-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/monitoring-bundle)
+
 **The surveillance of a Symfony site: its health, a maintenance mode, the heartbeats of its scheduled tasks and its
 Messenger queues.**
 

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=8a24fa7c43a1f87a088e0b1668300c3fa46a48e9e161c0d7b0b817c47aff6107 -->
+<!-- phil-dev source-sha256=f8b4fce233ad0d7a80837157c0516979e473f4c15c4281e54495e3c00a703274 -->
 # phil/press-accreditation
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/press-accreditation/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/press-accreditation)
 
 **Accréditer les médias à un événement : demandes avec des liens vers des travaux publiés, décisions avec leur motif
 et leur piste d'audit, un recours devant un autre réviseur, une vue réduite pour les badges et l'entrée, les retombées

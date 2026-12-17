@@ -1,5 +1,7 @@
 # phil/standard-webhooks
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/standard-webhooks/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/standard-webhooks)
+
 **Sign and verify webhooks that any Standard Webhooks library can send or check.**
 
 phil/standard-webhooks implements the [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks)

@@ -1,5 +1,7 @@
 # phil/typography
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/typography/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/typography)
+
 **Real quotation marks, dashes, French spaces and soft hyphens in your HTML, in every language, without touching the markup.**
 
 phil/typography fixes the microtypography of text: straight quotes become the quotation marks of the language,

@@ -1,5 +1,7 @@
 # phil/survey-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/survey-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/survey-bundle)
+
 **Run surveys that adapt to each answer: conditional sections, ranking and matrix questions, cross quotas, anonymous
 by default, results shown above a threshold.**
 

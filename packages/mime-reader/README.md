@@ -1,5 +1,7 @@
 # phil/mime-reader
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/mime-reader/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/mime-reader)
+
 **Internet messages read with their MIME structure, safely, whatever the sender wrote.**
 
 phil/mime-reader reads a raw email — as a bounce mailbox, an inbound address or an archive receives it — into a tree

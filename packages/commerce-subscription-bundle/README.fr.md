@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=19469fcc9fae357f2d8ab08b4a657e37c75eff88b710c985293da20d43abe72a -->
+<!-- phil-dev source-sha256=9b0cf2023425d45ab3fb6367b72a64ecc5fd5ccac90ee3ef87b39d3388f13386 -->
 # phil/commerce-subscription-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-subscription-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-subscription-bundle)
 
 **Des offres récurrentes en paliers, avec essais, renouvellement, relances, calcul au prorata, cadeaux et les
 fonctionnalités que débloque chaque palier.**

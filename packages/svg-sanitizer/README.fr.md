@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=a8603f12a741e4f540d613abe7359c2ccf0aabb6329d1edc87c642d5364d147a -->
+<!-- phil-dev source-sha256=abcbe1dd5ba4d64ab8c797bb74c3f22f956eb8f9ba87053216f4368da2162352 -->
 # phil/svg-sanitizer
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/svg-sanitizer/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/svg-sanitizer)
 
 **Laissez les gens téléverser et coller des images SVG sans leur permettre d'exécuter du code, de charger ce qu'ils ne
 devraient pas ou d'intégrer un autre document.**

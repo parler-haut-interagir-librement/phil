@@ -1,5 +1,7 @@
 # phil/tasks-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/tasks-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/tasks-bundle)
+
 **Run a team's work on kanban boards in Symfony: work-in-progress limits, shared tasks done when every assignee is,
 checklists, repeats, links to anything.**
 

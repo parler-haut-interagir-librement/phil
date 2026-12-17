@@ -1,5 +1,7 @@
 # phil/locale-dimensions
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/locale-dimensions/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/locale-dimensions)
+
 **Locales, versions and declared fallback chains between locales, as plain value objects.**
 
 phil/locale-dimensions gives an application the three things every translated or versioned record needs and that are

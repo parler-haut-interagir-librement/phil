@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=005721fb890ee50f7a8d0b0029501427fe8adfd22b83ba7b45e5e8f77eb9562a -->
+<!-- phil-dev source-sha256=30dd96eda1d47e3f52442c030968bd3b61aa9895a58cb304cc990fb2c8b0cf94 -->
 # phil/conversation-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/conversation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/conversation-bundle)
 
 **Messages privés pour Symfony : conversations entre deux membres ou en groupe, scellées au repos.**
 

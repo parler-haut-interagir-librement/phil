@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=92242c99a411b1b0841f40f8b71e9d6bcad52366908241bed961d04214c117bd -->
+<!-- phil-dev source-sha256=c759bd278114c7ed114ea5183ed0de0992345b716c5b6126ea4a0573b7932e19 -->
 # phil/webmention-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/webmention-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/webmention-bundle)
 
 **Envoyez et recevez des Webmentions avec Symfony, à côté d'ActivityPub : chaque source vérifiée par phil/safe-http,
 réponses et mentions j'aime lues dans les microformats2, modération et découverte des points de réception.**

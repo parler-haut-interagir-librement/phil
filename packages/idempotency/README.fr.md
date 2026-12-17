@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=f49bc34c8a6cfe88bb22957ef3a70c7ee828304db3ae82c075c02404784627f2 -->
+<!-- phil-dev source-sha256=51f419a43074ce5add878b5f0cf1247394357b99b2afc6a9e479124a52d0a737 -->
 # phil/idempotency
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/idempotency/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/idempotency)
 
 **Chaque opération exécutée une fois par clé d'idempotence, quelles que soient les nouvelles tentatives.**
 

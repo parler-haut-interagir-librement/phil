@@ -1,5 +1,7 @@
 # phil/enums-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/enums-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/enums-bundle)
+
 **Your PHP enums in Symfony forms, translations, Twig, validation, Doctrine and API contracts.**
 
 phil/enums-bundle is the Symfony integration of `phil/enums`. It translates enum cases by their `Label` and

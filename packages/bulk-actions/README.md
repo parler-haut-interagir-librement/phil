@@ -1,5 +1,7 @@
 # phil/bulk-actions
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/bulk-actions/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/bulk-actions)
+
 **Change thousands of records safely from an admin list: server-side selection, per-field edits, preview, per-item
 voters and versions, chunked runs, retries.**
 

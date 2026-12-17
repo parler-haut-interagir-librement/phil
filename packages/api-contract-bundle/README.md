@@ -1,5 +1,7 @@
 # phil/api-contract-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/api-contract-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/api-contract-bundle)
+
 **Problem details, replayed idempotent requests, deprecation notices and OpenAPI verification, wired into a Symfony
 application.**
 

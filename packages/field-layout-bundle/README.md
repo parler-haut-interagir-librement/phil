@@ -1,5 +1,7 @@
 # phil/field-layout-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/field-layout-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/field-layout-bundle)
+
 **Long Symfony edit forms in tabs and rows, declared in YAML, JSON or attributes, their fields shown and locked by
 conditions the server judges again.**
 

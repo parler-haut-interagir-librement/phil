@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ef93fdc88a3e0bb7a33fd1f5bdf956818b97ec33921dfdc5e34fb2c24748a780 -->
+<!-- phil-dev source-sha256=2de715279956dfb13a853bff4e0e5bdb9baae279c29f3cbae737902d93580389 -->
 # phil/virtual-queue
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/virtual-queue/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/virtual-queue)
 
 **Laissez les visiteurs faire la file d'un kiosque ou d'une activité depuis leur téléphone : appels à tour de rôle ou
 par groupe d'embarquement, fenêtre de retour, et attente estimée sur le rythme réel.**

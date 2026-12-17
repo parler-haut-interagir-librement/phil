@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=a1aa22f0cbadbb8ce118c7ac04dc2ef0172c41935da6b885b4bacbc088229dd4 -->
+<!-- phil-dev source-sha256=944be8ef8962936e9170c3e21901cbc986c576d7cd32655aa35b816820aeab0c -->
 # phil/backup
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/backup/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/backup)
 
 **Sauvegardez une base de données et ses fichiers médias, chiffrés et en rotation, restaurez-les derrière une garde, et
 prouvez qu'ils se restaurent.**

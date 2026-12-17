@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=41be149f9869c037ab049b757140d4466aa19ed86c7029f24c879cb25e985693 -->
+<!-- phil-dev source-sha256=a061228d11245d546815dd8d67ae3af8ccedb4a0cf667c6af00ae968e576a6a8 -->
 # phil/ip-anonymizer
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ip-anonymizer/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ip-anonymizer)
 
 **Des adresses IP anonymisées avant d'être conservées : tronquées, réduites à une empreinte avec un sel ensuite oublié,
 ou généralisées.**

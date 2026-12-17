@@ -1,5 +1,7 @@
 # phil/references-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/references-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/references-bundle)
+
 **Know where each resource is used, and refuse to delete one that something still needs.**
 
 phil/references-bundle tells a Symfony application where its resources are used. A `ReferenceCollector` the

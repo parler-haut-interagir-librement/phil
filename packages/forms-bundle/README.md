@@ -1,5 +1,7 @@
 # phil/forms-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/forms-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/forms-bundle)
+
 **Contact and registration forms defined in the database, with their entries kept only as long as needed.**
 
 phil/forms-bundle gives a Symfony application forms that live in its database. A form is a key, a title and fields:

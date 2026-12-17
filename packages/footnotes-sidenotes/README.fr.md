@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=4d93e1c9cb8529abc08298b25976d3bbf2c39fe804e88cd97d1fd47292d8f2d1 -->
+<!-- phil-dev source-sha256=c55b5a626b5e814f8ab01ee3e528b449f53ad5f74f61f618200a913de7a8979a -->
 # phil/footnotes-sidenotes
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/footnotes-sidenotes/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/footnotes-sidenotes)
 
 **Des notes de bas de page et des notes en marge pour les documents UJO (Universal JSON Output), à l'écran et à
 l'impression.**

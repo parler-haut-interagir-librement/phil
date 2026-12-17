@@ -1,5 +1,7 @@
 # phil/identity-client-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/identity-client-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/identity-client-bundle)
+
 **Sign the users of a Symfony application in through any OpenID Connect provider, hardened.**
 
 phil/identity-client-bundle configures the `oidc_login` authenticator of Symfony from one block of configuration. It

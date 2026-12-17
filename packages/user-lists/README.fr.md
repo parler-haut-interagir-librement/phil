@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=6b9946ec61fdc4ae06537f57fd64bf6683d826255005e42df8447369ba672310 -->
+<!-- phil-dev source-sha256=367ea45175a3b847f73970d82ec03d0648a3419ce7e307f9eb9cd535d9691bca -->
 # phil/user-lists
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/user-lists/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/user-lists)
 
 **Les listes de membres qu'un membre tient : des joueurs à inviter, des amis dont on lit les publications à part, un
 groupe à qui écrire ; privées sauf si on les partage, et jamais annoncées aux membres qui y figurent.**

@@ -1,5 +1,7 @@
 # phil/epub-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/epub-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/epub-bundle)
+
 **E-books from a Symfony application: built from the application's records, written now or in a worker, kept where the
 application keeps its files, with fonts it may embed.**
 

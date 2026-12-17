@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=0f9ad4931252ef225a077f7b69148ffe4b1814480d994302c7d6011febcb29dd -->
+<!-- phil-dev source-sha256=e72852be142b0a8ff7587e9ecd0d20c130baec53fdcd9d2424d835fb2ced0a23 -->
 # phil/geo
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/geo/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/geo)
 
 **Des coordonnées, des distances et des zones englobantes sous forme de valeurs PHP, et le géocodage par le fournisseur
 de votre choix.**

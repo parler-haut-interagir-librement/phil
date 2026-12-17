@@ -1,5 +1,7 @@
 # phil/content-warnings
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-warnings/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-warnings)
+
 **Content warnings for games, books, articles and events, and the themes each reader folds or hides.**
 
 phil/content-warnings describes what a piece of content may be hard to meet, and lets each reader decide what

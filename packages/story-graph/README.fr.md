@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=f7dbdf2cdcdb973e5f3b1138c0a788954b084d365f541b00cd772846c03dfd33 -->
+<!-- phil-dev source-sha256=c2b5bdba1c89b07fbdc5e9e0fb72f4f8debacb7c1fee78dff15e071b4a91646e -->
 # phil/story-graph
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/story-graph/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/story-graph)
 
 **Écrivez des leçons à embranchements et des livres-jeux sous forme de graphes vérifiés : choix conditionnés par des
 règles, variables, choix à usage unique et choix de repli, lectures à conserver, Twee 3.**

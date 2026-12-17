@@ -1,5 +1,7 @@
 # phil/ujo
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ujo/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ujo)
+
 **UJO (Universal JSON Output) documents as values you can trust: read strictly, checked block by block, rendered as safe HTML.**
 
 phil/ujo is the model of UJO (Universal JSON Output), a JSON format for documents made of blocks — a time, a version and

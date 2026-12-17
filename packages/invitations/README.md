@@ -1,5 +1,7 @@
 # phil/invitations
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/invitations/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/invitations)
+
 **Members invite new people, within limits: a personal invitation to one email address or a shared link with a number
 of uses, quotas per inviter, and a grant handed back on acceptance.**
 

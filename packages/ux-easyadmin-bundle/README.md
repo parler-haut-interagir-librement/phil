@@ -1,5 +1,7 @@
 # phil/ux-easyadmin-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-easyadmin-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-easyadmin-bundle)
+
 **The EasyAdmin back-office in the colours of PHIL UX, light and dark, without restyling EasyAdmin.**
 
 Sites built on PHIL bundles use EasyAdmin as their back-office. phil/ux-easyadmin-bundle gives that back-office the

@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=b5189b3a2fcb504430011459a1b166cff5cc590dc50853a6184b9c6f6bd1d641 -->
+<!-- phil-dev source-sha256=3ba0550cd927edaf9bd55a79c5afcf05f48c580b07926ad53f864197b53e4105 -->
 # phil/invitations
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/invitations/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/invitations)
 
 **Les membres invitent de nouvelles personnes, dans des limites : une invitation personnelle à une adresse courriel ou
 un lien partagé à nombre d'usages, des quotas par personne qui invite, et des droits rendus à l'acceptation.**
