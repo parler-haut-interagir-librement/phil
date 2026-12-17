@@ -15,8 +15,8 @@ copies as before.
 - **Every page, as it is shown**: the line follows the crop box and the page's rotation (0, 90, 180 or 270 degrees),
   and adds to the page's contents and resources without removing any.
 - **Plain PHP**: no external program, no extension but `ctype`, `mbstring` and `zlib`. The parser reads classic
-  and compressed cross-references, object streams and hybrid files, within bounds on depth, size and pages; an
-  encrypted, damaged or empty PDF is refused with `UnreadablePdf`, never delivered unmarked.
+  and compressed cross-references, object streams and hybrid files, within bounds on depth, size, cross-reference
+  entries and pages; an encrypted, damaged or empty PDF is refused with `UnreadablePdf`, never delivered unmarked.
 
 The text is written in the standard Helvetica, in Windows-1252: a character it cannot show is printed `?` on the page,
 and kept whole, in UTF-16, in the document information.

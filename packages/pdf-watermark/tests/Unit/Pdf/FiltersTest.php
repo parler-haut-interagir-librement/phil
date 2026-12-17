@@ -157,10 +157,25 @@ final class FiltersTest extends TestCase
         self::assertSame($this->bytes([$corner, $up, $left, $chosen]), Filters::decode($this->flate($encoded, ['Predictor' => 12, 'Columns' => 2])));
     }
 
-    public function testAShortLastRowIsPaddedWithZeros(): void
+    public function testNoRowsDecodeToNothing(): void
     {
-        self::assertSame("\x05\x00\x00", Filters::decode($this->flate("\x00\x05", ['Predictor' => 12, 'Columns' => 3])));
         self::assertSame('', Filters::decode($this->flate('', ['Predictor' => 12, 'Columns' => 3])));
+    }
+
+    /**
+     * The last case declares rows of 8 GiB for two bytes of data: the row was allocated before the data was weighed.
+     */
+    #[TestWith(["\x00\x05", 3, 1, 8])]
+    #[TestWith(["\x00\x05\x06\x07\x00\x05", 3, 1, 8])]
+    #[TestWith(["\x00\x05\x06\x07\x00", 3, 1, 8])]
+    #[TestWith(["\x00\x05\x06\x07\x00\x05\x06\x07\x08", 3, 1, 8])]
+    #[TestWith(["\x00a", 4096, 4096, 4096])]
+    public function testAnIncompleteRowIsRefused(string $rows, int $columns, int $colors, int $bits): void
+    {
+        $this->expectException(UnreadablePdf::class);
+        $this->expectExceptionMessageIs('The PDF cannot be stamped: a stream ends with an incomplete row for its predictor.');
+
+        Filters::decode($this->flate($rows, ['Predictor' => 12, 'Columns' => $columns, 'Colors' => $colors, 'BitsPerComponent' => $bits]));
     }
 
     public function testRowsOfFewerBitsAreRoundedUpToBytes(): void

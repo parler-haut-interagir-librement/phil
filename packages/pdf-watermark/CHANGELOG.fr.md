@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f7e6412ab0a19c86ea6779588a6c3e03d89aad62f0d1d8dbd4d7a68d0c437d1 -->
+<!-- phil-dev source-sha256=5b7f8b5fc29c89e979cb5452cfcd1f642fe076bf1e8092561bae52df0dfd24fb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,30 @@
 Tous les changements notables de `phil/pdf-watermark` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : le lecteur refuse les flux à prédicteur PNG qui finissent par une ligne
+incomplète, les fichiers dont les sections de références croisées donnent ensemble plus de 500 000 entrées, et les
+objets numérotés au-delà de 8 388 607, tous cas qu'il lisait.
+
+### Sécurité
+
+- Un flux à prédicteur PNG n'est décodé que par lignes entières, la dernière comprise, si bien que ses octets décodés
+  restent sous ses octets décompressés : la largeur d'une ligne venait de `/Columns`, `/Colors` et
+  `/BitsPerComponent` seuls, jusqu'à 8 Gio, et la première ligne était allouée à cette largeur pour deux octets de
+  données.
+- Les entrées de références croisées de toutes les sections d'un fichier, tables classiques et flux confondus,
+  partagent un budget de 500 000, compté avant qu'aucune entrée soit gardée. Un flux de références croisées à lignes
+  d'un octet gardait un tableau PHP par ligne, quelque 220 Mio le million, que ni la limite de décompression ni celle
+  des pages ne bornait.
+
+### Corrigé
+
+- Une `/Length` de flux ou un numéro d'objet de plus de chiffres qu'un entier n'en tient donnait une `TypeError` au
+  lieu d'`UnreadablePdf` : une longueur qui dépasse la fin du fichier est maintenant cherchée à son `endstream`, et un
+  objet numéroté au-delà de 8 388 607, le plus haut que permet PDF 1.7, dans une section de références croisées ou par
+  la `/Size` de la remorque, est refusé.
 
 ## 0.1.0-alpha - 2026-12-11
 

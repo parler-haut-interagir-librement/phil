@@ -418,6 +418,73 @@ final class DocumentTest extends TestCase
         Document::read($this->many(4), 3)->pages();
     }
 
+    public function testTheCrossReferenceEntriesOfAllSectionsShareOneBudget(): void
+    {
+        self::assertSame(500_000, Document::MAX_ENTRIES);
+
+        // 14 entries in the table of the classic file; 18 in the hybrid file, its table and its stream together.
+        $classic = PdfBuilder::pages(['A', 'B'])->table();
+        $hybrid = PdfBuilder::pages(['A'])->pack(1, 2)->compressed(hybrid: true);
+
+        self::assertCount(2, Document::read($classic, maxEntries: 14)->pages());
+        self::assertCount(1, Document::read($hybrid, maxEntries: 18)->pages());
+
+        foreach ([[$classic, 13], [$hybrid, 17]] as [$pdf, $maxEntries]) {
+            try {
+                Document::read($pdf, maxEntries: $maxEntries);
+                self::fail('Too many entries were read.');
+            } catch (UnreadablePdf $unreadable) {
+                self::assertSame(\sprintf('The PDF cannot be stamped: it has more than %d cross-reference entries.', $maxEntries), $unreadable->getMessage());
+            }
+        }
+    }
+
+    public function testEntriesAreCountedBeforeTheyAreKept(): void
+    {
+        // A table that announces more entries than the budget is refused before its first entry is read.
+        $this->expectException(UnreadablePdf::class);
+        $this->expectExceptionMessageIs('The PDF cannot be stamped: it has more than 500000 cross-reference entries.');
+
+        Document::read("%PDF-1.7\nxref\n0 500001\ntrailer <<>>\nstartxref\n9\n%%EOF");
+    }
+
+    public function testRowsOfOneByteCannotFillMemory(): void
+    {
+        // 600,000 free entries of one byte each, a few hundred bytes once compressed: they were all kept.
+        $rows = (string) gzcompress(str_repeat("\x00", 600_000));
+        $pdf = "%PDF-1.7\n1 0 obj\n".PdfBuilder::stream($rows, ' /Type /XRef /W [1 0 0] /Size 600000 /Filter /FlateDecode')."\nendobj\nstartxref\n9\n%%EOF";
+
+        $this->expectException(UnreadablePdf::class);
+        $this->expectExceptionMessageIs('The PDF cannot be stamped: it has more than 500000 cross-reference entries.');
+
+        Document::read($pdf);
+    }
+
+    #[TestWith(["xref\n8388608 1\n0000000000 00000 f\r\ntrailer <<>>"])]
+    #[TestWith(["xref\n99999999999999999999 1\n0000000000 00000 f\r\ntrailer <<>>"])]
+    #[TestWith(["1 0 obj\n<< /Type /XRef /W [1 0 0] /Index [8388608 1] /Length 1 >>\nstream\n\x00\nendstream\nendobj"])]
+    public function testObjectsAreNumberedUpTo8388607(string $section): void
+    {
+        self::assertSame(8_388_607, Document::MAX_OBJECT_NUMBER);
+        self::assertSame(8_388_608, Document::read("%PDF-1.7\nxref\n8388607 1\n0000000000 00000 f\r\ntrailer <<>>\nstartxref\n9\n%%EOF")->size());
+        self::assertSame(8_388_608, Document::read("%PDF-1.7\nxref\n0 0\ntrailer << /Size 8388608 >>\nstartxref\n9\n%%EOF")->size());
+
+        $this->expectException(UnreadablePdf::class);
+        $this->expectExceptionMessageIs('The PDF cannot be stamped: it numbers its objects past 8388607.');
+
+        Document::read("%PDF-1.7\n".$section."\nstartxref\n9\n%%EOF");
+    }
+
+    #[TestWith([8_388_609])]
+    #[TestWith(['99999999999999999999'])]
+    public function testASizePastTheLastObjectNumberIsRefused(int|string $size): void
+    {
+        $this->expectException(UnreadablePdf::class);
+        $this->expectExceptionMessageIs('The PDF cannot be stamped: it numbers its objects past 8388607.');
+
+        Document::read("%PDF-1.7\nxref\n0 0\ntrailer << /Size ".$size." >>\nstartxref\n9\n%%EOF")->size();
+    }
+
     public function testTheSizeIsTheTrailersOrPastTheLastObject(): void
     {
         self::assertSame(14, Document::read(str_replace('/Size 14', '/Size 3', PdfBuilder::pages(['A', 'B'])->table()))->size());
