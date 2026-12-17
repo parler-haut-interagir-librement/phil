@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61cc5858414edce8568914274abef35dcacc15050abfd30bc357a561a23ede29 -->
+<!-- phil-dev source-sha256=eb3811139b38dfa2e48de08f42ca87a287839c6b5942164936ad8c60932db2ad -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -41,6 +41,9 @@ La prochaine version est la 0.10.0-alpha.
 
 - `manifest.json` exige `phil/ux-css:^0.6.3@dev`, la version qui apporte `isErrorSummary` : `^0.5@dev` tenait le kit
   aux versions 0.5 de phil-ux, sans les classes des recettes ajoutées depuis, comme `isSeasonalDecor`.
+- `Video` écrit entre parenthèses le `??` qui trouve sa piste par défaut : Twig 3.15 rend obsolète un `??` sans
+  parenthèses à côté d'un autre opérateur, dont la précédence change dans Twig 4. Un test analyse chaque gabarit des
+  recettes et échoue sur toute dépréciation de Twig.
 
 ## 0.9.1-alpha - 2026-12-16
 

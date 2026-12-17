@@ -39,6 +39,9 @@ The next version is 0.10.0-alpha.
 
 - `manifest.json` requires `phil/ux-css:^0.6.3@dev`, the version that brings `isErrorSummary`: `^0.5@dev` held the
   kit to the 0.5 versions of phil-ux, without the classes of the recipes added since, such as `isSeasonalDecor`.
+- `Video` writes the `??` that finds its default track in parentheses: Twig 3.15 deprecates a `??` next to another
+  operator without them, whose precedence changes in Twig 4. A test parses every template of the recipes and fails on
+  any deprecation of Twig.
 
 ## 0.9.1-alpha - 2026-12-16
 

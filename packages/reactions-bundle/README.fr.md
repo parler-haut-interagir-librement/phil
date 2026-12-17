@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c49eb6a64a3dd8c18996407560199466745ea24c0a931cf7962a66bce0cf0d2f -->
+<!-- phil-dev source-sha256=c081328dc5db3e276bff28d98ccadd9fe5bb13fd16fc47810193b5a22e49c78d -->
 # phil/reactions-bundle
 
 **Des réactions à n'importe quel contenu pour les applications Symfony, sous forme de Live Component qui fonctionne
@@ -87,7 +87,7 @@ final class ReactionVoter extends Voter
 ```twig
 {{ reactions_preload(articles|map(article => 'article:' ~ article.id)) }}
 {% for article in articles %}
-    <twig:PhilReactions content="article:{{ article.id }}" />
+    <twig:PhilReactions content="article:{{ article.id }}" key="{{ article.id }}" />
 {% endfor %}
 ```
 

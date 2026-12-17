@@ -86,7 +86,7 @@ final class ReactionVoter extends Voter
 ```twig
 {{ reactions_preload(articles|map(article => 'article:' ~ article.id)) }}
 {% for article in articles %}
-    <twig:PhilReactions content="article:{{ article.id }}" />
+    <twig:PhilReactions content="article:{{ article.id }}" key="{{ article.id }}" />
 {% endfor %}
 ```
 

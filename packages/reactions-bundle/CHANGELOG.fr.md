@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc26adaf60da51c825a01a51586bb839a7c921b5edd8f13d4cf7b584c6d80453 -->
+<!-- phil-dev source-sha256=dcf89ada58925b98ea0836194890d2d9d7b758293605840519209ad0a09c26fd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,10 @@ La prochaine version est la 0.1.5-alpha.
   l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
   `CVE-2026-151742` et `CVE-2026-149627`.
+- Le README et la page du composant montrent `PhilReactions` dans une boucle avec une `key`, l'identifiant de son
+  contenu : sans elle, un Live Component parent nomme chaque enfant par sa position, l'identifiant auquel la somme de
+  contrôle de ses propriétés est liée depuis `symfony/ux-live-component` 3.9.1 (`CVE-2026-152722`), et une position
+  tient un autre contenu une fois la liste changée.
 
 ## 0.1.4-alpha - 2026-12-16
 
