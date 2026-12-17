@@ -123,10 +123,11 @@ abstract class DbalStoreTestCase extends TestCase
         $store->save(new Proposal('cfp', '10', []));
         $store->save(new Proposal('cfp', 'B', []));
         $store->save(new Proposal('other', 'c', []));
-        $store->save(new Proposal('cfp', 'a', ['v', 'w']));
+        $store->save(new Proposal('cfp', 'a', ['v', 'w'], 3));
 
         self::assertSame(['10', 'B', 'a', 'b'], array_map(static fn (Proposal $proposal): string => $proposal->id, $store->ofCampaign('cfp')));
-        self::assertEquals(new Proposal('cfp', 'a', ['v', 'w']), $store->get('cfp', 'a'));
+        self::assertEquals(new Proposal('cfp', 'a', ['v', 'w'], 3), $store->get('cfp', 'a'));
+        self::assertSame([1, 1, 3, 1], array_map(static fn (Proposal $proposal): int => $proposal->revision, $store->ofCampaign('cfp')));
         self::assertSame('10', $store->get('cfp', '10')?->id);
         self::assertNull($store->get('cfp', 'c'));
         self::assertNull($store->get('cfp', 'a '));
@@ -197,7 +198,7 @@ abstract class DbalStoreTestCase extends TestCase
         $store->save(new Review('cfp', 'a', 'r1', [], $at));
         $store->save(new Review('cfp', 'a', 'R3', [], $at));
 
-        $again = new Review('cfp', 'a', 'r2', [new Score('content', 2), new Score('clarity', -1)], new DateTimeImmutable('2026-11-12 06:00:00 America/Toronto'));
+        $again = new Review('cfp', 'a', 'r2', [new Score('content', 2), new Score('clarity', -1)], new DateTimeImmutable('2026-11-12 06:00:00 America/Toronto'), 2);
         $store->save($again);
         $store->save(new Review('cfp', 'b', 'r1', [], $at));
         $store->save(new Review('other', 'a', 'r1', [], $at));
@@ -205,6 +206,7 @@ abstract class DbalStoreTestCase extends TestCase
         $reviews = $store->ofProposal('cfp', 'a');
         self::assertSame(['R3', 'r1', 'r2'], array_map(static fn (Review $review): string => $review->reviewer, $reviews));
         self::assertEquals($again, $reviews[2]);
+        self::assertSame([1, 1, 2], array_map(static fn (Review $review): int => $review->revision, $reviews));
         self::assertSame('2026-11-12T11:00:00.000000Z', $reviews[2]->submittedAt->format('Y-m-d\TH:i:s.u\Z'));
         self::assertEquals($at, $reviews[1]->submittedAt);
         self::assertSame([], $store->ofProposal('cfp', 'z'));

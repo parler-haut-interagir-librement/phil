@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e80dda2d97c1df8c63e566b81a4b87e98204b5e4c460f104773fd600286331b -->
+<!-- phil-dev source-sha256=de95eb09a67261988a2d54096def3bca4be5b05d59bf06c796e5b706db74f145 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les classes sous `Internal\`, et `Dbal\Tables`, ne font pas partie de l'API publique.
@@ -20,10 +20,10 @@ Chaque type public du paquet, avec son rôle. Les classes sous `Internal\`, et `
 
 | Type | Rôle |
 |---|---|
-| `Proposal` | L'identifiant d'une proposition et ceux de ses auteurs ; `isAuthoredBy()` ; `Proposal::MAX_AUTHORS`. |
+| `Proposal` | L'identifiant d'une proposition, ceux de ses auteurs et sa révision ; `isAuthoredBy()`, `revised()` ; `Proposal::MAX_AUTHORS`, `Proposal::MAX_REVISION`. |
 | `ConflictOfInterest` | Un évaluateur écarté d'une proposition, ou de toutes les propositions d'un auteur ; `withProposal()`, `withAuthor()`, `concerns()`. |
 | `Score` | Un critère et la note donnée sur lui. |
-| `Review` | Les notes d'un évaluateur pour une proposition et l'instant, en UTC ; `scoreFor()`. |
+| `Review` | Les notes d'un évaluateur pour une révision d'une proposition et l'instant, en UTC ; `scoreFor()`, `isOf()`. |
 | `Decision` | `Accepted`, `Waitlisted` ou `Rejected`. |
 | `DecisionRecord` | Une décision, qui l'a consignée et quand, et quand elle a été appliquée ; `isPending()`, `appliedAt()`. |
 | `Standing` | Les évaluations d'une proposition, sa note, si elle a assez d'évaluations, et sa décision. |
@@ -33,7 +33,7 @@ Chaque type public du paquet, avec son rôle. Les classes sous `Internal\`, et `
 
 | Type | Rôle |
 |---|---|
-| `ReviewBoard` | Le moteur : `campaign()`, `phaseOf()`, `advance()`, `submit()`, `proposal()`, `declareConflict()`, `isInConflict()`, `assign()`, `assignBalanced()`, `mayReview()`, `review()`, `nextFor()`, `reviewsVisibleTo()`, `authorsVisibleTo()`, `mayRespond()`, `standings()`, `decide()`, `applyDecisions()`. |
+| `ReviewBoard` | Le moteur : `campaign()`, `phaseOf()`, `advance()`, `submit()`, `revise()`, `proposal()`, `declareConflict()`, `isInConflict()`, `assign()`, `assignBalanced()`, `mayReview()`, `review()`, `nextFor()`, `reviewsVisibleTo()`, `authorsVisibleTo()`, `mayRespond()`, `standings()`, `decide()`, `applyDecisions()`. |
 | `Pairwise\PairwiseVoting` | Les votes par paires : `nextPair()`, `vote()`, `scores()`. |
 | `Pairwise\BradleyTerry` | L'ajustement de Bradley–Terry d'un journal de votes : `fit()` ; `BradleyTerry::MAX_ITERATIONS`. |
 | `Pairwise\Matchup` | Deux propositions à montrer côte à côte. |
@@ -56,6 +56,7 @@ Chaque type public du paquet, avec son rôle. Les classes sous `Internal\`, et `
 | Type | Rôle |
 |---|---|
 | `Event\PhaseChanged` | Une campagne est entrée dans une nouvelle phase : campagne, de, vers. |
+| `Event\ProposalRevised` | Un auteur a corrigé une proposition : campagne, proposition, révision. |
 | `Event\ReviewSubmitted` | Une proposition a été notée : campagne, proposition, évaluateur. |
 | `Event\DecisionRecorded` | Une décision en attente a été consignée : campagne, proposition. |
 | `Event\DecisionsApplied` | Des décisions en attente ont été appliquées : campagne, propositions. |

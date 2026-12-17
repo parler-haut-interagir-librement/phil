@@ -10,6 +10,7 @@ use Phil\ProposalReview\Contract\ReviewStore;
 use Phil\ProposalReview\Event\DecisionRecorded;
 use Phil\ProposalReview\Event\DecisionsApplied;
 use Phil\ProposalReview\Event\PhaseChanged;
+use Phil\ProposalReview\Event\ProposalRevised;
 use Phil\ProposalReview\Event\ReviewSubmitted;
 use Phil\ProposalReview\Exception\InvalidInput;
 use Phil\ProposalReview\Exception\NotFound;
@@ -20,7 +21,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use SortDirection;
 
 /**
- * What a jury does with a campaign: proposals entered during submission, reviewers assigned by hand or balanced,
+ * What a jury does with a campaign: proposals entered during submission and revised by their authors, reviewers
+ * assigned by hand or balanced,
  * conflicts of interest declared, scores given during review, the next proposal to review, standings, decisions
  * recorded during deliberation and applied together. The campaign's dated schedule, read on the clock, opens and closes
  * each action; reviewers and authors are named by the application's stable identifiers.
@@ -83,7 +85,7 @@ final readonly class ReviewBoard
     }
 
     /**
-     * Enters a proposal, or its new authors, during the submission phase.
+     * Enters a proposal, or its new authors, during the submission phase; a proposal entered again keeps its revision.
      *
      * @param list<string> $authors
      *
@@ -94,10 +96,38 @@ final readonly class ReviewBoard
     public function submit(string $campaign, string $proposal, array $authors): Proposal
     {
         $this->requirePhase($campaign, Phase::Submission, 'Proposals are entered during the submission phase.');
-        $entered = new Proposal($campaign, $proposal, $authors);
+        $entered = new Proposal($campaign, $proposal, $authors, $this->proposals->get($campaign, $proposal)->revision ?? 1);
         $this->proposals->save($entered);
 
         return $entered;
+    }
+
+    /**
+     * Records that an author corrected their proposal, during submission or review: the new revision goes back into the
+     * review queue, reviewers who scored an earlier one included, and the reviews of earlier revisions stay as history
+     * without counting. A committee member's annotation is not a revision and leaves the proposal where it is.
+     *
+     * @throws NotFound
+     * @throws Refused      outside submission and review, or when the person is not an author of the proposal
+     * @throws InvalidInput past the last revision
+     */
+    public function revise(string $campaign, string $proposal, string $author): Proposal
+    {
+        $entered = $this->proposal($campaign, $proposal);
+
+        if (!\in_array($this->phaseOf($campaign), [Phase::Submission, Phase::Review], true)) {
+            throw Refused::because('Proposals are revised during submission or review, while they can be scored again.');
+        }
+
+        if (!$entered->isAuthoredBy($author)) {
+            throw Refused::because('Only an author revises a proposal.');
+        }
+
+        $revised = $entered->revised();
+        $this->proposals->save($revised);
+        $this->events?->dispatch(new ProposalRevised($campaign, $proposal, $revised->revision));
+
+        return $revised;
     }
 
     /**
@@ -219,7 +249,7 @@ final readonly class ReviewBoard
 
     /**
      * Whether a reviewer may score a proposal: not in conflict with it, assigned to it when the policy asks, and below
-     * the most reviews the policy allows unless the reviewer already reviewed it.
+     * the most reviews of its current revision the policy allows unless the reviewer already reviewed that revision.
      *
      * @throws NotFound
      *
@@ -238,7 +268,7 @@ final readonly class ReviewBoard
             return false;
         }
 
-        $reviews = $this->reviews->ofProposal($campaign, $proposal);
+        $reviews = $this->currentReviews($entered);
 
         return null === $policy->maxReviews
             || \count($reviews) < $policy->maxReviews
@@ -264,7 +294,7 @@ final readonly class ReviewBoard
         }
 
         Scoring::check($current->criteria, $scores);
-        $review = new Review($campaign, $proposal, $reviewer, $scores, $this->clock->now());
+        $review = new Review($campaign, $proposal, $reviewer, $scores, $this->clock->now(), $this->proposal($campaign, $proposal)->revision);
         $this->reviews->save($review);
         $this->events?->dispatch(new ReviewSubmitted($campaign, $proposal, $reviewer));
 
@@ -272,8 +302,9 @@ final readonly class ReviewBoard
     }
 
     /**
-     * The proposal a reviewer should review next — "save and next" —: among those they may review and have not, the one
-     * with the fewest reviews, between equals the first identifier; null when none is left.
+     * The proposal a reviewer should review next — "save and next" —: among those they may review and whose current
+     * revision they have not, the one with the fewest reviews of its current revision, between equals the first
+     * identifier; null when none is left.
      *
      * @throws NotFound
      *
@@ -285,7 +316,7 @@ final readonly class ReviewBoard
         $fewest = \PHP_INT_MAX;
 
         foreach ($this->proposals->ofCampaign($campaign) as $proposal) {
-            $reviews = $this->reviews->ofProposal($campaign, $proposal->id);
+            $reviews = $this->currentReviews($proposal);
 
             if (\count($reviews) >= $fewest
                 || array_any($reviews, static fn (Review $review): bool => $review->reviewer === $reviewer)
@@ -302,7 +333,7 @@ final readonly class ReviewBoard
 
     /**
      * The reviews of a proposal a reviewer may see, by the campaign's visibility: their own, and the others' when the
-     * policy shows them. A reviewer in conflict sees none.
+     * policy shows them; those of earlier revisions included, each naming its revision. A reviewer in conflict sees none.
      *
      * @return list<Review>
      *
@@ -362,8 +393,8 @@ final readonly class ReviewBoard
     }
 
     /**
-     * Where each proposal stands, the best score first by default; proposals without a score come last, and between
-     * equals the first identifier comes first.
+     * Where each proposal stands from the reviews of its current revision, the best score first by default; proposals
+     * without a score come last, and between equals the first identifier comes first.
      *
      * @return list<Standing>
      *
@@ -383,7 +414,7 @@ final readonly class ReviewBoard
         $standings = [];
 
         foreach ($this->proposals->ofCampaign($campaign) as $proposal) {
-            $reviews = $this->reviews->ofProposal($campaign, $proposal->id);
+            $reviews = $this->currentReviews($proposal);
             $scores = array_map(static fn (Review $review): float => Scoring::review($current->criteria, $review->scores), $reviews);
             $standings[] = new Standing(
                 $proposal->id,
@@ -453,6 +484,14 @@ final readonly class ReviewBoard
         }
 
         return $applied;
+    }
+
+    /**
+     * @return list<Review>
+     */
+    private function currentReviews(Proposal $proposal): array
+    {
+        return array_values(array_filter($this->reviews->ofProposal($proposal->campaign, $proposal->id), static fn (Review $review): bool => $review->isOf($proposal)));
     }
 
     private function isApplied(string $campaign, string $proposal): bool

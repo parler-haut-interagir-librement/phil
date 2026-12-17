@@ -19,7 +19,7 @@ use UnexpectedValueException;
 
 /**
  * The reviews and decisions in two tables of a Doctrine DBAL connection: a review keyed by campaign, proposal and
- * reviewer, its scores as a JSON list; a decision keyed by campaign and proposal, pending while it has no instant of
+ * reviewer, its scores as a JSON list beside the revision they score; a decision keyed by campaign and proposal, pending while it has no instant of
  * application.
  */
 final readonly class DbalReviewStore implements ReviewStore
@@ -59,6 +59,7 @@ final readonly class DbalReviewStore implements ReviewStore
                     Tables::identifierColumn('reviewer', $platform),
                     Tables::textColumn('scores'),
                     Tables::instantColumn('submitted_at', $platform),
+                    Tables::integerColumn('revision'),
                 )
                 ->setPrimaryKeyConstraint(Tables::primaryKey(['campaign', 'proposal', 'reviewer']))
                 ->create();
@@ -104,6 +105,7 @@ final readonly class DbalReviewStore implements ReviewStore
                 'value' => $score->value,
             ], $review->scores)),
             'submitted_at' => Tables::instant($review->submittedAt),
+            'revision' => $review->revision,
         ];
 
         $this->connection->transactional(function (Connection $connection) use ($row): void {
@@ -119,7 +121,7 @@ final readonly class DbalReviewStore implements ReviewStore
             return [];
         }
 
-        $rows = $this->connection->fetchAllAssociative(\sprintf('SELECT campaign, proposal, reviewer, scores, submitted_at FROM %s WHERE campaign = ? AND proposal = ?', $this->reviews), [$campaign, $proposal]);
+        $rows = $this->connection->fetchAllAssociative(\sprintf('SELECT campaign, proposal, reviewer, scores, submitted_at, revision FROM %s WHERE campaign = ? AND proposal = ?', $this->reviews), [$campaign, $proposal]);
 
         return Tables::sortBy(array_map($this->review(...), $rows), static fn (Review $review): string => $review->reviewer);
     }
@@ -172,6 +174,7 @@ final readonly class DbalReviewStore implements ReviewStore
                 );
             }),
             Tables::readInstant($row['submitted_at'], 'instant of a review'),
+            Tables::integer($row['revision'], 'revision of a review'),
         );
     }
 

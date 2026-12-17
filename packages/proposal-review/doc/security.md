@@ -14,6 +14,9 @@ application enforces who is who.
 - **Blindness.** In a blind campaign, `authorsVisibleTo()` gives no author until the proposal's decision is applied,
   and `reviewsVisibleTo()` follows the policy, so that early reviews do not sway later ones.
 - **Final decisions.** Decisions stay pending until applied together; an applied decision is not replaced.
+- **Corrections reviewed again.** A proposal its author corrects gets a new revision, and only reviews of that revision
+  count: a corrected text never keeps the scores given to the one before. Only an author revises, and only while the
+  revision can still be scored.
 - **Bounded input.** Identifiers are 1 to 255 bytes without control characters; a campaign has at most 50 criteria, a
   proposal at most 50 authors, a policy at most 1 000 reviews; weights and scales are bounded; the Bradley–Terry model
   iterates at most 10 000 times.
@@ -28,6 +31,10 @@ application enforces who is who.
   reviewer belongs to the jury — for example with a Symfony voter — before calling the board.
 - **What the content reveals.** Blindness hides the authors' identifiers; names in a proposal's title, text or files
   are the application's to redact.
+- **How speaker text is shown.** Titles, abstracts, biographies and responses are written by the speakers and are
+  rendered escaped, in Twig without `|raw` and never under `autoescape false`: pretalx's stored XSS against organisers
+  (GHSA-5948-5q78-cvg6) came from such text. Formatting that must survive goes through an HTML sanitizer before it is
+  stored. The package's own tests refuse a template or a documented Twig example that renders text unescaped.
 - **How often one votes.** A public pairwise vote needs the application's own limits, such as Symfony's rate limiter,
   and its own checks against duplicate accounts.
 

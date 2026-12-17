@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9bd3c90bfff7c83f6422b342f4317e83d8168145fcd1817886ab3d95a4703e79 -->
+<!-- phil-dev source-sha256=0adb2c2e54ff5ce1fa37ea74c984651c75817de3c19ee9077d5c0759540940ad -->
 # Utilisation
 
 `ReviewBoard` est le moteur. Chaque méthode nomme la campagne sur laquelle elle agit ; chaque action vérifie d'abord la
@@ -55,8 +55,8 @@ $campaigns->save($campaign);
 | Phase | Ouvert |
 |---|---|
 | `NotStarted` | Déclarer des conflits, assigner des évaluateurs. |
-| `Submission` | `submit()` ; conflits, assignations. |
-| `Review` | `review()`, `nextFor()`, votes par paires ; conflits, assignations. |
+| `Submission` | `submit()`, `revise()` ; conflits, assignations. |
+| `Review` | `review()`, `nextFor()`, `revise()`, votes par paires ; conflits, assignations. |
 | `AuthorResponse` | `mayRespond()` est vrai pour les auteurs ; conflits, assignations. |
 | `Deliberation` | `decide()`, `applyDecisions()`. |
 | `Closed` | `applyDecisions()` pour les décisions encore en attente. |
@@ -77,8 +77,30 @@ $board->submit('costume-contest-2027', 'entry-17', authors: ['u-201', 'u-202']);
 ```
 
 La proposition est l'identifiant de l'application avec les identifiants de ses auteurs ; son contenu reste dans
-l'application. Déposer de nouveau pendant le dépôt remplace les auteurs. Une campagne dont les propositions viennent
-d'ailleurs, sans fenêtre de dépôt, les enregistre directement dans le `ProposalStore`.
+l'application. Déposer de nouveau pendant le dépôt remplace les auteurs et garde la révision. Une campagne dont les
+propositions viennent d'ailleurs, sans fenêtre de dépôt, les enregistre directement dans le `ProposalStore`.
+
+### Une proposition corrigée
+
+```php
+$board->revise('costume-contest-2027', 'entry-17', author: 'u-201');
+```
+
+Quand un auteur corrige sa proposition pendant le dépôt ou l'évaluation, `revise()` lui donne une nouvelle révision et
+envoie `ProposalRevised`. La nouvelle révision revient dans la file d'évaluation : `nextFor()` la propose de nouveau,
+aussi aux évaluateurs qui ont noté une révision précédente, et `standings()`, `mayReview()` et le maximum d'avis ne
+comptent que les avis de la révision courante. Les avis précédents restent comme historique : `reviewsVisibleTo()` les
+donne encore, chacun avec sa `revision`, jusqu'à ce que leur évaluateur note de nouveau. Seul un auteur révise ; une
+annotation du comité — une étiquette, une note, une coquille corrigée — n'est pas une révision : l'application
+n'appelle pas `revise()` pour elle et la proposition garde sa place. À partir de la réponse des auteurs, une correction
+est refusée : plus personne ne pourrait la noter.
+
+### Le texte des intervenants
+
+Titres, résumés, biographies et réponses restent dans l'application, qui les affiche échappés : en Twig, `{{ }}` sans
+`|raw`, jamais dans `{% autoescape false %}`. Un texte qui doit garder une mise en forme passe par un assainisseur HTML,
+comme `phil/markup`, avant d'être enregistré, et reste affiché échappé par le gabarit qui le montre au jury. Les tests
+du paquet échouent si l'un de ses gabarits, ou un exemple Twig de sa documentation, fait autrement.
 
 ## Les évaluateurs et les conflits
 

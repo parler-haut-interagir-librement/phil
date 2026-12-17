@@ -111,6 +111,14 @@ final readonly class Tables
     /**
      * @param non-empty-string $name
      */
+    public static function integerColumn(string $name): Column
+    {
+        return Column::editor()->setUnquotedName($name)->setTypeName(Types::INTEGER)->create();
+    }
+
+    /**
+     * @param non-empty-string $name
+     */
     public static function instantColumn(string $name, AbstractPlatform $platform, bool $notNull = true): Column
     {
         return self::wordColumn($name, 27, $platform, $notNull);

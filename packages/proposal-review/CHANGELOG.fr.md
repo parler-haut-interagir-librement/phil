@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a7988efe220f56f4cb14d3fa17bca8339d5f7bc8d16b800a40ecab96ab55f63 -->
+<!-- phil-dev source-sha256=bb1b4bdaf77841dffdc8c1d3514378e35b149eef4dd6883ec91b546672600b6b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,10 +11,27 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.1-alpha.
 
+### Ajouté
+
+- `ReviewBoard::revise()` : la correction d'un auteur, pendant le dépôt ou l'évaluation, donne à la proposition une
+  nouvelle révision et la renvoie dans la file d'évaluation, aussi aux évaluateurs qui en ont noté une précédente ;
+  `Event\ProposalRevised`. `Proposal` et `Review` portent leur révision ; les avis des révisions précédentes restent
+  comme historique et ne comptent plus dans le classement, le maximum d'avis ni « enregistrer et suivant ». Une
+  annotation du comité n'est pas une révision.
+
 ### Modifié
 
-- Exige la dernière mineure de chaque dépendance (`symfony/polyfill-php86` 1.43), and of each development requirement
-  (`doctrine/dbal` 4.6).
+- Exige la dernière mineure de chaque dépendance (`symfony/polyfill-php86` 1.43), et de chaque dépendance de
+  développement (`doctrine/dbal` 4.6).
+- Les magasins DBAL gardent une colonne `revision` dans les tables `proposal` et `review` : l'ajouter, à 1, aux tables
+  bâties par la 0.1.0-alpha.
+
+### Sécurité
+
+- Le texte des intervenants s'affiche échappé : un test échoue si un gabarit du paquet, ou un exemple Twig de sa
+  documentation, emploie `|raw`, `{% apply raw %}` ou `{% autoescape false %}` (pretalx GHSA-5948-5q78-cvg6). La
+  documentation demande la même chose aux applications.
+- Une proposition corrigée ne garde plus les notes données à son texte précédent.
 
 ## 0.1.0-alpha - 2026-11-20
 
