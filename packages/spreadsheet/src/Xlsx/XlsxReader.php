@@ -14,6 +14,8 @@ use Phil\Spreadsheet\DefinedNames;
 use Phil\Spreadsheet\Exception\ReadRefused;
 use Phil\Spreadsheet\Format;
 use Phil\Spreadsheet\Internal\Archive;
+use Phil\Spreadsheet\Internal\ByteBudget;
+use Phil\Spreadsheet\Internal\SafeXmlReader;
 use Phil\Spreadsheet\ReadLimits;
 use XMLReader;
 
@@ -32,6 +34,9 @@ final readonly class XlsxReader implements SpreadsheetReader
 {
     private const string OFFICE_DOCUMENT = 'officeDocument';
 
+    /** What a PHP string, or an entry of an array, takes besides its bytes. */
+    private const int ENTRY_BYTES = 32;
+
     public function __construct(
         private ReadLimits $limits = new ReadLimits(),
     ) {
@@ -49,7 +54,7 @@ final readonly class XlsxReader implements SpreadsheetReader
         $archive = Archive::open($path, $this->limits);
 
         try {
-            return array_keys($this->workbook($archive)['sheets']);
+            return array_keys($this->workbook($archive, false)['sheets']);
         } finally {
             $archive->close();
         }
@@ -61,7 +66,7 @@ final readonly class XlsxReader implements SpreadsheetReader
         $archive = Archive::open($path, $this->limits);
 
         try {
-            $workbook = $this->workbook($archive);
+            $workbook = $this->workbook($archive, false);
             $part = $this->sheetPart($workbook['sheets'], $sheet);
             $parser = new XlsxSheetParser(
                 null === $workbook['sharedStrings'] ? [] : $this->sharedStrings($archive, $workbook['sharedStrings']),
@@ -97,7 +102,7 @@ final readonly class XlsxReader implements SpreadsheetReader
         $archive = Archive::open($path, $this->limits);
 
         try {
-            $part = $this->sheetPart($this->workbook($archive)['sheets'], $sheet);
+            $part = $this->sheetPart($this->workbook($archive, false)['sheets'], $sheet);
             $reader = $archive->xml($part);
             $blocks = [];
             $most = min($this->limits->maxCells, $this->limits->maxMergedBlocks);
@@ -134,10 +139,25 @@ final readonly class XlsxReader implements SpreadsheetReader
         $archive = Archive::open($path, $this->limits);
 
         try {
-            return new DefinedNames($this->workbook($archive)['names']);
+            return new DefinedNames($this->workbook($archive, true)['names']);
         } finally {
             $archive->close();
         }
+    }
+
+    /**
+     * @throws ReadRefused when the metadata of the workbook would go over `maxMetadataBytes`
+     */
+    private function keep(ByteBudget $memory, int $bytes): void
+    {
+        if (!$memory->spend($bytes + self::ENTRY_BYTES)) {
+            throw $this->metadataOverLimit();
+        }
+    }
+
+    private function metadataOverLimit(): ReadRefused
+    {
+        return ReadRefused::overLimit('The memory of the sheets, relationships and names of the workbook', $this->limits->maxMetadataBytes);
     }
 
     /**
@@ -157,17 +177,18 @@ final readonly class XlsxReader implements SpreadsheetReader
     }
 
     /**
-     * The workbook's sheets — their part by their name, in order —, its names, its shared texts, its styles and its
-     * date system.
+     * The workbook's sheets — their part by their name, in order —, its names when they are asked for, its shared
+     * texts, its styles and its date system. What is kept of them is weighed against `maxMetadataBytes` before it is.
      *
      * @return array{sheets: array<string, string>, names: list<DefinedName>, sharedStrings: string|null, styles: string|null, date1904: bool}
      */
-    private function workbook(Archive $archive): array
+    private function workbook(Archive $archive, bool $withNames): array
     {
+        $memory = new ByteBudget($this->limits->maxMetadataBytes);
         $main = 'xl/workbook.xml';
 
         if ($archive->has('_rels/.rels')) {
-            foreach ($this->relationships($archive, '_rels/.rels', '') as [$type, $target]) {
+            foreach ($this->relationships($archive, '_rels/.rels', '', $memory, [self::OFFICE_DOCUMENT], []) as [$type, $target]) {
                 if (self::OFFICE_DOCUMENT === $type) {
                     $main = $target;
 
@@ -176,38 +197,11 @@ final readonly class XlsxReader implements SpreadsheetReader
             }
         }
 
-        $reader = $archive->xml($main);
-        $declared = [];
-        /** @var list<array{string, string, string|null, bool}> $names */
-        $names = [];
-        $date1904 = false;
-
-        try {
-            while ($reader->read()) {
-                if (XMLReader::ELEMENT !== $reader->xml->nodeType) {
-                    continue;
-                }
-
-                if ('workbookPr' === $reader->xml->localName) {
-                    $date1904 = \in_array($reader->attribute('date1904'), ['1', 'true'], true);
-                } elseif ('sheet' === $reader->xml->localName) {
-                    $declared[] = [(string) $reader->attribute('name'), (string) $reader->attribute('id')];
-                } elseif ('definedName' === $reader->xml->localName) {
-                    if (\count($names) >= $this->limits->maxDefinedNames) {
-                        throw ReadRefused::overLimit('The number of defined names', $this->limits->maxDefinedNames);
-                    }
-
-                    $names[] = [$reader->attribute('name') ?? throw ReadRefused::malformed($main, 'has a defined name without its name'), $reader->text(), $reader->attribute('localSheetId'), \in_array($reader->attribute('hidden'), ['1', 'true'], true)];
-                }
-            }
-        } finally {
-            $reader->close();
-        }
-
+        [$declared, $names, $date1904] = $this->workbookPart($archive, $main, $withNames, $memory);
         $folder = \dirname($main);
         $folder = '.' === $folder ? '' : $folder;
 
-        $relationships = $this->relationships($archive, ('' === $folder ? '' : $folder.'/').'_rels/'.basename($main).'.rels', $folder);
+        $relationships = $this->relationships($archive, ('' === $folder ? '' : $folder.'/').'_rels/'.basename($main).'.rels', $folder, $memory, ['worksheet', 'sharedStrings', 'styles'], array_column($declared, 1));
         $sheets = [];
         $sharedStrings = null;
         $styles = null;
@@ -229,6 +223,67 @@ final readonly class XlsxReader implements SpreadsheetReader
         }
 
         return ['sheets' => $sheets, 'names' => $this->names($names, array_column($declared, 0), $main), 'sharedStrings' => $sharedStrings, 'styles' => $styles, 'date1904' => $date1904];
+    }
+
+    /**
+     * The sheets the workbook part declares, its names when they are asked for, and its date system.
+     *
+     * @return array{list<array{string, string}>, list<array{string, string, string|null, bool}>, bool}
+     */
+    private function workbookPart(Archive $archive, string $main, bool $withNames, ByteBudget $memory): array
+    {
+        $reader = $archive->xml($main);
+        $declared = [];
+        $names = [];
+        $date1904 = false;
+
+        try {
+            while ($reader->read()) {
+                if (XMLReader::ELEMENT !== $reader->xml->nodeType) {
+                    continue;
+                }
+
+                if ('workbookPr' === $reader->xml->localName) {
+                    $date1904 = \in_array($reader->attribute('date1904'), ['1', 'true'], true);
+                } elseif ('sheet' === $reader->xml->localName) {
+                    // Each sheet of a workbook is a part of its archive, or names one.
+                    if (\count($declared) >= $this->limits->maxEntries) {
+                        throw ReadRefused::overLimit('The number of sheets', $this->limits->maxEntries);
+                    }
+
+                    $sheet = [(string) $reader->attribute('name'), (string) $reader->attribute('id')];
+                    $this->keep($memory, \strlen($sheet[0]) + \strlen($sheet[1]));
+                    $declared[] = $sheet;
+                } elseif ($withNames && 'definedName' === $reader->xml->localName) {
+                    if (\count($names) >= $this->limits->maxDefinedNames) {
+                        throw ReadRefused::overLimit('The number of defined names', $this->limits->maxDefinedNames);
+                    }
+
+                    $names[] = $this->definedName($reader, $main, $memory);
+                }
+            }
+        } finally {
+            $reader->close();
+        }
+
+        return [$declared, $names, $date1904];
+    }
+
+    /**
+     * A name of the workbook, its reference weighed as it is read.
+     *
+     * @return array{string, string, string|null, bool} name, reference, position of its sheet, hidden
+     */
+    private function definedName(SafeXmlReader $reader, string $main, ByteBudget $memory): array
+    {
+        $name = $reader->attribute('name') ?? throw ReadRefused::malformed($main, 'has a defined name without its name');
+        $position = $reader->attribute('localSheetId');
+        $hidden = \in_array($reader->attribute('hidden'), ['1', 'true'], true);
+        $this->keep($memory, \strlen($name) + \strlen((string) $position));
+        $reference = $reader->text($memory->remaining) ?? throw $this->metadataOverLimit();
+        $this->keep($memory, \strlen($reference));
+
+        return [$name, $reference, $position, $hidden];
     }
 
     /**
@@ -262,12 +317,15 @@ final readonly class XlsxReader implements SpreadsheetReader
     }
 
     /**
-     * The relationships of a part: the last segment of their type and their target inside the archive, by identifier.
-     * A target outside the archive is skipped; one above its root is refused.
+     * The relationships of a part that are needed: the last segment of their type and their target inside the archive,
+     * by identifier. A target outside the archive is skipped; one above its root is refused.
+     *
+     * @param list<string> $types the types kept
+     * @param list<string> $ids   the identifiers kept, whatever their type
      *
      * @return array<string, array{string, string}>
      */
-    private function relationships(Archive $archive, string $part, string $folder): array
+    private function relationships(Archive $archive, string $part, string $folder, ByteBudget $memory, array $types, array $ids): array
     {
         if (!$archive->has($part)) {
             return [];
@@ -275,6 +333,8 @@ final readonly class XlsxReader implements SpreadsheetReader
 
         $reader = $archive->xml($part);
         $relationships = [];
+        $kept = array_flip($types);
+        $ids = array_flip($ids);
 
         try {
             while ($reader->read()) {
@@ -284,10 +344,21 @@ final readonly class XlsxReader implements SpreadsheetReader
 
                 $type = (string) $reader->attribute('Type');
                 $slash = strrpos($type, '/');
-                $relationships[(string) $reader->attribute('Id')] = [
-                    false === $slash ? $type : substr($type, $slash + 1),
-                    Archive::resolve($folder, (string) $reader->attribute('Target')),
-                ];
+                $type = false === $slash ? $type : substr($type, $slash + 1);
+                $id = (string) $reader->attribute('Id');
+
+                if (!isset($kept[$type]) && !isset($ids[$id])) {
+                    continue;
+                }
+
+                // Each relationship kept names a part of the archive.
+                if (\count($relationships) >= $this->limits->maxEntries) {
+                    throw ReadRefused::overLimit(\sprintf('The number of relationships of the part "%s"', $part), $this->limits->maxEntries);
+                }
+
+                $target = Archive::resolve($folder, (string) $reader->attribute('Target'));
+                $this->keep($memory, \strlen($id) + \strlen($type) + \strlen($target));
+                $relationships[$id] = [$type, $target];
             }
         } finally {
             $reader->close();
@@ -318,7 +389,8 @@ final readonly class XlsxReader implements SpreadsheetReader
                     } elseif ('rPh' === $name && !$xml->isEmptyElement) {
                         ++$phonetic;
                     } elseif ('t' === $name && null !== $current && 0 === $phonetic) {
-                        $current .= $reader->text();
+                        // A fragment is weighed against what the shared texts have left before it is kept.
+                        $current .= $reader->text($this->limits->maxSharedStringsBytes - $bytes - \strlen($current)) ?? throw ReadRefused::overLimit('The memory of the shared texts', $this->limits->maxSharedStringsBytes);
                     }
                 }
 
@@ -344,49 +416,16 @@ final readonly class XlsxReader implements SpreadsheetReader
     }
 
     /**
-     * The kind of date of each cell style whose number format shows one.
-     *
      * @return array<int, CellType>
      */
     private function dateStyles(Archive $archive, string $part): array
     {
         $reader = $archive->xml($part);
-        $xml = $reader->xml;
-        /** @var array<int, string> $codes */
-        $codes = [];
-        $kinds = [];
-        $index = 0;
-        $inCellFormats = false;
 
         try {
-            while ($reader->read()) {
-                if (XMLReader::END_ELEMENT === $xml->nodeType && 'cellXfs' === $xml->localName) {
-                    $inCellFormats = false;
-                }
-
-                if (XMLReader::ELEMENT !== $xml->nodeType) {
-                    continue;
-                }
-
-                if ('numFmt' === $xml->localName) {
-                    $codes[(int) $xml->getAttribute('numFmtId')] = (string) $xml->getAttribute('formatCode');
-                } elseif ('cellXfs' === $xml->localName) {
-                    $inCellFormats = !$xml->isEmptyElement;
-                } elseif ($inCellFormats && 'xf' === $xml->localName) {
-                    $id = (int) $xml->getAttribute('numFmtId');
-                    $kind = NumberFormats::kind($id, $codes[$id] ?? null);
-
-                    if ($kind instanceof CellType) {
-                        $kinds[$index] = $kind;
-                    }
-
-                    ++$index;
-                }
-            }
+            return new XlsxStyles($this->limits, $part)->dateStyles($reader);
         } finally {
             $reader->close();
         }
-
-        return $kinds;
     }
 }

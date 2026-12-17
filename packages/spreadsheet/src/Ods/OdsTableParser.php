@@ -62,6 +62,9 @@ final class OdsTableParser
 
     private int $paragraphs = 0;
 
+    /** The bytes of text of the cells placed in the row being read. */
+    private int $rowBytes = 0;
+
     public function __construct(
         private readonly ReadLimits $limits,
         private readonly string $part,
@@ -95,7 +98,7 @@ final class OdsTableParser
                     yield from $this->repeatedRows();
                 }
             } elseif ($this->paragraphDepth > 0 && \in_array($type, [XMLReader::TEXT, XMLReader::SIGNIFICANT_WHITESPACE, XMLReader::CDATA], true)) {
-                $this->text .= preg_replace('/[ \t\r\n]+/', ' ', $xml->value);
+                $this->append((string) preg_replace('/[ \t\r\n]+/', ' ', $xml->value));
             }
         }
     }
@@ -110,6 +113,7 @@ final class OdsTableParser
             $this->rowRepeat = $this->repeat($xml->getAttributeNs('number-rows-repeated', self::TABLE));
             $this->cells = [];
             $this->column = 0;
+            $this->rowBytes = 0;
 
             if ($xml->isEmptyElement) {
                 $this->rowNumber += $this->rowRepeat;
@@ -154,19 +158,55 @@ final class OdsTableParser
     {
         if ('p' === $name || 'h' === $name) {
             if (0 === $this->paragraphDepth && $this->paragraphs++ > 0) {
-                $this->text .= "\n";
+                $this->append("\n");
             }
 
             $this->paragraphDepth += $xml->isEmptyElement ? 0 : 1;
             $this->text ??= '';
         } elseif ($this->paragraphDepth > 0) {
-            $this->text .= match ($name) {
-                's' => str_repeat(' ', max(1, min((int) ($xml->getAttributeNs('c', self::TEXT) ?? 1), 32767))),
-                'tab' => "\t",
-                'line-break' => "\n",
-                default => '',
-            };
+            if ('s' === $name) {
+                $this->appendSpaces(max(1, min((int) ($xml->getAttributeNs('c', self::TEXT) ?? 1), 32767)));
+            } elseif ('tab' === $name) {
+                $this->append("\t");
+            } elseif ('line-break' === $name) {
+                $this->append("\n");
+            }
         }
+    }
+
+    /**
+     * Adds to the text of the cell, once the bytes the row has left allow it.
+     *
+     * @throws ReadRefused when the row would go over its bytes
+     */
+    private function append(string $text): void
+    {
+        $this->allow(\strlen($text));
+        $this->text .= $text;
+    }
+
+    /**
+     * Adds a run of spaces, its length weighed before it is made: a few bytes of `<text:s>` stand for 32,767.
+     */
+    private function appendSpaces(int $count): void
+    {
+        $this->allow($count);
+        $this->text .= str_repeat(' ', $count);
+    }
+
+    /**
+     * @throws ReadRefused when the text of the cell, grown by the bytes, would take the row over its bytes
+     */
+    private function allow(int $bytes): void
+    {
+        if ($this->rowBytes + \strlen($this->text ?? '') + $bytes > $this->limits->maxRowBytes) {
+            throw $this->rowOverLimit();
+        }
+    }
+
+    private function rowOverLimit(): ReadRefused
+    {
+        return ReadRefused::overLimit(\sprintf('The size of the row %d', $this->rowNumber + 1), $this->limits->maxRowBytes);
     }
 
     /**
@@ -237,9 +277,18 @@ final class OdsTableParser
             return;
         }
 
+        // A cell repeated is kept once, but whoever reads the row reads its text each time.
+        $bytes = \strlen($this->text ?? '') + \strlen((string) $this->attributes['value']);
+
         for ($index = 0; $index < $this->cellRepeat; ++$index) {
             if ($this->column >= $this->limits->maxColumns) {
                 throw ReadRefused::overLimit('The number of columns of a row', $this->limits->maxColumns);
+            }
+
+            $this->rowBytes += $bytes;
+
+            if ($this->rowBytes > $this->limits->maxRowBytes) {
+                throw $this->rowOverLimit();
             }
 
             $this->cells[$this->column++] = $cell;

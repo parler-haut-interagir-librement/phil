@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b31f53f760c74fe0e7d07ab52ecd784619fabc2c57ae94e590d2c61cc4b243a -->
+<!-- phil-dev source-sha256=1aff65e0d29020ddf6af26849d3c8a09393de66418d6a5e1437754608410c5ff -->
 # Lecture
 
 ## Les lecteurs
@@ -106,7 +106,10 @@ $cell = $delivery?->range();                        // row 6, column 1
 | `maxColumns` | 16 384 | les colonnes d'une ligne |
 | `maxCells` | 50 000 000 | les cellules données par une lecture, les vides à l'intérieur des lignes comprises |
 | `maxMergedBlocks` | 100 000 | les blocs de cellules fusionnées d'une feuille, que `mergedCells()` garde en mémoire |
-| `maxDefinedNames` | 100 000 | les noms d'un classeur XLSX, que chaque lecture du classeur garde en mémoire |
+| `maxDefinedNames` | 100 000 | les noms d'un classeur XLSX, que `definedNames()` garde en mémoire |
+| `maxRowBytes` | 64 MiB | les octets de texte d'une ligne ou d'un enregistrement CSV, pesés avant d'être gardés : une cellule répétée compte chaque fois, une suite d'espaces ODS à sa longueur |
+| `maxStyles` | 100 000 | les formats de nombre et les formats de cellule d'un classeur XLSX, ensemble |
+| `maxMetadataBytes` | 32 MiB | la mémoire qu'une lecture garde des feuilles, des relations et des noms d'un classeur XLSX, chacun compté avec 32 octets de plus |
 
 Abaissez-les pour les fichiers que les gens téléversent : une importation de quelques milliers de lignes demande
 quelques mégaoctets, pas 256.
@@ -119,4 +122,6 @@ $spreadsheets = new Spreadsheets(new ReadLimits(maxFileBytes: 8 * 1024 * 1024, m
 ```
 
 Les textes partagés d'un classeur XLSX sont la seule partie qu'un lecteur garde en entier, puisque les lignes s'y
-réfèrent par index : `maxSharedStringsBytes` borne cette mémoire.
+réfèrent par index : `maxSharedStringsBytes` borne cette mémoire, pesée fragment par fragment à la lecture. Une
+lecture ne garde que les métadonnées dont elle a besoin : les lignes, les noms des feuilles et les cellules fusionnées
+laissent les noms du classeur sans les lire.

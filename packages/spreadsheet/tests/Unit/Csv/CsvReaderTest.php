@@ -6,6 +6,7 @@ namespace Phil\Spreadsheet\Tests\Unit\Csv;
 
 use Phil\Spreadsheet\Csv\CsvDialect;
 use Phil\Spreadsheet\Csv\CsvReader;
+use Phil\Spreadsheet\Csv\CsvRecords;
 use Phil\Spreadsheet\Exception\ReadRefused;
 use Phil\Spreadsheet\Format;
 use Phil\Spreadsheet\Internal\RowBuilder;
@@ -16,6 +17,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(CsvReader::class)]
+#[CoversClass(CsvRecords::class)]
 #[CoversClass(RowBuilder::class)]
 final class CsvReaderTest extends TestCase
 {

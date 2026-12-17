@@ -38,7 +38,7 @@ return [
                     XlsxReader::class.'::rows',
                     XlsxReader::class.'::sharedStrings',
                     XlsxReader::class.'::sheetNames',
-                    XlsxReader::class.'::workbook',
+                    XlsxReader::class.'::workbookPart',
                     XlsxWriter::class.'::worksheet',
                 ],
             ],
@@ -52,11 +52,11 @@ return [
                 ],
             ],
             // A value of the type a function returns anyway: `preg_replace()` gives a string unless the pattern or the
-            // text is invalid, which they are not, `fgetcsv()` gives a string for every field but those of a blank line,
-            // and a numeric key of an array is an integer whether it is written as one or as a string.
+            // text is invalid, which they are not, and a numeric key of an array is an integer whether it is written as
+            // one or as a string.
             'CastString' => [
                 'ignoreSourceCodeByRegex' => [
-                    '.*\\$field = \\(string\\) \\$field;.*',
+                    '.*\\$this->append\\(\\(string\\) preg_replace\\(.*',
                     '.*\\$escaped = \\(string\\) preg_replace\\(.*',
                     '.*\\$line = \\(string\\) preg_replace_callback\\(.*',
                 ],
@@ -65,27 +65,37 @@ return [
             // duration, or null for a missing part, as it does their integers.
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => [
-                    '.*\\$codes\\[\\(int\\) \\$xml->getAttribute\\(\'numFmtId\'\\)\\] = .*',
                     '.*\\$this->sharedStrings\\[\\(int\\) \\$index\\].*',
                     '.*\\$(first|last)Column = \\(int\\) CellReference::column\\(.*',
                     '.*\\$seconds = \\(int\\) \\$match\\[1\\] \\* 3600 .*',
                 ],
             ],
-            // A blank line has no cell either way: the row it makes is empty and is not given.
-            'ArrayItemRemoval' => [
-                'ignoreSourceCodeByRegex' => ['.*if \\(\\[null\\] === \\$fields\\) \\{.*'],
-            ],
             // What a filter reports as consumed is not read back by anything.
             'Assignment' => ['ignoreSourceCodeByRegex' => ['.*\\$consumed \\+= \\$bucket->datalen;.*']],
             'PlusEqual' => ['ignoreSourceCodeByRegex' => ['.*\\$consumed \\+= \\$bucket->datalen;.*']],
             // The keys of the cells of a row are all different, so no column equals the last one met.
-            'GreaterThan' => ['ignoreSourceCodeByRegex' => ['.*if \\(!\\$cell->isEmpty\\(\\) && \\$column > \\$last\\) \\{.*']],
+            // A CSV line is split at once only within the limits: one at a limit is read field by field instead, to the
+            // same record or the same refusal.
+            'GreaterThan' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*if \\(!\\$cell->isEmpty\\(\\) && \\$column > \\$last\\) \\{.*',
+                    '.*if \\(\\$delimiters >= \\$this->limits->maxColumns \\|\\| .*',
+                ],
+            ],
             // An integer of up to 18 digits is already refused when it ends with a line break, by the pattern before it.
             'PregMatchRemoveFlags' => ['ignoreSourceCodeByRegex' => ['.*preg_match\\(\'/\\^\\[\\+-\\]\\?\\\\d\\{1,18\\}\\$/D\', \\$text\\).*']],
             // A run of spaces is at least one space: a missing count is read as 0 or as 1 alike.
-            'DecrementInteger' => ['ignoreSourceCodeByRegex' => ['.*\'s\' => str_repeat\\(\' \', max\\(1, min\\(.*']],
-            // An empty row repeated is the same empty row each time: its first turn is the only one that counts.
-            'Minus' => ['ignoreSourceCodeByRegex' => ['.*\\$this->rowNumber \\+= \\$this->rowRepeat - \\$repeat;.*']],
+            'DecrementInteger' => ['ignoreSourceCodeByRegex' => ['.*\\$this->appendSpaces\\(max\\(1, min\\(.*']],
+            // The bytes `strcspn()` stops at are a set: their order counts for nothing.
+            'Concat' => ['ignoreSourceCodeByRegex' => ['.*\\$length = strcspn\\(\\$this->buffer, \\$delimiter\\..*']],
+            // An empty row repeated is the same empty row each time: its first turn is the only one that counts. A CSV line
+            // counted over its bytes is read field by field, to the same record or the same refusal.
+            'Minus' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\$this->rowNumber \\+= \\$this->rowRepeat - \\$repeat;.*',
+                    '.*if \\(\\$delimiters >= \\$this->limits->maxColumns \\|\\| .*',
+                ],
+            ],
             // The guard only spares the replacement of a text that holds nothing to replace, and a text with no line
             // break, space or tab is also what the general path writes as a single paragraph; the early return of a text
             // without an escape does the same.

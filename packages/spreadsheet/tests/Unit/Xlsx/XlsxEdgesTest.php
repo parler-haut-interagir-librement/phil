@@ -9,6 +9,7 @@ use Phil\Spreadsheet\Tests\Support\TemporaryFiles;
 use Phil\Spreadsheet\Tests\Support\Workbooks;
 use Phil\Spreadsheet\Xlsx\XlsxReader;
 use Phil\Spreadsheet\Xlsx\XlsxSheetParser;
+use Phil\Spreadsheet\Xlsx\XlsxStyles;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -18,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(XlsxReader::class)]
 #[CoversClass(XlsxSheetParser::class)]
+#[CoversClass(XlsxStyles::class)]
 final class XlsxEdgesTest extends TestCase
 {
     use TemporaryFiles;

@@ -6,6 +6,41 @@ All notable changes to `phil/spreadsheet` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha: three new read limits, with defaults, refuse files the readers used to read, and the
+CSV reader splits the records itself.
+
+### Security
+
+- A row of an ODS sheet is bounded by `ReadLimits::$maxRowBytes`, 64 MiB by default: the text of a cell is weighed
+  against what its row has left before it grows, a run of spaces at its length before it is made. A few bytes of
+  `<text:s text:c="32767"/>` stood for 32,767 spaces, so a content of a megabyte could ask for gigabytes in one cell.
+  A cell repeated counts each time; the values and inline texts of an XLSX row count too.
+- The CSV reader splits a record itself, through `CsvRecords`, and spends its bytes and counts its fields as it reads
+  them: a record over `maxRowBytes` or `maxColumns` is refused before it fills memory. `fgetcsv()` built every field of
+  the record first, so a line of 256 MiB of delimiters made hundreds of millions of strings before the limit of
+  columns was checked. The records are those `fgetcsv()` reads, fields in quotes over several lines included.
+- The number formats and cell formats of an XLSX workbook are bounded together by `ReadLimits::$maxStyles`, 100,000 by
+  default, and a number format longer than 1,024 bytes is refused; each format is classified once. Each cell format
+  classified its format again, so a long format used by every style kept the process busy.
+- The shared texts of an XLSX workbook are weighed fragment by fragment as they are read, against what
+  `maxSharedStringsBytes` has left: a text was gathered whole before it was weighed.
+- What a read keeps of an XLSX workbook, its sheets, the relationships it needs and its names, is bounded by
+  `ReadLimits::$maxMetadataBytes`, 32 MiB by default; the sheets and the relationships kept are no more than the
+  entries of the archive, and the reference of a name is weighed as it is read. They were kept without a bound.
+
+### Added
+
+- `ReadLimits::$maxRowBytes`, `$maxStyles` and `$maxMetadataBytes`.
+
+### Changed
+
+- `rows()`, `sheetNames()` and `mergedCells()` of `XlsxReader` no longer read the names of the workbook, nor keep the
+  relationships they do not need: a name that gives a sheet the workbook does not have only refuses `definedNames()`.
+- A CSV field that is not in UTF-8 after a `\r` is refused: `fgetcsv()` dropped one of its bytes, as the locale
+  decided.
+
 ## 0.2.1-alpha - 2026-12-16
 
 ### Security

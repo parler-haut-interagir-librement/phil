@@ -15,7 +15,8 @@ use Phil\Spreadsheet\ReadLimits;
 use Phil\Spreadsheet\Row;
 
 /**
- * Reads a CSV file in UTF-8, record by record, within the limits: memory stays that of one record.
+ * Reads a CSV file in UTF-8, record by record, within the limits: memory stays that of one record, which
+ * `maxRowBytes` and `maxColumns` bound as it is read.
  *
  * A CSV file has no types, so every cell read is a text — the caller states the types; an empty field is an empty
  * cell. A byte order mark at the start is skipped. A record's number counts the records, blank lines included. The
@@ -64,25 +65,20 @@ final readonly class CsvReader implements SpreadsheetReader
                 rewind($file);
             }
 
+            $records = new CsvRecords($file, $this->dialect, $this->limits);
             $builder = new RowBuilder($this->limits);
             $number = 0;
 
-            while (false !== ($fields = fgetcsv($file, null, $this->dialect->delimiter, $this->dialect->enclosure, ''))) {
+            while (null !== ($fields = $records->next($number + 1))) {
                 ++$number;
 
-                if ([null] === $fields) {
+                if ([] === $fields) {
                     continue;
-                }
-
-                if (\count($fields) > $this->limits->maxColumns) {
-                    throw ReadRefused::overLimit(\sprintf('The number of cells of the record %d', $number), $this->limits->maxColumns);
                 }
 
                 $cells = [];
 
                 foreach ($fields as $field) {
-                    $field = (string) $field;
-
                     if (!mb_check_encoding($field, 'UTF-8')) {
                         throw ReadRefused::because(\sprintf('The record %d is not written in UTF-8.', $number));
                     }

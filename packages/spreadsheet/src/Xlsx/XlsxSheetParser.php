@@ -58,6 +58,9 @@ final class XlsxSheetParser
 
     private bool $inText = false;
 
+    /** The bytes of text of the values and inline texts of the row being read. */
+    private int $rowBytes = 0;
+
     /** @var array<string, int> the column of each letters met, from 1: a reference is parsed once per read */
     private array $columns = [];
 
@@ -108,6 +111,7 @@ final class XlsxSheetParser
                 $this->rowNumber = $this->rowNumber($xml->getAttribute('r'));
                 $this->cells = $xml->isEmptyElement ? null : [];
                 $this->nextColumn = 0;
+                $this->rowBytes = 0;
 
                 break;
 
@@ -141,9 +145,19 @@ final class XlsxSheetParser
 
     private function text(string $text): void
     {
+        if (!$this->inValue && !$this->inText) {
+            return;
+        }
+
+        $this->rowBytes += \strlen($text);
+
+        if ($this->rowBytes > $this->limits->maxRowBytes) {
+            throw ReadRefused::overLimit(\sprintf('The size of the row %d', $this->rowNumber), $this->limits->maxRowBytes);
+        }
+
         if ($this->inValue) {
             $this->value .= $text;
-        } elseif ($this->inText) {
+        } else {
             $this->inline .= $text;
         }
     }
