@@ -54,6 +54,9 @@
         "symfony/mercure-bundle": "^0.7",
         "symfony/routing": "^8.2.2"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2"
+    },
     "suggest": {
         "phil/block-editor-bundle": "For the block editor the controller works with",
         "phil/ujo-bundle": "To check saved blocks with the application's block types",

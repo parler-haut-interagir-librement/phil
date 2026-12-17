@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=542804ea355385df6e52c69bab6e5910ff6f7258299e6bdb77e5a29314914660 -->
+<!-- phil-dev source-sha256=a4640d3da8f948077219292a1b2a4a4eb6a038941412e053959c26cf33c21853 -->
 # phil/barcode-bundle
 
 **Des codes-barres dans une boutique Symfony : codes EAN, UPC, ISBN et GS1 dessinés dans Twig, contraintes GTIN, UPC,
@@ -62,7 +62,7 @@ final class Product
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente avec son Validator, Twig 3.31.1 ou une
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente avec son Validator, Twig 3.31.1 ou une
 version plus récente, et phil/barcode. Le champ de lecture exige Stimulus, par Symfony UX et AssetMapper.
 
 ## Contribuer

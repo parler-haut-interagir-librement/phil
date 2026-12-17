@@ -74,7 +74,7 @@ $sync->withdraw($connectionId, $booking->uid);
 
 ## Requirements
 
-PHP 8.5 or later with `ext-dom`, `ext-intl`, `ext-libxml` and `ext-mbstring`; Symfony 8.2's HttpClient, HTTP
+PHP 8.5 or later with `ext-dom`, `ext-intl`, `ext-libxml` and `ext-mbstring`; Symfony 8.2.2's HttpClient, HTTP
 foundation and Clock; `phil/recurrence`, `phil/safe-http` and `phil/url`. Symfony Messenger is optional.
 
 ## Contributing

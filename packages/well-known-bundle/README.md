@@ -67,7 +67,7 @@ phil_well_known:
 
 ## Requirements
 
-PHP 8.5 or later and Symfony 8.2 or later: HttpKernel, Routing, Config and DependencyInjection.
+PHP 8.5 or later and Symfony 8.2.2 or later: HttpKernel, Routing, Config and DependencyInjection.
 
 ## Contributing
 

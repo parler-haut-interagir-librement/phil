@@ -69,7 +69,7 @@ composer require phil/text-diff-bundle
 
 ## Requirements
 
-PHP 8.5 or later, `phil/text-diff`, `phil/ujo`, and the Symfony 8.2 components Config and DependencyInjection.
+PHP 8.5 or later, `phil/text-diff`, `phil/ujo`, and the Symfony 8.2.2 components Config and DependencyInjection.
 `twig/twig` for the filters, `symfony/stimulus-bundle` and `symfony/asset-mapper` for the controller and the
 stylesheet, `phil/ujo-bundle` for the application's block types, `symfony/html-sanitizer` for HTML a template does not
 mark safe — each only when used.

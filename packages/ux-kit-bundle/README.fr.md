@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35e74cd6a0b82799ef2eee2e54902f7141da295eef54e5ab0efb809462ac170a -->
+<!-- phil-dev source-sha256=6009a77028c435f1baf42de6eb72835813749cde5443a882e9134c859178d4c0 -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
@@ -136,7 +136,7 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 
 ## Prérequis
 
-Symfony UX Twig Component 3.7 ou plus récent ; Symfony UX Toolkit 3.7 ou plus récent pour installer les recettes ; le
+Symfony UX Twig Component 3.7 ou plus récent ; Symfony UX Toolkit 3.9.1 ou plus récent pour installer les recettes ; le
 StimulusBundle pour les recettes qui bougent et l'aperçu flou d'`Image` ; `twig/extra-bundle`, `twig/html-extra`,
 `symfony/web-link` et le bundle de ce paquet pour `Image`, qui liste les hôtes dont une page peut montrer les images ;
 `phil/qr-code-bundle` pour `QrCode` ; Symfony UX Chart.js pour `ChartJs` ; la feuille de style phil-ux de `phil/ux-css`.

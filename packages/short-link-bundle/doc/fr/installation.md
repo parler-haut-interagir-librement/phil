@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c00e20a7e517ae3c174cf8b042d3becbc55038e69f7264e6511f05dff4089101 -->
+<!-- phil-dev source-sha256=987fbd7c13569cc88b2bd2ee02a29d0a7bc4ba3b450df97397e2c762c42fc2d7 -->
 # Installation
 
 ```sh
@@ -61,5 +61,5 @@ Elle a besoin de `twig/twig`, de `symfony/form`, de `symfony/security-csrf` et d
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, Doctrine ORM 3.7 et DBAL 4.5 ou une
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente, Doctrine ORM 3.7 et DBAL 4.5 ou une
 version plus récente. Sur PHP 8.5, `SortDirection` vient de `symfony/polyfill-php86`, installé avec le bundle.

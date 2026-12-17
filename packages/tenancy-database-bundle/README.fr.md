@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cefc3e87d32ffc48865fa913f92a7c10e3475c26cdf8604d27512cebae2ed9af -->
+<!-- phil-dev source-sha256=6653d79f7260ea8d0608727586895af09bf56e141a71c18eb6a03d39c824a178 -->
 # phil/tenancy-database-bundle
 
 **Une base de données pour chaque locataire, ou la base partagée, choisie à chaque requête sur une seule connexion Doctrine.**
@@ -82,7 +82,7 @@ bin/console phil:tenancy:database:move retail tenant_retail  # to a database cre
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec l'extension sodium, Symfony 8.2 ou une version plus récente, Doctrine DBAL 4
+PHP 8.5 ou une version plus récente avec l'extension sodium, Symfony 8.2.2 ou une version plus récente, Doctrine DBAL 4
 et ORM 3, et `phil/tenancy-bundle`. Les bases sont MySQL, MariaDB ou PostgreSQL, toutes sur la plateforme de la
 connexion partagée.
 

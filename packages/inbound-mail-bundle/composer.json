@@ -50,6 +50,10 @@
         "symfony/remote-event": "^8.2",
         "symfony/webhook": "^8.2.2"
     },
+    "conflict": {
+        "symfony/http-foundation": "<8.2.2",
+        "symfony/webhook": "<8.2.2"
+    },
     "suggest": {
         "ext-openssl": "Required by SesRequestParser, which checks the signatures of Amazon SNS",
         "phil/helpdesk-bundle": "To file the mail of a help desk address into its requests, with HelpdeskReplies",

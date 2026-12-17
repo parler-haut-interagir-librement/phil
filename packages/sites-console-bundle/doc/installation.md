@@ -3,7 +3,7 @@
 ## Requirements
 
 - PHP 8.5 or later, with `ext-sodium` and `ext-mbstring`.
-- Symfony 8.2 or later: FrameworkBundle with the Lock component, and the Routing component.
+- Symfony 8.2.2 or later: FrameworkBundle with the Lock component, and the Routing component.
 
 On the console, also:
 

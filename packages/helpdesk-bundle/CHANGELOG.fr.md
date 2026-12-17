@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94bffa205950f46584e2e211dedab6ba9c2a6a3244b1b090c375f58f3cbf9d9b -->
+<!-- phil-dev source-sha256=bebcf3d4de3b59c091296c0c8fd2b4b23c91280bca625fe8fdb16edd2c65f509 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   et aucune plus ancienne.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+
+### Sécurité
+
+- Refuse `symfony/routing` et `symfony/security-core` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à
+  l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`,
+  `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et
+  `CVE-2026-149627`.
 
 ## 0.2.2-alpha - 2026-12-16
 

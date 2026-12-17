@@ -10,7 +10,7 @@ Then register the bundle in `config/bundles.php`, which the Flex recipe does:
 Phil\EmailAddressBundle\PhilEmailAddressBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later and Symfony 8.2 or later.
+The package needs PHP 8.5 or later and Symfony 8.2.2 or later.
 
 ## The parts and their packages
 

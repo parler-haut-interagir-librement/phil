@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e0605b3e378cccbcd765ddae22810019c8c70783e3fc8eede3f26a6cd25951d -->
+<!-- phil-dev source-sha256=f9ae242a6574d60262f9af26d8aa89ae318b7bd30c5ee6dc8c7bc606130cffe0 -->
 # Installation
 
 ```sh
@@ -12,7 +12,7 @@ La recette Flex inscrit le bundle, écrit `config/packages/phil_verification_mar
 Phil\VerificationMarksBundle\PhilVerificationMarksBundle::class => ['all' => true],
 ```
 
-Le paquet demande PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, Twig 3.31 ou plus récent et Doctrine DBAL 4.6 ou
+Le paquet demande PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, Twig 3.31 ou plus récent et Doctrine DBAL 4.6 ou
 plus récent.
 
 ## L'adresse du profil

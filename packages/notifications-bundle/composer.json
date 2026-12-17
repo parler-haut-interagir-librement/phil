@@ -88,8 +88,11 @@
         "twig/twig": "^3.31.1"
     },
     "conflict": {
+        "symfony/http-client": "<8.2.2",
         "symfony/mailer": "<8.2.2",
-        "symfony/messenger": "<8.2"
+        "symfony/messenger": "<8.2",
+        "symfony/mime": "<8.2.2",
+        "symfony/routing": "<8.2.2"
     },
     "suggest": {
         "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",

@@ -64,6 +64,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/security-http": "<8.2.2"
+    },
     "suggest": {
         "doctrine/dbal": "For the violations kept in the table phil_csp_report",
         "doctrine/orm": "For the table added to the schema the ORM generates",

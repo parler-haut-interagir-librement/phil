@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74c2ecc98c586503e2dc057fdb6022bc858de92ef7b4fa4fa27bca19bd8c32bb -->
+<!-- phil-dev source-sha256=590e45826ca3c35958bb108571427637332ee206e99ed04b90d94cd06f32475c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,9 @@ La prochaine version est la 0.5.2-alpha.
   `symfony/ux-twig-component` n'a pas d'avis propre ; les avis de `symfony/ux-live-component` qu'il accompagne :
   `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`, `CVE-2026-152733`, `CVE-2026-152734` et
   `CVE-2026-153407`.
+- Refuse `symfony/form` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616`.
 
 ## 0.5.1-alpha - 2026-12-16
 

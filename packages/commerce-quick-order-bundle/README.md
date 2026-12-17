@@ -66,7 +66,7 @@ $applied = $quickOrder->apply($cart, $pasted, PasteMode::SetTo, $now, $choices);
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring` and `ext-sodium`, Symfony 8.2, `phil/commerce-bundle`,
+PHP 8.5 or later with `ext-mbstring` and `ext-sodium`, Symfony 8.2.2, `phil/commerce-bundle`,
 `phil/commerce-catalog-bundle`, `phil/barcode`, Doctrine DBAL and ORM.
 
 ## Contributing

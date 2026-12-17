@@ -4,7 +4,7 @@
 composer require phil/calendar-sync
 ```
 
-The package needs PHP 8.5 or later with `ext-dom`, `ext-intl`, `ext-libxml` and `ext-mbstring`, Symfony 8.2's
+The package needs PHP 8.5 or later with `ext-dom`, `ext-intl`, `ext-libxml` and `ext-mbstring`, Symfony 8.2.2's
 HttpClient, HTTP foundation and Clock, and `phil/recurrence`, `phil/safe-http` and `phil/url`.
 
 ## Wiring the services

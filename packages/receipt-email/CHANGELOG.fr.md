@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f73e59d2d23d0d1dbffeb37ca38215d5368d3c47f5bffc6598a59aee77f2fb0e -->
+<!-- phil-dev source-sha256=2a6041d156a644cfcd0a994d0fcfeb0a896eca23d224841b241f1e498dbcde29 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
   plus ancienne.
+
+### Sécurité
+
+- Refuse `symfony/mailer` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733`.
 
 ## 0.2.1-alpha - 2026-12-16
 

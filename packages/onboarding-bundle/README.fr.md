@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0feaad0bbb01a9424b1d619eeea672008805aa7c0af606aff9c9a11f31e5b89 -->
+<!-- phil-dev source-sha256=f714d7d16ccf98f663560d2931fc16853ff7a30e2f293048965a570e5382463f -->
 # phil/onboarding-bundle
 
 **L'accueil d'un nouveau membre, pour Symfony : des étapes en ordre, une liste de contrôle et une visite guidée.**
@@ -84,8 +84,8 @@ $onboarding->progress($user->getUserIdentifier(), 'author')->percent();   // 50
 ## Prérequis
 
 PHP 8.5 ou plus récent avec `mbstring` ; Doctrine ORM 3.7 et DBAL 4.5 ; la configuration, l'injection de dépendances,
-HTTP Foundation et la protection CSRF de Symfony 8.2 ; les contrats de services de Symfony 3.6 ; l'horloge de PSR-20 et
-le répartiteur d'événements de PSR-14. Twig, Symfony Routing, Symfony UX Twig Component, le bundle Stimulus,
+HTTP Foundation et la protection CSRF de Symfony 8.2.2 ; les contrats de services de Symfony 3.6 ; l'horloge de PSR-20
+et le répartiteur d'événements de PSR-14. Twig, Symfony Routing, Symfony UX Twig Component, le bundle Stimulus,
 AssetMapper, Symfony Security, `phil/ux-bundle` et `phil/settings-bundle` sont facultatifs.
 
 ## Contribuer

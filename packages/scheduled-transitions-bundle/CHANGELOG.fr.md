@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9108750f61533d1dc56a95db73f789854f89a24783c3d5ad077eae2e237bba2 -->
+<!-- phil-dev source-sha256=5bdf262bf28b6b1e53096fdc96e1c1f7ceeaf38fbfcef820e1046eca06755f7e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/scheduled-transitions-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/workflow` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/workflow` `CVE-2026-151742`.
 
 ## 0.2.2-alpha - 2026-12-16
 

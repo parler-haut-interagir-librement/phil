@@ -13,6 +13,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
   one.
 
+### Security
+
+- Refuses `symfony/mailer` before 8.2.2 when installed: the package runs it when the application has it, and the
+  security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
+  The advisories fixed: `symfony/mailer` `CVE-2026-149610` and `CVE-2026-151733`.
+
 ## 0.2.1-alpha - 2026-12-16
 
 The next version is 0.3.0-alpha.

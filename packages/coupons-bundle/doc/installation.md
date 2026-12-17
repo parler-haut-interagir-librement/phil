@@ -10,7 +10,7 @@ Then register the bundle in `config/bundles.php`:
 Phil\CouponsBundle\PhilCouponsBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later with mbstring, Symfony 8.2 or later with Doctrine DBAL 4, a PSR-20 clock service
+The package needs PHP 8.5 or later with mbstring, Symfony 8.2.2 or later with Doctrine DBAL 4, a PSR-20 clock service
 — FrameworkBundle registers one when `symfony/clock` is installed — and `phil/money`.
 
 ## The tables

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=acab5bf284e8ac9024c2be6427b849c414110043d5fa8d8ccac130a78bd7b7ce -->
+<!-- phil-dev source-sha256=f64a3d29a877abea8f46318ca9ecab7bb4379c45a996febf2feca6bfaa4ed00f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   et aucune plus ancienne.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+
+### Sécurité
+
+- Refuse `symfony/security-core` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
+  l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
+  `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.7.1-alpha - 2026-12-16
 

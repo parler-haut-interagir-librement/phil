@@ -61,8 +61,9 @@ $builder->add('address', AddressType::class);
 
 ## Requirements
 
-PHP 8.5 or later with `ext-intl`; `phil/address` 0.1; Symfony 8.2's config, dependency injection, form, HTTP foundation, Intl,
-options resolver and validator, and the translation contracts. Doctrine DBAL, the router and Twig are optional.
+PHP 8.5 or later with `ext-intl`; `phil/address` 0.1; Symfony 8.2.2's config, dependency injection, form, HTTP
+foundation, Intl, options resolver and validator, and the translation contracts. Doctrine DBAL, the router and Twig are
+optional.
 
 ## Contributing
 

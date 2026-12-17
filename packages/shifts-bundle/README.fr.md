@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=42a64f69d0944a8df77b4b80ebfd21a1021413820a6cbc669058b73033873f6d -->
+<!-- phil-dev source-sha256=e51986eb964ef30e86fd4f3e50ea0052f0ccac0672d13ec96b38e3bbdcad1a5a -->
 # phil/shifts-bundle
 
 **Les quarts de bénévolat dans Symfony : listes et tableau d'échange stockés avec Doctrine, pages de bénévoles et de coordonnateurs, formulaire de quart, composants Twig, Messenger.**
@@ -75,7 +75,7 @@ php bin/console phil:shifts:import plan.json
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-mbstring`, Symfony 8.2 avec FrameworkBundle, Security, Forms et Twig, et
+PHP 8.5 ou une version plus récente avec `ext-mbstring`, Symfony 8.2.2 avec FrameworkBundle, Security, Forms et Twig, et
 Doctrine DBAL 4. L'ORM, Messenger, Console, les composants Twig et phil/privacy-bundle sont utilisés quand ils sont
 installés.
 

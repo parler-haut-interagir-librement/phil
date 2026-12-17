@@ -11,7 +11,7 @@ The Flex recipe registers the bundle, writes `config/packages/phil_ownership_tra
 Phil\OwnershipTransferBundle\PhilOwnershipTransferBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later, Symfony 8.2 or later, Twig 3.31 or later and Doctrine DBAL 4.6 or later.
+The package needs PHP 8.5 or later, Symfony 8.2.2 or later, Twig 3.31 or later and Doctrine DBAL 4.6 or later.
 
 ## The owner registry
 

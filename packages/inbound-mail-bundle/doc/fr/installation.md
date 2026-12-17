@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b82905abbb0ebf1f5a5c2ffa05d4dc8c9d866ae6d5b8d3cb54fcd2e9c584858 -->
+<!-- phil-dev source-sha256=0eca97f3ffc0b8dbede63668a7b15a41da9664219db827492c44a8febb0c165f -->
 # Installation
 
 ```sh
@@ -12,7 +12,7 @@ et ses serveurs de confiance et ses routes en commentaire. Sans Flex, enregistre
 Phil\InboundMailBundle\PhilInboundMailBundle::class => ['all' => true],
 ```
 
-Le paquet demande PHP 8.5 ou plus récent avec sodium, Symfony 8.2 ou plus récent avec son composant KeyManagement,
+Le paquet demande PHP 8.5 ou plus récent avec sodium, Symfony 8.2.2 ou plus récent avec son composant KeyManagement,
 phil/mime-reader et phil/upload-scan. L'entrée par relais demande aussi symfony/webhook et phil/safe-http :
 
 ```sh

@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=9570ffbdd23906fef526098a06c4d1f6857859e426d28106b94ba63bc5246859 -->
+<!-- phil-dev source-sha256=058540e5158eb6ee901c144dc159d0c8901f23cb6ee6a127b9aa2ca0ceae20d0 -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-mbstring` et `ext-sodium`, Symfony 8.2 avec FrameworkBundle et le composant Form, et
+PHP 8.5 ou plus récent avec `ext-mbstring` et `ext-sodium`, Symfony 8.2.2 avec FrameworkBundle et le composant Form, et
 Stimulus 3 dans le navigateur, par `symfony/stimulus-bundle`. Le stockage serveur demande aussi Doctrine DBAL 4 et ORM
 3, les composants de routage et CSRF, un moyen de nommer l'utilisateur connecté et, sauf si le chiffrement est
 désactivé, `symfony/key-management` avec un client de son `KeyManagementBundle` et une clé maîtresse.

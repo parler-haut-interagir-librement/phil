@@ -58,7 +58,7 @@ $builder->add('rule', RecurrenceRuleType::class, ['required' => false]);
 
 ## Requirements
 
-PHP 8.5 or later with `ext-intl`; `phil/recurrence` 0.1; Symfony 8.2's dependency injection, form and options
+PHP 8.5 or later with `ext-intl`; `phil/recurrence` 0.1; Symfony 8.2.2's dependency injection, form and options
 resolver, and the translation contracts — with a translator that reads ICU messages. Doctrine DBAL and Twig are
 optional.
 

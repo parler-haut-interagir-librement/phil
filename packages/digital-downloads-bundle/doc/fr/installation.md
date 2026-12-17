@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d79e3bf53bff7c8690e004110e6389f89d396d637f3bf01127e5f279e5be517 -->
+<!-- phil-dev source-sha256=ddf2bac20145ca53aa968c7aa3295ccba8a92a9f7c4918c7c5f62ee57ffeb96b -->
 # Installation
 
 ```sh
@@ -12,7 +12,7 @@ La recette Flex enregistre le bundle et écrit `config/packages/phil_digital_dow
 Phil\DigitalDownloadsBundle\PhilDigitalDownloadsBundle::class => ['all' => true],
 ```
 
-Le paquet demande PHP 8.5 ou une version plus récente et Symfony 8.2 ou une version plus récente, avec FrameworkBundle
+Le paquet demande PHP 8.5 ou une version plus récente et Symfony 8.2.2 ou une version plus récente, avec FrameworkBundle
 pour ses services `uri_signer` et `clock`, et DoctrineBundle pour le magasin `doctrine`. Les pages demandent
 TwigBundle, Symfony Mailer, le routeur, le traducteur et la protection CSRF de FrameworkBundle
 (`framework.csrf_protection: true` ; le jeton du bundle est sans état et n'ouvre aucune session). Le pont avec le

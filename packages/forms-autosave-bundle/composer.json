@@ -59,6 +59,10 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2",
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "doctrine/dbal": "For the server store of drafts, with doctrine/orm for its table",
         "phil/block-editor-bundle": "For UJO (Universal JSON Output) fields kept in drafts, their editor mounted again on restore",

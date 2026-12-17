@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf1c055458aa82f3ad5b41a32f55fa8c08781b909461a56a318090cb4988366f -->
+<!-- phil-dev source-sha256=7e864bbe51e0a20e84fb9c22e43ffa2689dedbfe3007010b879aa903150bb7b3 -->
 # phil/monitoring-bundle
 
 **La surveillance d'un site Symfony : sa santé, un mode maintenance, les battements de cœur de ses tâches planifiées et
@@ -88,7 +88,7 @@ bin/console phil:monitoring:maintenance enable --retry-after=600
 
 ## Prérequis
 
-PHP 8.5 ou plus récent et Symfony 8.2 ou plus récent. `doctrine/dbal`, `league/flysystem`, `symfony/scheduler`,
+PHP 8.5 ou plus récent et Symfony 8.2.2 ou plus récent. `doctrine/dbal`, `league/flysystem`, `symfony/scheduler`,
 `symfony/routing`, `twig/twig`, `symfony/security-core` et `symfony/security-csrf` — chacun seulement pour la partie
 qui l'utilise.
 

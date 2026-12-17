@@ -67,6 +67,9 @@
         "twig/intl-extra": "^3.30",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2"
+    },
     "suggest": {
         "doctrine/doctrine-bundle": "To keep the polls, their respondents and their links in the application's database",
         "phil/privacy-bundle": "For the answers of a person in the export and the erasure of their data",

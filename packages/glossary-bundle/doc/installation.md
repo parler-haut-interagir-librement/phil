@@ -10,7 +10,7 @@ Then register the bundle in `config/bundles.php`:
 Phil\GlossaryBundle\PhilGlossaryBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later and Symfony 8.2 or later, and the intl extension, which composes the spellings and
+The package needs PHP 8.5 or later and Symfony 8.2.2 or later, and the intl extension, which composes the spellings and
 sorts the glossary page in the alphabetical order of its language. The terms are kept by Doctrine ORM 3.8; Twig gives
 the filter, the functions and the page template.
 

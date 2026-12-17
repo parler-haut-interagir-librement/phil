@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1fcf76119fef6fbc3bb0f6e2acc0bfcd0b76cf27aa0cab62b6f374b354d36835 -->
+<!-- phil-dev source-sha256=8fbaf446f3b9b0bd1380c11f0188e05b53ca954675bb070deec5c26d15ec9ac6 -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ trouve dans le dépôt de recettes de PHIL, lu une fois que l'application décla
 `extra.symfony.endpoint` ; sans lui, enregistrez le bundle et écrivez la configuration à la main, comme ci-dessous. Le
 pare-feu reste à écrire par l'application.
 
-Le paquet exige PHP 8.5 ou une version plus récente avec les extensions `mbstring`, `openssl` et `sodium`, Symfony 8.2
+Le paquet exige PHP 8.5 ou une version plus récente avec les extensions `mbstring`, `openssl` et `sodium`, Symfony 8.2.2
 ou une version plus récente, Doctrine ORM 3.7 ou une version plus récente et `web-token/jwt-library` 4.2 ou une version
 plus récente ; le composant Rate Limiter compte les
 inscriptions et, avec `login_limiter`, les connexions par identifiant. Le composant Mailer envoie ses courriels, le

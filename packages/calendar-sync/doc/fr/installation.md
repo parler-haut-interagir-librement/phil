@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f9b856e247283ac3f7244f4077b806b357d72feadd0a976d813de14d0d5e67c -->
+<!-- phil-dev source-sha256=f6984433b2a8d942149d753d831c714d08c058a011ba88e7adef2e6ddf5942cd -->
 # Installation
 
 ```sh
@@ -6,7 +6,8 @@ composer require phil/calendar-sync
 ```
 
 Le paquet exige PHP 8.5 ou une version plus récente avec `ext-dom`, `ext-intl`, `ext-libxml` et `ext-mbstring`, le
-HttpClient, la HTTP foundation et le Clock de Symfony 8.2, ainsi que `phil/recurrence`, `phil/safe-http` et `phil/url`.
+HttpClient, la HTTP foundation et le Clock de Symfony 8.2.2, ainsi que `phil/recurrence`, `phil/safe-http` et
+`phil/url`.
 
 ## Câbler les services
 

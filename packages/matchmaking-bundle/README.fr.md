@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a117949872bd6cbdd4c4a16d5de04f6079dceaea81188f6d06d6f689664db18e -->
+<!-- phil-dev source-sha256=83e5cb5ef590f2533a6eb9324228cdd306d789fa861a9c4749dbfbcc9d90ae7d -->
 # phil/matchmaking-bundle
 
 **Trouver des partenaires, comme usage des annonces : critères, lieu approximatif ou en ligne, mises en relation avec consentement mutuel, âge minimum avec consentement parental, expiration des annonces et affichage facultatif du délai de réponse.**
@@ -100,7 +100,7 @@ $found = $matchmaking->search($member, new PartnerQuery(
 
 ## Prérequis
 
-PHP 8.5 ou plus récent et Symfony 8.2 ou plus récent.
+PHP 8.5 ou plus récent et Symfony 8.2.2 ou plus récent.
 
 ## Contribuer
 

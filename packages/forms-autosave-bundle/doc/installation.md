@@ -2,7 +2,7 @@
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring` and `ext-sodium`, Symfony 8.2 with FrameworkBundle and the Form component, and
+PHP 8.5 or later with `ext-mbstring` and `ext-sodium`, Symfony 8.2.2 with FrameworkBundle and the Form component, and
 Stimulus 3 in the browser, through `symfony/stimulus-bundle`. The server store also needs Doctrine DBAL 4 and ORM 3,
 the routing and CSRF components, a way to name the signed-in user, and, unless encryption is turned off,
 `symfony/key-management` with a client of its `KeyManagementBundle` and a master key.

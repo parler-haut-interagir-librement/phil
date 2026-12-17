@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19e0a68ca7fffb58a48b5f0b0f85a382775a4eb5d14bd4db201bd08272e7582e -->
+<!-- phil-dev source-sha256=6901d0ca1c1850afe5c25f227427ffa4ec6eca59dae2d7b779701e3d4c38fe38 -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ Enregistrez ensuite le bundle dans `config/bundles.php` :
 Phil\WikiBundle\PhilWikiBundle::class => ['all' => true],
 ```
 
-Le paquet demande PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente et Doctrine ORM 3.8 ou
+Le paquet demande PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Doctrine ORM 3.8 ou
 une version plus récente.
 
 ## Les tables

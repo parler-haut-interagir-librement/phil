@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3767679073e635a94cc09df5e4dd5f1b45b4bc5c7ce62f92fe8657ae38b83ed2 -->
+<!-- phil-dev source-sha256=3b97dec4b415e6a0e429be5218929142445a18b187cb2b349a758203b0e1c098 -->
 # Installation
 
 ```sh
@@ -14,7 +14,7 @@ enregistrez le bundle dans `config/bundles.php` :
 Phil\EasyReadBundle\PhilEasyReadBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente et Doctrine DBAL 4.6 ou
+Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Doctrine DBAL 4.6 ou
 une version plus récente. Il installe `phil/easy-read`, `doctrine/dbal`, `symfony/clock`, `symfony/config` et
 `symfony/dependency-injection`.
 

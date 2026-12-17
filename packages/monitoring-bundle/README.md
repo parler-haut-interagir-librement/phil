@@ -85,8 +85,9 @@ bin/console phil:monitoring:maintenance enable --retry-after=600
 
 ## Requirements
 
-PHP 8.5 or later and Symfony 8.2 or later. `doctrine/dbal`, `league/flysystem`, `symfony/scheduler`, `symfony/routing`,
-`twig/twig`, `symfony/security-core` and `symfony/security-csrf` — each only for the part that uses it.
+PHP 8.5 or later and Symfony 8.2.2 or later. `doctrine/dbal`, `league/flysystem`, `symfony/scheduler`,
+`symfony/routing`, `twig/twig`, `symfony/security-core` and `symfony/security-csrf` — each only for the part that uses
+it.
 
 ## Contributing
 

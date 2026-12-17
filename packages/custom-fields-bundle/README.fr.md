@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b2b99e3ade53d6f8793adc48243a0aa9db53321886d0238c5f091c31df9951d -->
+<!-- phil-dev source-sha256=c5ba13a98bacc82808087867600f2bfd75076f2e2efeeacfa14fb86d42a05d6f -->
 # phil/custom-fields-bundle
 
 **Donnez aux champs personnalisés un formulaire d'édition Symfony et un affichage Twig qui montrent chaque valeur
@@ -83,7 +83,7 @@ $builder->add('fields', CustomFieldsType::class, ['schema' => 'course', 'categor
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente. Twig produit le rendu du thème du
+PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente. Twig produit le rendu du thème du
 formulaire et des valeurs ; la Console exécute la commande lint ; SecurityBundle décide des permissions.
 
 ## Contribuer

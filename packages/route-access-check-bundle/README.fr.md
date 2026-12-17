@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4736e6f6300097d78dce6e220b7d16683b16e4fa211d9ea97e1b12c93cdbea68 -->
+<!-- phil-dev source-sha256=837d39b92770ba0d573d3673f093a46b71bea5ba26c4f03ae704b48cc8ccb9bf -->
 # phil/route-access-check-bundle
 
 **`bin/console phil:route-access:check` : chaque route de l'application a une règle d'accès, sinon l'étape
@@ -64,7 +64,7 @@ bin/console phil:route-access:check --env=test --generate-baseline
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, `phil/route-access-check`, et Symfony 8.2 : Config, Console, DependencyInjection, Filesystem,
+PHP 8.5 ou plus récent, `phil/route-access-check`, et Symfony 8.2.2 : Config, Console, DependencyInjection, Filesystem,
 HttpFoundation et Routing. SecurityBundle est lu quand il est installé.
 
 ## Contribuer

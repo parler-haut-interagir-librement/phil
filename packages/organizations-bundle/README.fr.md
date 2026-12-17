@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e74c296a6885c04df6bde14651a8e97d048d08062f065b8d8f3433f5df8ab87 -->
+<!-- phil-dev source-sha256=4f2cfea3a6603ee6b5c6e155a62232f38c1df9faa0996f81a8bbd60478f2f6b8 -->
 # phil/organizations-bundle
 
 **Des organisations pour Symfony, destinées à quiconque construit son propre service d'identité et d'accès : membres,
@@ -118,7 +118,7 @@ $units->addMember($sales->id, $owner, MemberId::fromString($other->id), ['manage
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-filter` et `ext-mbstring`, Symfony 8.2 ou une version plus récente,
+PHP 8.5 ou une version plus récente avec `ext-filter` et `ext-mbstring`, Symfony 8.2.2 ou une version plus récente,
 Doctrine DBAL 4.5 ou une version plus récente.
 
 ## Contribuer

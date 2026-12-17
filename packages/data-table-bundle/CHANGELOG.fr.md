@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c51b63700775f7908e50598e0272f14d55c651a70223925ee635dbad23cf85bb -->
+<!-- phil-dev source-sha256=22fc17340183c410538c0e16a7f4b5dc3dcac7bfcc015fabeedfd0bf67b2be36 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,10 @@ La prochaine version est la 0.1.7-alpha.
   `symfony/ux-twig-component` n'a pas d'avis propre ; les avis de `symfony/ux-live-component` qu'il accompagne :
   `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`, `CVE-2026-152733`, `CVE-2026-152734` et
   `CVE-2026-153407`.
+- Refuse `symfony/security-core` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
+  l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
+  `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.1.6-alpha - 2026-12-16
 

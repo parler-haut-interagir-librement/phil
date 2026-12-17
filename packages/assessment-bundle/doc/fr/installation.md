@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=755e7a7f2cc1140ac0a7aace1d100717a8b0e593b482f95858d484c3fb8c4be8 -->
+<!-- phil-dev source-sha256=03cec5b97732e5cbdddb70898efd9098b6b89463cbf899221bfa6d74761e2283 -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 avec FrameworkBundle, SecurityBundle et TwigBundle, et Doctrine DBAL
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 avec FrameworkBundle, SecurityBundle et TwigBundle, et Doctrine DBAL
 4.6 avec DoctrineBundle. Les pages ont besoin de la protection CSRF de Symfony et de Security : le conteneur refuse de
 se construire sans elles, à moins que les pages soient désactivées.
 

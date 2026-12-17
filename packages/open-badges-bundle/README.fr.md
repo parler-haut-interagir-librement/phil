@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1bc88189055257d6b79cd20045fb0d29223cbeabebd772f6a4cbe4ede5a0534 -->
+<!-- phil-dev source-sha256=28497afcd3092ae23599e5491406fda522b690e204275ed1c27ed922cc8dfd23 -->
 # phil/open-badges-bundle
 
 **Les Open Badges dans une application Symfony : l'émetteur configuré une fois, son profil et ses clés publiés, ses
@@ -92,7 +92,7 @@ contre un émetteur déployé; voir [Conformité](doc/fr/conformance.md).
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, `phil/open-badges` 0.2 ou plus récent, `phil/url` et
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, `phil/open-badges` 0.2 ou plus récent, `phil/url` et
 `phil/safe-http`. La page de vérification exige TwigBundle; la lecture des profils et des documents DID d'autres
 émetteurs, un pool de cache.
 

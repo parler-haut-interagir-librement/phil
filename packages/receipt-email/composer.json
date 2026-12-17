@@ -32,6 +32,9 @@
         "symfony/rate-limiter": "^8.2",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/mailer": "<8.2.2"
+    },
     "suggest": {
         "phil/commerce-bundle": "To read the receipts and credit notes it issues, and attach their PDF",
         "phil/email-templates-bundle": "To render the receipts from templates each site and locale may change",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33de6e96c4fc2c5a800f5b941f528e81b0aa8eeced15092f12d8fce787fb6625 -->
+<!-- phil-dev source-sha256=1d04ef43fd17ef813020b49d46e09eef68c85a85bbf0d34ac6d9d8c542de0bec -->
 # phil/profiles-bundle
 
 **Les pages de profil des membres dans Symfony : chaque partie montrée à l'audience que choisit son membre, des champs
@@ -92,7 +92,7 @@ $found = $pages->directory(Viewer::member('member-42'), ['city' => 'laval']);
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-dom` et `ext-mbstring`, Symfony 8.2 ou une version plus récente, et
+PHP 8.5 ou une version plus récente avec `ext-dom` et `ext-mbstring`, Symfony 8.2.2 ou une version plus récente, et
 Doctrine ORM 3.8 ou une version plus récente pour le dépôt Doctrine.
 
 ## Contribuer

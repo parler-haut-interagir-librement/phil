@@ -79,7 +79,7 @@ $builder->add('fields', CustomFieldsType::class, ['schema' => 'course', 'categor
 
 ## Requirements
 
-PHP 8.5 or later and Symfony 8.2 or later. Twig shows the form theme and the values; the Console runs the lint
+PHP 8.5 or later and Symfony 8.2.2 or later. Twig shows the form theme and the values; the Console runs the lint
 command; SecurityBundle decides the permissions.
 
 ## Contributing

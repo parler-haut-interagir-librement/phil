@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81beb862b0fbe9b1928eb8f878955b429b3a1316e8897732b5c74c0ef5ceed25 -->
+<!-- phil-dev source-sha256=8ddc7adf0824c82bab1510b6f412b08ca64235870ccb5fa2bf38371808a21055 -->
 # Installation
 
 ```sh
@@ -17,5 +17,5 @@ Phil\CorsBundle\PhilCorsBundle::class => ['all' => true],
 Écrivez ensuite les règles de vos chemins, comme l'explique [Configuration](configuration.md). Sans règle, le bundle ne
 répond à rien et n'ajoute aucun en-tête.
 
-Le paquet exige PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente : `symfony/config`,
+Le paquet exige PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente : `symfony/config`,
 `symfony/dependency-injection`, `symfony/http-foundation` et `symfony/http-kernel`.

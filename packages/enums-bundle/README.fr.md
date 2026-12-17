@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f78067e75ff6bcbb47b7df72441dd8ddac51c251701ee5fe072df5bb260dd739 -->
+<!-- phil-dev source-sha256=10eda6f95858fd615e690166cb98e34ba390f247fd68b7c65607587c44f072bd -->
 # phil/enums-bundle
 
 **Vos enums PHP dans les formulaires, les traductions, Twig, la validation, Doctrine et les contrats d'API de Symfony.**
@@ -91,7 +91,7 @@ public ?OrderStatus $status = null;
 ## Prérequis
 
 PHP 8.5 ou plus récent avec `ext-mbstring` et `ext-tokenizer`, `phil/enums`, et les composants de formulaire et de
-validation ainsi que les contrats de traduction de Symfony 8.2 ; Twig 3.21 ou plus récent pour la partie Twig.
+validation ainsi que les contrats de traduction de Symfony 8.2.2 ; Twig 3.21 ou plus récent pour la partie Twig.
 Facultatifs : `symfony/translation`, `symfony/console`, `symfony/serializer`, `doctrine/dbal`, `doctrine/orm`,
 `symfony/http-kernel`, `symfony/expression-language` et `symfony/workflow`, API Platform, NelmioApiDoc et MakerBundle,
 pour les parties qui en ont besoin ; `ext-intl` pour les catalogues ICU des messages des contraintes.

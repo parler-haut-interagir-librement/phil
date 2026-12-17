@@ -10,7 +10,7 @@ Then register the bundle in `config/bundles.php`:
 Phil\WikiBundle\PhilWikiBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later, Symfony 8.2 or later and Doctrine ORM 3.8 or later.
+The package needs PHP 8.5 or later, Symfony 8.2.2 or later and Doctrine ORM 3.8 or later.
 
 ## The tables
 

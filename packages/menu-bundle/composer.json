@@ -40,6 +40,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2"
+    },
     "suggest": {
         "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "symfony/routing": "For the routes of items in the templates, and their absolute URLs in menu_breadcrumb_schema",

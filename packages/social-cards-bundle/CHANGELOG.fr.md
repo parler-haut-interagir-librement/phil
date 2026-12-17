@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=634e26df35e7a788c9aaef53e2b5b6efd1c6e508952fe6acd5c1b82caef337d0 -->
+<!-- phil-dev source-sha256=1ec8862155b74bcd96a93405a4da753c7cd7f52d95796b917a00908207365d01 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/social-cards-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/security-core` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
+  l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
+  `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.1.6-alpha - 2026-12-16
 

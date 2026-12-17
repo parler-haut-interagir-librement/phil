@@ -3,7 +3,7 @@
 ## Requirements
 
 - PHP 8.5 or later, with the OpenSSL and Sodium extensions.
-- Symfony 8.2: FrameworkBundle, SecurityBundle, and the components `security-core` and `security-http`.
+- Symfony 8.2.2: FrameworkBundle, SecurityBundle, and the components `security-core` and `security-http`.
 - Doctrine ORM 3.7 with DoctrineBundle, for the store `doctrine`.
 - Optional: `symfony/console` for the commands; `symfony/form`, `symfony/security-csrf` and `twig/twig` for the
   members' page; `phil/api-contract-bundle` for problem details; `phil/rate-limit-bundle` for rate limits by token,

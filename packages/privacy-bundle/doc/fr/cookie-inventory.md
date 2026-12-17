@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8dbf98f8711a6faa5ed6a240abc358b6d7c9287227193376af02357c9ae62f3e -->
+<!-- phil-dev source-sha256=365fec7d2006261e5c1be93dfb0ad54cc89aad443e6b64b75b709cbd488d2550 -->
 # L'inventaire des témoins
 
 Tout ce qu'un site, et les services qu'il intègre, écrivent dans le navigateur du visiteur est déclaré une fois, dans

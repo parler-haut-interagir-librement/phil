@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f27df0c8569501738d588655896612fd2bddbe9ff9d8badd40b2066265f2a77 -->
+<!-- phil-dev source-sha256=ef99cbbe2674ed853da60267ab9f05c6d7f8f76c5753cc6c67b6a78b9d709c24 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,14 @@ La prochaine version est la 0.5.0-alpha.
   `@phil/forms-autosave-bundle` et son contrôleur Stimulus `phil--forms-autosave-bundle--autosave`.
   `phil/forms-autosave` ne sort plus ; il n'y a pas d'alias.
 - Les suggestions nomment `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`.
+
+### Sécurité
+
+- Refuse `symfony/routing` et `symfony/security-core` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à
+  l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`,
+  `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et
+  `CVE-2026-149627`.
 
 ## 0.4.1-alpha - 2026-12-16
 

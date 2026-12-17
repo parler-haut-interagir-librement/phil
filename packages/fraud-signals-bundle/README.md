@@ -66,7 +66,7 @@ $assessment = $assessor->assess(Submission::order(
 
 ## Requirements
 
-PHP 8.5 or later and Symfony 8.2 or later. `symfony/lock` is suggested: with a lock factory, two workers never count
+PHP 8.5 or later and Symfony 8.2.2 or later. `symfony/lock` is suggested: with a lock factory, two workers never count
 one key at once.
 
 ## Contributing

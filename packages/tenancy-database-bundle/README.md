@@ -80,7 +80,7 @@ bin/console phil:tenancy:database:move retail tenant_retail  # to a database cre
 
 ## Requirements
 
-PHP 8.5 or later with the sodium extension, Symfony 8.2 or later, Doctrine DBAL 4 and ORM 3, and
+PHP 8.5 or later with the sodium extension, Symfony 8.2.2 or later, Doctrine DBAL 4 and ORM 3, and
 `phil/tenancy-bundle`. The databases are MySQL, MariaDB or PostgreSQL, all on the platform of the shared connection.
 
 ## Contributing

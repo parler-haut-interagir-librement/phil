@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=42b871a46293c866e2ab1285b9ecc40545ac47653de45f471d054ac401a8da89 -->
+<!-- phil-dev source-sha256=707466cb5fb6dccf5f4e6c1b3126d38eb0920438253c1dfa49b20d628dd28b6e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,12 @@ Tests seulement.
   animations et avec tout ce qui est facultatif, ne contient aucun script, aucun élément HTML, aucun attribut `on…` et
   aucune adresse `javascript:`, pour les charges des contournements connus des assainisseurs SVG et celles des avis de
   Symfony UX Icons du 2026-11-24 ; la documentation de la menace.
+
+### Sécurité
+
+- Refuse `symfony/validator` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
+  l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/validator` `CVE-2026-151738` (élevé).
 
 ## 0.1.2-alpha - 2026-11-24
 

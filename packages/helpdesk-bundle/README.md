@@ -86,7 +86,7 @@ phil_helpdesk_agents:
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later with its Workflow component, Doctrine DBAL 4, and phil/conversation-bundle with
+PHP 8.5 or later, Symfony 8.2.2 or later with its Workflow component, Doctrine DBAL 4, and phil/conversation-bundle with
 its key management service.
 
 ## Contributing

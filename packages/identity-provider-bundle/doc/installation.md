@@ -9,7 +9,7 @@ module off, and `config/routes/phil_identity_provider.yaml` with the routes of t
 in the recipes repository of PHIL, read once the application lists that repository in `extra.symfony.endpoint`; without
 it, register the bundle and write the configuration by hand, as below. The firewall stays the application's to write.
 
-The package needs PHP 8.5 or later with the `mbstring`, `openssl` and `sodium` extensions, Symfony 8.2 or later,
+The package needs PHP 8.5 or later with the `mbstring`, `openssl` and `sodium` extensions, Symfony 8.2.2 or later,
 Doctrine ORM 3.7 or later and `web-token/jwt-library` 4.2 or later; the Rate Limiter component counts the
 registrations and, with `login_limiter`, the sign-ins per identifier. The Mailer component sends its emails, the
 Notifier component its text messages, the KeyManagement component encrypts its secrets, StimulusBundle serves its passkey controller, and Symfony UX Twig Component with the recipes of the kit draws its

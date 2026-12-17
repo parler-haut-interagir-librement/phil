@@ -88,7 +88,7 @@ $exportGuard->assertExportable(SubjectReference::of('book', $book->getId()));   
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`, `phil/url`, Symfony 8.2 or later, Doctrine ORM 3.7 and Twig 3.21;
+PHP 8.5 or later with `ext-mbstring`, `phil/url`, Symfony 8.2.2 or later, Doctrine ORM 3.7 and Twig 3.21;
 DoctrineBundle for the table, TwigBundle for the page, `symfony/translation` for English and French, `phil/ujo` for
 the UJO document, `phil/structured-data` for the JSON-LD, SecurityBundle for the voter, `phil/paged-media-bundle` for
 the guard of the prints, `symfony/form` and `symfony/validator` for the forms.

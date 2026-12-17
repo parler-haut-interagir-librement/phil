@@ -4,7 +4,7 @@
 composer require phil/library-bundle
 ```
 
-The bundle needs PHP 8.5 or later, Symfony 8.2 or later, Doctrine ORM 3.7 and DBAL 4.5 or later, Twig and Symfony UX
+The bundle needs PHP 8.5 or later, Symfony 8.2.2 or later, Doctrine ORM 3.7 and DBAL 4.5 or later, Twig and Symfony UX
 Twig Components. With Symfony Flex, the recipe registers the bundle and writes its configuration and routes; otherwise:
 
 ```php

@@ -15,7 +15,7 @@ Phil\TenancyDatabaseBundle\PhilTenancyDatabaseBundle::class => ['all' => true],
 ## Requirements
 
 - PHP 8.5 or later, with the sodium extension, which `CredentialSeal` uses.
-- Symfony 8.2 or later, Doctrine DBAL 4, Doctrine ORM 3 and DoctrineBundle.
+- Symfony 8.2.2 or later, Doctrine DBAL 4, Doctrine ORM 3 and DoctrineBundle.
 - `phil/tenancy-bundle`, configured: its Doctrine filter keeps the shared tenants apart, and its tenant context tells
   this bundle which tenant is entered.
 - MySQL, MariaDB or PostgreSQL. Every database — the shared one and each dedicated one — is on the platform of the

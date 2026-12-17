@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62488f33261f926cb817bcbf88cff8f3a513cc2755ee73f8b51dcd39c323c81c -->
+<!-- phil-dev source-sha256=fc3d80b144d5b8c38202d4e2f30856772a77d69c447e92afa1c7aa6e6832cb86 -->
 # phil/fraud-signals-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/fraud-signals-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/fraud-signals-bundle)
@@ -68,7 +68,7 @@ $assessment = $assessor->assess(Submission::order(
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente. `symfony/lock` est suggéré : avec une
+PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente. `symfony/lock` est suggéré : avec une
 fabrique de verrous, deux workers ne comptent jamais une même clé à la fois.
 
 ## Contribuer

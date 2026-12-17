@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=f6b4f0b0b8bfcaf373f5baf0991ef8e4a736d913a603a0a92c920bf5fb83a098 -->
+<!-- phil-dev source-sha256=ed2a0aed3aa9f40ad87cc5ceede153cd71dbd1652a3e3cca713a821d901e33c4 -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, `phil/open-badges` 0.2 ou plus récent, `phil/url`,
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, `phil/open-badges` 0.2 ou plus récent, `phil/url`,
 `phil/safe-http` et les contrats de cache de Symfony. La page de vérification exige TwigBundle; sans lui, la page n'est
 pas enregistrée et le reste fonctionne. Une limite sur ses vérifications exige `phil/rate-limit-bundle`.
 

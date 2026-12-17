@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7605e15f540b14bf29d7a6e9838b41887adc3ee405b4cb0cb0673f82686453d0 -->
+<!-- phil-dev source-sha256=840c2939459e3e5b53a4faa3ccc71b12f1565c3f84d35bca903666809c333546 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -48,6 +48,9 @@ La prochaine version est la 0.2.0-alpha.
   `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
   `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743`.
+- Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.1.0-alpha - 2026-12-09
 

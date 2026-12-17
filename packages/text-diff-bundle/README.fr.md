@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9e607ca93bbbbd8d7f4f0e5c60de7a6d0ea461813e5a0d32498cd5f536f67ac -->
+<!-- phil-dev source-sha256=4447da8daf92571973c0602190d05676a196769aeceadc26447a8f20b9422841 -->
 # phil/text-diff-bundle
 
 **Ce qui a changé entre deux versions, affiché dans un gabarit et parcouru changement par changement.**
@@ -72,7 +72,7 @@ composer require phil/text-diff-bundle
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, `phil/text-diff`, `phil/ujo`, et les composants Config et DependencyInjection de Symfony 8.2.
+PHP 8.5 ou plus récent, `phil/text-diff`, `phil/ujo`, et les composants Config et DependencyInjection de Symfony 8.2.2.
 `twig/twig` pour les filtres, `symfony/stimulus-bundle` et `symfony/asset-mapper` pour le contrôleur et la feuille de
 style, `phil/ujo-bundle` pour les types de blocs de l'application, `symfony/html-sanitizer` pour le HTML qu'un gabarit
 ne marque pas comme sûr — chacun seulement s'il est utilisé.

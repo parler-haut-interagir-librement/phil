@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d6a0ed4d01af7be2cf2732a622effbc3ff0c0ad57508c1df7fdfea64fc2c0cc -->
+<!-- phil-dev source-sha256=676772e71a8650f75d42ac705b1333e6aeb59c543f8b067509f5a89848de4e8b -->
 # phil/settings-bundle
 
 **Des réglages que les gens changent eux-mêmes, pour Symfony.**
@@ -71,7 +71,7 @@ $settings->save(Subject::user($id), ['author.signature' => 'Ada']);
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent avec FrameworkBundle et TwigBundle, et Doctrine DBAL.
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent avec FrameworkBundle et TwigBundle, et Doctrine DBAL.
 
 ## Contribuer
 

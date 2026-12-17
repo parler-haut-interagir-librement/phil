@@ -82,7 +82,7 @@ person in.
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`, `ext-openssl` and `ext-sodium`, Symfony 8.2, phil/identity-provider-bundle with
+PHP 8.5 or later with `ext-mbstring`, `ext-openssl` and `ext-sodium`, Symfony 8.2.2, phil/identity-provider-bundle with
 its module `external`, a cache pool and a lock store shared by the servers, and `web-token/jwt-library`, which checks
 Apple's signatures.
 

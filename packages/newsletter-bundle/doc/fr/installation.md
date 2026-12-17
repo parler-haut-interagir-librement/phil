@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=5f4e0a5ad7a0b85cc6256a96b6a9732b5122c04a35666c492d61bd31639e24f8 -->
+<!-- phil-dev source-sha256=7101eea08ea8dfde0c4e3227abe066b6f0e1cc12d0886f03a0d7222dbd17ca7c -->
 # Installation
 
 ```sh
 composer require phil/newsletter-bundle
 ```
 
-Le bundle exige PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente avec FrameworkBundle,
+Le bundle exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente avec FrameworkBundle,
 TwigBundle, le mailer, Messenger, le planificateur, le limiteur de débit, la protection CSRF et SecurityBundle, Twig
 3.30 ou une version plus récente et une connexion Doctrine DBAL 4.5.
 

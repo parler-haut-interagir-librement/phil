@@ -89,7 +89,7 @@ $found = $pages->directory(Viewer::member('member-42'), ['city' => 'laval']);
 
 ## Requirements
 
-PHP 8.5 or later with `ext-dom` and `ext-mbstring`, Symfony 8.2 or later, and Doctrine ORM 3.8 or later for the
+PHP 8.5 or later with `ext-dom` and `ext-mbstring`, Symfony 8.2.2 or later, and Doctrine ORM 3.8 or later for the
 Doctrine store.
 
 ## Contributing

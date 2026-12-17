@@ -6,6 +6,14 @@ All notable changes to `phil/saml-sp-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Refuses `symfony/cache` before 8.2.2 when installed: the package runs it when the application has it, and the security
+  releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The
+  advisories fixed: `symfony/cache` `CVE-2026-149635` (high) and `CVE-2026-149637` (high).
+
 ## 0.1.4-alpha - 2026-12-16
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6856a2c65c8df3080c586ee63d7d9566b302d42a0e74837e627c9543acf749e6 -->
+<!-- phil-dev source-sha256=2def5abb84e61e53bef60b6a75884815b6cead733fa67787a53d5e84b7cc5433 -->
 # phil/privacy-bundle
 
 **Déclarer les champs personnels, caviarder les journaux, respecter les droits des membres et des personnes sans compte,
@@ -199,7 +199,7 @@ Une entrée de configuration mal formée fait échouer la construction du conten
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-sodium` et `ext-intl`, `monolog/monolog` 3, Symfony 8.2 et Twig 3. Les
+PHP 8.5 ou une version plus récente avec `ext-sodium` et `ext-intl`, `monolog/monolog` 3, Symfony 8.2.2 et Twig 3. Les
 demandes sans compte demandent `symfony/rate-limiter`, et `symfony/mailer` pour l'expéditeur du bundle, dont les liens mènent à
 `public_origin` ou à un hôte que `framework.trusted_hosts` accepte : en production, le bundle refuse de démarrer sans
 l'un ou l'autre (voir [Où mène le lien](doc/fr/requests-without-an-account.md#où-mène-le-lien)). MonologBundle est

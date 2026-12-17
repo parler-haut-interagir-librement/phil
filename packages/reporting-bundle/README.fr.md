@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0fd4d7dcc570ff2d521765ebb5fa57359a720625c1fd24820de1ebef4e9eb9de -->
+<!-- phil-dev source-sha256=bf123bcf234dc2f1de7edb2d5df2cfb2a203d56ba998b441e2ba53cdb3060361 -->
 # phil/reporting-bundle
 
 **Des tableaux de bord et des rapports pour les applications Symfony : des chiffres fournis par n'importe quel bundle,
@@ -106,7 +106,7 @@ phil_reporting:
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, avec `intl`, `json`, `mbstring` et `sodium` ; Symfony 8.2.
+PHP 8.5 ou plus récent, avec `intl`, `json`, `mbstring` et `sodium` ; Symfony 8.2.2.
 
 ## Contribuer
 

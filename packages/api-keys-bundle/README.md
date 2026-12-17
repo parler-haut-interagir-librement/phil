@@ -121,7 +121,7 @@ curl -H "Authorization: Bearer acme_3kTMd9qXbW1z_…" https://example.com/api/pr
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 with its Security components, Doctrine ORM 3.7.
+PHP 8.5 or later, Symfony 8.2.2 with its Security components, Doctrine ORM 3.7.
 
 ## Contributing
 

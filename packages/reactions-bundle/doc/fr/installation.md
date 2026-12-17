@@ -1,13 +1,13 @@
-<!-- phil-dev source-sha256=56f93ac45cef09f01f0a301e4a08bcb1f4db75c8ad20d2055fb200ca270641db -->
+<!-- phil-dev source-sha256=ff232d680159db285fb6b685aeabd730645d9dc93e3baf1ec3b86e5e81f25759 -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-intl`, Symfony 8.2 ou plus récent, Live Component 3.8.1 et Twig Component 3.8 de Symfony UX, ou
-plus récent, Doctrine DBAL 4.5 et ORM 3.7, et twig/intl-extra, dont `format_list` écrit les noms de ceux qui ont réagi
-dans la langue de la page. Le bundle enregistre lui-même l'extension de twig/intl-extra, sauf si TwigExtraBundle est là
-pour l'enregistrer. La protection CSRF de FrameworkBundle doit être activée : sinon, le conteneur s'arrête avec
-un message qui le dit. Le jeton est sans état et n'a besoin d'aucune session.
+PHP 8.5 ou plus récent avec `ext-intl`, Symfony 8.2.2 ou plus récent, Live Component 3.9.1 et Twig Component 3.8 de
+Symfony UX, ou plus récent, Doctrine DBAL 4.5 et ORM 3.7, et twig/intl-extra, dont `format_list` écrit les noms de ceux
+qui ont réagi dans la langue de la page. Le bundle enregistre lui-même l'extension de twig/intl-extra, sauf si
+TwigExtraBundle est là pour l'enregistrer. La protection CSRF de FrameworkBundle doit être activée : sinon, le conteneur
+s'arrête avec un message qui le dit. Le jeton est sans état et n'a besoin d'aucune session.
 
 ## La recette Flex
 

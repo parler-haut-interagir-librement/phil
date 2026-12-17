@@ -52,7 +52,7 @@ $taxonomy->categorizedIn($games);   // the whole branch
 
 ## Requirements
 
-PHP 8.5 or later with `ext-intl` and `ext-mbstring`; Doctrine ORM 3.7; Symfony 8.2's dependency injection, config,
+PHP 8.5 or later with `ext-intl` and `ext-mbstring`; Doctrine ORM 3.7; Symfony 8.2.2's dependency injection, config,
 form, options resolver and UID; `phil/slug` 0.1 for slugs and `phil/resource` 0.1 for resource references.
 
 ## Contributing

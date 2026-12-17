@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=afbf6f302c8455be7db44d542b97bc8449aef1fb7c8f07897edf9db327bd3308 -->
+<!-- phil-dev source-sha256=fcd3772084e2ee79f949cd9901fb3010829510042a1151c739e86494f5247ff6 -->
 # phil/http-cache-tags-bundle
 
 **Mettez des pages entières en cache dans Varnish ou un CDN, et purgez exactement celles qu'une modification change.**
@@ -58,7 +58,7 @@ $invalidator->invalidate('menu');   // purged when the request ends
 
 ## Prérequis
 
-PHP 8.5 ou plus récent ; les composants DependencyInjection, Config et HttpKernel de Symfony 8.2. Doctrine ORM, le
+PHP 8.5 ou plus récent ; les composants DependencyInjection, Config et HttpKernel de Symfony 8.2.2. Doctrine ORM, le
 client HTTP de Symfony et Twig sont facultatifs.
 
 ## Contribuer

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59d8c55a455780ae6847a187047511b68888665a182d37d7eaeafa3c6d23182b -->
+<!-- phil-dev source-sha256=e0a7939397f87d21959e17697ff928007b81a717a74fe67af87432a7ec73de79 -->
 # phil/markup-bundle
 
 **Le Markdown, le BBCode, les wikis, UJO et le HTML des utilisateurs rendus de façon sûre dans Twig, convertis en UJO,
@@ -74,7 +74,7 @@ $json = $converter->toJson($draft->source, $draft->format);   // what the publis
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, `phil/markup` et `phil/ujo` ; Symfony Form pour le type de
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, `phil/markup` et `phil/ujo` ; Symfony Form pour le type de
 formulaire, Twig pour les filtres.
 
 ## Contribuer

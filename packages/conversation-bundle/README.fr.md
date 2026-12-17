@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7349d96fd1fa39cb6ad483d666012993fb9f7161cbef1e5c8492b3a8ce4718df -->
+<!-- phil-dev source-sha256=005721fb890ee50f7a8d0b0029501427fe8adfd22b83ba7b45e5e8f77eb9562a -->
 # phil/conversation-bundle
 
 **Messages privés pour Symfony : conversations entre deux membres ou en groupe, scellées au repos.**
@@ -90,7 +90,7 @@ $conversation = $conversations->startDirect(ParticipantId::fromString($me), Part
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-sodium`, Symfony 8.2 ou une version plus récente avec son composant
+PHP 8.5 ou une version plus récente avec `ext-sodium`, Symfony 8.2.2 ou une version plus récente avec son composant
 KeyManagement, et Doctrine DBAL 4.
 
 ## Contribuer

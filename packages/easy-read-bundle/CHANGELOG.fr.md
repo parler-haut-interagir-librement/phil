@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=afda92bd240489d5d23563723d29a389987f9328fe5b749d840ca22f17bc1ec5 -->
+<!-- phil-dev source-sha256=4bc00e6823ec25ecce91c156579fdd7131c4a53f7d607dbfef479d0f572d3a2e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -38,3 +38,9 @@ La prochaine version est la 0.1.0-alpha.
 - Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Sécurité
+
+- Refuse `symfony/form` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616`.

@@ -10,7 +10,7 @@ Then register the bundle in `config/bundles.php`:
 Phil\MatchmakingBundle\PhilMatchmakingBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later, Symfony 8.2 or later, Doctrine DBAL 4.6 or later, and the `mbstring` extension.
+The package needs PHP 8.5 or later, Symfony 8.2.2 or later, Doctrine DBAL 4.6 or later, and the `mbstring` extension.
 With the `doctrine` store and `doctrine/orm` installed, the four tables join the schema of the migrations.
 
 ## The services the application gives

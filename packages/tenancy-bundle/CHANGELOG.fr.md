@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f113686869f7939b5e8d0322d477f1d7b301491d2e06a4b278c4c01fc5a4a0c -->
+<!-- phil-dev source-sha256=8052dcdb9f1682eeabf36ba43c5f4557895fdd097a297700c650a62f5ba0de88 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,14 @@ La prochaine version est la 0.2.7-alpha.
   son `WITH CHECK` doivent être exactement son prédicat, `<colonne>::text = current_setting('<variable>', true)` :
   avant, toute condition qui nommait la variable de session passait, `... OR true` compris. Les politiques
   restrictives, et celles d'autres rôles, sont laissées de côté.
+- Refuse `symfony/cache`, `symfony/mailer`, `symfony/mime`, `symfony/security-core` et `symfony/security-http` avant la
+  8.2.2 quand ils sont installés : le paquet s'en sert à l'exécution quand l'application les a, et les versions de
+  sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les
+  avis corrigés : `symfony/cache` `CVE-2026-149635` (élevé) et `CVE-2026-149637` (élevé) ; `symfony/mailer`
+  `CVE-2026-149610` et `CVE-2026-151733` ; `symfony/mime` `CVE-2026-149604` (élevé), `CVE-2026-149605` (élevé),
+  `CVE-2026-149606` (élevé), `CVE-2026-149607` et `CVE-2026-149608` ; `symfony/security-core` `CVE-2026-149612`,
+  `CVE-2026-151742` et `CVE-2026-149627` ; `symfony/security-http` `CVE-2026-149632` (élevé), `CVE-2026-149629`,
+  `CVE-2026-151728` et `CVE-2026-151739`.
 
 ## 0.2.6-alpha - 2026-12-16
 

@@ -63,6 +63,10 @@
         "symfony/ux-twig-component": "^3.9.1",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2",
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "doctrine/orm": "For the tables added to the schema the ORM generates",

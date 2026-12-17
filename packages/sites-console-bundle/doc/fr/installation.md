@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=db66306d255b0d44b542fb61da174244c890f5f27303493e5b9d5e211aa174da -->
+<!-- phil-dev source-sha256=3cfc177a111177d198cf4923d2fe1d84a3ab221a7a6fda2dd556fe5348eab97d -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou une version plus récente, avec `ext-sodium` et `ext-mbstring`.
-- Symfony 8.2 ou une version plus récente : FrameworkBundle avec le composant Lock, et le composant Routing.
+- Symfony 8.2.2 ou une version plus récente : FrameworkBundle avec le composant Lock, et le composant Routing.
 
 Sur la console, aussi :
 

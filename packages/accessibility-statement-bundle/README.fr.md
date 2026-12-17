@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6041d15ff196038a3f283b2944d930785be942274f2c01fb23db04606efed1b3 -->
+<!-- phil-dev source-sha256=20a3071d2e4a4d108678ff07cbcc5df92513d272ede38349083ca353771e3106 -->
 # phil/accessibility-statement-bundle
 
 **La déclaration d'accessibilité d'un site Symfony : une page en anglais et en français, ses versions, et une commande
@@ -93,7 +93,7 @@ bin/console phil:accessibility-statement:generate --format=json   # the next ver
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent avec FrameworkBundle, TwigBundle et `symfony/ux-twig-component`,
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent avec FrameworkBundle, TwigBundle et `symfony/ux-twig-component`,
 `phil/accessibility-statement` et `phil/accessibility-check`, et les recettes du kit. Ajoutez `symfony/translation` pour
 les langues, `doctrine/orm` pour la table, `symfony/console` pour la commande, Symfony Security et
 `symfony/security-csrf` pour la page d'administration.

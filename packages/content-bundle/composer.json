@@ -62,7 +62,8 @@
         "symfony/uid": "^8.2"
     },
     "conflict": {
-        "easycorp/easyadmin-bundle": "<5.11.2"
+        "easycorp/easyadmin-bundle": "<5.11.2",
+        "symfony/security-core": "<8.2.2"
     },
     "suggest": {
         "easycorp/easyadmin-bundle": "For the link of the administration in an EasyAdmin back office (ContentAdmin)",

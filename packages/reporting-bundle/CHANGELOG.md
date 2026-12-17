@@ -6,6 +6,18 @@ All notable changes to `phil/reporting-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Refuses `symfony/http-foundation`, `symfony/mailer`, `symfony/mime` and `symfony/security-core` before 8.2.2 when
+  installed: the package runs them when the application has them, and the security releases of Symfony of 2026-12-16 fix
+  the advisories on the earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation`
+  `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`; `symfony/mailer` `CVE-2026-149610` and `CVE-2026-151733`;
+  `symfony/mime` `CVE-2026-149604` (high), `CVE-2026-149605` (high), `CVE-2026-149606` (high), `CVE-2026-149607` and
+  `CVE-2026-149608`; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.
+
 ## 0.4.2-alpha - 2026-12-16
 
 ### Security

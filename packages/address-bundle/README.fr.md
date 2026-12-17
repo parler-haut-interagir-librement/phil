@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d799e98bab4a6c3f4879ab3937ff089dffad05895d8aba92519442dd43483ce -->
+<!-- phil-dev source-sha256=f211758770072203717a6a3d9f3c2788aacc83a600e2dfa798d15e73303d9154 -->
 # phil/address-bundle
 
 **Un formulaire d'adresse pour Symfony dont les champs suivent le pays choisi.**
@@ -64,8 +64,8 @@ $builder->add('address', AddressType::class);
 ## Prérequis
 
 PHP 8.5 ou plus récent avec `ext-intl` ; `phil/address` 0.1 ; les composants config, dependency injection, form, HTTP
-foundation, Intl, options resolver et validator de Symfony 8.2, et les contrats de traduction. Doctrine DBAL, le routeur
-et Twig sont facultatifs.
+foundation, Intl, options resolver et validator de Symfony 8.2.2, et les contrats de traduction. Doctrine DBAL, le
+routeur et Twig sont facultatifs.
 
 ## Contribuer
 

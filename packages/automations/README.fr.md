@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32d08d005aef37ee72431923b35e46427866c6875a18a5ba461729c43288616d -->
+<!-- phil-dev source-sha256=ce72a714ff66a5b6c5c8d060a6fb1535283b73b8bb1caf131c0566d66ed3af42 -->
 # phil/automations
 
 **Des automatisations que les éditeurs d'un site construisent sans code : quand un événement survient, exécuter ces étapes, attendre, vérifier, embrancher, et défaire ce qui a été fait si une étape suivante échoue.**
@@ -87,7 +87,7 @@ chaque minute.
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, et les composants de Symfony 8.2. Doctrine DBAL 4.5 ou une version plus récente
+PHP 8.5 ou une version plus récente, et les composants de Symfony 8.2.2. Doctrine DBAL 4.5 ou une version plus récente
 pour les magasins de base de données.
 
 ## Contribuer

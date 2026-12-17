@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=722502395d9e4d6aa684d54294a262605bb9515f2a5e413ea91691adf9cfa822 -->
+<!-- phil-dev source-sha256=5c9294db9fd7d29356e9f61ff5fea2b355562b59dd8aff7f60348e36072af8c8 -->
 # Installation
 
 ```sh
 composer require phil/automations
 ```
 
-La bibliothèque exige PHP 8.5 ou une version plus récente et les composants de Symfony 8.2 dont elle dépend :
+La bibliothèque exige PHP 8.5 ou une version plus récente et les composants de Symfony 8.2.2 dont elle dépend :
 Messenger, Scheduler, ExpressionLanguage, Cache et le client HTTP. Les magasins de base de données exigent
 `doctrine/dbal` 4.5 ou une version plus récente :
 

@@ -43,6 +43,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/form": "<8.2.2"
+    },
     "suggest": {
         "phil/typography": "For smart punctuation in every format",
         "symfony/form": "For the MarkupFormatType form field",

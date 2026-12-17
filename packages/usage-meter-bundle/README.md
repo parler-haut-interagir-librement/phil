@@ -84,7 +84,7 @@ bin/console phil:usage-meter:purge     # once a day
 
 ## Requirements
 
-PHP 8.5 or later, `phil/usage-meter`, `phil/rate-limit-bundle`, and the Symfony 8.2 components Config,
+PHP 8.5 or later, `phil/usage-meter`, `phil/rate-limit-bundle`, and the Symfony 8.2.2 components Config,
 DependencyInjection, Console, HttpFoundation and HttpKernel. `doctrine/dbal` for the database store, `doctrine/orm` for its tables in the generated
 schema, `phil/commerce-subscription-bundle` for limits from
 subscription features — each only when used.

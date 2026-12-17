@@ -34,3 +34,9 @@ The next version is 0.1.0-alpha.
 - The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Security
+
+- Refuses `symfony/form` before 8.2.2 when installed: the package runs it when the application has it, and the security
+  releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The
+  advisories fixed: `symfony/form` `CVE-2026-151734` and `CVE-2026-149616`.

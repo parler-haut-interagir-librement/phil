@@ -89,7 +89,7 @@ groups are listed at `/admin/errors` for `ROLE_ADMIN`.
 ## Requirements
 
 PHP 8.5 or later, `phil/error-tracking`, `phil/ip-anonymizer`, `phil/url`, `phil/rate-limit`, Doctrine DBAL 4 and
-Symfony 8.2; see [Installation](doc/installation.md) for the optional packages.
+Symfony 8.2.2; see [Installation](doc/installation.md) for the optional packages.
 
 ## Contributing
 

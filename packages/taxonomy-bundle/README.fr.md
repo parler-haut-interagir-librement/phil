@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7849b6d9984393b5e0ea02f1bf485e196f5181b1b5df9c15ff0cd81360c3d2f -->
+<!-- phil-dev source-sha256=a34e52518583645791c17b2bf39c1a6bfdff26e27df1886eca510cbd1944ca0c -->
 # phil/taxonomy-bundle
 
 **Des étiquettes et un arbre de catégories traduit pour toute sorte de ressource, avec des types de formulaire pour
@@ -57,7 +57,7 @@ $taxonomy->categorizedIn($games);   // the whole branch
 ## Prérequis
 
 PHP 8.5 ou plus récent avec `ext-intl` et `ext-mbstring` ; Doctrine ORM 3.7 ; l'injection de dépendances, la
-configuration, les formulaires, l'OptionsResolver et l'UID de Symfony 8.2 ; `phil/slug` 0.1 pour les *slugs* et
+configuration, les formulaires, l'OptionsResolver et l'UID de Symfony 8.2.2 ; `phil/slug` 0.1 pour les *slugs* et
 `phil/resource` 0.1 pour les références de ressources.
 
 ## Contribuer

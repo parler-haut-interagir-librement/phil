@@ -68,8 +68,8 @@ public function show(Episode $episode): Response
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 with FrameworkBundle, and phil/content-access. SecurityBundle gives the viewer signed in,
-TwigBundle the functions, the Console the command; each is optional.
+PHP 8.5 or later, Symfony 8.2.2 with FrameworkBundle, and phil/content-access. SecurityBundle gives the viewer signed
+in, TwigBundle the functions, the Console the command; each is optional.
 
 ## Contributing
 

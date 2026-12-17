@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8938dbdc241f978c30a30cd98ced3083ff628c4770256cb42524925c79f6261c -->
+<!-- phil-dev source-sha256=efd361fc19b20d1d40108ae1a24e75fa2b4553c8ae08b157c7c36e5c1890cd99 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   ancienne.
 - Les dépendances de développement prennent `phil/paged-media` 0.2 et `phil/paged-media-bundle` 0.2, les versions
   mineures publiées le 2026-12-16, et aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `symfony/form`, `symfony/http-foundation`, `symfony/http-kernel`, `symfony/security-core` et
+  `symfony/validator` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à l'exécution quand l'application
+  les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne
+  sont plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616` ;
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
+  `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/security-core`
+  `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627` ; `symfony/validator` `CVE-2026-151738` (élevé).
 
 ## 0.2.0-alpha - 2026-12-15
 

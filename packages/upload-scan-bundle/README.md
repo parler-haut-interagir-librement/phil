@@ -78,7 +78,7 @@ final class ManuscriptUpload
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2, `ext-sodium`, and a clamd the application can reach.
+PHP 8.5 or later, Symfony 8.2.2, `ext-sodium`, and a clamd the application can reach.
 
 ## Contributing
 

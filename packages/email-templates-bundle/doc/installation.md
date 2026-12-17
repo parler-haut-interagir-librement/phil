@@ -12,7 +12,7 @@ register the bundle in `config/bundles.php`:
 Phil\EmailTemplatesBundle\PhilEmailTemplatesBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later, Symfony 8.2 or later and Twig 3.31 or later, with the `dom` and `mbstring`
+The package needs PHP 8.5 or later, Symfony 8.2.2 or later and Twig 3.31 or later, with the `dom` and `mbstring`
 extensions. FrameworkBundle gives it the `clock` service; TwigBundle renders the house layout, which the application
 then overrides as any template of a bundle.
 

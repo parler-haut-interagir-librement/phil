@@ -55,4 +55,4 @@ The script other sites load is not an asset of the site: the bundle serves it un
 
 ## Requirements
 
-PHP 8.5 or later with the sodium extension, Symfony 8.2 or later.
+PHP 8.5 or later with the sodium extension, Symfony 8.2.2 or later.

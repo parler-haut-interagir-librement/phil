@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=86970e2a51d21b2319cbb04176929e0ab619da3d43bff662285eb62e819d8484 -->
+<!-- phil-dev source-sha256=d269c94f8cb44a31cae93239202fc5fd5dbd3e0f1076ae1f1d7a59b2fd586708 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/content-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/security-core` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
+  l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
+  `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.4.4-alpha - 2026-12-16
 

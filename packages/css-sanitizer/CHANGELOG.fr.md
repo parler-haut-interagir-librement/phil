@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=862624ff339936dad8704b7f02111b96004b33b96b5f2bc12cc1b6b1611dfdf6 -->
+<!-- phil-dev source-sha256=4573b13588e087e4f3337d58b990f039f1960cad804c2b022aeb50f5fdfcb566 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/css-sanitizer` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/validator` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
+  l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/validator` `CVE-2026-151738` (élevé).
 
 ## 0.1.2-alpha - 2026-11-24
 

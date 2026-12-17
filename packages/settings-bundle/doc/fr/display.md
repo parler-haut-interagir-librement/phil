@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6821c1bd749034833da66653e0076382bfb2b399004f99a5e43aff6d94e397d9 -->
+<!-- phil-dev source-sha256=92eb05922944e3789560ffdb1f63a0985cc468d8b1e3ae57b0d47d11755b8fc9 -->
 # Préférences d'affichage
 
 ## Ce que le lecteur choisit

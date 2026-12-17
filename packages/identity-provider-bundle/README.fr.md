@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8207d8b21c9e75e920673fba97a2c7831fc4c46659a3676bac22de4ceca4e69 -->
+<!-- phil-dev source-sha256=d36c3879d2f5144bb9c8afdd4d66c278140d23a7a79359c257dac0037555b873 -->
 # phil/identity-provider-bundle
 
 **Une brique d'identité ouverte pour Symfony : des comptes, un module par façon de se connecter et un fournisseur OpenID Connect.**
@@ -102,7 +102,7 @@ voir [Installation](doc/fr/installation.md).
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec les extensions `mbstring`, `openssl` et `sodium`, Symfony 8.2 ou une version
+PHP 8.5 ou une version plus récente avec les extensions `mbstring`, `openssl` et `sodium`, Symfony 8.2.2 ou une version
 plus récente, Doctrine ORM 3.7 ou une version plus récente, `web-token/jwt-library` 4.2.10 ou une version plus récente, `phil/passwords`, `phil/rate-limit` et `phil/url`. En production, réglez
 `public_origin` ou `framework.trusted_hosts` : le bundle refuse de démarrer sans l'un ou l'autre (voir
 [Où mènent les liens](doc/fr/accounts.md#où-mènent-les-liens)).

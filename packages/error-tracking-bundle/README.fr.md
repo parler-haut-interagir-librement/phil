@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31cc00b3af9b954f6ab158fe7bc19a31be3ff098ec91e9e4629c624f6147dfdf -->
+<!-- phil-dev source-sha256=40003ad5062b1d6d9eda6f69e56ffe41f0f1a6a5e4ea9825aa83637eb4e79858 -->
 # phil/error-tracking-bundle
 
 **Les erreurs d'une application Symfony, capturées où qu'elles se produisent et gardées dans sa propre base de
@@ -95,7 +95,7 @@ sont listés à `/admin/errors` pour `ROLE_ADMIN`.
 ## Prérequis
 
 PHP 8.5 ou plus récent, `phil/error-tracking`, `phil/ip-anonymizer`, `phil/url`, `phil/rate-limit`, Doctrine DBAL 4 et
-Symfony 8.2 ; voir [Installation](doc/fr/installation.md) pour les paquets facultatifs.
+Symfony 8.2.2 ; voir [Installation](doc/fr/installation.md) pour les paquets facultatifs.
 
 ## Contribuer
 

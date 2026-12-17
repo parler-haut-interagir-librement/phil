@@ -10,7 +10,7 @@ Then register the bundle in `config/bundles.php`:
 Phil\ProfilesBundle\PhilProfilesBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later with `ext-dom` and `ext-mbstring`, Symfony 8.2 or later, and Doctrine ORM 3.8 or
+The package needs PHP 8.5 or later with `ext-dom` and `ext-mbstring`, Symfony 8.2.2 or later, and Doctrine ORM 3.8 or
 later for the Doctrine store.
 
 ## The services the bundle reads

@@ -63,7 +63,8 @@
         "twig/twig": "^3.31.1"
     },
     "conflict": {
-        "easycorp/easyadmin-bundle": "<5.11.2"
+        "easycorp/easyadmin-bundle": "<5.11.2",
+        "symfony/security-core": "<8.2.2"
     },
     "suggest": {
         "easycorp/easyadmin-bundle": "To graft the administration on the dashboards of an EasyAdmin back office",

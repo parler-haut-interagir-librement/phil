@@ -70,7 +70,7 @@ $json = $converter->toJson($draft->source, $draft->format);   // what the publis
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, `phil/markup` and `phil/ujo`; Symfony Form for the form type, Twig for the
+PHP 8.5 or later, Symfony 8.2.2 or later, `phil/markup` and `phil/ujo`; Symfony Form for the form type, Twig for the
 filters.
 
 ## Contributing

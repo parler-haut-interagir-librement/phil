@@ -85,7 +85,7 @@ A link to `/saml/acme/login?target=/courses` signs a person of Acme in and bring
 
 ## Requirements
 
-PHP 8.5 or later; Symfony 8.2 or later with FrameworkBundle and SecurityBundle; phil/saml-sp. `symfony/console` for
+PHP 8.5 or later; Symfony 8.2.2 or later with FrameworkBundle and SecurityBundle; phil/saml-sp. `symfony/console` for
 `phil:saml:check`, StimulusBundle for the page of the HTTP-POST binding to post itself.
 
 ## Contributing

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c716fd786bc8242db40259450b582005bcd947f00d69326a20b2148be2743487 -->
+<!-- phil-dev source-sha256=a8360c1f4eab8560d070388de480062953927b276d22d5609a544c2ff6bffdbb -->
 # phil/reservation-bundle
 
 **Des réservations pour Symfony : les ressources et leurs réservations dans Doctrine, réservées une requête à la fois
@@ -71,7 +71,7 @@ public function book(Reservations $reservations, ViolationMessages $messages, st
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, Doctrine ORM 3.7 et DBAL 4.5 ou plus récent. `symfony/console`,
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, Doctrine ORM 3.7 et DBAL 4.5 ou plus récent. `symfony/console`,
 `symfony/messenger` et `phil/calendar-bundle` sont facultatifs.
 
 ## Contribuer

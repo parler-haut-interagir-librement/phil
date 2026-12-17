@@ -50,6 +50,10 @@
         "symfony/workflow": "^8.2.2",
         "symfony/yaml": "^8.2"
     },
+    "conflict": {
+        "symfony/security-core": "<8.2.2",
+        "symfony/workflow": "<8.2.2"
+    },
     "suggest": {
         "phil/privacy-bundle": "For the blame and the owner in the access and erasure requests of a person",
         "phil/slug-bundle": "For the sluggable behaviour, its sluggers",

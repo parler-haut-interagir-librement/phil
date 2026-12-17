@@ -1,13 +1,13 @@
-<!-- phil-dev source-sha256=dbcb5125c0acb56bc6711535eca2e25edcc949c4ac7af65b3162a2a3b955c311 -->
+<!-- phil-dev source-sha256=3b9398e4f8c3b552bc301a531206c7ba0c7719d16672dc75e5f82cf316dce9e6 -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 avec FrameworkBundle et sa protection CSRF (`symfony/security-csrf`), DoctrineBundle
-avec DBAL 4 et ORM 3, un service `clock` (`symfony/clock`), et `phil/ujo`. `phil/ujo-bundle` est recommandé : les blocs
-enregistrés sont alors vérifiés avec les types de blocs propres à l'application. Pour pousser la présence et les
-enregistrements, MercureBundle et un hub Mercure 1.1.7 ou plus récent ([Le hub](mercure.md#le-hub)). Dans le navigateur,
-Stimulus 3 servi par `symfony/stimulus-bundle` et AssetMapper, ainsi que l'éditeur de blocs de
+PHP 8.5 ou plus récent, Symfony 8.2.2 avec FrameworkBundle et sa protection CSRF (`symfony/security-csrf`),
+DoctrineBundle avec DBAL 4 et ORM 3, un service `clock` (`symfony/clock`), et `phil/ujo`. `phil/ujo-bundle` est
+recommandé : les blocs enregistrés sont alors vérifiés avec les types de blocs propres à l'application. Pour pousser la
+présence et les enregistrements, MercureBundle et un hub Mercure 1.1.7 ou plus récent ([Le hub](mercure.md#le-hub)).
+Dans le navigateur, Stimulus 3 servi par `symfony/stimulus-bundle` et AssetMapper, ainsi que l'éditeur de blocs de
 `phil/block-editor-bundle`.
 
 ## Activer le bundle

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ec3ede78caf317fc21ba53503cd2e4e71be2046eead834d4a7c726c6dab9f05 -->
+<!-- phil-dev source-sha256=9bd98911946d65e2630b2f552aaf7149700520335a436b08862ac1e78e9c18c7 -->
 # phil/measurement-bundle
 
 **Poids et dimensions dans les formulaires, la validation, Twig et Doctrine de Symfony, sous forme de nombres décimaux
@@ -65,7 +65,7 @@ phil_measurement:
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec l'extension `intl`, et Symfony 8.2 ou une version plus récente. Doctrine
+PHP 8.5 ou une version plus récente avec l'extension `intl`, et Symfony 8.2.2 ou une version plus récente. Doctrine
 DBAL 4 pour le type de colonne, Twig 3 pour les filtres.
 
 ## Contribuer

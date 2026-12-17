@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06a8dcfd6b3cb071ae0d9f203d681e541bd480ae9d1549ff091f5217b02ffa3f -->
+<!-- phil-dev source-sha256=5c8049b51c7c4e141f1b991615762feffb2da330048b22a71b30f6a8fd83f7d3 -->
 # phil/verification-marks-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/verification-marks-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/verification-marks-bundle)
@@ -86,7 +86,7 @@ marques :
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, Twig 3.31 ou plus récent et Doctrine DBAL 4.6 ou plus récent. Les
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, Twig 3.31 ou plus récent et Doctrine DBAL 4.6 ou plus récent. Les
 pages demandent symfony/security-bundle et la protection CSRF de FrameworkBundle. symfony/messenger, symfony/scheduler,
 symfony/console, doctrine/orm et phil/privacy-bundle sont facultatifs : chaque partie se branche quand son paquet est
 installé.

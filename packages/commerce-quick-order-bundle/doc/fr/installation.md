@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=dacba5e2896deb2656468ab903e0d8714daf306982107376fc391f0fb470b280 -->
+<!-- phil-dev source-sha256=a8204dde20b3b3652f51a95d71ba65af4ff135e140eeaa2df5a6b0651dbf8ea6 -->
 # Installation
 
 ```sh
 composer require phil/commerce-quick-order-bundle
 ```
 
-Le paquet demande PHP 8.5 ou plus récent avec `ext-mbstring` et `ext-sodium`, Symfony 8.2 ou plus récent,
+Le paquet demande PHP 8.5 ou plus récent avec `ext-mbstring` et `ext-sodium`, Symfony 8.2.2 ou plus récent,
 `phil/commerce-bundle`, `phil/commerce-catalog-bundle` et `phil/rate-limit-bundle` enregistrés, et Doctrine DBAL.
 
 ## Le bundle

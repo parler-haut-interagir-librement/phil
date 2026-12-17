@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6d1bea16da464fc2b2d4fec18ef4670c700fe66f8d8f5a2b6c51096c87426e4 -->
+<!-- phil-dev source-sha256=8fca1a0817985316e24780f30a2f0f59df6300ddddd9df09ce2c7a92d8b1dbd6 -->
 # Configuration
 
 La configuration du module se trouve sous `phil_commerce_catalog`. Sans configuration, chaque produit est affiché sous

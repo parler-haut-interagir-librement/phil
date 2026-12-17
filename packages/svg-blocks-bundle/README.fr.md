@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ac9f50a300bfa87afa3942c7ec0317e975365ab30675a46a7e5a7337f3d5973 -->
+<!-- phil-dev source-sha256=3d706b09bf58b87fc68a253d3d577c96226ae873013a597b7cf97951787dc963 -->
 # phil/svg-blocks-bundle
 
 **Formules, diagrammes, graphiques et codes QR dans les documents à blocs de Symfony, dessinés une fois sur le serveur
@@ -66,7 +66,7 @@ $scheduler->schedule('article:'.$article->getId());   // diagrams drawn in the b
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2, `phil/svg-blocks`. `phil/ujo-bundle` pour les champs UJO et le moteur de rendu ;
+PHP 8.5 ou plus récent, Symfony 8.2.2, `phil/svg-blocks`. `phil/ujo-bundle` pour les champs UJO et le moteur de rendu ;
 Symfony HttpClient pour le service Mermaid ; Symfony Messenger pour la passe en arrière-plan ; le composant CSRF de
 Symfony pour l'aperçu ; AssetMapper et le bundle Stimulus pour le contrôleur d'aperçu. Docker, ou tout autre
 environnement d'exécution de conteneurs, pour le service Mermaid.

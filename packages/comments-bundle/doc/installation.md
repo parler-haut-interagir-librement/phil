@@ -2,7 +2,7 @@
 
 ## Requirements
 
-PHP 8.5 or later with `mbstring`, Symfony 8.2 with FrameworkBundle and its CSRF protection (`symfony/security-csrf`),
+PHP 8.5 or later with `mbstring`, Symfony 8.2.2 with FrameworkBundle and its CSRF protection (`symfony/security-csrf`),
 DoctrineBundle with ORM 3, a `clock` service (`symfony/clock`), `phil/resource` and `phil/ujo`. In the browser, Stimulus
 3 served by `symfony/stimulus-bundle` and AssetMapper, and the block editor of `phil/block-editor-bundle`. Highlighting
 passages in the editor uses the CSS Custom Highlight API, which current browsers have; without it, threads are listed

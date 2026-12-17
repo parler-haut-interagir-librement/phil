@@ -51,6 +51,9 @@
         "symfony/validator": "^8.2.2",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2"
+    },
     "suggest": {
         "symfony/asset-mapper": "To serve the controller and its stylesheet without a build step",
         "symfony/routing": "For the image upload and reference search endpoints, and their URLs given to the editor",

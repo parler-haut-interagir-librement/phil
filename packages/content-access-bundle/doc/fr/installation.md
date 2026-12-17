@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b035cf407eed64471645bc36d72be9228b8c29a69ff3a1d7c6b5ccb3e921f297 -->
+<!-- phil-dev source-sha256=adf12b4660a8b660a529e0313d02d7fec26207c07e8ea54c3837772accbcffa6 -->
 # Installation
 
 ```sh
@@ -11,9 +11,9 @@ Enregistrez ensuite le bundle dans `config/bundles.php`, à moins que Symfony Fl
 Phil\ContentAccessBundle\PhilContentAccessBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente avec FrameworkBundle, dont
-le service `clock` est lu par les décisions, et phil/content-access. SecurityBundle donne le visiteur connecté ; sans
-lui, chaque visiteur est un visiteur anonyme. TwigBundle enregistre les fonctions Twig, et la Console la commande.
+Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente avec FrameworkBundle,
+dont le service `clock` est lu par les décisions, et phil/content-access. SecurityBundle donne le visiteur connecté ;
+sans lui, chaque visiteur est un visiteur anonyme. TwigBundle enregistre les fonctions Twig, et la Console la commande.
 
 ## Un premier contenu protégé
 

@@ -80,7 +80,7 @@ $onboarding->progress($user->getUserIdentifier(), 'author')->percent();   // 50
 
 ## Requirements
 
-PHP 8.5 or later with `mbstring`; Doctrine ORM 3.7 and DBAL 4.5; Symfony 8.2's config, dependency injection, HTTP
+PHP 8.5 or later with `mbstring`; Doctrine ORM 3.7 and DBAL 4.5; Symfony 8.2.2's config, dependency injection, HTTP
 foundation and CSRF protection; Symfony's service contracts 3.6; PSR-20's clock and PSR-14's event dispatcher. Twig,
 Symfony Routing, Symfony UX Twig Component with the recipe `Button` of the kit, the Stimulus bundle, AssetMapper,
 Symfony Security and `phil/settings-bundle` are optional.

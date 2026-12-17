@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79016eefd31ec089b24705138d07c747052f117733dbfaf605cffe38f9697c76 -->
+<!-- phil-dev source-sha256=8263b32cf89e586a3a4075f76de097e2b51ea1ff07bd18043aa49423153b959b -->
 # phil/recurrence-bundle
 
 **Un formulaire pour les événements qui se répètent, une colonne pour enregistrer la règle, et la règle en mots.**
@@ -62,7 +62,7 @@ $builder->add('rule', RecurrenceRuleType::class, ['required' => false]);
 ## Prérequis
 
 PHP 8.5 ou plus récent avec `ext-intl` ; `phil/recurrence` 0.1 ; l'injection de dépendances, les formulaires et
-l'OptionsResolver de Symfony 8.2, ainsi que les contrats de traduction, avec un traducteur qui lit les messages ICU.
+l'OptionsResolver de Symfony 8.2.2, ainsi que les contrats de traduction, avec un traducteur qui lit les messages ICU.
 Doctrine DBAL et Twig sont facultatifs.
 
 ## Contribuer

@@ -74,7 +74,7 @@ The reviews of the game `catan` are then at `/reviews/game/catan`.
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later and Doctrine DBAL 4.5 or later.
+PHP 8.5 or later, Symfony 8.2.2 or later and Doctrine DBAL 4.5 or later.
 
 ## Contributing
 

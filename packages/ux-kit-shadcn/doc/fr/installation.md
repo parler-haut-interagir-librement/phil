@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e65e117231b00a953e7a96ea734a6aeb1bd4e18326be466f86dc1a8c84b877f7 -->
+<!-- phil-dev source-sha256=6383f3bbd9630e0f70265100d786b1d5c4f18572b0abf94e79b19661adde2dd5 -->
 # Installation
 
 ## Tailwind et le kit Shadcn
@@ -22,7 +22,7 @@ Les recettes dotées d'un contrôleur Stimulus (`AnimatedHeadline`, `Carousel`, 
 
 ## Avec `ux:install`
 
-Les recettes s'installent avec Symfony UX Toolkit 3.7.1 ou plus récent :
+Les recettes s'installent avec Symfony UX Toolkit 3.9.1 ou plus récent :
 
 ```sh
 php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-librement/ux-kit-shadcn

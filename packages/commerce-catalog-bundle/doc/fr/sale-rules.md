@@ -1,3 +1,4 @@
+<!-- phil-dev source-sha256=cc0d16e90ae555c4a58970548690bdf5c35be6699c0a3ee594b0a6d368a27e09 -->
 # Règles de vente
 
 Une grille de prix, un mode de paiement ou un mode de livraison peut être restreint par une condition enregistrée de

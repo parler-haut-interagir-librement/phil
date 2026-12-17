@@ -11,7 +11,7 @@ register the bundle in `config/bundles.php`:
 Phil\BarcodeBundle\PhilBarcodeBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later, Symfony 8.2 or later with its Validator, Twig 3.31.1 or later, and phil/barcode.
+The package needs PHP 8.5 or later, Symfony 8.2.2 or later with its Validator, Twig 3.31.1 or later, and phil/barcode.
 Twig finds the bundle's template under `@PhilBarcode` once TwigBundle is registered.
 
 ## The Stimulus controller

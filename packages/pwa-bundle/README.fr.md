@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fcde137be5dff8114e4513f19ef1ac1390b3e4f9b6430584ba64e67397f521d5 -->
+<!-- phil-dev source-sha256=b3332396f1eb33dbfd74afea9f30b60d534c3e40d43393f993bf88ee1c8cc4b3 -->
 # phil/pwa-bundle
 
 **Un site installable et lisible hors ligne : un manifeste produit à partir de la configuration, un court service
@@ -85,7 +85,7 @@ phil_pwa:
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-mbstring` et `ext-uri`, Symfony 8.2 ou une version plus récente et Twig
+PHP 8.5 ou une version plus récente avec `ext-mbstring` et `ext-uri`, Symfony 8.2.2 ou une version plus récente et Twig
 3.21 ; AssetMapper et le bundle Stimulus pour le worker et les contrôleurs.
 
 ## Contribuer

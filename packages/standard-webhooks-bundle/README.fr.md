@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa9a875cac2993124ed00157795b1ffa269fe8daf5886601df27e34babdcec15 -->
+<!-- phil-dev source-sha256=81eab76f59394ecf3fa4184c51eb607cc37393c8102aa295798ebc5fcde46eca -->
 # phil/standard-webhooks-bundle
 
 **Des livraisons de webhooks vérifiées en arguments de contrôleur, et des webhooks signés envoyés depuis Symfony.**
@@ -72,8 +72,8 @@ $id = $sender->send('https://partner.example/webhooks', $body);   // a WebhookSe
 
 PHP 8.5 ou plus récent ; `phil/standard-webhooks` 0.1, qui requiert `ext-sodium` ; `phil/url` 0.1.6, qui requiert les
 extensions intl, mbstring et URI ; `psr/clock` 1.0 ; les composants dependency injection, config, HTTP foundation et
-HTTP kernel de Symfony 8.2. Le client HTTP de Symfony, Doctrine DBAL et ORM avec DoctrineBundle, Symfony Console et Symfony Webhook
-sont facultatifs.
+HTTP kernel de Symfony 8.2.2. Le client HTTP de Symfony, Doctrine DBAL et ORM avec DoctrineBundle, Symfony Console et
+Symfony Webhook sont facultatifs.
 
 ## Contribuer
 

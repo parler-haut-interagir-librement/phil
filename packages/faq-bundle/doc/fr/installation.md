@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=297bc95f354aae3a68ff6781cd39d5bd46e25f58bc3fe768f8f3390ef2f479f5 -->
+<!-- phil-dev source-sha256=56a94493fa70148844f7444b60c3e1d5ec0e0214a5626eee3c4ae521544a95e9 -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou une version plus récente, avec `ext-intl`, `ext-mbstring` et `ext-sodium`.
-- Symfony 8.2 ou une version plus récente, avec la protection CSRF de FrameworkBundle activée : les votes et les
+- Symfony 8.2.2 ou une version plus récente, avec la protection CSRF de FrameworkBundle activée : les votes et les
   recherches comptées sont vérifiés par son jeton sans état `phil_faq`, qui n'exige ni session ni témoin.
 - Doctrine DBAL 4.5 et ORM 3.7, par DoctrineBundle.
 - Twig et Symfony UX Twig Component 3.7 ou une version plus récente.

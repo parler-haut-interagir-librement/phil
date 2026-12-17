@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ea23b52d384a62bf998cf7d3ca3dd94ea1d5330c75895e6c218170ff8faae01 -->
+<!-- phil-dev source-sha256=b90381c59f9f9a3bc219093d8cbcafb9a24fef6ee8de9f317d74a77f0f48e127 -->
 # phil/library-bundle
 
 **Une ludothèque ou une bibliothèque pour Symfony : catalogue, recherche, prêts, retours et rappels, ses exemplaires étant des articles de stockroom.**
@@ -88,7 +88,7 @@ $loans->giveBack('G-0042', CopyCondition::Incomplete, 'Two tiles missing.');
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, Doctrine ORM 3.7 et DBAL 4.5 ou une
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente, Doctrine ORM 3.7 et DBAL 4.5 ou une
 version plus récente, Twig et Symfony UX Twig Components. `symfony/console`, `symfony/messenger`,
 `phil/privacy-bundle`, `phil/stockroom`, `phil/stockroom-bundle` et EasyAdmin sont facultatifs.
 

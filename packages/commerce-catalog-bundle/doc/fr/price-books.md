@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c6846245d4270977ea2a57f1a3cca80ba994cb9df1bec359e74eaef25250467 -->
+<!-- phil-dev source-sha256=ece201138109ff0d6d7b321ac53e1eb9388a1f40888ead1d6c2c52f3bedba625 -->
 # Grilles de prix
 
 Une grille de prix donne des prix unitaires autres que les prix de base, selon à qui et quand elle s'applique : un

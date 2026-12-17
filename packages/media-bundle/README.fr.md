@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4beec88b4906e4507b6626d654953e54dff7b8f2a053fd60775829bd712832ad -->
+<!-- phil-dev source-sha256=6c7e8dda3ff0a3e9ca19725dfdbeab158d45f998a72beef747a4ae6a016e3d97 -->
 # phil/media-bundle
 
 **Des fichiers et des images téléversés, décrits, versionnés et servis à des URL signées dans les formats que vous
@@ -107,7 +107,7 @@ $repository->save($media);
 
 PHP 8.5 ou plus récent avec `ext-fileinfo`, `ext-gd`, `ext-mbstring` et `ext-sodium` ; Doctrine ORM 3.7 ;
 Flysystem 3 ; la console, l'injection de dépendances, la configuration, HTTP Foundation et le noyau HTTP, Process, le
-routage, les contrats de services et UID de Symfony 8.2 ; l'horloge de PSR-20. Twig, les composants Twig, Symfony UX
+routage, les contrats de services et UID de Symfony 8.2.2 ; l'horloge de PSR-20. Twig, les composants Twig, Symfony UX
 Image, les composants de formulaire et de validation, AssetMapper, WebLink, EasyAdmin, `phil/browser-security-bundle`,
 `phil/creation-disclosure`, `phil/svg-sanitizer` et libvips sont facultatifs.
 

@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=1feb317c94394f45433d77deb2cc81f1bd63fba781912378816d2b818add230a -->
+<!-- phil-dev source-sha256=393a0b8ecb8eccaba4bcb16c9940d0f2d08dffd8175726bd1c09a7c94aa79106 -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou plus récent, avec `ext-mbstring`, `ext-openssl` et `ext-sodium` ;
-- Symfony 8.2 ;
+- Symfony 8.2.2 ;
 - phil/identity-provider-bundle, avec son module `external` activé et Symfony Security configuré comme le dit son
   guide d'installation ;
 - un pool de cache partagé par les serveurs, qui garde les clés d'Apple, les connexions qui attendent la réponse

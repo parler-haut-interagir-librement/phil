@@ -60,7 +60,7 @@ bin/console phil:route-access:check --env=test --generate-baseline
 
 ## Requirements
 
-PHP 8.5 or later, `phil/route-access-check`, and Symfony 8.2: Config, Console, DependencyInjection, Filesystem,
+PHP 8.5 or later, `phil/route-access-check`, and Symfony 8.2.2: Config, Console, DependencyInjection, Filesystem,
 HttpFoundation and Routing. SecurityBundle is read when it is installed.
 
 ## Contributing

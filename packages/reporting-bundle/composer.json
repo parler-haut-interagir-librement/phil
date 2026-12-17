@@ -62,6 +62,10 @@
     },
     "conflict": {
         "easycorp/easyadmin-bundle": "<5.11.2",
+        "symfony/http-foundation": "<8.2.2",
+        "symfony/mailer": "<8.2.2",
+        "symfony/mime": "<8.2.2",
+        "symfony/security-core": "<8.2.2",
         "symfony/ux-live-component": "<3.9.1"
     },
     "suggest": {

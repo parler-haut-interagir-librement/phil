@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=515f1ee278fd0f904f37af9843f3c87d179f91a5e29306076feed5aa15482c18 -->
+<!-- phil-dev source-sha256=4f549af1eafb622dc538d3cb9c7bf14b9127c6c688fda0e7e8cae1e1d7a52257 -->
 # phil/usage-meter-bundle
 
 **Des compteurs déclarés dans la configuration, gardés dans la base de données, et des limiteurs de débit qui
@@ -90,7 +90,7 @@ bin/console phil:usage-meter:purge     # once a day
 ## Prérequis
 
 PHP 8.5 ou plus récent, `phil/usage-meter`, `phil/rate-limit-bundle`, et les composants Config, DependencyInjection,
-Console, HttpFoundation et HttpKernel de Symfony 8.2. `doctrine/dbal` pour le stockage en base de données,
+Console, HttpFoundation et HttpKernel de Symfony 8.2.2. `doctrine/dbal` pour le stockage en base de données,
 `doctrine/orm` pour ses tables dans le schéma généré, `phil/commerce-subscription-bundle` pour les limites tirées des
 fonctionnalités d'abonnement, chacun seulement s'il est utilisé.
 

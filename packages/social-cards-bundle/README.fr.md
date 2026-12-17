@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd75b4baea08029b2890603194f5efaf652fd37de14118ff65e64f86d854a504 -->
+<!-- phil-dev source-sha256=cecbcf7a2d71d05a0655cbdb3a38523d70d2c23dd35886c542bc59ef646c8817 -->
 # phil/social-cards-bundle
 
 **Les balises de partage et la carte de chaque page d'un site Symfony, des aperçus sûrs des liens vers d'autres
@@ -74,7 +74,7 @@ phil_social_cards:
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec GD, Symfony 8.2 ou plus récent, Twig 3.21 ou plus récent, `phil/social-cards` et
+PHP 8.5 ou plus récent avec GD, Symfony 8.2.2 ou plus récent, Twig 3.21 ou plus récent, `phil/social-cards` et
 `phil/safe-http`. Messenger, la console, le limiteur de débit, Symfony UX Twig Component, le StimulusBundle et `ext-imagick` sont
 facultatifs.
 

@@ -84,7 +84,7 @@ $terms->define(GlossaryScope::of('default', 'en'), GlossaryEntry::create(
 
 ## Requirements
 
-PHP 8.5 or later with the intl extension, and Symfony 8.2 or later; Doctrine ORM 3.8 for the stored terms; Twig for
+PHP 8.5 or later with the intl extension, and Symfony 8.2.2 or later; Doctrine ORM 3.8 for the stored terms; Twig for
 the filter and the page.
 
 ## Contributing

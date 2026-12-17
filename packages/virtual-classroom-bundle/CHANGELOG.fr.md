@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec35e211e6d375b604ab9033e967cc5be9f38885f9a04f577b7a707d3480b555 -->
+<!-- phil-dev source-sha256=ebeeee33b888529829b074bc1b461687a2e06f671598971f5bf25f84bd0a55d2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/virtual-classroom-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/security-core` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
+  l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
+  `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.1.6-alpha - 2026-12-16
 

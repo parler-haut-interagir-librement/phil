@@ -31,6 +31,9 @@
         "symfony/cache": "^8.2.2",
         "symfony/rate-limiter": "^8.2"
     },
+    "conflict": {
+        "symfony/cache": "<8.2.2"
+    },
     "suggest": {
         "symfony/rate-limiter": "The rate limiter whose stores the guard checks, and that requireComponent() asks for"
     },

@@ -23,6 +23,9 @@ The next version is 0.4.0-alpha.
   never the scans sent. Before, the statuses were matched back to the scans by identifier, the last one winning: a scan
   recorded, then a collision under its identifier, dispatched nothing, and a scan rejected, then one recorded under its
   identifier, dispatched both.
+- Refuses `symfony/routing` before 8.2.2 when installed: the package runs it when the application has it, and the
+  security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
+  The advisories fixed: `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and `CVE-2026-149621`.
 
 ## 0.3.1-alpha - 2026-12-16
 

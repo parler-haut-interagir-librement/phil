@@ -48,6 +48,13 @@
         "symfony/security-http": "^8.2.2",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/cache": "<8.2.2",
+        "symfony/mailer": "<8.2.2",
+        "symfony/mime": "<8.2.2",
+        "symfony/security-core": "<8.2.2",
+        "symfony/security-http": "<8.2.2"
+    },
     "suggest": {
         "symfony/cache": "To scope cache.app, and the pools built on it, to the active tenant",
         "symfony/console": "For the --tenant option of every command, and the commands of row-level security and of the tenant keys",

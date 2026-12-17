@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73a120db1363a8d56d0ec4de8ed598d18dbd09ca5a1d947edef68cdd05b79709 -->
+<!-- phil-dev source-sha256=673c1101ec00218adf6c3ba063852a8ead8df8e72c169aece39d66c94bba6c85 -->
 # phil/feed-bundle
 
 **Atom, RSS et JSON Feed pour des nouvelles, des contenus ou des événements, écrits à partir d'une seule liste, annoncés
@@ -109,7 +109,7 @@ final readonly class NewsFeed implements FeedSource
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec mbstring et XMLWriter, Symfony 8.2 ou une version plus récente, Twig 3.21 ou
+PHP 8.5 ou une version plus récente avec mbstring et XMLWriter, Symfony 8.2.2 ou une version plus récente, Twig 3.21 ou
 une version plus récente.
 
 ## Contribuer

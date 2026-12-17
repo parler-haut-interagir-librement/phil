@@ -55,6 +55,9 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/yaml": "^8.2"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2"
+    },
     "minimum-stability": "dev",
     "prefer-stable": true,
     "autoload": {

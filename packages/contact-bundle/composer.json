@@ -52,6 +52,9 @@
         "symfony/validator": "^8.2.2",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/http-foundation": "<8.2.2"
+    },
     "suggest": {
         "doctrine/dbal": "For the phil_contact column type",
         "phil/structured-data-bundle": "For contact_json_ld adding the card to the one graph of the page",

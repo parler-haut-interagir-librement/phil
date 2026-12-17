@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1ef2be3b6e5e8c93e2b9b93f2a07f78d8d0fe2addb236d51fe0bd6173b4085e -->
+<!-- phil-dev source-sha256=d14e69d9ad2ae18145dd73375ec76bb3b1f06f559c97b5b16e4c449943df2ab5 -->
 # phil/block-editor-bundle
 
 **Un éditeur par blocs pour les formulaires Symfony, en contrôleurs Stimulus, qui écrit des documents UJO (Universal
@@ -74,7 +74,7 @@ $builder->add('summary', BlockEditorType::class, ['preset' => 'reduced']);
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2, `phil/ujo` et `phil/ujo-bundle`. Dans le navigateur, Stimulus 3, servi par
+PHP 8.5 ou plus récent, Symfony 8.2.2, `phil/ujo` et `phil/ujo-bundle`. Dans le navigateur, Stimulus 3, servi par
 `symfony/stimulus-bundle` et AssetMapper.
 
 ## Contribuer

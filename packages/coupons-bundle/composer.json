@@ -46,6 +46,9 @@
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.8"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2"
+    },
     "suggest": {
         "phil/commerce-bundle": "To issue the coupon for the next order at each order paid",
         "phil/notifications-bundle": "To send codes to a list of members, and the coupon for the next order to its customer",

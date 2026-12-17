@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe32bd36fa962929ff43e4e7699a09877c084678142b097b2bfb54da2f0ccab0 -->
+<!-- phil-dev source-sha256=d14401439e766963bd9a819fadacec6a5802c7636280153727562ca40de308e0 -->
 # phil/newsletter-archive-bundle
 
 **L'archive publique des infolettres envoyées d'un site : les numéros qu'un éditeur publie, chacun à une adresse propre
@@ -62,7 +62,7 @@ bin/console phil:newsletter-archive share <campaign-id>
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, `phil/newsletter-bundle` 0.3 ou plus récent, Doctrine DBAL 4.5, Symfony 8.2 et
+PHP 8.5 ou une version plus récente, `phil/newsletter-bundle` 0.3 ou plus récent, Doctrine DBAL 4.5, Symfony 8.2.2 et
 Twig 3.30.
 
 ## Contribuer

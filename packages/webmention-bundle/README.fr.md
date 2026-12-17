@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba098527c63d925306d8c30aea3e3c51095d2dcc37a48aff0a6ade2c6739eac2 -->
+<!-- phil-dev source-sha256=92242c99a411b1b0841f40f8b71e9d6bcad52366908241bed961d04214c117bd -->
 # phil/webmention-bundle
 
 **Envoyez et recevez des Webmentions avec Symfony, à côté d'ActivityPub : chaque source vérifiée par phil/safe-http,
@@ -93,7 +93,7 @@ $sender->sendFor(Url::fromString('https://example.com/post'), $html, $previousHt
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec les extensions DOM, libxml, mbstring, sodium et URI, Symfony 8.2 ou une
+PHP 8.5 ou une version plus récente avec les extensions DOM, libxml, mbstring, sodium et URI, Symfony 8.2.2 ou une
 version plus récente avec Doctrine DBAL 4, un service d'horloge PSR-20 (FrameworkBundle en inscrit un avec
 `symfony/clock`), `phil/safe-http` et `phil/url`.
 

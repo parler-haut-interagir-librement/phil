@@ -73,7 +73,7 @@ php bin/console phil:shifts:import plan.json
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`, Symfony 8.2 with FrameworkBundle, Security, Forms and Twig, and Doctrine DBAL 4.
+PHP 8.5 or later with `ext-mbstring`, Symfony 8.2.2 with FrameworkBundle, Security, Forms and Twig, and Doctrine DBAL 4.
 The ORM, Messenger, Console, the Twig components and phil/privacy-bundle are used when they are installed.
 
 ## Contributing

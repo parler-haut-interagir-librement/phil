@@ -82,7 +82,7 @@ A member then opens `/verification/` to confirm their site or prove their domain
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, Twig 3.31 or later and Doctrine DBAL 4.6 or later. The pages need
+PHP 8.5 or later, Symfony 8.2.2 or later, Twig 3.31 or later and Doctrine DBAL 4.6 or later. The pages need
 symfony/security-bundle and the CSRF protection of FrameworkBundle. symfony/messenger, symfony/scheduler,
 symfony/console, doctrine/orm and phil/privacy-bundle are optional: each part is wired when its package is installed.
 

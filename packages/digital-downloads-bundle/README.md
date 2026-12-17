@@ -66,7 +66,7 @@ its buyer gets the address of their download page by email. Mark a product `free
 
 ## Requirements
 
-PHP 8.5 or later and Symfony 8.2 or later.
+PHP 8.5 or later and Symfony 8.2.2 or later.
 
 ## Contributing
 

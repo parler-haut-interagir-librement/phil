@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de68924bc66ecdd76fb2e03bd1ae05102d5c8f4e128231351e767c4a1cb5214a -->
+<!-- phil-dev source-sha256=39db83d3f67bb0bd147a5728dba704863e96dc499f28987c45efab381d7c5c92 -->
 # phil/structured-data-bundle
 
 **Un graphe schema.org par page d'un site Symfony, rassemblé à partir de la configuration, des autres paquets et des
@@ -89,9 +89,9 @@ public function show(Tournament $tournament, NodeCollector $graph, Request $requ
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, `phil/structured-data`, `phil/indexing-consent` et `phil/url`. Twig pour les
-fonctions, `symfony/http-client` pour vérifier une page à son adresse, `phil/menu-bundle` pour le fil d'Ariane,
-`phil/browser-security-bundle` pour le *nonce* de sa politique de sécurité du contenu.
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, `phil/structured-data`, `phil/indexing-consent` et `phil/url`.
+Twig pour les fonctions, `symfony/http-client` pour vérifier une page à son adresse, `phil/menu-bundle` pour le fil
+d'Ariane, `phil/browser-security-bundle` pour le *nonce* de sa politique de sécurité du contenu.
 
 ## Contribuer
 

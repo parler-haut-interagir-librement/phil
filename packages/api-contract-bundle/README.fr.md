@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fcc4e693e2fbab8f51f1f0118fb12057e16036cb190d742bbf51f4e3bd90d822 -->
+<!-- phil-dev source-sha256=c76303114146c1ededeb162fc5301468a454384f9bf2840e8ae0b68936b10fe0 -->
 # phil/api-contract-bundle
 
 **Des détails de problème, des requêtes idempotentes rejouées, des avis d'obsolescence et la vérification OpenAPI,
@@ -84,8 +84,8 @@ bin/console phil:api-contract:verify --level=strict
 ## Prérequis
 
 PHP 8.5 ou plus récent ; `phil/api-contract` 0.1 ; `psr/clock` 1.0 ; les composants dependency injection, config, HTTP
-foundation et HTTP kernel de Symfony 8.2. Doctrine DBAL et ORM avec DoctrineBundle, le client HTTP de Symfony, un cache
-PSR-6, PSR-3, Symfony Console, Security et Yaml sont facultatifs.
+foundation et HTTP kernel de Symfony 8.2.2. Doctrine DBAL et ORM avec DoctrineBundle, le client HTTP de Symfony, un
+cache PSR-6, PSR-3, Symfony Console, Security et Yaml sont facultatifs.
 
 ## Contribuer
 

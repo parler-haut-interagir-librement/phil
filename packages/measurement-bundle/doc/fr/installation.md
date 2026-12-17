@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8dda33c3a81849c3289130cb8419d4cde828df110e9990037b7c7d7b8d300e3 -->
+<!-- phil-dev source-sha256=1641d4616eab3d7ecbe652ff2c257368222bd47b3ec128e03d28f67c40cbac15 -->
 # Installation
 
 ```sh
@@ -13,7 +13,7 @@ return [
 ];
 ```
 
-Le bundle exige PHP 8.5 ou une version plus récente avec l'extension `intl`, Symfony 8.2 ou une version plus récente,
+Le bundle exige PHP 8.5 ou une version plus récente avec l'extension `intl`, Symfony 8.2.2 ou une version plus récente,
 et `phil/measurement`, que Composer installe avec lui. Sans configuration, il enregistre les unités que déclare la
 bibliothèque et aucun canal.
 

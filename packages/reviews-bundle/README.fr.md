@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=980128fd0a4661fa58a375878ee10da292626c03f1230538d1f36a7e3863bbfc -->
+<!-- phil-dev source-sha256=885d0c57e4ac166abde95bed7400dd61f80ed449acc50182ac348e3209c307ec -->
 # phil/reviews-bundle
 
 **Avis et notes modérés sur un produit, un jeu ou un lieu, avec avis multicritères et votes d'utilité dès la première
@@ -75,7 +75,7 @@ Les avis du jeu `catan` sont alors à `/reviews/game/catan`.
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente et Doctrine DBAL 4.5 ou une version plus
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Doctrine DBAL 4.5 ou une version plus
 récente.
 
 ## Contribuer

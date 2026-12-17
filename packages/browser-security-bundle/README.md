@@ -110,9 +110,9 @@ phil_browser_security:
 
 ## Requirements
 
-PHP 8.5 or later with `ctype`, `mbstring`, `sodium` and `uri`, Symfony 8.2 or later, `phil/rate-limit` and `phil/url`. Twig,
-AssetMapper, the rate limiter, a PSR-6 pool, Doctrine DBAL, the console, security-http and `phil/ip-anonymizer` are
-optional, each enabling one part.
+PHP 8.5 or later with `ctype`, `mbstring`, `sodium` and `uri`, Symfony 8.2.2 or later, `phil/rate-limit` and `phil/url`.
+Twig, AssetMapper, the rate limiter, a PSR-6 pool, Doctrine DBAL, the console, security-http and `phil/ip-anonymizer`
+are optional, each enabling one part.
 
 ## Contributing
 

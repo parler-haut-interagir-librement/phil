@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=45d21028df3eebcc1ef17b47c0514ef30fd2f3020edea517181e523fa9b2b3c4 -->
+<!-- phil-dev source-sha256=3fd5d4922e236eac535b4b31b253f17216a3b865019dbc6a05cc727d5049e76a -->
 # Installation
 
 ## Prérequis
 
-- PHP 8.5 ou plus récent et Symfony 8.2 ou plus récent, avec FrameworkBundle et TwigBundle.
+- PHP 8.5 ou plus récent et Symfony 8.2.2 ou plus récent, avec FrameworkBundle et TwigBundle.
 - `symfony/translation`, pour la page en anglais et en français.
 - `doctrine/orm` et DoctrineBundle, pour la source `doctrine`.
 - `symfony/ux-twig-component`, et les recettes du kit PHIL UX que dessinent les gabarits, installées par le Symfony UX

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=090677d12850a84e3a690283579f01e8e1f53fc360d6ce161d24af6290c00152 -->
+<!-- phil-dev source-sha256=baf9b9c4c318829cade897830c4fe7b3d7177315c7b13fe39dd013968d54338d -->
 # phil/redirects-bundle
 
 **Des redirections pour Symfony, gérées depuis une administration et résolues seulement quand rien d'autre n'a
@@ -80,7 +80,7 @@ $redirects->create(new RedirectRule(SourcePattern::wildcard('/blog/*/**'), Targe
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, Doctrine DBAL 4.5 ou plus récent et `phil/url` 0.1.6, qui requiert
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, Doctrine DBAL 4.5 ou plus récent et `phil/url` 0.1.6, qui requiert
 les extensions intl, mbstring et URI. La console, Twig, la sécurité, le traducteur, un pool PSR-6, EasyAdmin et
 `phil/bot-detection-bundle` sont facultatifs.
 

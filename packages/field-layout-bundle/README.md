@@ -84,7 +84,7 @@ online, and the price keeps its stored value for a person without `ROLE_ADMIN`, 
 
 ## Requirements
 
-PHP 8.5 or later and Symfony 8.2 or later.
+PHP 8.5 or later and Symfony 8.2.2 or later.
 
 ## Contributing
 

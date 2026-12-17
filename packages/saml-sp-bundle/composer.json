@@ -53,6 +53,9 @@
         "symfony/security-bundle": "^8.2.2",
         "symfony/yaml": "^8.2"
     },
+    "conflict": {
+        "symfony/cache": "<8.2.2"
+    },
     "suggest": {
         "doctrine/dbal": "To remember the accepted assertions in a table of a Doctrine DBAL connection, atomic on any number of servers",
         "symfony/console": "For phil:saml:check, which checks the metadata of the identity providers and the expiry of the certificates"

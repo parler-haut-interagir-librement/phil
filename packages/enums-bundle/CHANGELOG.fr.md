@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e69e03fb09975246814c772229629a0ab828c1af371f75308db8a17f390da245 -->
+<!-- phil-dev source-sha256=a20c145b4e59ffdd127a35bbf3ff170161944d3e11e767692d51f4a03d63aa58 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/enums-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/expression-language`, `symfony/http-foundation`, `symfony/http-kernel`, `symfony/serializer` et
+  `symfony/workflow` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à l'exécution quand l'application les
+  a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/expression-language` `CVE-2026-149633` (élevé) ;
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
+  `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/serializer` `CVE-2026-149609`
+  (élevé), `CVE-2026-149611` (élevé), `CVE-2026-149613` (élevé), `CVE-2026-149614` (élevé), `CVE-2026-151725` (élevé),
+  `CVE-2026-149615` et `CVE-2026-149636` ; `symfony/workflow` `CVE-2026-151742`.
 
 ## 0.1.4-alpha - 2026-12-16
 

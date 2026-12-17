@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f09b3f6ca3ab7c24b6dd16d1e3474d757eae4569f340cb05115a67ef5632fe6 -->
+<!-- phil-dev source-sha256=6bf93fb2c7e57067d9da61769e3fcc7b5098e1e2d3c49f3c090cee32ef78253e -->
 # phil/incident-mode-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/incident-mode-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/incident-mode-bundle)
@@ -84,8 +84,8 @@ public function register(Request $request): Response
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-intl`, Symfony 8.2 ou une version plus récente, Doctrine DBAL 4.5, Twig et
-les composants Twig de Symfony UX, et `phil/incident-mode` 0.2. La console, les formulaires, Messenger, Scheduler,
+PHP 8.5 ou une version plus récente avec `ext-intl`, Symfony 8.2.2 ou une version plus récente, Doctrine DBAL 4.5, Twig
+et les composants Twig de Symfony UX, et `phil/incident-mode` 0.2. La console, les formulaires, Messenger, Scheduler,
 l'ORM, `phil/audit-bundle` et `phil/privacy-bundle` sont utilisés lorsqu'ils sont installés.
 
 ## Contribuer

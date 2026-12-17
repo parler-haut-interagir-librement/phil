@@ -53,6 +53,9 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9.1"
     },
+    "conflict": {
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "ext-imagick": "For cards.renderer: imagick, the cards drawn with ImageMagick",
         "phil/http-cache-tags-bundle": "To tag the served cards, for a purge of every card or of one",

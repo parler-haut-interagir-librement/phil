@@ -2,7 +2,7 @@
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 with FrameworkBundle, SecurityBundle and TwigBundle, and Doctrine DBAL 4.6 with
+PHP 8.5 or later, Symfony 8.2.2 with FrameworkBundle, SecurityBundle and TwigBundle, and Doctrine DBAL 4.6 with
 DoctrineBundle. The pages need Symfony's CSRF protection and Security: the container refuses to build without them,
 unless the pages are turned off.
 

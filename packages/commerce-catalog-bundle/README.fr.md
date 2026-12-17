@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0aeaeb8b8b8a4191dd807f291699d2caef6c43a9a82237d18a708478eb7ccc85 -->
+<!-- phil-dev source-sha256=7f36d33ab3fc45eeed9c8d2d2f534d6f98fda1fd9a63f481a9630cdf0fb49b72 -->
 # phil/commerce-catalog-bundle
 
 **Les produits, les variantes, les produits composés et les grilles de prix d'une boutique construite sur phil/commerce-bundle.**

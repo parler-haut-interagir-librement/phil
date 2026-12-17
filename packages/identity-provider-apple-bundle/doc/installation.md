@@ -3,7 +3,7 @@
 ## Requirements
 
 - PHP 8.5 or later, with `ext-mbstring`, `ext-openssl` and `ext-sodium`;
-- Symfony 8.2;
+- Symfony 8.2.2;
 - phil/identity-provider-bundle, with its module `external` on and Symfony Security configured as its installation
   guide says;
 - a cache pool shared by the servers, which keeps Apple's keys, the sign-ins waiting for Apple's answer and the

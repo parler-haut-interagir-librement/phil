@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7d465686624fde5e09940d877946d1402e3b67e7b839cddfeb241f0f7caba82 -->
+<!-- phil-dev source-sha256=49f0386da42720f510e67885894a26d603241afbf1032667d6a17bb15d884a34 -->
 # Chiffrer les données personnelles au repos
 
 Le bundle déclare, exporte, efface et anonymise les données personnelles ; il ne les chiffre pas. Les colonnes de

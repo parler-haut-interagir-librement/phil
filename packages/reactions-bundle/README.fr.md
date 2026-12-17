@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c4c6f821683d8e2c79f133e19ccbf4a932a4c0ebce2388c4ba7174288e1d5a0 -->
+<!-- phil-dev source-sha256=c49eb6a64a3dd8c18996407560199466745ea24c0a931cf7962a66bce0cf0d2f -->
 # phil/reactions-bundle
 
 **Des réactions à n'importe quel contenu pour les applications Symfony, sous forme de Live Component qui fonctionne
@@ -93,7 +93,7 @@ final class ReactionVoter extends Voter
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-intl`, Symfony 8.2 ou plus récent, Live Component de Symfony UX 3.8.1 ou plus récent,
+PHP 8.5 ou plus récent avec `ext-intl`, Symfony 8.2.2 ou plus récent, Live Component de Symfony UX 3.9.1 ou plus récent,
 twig/intl-extra, Doctrine DBAL 4.5 et ORM 3.7. Symfony Security, Messenger, AssetMapper, `phil/media-bundle`,
 `phil/settings-bundle` et `phil/privacy-bundle` sont facultatifs.
 

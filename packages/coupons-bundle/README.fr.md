@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af836a43da9d39eaf7489180214327afca0bf466961eae78db230c3bb7f9f60f -->
+<!-- phil-dev source-sha256=67508a08c699755d6e967be30ebd2362b3b0dcfc9a776ac40448ea7c657f6ea7 -->
 # phil/coupons-bundle
 
 **Des codes promotionnels avec Symfony pour les dons, billets et adhésions vendus hors catalogue : limites par code,
@@ -84,7 +84,7 @@ $coupons->redeem('members-2026', $orderNumber, $purchase);
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec mbstring, Symfony 8.2 ou plus récent avec Doctrine DBAL 4, un service d'horloge PSR-20
+PHP 8.5 ou plus récent avec mbstring, Symfony 8.2.2 ou plus récent avec Doctrine DBAL 4, un service d'horloge PSR-20
 (FrameworkBundle en inscrit un avec `symfony/clock`) et `phil/money`.
 
 ## Contribuer

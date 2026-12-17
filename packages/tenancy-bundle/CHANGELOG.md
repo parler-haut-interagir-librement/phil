@@ -18,6 +18,14 @@ The next version is 0.2.7-alpha.
   permissive, for every command, apply to the role, and its `USING` and `WITH CHECK` must both be exactly its
   predicate, `<column>::text = current_setting('<setting>', true)`: before, any condition that named the session
   variable passed, `... OR true` included. Restrictive policies, and those of other roles, are left alone.
+- Refuses `symfony/cache`, `symfony/mailer`, `symfony/mime`, `symfony/security-core` and `symfony/security-http` before
+  8.2.2 when installed: the package runs them when the application has them, and the security releases of Symfony of
+  2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The advisories fixed:
+  `symfony/cache` `CVE-2026-149635` (high) and `CVE-2026-149637` (high); `symfony/mailer` `CVE-2026-149610` and
+  `CVE-2026-151733`; `symfony/mime` `CVE-2026-149604` (high), `CVE-2026-149605` (high), `CVE-2026-149606` (high),
+  `CVE-2026-149607` and `CVE-2026-149608`; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and
+  `CVE-2026-149627`; `symfony/security-http` `CVE-2026-149632` (high), `CVE-2026-149629`, `CVE-2026-151728` and
+  `CVE-2026-151739`.
 
 ## 0.2.6-alpha - 2026-12-16
 

@@ -12,8 +12,8 @@ The Flex recipe registers the bundle and writes `config/packages/phil_inbound_ma
 Phil\InboundMailBundle\PhilInboundMailBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later with sodium, Symfony 8.2 or later with its KeyManagement component, phil/mime-reader
-and phil/upload-scan. The relay input needs symfony/webhook and phil/safe-http as well:
+The package needs PHP 8.5 or later with sodium, Symfony 8.2.2 or later with its KeyManagement component,
+phil/mime-reader and phil/upload-scan. The relay input needs symfony/webhook and phil/safe-http as well:
 
 ```sh
 composer require symfony/webhook phil/safe-http

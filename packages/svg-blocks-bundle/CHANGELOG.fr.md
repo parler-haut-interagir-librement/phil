@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ba30985142c6a4bfa0f95121b38dc2c5883c8d19645dfe16d9c2e75abef1fd2 -->
+<!-- phil-dev source-sha256=1c56e2916b8f8c924aab30de3b3afda8684cb20155cf52e1d0866f9054fb4e07 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/svg-blocks-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/form`, `symfony/http-foundation` et `symfony/routing` avant la 8.2.2 quand ils sont installés : le
+  paquet s'en sert à l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form`
+  `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628`
+  (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et
+  `CVE-2026-150267` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.1.3-alpha - 2026-12-16
 

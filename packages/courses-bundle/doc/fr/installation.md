@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3be65c51ab5cca870354d0d0219b94a2cf39dd563ed5660c83c105751e128a04 -->
+<!-- phil-dev source-sha256=10bbf8c42dfeaf750ba2d0f7a4c9411c32b65a655fe0a33c76aae7b4376aa5c4 -->
 # Installation
 
 ```sh
@@ -6,7 +6,7 @@ composer require phil/courses-bundle
 ```
 
 Le paquet exige PHP 8.5 ou une version plus récente avec les extensions `dom`, `libxml`, `mbstring`, `sodium` et `zip`,
-Symfony 8.2 ou une version plus récente, et Doctrine DBAL 4.5. Symfony Flex enregistre le bundle, sa configuration et
+Symfony 8.2.2 ou une version plus récente, et Doctrine DBAL 4.5. Symfony Flex enregistre le bundle, sa configuration et
 ses routes à partir de la recette ; sans Flex, enregistrez le bundle dans `config/bundles.php` :
 
 ```php

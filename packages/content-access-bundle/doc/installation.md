@@ -10,9 +10,9 @@ Then register the bundle in `config/bundles.php`, unless Symfony Flex did:
 Phil\ContentAccessBundle\PhilContentAccessBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later, Symfony 8.2 or later with FrameworkBundle, whose `clock` service the decisions read,
-and phil/content-access. SecurityBundle gives the viewer signed in; without it, every viewer is an anonymous visitor.
-TwigBundle registers the Twig functions, and the Console the command.
+The package needs PHP 8.5 or later, Symfony 8.2.2 or later with FrameworkBundle, whose `clock` service the decisions
+read, and phil/content-access. SecurityBundle gives the viewer signed in; without it, every viewer is an anonymous
+visitor. TwigBundle registers the Twig functions, and the Console the command.
 
 ## A first protected content
 

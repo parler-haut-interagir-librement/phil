@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3cd326e8d192d059e51154eebd7e9eb125016cf9b1bdd26851238d339b512069 -->
+<!-- phil-dev source-sha256=7f434d15d2c848383fcda0ca0b9a8b3b246a1ac2a26a20da70839c58b86f8eab -->
 # phil/circuit-breaker-bundle
 
 **Des circuits déclarés en configuration, leurs états partagés par les workers, et des clients HTTP derrière leurs
@@ -75,9 +75,9 @@ try {
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, `phil/circuit-breaker` et `phil/rate-limit`. `psr/cache` pour le stockage par défaut,
-`symfony/http-client` pour les clients derrière leurs circuits, `symfony/web-profiler-bundle` pour le panneau — chacun
-seulement s'il est utilisé.
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, `phil/circuit-breaker` et `phil/rate-limit`. `psr/cache` pour le
+stockage par défaut, `symfony/http-client` pour les clients derrière leurs circuits, `symfony/web-profiler-bundle` pour
+le panneau — chacun seulement s'il est utilisé.
 
 ## Contribuer
 

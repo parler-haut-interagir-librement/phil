@@ -63,7 +63,7 @@ $scheduler->schedule('article:'.$article->getId());   // diagrams drawn in the b
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2, `phil/svg-blocks`. `phil/ujo-bundle` for the UJO fields and the renderer; Symfony
+PHP 8.5 or later, Symfony 8.2.2, `phil/svg-blocks`. `phil/ujo-bundle` for the UJO fields and the renderer; Symfony
 HttpClient for the Mermaid service; Symfony Messenger for the background pass; Symfony's CSRF component for the
 preview; AssetMapper and the Stimulus bundle for the preview controller. Docker, or any container runtime, for the
 Mermaid service.

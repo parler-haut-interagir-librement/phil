@@ -76,7 +76,7 @@ $html = $renderer->render($ujo->toHtml($revision->content()), 'course-12');
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later and Doctrine ORM 3.8 or later.
+PHP 8.5 or later, Symfony 8.2.2 or later and Doctrine ORM 3.8 or later.
 
 ## Contributing
 

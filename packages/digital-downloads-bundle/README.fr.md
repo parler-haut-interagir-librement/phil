@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a2caaac4e0641c18414a178522103e6a9255ef480a60a73a02ed9b8bee86ddab -->
+<!-- phil-dev source-sha256=351d59b0aedc740b0db225bc7966c02bd5a9d8c0a7a9bdbf7f8efeb4614c451c -->
 # phil/digital-downloads-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/digital-downloads-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/digital-downloads-bundle)
@@ -70,7 +70,7 @@ reçoit les fichiers.
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente.
+PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente.
 
 ## Contribuer
 

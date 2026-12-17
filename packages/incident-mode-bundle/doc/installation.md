@@ -4,7 +4,7 @@
 composer require phil/incident-mode-bundle
 ```
 
-The bundle needs PHP 8.5 or later with `ext-intl`, Symfony 8.2 or later, Doctrine DBAL 4.5, Twig with the Symfony UX
+The bundle needs PHP 8.5 or later with `ext-intl`, Symfony 8.2.2 or later, Doctrine DBAL 4.5, Twig with the Symfony UX
 Twig components, and `phil/incident-mode` 0.2. Symfony Flex registers the bundle and copies its recipe: the
 configuration in `config/packages/phil_incident_mode.yaml` and the routes in `config/routes/phil_incident_mode.yaml`.
 Without Flex, register it:

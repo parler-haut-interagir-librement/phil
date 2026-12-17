@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=95f87763e1f1c7d48cb08c6adc10c855de82cef68db4a59e9c78a9fb0e125749 -->
+<!-- phil-dev source-sha256=e8a420e6f89b3d1f724464cb9cad764065fbe7462da35a544d2b9d29ac007801 -->
 # phil/lti-bundle
 
 **`phil/lti` dans Symfony : un outil LTI 1.3, une plateforme, ou les deux, à partir d'une seule configuration — les
@@ -103,7 +103,7 @@ final readonly class OpenTheCourse
 
 PHP 8.5 ou plus récent avec l'extension OpenSSL ; `phil/lti`, qui signe par `web-token/jwt-library`, `phil/url` et
 `phil/safe-http` ; Config, DependencyInjection, HttpFoundation,
-Routing, Security et Twig de Symfony 8.2 ; Doctrine DBAL 4. DoctrineBundle, l'ORM, Console, KeyManagement, Messenger,
+Routing, Security et Twig de Symfony 8.2.2 ; Doctrine DBAL 4. DoctrineBundle, l'ORM, Console, KeyManagement, Messenger,
 AssetMapper et les composants Twig de UX sont facultatifs : chaque partie est enregistrée lorsque son paquet est là.
 
 ## Contribuer

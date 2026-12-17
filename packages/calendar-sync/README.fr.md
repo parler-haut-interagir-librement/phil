@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a05ef542f4c1ca2c2ac6f796d410bc06aeb4f08d645432007bdfb46aa3dc4c60 -->
+<!-- phil-dev source-sha256=5b6a7997e2844c7e4a30e9bc9fb2372b7dc9a0bcd0a9598f1bc5f3556a646ff5 -->
 # phil/calendar-sync
 
 **La synchronisation de calendriers externes : les plages occupées lues depuis des flux iCalendar, CalDAV, Google
@@ -81,7 +81,7 @@ $sync->withdraw($connectionId, $booking->uid);
 ## Prérequis
 
 PHP 8.5 ou une version plus récente avec `ext-dom`, `ext-intl`, `ext-libxml` et `ext-mbstring` ; le HttpClient, la HTTP
-foundation et le Clock de Symfony 8.2 ; `phil/recurrence`, `phil/safe-http` et `phil/url`. Symfony Messenger est
+foundation et le Clock de Symfony 8.2.2 ; `phil/recurrence`, `phil/safe-http` et `phil/url`. Symfony Messenger est
 facultatif.
 
 ## Contribuer

@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=f10fd04293591b8e5643615dba8422c33a26a651d5341a71db11f7e06cd487dd -->
+<!-- phil-dev source-sha256=606fe4c08c54484409614dcd7e016b5cc376fae0de9fc3730afae46b60584612 -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, Doctrine DBAL 4.6 ou plus récent avec DoctrineBundle.
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, Doctrine DBAL 4.6 ou plus récent avec DoctrineBundle.
 `symfony/console` donne les commandes ; `doctrine/orm` ajoute les tables au schéma qu'il génère.
 
 ## Installer

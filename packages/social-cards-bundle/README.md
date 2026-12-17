@@ -72,7 +72,7 @@ phil_social_cards:
 
 ## Requirements
 
-PHP 8.5 or later with GD, Symfony 8.2 or later, Twig 3.21 or later, `phil/social-cards` and `phil/safe-http`.
+PHP 8.5 or later with GD, Symfony 8.2.2 or later, Twig 3.21 or later, `phil/social-cards` and `phil/safe-http`.
 Messenger, the console, the rate limiter, Symfony UX Twig Component, the StimulusBundle and `ext-imagick` are
 optional.
 

@@ -11,7 +11,7 @@ write and the pages commented. Without Flex, register the bundle in `config/bund
 Phil\DigitalDownloadsBundle\PhilDigitalDownloadsBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later and Symfony 8.2 or later, with FrameworkBundle for its `uri_signer` and `clock`
+The package needs PHP 8.5 or later and Symfony 8.2.2 or later, with FrameworkBundle for its `uri_signer` and `clock`
 services, and DoctrineBundle for the `doctrine` store. The pages need TwigBundle, Symfony Mailer, the router, the
 translator and the CSRF protection of FrameworkBundle (`framework.csrf_protection: true`; the bundle's token is
 stateless and opens no session). The bridge with the commerce needs `phil/commerce-bundle`:

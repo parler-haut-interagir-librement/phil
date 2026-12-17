@@ -89,7 +89,7 @@ bin/console phil:accessibility-statement:generate --format=json   # the next ver
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later with FrameworkBundle, TwigBundle and `symfony/ux-twig-component`,
+PHP 8.5 or later, Symfony 8.2.2 or later with FrameworkBundle, TwigBundle and `symfony/ux-twig-component`,
 `phil/accessibility-statement` and `phil/accessibility-check`, and the recipes of the kit; `symfony/translation` for
 the languages, `doctrine/orm` for the table, `symfony/console` for the command, Symfony Security and
 `symfony/security-csrf` for the administration page.

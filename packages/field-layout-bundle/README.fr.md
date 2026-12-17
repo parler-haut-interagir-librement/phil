@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9c7f1883b3b7a6d5ba5a56b719abb68e44da7c642f72999399c4f70c9205a3f -->
+<!-- phil-dev source-sha256=4b8454b753112a1fcfbbdfbe9d564d6428179ba77d3aa62c70a1a172782ecccd -->
 # phil/field-layout-bundle
 
 **De longs formulaires d'édition Symfony en onglets et en rangées, déclarés en YAML, en JSON ou par attributs, leurs
@@ -86,7 +86,7 @@ envoyé.
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente.
+PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente.
 
 ## Contribuer
 
