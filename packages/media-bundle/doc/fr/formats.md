@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4ecaf4ee4d6349873a50261c625582cf5b6b0fca1d887affe44d49e07861902 -->
+<!-- phil-dev source-sha256=f66f64496eb8d35328c1b211e5313e0e8d42ce60866a06ef5db19ecfb38f8379 -->
 # Formats et URL
 
 ## Formats
@@ -174,10 +174,20 @@ secret, qui a expiré, qui nomme une ancienne version ou un média inconnu, ou q
 personne n'atteint un fichier que l'application n'a pas donné.
 
 Puisque la version est dans le chemin, une réponse ne change jamais : elle est envoyée avec
-`Cache-Control: public, max-age=31536000, immutable`, si bien qu'un navigateur ou un CDN la garde un an. Une URL qui
-expire n'est gardée que jusqu'à son expiration : son `max-age` est le nombre de secondes qui lui restent, et
-`must-revalidate` interdit à un cache de la servir périmée après ce moment, entre autres sur une erreur de l'origine
-(RFC 9111, 5.2.2.2). Un cache placé devant l'application doit respecter la directive : le `HttpCache` de Symfony le fait.
+`Cache-Control: public, max-age=31536000, immutable, s-maxage=0` et un `ETag` de son chemin, de son point focal et
+du type de source déclaré, si bien qu'un navigateur
+la garde un an. Une URL qui expire n'est gardée que jusqu'à son expiration : son `max-age` est le nombre de secondes
+qui lui restent, et `must-revalidate` interdit à un cache de la servir périmée après ce moment, entre autres sur une
+erreur de l'origine (RFC 9111, 5.2.2.2). Un cache placé devant l'application doit respecter les directives : le
+`HttpCache` de Symfony le fait.
+
+Un cache partagé (un CDN, le `HttpCache` de Symfony) garde le fichier, mais redemande chaque fois à l'application, avec
+l'`ETag` (`s-maxage=0`, qui emporte `proxy-revalidate`, RFC 9111, 5.2.2.10). L'application répond `304` après avoir
+vérifié la signature, le format et le média, sans lire le fichier, ou `404` quand l'un d'eux n'est plus là : un média
+supprimé, remplacé ou mis à la corbeille est coupé aussitôt de toutes ses URL, formats, largeurs et URL qui expirent
+compris, au lieu d'être servi un an par le cache. Un navigateur qui a déjà téléchargé le fichier garde sa copie.
+L'expiration d'une URL est lue telle que le signataire l'écrit, des chiffres sans signe ni zéro de tête : `+17` ou
+`017` est un `404`, pas une autre URL de la même signature.
 
 Le fichier lui-même est servi sous le nom sous lequel il a été envoyé, dans `filename*`, avec son slug ASCII dans
 `filename` pour les navigateurs qui ignorent `filename*`, tels que les écrit `HeaderUtils::makeDisposition()`. Un

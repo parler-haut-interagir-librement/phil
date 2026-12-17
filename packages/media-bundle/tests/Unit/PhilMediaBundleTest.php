@@ -119,7 +119,7 @@ final class PhilMediaBundleTest extends TestCase
         self::assertEquals([new Reference('doctrine.orm.entity_manager'), DeleteBehaviour::Restrict, []], $container->getDefinition(DoctrineMediaReferences::class)->getArguments());
         self::assertEquals([$repository], $container->getDefinition(MediaFileValidator::class)->getArguments());
         self::assertTrue($container->getDefinition(MediaFileValidator::class)->hasTag('validator.constraint_validator'));
-        self::assertEquals([$repository, new Reference('router'), new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(MediaPickerType::class)->getArguments());
+        self::assertEquals([$repository, new Reference('router'), new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(ExplorerAccess::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(MediaPickerType::class)->getArguments());
         self::assertTrue($container->getDefinition(MediaPickerType::class)->hasTag('form.type'));
 
         $admin = $container->getDefinition(MediaAdminController::class);

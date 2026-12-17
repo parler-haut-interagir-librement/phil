@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e3fa9e7d507b4c4f5ebe5e9572f4a9ffe228b4d2b5ee509c44f21ba106796405 -->
+<!-- phil-dev source-sha256=df891928d040aba89927ae3e1030c610429817c7e187270905d562163eeb3e3d -->
 # L'explorateur de fichiers
 
 ## Routes
@@ -126,3 +126,9 @@ tableau de bord de la requête sur une page d'une interface d'administration Eas
 ailleurs. `collection` ouvre le sélecteur sur une collection ; une valeur qui n'est pas un identifiant est un échec de transformation, `This is not a medium.`. Le bundle
 ajoute son thème de formulaire, `@PhilMedia/form/media_picker.html.twig`, à ceux de Twig. Associez le champ à la
 contrainte `MediaFile` pour limiter ce qui peut être choisi : le sélecteur montre toutes les collections ouvertes à l'utilisateur.
+
+Le champ interroge aussi l'accès de l'explorateur, l'attribut configuré sur le média : l'identifiant d'un média dont
+l'utilisateur ne peut pas se servir dans l'explorateur, écrit à la main dans le champ caché, est le même échec de
+transformation, et le nom et la vignette d'un tel média ne sont jamais montrés. Le média que l'enregistrement tenait
+déjà est gardé, et montré, même dans une collection fermée à l'utilisateur. Sans la sécurité de Symfony, l'explorateur
+ne répond à personne, et le champ ne prend que le média qu'il tenait.

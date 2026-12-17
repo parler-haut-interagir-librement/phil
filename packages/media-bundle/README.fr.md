@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c7e8dda3ff0a3e9ca19725dfdbeab158d45f998a72beef747a4ae6a016e3d97 -->
+<!-- phil-dev source-sha256=c962beca5fd0b4d6d276e1d011f5572866a3a46fe81c78f57abc5262d69d7de7 -->
 # phil/media-bundle
 
 **Des fichiers et des images téléversés, décrits, versionnés et servis à des URL signées dans les formats que vous
@@ -37,7 +37,8 @@ sont. Le stockage et le traitement des images sont des ports, `MediaStorage` et 
 répertoire, un adaptateur Flysystem, un adaptateur GD et un adaptateur libvips. Avec `phil/creation-disclosure`, un
 média déclare comment il a été fait par un type de source numérique de l'IPTC ; avec `phil/browser-security-bundle`,
 chaque fichier est servi sous sa politique « contenu d'usager ». Chaque URL porte la version du média et une signature
-HMAC-SHA256 de son chemin : une réponse ne change donc jamais, et un navigateur ou un CDN peut la garder un an. Avec
+HMAC-SHA256 de son chemin : une réponse ne change donc jamais ; un navigateur la garde un an, et un CDN la garde en
+demandant chaque fois si le média est toujours là, si bien qu'un média supprimé ou mis à la corbeille disparaît aussitôt. Avec
 `url_ttl`, la signature couvre aussi le moment où l'URL expire, et la réponse n'est pas gardée plus longtemps. Une URL
 que l'application n'a pas donnée répond `404`, et un fichier qui pourrait exécuter un script dans le navigateur, comme
 une page HTML, est téléchargé plutôt qu'affiché ; une image SVG purifiée s'affiche dans un `<img>` et est enregistrée

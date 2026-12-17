@@ -31,7 +31,8 @@ form and validator components, AssetMapper, EasyAdmin and the profiler when they
 ports, `MediaStorage` and `ImageProcessor`, with a directory, a Flysystem, a GD and a libvips adapter. With
 `phil/creation-disclosure`, a medium declares how it was made as an IPTC digital source type; with
 `phil/browser-security-bundle`, every file is served under its policy of user content. Each URL carries the medium's
-version and an HMAC-SHA256 signature of its path, so a response never changes and a browser or a CDN may keep it a year.
+version and an HMAC-SHA256 signature of its path, so a response never changes: a browser keeps it a year, and a CDN keeps
+it while asking each time whether the medium is still there, so that one deleted or moved to the trash is gone at once.
 With `url_ttl`, the signature also covers the moment the URL expires, and the response is kept no longer. A URL the
 application did not hand out answers `404`, and a file that could run a script in the browser, such as an HTML page, is
 downloaded rather than shown; a purified SVG image shows in an `<img>`, and is saved when opened directly.

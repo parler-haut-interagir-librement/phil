@@ -70,7 +70,7 @@ final class UserContentTest extends TestCase
             'no-referrer',
             'none',
             'DENY',
-            'immutable, max-age=3600, must-revalidate, public',
+            'immutable, max-age=3600, must-revalidate, public, s-maxage=0',
         ], $this->headers($response));
         self::assertSame(Images::png(40, 20), $response->getContent());
     }

@@ -75,12 +75,12 @@ final class HttpTest extends TestCase
         $original = $this->controller()->original($this->request($url), $media->id, 1);
         self::assertSame([Images::png(400, 200), 'image/png', "inline; filename=une-fete.png; filename*=utf-8''une%20%22f%C3%AAte%22.png"], [$original->getContent(), $original->headers->get('Content-Type'), $original->headers->get('Content-Disposition')]);
         self::assertSame(['nosniff', 'sandbox'], [$original->headers->get('X-Content-Type-Options'), $original->headers->get('Content-Security-Policy')]);
-        self::assertSame('immutable, max-age=3600, must-revalidate, public', $original->headers->get('Cache-Control'));
+        self::assertSame('immutable, max-age=3600, must-revalidate, public, s-maxage=0', $original->headers->get('Cache-Control'));
 
         $avif = new MediaExtension($this->urls, $this->signer, new NativeClock())->url($media, 'thumb', 'avif');
         self::assertSame(\sprintf('/index.php/media/%s/1/thumb.avif?signature=%s', $media->id, $this->signer->signature(\sprintf('/media/%s/1/thumb.avif', $media->id), null)), $avif);
         $thumb = $this->controller()->format($this->request($avif), $media->id, 1, 'thumb', 'avif');
-        self::assertSame(['image/avif', 'immutable, max-age=31536000, public', 'nosniff', 'sandbox'], [$thumb->headers->get('Content-Type'), $thumb->headers->get('Cache-Control'), $thumb->headers->get('X-Content-Type-Options'), $thumb->headers->get('Content-Security-Policy')]);
+        self::assertSame(['image/avif', 'immutable, max-age=31536000, public, s-maxage=0', 'nosniff', 'sandbox'], [$thumb->headers->get('Content-Type'), $thumb->headers->get('Cache-Control'), $thumb->headers->get('X-Content-Type-Options'), $thumb->headers->get('Content-Security-Policy')]);
         self::assertSame('ftypavif', substr((string) $thumb->getContent(), 4, 8));
         $webp = new MediaExtension($this->urls, $this->signer, new NativeClock())->url($media, 'thumb');
         self::assertStringStartsWith(\sprintf('/index.php/media/%s/1/thumb.webp?signature=', $media->id), $webp);
@@ -93,10 +93,10 @@ final class HttpTest extends TestCase
         self::assertStringStartsWith(\sprintf('/index.php/media/%s/1/original.webp?signature=', $media->id), new MediaExtension($this->urls, $this->signer, new NativeClock())->url($media, 'original', 'webp'));
 
         $this->clock->modify('2026-11-04 12:59:30 UTC');
-        self::assertSame('immutable, max-age=30, must-revalidate, public', $this->controller()->original($this->request($url), $media->id, 1)->headers->get('Cache-Control'));
+        self::assertSame('immutable, max-age=30, must-revalidate, public, s-maxage=0', $this->controller()->original($this->request($url), $media->id, 1)->headers->get('Cache-Control'));
         $this->clock->modify('2026-11-04 13:00 UTC');
         $last = $this->controller()->original($this->request($url), $media->id, 1);
-        self::assertSame([Response::HTTP_OK, 'immutable, max-age=0, must-revalidate, public'], [$last->getStatusCode(), $last->headers->get('Cache-Control')]);
+        self::assertSame([Response::HTTP_OK, 'immutable, max-age=0, must-revalidate, public, s-maxage=0'], [$last->getStatusCode(), $last->headers->get('Cache-Control')]);
         self::assertEqualsWithDelta(time() + 63, (int) $this->query(new MediaExtension($this->urls, $this->signer, new NativeClock(), 60)->url($media))['expires'], 8);
     }
 
@@ -131,7 +131,7 @@ final class HttpTest extends TestCase
 
         $response = new MediaController($this->repository, $this->library, $this->signer, $ticking)->original($this->request($url), $media->id, 1);
 
-        self::assertSame([Response::HTTP_OK, 'immutable, max-age=0, must-revalidate, public'], [$response->getStatusCode(), $response->headers->get('Cache-Control')]);
+        self::assertSame([Response::HTTP_OK, 'immutable, max-age=0, must-revalidate, public, s-maxage=0'], [$response->getStatusCode(), $response->headers->get('Cache-Control')]);
     }
 
     public function testOnlyTypesThatRunNoScriptAreShownInTheBrowser(): void
@@ -160,7 +160,7 @@ final class HttpTest extends TestCase
         $controller = new MediaController($this->repository, $purifying, $this->signer, $this->clock);
 
         $response = $controller->original($this->request($extension->url($svg)), $svg->id, 1);
-        self::assertSame(['image/svg+xml', "attachment; filename=le-logo.svg; filename*=utf-8''le%20%22logo%22.svg", 'nosniff', 'sandbox', 'immutable, max-age=31536000, public'], [$response->headers->get('Content-Type'), $response->headers->get('Content-Disposition'), $response->headers->get('X-Content-Type-Options'), $response->headers->get('Content-Security-Policy'), $response->headers->get('Cache-Control')]);
+        self::assertSame(['image/svg+xml', "attachment; filename=le-logo.svg; filename*=utf-8''le%20%22logo%22.svg", 'nosniff', 'sandbox', 'immutable, max-age=31536000, public, s-maxage=0'], [$response->headers->get('Content-Type'), $response->headers->get('Content-Disposition'), $response->headers->get('X-Content-Type-Options'), $response->headers->get('Content-Security-Policy'), $response->headers->get('Cache-Control')]);
         self::assertSame('<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>', $response->getContent());
 
         $purifying->replace($svg, Images::file('<svg xmlns="http://www.w3.org/2000/svg"><circle r="1" onload="x()"/></svg>'), 'logo.svg');
