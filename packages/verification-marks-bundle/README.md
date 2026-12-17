@@ -14,11 +14,14 @@ Each mark says what was verified, by whom and since when; a revoked mark stays i
 The bundle reads the sites through phil/safe-http, which refuses private and reserved addresses, caps the size and the
 time of each read and checks every redirect, and the TXT records through the system resolver or the application's.
 It keeps the marks and the domain challenges in two Doctrine DBAL tables, added to the schema the ORM generates, whose
-unique index holds one standing mark per claim even when two requests confirm it at once. Its pages are plain forms
-that work without JavaScript, and two Twig functions show the marks beside a name in any template.
+unique indexes hold one standing mark per claim and fifty per subject even when requests give them at once. Its pages
+are plain forms that work without JavaScript, granting and revoking after a recent sign-in, and Twig functions show the
+marks beside a name in any template, an organization by its name with phil/organizations-bundle. With
+phil/well-known-bundle, the site serves the file that proves its own domain to another site.
 
 A Messenger message, a Symfony Scheduler schedule or the command `phil:verification-marks:recheck` checks the links and
-domains again: a proof gone is revoked, a site that cannot be read keeps its mark for a grace period. With
+domains again and removes the expired domain challenges: a proof gone is revoked, a site that cannot be read keeps its
+mark for a grace period. With
 phil/privacy-bundle installed, a member's marks answer their access request, and their erasure removes them.
 
 Every service holds no state between requests and runs in a worker.
@@ -30,14 +33,16 @@ Every service holds no state between requests and runs in a worker.
 | `PhilVerificationMarksBundle` and its configuration `phil_verification_marks` | Implemented and tested |
 | The `VerificationMarks` service, on the store, the policy or its verifiers and spokespeople, the Symfony clock and event dispatcher | Implemented and tested |
 | The proofs: a site read through phil/safe-http, TXT records through `dns_get_record()` or the application's resolver, the file of a domain | Implemented and tested |
-| The Doctrine DBAL store, one standing mark per claim kept by a unique index, its tables in the ORM schema | Implemented and tested |
-| The pages: the member's marks, confirm a site, prove a domain, declare the account automated, take a mark off; grant, recognize and revoke for verifiers | Implemented and tested |
-| The Twig functions `verification_marks()` and `is_automated_account()`, and the template of the marks | Implemented and tested |
-| The rechecks by message, schedule and the command `phil:verification-marks:recheck`, with a grace for a site that cannot be read | Implemented and tested |
+| The Doctrine DBAL store, one standing mark per claim and fifty per subject kept by unique indexes, its tables in the ORM schema | Implemented and tested |
+| The pages: the member's marks, confirm a site, prove a domain, declare the account automated, take a mark off; grant, recognize and revoke for verifiers, after a recent sign-in | Implemented and tested |
+| The Twig functions `verification_marks()`, `is_automated_account()` and `verification_mark_organization()`, and the template of the marks, which an application replaces | Implemented and tested |
+| The names of the organizations of phil/organizations-bundle | Implemented and tested |
+| The proof file of the site's own domain, served by phil/well-known-bundle | Implemented and tested |
+| The rechecks by message, schedule and the command `phil:verification-marks:recheck`, with a grace for a site that cannot be read, and the purge of the expired domain challenges | Implemented and tested |
 | Export and erasure of a member's marks through phil/privacy-bundle | Implemented and tested |
 | The Flex recipe: the bundle, its configuration with the hourly rechecks, its routes | Implemented and tested |
 | The store on MySQL 8.4 and PostgreSQL 17 | Implemented and tested |
-| The proof file served by phil/well-known-bundle, notifications of a revoked mark, an administration page of the marks | Planned |
+| Notifications of a revoked mark, an administration page of the marks | Planned |
 
 ## Documentation
 

@@ -27,6 +27,15 @@ A domain is addressed in its ASCII form, as the library keeps it. A challenge or
 404, as one that does not exist, so that the pages never tell who proves what. A member whose identifier the library
 refuses, such as an email address, is sent to sign in as a visitor is.
 
+## A recent sign-in to grant and revoke
+
+A mark a verifier grants or revokes speaks for the application. The three forms of `/verify` — grant, recognize,
+revoke — need a sign-in of the last two hours, Symfony's `IS_AUTHENTICATED_RECENTLY`, whose window is
+`security.recent_authentication_lifetime` (7200 seconds by default). A session left open longer, or a member only
+remembered by a cookie, is refused before the form is read, and nothing changes: the firewall sends the member to sign
+in again when its entry point can, as `form_login` does, else answers 403. The page itself, and the member's own forms,
+need no more than a sign-in.
+
 ## Refusals
 
 A form the library refuses comes back with the form, a message announced to screen readers, and its status:
@@ -55,8 +64,12 @@ Two Twig functions, registered whenever Twig is, show a subject's marks beside t
 
 `verification_marks()` gives the standing marks in the order they were issued; a subject the library refuses holds none
 rather than breaking the page. The template `_marks.html.twig` writes one line per mark — the site with
-`rel="me nofollow noopener"`, the domain, the statement and who confirmed it, the organization's key, the automated
+`rel="me nofollow noopener"`, the domain, the statement and who confirmed it, the organization, the automated
 account — with the date since when. A verifier the library forgot is shown as a former verifier.
+
+`verification_mark_organization()` gives the name of the organization of a membership mark, from its key: the name
+`OrganizationNamesInterface` gives, else the key, `organization:o1`. With phil/organizations-bundle registered, the
+organizations of its store are named, archived ones too.
 
 ## Layout and translations
 
@@ -64,5 +77,6 @@ The pages extend `@PhilVerificationMarks/layout.html.twig`, a whole HTML page, u
 template, which defines the blocks `title` and `content`. The markup takes the classes of the PHIL UX kit (`isStack`,
 `isAlert`, `isBadge`) and loads no script.
 
-The messages are in the domain `phil_verification_marks`, in English and in French. An organization is shown by its key,
-`organization:o1`: an application that names its organizations overrides `_marks.html.twig`.
+The messages are in the domain `phil_verification_marks`, in English and in French. An application that shows the marks
+its own way replaces `_marks.html.twig` at `templates/bundles/PhilVerificationMarksBundle/_marks.html.twig`: the pages
+include it too, so they show the application's version.

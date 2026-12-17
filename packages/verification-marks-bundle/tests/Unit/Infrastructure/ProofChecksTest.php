@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\VerificationMarksBundle\Tests\Unit\Infrastructure;
 
+use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Schema\Schema;
 use Override;
 use Phil\VerificationMarks\DomainChallenge;
 use Phil\VerificationMarks\Exception\ChallengeNotFound;
@@ -14,6 +16,8 @@ use Phil\VerificationMarks\Mark;
 use Phil\VerificationMarks\VerificationMarks;
 use Phil\VerificationMarksBundle\Application\Exception\ProofUnreachable;
 use Phil\VerificationMarksBundle\Application\RecheckReport;
+use Phil\VerificationMarksBundle\Infrastructure\Doctrine\DbalVerificationMarksStore;
+use Phil\VerificationMarksBundle\Infrastructure\Doctrine\VerificationMarksTables;
 use Phil\VerificationMarksBundle\Infrastructure\Proof\ProofChecks;
 use Phil\VerificationMarksBundle\Infrastructure\Proof\SafeProofReader;
 use Phil\VerificationMarksBundle\Tests\Unit\Fixture\Site;
@@ -329,6 +333,29 @@ final class ProofChecksTest extends TestCase
 
         self::assertEquals(new RecheckReport(revoked: 1), $this->site->checks->recheckDue());
         self::assertFalse($this->site->marks->mark($mark->id)->isStanding());
+    }
+
+    public function testARoundRemovesTheExpiredChallengesOfAStoreThatCan(): void
+    {
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+
+        foreach (VerificationMarksTables::configure(Schema::editor()->create())->toSql($connection->getDatabasePlatform()) as $sql) {
+            $connection->executeStatement($sql);
+        }
+
+        $store = new DbalVerificationMarksStore($connection);
+        $marks = new VerificationMarks($store, $this->site->clock);
+        $checks = new ProofChecks($marks, $store, new SafeProofReader($this->site->web->client()), $this->site->dns, $this->site->clock);
+        $marks->startDomainProof(Site::member('ada'), 'example.org');
+        $this->site->clock->modify('+1 day');
+        $marks->startDomainProof(Site::member('ada'), 'example.com');
+        $this->site->clock->modify('+6 days');
+
+        self::assertEquals(new RecheckReport(expiredChallenges: 1), $checks->recheckDue());
+        self::assertNull($store->findChallenge(Site::member('ada'), 'example.org'));
+        self::assertNotNull($store->findChallenge(Site::member('ada'), 'example.com'));
+        self::assertEquals(new RecheckReport(), $checks->recheckDue());
+        self::assertSame(0, new RecheckReport(expiredChallenges: 3)->total());
     }
 
     public function testTheBatchAndThePeriodAreTheirs(): void

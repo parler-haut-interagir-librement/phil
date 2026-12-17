@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\VerificationMarksBundle\Infrastructure\DependencyInjection;
 
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
+use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\SafeHttp\Limits;
 use Phil\SafeHttp\SafeHttpClient;
@@ -14,6 +15,7 @@ use Phil\VerificationMarks\InMemoryVerificationMarksStore;
 use Phil\VerificationMarks\NamedVerifiers;
 use Phil\VerificationMarks\VerificationMarks;
 use Phil\VerificationMarksBundle\Application\Contract\MemberDirectoryInterface;
+use Phil\VerificationMarksBundle\Application\Contract\OrganizationNamesInterface;
 use Phil\VerificationMarksBundle\Application\Contract\ProfileAddressesInterface;
 use Phil\VerificationMarksBundle\Application\Contract\TxtRecordsInterface;
 use Phil\VerificationMarksBundle\Application\Message\RecheckMarks;
@@ -26,6 +28,7 @@ use Phil\VerificationMarksBundle\Infrastructure\Http\MarksGuard;
 use Phil\VerificationMarksBundle\Infrastructure\Http\Pages;
 use Phil\VerificationMarksBundle\Infrastructure\Http\VerifierController;
 use Phil\VerificationMarksBundle\Infrastructure\Messenger\RecheckMarksHandler;
+use Phil\VerificationMarksBundle\Infrastructure\Organizations\OrganizationsBundleNames;
 use Phil\VerificationMarksBundle\Infrastructure\Privacy\VerificationMarksPrivacy;
 use Phil\VerificationMarksBundle\Infrastructure\Proof\DnsGetRecordTxt;
 use Phil\VerificationMarksBundle\Infrastructure\Proof\ProofChecks;
@@ -34,10 +37,14 @@ use Phil\VerificationMarksBundle\Infrastructure\Routing\RouteProfileAddresses;
 use Phil\VerificationMarksBundle\Infrastructure\Scheduler\VerificationMarksSchedule;
 use Phil\VerificationMarksBundle\Infrastructure\Security\TokenMemberDirectory;
 use Phil\VerificationMarksBundle\Infrastructure\Twig\VerificationMarksExtension;
+use Phil\VerificationMarksBundle\Infrastructure\WellKnown\ProofFileDocument;
+use Phil\WellKnownBundle\Application\Contract\WellKnownDocument;
+use Phil\WellKnownBundle\Infrastructure\DependencyInjection\WellKnownServices;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
+use Symfony\Component\DependencyInjection\Exception\LogicException;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
@@ -45,7 +52,8 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
 /**
  * The bundle's services: the store, the policy and the `VerificationMarks` service, the proofs read through
  * phil/safe-http and the resolver, then each integration — the schema listener, the rechecks by message, schedule and
- * command, the privacy requests, the Twig functions, the pages — only when what it needs is there.
+ * command, the privacy requests, the proof file of phil/well-known-bundle, the names of phil/organizations-bundle, the
+ * Twig functions, the pages — only when what it needs is there.
  *
  * @phpstan-type Config array{
  *     store: string,
@@ -62,6 +70,8 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
  *     pages: bool,
  *     layout: string,
  *     recheck: array{after: string, grace: string, batch: int, schedule: array{enabled: bool, every: string, time: string}},
+ *     organizations: array{names: ?string, type: string},
+ *     well_known: array{enabled: bool, name: ?string, tokens: list<string>, hosts: array<string, list<string>>},
  *     privacy: array{enabled: bool},
  * }
  */
@@ -106,10 +116,15 @@ final class VerificationMarksServices
                 ->addTag('phil_privacy.eraser');
         }
 
+        self::wellKnown($container, $config['well_known'], $config['proof_name']);
+        $names = self::organizationNames($container, $config['organizations']);
+
         if (self::has($container, 'twig', 'TwigBundle')) {
             $container->register(VerificationMarksExtension::class, VerificationMarksExtension::class)
-                ->setArguments([new Reference(VerificationMarks::class)])
-                ->addTag('twig.attribute_extension');
+                ->setArguments([new Reference(VerificationMarks::class), null === $names ? null : new Reference($names)])
+                ->addTag('twig.attribute_extension')
+                // Its functions are methods of the service: Twig calls them on the runtime the tag registers.
+                ->addTag('twig.runtime');
 
             if ($config['pages']) {
                 self::pages($container, $config);
@@ -214,6 +229,47 @@ final class VerificationMarksServices
     }
 
     /**
+     * @param array{enabled: bool, name: ?string, tokens: list<string>, hosts: array<string, list<string>>} $wellKnown
+     */
+    private static function wellKnown(ContainerBuilder $container, array $wellKnown, string $proofName): void
+    {
+        if (!$wellKnown['enabled']) {
+            return;
+        }
+
+        if (!interface_exists(WellKnownDocument::class)) {
+            throw new LogicException('phil/verification-marks-bundle serves the file of "phil_verification_marks.well_known" through phil/well-known-bundle: install it and register PhilWellKnownBundle, or set "phil_verification_marks.well_known" to false.');
+        }
+
+        $name = $wellKnown['name'] ?? $proofName;
+        $container->register(ProofFileDocument::class, ProofFileDocument::class)
+            ->setArguments([$name, $wellKnown['tokens'], $wellKnown['hosts']])
+            ->addTag(WellKnownServices::DOCUMENT_TAG, ['path' => $name.'.txt']);
+    }
+
+    /**
+     * The service that names the organizations: the application's, else the one on phil/organizations-bundle when it is
+     * registered, else none.
+     *
+     * @param array{names: ?string, type: string} $organizations
+     */
+    private static function organizationNames(ContainerBuilder $container, array $organizations): ?string
+    {
+        if (null !== $organizations['names']) {
+            return $organizations['names'];
+        }
+
+        if (!interface_exists(OrganizationStore::class) || !self::has($container, 'phil_organizations', 'PhilOrganizationsBundle')) {
+            return null;
+        }
+
+        $container->register(OrganizationsBundleNames::class, OrganizationsBundleNames::class)->setArguments([new Reference(OrganizationStore::class), $organizations['type']]);
+        $container->setAlias(OrganizationNamesInterface::class, OrganizationsBundleNames::class);
+
+        return OrganizationsBundleNames::class;
+    }
+
+    /**
      * @param Config $config
      */
     private static function pages(ContainerBuilder $container, array $config): void
@@ -232,7 +288,7 @@ final class VerificationMarksServices
         $container->register(MarksController::class, MarksController::class)
             ->setArguments([$marks, new Reference(ProofChecks::class), new Reference(ProfileAddressesInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), ...$shared])
             ->setPublic(true);
-        $container->register(VerifierController::class, VerifierController::class)->setArguments([$marks, ...$shared])->setPublic(true);
+        $container->register(VerifierController::class, VerifierController::class)->setArguments([$marks, ...$shared, new Reference(RequirementsPass::AUTHORIZATION_CHECKER)])->setPublic(true);
     }
 
     /**

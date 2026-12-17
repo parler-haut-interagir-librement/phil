@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6868b16cd6a2d99c17afc1506c6819379b947e03a1b5da9b282fadc3eba1754 -->
+<!-- phil-dev source-sha256=e2d434da80ecd1d893e660e7a9707fecc7fc196c9ea61df678d23c1198c3d318 -->
 # Tests
 
 ## Les tests du paquet
@@ -17,12 +17,15 @@ couverts.
 La suite fonctionnelle, sous `tests/Functional`, démarre une petite application avec FrameworkBundle, DoctrineBundle,
 SecurityBundle et TwigBundle : les tables par le schéma de l'ORM, un compte déclaré automatisé puis retiré, un domaine
 prouvé par son enregistrement, une adresse privée jamais lue, une marque accordée par un vérificateur et refusée à un
-autre membre.
+autre membre, un membre sans connexion récente renvoyé se connecter. Son environnement `integrations` ajoute
+phil/well-known-bundle et phil/organizations-bundle : le fichier de preuve servi, le `_marks.html.twig` propre à
+l'application qui montre une organisation par son nom. Le magasin est aussi mis en course dans la suite unitaire, un
+intergiciel DBAL prenant des places entre sa lecture et son insertion.
 
 Un test qui a besoin d'un vrai serveur lit son URL dans une variable d'environnement et est sauté sans elle :
 `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` font tourner le magasin sur MySQL 8.4 et PostgreSQL 17 — les
 instants, l'index unique dans une transaction, les identifiants distincts par la casse et l'accent, la plus longue
-déclaration, le tour complet de la bibliothèque.
+déclaration, cinquante marques en vigueur par sujet, la purge des défis expirés, le tour complet de la bibliothèque.
 
 ## Tester une application
 

@@ -8,6 +8,7 @@ use Phil\VerificationMarks\Exception\VerificationMarksExceptionInterface;
 use Phil\VerificationMarks\Mark;
 use Phil\VerificationMarks\SubjectRef;
 use Phil\VerificationMarks\VerificationMarks;
+use Phil\VerificationMarksBundle\Application\Contract\OrganizationNamesInterface;
 use Twig\Attribute\AsTwigFunction;
 
 /**
@@ -16,14 +17,17 @@ use Twig\Attribute\AsTwigFunction;
  * ```twig
  * {{ include('@PhilVerificationMarks/_marks.html.twig', {marks: verification_marks('member', author.id)}) }}
  * {% if is_automated_account('member', author.id) %}…{% endif %}
+ * {{ verification_mark_organization(mark.claim) }}
  * ```
  *
- * A subject the library refuses, such as an email address, holds no mark rather than breaking the page.
+ * A subject the library refuses, such as an email address, holds no mark rather than breaking the page; an organization
+ * nobody names shows its key.
  */
 final readonly class VerificationMarksExtension
 {
     public function __construct(
         private VerificationMarks $marks,
+        private ?OrganizationNamesInterface $organizations = null,
     ) {
     }
 
@@ -44,6 +48,23 @@ final readonly class VerificationMarksExtension
         $subject = $this->subject($type, $id);
 
         return $subject instanceof SubjectRef && $this->marks->isAutomated($subject);
+    }
+
+    /**
+     * The name of the organization of a membership mark, from its key, or the key when no name is known.
+     */
+    #[AsTwigFunction(name: 'verification_mark_organization')]
+    public function organizationName(string $organization): string
+    {
+        if (!$this->organizations instanceof OrganizationNamesInterface) {
+            return $organization;
+        }
+
+        try {
+            return $this->organizations->nameOf(SubjectRef::fromKey($organization)) ?? $organization;
+        } catch (VerificationMarksExceptionInterface) {
+            return $organization;
+        }
     }
 
     private function subject(string $type, string $id): ?SubjectRef

@@ -1,0 +1,6 @@
+{#
+ # The application's own marks, in place of the bundle's: one line each, the organization by its name.
+ #}
+{%- for mark in marks %}
+<p class="app-mark">{{ mark.kind.value == 'membership' ? verification_mark_organization(mark.claim) : mark.claim }}</p>
+{%- endfor %}

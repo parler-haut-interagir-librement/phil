@@ -38,7 +38,10 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
+        "phil/organizations-bundle": "^0.3@dev",
         "phil/privacy-bundle": "^0.6@dev",
+        "phil/slug": "^0.1@dev",
+        "phil/well-known-bundle": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0",
@@ -61,7 +64,9 @@
     },
     "suggest": {
         "doctrine/orm": "To add the tables of the marks to the schema the ORM generates, so that a migration creates them",
+        "phil/organizations-bundle": "To show the name of the organization of a membership mark in place of its key",
         "phil/privacy-bundle": "For a member's marks in the export and the erasure of their data",
+        "phil/well-known-bundle": "To serve the file that proves this site's own domain to another site of verification marks",
         "symfony/console": "For the command phil:verification-marks:recheck",
         "symfony/messenger": "To check the links and domains again by message",
         "symfony/scheduler": "To check the links and domains again on a schedule",

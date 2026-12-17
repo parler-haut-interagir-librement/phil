@@ -9,6 +9,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\SafeHttp\Exception\SafeHttpException;
 use Phil\SafeHttp\Limits;
+use Phil\VerificationMarks\DomainName;
 use Phil\VerificationMarks\DomainProof;
 use Phil\VerificationMarks\Exception\VerificationMarksExceptionInterface;
 use Phil\VerificationMarks\Identifier;
@@ -57,6 +58,8 @@ final class PhilVerificationMarksBundle extends AbstractBundle
     public function configure(DefinitionConfigurator $definition): void
     {
         $notMember = static fn (mixed $member): bool => !self::isValid(static fn (): string => Identifier::member(\is_string($member) ? $member : ''));
+        $notToken = static fn (mixed $token): bool => !self::isValid(static fn (): DomainProof => new DomainProof(DomainProof::DEFAULT_NAME, 'example.org', \is_string($token) ? $token : ''));
+        $notType = static fn (mixed $type): bool => !self::isValid(static fn (): SubjectRef => new SubjectRef(\is_string($type) ? $type : '', 'x'));
 
         $definition->rootNode()
             ->children()
@@ -69,7 +72,7 @@ final class PhilVerificationMarksBundle extends AbstractBundle
                 ->scalarNode('subject_type')
                     ->info("The type of the subject the pages and the privacy requests give a member's marks to.")
                     ->defaultValue('member')
-                    ->validate()->ifTrue(static fn (mixed $type): bool => !self::isValid(static fn (): SubjectRef => new SubjectRef(\is_string($type) ? $type : '', 'x')))->thenInvalid('The type of a subject is 1 to 32 lowercase letters, digits, "_" or "-", starting with a letter; %s is not.')->end()
+                    ->validate()->ifTrue($notType)->thenInvalid('The type of a subject is 1 to 32 lowercase letters, digits, "_" or "-", starting with a letter; %s is not.')->end()
                 ->end()
                 ->scalarNode('policy')
                     ->info('The service that says who may grant marks and speak for an organization, a VerifierPolicyInterface; the verifiers and spokespeople below when null.')
@@ -161,6 +164,49 @@ final class PhilVerificationMarksBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('organizations')
+                    ->info('The names of the organizations membership marks show, in place of their keys.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('names')
+                            ->info('A service implementing OrganizationNamesInterface; null takes the organizations of phil/organizations-bundle when it is registered, else none.')
+                            ->defaultNull()
+                        ->end()
+                        ->scalarNode('type')
+                            ->info('The subject type of the organizations of phil/organizations-bundle.')
+                            ->defaultValue('organization')
+                            ->validate()->ifTrue($notType)->thenInvalid('The type of a subject is 1 to 32 lowercase letters, digits, "_" or "-", starting with a letter; %s is not.')->end()
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('well_known')
+                    ->info("The file /.well-known/<name>.txt that proves this site's own domain to another site of verification marks, served by phil/well-known-bundle.")
+                    ->canBeEnabled()
+                    ->children()
+                        ->scalarNode('name')
+                            ->info('The name of the proof the other site uses; proof_name when null.')
+                            ->defaultNull()
+                            ->validate()->ifTrue(static fn (mixed $name): bool => !self::isValid(static fn (): string => DomainProof::name(\is_string($name) ? $name : '')))->thenInvalid('The name of a domain proof is 1 to 40 lowercase letters, digits or "-", starting with a letter; %s is not.')->end()
+                        ->end()
+                        ->arrayNode('tokens')
+                            ->info('The tokens the other sites gave, served on every host the hosts below do not name.')
+                            ->scalarPrototype()
+                                ->validate()->ifTrue($notToken)->thenInvalid('A token is 32 lowercase hexadecimal characters; %s is not.')->end()
+                            ->end()
+                        ->end()
+                        ->arrayNode('hosts')
+                            ->info('The tokens of each host this site answers for, keyed by the host in its lowercase ASCII form.')
+                            ->useAttributeAsKey('host')
+                            ->normalizeKeys(false)
+                            ->validate()->ifTrue(static fn (array $hosts): bool => array_any(array_keys($hosts), static fn (int|string $host): bool => !self::isHost((string) $host)))->thenInvalid('A host is a domain name in its lowercase ASCII form, such as "xn--caf-dma.example"; %s holds one that is not.')->end()
+                            ->arrayPrototype()
+                                ->scalarPrototype()
+                                    ->validate()->ifTrue($notToken)->thenInvalid('A token is 32 lowercase hexadecimal characters; %s is not.')->end()
+                                ->end()
+                            ->end()
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('privacy')
                     ->info('Answers the export and the erasure of phil/privacy-bundle, when installed.')
                     ->canBeDisabled()
@@ -174,7 +220,7 @@ final class PhilVerificationMarksBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, connection: string, subject_type: string, policy: ?string, verifiers: list<string>, spokespeople: array<string, list<string>>, proof_name: string, profile: array{service: ?string, route: ?string, parameter: string}, http: array{timeout: float, max_duration: float, max_bytes: int, max_redirects: int, user_agent: string}, dns: array{resolver: ?string}, members: ?string, pages: bool, layout: string, recheck: array{after: string, grace: string, batch: int, schedule: array{enabled: bool, every: string, time: string}}, privacy: array{enabled: bool}} $config */
+        /** @var array{store: string, connection: string, subject_type: string, policy: ?string, verifiers: list<string>, spokespeople: array<string, list<string>>, proof_name: string, profile: array{service: ?string, route: ?string, parameter: string}, http: array{timeout: float, max_duration: float, max_bytes: int, max_redirects: int, user_agent: string}, dns: array{resolver: ?string}, members: ?string, pages: bool, layout: string, recheck: array{after: string, grace: string, batch: int, schedule: array{enabled: bool, every: string, time: string}}, organizations: array{names: ?string, type: string}, well_known: array{enabled: bool, name: ?string, tokens: list<string>, hosts: array<string, list<string>>}, privacy: array{enabled: bool}} $config */
         VerificationMarksServices::register($builder, $config);
     }
 
@@ -190,6 +236,18 @@ final class PhilVerificationMarksBundle extends AbstractBundle
         }
 
         return true;
+    }
+
+    /**
+     * Whether the host is a domain name in the form the request gives it: lowercase, in ASCII.
+     */
+    private static function isHost(string $host): bool
+    {
+        try {
+            return DomainName::of($host) === $host;
+        } catch (VerificationMarksExceptionInterface) {
+            return false;
+        }
     }
 
     /**

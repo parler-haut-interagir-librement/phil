@@ -14,11 +14,15 @@ requests and the recipe. In the monorepo, Infection holds the package at 100 % o
 
 The functional suite, under `tests/Functional`, boots a small application with FrameworkBundle, DoctrineBundle,
 SecurityBundle and TwigBundle: the tables from the ORM's schema, an account declared automated then taken off, a domain
-proven by its record, a private address never read, a mark granted by a verifier and refused to another member.
+proven by its record, a private address never read, a mark granted by a verifier and refused to another member, a
+member without a recent sign-in sent to sign in again. Its environment `integrations` adds phil/well-known-bundle and
+phil/organizations-bundle: the proof file served, the application's own `_marks.html.twig` showing an organization by
+its name. The store is also raced in the unit suite, a DBAL middleware taking places between its read and its insert.
 
 A test that needs a real server reads its URL from an environment variable and is skipped without it:
 `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL` run the store on MySQL 8.4 and PostgreSQL 17 — instants, the
-unique index inside a transaction, identifiers apart by case and accent, the longest claim, the library's whole round.
+unique index inside a transaction, identifiers apart by case and accent, the longest claim, fifty standing marks a
+subject, the purge of the expired challenges, the library's whole round.
 
 ## Testing an application
 

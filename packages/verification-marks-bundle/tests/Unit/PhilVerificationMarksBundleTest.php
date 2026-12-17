@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\VerificationMarksBundle\Tests\Unit;
 
+use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
+use Phil\OrganizationsBundle\PhilOrganizationsBundle;
 use Phil\SafeHttp\Limits;
 use Phil\SafeHttp\SafeHttpClient;
 use Phil\VerificationMarks\Contract\VerificationMarksStoreInterface;
@@ -12,6 +14,7 @@ use Phil\VerificationMarks\InMemoryVerificationMarksStore;
 use Phil\VerificationMarks\NamedVerifiers;
 use Phil\VerificationMarks\VerificationMarks;
 use Phil\VerificationMarksBundle\Application\Contract\MemberDirectoryInterface;
+use Phil\VerificationMarksBundle\Application\Contract\OrganizationNamesInterface;
 use Phil\VerificationMarksBundle\Application\Contract\ProfileAddressesInterface;
 use Phil\VerificationMarksBundle\Application\Contract\TxtRecordsInterface;
 use Phil\VerificationMarksBundle\Application\Message\RecheckMarks;
@@ -26,6 +29,7 @@ use Phil\VerificationMarksBundle\Infrastructure\Http\MarksGuard;
 use Phil\VerificationMarksBundle\Infrastructure\Http\Pages;
 use Phil\VerificationMarksBundle\Infrastructure\Http\VerifierController;
 use Phil\VerificationMarksBundle\Infrastructure\Messenger\RecheckMarksHandler;
+use Phil\VerificationMarksBundle\Infrastructure\Organizations\OrganizationsBundleNames;
 use Phil\VerificationMarksBundle\Infrastructure\Privacy\VerificationMarksPrivacy;
 use Phil\VerificationMarksBundle\Infrastructure\Proof\DnsGetRecordTxt;
 use Phil\VerificationMarksBundle\Infrastructure\Proof\ProofChecks;
@@ -34,6 +38,7 @@ use Phil\VerificationMarksBundle\Infrastructure\Routing\RouteProfileAddresses;
 use Phil\VerificationMarksBundle\Infrastructure\Scheduler\VerificationMarksSchedule;
 use Phil\VerificationMarksBundle\Infrastructure\Security\TokenMemberDirectory;
 use Phil\VerificationMarksBundle\Infrastructure\Twig\VerificationMarksExtension;
+use Phil\VerificationMarksBundle\Infrastructure\WellKnown\ProofFileDocument;
 use Phil\VerificationMarksBundle\PhilVerificationMarksBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -53,6 +58,12 @@ use Symfony\Component\DependencyInjection\Reference;
 final class PhilVerificationMarksBundleTest extends TestCase
 {
     private const array TWIG = ['TwigBundle' => TwigBundle::class];
+
+    private const array ORGANIZATIONS = ['PhilOrganizationsBundle' => PhilOrganizationsBundle::class];
+
+    private const string TOKEN = '0123456789abcdef0123456789abcdef';
+
+    private const string OTHER_TOKEN = 'fedcba9876543210fedcba9876543210';
 
     public function testTheAlias(): void
     {
@@ -220,8 +231,9 @@ final class PhilVerificationMarksBundleTest extends TestCase
         $shared = [new Reference(Access::class), new Reference(MarksGuard::class), new Reference(Pages::class), new Reference('router')];
         $marks = new Reference(VerificationMarks::class);
 
-        self::assertEquals([$marks], $container->getDefinition(VerificationMarksExtension::class)->getArguments());
+        self::assertEquals([$marks, null], $container->getDefinition(VerificationMarksExtension::class)->getArguments());
         self::assertSame([[]], $container->getDefinition(VerificationMarksExtension::class)->getTag('twig.attribute_extension'));
+        self::assertSame([[]], $container->getDefinition(VerificationMarksExtension::class)->getTag('twig.runtime'));
         self::assertEquals([new Reference('security.token_storage')], $container->getDefinition(TokenMemberDirectory::class)->getArguments());
         self::assertSame(TokenMemberDirectory::class, (string) $container->getAlias(MemberDirectoryInterface::class));
         self::assertEquals([new Reference('security.csrf.token_manager')], $container->getDefinition(MarksGuard::class)->getArguments());
@@ -234,7 +246,7 @@ final class PhilVerificationMarksBundleTest extends TestCase
             ...$shared,
         ], $container->getDefinition(MarksController::class)->getArguments());
         self::assertTrue($container->getDefinition(MarksController::class)->isPublic());
-        self::assertEquals([$marks, ...$shared], $container->getDefinition(VerifierController::class)->getArguments());
+        self::assertEquals([$marks, ...$shared, new Reference('security.authorization_checker')], $container->getDefinition(VerifierController::class)->getArguments());
         self::assertTrue($container->getDefinition(VerifierController::class)->isPublic());
     }
 
@@ -288,11 +300,80 @@ final class PhilVerificationMarksBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(MarksController::class));
     }
 
+    public function testTheProofFileIsOffByDefault(): void
+    {
+        self::assertFalse($this->load([])->hasDefinition(ProofFileDocument::class));
+    }
+
+    public function testTheProofFileOnTheNameOfTheProofs(): void
+    {
+        $container = $this->load([['proof_name' => 'site-proof', 'well_known' => ['tokens' => [self::TOKEN], 'hosts' => ['example.org' => [self::OTHER_TOKEN], 'xn--caf-dma.example' => [self::TOKEN]]]]]);
+        $document = $container->getDefinition(ProofFileDocument::class);
+
+        // A host keeps its hyphens: they are not keys of the configuration to normalize.
+        self::assertSame(['site-proof', [self::TOKEN], ['example.org' => [self::OTHER_TOKEN], 'xn--caf-dma.example' => [self::TOKEN]]], $document->getArguments());
+        self::assertSame([['path' => 'site-proof.txt']], $document->getTag('phil_well_known.document'));
+    }
+
+    public function testTheProofFileOfAnotherName(): void
+    {
+        $document = $this->load([['well_known' => ['name' => 'their-proof']]])->getDefinition(ProofFileDocument::class);
+
+        self::assertSame(['their-proof', [], []], $document->getArguments());
+        self::assertSame([['path' => 'their-proof.txt']], $document->getTag('phil_well_known.document'));
+    }
+
+    public function testTheOrganizationsNamedByTheApplication(): void
+    {
+        $container = $this->load([['organizations' => ['names' => 'app.names']]], self::TWIG + self::ORGANIZATIONS);
+
+        self::assertFalse($container->hasDefinition(OrganizationsBundleNames::class));
+        self::assertEquals(new Reference('app.names'), $container->getDefinition(VerificationMarksExtension::class)->getArgument(1));
+    }
+
+    public function testTheOrganizationsOfTheOrganizationsBundle(): void
+    {
+        $container = $this->load([['organizations' => ['type' => 'org']]], self::TWIG + self::ORGANIZATIONS);
+
+        self::assertEquals([new Reference(OrganizationStore::class), 'org'], $container->getDefinition(OrganizationsBundleNames::class)->getArguments());
+        self::assertSame(OrganizationsBundleNames::class, (string) $container->getAlias(OrganizationNamesInterface::class));
+        self::assertEquals(new Reference(OrganizationsBundleNames::class), $container->getDefinition(VerificationMarksExtension::class)->getArgument(1));
+        self::assertSame('organization', $this->load([], self::ORGANIZATIONS)->getDefinition(OrganizationsBundleNames::class)->getArgument(1));
+    }
+
+    public function testTheOrganizationsBundleRegisteredByItsExtension(): void
+    {
+        $container = new ContainerBuilder();
+        $container->registerExtension(new class extends Extension {
+            public function load(array $configs, ContainerBuilder $container): void
+            {
+            }
+
+            public function getAlias(): string
+            {
+                return 'phil_organizations';
+            }
+        });
+        $this->extension()->load([], $container);
+
+        self::assertTrue($container->hasDefinition(OrganizationsBundleNames::class));
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>, string}>
      */
     public static function invalidConfigurations(): iterable
     {
+        yield 'a token in capitals' => [['well_known' => ['tokens' => [strtoupper(self::TOKEN)]]], 'A token is 32 lowercase hexadecimal characters'];
+        yield 'a token too short' => [['well_known' => ['tokens' => ['0123']]], 'A token is 32 lowercase hexadecimal characters'];
+        yield 'a token that is not text' => [['well_known' => ['tokens' => [12]]], 'A token is 32 lowercase hexadecimal characters'];
+        yield 'a token of a host in capitals' => [['well_known' => ['hosts' => ['example.org' => [strtoupper(self::TOKEN)]]]], 'A token is 32 lowercase hexadecimal characters'];
+        yield 'a host in capitals' => [['well_known' => ['hosts' => ['Example.org' => [self::TOKEN]]]], 'A host is a domain name in its lowercase ASCII form'];
+        yield 'a host in Unicode' => [['well_known' => ['hosts' => ['café.example' => [self::TOKEN]]]], 'A host is a domain name'];
+        yield 'a host with a port' => [['well_known' => ['hosts' => ['example.org:8080' => [self::TOKEN]]]], 'A host is a domain name'];
+        yield 'a proof file name in capitals' => [['well_known' => ['name' => 'Proof']], 'The name of a domain proof'];
+        yield 'a proof file name that is not text' => [['well_known' => ['name' => 7]], 'The name of a domain proof'];
+        yield 'an organization type in capitals' => [['organizations' => ['type' => 'Org']], 'The type of a subject is 1 to 32 lowercase letters'];
         yield 'an unknown store' => [['store' => 'redis'], 'redis'];
         yield 'a subject type in capitals' => [['subject_type' => 'Member'], 'The type of a subject is 1 to 32 lowercase letters'];
         yield 'a subject type that is not text' => [['subject_type' => 7], 'The type of a subject'];

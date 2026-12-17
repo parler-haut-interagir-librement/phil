@@ -62,14 +62,22 @@ final class RecheckTest extends TestCase
         $tester = new CommandTester(new Command(RecheckCommand::NAME, new RecheckCommand($site->checks)));
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
-        self::assertStringContainsString('0 marks checked: 0 confirmed, 0 revoked, 0 unreachable.', $tester->getDisplay());
+        self::assertStringContainsString('0 marks checked: 0 confirmed, 0 revoked, 0 unreachable; 0 expired domain challenges removed.', $this->display($tester));
 
         $site->clock->modify('+31 days');
         $site->web->down('https://example.org/.well-known/verification-mark.txt');
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
-        self::assertStringContainsString('2 marks checked: 1 confirmed, 0 revoked, 1 unreachable.', $tester->getDisplay());
+        self::assertStringContainsString('2 marks checked: 1 confirmed, 0 revoked, 1 unreachable; 0 expired domain challenges removed.', $this->display($tester));
         self::assertSame('phil:verification-marks:recheck', RecheckCommand::NAME);
+    }
+
+    /**
+     * The output on one line: the console wraps it at the terminal's width.
+     */
+    private function display(CommandTester $tester): string
+    {
+        return preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '';
     }
 
     /**

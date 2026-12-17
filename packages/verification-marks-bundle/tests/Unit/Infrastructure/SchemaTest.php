@@ -38,6 +38,7 @@ final class SchemaTest extends TestCase
             'kind' => [16, true],
             'claim' => [2048, true],
             'standing_key' => [64, false],
+            'standing_slot' => [null, false],
             'issuer' => [191, false],
             'issued_at' => [null, true],
             'checked_at' => [null, true],
@@ -48,6 +49,7 @@ final class SchemaTest extends TestCase
         ], $this->columns($table));
         self::assertSame([
             'phil_verification_marks_standing' => [true, ['standing_key']],
+            'phil_verification_marks_slot' => [true, ['subject_type', 'subject_id', 'standing_slot']],
             'phil_verification_marks_subject' => [false, ['subject_type', 'subject_id', 'issued_at']],
             'phil_verification_marks_kind' => [false, ['kind', 'revoked_at']],
             'phil_verification_marks_checked' => [false, ['kind', 'checked_at']],
@@ -70,7 +72,7 @@ final class SchemaTest extends TestCase
             'started_at' => [null, true],
             'expires_at' => [null, true],
         ], $this->columns($table));
-        self::assertSame([], $this->indexes($table));
+        self::assertSame(['phil_verification_challenges_expires' => [false, ['expires_at']]], $this->indexes($table));
     }
 
     public function testTheTextComparesByteByByteOnMySql(): void
