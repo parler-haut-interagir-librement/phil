@@ -39,7 +39,8 @@ use Phil\Ujo\Ujo;
  * A source longer than `maxBytes` is refused before it is read, whatever its format, HTML and plain text included: the
  * readers the compiler gives have the same ceiling, those of the add-ons behind it. A UJO source has its own ceiling,
  * `ujoMaxBytes`, which its reader and the decoder of `phil/ujo` behind it share. A source whose tables hold more cells
- * than `maxTableCells`, in a format of this library, is refused while it is read.
+ * than `maxTableCells`, in a format of this library, is refused while it is read, and so is one whose variables, in
+ * BBCode or a wiki, write more than `maxBytes`.
  */
 final readonly class DefaultCompiler implements LevelAwareCompiler
 {

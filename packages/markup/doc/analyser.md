@@ -145,3 +145,13 @@ The ceiling bounds the time and the memory a reading takes whatever its source, 
 normalizer of `phil/ujo` checks afterwards — the number of blocks, the length of an HTML field. 1 MiB holds a long
 chapter written by hand many times over; an application that takes longer texts raises it, one that takes comments
 lowers it. A UJO document of the same chapter, with its block identifiers and its markup, needs more.
+
+## The budget of variables
+
+A variable of BBCode, `[var=name]value[/var]`, or of a wiki, `<var name="value">` or `{{#vardefine:name|value}}`, is
+defined once and written wherever it is used: a value of half a megabyte, used by a reference of a dozen bytes tens of
+thousands of times, made a source under its ceiling into gigabytes. The readers of BBCode, MediaWiki, DokuWiki and
+Creole count the bytes of the value each use writes, before it is copied, and refuse the source whole by
+`Exception\InputTooComplex`, whose `$budget` is `expansion` and `$limit` the budget, once the uses of all its variables
+together write more than the ceiling of the reader, its `maxBytes`: a document never holds more bytes of variables than
+its source could hold. A variable never defined writes its tag as written and counts nothing.

@@ -11,6 +11,8 @@ use Phil\ContentBundle\Domain\Capability\BodyCapable;
 use Phil\ContentBundle\Domain\Content\DimensionContent;
 use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\ContentBundle\Domain\ValueObject\Body;
+use Phil\Markup\Exception\InputTooComplex;
+use Phil\Markup\Exception\InputTooLarge;
 use Phil\Markup\Exception\InvalidSource;
 use Phil\Markup\Exception\UnknownFormat;
 use Phil\Markup\HtmlPurifier;
@@ -28,7 +30,8 @@ use Phil\Markup\MarkupFormat;
  *   leading spaces included.
  * - `bodyFormat` is the name of a format the compiler knows — a value of `MarkupFormat`, `markdown`, `html`,
  *   `bbcode`, `mediawiki`, `dokuwiki`, `creole`, `text` or `ujo`, or a format an add-on brings —, and `markdown` when
- *   absent. A format the compiler does not know, and a UJO source that is not a valid document, are refused.
+ *   absent. A format the compiler does not know, a UJO source that is not a valid document, and a source over a
+ *   budget of the compiler — its bytes, the cells of its tables, the bytes its variables expand to — are refused.
  * - **The body records whether its author holds the `RawHtmlPermission`** (`Body::$rawHtml`): the author is the
  *   editor who writes a new source or format, and the publication reads the right from the body, never from whoever
  *   publishes it. A save that leaves the source and the format as they were keeps the author they had, so an editor
@@ -70,8 +73,8 @@ final readonly class BodyDataMapper implements DataMapper
             $html = $this->purifier->purify($this->compile($source, $format, $rawHtml), Level::All);
         } catch (UnknownFormat $unknownFormat) {
             throw InvalidContent::because(\sprintf('"%s" is not a body format; use one of: %s.', $format, implode(', ', $unknownFormat->known)));
-        } catch (InvalidSource $invalidSource) {
-            throw InvalidContent::because($invalidSource->getMessage());
+        } catch (InvalidSource|InputTooLarge|InputTooComplex $refused) {
+            throw InvalidContent::because($refused->getMessage());
         }
 
         $localized->setBody(Body::of($source, $format, $html, $rawHtml));

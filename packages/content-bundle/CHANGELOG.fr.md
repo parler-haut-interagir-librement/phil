@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d269c94f8cb44a31cae93239202fc5fd5dbd3e0f1076ae1f1d7a59b2fd586708 -->
+<!-- phil-dev source-sha256=44c167fbfb96c4fe5d2d5d223e15631a7b6ec36ef9c5ee05efe58db6fc7bff11 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,8 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.4.5-alpha.
+
 ### Sécurité
 
+- `BodyDataMapper` refuse par `InvalidContent` un corps qui dépasse un budget du compilateur (ses octets, les cellules
+  de ses tableaux, les octets que développent ses variables), comme il refuse une source qui n'est pas valide.
+  `InputTooLarge` et `InputTooComplex` passaient outre et faisaient échouer la requête par une erreur du serveur.
 - Refuse `symfony/security-core` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
   l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,

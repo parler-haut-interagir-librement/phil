@@ -25,7 +25,9 @@ use Phil\Ujo\Normalizer;
  * Any text is a document, read in linear time: the reader never throws, except `InputTooLarge` for a source longer than
  * its `maxBytes`, refused before it is parsed, and `InputTooComplex` for one whose tables hold more than
  * `maxTableCells` cells, refused as they are read: rows `[tr]`, cells kept and cells folded into the last of their row
- * are each bounded by it as the tags are lexed, before the document is built. The document is normalized by `phil/ujo` before it is returned.
+ * are each bounded by it as the tags are lexed, before the document is built; and for one whose variables, every use
+ * counted, write more than its `maxBytes`, refused before the use one too many is copied. The document is normalized by
+ * `phil/ujo` before it is returned.
  */
 final readonly class BBCodeReader implements MarkupReader
 {
@@ -47,7 +49,7 @@ final readonly class BBCodeReader implements MarkupReader
         InputTooLarge::check($source, $this->maxBytes);
         $parser = new Parser($this->maxTableCells);
         $root = $parser->parse(str_replace(["\r\n", "\r", "\0"], ["\n", "\n", "\u{FFFD}"], $source));
-        $context = new Context($this->rawHtml, maxTableCells: $this->maxTableCells);
+        $context = new Context($this->rawHtml, maxTableCells: $this->maxTableCells, maxExpandedBytes: $this->maxBytes);
         $inline = new InlineParser($context);
         $blocks = new Resolver($context, $inline)->document(new Builder($context, $inline, $parser->variables)->blocks($root, 0));
         $normalizer = $this->normalizer ?? RawNormalizer::get();

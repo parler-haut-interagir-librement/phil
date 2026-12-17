@@ -175,8 +175,9 @@ final class WikiLinearityTest extends TestCase
     /**
      * Paragraphs, headings, definition lists, the lists of one item, the blocks of a stat block and the comments that
      * are notes, by the thousand, take a time that grows with their length: each block is appended in place. So do
-     * tables full of pipes, escaped or not — the quadratic case comrak 1.0 to 1.2 fixed — and a header of thousands of
-     * cells over rows of one, whose rows keep sixty-four cells.
+     * tables full of pipes, escaped or not — the quadratic case comrak 1.0 to 1.2 fixed —, a header of thousands of
+     * cells over rows of one, whose rows keep sixty-four cells, and a bare address ended by thousands of parentheses
+     * never opened.
      */
     public function testMarkdownIsReadInLinearTime(): void
     {
@@ -190,6 +191,8 @@ final class WikiLinearityTest extends TestCase
             'a row of escaped pipes' => [$this->repeat('\\|', "a|b\n-|-\n"), 50_000],
             'a row of pipes' => [$this->repeat('|', "a|b\n-|-\n"), 100_000],
             'rows of pipes' => [$this->repeat("|\\|a|\\||\n", "a|b\n-|-\n"), 10_000],
+            // 400 KB: at 100 KB, the fixed cost of a reading kept a quadratic one under the ratio.
+            'an address closed by parentheses never opened' => [$this->repeat(')', 'https://e.x/'), 400_000],
             'a wide header over short rows' => [static fn (int $units): string => str_repeat('a|', $units)."\n".str_repeat('-|', $units)."\n".str_repeat("a\n", intdiv($units, 32)), 22_500],
         ]);
     }

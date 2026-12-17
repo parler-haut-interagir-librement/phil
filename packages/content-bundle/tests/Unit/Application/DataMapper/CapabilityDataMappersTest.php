@@ -317,6 +317,28 @@ final class CapabilityDataMappersTest extends TestCase
     }
 
     /**
+     * A source over a budget of the compiler is refused as content, not left to fail the request: its bytes, or the
+     * bytes its variables expand to.
+     */
+    public function testABodyOverABudgetOfTheCompilerIsRefused(): void
+    {
+        $mapper = new BodyDataMapper(new DefaultCompiler(maxBytes: 100), new MarkingHtmlPurifier());
+        $variable = '[var=a]'.str_repeat('a', 40).'[/var]';
+
+        $mapper->map($this->unlocalized, $this->localized, ['bodySource' => $variable.'[var]a[/var][var]a[/var]', 'bodyFormat' => 'bbcode']);
+        self::assertSame('bbcode', $this->localized->getBody()?->format);
+
+        foreach (['The variables of the input expand to more than 100 bytes.' => $variable.str_repeat('[var]a[/var]', 3), 'The input is 101 bytes long, above the limit of 100 bytes.' => str_repeat('a', 101)] as $reason => $source) {
+            try {
+                $mapper->map($this->unlocalized, $this->localized, ['bodySource' => $source, 'bodyFormat' => 'bbcode']);
+                self::fail('A body over a budget of the compiler was compiled.');
+            } catch (InvalidContent $invalidContent) {
+                self::assertStringContainsString($reason, $invalidContent->getMessage());
+            }
+        }
+    }
+
+    /**
      * The trusted role sees the raw HTML of its draft as its publication will show it: compiled for `Level::All`, the
      * raw HTML a `raw` block kept as the `raw` profile allows; anyone else sees it as text.
      */

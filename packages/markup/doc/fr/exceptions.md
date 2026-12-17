@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=24ee3c8697f10230d80741ac6333340ebc74626000e05bcc24164b27f38f936d -->
+<!-- phil-dev source-sha256=88f1ba90d5ab534abab5f0176f7a73bec619e05c1fbe8b23e67b455ad38e57fa -->
 # Exceptions
 
 Chaque exception de la bibliothèque implémente `Phil\Markup\Exception\MarkupException`.
@@ -6,7 +6,7 @@ Chaque exception de la bibliothèque implémente `Phil\Markup\Exception\MarkupEx
 | Exception | Étend | Lancée quand |
 |---|---|---|
 | `InputTooLarge` | `InvalidArgumentException` | Une source est plus longue que le plafond du lecteur ou de `DefaultCompiler` à qui on la donne (`maxBytes`, 1 Mio par défaut, 4 Mio pour UJO), ou un HTML plus long que le plafond du purificateur (`maxBytes`, 4 Mio par défaut) ; `$bytes` et `$limit` donnent les deux longueurs |
-| `InputTooComplex` | `InvalidArgumentException` | Une source Markdown compte plus de lignes que le budget de son lecteur (`maxLines`, 100 000 par défaut), ou les tableaux d'une source plus de cellules que le budget de son lecteur ou de `DefaultCompiler` (`maxTableCells`, 16 384 par défaut) ; `$budget` nomme le budget, `lines` ou `cells`, et `$limit` sa valeur |
+| `InputTooComplex` | `InvalidArgumentException` | Une source Markdown compte plus de lignes que le budget de son lecteur (`maxLines`, 100 000 par défaut), ou les tableaux d'une source plus de cellules que le budget de son lecteur ou de `DefaultCompiler` (`maxTableCells`, 16 384 par défaut), ou les variables d'une source BBCode ou wiki se développent en plus d'octets que le plafond de son lecteur, `maxBytes` ; `$budget` nomme le budget, `lines`, `cells` ou `expansion`, et `$limit` sa valeur |
 | `InvalidSource` | `InvalidArgumentException` | Une source UJO n'est pas du JSON, enfreint la structure d'un document, ou contient un bloc d'un type inconnu ou dont les données enfreignent son type |
 | `MissingExtension` | `LogicException` | `AmmoniaPurifier::defaultPolicies()` est appelé là où l'extension `ammonia` de PHP n'est pas chargée ; `$extension` la nomme |
 | `UnknownFormat` | `InvalidArgumentException` | On demande à un compilateur un format qu'aucun lecteur ne connaît ; ou un module complémentaire donne à `DefaultCompiler` un nom qui est déjà un format, ou qui n'est pas fait de 1 à 16 lettres minuscules, chiffres et traits d'union commençant par une lettre |
@@ -29,4 +29,7 @@ long que son plafond, avant qu'un assainisseur le voie : voir
 avant de les construire : voir [Le budget de lignes de Markdown](analyser.md#le-budget-de-lignes-de-markdown). Chaque
 lecteur d'un format à tableaux refuse par `InputTooComplex`, `The tables of the input hold more than 16384 cells.`, une
 source dont les tableaux comptent plus de cellules que son budget, dès qu'il en compte une de trop : voir
-[Le budget de cellules de tableau](analyser.md#le-budget-de-cellules-de-tableau).
+[Le budget de cellules de tableau](analyser.md#le-budget-de-cellules-de-tableau). Chaque lecteur de BBCode ou d'un
+wiki refuse par `InputTooComplex`, `The variables of the input expand to more than 1048576 bytes.`, une source dont
+les variables, chaque usage compté, se développent en plus d'octets que son plafond, avant de copier l'usage de trop :
+voir [Le budget des variables](analyser.md#le-budget-des-variables).

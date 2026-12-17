@@ -372,7 +372,7 @@ final class Spans
 
         return match (true) {
             [] !== $tag->attributes => '',
-            isset($this->variables[$name]) => self::escape($this->variables[$name]),
+            isset($this->variables[$name]) => self::escape($this->context->expand($this->variables[$name])),
             default => null,
         };
     }

@@ -373,7 +373,7 @@ final readonly class Builder
             'ruby' => RubyRule::ruby($this->content($node, $inLink), self::escape($node->option ?? '')),
             'icon' => $this->icon($node),
             'hspace' => null === AttributeValue::Length->clean($node->option ?? '') ? self::escape($node->written) : '<span data-hspace="'.self::escape($node->option ?? '').'"></span>',
-            'var' => isset($this->variables[$node->text()]) ? self::escape($this->variables[$node->text()]) : self::escape($node->written.$node->text().'[/var]'),
+            'var' => isset($this->variables[$node->text()]) ? self::escape($this->context->expand($this->variables[$node->text()])) : self::escape($node->written.$node->text().'[/var]'),
             default => $this->content($node, $inLink),
         };
     }

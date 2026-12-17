@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02f69069e653895025f5dc58d4b62c7db4968442617982e7c2ef0029cc31356b -->
+<!-- phil-dev source-sha256=b89b65d5ff69e994ff489557986ebffe805b3c4971d2e78594580955e4f3a1f6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/markup` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha : les lecteurs de BBCode et des wikis refusent par `InputTooComplex` une
+source dont les variables se développent en plus d'octets que leur plafond, `maxBytes`.
+
+### Sécurité
+
+- Les lecteurs de BBCode, de MediaWiki, de DokuWiki et de Creole comptent les octets qu'écrit chaque usage d'une
+  variable, avant de le copier, et refusent par `InputTooComplex`, dont `$budget` est `expansion`, une source dont les
+  usages dépassent ensemble leur `maxBytes`. Le plafond ne bornait que la source : une valeur définie une fois et
+  appelée des dizaines de milliers de fois faisait d'une source d'un mégaoctet des gigaoctets.
+  `Context::$maxExpandedBytes` porte le budget, `Context::expand()` le compte.
+- Une adresse nue de Markdown terminée par des parenthèses fermantes jamais ouvertes en est retirée en un seul passage.
+  Elles étaient retirées une à une, les parenthèses de toute l'adresse recomptées chaque fois : une adresse suivie de
+  cent mille d'entre elles prenait des secondes, en un temps quadratique en leur nombre.
 
 ## 0.4.1-alpha - 2026-12-16
 
