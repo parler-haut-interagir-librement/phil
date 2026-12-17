@@ -13,7 +13,9 @@ use Phil\ExternalEntitlements\Exception\InvalidEntitlement;
  *
  * A webhook may be lost, so the ledger is fed both ways: one membership at a time from webhooks, and a full rereading
  * of the source now and then, which also ends the open entitlements of members the platform no longer lists. A
- * supporter who cancels, or whose renewal fails, keeps every feature until the end of the period they paid for.
+ * supporter who cancels, or whose renewal fails, keeps every feature until the end of the period they paid for; a
+ * supporter who changes level at a payment gets the new one from that payment and keeps the former one until the end
+ * of the period it was paid for.
  * Every method takes the moment: none reads the clock.
  */
 final readonly class Ledger
@@ -166,7 +168,9 @@ final readonly class Ledger
         }
 
         foreach ([...array_keys($ends), ...$granted] as $feature) {
-            $ends[$feature] = $this->paidPeriodEnd($membership->paidThrough, $held[$feature] ?? null, $now);
+            $ends[$feature] = \in_array($feature, $granted, true)
+                ? $this->paidPeriodEnd($membership->paidThrough, $held[$feature] ?? null, $now)
+                : $this->formerLevelEnd($membership->paidThrough, $held[$feature], $now);
         }
 
         return $ends;
@@ -183,6 +187,16 @@ final readonly class Ledger
         }
 
         return $held?->end instanceof DateTimeImmutable && $held->isActiveAt($now) ? $held->end : $now;
+    }
+
+    /**
+     * When a feature the paid membership no longer grants stops: a level changed at a payment keeps the end it was
+     * paid until, never pushed back by the payment of the new level; a feature held without end stops as the paid
+     * period does.
+     */
+    private function formerLevelEnd(?DateTimeImmutable $paidThrough, Entitlement $held, DateTimeImmutable $now): DateTimeImmutable
+    {
+        return $held->end ?? $this->paidPeriodEnd($paidThrough, $held, $now);
     }
 
     private function change(Membership $membership, string $feature, ?Entitlement $before, ?DateTimeImmutable $end, DateTimeImmutable $now): ?Change

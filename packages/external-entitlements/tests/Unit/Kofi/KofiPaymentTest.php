@@ -9,6 +9,7 @@ use Phil\ExternalEntitlements\Change;
 use Phil\ExternalEntitlements\ChangeKind;
 use Phil\ExternalEntitlements\Exception\InvalidPayload;
 use Phil\ExternalEntitlements\FeatureMap;
+use Phil\ExternalEntitlements\HashedEmailMembers;
 use Phil\ExternalEntitlements\InMemoryEntitlementStore;
 use Phil\ExternalEntitlements\Kofi\KofiPayment;
 use Phil\ExternalEntitlements\Ledger;
@@ -18,6 +19,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(KofiPayment::class)]
+#[CoversClass(HashedEmailMembers::class)]
 final class KofiPaymentTest extends TestCase
 {
     public function testASubscriptionPaysAMonthAndPromisesNothingAfter(): void
@@ -89,6 +91,24 @@ final class KofiPaymentTest extends TestCase
     public function testTheMemberIdIsTheHashOfTheAddressInLowercase(): void
     {
         self::assertSame('sha256:'.hash('sha256', 'fan@example.com'), KofiPayment::memberId(" Fan@Example.COM\n"));
+        self::assertSame(KofiPayment::memberId('fan@example.com'), new HashedEmailMembers()->memberId(" Fan@Example.COM\n"));
+    }
+
+    public function testTheApplicationNamesTheMemberOfAnAddress(): void
+    {
+        $members = new AccountsByEmail(['fan@example.com' => 'user-42']);
+
+        self::assertSame('user-42', KofiPayment::fromJson(Payments::json(), members: $members)?->memberId);
+        self::assertSame('user-42', KofiPayment::fromDocument(Payments::payment(), members: $members)?->memberId);
+        self::assertSame(KofiPayment::memberId('other@example.com'), KofiPayment::fromJson(Payments::json(['email' => 'other@example.com']), members: $members)?->memberId);
+    }
+
+    public function testAMemberIdOfTheApplicationThatIsNoIdIsRefused(): void
+    {
+        $this->expectException(InvalidPayload::class);
+        $this->expectExceptionMessageIsOrContains('the member id is not an id');
+
+        KofiPayment::fromJson(Payments::json(), members: new AccountsByEmail(['fan@example.com' => 'user 42']));
     }
 
     /**
@@ -136,6 +156,23 @@ final class KofiPaymentTest extends TestCase
         self::assertSame([], $ledger->apply($membership, $paidOn));
         self::assertTrue($ledger->has('ko-fi', $membership->memberId, 'early-access', new DateTimeImmutable('2027-02-28T09:59:59Z')));
         self::assertSame([], $ledger->features('ko-fi', $membership->memberId, new DateTimeImmutable('2027-02-28T10:00:00Z')));
+    }
+
+    public function testANewTierTakesEffectAtItsPaymentAndTheFormerRunsToTheEndOfItsMonth(): void
+    {
+        $ledger = new Ledger(new InMemoryEntitlementStore(), FeatureMap::of('ko-fi', ['gold-tier' => ['early-access'], 'silver-tier' => ['credits']], ['supporter']));
+        $gold = KofiPayment::fromJson(Payments::json(['timestamp' => '2027-01-10T10:00:00Z']));
+        $silver = KofiPayment::fromJson(Payments::json(['timestamp' => '2027-01-20T10:00:00Z', 'tier_name' => 'Silver Tier']));
+        self::assertNotNull($gold);
+        self::assertNotNull($silver);
+        $ledger->apply($gold, new DateTimeImmutable('2027-01-10T10:00:00Z'));
+
+        $changes = $ledger->apply($silver, new DateTimeImmutable('2027-01-20T10:00:00Z'));
+
+        self::assertSame(['supporter' => ChangeKind::Extended, 'credits' => ChangeKind::Granted], array_column(array_map(static fn (Change $change): array => [$change->after->feature, $change->kind], $changes), 1, 0));
+        self::assertSame(['credits', 'early-access', 'supporter'], $ledger->features('ko-fi', $silver->memberId, new DateTimeImmutable('2027-02-10T09:59:59Z')));
+        self::assertSame(['credits', 'supporter'], $ledger->features('ko-fi', $silver->memberId, new DateTimeImmutable('2027-02-10T10:00:00Z')));
+        self::assertSame([], $ledger->features('ko-fi', $silver->memberId, new DateTimeImmutable('2027-02-20T10:00:00Z')));
     }
 
     public function testAPaymentReceivedAfterItsMonthGrantsNothing(): void

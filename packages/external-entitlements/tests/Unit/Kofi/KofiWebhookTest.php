@@ -32,6 +32,13 @@ final class KofiWebhookTest extends TestCase
         self::assertSame('ko-fi-fr', new KofiWebhook(Payments::TOKEN, 'ko-fi-fr')->receive(Payments::json())?->source);
     }
 
+    public function testTheApplicationNamesTheMember(): void
+    {
+        $webhook = new KofiWebhook(Payments::TOKEN, members: new AccountsByEmail(['fan@example.com' => 'user-42']));
+
+        self::assertSame('user-42', $webhook->receive(Payments::json())?->memberId);
+    }
+
     public function testADonationWithTheTokenIsNoMembership(): void
     {
         self::assertNull(new KofiWebhook(Payments::TOKEN)->receive(Payments::json(['type' => 'Donation'])));

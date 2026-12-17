@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa4fb9df2e04e38787cfd22fb11a27fb8ac088e8e2255534bde25e62634af7f7 -->
+<!-- phil-dev source-sha256=5982ed025d18b0241e9b5ec5a413fc5d823d8e2802294a73bdec9cc6a2043ee9 -->
 # Ko-fi
 
 Ko-fi n'a aucune API pour lister les soutiens, et son webhook ne parle que des paiements : jamais d'une annulation, ni
@@ -22,17 +22,37 @@ ouverts, comme Patreon le fait pendant qu'il réessaie un paiement, ce que Ko-fi
 
 ## Le membre
 
-Ko-fi ne nomme un soutien que par son adresse courriel. L'identifiant de membre est `sha256:` suivi du SHA-256 de
-l'adresse, sans espaces autour et en minuscules, si bien que le magasin ne garde aucune adresse. L'application calcule
-le même identifiant à partir de l'adresse de son utilisateur :
+Ko-fi ne nomme un soutien que par son adresse courriel. Qui il est, l'application le dit par le port
+`Contract\EmailMembers`, donné à `KofiWebhook` ou à `KofiPayment::fromJson()` : son `memberId()` donne l'identifiant de
+membre d'une adresse. L'adresse d'un paiement n'est que la parole du soutien : faites-la correspondre à une adresse que
+le compte a confirmée, jamais à une adresse non confirmée, sinon n'importe qui pourrait payer sous l'adresse d'un autre
+compte et lui donner des droits. L'identifiant de membre ne doit pas contenir l'adresse en clair, puisque le magasin le
+garde.
 
 ```php
-use Phil\ExternalEntitlements\Kofi\KofiPayment;
+use Phil\ExternalEntitlements\Contract\EmailMembers;
+use Phil\ExternalEntitlements\HashedEmailMembers;
 
-$memberId = KofiPayment::memberId($user->getEmail());
+final readonly class ConfirmedAccounts implements EmailMembers
+{
+    public function __construct(private UserRepository $users)
+    {
+    }
+
+    public function memberId(string $email): string
+    {
+        return $this->users->findOneByConfirmedEmail($email)?->getId()
+            ?? new HashedEmailMembers()->memberId($email);
+    }
+}
+
+$membership = new KofiWebhook($verificationToken, members: new ConfirmedAccounts($users))->receive($data);
 ```
 
-Un soutien qui paie avec une autre adresse est un autre membre.
+Sans port, `HashedEmailMembers` s'applique : l'identifiant de membre est `sha256:` suivi du SHA-256 de l'adresse, sans
+espaces autour et en minuscules, si bien que le magasin ne garde aucune adresse. L'application calcule le même
+identifiant à partir de l'adresse confirmée de son utilisateur, avec `KofiPayment::memberId()`, pour retrouver ses
+droits. Un soutien qui paie avec une autre adresse est un autre membre.
 
 ## Le niveau
 
@@ -41,6 +61,13 @@ lettres et chiffres ASCII changée en tiret, sans tiret à l'un ou l'autre bout,
 devient `gold-tier`. `KofiPayment::level()` donne le niveau d'un nom, pour bâtir la table de fonctions. Un abonnement
 sans palier, ou dont le nom n'a ni lettre ni chiffre, n'a aucun niveau et ne détient que les fonctions de tout soutien
 qui paie.
+
+## Un changement de palier
+
+Ko-fi n'annonce un nouveau palier qu'avec le paiement de ce palier. Le changement prend effet à ce paiement : les
+fonctions du nouveau palier tiennent pendant le mois qu'il paie, et celles de l'ancien palier gardent la fin du mois que
+l'ancien paiement a payé, jamais prolongée par le nouveau. Les fonctions que les deux paliers accordent courent jusqu'à
+la fin du nouveau mois.
 
 ## Le webhook
 

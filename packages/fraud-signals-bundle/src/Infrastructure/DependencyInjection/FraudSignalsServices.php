@@ -7,19 +7,16 @@ namespace Phil\FraudSignalsBundle\Infrastructure\DependencyInjection;
 use Phil\FraudSignals\Contract\CounterStoreInterface;
 use Phil\FraudSignals\CountrySource;
 use Phil\FraudSignals\Digester;
-use Phil\FraudSignals\DomainList;
 use Phil\FraudSignals\FraudAssessor;
 use Phil\FraudSignals\InMemoryCounterStore;
-use Phil\FraudSignals\IpRangeList;
 use Phil\FraudSignals\Policy;
 use Phil\FraudSignals\Signal\CardAttempts;
 use Phil\FraudSignals\Signal\CountryMismatch;
-use Phil\FraudSignals\Signal\ListedEmailDomain;
-use Phil\FraudSignals\Signal\ListedIp;
 use Phil\FraudSignals\Signal\Velocity;
 use Phil\FraudSignals\VelocityKey;
 use Phil\FraudSignalsBundle\Infrastructure\Cache\CacheCounterStore;
 use Phil\FraudSignalsBundle\Infrastructure\Console\FetchListsCommand;
+use Phil\FraudSignalsBundle\Infrastructure\Lists\ListedSignal;
 use Phil\FraudSignalsBundle\Infrastructure\Lists\ListFiles;
 use Phil\FraudSignalsBundle\Infrastructure\Lists\ListSource;
 use Symfony\Component\Clock\Clock;
@@ -57,6 +54,9 @@ final class FraudSignalsServices
     public const string SIGNAL_TAG = 'phil_fraud_signals.signal';
 
     public const string SIGNAL_PREFIX = 'phil_fraud_signals.signal.';
+
+    /** The pool the analysed lists are kept in, by file and version, for every worker; none when it is absent. */
+    public const string LISTS_CACHE = 'cache.system';
 
     private function __construct()
     {
@@ -156,7 +156,10 @@ final class FraudSignalsServices
     private static function lists(ContainerBuilder $container, array $config): array
     {
         $container->register(ListFiles::class, ListFiles::class)
-            ->setArguments([new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+            ->setArguments([
+                new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                new Reference(self::LISTS_CACHE, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            ])
             ->addTag('monolog.logger', ['channel' => 'fraud_signals']);
         $sources = [];
 
@@ -166,10 +169,9 @@ final class FraudSignalsServices
             foreach ($lists as $name => $list) {
                 $signal = ($ipAddresses ? 'ip.' : 'email.').$name;
                 $file = $list['file'] ?? $config['lists_directory'].'/'.$signal.'.txt';
-                $sources[] = new Definition(ListSource::class, [$signal, $ipAddresses, $file, $list['url'], $list['max_entries']]);
-                $read = new Definition($ipAddresses ? IpRangeList::class : DomainList::class, [$signal, $file, $list['max_entries']])
-                    ->setFactory([new Reference(ListFiles::class), $ipAddresses ? 'ipRanges' : 'domains']);
-                self::signal($container, $signal, $ipAddresses ? ListedIp::class : ListedEmailDomain::class, [$name, $read, $list['weight']]);
+                $source = new Definition(ListSource::class, [$signal, $ipAddresses, $file, $list['url'], $list['max_entries']]);
+                $sources[] = $source;
+                self::signal($container, $signal, ListedSignal::class, [new Reference(ListFiles::class), $source, $name, $list['weight']]);
             }
         }
 

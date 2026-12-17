@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=351d59b0aedc740b0db225bc7966c02bd5a9d8c0a7a9bdbf7f8efeb4614c451c -->
+<!-- phil-dev source-sha256=45016a43efba946aa07ecd1ba113871889f2562f81d6920e59a728e5477f22ae -->
 # phil/digital-downloads-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/digital-downloads-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/digital-downloads-bundle)
@@ -24,6 +24,7 @@ révoque les fichiers une fois la commande remboursée en entier ou annulée.
 | `Giveaways`, ses magasins, et la commande qui purge les demandes jamais confirmées | Implémenté et testé |
 | Les routes de la page de téléchargement, des fichiers et des produits gratuits, leurs pages et leurs courriels | Implémenté et testé |
 | `CommercePurchases`, le pont avec `phil/commerce-bundle`, qui envoie la page par courriel | Implémenté et testé |
+| `phil:digital-downloads:migrate-keys` : les droits de `phil/digital-downloads` 0.1 déplacés vers l'adresse de leur commande | Implémenté et testé |
 
 ## Documentation
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e3297c24cf0a93ee1c5a7d630b1278e1e09507199ed40de6429d6eb836203d8 -->
+<!-- phil-dev source-sha256=d9c2f9372c6f979e1ec9a0102607571f04c8d8db45ab6b96ca6c1d98a709827b -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -19,6 +19,7 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Mailer\DownloadPages` | Émet une nouvelle page de téléchargement pour une adresse et la lui envoie par courriel. |
 | `Infrastructure\Storage\DirectoryFiles` | Les fichiers d'un répertoire, par clé de stockage ; une clé qui sort du répertoire ne nomme rien. |
 | `Infrastructure\Console\PurgeCommand` | `phil:digital-downloads:purge` : retire les demandes de produits gratuits jamais confirmées. |
+| `Infrastructure\Console\MigrateKeysCommand` | `phil:digital-downloads:migrate-keys` : déplace les droits de `phil/digital-downloads` 0.1 vers l'adresse de leur commande, avec `commerce` et le magasin `doctrine`. |
 
 ## Services
 

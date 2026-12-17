@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4257122fb21db5dbcdcaa0c3cc7ffc84c8288470c4a21be33af0372fe170c07a -->
+<!-- phil-dev source-sha256=50bf00fd4251f0e9b6390fb47ed4dbe6f0fcb72b993107fd8a4690cd863b3f28 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -28,6 +28,8 @@ Chaque type public du paquet, avec son rôle.
 | `Doctrine\DbalEntitlementStore` | Les droits et les pages dans deux tables, par Doctrine DBAL. |
 | `Doctrine\DbalClaimStore` | Les demandes de produits gratuits dans leur table, par Doctrine DBAL. |
 | `Doctrine\DownloadTables` | Ajoute les trois tables à un schéma, pour les migrations de l'application. |
+| `Doctrine\KeyMigration` | Déplace les droits que la 0.1 gardait sous l'adresse en minuscules vers l'adresse de leur commande ; `plan()` et `apply()`. |
+| `Doctrine\KeyPlan` | Ce qu'une migration des clés déplace, les clés que deux boîtes partagent et les commandes sans adresse de leur clé. |
 | `Exception\DownloadsException` | Toutes les exceptions du paquet. |
 | `Exception\InvalidDownload` | Une valeur qui enfreint les règles du paquet : un identifiant, une adresse, un fichier, un produit, une durée. |
 | `Exception\DownloadRefused` | Un lien ou un téléchargement refusé : expiré, altéré, révoqué, ou nommant ce qui n'est plus là. |

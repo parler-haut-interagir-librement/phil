@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88719d1275e1d6ada9bb35dccf0ffe0dd278787fb26a5c6dcc02089636763f1e -->
+<!-- phil-dev source-sha256=5f354231a008eed2c95fcd8b7d3b1244f8b144933bcad091ac8354b4e3050ca1 -->
 # Utilisation
 
 ## Évaluer une soumission
@@ -43,11 +43,12 @@ commande une seule fois, quand elle est passée.
 
 ## Observer d'abord
 
-La recette met `policy.observe: true` : les signaux tournent, comptent et rapportent, la décision reste `accept`, et un
-avertissement sur le canal `fraud_signals` nomme les signaux et la décision qu'ils donneraient, jamais un fait de la
-soumission. Lisez les avertissements et les évaluations un temps, ajustez les poids et les scores, puis mettez
-`observe` à `false`. Pour essayer un nouveau signal ou une nouvelle liste une fois que les autres décident, nommez-le
-dans `policy.observing`.
+`policy.observe` vaut `true` tant que l'application ne le règle pas, et la recette l'écrit aussi : rien n'est retenu ni
+mis en revue avant que l'application ait réglé ses scores. Les signaux tournent, comptent et rapportent, la décision
+reste `accept`, et un avertissement sur le canal `fraud_signals` nomme les signaux et la décision qu'ils donneraient,
+jamais un fait de la soumission. Lisez les avertissements et les évaluations un temps, ajustez les poids et les scores,
+puis mettez `observe` à `false`. Pour essayer un nouveau signal ou une nouvelle liste une fois que les autres décident,
+nommez-le dans `policy.observing`.
 
 ## Les listes
 
@@ -68,8 +69,10 @@ listes : `phil:fraud-signals:fetch-lists ip.tor`. Planifiez la commande aussi so
 ou Symfony Scheduler.
 
 Une liste sans adresse est un fichier que l'application écrit elle-même. Tant que son fichier n'existe pas, une liste
-se lit vide, avec un avertissement ; un fichier qui n'est pas une liste est refusé, comme la bibliothèque le refuse. Un
-worker lit les listes une fois, quand il construit l'évaluateur : redémarrez les workers après un téléchargement.
+se lit vide, avec un avertissement ; un fichier qui n'est pas une liste est refusé, comme la bibliothèque le refuse.
+Une liste est relue quand son fichier change, à la soumission suivante, sans redémarrer les workers : le bundle compare
+la date de modification, la taille et l'inode du fichier, et garde chaque version analysée dans `cache.system`, pour
+qu'une liste soit analysée une fois par version pour tous les workers et toutes les requêtes.
 
 Une adresse IP présente sur une telle liste est souvent une personne qui protège sa vie privée : gardez un poids faible
 à ces signaux, et laissez-les s'ajouter à d'autres signaux plutôt que retenir quelqu'un à eux seuls.

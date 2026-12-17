@@ -59,12 +59,14 @@ Collective signs no webhook: reread it instead. Each platform's page says how it
 | Status | Features of its levels | Features already held |
 |---|---|---|
 | `Active` | Held until the next charge, or with no end when it is unknown or already past | Those no longer granted end now |
-| `Lapsed`, `Cancelled` | Held until the end of the paid period | Kept until the end of the paid period |
+| `Lapsed`, `Cancelled` | Held until the end of the paid period | Kept until the end of the paid period; those no longer granted keep the end they had |
 | `Revoked` | None | End now |
 | `None` | None | End now |
 
 When a lapsed or cancelled membership does not say when its paid period ends, an entitlement with an end keeps it,
-and one without an end ends now. A feature granted again after it ended starts anew, from now.
+and one without an end ends now. A feature granted again after it ended starts anew, from now. A level changed at a
+payment, as on Ko-fi, takes effect with that payment: the features of the former level keep the end they were paid
+until, never pushed back by the new period.
 
 Applying the same membership twice changes nothing the second time.
 

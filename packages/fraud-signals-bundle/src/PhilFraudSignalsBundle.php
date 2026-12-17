@@ -71,7 +71,7 @@ final class PhilFraudSignalsBundle extends AbstractBundle
                 ->children()
                     ->integerNode('review')->info('The score from which a submission is reviewed, up to the hold score.')->min(1)->defaultValue(30)->end()
                     ->integerNode('hold')->info('The score from which a submission is held, up to 100.')->max(100)->defaultValue(70)->end()
-                    ->booleanNode('observe')->info('Whether every signal is only observed: the decision stays "accept", a warning says what it would have been.')->defaultFalse()->end()
+                    ->booleanNode('observe')->info('Whether every signal is only observed: the decision stays "accept", a warning says what it would have been; true until the application has set its scores.')->defaultTrue()->end()
                     ->arrayNode('observing')
                         ->info('The names of the signals observed one by one while the others decide, such as "ip.tor".')
                         ->scalarPrototype()->end()

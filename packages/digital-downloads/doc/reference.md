@@ -27,6 +27,8 @@ Every public type of the package, with its role.
 | `Doctrine\DbalEntitlementStore` | The rights and pages in two tables, through Doctrine DBAL. |
 | `Doctrine\DbalClaimStore` | The requests for free products in their table, through Doctrine DBAL. |
 | `Doctrine\DownloadTables` | Adds the three tables to a schema, for the application's migrations. |
+| `Doctrine\KeyMigration` | Moves the rights 0.1 kept under the address in lowercase to the address of their order; `plan()` and `apply()`. |
+| `Doctrine\KeyPlan` | What a migration of the keys moves, the keys two mailboxes share and the orders without an address of their key. |
 | `Exception\DownloadsException` | Every exception of the package. |
 | `Exception\InvalidDownload` | A value that breaks the package's rules: an identifier, an address, a file, a product, a lifetime. |
 | `Exception\DownloadRefused` | A link or a download refused: expired, altered, revoked, or naming what is no longer there. |

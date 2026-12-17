@@ -9,15 +9,14 @@ use Phil\FraudSignals\Contract\CounterStoreInterface;
 use Phil\FraudSignals\Contract\SignalInterface;
 use Phil\FraudSignals\Decision;
 use Phil\FraudSignals\Digester;
-use Phil\FraudSignals\DomainList;
 use Phil\FraudSignals\FraudAssessor;
 use Phil\FraudSignals\InMemoryCounterStore;
-use Phil\FraudSignals\IpRangeList;
 use Phil\FraudSignals\Policy;
 use Phil\FraudSignals\Submission;
 use Phil\FraudSignalsBundle\Infrastructure\Cache\CacheCounterStore;
 use Phil\FraudSignalsBundle\Infrastructure\Console\FetchListsCommand;
 use Phil\FraudSignalsBundle\Infrastructure\DependencyInjection\FraudSignalsServices;
+use Phil\FraudSignalsBundle\Infrastructure\Lists\ListedSignal;
 use Phil\FraudSignalsBundle\Infrastructure\Lists\ListFiles;
 use Phil\FraudSignalsBundle\Infrastructure\Lists\ListSource;
 use Phil\FraudSignalsBundle\PhilFraudSignalsBundle;
@@ -35,6 +34,7 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ConfigurationExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
@@ -79,7 +79,7 @@ final class PhilFraudSignalsBundleTest extends TestCase
     {
         self::assertSame([
             'secret' => '%kernel.secret%',
-            'policy' => ['review' => 30, 'hold' => 70, 'observe' => false, 'observing' => []],
+            'policy' => ['review' => 30, 'hold' => 70, 'observe' => true, 'observing' => []],
             'store' => 'cache',
             'cache_pool' => 'cache.app',
             'lock_factory' => 'lock.factory',
@@ -111,7 +111,7 @@ final class PhilFraudSignalsBundleTest extends TestCase
         new ListFiles()->write($this->directory.'/ip.tor.txt', "192.0.2.0/24\n");
         new ListFiles()->write($this->directory.'/disposable.txt', "mailinator.com\n");
         $container = $this->container([
-            'policy' => ['review' => 20, 'hold' => 90],
+            'policy' => ['review' => 20, 'hold' => 90, 'observe' => false],
             'store' => 'memory',
             'lists_directory' => $this->directory,
             'signals' => [
@@ -143,7 +143,7 @@ final class PhilFraudSignalsBundleTest extends TestCase
     {
         $logger = new RecordingLogger();
         $container = $this->container([
-            'policy' => ['review' => 10, 'hold' => 20, 'observing' => ['card.attempts', 'card.attempts']],
+            'policy' => ['review' => 10, 'hold' => 20, 'observe' => false, 'observing' => ['card.attempts', 'card.attempts']],
             'signals' => ['card_attempts' => ['enabled' => true, 'threshold' => 2, 'weight' => 50]],
         ], $logger);
 
@@ -176,6 +176,7 @@ final class PhilFraudSignalsBundleTest extends TestCase
         $locks = new RecordingLockStore();
         $container = $this->container([
             'secret' => self::SECRET,
+            'policy' => ['observe' => false],
             'cache_pool' => 'counters',
             'lock_factory' => 'counters.locks',
             'signals' => ['velocity' => [
@@ -241,7 +242,7 @@ final class PhilFraudSignalsBundleTest extends TestCase
 
     public function testAnApplicationsOwnSignalIsReadByAutoconfiguration(): void
     {
-        $container = $this->container(['policy' => ['review' => 5]], services: [], build: static function (ContainerBuilder $container): void {
+        $container = $this->container(['policy' => ['review' => 5, 'observe' => false]], services: [], build: static function (ContainerBuilder $container): void {
             $container->register('app.signal', AlwaysSignal::class)->setAutoconfigured(true);
         });
 
@@ -296,13 +297,41 @@ final class PhilFraudSignalsBundleTest extends TestCase
         ], array_keys($container->findTaggedServiceIds(FraudSignalsServices::SIGNAL_TAG)));
         self::assertTrue($container->hasDefinition(Digester::class));
 
-        $ranges = $container->getDefinition('phil_fraud_signals.signal.ip.tor-exit')->getArgument(1);
-        self::assertInstanceOf(Definition::class, $ranges);
-        self::assertSame(IpRangeList::class, $ranges->getClass());
-        self::assertSame(['phil_fraud_signals.signal.ip.tor-exit' => ['ip.tor-exit', '/lists/ip.tor-exit.txt', 200_000]], ['phil_fraud_signals.signal.ip.tor-exit' => $ranges->getArguments()]);
-        $domains = $container->getDefinition('phil_fraud_signals.signal.email.disposable')->getArgument(1);
-        self::assertInstanceOf(Definition::class, $domains);
-        self::assertSame(DomainList::class, $domains->getClass());
+        $tor = $container->getDefinition('phil_fraud_signals.signal.ip.tor-exit');
+        self::assertSame(ListedSignal::class, $tor->getClass());
+        self::assertEquals([new Reference(ListFiles::class), new Definition(ListSource::class, ['ip.tor-exit', true, '/lists/ip.tor-exit.txt', null, 200_000]), 'tor-exit', 1], $tor->getArguments());
+        $disposable = $container->getDefinition('phil_fraud_signals.signal.email.disposable');
+        self::assertSame(ListedSignal::class, $disposable->getClass());
+        self::assertEquals(new Definition(ListSource::class, ['email.disposable', false, '/lists/email.disposable.txt', null, 200_000]), $disposable->getArgument(1));
+    }
+
+    public function testAListChangedOnDiskCountsWithoutANewContainer(): void
+    {
+        $system = new ArrayAdapter();
+        new ListFiles()->write($this->directory.'/ip.tor.txt', "192.0.2.0/24\n");
+        $container = $this->container([
+            'policy' => ['observe' => false],
+            'lists_directory' => $this->directory,
+            'signals' => ['ip_lists' => ['tor' => ['weight' => 40]]],
+        ], services: ['cache.system' => $system]);
+        $assessor = $this->assessor($container);
+
+        self::assertSame(['ip.tor'], $assessor->assess(Submission::signUp(ip: '192.0.2.7'))->signals());
+        self::assertSame([], $assessor->assess(Submission::signUp(ip: '198.51.100.7'))->signals());
+        self::assertCount(1, $system->getValues(), 'the list is analysed once, for every worker');
+
+        new ListFiles()->write($this->directory.'/ip.tor.txt', "198.51.100.0/24\n");
+
+        self::assertSame(['ip.tor'], $assessor->assess(Submission::signUp(ip: '198.51.100.7'))->signals());
+        self::assertSame([], $assessor->assess(Submission::signUp(ip: '192.0.2.7'))->signals());
+        self::assertCount(2, $system->getValues());
+    }
+
+    public function testTheListsAreKeptInTheSystemCacheWhenThereIsOne(): void
+    {
+        $cache = $this->loaded([])->getDefinition(ListFiles::class)->getArgument(1);
+
+        self::assertEquals(new Reference('cache.system', ContainerInterface::NULL_ON_INVALID_REFERENCE), $cache);
     }
 
     public function testWithoutVelocityThereIsNoDigester(): void
@@ -325,7 +354,7 @@ final class PhilFraudSignalsBundleTest extends TestCase
     public function testTheBoundsAreAccepted(): void
     {
         $lowest = $this->process([
-            'policy' => ['review' => 1, 'hold' => 1],
+            'policy' => ['review' => 1, 'hold' => 1, 'observe' => false],
             'signals' => [
                 'country_mismatches' => [['first' => 'ip', 'second' => 'declared', 'weight' => 1]],
                 'card_attempts' => ['threshold' => 2, 'weight' => 1],
@@ -346,7 +375,7 @@ final class PhilFraudSignalsBundleTest extends TestCase
         ]);
 
         self::assertSame(['review' => 1, 'hold' => 1, 'observe' => false, 'observing' => []], $lowest['policy']);
-        self::assertSame(['review' => 100, 'hold' => 100, 'observe' => false, 'observing' => []], $highest['policy']);
+        self::assertSame(['review' => 100, 'hold' => 100, 'observe' => true, 'observing' => []], $highest['policy']);
     }
 
     /**

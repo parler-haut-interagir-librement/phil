@@ -21,6 +21,7 @@ buyer, emails them their page, and revokes the files once the order is refunded 
 | `Giveaways`, its stores, and the command that purges the requests never confirmed | Implemented and tested |
 | The routes of the download page, of the files and of the free products, their pages and emails | Implemented and tested |
 | `CommercePurchases`, the bridge with `phil/commerce-bundle`, which emails the page | Implemented and tested |
+| `phil:digital-downloads:migrate-keys`: the rights of `phil/digital-downloads` 0.1 moved to the address of their order | Implemented and tested |
 
 ## Documentation
 

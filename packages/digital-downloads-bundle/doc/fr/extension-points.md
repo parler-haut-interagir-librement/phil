@@ -8,8 +8,8 @@ mineure peut les changer, et son CHANGELOG dit comment.
 |---|---|
 | Décrire les produits en vente | Implémenter `Phil\DigitalDownloads\Contract\Catalog` et nommer votre service dans `catalog` |
 | Donner l'adresse de l'acheteur d'une commande | Implémenter `Application\Port\Recipients` et nommer votre service dans `commerce.recipients` |
-| Garder les droits ailleurs | Implémenter `Phil\DigitalDownloads\Contract\EntitlementStore` et l'aliaser vers votre service |
-| Garder les demandes de produits gratuits ailleurs | Implémenter `Phil\DigitalDownloads\Contract\ClaimStore` et l'aliaser vers votre service |
+| Garder les droits ailleurs | Implémenter `Phil\DigitalDownloads\Contract\EntitlementStore` et en faire un alias de votre service |
+| Garder les demandes de produits gratuits ailleurs | Implémenter `Phil\DigitalDownloads\Contract\ClaimStore` et en faire un alias de votre service |
 | Lire les fichiers depuis un stockage objet | Implémenter `Phil\DigitalDownloads\Contract\FileReader` et nommer votre service dans `pages.reader` |
 | Changer les pages ou les courriels | Remplacer les gabarits dans `templates/bundles/PhilDigitalDownloadsBundle/`, ou nommer votre mise en page dans `pages.layout` |
 | Donner un produit gratuitement, ou le vendre | Régler `free` sur le `Product` que rend votre catalogue |

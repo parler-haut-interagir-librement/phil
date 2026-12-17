@@ -13,6 +13,8 @@ Every public type of the package, with its role.
 | `ChangeKind` | Granted, extended, shortened or ended. |
 | `Contract\EntitlementStore` | Where the entitlements are kept, one per source, member and feature. |
 | `InMemoryEntitlementStore` | A store in memory, for tests and one-off scripts. |
+| `Contract\EmailMembers` | The member id of the supporter who paid with an email address, matched to a confirmed address. |
+| `HashedEmailMembers` | The member id of an address by default: `sha256:` and the SHA-256 of the address, trimmed and in lowercase. |
 | `Patreon\PatreonMember` | Reads a member resource of Patreon's API v2 into a membership. |
 | `Patreon\PatreonWebhook` | Checks the signature of a Patreon webhook and reads the membership it reports. |
 | `Patreon\PatreonMembers` | Reads every member of a campaign from Patreon's API v2, page after page. |

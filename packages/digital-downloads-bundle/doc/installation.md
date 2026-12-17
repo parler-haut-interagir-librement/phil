@@ -26,3 +26,17 @@ free products never confirmed once a day, from a cron job or Symfony Scheduler:
 ```sh
 bin/console phil:digital-downloads:purge
 ```
+
+An application that sold with `phil/digital-downloads` 0.1 moves its rights, once, to the address of their order: up
+to 0.1.1 they were kept under the address wholly in lowercase. With `commerce`, the command asks `Recipients` the
+address of each order, says what it would move, and moves it with `--force`:
+
+```sh
+bin/console phil:digital-downloads:migrate-keys
+bin/console phil:digital-downloads:migrate-keys --force
+```
+
+A key whose orders give two addresses, such as `Zoe@example.org` and `zoe@example.org`, is shared by two mailboxes: the
+command moves none of its rights, lists it, and ends in failure, for a person to decide who owns which. The rights of
+the free products, and of the orders whose address `Recipients` does not give, stay where they are. A buyer whose
+rights moved asks for their download page again.

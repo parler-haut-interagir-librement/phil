@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1ee4f8bda93f34caa37e2c083223f927594d5c812de20753d76441dc38a26507 -->
+<!-- phil-dev source-sha256=f6a46e00c2bc8a8d1f3ed284d1725f5cc3ea49db6fe72ce3c2f5da1c50035691 -->
 # phil/external-entitlements
 
 **Des droits datés venus des plateformes de soutien, gardés localement et relus auprès de la plateforme ; un soutien
@@ -37,6 +37,7 @@ bibliothèque ne garde aucun état et ne lit aucune horloge : l'application lui 
 | `Patreon\PatreonWebhook` : la signature vérifiée, l'événement de membre lu | Implémenté |
 | `Patreon\PatreonMembers` : chaque membre d'une campagne, page après page, par l'API v2 | Implémenté |
 | `Kofi\KofiWebhook` et `Kofi\KofiPayment` : le jeton vérifié, un paiement d'abonnement lu comme un mois payé | Implémenté |
+| `Contract\EmailMembers` et `HashedEmailMembers` : le membre d'une adresse Ko-fi, par son adresse confirmée | Implémenté |
 | `GitHubSponsors\GitHubSponsorsWebhook` et `GitHubSponsors\GitHubSponsorship` : la signature vérifiée, la commandite lue | Implémenté |
 | `GitHubSponsors\GitHubSponsors` : chaque commanditaire actif, page après page, par l'API GraphQL | Implémenté |
 | `OpenCollective\OpenCollectiveMembers` : chaque contributeur récurrent actif, par l'API GraphQL v2 | Implémenté |

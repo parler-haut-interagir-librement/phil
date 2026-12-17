@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ExternalEntitlements\Kofi;
 
+use Phil\ExternalEntitlements\Contract\EmailMembers;
 use Phil\ExternalEntitlements\Exception\InvalidEntitlement;
 use Phil\ExternalEntitlements\Exception\InvalidPayload;
 use Phil\ExternalEntitlements\Exception\RejectedWebhook;
@@ -29,7 +30,8 @@ final readonly class KofiWebhook
     private string $source;
 
     /**
-     * @param string $verificationToken the token Ko-fi shows beside the webhook
+     * @param string        $verificationToken the token Ko-fi shows beside the webhook
+     * @param ?EmailMembers $members           who paid, from the address; the hash of the address when null
      *
      * @throws InvalidEntitlement when the token is empty or the source is not a key
      */
@@ -37,6 +39,7 @@ final readonly class KofiWebhook
         #[SensitiveParameter]
         private string $verificationToken,
         string $source = KofiPayment::SOURCE,
+        private ?EmailMembers $members = null,
     ) {
         if ('' === $verificationToken) {
             throw InvalidEntitlement::because('the verification token is empty');
@@ -71,6 +74,6 @@ final readonly class KofiWebhook
             throw RejectedWebhook::because('the verification token does not match');
         }
 
-        return KofiPayment::fromDocument($payment, $this->source);
+        return KofiPayment::fromDocument($payment, $this->source, $this->members);
     }
 }

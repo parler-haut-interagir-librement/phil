@@ -121,6 +121,27 @@ final class LedgerTest extends TestCase
         self::assertSame([], $this->ledger->features('patreon', 'm', $this->at('2027-01-01T00:00:00Z')));
     }
 
+    public function testALevelChangedAtAPaymentKeepsTheFormerUntilTheEndItWasPaidUntil(): void
+    {
+        $this->apply(MembershipStatus::Cancelled, ['101'], '2027-01-01T00:00:00Z');
+        $changes = $this->apply(MembershipStatus::Cancelled, ['202'], '2027-01-15T00:00:00Z', '2026-12-15T00:00:00Z');
+
+        self::assertSame(['supporter' => ChangeKind::Extended, 'credits' => ChangeKind::Granted], $this->kinds($changes));
+        self::assertSame(['credits', 'early-access', 'supporter'], $this->ledger->features('patreon', 'm', $this->at('2026-12-31T23:59:59Z')));
+        self::assertSame(['credits', 'supporter'], $this->ledger->features('patreon', 'm', $this->at('2027-01-01T00:00:00Z')));
+    }
+
+    public function testAnOlderPaymentOfAnotherLevelNeverShortensTheFormer(): void
+    {
+        $this->apply(MembershipStatus::Cancelled, ['101'], '2027-01-15T00:00:00Z');
+
+        $changes = $this->apply(MembershipStatus::Cancelled, ['202'], '2027-01-01T00:00:00Z');
+
+        self::assertArrayNotHasKey('early-access', $this->kinds($changes));
+        self::assertTrue($this->ledger->has('patreon', 'm', 'early-access', $this->at('2027-01-14T23:59:59Z')));
+        self::assertFalse($this->ledger->has('patreon', 'm', 'credits', $this->at('2027-01-01T00:00:00Z')));
+    }
+
     public function testALapsedMemberKeepsThePeriodPaidFor(): void
     {
         $this->apply(MembershipStatus::Active, ['101'], '2026-12-31T00:00:00Z');

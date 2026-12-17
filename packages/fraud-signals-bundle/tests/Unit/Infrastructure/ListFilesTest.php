@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Phil\FraudSignalsBundle\Tests\Unit\Infrastructure;
 
 use Override;
+use Phil\FraudSignals\DomainList;
 use Phil\FraudSignals\Exception\InvalidList;
+use Phil\FraudSignals\IpRangeList;
 use Phil\FraudSignalsBundle\Infrastructure\Lists\ListFiles;
 use Phil\FraudSignalsBundle\Infrastructure\Lists\ListSource;
 use Phil\FraudSignalsBundle\Tests\Fixture\RecordingLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Filesystem\Exception\IOException;
 
 #[CoversClass(ListFiles::class)]
@@ -136,6 +140,175 @@ final class ListFilesTest extends TestCase
         new ListFiles()->write($this->directory.'/ip.tor.txt', "192.0.2.1\n");
     }
 
+    public function testAListIsReadAgainWhenItsFileChanges(): void
+    {
+        $files = new ListFiles();
+        $files->write($this->directory.'/ip.tor.txt', "192.0.2.1\n");
+
+        $before = $files->ipRanges('ip.tor', $this->directory.'/ip.tor.txt', 10);
+
+        self::assertSame($before, $files->ipRanges('ip.tor', $this->directory.'/ip.tor.txt', 10), 'the same version is read once');
+
+        $files->write($this->directory.'/ip.tor.txt', "198.51.100.1\n");
+        $after = $files->ipRanges('ip.tor', $this->directory.'/ip.tor.txt', 10);
+
+        self::assertTrue($after->contains('198.51.100.1'));
+        self::assertFalse($after->contains('192.0.2.1'));
+    }
+
+    public function testAMissingFileWarnsOnceThenIsReadOnceWritten(): void
+    {
+        $files = new ListFiles($logger = new RecordingLogger());
+        $files->domains('email.disposable', $this->directory.'/email.disposable.txt', 10);
+        $files->domains('email.disposable', $this->directory.'/email.disposable.txt', 10);
+
+        self::assertCount(1, $logger->records);
+
+        $files->write($this->directory.'/email.disposable.txt', "mailinator.com\n");
+
+        self::assertTrue($files->domains('email.disposable', $this->directory.'/email.disposable.txt', 10)->containsEmail('a@mailinator.com'));
+        self::assertCount(1, $logger->records);
+    }
+
+    public function testAFileFixedAfterItWasRefusedIsRead(): void
+    {
+        $files = new ListFiles();
+        $files->write($this->directory.'/ip.tor.txt', "not an address\n");
+
+        try {
+            $files->ipRanges('ip.tor', $this->directory.'/ip.tor.txt', 10);
+            self::fail('A file that is no list is refused.');
+        } catch (InvalidList) {
+        }
+
+        $files->write($this->directory.'/ip.tor.txt', "192.0.2.1\n");
+
+        self::assertSame(1, $files->ipRanges('ip.tor', $this->directory.'/ip.tor.txt', 10)->count());
+    }
+
+    public function testAnotherWorkerTakesTheListFromTheCache(): void
+    {
+        $cache = new ArrayAdapter();
+        new ListFiles(cache: $cache)->ipRanges('ip.tor', $this->write('ip.tor.txt', "192.0.2.1\n"), 10);
+        $keys = array_keys($cache->getValues());
+        self::assertCount(1, $keys);
+        self::assertStringStartsWith('phil_fraud_signals.list.', (string) $keys[0]);
+        // What the other worker finds in the cache is what it answers with, without reading the file.
+        $cache->save($cache->getItem((string) $keys[0])->set(IpRangeList::fromText("203.0.113.1\n")));
+
+        self::assertTrue(new ListFiles(cache: $cache)->ipRanges('ip.tor', $this->directory.'/ip.tor.txt', 10)->contains('203.0.113.1'));
+    }
+
+    public function testTheWorkerKeepsWhatItReadWithoutAskingTheCacheAgain(): void
+    {
+        $cache = new ArrayAdapter();
+        $files = new ListFiles(cache: $cache);
+        $files->ipRanges('ip.tor', $this->write('ip.tor.txt', "192.0.2.1\n"), 10);
+
+        $cache->clear();
+
+        self::assertTrue($files->ipRanges('ip.tor', $this->directory.'/ip.tor.txt', 10)->contains('192.0.2.1'));
+        self::assertSame([], $cache->getValues());
+    }
+
+    public function testACachedListOfTheOtherKindIsNotTaken(): void
+    {
+        $cache = new ArrayAdapter();
+        new ListFiles(cache: $cache)->ipRanges('ip.tor', $this->write('ip.tor.txt', "192.0.2.1\n"), 10);
+        $key = (string) array_key_first($cache->getValues());
+        $cache->save($cache->getItem($key)->set(DomainList::fromText("mailinator.com\n")));
+
+        self::assertTrue(new ListFiles(cache: $cache)->ipRanges('ip.tor', $this->directory.'/ip.tor.txt', 10)->contains('192.0.2.1'));
+        self::assertInstanceOf(IpRangeList::class, $cache->getItem($key)->get(), 'the list read replaces it');
+    }
+
+    public function testAMissingFileIsNotCached(): void
+    {
+        $cache = new ArrayAdapter();
+        new ListFiles(cache: $cache)->ipRanges('ip.tor', $this->directory.'/ip.tor.txt', 10);
+
+        self::assertSame([], $cache->getValues());
+    }
+
+    public function testTheBoundIsPartOfTheVersionOfAList(): void
+    {
+        $files = new ListFiles();
+        $file = $this->write('ip.tor.txt', "192.0.2.1\n198.51.100.1\n");
+        self::assertSame(2, $files->ipRanges('ip.tor', $file, 10)->count());
+
+        $this->expectException(InvalidList::class);
+        $files->ipRanges('ip.tor', $file, 1);
+    }
+
+    /**
+     * @return iterable<string, array{string, bool, bool}>
+     */
+    public static function changes(): iterable
+    {
+        yield 'the time alone' => ["192.0.2.2\n", false, true];
+        yield 'the size alone' => ["192.0.2.22\n", false, false];
+        yield 'the inode alone' => ["192.0.2.2\n", true, false];
+    }
+
+    #[DataProvider('changes')]
+    public function testEachPartOfTheVersionTellsAChange(string $text, bool $renamed, bool $later): void
+    {
+        $files = new ListFiles();
+        $file = $this->write('ip.tor.txt', "192.0.2.1\n");
+        $files->ipRanges('ip.tor', $file, 10);
+        $stat = $this->stat($file);
+
+        if ($renamed) {
+            $files->write($file, $text);
+        } else {
+            file_put_contents($file, $text);
+        }
+
+        touch($file, $stat['mtime'] + ($later ? 10 : 0));
+        clearstatcache();
+        $after = $this->stat($file);
+        self::assertSame([$renamed, $later, \strlen($text) !== $stat['size']], [$after['ino'] !== $stat['ino'], $after['mtime'] !== $stat['mtime'], $after['size'] !== $stat['size']]);
+
+        self::assertFalse($files->ipRanges('ip.tor', $file, 10)->contains('192.0.2.1'));
+    }
+
+    public function testTwoFilesOfOneKindAreTwoLists(): void
+    {
+        $files = new ListFiles();
+
+        self::assertTrue($files->ipRanges('ip.tor', $this->write('a.txt', "192.0.2.1\n"), 10)->contains('192.0.2.1'));
+        self::assertTrue($files->ipRanges('ip.tor', $this->write('b.txt', "198.51.100.1\n"), 10)->contains('198.51.100.1'));
+    }
+
+    public function testOneFileReadAsBothKindsIsTwoLists(): void
+    {
+        $files = new ListFiles();
+        $file = $this->write('both.txt', "# nothing yet\n");
+
+        self::assertSame(0, $files->ipRanges('ip.tor', $file, 10)->count());
+        self::assertSame(0, $files->domains('email.disposable', $file, 10)->count());
+    }
+
+    public function testAnotherWorkerReadsAFileChangedSinceTheCache(): void
+    {
+        $cache = new ArrayAdapter();
+        $file = $this->write('ip.tor.txt', "192.0.2.1\n");
+        new ListFiles(cache: $cache)->ipRanges('ip.tor', $file, 10);
+        new ListFiles()->write($file, "198.51.100.1\n");
+
+        self::assertTrue(new ListFiles(cache: $cache)->ipRanges('ip.tor', $file, 10)->contains('198.51.100.1'));
+    }
+
+    public function testAnotherWorkerWithALowerBoundRefusesTheCachedList(): void
+    {
+        $cache = new ArrayAdapter();
+        $file = $this->write('ip.tor.txt', "192.0.2.1\n198.51.100.1\n");
+        new ListFiles(cache: $cache)->ipRanges('ip.tor', $file, 10);
+
+        $this->expectException(InvalidList::class);
+        new ListFiles(cache: $cache)->ipRanges('ip.tor', $file, 1);
+    }
+
     public function testASourceCountsItsEntriesAsTheSignalReadsThem(): void
     {
         $ip = new ListSource('ip.tor', true, '/lists/ip.tor.txt', null, 10);
@@ -146,6 +319,24 @@ final class ListFilesTest extends TestCase
 
         $this->expectException(InvalidList::class);
         $email->entries("192.0.2.0/24 x\n!");
+    }
+
+    /**
+     * @return array{mtime: int, size: int, ino: int}
+     */
+    private function stat(string $file): array
+    {
+        $stat = stat($file);
+        self::assertIsArray($stat);
+
+        return ['mtime' => $stat['mtime'], 'size' => $stat['size'], 'ino' => $stat['ino']];
+    }
+
+    private function write(string $name, string $text): string
+    {
+        new ListFiles()->write($this->directory.'/'.$name, $text);
+
+        return $this->directory.'/'.$name;
     }
 
     /**

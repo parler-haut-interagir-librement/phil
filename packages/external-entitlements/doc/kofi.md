@@ -21,17 +21,36 @@ entitlements open, as Patreon does while it retries a charge, which Ko-fi never 
 
 ## The member
 
-Ko-fi names a supporter only by their email address. The member id is `sha256:` followed by the SHA-256 of the
-address, trimmed and in lowercase, so that the store holds no address. The application computes the same id from the
-address of its user:
+Ko-fi names a supporter only by their email address. Who that is, the application says through the port
+`Contract\EmailMembers`, given to `KofiWebhook` or to `KofiPayment::fromJson()`: its `memberId()` gives the member id
+of an address. An address in a payment is only the supporter's word: match it to an address the account has
+confirmed, never to an unconfirmed one, or anyone could pay under the address of another account and give it
+entitlements. The member id must not hold the address in clear, since the store keeps it.
 
 ```php
-use Phil\ExternalEntitlements\Kofi\KofiPayment;
+use Phil\ExternalEntitlements\Contract\EmailMembers;
+use Phil\ExternalEntitlements\HashedEmailMembers;
 
-$memberId = KofiPayment::memberId($user->getEmail());
+final readonly class ConfirmedAccounts implements EmailMembers
+{
+    public function __construct(private UserRepository $users)
+    {
+    }
+
+    public function memberId(string $email): string
+    {
+        return $this->users->findOneByConfirmedEmail($email)?->getId()
+            ?? new HashedEmailMembers()->memberId($email);
+    }
+}
+
+$membership = new KofiWebhook($verificationToken, members: new ConfirmedAccounts($users))->receive($data);
 ```
 
-A supporter who pays with another address is another member.
+Without a port, `HashedEmailMembers` applies: the member id is `sha256:` followed by the SHA-256 of the address,
+trimmed and in lowercase, so that the store holds no address. The application computes the same id from the confirmed
+address of its user, with `KofiPayment::memberId()`, to look its entitlements up. A supporter who pays with another
+address is another member.
 
 ## The level
 
@@ -39,6 +58,12 @@ A Ko-fi tier has only a name. Its level is the name in lowercase, each run of ch
 digits turned into a dash, without a dash at either end, 191 characters at most: `Gold Tier` is `gold-tier`.
 `KofiPayment::level()` gives the level of a name, to key the feature map. A subscription without a tier, or whose
 name holds no letter or digit, has no level and holds only the features of any paying supporter.
+
+## A change of tier
+
+Ko-fi tells of a new tier only with the payment of that tier. The change takes effect at that payment: the features of
+the new tier hold for the month it pays, and those of the former tier keep the end of the month the former payment
+paid, never extended by the new one. Features both tiers grant run to the end of the new month.
 
 ## The webhook
 
