@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3d14db46bb354feccc345e9573f822be6ac7391c9236b1bf19602450cecc6c4 -->
+<!-- phil-dev source-sha256=cad422ba947cd3861704c4dfad4a94f0f39ae3f03bbc90459ee4482095fe3e00 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace ou utilise.
@@ -43,7 +43,7 @@ politique : voir [Médias](media.md).
 ## Limites
 
 `Limits`, donné au `DocumentImporter`, borne ce qu'un document peut contenir (entrées, fichiers et flux une fois
-décodés, imbrication, objets PDF) : voir [Importer](importing.md).
+décodés, imbrication, objets PDF, opérations et texte) : voir [Importer](importing.md).
 
 ## Le rapport comme bloc
 

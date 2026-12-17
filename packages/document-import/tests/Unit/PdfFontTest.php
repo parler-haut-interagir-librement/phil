@@ -57,16 +57,16 @@ final class PdfFontTest extends TestCase
     {
         $font = $this->font('/BaseFont /X /FirstChar 65 /Widths [600 700.5 /x 8 0 R]', [8 => '900']);
 
-        self::assertSame([['A', 600.0, false], ['B', 700.5, false], ['C', 500.0, false], ['D', 900.0, false], ['E', 500.0, false], [' ', 500.0, true], ['@', 500.0, false]], $font->glyphs('ABCDE @'));
-        self::assertSame([], $this->font('/BaseFont /X /FirstChar 65.0 /Widths [600]')->glyphs(''));
-        self::assertSame([['A', 500.0, false]], $this->font('/BaseFont /X /FirstChar 65.0 /Widths [600]')->glyphs('A'));
-        self::assertSame([['A', 500.0, false]], $this->font('/BaseFont /X /FirstChar 65 /Widths 600')->glyphs('A'));
+        self::assertSame([['A', 600.0, false], ['B', 700.5, false], ['C', 500.0, false], ['D', 900.0, false], ['E', 500.0, false], [' ', 500.0, true], ['@', 500.0, false]], iterator_to_array($font->glyphs('ABCDE @'), false));
+        self::assertSame([], iterator_to_array($this->font('/BaseFont /X /FirstChar 65.0 /Widths [600]')->glyphs(''), false));
+        self::assertSame([['A', 500.0, false]], iterator_to_array($this->font('/BaseFont /X /FirstChar 65.0 /Widths [600]')->glyphs('A'), false));
+        self::assertSame([['A', 500.0, false]], iterator_to_array($this->font('/BaseFont /X /FirstChar 65 /Widths 600')->glyphs('A'), false));
     }
 
     public function testASimpleFontHoldsTheWidthsOfItsTwoHundredAndFiftySixCodes(): void
     {
         $widths = implode(' ', array_map(static fn (int $code): string => (string) (1000 + $code), range(0, 256)));
-        $glyphs = $this->font('/BaseFont /X /FirstChar 0 /Widths ['.$widths.']')->glyphs("\x00\xFF");
+        $glyphs = iterator_to_array($this->font('/BaseFont /X /FirstChar 0 /Widths ['.$widths.']')->glyphs("\x00\xFF"), false);
 
         self::assertSame([1000.0, 1255.0], [$glyphs[0][1], $glyphs[1][1]]);
     }
@@ -75,37 +75,37 @@ final class PdfFontTest extends TestCase
     {
         $font = $this->font('/BaseFont /X /Encoding << /Differences [/A 65 /Aring /unknown /B 97 /uni00E9] >>');
 
-        self::assertSame(['A', 'Å', 'B', 'B', 'é', 'b', '’'], array_map(static fn (array $glyph): string => $glyph[0], $font->glyphs("\x00ABCab'")));
+        self::assertSame(['A', 'Å', 'B', 'B', 'é', 'b', '’'], array_map(static fn (array $glyph): string => $glyph[0], iterator_to_array($font->glyphs("\x00ABCab'"), false)));
     }
 
     public function testTheDifferencesStopAtFiveHundredAndTwelveItems(): void
     {
         $font = $this->font('/BaseFont /X /Encoding << /Differences ['.str_repeat('1 ', 510).'65 /B /C] >>');
 
-        self::assertSame(['B', 'B'], array_map(static fn (array $glyph): string => $glyph[0], $font->glyphs('AB')));
+        self::assertSame(['B', 'B'], array_map(static fn (array $glyph): string => $glyph[0], iterator_to_array($font->glyphs('AB'), false)));
     }
 
     public function testTheBaseEncodingOfTheDifferences(): void
     {
-        self::assertSame('é', $this->font('/BaseFont /X /Encoding << /BaseEncoding /MacRomanEncoding >>')->glyphs("\x8E")[0][0]);
-        self::assertSame('‘', $this->font('/BaseFont /X /Encoding << >>')->glyphs('`')[0][0]);
-        self::assertSame('é', $this->font('/BaseFont /X /Encoding /MacRomanEncoding')->glyphs("\x8E")[0][0]);
-        self::assertSame('`', $this->font('/BaseFont /X')->glyphs('`')[0][0]);
-        self::assertSame('', $this->font('/BaseFont /X')->glyphs("\x1F")[0][0]);
+        self::assertSame('é', iterator_to_array($this->font('/BaseFont /X /Encoding << /BaseEncoding /MacRomanEncoding >>')->glyphs("\x8E"), false)[0][0]);
+        self::assertSame('‘', iterator_to_array($this->font('/BaseFont /X /Encoding << >>')->glyphs('`'), false)[0][0]);
+        self::assertSame('é', iterator_to_array($this->font('/BaseFont /X /Encoding /MacRomanEncoding')->glyphs("\x8E"), false)[0][0]);
+        self::assertSame('`', iterator_to_array($this->font('/BaseFont /X')->glyphs('`'), false)[0][0]);
+        self::assertSame('', iterator_to_array($this->font('/BaseFont /X')->glyphs("\x1F"), false)[0][0]);
     }
 
     public function testACompositeFontReadsCodesOfTwoBytes(): void
     {
         $font = $this->font('/Subtype /Type0 /BaseFont /X /DescendantFonts [<< /DW 800 /W [/x 65 [600 700] 70 72 400 /x 90 (y) 300 80 75 200] >>]');
 
-        self::assertSame([['A', 600.0, false], ['B', 700.0, false], ['C', 800.0, false], ['F', 400.0, false], ['H', 400.0, false], ['I', 800.0, false], ['', 800.0, false], ['P', 800.0, false], ['Z', 800.0, false]], $font->glyphs("\x00A\x00B\x00C\x00F\x00H\x00I\x00\x00\x00P\x00Z"));
-        self::assertSame([['A', 1000.0, false]], $this->font('/Subtype /Type0 /BaseFont /X /DescendantFonts [<< /DW /x >>]')->glyphs("\x00A"));
+        self::assertSame([['A', 600.0, false], ['B', 700.0, false], ['C', 800.0, false], ['F', 400.0, false], ['H', 400.0, false], ['I', 800.0, false], ['', 800.0, false], ['P', 800.0, false], ['Z', 800.0, false]], iterator_to_array($font->glyphs("\x00A\x00B\x00C\x00F\x00H\x00I\x00\x00\x00P\x00Z"), false));
+        self::assertSame([['A', 1000.0, false]], iterator_to_array($this->font('/Subtype /Type0 /BaseFont /X /DescendantFonts [<< /DW /x >>]')->glyphs("\x00A"), false));
     }
 
     public function testACompositeFontStopsReadingWidthsPastItsLimit(): void
     {
         $font = $this->font('/Subtype /Type0 /BaseFont /X /DescendantFonts [<< /W [0 65535 1 0 0 3 70000 [2] 1 1 4] >>]');
-        $widths = static fn (PdfFont $font, string $codes): array => array_map(static fn (array $glyph): float => $glyph[1], $font->glyphs($codes));
+        $widths = static fn (PdfFont $font, string $codes): array => array_map(static fn (array $glyph): float => $glyph[1], iterator_to_array($font->glyphs($codes), false));
 
         // Entries are read while no more than 65 536 widths are held: the code 0 given again is read, the code 1
         // after a width of code 70 000 is not.
@@ -121,7 +121,7 @@ final class PdfFontTest extends TestCase
         $cmap = "begincodespacerange\n<00> <7F>\n<8000> <FFFF>\nendcodespacerange\nbeginbfchar\n<41> <0058>\n<8001> <0059>\nendbfchar";
         $font = $this->font('/Subtype /Type0 /BaseFont /X /ToUnicode 8 0 R /DescendantFonts [<< /W [65 [300] 32769 [400]] >>]', [8 => '<< /Length '.\strlen($cmap)." >>\nstream\n".$cmap."\nendstream"]);
 
-        self::assertSame([['X', 300.0, false], ['Y', 400.0, false], ['B', 1000.0, false]], $font->glyphs("A\x80\x01B"));
+        self::assertSame([['X', 300.0, false], ['Y', 400.0, false], ['B', 1000.0, false]], iterator_to_array($font->glyphs("A\x80\x01B"), false));
     }
 
     public function testASimpleFontWithACMapKeepsCodesOfOneByte(): void
@@ -129,7 +129,7 @@ final class PdfFontTest extends TestCase
         $cmap = "begincodespacerange\n<0000> <FFFF>\nendcodespacerange\nbeginbfchar\n<4142> <005A>\nendbfchar";
         $font = $this->font('/BaseFont /X /ToUnicode 8 0 R', [8 => '<< /Length '.\strlen($cmap)." >>\nstream\n".$cmap."\nendstream"]);
 
-        self::assertSame(['Z', 'C'], array_map(static fn (array $glyph): string => $glyph[0], $font->glyphs('ABC')));
+        self::assertSame(['Z', 'C'], array_map(static fn (array $glyph): string => $glyph[0], iterator_to_array($font->glyphs('ABC'), false)));
     }
 
     /**

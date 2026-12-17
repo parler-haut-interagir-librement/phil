@@ -6,6 +6,33 @@ All notable changes to `phil/document-import` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: `Limits::$textBytes` bounds the text a PDF shows, 64 MiB by default.
+
+### Added
+
+- `Limits::$textBytes`: how much text the pages of a PDF may show, 64 MiB by default — the bytes of each string shown,
+  each time a form shows it, and the bytes of text their codes give.
+
+### Security
+
+- The text of a PDF is counted before it is kept, against `Limits::$textBytes`, and the codes of a string are read one
+  at a time. A `ToUnicode` CMap that gives a long text for each code, or a form that shows the same strings again and
+  again, made the text grow far past the size of the file, and a long string allocated a list of every code, its text
+  and its width before any of it was counted: a PDF of a few kilobytes could exhaust the memory of the process.
+- `DocumentImporter::importFile()` reads no more than one byte past the larger of `entryBytes` and `totalBytes`, and
+  refuses a larger file without reading the rest of it. The whole file was read into memory before its size was
+  checked.
+- A compressed object of a PDF is found by its position in its object stream without going through the stream again,
+  and the objects of a stream are refused when they are read from more bytes than it holds. Each object was found by
+  copying the list of its stream, which made the work grow with the square of the objects, and a header pointing all
+  its objects to one large object had it parsed again for each.
+- The PNG and TIFF predictors, ASCII base-85 and the page tree of a PDF are read through offsets, and the size a
+  predictor gives is counted before its rows are restored; ASCII base-85 stops at the entry limit. A row, or a
+  character, became a string of its own before any limit was checked: a stream of a few megabytes took gigabytes of
+  memory, and a deep page tree copied its pages at each level.
+
 ## 0.1.3-alpha - 2026-12-16
 
 ### Changed

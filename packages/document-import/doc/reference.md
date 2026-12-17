@@ -17,7 +17,7 @@
 | `Phil\DocumentImport\Report` | `final class` | What an import or an export left out, as rows, sentences or a block |
 | `Phil\DocumentImport\Omission` | `final readonly class` | One kind and detail left out, and its count |
 | `Phil\DocumentImport\Omitted` | enum | The kinds of things left out, and their description |
-| `Phil\DocumentImport\Limits` | `final readonly class` | The largest entry, file and stream, the deepest nesting, the most PDF objects, the most operations reading a PDF |
+| `Phil\DocumentImport\Limits` | `final readonly class` | The largest entry, file and stream, the deepest nesting, the most PDF objects, the most operations reading a PDF, the most text its pages show |
 | `Phil\DocumentImport\Exception\DocumentImportException` | interface | Implemented by every exception of the library |
 | `Phil\DocumentImport\Exception\InvalidDocument` | `final class` | A file that is not what its format says |
 | `Phil\DocumentImport\Exception\UnsupportedFormat` | `final class` | A format neither given nor detected |

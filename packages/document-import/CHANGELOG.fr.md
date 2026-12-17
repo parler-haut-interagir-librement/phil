@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=47486ecb28c483c4a76907902d49b1cf712bf4a18bc9c5e935eb79235574f57c -->
+<!-- phil-dev source-sha256=78989ef628098ba19869fdcfdf13004cfe5b7068ff4b1f2173d13d62348abd4f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,35 @@
 Tous les changements notables de `phil/document-import` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : `Limits::$textBytes` borne le texte que montre un PDF, 64 Mio par défaut.
+
+### Ajouté
+
+- `Limits::$textBytes` : le texte que peuvent montrer les pages d'un PDF, 64 Mio par défaut — les octets de chaque
+  chaîne montrée, chaque fois qu'un formulaire la montre, et les octets du texte que donnent leurs codes.
+
+### Sécurité
+
+- Le texte d'un PDF est compté avant d'être gardé, contre `Limits::$textBytes`, et les codes d'une chaîne sont lus un à
+  la fois. Une CMap `ToUnicode` qui donne un long texte pour chaque code, ou un formulaire qui montre les mêmes chaînes
+  encore et encore, faisait croître le texte bien au-delà de la taille du fichier, et une longue chaîne allouait une
+  liste de chaque code, de son texte et de sa largeur avant que rien n'en soit compté : un PDF de quelques kilo-octets
+  pouvait épuiser la mémoire du processus.
+- `DocumentImporter::importFile()` ne lit pas plus d'un octet au-delà de la plus grande de `entryBytes` et
+  `totalBytes`, et refuse un fichier plus grand sans en lire le reste. Le fichier entier était lu en mémoire avant que
+  sa taille soit vérifiée.
+- Un objet compressé d'un PDF est trouvé par sa position dans son flux d'objets sans repasser par le flux, et les objets
+  d'un flux sont refusés quand ils sont lus dans plus d'octets qu'il n'en contient. Chaque objet était trouvé en copiant
+  la liste de son flux, ce qui faisait croître le travail avec le carré du nombre d'objets, et un en-tête qui pointait
+  tous ses objets vers un même grand objet le faisait analyser de nouveau pour chacun.
+- Les prédicteurs PNG et TIFF, l'ASCII base 85 et l'arbre des pages d'un PDF sont lus par positions, et la taille que
+  donne un prédicteur est comptée avant que ses rangées soient reconstituées ; l'ASCII base 85 s'arrête à la limite
+  d'une entrée. Une rangée, ou un caractère, devenait une chaîne à part avant qu'aucune limite ne soit vérifiée : un
+  flux de quelques mégaoctets prenait des gigaoctets de mémoire, et un arbre des pages profond copiait ses pages à
+  chaque niveau.
 
 ## 0.1.3-alpha - 2026-12-16
 

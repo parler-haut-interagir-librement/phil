@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f88cc79d5d8d63bdea4c0a36ff68311644ef00077f3337e68c19bb7daef35a4 -->
+<!-- phil-dev source-sha256=8952a3897053fc3efdebae848dbc681f052b6f0b7f59caa41781974bab10aaa6 -->
 # Importer
 
 ## L'importateur
@@ -79,12 +79,15 @@ ses `<meta>` nommés.
 | `depth` | 100 | L'imbrication des groupes RTF, des tableaux et dictionnaires PDF et de l'arbre des pages |
 | `objects` | 500 000 | Les objets qu'un PDF déclare |
 | `operations` | 1 000 000 | Le travail de lecture des pages d'un PDF : chaque opérateur de contenu, ceux d'un formulaire chaque fois qu'il est dessiné, et chaque suite de texte contre laquelle un lien est vérifié |
+| `textBytes` | 64 Mio | Le texte que montrent les pages d'un PDF : les octets de chaque chaîne montrée, chaque fois qu'un formulaire la montre, et les octets du texte que donnent leurs codes |
 
 Les tailles que déclare une archive sont vérifiées avant la lecture d'une entrée, et une entrée dont les octets ne
 correspondent pas à sa taille ou à sa somme de contrôle déclarées ne peut pas être lue : une bombe de décompression est
 refusée avant d'être décompressée. Un flux PDF n'est pas décompressé au-delà de sa limite. Un PDF de quelques kilo-octets dont les formulaires se dessinent
 les uns les autres mille fois demande des milliards d'opérations : il est refusé dès qu'il dépasse `operations`, en
-quelques secondes.
+quelques secondes. Son texte est compté avant d'être gardé : une police dont la CMap `ToUnicode` donne un long texte
+pour chaque code est refusée dès que le texte dépasse `textBytes`. `importFile()` ne lit pas plus d'un octet au-delà de
+la plus grande de `entryBytes` et `totalBytes` : un fichier plus grand que sa limite est refusé sans être lu en entier.
 
 ```php
 new DocumentImporter(limits: new Limits(entryBytes: 8 * 1024 * 1024, totalBytes: 32 * 1024 * 1024, depth: 50));

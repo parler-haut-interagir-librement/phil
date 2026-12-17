@@ -9,8 +9,10 @@ namespace Phil\DocumentImport;
  * decoded, in `$entryBytes`; an archive, an RTF, PDF, Markdown or HTML file and everything decoded from it together, in
  * `$totalBytes`; how deep groups, objects and forms may nest, in `$depth`; how many objects a PDF may declare, in
  * `$objects`; how many operations reading the pages of a PDF may take, in `$operations` — each content operator, those
- * of a form each time it is drawn, and each run of text a link is checked against. The defaults are far above any
- * text a person writes and far below what a compression bomb, a nesting bomb or a form drawing itself again asks for.
+ * of a form each time it is drawn, and each run of text a link is checked against; how much text the pages of a PDF
+ * may show, in `$textBytes` — the bytes of each string shown, each time a form shows it, and the bytes of text their
+ * codes give. The defaults are far above any text a person writes and far below what a compression bomb, a nesting
+ * bomb or a form drawing itself again asks for.
  */
 final readonly class Limits
 {
@@ -20,6 +22,7 @@ final readonly class Limits
         public int $depth = 100,
         public int $objects = 500_000,
         public int $operations = 1_000_000,
+        public int $textBytes = 64 * 1024 * 1024,
     ) {
     }
 }

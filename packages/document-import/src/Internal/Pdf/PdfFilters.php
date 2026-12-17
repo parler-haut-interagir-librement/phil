@@ -9,8 +9,8 @@ use Phil\DocumentImport\Exception\LimitExceeded;
 /**
  * The bytes of a stream with its filters undone: Flate with its PNG and TIFF predictors, LZW, ASCII hexadecimal,
  * ASCII base-85 and run-length. A stream decodes to no more than `$entryBytes`, and all of them together to no more
- * than `$totalBytes`; a filter it does not know, such as the image filters DCT and JPX, stops the decoding where it
- * stands, and malformed data decodes to nothing.
+ * than `$totalBytes`, the size a predictor gives counted before its rows are restored; a filter it does not know, such
+ * as the image filters DCT and JPX, stops the decoding where it stands, and malformed data decodes to nothing.
  *
  * @internal
  */
@@ -53,7 +53,7 @@ final class PdfFilters
                 'FlateDecode', 'Fl' => $this->inflate($bytes),
                 'LZWDecode', 'LZW' => $this->lzw($bytes, $this->entryBytes),
                 'ASCIIHexDecode', 'AHx' => $this->asciiHex($bytes),
-                'ASCII85Decode', 'A85' => $this->ascii85($bytes),
+                'ASCII85Decode', 'A85' => $this->ascii85($bytes, $this->entryBytes),
                 'RunLengthDecode', 'RL' => $this->runLength($bytes, $this->entryBytes),
                 default => null,
             };
@@ -63,11 +63,20 @@ final class PdfFilters
             }
 
             $options = $parameters[$index] ?? null;
-            $bytes = \in_array($name, ['FlateDecode', 'Fl', 'LZWDecode', 'LZW'], true) && $options instanceof PdfDictionary ? $this->predicted($decoded, $options) : $decoded;
-            $this->count(\strlen($bytes));
+            $bytes = \in_array($name, ['FlateDecode', 'Fl', 'LZWDecode', 'LZW'], true) && $options instanceof PdfDictionary ? $this->predicted($decoded, $options) : $this->counted($decoded);
         }
 
         return [$bytes, null];
+    }
+
+    /**
+     * @throws LimitExceeded
+     */
+    private function counted(string $bytes): string
+    {
+        $this->count(\strlen($bytes));
+
+        return $bytes;
     }
 
     /**
@@ -132,13 +141,15 @@ final class PdfFilters
     /**
      * The rows of predicted data restored: the PNG predictors, one per row, and the TIFF predictor 2 for 8-bit
      * samples.
+     *
+     * @throws LimitExceeded
      */
     private function predicted(string $bytes, PdfDictionary $options): string
     {
         $predictor = $options->get('Predictor');
 
         if (!\is_int($predictor) || $predictor < 2) {
-            return $bytes;
+            return $this->counted($bytes);
         }
 
         $colors = max(1, min(32, \is_int($options->get('Colors')) ? $options->get('Colors') : 1));
@@ -148,25 +159,36 @@ final class PdfFilters
         // A row is never longer than the data: a declared width far beyond it would pad a few bytes into megabytes.
         $row = min(\strlen($bytes), intdiv($colors * $bits * $columns + 7, 8));
 
-        return 2 === $predictor ? $this->tiff($bytes, $row, $pixel) : $this->png($bytes, $row, $pixel);
-    }
+        if (2 === $predictor) {
+            $this->count(\strlen($bytes));
 
-    private function tiff(string $bytes, int $row, int $pixel): string
-    {
-        $output = '';
-
-        foreach (str_split($bytes, max(1, $row)) as $line) {
-            for ($index = $pixel, $length = \strlen($line); $index < $length; ++$index) {
-                $line[$index] = \chr((\ord($line[$index]) + \ord($line[$index - $pixel])) & 0xFF);
-            }
-
-            $output .= $line;
+            return $this->tiff($bytes, $row, $pixel);
         }
 
-        return $output;
+        // Each row of PNG data is a byte of type and the row, the last one padded to its width.
+        $this->count(intdiv(\strlen($bytes) + $row, $row + 1) * $row);
+
+        return $this->png($bytes, $row, $pixel);
     }
 
     /**
+     * The rows restored in place, read through their offsets: one string of each row of a few bytes would take many
+     * times the memory of the data.
+     */
+    private function tiff(string $bytes, int $row, int $pixel): string
+    {
+        for ($index = 0, $length = \strlen($bytes); $index < $length; ++$index) {
+            if ($index % $row >= $pixel) {
+                $bytes[$index] = \chr((\ord($bytes[$index]) + \ord($bytes[$index - $pixel])) & 0xFF);
+            }
+        }
+
+        return $bytes;
+    }
+
+    /**
+     * The rows restored one after the other, read through their offsets: see tiff().
+     *
      * @param int<0, max> $row
      */
     private function png(string $bytes, int $row, int $pixel): string
@@ -174,9 +196,9 @@ final class PdfFilters
         $output = '';
         $previous = str_repeat("\0", $row);
 
-        foreach (str_split($bytes, $row + 1) as $line) {
-            $type = \ord($line[0]);
-            $line = str_pad(substr($line, 1), $row, "\0");
+        for ($at = 0, $length = \strlen($bytes); $at < $length; $at += $row + 1) {
+            $type = \ord($bytes[$at]);
+            $line = str_pad(substr($bytes, $at + 1, $row), $row, "\0");
 
             for ($index = 0; $index < $row; ++$index) {
                 $left = $index >= $pixel ? \ord($line[$index - $pixel]) : 0;
@@ -220,7 +242,7 @@ final class PdfFilters
         return sodium_hex2bin(1 === \strlen($digits) % 2 ? $digits.'0' : $digits);
     }
 
-    private function ascii85(string $bytes): string
+    private function ascii85(string $bytes, int $limit): string
     {
         $end = strpos($bytes, '~>');
         $data = (string) preg_replace('/\s/', '', false === $end ? $bytes : substr($bytes, 0, $end));
@@ -229,14 +251,15 @@ final class PdfFilters
         $output = '';
         $group = [];
 
-        foreach (str_split($data) as $char) {
-            if ('z' === $char && [] === $group) {
+        // Read byte by byte through offsets: one string of each byte would take many times the memory of the data.
+        for ($at = 0, $length = \strlen($data); $at < $length && \strlen($output) <= $limit; ++$at) {
+            if ('z' === $data[$at] && [] === $group) {
                 $output .= "\0\0\0\0";
 
                 continue;
             }
 
-            $code = \ord($char[0]) - 33;
+            $code = \ord($data[$at]) - 33;
 
             if ($code < 0 || $code > 84) {
                 continue;

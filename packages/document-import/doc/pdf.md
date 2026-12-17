@@ -63,5 +63,7 @@ The file is no larger than `$totalBytes`; each stream once decoded no larger tha
 together no larger than `$totalBytes`; arrays, dictionaries and the page tree nest no deeper than `$depth`, form
 XObjects no deeper than 32; the file declares no more than `$objects` objects; reading its pages takes no more than
 `$operations` operations — each content operator, those of a form each time it is drawn, and each run of text a link
-annotation is checked against. A loop in the page tree or in the
-references ends; nothing of the file is ever run.
+annotation is checked against; its pages show no more than `$textBytes` of text — the bytes of each string shown,
+each time a form shows it, and the bytes of text their codes give, counted before the text is kept. The objects of an
+object stream are read from no more bytes than it holds, and a predictor's rows are counted before they are restored.
+A loop in the page tree or in the references ends; nothing of the file is ever run.
