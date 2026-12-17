@@ -12,6 +12,7 @@ use Phil\Spreadsheet\Internal\Values;
 use Phil\Spreadsheet\Xlsx\CellReference;
 use Phil\Spreadsheet\Xlsx\ExcelDate;
 use Phil\Spreadsheet\Xlsx\NumberFormats;
+use Phil\Spreadsheet\Xlsx\XlsxStyles;
 use Phil\Spreadsheet\Xlsx\XlsxText;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -20,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(CellReference::class)]
 #[CoversClass(ExcelDate::class)]
 #[CoversClass(NumberFormats::class)]
+#[CoversClass(XlsxStyles::class)]
 #[CoversClass(XlsxText::class)]
 #[CoversClass(Values::class)]
 final class XlsxPartsTest extends TestCase

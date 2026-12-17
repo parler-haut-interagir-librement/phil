@@ -26,6 +26,11 @@ The readers are made for the files people upload:
 - **Rows, columns and cells.** The highest row, the widest row and the cells of the whole read are bounded, the
   repeated rows and cells of an ODS file included: a row repeated a million times costs a counter, not a million rows,
   until it has a cell.
+- **Memory before it is spent.** The text of a row is weighed before it grows: an ODS run of spaces at its length
+  before it is made, a CSV record field by field as it is split, never by `fgetcsv()`, which builds every field first.
+  The shared texts of an XLSX workbook are weighed fragment by fragment; its number formats and cell formats are
+  counted, a format too long for Excel refused and each format classified once; what a read keeps of its sheets,
+  relationships and names has a budget, and a read keeps only what it needs.
 - **Entries outside the root.** An archive with an entry whose name is absolute, uses a backslash or a drive, holds
   a NUL byte or a `..` segment is refused when it is opened; a relationship whose target goes above the root is
   refused when it is read. Nothing is ever extracted to the disk: the parts are read from the archive.

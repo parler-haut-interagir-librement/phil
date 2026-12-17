@@ -23,6 +23,7 @@ use Phil\Spreadsheet\Xlsx\ExcelDate;
 use Phil\Spreadsheet\Xlsx\NumberFormats;
 use Phil\Spreadsheet\Xlsx\XlsxReader;
 use Phil\Spreadsheet\Xlsx\XlsxSheetParser;
+use Phil\Spreadsheet\Xlsx\XlsxStyles;
 use Phil\Spreadsheet\Xlsx\XlsxWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Values::class)]
 #[CoversClass(ExcelDate::class)]
 #[CoversClass(NumberFormats::class)]
+#[CoversClass(XlsxStyles::class)]
 #[CoversClass(XlsxSheetParser::class)]
 #[CoversClass(XlsxReader::class)]
 #[CoversClass(XlsxWriter::class)]

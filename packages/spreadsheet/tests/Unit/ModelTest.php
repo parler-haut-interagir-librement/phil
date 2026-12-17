@@ -156,10 +156,11 @@ final class ModelTest extends TestCase
 
     public function testEveryReadLimitIsOneOrMore(): void
     {
-        self::assertSame(1, new ReadLimits(1, 1, 1, 1, 1, 1, 1, 1, 1)->maxDefinedNames);
+        self::assertSame(1, new ReadLimits(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)->maxMetadataBytes);
         self::assertSame(16_384, new ReadLimits()->maxColumns);
+        self::assertSame([64 * 1024 * 1024, 100_000, 32 * 1024 * 1024], [new ReadLimits()->maxRowBytes, new ReadLimits()->maxStyles, new ReadLimits()->maxMetadataBytes]);
 
-        foreach (['maxFileBytes', 'maxEntries', 'maxPartBytes', 'maxSharedStringsBytes', 'maxRows', 'maxColumns', 'maxCells', 'maxMergedBlocks', 'maxDefinedNames'] as $limit) {
+        foreach (['maxFileBytes', 'maxEntries', 'maxPartBytes', 'maxSharedStringsBytes', 'maxRows', 'maxColumns', 'maxCells', 'maxMergedBlocks', 'maxDefinedNames', 'maxRowBytes', 'maxStyles', 'maxMetadataBytes'] as $limit) {
             try {
                 new ReadLimits(...[$limit => 0]);
                 self::fail($limit.' of 0 is refused.');

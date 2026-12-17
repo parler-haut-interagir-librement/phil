@@ -98,7 +98,10 @@ $cell = $delivery?->range();                        // row 6, column 1
 | `maxColumns` | 16,384 | the columns of a row |
 | `maxCells` | 50,000,000 | the cells given by one read, the empty ones inside the rows included |
 | `maxMergedBlocks` | 100,000 | the blocks of merged cells of a sheet, which `mergedCells()` keeps in memory |
-| `maxDefinedNames` | 100,000 | the names of an XLSX workbook, which every read of it keeps in memory |
+| `maxDefinedNames` | 100,000 | the names of an XLSX workbook, which `definedNames()` keeps in memory |
+| `maxRowBytes` | 64 MiB | the bytes of text of one row or CSV record, weighed before they are kept: a repeated cell counts each time, an ODS run of spaces at its length |
+| `maxStyles` | 100,000 | the number formats and cell formats of an XLSX workbook, together |
+| `maxMetadataBytes` | 32 MiB | the memory a read keeps of the sheets, the relationships and the names of an XLSX workbook, each counted with 32 bytes more |
 
 Lower them for the files people upload: an import of a few thousand rows needs a few megabytes, not 256.
 
@@ -110,4 +113,5 @@ $spreadsheets = new Spreadsheets(new ReadLimits(maxFileBytes: 8 * 1024 * 1024, m
 ```
 
 The shared texts of an XLSX workbook are the one part a reader keeps whole, as the rows refer to them by index:
-`maxSharedStringsBytes` bounds that memory.
+`maxSharedStringsBytes` bounds that memory, weighed fragment by fragment as they are read. A read keeps only the
+metadata it needs: the rows, the sheet names and the merged cells leave the names of the workbook unread.

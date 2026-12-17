@@ -18,6 +18,9 @@ final class SafeXmlReader
 {
     private const string XMLNS = 'http://www.w3.org/2000/xmlns/';
 
+    /** The nodes that hold text: a comment or a processing instruction inside an element is no part of it. */
+    private const array TEXT_NODES = [XMLReader::TEXT, XMLReader::CDATA, XMLReader::WHITESPACE, XMLReader::SIGNIFICANT_WHITESPACE];
+
     public readonly XMLReader $xml;
 
     private bool $complete = false;
@@ -86,11 +89,44 @@ final class SafeXmlReader
     }
 
     /**
-     * The text inside the current element, read without moving.
+     * The text inside the current element, read node by node to its end, where the reader then stands: each fragment is
+     * weighed before it is kept, where `readString()` would gather them all first.
+     *
+     * @return string|null null once the text would go over the bytes given
+     *
+     * @throws ReadRefused when the part goes over its budget or is not well formed
      */
-    public function text(): string
+    public function text(int $maxBytes): ?string
     {
-        return @$this->xml->readString();
+        $xml = $this->xml;
+        $text = '';
+
+        if ($xml->isEmptyElement) {
+            return $text;
+        }
+
+        $depth = $xml->depth;
+
+        while ($this->read()) {
+            $type = $xml->nodeType;
+
+            if (XMLReader::END_ELEMENT === $type && $depth === $xml->depth) {
+                return $text;
+            }
+
+            if (\in_array($type, self::TEXT_NODES, true)) {
+                $fragment = $xml->value;
+
+                if (\strlen($text) + \strlen($fragment) > $maxBytes) {
+                    return null;
+                }
+
+                $text .= $fragment;
+            }
+        }
+
+        // read() refuses a part that ends inside an element: an open element is never left this way.
+        throw ReadRefused::malformed($this->part);
     }
 
     /**

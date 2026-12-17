@@ -21,6 +21,11 @@ final readonly class ReadLimits
      * @param int $maxCells              the most cells given by one read, empty cells inside the rows included
      * @param int $maxMergedBlocks       the most blocks of merged cells of a sheet, each kept in memory once read
      * @param int $maxDefinedNames       the most names of an XLSX workbook, each kept in memory once read
+     * @param int $maxRowBytes           the most bytes of text of one row or CSV record, counted before it is kept: a
+     *                                   cell repeated counts each time, an ODS run of spaces at its length
+     * @param int $maxStyles             the most number formats and cell styles of an XLSX workbook, together
+     * @param int $maxMetadataBytes      the most memory the sheets, relationships and names of an XLSX workbook may
+     *                                   take, in bytes
      *
      * @throws InvalidSpreadsheet when a limit is below 1
      */
@@ -34,6 +39,9 @@ final readonly class ReadLimits
         public int $maxCells = 50_000_000,
         public int $maxMergedBlocks = 100_000,
         public int $maxDefinedNames = 100_000,
+        public int $maxRowBytes = 64 * 1024 * 1024,
+        public int $maxStyles = 100_000,
+        public int $maxMetadataBytes = 32 * 1024 * 1024,
     ) {
         foreach (get_object_vars($this) as $name => $value) {
             if ($value < 1) {

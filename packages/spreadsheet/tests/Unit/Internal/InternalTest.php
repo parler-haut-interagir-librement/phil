@@ -234,21 +234,35 @@ final class InternalTest extends TestCase
         $reader->read();
         $reader->read();
 
-        self::assertSame('', $reader->text());
-
         $this->expectException(ReadRefused::class);
+        $this->expectExceptionMessageIsOrContains('The part "broken.xml" is not well formed.');
 
-        while ($reader->read()) {
-        }
+        $reader->text(100);
     }
 
-    public function testTheTextOfAnElementIsReadWithoutMoving(): void
+    public function testTheTextOfAnElementIsReadToItsEnd(): void
     {
-        $reader = SafeXmlReader::fromString('<a>x<b>y</b></a>', 'a.xml', 100);
+        $reader = SafeXmlReader::fromString('<r><a>x<b>y</b><!--no--><?no no?><![CDATA[<z>]]> </a><c/></r>', 'a.xml', 100);
+        $reader->read();
         $reader->read();
 
-        self::assertSame('xy', $reader->text());
+        self::assertSame('xy<z> ', $reader->text(6));
+        self::assertSame(XMLReader::END_ELEMENT, $reader->xml->nodeType);
         self::assertSame('a', $reader->xml->localName);
+
+        $reader->read();
+
+        self::assertSame('', $reader->text(0), 'An empty element has no text, and the reader stays on it.');
+        self::assertSame('c', $reader->xml->localName);
+        self::assertSame(XMLReader::ELEMENT, $reader->xml->nodeType);
+    }
+
+    public function testTheTextOfAnElementIsWeighedFragmentByFragment(): void
+    {
+        $reader = SafeXmlReader::fromString('<a>xyz<!---->z</a>', 'a.xml', 100);
+        $reader->read();
+
+        self::assertNull($reader->text(3), 'The second fragment would take the text over the bytes given.');
     }
 
     public function testAFileWrittenInChunksKeepsEveryByte(): void

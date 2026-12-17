@@ -18,7 +18,7 @@ Every public type of the package, with its role. The types marked internal are n
 | `RowRange` | The rows of data written: `first` (from 1), `last` (null for every row). |
 | `WriteOptions` | `headings` (`Labels`), `range` (every row), `guardFormulas` (true). |
 | `Row` | A row read: `number` (from 1), `cells` without the empty ones at the end; `cell(int)`, `values()`. |
-| `ReadLimits` | `maxFileBytes`, `maxEntries`, `maxPartBytes`, `maxSharedStringsBytes`, `maxRows`, `maxColumns`, `maxCells`, `maxMergedBlocks`, `maxDefinedNames`, each 1 or more. |
+| `ReadLimits` | `maxFileBytes`, `maxEntries`, `maxPartBytes`, `maxSharedStringsBytes`, `maxRows`, `maxColumns`, `maxCells`, `maxMergedBlocks`, `maxDefinedNames`, `maxRowBytes`, `maxStyles`, `maxMetadataBytes`, each 1 or more. |
 | `Format` | `Csv`, `Xlsx`, `Ods`: `extension()`, `mediaType()`; `detect(string)` from an extension, a file name or a media type. |
 | `Spreadsheets` | `writer(Format\|string)`, `reader(Format\|string)` and `writeFile(Workbook, string $path, ?Format, WriteOptions)`, with the limits, the CSV dialect and the temporary directory it was given. |
 

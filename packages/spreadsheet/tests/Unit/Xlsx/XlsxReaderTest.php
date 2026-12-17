@@ -20,6 +20,7 @@ use Phil\Spreadsheet\Xlsx\ExcelDate;
 use Phil\Spreadsheet\Xlsx\NumberFormats;
 use Phil\Spreadsheet\Xlsx\XlsxReader;
 use Phil\Spreadsheet\Xlsx\XlsxSheetParser;
+use Phil\Spreadsheet\Xlsx\XlsxStyles;
 use Phil\Spreadsheet\Xlsx\XlsxText;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -36,6 +37,7 @@ use ZipArchive;
 #[CoversClass(CellReference::class)]
 #[CoversClass(ExcelDate::class)]
 #[CoversClass(NumberFormats::class)]
+#[CoversClass(XlsxStyles::class)]
 #[CoversClass(XlsxText::class)]
 #[CoversClass(Values::class)]
 final class XlsxReaderTest extends TestCase

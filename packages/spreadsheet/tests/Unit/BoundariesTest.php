@@ -7,6 +7,7 @@ namespace Phil\Spreadsheet\Tests\Unit;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\Spreadsheet\Csv\CsvReader;
+use Phil\Spreadsheet\Csv\CsvRecords;
 use Phil\Spreadsheet\Exception\InvalidSpreadsheet;
 use Phil\Spreadsheet\Exception\ReadRefused;
 use Phil\Spreadsheet\Format;
@@ -23,6 +24,7 @@ use Phil\Spreadsheet\Workbook;
 use Phil\Spreadsheet\Xlsx\CellReference;
 use Phil\Spreadsheet\Xlsx\ExcelDate;
 use Phil\Spreadsheet\Xlsx\NumberFormats;
+use Phil\Spreadsheet\Xlsx\XlsxStyles;
 use Phil\Spreadsheet\Xlsx\XlsxText;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -44,8 +46,10 @@ use ValueError;
 #[CoversClass(ExcelDate::class)]
 #[CoversClass(XlsxText::class)]
 #[CoversClass(NumberFormats::class)]
+#[CoversClass(XlsxStyles::class)]
 #[CoversClass(CellReference::class)]
 #[CoversClass(CsvReader::class)]
+#[CoversClass(CsvRecords::class)]
 final class BoundariesTest extends TestCase
 {
     use TemporaryFiles;

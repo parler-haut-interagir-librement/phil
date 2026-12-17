@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7cc947acf9631865690d1018a867dd7f6d8d3441ba833d6e1f862854a9f37291 -->
+<!-- phil-dev source-sha256=d285ea68ff19de18e3f722957425cbc5164d1ee8b5efccebc2911aa1297ea5f3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,44 @@
 Tous les changements notables de `phil/spreadsheet` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha : trois nouvelles limites de lecture, avec leurs défauts, refusent des
+fichiers que les lecteurs lisaient, et le lecteur CSV découpe lui-même les enregistrements.
+
+### Sécurité
+
+- Une ligne d'une feuille ODS est bornée par `ReadLimits::$maxRowBytes`, 64 Mio par défaut : le texte d'une cellule est
+  pesé contre ce qui reste à sa ligne avant de grandir, une suite d'espaces à sa longueur avant d'être faite. Quelques
+  octets de `<text:s text:c="32767"/>` valaient 32 767 espaces : un contenu d'un mégaoctet pouvait demander des
+  gigaoctets dans une seule cellule. Une cellule répétée compte chaque fois ; les valeurs et les textes en ligne d'une
+  ligne XLSX comptent aussi.
+- Le lecteur CSV découpe lui-même un enregistrement, par `CsvRecords`, et en dépense les octets et en compte les champs
+  à mesure qu'il les lit : un enregistrement au-delà de `maxRowBytes` ou de `maxColumns` est refusé avant de remplir la
+  mémoire. `fgetcsv()` construisait d'abord tous les champs de l'enregistrement : une ligne de 256 Mio de séparateurs
+  faisait des centaines de millions de chaînes avant que la limite de colonnes soit vérifiée. Les enregistrements sont
+  ceux que lit `fgetcsv()`, champs entre guillemets sur plusieurs lignes compris.
+- Les formats de nombre et les formats de cellule d'un classeur XLSX sont bornés ensemble par `ReadLimits::$maxStyles`,
+  100 000 par défaut, et un format de nombre de plus de 1 024 octets est refusé ; chaque format est classé une seule
+  fois. Chaque format de cellule classait de nouveau son format : un long format employé par tous les styles occupait
+  le processus.
+- Les textes partagés d'un classeur XLSX sont pesés fragment par fragment à la lecture, contre ce qui reste à
+  `maxSharedStringsBytes` : un texte était rassemblé en entier avant d'être pesé.
+- Ce qu'une lecture garde d'un classeur XLSX, ses feuilles, les relations dont elle a besoin et ses noms, est borné par
+  `ReadLimits::$maxMetadataBytes`, 32 Mio par défaut ; les feuilles et les relations gardées ne dépassent pas les
+  entrées de l'archive, et la référence d'un nom est pesée à la lecture. Elles étaient gardées sans borne.
+
+### Ajouté
+
+- `ReadLimits::$maxRowBytes`, `$maxStyles` et `$maxMetadataBytes`.
+
+### Modifié
+
+- `rows()`, `sheetNames()` et `mergedCells()` de `XlsxReader` ne lisent plus les noms du classeur et ne gardent plus
+  les relations dont elles n'ont pas besoin : un nom qui donne une feuille que le classeur n'a pas ne fait plus refuser
+  que `definedNames()`.
+- Un champ CSV qui n'est pas en UTF-8 après un `\r` est refusé : `fgetcsv()` en retirait un octet, selon la locale.
 
 ## 0.2.1-alpha - 2026-12-16
 

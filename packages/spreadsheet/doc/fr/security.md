@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d831587ec3102ceffdf91a168e60095aaad9ed34739395563b458b3ab2ae2c7 -->
+<!-- phil-dev source-sha256=f69004688be90c43b2a07a77ab2a9303c2ceeabeb9c4a526fb34f11f1cf32b16 -->
 # Sécurité
 
 ## La protection des formules
@@ -30,6 +30,12 @@ Les lecteurs sont faits pour les fichiers que les gens téléversent :
 - **Lignes, colonnes et cellules.** La ligne la plus haute, la ligne la plus large et les cellules de toute la lecture
   sont bornées, les lignes et cellules répétées d'un fichier ODS comprises : une ligne répétée un million de fois coûte
   un compteur, pas un million de lignes, tant qu'elle n'a pas de cellule.
+- **La mémoire avant d'être dépensée.** Le texte d'une ligne est pesé avant de grandir : une suite d'espaces ODS à sa
+  longueur avant d'être faite, un enregistrement CSV champ par champ à mesure qu'il est découpé, jamais par
+  `fgetcsv()`, qui construit d'abord tous les champs. Les textes partagés d'un classeur XLSX sont pesés fragment par
+  fragment ; ses formats de nombre et de cellule sont comptés, un format trop long pour Excel refusé et chaque format
+  classé une seule fois ; ce qu'une lecture garde de ses feuilles, relations et noms a un budget, et une lecture ne
+  garde que ce dont elle a besoin.
 - **Entrées hors de la racine.** Une archive dont une entrée a un nom absolu, utilise une barre oblique inverse ou une
   lettre de lecteur, contient un octet NUL ou un segment `..` est refusée à son ouverture ; une relation dont la cible
   sort au-dessus de la racine est refusée à sa lecture. Rien n'est jamais extrait sur le disque : les parties sont lues
