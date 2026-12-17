@@ -8,7 +8,7 @@
 | `ext-mbstring` | any | The length of labels, in characters |
 | `phil/commerce-bundle` | ^0.2@dev or ^0.3@dev | The core the module plugs into: `OrderProcessor`, `Order`, `Adjustment` |
 | `phil/commerce-catalog-bundle` | ^0.1@dev | The products promotions discount, under the reference type `product` |
-| `phil/ddd-bundle` | ^0.1@dev | `InvalidValue` and `DomainError` |
+| `phil/ddd` | ^0.1@dev | `InvalidValue` and `DomainError` |
 | `phil/doctrine-behaviours` | ^0.2@dev | The translations of the labels |
 | `phil/locale-dimensions` | ^0.1@dev | The locales served and their fallback chains |
 | `phil/money` | ^0.1@dev | Amounts off, bundle prices and minimums |
