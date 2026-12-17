@@ -63,7 +63,8 @@ services:
 ```
 
 The files are still served by `MediaController`, at signed URLs: the bucket stays private, and a CDN in front of the
-application keeps the responses a year, since their URLs carry the version. A filesystem defined by
+application keeps the responses, since their URLs carry the version, asking the application again each time whether
+the medium is still there (see [Formats](formats.md)). A filesystem defined by
 `league/flysystem-bundle` works the same way: name its service.
 
 ## Streaming

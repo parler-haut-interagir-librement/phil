@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=141a19c4fbdfa51f19c83cfec2c193b0741da1da4b064a23ec4faddb490bb0de -->
+<!-- phil-dev source-sha256=215c32e56dcf8f7cfdd9f81e79a960ffa99504c8a68284f6213e364467e57068 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.7.0-alpha.
 
 ### Ajouté
 
+- `MediaLibrary::renderingFormat()` : le format que suit un rendu, sa largeur, son type de fichier et son média
+  vérifiés avant toute lecture, comme `rendered()` les vérifie.
 - `Application\Contract\DerivedFiles` : les fichiers qu'un autre paquet tire d'un média et conserve lui-même.
   `MediaLibrary::delete()` les supprime par chaque service étiqueté `phil_media.derived_files`, autoconfiguré depuis
   l'interface, après l'enregistrement du média ; `MediaLibrary` les prend comme dernier argument, `derivedFiles`.
@@ -21,6 +23,31 @@ La prochaine version est la 0.7.0-alpha.
 
 ### Sécurité
 
+- Un média supprimé, remplacé ou mis dans la corbeille de `phil/trash-bundle` est coupé aussitôt de toutes ses URL,
+  derrière un cache partagé aussi : chaque réponse porte `s-maxage=0` et un `ETag` de son chemin, de son point focal et du type de source
+  déclaré, si bien qu'un CDN ou
+  le `HttpCache` de Symfony redemande chaque fois, et reçoit un `304` sans que le fichier soit lu, ou un `404` une fois
+  le média parti. Avant, le `public, max-age=31536000, immutable` d'une réponse laissait un cache partagé servir
+  l'original, chaque format et chaque largeur, les URL qui expirent et les versions précédentes un an après le départ
+  du média. Un navigateur garde sa copie un an, comme avant.
+- L'expiration d'une URL signée n'est lue que telle que le signataire l'écrit, des chiffres sans signe ni zéro de
+  tête : `+17` et `017` répondaient comme `17`, d'autres URL, et d'autres clés de cache, de la même signature (Statamic
+  `GHSA-mxf6-2mcv-p5f2`, une signature de Glide qui ne couvrait pas ce qu'elle servait). Une expiration qui n'est pas
+  un nombre répond `404` au lieu de `400`.
+- `MediaLibrary::upload()` et `replace()` refusent un chemin qui nomme un enveloppeur de flux (`http://`, `ftp://`,
+  `phar://`, `data:`, tout enveloppeur enregistré) avant que l'enveloppeur soit interrogé : un chemin donné par un
+  appelant depuis une requête faisait interroger et lire par la médiathèque une URL du réseau du serveur (Statamic
+  `GHSA-cwpp-325q-2cvp`, `GHSA-v5c4-wcpj-x73m`, `GHSA-pf9c-ch8r-2958`, `GHSA-j2q4-vcj5-v3h3`, la SSRF de Glide).
+- `MediaPickerType` interroge l'accès de l'explorateur sur le média choisi : un identifiant écrit à la main dans le
+  champ caché enregistrait un média d'une collection fermée à l'utilisateur, et le widget montrait son nom et une URL
+  signée de sa vignette (Statamic `GHSA-2497-6pwj-pwg7` et `GHSA-gwmx-9gcj-332h`). Un tel identifiant est maintenant
+  un échec de transformation, `This is not a medium.`, et un tel média n'est pas montré ; le média que
+  l'enregistrement tenait déjà est gardé et montré. Le bundle branche `ExplorerAccess` sur le type ; sans la sécurité
+  de Symfony, le champ ne prend que le média qu'il tenait.
+- Les attaques des avis de WordPress 7.1.5 (2026-11-11) et de Statamic contre une médiathèque sont rejouées par les
+  tests : noms et descriptions de médias et chaîne de requête de l'explorateur écrits comme du balisage, images SVG
+  en `.SVG`, en `.svg `, sous une autre extension ou avec des constructions qui ont échappé à d'autres purificateurs,
+  noms avec un chemin, scripts et pages téléversés, téléversement sous le nom d'un autre média.
 - Un format dont les étapes dessineraient un canevas plus grand que `max_pixels` est refusé avant que l'image soit
   décodée, par `GdImageProcessor` comme par `VipsImageProcessor` : avant, seule l'image elle-même était bornée, et un
   mince filet d'image élargi avec `upscale` (1 × 5000 pixels élargis à 8000, soit 8000 × 40 000 000 pixels) ou posé

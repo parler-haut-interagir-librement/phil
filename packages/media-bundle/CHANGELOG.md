@@ -12,6 +12,8 @@ The next version is 0.7.0-alpha.
 
 ### Added
 
+- `MediaLibrary::renderingFormat()`: the format a rendering follows, its width, file type and medium checked
+  before anything is read, as `rendered()` checks them.
 - `Application\Contract\DerivedFiles`: the files another package derives from a medium and keeps itself.
   `MediaLibrary::delete()` deletes them through each service tagged `phil_media.derived_files`, autoconfigured from the
   interface, after the record of the medium; `MediaLibrary` takes them as its last argument, `derivedFiles`.
@@ -20,6 +22,30 @@ The next version is 0.7.0-alpha.
 
 ### Security
 
+- A medium deleted, replaced or moved to `phil/trash-bundle`'s trash is cut at once from every URL it had, behind a
+  shared cache too: each response carries `s-maxage=0` and an `ETag` of its path, focal point and declared source type,
+  so that a CDN or Symfony's
+  `HttpCache` asks again each time, and gets a `304` without the file being read, or a `404` once the medium is gone.
+  Before, the `public, max-age=31536000, immutable` of a response let a shared cache serve the original, every format
+  and width, the URLs that expire and the earlier versions for a year after the medium left the library. A browser
+  keeps its copy a year, as before.
+- The expiry of a signed URL is read only as the signer writes it, digits without a sign or a leading zero: `+17` and
+  `017` answered as `17` did, other URLs, and other keys of a cache, of the same signature (Statamic
+  `GHSA-mxf6-2mcv-p5f2`, a Glide signature that did not cover what it served). An expiry that is no number answers
+  `404` instead of `400`.
+- `MediaLibrary::upload()` and `replace()` refuse a path that names a stream wrapper (`http://`, `ftp://`, `phar://`,
+  `data:`, any registered wrapper) before the wrapper is asked anything: a path given by a caller from a request made
+  the library stat and read a URL of the server's network (Statamic `GHSA-cwpp-325q-2cvp`, `GHSA-v5c4-wcpj-x73m`,
+  `GHSA-pf9c-ch8r-2958`, `GHSA-j2q4-vcj5-v3h3`, the SSRF of Glide).
+- `MediaPickerType` asks the explorer's access on the medium chosen: an identifier written by hand into the hidden input
+  saved a medium of a collection closed to the user, and the widget showed its name and a signed thumbnail URL
+  (Statamic `GHSA-2497-6pwj-pwg7` and `GHSA-gwmx-9gcj-332h`). Such an identifier is now a transformation failure,
+  `This is not a medium.`, and such a medium is not shown; the medium the record already held is kept and shown. The
+  bundle wires `ExplorerAccess` into the type; without Symfony's security the field takes only the medium it held.
+- The attacks of the advisories of WordPress 7.1.5 (2026-11-11) and of Statamic against a media library are replayed
+  by the tests: names and descriptions of media and the query string of the explorer written as markup, SVG images
+  under `.SVG`, `.svg `, another extension or with constructs that survived other purifiers, names with a path,
+  scripts and pages uploaded, an upload under the name of another medium.
 - A format whose steps would draw a canvas larger than `max_pixels` is refused before the image is decoded, by
   `GdImageProcessor` as by `VipsImageProcessor`: before, only the image itself was bounded, and a sliver of an image
   widened with `upscale` (1 × 5000 pixels widened to 8000, 8000 × 40 000 000 pixels) or set on a large `expand` canvas

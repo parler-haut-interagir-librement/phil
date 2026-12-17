@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6dfb8daba339bf8d1b9dfd1eb8fa86c26d47f569befe5d5ce09383df1640a2d0 -->
+<!-- phil-dev source-sha256=057f0ac019f11a3c61c253863a26377bf9b3efb2bdf214469553afe9c95ef4e0 -->
 # Stockage
 
 Les fichiers sont gardés par clé : un original sous `originals/{id}/{version}/{stored name}`, un rendu sous
@@ -65,7 +65,8 @@ services:
 ```
 
 Les fichiers sont toujours servis par `MediaController`, à des URL signées : le compartiment reste privé, et un CDN
-devant l'application garde les réponses un an, puisque leurs URL portent la version. Un système de fichiers défini par
+devant l'application garde les réponses, puisque leurs URL portent la version, en redemandant chaque fois à
+l'application si le média est toujours là (voir [Formats](formats.md)). Un système de fichiers défini par
 `league/flysystem-bundle` fonctionne de la même façon : nommez son service.
 
 ## Lecture en flux

@@ -348,7 +348,7 @@ final class PhilMediaBundle extends AbstractBundle
         }
 
         if (class_exists(AbstractType::class)) {
-            $services->set(MediaPickerType::class)->args([new Reference($port), new Reference('router'), new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE)])->tag('form.type');
+            $services->set(MediaPickerType::class)->args([new Reference($port), new Reference('router'), new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(ExplorerAccess::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])->tag('form.type');
         }
 
         if (class_exists(AsTwigFunction::class)) {

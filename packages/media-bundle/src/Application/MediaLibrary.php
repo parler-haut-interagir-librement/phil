@@ -346,17 +346,7 @@ final readonly class MediaLibrary
      */
     public function rendered(Media $media, string $format, string $type, ?int $width = null): string
     {
-        $imageFormat = $this->format($format);
-        $imageFormat = null === $width ? $imageFormat : $imageFormat->atWidth($width);
-
-        if (!isset(self::TYPES[$type])) {
-            throw InvalidMedia::because(\sprintf('An image is rendered as %s; not as "%s".', implode(', ', array_keys(self::TYPES)), $type));
-        }
-
-        if (!$media->file()->isImage()) {
-            throw InvalidMedia::because(\sprintf('%s is not an image.', $media->id));
-        }
-
+        $imageFormat = $this->renderingFormat($media, $format, $type, $width);
         [$x, $y] = $media->focalPoint();
         $sourceType = $this->sourceTypes?->uriOf($media);
         // A rendering marked with a source type is a file of its own: declaring one, or another, renders anew.
@@ -370,6 +360,27 @@ final readonly class MediaLibrary
         }
 
         return $rendered;
+    }
+
+    /**
+     * The format a rendering of the medium follows, at its narrower width or not, checked before anything is read.
+     *
+     * @throws InvalidMedia for a format, a width or a file type that is not declared, or a medium that is no image
+     */
+    public function renderingFormat(Media $media, string $format, string $type, ?int $width = null): ImageFormat
+    {
+        $imageFormat = $this->format($format);
+        $imageFormat = null === $width ? $imageFormat : $imageFormat->atWidth($width);
+
+        if (!isset(self::TYPES[$type])) {
+            throw InvalidMedia::because(\sprintf('An image is rendered as %s; not as "%s".', implode(', ', array_keys(self::TYPES)), $type));
+        }
+
+        if (!$media->file()->isImage()) {
+            throw InvalidMedia::because(\sprintf('%s is not an image.', $media->id));
+        }
+
+        return $imageFormat;
     }
 
     /**
@@ -414,13 +425,15 @@ final readonly class MediaLibrary
     }
 
     /**
-     * What is known of the file and its contents, an SVG image purified first.
+     * What is known of the file and its contents, an SVG image purified first. The path names a file of this server: one
+     * that starts with a stream wrapper — `http://`, `ftp://`, `phar://`, `data:` — is refused before it is touched,
+     * for the library would fetch it from the network or open the archive (the SSRF of Statamic's Glide).
      *
      * @return array{FileInfo, string}
      */
     private function read(string $path, string $filename): array
     {
-        $size = @filesize($path);
+        $size = 1 === preg_match('{^([A-Za-z][A-Za-z0-9+.-]*):}', $path, $scheme) && \in_array(strtolower($scheme[1]), stream_get_wrappers(), true) ? false : @filesize($path);
 
         if (false === $size) {
             throw InvalidMedia::because(\sprintf('The file "%s" cannot be read.', $filename));

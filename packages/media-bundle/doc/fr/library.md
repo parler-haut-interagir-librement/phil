@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df56b5a42f450ae729cae9d3a119db6e7475e69583b817f143cd444c2d58de09 -->
+<!-- phil-dev source-sha256=61eeb72fbce1d8f00edf28992a503a333705788520ca76898bea26ffbbf983c6 -->
 # La médiathèque
 
 `MediaLibrary` est le service qu'appelle une application ; `MediaRepository` enregistre ce qu'il change.
@@ -11,7 +11,9 @@ $media = $library->upload($path, 'Été 2026.png', $collection);   // collection
 
 Le type de média est lu dans le contenu du fichier, pas dans son nom ; les dimensions d'une image sont lues aussi. Le
 fichier est écrit sous `originals/{id}/{version}/{stored name}`, son extension donnée par ce type
-([stockage](storage.md)), et le média est enregistré. Un fichier qui ne peut pas être lu est refusé avec `InvalidMedia`.
+([stockage](storage.md)), et le média est enregistré. Un fichier qui ne peut pas être lu est refusé avec `InvalidMedia`,
+de même qu'un chemin qui nomme un enveloppeur de flux (`http://`, `ftp://`, `phar://`, `data:`), avant que
+l'enveloppeur ne soit interrogé : la médiathèque lit des fichiers du serveur, jamais un fichier tiré de son réseau.
 
 Le nom envoyé est gardé comme nom du média, sous sa forme Unicode composée (NFC), pour que `é` soit un seul caractère
 quelle que soit la façon dont il a été tapé. Il est refusé avec `InvalidMedia` quand il contient un caractère de
@@ -165,7 +167,10 @@ Le média, ses versions, ses fichiers originaux et ses formats rendus disparaiss
 que d'autres paquets en ont tiré et conservent eux-mêmes (les versions et la forme d'onde de `phil/audio-bundle`, par
 exemple), par les services qui implémentent `DerivedFiles` ([Points d'extension](extension-points.md#derivedfiles)). Le
 mettre plutôt dans la corbeille
-de `phil/trash-bundle` est le choix de l'application. Un enregistrement qui montre encore le média, dans une colonne de
+de `phil/trash-bundle` est le choix de l'application : son gestionnaire retire l'enregistrement et laisse les fichiers
+pour une restauration, et chaque URL du média (l'original, chaque format et chaque largeur, les URL qui expirent, les
+versions précédentes) répond `404` dès que l'enregistrement n'est plus là, cache partagé devant l'application compris
+(voir [Formats](formats.md)). Un enregistrement qui montre encore le média, dans une colonne de
 type `phil_media`, décide d'abord : [Enregistrements qui montrent des médias](doctrine.md) décrit `restrict`,
 `set_null` et `keep`, et `MediaLibrary::usages($media)` liste où un média est montré, colonne par colonne.
 

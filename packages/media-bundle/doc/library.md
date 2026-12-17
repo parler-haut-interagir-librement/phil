@@ -10,7 +10,9 @@ $media = $library->upload($path, 'Été 2026.png', $collection);   // collection
 
 The media type is read from the file's contents, not from its name; an image's dimensions are read too. The file is
 written under `originals/{id}/{version}/{stored name}`, its extension given by that type ([storage](storage.md)), and
-the medium saved. A file that cannot be read is refused with `InvalidMedia`.
+the medium saved. A file that cannot be read is refused with `InvalidMedia`, and so is a path that names a stream
+wrapper — `http://`, `ftp://`, `phar://`, `data:` —, before the wrapper is asked anything: the library reads files of
+the server, never one fetched from its network.
 
 The name sent is kept as the medium's name, in its composed Unicode form (NFC), so that `é` is one character however
 it was typed. It is refused with `InvalidMedia` when it holds a control or format character — a null byte, a line
@@ -162,7 +164,10 @@ $library->delete($media);
 The medium, its versions, its original files and its rendered formats are gone, then its record, then what other
 packages derived from it and keep themselves — the renditions and the waveform of `phil/audio-bundle`, say —, through
 the services that implement `DerivedFiles` ([Extension points](extension-points.md#derivedfiles)). Moving it to `phil/trash-bundle`'s
-trash instead is the application's choice. A record that still shows the medium, in a column of type `phil_media`,
+trash instead is the application's choice: its handler removes the record and leaves the files for a restore, and
+every URL of the medium — the original, each format and width, the URLs that expire, the earlier versions — answers
+`404` as soon as the record is gone, a shared cache in front of the application included (see
+[Formats](formats.md)). A record that still shows the medium, in a column of type `phil_media`,
 decides first: [Records that show media](doctrine.md) describes `restrict`, `set_null` and `keep`, and
 `MediaLibrary::usages($media)` lists where a medium is shown, column by column.
 

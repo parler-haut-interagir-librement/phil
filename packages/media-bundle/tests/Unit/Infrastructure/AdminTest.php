@@ -166,6 +166,45 @@ final class AdminTest extends TestCase
         self::assertStringContainsString('href="/admin/media/?view=grid&amp;picker=1"', $picker);
     }
 
+    /**
+     * WordPress 7.1.5: stored XSS by the name of a medium, and by the description of an image (Openverse), reflected
+     * XSS in the legacy media library popup; Statamic GHSA-8jjh-j3c2-cjcv. Every name, description and parameter of the
+     * query string is written escaped, in the explorer, the picker and the page of a PDF's attachments.
+     */
+    public function testANameADescriptionOrAQueryNeverWritesMarkup(): void
+    {
+        $collection = MediaCollection::create('events', '</title><script>alert(1)</script>');
+        $this->repository->save($collection);
+        $image = $this->library->upload(Images::file(Images::png(40, 20)), '"><img src=x onerror=alert(1)>.png', $collection);
+        $image->describe('<script>alert(2)</script>', '" onerror="alert(3)', '<svg onload=alert(4)>');
+
+        $this->repository->save($image);
+        $pdf = $this->library->upload(Images::file(Pdfs::document([
+            1 => '<< /Type /Catalog /Names << /EmbeddedFiles << /Names [(a) 2 0 R] >> >> >>',
+            2 => '<< /Type /Filespec /UF (<img src=x onerror=alert\(5\)>.csv) /Desc (<script>alert\(6\)</script>) /EF << /F 3 0 R >> >>',
+            3 => Pdfs::embedded('a,b'),
+        ])), '<script>alert(7).pdf', $collection);
+        $query = '?collection=events&view=%22%3E%3Cscript%3Ealert(8)%3C/script%3E&done=%3Cscript%3E&error=%3Cscript%3Ealert(9)%3C/script%3E';
+
+        $pages = [
+            'grid' => (string) $this->controller->index($this->current(Request::create('/admin/media/'.$query)), new PageQuery())->getContent(),
+            'list' => (string) $this->controller->index($this->current(Request::create('/admin/media/'.$query.'&view=list')), new PageQuery())->getContent(),
+            'picker' => (string) $this->controller->index($this->current(Request::create('/admin/media/'.$query.'&picker=1')), new PageQuery())->getContent(),
+            'attachments' => (string) $this->controller->attachments(Request::create('/'), $pdf->id)->getContent(),
+        ];
+
+        foreach ($pages as $page => $html) {
+            foreach (['<script>alert', '<img src=x', '" onerror=', '<svg onload'] as $markup) {
+                self::assertStringNotContainsString($markup, $html, $page.': '.$markup);
+            }
+        }
+
+        self::assertStringContainsString('&lt;script&gt;alert(9)&lt;/script&gt;', $pages['grid']);
+        self::assertStringContainsString('&quot;&gt;&lt;img src=x onerror=alert(1)&gt;.png', $pages['list']);
+        self::assertStringContainsString('alt="&quot; onerror=&quot;alert(3)"', $pages['list']);
+        self::assertStringContainsString('&lt;img src=x onerror=alert(5)&gt;.csv', $pages['attachments']);
+    }
+
     public function testFilesAreUploadedSeveralAtOnce(): void
     {
         $events = MediaCollection::create('events', 'Events');

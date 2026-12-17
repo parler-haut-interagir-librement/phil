@@ -169,10 +169,19 @@ answers `404` to a URL that is not signed, was signed with another secret, has e
 unknown medium, or asks for a format that is not declared: nobody reaches a file the application did not hand out.
 
 Since the version is in the path, a response never changes: it is sent with
-`Cache-Control: public, max-age=31536000, immutable`, so a browser or a CDN keeps it a year. A URL that expires is
-kept only until it expires: its `max-age` is the seconds it has left, and `must-revalidate` forbids a cache to serve it
-stale past then, on an error of the origin among other times (RFC 9111, 5.2.2.2). A cache in front of the application
-must honour the directive: Symfony's `HttpCache` does.
+`Cache-Control: public, max-age=31536000, immutable, s-maxage=0` and an `ETag` of its path, focal point and declared
+source type, so a browser keeps it a
+year. A URL that expires is kept only until it expires: its `max-age` is the seconds it has left, and `must-revalidate`
+forbids a cache to serve it stale past then, on an error of the origin among other times (RFC 9111, 5.2.2.2). A cache
+in front of the application must honour the directives: Symfony's `HttpCache` does.
+
+A shared cache — a CDN, Symfony's `HttpCache` — keeps the file but asks the application again each time, with the
+`ETag` (`s-maxage=0`, which implies `proxy-revalidate`, RFC 9111, 5.2.2.10). The application answers `304` after
+checking the signature, the format and the medium, without reading the file, or `404` when one of them is gone: a medium
+deleted, replaced or moved to the trash is cut at once from every URL it had, its formats, widths and expiring URLs
+included, instead of being served for a year by the cache. A browser that already downloaded the file keeps its copy.
+The expiry of a URL is read as the signer writes it, digits without a sign or a leading zero: `+17` or `017` is a
+`404`, not another URL of the same signature.
 
 The file itself is served under the name it was sent under, in `filename*`, with its ASCII slug in `filename` for the
 browsers that ignore `filename*`, as `HeaderUtils::makeDisposition()` writes them. A browser shows it only when its type
