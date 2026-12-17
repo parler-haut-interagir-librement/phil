@@ -6,6 +6,20 @@ All notable changes to `phil/pdf-watermark` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: the reader refuses PNG-predicted streams that end with an incomplete row, and files
+whose cross-reference sections give more than 500,000 entries together, both of which it used to read.
+
+### Security
+
+- A stream with a PNG predictor is decoded only in whole rows, its last one included, so its decoded bytes stay under
+  its inflated ones: the width of a row came from `/Columns`, `/Colors` and `/BitsPerComponent` alone, up to 8 GiB,
+  and the first row was allocated at that width for two bytes of data.
+- The cross-reference entries of all the sections of a file, classic tables and streams alike, share a budget of
+  500,000, counted before any entry is kept. A cross-reference stream of one-byte rows kept a PHP array per row, some
+  220 MiB a million, which neither the inflation limit nor the page limit bounded.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

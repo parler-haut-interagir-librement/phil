@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8ca214423025c8fb407aaa02917a1d0cfe4f02efc2aafb06160495afb7958ff -->
+<!-- phil-dev source-sha256=10dae07e9d95ce107b45e520b04e2835bc1c73fa40575be491f0a9750bfea0d2 -->
 # phil/pdf-watermark
 
 **Marquer chaque PDF vendu du nom de son acheteur et de sa commande, en PHP pur : une ligne discrète par page, muette
@@ -18,8 +18,8 @@ fichier s'ouvre, s'imprime et se copie comme avant.
   270 degrés), et s'ajoute au contenu et aux ressources de la page sans en retirer.
 - **PHP pur** : aucun programme externe, aucune extension que `ctype`, `mbstring` et `zlib`. L'analyseur lit les
   références croisées classiques et compressées, les flux d'objets et les fichiers hybrides, dans des bornes de
-  profondeur, de taille et de pages ; un PDF chiffré, abîmé ou vide est refusé par `UnreadablePdf`, jamais livré sans
-  marque.
+  profondeur, de taille, d'entrées de références croisées et de pages ; un PDF chiffré, abîmé ou vide est refusé par
+  `UnreadablePdf`, jamais livré sans marque.
 
 Le texte est écrit dans l'Helvetica standard, en Windows-1252 : un caractère qu'elle ne peut montrer s'imprime `?` sur
 la page, et reste entier, en UTF-16, dans les informations du document.

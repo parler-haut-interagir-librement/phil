@@ -97,12 +97,19 @@ final class Filters
         $bits = self::positive($parameters->get('BitsPerComponent') ?? 8);
         $pixel = max(1, intdiv($colors * $bits, 8));
         $width = intdiv($colors * $bits * $columns + 7, 8);
+
+        // Whole rows only: a row then costs its own bytes, so the decoded bytes stay under the inflated ones whatever
+        // width the parameters declare, and no row is padded out to a width the data never had.
+        if (0 !== \strlen($data) % ($width + 1)) {
+            throw UnreadablePdf::because('a stream ends with an incomplete row for its predictor.');
+        }
+
         $previous = str_repeat("\0", $width);
         $decoded = '';
 
         foreach (str_split($data, $width + 1) as $row) {
             $type = \ord($row[0]);
-            $row = str_pad(substr($row, 1), $width, "\0");
+            $row = substr($row, 1);
             $line = '';
 
             for ($i = 0; $i < $width; ++$i) {

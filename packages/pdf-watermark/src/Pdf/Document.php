@@ -20,8 +20,14 @@ final class Document
 
     private const int MAX_TREE_DEPTH = 64;
 
+    /** About 110 MiB of entries kept, each a PHP array of three integers. */
+    public const int MAX_ENTRIES = 500_000;
+
     /** @var array<int, array{int, int, int}> the kind (0 free, 1 at an offset, 2 in an object stream) and its two fields */
     private array $entries = [];
+
+    /** The entries read so far, in every section, kept or not. */
+    private int $entriesRead = 0;
 
     private readonly Dictionary $trailer;
 
@@ -45,6 +51,7 @@ final class Document
     private function __construct(
         string $bytes,
         private readonly int $maxPages,
+        private readonly int $maxEntries,
     ) {
         $this->parser = new Parser($bytes, fn (Reference $reference): mixed => $this->resolve($reference));
         $at = strrpos($bytes, 'startxref');
@@ -59,15 +66,16 @@ final class Document
     }
 
     /**
-     * @param int $maxPages the most pages the document may have
+     * @param int $maxPages   the most pages the document may have
+     * @param int $maxEntries the most cross-reference entries its sections may give together
      */
-    public static function read(string $bytes, int $maxPages = self::MAX_PAGES): self
+    public static function read(string $bytes, int $maxPages = self::MAX_PAGES, int $maxEntries = self::MAX_ENTRIES): self
     {
         if (!str_contains(substr($bytes, 0, 1024), '%PDF-')) {
             throw UnreadablePdf::because('it is not a PDF.');
         }
 
-        return new self($bytes, $maxPages);
+        return new self($bytes, $maxPages, $maxEntries);
     }
 
     public function trailer(): Dictionary
@@ -321,6 +329,8 @@ final class Document
                 throw UnreadablePdf::because('a cross-reference table is damaged.');
             }
 
+            $this->spendEntries($count);
+
             for ($i = 0; $i < $count; ++$i) {
                 $offset = $parser->integer();
                 $generation = $parser->integer();
@@ -374,6 +384,8 @@ final class Document
                 throw UnreadablePdf::because('a cross-reference stream has damaged rows.');
             }
 
+            $this->spendEntries($count);
+
             for ($i = 0; $i < $count; ++$i, $position += $row) {
                 $kind = 0 === $widths[0] ? 1 : $this->field($data, $position, $widths[0]);
                 $first = $this->field($data, $position + $widths[0], $widths[1]);
@@ -390,6 +402,19 @@ final class Document
         }
 
         return $stream->dictionary;
+    }
+
+    /**
+     * Counts a subsection's entries before any is kept: the limits on inflation and pages bound bytes and pages, not
+     * the entries a file of one-byte rows or of many updates gives.
+     */
+    private function spendEntries(int $count): void
+    {
+        if ($count > $this->maxEntries - $this->entriesRead) {
+            throw UnreadablePdf::because(\sprintf('it has more than %d cross-reference entries.', $this->maxEntries));
+        }
+
+        $this->entriesRead += $count;
     }
 
     private function field(string $data, int $position, int $width): int
