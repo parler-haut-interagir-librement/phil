@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3552384135803f10d13cfeec070a9afb101862717f29b0b4cb096b45665f376 -->
+<!-- phil-dev source-sha256=5bfbcc43d9f86271e224593252e81441955da0d5511ca8f1e0187246cc1ecd12 -->
 # Tableaux
 
 Un tableau est un service qui implémente `DataTable`. Il est configuré automatiquement et trouvé par son `name()`.
@@ -13,7 +13,7 @@ public function configure(TableBuilder $table): void
         ->version('version')                 // for the conflicts of inline editing
         ->requires('BOOKS_VIEW')             // a voter attribute to see the table
         ->column(Column::text('title', 'books.title')->sortable())
-        ->sortBy('title', SortDirection::Asc)
+        ->sortBy('title', \SortDirection::Ascending)   // PHP's enum, the polyfill's on PHP 8.5
         ->pageSizes(25, 50, 100)             // the first by default, 500 at most
         ->maxOffset(10_000);
 }
@@ -29,7 +29,7 @@ lance `InvalidDefinition` au premier rendu.
 | `Column::text($name, $label)` | La valeur sous forme de chaîne |
 | `Column::number($name, $label, $decimals = null)` | Selon la locale, avec ce nombre de chiffres après la virgule |
 | `Column::date($name, $label, $dateStyle, $timeStyle, $timezone)` | Selon les styles d'`IntlDateFormatter` |
-| `Column::enum($name, $label, $choices)` | Le libellé de la valeur ; `$choices` est une liste ou une énumération adossée |
+| `Column::enum($name, $label, $choices, $choiceLabel = null)` | Le libellé de la valeur ; `$choices` est une liste ou une énumération adossée, dont `$choiceLabel` donne le libellé des cas, leur nom s'il est nul |
 | `Column::boolean($name, $label)` | Oui ou Non |
 | `Column::link($name, $label, $href)` | Le texte, lié à ce que `$href` retourne pour la ligne |
 | `Column::block($name, $label, $template, $block)` | Un bloc d'un gabarit, avec `row` et `value` |
@@ -72,7 +72,7 @@ Une ligne est un tableau, lu par clé, ou un objet, lu par Symfony PropertyAcces
 | Fabrique | Contrôle | Dans l'adresse |
 |---|---|---|
 | `Filter::text($name, $label, $fields = [])` | Champ de recherche, 200 caractères au plus | `filters[name]` |
-| `Filter::enum($name, $label, $choices, $field = null)` | Liste | `filters[name]` |
+| `Filter::enum($name, $label, $choices, $field = null, $choiceLabel = null)` | Liste | `filters[name]` |
 | `Filter::dateRange($name, $label, $field = null, $timezone = null)` | Deux jours, tous deux inclus | `filters[name_from]`, `filters[name_until]` |
 | `Filter::boolean($name, $label, $field = null)` | Peu importe, oui ou non | `filters[name]` |
 

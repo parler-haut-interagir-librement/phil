@@ -15,8 +15,9 @@ use Phil\Enums\Attribute\Weight;
 use Phil\Enums\Internal\Cases;
 use Phil\Enums\Meta\AbstractMetaProperty;
 use Phil\Enums\Meta\Reflection;
-use Phil\Enums\Sort\SortDirection;
+use Phil\Enums\Sort\SortDirections;
 use Random\Randomizer;
+use SortDirection;
 use Traversable;
 use UnexpectedValueException;
 use UnitEnum;
@@ -335,7 +336,7 @@ final readonly class CaseCollection implements Countable, IteratorAggregate
 
     /**
      * The cases ordered by the key the callback gives each one, compared with `<=>`, ascending unless told
-     * otherwise — `true` or `SortDirection::Descending`. The sort is stable: two cases of the same key keep their
+     * otherwise — `true` or `\SortDirection::Descending`. The sort is stable: two cases of the same key keep their
      * order.
      *
      * @param callable(T): mixed $key
@@ -344,9 +345,9 @@ final readonly class CaseCollection implements Countable, IteratorAggregate
      */
     public function sortBy(callable $key, bool|SortDirection $descending = false): self
     {
-        $direction = $descending instanceof SortDirection ? $descending : SortDirection::descendingIf($descending);
+        $direction = $descending instanceof SortDirection ? $descending : SortDirections::descendingIf($descending);
         $keyed = array_map(static fn (UnitEnum $case): array => [$key($case), $case], $this->cases);
-        usort($keyed, static fn (array $a, array $b): int => $direction->compare($a[0], $b[0]));
+        usort($keyed, static fn (array $a, array $b): int => SortDirections::compare($direction, $a[0], $b[0]));
 
         return new self(array_column($keyed, 1));
     }

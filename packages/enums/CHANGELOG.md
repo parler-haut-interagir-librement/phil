@@ -6,6 +6,31 @@ All notable changes to `phil/enums` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0.
+
+### Added
+
+- `Sort\SortDirections`, what PHP's `\SortDirection` lacks for an address and a `usort()`: `parse()` and
+  `tryParse()`, which read `asc`, `desc`, the case's name, `ascending`, `descending`, `up` and `down`, with or without
+  regard to letter case; `toQuery()`, which writes `asc` or `desc` back; `compare()`, `comparator()`, `reverse()` and
+  `descendingIf()`.
+- The requirement of `symfony/polyfill-php86`, which declares `\SortDirection` on PHP 8.5.
+
+### Changed
+
+- `sortBy()`, `sortByName()` and `sortByValue()`, of the collections and of `AsCollectableEnumTrait`, take `true` or
+  PHP's `\SortDirection` instead of `Sort\SortDirection`: one direction for the sorts and for Doctrine's ORM and
+  Collections, which order by it, and which ORM 4.0 requires. Replace `SortDirection::parse($input)` with
+  `SortDirections::parse($input)`, `$direction->compare(...)` with `SortDirections::comparator($direction)` and
+  `$direction->value` with `SortDirections::toQuery($direction)`.
+
+### Removed
+
+- `Sort\SortDirection`, replaced by PHP's own enum and by `Sort\SortDirections`, and with it `sql()`: Doctrine's ORM
+  takes `\SortDirection` itself.
+
 ## 0.3.2 - 2026-12-02
 
 ### Added

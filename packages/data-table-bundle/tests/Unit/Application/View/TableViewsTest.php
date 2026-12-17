@@ -14,7 +14,6 @@ use Phil\DataTableBundle\Application\Definition\Filter;
 use Phil\DataTableBundle\Application\Definition\TableBuilder;
 use Phil\DataTableBundle\Application\OpenTable;
 use Phil\DataTableBundle\Application\Query\ResultPage;
-use Phil\DataTableBundle\Application\Query\SortDirection;
 use Phil\DataTableBundle\Application\Query\TableQuery;
 use Phil\DataTableBundle\Application\Source\InMemoryDataSource;
 use Phil\DataTableBundle\Application\State\TableState;
@@ -39,6 +38,7 @@ use Phil\DataTableBundle\Tests\Fixtures\Status;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use SortDirection;
 use stdClass;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Translator;
@@ -507,7 +507,7 @@ final class TableViewsTest extends TestCase
             ->filter(Filter::dateRange('when', 'When', timezone: 'UTC'))
             ->action(Action::row('archive', 'Archive', 'A_ATTR', static function (): void {})->alsoOnSelection()->destructive()->confirmedBy('Sure of %count%?'))
             ->action(Action::bulk('plain', 'Plain', 'B_ATTR', static function (): void {}))
-            ->sortBy('title', SortDirection::Asc)
+            ->sortBy('title', SortDirection::Ascending)
             ->pageSizes(10, 20)
             ->build();
         $rows = [];

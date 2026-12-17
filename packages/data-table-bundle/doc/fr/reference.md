@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d242cff1c2a6bcd655282cfccf52fe20f50b62a5309e2de1264f0a0cb9f64c3e -->
+<!-- phil-dev source-sha256=2f7b63d32924efc567194837f51c42b470ee14449eb7ce131bc6be446799faba -->
 # Référence
 
 | Type | Rôle |
@@ -16,7 +16,7 @@
 | `Application\Definition\Choices` | Les choix d'une colonne ou d'un filtre d'énumération |
 | `Application\Definition\Export` | L'export qu'offre un tableau : son attribut et son nombre maximal de lignes |
 | `Application\Export\ExportRows`, `ExportedRows` | Les lignes d'un export, page par page, selon leurs sortes |
-| `Application\Query\TableQuery`, `ResultPage`, `Sort`, `SortDirection` | Ce qui est demandé à une source de données et ce qu'elle retourne |
+| `Application\Query\TableQuery`, `ResultPage`, `Sort` (dans le `\SortDirection` de PHP) | Ce qui est demandé à une source de données et ce qu'elle retourne |
 | `Application\Query\TextCriterion`, `ChoiceCriterion`, `DateRangeCriterion`, `BooleanCriterion` | Les filtres tels que les lit une source de données |
 | `Application\Source\InMemoryDataSource` | Des lignes déjà en mémoire |
 | `Application\State\TableState`, `ResolvedState`, `StateResolver` | L'adresse, vérifiée selon la déclaration |

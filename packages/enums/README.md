@@ -13,9 +13,9 @@ It is for PHP developers whose enums carry more than a list of cases. It does no
 database or a form, or translate labels: it only makes the enum itself more useful. In a Symfony application,
 `phil/enums-bundle` adds translation, forms, validation, Twig, Doctrine and API contracts on top of it.
 
-It is a plain PHP library with no package dependency, usable in any code. Each trait adds public methods to the
-enum's API, so an enum uses only the traits it needs. PHPStan extensions type the methods the traits add and
-check required metadata.
+It is a plain PHP library, usable in any code, whose one dependency is the polyfill of PHP 8.6's `\SortDirection`. Each
+trait adds public methods to the enum's API, so an enum uses only the traits it needs. PHPStan extensions type the
+methods the traits add and check required metadata.
 
 ## Status
 
@@ -30,7 +30,7 @@ check required metadata.
 | `EnumSet` (set operations, bitmasks) and total `EnumMap` | Implemented and tested |
 | Ordinals, `parse()` with `#[Alias]`, `#[DefaultCase]`, deprecated cases | Implemented and tested |
 | `#[TransitionsTo]` and `AsStatefulEnumTrait` | Implemented and tested |
-| `SortDirection`, shared by sorts, queries and SQL | Implemented and tested |
+| PHP's `\SortDirection` in the sorts, `SortDirections` to read and write it in an address | Implemented and tested |
 | `EnumSet::fromValues()`, `EnumMap::fromPartial()`, `#[BitFlags]` | Implemented and tested |
 | `#[RequiredMeta]`: PHPStan rule and run-time check | Implemented and tested |
 | PHPStan rules of enum declarations and stored ordinals | Implemented, checked by the analysis of the fixtures |

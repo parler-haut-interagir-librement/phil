@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\Enums\Tests\Unit\Traits;
 
-use Phil\Enums\Sort\SortDirection;
 use Phil\Enums\Tests\Fixture\Attribute\Mass;
 use Phil\Enums\Tests\Fixture\Planet;
 use Phil\Enums\Traits\AsCollectableEnumTrait;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use SortDirection;
 
 /**
  * The operations on the enum itself, each over every case in declaration order.

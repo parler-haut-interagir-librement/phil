@@ -12,7 +12,7 @@ public function configure(TableBuilder $table): void
         ->version('version')                 // for the conflicts of inline editing
         ->requires('BOOKS_VIEW')             // a voter attribute to see the table
         ->column(Column::text('title', 'books.title')->sortable())
-        ->sortBy('title', SortDirection::Asc)
+        ->sortBy('title', \SortDirection::Ascending)   // PHP's enum, the polyfill's on PHP 8.5
         ->pageSizes(25, 50, 100)             // the first by default, 500 at most
         ->maxOffset(10_000);
 }
@@ -28,7 +28,7 @@ public function configure(TableBuilder $table): void
 | `Column::text($name, $label)` | The value as a string |
 | `Column::number($name, $label, $decimals = null)` | For the locale, with these digits after the point |
 | `Column::date($name, $label, $dateStyle, $timeStyle, $timezone)` | By `IntlDateFormatter` styles |
-| `Column::enum($name, $label, $choices)` | The label of the value; `$choices` is a list or a backed enum |
+| `Column::enum($name, $label, $choices, $choiceLabel = null)` | The label of the value; `$choices` is a list or a backed enum, whose cases `$choiceLabel` labels, by their name when null |
 | `Column::boolean($name, $label)` | Yes or No |
 | `Column::link($name, $label, $href)` | The text, linked to what `$href` returns for the row |
 | `Column::block($name, $label, $template, $block)` | A block of a template, with `row` and `value` |
@@ -70,7 +70,7 @@ A row is an array, read by key, or an object, read through Symfony PropertyAcces
 | Factory | Control | In the address |
 |---|---|---|
 | `Filter::text($name, $label, $fields = [])` | Search field, 200 characters at most | `filters[name]` |
-| `Filter::enum($name, $label, $choices, $field = null)` | List | `filters[name]` |
+| `Filter::enum($name, $label, $choices, $field = null, $choiceLabel = null)` | List | `filters[name]` |
 | `Filter::dateRange($name, $label, $field = null, $timezone = null)` | Two days, both included | `filters[name_from]`, `filters[name_until]` |
 | `Filter::boolean($name, $label, $field = null)` | Any, yes or no | `filters[name]` |
 

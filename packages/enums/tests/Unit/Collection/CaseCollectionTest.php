@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\Enums\Tests\Unit\Collection;
 
 use Phil\Enums\Collection\CaseCollection;
-use Phil\Enums\Sort\SortDirection;
 use Phil\Enums\Tests\Fixture\Attribute\Mass;
 use Phil\Enums\Tests\Fixture\IntBackedEnum;
 use Phil\Enums\Tests\Fixture\Planet;
@@ -13,6 +12,7 @@ use Phil\Enums\Tests\Fixture\PureEnum;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use SortDirection;
 
 /**
  * @internal

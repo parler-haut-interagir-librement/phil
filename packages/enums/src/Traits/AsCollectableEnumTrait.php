@@ -6,8 +6,8 @@ namespace Phil\Enums\Traits;
 
 use Phil\Enums\Collection\CaseCollection;
 use Phil\Enums\Meta\AbstractMetaProperty;
-use Phil\Enums\Sort\SortDirection;
 use Random\Randomizer;
+use SortDirection;
 
 /**
  * Operations on the cases of the enum: count them, take the first or the last, filter, sort. Each one that keeps
@@ -85,7 +85,7 @@ trait AsCollectableEnumTrait
     }
 
     /**
-     * The cases ordered by the key the callback gives each one, in the direction given as a `SortDirection` or as
+     * The cases ordered by the key the callback gives each one, in the direction given as a `\SortDirection` or as
      * `true` for descending, as `CaseCollection::sortBy()` takes it.
      *
      * @param callable(static): mixed $key

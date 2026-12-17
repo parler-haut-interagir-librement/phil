@@ -12,10 +12,10 @@ use Phil\DataTableBundle\Application\Query\BooleanCriterion;
 use Phil\DataTableBundle\Application\Query\ChoiceCriterion;
 use Phil\DataTableBundle\Application\Query\DateRangeCriterion;
 use Phil\DataTableBundle\Application\Query\ResultPage;
-use Phil\DataTableBundle\Application\Query\SortDirection;
 use Phil\DataTableBundle\Application\Query\TableQuery;
 use Phil\DataTableBundle\Application\Query\TextCriterion;
 use Phil\DataTableBundle\Application\RowValues;
+use SortDirection;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 
 /**
@@ -45,7 +45,7 @@ final readonly class InMemoryDataSource implements DataSource
                 $order = $this->comparable($this->values->read($left, $sort->field)) <=> $this->comparable($this->values->read($right, $sort->field));
 
                 if (0 !== $order) {
-                    return SortDirection::Desc === $sort->direction ? -$order : $order;
+                    return SortDirection::Descending === $sort->direction ? -$order : $order;
                 }
             }
 

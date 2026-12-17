@@ -8,12 +8,14 @@ use Override;
 use Phil\EnumsBundle\Infrastructure\ExpressionLanguage\EnumsExpressionLanguagesPass;
 use Phil\EnumsBundle\PhilEnumsBundle;
 use Phil\EnumsBundle\Tests\Functional\App\BrokenExpressionController;
+use Phil\EnumsBundle\Tests\Functional\App\Entity\Parcel;
 use Phil\EnumsBundle\Tests\Functional\App\src\Enum\ParcelStatus;
 use Phil\EnumsBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\ApplicationTester;
+use Symfony\Component\ExpressionLanguage\Exception\RuntimeException;
 use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 use Symfony\Component\HttpKernel\KernelInterface;
 
@@ -49,6 +51,17 @@ final class ExpressionLintTest extends KernelTestCase
         $language = self::getContainer()->get('controller.expression_language');
         self::assertInstanceOf(ExpressionLanguage::class, $language);
         self::assertSame(ParcelStatus::Shipped, $language->evaluate('enum_from(value, enum)', ['value' => 'shipped', 'enum' => ParcelStatus::class]));
+    }
+
+    public function testAClassOutsideTheConfiguredListIsRefused(): void
+    {
+        $language = self::getContainer()->get('controller.expression_language');
+        self::assertInstanceOf(ExpressionLanguage::class, $language);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('Enum "'.Parcel::class.'" is not allowed.');
+
+        $language->evaluate('enum_from(value, enum)', ['value' => 'shipped', 'enum' => Parcel::class]);
     }
 
     public function testAMisspelledFunctionMakesTheLintFail(): void

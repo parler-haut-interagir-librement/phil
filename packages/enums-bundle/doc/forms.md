@@ -53,6 +53,26 @@ The label of a choice is, in order:
 3. the case's `Label`;
 4. the case's name.
 
+A `choice_label` of your own replaces this order. Since Symfony 8.3, `#[FormField]` accepts a closure in its options,
+which PHP 8.5 allows in an attribute when it is `static`: a computed label needs no form type class of its own.
+
+```php
+use Symfony\Component\Form\Attribute\AsFormType;
+use Symfony\Component\Form\Attribute\FormField;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
+
+#[AsFormType]
+final class ShipmentData
+{
+    #[FormField(EnumType::class, options: ['class' => Carrier::class, 'group' => 'domestic', 'choice_label' => static function (Carrier $carrier): string {
+        return $carrier->label().' ('.$carrier->delay().')';
+    }])]
+    public ?Carrier $carrier = null;
+}
+```
+
+Symfony 8.2 refuses a closure there when it compiles the container: declare the field in a form type until then.
+
 ## Sets: EnumSetType
 
 A field whose data is an `EnumSet` of `phil/enums`: the cases as checkboxes, those of

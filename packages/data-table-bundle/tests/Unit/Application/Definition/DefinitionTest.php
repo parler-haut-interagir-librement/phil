@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DataTableBundle\Tests\Unit\Application\Definition;
 
+use BackedEnum;
 use Closure;
 use IntlDateFormatter;
 use Phil\DataTableBundle\Application\Definition\Action;
@@ -17,11 +18,11 @@ use Phil\DataTableBundle\Application\Definition\FilterType;
 use Phil\DataTableBundle\Application\Definition\TableBuilder;
 use Phil\DataTableBundle\Application\Definition\TableDefinition;
 use Phil\DataTableBundle\Application\Exception\InvalidDefinition;
-use Phil\DataTableBundle\Application\Query\SortDirection;
 use Phil\DataTableBundle\Tests\Fixtures\Status;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use SortDirection;
 
 #[CoversClass(Action::class)]
 #[CoversClass(Choices::class)]
@@ -78,6 +79,15 @@ final class DefinitionTest extends TestCase
         $enum = Filter::enum('s', 'S', Status::class, 'state');
         self::assertSame([FilterType::Enum, ['state'], ['draft' => 'Draft', 'live' => 'Live']], [$enum->type, $enum->fields, $enum->choices]);
         self::assertSame(['s'], Filter::enum('s', 'S', ['a' => 'A'])->fields);
+    }
+
+    public function testTheLabelOfACaseComesFromAClosureWhenGiven(): void
+    {
+        $label = static fn (BackedEnum $case): string => 'status.'.$case->value;
+
+        self::assertSame(['draft' => 'status.draft', 'live' => 'status.live'], Column::enum('s', 'S', Status::class, $label)->choices);
+        self::assertSame(['draft' => 'status.draft', 'live' => 'status.live'], Filter::enum('s', 'S', Status::class, choiceLabel: $label)->choices);
+        self::assertSame(['a' => 'A'], Choices::of(['a' => 'A'], $label));
 
         $range = Filter::dateRange('d', 'D', 'day', 'UTC');
         self::assertSame([FilterType::DateRange, ['day'], 'UTC'], [$range->type, $range->fields, $range->timezone]);
@@ -122,14 +132,14 @@ final class DefinitionTest extends TestCase
             ->column($column)
             ->filter($filter)
             ->action($action)
-            ->sortBy('title', SortDirection::Desc)
+            ->sortBy('title', SortDirection::Descending)
             ->pageSizes(5, 10)
             ->maxOffset(0)
             ->build();
 
         self::assertSame(['books', 'Books', 'app', 'uuid', 'rev', 'VIEW'], [$definition->name, $definition->caption, $definition->domain, $definition->identifier, $definition->version, $definition->attribute]);
         self::assertSame([['title' => $column], ['q' => $filter], ['a' => $action]], [$definition->columns, $definition->filters, $definition->actions]);
-        self::assertSame(['title', SortDirection::Desc], [$definition->sorts[0]->field, $definition->sorts[0]->direction]);
+        self::assertSame(['title', SortDirection::Descending], [$definition->sorts[0]->field, $definition->sorts[0]->direction]);
         self::assertSame([[5, 10], 0], [$definition->pageSizes, $definition->maxOffset]);
         self::assertNull($definition->export);
 
@@ -146,7 +156,7 @@ final class DefinitionTest extends TestCase
     {
         $definition = $this->minimal()->sortBy('title')->build();
 
-        self::assertSame(['messages', 'id', null, null, [25, 50, 100], 10_000, SortDirection::Asc], [$definition->domain, $definition->identifier, $definition->version, $definition->attribute, $definition->pageSizes, $definition->maxOffset, $definition->sorts[0]->direction]);
+        self::assertSame(['messages', 'id', null, null, [25, 50, 100], 10_000, SortDirection::Ascending], [$definition->domain, $definition->identifier, $definition->version, $definition->attribute, $definition->pageSizes, $definition->maxOffset, $definition->sorts[0]->direction]);
         self::assertSame([5], $this->minimal()->pageSizes(...['named' => 5])->build()->pageSizes);
         self::assertSame([1, 500], [$this->minimal()->pageSizes(1)->build()->pageSizes[0], $this->minimal()->pageSizes(TableBuilder::MAX_PAGE_SIZE)->build()->pageSizes[0]]);
     }

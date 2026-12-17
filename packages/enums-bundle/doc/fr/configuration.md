@@ -1,13 +1,17 @@
-<!-- phil-dev source-sha256=f3c28bc7d30c7ba30d5fd470c7b7fa47999a3ca116ab88da3416ebe6168d87bf -->
+<!-- phil-dev source-sha256=9928ac7710438f2898351c0f764ee4143ad546cac5de1a21ae992b6d86415980 -->
 # Configuration
 
-L'alias est `phil_enums`. Il y a trois clés, toutes facultatives :
+L'alias est `phil_enums`. Il y a quatre clés, toutes facultatives :
 
 ```yaml
 # config/packages/phil_enums.yaml
 phil_enums:
     # Where debug:enums and phil:enums:typescript look for enums: directories or files.
     paths: ['%kernel.project_dir%/src']
+
+    expression_language:
+        # The enums and meta properties enum_from() and enum_meta() may name; "*" matches any characters but "::".
+        allowed_classes: ['App\Enum\*']
 
     doctrine:
         # DBAL types that store an EnumSet, by type name (see Doctrine).
@@ -23,6 +27,7 @@ phil_enums:
 | Clé | Valeur par défaut | Signification |
 |---|---|---|
 | `paths` | `['%kernel.project_dir%/src']` | Les répertoires et les fichiers que les commandes lisent pour trouver les déclarations d'enum ([Commandes](commands.md)). |
+| `expression_language.allowed_classes` | `['App\Enum\*']` | Les classes que prennent `enum_from()` et `enum_meta()` ; toute autre est refusée avant d'être chargée. Une entrée qui nomme une constante fait échouer la construction du conteneur ([Routage, expressions et workflows](routing-and-workflows.md)). |
 | `doctrine.sets.<name>.enum` | requise | L'enum de l'ensemble ; une classe qui n'est pas une enum fait échouer la construction du conteneur. |
 | `doctrine.sets.<name>.storage` | `json` | `bitmask` (un entier, pour une enum d'indicateurs binaires) ou `json` (une liste JSON de valeurs) ([Doctrine](doctrine.md)). |
 | `workflows.<name>.enum` | requise | Une enum à valeurs dont les cas déclarent `#[TransitionsTo]` ([Routage, expressions et workflows](routing-and-workflows.md)). |
@@ -48,7 +53,7 @@ besoin est installé. Chacun n'agit que sur ce qui le demande.
 | `Infrastructure\Console\DebugEnumsCommand`, `Infrastructure\Console\ExportTypeScriptCommand`, `Infrastructure\Console\ExportIcuCommand` | `console.command` | Avec `symfony/console` | `debug:enums`, `phil:enums:typescript` et `phil:enums:icu` ([Commandes](commands.md)). |
 | `Infrastructure\Console\CheckSetColumnsCommand` | `console.command` | Avec `symfony/console` et `doctrine/orm` | `phil:enums:check-sets` ([Doctrine](doctrine.md)). |
 | `Infrastructure\Http\ParsedEnumValueResolver` | `controller.argument_value_resolver` | Avec `symfony/http-kernel` | Les arguments marqués `#[ParseEnum]` ([Routage, expressions et workflows](routing-and-workflows.md)). |
-| `Infrastructure\ExpressionLanguage\EnumsExpressionProvider` | `security.`, `routing.` et `validator.expression_language_provider` ; donné à `controller.expression_language` et à `workflow.security.expression_language` par `EnumsExpressionLanguagesPass` | Avec `symfony/expression-language` | `enum_meta()`, `enum_in_group()`, `enum_from()`. |
+| `Infrastructure\ExpressionLanguage\EnumsExpressionProvider` | `security.`, `routing.` et `validator.expression_language_provider` ; donné à `controller.expression_language` et à `workflow.security.expression_language` par `EnumsExpressionLanguagesPass` | Avec `symfony/expression-language` | `enum_meta()`, `enum_in_group()`, `enum_from()`, sur les classes d'`expression_language.allowed_classes`. |
 | `Infrastructure\OpenApi\NelmioEnumModelDescriber` | `nelmio_api_doc.model_describer`, avant `nelmio_api_doc.model_describers.enum` | Avec `nelmio/api-doc-bundle` | Les modèles d'enum ([API](api.md)). |
 | `Infrastructure\OpenApi\ApiPlatformEnumPropertyMetadataFactory` | décore `api_platform.metadata.property.metadata_factory`, autour de son décorateur de schéma et à l'intérieur de son cache | Avec `api-platform/symfony` | Les propriétés d'enum des ressources ([API](api.md)). |
 | `Infrastructure\Maker\MakeEnum` | `maker.command` | Avec `symfony/maker-bundle` | `make:enum` ([Commandes](commands.md)). |

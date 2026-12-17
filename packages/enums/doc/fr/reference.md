@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e0bbc3e33531244e903f82ce72545c733e1b302593b6e1cd7d4185e432aab91 -->
+<!-- phil-dev source-sha256=9c7fba8b77b0091bd33833f990ca9af86a06fa5ec9b2b224fb060bddf9be5196 -->
 # Référence
 
 | Type | Rôle |
@@ -18,7 +18,7 @@
 | `Traits\AsDefaultableEnumTrait` | `default()` et `tryDefault()` : le cas marqué `#[DefaultCase]`. |
 | `Traits\AsStatefulEnumTrait` | `canTransitionTo()`, `nextStates()`, `isFinal()`, `initialStates()`, `transitions()` : les passages que déclare `#[TransitionsTo]`. |
 | `Traits\AsEnumerableEnumTrait` | Tous les traits sauf `AsStringSelectableEnumTrait`. |
-| `Sort\SortDirection` | `asc` ou `desc`, analysé avec souplesse ; son mot-clé SQL, sa comparaison, son inverse ([Opérations](operations.md)). |
+| `Sort\SortDirections` | Ce qui manque au `\SortDirection` de PHP : lire `asc` ou `desc` avec souplesse, le réécrire, sa comparaison, son inverse ([Opérations](operations.md)). |
 | `Collection\CaseCollection` | Une liste immuable de cas d'une même enum, avec les opérations ([Opérations](operations.md)). |
 | `Collection\EnumSet` | Un ensemble immuable de cas d'une même enum, avec les opérations d'ensemble et les masques de bits ([Ensembles et tables associatives](sets-and-maps.md)). |
 | `Collection\EnumMap` | Une table associative immuable qui contient une valeur pour chaque cas d'une même enum ([Ensembles et tables associatives](sets-and-maps.md)). |

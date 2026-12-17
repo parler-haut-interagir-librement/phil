@@ -8,11 +8,24 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.7-alpha.
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Column::enum()`, `Filter::enum()` and `Choices::of()` take a `choiceLabel` closure, which gives the translation key of
+  each case of a backed enum instead of its name.
 
 ### Changed
 
+- A sort is in PHP's `\SortDirection`, `Ascending` or `Descending`, declared on PHP 8.5 by `symfony/polyfill-php86`,
+  now required: `Sort::$direction` and `TableBuilder::sortBy()` take it, and `DoctrineDataSource` gives it to
+  `addOrderBy()` as Doctrine's ORM 3.7 asks, instead of `'ASC'` or `'DESC'`, which ORM 4.0 refuses. Replace
+  `SortDirection::Asc` with `\SortDirection::Ascending` and `SortDirection::Desc` with `\SortDirection::Descending`.
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
+
+### Removed
+
+- `Application\Query\SortDirection`, replaced by PHP's `\SortDirection`.
 
 ### Security
 

@@ -6,7 +6,7 @@ namespace Phil\DataTableBundle\Application\Definition;
 
 use Phil\DataTableBundle\Application\Exception\InvalidDefinition;
 use Phil\DataTableBundle\Application\Query\Sort;
-use Phil\DataTableBundle\Application\Query\SortDirection;
+use SortDirection;
 
 /**
  * Declares a table, in `DataTable::configure()`.
@@ -129,7 +129,7 @@ final class TableBuilder
     /**
      * Adds a sort by default, on a sortable column.
      */
-    public function sortBy(string $column, SortDirection $direction = SortDirection::Asc): self
+    public function sortBy(string $column, SortDirection $direction = SortDirection::Ascending): self
     {
         $this->sorts[] = new Sort($column, $direction);
 

@@ -11,8 +11,11 @@ use Phil\EnumsBundle\Tests\Unit\Fixture\Access;
 use Phil\EnumsBundle\Tests\Unit\Fixture\OrderStatus;
 use Phil\EnumsBundle\Tests\Unit\Fixture\Priority;
 use Phil\EnumsBundle\Tests\Unit\Fixture\Shape;
+use Phil\EnumsBundle\Tests\Unit\Fixture\ShapeChoice;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
+use Symfony\Component\Form\Attribute\FormField;
 use Symfony\Component\Form\ChoiceList\View\ChoiceGroupView;
 use Symfony\Component\Form\ChoiceList\View\ChoiceView;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
@@ -79,6 +82,19 @@ final class EnumTypeExtensionTest extends TestCase
         self::assertSame('Rond', EnumTypeExtension::label(Shape::Circle, 'Rond'));
         self::assertSame('Round', EnumTypeExtension::label(Shape::Circle, 0));
         self::assertSame(OrderStatus::PENDING, EnumTypeExtension::label(OrderStatus::PENDING, 0));
+    }
+
+    public function testAChoiceLabelGivenAsAClosureReplacesTheLabelOfTheBundle(): void
+    {
+        self::assertSame(['shape.Circle', 'shape.BigSquare', 'shape.Blank', 'shape.Éclair'], $this->labels(['class' => Shape::class, 'choice_label' => static fn (Shape $shape): string => 'shape.'.$shape->name]));
+    }
+
+    public function testAChoiceLabelClosureOfAFormFieldAttributeIsUsed(): void
+    {
+        $field = new ReflectionProperty(ShapeChoice::class, 'shape')->getAttributes(FormField::class)[0]->newInstance();
+
+        self::assertSame(EnumType::class, $field->type);
+        self::assertSame(['CIRCLE', 'BIGSQUARE', 'BLANK', 'ÉCLAIR'], $this->labels($field->options));
     }
 
     public function testDeprecatedCasesAreLeftOutOnlyWhenAsked(): void

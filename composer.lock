@@ -4746,11 +4746,12 @@
             "dist": {
                 "type": "path",
                 "url": "packages/enums",
-                "reference": "5bff31183fcffceb49206d59221422e2834eb644"
+                "reference": "fcc4688eb3fa1d40a400e27bdaa5f84fa7360e0d"
             },
             "require": {
                 "ext-mbstring": "*",
-                "php": ">=8.5"
+                "php": ">=8.5",
+                "symfony/polyfill-php86": "^1.43"
             },
             "require-dev": {
                 "phpstan/phpstan": "^2.3",

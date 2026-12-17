@@ -10,7 +10,6 @@ use Phil\DataTableBundle\Application\Query\ChoiceCriterion;
 use Phil\DataTableBundle\Application\Query\DateRangeCriterion;
 use Phil\DataTableBundle\Application\Query\ResultPage;
 use Phil\DataTableBundle\Application\Query\Sort;
-use Phil\DataTableBundle\Application\Query\SortDirection;
 use Phil\DataTableBundle\Application\Query\TableQuery;
 use Phil\DataTableBundle\Application\Query\TextCriterion;
 use Phil\DataTableBundle\Application\Source\InMemoryDataSource;
@@ -18,6 +17,7 @@ use Phil\DataTableBundle\Tests\Fixtures\Book;
 use Phil\DataTableBundle\Tests\Fixtures\Status;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use SortDirection;
 
 #[CoversClass(InMemoryDataSource::class)]
 #[CoversClass(TableQuery::class)]
@@ -43,9 +43,9 @@ final class InMemoryDataSourceTest extends TestCase
     {
         $source = $this->source();
 
-        self::assertSame([5, 4, 3, 2, 1], $this->ids($source->fetch(new TableQuery([], [new Sort('id', SortDirection::Desc)], 1, 10))));
+        self::assertSame([5, 4, 3, 2, 1], $this->ids($source->fetch(new TableQuery([], [new Sort('id', SortDirection::Descending)], 1, 10))));
         self::assertSame([2, 4, 1, 3, 5], $this->ids($source->fetch(new TableQuery([], [new Sort('status'), new Sort('id')], 1, 10))), 'backed enums sort by their value, ties by the next sort');
-        self::assertSame([4, 2, 5, 3, 1], $this->ids($source->fetch(new TableQuery([], [new Sort('status'), new Sort('id', SortDirection::Desc)], 1, 10))));
+        self::assertSame([4, 2, 5, 3, 1], $this->ids($source->fetch(new TableQuery([], [new Sort('status'), new Sort('id', SortDirection::Descending)], 1, 10))));
     }
 
     public function testFilters(): void

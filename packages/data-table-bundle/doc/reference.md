@@ -15,7 +15,7 @@
 | `Application\Definition\Choices` | The choices of an enum column or filter |
 | `Application\Definition\Export` | The export a table offers: its attribute and its most rows |
 | `Application\Export\ExportRows`, `ExportedRows` | The rows of an export, page by page, in their kinds |
-| `Application\Query\TableQuery`, `ResultPage`, `Sort`, `SortDirection` | What is asked of a data source and what it returns |
+| `Application\Query\TableQuery`, `ResultPage`, `Sort` (in PHP's `\SortDirection`) | What is asked of a data source and what it returns |
 | `Application\Query\TextCriterion`, `ChoiceCriterion`, `DateRangeCriterion`, `BooleanCriterion` | The filters as a data source reads them |
 | `Application\Source\InMemoryDataSource` | Rows already in memory |
 | `Application\State\TableState`, `ResolvedState`, `StateResolver` | The address, checked against the declaration |
