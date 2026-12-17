@@ -20,6 +20,12 @@ The next version is 0.2.0-alpha.
 - The renditions and the waveform of an audio file no longer outlive it: phil/media-bundle 0.7 deletes them with the
   medium, and a job that kept one while the file was being deleted deletes everything kept for it once it sees the file
   gone. Before, they stayed in the storage under `audio/<medium>/`, private recordings included.
+- `MediaLibraryAudioFiles::localCopy()` creates the local copy of a medium in a directory of its own, made for the copy
+  in `temporary_directory` and open to its owner only (mode 0700), deleted with the copy on release or when the copy
+  fails. Before, the copy was a file of `temporary_directory` itself, born with the mode of the umask an instant before
+  its `chmod()` to 0600: another local account could open it then and read the private recording as it was written.
+  The path of a copy is now `phil-audio-source-<random>/source`, and `release()` deletes only a path of that exact
+  shape.
 
 ### Changed
 

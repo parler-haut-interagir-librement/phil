@@ -40,8 +40,10 @@ final class MediaBundleTest extends TestCase
     #[Override]
     protected function tearDown(): void
     {
-        $files = glob($this->directory.'/*');
+        $files = glob($this->directory.'/*/*');
         array_map(unlink(...), false === $files ? [] : $files);
+        $files = glob($this->directory.'/*');
+        array_map(static fn (string $file): bool => is_dir($file) ? rmdir($file) : unlink($file), false === $files ? [] : $files);
         rmdir($this->directory);
     }
 
@@ -55,11 +57,34 @@ final class MediaBundleTest extends TestCase
         $files = new MediaLibraryAudioFiles($media, $media->library(), $this->directory.'/');
         $copy = $files->localCopy($medium->id);
 
-        self::assertMatchesRegularExpression('#^'.preg_quote($this->directory, '#').'/phil-audio-source-[0-9a-f]{16}$#', $copy);
+        self::assertMatchesRegularExpression('#^'.preg_quote($this->directory, '#').'/phil-audio-source-[0-9a-f]{16}/source$#', $copy);
         self::assertSame('ID3 audio', file_get_contents($copy));
 
         $files->release($copy);
         self::assertFileDoesNotExist($copy);
+        self::assertDirectoryDoesNotExist(\dirname($copy));
+    }
+
+    public function testTheCopyIsBornInADirectoryOfItsOwnOpenToItsOwnerOnlyWhateverTheUmask(): void
+    {
+        $media = new MemoryMedia();
+        $upload = $this->directory.'/u.mp3';
+        file_put_contents($upload, 'u');
+        $medium = $media->library()->upload($upload, 'u.mp3');
+        $files = new MediaLibraryAudioFiles($media, $media->library(), $this->directory);
+        $umask = umask(0);
+
+        try {
+            $copy = $files->localCopy($medium->id);
+        } finally {
+            umask($umask);
+        }
+
+        self::assertNotSame($this->directory, \dirname($copy));
+        self::assertSame(0o700, fileperms(\dirname($copy)) & 0o777);
+        self::assertSame(0o600, fileperms($copy) & 0o777);
+        $files->release($copy);
+        self::assertSame([], glob($this->directory.'/phil-audio-source-*'));
     }
 
     public function testALongRecordingIsStreamedIntoTheCopy(): void
@@ -224,8 +249,9 @@ final class MediaBundleTest extends TestCase
             self::assertSame(\sprintf('The copy of %s could not be written.', $medium->id), $runtimeException->getMessage());
         }
 
-        self::assertCount(1, FailingTemporaryFile::$deleted);
-        self::assertStringStartsWith(FailingTemporaryFile::PROTOCOL.'://disk/phil-audio-source-', FailingTemporaryFile::$deleted[0]);
+        self::assertCount(2, FailingTemporaryFile::$deleted);
+        self::assertMatchesRegularExpression('#^'.FailingTemporaryFile::PROTOCOL.'://disk/phil-audio-source-[0-9a-f]{16}/source$#', FailingTemporaryFile::$deleted[0]);
+        self::assertSame(\dirname(FailingTemporaryFile::$deleted[0]), FailingTemporaryFile::$deleted[1]);
     }
 
     /**
@@ -237,6 +263,41 @@ final class MediaBundleTest extends TestCase
         yield 'the flushing fails' => ['flush'];
     }
 
+    public function testADirectoryWhoseCopyCannotBeOpenedIsDeleted(): void
+    {
+        $media = new MemoryMedia();
+        $upload = $this->directory.'/g.mp3';
+        file_put_contents($upload, 'g');
+        $medium = $media->library()->upload($upload, 'g.mp3');
+        $files = new MediaLibraryAudioFiles($media, $media->library(), FailingTemporaryFile::directory('open'));
+
+        try {
+            $files->localCopy($medium->id);
+            self::fail('A copy that cannot be opened fails.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('No temporary file can be created in "'.FailingTemporaryFile::PROTOCOL.'://disk".', $runtimeException->getMessage());
+        }
+
+        self::assertCount(1, FailingTemporaryFile::$deleted);
+        self::assertMatchesRegularExpression('#^'.FailingTemporaryFile::PROTOCOL.'://disk/phil-audio-source-[0-9a-f]{16}$#', FailingTemporaryFile::$deleted[0]);
+    }
+
+    public function testACopyInADirectoryWhoseNameHoldsPatternCharactersIsReleased(): void
+    {
+        $media = new MemoryMedia();
+        $upload = $this->directory.'/h.mp3';
+        file_put_contents($upload, 'h');
+        $medium = $media->library()->upload($upload, 'h.mp3');
+        mkdir($this->directory.'/a+(b)');
+        $files = new MediaLibraryAudioFiles($media, $media->library(), $this->directory.'/a+(b)');
+        $copy = $files->localCopy($medium->id);
+
+        $files->release($copy);
+
+        self::assertFileDoesNotExist($copy);
+        self::assertSame([], glob($this->directory.'/a+(b)/*'));
+    }
+
     public function testOnlyItsOwnCopiesAreDeleted(): void
     {
         $media = new MemoryMedia();
@@ -244,9 +305,19 @@ final class MediaBundleTest extends TestCase
         $other = $this->directory.'/kept';
         file_put_contents($other, 'x');
 
+        mkdir($this->directory.'/phil-audio-source-0123456789abcdef');
+        file_put_contents($this->directory.'/phil-audio-source-0123456789abcdef/kept', 'x');
+        file_put_contents($this->directory.'/phil-audio-source-0123456789abcdef/source.kept', 'x');
+
         $files->release($other);
         $files->release($this->directory.'/phil-audio-source-missing');
+        $files->release($this->directory.'/phil-audio-source-0123456789abcdef/kept');
+        $files->release($this->directory.'/phil-audio-source-0123456789abcdef/source.kept');
+        $files->release($this->directory.'/phil-audio-source-0123456789abcdef/../kept');
+        $files->release('/elsewhere'.$this->directory.'/phil-audio-source-0123456789abcdef/source');
         self::assertFileExists($other);
+        self::assertFileExists($this->directory.'/phil-audio-source-0123456789abcdef/kept');
+        self::assertFileExists($this->directory.'/phil-audio-source-0123456789abcdef/source.kept');
 
         $this->expectException(AudioNotFound::class);
         $this->expectExceptionMessageIsOrContains('No medium has the identifier "nope".');
