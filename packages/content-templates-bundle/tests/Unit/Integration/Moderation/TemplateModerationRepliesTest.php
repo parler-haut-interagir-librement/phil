@@ -47,7 +47,8 @@ final class TemplateModerationRepliesTest extends TestCase
         $this->reply('abuse', 'abuse', 'Abuse.', $forum);
         $this->reply('generic', 'Generic', 'Against the rules.');
         $this->reply('wiki', 'Wiki', 'Wiki.', Scope::container('moderation-role', 'wiki'));
-        $this->reply('markdown', 'Markdown', 'In *bold*.', format: Format::Markdown);
+        // Between two replies of the role, so that leaving it out leaves no gap in the list.
+        $this->reply('markdown', 'Markdown', 'In *bold*.', $forum, format: Format::Markdown);
         $this->store->save(Template::of('canned', 'Canned', Purpose::SupportReply, 'Thanks.', format: Format::Text));
     }
 
