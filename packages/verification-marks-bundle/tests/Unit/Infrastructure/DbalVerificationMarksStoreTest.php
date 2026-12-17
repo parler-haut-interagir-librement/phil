@@ -237,6 +237,22 @@ final class DbalVerificationMarksStoreTest extends TestCase
         self::assertSame(4, $store->countStanding($this->subject('ada')));
     }
 
+    public function testAPlaceTakenUnseenIsPassedForTheOneAfterItWithoutTryingItAgain(): void
+    {
+        $thief = new SlotThief(stale: true);
+        [$connection, $store] = $this->raced($thief);
+        $store->save($this->mark(1, 'ada', Kind::Granted, 'Statement 1'));
+        $store->save($this->mark(2, 'ada', Kind::Granted, 'Statement 2'));
+
+        $thief->arm('ada', 2);
+        $thief->transactions = 0;
+
+        $store->save($this->mark(3, 'ada', Kind::Granted, 'Statement 3'));
+
+        self::assertEquals(3, $connection->fetchOne('SELECT standing_slot FROM '.VerificationMarksTables::MARKS.' WHERE id = ?', [$this->id(3)]));
+        self::assertSame(2, $thief->transactions);
+    }
+
     public function testTheLastPlaceTakenMeanwhileRefusesTheMark(): void
     {
         $thief = new SlotThief();

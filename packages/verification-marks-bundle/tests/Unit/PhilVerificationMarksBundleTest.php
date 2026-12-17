@@ -307,10 +307,11 @@ final class PhilVerificationMarksBundleTest extends TestCase
 
     public function testTheProofFileOnTheNameOfTheProofs(): void
     {
-        $container = $this->load([['proof_name' => 'site-proof', 'well_known' => ['tokens' => [self::TOKEN], 'hosts' => ['example.org' => [self::OTHER_TOKEN]]]]]);
+        $container = $this->load([['proof_name' => 'site-proof', 'well_known' => ['tokens' => [self::TOKEN], 'hosts' => ['example.org' => [self::OTHER_TOKEN], 'xn--caf-dma.example' => [self::TOKEN]]]]]);
         $document = $container->getDefinition(ProofFileDocument::class);
 
-        self::assertSame(['site-proof', [self::TOKEN], ['example.org' => [self::OTHER_TOKEN]]], $document->getArguments());
+        // A host keeps its hyphens: they are not keys of the configuration to normalize.
+        self::assertSame(['site-proof', [self::TOKEN], ['example.org' => [self::OTHER_TOKEN], 'xn--caf-dma.example' => [self::TOKEN]]], $document->getArguments());
         self::assertSame([['path' => 'site-proof.txt']], $document->getTag('phil_well_known.document'));
     }
 
