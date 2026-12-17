@@ -4,9 +4,9 @@
 //                                               ->  422 {"error": "..."} when Mermaid refuses the diagram
 //   GET  /health                                ->  200 ok
 //
-// One browser is started and reused; at most CONCURRENCY diagrams are drawn at a time and MAX_QUEUE wait, each
-// within RENDER_TIMEOUT_MS. A diagram that overruns its deadline takes the browser down with it: the browser is closed,
-// so nothing keeps drawing unseen, and the next request starts another. A body larger than MAX_BODY_BYTES is refused
+// One browser is started and reused; at most CONCURRENCY diagrams are drawn at a time and MAX_QUEUE wait, each in a
+// browser context of its own and within RENDER_TIMEOUT_MS. A diagram that overruns its deadline has its context
+// closed, so nothing keeps drawing unseen, and the diagrams of other authors drawn beside it go on. A body larger than MAX_BODY_BYTES is refused
 // before it is read whole, an SVG larger than MAX_SVG_BYTES is not sent. Mermaid runs with its strict security level
 // and labels drawn as SVG text, never as HTML in a foreignObject, so that the SVG sanitizer of the PHP side keeps them.
 // The code of a diagram is never logged.
@@ -14,7 +14,7 @@
 import { createServer } from 'node:http';
 import { renderMermaid } from '@mermaid-js/mermaid-cli';
 import puppeteer from 'puppeteer';
-import { CHROMIUM_ARGS, createLimiter, isJson, mermaidConfig, readBody, reason, svgId, withTimeout } from './lib.mjs';
+import { CHROMIUM_ARGS, createLimiter, drawAlone, isJson, mermaidConfig, readBody, reason, svgId } from './lib.mjs';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const MAX_BODY_BYTES = Number(process.env.MAX_BODY_BYTES ?? 65536);
@@ -48,7 +48,7 @@ function currentBrowser() {
     return browser;
 }
 
-/** Closes the browser, and every page it still draws. */
+/** Closes the browser, and every page it still draws, when the service stops. */
 async function restartBrowser() {
     const closing = browser;
     browser = null;
@@ -69,18 +69,13 @@ function error(response, status, message) {
     send(response, status, 'application/json', JSON.stringify({ error: message }));
 }
 
-/** The SVG of a diagram, within its deadline; past it, the browser is closed with the page still drawing. */
+/** The SVG of a diagram, within its deadline; Mermaid's renderer opens its page in the context it is given. */
 function draw(code) {
-    return withTimeout(
-        currentBrowser().then((started) => renderMermaid(started, code, 'svg', { mermaidConfig: MERMAID_CONFIG, backgroundColor: 'white', svgId: svgId(code) })),
+    return drawAlone(
+        currentBrowser(),
+        (context) => renderMermaid(context, code, 'svg', { mermaidConfig: MERMAID_CONFIG, backgroundColor: 'white', svgId: svgId(code) }),
         RENDER_TIMEOUT_MS,
-    ).catch(async (failure) => {
-        if ('timeout' === failure.message) {
-            await restartBrowser();
-        }
-
-        throw failure;
-    });
+    );
 }
 
 async function render(request, response) {

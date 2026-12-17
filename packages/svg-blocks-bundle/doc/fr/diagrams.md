@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12392a02c039e37f01ac849ccd67609a17f01daa3f92b2a6067c00d15ce310b4 -->
+<!-- phil-dev source-sha256=f77b92bd56dc7f8fcdbfe3c1061d25055c249c449ed83efa448ddc8d36e6a2ec -->
 # Diagrammes
 
 ## Le service
@@ -12,17 +12,18 @@ l'utilisateur non privilégié 1000.
 | `POST /render`, `application/json`, `{"code": text}` | `200 image/svg+xml`, ou `422 {"error": text}` quand Mermaid refuse le diagramme |
 | `GET /health` | `200 ok` |
 
-Un seul navigateur est démarré à la première utilisation, puis réutilisé. Mermaid tourne à son niveau de sécurité
-`strict`, avec des libellés dessinés en texte SVG, jamais en HTML dans un `foreignObject`. Chaque SVG reçoit un
-identifiant tiré de son code : deux diagrammes d'une même page ne partagent donc jamais les identifiants de leurs
-styles et de leurs marqueurs. Son environnement :
+Un seul navigateur est démarré à la première utilisation, puis réutilisé ; chaque diagramme est dessiné dans un
+contexte de navigateur qui lui est propre. Mermaid tourne à son niveau de sécurité `strict`, avec des libellés
+dessinés en texte SVG, jamais en HTML dans un `foreignObject`. Chaque SVG reçoit un identifiant tiré de son code :
+deux diagrammes d'une même page ne partagent donc jamais les identifiants de leurs styles et de leurs marqueurs. Son
+environnement :
 
 | Variable | Valeur par défaut |
 |---|---|
 | `PORT` | 3000 |
 | `CONCURRENCY` | 2 diagrammes dessinés à la fois |
 | `MAX_QUEUE` | 16 diagrammes en attente, puis `503` |
-| `RENDER_TIMEOUT_MS` | 8000, puis `503` et le navigateur fermé |
+| `RENDER_TIMEOUT_MS` | 8000, puis `503` et le contexte du diagramme fermé |
 | `MAX_BODY_BYTES` | 65536, puis `413` |
 | `MAX_CODE_LENGTH` | 20000 caractères, puis `400` |
 | `MAX_SVG_BYTES` | 2097152 octets de SVG, puis `422` |
@@ -79,9 +80,9 @@ qui peuvent l'appeler.
 2. **Un diagramme qui épuise le service.** Le corps est refusé au-delà de 64 Ko avant d'être lu en entier, le code
    au-delà de 20 000 caractères, les `maxTextSize` et `maxEdges` de Mermaid arrêtent les graphes plus grands, deux
    diagrammes sont dessinés à la fois et seize attendent, les autres sont refusés. Un diagramme qui dépasse son délai
-   ferme le navigateur, pour qu'aucune page ne continue à dessiner après sa réponse ; la requête suivante en démarre
-   un nouveau. La mémoire, le processeur, les processus et les fichiers du conteneur sont plafonnés : un navigateur
-   emballé ne peut donc pas affamer l'hôte.
+   voit son propre contexte de navigateur fermé, pour qu'aucune page ne continue à dessiner après sa réponse, et les
+   diagrammes d'autres auteurs dessinés à côté continuent. La mémoire, le processeur, les processus et les fichiers
+   du conteneur sont plafonnés : un navigateur emballé ne peut donc pas affamer l'hôte.
 3. **Un SVG qui porte un script jusqu'aux pages de l'application.** Le SVG est plafonné à 2 Mo, et le côté PHP le
    réécrit avec `phil/svg-sanitizer` : aucun script, aucun gestionnaire d'événement, aucun `foreignObject`, aucune
    référence externe, les styles par `phil/css-sanitizer`. Ce que répond le service n'est pas fiable.

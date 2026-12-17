@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c56e2916b8f8c924aab30de3b3afda8684cb20155cf52e1d0866f9054fb4e07 -->
+<!-- phil-dev source-sha256=9e400c770804a2daf26b0ad83f105f28b4a5257f92caaf91f680fe07ff24ac10 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.4-alpha.
+
 ### Sécurité
+
+- Ne lit le corps d'un aperçu que jusqu'à un octet après `preview.max_bytes`, et répond `413` à partir de là : le corps
+  entier était lu en mémoire avant la vérification de la limite, si bien qu'une requête de toute taille admise en amont
+  était tenue en entier.
+- Dessine chaque diagramme Mermaid dans un contexte de navigateur qui lui est propre, et ne ferme que ce contexte quand
+  le diagramme dépasse son délai : le navigateur entier était fermé, avec les pages des diagrammes que d'autres
+  auteurs dessinaient à côté.
 
 - Refuse `symfony/form`, `symfony/http-foundation` et `symfony/routing` avant la 8.2.2 quand ils sont installés : le
   paquet s'en sert à l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16

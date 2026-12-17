@@ -8,7 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.4-alpha.
+
 ### Security
+
+- Reads the body of a preview no further than one byte past `preview.max_bytes`, and answers `413` from there: the
+  whole body was read into memory before the limit was checked, so that a request of any size admitted upstream was
+  held whole.
+- Draws each Mermaid diagram in a browser context of its own, and closes only that context when the diagram overruns
+  its deadline: the whole browser was closed, with the pages of the diagrams other authors were drawing beside it.
 
 - Refuses `symfony/form`, `symfony/http-foundation` and `symfony/routing` before 8.2.2 when installed: the package runs
   them when the application has them, and the security releases of Symfony of 2026-12-16 fix the advisories on the

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { test } from 'node:test';
-import { CHROMIUM_ARGS, createLimiter, isJson, mermaidConfig, readBody, reason, svgId, withTimeout } from '../../docker/mermaid/lib.mjs';
+import { CHROMIUM_ARGS, createLimiter, drawAlone, isJson, mermaidConfig, readBody, reason, svgId, withTimeout } from '../../docker/mermaid/lib.mjs';
 
 test('configures Mermaid strictly, with keys a directive cannot change', () => {
     const config = mermaidConfig(20000);
@@ -56,6 +56,73 @@ test('frees its place when a task fails', async () => {
 test('gives up after its deadline', async () => {
     await assert.rejects(withTimeout(new Promise(() => {}), 5), /timeout/);
     assert.equal(await withTimeout(Promise.resolve('on time'), 1000), 'on time');
+});
+
+/** A browser whose contexts record whether they were closed. */
+function fakeBrowser() {
+    const contexts = [];
+
+    return {
+        contexts,
+        async createBrowserContext() {
+            const context = { closed: false, close: async () => {
+                context.closed = true;
+            } };
+            contexts.push(context);
+
+            return context;
+        },
+    };
+}
+
+test('draws each diagram in a context of its own, closed once drawn', async () => {
+    const browser = fakeBrowser();
+
+    assert.equal(await drawAlone(Promise.resolve(browser), async (context) => (context === browser.contexts[0] ? 'svg' : 'other'), 1000), 'svg');
+    assert.equal(browser.contexts.length, 1);
+    assert.equal(browser.contexts[0].closed, true);
+    await assert.rejects(drawAlone(browser, async () => {
+        throw new Error('parse error');
+    }, 1000), /parse error/);
+    assert.equal(browser.contexts[1].closed, true);
+});
+
+test('closes only the context of a diagram past its deadline', async () => {
+    const browser = fakeBrowser();
+    let finish;
+    const second = drawAlone(browser, () => new Promise((resolve) => {
+        finish = resolve;
+    }), 1000);
+    const first = drawAlone(browser, () => new Promise(() => {}), 5);
+
+    await assert.rejects(first, /timeout/);
+    assert.equal(browser.contexts[1].closed, true, 'the context past its deadline is closed');
+    assert.equal(browser.contexts[0].closed, false, 'the other diagram keeps its context');
+
+    finish('second');
+    assert.equal(await second, 'second');
+    assert.equal(browser.contexts[0].closed, true);
+});
+
+test('closes a context opened after the deadline, without drawing in it', async () => {
+    let open;
+    const context = { closed: false, close: async () => {
+        context.closed = true;
+    } };
+    const browser = { createBrowserContext: () => new Promise((resolve) => {
+        open = () => resolve(context);
+    }) };
+    let drawn = false;
+    const late = drawAlone(browser, async () => {
+        drawn = true;
+    }, 5);
+
+    await assert.rejects(late, /timeout/);
+    await new Promise((resolve) => setImmediate(resolve));
+    open();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.equal(context.closed, true);
+    assert.equal(drawn, false);
 });
 
 test('reads a body within its limit', async () => {

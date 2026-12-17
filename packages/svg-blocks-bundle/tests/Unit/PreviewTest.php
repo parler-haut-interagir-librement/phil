@@ -54,6 +54,20 @@ final class PreviewTest extends TestCase
         self::assertSame(413, $this->controller(\strlen($exact) - 1)($this->request($exact))->getStatusCode());
     }
 
+    public function testRefusesALargeBodyWithoutReadingItWhole(): void
+    {
+        $stream = fopen('php://temp', 'w+');
+        self::assertIsResource($stream);
+        fwrite($stream, str_repeat('x', 1_000_000));
+        rewind($stream);
+
+        $request = Request::create('/preview', 'POST', server: ['HTTP_X_PHIL_SVG_BLOCKS' => '1', 'HTTP_CSRF_COOKIE' => 'good'], content: $stream);
+        $response = $this->controller(100)($request);
+
+        self::assertSame(413, $response->getStatusCode());
+        self::assertSame(101, ftell($stream), 'the limit and one byte more are read, nothing past them');
+    }
+
     public function testReadsBodiesUpToTheDepthLimit(): void
     {
         $body = static fn (int $levels): string => '{"type":"math","data":{"latex":"x","deep":'.str_repeat('[', $levels - 2).str_repeat(']', $levels - 2).'}}';

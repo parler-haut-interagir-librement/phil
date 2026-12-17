@@ -10,16 +10,16 @@ HTTP server, `server.mjs`, with the parts that need no browser in `lib.mjs`, run
 | `POST /render`, `application/json`, `{"code": text}` | `200 image/svg+xml`, or `422 {"error": text}` when Mermaid refuses the diagram |
 | `GET /health` | `200 ok` |
 
-One browser is started on first use and reused. Mermaid runs at its `strict` security level, with labels drawn as SVG
-text, never as HTML in a `foreignObject`; each SVG gets an identifier made from its code, so two diagrams of a page
-never share the identifiers of their styles and markers. Its environment:
+One browser is started on first use and reused; each diagram is drawn in a browser context of its own. Mermaid runs
+at its `strict` security level, with labels drawn as SVG text, never as HTML in a `foreignObject`; each SVG gets an
+identifier made from its code, so two diagrams of a page never share the identifiers of their styles and markers. Its environment:
 
 | Variable | Default |
 |---|---|
 | `PORT` | 3000 |
 | `CONCURRENCY` | 2 diagrams drawn at a time |
 | `MAX_QUEUE` | 16 diagrams waiting, then `503` |
-| `RENDER_TIMEOUT_MS` | 8000, then `503` and the browser closed |
+| `RENDER_TIMEOUT_MS` | 8000, then `503` and the diagram's context closed |
 | `MAX_BODY_BYTES` | 65536, then `413` |
 | `MAX_CODE_LENGTH` | 20000 characters, then `400` |
 | `MAX_SVG_BYTES` | 2097152 bytes of SVG, then `422` |
@@ -73,9 +73,9 @@ call it.
    DOMPurify, the limits. A script that ran anyway would run in a page of a browser that reaches nothing (4, 5).
 2. **A diagram that exhausts the service.** The body is refused past 64 KB before it is read whole, the code past
    20 000 characters, Mermaid's own `maxTextSize` and `maxEdges` stop larger graphs, two diagrams are drawn at a time
-   and sixteen wait, the rest are refused. A diagram past its deadline closes the browser, so that no page keeps
-   drawing after its answer; the next request starts a new one. The container's memory, CPU, processes and files are
-   capped, so a runaway browser cannot starve the host.
+   and sixteen wait, the rest are refused. A diagram past its deadline has its own browser context closed, so that no
+   page keeps drawing after its answer, and the diagrams of other authors drawn beside it go on. The container's
+   memory, CPU, processes and files are capped, so a runaway browser cannot starve the host.
 3. **An SVG that carries script to the application's pages.** The SVG is capped at 2 MB, and the PHP side rewrites it
    with `phil/svg-sanitizer`: no script, no event handler, no `foreignObject`, no external reference, styles through
    `phil/css-sanitizer`. What the service answers is untrusted.

@@ -35,9 +35,9 @@ final readonly class PreviewController
             return $this->answer(['error' => 'The preview is only drawn for the pages of this site.'], 403);
         }
 
-        $body = $request->getContent();
+        $body = $this->body($request);
 
-        if (\strlen($body) > $this->maxBytes) {
+        if (null === $body) {
             return $this->answer(['error' => \sprintf('The block is larger than %d bytes.', $this->maxBytes)], 413);
         }
 
@@ -58,6 +58,17 @@ final readonly class PreviewController
         } catch (RenderingFailed $renderingFailed) {
             return $this->answer(['error' => $renderingFailed->getMessage()], 422);
         }
+    }
+
+    /**
+     * The body, read from its stream up to one byte past the limit, so that a larger one is refused without being held
+     * whole; `null` when it is larger.
+     */
+    private function body(Request $request): ?string
+    {
+        $body = (string) stream_get_contents($request->getContent(true), $this->maxBytes + 1);
+
+        return \strlen($body) > $this->maxBytes ? null : $body;
     }
 
     /**

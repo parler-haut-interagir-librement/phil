@@ -14,7 +14,7 @@
 | `422 {"error": text}` | the source cannot be drawn: the reason, for the author |
 | `404` | the type is not drawn |
 | `400` | the body is not `{"type": text, "data": object}` |
-| `413` | the body is larger than `preview.max_bytes` |
+| `413` | the body is larger than `preview.max_bytes`; it is read no further than one byte past the limit |
 | `403` | the request is not from a page of this site |
 
 Answers are `no-store`. A request is trusted when it carries the header `X-Phil-Svg-Blocks: 1`, the browser does not
