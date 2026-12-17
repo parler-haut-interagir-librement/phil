@@ -49,14 +49,15 @@ final class TenantMiddlewareTest extends TestCase
         self::assertNull($attribute->after);
     }
 
-    public function testAMessageDispatchedInATenantIsStamped(): void
+    public function testAMessageDispatchedInATenantIsPassedOnInThatTenant(): void
     {
         $context = $this->context('retail');
 
         $envelope = new TenantMiddleware($context)->handle(new Envelope(new stdClass()), $this->stack($context));
 
-        self::assertSame('retail', $envelope->last(TenantStamp::class)?->tenant);
-        self::assertCount(1, $envelope->all(TenantStamp::class));
+        // TenantStampMiddleware stamps it, earlier on the bus.
+        self::assertNull($envelope->last(TenantStamp::class));
+        self::assertSame(['retail'], $this->seen);
     }
 
     public function testAStampAlreadyThereIsKept(): void
@@ -78,6 +79,16 @@ final class TenantMiddlewareTest extends TestCase
 
         self::assertNull($envelope->last(TenantStamp::class));
         self::assertSame([null], $this->seen);
+    }
+
+    public function testAStampedMessageDispatchedInNoTenantIsHandledInTheTenantOfItsStampThenReturnsToNone(): void
+    {
+        $context = new TenantContext();
+
+        new TenantMiddleware($context)->handle(new Envelope(new stdClass(), [new TenantStamp('retail')]), $this->stack($context));
+
+        self::assertSame(['retail'], $this->seen);
+        self::assertNull($context->current());
     }
 
     public function testAReceivedMessageIsHandledInTheTenantOfItsStamp(): void

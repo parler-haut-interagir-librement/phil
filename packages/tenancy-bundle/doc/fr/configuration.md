@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd9f8107c3f38b6c166360c01911f068692eefcad28b2b0b80a78905004cdfc3 -->
+<!-- phil-dev source-sha256=cb19e859961418e98e18c52f3cfa69c93b77400a50b6c97388c3027bb4aa9878 -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_tenancy`. Chaque clé est facultative. Une clé inconnue arrête le noyau avec
@@ -59,6 +59,9 @@ phil_tenancy:
     cache:
         enabled: true
         global_pools: [app.exchange_rates]
+    # Flysystem storages that keep a directory of each tenant.
+    storage:
+        filesystems: [default.storage]
     # A data key of each tenant behind the encrypted columns of its entities, with a KeyManagement data key store.
     tenant_keys:
         enabled: true
@@ -96,6 +99,7 @@ phil_tenancy:
 | `mailer.tenants.<tenant>` | `{}` | `transport`, `sender`, `name`, `reply_to` ; n'importe lequel enregistre `TenantTransports`, quand `symfony/mailer` est installé |
 | `cache.enabled` | `true` | Limite `cache.app`, et chaque pool construit dessus, au locataire actif, quand `symfony/cache` est installé ([cache.md](cache.md)) |
 | `cache.global_pools` | `[]` | Les pools construits sur `cache.app` que tous les locataires partagent, en plus de ceux de Symfony ; un nom qui n'est pas un pool de cache arrête la compilation |
+| `storage.filesystems` | `[]` | Les identifiants des services `FilesystemOperator` limités au locataire actif, un répertoire par locataire ; exige `league/flysystem` ([storage.md](storage.md)) |
 | `tenant_keys.enabled` | `true` | Avec `key_management.store` configuré et `symfony/doctrine-orm-key-management` installé, chiffre les colonnes `#[Encrypted]` des entités limitées au locataire sous une clé de données de leur locataire et de leur colonne ([tenant-keys.md](tenant-keys.md)) |
 | `row_level_security.enabled` | `false` | Enregistre la variable de session, son intergiciel DBAL, les politiques et leurs commandes ([row-level-security.md](row-level-security.md)) |
 | `row_level_security.connection` | `default` | La connexion Doctrine dont les sessions portent le locataire actif |
@@ -111,6 +115,7 @@ phil_tenancy:
 | `Infrastructure\Doctrine\DoctrineTenantActivation` | toujours ; ne fait rien sans Doctrine | Règle le locataire du contexte sur le filtre de chaque gestionnaire d'entités où il est activé |
 | `Infrastructure\Http\CurrentTenantValueResolver` | toujours | L'argument de contrôleur `#[CurrentTenant]` |
 | `Infrastructure\Session\SessionActiveTenantStore` | `store: session` | Le choix mémorisé, dans la session |
+| `Infrastructure\Messenger\TenantStampMiddleware` | `symfony/messenger` installé | Le *middleware* qui estampille un message du locataire dans lequel il est réparti ; autoconfiguré, sur chaque bus par son `#[AsMessageMiddleware]`, avant `dispatch_after_current_bus` |
 | `Infrastructure\Messenger\TenantMiddleware` | `symfony/messenger` installé | Le *middleware* qui transmet le locataire à travers les transports ; autoconfiguré, sur chaque bus par son `#[AsMessageMiddleware]` |
 | `Infrastructure\Console\TenantOption` | `console: true`, `symfony/console` installé | L'option `--tenant` |
 | `Domain\Shop\ShopNetwork` | toujours | Les boutiques et les catalogues que chacune inclut |
@@ -124,6 +129,7 @@ phil_tenancy:
 | `Infrastructure\Mailer\ConfiguredTenantMailSettings` | `mailer.tenants` réglé | Les réglages de courrier de chaque locataire |
 | `Infrastructure\Mailer\TenantTransports` | `mailer.tenants` ou `mailer.settings` réglé, `symfony/mailer` installé | Décore `mailer.transports` |
 | `<pool>.phil_tenancy` | `cache.enabled`, `symfony/cache` installé ; un par pool limité | `Infrastructure\Cache\TenantScopedPool` ou `TenantScopedTagAwarePool`, qui décore `cache.app`, `cache.app.taggable` et chaque pool construit dessus ; étiqueté `phil_tenancy.activation` |
+| `phil_tenancy.storage.<id>` | un par entrée de `storage.filesystems` | `Infrastructure\Storage\TenantScopedFilesystem`, qui décore le stockage |
 | `Application\ActiveTenant` | `reachable_tenants` réglé ; public | `resolve()`, `canReach()`, `switchTo()`, `leave()` |
 | `Infrastructure\Http\SwitchActiveTenant` | `reachable_tenants` réglé | Le contrôleur de la route `phil_tenancy_switch` |
 | `Infrastructure\Http\ResolveActiveTenant` | `reachable_tenants` réglé, `request.enabled` | L'écouteur de requêtes |
@@ -163,6 +169,9 @@ configuration automatique et est appelé par le contexte.
 | `RowLevelSecurityConfig::DEFAULT_POLICY` | `phil_tenant_isolation` | Le nom de politique par défaut |
 | `TenantOption::NAME` | `tenant` | L'option de la console |
 | `PhilTenancyBundle::ACTIVATION_TAG` | `phil_tenancy.activation` | L'étiquette des activations |
+| `PhilTenancyBundle::STORAGE_PREFIX` | `phil_tenancy.storage.` | Le préfixe du décorateur de chaque stockage limité |
+| `TenantDirectory::PREFIX` | `tenant` | Le début du répertoire de chaque locataire dans un stockage limité : `tenant.` ou `tenant-` |
+| `TenantDirectory::READABLE_LENGTH` | `64` | La plus longue référence gardée lisible dans un répertoire |
 | `TenantCacheNamespace::PREFIX` | `tenant` | Le début du sous-espace de noms et du préfixe d'étiquette de chaque locataire : `tenant.` ou `tenant-` |
 | `TenantCacheNamespace::READABLE_LENGTH` | `64` | La plus longue référence gardée lisible dans un sous-espace de noms |
 | `TenantPools::MAX_TENANTS` | `32` | Le plus grand nombre de pools de locataires qu'un pool limité garde à la fois |

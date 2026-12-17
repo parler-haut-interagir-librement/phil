@@ -6,6 +6,7 @@ namespace Phil\TenancyBundle\Tests\Functional;
 
 use Override;
 use Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware;
+use Phil\TenancyBundle\Infrastructure\Messenger\TenantStampMiddleware;
 use Phil\TenancyBundle\Tests\Functional\DbalBus\DbalBusKernel;
 use Phil\TenancyBundle\Tests\Functional\DbalBus\RecordBusMiddleware;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -20,6 +21,7 @@ use Symfony\Component\HttpKernel\KernelInterface;
  * shows that order.
  */
 #[CoversClass(TenantMiddleware::class)]
+#[CoversClass(TenantStampMiddleware::class)]
 final class DbalBusTest extends KernelTestCase
 {
     #[Override]
@@ -42,6 +44,19 @@ final class DbalBusTest extends KernelTestCase
             self::assertIsInt($position, \sprintf('"%s" is on the bus.', $name));
             self::assertLessThan($position, $tenant, \sprintf('The tenant middleware runs before "%s".', $name));
         }
+    }
+
+    public function testTheStampMiddlewareRunsBeforeTheMessagesAreHeldBack(): void
+    {
+        self::bootKernel();
+        $middleware = self::getContainer()->getParameter(RecordBusMiddleware::PARAMETER);
+        self::assertIsArray($middleware);
+
+        $stamp = array_search(TenantStampMiddleware::class, $middleware, true);
+        $heldBack = array_search('messenger.middleware.dispatch_after_current_bus', $middleware, true);
+        self::assertIsInt($stamp, 'The stamp middleware is on the bus.');
+        self::assertIsInt($heldBack, '"dispatch_after_current_bus" is on the bus.');
+        self::assertLessThan($heldBack, $stamp);
     }
 
     public function testTheDebugCommandShowsTheTenantMiddlewareBeforeTheDbalMiddleware(): void

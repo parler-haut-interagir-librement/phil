@@ -38,16 +38,19 @@ use Phil\TenancyBundle\Infrastructure\Mailer\ConfiguredTenantMailSettings;
 use Phil\TenancyBundle\Infrastructure\Mailer\Contract\TenantMailSettings;
 use Phil\TenancyBundle\Infrastructure\Mailer\TenantTransports;
 use Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware;
+use Phil\TenancyBundle\Infrastructure\Messenger\TenantStampMiddleware;
 use Phil\TenancyBundle\Infrastructure\Security\ConfiguredAccountSharing;
 use Phil\TenancyBundle\Infrastructure\Security\RememberSignInTenant;
 use Phil\TenancyBundle\Infrastructure\Security\TenantRequestMatcher;
 use Phil\TenancyBundle\Infrastructure\Security\TenantScopedUserProvider;
 use Phil\TenancyBundle\Infrastructure\Security\TenantUserProviders;
 use Phil\TenancyBundle\Infrastructure\Session\SessionActiveTenantStore;
+use Phil\TenancyBundle\Infrastructure\Storage\TenantScopedFilesystem;
 use Phil\TenancyBundle\Infrastructure\Twig\TenancyExtension;
 use Phil\TenancyBundle\PhilTenancyBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\ServiceLocatorArgument;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -76,6 +79,7 @@ final class PhilTenancyBundleTest extends TestCase
             CurrentTenantValueResolver::class,
             DoctrineTenantActivation::class,
             TenantWriteGuard::class,
+            TenantStampMiddleware::class,
             TenantMiddleware::class,
             TenantOption::class,
             ShopNetwork::class,
@@ -98,6 +102,8 @@ final class PhilTenancyBundleTest extends TestCase
         self::assertTrue($activation->hasTag(PhilTenancyBundle::ACTIVATION_TAG));
         self::assertTrue($container->getAutoconfiguredInstanceof()[TenantActivation::class]->hasTag(PhilTenancyBundle::ACTIVATION_TAG));
 
+        self::assertEquals([new Reference(TenantContext::class)], $container->getDefinition(TenantStampMiddleware::class)->getArguments());
+        self::assertTrue($container->getDefinition(TenantStampMiddleware::class)->isAutoconfigured(), 'Its #[AsMessageMiddleware] puts it on every bus.');
         self::assertEquals([new Reference(TenantContext::class)], $container->getDefinition(TenantMiddleware::class)->getArguments());
         self::assertTrue($container->getDefinition(TenantMiddleware::class)->isAutoconfigured(), 'Its #[AsMessageMiddleware] puts it on every bus.');
         self::assertEquals([new Reference(TenantContext::class)], $container->getDefinition(TenantOption::class)->getArguments());
@@ -190,6 +196,29 @@ final class PhilTenancyBundleTest extends TestCase
     public function testTheCacheCanBeLeftAlone(): void
     {
         self::assertFalse($this->load([['cache' => false]])->hasParameter(TenantCachePass::GLOBAL_POOLS_PARAMETER));
+    }
+
+    public function testEachListedStorageIsDecorated(): void
+    {
+        $container = $this->load([['storage' => ['filesystems' => ['default.storage', 'media.storage']]]]);
+
+        foreach (['default.storage', 'media.storage'] as $storage) {
+            $decorator = $container->getDefinition(PhilTenancyBundle::STORAGE_PREFIX.$storage);
+            self::assertSame(TenantScopedFilesystem::class, $decorator->getClass());
+            self::assertSame([$storage, null, 0], $decorator->getDecoratedService());
+            self::assertEquals([new Reference('.inner'), new Reference(TenantContext::class)], $decorator->getArguments());
+        }
+    }
+
+    public function testWithoutStoragesNoneIsDecorated(): void
+    {
+        self::assertSame([], array_values(array_filter(array_keys($this->load([['storage' => ['filesystems' => []]]])->getDefinitions()), static fn (string $id): bool => str_starts_with($id, PhilTenancyBundle::STORAGE_PREFIX))));
+    }
+
+    public function testAnEmptyStorageIdStopsTheCompilation(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->load([['storage' => ['filesystems' => ['']]]]);
     }
 
     public function testTenantKeysAreOnByDefault(): void

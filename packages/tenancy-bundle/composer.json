@@ -30,6 +30,8 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
+        "league/flysystem": "^3.36",
+        "league/flysystem-memory": "^3.31",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
         "symfony/browser-kit": "^8.2.2",
@@ -57,6 +59,7 @@
         "symfony/security-http": "<8.2.2"
     },
     "suggest": {
+        "league/flysystem": "To keep a directory of each tenant in the storages listed under storage.filesystems",
         "symfony/cache": "To scope cache.app, and the pools built on it, to the active tenant",
         "symfony/console": "For the --tenant option of every command, and the commands of row-level security and of the tenant keys",
         "symfony/doctrine-orm-key-management": "For a data key of each tenant behind the encrypted columns of its entities, destroyed when the tenant leaves",

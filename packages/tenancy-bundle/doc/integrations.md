@@ -126,7 +126,9 @@ Doctrine middleware of an entity manager, `doctrine_ping_connection`, `doctrine_
 `doctrine_open_transaction_logger` and `doctrine_transaction`, and of a DBAL connection alone,
 `doctrine_dbal_ping_connection`, `doctrine_dbal_close_connection`, `doctrine_dbal_open_transaction_logger` and
 `doctrine_dbal_transaction`, so that the connection they ping, close or open a transaction on is the tenant's.
-`TenantMiddleware::BEFORE` lists the eight. Nothing needs listing.
+`TenantMiddleware::BEFORE` lists the eight. `TenantStampMiddleware`, registered the same way, goes before
+`dispatch_after_current_bus`: it stamps a message with the tenant it is dispatched in, the moment it is dispatched.
+Nothing needs listing.
 
 `debug:messenger --middleware` prints the middleware of each bus in the order they are called, so the order the
 container ended with can be read rather than assumed:
@@ -165,21 +167,32 @@ framework:
                     - Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware
 ```
 
-To keep it off the buses the configuration does not list, redefine the service without autoconfiguration:
+`TenantStampMiddleware` stays on every bus, in front of `dispatch_after_current_bus`, whether the configuration lists
+`TenantMiddleware` or not.
+
+To keep them off the buses the configuration does not list, redefine the services without autoconfiguration:
 
 ```yaml
 # config/services.yaml
 services:
+    Phil\TenancyBundle\Infrastructure\Messenger\TenantStampMiddleware:
+        autoconfigure: false
+        arguments: ['@Phil\TenancyBundle\Application\TenantContext']
     Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware:
         autoconfigure: false
         arguments: ['@Phil\TenancyBundle\Application\TenantContext']
 ```
 
-| Envelope | What the middleware does |
+Listed in the configuration of a bus, a middleware comes after Messenger's own, `dispatch_after_current_bus` included:
+a message a handler dispatches with `DispatchAfterCurrentBusStamp` is then stamped only once it is let go, in a worker
+after the tenant is left. Keep `TenantStampMiddleware` autoconfigured where that matters.
+
+| Envelope | What the middleware do |
 |---|---|
-| Dispatched in a tenant, without `TenantStamp` | Adds `TenantStamp` with the tenant's reference |
-| Dispatched with a `TenantStamp` already | Keeps it |
-| Dispatched in no tenant | Adds nothing |
+| Dispatched in a tenant, without `TenantStamp` | `TenantStampMiddleware` adds `TenantStamp` with the tenant's reference |
+| Dispatched in a tenant, with a `TenantStamp` already | Keep it; handled synchronously, in the dispatcher's tenant |
+| Dispatched in no tenant, with a `TenantStamp` | Handle it in that tenant, then return to none |
+| Dispatched in no tenant, without a stamp | Add nothing |
 | Consumed by a worker, with a `TenantStamp` | Handles it in that tenant, then leaves the tenant, even when the handlers entered another one or failed |
 | Consumed by a worker, without a stamp | Handles it in the tenant active then — none in a worker, where the filter fails closed — then leaves the tenant |
 | Received from the `sync://` transport, with a `TenantStamp` | Handles it in that tenant, then returns to the tenant of the request or command |
@@ -187,7 +200,19 @@ services:
 
 The stamp carries the reference as a string, which every transport serializer keeps, and nothing else of the
 tenant: no name, no setting, no personal data. Its constructor refuses a value that is not a valid reference. A
-message handled synchronously is handled in the dispatcher's tenant.
+message handled synchronously is handled in the dispatcher's tenant. The stamp is trusted as it is: build it from the
+active tenant, never from the input of a request.
+
+### The messages a handler dispatches
+
+A handler runs in the tenant of its message, so a message it dispatches is stamped with that tenant, whether it goes to
+a transport or is handled at once. One dispatched with `DispatchAfterCurrentBusStamp` is held back by Messenger until
+the message being handled is; `TenantStampMiddleware` stamps it before it is held back, and in a worker, which has left
+the tenant by the time it is handled, `TenantMiddleware` handles it in the tenant of its stamp. A handler that enters
+another tenant with `TenantContext::within()` dispatches in that one.
+
+`TenantStamp` is not one of Messenger's `PropagatedStampInterface` stamps on purpose: a propagated stamp would follow the
+message being handled, and a message dispatched in another tenant would carry the wrong one.
 
 Messages stay short and carry identifiers: a message that acts on heavy content carries the identifier of that
 content, or uses the claim check of Messenger, rather than the content itself. A message a worker consumed carries

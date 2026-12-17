@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b5b3254a71a9c3879b7950303ae98619a727c01ba61f15342718155702e73a7 -->
+<!-- phil-dev source-sha256=9be9b676a6386aeafc8cb06bbb9d2a8c2e21b50aa7f59d921933fb61ad831c69 -->
 # phil/tenancy-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/tenancy-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/tenancy-bundle)
@@ -20,19 +20,20 @@ applications qui la partagent. Le locataire actif appartient à une seule applic
 continue de fonctionner quand le fournisseur est en panne, et la résolution ne devine jamais : avec plusieurs
 locataires et aucun choix utilisable, c'est le compte qui choisit.
 
-C'est un bundle Symfony construit sur Doctrine ORM et `phil/ddd-bundle`. Il branche le choix mémorisé dans la session
-de l'application, un écouteur de requêtes qui envoie au sélecteur un compte qui doit choisir, un changement limité à la
-même origine, un argument de contrôleur `#[CurrentTenant]`, le locataire transmis à travers les transports de
-Messenger, une option `--tenant` sur chaque commande, et deux fonctions Twig. Plusieurs sites peuvent vivre dans une
-application : chaque hôte, et chacun de ses alias, sert son locataire, les boutiques par domaine partagent une caisse
-et un compte client, une session ouverte sur un locataire n'est pas ouverte sur un autre, un locataire peut connecter
-ses membres par son propre pare-feu et les charger depuis son propre fournisseur d'utilisateurs, et le courrier de
-chaque locataire part par son propre transport et son propre expéditeur. Chaque locataire lit et écrit sa propre part
-de `cache.app` et des pools construits dessus, étiquettes comprises. Avec un magasin de clés de données de
-KeyManagement de Symfony, les colonnes chiffrées de chaque locataire ont des clés de données qui leur sont propres, et
-elles sont détruites quand le locataire part. Messenger, le composant Console, Twig, le composant Security, le
-composant Mailer, le composant Cache et KeyManagement sont facultatifs. L'application fournit les locataires
-atteignables par le port `ReachableTenantsProvider`, et le stockage du choix est lui aussi un port.
+C'est un bundle Symfony construit sur Doctrine ORM et `phil/ddd-bundle`. Il branche le choix mémorisé dans la session de
+l'application, un écouteur de requêtes qui envoie au sélecteur un compte qui doit choisir, un changement limité à la
+même origine, un argument de contrôleur `#[CurrentTenant]`, le locataire transmis à travers les transports de Messenger,
+une option `--tenant` sur chaque commande, et deux fonctions Twig. Plusieurs sites peuvent vivre dans une application :
+chaque hôte, et chacun de ses alias, sert son locataire, les boutiques par domaine partagent une caisse et un compte
+client, une session ouverte sur un locataire n'est pas ouverte sur un autre, un locataire peut connecter ses membres par
+son propre pare-feu et les charger depuis son propre fournisseur d'utilisateurs, et le courrier de chaque locataire part
+par son propre transport et son propre expéditeur. Chaque locataire lit et écrit sa propre part de `cache.app` et des
+pools construits dessus, étiquettes comprises, et son propre répertoire des stockages Flysystem que l'application
+énumère. Avec un magasin de clés de données de KeyManagement de Symfony, les colonnes chiffrées de chaque locataire ont
+des clés de données qui leur sont propres, et elles sont détruites quand le locataire part. Messenger, le composant
+Console, Twig, le composant Security, le composant Mailer, le composant Cache, KeyManagement et Flysystem sont
+facultatifs. L'application fournit les locataires atteignables par le port `ReachableTenantsProvider`, et le stockage du
+choix est lui aussi un port.
 
 ## État
 
@@ -44,7 +45,7 @@ atteignables par le port `ReachableTenantsProvider`, et le stockage du choix est
 | `ActiveTenant`, `TenantContext`, `TenantActivation`, `DoctrineTenantActivation` | Implémenté et testé |
 | `SessionActiveTenantStore` | Implémenté et testé ; le stockage par défaut |
 | `ResolveActiveTenant`, `SwitchActiveTenant`, `#[CurrentTenant]` | Implémenté et testé |
-| `TenantMiddleware`, `TenantStamp`, `TenantOption`, `TenancyExtension` | Implémenté et testé ; enregistrés quand leur composant est installé |
+| `TenantMiddleware`, `TenantStampMiddleware`, `TenantStamp`, `TenantOption`, `TenancyExtension` | Implémenté et testé ; enregistrés quand leur composant est installé |
 | `HostTenants`, `ConfiguredHostTenants`, `ResolveHostTenant`, `HostTenantResolved` | Implémenté et testé ; enregistrés avec `hosts` |
 | `HostAliases`, `RedirectHostAlias` | Implémenté et testé ; enregistrés avec `host_aliases` |
 | `ShopNetwork`, `OrderOrigin`, `ShopContext` | Implémenté et testé |
@@ -52,6 +53,7 @@ atteignables par le port `ReachableTenantsProvider`, et le stockage du choix est
 | `TenantRequestMatcher`, `TenantUserProviders` | Implémenté et testé ; enregistrés avec `authentication.tenant_firewalls` et `tenant_user_providers` |
 | `TenantMailSettings`, `ConfiguredTenantMailSettings`, `TenantMail`, `TenantTransports` | Implémenté et testé ; enregistrés avec les réglages `mailer` |
 | `TenantScopedPool`, `TenantScopedTagAwarePool`, `TenantCacheNamespace`, `TenantCachePass` | Implémenté et testé ; `cache.app` et les pools construits dessus limités au locataire quand `symfony/cache` est installé |
+| `TenantScopedFilesystem`, `TenantDirectory` | Implémenté et testé ; enregistrés avec `storage.filesystems` |
 | `TenantScopedEnvelopes`, `TenantEncryptedColumns`, `TenantKeyGuard`, `TenantDataKeys`, `TenantKeyScope`, `TenantKeyRefused` | Implémenté et testé ; enregistrés avec un magasin de clés de données de KeyManagement |
 | `ReachableTenantsProvider` | Port ; l'application l'implémente |
 | `TenantPlacement`, `Placement` | Port et objet-valeur ; un bundle de base de données ou l'application implémente le port |
@@ -74,6 +76,8 @@ atteignables par le port `ReachableTenantsProvider`, et le stockage du choix est
 - [Cache par locataire](doc/fr/cache.md) : `cache.app` et les pools construits dessus limités au locataire actif, un
   sous-espace de noms et des étiquettes préfixées pour chaque locataire, les pools que tous partagent, et le
   comportement dans un *worker*.
+- [Fichiers par locataire](doc/fr/storage.md) : les stockages Flysystem limités au locataire actif, le répertoire de
+  chaque locataire, les chemins qui ne peuvent pas en sortir, et les limites.
 - [Clés de données par locataire](doc/fr/tenant-keys.md) : les colonnes chiffrées de chaque locataire sous des clés de
   données qui leur sont propres, les écritures refusées dans un autre locataire, la destruction des clés d'un locataire
   qui part, et ce qu'elle n'atteint pas.
@@ -121,7 +125,7 @@ public function orders(#[CurrentTenant] TenantId $tenant, OrderRepository $order
 PHP 8.5 ou plus récent ; `doctrine/orm` 3.5 ou plus récent ; `phil/ddd-bundle` 0.1 ; `symfony/config`,
 `symfony/dependency-injection`, `symfony/http-foundation`, `symfony/http-kernel` et `symfony/routing` 8.2 ou plus
 récent ; `phil/url` 0.1 ; `psr/event-dispatcher` 1.0. `symfony/console`, `symfony/messenger`, `symfony/security-http`,
-`symfony/mailer` et `twig/twig` sont suggérés.
+`symfony/mailer`, `league/flysystem` et `twig/twig` sont suggérés.
 
 ## Contribuer
 

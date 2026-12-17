@@ -58,6 +58,9 @@ phil_tenancy:
     cache:
         enabled: true
         global_pools: [app.exchange_rates]
+    # Flysystem storages that keep a directory of each tenant.
+    storage:
+        filesystems: [default.storage]
     # A data key of each tenant behind the encrypted columns of its entities, with a KeyManagement data key store.
     tenant_keys:
         enabled: true
@@ -95,6 +98,7 @@ phil_tenancy:
 | `mailer.tenants.<tenant>` | `{}` | `transport`, `sender`, `name`, `reply_to`; any of them registers `TenantTransports`, when `symfony/mailer` is installed |
 | `cache.enabled` | `true` | Scopes `cache.app`, and every pool built on it, to the active tenant, when `symfony/cache` is installed ([cache.md](cache.md)) |
 | `cache.global_pools` | `[]` | The pools built on `cache.app` that every tenant shares, besides Symfony's own; a name that is no cache pool stops the compilation |
+| `storage.filesystems` | `[]` | The ids of the `FilesystemOperator` services scoped to the active tenant, a directory of each tenant; needs `league/flysystem` ([storage.md](storage.md)) |
 | `tenant_keys.enabled` | `true` | With `key_management.store` configured and `symfony/doctrine-orm-key-management` installed, encrypts the `#[Encrypted]` columns of the tenant-scoped entities under a data key of their tenant and column ([tenant-keys.md](tenant-keys.md)) |
 | `row_level_security.enabled` | `false` | Registers the session variable, its DBAL middleware, the policies and their commands ([row-level-security.md](row-level-security.md)) |
 | `row_level_security.connection` | `default` | The Doctrine connection whose sessions carry the active tenant |
@@ -110,6 +114,7 @@ phil_tenancy:
 | `Infrastructure\Doctrine\DoctrineTenantActivation` | always; does nothing without Doctrine | Sets the context's tenant on the filter of every entity manager that has it enabled |
 | `Infrastructure\Http\CurrentTenantValueResolver` | always | The `#[CurrentTenant]` controller argument |
 | `Infrastructure\Session\SessionActiveTenantStore` | `store: session` | The remembered choice, in the session |
+| `Infrastructure\Messenger\TenantStampMiddleware` | `symfony/messenger` installed | The middleware that stamps a message with the tenant it is dispatched in; autoconfigured, on every bus by its `#[AsMessageMiddleware]`, before `dispatch_after_current_bus` |
 | `Infrastructure\Messenger\TenantMiddleware` | `symfony/messenger` installed | The middleware that carries the tenant across transports; autoconfigured, on every bus by its `#[AsMessageMiddleware]` |
 | `Infrastructure\Console\TenantOption` | `console: true`, `symfony/console` installed | The `--tenant` option |
 | `Domain\Shop\ShopNetwork` | always | The shops and the catalogues each one includes |
@@ -123,6 +128,7 @@ phil_tenancy:
 | `Infrastructure\Mailer\ConfiguredTenantMailSettings` | `mailer.tenants` set | The mail settings of each tenant |
 | `Infrastructure\Mailer\TenantTransports` | `mailer.tenants` or `mailer.settings` set, `symfony/mailer` installed | Decorates `mailer.transports` |
 | `<pool>.phil_tenancy` | `cache.enabled`, `symfony/cache` installed; one per scoped pool | `Infrastructure\Cache\TenantScopedPool` or `TenantScopedTagAwarePool`, decorating `cache.app`, `cache.app.taggable` and each pool built on them; tagged `phil_tenancy.activation` |
+| `phil_tenancy.storage.<id>` | one per entry of `storage.filesystems` | `Infrastructure\Storage\TenantScopedFilesystem`, decorating the storage |
 | `Application\ActiveTenant` | `reachable_tenants` set; public | `resolve()`, `canReach()`, `switchTo()`, `leave()` |
 | `Infrastructure\Http\SwitchActiveTenant` | `reachable_tenants` set | The controller of the `phil_tenancy_switch` route |
 | `Infrastructure\Http\ResolveActiveTenant` | `reachable_tenants` set, `request.enabled` | The request listener |
@@ -162,6 +168,9 @@ autoconfiguration and called by the context.
 | `RowLevelSecurityConfig::DEFAULT_POLICY` | `phil_tenant_isolation` | The default policy name |
 | `TenantOption::NAME` | `tenant` | The console option |
 | `PhilTenancyBundle::ACTIVATION_TAG` | `phil_tenancy.activation` | The tag of the activations |
+| `PhilTenancyBundle::STORAGE_PREFIX` | `phil_tenancy.storage.` | The prefix of the decorator of each scoped storage |
+| `TenantDirectory::PREFIX` | `tenant` | The start of every tenant's directory in a scoped storage: `tenant.` or `tenant-` |
+| `TenantDirectory::READABLE_LENGTH` | `64` | Longest reference kept readable in a directory |
 | `TenantCacheNamespace::PREFIX` | `tenant` | The start of every tenant's sub-namespace and tag prefix: `tenant.` or `tenant-` |
 | `TenantCacheNamespace::READABLE_LENGTH` | `64` | Longest reference kept readable in a sub-namespace |
 | `TenantPools::MAX_TENANTS` | `32` | Most tenants' pools a scoped pool keeps at once |

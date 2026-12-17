@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3f46537e036f4a5add4c729dcc0ff3bd7c845d1983e7f81dd7ba35cd07e0c67 -->
+<!-- phil-dev source-sha256=9d4453e52ed61d4857d6c45f74745e9bb4bc436f989f28e0e4dcbcb0e2dd0079 -->
 # Installation
 
 ## Prérequis
@@ -19,6 +19,7 @@
 |---|---|
 | `symfony/console` | L'option `--tenant` de chaque commande |
 | `symfony/messenger` | Transmettre le locataire actif à travers les transports |
+| `league/flysystem` | Un répertoire par locataire dans les stockages que `storage.filesystems` énumère |
 | `symfony/security-http` | Des sessions limitées au locataire où leurs comptes se sont connectés |
 | `symfony/mailer` | Le transport, l'expéditeur et l'adresse de réponse de chaque locataire |
 | `twig/twig` | `active_tenant()` et `reachable_tenants()` |

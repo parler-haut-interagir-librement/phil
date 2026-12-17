@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyBundle;
 
+use League\Flysystem\FilesystemOperator;
 use Override;
 use Phil\TenancyBundle\Application\ActiveTenant;
 use Phil\TenancyBundle\Application\Contract\AccountSharing;
@@ -38,12 +39,14 @@ use Phil\TenancyBundle\Infrastructure\Mailer\ConfiguredTenantMailSettings;
 use Phil\TenancyBundle\Infrastructure\Mailer\Contract\TenantMailSettings;
 use Phil\TenancyBundle\Infrastructure\Mailer\TenantTransports;
 use Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware;
+use Phil\TenancyBundle\Infrastructure\Messenger\TenantStampMiddleware;
 use Phil\TenancyBundle\Infrastructure\Security\ConfiguredAccountSharing;
 use Phil\TenancyBundle\Infrastructure\Security\RememberSignInTenant;
 use Phil\TenancyBundle\Infrastructure\Security\TenantRequestMatcher;
 use Phil\TenancyBundle\Infrastructure\Security\TenantScopedUserProvider;
 use Phil\TenancyBundle\Infrastructure\Security\TenantUserProviders;
 use Phil\TenancyBundle\Infrastructure\Session\SessionActiveTenantStore;
+use Phil\TenancyBundle\Infrastructure\Storage\TenantScopedFilesystem;
 use Phil\TenancyBundle\Infrastructure\Twig\TenancyExtension;
 use Symfony\Component\Cache\Adapter\AdapterInterface;
 use Symfony\Component\Config\Definition\Configuration;
@@ -53,6 +56,7 @@ use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Exception\LogicException;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -75,7 +79,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
  * `cache.app` and the pools built on it are scoped to the active tenant, except the pools every tenant shares. The
  * Doctrine filter is registered enabled on the default entity manager; the row-level security of PostgreSQL, a second
  * barrier behind it, is off until enabled. With a data key store of Symfony's KeyManagement, the encrypted columns of
- * the tenant-scoped entities get a data key of each tenant.
+ * the tenant-scoped entities get a data key of each tenant. The Flysystem storages `storage.filesystems` lists keep a
+ * directory of each tenant.
  */
 final class PhilTenancyBundle extends AbstractBundle
 {
@@ -90,6 +95,11 @@ final class PhilTenancyBundle extends AbstractBundle
      * The prefix of the user provider of each `authentication.tenant_user_providers` entry.
      */
     public const string USER_PROVIDER_PREFIX = 'phil_tenancy.user_provider.';
+
+    /**
+     * The prefix of the decorator of each `storage.filesystems` entry.
+     */
+    public const string STORAGE_PREFIX = 'phil_tenancy.storage.';
 
     #[Override]
     protected string $extensionAlias = 'phil_tenancy';
@@ -254,6 +264,16 @@ final class PhilTenancyBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('storage')
+                    ->info('Scopes Flysystem storages to the active tenant: a directory of each tenant, and no access with no tenant active.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('filesystems')
+                            ->info('The ids of the FilesystemOperator services to scope, such as default.storage; the files every tenant shares go in another.')
+                            ->scalarPrototype()->cannotBeEmpty()->end()
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('tenant_keys')
                     ->info("With a data key store of Symfony's KeyManagement (key_management.store), encrypts the #[Encrypted] columns of the tenant-scoped entities under a data key of their tenant and of their column, so that destroying the keys of a tenant leaves its values unreadable.")
                     ->canBeDisabled()
@@ -309,7 +329,7 @@ final class PhilTenancyBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, reachable_tenants: ?string, doctrine_filter: bool, request: array{enabled: bool, selector_route: ?string, ignored_routes: list<string>}, console: bool, hosts: array<string, string>, host_aliases: array<string, string>, redirect_host_aliases: bool, shops: array<string, array{includes: list<string>}>, authentication: array{enabled: bool, user_providers: list<string>, account_sharing: ?string, shared_sessions: bool, shared_tenants: list<list<string>>, tenant_firewalls: array<string, list<string>>, tenant_user_providers: array<string, array{tenants: array<string, string>, default: ?string}>}, mailer: array{settings: ?string, platform_sender: ?string, tenants: array<string, array{transport: ?string, sender: ?string, name: ?string, reply_to: ?string}>}, cache: array{enabled: bool, global_pools: list<string>}, tenant_keys: array{enabled: bool}, row_level_security: array{enabled: bool, connection: string, entity_manager: string, setting: string, policy: string}} $config */
+        /** @var array{store: string, reachable_tenants: ?string, doctrine_filter: bool, request: array{enabled: bool, selector_route: ?string, ignored_routes: list<string>}, console: bool, hosts: array<string, string>, host_aliases: array<string, string>, redirect_host_aliases: bool, shops: array<string, array{includes: list<string>}>, authentication: array{enabled: bool, user_providers: list<string>, account_sharing: ?string, shared_sessions: bool, shared_tenants: list<list<string>>, tenant_firewalls: array<string, list<string>>, tenant_user_providers: array<string, array{tenants: array<string, string>, default: ?string}>}, mailer: array{settings: ?string, platform_sender: ?string, tenants: array<string, array{transport: ?string, sender: ?string, name: ?string, reply_to: ?string}>}, cache: array{enabled: bool, global_pools: list<string>}, storage: array{filesystems: list<string>}, tenant_keys: array{enabled: bool}, row_level_security: array{enabled: bool, connection: string, entity_manager: string, setting: string, policy: string}} $config */
         $services = $container->services();
 
         $builder->registerForAutoconfiguration(TenantActivation::class)->addTag(self::ACTIVATION_TAG);
@@ -331,7 +351,8 @@ final class PhilTenancyBundle extends AbstractBundle
         }
 
         if (interface_exists(MiddlewareInterface::class)) {
-            // Autoconfigured: its #[AsMessageMiddleware] puts it on every bus.
+            // Autoconfigured: their #[AsMessageMiddleware] puts them on every bus.
+            $services->set(TenantStampMiddleware::class)->args([service(TenantContext::class)])->autoconfigure();
             $services->set(TenantMiddleware::class)->args([service(TenantContext::class)])->autoconfigure();
         }
 
@@ -345,6 +366,10 @@ final class PhilTenancyBundle extends AbstractBundle
         if ($config['cache']['enabled'] && interface_exists(AdapterInterface::class)) {
             // Read by TenantCachePass, once every pool is registered.
             $builder->setParameter(TenantCachePass::GLOBAL_POOLS_PARAMETER, $config['cache']['global_pools']);
+        }
+
+        if ([] !== $config['storage']['filesystems']) {
+            $this->loadStorage($config['storage']['filesystems'], $container);
         }
 
         // Read by TenantKeysPass, once the data key store of KeyManagementBundle is registered.
@@ -398,6 +423,26 @@ final class PhilTenancyBundle extends AbstractBundle
                 ->args([service(TenantContext::class), service(ReachableTenantsProvider::class)])
                 ->tag('twig.attribute_extension')
                 ->tag('twig.runtime');
+        }
+    }
+
+    /**
+     * Decorates each storage with {@see TenantScopedFilesystem}, under `phil_tenancy.storage.<id>`.
+     *
+     * @param list<string> $filesystems
+     */
+    private function loadStorage(array $filesystems, ContainerConfigurator $container): void
+    {
+        if (!interface_exists(FilesystemOperator::class)) {
+            throw new LogicException('phil_tenancy.storage.filesystems scopes Flysystem storages: run "composer require league/flysystem".');
+        }
+
+        $services = $container->services();
+
+        foreach ($filesystems as $filesystem) {
+            $services->set(self::STORAGE_PREFIX.$filesystem, TenantScopedFilesystem::class)
+                ->decorate($filesystem)
+                ->args([service('.inner'), service(TenantContext::class)]);
         }
     }
 

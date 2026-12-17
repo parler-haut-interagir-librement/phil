@@ -1,5 +1,16 @@
-<!-- phil-dev source-sha256=afbd7c243b7b0c2cb6d18995b892c5c59485ef48b03c23f65605d9db4f8dd245 -->
+<!-- phil-dev source-sha256=ce5a4bb8fd72d9630abd78d2bc307a3d4efdf354a38797af32272e8578085c22 -->
 # Mise à niveau
+
+## De la 0.2 à la 0.3
+
+### L'estampille d'un message
+
+`TenantStampMiddleware` estampille désormais un message du locataire dans lequel il est réparti, avant
+`dispatch_after_current_bus`; `TenantMiddleware` ne le fait plus. Les deux sont sur chaque bus par leur
+`#[AsMessageMiddleware]`, et rien ne change pour une application qui les y laisse. Une application qui a redéfini
+`TenantMiddleware` sans autoconfiguration, pour ne le lister que sur certains bus, fait de même pour
+`TenantStampMiddleware` et le liste sur les mêmes bus, sinon leurs messages partent sans locataire
+([integrations.md](integrations.md#messenger)).
 
 ## De la 0.1 à la 0.2
 

@@ -18,6 +18,7 @@
 |---|---|
 | `symfony/console` | The `--tenant` option of every command |
 | `symfony/messenger` | Carrying the active tenant across transports |
+| `league/flysystem` | A directory of each tenant in the storages `storage.filesystems` lists |
 | `symfony/security-http` | Sessions scoped to the tenant their accounts signed in on |
 | `symfony/mailer` | The transport, the sender and the reply address of each tenant |
 | `twig/twig` | `active_tenant()` and `reachable_tenants()` |
