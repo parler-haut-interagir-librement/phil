@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f2ffac26d6ea4cdd9672661b54014310235dd28867ffd286e3e4482c8f253d1e -->
+<!-- phil-dev source-sha256=ea159a507a2bb2ba9414e481f993d50fa0932d32ddd70babfa73a37ea53144c0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,33 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.2-alpha.
 
+### Sécurité
+
+- `ApprovedRevision::of()`, avec les contrats `Revisioned` et `Approvable` : les données structurées d'une fiche sont
+  tirées de sa révision approuvée, jamais d'un brouillon, ni d'une révision qui se dit non approuvée même quand la
+  fiche la remet comme approuvée. Une fiche jamais approuvée n'en a aucune.
+
+### Ajouté
+
+- `MonetaryAmount::of()` et `ShippingConditions::of()` ; `ShippingConditions::freeFrom()` donne les deux conditions
+  d'une livraison gratuite à partir d'un seuil, la tranche du bas finissant une plus petite unité de la devise sous le
+  seuil (74.99 sous 75), pour qu'une commande d'exactement le seuil soit livrée gratuitement dans le balisage comme à
+  la caisse.
+- Le `Validator` vérifie qu'un `minValue` ne dépasse pas le `maxValue` du même nœud (`invalid-range`), et qu'une
+  `currency` est un code ISO 4217, comme l'était `priceCurrency`.
+- Des règles pour `ShippingService`, `ShippingConditions` et `MonetaryAmount`, tirées du guide de Google sur les
+  politiques de livraison.
+- `TypeRules::$documentation` et `Issue::$documentation` : une règle tirée de Google nomme sa page, et chaque problème
+  qu'elle soulève la porte, dans `toArray()` aussi.
+
 ### Modifié
 
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Les règles des types que Google affiche en résultats enrichis suivent ses exigences : un `Article` n'a besoin de
+  rien et devrait avoir un `headline` ; une `SoftwareApplication` a besoin d'`offers` et de l'une de
+  `aggregateRating`, `review` ; une `Offer` a besoin de l'une de `price`, `priceSpecification` ; un `Event` devrait
+  avoir `eventAttendanceMode` et `performer` ; un `Product`, son `gtin` ; un `LocalBusiness`, son `priceRange` ; une
+  `ImageObject`, ses `acquireLicensePage`, `creditText` et `copyrightNotice`.
 
 ## 0.1.1-alpha - 2026-11-11
 

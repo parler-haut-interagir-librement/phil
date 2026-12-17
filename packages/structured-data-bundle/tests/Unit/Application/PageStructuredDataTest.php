@@ -8,6 +8,8 @@ use Locale;
 use Phil\IndexingConsent\Contract\HasIndexingConsent;
 use Phil\IndexingConsent\Indexing;
 use Phil\IndexingConsent\IndexingPolicy;
+use Phil\StructuredData\Contract\Approvable;
+use Phil\StructuredData\Contract\Revisioned;
 use Phil\StructuredData\Node;
 use Phil\StructuredDataBundle\Application\Contract\StructuredDataProvider;
 use Phil\StructuredDataBundle\Application\Event\CollectStructuredData;
@@ -27,6 +29,62 @@ use Symfony\Component\HttpFoundation\RequestStack;
 #[CoversClass(CollectStructuredData::class)]
 final class PageStructuredDataTest extends TestCase
 {
+    public function testARecordIsDescribedByItsApprovedRevisionOnly(): void
+    {
+        $revision = static fn (string $name, bool $approved): Approvable => new readonly class($name, $approved) implements Approvable {
+            public function __construct(public string $name, private bool $approved)
+            {
+            }
+
+            public function isApproved(): bool
+            {
+                return $this->approved;
+            }
+        };
+        $record = static fn (?object $approved): Revisioned => new readonly class($approved) implements Revisioned {
+            public function __construct(private ?object $approved)
+            {
+            }
+
+            public function approvedRevision(): ?object
+            {
+                return $this->approved;
+            }
+        };
+        $nodes = static function (object $revision): iterable {
+            self::assertInstanceOf(Approvable::class, $revision);
+            self::assertObjectHasProperty('name', $revision);
+
+            yield 'event' => Node::of('Event', ['name' => $revision->name]);
+            yield 'place' => Node::of('Place', ['name' => 'Salle']);
+        };
+        $page = new PageStructuredData();
+
+        $page->describe($record($revision('Approuvé', true)), $nodes);
+        $page->describe($record(null), $nodes);
+        $page->describe($record($revision('Brouillon', false)), $nodes);
+
+        self::assertSame([['@type' => 'Event', 'name' => 'Approuvé'], ['@type' => 'Place', 'name' => 'Salle']], array_map(static fn (Node $node): array => $node->toArray(), $page->graph()->nodes()));
+    }
+
+    public function testAPreviewPrintsNothingAndStaysWithItsPage(): void
+    {
+        $requests = new RequestStack([Request::create('https://example.com/apercu')]);
+        $page = new PageStructuredData(requests: $requests);
+
+        self::assertTrue($page->isPrintable());
+        $page->preview();
+        self::assertFalse($page->isPrintable());
+
+        $requests->push(Request::create('https://example.com/fragment'));
+        self::assertFalse($page->isPrintable(), 'A fragment of the preview is part of it.');
+
+        $other = new RequestStack([Request::create('https://example.com/suivante')]);
+        self::assertTrue(new PageStructuredData(requests: $other)->isPrintable());
+        $page->reset();
+        self::assertTrue($page->isPrintable());
+    }
+
     public function testTheGraphGathersProvidersListenersAndAddedNodes(): void
     {
         $provider = new class implements StructuredDataProvider {

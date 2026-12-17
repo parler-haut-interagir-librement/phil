@@ -10,9 +10,31 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
+### Security
+
+- `ApprovedRevision::of()`, with the contracts `Revisioned` and `Approvable`: the structured data of a record is drawn
+  from its approved revision, never from a draft, nor from a revision that says it is not approved even when the
+  record hands it over as approved. A record never approved has none.
+
+### Added
+
+- `MonetaryAmount::of()` and `ShippingConditions::of()`; `ShippingConditions::freeFrom()` gives the two conditions of
+  free shipping from a threshold, the range below ending one smallest unit of the currency under it (74.99 under 75),
+  so that an order of exactly the threshold ships free in the markup as at the checkout.
+- The `Validator` checks that a `minValue` is no greater than the `maxValue` of the same node (`invalid-range`), and
+  that a `currency` is an ISO 4217 code, as `priceCurrency` was.
+- Rules for `ShippingService`, `ShippingConditions` and `MonetaryAmount`, from Google's shipping policy guide.
+- `TypeRules::$documentation` and `Issue::$documentation`: a rule taken from Google names its page, and each issue it
+  raises carries it, in `toArray()` too.
+
 ### Changed
 
 - Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- The rules of the types Google shows as rich results follow Google's requirements: an `Article` needs nothing and
+  should have a `headline`; a `SoftwareApplication` needs `offers` and one of `aggregateRating`, `review`; an
+  `Offer` needs one of `price`, `priceSpecification`; an `Event` should have `eventAttendanceMode` and `performer`; a
+  `Product` its `gtin`; a `LocalBusiness` its `priceRange`; an `ImageObject` its `acquireLicensePage`, `creditText`
+  and `copyrightNotice`.
 
 ## 0.1.1-alpha - 2026-11-11
 

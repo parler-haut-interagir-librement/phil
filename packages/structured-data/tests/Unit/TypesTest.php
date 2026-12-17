@@ -386,7 +386,7 @@ final class TypesTest extends TestCase
         $graph = Graph::of(
             $organization,
             WebSite::of('Le Gnome', self::BASE, self::BASE.'#website', inLanguage: 'fr-CA', publisher: $organization->reference()),
-            Event::of('Tournoi', '2027-04-10T10:00', Place::of('Salle', PostalAddress::of('1 rue', 'Montréal', 'QC', 'H2X 1Y4', 'CA')), endDate: '2027-04-10T18:00', description: 'Jeux', image: self::BASE.'e.jpg', status: EventStatus::Scheduled, offers: Offer::of('10', 'CAD', availability: ItemAvailability::InStock, url: self::BASE.'e'), organizer: $organization->reference()),
+            Event::of('Tournoi', '2027-04-10T10:00', Place::of('Salle', PostalAddress::of('1 rue', 'Montréal', 'QC', 'H2X 1Y4', 'CA')), endDate: '2027-04-10T18:00', description: 'Jeux', image: self::BASE.'e.jpg', status: EventStatus::Scheduled, attendanceMode: EventAttendanceMode::Offline, offers: Offer::of('10', 'CAD', availability: ItemAvailability::InStock, url: self::BASE.'e'), organizer: $organization->reference(), performer: $organization->reference()),
         );
 
         self::assertSame([], new Validator()->validate($graph)->issues);

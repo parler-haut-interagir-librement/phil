@@ -112,6 +112,34 @@ final class StructuredDataBundleTest extends WebTestCase
         self::assertStringContainsString('application/ld+json', (string) $client->getResponse()->getContent(), 'The next page of the worker prints its own.');
     }
 
+    public function testADraftIsNeverPublishedInJsonLd(): void
+    {
+        $client = self::createClient(server: ['HTTP_HOST' => 'example.com', 'HTTPS' => 'on']);
+        $client->request('GET', '/jeux/tournoi-revise');
+
+        $html = (string) $client->getResponse()->getContent();
+        $event = JsonLdReader::fromHtml($html)->graph->get('https://example.com/jeux/tournoi-revise#event');
+
+        self::assertInstanceOf(Node::class, $event);
+        self::assertSame('2027-04-10T10:00:00-04:00', $event->get('startDate'));
+        self::assertStringNotContainsString('2027-05-01', $html);
+        self::assertStringNotContainsString('Salle Jarry', $html);
+
+        $client->request('GET', '/jeux/tournoi-brouillon');
+        $html = (string) $client->getResponse()->getContent();
+        self::assertNull(JsonLdReader::fromHtml($html)->graph->get('https://example.com/jeux/tournoi-brouillon#event'), 'A tournament never approved has no event.');
+        self::assertStringNotContainsString('2027-05-01', $html);
+
+        $client->request('GET', '/jeux/tournoi-revise/apercu');
+        self::assertResponseIsSuccessful();
+        $html = (string) $client->getResponse()->getContent();
+        self::assertStringContainsString('<h1>Tournoi de printemps</h1>', $html);
+        self::assertStringNotContainsString('application/ld+json', $html, 'A preview of the draft prints no structured data.');
+
+        $client->request('GET', '/plain');
+        self::assertStringContainsString('application/ld+json', (string) $client->getResponse()->getContent(), 'The next page of the worker is no preview.');
+    }
+
     public function testTheCommandChecksASavedPage(): void
     {
         $client = self::createClient(server: ['HTTP_HOST' => 'example.com', 'HTTPS' => 'on']);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c13b79e1af206352aee526a215e8d77390e48241e3550d562268cbb490cd437a -->
+<!-- phil-dev source-sha256=a2d1ef6f98bb4a43bf77a1ca9b26ff3daa2ee363ae144f76d01cb5c37d7c4170 -->
 # Le graphe d'une page
 
 `PageStructuredData` contient le graphe de la page en cours de service. C'est le `NodeCollector` du conteneur : tout
@@ -48,6 +48,33 @@ graphe est conservé.
 `PageStructuredData` porte l'étiquette `kernel.reset` : entre deux requêtes d'un *worker*, celui de FrankenPHP ou un
 autre, le noyau oublie chaque graphe. Aucun nœud de la page d'un visiteur ne peut atteindre celle du suivant.
 
+## La révision approuvée, jamais un brouillon
+
+Une fiche dont le contenu passe par des révisions est décrite à partir de celle que voient les lecteurs : `describe()`
+s'appuie sur `ApprovedRevision` de phil/structured-data, pour qu'une date ou un lieu changé dans un brouillon
+n'atteigne aucun moteur de recherche avant l'approbation, et qu'un retour à une ancienne révision ramène le JSON-LD
+avec la page.
+
+```php
+$page->describe($tournament, static function (object $revision) use ($page): array {
+    \assert($revision instanceof TournamentRevision);
+
+    return [Schema::event($revision->name, $revision->startDate, $revision->venue, $page->context()->pageId('event'))];
+});
+```
+
+L'appelable reçoit la révision approuvée d'une fiche `Revisioned`, une fiche `Approvable` une fois approuvée, ou toute
+autre fiche telle quelle ; tant que rien n'est approuvé, il n'est pas appelé et la page n'a aucun nœud de la fiche.
+
+Une page qui prévisualise un brouillon appelle `preview()` : elle n'imprime aucune donnée structurée, quoi qu'aient
+ajouté le contrôleur, les gabarits ou les paquets, puisque chacun peut lire le brouillon. L'aperçu est tenu par la
+requête de la page et oublié avec elle.
+
+| Méthode | Donne |
+|---|---|
+| `describe(object $record, callable $nodes): void` | Ajoute les nœuds de la révision approuvée de la fiche, ou aucun |
+| `preview(): void` | Marque la page comme un aperçu : elle n'imprime aucune donnée structurée |
+
 ## Une fiche retirée des moteurs de recherche
 
 Une page qui montre une fiche dont le titulaire l'a retirée des moteurs de recherche — un `HasIndexingConsent` de
@@ -65,7 +92,7 @@ de :
 |---|---|
 | `about(object ...$records): void` | Nomme les fiches que montre la page |
 | `indexing(): Indexing` | La portée de la page |
-| `isPrintable(): bool` | Si `Reader::StructuredData` est permis |
+| `isPrintable(): bool` | Si la page n'est pas un aperçu et si `Reader::StructuredData` est permis |
 
 Le graphe est tout de même construit, pour les métadonnées de partage de la page, que les moteurs de recherche ne
 lisent pas. Une fiche n'élargit jamais la page : une fois qu'une fiche retirée est nommée, une fiche listée ne remet

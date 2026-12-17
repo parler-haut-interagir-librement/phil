@@ -14,7 +14,7 @@ use Phil\Url\Url;
 /**
  * Checks a graph against the rules of its types: an error for each property a node needs and lacks, or holds in a form
  * nobody reads — a date that is not ISO 8601, an address that is not absolute, a currency that is not ISO 4217, a
- * language that is not BCP 47 —, a warning for each property it should have, for a reference to a node the graph
+ * language that is not BCP 47, a range whose lower bound exceeds its upper one —, a warning for each property it should have, for a reference to a node the graph
  * lacks, and for a node at the top without a type.
  *
  * Every node is checked, the nested ones too, each by the rules of its types and of their parents.
@@ -80,17 +80,19 @@ final readonly class Validator
     {
         [$required, $recommended] = $this->needs($node);
 
-        foreach ($required as $group) {
+        foreach ($required as [$group, $documentation]) {
             if (!$this->hasOne($node, $group)) {
-                $issues[] = new Issue(Severity::Error, 'missing-property', $label, $group[0], \sprintf('%s needs %s.', $label, $this->names($group)));
+                $issues[] = new Issue(Severity::Error, 'missing-property', $label, $group[0], \sprintf('%s needs %s.', $label, $this->names($group)), $documentation);
             }
         }
 
-        foreach ($recommended as $group) {
+        foreach ($recommended as [$group, $documentation]) {
             if (!$this->hasOne($node, $group)) {
-                $issues[] = new Issue(Severity::Warning, 'missing-recommended', $label, $group[0], \sprintf('%s should have %s.', $label, $this->names($group)));
+                $issues[] = new Issue(Severity::Warning, 'missing-recommended', $label, $group[0], \sprintf('%s should have %s.', $label, $this->names($group)), $documentation);
             }
         }
+
+        $this->checkRange($node, $label, $issues);
 
         foreach ($node->properties() as $property => $value) {
             foreach (\is_array($value) ? $value : [$value] as $position => $item) {
@@ -111,13 +113,30 @@ final readonly class Validator
             !\is_string($value) => null,
             \in_array($property, self::DATE_PROPERTIES, true) && !$this->isDate($value) => [Severity::Error, 'invalid-date', \sprintf('%s is an ISO 8601 date or date and time; "%s" is not.', $path, $value)],
             \in_array($property, self::URL_PROPERTIES, true) && !$this->isUrl($value) => [Severity::Error, 'invalid-url', \sprintf('%s is an absolute HTTP or HTTPS address; "%s" is not.', $path, $value)],
-            'priceCurrency' === $property && 1 !== preg_match('/^[A-Z]{3}$/D', $value) => [Severity::Error, 'invalid-currency', \sprintf('%s is an ISO 4217 code of three capitals; "%s" is not.', $path, $value)],
+            \in_array($property, ['priceCurrency', 'currency'], true) && 1 !== preg_match('/^[A-Z]{3}$/D', $value) => [Severity::Error, 'invalid-currency', \sprintf('%s is an ISO 4217 code of three capitals; "%s" is not.', $path, $value)],
             'inLanguage' === $property && !LanguageTag::isValid($value) => [Severity::Error, 'invalid-language', \sprintf('%s is a BCP 47 language tag; "%s" is not.', $path, $value)],
             default => null,
         };
 
         if (\is_array($issue)) {
             $issues[] = new Issue($issue[0], $issue[1], $label, $property, $issue[2]);
+        }
+    }
+
+    /**
+     * A `minValue` above the `maxValue` of the same node is a range no value falls in: a shipping rate that never
+     * applies, a price that is never asked.
+     *
+     * @param list<Issue> $issues
+     */
+    private function checkRange(Node $node, string $label, array &$issues): void
+    {
+        $min = $node->get('minValue');
+        $max = $node->get('maxValue');
+
+        // Two numeric texts compare as numbers, "9" below "10".
+        if (is_numeric($min) && is_numeric($max) && $min > $max) {
+            $issues[] = new Issue(Severity::Error, 'invalid-range', $label, 'minValue', \sprintf('%s has a minValue of %s above its maxValue of %s.', $label, $min, $max));
         }
     }
 
@@ -134,9 +153,10 @@ final readonly class Validator
     }
 
     /**
-     * What the node needs and should have, by its types and their parents, each group once.
+     * What the node needs and should have, by its types and their parents, each group once, with the page of the rule
+     * that asks for it.
      *
-     * @return array{array<string, list<string>>, array<string, list<string>>}
+     * @return array{array<string, array{list<string>, ?string}>, array<string, array{list<string>, ?string}>}
      */
     private function needs(Node $node): array
     {
@@ -150,11 +170,11 @@ final readonly class Validator
                 $rule = $this->rules[$type];
 
                 foreach ($rule->required as $group) {
-                    $required[implode('|', (array) $group)] = (array) $group;
+                    $required[implode('|', (array) $group)] ??= [(array) $group, $rule->documentation];
                 }
 
                 foreach ($rule->recommended as $group) {
-                    $recommended[implode('|', (array) $group)] = (array) $group;
+                    $recommended[implode('|', (array) $group)] ??= [(array) $group, $rule->documentation];
                 }
 
                 $type = $rule->parent;

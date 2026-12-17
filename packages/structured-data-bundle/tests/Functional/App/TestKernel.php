@@ -68,6 +68,9 @@ final class TestKernel extends Kernel
         $routes->add('event', '/jeux/tournoi')->controller([PageController::class, 'event']);
         $routes->add('shared', '/partage')->controller([PageController::class, 'shared']);
         $routes->add('withdrawn', '/jeux/prive')->controller([PageController::class, 'withdrawn']);
+        $routes->add('revised', '/jeux/tournoi-revise')->controller([PageController::class, 'revised']);
+        $routes->add('unannounced', '/jeux/tournoi-brouillon')->controller([PageController::class, 'unannounced']);
+        $routes->add('preview', '/jeux/tournoi-revise/apercu')->controller([PageController::class, 'preview']);
         $routes->add('plain', '/plain')->controller([PageController::class, 'plain']);
     }
 }

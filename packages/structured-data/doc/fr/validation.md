@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b7f8c0c22450cce7021ddc0a8598882d24e0b674422fe1ec3b3cd0664eafee1 -->
+<!-- phil-dev source-sha256=0efdb1ede16c288543b57126f703cefc0b4e0af1594b27013ed95cf45a3c0338 -->
 # Validation
 
 `Validator::validate(Graph $graph)` vérifie chaque nœud — ceux du premier niveau du graphe et ceux qui sont imbriqués —
@@ -19,29 +19,36 @@ celles qu'il devrait avoir, dont l'absence est un avertissement. Une entrée peu
 propriété suffit. Un type doté d'un parent a aussi besoin de ce dont son parent a besoin, et un nœud de plusieurs types
 de ce dont chacun d'eux a besoin. Une propriété à la fois requise et recommandée est seulement requise.
 
-| Type | A besoin de | Devrait avoir |
-|---|---|---|
-| `WebSite` | `name`, `url` | `inLanguage`, `publisher` |
-| `WebPage` | `url` | `name`, `inLanguage`, `isPartOf` |
-| `FAQPage` (une `WebPage`) | `mainEntity` | |
-| `Question` | `name`, `acceptedAnswer` | |
-| `Answer` | `text` | |
-| `BreadcrumbList` | `itemListElement` | |
-| `ListItem` | `position`, `name` | `item` |
-| `Organization` | `name` | `url`, `logo` |
-| `LocalBusiness` (une `Organization`) | `address` | `telephone`, `url`, `image`, `openingHoursSpecification`, `geo` |
-| `Person` | `name` | `url`, `sameAs` |
-| `Event` | `name`, `startDate`, `location` | `endDate`, `eventStatus`, `description`, `image`, `offers`, `organizer` |
-| `Place` | l'une de `name`, `address` | `address` |
-| `PostalAddress` | | `streetAddress`, `addressLocality`, `addressRegion`, `postalCode`, `addressCountry` |
-| `Product` | `name`, l'une de `offers`, `review`, `aggregateRating` | `image`, `description`, `sku`, `brand` |
-| `Offer` | `price`, `priceCurrency` | `availability`, `url` |
-| `CreativeWork` | | `name`, `author` |
-| `Book` (un `CreativeWork`) | `name`, `author` | `isbn`, `url`, `inLanguage`, `bookFormat` |
-| `Article` (un `CreativeWork`) | `headline` | `author`, `datePublished`, `dateModified`, `image`, `publisher` |
-| `SoftwareSourceCode` (un `CreativeWork`) | `name`, `codeRepository` | `programmingLanguage`, `license`, `description`, `version` |
-| `SoftwareApplication` | `name` | `applicationCategory`, `operatingSystem`, `offers`, `softwareVersion` |
-| `ImageObject` | l'une de `contentUrl`, `url` | `caption`, `width`, `height`, `license`, `creator` |
+Un type que Google affiche en résultat enrichi a besoin de ce que Google en exige et devrait avoir ce que Google
+recommande, pour qu'une page sans erreur y soit admissible ; la règle nomme la page de Google, que chaque `Issue`
+qu'elle soulève porte dans `documentation`. Les autres types ont besoin de ce qu'en fait schema.org.
+
+| Type | A besoin de | Devrait avoir | Page de Google |
+|---|---|---|---|
+| `WebSite` | `name`, `url` | `inLanguage`, `publisher` | [site-names](https://developers.google.com/search/docs/appearance/structured-data/site-names) |
+| `WebPage` | `url` | `name`, `inLanguage`, `isPartOf` | |
+| `FAQPage` (une `WebPage`) | `mainEntity` | | [faqpage](https://developers.google.com/search/docs/appearance/structured-data/faqpage) |
+| `Question` | `name`, `acceptedAnswer` | | [faqpage](https://developers.google.com/search/docs/appearance/structured-data/faqpage) |
+| `Answer` | `text` | | [faqpage](https://developers.google.com/search/docs/appearance/structured-data/faqpage) |
+| `BreadcrumbList` | `itemListElement` | | [breadcrumb](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb) |
+| `ListItem` | `position`, `name` | `item`, que le dernier élément d'un fil peut omettre | [breadcrumb](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb) |
+| `Organization` | `name` | `url`, `logo` | [organization](https://developers.google.com/search/docs/appearance/structured-data/organization) |
+| `LocalBusiness` (une `Organization`) | `address` | `telephone`, `url`, `image`, `openingHoursSpecification`, `geo`, `priceRange` | [local-business](https://developers.google.com/search/docs/appearance/structured-data/local-business) |
+| `Person` | `name` | `url`, `sameAs` | |
+| `Event` | `name`, `startDate`, `location` | `endDate`, `eventStatus`, `eventAttendanceMode`, `description`, `image`, `offers`, `organizer`, `performer` | [event](https://developers.google.com/search/docs/appearance/structured-data/event) |
+| `Place` | l'une de `name`, `address` | `address` | |
+| `PostalAddress` | | `streetAddress`, `addressLocality`, `addressRegion`, `postalCode`, `addressCountry` | |
+| `Product` | `name`, l'une de `offers`, `review`, `aggregateRating` | `image`, `description`, `sku`, `brand`, `gtin` | [product-snippet](https://developers.google.com/search/docs/appearance/structured-data/product-snippet) |
+| `Offer` | l'une de `price`, `priceSpecification` ; `priceCurrency` | `availability`, `url` | [merchant-listing](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing) |
+| `ShippingService` | `shippingConditions` | `name`, `fulfillmentType`, `handlingTime` | [shipping-policy](https://developers.google.com/search/docs/appearance/structured-data/shipping-policy) |
+| `ShippingConditions` | | `shippingDestination`, l'une de `shippingRate`, `doesNotShip` ; `orderValue`, `transitTime` | [shipping-policy](https://developers.google.com/search/docs/appearance/structured-data/shipping-policy) |
+| `MonetaryAmount` | `currency`, l'une de `value`, `minValue`, `maxValue` | | [shipping-policy](https://developers.google.com/search/docs/appearance/structured-data/shipping-policy) |
+| `CreativeWork` | | `name`, `author` | |
+| `Book` (un `CreativeWork`) | `name`, `author` | `isbn`, `url`, `inLanguage`, `bookFormat` | [book](https://developers.google.com/search/docs/appearance/structured-data/book) |
+| `Article` (un `CreativeWork`) | | `headline`, `author`, `datePublished`, `dateModified`, `image`, `publisher` | [article](https://developers.google.com/search/docs/appearance/structured-data/article) |
+| `SoftwareSourceCode` (un `CreativeWork`) | `name`, `codeRepository` | `programmingLanguage`, `license`, `description`, `version` | |
+| `SoftwareApplication` | `name`, `offers`, l'une de `aggregateRating`, `review` | `applicationCategory`, `operatingSystem`, `softwareVersion` | [software-app](https://developers.google.com/search/docs/appearance/structured-data/software-app) |
+| `ImageObject` | l'une de `contentUrl`, `url` | `license`, `acquireLicensePage`, `creator`, `creditText`, `copyrightNotice`, `caption`, `width`, `height` | [image-license-metadata](https://developers.google.com/search/docs/appearance/structured-data/image-license-metadata) |
 
 Les sortes que construisent les fabriques ont besoin de ce dont leur parent a besoin : `Corporation`, `NGO`,
 `EducationalOrganization` et `PerformingGroup` sont des organisations ; `Store`, `Restaurant`, `CafeOrCoffeeShop`,
@@ -56,7 +63,8 @@ Les sortes que construisent les fabriques ont besoin de ce dont leur parent a be
 |---|---|---|
 | `startDate`, `endDate`, `datePublished`, `dateModified`, `dateCreated`, `uploadDate`, `priceValidUntil`, `validFrom`, `validThrough`, `birthDate`, `foundingDate` | Une date ISO 8601, ou une date et une heure avec, au besoin, les secondes, des fractions et un décalage ; un jour qui existe | `invalid-date` |
 | `url`, `logo`, `image`, `sameAs`, `codeRepository`, `contentUrl`, `thumbnailUrl`, `downloadUrl`, `installUrl`, `item` | Une adresse HTTP ou HTTPS absolue, lue par phil/url comme un navigateur la lit : un nom d'hôte (ni adresse IP, ni nom seul), sans nom d'utilisateur ni mot de passe, sans espace | `invalid-url` |
-| `priceCurrency` | Trois majuscules, comme ISO 4217 écrit une devise | `invalid-currency` |
+| `priceCurrency`, `currency` | Trois majuscules, comme ISO 4217 écrit une devise | `invalid-currency` |
+| `minValue` et `maxValue` d'un même nœud | La borne inférieure au plus égale à la supérieure, toutes deux des nombres ; les deux bornes sont incluses | `invalid-range` |
 | `inLanguage` | Une étiquette BCP 47 | `invalid-language` |
 
 Seuls les textes sont vérifiés : un nœud dans `image` ou `logo`, un nombre, une `LanguageString` sont laissés tels
@@ -82,6 +90,6 @@ avertissement, `untyped-node` : aucune règle ne s'y applique.
 | `toArray()` | Les problèmes sous forme de données, pour le JSON |
 
 Une `Issue` contient sa `severity`, son `code` — `missing-property`, `missing-recommended`, `invalid-date`,
-`invalid-url`, `invalid-currency`, `invalid-language`, `unresolved-reference`, `untyped-node` —, le `node` qu'elle
+`invalid-url`, `invalid-currency`, `invalid-range`, `invalid-language`, `unresolved-reference`, `untyped-node` —, le `node` qu'elle
 concerne — son `@id`, ou son type et sa place, comme `Event @graph[2]`, puis `›` et la propriété pour un nœud
-imbriqué —, la `property`, et un `message` en anglais.
+imbriqué —, la `property`, un `message` en anglais, et la `documentation` de la règle enfreinte — la page de Google —, ou `null`.

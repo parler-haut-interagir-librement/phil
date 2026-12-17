@@ -118,7 +118,7 @@ final readonly class CheckStructuredDataCommand
         }
 
         foreach ($report->issues as $issue) {
-            $io->writeln((Severity::Error === $issue->severity ? '<error>[ERROR]</error> ' : '<comment>[WARNING]</comment> ').$issue->message);
+            $io->writeln((Severity::Error === $issue->severity ? '<error>[ERROR]</error> ' : '<comment>[WARNING]</comment> ').$issue->message.(null === $issue->documentation ? '' : ' See '.$issue->documentation));
         }
 
         $summary = \sprintf('%d nodes in %d JSON-LD elements: %d errors, %d warnings.', \count($extraction->graph), $extraction->blocks, \count($report->errors()) + \count($extraction->errors), \count($report->warnings()));

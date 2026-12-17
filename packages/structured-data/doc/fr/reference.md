@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf4f695ef802d88ac2f326f04e3686496bd9dc3e252cd484fcbc0fdde78cb0c5 -->
+<!-- phil-dev source-sha256=2c6e6e22d3d907cf080b7d871794e14e8a617e7521eb66648fbddc62b908723c -->
 # Référence
 
 ## `Node`
@@ -128,6 +128,8 @@ libres de `$properties` ; un argument nommé laissé à `null` garde la proprié
 | `PostalAddress::of()` | | |
 | `Product::of()` | `name` ; une `brand` donnée en texte est une `Brand` | |
 | `Offer::of()` | `price`, `priceCurrency` | |
+| `MonetaryAmount::of()` | `currency`, puis `value`, ou `minValue` et `maxValue`, toutes deux incluses | |
+| `ShippingConditions::of()` | | |
 | `Book::of()` | `name`, `author` — un texte est une `Person` de ce nom | |
 | `CreativeWork::of()` | `name` | `Game`, `Course`, `Dataset`, … |
 | `Article::of()` | `headline` | `NewsArticle`, `BlogPosting`, `TechArticle` |
@@ -145,6 +147,28 @@ libres de `$properties` ; un argument nommé laissé à `null` garde la proprié
 
 Donnez de préférence un prix en texte avec un point, `'19.99'` : aucun arrondi de nombre à virgule flottante ne le
 modifie.
+
+### Livraison gratuite à partir d'un seuil
+
+`ShippingConditions::freeFrom($threshold, $currency, $rate, $destination, $fractionDigits = 2)` donne les deux
+conditions que Google lit sous un `ShippingService` : sous le seuil, le tarif ; à partir du seuil, un tarif nul. Les
+deux bornes d'un `orderValue` sont incluses : la tranche du bas finit donc une plus petite unité de la devise sous le
+seuil — gratuite à partir de 75 CAD, c'est `maxValue` 74.99, puis `minValue` 75.00 —, et une commande d'exactement
+75 CAD est livrée gratuitement dans le balisage comme à la caisse. `$fractionDigits` est celui de la devise : 0 pour le
+JPY, 3 pour le TND. Un montant avec plus de chiffres, un signe, une virgule, ou un seuil nul lève
+`InvalidStructuredData`.
+
+```php
+use Phil\StructuredData\Node;
+use Phil\StructuredData\Type\ShippingConditions;
+
+$service = Node::of('ShippingService', [
+    'name' => 'Canada Post',
+    'shippingConditions' => ShippingConditions::freeFrom('75', 'CAD', '9.99', Node::of('DefinedRegion', ['addressCountry' => 'CA'])),
+]);
+```
+
+Le [validateur](validation.md) vérifie que le `minValue` d'un nœud ne dépasse pas son `maxValue`.
 
 ### Fabriques vérifiées
 
@@ -172,7 +196,7 @@ echo JsonLd::script(Graph::of($product), $nonce); // the nonce of the page's con
 
 | Méthode | Fabrique | Vérifiée contre |
 |---|---|---|
-| `Schema::article()` | `Article::of()` | `headline` |
+| `Schema::article()` | `Article::of()` | les formats de ses valeurs ; `headline` est un argument de la fabrique |
 | `Schema::product()` | `Product::of()` | `name`, et l'une de `offers`, `review`, `aggregateRating` |
 | `Schema::offer()` | `Offer::of()` | `price`, `priceCurrency` en ISO 4217 |
 | `Schema::event()` | `Event::of()` | `name`, `startDate` en ISO 8601, `location` |
@@ -188,6 +212,22 @@ echo JsonLd::script(Graph::of($product), $nonce); // the nonce of the page's con
 Chaque méthode vérifie aussi le format des valeurs : dates en ISO 8601, adresses absolues, devises en ISO 4217,
 langues en BCP 47. Tout autre type se construit avec `Node::of()` ou une fabrique de `Type`, et se vérifie avec le
 graphe. Le *nonce* de l'élément de script est toujours fourni par l'application.
+
+## La révision approuvée
+
+Les données structurées décrivent ce que voient les lecteurs : elles sont tirées de la révision approuvée d'une
+fiche, jamais d'un brouillon, pour qu'une date ou un lieu changé dans un brouillon n'atteigne ni la page ni le moteur
+de recherche avant l'approbation, et qu'un retour à une ancienne révision les ramène ensemble.
+`ApprovedRevision::of($record)` donne ce qu'il faut décrire :
+
+| La fiche | Donne |
+|---|---|
+| `Revisioned` | son `approvedRevision()`, ou `null` tant qu'aucune n'est approuvée |
+| `Approvable` | elle-même une fois `isApproved()`, sinon `null` |
+| tout autre objet | lui-même |
+
+Une révision `Approvable` non approuvée est refusée même quand `approvedRevision()` la remet. Avec `null`, la fiche
+n'a pas de données structurées. phil/structured-data-bundle s'en sert dans `PageStructuredData::describe()`.
 
 ## `InvalidStructuredData`
 
