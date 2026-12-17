@@ -116,9 +116,14 @@ media library — to keep it elsewhere.
 
 The directories `DirectoryStorage` creates are open to their owner only (mode 0700), and each file is readable by its
 owner only from the moment it exists: it is written under a temporary name of its directory, then renamed to its path,
-so no reader sees it half written and a failure leaves nothing behind. A directory that already exists keeps its mode.
-Run the workers and the application under the same account, and serve the files through the application rather than
-from the directory.
+so no reader sees it half written and a failure leaves nothing behind.
+
+A storage directory that already exists and is open to its group or to other users is refused, never narrowed: each
+file is refused by a `StorageFailed` that names the directory and its mode. Narrow it to its owner (`chmod 0700`), or,
+for a web server that serves the files from it, set `storage.served_by_web_server: true` — the second argument of
+`DirectoryStorage`, `$servedByWebServer`, out of the bundle; the files stay readable by their owner only. A directory
+under the storage that already exists keeps its mode. Run the workers and the application under the same account, and
+serve the files through the application rather than from the directory.
 
 Once kept, a `PdfStored` event gives the job's identifier, the path, the file name, the media type, and the remediation
 counts:

@@ -28,6 +28,7 @@ phil_paged_media:
         pades: false
     storage:
         directory: '%kernel.project_dir%/var/paged-media'
+        served_by_web_server: false                              # true accepts a directory open to other users
     jobs:
         directory: '%kernel.project_dir%/var/paged-media-jobs'   # readable by its owner only
         tighten_open_directory: true                             # false refuses a directory open to other users
