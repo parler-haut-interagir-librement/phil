@@ -174,7 +174,7 @@ final readonly class MediaController
         $response->setSharedMaxAge(0);
         $response->headers->addCacheControlDirective('immutable');
         // The version is in the path; the focal point and the declared source type change a rendering without it.
-        $response->setEtag(hash('xxh128', $request->getPathInfo().'|'.implode('|', $media->focalPoint()).'|'.$media->digitalSourceType().'|'.$media->aiDisclosure()->value));
+        $response->setEtag(hash('xxh128', json_encode([$request->getPathInfo(), $media->focalPoint(), $media->digitalSourceType(), $media->aiDisclosure()->value], \JSON_THROW_ON_ERROR)));
 
         if (null !== $expires) {
             // Without it, a cache may serve a stale copy past the expiry, on an error of the origin (RFC 9111, 4.2.4).
