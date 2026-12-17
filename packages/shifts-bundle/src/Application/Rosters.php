@@ -25,7 +25,9 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * request came first. Once stored, the events of the change are dispatched, when the application has a dispatcher.
  *
  * With `Minors`, a volunteer who is a minor on the shift's day joins it only with the consent of a guardian recorded;
- * with `Absences`, a volunteer past the threshold of unannounced absences no longer joins a shift by themselves.
+ * with `Absences`, a volunteer past the threshold of unannounced absences no longer joins a shift by themselves; with
+ * `Attestations`, a volunteer joins a shift whose role asks attestations or a background check only with them, even
+ * when a coordinator assigns them.
  */
 final readonly class Rosters
 {
@@ -39,6 +41,7 @@ final readonly class Rosters
         private ?EventDispatcherInterface $events = null,
         private ?Minors $minors = null,
         private ?Absences $absences = null,
+        private ?Attestations $attestations = null,
     ) {
     }
 
@@ -105,7 +108,8 @@ final readonly class Rosters
      * A coordinator gives a place. A volunteer who holds a fixed shift that overlaps is refused
      * with `shift.conflict`; the threshold of absences does not count.
      *
-     * @throws ShiftRefused   when the roster refuses
+     * @throws ShiftRefused   when the roster refuses, or the volunteer lacks an attestation or a background check the
+     *                        role of the shift asks
      * @throws RequestRefused when the shift is unknown or busy, or the volunteer is a minor without the consent of a
      *                        guardian
      */
@@ -127,8 +131,9 @@ final readonly class Rosters
 
     /**
      * The free places allocated among the interested, balanced by the minutes each one holds on the other shifts to
-     * come; an interested volunteer whom a place would put in a conflict, a minor without the consent of a guardian
-     * and a volunteer past the threshold of absences are left out.
+     * come; an interested volunteer whom a place would put in a conflict, a minor without the consent of a guardian,
+     * a volunteer past the threshold of absences and one who lacks an attestation or a check the role asks are left
+     * out.
      *
      * @throws ShiftRefused   when the roster refuses
      * @throws RequestRefused when the shift is unknown or busy
@@ -236,10 +241,11 @@ final readonly class Rosters
     }
 
     /**
-     * Whether the volunteer may join the shift by the swap board: a minor needs the consent of a guardian, and a
-     * volunteer past the threshold of absences is refused.
+     * Whether the volunteer may join the shift by the swap board: a minor needs the consent of a guardian, a
+     * volunteer past the threshold of absences is refused, and so is one who lacks what the role of the shift asks.
      *
      * @throws RequestRefused with `shifts.guardian_consent` or `shifts.absences`
+     * @throws ShiftRefused   with `shift.background_check_required` or `shift.attestation_required`
      */
     public function assertMayTake(Roster $roster, string $volunteer): void
     {
@@ -247,10 +253,11 @@ final readonly class Rosters
     }
 
     /**
-     * The roster, once the volunteer may join it: of age or with a guardian's consent, and, when they join by
-     * themselves, below the threshold of absences.
+     * The roster, once the volunteer may join it: of age or with a guardian's consent, with what the role of the shift
+     * asks, and, when they join by themselves, below the threshold of absences.
      *
      * @throws RequestRefused when they may not
+     * @throws ShiftRefused   when they lack an attestation or a background check
      */
     private function admit(Roster $roster, string $volunteer, bool $freely): Roster
     {
@@ -259,13 +266,16 @@ final readonly class Rosters
         }
 
         $this->minors?->assertMayJoin($volunteer, $roster->shift);
+        $this->attestations?->assertMayJoin($volunteer, $roster->shift);
 
         return $roster;
     }
 
     private function admissible(Roster $roster, string $volunteer, bool $freely): bool
     {
-        return (!$freely || true !== $this->absences?->isBlocked($volunteer)) && false !== $this->minors?->mayJoin($volunteer, $roster->shift);
+        return (!$freely || true !== $this->absences?->isBlocked($volunteer))
+            && false !== $this->minors?->mayJoin($volunteer, $roster->shift)
+            && false !== $this->attestations?->mayJoin($volunteer, $roster->shift);
     }
 
     /**

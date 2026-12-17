@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db1302be0c9a453d1fc7fcb406d4c571972261abb93f93eaec3a0cb6aa98d739 -->
+<!-- phil-dev source-sha256=a69c6a92f15c8e0714b7995031cb51599f40e1cf0cfe071c626cab4fd7c7cc16 -->
 # Référence
 
 ## `Phil\Shifts\Shift`
@@ -53,6 +53,16 @@
 | `PlaceTransferred` | Une place est passée par le tableau d'échange ; le bénévole qui l'a donnée dans `fromVolunteerId`. |
 | `SwapOffered` | Une place mise sur le tableau d'échange ; l'offre dans `offerId`. |
 | `SwapTaken` | Une offre prise, en attente d'un coordonnateur ; l'offre dans `offerId`. |
+
+## `Phil\Shifts\Clearance`
+
+| Type | Rôle |
+|---|---|
+| `Requirements` | Ce que chaque rôle demande : des attestations, une vérification des antécédents pour les rôles auprès de mineurs, les mois de validité d'une vérification, les jours d'avis ; `of()`, `missing()`, `assertCleared()`, `expiryOf()`, `checksExpiredBy()`, `noticeHorizon()`, `notices()`, `kind()`. |
+| `Attestation` | L'attestation d'un bénévole d'un type, délivrée et expirant ; `covers()`. |
+| `BackgroundCheck` | La date et le résultat de la vérification des antécédents d'un bénévole ; `isCleared()`. |
+| `CheckResult` | `Cleared`, `NotCleared`. |
+| `ExpiryNotice` | Une attestation ou une vérification qui expire bientôt ; `isBackgroundCheck()`. |
 
 ## `Phil\Shifts\Format`
 

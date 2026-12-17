@@ -8,6 +8,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- Attestations and background checks by role, on phil/shifts' `Requirements`: `attestations.required`,
+  `attestations.roles_with_minors`, `attestations.check_months` and `attestations.notice_days`; a volunteer who lacks
+  them is refused with `shift.attestation_required` or `shift.background_check_required` on every path into a shift, a
+  coordinator's assignment and the swap board included, and left out of the allocation. `Application\Attestations`
+  records them — of a check, only its date and its result —, and `phil:shifts:attestations`, run daily, dispatches an
+  `ExpiryNotice` once for what expires soon, then purges what expired. The tables `phil_shifts_attestations` and
+  `phil_shifts_background_checks`, in the export and erasure of phil/privacy-bundle.
+
 ### Security
 
 - Refuses `symfony/form` before 8.2.2 when installed: the package runs it when the application has it, and the security

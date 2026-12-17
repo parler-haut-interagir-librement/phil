@@ -24,7 +24,11 @@ use Phil\ShiftsBundle\Domain\Model\GuardianContact;
  * - the offers of the swap board, each as the fields of the format, with its shift, its volunteers, its status and its
  *   revision apart;
  * - the contacts of the guardians of volunteers who are minors, one per volunteer, with the consent once given;
- * - the unannounced absences, one per volunteer and shift, with the coordinator who recorded each and its lift.
+ * - the unannounced absences, one per volunteer and shift, with the coordinator who recorded each and its lift;
+ * - the attestations, one per volunteer and kind, with the instants they are issued and expire, and the instant their
+ *   expiry was noticed;
+ * - the background checks, one per volunteer, with their date and their result only, and the instant their expiry was
+ *   noticed.
  *
  * On MySQL and MariaDB the keys and identifiers are stored with the `utf8mb4_bin` collation, so that they compare byte
  * by byte, as PostgreSQL and SQLite compare them.
@@ -41,7 +45,11 @@ final class ShiftsTables
 
     public const string ABSENCES = 'phil_shifts_absences';
 
-    public const array ALL = [self::SHIFTS, self::PLACES, self::SWAPS, self::GUARDIANS, self::ABSENCES];
+    public const string ATTESTATIONS = 'phil_shifts_attestations';
+
+    public const string CHECKS = 'phil_shifts_background_checks';
+
+    public const array ALL = [self::SHIFTS, self::PLACES, self::SWAPS, self::GUARDIANS, self::ABSENCES, self::ATTESTATIONS, self::CHECKS];
 
     private const int KEY = 64;
 
@@ -115,6 +123,19 @@ final class ShiftsTables
                 self::instant('lifted_at', true),
                 self::string('lifted_by', self::PERSON, $binary, true),
             ], ['shift_id', 'volunteer'], ['volunteer' => ['volunteer', 'recorded_at']]),
+            self::ATTESTATIONS => self::table(self::ATTESTATIONS, [
+                self::string('volunteer', self::PERSON, $binary),
+                self::string('kind', self::KEY, $binary),
+                self::instant('issued_at'),
+                self::instant('expires_at'),
+                self::instant('noticed_at', true),
+            ], ['volunteer', 'kind'], ['expires' => ['expires_at']]),
+            self::CHECKS => self::table(self::CHECKS, [
+                self::string('volunteer', self::PERSON, $binary),
+                self::instant('checked_at'),
+                self::string('result', 16, $binary),
+                self::instant('noticed_at', true),
+            ], ['volunteer'], ['checked' => ['checked_at']]),
         ];
     }
 

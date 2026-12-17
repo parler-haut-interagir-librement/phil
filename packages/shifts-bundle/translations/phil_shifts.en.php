@@ -24,6 +24,8 @@ return [
     'shift.not_on_roster' => 'This volunteer is not on this shift.',
     'shift.not_confirmed' => 'Only a volunteer who holds a place can offer it.',
     'shift.conflict' => 'This shift overlaps another one this volunteer holds.',
+    'shift.attestation_required' => 'This shift requires an attestation you do not hold for all of it.',
+    'shift.background_check_required' => 'This shift works with minors: it requires a background check, cleared and still valid at its end.',
     'swap.not_open' => 'This offer is no longer on the board.',
     'swap.not_pending' => 'This offer waits for no approval.',
     'swap.own_offer' => 'You cannot take your own offer.',

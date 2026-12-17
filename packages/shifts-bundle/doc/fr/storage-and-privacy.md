@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f365e92e949b52f066cedaa116aedc75b444122af73a11d047326c63b5d409f -->
+<!-- phil-dev source-sha256=293b228a5662b3c8cb7c4b4abe643ff9f4c6fe51a6c69832ba7eb01200685bd1 -->
 # Stockage et vie privée
 
 ## Les tables
@@ -10,6 +10,8 @@
 | `phil_shifts_swaps` | chaque offre du tableau d'échange comme champs de son format, avec son quart, ses bénévoles, son état et sa révision | `id` |
 | `phil_shifts_guardians` | le contact du tuteur d'un bénévole mineur : nom, téléphone, courriel, qui l'a enregistré, et le consentement avec son instant et qui l'a enregistré | `volunteer` |
 | `phil_shifts_absences` | chaque absence non annoncée : le quart, le bénévole, son instant et le coordonnateur qui l'a enregistrée, et sa levée | `shift_id`, `volunteer` |
+| `phil_shifts_attestations` | chaque attestation d'un bénévole : son type, quand elle a été délivrée et quand elle expire, et quand son expiration a été signalée | `volunteer`, `kind` |
+| `phil_shifts_background_checks` | la vérification des antécédents d'un bénévole : sa date et son résultat seulement, et quand son expiration a été signalée | `volunteer` |
 
 Les instants sont des colonnes `datetime_utc_immutable`. Sur MySQL et MariaDB, les clés et les identifiants utilisent
 la collation `utf8mb4_bin`, de sorte qu'ils se comparent octet par octet, comme sur PostgreSQL et SQLite. Avec l'ORM,
@@ -75,10 +77,12 @@ Avec phil/privacy-bundle, `ShiftsPrivacy` exporte et efface les données d'un b�
 
 - l'**export** contient les quarts où il figure — le quart, son titre, sa fenêtre et ses minutes, son état, depuis quand,
   et le coordonnateur qui l'a affecté —, les offres qu'il a faites ou prises, le contact de son tuteur avec le
-  consentement, et ses absences non annoncées avec leur levée ;
+  consentement, ses absences non annoncées avec leur levée, ses attestations, et la date et le résultat de sa
+  vérification des antécédents ;
 - l'**effacement** le retire de chaque liste — personne n'est promu, aucun événement n'est réparti — et supprime ces
-  offres, ce contact et ces absences. Les quarts restent pour les autres. Son rapport nomme les quatre tables :
-  `phil_shifts_places`, `phil_shifts_swaps`, `phil_shifts_guardians` et `phil_shifts_absences`, chacune `Deleted`.
+  offres, ce contact, ces absences, ces attestations et cette vérification. Les quarts restent pour les autres. Son
+  rapport nomme les six tables : `phil_shifts_places`, `phil_shifts_swaps`, `phil_shifts_guardians`,
+  `phil_shifts_absences`, `phil_shifts_attestations` et `phil_shifts_background_checks`, chacune `Deleted`.
 
 L'identifiant d'un bénévole est celui que donne l'application. Les seuls nom, numéro de téléphone et adresse de courriel
 que les tables contiennent sont ceux du tuteur d'un bénévole mineur ; les dates de naissance restent à l'application.

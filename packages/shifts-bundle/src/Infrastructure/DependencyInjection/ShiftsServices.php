@@ -8,8 +8,10 @@ use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\Shifts\Allocation\FairAllocator;
 use Phil\Shifts\Allocation\InterestAllocator;
+use Phil\Shifts\Clearance\Requirements;
 use Phil\Shifts\Roster\Conflicts;
 use Phil\ShiftsBundle\Application\Absences;
+use Phil\ShiftsBundle\Application\Attestations;
 use Phil\ShiftsBundle\Application\Contract\CurrentPerson;
 use Phil\ShiftsBundle\Application\Contract\Transaction;
 use Phil\ShiftsBundle\Application\Message\AllocateInterest;
@@ -17,11 +19,14 @@ use Phil\ShiftsBundle\Application\Minors;
 use Phil\ShiftsBundle\Application\Rosters;
 use Phil\ShiftsBundle\Application\SwapBoard;
 use Phil\ShiftsBundle\Domain\Repository\AbsenceRepository;
+use Phil\ShiftsBundle\Domain\Repository\ClearanceRepository;
 use Phil\ShiftsBundle\Domain\Repository\GuardianRepository;
 use Phil\ShiftsBundle\Domain\Repository\RosterRepository;
 use Phil\ShiftsBundle\Domain\Repository\SwapRepository;
+use Phil\ShiftsBundle\Infrastructure\Console\AttestationsCommand;
 use Phil\ShiftsBundle\Infrastructure\Console\ImportPlanCommand;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalAbsenceRepository;
+use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalClearanceRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalGuardianRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalRosterRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalSwapRepository;
@@ -50,7 +55,7 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 /**
  * The bundle's services: the repositories on the configured connection, the application services, and each
- * integration — the schema listener, the pages and their form, the components, the Messenger handler, the command,
+ * integration — the schema listener, the pages and their form, the components, the Messenger handler, the commands,
  * the privacy requests — only when what it needs is there. Every service keeps no state between requests.
  *
  * @phpstan-type Config array{
@@ -63,6 +68,7 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
  *     roles: array{volunteer: ?string, coordinator: string},
  *     minors: array{birth_dates: ?string, age_of_majority: int},
  *     absences: array{threshold: ?int, window_days: int},
+ *     attestations: array{required: array<string, list<string>>, roles_with_minors: list<string>, check_months: int, notice_days: int},
  * }
  */
 final class ShiftsServices
@@ -88,6 +94,8 @@ final class ShiftsServices
         $container->setAlias(GuardianRepository::class, DbalGuardianRepository::class)->setPublic(true);
         $container->register(DbalAbsenceRepository::class, DbalAbsenceRepository::class)->setArguments([$dbal]);
         $container->setAlias(AbsenceRepository::class, DbalAbsenceRepository::class)->setPublic(true);
+        $container->register(DbalClearanceRepository::class, DbalClearanceRepository::class)->setArguments([$dbal]);
+        $container->setAlias(ClearanceRepository::class, DbalClearanceRepository::class)->setPublic(true);
         $container->register(DbalTransaction::class, DbalTransaction::class)->setArguments([$dbal]);
         $container->setAlias(Transaction::class, DbalTransaction::class);
 
@@ -108,8 +116,14 @@ final class ShiftsServices
         $container->register(Absences::class, Absences::class)
             ->setArguments([new Reference(AbsenceRepository::class), new Reference(RosterRepository::class), $clock, $config['absences']['threshold'], $config['absences']['window_days']])
             ->setPublic(true);
+        $attestations = $config['attestations'];
+        $container->register(Requirements::class, Requirements::class)
+            ->setArguments([$attestations['required'], $attestations['roles_with_minors'], $attestations['check_months'], $attestations['notice_days']]);
+        $container->register(Attestations::class, Attestations::class)
+            ->setArguments([new Reference(ClearanceRepository::class), $clock, new Reference(Requirements::class), $events])
+            ->setPublic(true);
         $container->register(Rosters::class, Rosters::class)
-            ->setArguments([new Reference(RosterRepository::class), $clock, new Reference(Conflicts::class), new Reference(InterestAllocator::class), $events, new Reference(Minors::class), new Reference(Absences::class)])
+            ->setArguments([new Reference(RosterRepository::class), $clock, new Reference(Conflicts::class), new Reference(InterestAllocator::class), $events, new Reference(Minors::class), new Reference(Absences::class), new Reference(Attestations::class)])
             ->setPublic(true);
         $container->register(SwapBoard::class, SwapBoard::class)
             ->setArguments([new Reference(SwapRepository::class), new Reference(RosterRepository::class), new Reference(Rosters::class), new Reference(Transaction::class), $clock, new Reference(Conflicts::class), $events])
@@ -168,11 +182,12 @@ final class ShiftsServices
 
         if (class_exists(Command::class)) {
             $container->register(ImportPlanCommand::class, ImportPlanCommand::class)->setArguments([new Reference(Rosters::class)])->addTag('console.command');
+            $container->register(AttestationsCommand::class, AttestationsCommand::class)->setArguments([new Reference(Attestations::class)])->addTag('console.command');
         }
 
         if (interface_exists(PersonalDataEraser::class)) {
             $container->register(ShiftsPrivacy::class, ShiftsPrivacy::class)
-                ->setArguments([new Reference(RosterRepository::class), new Reference(SwapRepository::class), new Reference(GuardianRepository::class), new Reference(AbsenceRepository::class)])
+                ->setArguments([new Reference(RosterRepository::class), new Reference(SwapRepository::class), new Reference(GuardianRepository::class), new Reference(AbsenceRepository::class), new Reference(ClearanceRepository::class)])
                 ->addTag('phil_privacy.exporter')
                 ->addTag('phil_privacy.eraser');
         }

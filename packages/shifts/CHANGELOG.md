@@ -6,6 +6,16 @@ All notable changes to `phil/shifts` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `Clearance\Requirements`, `Attestation`, `BackgroundCheck`, `CheckResult` and `ExpiryNotice`: the attestations each
+  role asks, valid for the whole shift, and a cleared background check for the roles that work with minors, held 1 to
+  120 months, 36 by default; of a check, only its date and its result; the notices of what expires within 1 to 365
+  days, 30 by default, and the instant from which a check is purged.
+- `ShiftRefused::ATTESTATION_REQUIRED` and `ShiftRefused::BACKGROUND_CHECK_REQUIRED`.
+
 ## 0.2.0-alpha - 2026-12-15
 
 ### Added

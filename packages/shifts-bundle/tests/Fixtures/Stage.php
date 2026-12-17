@@ -9,15 +9,18 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
 use Phil\Shifts\Allocation\FairAllocator;
+use Phil\Shifts\Clearance\Requirements;
 use Phil\Shifts\Roster\Conflicts;
 use Phil\Shifts\Shift\AssignmentMode;
 use Phil\Shifts\Shift\Shift;
 use Phil\Shifts\Shift\ShiftKind;
 use Phil\ShiftsBundle\Application\Absences;
+use Phil\ShiftsBundle\Application\Attestations;
 use Phil\ShiftsBundle\Application\Minors;
 use Phil\ShiftsBundle\Application\Rosters;
 use Phil\ShiftsBundle\Application\SwapBoard;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalAbsenceRepository;
+use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalClearanceRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalGuardianRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalRosterRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalSwapRepository;
@@ -29,7 +32,7 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The bundle's services on a SQLite database in memory, its tables created, a clock the tests move — the Friday before
  * a Saturday of a convention, 2026-11-27 at 10:00 UTC —, a dispatcher that keeps the events, the birth dates the tests
- * give and the threshold of absences they ask for.
+ * give, the threshold of absences and the requirements of the roles they ask for.
  */
 final class Stage implements EventDispatcherInterface
 {
@@ -55,13 +58,17 @@ final class Stage implements EventDispatcherInterface
 
     public readonly Absences $absences;
 
+    public readonly DbalClearanceRepository $clearanceRepository;
+
+    public readonly Attestations $attestations;
+
     /** @var list<object> */
     public array $events = [];
 
     /**
      * @param array<string, string>|null $birthDates the birth dates of the volunteers, or null for no source of them
      */
-    public function __construct(int $restMinutes = 0, ?int $absenceThreshold = null, ?array $birthDates = null, string $timeZone = 'UTC')
+    public function __construct(int $restMinutes = 0, ?int $absenceThreshold = null, ?array $birthDates = null, string $timeZone = 'UTC', Requirements $requirements = new Requirements())
     {
         $this->connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
 
@@ -77,7 +84,9 @@ final class Stage implements EventDispatcherInterface
         $this->birthDates = new KnownBirthDates($birthDates ?? []);
         $this->minors = new Minors($this->guardianRepository, $this->clock, null === $birthDates ? null : $this->birthDates, 18, $timeZone);
         $this->absences = new Absences($this->absenceRepository, $this->rosterRepository, $this->clock, $absenceThreshold);
-        $this->rosters = new Rosters($this->rosterRepository, $this->clock, new Conflicts($restMinutes), new FairAllocator(), $this, $this->minors, $this->absences);
+        $this->clearanceRepository = new DbalClearanceRepository($this->connection);
+        $this->attestations = new Attestations($this->clearanceRepository, $this->clock, $requirements, $this);
+        $this->rosters = new Rosters($this->rosterRepository, $this->clock, new Conflicts($restMinutes), new FairAllocator(), $this, $this->minors, $this->absences, $this->attestations);
         $this->swaps = new SwapBoard($this->swapRepository, $this->rosterRepository, $this->rosters, new DbalTransaction($this->connection), $this->clock, new Conflicts($restMinutes), $this);
     }
 

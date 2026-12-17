@@ -24,6 +24,8 @@ return [
     'shift.not_on_roster' => 'Ce bénévole n’est pas à ce quart.',
     'shift.not_confirmed' => 'Seul un bénévole qui tient une place peut l’offrir.',
     'shift.conflict' => 'Ce quart chevauche un autre quart de ce bénévole.',
+    'shift.attestation_required' => 'Ce quart exige une attestation que vous n’avez pas pour toute sa durée.',
+    'shift.background_check_required' => 'Ce quart se fait auprès de mineurs : il exige une vérification des antécédents favorable et encore valide à sa fin.',
     'swap.not_open' => 'Cette offre n’est plus au tableau.',
     'swap.not_pending' => 'Cette offre n’attend aucune approbation.',
     'swap.own_offer' => 'Vous ne pouvez pas prendre votre propre offre.',

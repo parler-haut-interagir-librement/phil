@@ -53,6 +53,16 @@
 | `SwapOffered` | A place put on the swap board; the offer in `offerId`. |
 | `SwapTaken` | An offer taken, waiting for a coordinator; the offer in `offerId`. |
 
+## `Phil\Shifts\Clearance`
+
+| Type | Role |
+|---|---|
+| `Requirements` | What each role asks: attestations, a background check for the roles with minors, the months a check holds, the days of notice; `of()`, `missing()`, `assertCleared()`, `expiryOf()`, `checksExpiredBy()`, `noticeHorizon()`, `notices()`, `kind()`. |
+| `Attestation` | A volunteer's attestation of a kind, issued and expiring; `covers()`. |
+| `BackgroundCheck` | The date and result of a volunteer's background check; `isCleared()`. |
+| `CheckResult` | `Cleared`, `NotCleared`. |
+| `ExpiryNotice` | An attestation or check that expires soon; `isBackgroundCheck()`. |
+
 ## `Phil\Shifts\Format`
 
 | Type | Role |

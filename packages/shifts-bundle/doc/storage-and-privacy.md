@@ -9,6 +9,8 @@
 | `phil_shifts_swaps` | each offer of the swap board as the fields of its format, with its shift, its volunteers, its status and its revision | `id` |
 | `phil_shifts_guardians` | the contact of the guardian of a volunteer who is a minor: name, telephone, email, who recorded it, and the consent with its instant and who recorded it | `volunteer` |
 | `phil_shifts_absences` | each unannounced absence: the shift, the volunteer, its instant and the coordinator who recorded it, and its lift | `shift_id`, `volunteer` |
+| `phil_shifts_attestations` | each attestation of a volunteer: its kind, when it was issued and expires, and when its expiry was noticed | `volunteer`, `kind` |
+| `phil_shifts_background_checks` | the background check of a volunteer: its date and its result only, and when its expiry was noticed | `volunteer` |
 
 The instants are `datetime_utc_immutable` columns. On MySQL and MariaDB the keys and identifiers use the `utf8mb4_bin`
 collation, so that they compare byte by byte, as on PostgreSQL and SQLite. With the ORM, `ShiftsSchemaListener` adds
@@ -73,10 +75,12 @@ With phil/privacy-bundle, `ShiftsPrivacy` exports and erases a volunteer's data 
 
 - the **export** holds the shifts on which they stand — the shift, its title, its window and minutes, their status,
   since when, and the coordinator who assigned them —, the offers they made or took, the contact of their guardian with
-  the consent, and their unannounced absences with their lift;
+  the consent, their unannounced absences with their lift, their attestations, and the date and result of their
+  background check;
 - the **erasure** takes them off every roster — nobody is promoted, no event is dispatched — and deletes those offers,
-  that contact and those absences. The shifts remain for the others. Its report names the four tables:
-  `phil_shifts_places`, `phil_shifts_swaps`, `phil_shifts_guardians` and `phil_shifts_absences`, each `Deleted`.
+  that contact, those absences, those attestations and that check. The shifts remain for the others. Its report names
+  the six tables: `phil_shifts_places`, `phil_shifts_swaps`, `phil_shifts_guardians`, `phil_shifts_absences`,
+  `phil_shifts_attestations` and `phil_shifts_background_checks`, each `Deleted`.
 
 The identifier of a volunteer is the one the application gives. The only name, telephone number and email address the
 tables hold are those of the guardian of a volunteer who is a minor; the birth dates stay with the application.
