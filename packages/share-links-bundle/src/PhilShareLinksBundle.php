@@ -20,8 +20,10 @@ use Phil\ShareLinks\ShareLinks;
 use Phil\ShareLinks\SharingAllowed;
 use Phil\ShareLinks\TokenHasher;
 use Phil\ShareLinksBundle\Application\Port\SharedPages;
+use Phil\ShareLinksBundle\Application\Port\SubscriptionStore;
 use Phil\ShareLinksBundle\Infrastructure\Doctrine\DbalDailySalts;
 use Phil\ShareLinksBundle\Infrastructure\Doctrine\DbalShareLinkStore;
+use Phil\ShareLinksBundle\Infrastructure\Doctrine\DbalSubscriptionStore;
 use Phil\ShareLinksBundle\Infrastructure\Doctrine\DbalVisitStore;
 use Phil\ShareLinksBundle\Infrastructure\Doctrine\ShareLinksSchemaListener;
 use Phil\ShareLinksBundle\Infrastructure\EventDispatcher\DispatchingThresholdListener;
@@ -30,6 +32,11 @@ use Phil\ShareLinksBundle\Infrastructure\Http\Pages;
 use Phil\ShareLinksBundle\Infrastructure\Http\PasswordCookie;
 use Phil\ShareLinksBundle\Infrastructure\Http\ShareController;
 use Phil\ShareLinksBundle\Infrastructure\Http\SharedPageHeaders;
+use Phil\ShareLinksBundle\Infrastructure\Http\SubscriptionController;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\InMemorySubscriptionStore;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\SubscriptionMailer;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\Subscriptions;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\SubscriptionSeal;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -42,7 +49,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 /**
  * Wires phil/share-links into Symfony: `ShareLinks` on stores in Doctrine DBAL, the alert of a link as an event;
  * with `pages`, the routes a link opens, its password form and the headers of a shared page; with `management`, the
- * page that creates, lists and revokes the links of a resource.
+ * page that creates, lists and revokes the links of a resource; with `subscriptions`, the subscription of a reader to
+ * the changes of what a link shares.
  *
  * ```yaml
  * phil_share_links:
@@ -51,10 +59,13 @@ use Symfony\Component\HttpKernel\KernelEvents;
  *         enabled: true
  *         renderer: App\Sharing\DocumentPages
  *     management: true
+ *     subscriptions:
+ *         sender: 'pages@example.com'
  * ```
  *
  * @phpstan-type WebPages array{enabled: bool, renderer: ?string, password_limiter: string}
- * @phpstan-type Config array{enabled: bool, secret: string, store: string, connection: string, lifetime: int, hierarchy: ?string, policy: ?string, layout: string, pages: WebPages, management: array{enabled: bool}}
+ * @phpstan-type ReaderSubscriptions array{enabled: bool, sender: ?string, limiter: string}
+ * @phpstan-type Config array{enabled: bool, secret: string, store: string, connection: string, lifetime: int, hierarchy: ?string, policy: ?string, layout: string, pages: WebPages, management: array{enabled: bool}, subscriptions: ReaderSubscriptions}
  */
 final class PhilShareLinksBundle extends AbstractBundle
 {
@@ -63,6 +74,12 @@ final class PhilShareLinksBundle extends AbstractBundle
      * and address.
      */
     public const string PASSWORD_LIMITER = 'phil_share_links_password';
+
+    /**
+     * The rate limiter of the subscription form: five requests an hour, by link and address of the visitor, and by
+     * link and email address.
+     */
+    public const string SUBSCRIPTION_LIMITER = 'phil_share_links_subscription';
 
     #[Override]
     protected string $extensionAlias = 'phil_share_links';
@@ -129,6 +146,21 @@ final class PhilShareLinksBundle extends AbstractBundle
                     ->info('The page that creates, lists and revokes the links of a resource, behind the attribute PHIL_SHARE_LINKS_MANAGE.')
                     ->canBeEnabled()
                 ->end()
+                ->arrayNode('subscriptions')
+                    ->info('The subscription of a reader to the changes of what a link shares, by email with a double opt-in; needs the pages.')
+                    ->canBeEnabled()
+                    ->children()
+                        ->scalarNode('sender')
+                            ->info('The address the emails of the subscriptions are sent from.')
+                            ->defaultNull()
+                        ->end()
+                        ->scalarNode('limiter')
+                            ->info('The rate limiter factory of the subscription form.')
+                            ->cannotBeEmpty()
+                            ->defaultValue('limiter.'.self::SUBSCRIPTION_LIMITER)
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
     }
 
@@ -154,6 +186,8 @@ final class PhilShareLinksBundle extends AbstractBundle
             $services->alias(VisitStore::class, InMemoryVisitStore::class)->public();
             $services->set(InMemoryDailySalts::class);
             $services->alias(DailySalts::class, InMemoryDailySalts::class);
+            $services->set(InMemorySubscriptionStore::class);
+            $services->alias(SubscriptionStore::class, InMemorySubscriptionStore::class)->public();
         } else {
             $connection = new Reference(\sprintf('doctrine.dbal.%s_connection', $config['connection']));
             $services->set(DbalShareLinkStore::class)->args([$connection]);
@@ -162,6 +196,8 @@ final class PhilShareLinksBundle extends AbstractBundle
             $services->alias(VisitStore::class, DbalVisitStore::class)->public();
             $services->set(DbalDailySalts::class)->args([$connection]);
             $services->alias(DailySalts::class, DbalDailySalts::class);
+            $services->set(DbalSubscriptionStore::class)->args([$connection]);
+            $services->alias(SubscriptionStore::class, DbalSubscriptionStore::class)->public();
             $services->set(ShareLinksSchemaListener::class)
                 ->args([$connection])
                 ->tag('doctrine.event_listener', ['event' => 'postGenerateSchema', 'connection' => $config['connection']]);
@@ -203,6 +239,10 @@ final class PhilShareLinksBundle extends AbstractBundle
             $this->wirePages($config['pages'], $config['secret'], $container);
         }
 
+        if ($config['subscriptions']['enabled']) {
+            $this->wireSubscriptions($config, $container);
+        }
+
         if ($config['management']['enabled']) {
             $services->set(ManageController::class)
                 ->args([
@@ -223,7 +263,10 @@ final class PhilShareLinksBundle extends AbstractBundle
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         if ($builder->hasExtension('framework')) {
-            $container->extension('framework', ['rate_limiter' => [self::PASSWORD_LIMITER => ['policy' => 'sliding_window', 'limit' => 5, 'interval' => '15 minutes']]]);
+            $container->extension('framework', ['rate_limiter' => [
+                self::PASSWORD_LIMITER => ['policy' => 'sliding_window', 'limit' => 5, 'interval' => '15 minutes'],
+                self::SUBSCRIPTION_LIMITER => ['policy' => 'sliding_window', 'limit' => 5, 'interval' => '1 hour'],
+            ]]);
         }
     }
 
@@ -250,6 +293,52 @@ final class PhilShareLinksBundle extends AbstractBundle
                 new Reference($pages['password_limiter']),
                 new Reference('router'),
                 new Reference('clock'),
+                new Reference('security.csrf.token_manager'),
+            ])
+            ->public()
+            ->tag('controller.service_arguments');
+    }
+
+    /**
+     * @param Config $config
+     */
+    private function wireSubscriptions(array $config, ContainerConfigurator $container): void
+    {
+        if (!$config['pages']['enabled']) {
+            throw new InvalidConfigurationException('phil_share_links.subscriptions needs phil_share_links.pages: a reader subscribes from the page a link opens.');
+        }
+
+        if (null === $config['subscriptions']['sender'] || '' === $config['subscriptions']['sender']) {
+            throw new InvalidConfigurationException('phil_share_links.subscriptions.sender names the address the emails of the subscriptions are sent from.');
+        }
+
+        $services = $container->services();
+        $services->set(SubscriptionSeal::class)->args([$config['secret']]);
+        $services->set(SubscriptionMailer::class)->args([new Reference('mailer'), new Reference('twig'), new Reference('router'), $config['subscriptions']['sender']]);
+        $services->set(Subscriptions::class)
+            ->args([
+                new Reference(SubscriptionStore::class),
+                new Reference(ShareLinkStore::class),
+                new Reference(TokenHasher::class),
+                new Reference(Hierarchy::class),
+                new Reference(SharingPolicy::class),
+                new Reference(SubscriptionSeal::class),
+                new Reference(SubscriptionMailer::class),
+                new Reference('clock'),
+            ])
+            ->public();
+        $services->set(SubscriptionController::class)
+            ->args([
+                new Reference(Subscriptions::class),
+                new Reference(ShareLinks::class),
+                new Reference(ShareLinkStore::class),
+                new Reference(TokenHasher::class),
+                new Reference(Pages::class),
+                new Reference(PasswordCookie::class),
+                new Reference($config['subscriptions']['limiter']),
+                new Reference('router'),
+                new Reference('clock'),
+                new Reference('security.csrf.token_manager'),
             ])
             ->public()
             ->tag('controller.service_arguments');

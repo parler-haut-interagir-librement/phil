@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e810a03b2ed89eb1e28338682a8d3a5c131dedcf2693036ec5b862345f69edbf -->
+<!-- phil-dev source-sha256=edd181f43fdc9f9491f94ae2bea261d8da4196bf3fa1103df775e0c0e7853e84 -->
 # phil/share-links-bundle
 
 **Branche phil/share-links dans Symfony : ses magasins dans Doctrine DBAL, les routes qu'ouvre un lien avec son
@@ -6,13 +6,16 @@ formulaire de mot de passe et les en-têtes d'une page partagée, la page qui g�
 l'alerte d'un lien comme événement.**
 
 phil/share-links-bundle est un bundle Symfony. Il enregistre `ShareLinks` de `phil/share-links` et garde les liens,
-leurs visites et le sel du jour dans trois tables. Avec `pages`, il sert l'adresse d'un lien, `/s/{token}` ou
-`/s/{prefix}.{token}`, et les ressources qu'il contient quand le lien les couvre : il vérifie le jeton, l'expiration,
-le mot de passe, la politique et la portée, puis confie la page au `SharedPages` de l'application. Un lien protégé
-demande son mot de passe, au plus cinq fois en 15 minutes depuis une adresse, et le garde dans un témoin scellé pour
-la session du navigateur. Chaque page des routes du bundle est envoyée avec `noindex`, `no-referrer` et `no-store`.
-Avec `management`, le propriétaire d'une ressource voit ses liens et leurs visites, en crée un et en révoque un. Passé
-son seuil d'alerte, un lien émet `ShareLinkThresholdReached`, pour que l'application avertisse son propriétaire.
+leurs visites, le sel du jour et les abonnements des lecteurs dans quatre tables. Avec `pages`, il sert l'adresse d'un
+lien, `/s/{token}` ou `/s/{prefix}.{token}`, et les ressources qu'il contient quand le lien les couvre : il vérifie le
+jeton, l'expiration, le mot de passe, la politique et la portée, puis confie la page au `SharedPages` de l'application.
+Un lien protégé demande son mot de passe, par un formulaire muni d'un jeton CSRF, au plus cinq fois en 15 minutes depuis
+une adresse, et le garde dans un témoin scellé pour la session du navigateur. Chaque page des routes du bundle est
+envoyée avec `noindex`, `no-referrer` et `no-store`. Avec `management`, le propriétaire d'une ressource voit ses liens
+et leurs visites, en crée un et en révoque un. Passé son seuil d'alerte, un lien émet `ShareLinkThresholdReached`, pour
+que l'application avertisse son propriétaire. Avec `subscriptions`, le lecteur d'une page partagée donne une adresse
+courriel, la confirme depuis le courriel qu'il reçoit (double inscription), puis reçoit un courriel à chaque changement
+qu'annonce l'application, avec un désabonnement en un clic.
 
 ## État
 
@@ -23,7 +26,7 @@ son seuil d'alerte, un lien émet `ShareLinkThresholdReached`, pour que l'applic
 | Les routes qu'ouvre un lien, le formulaire de mot de passe et son limiteur, les en-têtes d'une page partagée | Implémenté et testé |
 | La page de gestion : les liens d'une ressource, leurs visites, la création et la révocation | Implémenté et testé |
 | L'alerte d'un lien comme événement `ShareLinkThresholdReached` | Implémenté et testé |
-| L'abonnement anonyme d'un lecteur aux changements d'une branche partagée | Prévu |
+| L'abonnement anonyme d'un lecteur aux changements d'une branche partagée, avec une double inscription | Implémenté et testé |
 
 ## Documentation
 

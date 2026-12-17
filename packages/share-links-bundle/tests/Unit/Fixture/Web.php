@@ -15,6 +15,11 @@ use Phil\ShareLinksBundle\Infrastructure\Http\ManageController;
 use Phil\ShareLinksBundle\Infrastructure\Http\Pages;
 use Phil\ShareLinksBundle\Infrastructure\Http\PasswordCookie;
 use Phil\ShareLinksBundle\Infrastructure\Http\ShareController;
+use Phil\ShareLinksBundle\Infrastructure\Http\SubscriptionController;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\InMemorySubscriptionStore;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\SubscriptionMailer;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\Subscriptions;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\SubscriptionSeal;
 use Symfony\Bridge\Twig\Extension\RoutingExtension;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Component\Clock\MockClock;
@@ -68,6 +73,12 @@ final readonly class Web
 
     public TokenStorage $session;
 
+    public InMemorySubscriptionStore $subscriptionStore;
+
+    public RecordingMailer $mailer;
+
+    public Subscriptions $subscriptions;
+
     public function __construct()
     {
         $this->clock = new MockClock('2026-12-16 10:00:00', 'UTC');
@@ -83,6 +94,10 @@ final readonly class Web
         $manage = new PhpFileLoader(new FileLocator(self::PACKAGE.'/config/routes'))->load('manage.php');
         $manage->addPrefix('/admin/share-links');
 
+        $subscriptions = new PhpFileLoader(new FileLocator(self::PACKAGE.'/config/routes'))->load('subscriptions.php');
+        $subscriptions->addPrefix('/s');
+
+        $routes->addCollection($subscriptions);
         $routes->addCollection($visitor);
         $routes->addCollection($manage);
 
@@ -107,13 +122,33 @@ final readonly class Web
         $this->voter = new OwnerVoter();
         $this->session = new TokenStorage();
         $this->session->setToken(new UsernamePasswordToken(new InMemoryUser('owner', null), 'main'));
+
+        $this->subscriptionStore = new InMemorySubscriptionStore();
+        $this->mailer = new RecordingMailer();
+        $this->subscriptions = new Subscriptions(
+            $this->subscriptionStore,
+            $this->store,
+            $this->tokens,
+            new Tree(),
+            $this->policy,
+            new SubscriptionSeal(self::SECRET),
+            new SubscriptionMailer($this->mailer, $this->twig, $this->urls, 'pages@docs.example'),
+            $this->clock,
+        );
+    }
+
+    public function subscription(): SubscriptionController
+    {
+        $limiter = new RateLimiterFactory(['id' => 'subscription', 'policy' => 'sliding_window', 'limit' => 2, 'interval' => '1 hour'], new InMemoryStorage());
+
+        return new SubscriptionController($this->subscriptions, $this->links, $this->store, $this->tokens, $this->pages, $this->cookie, $limiter, $this->urls, $this->clock, new FixedTokens());
     }
 
     public function share(): ShareController
     {
         $limiter = new RateLimiterFactory(['id' => 'password', 'policy' => 'sliding_window', 'limit' => 2, 'interval' => '15 minutes'], new InMemoryStorage());
 
-        return new ShareController($this->links, $this->store, $this->tokens, $this->shared, $this->pages, $this->cookie, $limiter, $this->urls, $this->clock);
+        return new ShareController($this->links, $this->store, $this->tokens, $this->shared, $this->pages, $this->cookie, $limiter, $this->urls, $this->clock, new FixedTokens());
     }
 
     public function manage(): ManageController

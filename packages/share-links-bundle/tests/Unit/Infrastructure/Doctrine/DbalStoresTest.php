@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Types;
@@ -21,8 +22,11 @@ use Phil\ShareLinks\ShareLink;
 use Phil\ShareLinks\ShareLinks;
 use Phil\ShareLinks\TokenHasher;
 use Phil\ShareLinks\Visitor;
+use Phil\ShareLinksBundle\Application\Subscription\Subscription;
+use Phil\ShareLinksBundle\Application\Subscription\SubscriptionStatus;
 use Phil\ShareLinksBundle\Infrastructure\Doctrine\DbalDailySalts;
 use Phil\ShareLinksBundle\Infrastructure\Doctrine\DbalShareLinkStore;
+use Phil\ShareLinksBundle\Infrastructure\Doctrine\DbalSubscriptionStore;
 use Phil\ShareLinksBundle\Infrastructure\Doctrine\DbalVisitStore;
 use Phil\ShareLinksBundle\Infrastructure\Doctrine\ShareLinksSchemaListener;
 use Phil\ShareLinksBundle\Infrastructure\Doctrine\ShareLinkTables;
@@ -35,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DbalVisitStore::class)]
 #[CoversClass(DbalDailySalts::class)]
 #[CoversClass(ShareLinksSchemaListener::class)]
+#[CoversClass(DbalSubscriptionStore::class)]
 final class DbalStoresTest extends TestCase
 {
     private Connection $connection;
@@ -247,6 +252,100 @@ final class DbalStoresTest extends TestCase
         ], $describe(ShareLinkTables::LINKS));
         self::assertSame(['link_id' => $string.' 255', 'day' => $string.' 10', 'fingerprint' => $string.' 64', 'openings' => $integer.' -'], $describe(ShareLinkTables::VISITS));
         self::assertSame(['day' => $string.' 10', 'salt' => $string.' 64'], $describe(ShareLinkTables::SALTS));
+        self::assertSame([
+            'id' => $string.' 32',
+            'link_id' => $string.' 255',
+            'email' => $string.' 254',
+            'email_key' => $string.' 64',
+            'token_hash' => $string.' 64',
+            'sealed' => $string.' 1024',
+            'locale' => $string.' 35',
+            'status' => $string.' 16',
+            'requested_at' => $string.' 27',
+            'confirmed_at' => $string.' 27 null',
+        ], $describe(ShareLinkTables::SUBSCRIPTIONS));
+    }
+
+    public function testASubscriptionIsKeptWithEachOfItsValues(): void
+    {
+        $store = new DbalSubscriptionStore($this->connection);
+        $pending = $this->subscription('s-1', 'one');
+        $confirmed = $this->subscription('s-2', 'two')->confirmed(new DateTimeImmutable('2026-12-17 05:00:00.5', new DateTimeZone('America/Toronto')));
+        $store->save($pending);
+        $store->save($confirmed);
+
+        self::assertEquals($pending, $store->findByTokenHash(str_repeat('1', 64)));
+        self::assertEquals($confirmed, $store->findByEmail('l-1', 'two'));
+        self::assertNull($store->findByEmail('l-2', 'two'));
+        self::assertNull($store->findByTokenHash(str_repeat('9', 64)));
+        self::assertEquals([$confirmed], $store->confirmedFor('l-1'));
+        self::assertSame([], $store->confirmedFor('l-2'));
+        self::assertSame('2026-12-17T10:00:00.500000Z', $this->connection->fetchOne('SELECT confirmed_at FROM phil_share_link_subscriptions WHERE id = ?', ['s-2']));
+    }
+
+    public function testSavingASubscriptionAgainReplacesIt(): void
+    {
+        $store = new DbalSubscriptionStore($this->connection);
+        $subscription = $this->subscription('s-1', 'one');
+        $store->save($subscription);
+        $store->save($subscription->stopped());
+
+        self::assertEquals(1, $this->connection->fetchOne('SELECT COUNT(*) FROM phil_share_link_subscriptions'));
+        self::assertSame(SubscriptionStatus::Stopped, $store->findByEmail('l-1', 'one')?->status);
+    }
+
+    public function testTheConfirmedSubscriptionsComeOldestFirst(): void
+    {
+        $store = new DbalSubscriptionStore($this->connection);
+        $later = $this->subscription('s-1', 'one')->confirmed(new DateTimeImmutable('2026-12-18 10:00:00', new DateTimeZone('UTC')));
+        $sooner = $this->subscription('s-2', 'two')->confirmed(new DateTimeImmutable('2026-12-17 10:00:00', new DateTimeZone('UTC')));
+        $store->save($later);
+        $store->save($sooner);
+
+        self::assertSame(['s-2', 's-1'], array_map(static fn (Subscription $subscription): string => $subscription->id, $store->confirmedFor('l-1')));
+    }
+
+    public function testASubscriptionTheStoreCannotReadIsRefused(): void
+    {
+        $store = new DbalSubscriptionStore($this->connection);
+        $store->save($this->subscription('s-1', 'one'));
+
+        $this->connection->executeStatement("UPDATE phil_share_link_subscriptions SET requested_at = 'yesterday'");
+
+        $this->expectException(InvalidShareLink::class);
+        $this->expectExceptionMessageIsOrContains('"yesterday" is not a date of a subscription');
+
+        $store->findByEmail('l-1', 'one');
+    }
+
+    public function testASubscriptionColumnThatIsNotTextIsRefused(): void
+    {
+        $store = new DbalSubscriptionStore($this->connection);
+        $store->save($this->subscription('s-1', 'one'));
+        // A table changed outside the migrations, whose column may hold nothing.
+        $this->connection->executeStatement('ALTER TABLE phil_share_link_subscriptions RENAME TO kept');
+        $this->connection->executeStatement('CREATE TABLE phil_share_link_subscriptions AS SELECT * FROM kept');
+        $this->connection->executeStatement('UPDATE phil_share_link_subscriptions SET locale = NULL');
+
+        $this->expectException(InvalidShareLink::class);
+        $this->expectExceptionMessageIsOrContains('the column locale of a subscription is not text');
+
+        $store->findByEmail('l-1', 'one');
+    }
+
+    public function testOneSubscriptionByLinkAndAddress(): void
+    {
+        $store = new DbalSubscriptionStore($this->connection);
+        $store->save($this->subscription('s-1', 'one'));
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        $this->connection->insert(ShareLinkTables::SUBSCRIPTIONS, ['id' => 's-2', 'link_id' => 'l-1', 'email' => 'x@example.com', 'email_key' => 'one', 'token_hash' => 'other', 'sealed' => 'x', 'locale' => 'en', 'status' => 'pending', 'requested_at' => 'x']);
+    }
+
+    private function subscription(string $id, string $emailKey): Subscription
+    {
+        return new Subscription($id, 'l-1', $emailKey.'@example.com', $emailKey, str_repeat(substr($id, -1), 64), 'sealed', 'fr-CA', SubscriptionStatus::Pending, new DateTimeImmutable('2026-12-16 10:00:00.125', new DateTimeZone('UTC')));
     }
 
     public function testAStoreReadsTheValuesADriverGivesAsText(): void
@@ -291,6 +390,7 @@ final class DbalStoresTest extends TestCase
         self::assertTrue($event->getSchema()->hasTable(ShareLinkTables::LINKS));
         self::assertTrue($event->getSchema()->hasTable(ShareLinkTables::VISITS));
         self::assertTrue($event->getSchema()->hasTable(ShareLinkTables::SALTS));
+        self::assertTrue($event->getSchema()->hasTable(ShareLinkTables::SUBSCRIPTIONS));
 
         $event = new GenerateSchemaEventArgs($this->manager($other), Schema::editor()->create());
         $listener->postGenerateSchema($event);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d397d42f1608bd2dfab02083b85ac88a11f13f66fd52067015f3cc45963a7733 -->
+<!-- phil-dev source-sha256=d462a1a07349b279f390dae8c12c21a4c762765f5ab5c6ba8d093a418b047d63 -->
 # Installation
 
 ```sh
@@ -21,9 +21,15 @@ phil_share_links:
 phil_share_links_manage:
     resource: '@PhilShareLinksBundle/config/routes/manage.php'
     prefix: /admin/share-links
+phil_share_links_subscriptions:
+    resource: '@PhilShareLinksBundle/config/routes/subscriptions.php'
+    prefix: /s
 ```
 
-Avec `store: doctrine`, la valeur par défaut, générez la migration des trois tables avec
+Les pages et les abonnements gardent leurs jetons CSRF dans la session : activez `framework.csrf_protection` et
+`framework.session`. Les abonnements envoient leurs courriels par Symfony Mailer : configurez `framework.mailer`.
+
+Avec `store: doctrine`, la valeur par défaut, générez la migration des quatre tables avec
 `bin/console doctrine:migrations:diff`.
 
 Le paquet demande PHP 8.5 ou plus récent avec l'extension sodium, Symfony 8.2 ou plus récent, Doctrine DBAL 4.6 et

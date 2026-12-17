@@ -92,6 +92,65 @@ final class ShareControllerTest extends TestCase
         self::assertSame('document/handbook at press-kit.'.$issued->token, $response->getContent());
     }
 
+    public function testAnyPrefixOrNoneOpensTheSameLink(): void
+    {
+        $issued = $this->issue();
+
+        foreach ([$issued->token, 'press-kit.'.$issued->token, 'something-else.'.$issued->token] as $address) {
+            self::assertSame(Response::HTTP_OK, $this->controller->open($this->visit('/s/'.$address), $address)->getStatusCode());
+        }
+
+        self::assertSame(3, $this->web->links->visits('l-1')->total);
+    }
+
+    public function testAPrefixNeverOpensALinkWithoutItsToken(): void
+    {
+        $issued = $this->issue();
+        $other = str_repeat('A', 43);
+        $address = 'beta-testers.'.$other;
+
+        $response = $this->controller->open($this->visit('/s/'.$address), $address);
+
+        self::assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
+        self::assertNotSame($issued->token, $other);
+    }
+
+    public function testAPrefixedAddressAsksForThePasswordOfItsLink(): void
+    {
+        $issued = $this->issue(password: 'open sesame');
+        $address = 'press-kit.'.$issued->token;
+
+        self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $this->controller->open($this->post('/s/'.$address, 'guess'), $address)->getStatusCode());
+        self::assertSame(Response::HTTP_SEE_OTHER, $this->controller->open($this->post('/s/'.$address, 'open sesame'), $address)->getStatusCode());
+    }
+
+    public function testAPasswordPostedWithoutItsCsrfTokenIsRefusedBeforeItCounts(): void
+    {
+        $issued = $this->issue(password: 'open sesame');
+
+        foreach (['', 'forged'] as $csrfToken) {
+            $response = $this->controller->open($this->post('/s/'.$issued->token, 'open sesame', csrfToken: $csrfToken), $issued->token);
+
+            self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
+            self::assertStringContainsString('This form expired.', (string) $response->getContent());
+            self::assertStringContainsString('name="_token" value="valid"', (string) $response->getContent());
+            self::assertSame([], $response->headers->getCookies());
+        }
+
+        // The limiter of the fixture allows two tries: both refusals above left them untouched.
+        self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $this->controller->open($this->post('/s/'.$issued->token, 'guess'), $issued->token)->getStatusCode());
+        self::assertSame(Response::HTTP_SEE_OTHER, $this->controller->open($this->post('/s/'.$issued->token, 'open sesame'), $issued->token)->getStatusCode());
+    }
+
+    public function testThePasswordFormCarriesItsCsrfToken(): void
+    {
+        $issued = $this->issue(password: 'open sesame');
+
+        $response = $this->controller->open($this->visit('/s/'.$issued->token), $issued->token);
+
+        self::assertStringContainsString('<input type="hidden" name="_token" value="valid">', (string) $response->getContent());
+    }
+
     public function testAHeadRequestIsNotAVisit(): void
     {
         $issued = $this->issue();
@@ -252,9 +311,9 @@ final class ShareControllerTest extends TestCase
         return Request::create($path, server: ['REMOTE_ADDR' => '192.0.2.1', 'HTTP_USER_AGENT' => 'Firefox']);
     }
 
-    private function post(string $path, string $password, bool $secure = false): Request
+    private function post(string $path, string $password, bool $secure = false, string $csrfToken = 'valid'): Request
     {
-        return Request::create(($secure ? 'https://docs.example' : '').$path, 'POST', ['password' => $password], server: ['REMOTE_ADDR' => '192.0.2.1']);
+        return Request::create(($secure ? 'https://docs.example' : '').$path, 'POST', ['password' => $password, '_token' => $csrfToken], server: ['REMOTE_ADDR' => '192.0.2.1']);
     }
 
     private function cookie(Response $response): Cookie

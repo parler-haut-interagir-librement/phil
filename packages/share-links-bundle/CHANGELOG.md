@@ -21,12 +21,23 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   is turned off answer the same 404, a revoked or expired one a 410. `LinkAddress` reads the optional readable prefix
   before the token. A protected link shows its password form; the password is counted against the rate limiter
   `phil_share_links_password` the bundle defines in FrameworkBundle, five tries in 15 minutes by link and address, then
-  kept sealed by `PasswordCookie` for the session of the browser. `SharedPageHeaders` sends `noindex`, `no-referrer`
-  and `no-store` on every response of the bundle's routes.
+  kept sealed by `PasswordCookie` for the session of the browser. The password form carries the CSRF token
+  `phil_share_links_password`, kept in the session; a post without it answers 403 before it counts as a try.
+  `SharedPageHeaders` sends `noindex`, `no-referrer` and `no-store` on every response of the bundle's routes.
 - Under `management`, the routes of `config/routes/manage.php`: `ManageController` lists the links of a resource with
   their state and visits, creates one with its expiry, password, subtree, alert threshold and readable prefix, shows
   its address once, and revokes one; behind the attribute `PHIL_SHARE_LINKS_MANAGE` and the CSRF token
   `phil_share_links_manage`.
+- Under `subscriptions`, the routes of `config/routes/subscriptions.php`: a reader of a shared page subscribes to its
+  changes with an email address, checked by `phil/email-address`, and confirms it from the email `SubscriptionMailer`
+  sends (double opt-in, a link that works two days); `SubscriptionController` changes nothing on a GET, carries the
+  CSRF token `phil_share_links_subscription` and counts the requests against the rate limiter
+  `phil_share_links_subscription`, five an hour by link and client address and by link and email address.
+  `Subscriptions::changed()` emails the confirmed readers of every link that shares a resource, or covers it, while the
+  link opens; each email carries a one-click unsubscription (RFC 8058). The subscriptions are kept by
+  `DbalSubscriptionStore` in `phil_share_link_subscriptions`, or in memory; the token of their emails as its keyed hash,
+  and the token with the address of the link sealed by `SubscriptionSeal`.
+- Tests that any readable prefix, or none, opens the same link, and that no prefix opens a link without its token.
 - The fuzz target `share-links-bundle-cookie`.
 - The templates under `templates/` and their catalogs in English and in French, `phil_share_links`.
 - The documentation in `doc/`, one file per topic, indexed by the README.
