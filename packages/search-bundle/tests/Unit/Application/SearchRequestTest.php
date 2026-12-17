@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\SearchBundle\Tests\Unit\Application;
 
 use Phil\SearchBundle\Application\SearchRequest;
+use Phil\SearchBundle\Domain\ValueObject\SearchResult;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -82,5 +83,37 @@ final class SearchRequestTest extends TestCase
         self::assertSame(1, $request->withoutFilters()->page);
         self::assertSame(0, $request->without('genre', 'a')->query([])->offset);
         self::assertSame(0, $request->withoutFilters()->query([])->offset);
+    }
+
+    public function testAnEmptyOrRepeatedCombinationOfFiltersIsNotFound(): void
+    {
+        $found = new SearchResult(['a'], 25);
+        $none = new SearchResult([], 0);
+        $facets = ['genre', 'year'];
+
+        self::assertSame(200, SearchRequest::fromQuery(['filter' => ['genre' => ['jdr']]], $facets)->status($found));
+        self::assertSame(404, SearchRequest::fromQuery(['filter' => ['genre' => ['jdr']]], $facets)->status($none), 'filters that find nothing');
+        self::assertSame(200, SearchRequest::fromQuery(['q' => 'rien'], $facets)->status($none), 'words that find nothing');
+        self::assertSame(200, SearchRequest::fromQuery([], $facets)->status($none));
+
+        $repeated = SearchRequest::fromQuery(['filter' => ['genre' => ['jdr', 'sf', 'jdr']]], $facets);
+        self::assertSame(['genre' => ['jdr', 'sf']], $repeated->selection);
+        self::assertSame(404, $repeated->status($found), 'a value repeated');
+        self::assertSame(200, $repeated->without('genre', 'sf')->status($found), 'a link of the page repeats nothing');
+        self::assertSame(200, $repeated->withoutFilters()->status($found));
+        self::assertSame(200, $repeated->onPage(2)->status($found));
+        self::assertSame(200, SearchRequest::fromQuery(['filter' => ['genre' => ['jdr'], 'year' => ['jdr']]], $facets)->status($found), 'one value under two facets');
+        self::assertSame(200, SearchRequest::fromQuery(['filter' => ['genre' => ['jdr', ['jdr']], 'other' => ['x', 'x']]], $facets)->status($found), 'what is left out repeats nothing');
+    }
+
+    public function testAPagePastTheLastIsNotFound(): void
+    {
+        $request = SearchRequest::fromQuery(['page' => '3'], [], 10);
+
+        self::assertSame(200, $request->status(new SearchResult([], 21)));
+        self::assertSame(404, $request->status(new SearchResult([], 20)));
+        self::assertSame(200, $request->onPage(1)->status(new SearchResult([], 0)), 'the first page is never past the last');
+        self::assertSame(200, $request->onPage(2)->status(new SearchResult([], 11)));
+        self::assertSame(404, $request->onPage(2)->status(new SearchResult([], 10)));
     }
 }

@@ -18,6 +18,8 @@ class Page
         public string $title,
         #[ORM\Column(length: 8)]
         public string $locale = 'fr',
+        #[ORM\Column]
+        public bool $private = false,
     ) {
     }
 }

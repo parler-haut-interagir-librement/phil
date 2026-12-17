@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
+### Added
+
+- The rule `repeated-filters`, among the default rules after `crawlable-links`: a rendering whose address repeats a
+  parameter with the same value and answers with a success is an error, since Google asks faceted navigation to answer
+  such an address with 404; a link of the page to such an address is a warning.
+
 ### Changed
 
 - Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d396764a76fbf6b101cc408e4a4beea2b9ea8eac7e29df3699153508962ffc07 -->
+<!-- phil-dev source-sha256=81eeec623c5e24d646f6d1ab0bdf3c17747e6629d42b162efba78c5aaf9c3605 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou utilise.
@@ -60,6 +60,19 @@ chaque reconstruction et avec `phil:search:synonyms`.
 | Méthode | Contrat |
 |---|---|
 | `replaceSynonyms(string $index, array<string, list<string>> $synonyms): void` | Remplace les synonymes d'un index : chaque expression et les autres qu'elle trouve aussi |
+
+### `VisibleDocuments`
+
+`Phil\SearchBundle\Application\Contract\VisibleDocuments` — implémentée par un `DocumentProvider` dont les documents
+peuvent cesser d'être visibles entre leur indexation et une recherche, ou que certaines personnes ne peuvent pas voir.
+`Search::search()` lui demande, une fois par page, lesquels des identifiants trouvés dans son index montrer.
+
+| Méthode | Contrat |
+|---|---|
+| `visible(list<string> $ids): list<string>` | Parmi ces identifiants, ceux que la personne qui cherche peut voir maintenant. Un identifiant qu'il ne donne pas, celui d'un autre fournisseur du même index, il le garde ; un des siens qu'il ne trouve plus, ou que la personne ne peut pas voir, il l'écarte |
+
+La vérification lit les ressources, par leurs identifiants, en une requête : une page de 20 documents, c'est une
+requête de plus par recherche.
 
 ## Configuration
 

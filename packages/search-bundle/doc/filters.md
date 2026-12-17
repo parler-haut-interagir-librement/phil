@@ -27,6 +27,18 @@ sets itself — a locale, a kind — before those a visitor chose. `without($fac
 `onPage()` give other requests, and `queryString()` the link to them: `?` and the parameters, which keeps the path of
 the page, without reading any address.
 
+### Not found
+
+`status($result)` is the status the results page answers with: 404 when its address repeats a value,
+`filter[genre][]=jdr&filter[genre][]=jdr`, when the values chosen find nothing, or when the page is past the last; 200
+otherwise, words that find nothing included. Crawlers then leave out the combinations that are empty or duplicates, as
+[Google asks of faceted navigation](https://developers.google.com/crawling/docs/faceted-navigation). The page keeps its
+message and the links that remove filters, so that a visitor finds their way back.
+
+```php
+return new Response($twig->render('games.html.twig', ['request' => $asked, 'result' => $result]), $asked->status($result));
+```
+
 ## The component
 
 ```twig

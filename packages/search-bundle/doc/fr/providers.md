@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f20c2b1abbc2e9d8b8137dbb5aef4e8bc701db77c14f5e3665862b349fff9055 -->
+<!-- phil-dev source-sha256=485e84150dfd4fe9722c0c76e2d0b8485d0614a1bd24f6f13ef5c7f5bc419d5c -->
 # Fournisseurs
 
 Un `DocumentProvider` change une sorte de ressource en documents d'un index ; avec l'autoconfiguration, le bundle le
@@ -62,6 +62,13 @@ vont donc dans l'ordre où ils ont eu lieu, un par lot du relais.
 phil_outbox:
     connection: default      # the connection of the entities phil_search indexes
 ```
+
+Ce qui ne doit plus être trouvé quitte l'index dès que le `flush` est validé, sans attendre le relais : les documents
+d'une entité supprimée, et ceux d'une entité mise à jour que son fournisseur ne donne plus, un brouillon ou une page
+privée, `Search::hiddenAt()`. Les enregistrements les retirent de nouveau une fois relayés, et réessaient tant que le
+moteur est arrêté : un moteur hors d'atteinte au commit ne fait rien échouer. Un `flush` dans une transaction que
+l'appelant tient encore ouverte les laisse au relais, car cette transaction peut encore être annulée ; entre-temps, un
+fournisseur qui implémente [`VisibleDocuments`](extension-points.md#visibledocuments) les garde hors des résultats.
 
 - **L'outbox sur la même connexion.** `phil_outbox.connection` est la connexion de `phil_search.connection` : les
   enregistrements ne se joignent à la transaction du `flush` que là.

@@ -41,6 +41,7 @@ Every public type of the package, with its role. Names are relative to `Phil\Seo
 | `Rule\Indexing` | `indexing` | The indexing directives agree with the flag « indexable », by channel. |
 | `Rule\Hreflang` | `hreflang` | Valid and reciprocal translations, `MAX_PAGES` (50) read at most. |
 | `Rule\CrawlableLinks` | `crawlable-links` | Links with an `href`, not `javascript:`. |
+| `Rule\RepeatedFilters` | `repeated-filters` | No address that repeats a filter answers with a success, nor is linked; `repeated()`, the first parameter given twice with its value. |
 | `Rule\LinkText` | `link-text` | Link texts that say where they lead. |
 | `Rule\GenericLinkTexts` | — | `DEFAULTS`, the generic link texts by primary language, and `normalize()`. |
 | `Rule\ImageAlt` | `image-alt` | Images with an `alt`, empty for decoration. |

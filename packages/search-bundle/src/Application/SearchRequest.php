@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\SearchBundle\Application;
 
 use Phil\SearchBundle\Domain\ValueObject\SearchQuery;
+use Phil\SearchBundle\Domain\ValueObject\SearchResult;
 
 /**
  * What a visitor asked a results page, read from its query string: the words, `q`; the values chosen for each facet,
@@ -13,6 +14,10 @@ use Phil\SearchBundle\Domain\ValueObject\SearchQuery;
  *
  * Each filter removed, one at a time or all together, is a link to the same page with a shorter query string: it works
  * without JavaScript.
+ *
+ * A combination of filters that finds nothing, or that repeats a value, answers 404 — `status()` —, so that crawlers do
+ * not explore it: Google asks so of faceted navigation. The page still shows its message and the links that remove
+ * filters.
  */
 final readonly class SearchRequest
 {
@@ -30,6 +35,7 @@ final readonly class SearchRequest
         public array $selection,
         public int $page,
         public int $perPage,
+        private bool $repeated = false,
     ) {
     }
 
@@ -45,18 +51,21 @@ final readonly class SearchRequest
         $page = \is_string($parameters['page'] ?? null) && 1 === preg_match('/^[1-9]\d{0,3}$/D', $parameters['page']) ? min((int) $parameters['page'], self::MAX_PAGE) : 1;
         $asked = \is_array($parameters['filter'] ?? null) ? $parameters['filter'] : [];
         $selection = [];
+        $repeated = false;
 
         foreach ($facets as $facet) {
             $values = $asked[$facet] ?? [];
 
             foreach (\is_array($values) ? $values : [$values] as $value) {
-                if (\is_string($value) && '' !== $value && mb_strlen($value) <= self::MAX_VALUE && 1 === preg_match('//u', $value) && \count($selection[$facet] ?? []) < SearchQuery::MAX_FILTER_VALUES && !\in_array($value, $selection[$facet] ?? [], true)) {
+                if (\in_array($value, $selection[$facet] ?? [], true)) {
+                    $repeated = true;
+                } elseif (\is_string($value) && '' !== $value && mb_strlen($value) <= self::MAX_VALUE && 1 === preg_match('//u', $value) && \count($selection[$facet] ?? []) < SearchQuery::MAX_FILTER_VALUES) {
                     $selection[$facet][] = $value;
                 }
             }
         }
 
-        return new self($text, $selection, $page, $perPage);
+        return new self($text, $selection, $page, $perPage, $repeated);
     }
 
     /**
@@ -69,6 +78,17 @@ final readonly class SearchRequest
     public function query(array $facets, array $filters = [], ?string $language = null): SearchQuery
     {
         return SearchQuery::of($this->text, [...$filters, ...$this->selection], $this->perPage, ($this->page - 1) * $this->perPage, $facets, $language);
+    }
+
+    /**
+     * The status of the results page: 404 when the address repeats a value, when the values chosen find nothing, or
+     * when the page is past the last; 200 otherwise, words that find nothing included.
+     */
+    public function status(SearchResult $result): int
+    {
+        $pastTheLast = $this->page > 1 && ($this->page - 1) * $this->perPage >= $result->total;
+
+        return $this->repeated || $pastTheLast || ([] !== $this->selection && 0 === $result->total) ? 404 : 200;
     }
 
     public function isSelected(string $facet, string $value): bool

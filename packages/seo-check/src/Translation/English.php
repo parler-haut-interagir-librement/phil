@@ -54,6 +54,8 @@ final class English
         'hreflang.not-reciprocal' => 'The {code} translation, {href}, does not list this page back: search engines ignore a translation that is not reciprocal.',
         'crawlable-links.no-href' => 'The link "{text}" has no href: search engines cannot follow it.',
         'crawlable-links.javascript' => 'The link "{text}" runs a script, {href}: search engines cannot follow it.',
+        'repeated-filters.address' => 'The page at {path} answers with status {status} though its address repeats the filter {filter}: it should answer 404, so that search engines do not crawl the same results twice.',
+        'repeated-filters.link' => 'The link "{text}" leads to {href}, which repeats the filter {filter}: link to the address without the repeated filter.',
         'link-text.generic' => 'The text of the link to {href}, "{text}", does not say where it leads: describe its destination.',
         'image-alt.missing' => 'The image {src} has no alt attribute: describe it, or give it alt="" when it is only decoration.',
         'broken-links.broken' => 'The link to {href} answers with status {status}: correct or remove it.',

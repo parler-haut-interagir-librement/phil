@@ -60,6 +60,13 @@ phil_outbox:
     connection: default      # the connection of the entities phil_search indexes
 ```
 
+What must no longer be found leaves the index as soon as the flush commits, without waiting for the relay: the documents
+of an entity deleted, and those of an entity updated that its provider no longer gives, a draft or a private page,
+`Search::hiddenAt()`. The records remove them again once relayed, and retry while the engine is down: an engine out of
+reach at the commit fails nothing. A flush inside a transaction the caller still holds open leaves them to the relay,
+since that transaction may yet be rolled back; meanwhile a provider implementing
+[`VisibleDocuments`](extension-points.md#visibledocuments) keeps them out of the results.
+
 - **The outbox on the same connection.** `phil_outbox.connection` is the connection of `phil_search.connection`: the
   records join the flush's transaction only there.
 - **Identifiers only.** A record carries the entity's class and identifier, never a field of its document. An

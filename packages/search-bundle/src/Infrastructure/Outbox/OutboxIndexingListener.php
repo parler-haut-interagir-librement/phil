@@ -7,9 +7,11 @@ namespace Phil\SearchBundle\Infrastructure\Outbox;
 use BackedEnum;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
+use Doctrine\ORM\Event\PostFlushEventArgs;
 use Doctrine\ORM\Event\PostPersistEventArgs;
 use Doctrine\ORM\Event\PostRemoveEventArgs;
 use Doctrine\ORM\Event\PostUpdateEventArgs;
+use Exception;
 use LogicException;
 use Phil\Outbox\Contract\Outbox;
 use Phil\SearchBundle\Application\Search;
@@ -27,6 +29,10 @@ use WeakMap;
  * removal are relayed in the order they happened. A deleted entity's documents are read before the flush, while its
  * identifier is known, and recorded once the row is deleted; clearing the entity manager, or resetting the service
  * between a worker's messages, forgets them.
+ *
+ * What must no longer be found — an entity deleted, or one its provider now hides — also leaves the index as soon as
+ * the flush commits, without waiting for the relay; the records remove it again, and retry while the engine is down.
+ * A flush inside a transaction still open leaves that to the relay: the transaction may yet be rolled back.
  */
 final class OutboxIndexingListener
 {
@@ -37,16 +43,25 @@ final class OutboxIndexingListener
      */
     private WeakMap $removals;
 
+    /**
+     * By entity manager, the addresses its flush removes from the indexes once it commits.
+     *
+     * @var WeakMap<EntityManagerInterface, list<array{string, string}>>
+     */
+    private WeakMap $immediate;
+
     public function __construct(
         private readonly Search $search,
         private readonly Outbox $outbox,
     ) {
         $this->removals = new WeakMap();
+        $this->immediate = new WeakMap();
     }
 
     public function onFlush(OnFlushEventArgs $event): void
     {
         $entityManager = $event->getObjectManager();
+        $this->immediate[$entityManager] = [];
 
         foreach ($entityManager->getUnitOfWork()->getScheduledEntityDeletions() as $entity) {
             $addresses = $this->search->addressesOf($entity);
@@ -65,6 +80,8 @@ final class OutboxIndexingListener
     public function postUpdate(PostUpdateEventArgs $event): void
     {
         $this->recordIndexing($event->getObjectManager(), $event->getObject());
+        // A new entity is in no index yet: only an update can hide a document found until now.
+        $this->removeOnCommit($event->getObjectManager(), $this->search->hiddenAt($event->getObject()));
     }
 
     public function postRemove(PostRemoveEventArgs $event): void
@@ -81,11 +98,31 @@ final class OutboxIndexingListener
         foreach ($addresses as [$index, $document]) {
             $this->outbox->record(RemoveDocument::TYPE, ['index' => $index, 'document' => $document], $orderingKey);
         }
+
+        $this->removeOnCommit($event->getObjectManager(), $addresses);
+    }
+
+    public function postFlush(PostFlushEventArgs $event): void
+    {
+        $entityManager = $event->getObjectManager();
+        $addresses = $this->immediate[$entityManager] ?? [];
+        unset($this->immediate[$entityManager]);
+
+        if ([] === $addresses || $entityManager->getConnection()->isTransactionActive()) {
+            return;
+        }
+
+        try {
+            $this->search->removeAt($addresses);
+        } catch (Exception) {
+            // The engine is out of reach: the records committed with the flush remove the documents once relayed.
+        }
     }
 
     public function onClear(): void
     {
         $this->removals = new WeakMap();
+        $this->immediate = new WeakMap();
     }
 
     /**
@@ -94,6 +131,7 @@ final class OutboxIndexingListener
     public function reset(): void
     {
         $this->removals = new WeakMap();
+        $this->immediate = new WeakMap();
     }
 
     /**
@@ -120,6 +158,16 @@ final class OutboxIndexingListener
         }
 
         $this->outbox->record(IndexEntity::TYPE, $payload, self::orderingKey($entity::class, $identifier));
+    }
+
+    /**
+     * @param list<array{string, string}> $addresses
+     */
+    private function removeOnCommit(EntityManagerInterface $entityManager, array $addresses): void
+    {
+        if ([] !== $addresses) {
+            $this->immediate[$entityManager] = [...$this->immediate[$entityManager] ?? [], ...$addresses];
+        }
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55ec6e87e2c14de33c73941f01641dcaf5af17aaa4bab80b34102f8959abfc5d -->
+<!-- phil-dev source-sha256=e4a0fcc73dfe0146a55f91076e1fccad48247ecc445de31816c95eae9e070d4e -->
 # Règles
 
 Les règles par défaut suivent les audits SEO de Lighthouse, dans l'ordre du rapport : la réponse, l'en-tête de la page,
@@ -137,6 +137,21 @@ Les moteurs de recherche suivent les liens d'une page par leur `href`. Un lien a
 lien qui exécute un script, `javascript:…` — quelle que soit la casse, ou coupé par des tabulations et des sauts de
 ligne qu'un navigateur ignore —, ne les mène nulle part : un avertissement. Un `<a>` sans `href` ni texte est une ancre,
 pas un lien.
+
+## `repeated-filters`
+
+Une adresse qui répète un filtre — le même paramètre avec la même valeur deux fois, `?genre=jdr&genre=jdr` — montre les
+résultats d'une page déjà atteinte, et les robots d'exploration parcourraient ces doublons sans fin. Google demande à la
+navigation à facettes d'y répondre par 404.
+
+| Constat | Gravité |
+|---|---|
+| Un rendu dont l'adresse répète un filtre répond par un succès, un code sous 300 | erreur |
+| Un lien de la page mène à une adresse qui répète un filtre | avertissement |
+
+Les paramètres sont comparés décodés, `+` et `%20` de même ; `filter[genre][]` et `filter[genre][0]` sont un seul
+paramètre, comme PHP les lit. Une combinaison de filtres qui ne trouve rien devrait aussi répondre 404, ce que le
+balisage de la page ne montre pas : `phil/search-bundle` répond aux deux par `SearchRequest::status()`.
 
 ## `link-text`
 
