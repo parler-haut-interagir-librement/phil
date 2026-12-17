@@ -181,10 +181,10 @@ final class SettingsControllerTest extends TestCase
         [$preview, $columns] = explode('|', (string) $response->getContent());
         self::assertSame('4', $columns, 'the form keeps what was submitted');
         self::assertSame([
-            ['key' => 'author.signature', 'label' => 'author.signature.label', 'translation_domain' => 'messages', 'current' => [['message' => 'Ada', 'domain' => null]], 'proposed' => [['message' => 'phil_settings.empty', 'domain' => 'phil_settings']], 'changed' => true],
-            ['key' => 'author.columns', 'label' => 'author.columns.label', 'translation_domain' => 'messages', 'current' => [['message' => '2', 'domain' => null]], 'proposed' => [['message' => '4', 'domain' => null]], 'changed' => true],
-            ['key' => 'author.public', 'label' => 'author.public.label', 'translation_domain' => 'messages', 'current' => [['message' => 'phil_settings.no', 'domain' => 'phil_settings']], 'proposed' => [['message' => 'phil_settings.yes', 'domain' => 'phil_settings']], 'changed' => true],
-            ['key' => 'author.genres', 'label' => 'author.genres.label', 'translation_domain' => 'messages', 'current' => [['message' => 'author.genres.choices.horror', 'domain' => 'messages'], ['message' => 'author.genres.choices.science', 'domain' => 'messages']], 'proposed' => [['message' => 'phil_settings.none', 'domain' => 'phil_settings']], 'changed' => true],
+            ['key' => 'author.signature', 'label' => 'author.signature.label', 'translation_domain' => 'messages', 'current' => [['message' => 'Ada', 'domain' => null]], 'proposed' => [['message' => 'phil_settings.empty', 'domain' => 'phil_settings']], 'changed' => true, 'current_source' => 'stored', 'proposed_source' => 'default'],
+            ['key' => 'author.columns', 'label' => 'author.columns.label', 'translation_domain' => 'messages', 'current' => [['message' => '2', 'domain' => null]], 'proposed' => [['message' => '4', 'domain' => null]], 'changed' => true, 'current_source' => 'default', 'proposed_source' => 'stored'],
+            ['key' => 'author.public', 'label' => 'author.public.label', 'translation_domain' => 'messages', 'current' => [['message' => 'phil_settings.no', 'domain' => 'phil_settings']], 'proposed' => [['message' => 'phil_settings.yes', 'domain' => 'phil_settings']], 'changed' => true, 'current_source' => 'default', 'proposed_source' => 'stored'],
+            ['key' => 'author.genres', 'label' => 'author.genres.label', 'translation_domain' => 'messages', 'current' => [['message' => 'author.genres.choices.horror', 'domain' => 'messages'], ['message' => 'author.genres.choices.science', 'domain' => 'messages']], 'proposed' => [['message' => 'phil_settings.none', 'domain' => 'phil_settings']], 'changed' => true, 'current_source' => 'stored', 'proposed_source' => 'stored'],
         ], json_decode(html_entity_decode($preview), true, flags: \JSON_THROW_ON_ERROR));
     }
 

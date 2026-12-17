@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\SettingsBundle\Application\Event\SettingsChanged;
 use Phil\SettingsBundle\Application\SettingPreview;
 use Phil\SettingsBundle\Application\Settings;
+use Phil\SettingsBundle\Application\ValueSource;
 use Phil\SettingsBundle\Domain\Exception\InvalidSetting;
 use Phil\SettingsBundle\Domain\Exception\InvalidSettingValue;
 use Phil\SettingsBundle\Domain\Exception\UnknownSetting;
@@ -230,8 +231,12 @@ final class SettingsTest extends TestCase
         $previews = $this->settings->preview(Subject::user('ada'), $definitions, ['author.columns' => 2, 'author.signature' => 'Ada']);
 
         self::assertSame(
-            [['author.columns', 3, 2, true], ['author.signature', '', 'Ada', true], ['author.genres', ['fantasy'], ['fantasy'], false]],
-            array_map(static fn (SettingPreview $preview): array => [$preview->definition->key, $preview->current, $preview->proposed, $preview->changed], $previews),
+            [
+                ['author.columns', 3, 2, true, ValueSource::Stored, ValueSource::Default],
+                ['author.signature', '', 'Ada', true, ValueSource::Default, ValueSource::Stored],
+                ['author.genres', ['fantasy'], ['fantasy'], false, ValueSource::Default, ValueSource::Default],
+            ],
+            array_map(static fn (SettingPreview $preview): array => [$preview->definition->key, $preview->current, $preview->proposed, $preview->changed, $preview->currentSource, $preview->proposedSource], $previews),
         );
         self::assertSame(['author.columns' => '3'], $this->repository->values(Subject::user('ada')));
         self::assertCount(1, $this->events->events);
@@ -245,6 +250,68 @@ final class SettingsTest extends TestCase
         $previews = $this->settings->preview(null, [$definition], ['author.public' => false]);
 
         self::assertSame([true, false, true], [$previews[0]->current, $previews[0]->proposed, $previews[0]->changed]);
+        self::assertSame([ValueSource::Cookie, ValueSource::Default], [$previews[0]->currentSource, $previews[0]->proposedSource]);
+
+        $this->visitor->values = [];
+        $previews = $this->settings->preview(null, [$definition], ['author.public' => true]);
+
+        self::assertSame([ValueSource::Default, ValueSource::Cookie], [$previews[0]->currentSource, $previews[0]->proposedSource], 'a value other than the default is kept in the cookie');
+    }
+
+    public function testThePreviewOfAResetSaysTheDefaultTakesOver(): void
+    {
+        $this->settings->save(Subject::site(), ['site.motto' => 'Welcome']);
+        $definition = Catalogs::sample()->get('site.motto');
+
+        $reset = $this->settings->preview(Subject::site(), [$definition], ['site.motto' => $definition->default])[0];
+        self::assertSame(['Welcome', ValueSource::Stored, 'Hello', ValueSource::Default], [$reset->current, $reset->currentSource, $reset->proposed, $reset->proposedSource]);
+
+        $unchanged = $this->settings->preview(Subject::site(), [$definition], ['site.motto' => 'Welcome'])[0];
+        self::assertSame([ValueSource::Stored, ValueSource::Stored], [$unchanged->currentSource, $unchanged->proposedSource]);
+    }
+
+    public function testAValueStoredAtTheDefaultKeepsItsSourceWhenUnchanged(): void
+    {
+        $this->repository->inner->save(Subject::user('ada'), ['author.columns' => '2'], [], new DateTimeImmutable());
+        $preview = $this->settings->preview(Subject::user('ada'), [Catalogs::sample()->get('author.columns')], ['author.columns' => 2])[0];
+
+        self::assertSame([ValueSource::Stored, ValueSource::Stored, false], [$preview->currentSource, $preview->proposedSource, $preview->changed]);
+    }
+
+    public function testTheSourceOfAValue(): void
+    {
+        $this->settings->source('author.columns');
+        $this->settings->source('author.public');
+        self::assertSame(1, $this->repository->reads, 'the values of a subject are read once for their sources too');
+
+        self::assertSame(ValueSource::Default, $this->settings->source('author.columns'));
+        self::assertSame(ValueSource::Default, $this->settings->source('site.motto'));
+
+        $this->settings->save(Subject::user('ada'), ['author.columns' => 3]);
+        $this->settings->save(Subject::site(), ['site.motto' => 'Welcome']);
+        self::assertSame(ValueSource::Stored, $this->settings->source('author.columns'));
+        self::assertSame(ValueSource::Default, $this->settings->source('author.columns', 'bob'));
+        self::assertSame(ValueSource::Stored, $this->settings->source('site.motto', 'bob'));
+
+        $this->settings->restoreDefaults(Subject::user('ada'), ['author.columns']);
+        self::assertSame(ValueSource::Default, $this->settings->source('author.columns'), 'after a reset, the default takes over');
+
+        $this->repository->inner->save(Subject::user('ada'), ['display.motion' => '"spin"'], [], new DateTimeImmutable());
+        $this->settings->reset();
+        self::assertSame(ValueSource::Default, $this->settings->source('display.motion'), 'a stored value the rules refuse gives way to the default');
+
+        $this->user->id = null;
+        $this->visitor->values = ['display.motion' => 'reduce', 'display.theme' => 'sepia', 'author.signature' => 'Ada'];
+        self::assertSame(ValueSource::Cookie, $this->settings->source('display.motion'));
+        self::assertSame(ValueSource::Default, $this->settings->source('display.theme'), 'a refused cookie value is the default');
+        self::assertSame(ValueSource::Default, $this->settings->source('author.signature'), 'a setting not kept for visitors is the default');
+    }
+
+    public function testTheSourceOfAnUnknownSettingIsRefused(): void
+    {
+        $this->expectException(UnknownSetting::class);
+
+        $this->settings->source('author.missing');
     }
 
     public function testAPreviewRefusesAValueTheRulesRefuse(): void

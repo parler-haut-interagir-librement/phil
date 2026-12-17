@@ -21,8 +21,9 @@
 
 | Class | Role |
 |---|---|
-| `Settings` | Reading typed with the default, previewing, writing, restoring, forgetting; reset between requests |
-| `SettingPreview` | A setting before a save: its value now, the proposed one, whether they differ |
+| `Settings` | Reading typed with the default, where a value comes from, previewing, writing, restoring, forgetting; reset between requests |
+| `SettingPreview` | A setting before a save: its value now, the proposed one, whether they differ, and where each comes from |
+| `ValueSource` | Where a value comes from: stored, a visitor's cookie, or the default |
 | `Migration\SettingMigrator`, `Migration\MigrationReport` | The migrations applied once, in their order, or tried on a dry run, and what each changed |
 | `SettingCatalog` | The declarations, in their order |
 | `DocumentAttributes` | The attributes of the page's root element |

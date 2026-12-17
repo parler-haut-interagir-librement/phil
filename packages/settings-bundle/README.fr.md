@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=494ba14e6d021e4eed17cd188dd52a7f20f42ee446a09cbeabc1614fabf0ec6d -->
+<!-- phil-dev source-sha256=2d1665ca2c2388ba4e2c90055a833ca1d8828cb7ac4590dbc89df7f189bbf642 -->
 # phil/settings-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/settings-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/settings-bundle)
@@ -24,7 +24,8 @@ les requêtes média du système.
 | Préférences d'affichage des utilisateurs et des visiteurs, attributs de la racine, contrôleur Stimulus | Implémenté et testé |
 | Les préférences du bundle des notifications, l'exportation et l'effacement du bundle de la vie privée | Implémenté et testé |
 | Les migrations des valeurs conservées — renommer, convertir, valeur par défaut changée, retirer —, versionnées, par une commande | Implémenté et testé |
-| L'aperçu d'une section avant l'enregistrement | Implémenté et testé |
+| L'aperçu d'une section avant l'enregistrement, avec la provenance de chaque valeur | Implémenté et testé |
+| Secrets refusés, avec le conseil de les garder dans le coffre des secrets de Symfony | Implémenté et testé |
 | Les réglages du site derrière SecurityBundle, dans la suite fonctionnelle | Implémenté et testé |
 | Les réglages du site greffés sur les tableaux de bord d'EasyAdmin, avec leur lien de menu | Implémenté, testé dans un noyau avec et sans EasyAdmin |
 | La recette Flex : le bundle, sa configuration et ses routes | Écrite dans `recipe/0.1`, pour le dépôt de recettes de PHIL |
@@ -35,7 +36,7 @@ les requêtes média du système.
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, la recette, les tables, les routes et l'élément racine. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
-| [Réglages](doc/fr/settings.md) | Déclarer, ordonner, lire, écrire, et les événements de changement. |
+| [Réglages](doc/fr/settings.md) | Déclarer, secrets, ordonner, lire, écrire, et les événements de changement. |
 | [Les pages de réglages](doc/fr/pages.md) | Les préférences et les réglages du site, leurs formulaires, leur aperçu et leur gabarit, et les réglages du site dans une interface d'administration EasyAdmin. |
 | [Préférences d'affichage](doc/fr/display.md) | Thème, mouvement, contraste et taille du texte, sur la page et pour les visiteurs. |
 | [Notifications et vie privée](doc/fr/integrations.md) | Les préférences de notification, et l'exportation et l'effacement des réglages d'une personne. |

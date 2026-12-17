@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbb92957d253164435397727ae943b6dd810d2d138284eb67a44c04ee7b930a7 -->
+<!-- phil-dev source-sha256=25a569b3e1873f40c7291f7acd84cac077f34747ba27a185c47674a10897cf04 -->
 # Référence
 
 ## Domaine
@@ -22,8 +22,9 @@
 
 | Classe | Rôle |
 |---|---|
-| `Settings` | Lecture typée avec la valeur par défaut, aperçu, écriture, restauration, oubli ; réinitialisé entre les requêtes |
-| `SettingPreview` | Un réglage avant un enregistrement : sa valeur actuelle, la valeur proposée, et si elles diffèrent |
+| `Settings` | Lecture typée avec la valeur par défaut, provenance d'une valeur, aperçu, écriture, restauration, oubli ; réinitialisé entre les requêtes |
+| `SettingPreview` | Un réglage avant un enregistrement : sa valeur actuelle, la valeur proposée, si elles diffèrent, et d'où vient chacune |
+| `ValueSource` | D'où vient une valeur : conservée, témoin d'un visiteur, ou valeur par défaut |
 | `Migration\SettingMigrator`, `Migration\MigrationReport` | Les migrations appliquées une fois, dans leur ordre, ou essayées à blanc, et ce que chacune a changé |
 | `SettingCatalog` | Les déclarations, dans leur ordre |
 | `DocumentAttributes` | Les attributs de l'élément racine de la page |

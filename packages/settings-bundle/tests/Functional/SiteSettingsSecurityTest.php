@@ -95,8 +95,8 @@ final class SiteSettingsSecurityTest extends KernelTestCase
 
         self::assertSame(200, $response->getStatusCode(), $html);
         self::assertStringContainsString('<h3 id="phil-settings-preview">Before saving</h3>', $html);
-        self::assertStringContainsString('<td>Hello</td>', $html);
-        self::assertStringContainsString('<td>Bonjour</td>', $html);
+        self::assertStringContainsString('<td>Hello <small data-source="default">(default)</small></td>', $html);
+        self::assertStringContainsString('<td>Bonjour <small data-source="stored">(chosen)</small></td>', $html);
         self::assertStringContainsString('<strong>(changed)</strong>', $html);
         self::assertStringContainsString('value="Bonjour"', $html);
         self::assertSame('Hello', $this->settings()->string('site.motto'));

@@ -43,11 +43,13 @@ phil_settings:
             html_attribute: ~   # the name after data- a choice writes on the root element
             before: []          # the settings of its section it comes before
             after: []           # and after
+            sensitive: ~        # true refuses it as a secret; null refuses a text whose key names one
 ```
 
 The bundle declares the sections `general`, `notifications`, `privacy` and `display`, in that order; a section without
-settings is not shown. A declaration that contradicts itself, a key declared twice or a section that does not exist
-stops the container with its reason. See [Settings](settings.md).
+settings is not shown. A declaration that contradicts itself, a key declared twice, a section that does not exist or
+a secret stops the container with its reason. See [Settings](settings.md), and its section on secrets, which Symfony's
+secrets vault keeps.
 
 With `phil/notifications-bundle` installed, the bundle sets that bundle's `preferences` option to its own service,
 unless `notifications` is `false` or `notifications.enabled` is `false`; a `preferences` the application gives wins.

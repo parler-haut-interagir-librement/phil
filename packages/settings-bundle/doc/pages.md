@@ -25,7 +25,13 @@ the section, its value now and the value saving would give it, the settings that
 as people choose them — a choice by its label, a boolean as yes or no, an empty text or list said as such. A refused
 value shows its error as a save would, in a `422`. Saving then is pressing the save button of the same form.
 
-`Settings::preview()` gives the same comparison to an application's own page, as a list of `SettingPreview`.
+Each value says where it comes from: chosen, kept in this browser for a visitor's cookie, or the default. A value
+brought back to its default reads as the default once saved, so that whoever resets a setting sees which value takes
+over: the declaration's, not the one being removed. An unchanged value keeps its source, a value stored earlier that
+equals today's default included.
+
+`Settings::preview()` gives the same comparison to an application's own page, as a list of `SettingPreview` whose
+`currentSource` and `proposedSource` are `ValueSource` cases.
 
 ## The form
 
@@ -62,7 +68,7 @@ of its own; an application gives its own, extending its layout and including the
 | `section` | The current `SectionDefinition` |
 | `scope` | `user` or `site` |
 | `saved` | Whether the last change was saved |
-| `preview` | The settings of the section before a save, empty unless previewed: `key`, `label`, `translation_domain`, `current`, `proposed` and `changed`, a value being parts, each a `message` with its translation `domain`, or a text when the domain is null |
+| `preview` | The settings of the section before a save, empty unless previewed: `key`, `label`, `translation_domain`, `current`, `proposed`, `changed`, `current_source` and `proposed_source`, a value being parts, each a `message` with its translation `domain`, or a text when the domain is null, and a source `stored`, `cookie` or `default`, translated by `phil_settings.source.<source>` |
 
 The part renders the sections as a `nav` whose current link has `aria-current="page"`, the section's title and help,
 the status once saved, the preview as a table, and the form with its two buttons.

@@ -120,7 +120,7 @@ final class PhilSettingsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, connection: string, current_user: ?string, template: string, site_role: string, cookie: array{name: string, lifetime: int}, display: bool, notifications: array{enabled: bool, timezone: string}, sections: array<string, array{label: string, help: ?string, translation_domain: string, before: list<string>, after: list<string>}>, settings: array<string, array{type: string, default: bool|int|string|list<string>|null, scope: string, section: string, label: string, help: ?string, translation_domain: string, choices: list<string>, min: ?int, max: ?int, max_length: int, pattern: ?string, role: ?string, anonymous: bool, html_attribute: ?string, before: list<string>, after: list<string>}>} $config */
+        /** @var array{store: string, connection: string, current_user: ?string, template: string, site_role: string, cookie: array{name: string, lifetime: int}, display: bool, notifications: array{enabled: bool, timezone: string}, sections: array<string, array{label: string, help: ?string, translation_domain: string, before: list<string>, after: list<string>}>, settings: array<string, array{type: string, default: bool|int|string|list<string>|null, scope: string, section: string, label: string, help: ?string, translation_domain: string, choices: list<string>, min: ?int, max: ?int, max_length: int, pattern: ?string, role: ?string, anonymous: bool, html_attribute: ?string, before: list<string>, after: list<string>, sensitive: ?bool}>} $config */
         SettingsServices::register($builder, $config);
     }
 
@@ -202,6 +202,7 @@ final class PhilSettingsBundle extends AbstractBundle
                         ->end()
                         ->arrayNode('before')->info('The settings of its section it comes before.')->scalarPrototype()->end()->end()
                         ->arrayNode('after')->info('The settings of its section it comes after.')->scalarPrototype()->end()->end()
+                        ->booleanNode('sensitive')->info("Whether it holds a secret, which is refused: Symfony's secrets keep those. When null, a text whose key names a password, a token or a key.")->defaultNull()->end()
                     ->end()
                 ->end()
             ->end();

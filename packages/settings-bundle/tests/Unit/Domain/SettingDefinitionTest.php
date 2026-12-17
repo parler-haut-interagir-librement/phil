@@ -202,6 +202,59 @@ final class SettingDefinitionTest extends TestCase
         }
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function secretKeys(): iterable
+    {
+        foreach (['mail.password', 'mail.smtp_password', 'mail.passwd', 'vault.passphrase', 'stripe.secret', 'app.client_secrets', 'github.token', 'github.access_tokens', 'erp.credential', 'erp.credentials', 'queue.dsn', 'maps.apikey', 'maps.api_key', 'storage.access_key_id', 'jwt.private_key', 'jwt.secret_key', 'hooks.signing_key', 'backups.encryption_key', 'app.license_key', 'password.reset', 'a.token.b'] as $key) {
+            yield $key => [$key];
+        }
+    }
+
+    #[DataProvider('secretKeys')]
+    public function testATextWhoseKeyNamesASecretIsRefused(string $key): void
+    {
+        try {
+            new SettingDefinition($key, SettingType::Text);
+            self::fail('The secret is accepted.');
+        } catch (InvalidSetting $invalidSetting) {
+            self::assertSame(\sprintf('The setting "%s" would hold a secret, which the settings table keeps readable: keep it in Symfony\'s secrets ("bin/console secrets:set NAME") and read it as "%%env(NAME)%%". Declare it "sensitive: false" if it holds none.', $key), $invalidSetting->getMessage());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function ordinaryKeys(): iterable
+    {
+        foreach (['display.key', 'keyboard.layout', 'author.tokenizer', 'mail.secretary', 'site.dsns', 'author.passwords_hint', 'shop.monkey', 'shop.api_keyword', 'maps.my_api_keys'] as $key) {
+            yield $key => [$key];
+        }
+    }
+
+    #[DataProvider('ordinaryKeys')]
+    public function testAKeyThatOnlyContainsTheWordIsAllowed(string $key): void
+    {
+        self::assertNull(new SettingDefinition($key, SettingType::Text)->sensitive);
+    }
+
+    public function testASecretIsRefusedWhenDeclaredSoAndAllowedWhenDeclaredOtherwise(): void
+    {
+        self::assertFalse(new SettingDefinition('mail.password', SettingType::Text, sensitive: false)->sensitive);
+        self::assertNull(new SettingDefinition('github.token_required', SettingType::Boolean)->sensitive, 'only a text is taken for a secret by its key');
+        self::assertSame(3, new SettingDefinition('session.token_lifetime', SettingType::Integer, 3)->default);
+
+        foreach ([SettingType::Boolean, SettingType::Integer, SettingType::Text] as $type) {
+            try {
+                new SettingDefinition('app.pin', $type, sensitive: true);
+                self::fail('The secret is accepted.');
+            } catch (InvalidSetting $invalidSetting) {
+                self::assertStringStartsWith('The setting "app.pin" would hold a secret', $invalidSetting->getMessage());
+            }
+        }
+    }
+
     public function testTheBoundsAreAllowed(): void
     {
         self::assertSame(2000, new SettingDefinition('a.b', SettingType::Text, maxLength: 2000)->maxLength);

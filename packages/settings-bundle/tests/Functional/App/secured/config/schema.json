@@ -5750,6 +5750,11 @@
                                         }
                                     ],
                                     "description": "The settings of its section it comes after."
+                                },
+                                "sensitive": {
+                                    "$ref": "#/$defs/types/boolean_null",
+                                    "default": null,
+                                    "description": "Whether it holds a secret, which is refused: Symfony's secrets keep those. When null, a text whose key names a password, a token or a key."
                                 }
                             },
                             "additionalProperties": false

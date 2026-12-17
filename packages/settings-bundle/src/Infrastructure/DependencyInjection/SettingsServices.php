@@ -47,7 +47,7 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
  * The bundle's services, from its processed configuration.
  *
  * @phpstan-type SectionConfig array{label: string, help: ?string, translation_domain: string, before: list<string>, after: list<string>}
- * @phpstan-type SettingConfig array{type: string, default: bool|int|string|list<string>|null, scope: string, section: string, label: string, help: ?string, translation_domain: string, choices: list<string>, min: ?int, max: ?int, max_length: int, pattern: ?string, role: ?string, anonymous: bool, html_attribute: ?string, before: list<string>, after: list<string>}
+ * @phpstan-type SettingConfig array{type: string, default: bool|int|string|list<string>|null, scope: string, section: string, label: string, help: ?string, translation_domain: string, choices: list<string>, min: ?int, max: ?int, max_length: int, pattern: ?string, role: ?string, anonymous: bool, html_attribute: ?string, before: list<string>, after: list<string>, sensitive: ?bool}
  * @phpstan-type Config array{store: string, connection: string, current_user: ?string, template: string, site_role: string, cookie: array{name: string, lifetime: int}, display: bool, notifications: array{enabled: bool, timezone: string}, sections: array<string, SectionConfig>, settings: array<string, SettingConfig>}
  */
 final class SettingsServices
@@ -146,6 +146,7 @@ final class SettingsServices
             $setting->htmlAttribute,
             $setting->before,
             $setting->after,
+            $setting->sensitive,
         ]);
     }
 
@@ -197,6 +198,7 @@ final class SettingsServices
                 $setting['html_attribute'],
                 $setting['before'],
                 $setting['after'],
+                $setting['sensitive'],
             );
         }
 

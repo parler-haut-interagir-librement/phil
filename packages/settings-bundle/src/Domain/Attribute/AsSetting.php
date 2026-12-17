@@ -46,6 +46,7 @@ final readonly class AsSetting
         public ?string $htmlAttribute = null,
         public array $before = [],
         public array $after = [],
+        public ?bool $sensitive = null,
     ) {
     }
 }

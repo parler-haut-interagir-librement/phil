@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc1afbdccf6c0a604ebccaf5e0ff5d32bd43c03d8b775f231e5185d4b85cd10f -->
+<!-- phil-dev source-sha256=1596154c8b342d656cedef0753b1247a12ce1d20378e34ddfe66ad8ba7c986a0 -->
 # Réglages
 
 ## Déclarer un réglage
@@ -49,6 +49,31 @@ du réglage. Un réglage du site peut nommer le `role` qui le change. Un réglag
 les visiteurs, `anonymous`, quand c'est un booléen ou un choix. Un choix peut nommer un `html_attribute` ; voir
 [Préférences d'affichage](display.md).
 
+## Secrets
+
+Un mot de passe, un jeton ou une clé n'est pas un réglage : la table des réglages garde ses valeurs lisibles, dans ses
+sauvegardes et ses exportations aussi, et les pages les réaffichent. Une telle valeur va dans le coffre des secrets de
+Symfony, chiffrée au repos et lue comme une variable d'environnement :
+
+```console
+$ php bin/console secrets:set MAILER_PASSWORD
+```
+
+```yaml
+# config/packages/mailer.yaml
+framework:
+    mailer:
+        dsn: 'smtp://mailer:%env(MAILER_PASSWORD)%@smtp.example.com:587'
+```
+
+Une déclaration `sensitive: true` arrête le conteneur avec ce conseil, quel que soit son type. Quand `sensitive` est
+nul, la valeur par défaut, un `text` dont la clé contient, entre points ou soulignés, le mot `password`, `passwd`,
+`passphrase`, `secret`, `secrets`, `token`, `tokens`, `credential`, `credentials`, `dsn` ou `apikey`, ou la paire
+`api_key`, `access_key`, `private_key`, `secret_key`, `signing_key`, `encryption_key` ou `license_key`, est refusé lui
+aussi : `mail.smtp_password` et `github.token` le sont, `display.key` et `author.tokenizer` ne le sont pas. Un texte
+ainsi nommé qui ne contient aucun secret, l'indice affiché à côté d'un champ de mot de passe par exemple, se déclare
+`sensitive: false`.
+
 ## Ordre
 
 Les sections et les réglages viennent dans l'ordre de leur déclaration (d'abord les sections du bundle, puis celles de
@@ -70,8 +95,9 @@ $settings->list('author.genres');           // a list of choices
 ```
 
 Une méthode typée refuse un réglage d'un autre type avec `InvalidSetting`, et une clé inconnue avec `UnknownSetting`.
-Un visiteur a les valeurs par défaut, et la valeur de son témoin pour un réglage conservé pour les visiteurs. Dans
-Twig :
+Un visiteur a les valeurs par défaut, et la valeur de son témoin pour un réglage conservé pour les visiteurs.
+`source()` dit d'où vient la valeur, un `ValueSource` : `Stored` pour celle de l'utilisateur ou du site, `Cookie` pour
+celle d'un visiteur, `Default` quand rien n'est conservé ou que ce qui l'est ne respecte plus les règles. Dans Twig :
 
 ```twig
 {% if phil_setting('site.registrations_open') %}…{% endif %}
@@ -91,7 +117,9 @@ $settings->forget(Subject::user('u-42'));
 Chaque valeur est vérifiée avant qu'aucune ne soit écrite. Une valeur refusée lance `InvalidSettingValue`, dont la
 `reason` est une clé de traduction du domaine `phil_settings`, et rien ne change. Seul ce qui diffère de la valeur par
 défaut est enregistré : une valeur par défaut changée dans le code atteint donc tous ceux qui n'ont jamais choisi.
-`save()` et `restoreDefaults()` retournent les clés dont la valeur a changé, `forget()` les clés effacées.
+`save()` et `restoreDefaults()` retournent les clés dont la valeur a changé, `forget()` les clés effacées. Après
+`restoreDefaults()`, `source()` donne `Default` : la valeur de la déclaration reprend la main, et une valeur par défaut
+changée plus tard dans le code atteint aussi ce sujet.
 
 ## Événements
 
