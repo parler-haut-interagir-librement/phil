@@ -47,32 +47,45 @@ final class Rules
     ];
 
     /**
+     * Google's pages on the rich results of the types it shows as such.
+     */
+    private const string GOOGLE = 'https://developers.google.com/search/docs/appearance/structured-data/';
+
+    /**
+     * Each type with a rich result needs what Google requires for it and should have what Google recommends, so that a
+     * page without an error is eligible; the other types need what schema.org makes of them.
+     *
      * @return list<TypeRules>
      */
     public static function schemaOrg(): array
     {
         $rules = [
             new TypeRules('CreativeWork', recommended: ['name', 'author']),
-            new TypeRules('WebSite', ['name', 'url'], ['inLanguage', 'publisher']),
+            new TypeRules('WebSite', ['name', 'url'], ['inLanguage', 'publisher'], documentation: self::GOOGLE.'site-names'),
             new TypeRules('WebPage', ['url'], ['name', 'inLanguage', 'isPartOf']),
-            new TypeRules('FAQPage', ['mainEntity'], parent: 'WebPage'),
-            new TypeRules('Question', ['name', 'acceptedAnswer']),
-            new TypeRules('Answer', ['text']),
-            new TypeRules('BreadcrumbList', ['itemListElement']),
-            new TypeRules('ListItem', ['position', 'name'], ['item']),
-            new TypeRules('Organization', ['name'], ['url', 'logo']),
-            new TypeRules('LocalBusiness', ['address'], ['telephone', 'url', 'image', 'openingHoursSpecification', 'geo'], 'Organization'),
+            new TypeRules('FAQPage', ['mainEntity'], parent: 'WebPage', documentation: self::GOOGLE.'faqpage'),
+            new TypeRules('Question', ['name', 'acceptedAnswer'], documentation: self::GOOGLE.'faqpage'),
+            new TypeRules('Answer', ['text'], documentation: self::GOOGLE.'faqpage'),
+            new TypeRules('BreadcrumbList', ['itemListElement'], documentation: self::GOOGLE.'breadcrumb'),
+            // The last item of a trail may leave out its address: the page it names is the one being read.
+            new TypeRules('ListItem', ['position', 'name'], ['item'], documentation: self::GOOGLE.'breadcrumb'),
+            new TypeRules('Organization', ['name'], ['url', 'logo'], documentation: self::GOOGLE.'organization'),
+            new TypeRules('LocalBusiness', ['address'], ['telephone', 'url', 'image', 'openingHoursSpecification', 'geo', 'priceRange'], 'Organization', self::GOOGLE.'local-business'),
             new TypeRules('Person', ['name'], ['url', 'sameAs']),
-            new TypeRules('Event', ['name', 'startDate', 'location'], ['endDate', 'eventStatus', 'description', 'image', 'offers', 'organizer']),
+            new TypeRules('Event', ['name', 'startDate', 'location'], ['endDate', 'eventStatus', 'eventAttendanceMode', 'description', 'image', 'offers', 'organizer', 'performer'], documentation: self::GOOGLE.'event'),
             new TypeRules('Place', [['name', 'address']], ['address']),
             new TypeRules('PostalAddress', recommended: ['streetAddress', 'addressLocality', 'addressRegion', 'postalCode', 'addressCountry']),
-            new TypeRules('Product', ['name', ['offers', 'review', 'aggregateRating']], ['image', 'description', 'sku', 'brand']),
-            new TypeRules('Offer', ['price', 'priceCurrency'], ['availability', 'url']),
-            new TypeRules('Book', ['name', 'author'], ['isbn', 'url', 'inLanguage', 'bookFormat'], 'CreativeWork'),
-            new TypeRules('Article', ['headline'], ['author', 'datePublished', 'dateModified', 'image', 'publisher'], 'CreativeWork'),
+            new TypeRules('Product', ['name', ['offers', 'review', 'aggregateRating']], ['image', 'description', 'sku', 'brand', 'gtin'], documentation: self::GOOGLE.'product-snippet'),
+            new TypeRules('Offer', [['price', 'priceSpecification'], 'priceCurrency'], ['availability', 'url'], documentation: self::GOOGLE.'merchant-listing'),
+            new TypeRules('ShippingService', ['shippingConditions'], ['name', 'fulfillmentType', 'handlingTime'], documentation: self::GOOGLE.'shipping-policy'),
+            new TypeRules('ShippingConditions', recommended: ['shippingDestination', ['shippingRate', 'doesNotShip'], 'orderValue', 'transitTime'], documentation: self::GOOGLE.'shipping-policy'),
+            new TypeRules('MonetaryAmount', ['currency', ['value', 'minValue', 'maxValue']], documentation: self::GOOGLE.'shipping-policy'),
+            new TypeRules('Book', ['name', 'author'], ['isbn', 'url', 'inLanguage', 'bookFormat'], 'CreativeWork', self::GOOGLE.'book'),
+            // Google requires nothing of an article: a headline is what it shows first, so a warning, not an error.
+            new TypeRules('Article', recommended: ['headline', 'author', 'datePublished', 'dateModified', 'image', 'publisher'], parent: 'CreativeWork', documentation: self::GOOGLE.'article'),
             new TypeRules('SoftwareSourceCode', ['name', 'codeRepository'], ['programmingLanguage', 'license', 'description', 'version'], 'CreativeWork'),
-            new TypeRules('SoftwareApplication', ['name'], ['applicationCategory', 'operatingSystem', 'offers', 'softwareVersion']),
-            new TypeRules('ImageObject', [['contentUrl', 'url']], ['caption', 'width', 'height', 'license', 'creator']),
+            new TypeRules('SoftwareApplication', ['name', 'offers', ['aggregateRating', 'review']], ['applicationCategory', 'operatingSystem', 'softwareVersion'], documentation: self::GOOGLE.'software-app'),
+            new TypeRules('ImageObject', [['contentUrl', 'url']], ['license', 'acquireLicensePage', 'creator', 'creditText', 'copyrightNotice', 'caption', 'width', 'height'], documentation: self::GOOGLE.'image-license-metadata'),
         ];
 
         foreach (self::SUBTYPES as $type => $parent) {

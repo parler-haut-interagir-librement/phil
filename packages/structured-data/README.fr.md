@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6daae0c05d92ca62846e4618f2e0b6c1992b4901dc342d7b1cd491e46e217333 -->
+<!-- phil-dev source-sha256=37fa90a56a18047475cde8e5d228f0ed44b856d463ee9d4e22ffd82c1b330c43 -->
 # phil/structured-data
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/structured-data/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/structured-data)
@@ -14,8 +14,9 @@ autre type accepte des propriétés libres. Un `Graph` rassemble les nœuds que 
 deux nœuds au même `@id` n'en forment plus qu'un, un nœud imbriqué doté d'un `@id` remonte au premier niveau et laisse
 une référence à sa place, et le graphe peut porter la langue de ses textes. `JsonLd` l'écrit dans un seul élément
 `<script type="application/ld+json">` qu'aucune valeur ne peut fermer. Le `Validator` signale ce qui manque à chaque
-nœud : comme erreur ce dont il a besoin, comme avertissement ce qu'il devrait avoir. `JsonLdReader` relit le JSON-LD
-d'une page.
+nœud : comme erreur ce dont il a besoin, comme avertissement ce qu'il devrait avoir, selon les règles de Google pour
+les types qu'il affiche en résultats enrichis. `ApprovedRevision` tire les données structurées d'une fiche de sa
+révision approuvée, jamais d'un brouillon. `JsonLdReader` relit le JSON-LD d'une page.
 
 Il s'adresse à tout site PHP qui veut que les moteurs de recherche et les autres lecteurs comprennent ses pages : un
 site dont l'organisation, le fil d'Ariane et le contenu viennent de paquets différents, un catalogue de paquets
@@ -32,10 +33,11 @@ validateur les règles d'autres types.
 |---|---|
 | `Node`, `Reference`, `LanguageString`, `Id`, `LanguageTag` | Implémenté et testé |
 | `Graph` : fusion par `@id`, nœuds imbriqués remontés, langue | Implémenté et testé |
-| Fabriques de 19 types courants, et les énumérations de leurs valeurs | Implémenté et testé |
+| Fabriques de 21 types courants, et les énumérations de leurs valeurs ; livraison gratuite à partir d'un seuil | Implémenté et testé |
 | `Schema` : fabriques vérifiées des 12 types qu'un site fournit le plus | Implémenté et testé |
 | `JsonLd` : le JSON-LD et son élément de script, avec un *nonce* | Implémenté et testé |
-| `Validator`, `Rules`, `TypeRules`, `Report` | Implémenté et testé |
+| `Validator`, `Rules` alignées sur les résultats enrichis de Google, `TypeRules`, `Report` | Implémenté et testé |
+| `ApprovedRevision` : données structurées tirées de la révision approuvée, jamais d'un brouillon | Implémenté et testé |
 | `JsonLdReader` : le JSON-LD d'une page relu | Implémenté, testé et soumis au fuzzing |
 
 ## Documentation

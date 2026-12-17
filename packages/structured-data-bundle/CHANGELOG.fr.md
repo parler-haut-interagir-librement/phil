@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de54e091910041eb88aaceb66f75e6d2d78e99b77f1fa246c81b7add25f5a354 -->
+<!-- phil-dev source-sha256=effb46e6c65d47e29db20dce49fb61a065f7d672047c10f47596d81410d23a2c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/structured-data-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Sécurité
+
+- `PageStructuredData::describe()` ajoute les nœuds d'une fiche tirés de sa révision approuvée, par `ApprovedRevision`
+  de phil/structured-data : un brouillon n'atteint jamais le JSON-LD d'une page. `preview()` marque une page qui
+  prévisualise un brouillon : elle n'imprime aucune donnée structurée, quoi qu'aient ajouté ses parties.
+
+### Ajouté
+
+- `phil:structured-data:check` fait suivre chaque problème d'une règle tirée de Google de l'adresse de la page de
+  Google ; son rapport JSON la donne dans `documentation`.
+
+### Modifié
+
+- Exige `phil/structured-data` 0.1.2, pour `ApprovedRevision`.
 
 ## 0.1.3-alpha - 2026-12-16
 

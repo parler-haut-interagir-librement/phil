@@ -71,9 +71,19 @@ final class CheckStructuredDataCommandTest extends TestCase
         $tester = $this->tester();
 
         self::assertSame(Command::SUCCESS, $tester->execute(['page' => $this->file]));
-        self::assertStringContainsString('[WARNING] Organization @graph[0] should have url.', $this->display($tester));
+        self::assertStringContainsString('[WARNING] Organization @graph[0] should have url. See https://developers.google.com/search/docs/appearance/structured-data/organization', $this->display($tester));
         self::assertStringContainsString('[OK] 1 nodes in 1 JSON-LD elements: 0 errors, 2 warnings.', $this->display($tester));
         self::assertSame(Command::FAILURE, $tester->execute(['page' => $this->file, '--strict' => true]));
+    }
+
+    public function testAnIssueOfNoRuleNamesNoPage(): void
+    {
+        file_put_contents($this->file, '<script type="application/ld+json">{"name":"Nameless"}</script>');
+        $tester = $this->tester();
+
+        self::assertSame(Command::SUCCESS, $tester->execute(['page' => $this->file]));
+        self::assertStringContainsString('[WARNING] node @graph[0] has no @type: no rule applies to it.', $this->display($tester));
+        self::assertStringNotContainsString(' See ', $this->display($tester));
     }
 
     public function testErrorsAndUnreadableElementsFail(): void
@@ -84,8 +94,8 @@ final class CheckStructuredDataCommandTest extends TestCase
         self::assertSame(Command::FAILURE, $tester->execute(['page' => $this->file]));
         $display = $this->display($tester);
         self::assertStringContainsString('[ERROR] JSON-LD element 2: The JSON cannot be read: Syntax error', $display);
-        self::assertStringContainsString('[ERROR] urn:été needs startDate.', $display);
-        self::assertStringContainsString('1 nodes in 2 JSON-LD elements: 3 errors, 6 warnings.', $display);
+        self::assertStringContainsString('[ERROR] urn:été needs startDate. See https://developers.google.com/search/docs/appearance/structured-data/event', $display);
+        self::assertStringContainsString('1 nodes in 2 JSON-LD elements: 3 errors, 8 warnings.', $display);
         self::assertStringNotContainsString('[OK]', $display);
 
         file_put_contents($this->file, '<script type="application/ld+json">{oops</script>');
@@ -109,7 +119,7 @@ final class CheckStructuredDataCommandTest extends TestCase
         self::assertCount(1, $report['unreadable']);
         self::assertIsString($report['unreadable'][0]);
         self::assertStringStartsWith('JSON-LD element 2: The JSON cannot be read: Syntax error', $report['unreadable'][0]);
-        self::assertSame(['severity' => 'error', 'code' => 'missing-property', 'node' => 'urn:été', 'property' => 'startDate', 'message' => 'urn:été needs startDate.'], \is_array($report['issues']) ? $report['issues'][0] : null);
+        self::assertSame(['severity' => 'error', 'code' => 'missing-property', 'node' => 'urn:été', 'property' => 'startDate', 'message' => 'urn:été needs startDate.', 'documentation' => 'https://developers.google.com/search/docs/appearance/structured-data/event'], \is_array($report['issues']) ? $report['issues'][0] : null);
         self::assertStringContainsString("\n    \"page\": ", $tester->getDisplay());
         self::assertStringNotContainsString('\/', $this->display($tester));
         self::assertStringContainsString('"node": "urn:été"', $tester->getDisplay());

@@ -6,6 +6,25 @@ All notable changes to `phil/structured-data-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Security
+
+- `PageStructuredData::describe()` adds the nodes of a record drawn from its approved revision, by
+  `ApprovedRevision` of phil/structured-data: a draft never reaches the JSON-LD of a page. `preview()` marks a page
+  that previews a draft: it prints no structured data at all, whatever its parts added.
+
+### Added
+
+- `phil:structured-data:check` follows each issue of a rule taken from Google with the address of Google's page; its
+  JSON report gives it as `documentation`.
+
+### Changed
+
+- Requires `phil/structured-data` 0.1.2, for `ApprovedRevision`.
+
 ## 0.1.3-alpha - 2026-12-16
 
 ### Changed

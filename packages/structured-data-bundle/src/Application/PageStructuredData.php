@@ -8,6 +8,7 @@ use Override;
 use Phil\IndexingConsent\Indexing;
 use Phil\IndexingConsent\IndexingPolicy;
 use Phil\IndexingConsent\Reader;
+use Phil\StructuredData\ApprovedRevision;
 use Phil\StructuredData\Contract\NodeCollector;
 use Phil\StructuredData\Exception\InvalidStructuredData;
 use Phil\StructuredData\Graph;
@@ -31,6 +32,9 @@ use WeakMap;
  * phil/indexing-consent — prints no structured data: the controller or the template names the record with `about()`,
  * or the request carries its `Indexing` under `IndexingPolicy::REQUEST_ATTRIBUTE`. The graph is still built, for the
  * share metadata of the page, which search engines do not read.
+ *
+ * The nodes of a record come from the revision readers see, by `describe()`: a draft never reaches a search engine. A
+ * page that previews a draft — `preview()` — prints no structured data at all, whatever its parts added.
  *
  * A page is the main request: a fragment rendered by a sub-request adds to the graph of its page. What a page gathered
  * is held by its request, so it goes with it; outside a request — a command, a message handler — one graph is kept
@@ -68,6 +72,33 @@ final class PageStructuredData implements NodeCollector, ResetInterface
     }
 
     /**
+     * Adds the nodes of a record, drawn from its approved revision — `Revisioned` and `Approvable` of
+     * phil/structured-data —, or nothing while none is approved.
+     *
+     * @param callable(object): iterable<Node> $nodes the nodes of a revision
+     */
+    public function describe(object $record, callable $nodes): void
+    {
+        $revision = ApprovedRevision::of($record);
+
+        if (null === $revision) {
+            return;
+        }
+
+        foreach ($nodes($revision) as $node) {
+            $this->add($node);
+        }
+    }
+
+    /**
+     * Marks the page as a preview of what readers do not see yet: it prints no structured data.
+     */
+    public function preview(): void
+    {
+        $this->state()->preview = true;
+    }
+
+    /**
      * Names the records the page shows: the page is as narrow as the strictest of them.
      */
     public function about(object ...$records): void
@@ -98,13 +129,13 @@ final class PageStructuredData implements NodeCollector, ResetInterface
     }
 
     /**
-     * Whether the page prints its structured data: whether `Reader::StructuredData` is allowed.
+     * Whether the page prints its structured data: it is no preview, and `Reader::StructuredData` is allowed.
      *
      * @phpstan-impure
      */
     public function isPrintable(): bool
     {
-        return $this->indexing()->allows(Reader::StructuredData);
+        return !$this->state()->preview && $this->indexing()->allows(Reader::StructuredData);
     }
 
     public function context(): PageContext

@@ -46,26 +46,28 @@ final class ValidatorTest extends TestCase
         ));
 
         self::assertSame([
-            ['severity' => 'error', 'code' => 'missing-property', 'node' => 'https://example.com/e#event', 'property' => 'startDate', 'message' => 'https://example.com/e#event needs startDate.'],
-            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'endDate', 'message' => 'https://example.com/e#event should have endDate.'],
-            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'eventStatus', 'message' => 'https://example.com/e#event should have eventStatus.'],
-            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'description', 'message' => 'https://example.com/e#event should have description.'],
-            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'image', 'message' => 'https://example.com/e#event should have image.'],
-            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'offers', 'message' => 'https://example.com/e#event should have offers.'],
-            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'organizer', 'message' => 'https://example.com/e#event should have organizer.'],
-            ['severity' => 'error', 'code' => 'missing-property', 'node' => 'https://example.com/e#event › location', 'property' => 'name', 'message' => 'https://example.com/e#event › location needs one of name, address.'],
-            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event › location', 'property' => 'address', 'message' => 'https://example.com/e#event › location should have address.'],
+            ['severity' => 'error', 'code' => 'missing-property', 'node' => 'https://example.com/e#event', 'property' => 'startDate', 'message' => 'https://example.com/e#event needs startDate.', 'documentation' => 'https://developers.google.com/search/docs/appearance/structured-data/event'],
+            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'endDate', 'message' => 'https://example.com/e#event should have endDate.', 'documentation' => 'https://developers.google.com/search/docs/appearance/structured-data/event'],
+            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'eventStatus', 'message' => 'https://example.com/e#event should have eventStatus.', 'documentation' => 'https://developers.google.com/search/docs/appearance/structured-data/event'],
+            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'eventAttendanceMode', 'message' => 'https://example.com/e#event should have eventAttendanceMode.', 'documentation' => 'https://developers.google.com/search/docs/appearance/structured-data/event'],
+            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'description', 'message' => 'https://example.com/e#event should have description.', 'documentation' => 'https://developers.google.com/search/docs/appearance/structured-data/event'],
+            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'image', 'message' => 'https://example.com/e#event should have image.', 'documentation' => 'https://developers.google.com/search/docs/appearance/structured-data/event'],
+            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'offers', 'message' => 'https://example.com/e#event should have offers.', 'documentation' => 'https://developers.google.com/search/docs/appearance/structured-data/event'],
+            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'organizer', 'message' => 'https://example.com/e#event should have organizer.', 'documentation' => 'https://developers.google.com/search/docs/appearance/structured-data/event'],
+            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event', 'property' => 'performer', 'message' => 'https://example.com/e#event should have performer.', 'documentation' => 'https://developers.google.com/search/docs/appearance/structured-data/event'],
+            ['severity' => 'error', 'code' => 'missing-property', 'node' => 'https://example.com/e#event › location', 'property' => 'name', 'message' => 'https://example.com/e#event › location needs one of name, address.', 'documentation' => null],
+            ['severity' => 'warning', 'code' => 'missing-recommended', 'node' => 'https://example.com/e#event › location', 'property' => 'address', 'message' => 'https://example.com/e#event › location should have address.', 'documentation' => null],
         ], $report->toArray());
         self::assertFalse($report->isValid());
         self::assertCount(2, $report->errors());
-        self::assertCount(7, $report->warnings());
+        self::assertCount(9, $report->warnings());
         self::assertSame(Severity::Error, $report->errors()[1]->severity);
-        self::assertSame(Severity::Warning, $report->warnings()[6]->severity);
+        self::assertSame(Severity::Warning, $report->warnings()[8]->severity);
     }
 
     public function testASubtypeNeedsWhatItsParentsNeed(): void
     {
-        $report = new Validator()->validate(Graph::of(Node::of(['Restaurant', 'LocalBusiness'], ['telephone' => '+15145550100', 'url' => 'https://example.com', 'image' => 'https://example.com/a.jpg', 'openingHoursSpecification' => 'x', 'geo' => 'y', 'logo' => 'https://example.com/logo.png'])));
+        $report = new Validator()->validate(Graph::of(Node::of(['Restaurant', 'LocalBusiness'], ['telephone' => '+15145550100', 'url' => 'https://example.com', 'image' => 'https://example.com/a.jpg', 'openingHoursSpecification' => 'x', 'geo' => 'y', 'priceRange' => '$$', 'logo' => 'https://example.com/logo.png'])));
 
         self::assertSame([
             'Restaurant @graph[0] needs address.',
@@ -114,9 +116,9 @@ final class ValidatorTest extends TestCase
         ));
 
         self::assertSame([
-            ['severity' => 'warning', 'code' => 'untyped-node', 'node' => 'node @graph[0]', 'property' => null, 'message' => 'node @graph[0] has no @type: no rule applies to it.'],
-            ['severity' => 'warning', 'code' => 'unresolved-reference', 'node' => 'node @graph[0]', 'property' => 'knows', 'message' => 'node @graph[0] › knows refers to "https://example.com/#nobody", which the graph lacks.'],
-            ['severity' => 'warning', 'code' => 'untyped-node', 'node' => 'urn:typeless', 'property' => null, 'message' => 'urn:typeless has no @type: no rule applies to it.'],
+            ['severity' => 'warning', 'code' => 'untyped-node', 'node' => 'node @graph[0]', 'property' => null, 'message' => 'node @graph[0] has no @type: no rule applies to it.', 'documentation' => null],
+            ['severity' => 'warning', 'code' => 'unresolved-reference', 'node' => 'node @graph[0]', 'property' => 'knows', 'message' => 'node @graph[0] › knows refers to "https://example.com/#nobody", which the graph lacks.', 'documentation' => null],
+            ['severity' => 'warning', 'code' => 'untyped-node', 'node' => 'urn:typeless', 'property' => null, 'message' => 'urn:typeless has no @type: no rule applies to it.', 'documentation' => null],
         ], $report->toArray());
         self::assertTrue($report->isValid());
     }
@@ -228,7 +230,7 @@ final class ValidatorTest extends TestCase
         self::assertSame([], $rules['VideoGame']->required);
         self::assertSame([], $rules['VideoGame']->recommended);
         self::assertSame([['name', 'address']], $rules['Place']->required);
-        self::assertCount(49, $rules);
+        self::assertCount(52, $rules);
 
         $table = [];
 
@@ -246,18 +248,97 @@ final class ValidatorTest extends TestCase
             'BreadcrumbList' => [['itemListElement'], [], null],
             'ListItem' => [['position', 'name'], ['item'], null],
             'Organization' => [['name'], ['url', 'logo'], null],
-            'LocalBusiness' => [['address'], ['telephone', 'url', 'image', 'openingHoursSpecification', 'geo'], 'Organization'],
+            'LocalBusiness' => [['address'], ['telephone', 'url', 'image', 'openingHoursSpecification', 'geo', 'priceRange'], 'Organization'],
             'Person' => [['name'], ['url', 'sameAs'], null],
-            'Event' => [['name', 'startDate', 'location'], ['endDate', 'eventStatus', 'description', 'image', 'offers', 'organizer'], null],
+            'Event' => [['name', 'startDate', 'location'], ['endDate', 'eventStatus', 'eventAttendanceMode', 'description', 'image', 'offers', 'organizer', 'performer'], null],
             'Place' => [[['name', 'address']], ['address'], null],
             'PostalAddress' => [[], ['streetAddress', 'addressLocality', 'addressRegion', 'postalCode', 'addressCountry'], null],
-            'Product' => [['name', ['offers', 'review', 'aggregateRating']], ['image', 'description', 'sku', 'brand'], null],
-            'Offer' => [['price', 'priceCurrency'], ['availability', 'url'], null],
+            'Product' => [['name', ['offers', 'review', 'aggregateRating']], ['image', 'description', 'sku', 'brand', 'gtin'], null],
+            'Offer' => [[['price', 'priceSpecification'], 'priceCurrency'], ['availability', 'url'], null],
             'Book' => [['name', 'author'], ['isbn', 'url', 'inLanguage', 'bookFormat'], 'CreativeWork'],
-            'Article' => [['headline'], ['author', 'datePublished', 'dateModified', 'image', 'publisher'], 'CreativeWork'],
+            'Article' => [[], ['headline', 'author', 'datePublished', 'dateModified', 'image', 'publisher'], 'CreativeWork'],
             'SoftwareSourceCode' => [['name', 'codeRepository'], ['programmingLanguage', 'license', 'description', 'version'], 'CreativeWork'],
-            'SoftwareApplication' => [['name'], ['applicationCategory', 'operatingSystem', 'offers', 'softwareVersion'], null],
-            'ImageObject' => [[['contentUrl', 'url']], ['caption', 'width', 'height', 'license', 'creator'], null],
+            'SoftwareApplication' => [['name', 'offers', ['aggregateRating', 'review']], ['applicationCategory', 'operatingSystem', 'softwareVersion'], null],
+            'ImageObject' => [[['contentUrl', 'url']], ['license', 'acquireLicensePage', 'creator', 'creditText', 'copyrightNotice', 'caption', 'width', 'height'], null],
         ], $table);
+
+        $google = 'https://developers.google.com/search/docs/appearance/structured-data/';
+        $pages = [];
+
+        foreach ($rules as $type => $rule) {
+            if (null !== $rule->documentation) {
+                $pages[$type] = substr($rule->documentation, \strlen($google));
+                self::assertStringStartsWith($google, $rule->documentation);
+            }
+        }
+
+        self::assertSame([
+            'WebSite' => 'site-names',
+            'FAQPage' => 'faqpage',
+            'Question' => 'faqpage',
+            'Answer' => 'faqpage',
+            'BreadcrumbList' => 'breadcrumb',
+            'ListItem' => 'breadcrumb',
+            'Organization' => 'organization',
+            'LocalBusiness' => 'local-business',
+            'Event' => 'event',
+            'Product' => 'product-snippet',
+            'Offer' => 'merchant-listing',
+            'ShippingService' => 'shipping-policy',
+            'ShippingConditions' => 'shipping-policy',
+            'MonetaryAmount' => 'shipping-policy',
+            'Book' => 'book',
+            'Article' => 'article',
+            'SoftwareApplication' => 'software-app',
+            'ImageObject' => 'image-license-metadata',
+        ], $pages);
+        self::assertSame([
+            'ShippingService' => [['shippingConditions'], ['name', 'fulfillmentType', 'handlingTime'], null],
+            'ShippingConditions' => [[], ['shippingDestination', ['shippingRate', 'doesNotShip'], 'orderValue', 'transitTime'], null],
+            'MonetaryAmount' => [['currency', ['value', 'minValue', 'maxValue']], [], null],
+        ], array_map(static fn (TypeRules $rule): array => [$rule->required, $rule->recommended, $rule->parent], array_intersect_key($rules, ['ShippingService' => true, 'ShippingConditions' => true, 'MonetaryAmount' => true])));
+    }
+
+    public function testAnIssueNamesThePageOfTheMostSpecificRuleThatAsksForIt(): void
+    {
+        $validator = new Validator([new TypeRules('A', ['x'], ['y'], 'B', 'https://a.example/'), new TypeRules('B', ['x', 'z'], ['y'], documentation: 'https://b.example/')]);
+
+        self::assertSame([
+            ['x', 'https://a.example/'],
+            ['z', 'https://b.example/'],
+            ['y', 'https://a.example/'],
+        ], array_map(static fn (Issue $issue): array => [$issue->property, $issue->documentation], $validator->validate(Graph::of(Node::of('A')))->issues));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, int|string>, bool}>
+     */
+    public static function ranges(): iterable
+    {
+        yield 'a lower bound above the upper one' => [['minValue' => '75.00', 'maxValue' => '74.99'], true];
+        yield 'numbers above' => [['minValue' => 10, 'maxValue' => 9], true];
+        yield 'equal bounds' => [['minValue' => '75', 'maxValue' => '75.00'], false];
+        yield 'bounds that compare wrongly as texts' => [['minValue' => '9', 'maxValue' => '10'], false];
+        yield 'fractions that compare wrongly as integers' => [['minValue' => '0.5', 'maxValue' => '0.4'], true];
+        yield 'a lower bound only' => [['minValue' => '2'], false];
+        yield 'an upper bound only' => [['maxValue' => '2'], false];
+        yield 'a lower bound that is no number' => [['minValue' => 'x', 'maxValue' => '1'], false];
+        yield 'an upper bound that is no number' => [['minValue' => '1', 'maxValue' => 'x'], false];
+    }
+
+    /**
+     * @param array<string, int|string> $bounds
+     */
+    #[DataProvider('ranges')]
+    public function testARangeNoValueFallsInIsAnError(array $bounds, bool $invalid): void
+    {
+        $report = new Validator([])->validate(Graph::of(Node::of('MonetaryAmount', $bounds, 'urn:order-value')));
+
+        self::assertSame($invalid ? [['severity' => 'error', 'code' => 'invalid-range', 'node' => 'urn:order-value', 'property' => 'minValue', 'message' => \sprintf('urn:order-value has a minValue of %s above its maxValue of %s.', $bounds['minValue'] ?? '', $bounds['maxValue'] ?? ''), 'documentation' => null]] : [], $report->toArray());
+    }
+
+    public function testAMonetaryAmountHasAnIsoCurrency(): void
+    {
+        self::assertSame(['invalid-currency'], array_map(static fn (Issue $issue): string => $issue->code, new Validator([])->validate(Graph::of(Node::of('MonetaryAmount', ['currency' => 'cad'])))->issues));
     }
 }

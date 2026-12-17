@@ -41,7 +41,7 @@ final readonly class Report
     }
 
     /**
-     * @return list<array{severity: string, code: string, node: string, property: ?string, message: string}>
+     * @return list<array{severity: string, code: string, node: string, property: ?string, message: string, documentation: ?string}>
      */
     public function toArray(): array
     {

@@ -44,6 +44,32 @@ a message handler rendering a template — one graph is kept.
 `PageStructuredData` is tagged `kernel.reset`: between two requests of a worker, FrankenPHP's or another, the kernel
 forgets every graph. No node of one visitor's page can reach the next one's.
 
+## The approved revision, never a draft
+
+A record whose content goes through revisions is described from the one readers see: `describe()` draws on
+`ApprovedRevision` of phil/structured-data, so a date or a place changed in a draft reaches no search engine before it
+is approved, and a rollback takes the JSON-LD back with the page.
+
+```php
+$page->describe($tournament, static function (object $revision) use ($page): array {
+    \assert($revision instanceof TournamentRevision);
+
+    return [Schema::event($revision->name, $revision->startDate, $revision->venue, $page->context()->pageId('event'))];
+});
+```
+
+The callable is given the approved revision of a `Revisioned` record, an `Approvable` record once approved, or any
+other record as it is; while nothing is approved, it is not called and the page has no node of the record.
+
+A page that previews a draft calls `preview()`: it prints no structured data at all, whatever the controller, the
+templates or the packages added, since any of them may read the draft. The preview is held by the page's request and
+forgotten with it.
+
+| Method | Gives |
+|---|---|
+| `describe(object $record, callable $nodes): void` | Adds the nodes of the record's approved revision, or none |
+| `preview(): void` | Marks the page as a preview: it prints no structured data |
+
 ## A record withdrawn from search engines
 
 A page that shows a record whose owner withdrew it from search engines — a `HasIndexingConsent` of
@@ -60,7 +86,7 @@ gives an empty string and asks for no nonce. The page is as narrow as the strict
 |---|---|
 | `about(object ...$records): void` | Names the records the page shows |
 | `indexing(): Indexing` | The reach of the page |
-| `isPrintable(): bool` | Whether `Reader::StructuredData` is allowed |
+| `isPrintable(): bool` | Whether the page is no preview and `Reader::StructuredData` is allowed |
 
 The graph is still built, for the share metadata of the page, which search engines do not read. A record never
 widens the page: once a withdrawn one is named, a listed one does not put the JSON-LD back. The reach is reset with

@@ -123,6 +123,8 @@ the type's kinds.
 | `PostalAddress::of()` | | |
 | `Product::of()` | `name`; a `brand` given as text is a `Brand` | |
 | `Offer::of()` | `price`, `priceCurrency` | |
+| `MonetaryAmount::of()` | `currency`, then `value`, or `minValue` and `maxValue`, both included | |
+| `ShippingConditions::of()` | | |
 | `Book::of()` | `name`, `author` — a text is a `Person` of that name | |
 | `CreativeWork::of()` | `name` | `Game`, `Course`, `Dataset`, … |
 | `Article::of()` | `headline` | `NewsArticle`, `BlogPosting`, `TechArticle` |
@@ -139,6 +141,27 @@ the type's kinds.
 | `BookFormat` | `bookFormat` | `Hardcover`, `Paperback`, `EBook`, `Audiobook`, `GraphicNovel` |
 
 A price is best given as text with a dot, `'19.99'`: no rounding of a float changes it.
+
+### Free shipping from a threshold
+
+`ShippingConditions::freeFrom($threshold, $currency, $rate, $destination, $fractionDigits = 2)` gives the two
+conditions Google reads under a `ShippingService`: below the threshold, the rate; from it, a rate of zero. Both bounds
+of an `orderValue` are included, so the range below ends one smallest unit of the currency under the threshold — free
+from 75 CAD is `maxValue` 74.99, then `minValue` 75.00 —, and an order of exactly 75 CAD ships free in the markup as
+at the checkout. `$fractionDigits` is that of the currency: 0 for JPY, 3 for TND. An amount with more digits, a sign,
+a comma, or a threshold of zero throws `InvalidStructuredData`.
+
+```php
+use Phil\StructuredData\Node;
+use Phil\StructuredData\Type\ShippingConditions;
+
+$service = Node::of('ShippingService', [
+    'name' => 'Canada Post',
+    'shippingConditions' => ShippingConditions::freeFrom('75', 'CAD', '9.99', Node::of('DefinedRegion', ['addressCountry' => 'CA'])),
+]);
+```
+
+The [validator](validation.md) checks that the `minValue` of a node is no greater than its `maxValue`.
 
 ### Checked factories
 
@@ -165,7 +188,7 @@ echo JsonLd::script(Graph::of($product), $nonce); // the nonce of the page's con
 
 | Method | Factory | Checked against |
 |---|---|---|
-| `Schema::article()` | `Article::of()` | `headline` |
+| `Schema::article()` | `Article::of()` | the formats of its values; `headline` is an argument of the factory |
 | `Schema::product()` | `Product::of()` | `name`, and one of `offers`, `review`, `aggregateRating` |
 | `Schema::offer()` | `Offer::of()` | `price`, `priceCurrency` in ISO 4217 |
 | `Schema::event()` | `Event::of()` | `name`, `startDate` in ISO 8601, `location` |
@@ -181,6 +204,21 @@ echo JsonLd::script(Graph::of($product), $nonce); // the nonce of the page's con
 Every method also checks the formats of the values: dates in ISO 8601, absolute addresses, currencies in ISO 4217,
 languages in BCP 47. Any other type is built with `Node::of()` or a factory of `Type`, and checked with the graph.
 The nonce of the script element is always given by the application.
+
+## The approved revision
+
+Structured data describes what readers see: it is drawn from the approved revision of a record, never from a draft,
+so that a date or a place changed in a draft reaches neither the page nor the search engine before it is approved, and a
+rollback takes both back together. `ApprovedRevision::of($record)` gives what to describe:
+
+| The record | Gives |
+|---|---|
+| `Revisioned` | its `approvedRevision()`, or `null` while none is approved |
+| `Approvable` | itself once `isApproved()`, otherwise `null` |
+| any other object | itself |
+
+A revision that is `Approvable` and not approved is refused even when `approvedRevision()` hands it over. With
+`null`, the record has no structured data. phil/structured-data-bundle draws on it in `PageStructuredData::describe()`.
 
 ## `InvalidStructuredData`
 
