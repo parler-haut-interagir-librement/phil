@@ -23,6 +23,7 @@ use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Mime\FileinfoMimeTypeGuesser;
 
 /**
  * The media library: files uploaded and replaced, their versions kept, deleted with everything rendered from them;
@@ -435,12 +436,13 @@ final readonly class MediaLibrary
     {
         $size = 1 === preg_match('{^([A-Za-z][A-Za-z0-9+.-]*):}', $path, $scheme) && \in_array(strtolower($scheme[1]), stream_get_wrappers(), true) ? false : @filesize($path);
 
-        if (false === $size) {
+        if (false === $size || !is_file($path) || !is_readable($path)) {
             throw InvalidMedia::because(\sprintf('The file "%s" cannot be read.', $filename));
         }
 
-        $mimeType = mime_content_type($path);
-        $mimeType = \is_string($mimeType) ? $mimeType : 'application/octet-stream';
+        // Found in the bytes by finfo alone: the name the file was sent under is never trusted, and the other guesser of
+        // symfony/mime runs the `file` command.
+        $mimeType = new FileinfoMimeTypeGuesser()->guessMimeType($path) ?? 'application/octet-stream';
 
         $contents = (string) file_get_contents($path);
 

@@ -68,6 +68,14 @@ The next version is 0.7.0-alpha.
   has them, and the security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no
   longer accepted. The advisories fixed: `symfony/form` `CVE-2026-151734` and `CVE-2026-149616`; `symfony/validator`
   `CVE-2026-151738` (high).
+- A CSV table, SubRip subtitles, a WebAssembly module and a QuickTime video are always downloaded, as
+  `application/octet-stream` with `Content-Disposition: attachment`, whether their name ends in `.csv`, `.srt`, `.wasm`
+  or `.mov` or their bytes are of type `text/csv`, `application/x-subrip`, `text/x-subrip`, `application/wasm` or
+  `video/quicktime`: before, a CSV file or subtitles read as `text/plain` were shown in the browser under the policy of
+  `phil/browser-security-bundle`, as was an image renamed with one of these extensions.
+- The type of a file uploaded is found by `FileinfoMimeTypeGuesser` of `symfony/mime`, now required, instead of a
+  direct call to `ext-fileinfo`; a path that is a directory or a file that cannot be read is refused with
+  `InvalidMedia`, as a missing one was.
 
 ## 0.6.1-alpha - 2026-12-16
 

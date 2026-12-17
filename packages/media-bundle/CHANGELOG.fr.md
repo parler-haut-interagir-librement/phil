@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=215c32e56dcf8f7cfdd9f81e79a960ffa99504c8a68284f6213e364467e57068 -->
+<!-- phil-dev source-sha256=2a74c485b77bb7f54f59be5aaeab1bfd96c273c5de939a62d609fefa10468ce1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -72,6 +72,15 @@ La prochaine version est la 0.7.0-alpha.
   l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
   versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et
   `CVE-2026-149616` ; `symfony/validator` `CVE-2026-151738` (élevé).
+- Un tableau CSV, des sous-titres SubRip, un module WebAssembly et une vidéo QuickTime sont toujours téléchargés, en
+  `application/octet-stream` avec `Content-Disposition: attachment`, que leur nom finisse par `.csv`, `.srt`, `.wasm`
+  ou `.mov` ou que leurs octets soient de type `text/csv`, `application/x-subrip`, `text/x-subrip`, `application/wasm`
+  ou `video/quicktime` : avant, un fichier CSV ou des sous-titres lus comme `text/plain` s'affichaient dans le
+  navigateur sous la politique de `phil/browser-security-bundle`, tout comme une image renommée avec l'une de ces
+  extensions.
+- Le type d'un fichier téléversé est trouvé par `FileinfoMimeTypeGuesser` de `symfony/mime`, désormais requis, au
+  lieu d'un appel direct à `ext-fileinfo` ; un chemin qui est un dossier ou un fichier illisible est refusé par
+  `InvalidMedia`, comme l'était un fichier absent.
 
 ## 0.6.1-alpha - 2026-12-16
 

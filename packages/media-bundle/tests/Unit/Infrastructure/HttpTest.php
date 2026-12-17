@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MediaBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Iterator;
 use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\MediaSchema;
@@ -21,6 +22,7 @@ use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
@@ -149,6 +151,27 @@ final class HttpTest extends TestCase
 
         $document = $this->controller()->original($this->request($extension->url($pdf)), $pdf->id, 1);
         self::assertSame(['application/pdf', 'inline; filename=rapport.pdf', 'nosniff', null], [$document->headers->get('Content-Type'), $document->headers->get('Content-Disposition'), $document->headers->get('X-Content-Type-Options'), $document->headers->get('Content-Security-Policy')]);
+    }
+
+    public static function downloadedExtensions(): Iterator
+    {
+        foreach (MediaController::ATTACHMENT_EXTENSIONS as $extension) {
+            yield $extension => [$extension];
+        }
+    }
+
+    /**
+     * An image renamed is still downloaded: the name decides as much as the bytes.
+     */
+    #[DataProvider('downloadedExtensions')]
+    public function testAFileNamedWithADownloadedExtensionIsAnAttachmentWhateverItsBytes(string $extension): void
+    {
+        $media = $this->library->upload(Images::file(Images::png(4, 4)), 'image.'.$extension);
+        self::assertContains($media->file()->mimeType, MediaController::INLINE_TYPES);
+
+        $response = $this->controller()->original($this->request(new MediaExtension($this->urls, $this->signer, $this->clock)->url($media)), $media->id, 1);
+
+        self::assertSame(['application/octet-stream', 'attachment; filename=image.'.$extension, 'sandbox'], [$response->headers->get('Content-Type'), $response->headers->get('Content-Disposition'), $response->headers->get('Content-Security-Policy')]);
     }
 
     public function testAnSvgImageIsServedPurifiedAsAnImageWhenTheLibraryPurifies(): void

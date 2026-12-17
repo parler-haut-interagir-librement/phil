@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MediaBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Iterator;
 use Phil\BrowserSecurityBundle\Application\UserContentPolicy;
 use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\MediaLibrary;
@@ -18,6 +19,7 @@ use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\FileLocator;
@@ -90,6 +92,40 @@ final class UserContentTest extends TestCase
 
         $image = $this->original($this->library->upload(Images::file(Images::png(4, 4)), 'a.png'), new UserContentPolicy(inlineTypes: ['text/plain']));
         self::assertSame(['application/octet-stream', 'attachment; filename=a.png'], [$image->headers->get('Content-Type'), $image->headers->get('Content-Disposition')]);
+    }
+
+    /**
+     * Each file in the bytes of its kind, with the type finfo finds in them.
+     */
+    public static function downloads(): Iterator
+    {
+        yield 'csv' => ['csv', "name,tools,size\nAda,chisels,3\nGrace,planes,4\n", 'text/csv'];
+        yield 'srt' => ['srt', "1\n00:00:01,000 --> 00:00:02,000\nBonjour\n\n2\n00:00:03,000 --> 00:00:04,000\nSalut\n", 'application/x-subrip'];
+        yield 'wasm' => ['wasm', "\0asm\x01\0\0\0", 'application/wasm'];
+        yield 'mov' => ['mov', "\0\0\0\x14ftypqt  \0\0\0\0qt  \0\0\0\x08wide", 'video/quicktime'];
+    }
+
+    #[DataProvider('downloads')]
+    public function testTheExtensionOrTheTypeOfTheFileIsServedAsAnAttachmentEvenWhenThePolicyShowsItsType(string $extension, string $contents, string $type): void
+    {
+        $permissive = new UserContentPolicy(inlineTypes: [...UserContentPolicy::DEFAULT_INLINE_TYPES, $type]);
+        $media = $this->library->upload(Images::file($contents), 'file.'.$extension);
+        self::assertSame($type, $media->file()->mimeType);
+
+        foreach ([
+            'file.'.$extension => $media,
+            'FILE.'.strtoupper($extension) => $this->library->upload(Images::file('plain words'), 'FILE.'.strtoupper($extension)),
+            'file.bin' => $this->library->upload(Images::file($contents), 'file.bin'),
+        ] as $filename => $file) {
+            foreach ([new UserContentPolicy(), $permissive] as $policy) {
+                $response = $this->original($file, $policy);
+
+                self::assertSame(['application/octet-stream', 'attachment; filename='.$filename], [$response->headers->get('Content-Type'), $response->headers->get('Content-Disposition')], $filename);
+            }
+        }
+
+        $plain = $this->original($this->library->upload(Images::file('plain words'), 'notes.txt'), $permissive);
+        self::assertSame(['text/plain', 'inline; filename=notes.txt'], [$plain->headers->get('Content-Type'), $plain->headers->get('Content-Disposition')]);
     }
 
     public function testAFormatCarriesThePolicyToo(): void

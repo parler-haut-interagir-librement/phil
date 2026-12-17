@@ -26,6 +26,10 @@ final readonly class ContentController
 {
     public const string ROUTE = 'phil_courses_content';
 
+    /**
+     * The types served inline, pinned by extension. Left out on purpose, and so downloaded: `.csv` and `.srt`, read
+     * rather than shown, `.wasm`, a program, and `.mov`, which not every browser plays.
+     */
     private const array TYPES = [
         'html' => 'text/html; charset=UTF-8', 'htm' => 'text/html; charset=UTF-8', 'xhtml' => 'application/xhtml+xml',
         'js' => 'text/javascript; charset=UTF-8', 'mjs' => 'text/javascript; charset=UTF-8', 'css' => 'text/css; charset=UTF-8',

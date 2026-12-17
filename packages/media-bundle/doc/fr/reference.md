@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ecddeddfe40dd3ded1584a29d7b06b001b10c614d2481f34c69aaa97e04e28b8 -->
+<!-- phil-dev source-sha256=15a7c556ccc6192f9355d0dca2b492a3526aa7c50b4ef2eb1c1b95066a795d9c -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -51,6 +51,6 @@
 | `Infrastructure\EasyAdmin\MediaField`, `MediaFieldConfigurator` | champ EasyAdmin | Un média dans un contrôleur CRUD |
 | `Infrastructure\EasyAdmin\MediaAdmin` | `final class` | L'explorateur de fichiers dans un back-office EasyAdmin : `menuItem()`, `dashboardRoute()`, `routes()`, `ROUTES`, `LAYOUT` |
 | `Infrastructure\Profiler\MediaDataCollector`, `MediaTrace`, `MediaReport`, `TraceableMediaStorage`, `TraceableImageProcessor` | profileur | Le panneau des médias, en mode débogage |
-| `Infrastructure\Http\MediaController` | contrôleur | Les URL signées ; `INLINE_TYPES`, les types qu'un navigateur peut afficher sans la politique « contenu d'usager » ; les images SVG purifiées en `image/svg+xml` |
+| `Infrastructure\Http\MediaController` | contrôleur | Les URL signées ; `INLINE_TYPES`, les types qu'un navigateur peut afficher sans la politique « contenu d'usager » ; `ATTACHMENT_EXTENSIONS` et `ATTACHMENT_TYPES`, les fichiers toujours téléchargés, même d'un type que la politique affiche (`.csv`, `.srt`, `.wasm`, `.mov`) ; les images SVG purifiées en `image/svg+xml` |
 | `Infrastructure\Twig\MediaExtension` | fonctions Twig | `media_url()` (le fichier, un format, une largeur plus étroite), `media_schema()`, `media_source()` ; `signed()`, l'URL d'une version connue par son identifiant |
 | `Infrastructure\UxImage\MediaImageProvider`, `MediaImageProviderFactory` | fournisseur de Symfony UX Image | `phil-media://default` : les formats de la médiathèque à leurs URL signées, une largeur ramenée à une largeur déclarée |

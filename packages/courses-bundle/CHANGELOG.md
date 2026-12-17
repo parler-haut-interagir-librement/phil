@@ -19,6 +19,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Refuses `symfony/security-core` before 8.2.2 when installed: the package runs it when the application has it, and the
   security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
   The advisories fixed: `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.
+- The files of a package named `.wasm`, `.mov`, `.csv` or `.srt` stay downloads, as `application/octet-stream` with
+  `Content-Disposition: attachment`, each pinned by a test: they are left out of the table of the types served inline
+  on purpose.
 
 ## 0.7.1-alpha - 2026-12-16
 
