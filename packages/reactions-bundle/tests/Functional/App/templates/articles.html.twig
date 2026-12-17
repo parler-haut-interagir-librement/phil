@@ -1,0 +1,4 @@
+{{ reactions_preload(articles|map(article => 'article:' ~ article.id)) }}
+{% for article in articles %}
+    <twig:PhilReactions content="article:{{ article.id }}" key="{{ article.id }}" />
+{% endfor %}

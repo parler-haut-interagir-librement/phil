@@ -27,6 +27,12 @@ The next version is 0.6.0-alpha.
   the new name of `phil/forms-autosave`.
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`.
 
+### Fixed
+
+- `Video` writes the `??` that finds its default track in parentheses: Twig 3.15 deprecates a `??` next to another
+  operator without them, whose precedence changes in Twig 4. A test parses every template of the recipes and fails on
+  any deprecation of Twig.
+
 ## 0.5.0-alpha - 2026-12-11
 
 ### Security

@@ -59,7 +59,7 @@
         and (track.srclang ?? '') matches '#^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$#'
         and (track.label ?? '') is not empty
         and (track.kind ?? 'captions') in ['captions', 'subtitles', 'descriptions', 'chapters']) -%}
-    {%- set _default = _tracks|filter(track => track.default ?? false)|first -%}
+    {%- set _default = _tracks|filter(track => (track.default ?? false))|first -%}
     {%- set _described = transcript is empty ? null : (attributes.all.id is defined and attributes.all.id is not empty ? attributes.all.id ~ '-transcript' : 'video-transcript-' ~ random()) -%}
     {%- set _root = {'data-slot': 'video', id: attributes.all.id ?? null, class: ['block h-auto max-w-full supports-[aspect-ratio:attr(width_type(<number>),16)/9]:[aspect-ratio:attr(width_type(<number>),16)/attr(height_type(<number>),9)]', attributes.all.class ?? null]|filter(name => name is not empty)|join(' ')} -%}
     <twig:Image:Figure :caption="caption" :credit="credit" :license="license" :licenseHref="licenseHref" :creation="creation" :creationLabel="creationLabel" :description="transcript" :descriptionId="_described" :descriptionLabel="transcriptLabel">

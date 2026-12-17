@@ -166,5 +166,6 @@ final class TestKernel extends Kernel implements CompilerPassInterface
         $routes->import(__DIR__.'/../../../config/routes.php')->prefix('/_reactions');
         $routes->import('@LiveComponentBundle/config/routes.php')->prefix('/_components');
         $routes->add('page', '/article')->controller(PageController::class);
+        $routes->add('articles', '/articles')->controller([PageController::class, 'articles']);
     }
 }

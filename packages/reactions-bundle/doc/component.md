@@ -22,6 +22,18 @@ counters, one for the viewer's choices, and one for the names when they are show
 `contents` is a list of references, as text or objects; in PHP, `ReactionBoard::preload()`. What it reads lasts for
 the request.
 
+In a loop, each component takes a `key`, the identifier of its content:
+
+```twig
+{% for article in articles %}
+    <twig:PhilReactions content="article:{{ article.id }}" key="{{ article.id }}" />
+{% endfor %}
+```
+
+Without it, a Live Component that holds the loop names each child by its position, the identifier the checksum of its
+props is bound to since `symfony/ux-live-component` 3.9.1 (`CVE-2026-152722`): once the list changes and the parent draws
+itself again, a position holds another content.
+
 ## Without JavaScript
 
 The component is a form posted to the route `phil_reactions_submit`, whose address is signed and names the content and

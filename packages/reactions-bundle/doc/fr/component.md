@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e890a052ed8b3a4c63391fef6e706e996ffe5eed5255cf17102764dce4781d1 -->
+<!-- phil-dev source-sha256=28f531d8e337fedb2ff3d68f70da0ccbc5ac4ca2841775797987cc7f12a0593e -->
 # Le composant
 
 ```twig
@@ -22,6 +22,18 @@ pour les compteurs, une pour les choix de celui qui regarde, et une pour les nom
 
 `contents` est une liste de références, sous forme de texte ou d'objets ; en PHP, `ReactionBoard::preload()`. Ce qu'il
 lit dure le temps de la requête.
+
+Dans une boucle, chaque composant reçoit une `key`, l'identifiant de son contenu :
+
+```twig
+{% for article in articles %}
+    <twig:PhilReactions content="article:{{ article.id }}" key="{{ article.id }}" />
+{% endfor %}
+```
+
+Sans elle, un Live Component qui contient la boucle nomme chaque enfant par sa position, l'identifiant auquel la somme
+de contrôle de ses propriétés est liée depuis `symfony/ux-live-component` 3.9.1 (`CVE-2026-152722`) : une fois la liste
+changée et le parent redessiné, une position tient un autre contenu.
 
 ## Sans JavaScript
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f7c90b27fa738e7eb82068279b0c094017d455fb52fc27788c4a9dc2b0b2b70 -->
+<!-- phil-dev source-sha256=b9226cc0e8b84e080aee1b2f92169d93d69d776a42e228b1c351f3145ab3fef4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,12 @@ La prochaine version est la 0.6.0-alpha.
 - `AutosaveStatus` vise le contrôleur `phil--forms-autosave-bundle--autosave` de `phil/forms-autosave-bundle`,
   le nouveau nom de `phil/forms-autosave`.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`.
+
+### Corrigé
+
+- `Video` écrit entre parenthèses le `??` qui trouve sa piste par défaut : Twig 3.15 rend obsolète un `??` sans
+  parenthèses à côté d'un autre opérateur, dont la précédence change dans Twig 4. Un test analyse chaque gabarit des
+  recettes et échoue sur toute dépréciation de Twig.
 
 ## 0.5.0-alpha - 2026-12-11
 

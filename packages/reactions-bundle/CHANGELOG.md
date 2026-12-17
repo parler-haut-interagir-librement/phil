@@ -24,6 +24,10 @@ The next version is 0.1.5-alpha.
 - Refuses `symfony/security-core` before 8.2.2 when installed: the package runs it when the application has it, and the
   security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
   The advisories fixed: `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.
+- The README and the page of the component show `PhilReactions` in a loop with a `key`, the identifier of its content:
+  without it, a parent Live Component names each child by its position, the identifier the checksum of its props is
+  bound to since `symfony/ux-live-component` 3.9.1 (`CVE-2026-152722`), and a position holds another content once the
+  list changes.
 
 ## 0.1.4-alpha - 2026-12-16
 

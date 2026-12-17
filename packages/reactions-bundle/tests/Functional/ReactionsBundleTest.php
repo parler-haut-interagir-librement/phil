@@ -157,6 +157,22 @@ final class ReactionsBundleTest extends WebTestCase
         self::assertSame('J’aime : Ada et Linus', $this->page($client)->filter('.phil-reactions__names li')->first()->text());
     }
 
+    /**
+     * The loop of the README: each component named by its key rather than its position, which a parent Live Component
+     * keeps from one render to the next whatever the order of the list.
+     */
+    public function testEachComponentOfALoopIsNamedByItsKey(): void
+    {
+        $client = $this->client('ux-kit-bundle', 'ui', 'ada');
+        $client->request('GET', '/articles');
+        self::assertResponseIsSuccessful();
+
+        $ids = $client->getCrawler()->filter('[data-controller~=live]')->each(static fn (Crawler $component): ?string => $component->attr('id'));
+        self::assertCount(2, $ids);
+        self::assertMatchesRegularExpression('/^live-\d+-1$/', (string) $ids[0]);
+        self::assertMatchesRegularExpression('/^live-\d+-2$/', (string) $ids[1]);
+    }
+
     public function testTheSubdirectoryIsTakenFromTheToolkit(): void
     {
         $client = $this->client('ux-kit-bundle', 'ui', 'ada');
