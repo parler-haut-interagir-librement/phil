@@ -6,6 +6,7 @@ namespace Phil\QrAttendance\Tests\Unit\Ticket;
 
 use ArrayIterator;
 use DateTimeImmutable;
+use Phil\Checkin\CheckIn;
 use Phil\Checkin\CheckInDesk;
 use Phil\Checkin\CheckpointId;
 use Phil\Checkin\Credential;
@@ -17,6 +18,7 @@ use Phil\Checkin\ScanOutcome;
 use Phil\QrAttendance\Base64Url;
 use Phil\QrAttendance\Exception\InvalidQrAttendance;
 use Phil\QrAttendance\Tests\Unit\Fixture\FrozenClock;
+use Phil\QrAttendance\Tests\Unit\Fixture\ServerRevocations;
 use Phil\QrAttendance\Ticket\RevocationList;
 use Phil\QrAttendance\Ticket\SignedTicketIssuer;
 use Phil\QrAttendance\Ticket\SignedTicketResolver;
@@ -26,6 +28,7 @@ use Phil\QrAttendance\Ticket\VerifyingKey;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 #[CoversClass(SignedTicketIssuer::class)]
 #[CoversClass(SignedTicketResolver::class)]
@@ -240,5 +243,40 @@ final class SignedTicketTest extends TestCase
         self::assertSame(ScanOutcome::Admitted, $desk->scan($code, $door, $device)->outcome);
         self::assertSame(ScanOutcome::AlreadyAdmitted, $desk->scan($code, $door, $device)->outcome);
         self::assertSame(ScanOutcome::Revoked, $desk->scan($this->issuer->issue(Credential::of('R-2')), $door, $device)->outcome);
+    }
+
+    /**
+     * A ticket revoked, the network cut, the scan refused (CVE-2026-127138 of pretix: a revocation bypassed offline).
+     */
+    public function testARevokedTicketIsRefusedWithTheNetworkCutFromTheListCopiedBefore(): void
+    {
+        $server = new ServerRevocations(['R-2']);
+        $copy = new RevocationList($server->revoked);
+        $ledger = new InMemoryCheckInLedger();
+        $desk = new CheckInDesk(new SignedTicketResolver([$this->key->verifyingKey()], $copy), $ledger, new FrozenClock());
+        $server->cut = true;
+
+        $result = $desk->scan($this->issuer->issue(Credential::of('R-2')), CheckpointId::of('door'), DeviceId::of('gate-1'));
+
+        self::assertSame(ScanOutcome::Revoked, $result->outcome);
+        self::assertSame(0, $result->attendance->entries);
+        self::assertSame([ScanOutcome::Revoked], array_map(static fn (CheckIn $checkIn): ScanOutcome => $checkIn->outcome, $ledger->all()));
+    }
+
+    public function testAListThatCannotBeReadAdmitsNobody(): void
+    {
+        $server = new ServerRevocations();
+        $ledger = new InMemoryCheckInLedger();
+        $desk = new CheckInDesk(new SignedTicketResolver([$this->key->verifyingKey()], $server), $ledger, new FrozenClock());
+        $server->cut = true;
+
+        try {
+            $desk->scan($this->issuer->issue(Credential::of('R-1')), CheckpointId::of('door'), DeviceId::of('gate-1'));
+            self::fail('A ticket was read without its revocation list.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The network is cut.', $runtimeException->getMessage());
+        }
+
+        self::assertSame([], $ledger->all());
     }
 }

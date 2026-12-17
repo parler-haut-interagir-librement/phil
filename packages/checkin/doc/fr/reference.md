@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3dd7418197877e671a114bfa46d8839dc79e7034ebf0ebed00bfe5df9c6961a -->
+<!-- phil-dev source-sha256=85222bce106990aabc08587aee9a4fa250867694a0c4e2047e1527d75329320d -->
 # Référence
 
 ## `Phil\Checkin`
@@ -13,6 +13,8 @@
 | `CredentialStatus` | `Active` ou `Revoked`. |
 | `CatalogEntry` | Un titre d'accès avec l'un de ses codes. |
 | `Direction` | `In` ou `Out`. |
+| `DeviceProfile` | `Kiosk`, `Scanner` ou `Desk`, avec la liste fermée de leurs actions ; `actions()`, `allows()`. |
+| `DeviceAction` | Ce qu'un appareil peut faire : `CheckIn`, `CheckOut`, `WorkOffline`, `ShowHolder`, `SearchByName` ; `scan()`. |
 | `ScanOutcome` | Ce qu'une lecture a décidé ; `changesAttendance()`. |
 | `AdmissionPolicy` | La fenêtre anticipée et l'anti-retour ; `decide()`. |
 | `Attendance` | Entrées, à l'intérieur, dernière entrée et version ; `none()`, `restore()`, `after()`. |

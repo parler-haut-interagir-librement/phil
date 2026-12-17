@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=77bd10e252be5588225f1c8d3ad2799ce2c8bfff9f752df85dd15ecf48f9bdc1 -->
+<!-- phil-dev source-sha256=334bbefd92a021b96d45efe4886132b452a7bdc134b4fa6d27748b24c2456452 -->
 # Référence
 
 | Classe | Rôle |
@@ -6,6 +6,7 @@
 | `PhilCheckinBundle` | Le bundle : la configuration, le jeton CSRF et les ressources ajoutés en amont de la configuration, `RESOLVER_TAG`, `CATALOG_TAG`, `SCAN`. |
 | `Application\Contract\AdmissionRules` | La règle de chaque point de contrôle, tirée de la configuration ou de l'application ; `ruleFor()`. |
 | `Application\Contract\CredentialAttributes` | Ce que les règles lisent d'un titre d'accès comme `attributes` ; `of()`. |
+| `Application\Contract\DeviceProfiles` | Le profil de l'appareil qui demande à un point de contrôle ; `profileAt()`. |
 | `Application\Event\CheckInRecorded` | Une lecture que les points de terminaison ont enregistrée, en ligne ou synchronisée : identifiants, sens, issue, `offline`, `conflict`. |
 | `Infrastructure\DependencyInjection\CheckinServices` | Enregistre les services de la configuration. |
 | `Infrastructure\DependencyInjection\CsrfProtectionPass` | Arrête un conteneur sans protection CSRF. |
@@ -22,6 +23,7 @@
 | `Infrastructure\Rules\RuledCredentials` | Le résolveur et le catalogue tels que la règle d'un point de contrôle les voit. |
 | `Infrastructure\Rules\ConfiguredAdmissionRules` | Les règles de `rules.checkpoints`. |
 | `Infrastructure\Rules\NoCredentialAttributes` | Aucun attribut, sans `rules.attributes`. |
+| `Infrastructure\Profiles\ConfiguredDeviceProfiles` | Les profils de `profiles.default` et de `profiles.checkpoints`. |
 
 | Service | Classe |
 |---|---|
@@ -30,6 +32,7 @@
 | `phil_checkin.expression_language` | L'`ExpressionLanguage` des règles, étiqueté `expression_language.compiled` avec les règles de la configuration, pour `lint:expressions` et le réchauffeur de cache. |
 | `Phil\CheckinBundle\Application\Contract\AdmissionRules` | L'alias de `ConfiguredAdmissionRules`, ou de `rules.provider`. |
 | `Phil\CheckinBundle\Application\Contract\CredentialAttributes` | L'alias de `NoCredentialAttributes`, ou de `rules.attributes`. |
+| `Phil\CheckinBundle\Application\Contract\DeviceProfiles` | L'alias de `ConfiguredDeviceProfiles`, ou de `profiles.provider` ; pour les écrans de l'application aussi. |
 | `Phil\Checkin\CredentialResolvers` | Les résolveurs étiquetés, interrogés ensemble. |
 | `Phil\CheckinBundle\Infrastructure\Catalog\CredentialCatalogs` | Les catalogues étiquetés, interrogés ensemble, quand `catalog` est nul et qu'un est étiqueté. |
 | `Phil\Checkin\AdmissionPolicy` | La politique de `policy`. |

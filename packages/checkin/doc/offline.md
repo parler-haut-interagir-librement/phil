@@ -56,6 +56,13 @@ holder. `minCodeBits` chooses another minimum, from 0, which takes any code, to 
 Labels — often the holders' names — are left out unless the issuer is built with `labels: true`. The limit (10 000 by
 default, at most 100 000) bounds what a device stores; a catalog over it throws `ManifestTooLarge`.
 
+### Revoked credentials
+
+A revoked credential stays in the manifest, flagged revoked, rather than being left out: the device refuses its scans
+offline as `Revoked`, in and out, and says why. A credential revoked after the manifest was issued is admitted offline
+until the device downloads the next one; the synchronisation then records the admission with `Revoked` as its conflict.
+Keep `seconds` short enough for an outage to be covered without stretching that window.
+
 ## The journal
 
 While offline, the device decides each scan from its manifest with the same policy, updates its own copy of the
@@ -82,7 +89,7 @@ values sent; nothing is recorded.
 | `Conflict` | Recorded with the device's decision, the ledger deciding otherwise. |
 | `Duplicate` | Already recorded under its identifier: the same scan, made offline by the same device at the same checkpoint, of the same credential, in the same direction, with the same outcome. |
 | `Collision` | Not recorded: its identifier is recorded for another scan. |
-| `Rejected` | Its credential is no longer in the catalog, or its instant is out of bounds. |
+| `Rejected` | Its credential is no longer in the catalog, its instant is out of bounds, or the device's profile does not allow it. |
 
 Each scan is decided again by the policy on the ledger's attendance at its instant. It is recorded with the device's
 decision, offline, because the holder already met it at the door: an entry two offline devices both admitted counts
@@ -103,5 +110,9 @@ staff review the conflicts — a conflict it may undo by recording the ledger's 
 An instant older than the maximum age (two days by default) or later than now plus the clock skew (five minutes by
 default) is rejected; one in the future within the skew is recorded as now. Scans made offline are ordered among
 themselves; one made before an online scan already recorded is still counted after it.
+
+`apply()` takes the profile of the device as its fourth argument: every scan of a profile that does not work offline,
+a `Kiosk`, and every exit of a profile that does not see holders out, is rejected. Without it, the device is trusted
+with every action.
 
 The device forgets every scan the report names, whatever its status, and sends the others again later.

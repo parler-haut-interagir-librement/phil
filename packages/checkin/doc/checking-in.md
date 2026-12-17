@@ -108,3 +108,29 @@ the ledger records it only if that version is still the last. When two devices s
 once, one records first; the other's record is refused, and the desk decides again on the new attendance — this time
 `AlreadyAdmitted`. After three refusals in a row, it throws `LedgerContention`, and the scan can be sent again under
 the same identifier.
+
+## Device profiles
+
+A `DeviceProfile` closes the list of what a device may do at a checkpoint, as `DeviceAction` cases; an action no
+profile lists is refused, whatever the device asks:
+
+| Profile | `CheckIn` | `CheckOut` | `WorkOffline` | `ShowHolder` | `SearchByName` |
+|---|---|---|---|---|---|
+| `Kiosk` | yes | no | no | no | no |
+| `Scanner` | yes | yes | yes | yes | no |
+| `Desk` | yes | yes | yes | yes | yes |
+
+A self-service kiosk nobody staffs lets holders in by their code and nothing else: whoever stands in front of it can try
+codes or names, so it shows no label and finds nobody by name, and whoever carries it away holds no manifest. A door
+scanner held by the staff also sees holders out, works offline and shows the label; only a staffed welcome desk finds a
+holder by name.
+
+```php
+if (!$profile->allows(DeviceAction::scan($direction))) {
+    // refuse the scan before the desk records anything
+}
+```
+
+The application gives each device its profile from who is signed in on it, never from what the device says of itself.
+The desk does not read the profile: the caller asks it before the scan, and `OfflineSync::apply()` takes it to reject
+the scans of a journal it does not allow. `phil/checkin-bundle` does both for its endpoints.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d002bbbd32b73df750fe99400f4a8ec2eec9ce99f96600f9eb8537ce9963bacd -->
+<!-- phil-dev source-sha256=8c7cae20de11978bf2261a6530335ea96b94bf9f02b190cd01dc4f00c4ff457d -->
 # Installation
 
 ## Prérequis
@@ -97,6 +97,10 @@ final class DoorStaffVoter extends Voter
     }
 }
 ```
+
+Le *voter* dit qui peut enregistrer à une porte ; le profil de l'appareil dit ce que l'appareil peut y faire. Une borne
+libre-service reçoit le profil `kiosk`, qui ne laisse qu'entrer, en ligne, sans les noms : voyez
+[Configuration](configuration.md#profils).
 
 ## La page du poste
 

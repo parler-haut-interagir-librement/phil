@@ -12,6 +12,8 @@
 | `CredentialStatus` | `Active` or `Revoked`. |
 | `CatalogEntry` | A credential with one of its codes. |
 | `Direction` | `In` or `Out`. |
+| `DeviceProfile` | `Kiosk`, `Scanner` or `Desk`, with the closed list of their actions; `actions()`, `allows()`. |
+| `DeviceAction` | What a device may do: `CheckIn`, `CheckOut`, `WorkOffline`, `ShowHolder`, `SearchByName`; `scan()`. |
 | `ScanOutcome` | What a scan decided; `changesAttendance()`. |
 | `AdmissionPolicy` | The early window and anti-passback; `decide()`. |
 | `Attendance` | Entries, inside, last entry and version; `none()`, `restore()`, `after()`. |

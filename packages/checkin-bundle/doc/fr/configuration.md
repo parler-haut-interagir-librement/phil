@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74c022b65e7be8ba39984e449c0fa6236c3583a55b42ddd51dc0717c06450966 -->
+<!-- phil-dev source-sha256=4e7fbc2f57e40e0994b864332fd396a572c3aa39d3efab8bc70e5cdb2b9fac2e -->
 # Configuration
 
 ```yaml
@@ -16,6 +16,10 @@ phil_checkin:
         provider: null             # the service id of an AdmissionRules that gives the rules instead
         attributes: null           # the service id of a CredentialAttributes the rules read
         timezone: null             # the time zone of `now` in the rules; null keeps the clock's
+    profiles:
+        default: scanner           # kiosk, scanner or desk: the profile of the devices of a checkpoint not named
+        checkpoints: {}            # the profile of the devices of each checkpoint, by its name
+        provider: null             # the service id of a DeviceProfiles that answers the profile instead
     offline:
         manifest_seconds: 43200    # 60 to 604800: how long a device may use a manifest
         max_credentials: 10000     # 1 to 100000: how many credentials a manifest carries
@@ -33,6 +37,7 @@ phil_checkin:
 | `catalog` | Le catalogue des appareils hors ligne : il donne ses manifestes à `CheckpointDesks`, enregistre `OfflineSync`, ouvre les points de terminaison de manifeste et de synchronisation, et indique au contrôleur qu'il peut passer hors ligne. Nul, il interroge ensemble les services étiquetés `phil_checkin.credential_catalog`, que la configuration automatique étiquette ; sans aucun, les postes n'enregistrent qu'en ligne et ces points de terminaison répondent 404. |
 | `policy` | La `AdmissionPolicy` du poste, des manifestes et de la synchronisation. |
 | `rules` | La règle d'admission de chaque point de contrôle, ci-dessous. |
+| `profiles` | Le profil des appareils, qui ferme la liste de ce qu'ils peuvent faire, ci-dessous. |
 | `offline` | Les bornes de `ManifestIssuer`, de `OfflineSync` et de la longueur d'un journal. Un manifeste porte sa clé : `min_code_bits` écarte donc les codes assez courts pour être devinés à partir d'un appareil perdu ; ne l'abaissez que pour des codes connus pour être aléatoires. |
 
 Une valeur hors de ses bornes fait échouer la construction du conteneur, avec son chemin.
@@ -75,3 +80,35 @@ d'expressions de Symfony avec les quatre variables qu'elles lisent : `bin/consol
 du `allow_if` d'`access_control`, et hors du mode débogage le réchauffeur de cache les compile, de sorte qu'une lecture
 exécute du code PHP au lieu d'analyser la règle. Une règle qui échoue sur un titre d'accès — un attribut manquant, une
 méthode qui lance une exception — le refuse. `rules.provider` remplace la configuration : voyez [Points d'extension](extension-points.md#règles-dadmission).
+
+## Profils
+
+Un appareil enregistre sous un profil de `phil/checkin`, `DeviceProfile`, dont les points de terminaison et le
+contrôleur respectent la liste fermée d'actions :
+
+| Profil | Entrées | Sorties | Hors ligne | Noms | Recherche par nom |
+|---|---|---|---|---|---|
+| `kiosk` | oui | non | non | non | non |
+| `scanner` | oui | oui | oui | oui | non |
+| `desk` | oui | oui | oui | oui | oui |
+
+Une borne libre-service que personne ne surveille est un `kiosk` : quiconque se tient devant peut essayer des codes,
+alors elle ne répond aucun nom et ne fait sortir personne, et qui l'emporte n'a aucun manifeste. Un lecteur de porte
+tenu par l'équipe est un `scanner`, le profil par défaut. Un comptoir d'accueil avec du personnel est un `desk`, le seul
+profil que la recherche par nom d'une application peut servir.
+
+```yaml
+phil_checkin:
+    profiles:
+        default: scanner
+        checkpoints:
+            lobby-kiosk: kiosk
+```
+
+`profiles.checkpoints` donne le profil par point de contrôle : une porte de bornes est un point de contrôle à part. Une
+application qui connecte ses bornes sous des comptes à elles répond plutôt le profil d'après l'utilisateur connecté,
+avec `profiles.provider` : voyez [Points d'extension](extension-points.md#profils-dappareil). Le profil ne vient jamais
+de ce que l'appareil envoie : l'appareil tire lui-même son identifiant.
+
+Les noms exigent aussi `offline.labels` pour les manifestes ; une lecture répondue en ligne porte le libellé dès que le
+profil montre les noms.

@@ -118,6 +118,32 @@ the passes of several days, is aliased as such by the application; the bundle's 
 A voter of the application grants `PhilCheckinBundle::SCAN` (`PHIL_CHECKIN_SCAN`) on a `CheckpointId`: who staffs
 which door. See [Installation](installation.md#the-security).
 
+## Device profiles
+
+The profile of the device asking at a checkpoint closes the list of what it may do there: see
+[Configuration](configuration.md#profiles). An application that signs its kiosks in under accounts of their own
+answers it from the signed-in user, with a service implementing
+`Phil\CheckinBundle\Application\Contract\DeviceProfiles` named in `profiles.provider`:
+
+```php
+final readonly class AccountProfiles implements DeviceProfiles
+{
+    public function profileAt(CheckpointId $checkpoint): DeviceProfile
+    {
+        return $this->security->isGranted('ROLE_KIOSK') ? DeviceProfile::Kiosk : DeviceProfile::Scanner;
+    }
+}
+```
+
+The bundle searches no credential by name. An application's own search — for a holder who lost their code — asks the
+same service, and serves only a profile that allows `DeviceAction::SearchByName`, a `desk`'s:
+
+```php
+if (!$this->profiles->profileAt($checkpoint)->allows(DeviceAction::SearchByName)) {
+    throw new AccessDeniedHttpException();
+}
+```
+
 ## Readers
 
 A package that reads codes another way — a camera, NFC — dispatches `phil-checkin:code` with `{code}` on the desk
@@ -126,8 +152,8 @@ controller's element; the controller sends it, or decides it offline, as a typed
 ## Codes the manifest cannot hold
 
 Offline, a code the manifest does not hold is offered to the page by `phil-checkin:lookup`; a package that recognises
-it — a code that carries its credential, signed — answers with the entry it stands for. See
-[JavaScript](javascript.md#answering-phil-checkinlookup).
+it — a code that carries its credential, signed — answers with the entry it stands for, revoked when its revocation
+list holds it. No package answers it yet. See [JavaScript](javascript.md#answering-phil-checkinlookup).
 
 ## Reactions
 
@@ -156,11 +182,13 @@ slow reaction goes through Messenger, with the identifiers as the message.
 
 ## Packages built on the bundle
 
-The bundle is the core other packages extend without changing it. Two are planned:
+The bundle is the core other packages extend without changing it. One is published, one is planned:
 
 | Package | What it brings | Through |
 |---|---|---|
-| `phil/qr-attendance` | Ticket codes signed with Ed25519, valid offline without a manifest entry; a short-lived rotating code shown in a room, which attendees scan | A `CredentialResolver` that verifies a signed code; a listener of `phil-checkin:lookup` that verifies it in the browser; its catalog finding signed credentials by identifier; for the room code, its own endpoint on the `CheckInLedger` and `CheckpointDesks` |
+| `phil/qr-attendance`, published | Ticket codes signed with Ed25519, verified on the server without a list of tickets; a short-lived rotating code shown in a room, which attendees scan | `SignedTicketResolver`, a `CredentialResolver` the application registers, which the autoconfiguration tags, with the revocation list the application keeps; `RoomAttendance`, which records a room scan through a `CheckInDesk` on the `CheckInLedger`, behind an endpoint of the application. It has no listener of `phil-checkin:lookup` and no catalog: offline, a signed code the manifest does not hold is refused, and the application's catalog finds the signed credentials by identifier for the synchronisation |
 | A check-in for live-action role-playing games | Characters, waivers and packets handed out at the door | `CredentialAttributes` answering the waiver and the character; a rule such as `attributes['waiver'] == true`; a listener of `CheckInRecorded` that prepares the packet; a reader dispatching `phil-checkin:code` |
 
-Both stay outside the bundle: the bundle names neither, and what they need from it is listed above.
+Both stay outside the bundle: the bundle names neither, and what they need from it is listed above. A listener of
+`phil-checkin:lookup` that verifies signed codes in the browser, with the revocation list sent along with the manifest,
+is left to a future bundle of `phil/qr-attendance`.

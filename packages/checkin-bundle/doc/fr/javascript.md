@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9fcca26b4bf1c0833945c0b3644aeee99eadad9f43375c4bc2f894557efcbd0b -->
+<!-- phil-dev source-sha256=e03ca0c901b06c6050924ddc836fd5c610749130b220584f2074b2287565dfa2 -->
 # JavaScript
 
 ## Le contrôleur
@@ -40,7 +40,8 @@ La valeur `config` est ce que donne `DeskConfig::for()`, plus des clés facultat
 |---|---|
 | `checkpoint` | Le point de contrôle du poste. |
 | `urls` | Les points de terminaison ; `manifest` et `sync` sont nuls sans catalogue. |
-| `offline` | Si le poste télécharge un manifeste et tient un journal. |
+| `offline` | Si le poste télécharge un manifeste et tient un journal ; faux pour un profil qui ne travaille pas hors ligne. |
+| `profile`, `actions` | Le profil de l'appareil et ses actions : sans `check_out`, une sortie reçoit `not_allowed` sans être envoyée ; sans `work_offline`, rien n'est gardé hors ligne ; sans `show_holder`, aucun libellé n'est affiché ni transmis. Sans `actions`, toute action est permise et le serveur seul refuse. |
 | `csrfCookie` | Le nom du témoin et de l'en-tête du jeton CSRF à double soumission. |
 | `device` | Facultatif : l'identifiant de l'appareil ; sinon, un identifiant est tiré une fois et gardé dans le magasin de l'appareil. |
 | `locale`, `messages` | La langue des libellés — le `lang` de la page par défaut — et des libellés remplacés par clé. |
@@ -149,6 +150,13 @@ n'est pas une entrée, ne compte pas. Une entrée a la forme de celle du manifes
 Le contrôleur garde les présences d'un tel titre d'accès sous son identifiant, d'un manifeste à l'autre, et journalise
 ses lectures comme les autres : le catalogue de l'application doit le trouver par identifiant, pour que la
 synchronisation l'enregistre.
+
+Une signature reste valide après la révocation de son billet : l'écouteur vérifie donc la liste de révocation reçue
+avec le manifeste et répond `revoked: true`. Le contrôleur garde aussi révoqué un titre d'accès que le manifeste
+révoque sous n'importe lequel de ses codes, quoi que l'écouteur réponde.
+
+Aucun paquet ne répond encore à `phil-checkin:lookup` : `phil/qr-attendance` vérifie les codes signés sur le serveur,
+pas dans le navigateur. D'ici là, un code signé que le manifeste ne contient pas est inconnu hors ligne, donc refusé.
 
 ```js
 form.addEventListener('phil-checkin:lookup', (event) => {

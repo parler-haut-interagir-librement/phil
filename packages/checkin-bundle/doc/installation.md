@@ -92,6 +92,10 @@ final class DoorStaffVoter extends Voter
 }
 ```
 
+The voter says who may check in at a door; the device's profile says what the device may do there. A self-service
+kiosk is given the `kiosk` profile, which lets holders in only, online, without their names: see
+[Configuration](configuration.md#profiles).
+
 ## The page of the desk
 
 The page renders the controller with the configuration of its checkpoint; see [JavaScript](javascript.md).

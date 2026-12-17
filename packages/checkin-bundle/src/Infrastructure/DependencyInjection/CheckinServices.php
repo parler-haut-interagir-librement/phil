@@ -12,16 +12,19 @@ use Phil\Checkin\Contract\CheckInLedger;
 use Phil\Checkin\Contract\CredentialCatalog;
 use Phil\Checkin\Contract\CredentialResolver;
 use Phil\Checkin\CredentialResolvers;
+use Phil\Checkin\DeviceProfile;
 use Phil\Checkin\InMemoryCheckInLedger;
 use Phil\Checkin\Offline\OfflineSync;
 use Phil\CheckinBundle\Application\Contract\AdmissionRules;
 use Phil\CheckinBundle\Application\Contract\CredentialAttributes;
+use Phil\CheckinBundle\Application\Contract\DeviceProfiles;
 use Phil\CheckinBundle\Infrastructure\Catalog\CredentialCatalogs;
 use Phil\CheckinBundle\Infrastructure\Doctrine\CheckInSchemaListener;
 use Phil\CheckinBundle\Infrastructure\Doctrine\DoctrineCheckInLedger;
 use Phil\CheckinBundle\Infrastructure\Http\CheckinController;
 use Phil\CheckinBundle\Infrastructure\Http\CheckinRequest;
 use Phil\CheckinBundle\Infrastructure\Http\DeskConfig;
+use Phil\CheckinBundle\Infrastructure\Profiles\ConfiguredDeviceProfiles;
 use Phil\CheckinBundle\Infrastructure\Rules\CheckpointDesks;
 use Phil\CheckinBundle\Infrastructure\Rules\CheckpointRules;
 use Phil\CheckinBundle\Infrastructure\Rules\ConfiguredAdmissionRules;
@@ -36,10 +39,10 @@ use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 
 /**
  * The services of the configuration: the ledger, the resolvers asked together, the policy, the admission rules, the
- * desks of the checkpoints, the synchronisation over the catalog the application names or the catalogs it tags, and
+ * profiles of the devices, the desks of the checkpoints, the synchronisation over the catalog the application names or the catalogs it tags, and
  * the endpoints with their configuration.
  *
- * @phpstan-type Config array{enabled: bool, clock: string, store: string, connection: string, catalog: ?string, policy: array{early_seconds: int, anti_passback: bool}, rules: array{checkpoints: array<string, string>, provider: ?string, attributes: ?string, timezone: ?string}, offline: array{manifest_seconds: int, max_credentials: int, labels: bool, min_code_bits: int, batch_limit: int, clock_skew_seconds: int, max_age_seconds: int}}
+ * @phpstan-type Config array{enabled: bool, clock: string, store: string, connection: string, catalog: ?string, policy: array{early_seconds: int, anti_passback: bool}, rules: array{checkpoints: array<string, string>, provider: ?string, attributes: ?string, timezone: ?string}, profiles: array{default: string, checkpoints: array<string, string>, provider: ?string}, offline: array{manifest_seconds: int, max_credentials: int, labels: bool, min_code_bits: int, batch_limit: int, clock_skew_seconds: int, max_age_seconds: int}}
  */
 final readonly class CheckinServices
 {
@@ -108,10 +111,12 @@ final readonly class CheckinServices
         $container->register(OfflineSync::class, OfflineSync::class)
             ->setArguments([$catalog, $ledger, $clock, $policy, $config['offline']['clock_skew_seconds'], $config['offline']['max_age_seconds']]);
 
+        $profiles = self::profiles($container, $config['profiles']);
+
         $container->register(CheckinRequest::class, CheckinRequest::class)
             ->setArguments([new Reference(CsrfProtectionPass::TOKEN_MANAGER)]);
         $container->register(DeskConfig::class, DeskConfig::class)
-            ->setArguments([new Reference(CheckinRequest::class), new Reference('router', ContainerInterface::NULL_ON_INVALID_REFERENCE), true]);
+            ->setArguments([new Reference(CheckinRequest::class), new Reference('router', ContainerInterface::NULL_ON_INVALID_REFERENCE), true, $profiles]);
         $container->register(CheckinController::class, CheckinController::class)
             ->setArguments([
                 new Reference(CheckpointDesks::class),
@@ -121,6 +126,7 @@ final readonly class CheckinServices
                 $config['offline']['batch_limit'],
                 $config['enabled'],
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                $profiles,
             ])
             ->setPublic(true)
             ->addTag('controller.service_arguments');
@@ -168,6 +174,23 @@ final readonly class CheckinServices
             null === $rules['timezone'] ? null : new Definition(DateTimeZone::class, [$rules['timezone']]),
             new Reference(self::EXPRESSION_LANGUAGE),
         ]);
+    }
+
+    /**
+     * The profiles of the devices — the configuration's, by checkpoint, or the application's service —, aliased for the
+     * application's own screens, such as a search by name, to ask.
+     *
+     * @param array{default: string, checkpoints: array<string, string>, provider: ?string} $profiles
+     */
+    private static function profiles(ContainerBuilder $container, array $profiles): Reference
+    {
+        $container->register(ConfiguredDeviceProfiles::class, ConfiguredDeviceProfiles::class)->setArguments([
+            DeviceProfile::from($profiles['default']),
+            array_map(DeviceProfile::from(...), $profiles['checkpoints']),
+        ]);
+        $container->setAlias(DeviceProfiles::class, $profiles['provider'] ?? ConfiguredDeviceProfiles::class);
+
+        return new Reference(DeviceProfiles::class);
     }
 
     /**

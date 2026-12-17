@@ -12,6 +12,7 @@ use Phil\Checkin\CheckpointId;
 use Phil\Checkin\Contract\CheckInLedger;
 use Phil\Checkin\Credential;
 use Phil\Checkin\DeviceId;
+use Phil\Checkin\DeviceProfile;
 use Phil\Checkin\Direction;
 use Phil\Checkin\Exception\InvalidCheckin;
 use Phil\Checkin\Exception\LedgerContention;
@@ -122,6 +123,32 @@ final class OfflineSyncTest extends TestCase
         self::assertSame(['duplicate', 'collision'], array_column(\array_slice($report->toArray(), 4), 'status'));
         self::assertSame([$ledger->all()[1], $ledger->all()[2]], $report->recorded());
         self::assertSame(['T-2', 'T-1'], array_map(static fn (CheckIn $checkIn): string => $checkIn->credentialId, $report->recorded()));
+    }
+
+    public function testAKioskJournalIsRejectedWholeForAKioskDoesNotWorkOffline(): void
+    {
+        $ledger = new InMemoryCheckInLedger();
+        $report = $this->sync($ledger)->apply($this->hall, $this->device, [
+            $this->scan('a', 'T-2', -120, Direction::In, ScanOutcome::Admitted),
+            $this->scan('b', 'T-2', -60, Direction::Out, ScanOutcome::CheckedOut),
+        ], DeviceProfile::Kiosk);
+
+        self::assertSame([['id' => 'a', 'status' => 'rejected'], ['id' => 'b', 'status' => 'rejected']], $report->toArray());
+        self::assertSame([], $ledger->all());
+    }
+
+    public function testAScannerJournalAndOneWithoutProfileHaveTheirExitsRecorded(): void
+    {
+        foreach ([DeviceProfile::Scanner, null] as $profile) {
+            $ledger = new InMemoryCheckInLedger();
+            $report = $this->sync($ledger)->apply($this->hall, $this->device, [
+                $this->scan('a', 'T-2', -120, Direction::In, ScanOutcome::Admitted),
+                $this->scan('b', 'T-2', -60, Direction::Out, ScanOutcome::CheckedOut),
+            ], $profile);
+
+            self::assertSame(2, $report->count(SyncStatus::Recorded), $profile instanceof DeviceProfile ? $profile->value : 'none');
+            self::assertFalse($ledger->attendance('T-2')->inside);
+        }
     }
 
     public function testThePolicyDecidesAtTheInstantOfTheScan(): void

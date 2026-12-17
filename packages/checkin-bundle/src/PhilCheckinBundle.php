@@ -7,6 +7,7 @@ namespace Phil\CheckinBundle;
 use DateTimeZone;
 use Override;
 use Phil\Checkin\AdmissionPolicy;
+use Phil\Checkin\DeviceProfile;
 use Phil\Checkin\Offline\ManifestIssuer;
 use Phil\Checkin\Offline\OfflineBatch;
 use Phil\CheckinBundle\Infrastructure\DependencyInjection\CheckinServices;
@@ -35,13 +36,17 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  *         checkpoints:
  *             bar: "attributes['age'] >= 18"
  *             workshop: "now.format('H') >= '09' and credential.label != null"
+ *     profiles:
+ *         default: scanner
+ *         checkpoints:
+ *             lobby-kiosk: kiosk
  * ```
  *
  * The bundle wires the desk on the resolvers tagged {@see self::RESOLVER_TAG} asked together, a ledger kept by
  * Doctrine, in memory or by the application, the offline manifests and synchronisation over the application's
  * catalog or the catalogs tagged {@see self::CATALOG_TAG}, the admission rule of each checkpoint in Symfony's
- * ExpressionLanguage, and the endpoints of the desk controller, granted by the application's security on the
- * attribute {@see self::SCAN}. The controller's CSRF token joins the stateless ones of FrameworkBundle, and with AssetMapper the
+ * ExpressionLanguage, the profile of the devices, which closes the list of what they may do, and the endpoints of the
+ * desk controller, granted by the application's security on the attribute {@see self::SCAN}. The controller's CSRF token joins the stateless ones of FrameworkBundle, and with AssetMapper the
  * controller and its stylesheet are served without a build step.
  */
 final class PhilCheckinBundle extends AbstractBundle
@@ -148,6 +153,29 @@ final class PhilCheckinBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('profiles')
+                    ->info('The profile of the devices, which closes the list of what they may do: kiosk (entries, online, no names), scanner (entries, exits, offline, names) or desk (a scanner that also searches by name).')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->enumNode('default')
+                            ->info('The profile of the devices of a checkpoint the configuration does not name.')
+                            ->values(array_column(DeviceProfile::cases(), 'value'))
+                            ->defaultValue(DeviceProfile::Scanner->value)
+                        ->end()
+                        ->arrayNode('checkpoints')
+                            ->info('The profile of the devices of each checkpoint, by its name, such as a door of kiosks.')
+                            ->useAttributeAsKey('checkpoint')
+                            ->normalizeKeys(false)
+                            ->enumPrototype()
+                                ->values(array_column(DeviceProfile::cases(), 'value'))
+                            ->end()
+                        ->end()
+                        ->scalarNode('provider')
+                            ->info('Service id of the DeviceProfiles that answers the profile instead of this configuration, such as from the account a kiosk is signed in under.')
+                            ->defaultNull()
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('offline')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -219,7 +247,7 @@ final class PhilCheckinBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{enabled: bool, clock: string, store: string, connection: string, catalog: ?string, policy: array{early_seconds: int, anti_passback: bool}, rules: array{checkpoints: array<string, string>, provider: ?string, attributes: ?string, timezone: ?string}, offline: array{manifest_seconds: int, max_credentials: int, labels: bool, min_code_bits: int, batch_limit: int, clock_skew_seconds: int, max_age_seconds: int}} $config */
+        /** @var array{enabled: bool, clock: string, store: string, connection: string, catalog: ?string, policy: array{early_seconds: int, anti_passback: bool}, rules: array{checkpoints: array<string, string>, provider: ?string, attributes: ?string, timezone: ?string}, profiles: array{default: string, checkpoints: array<string, string>, provider: ?string}, offline: array{manifest_seconds: int, max_credentials: int, labels: bool, min_code_bits: int, batch_limit: int, clock_skew_seconds: int, max_age_seconds: int}} $config */
         CheckinServices::register($builder, $config);
     }
 

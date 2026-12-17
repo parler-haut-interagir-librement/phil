@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Phil\CheckinBundle\Infrastructure\Http;
 
 use Phil\Checkin\CheckpointId;
+use Phil\Checkin\DeviceAction;
+use Phil\CheckinBundle\Application\Contract\DeviceProfiles;
+use Phil\CheckinBundle\Infrastructure\Profiles\ConfiguredDeviceProfiles;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * The configuration of the desk controller for one checkpoint: the endpoints' URLs when their routes are imported —
- * the offline ones only when the application has a catalog —, and the name of the cookie that carries the
- * controller's CSRF token.
+ * the offline ones only when the application has a catalog and the device's profile works offline —, the profile and
+ * its actions, which the controller keeps to offline too, and the name of the cookie that carries the controller's
+ * CSRF token.
  */
 final readonly class DeskConfig
 {
@@ -18,23 +22,28 @@ final readonly class DeskConfig
         private CheckinRequest $requests,
         private ?UrlGeneratorInterface $router = null,
         private bool $offline = false,
+        private DeviceProfiles $profiles = new ConfiguredDeviceProfiles(),
     ) {
     }
 
     /**
-     * @return array{checkpoint: string, offline: bool, urls: ?array{scan: string, manifest: ?string, sync: ?string}, csrfCookie: string}
+     * @return array{checkpoint: string, offline: bool, profile: string, actions: list<string>, urls: ?array{scan: string, manifest: ?string, sync: ?string}, csrfCookie: string}
      */
     public function for(CheckpointId $checkpoint): array
     {
         $router = $this->router;
+        $profile = $this->profiles->profileAt($checkpoint);
+        $offline = $this->offline && $profile->allows(DeviceAction::WorkOffline);
 
         return [
             'checkpoint' => $checkpoint->value,
-            'offline' => $this->offline,
+            'offline' => $offline,
+            'profile' => $profile->value,
+            'actions' => array_map(static fn (DeviceAction $action): string => $action->value, $profile->actions()),
             'urls' => $router instanceof UrlGeneratorInterface ? [
                 'scan' => $router->generate(Routes::NAMES['scan']),
-                'manifest' => $this->offline ? $router->generate(Routes::NAMES['manifest']) : null,
-                'sync' => $this->offline ? $router->generate(Routes::NAMES['sync']) : null,
+                'manifest' => $offline ? $router->generate(Routes::NAMES['manifest']) : null,
+                'sync' => $offline ? $router->generate(Routes::NAMES['sync']) : null,
             ] : null,
             'csrfCookie' => $this->requests->cookieName(),
         ];

@@ -14,12 +14,24 @@ The next version is 0.2.1-alpha.
 
 - `Offline\SyncReport::recorded()`: the check-ins the synchronisation wrote, `Recorded` and `Conflict`, in the order
   applied, and `SyncReport::add()` takes the check-in written for a scan as its third argument.
+- `DeviceProfile` (`Kiosk`, `Scanner`, `Desk`) and `DeviceAction` (`CheckIn`, `CheckOut`, `WorkOffline`, `ShowHolder`,
+  `SearchByName`): what kind of device checks in, with the closed list of what it may do; `actions()`, `allows()` and
+  `DeviceAction::scan()`.
+- `Offline\OfflineSync::apply()` takes the device's profile as an optional fourth argument, and rejects the scans it
+  does not allow.
 
 ### Security
 
 - What follows a synchronisation can read the check-ins written rather than the scans sent. A journal may repeat an
   identifier for another scan: the report then names that identifier twice, and an application matching its statuses
   back to the scans by identifier could publish a scan never recorded, or miss the one recorded.
+- Device profiles close the list of what a device may do, after CVE-2026-131166 of pretix, where a kiosk could search
+  attendees by name: a `Kiosk` lets holders in by their code, online, and does nothing else — no exit, no manifest, no
+  label, no search by name; only a `Desk` searches by name. A journal sent under a profile that does not work offline is
+  rejected whole.
+- Tested after CVE-2026-127138 of pretix, a revocation bypassed offline: a revoked credential stays in the manifest,
+  flagged revoked, and is refused from it once the network is cut; an admission made offline on a manifest older than
+  the revocation is recorded with `Revoked` as its conflict.
 
 ## 0.2.0-alpha - 2026-12-15
 

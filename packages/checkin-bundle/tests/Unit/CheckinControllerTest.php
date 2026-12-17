@@ -7,13 +7,17 @@ namespace Phil\CheckinBundle\Tests\Unit;
 use Phil\Checkin\AdmissionPolicy;
 use Phil\Checkin\Attendance;
 use Phil\Checkin\CheckIn;
+use Phil\Checkin\CheckpointId;
 use Phil\Checkin\Contract\CheckInLedger;
+use Phil\Checkin\DeviceId;
+use Phil\Checkin\DeviceProfile;
 use Phil\Checkin\InMemoryCheckInLedger;
 use Phil\Checkin\Offline\OfflineSync;
 use Phil\Checkin\ScanId;
 use Phil\CheckinBundle\Application\Event\CheckInRecorded;
 use Phil\CheckinBundle\Infrastructure\Http\CheckinController;
 use Phil\CheckinBundle\Infrastructure\Http\CheckinRequest;
+use Phil\CheckinBundle\Infrastructure\Profiles\ConfiguredDeviceProfiles;
 use Phil\CheckinBundle\Infrastructure\Rules\CheckpointDesks;
 use Phil\CheckinBundle\Infrastructure\Rules\CheckpointRules;
 use Phil\CheckinBundle\Infrastructure\Rules\ConfiguredAdmissionRules;
@@ -29,6 +33,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 #[CoversClass(CheckinController::class)]
+#[CoversClass(CheckpointDesks::class)]
+#[CoversClass(ConfiguredDeviceProfiles::class)]
 final class CheckinControllerTest extends TestCase
 {
     private InMemoryCheckInLedger $ledger;
@@ -351,6 +357,63 @@ final class CheckinControllerTest extends TestCase
         self::assertSame(['T-1'], array_map(static fn (mixed $entry): mixed => \is_array($entry) ? $entry[1] : null, (array) $manifest['credentials']));
     }
 
+    public function testAKioskLetsHoldersInWithoutShowingWhoTheyAre(): void
+    {
+        $answer = $this->json($this->controller(DeviceProfile::Kiosk)->scan($this->post(['code' => 'CODE-1', 'checkpoint' => 'hall', 'device' => 'kiosk-1'])));
+
+        self::assertSame('admitted', $answer['outcome']);
+        self::assertSame(['id' => 'T-1', 'label' => null], $answer['credential']);
+        self::assertCount(1, $this->ledger->all());
+    }
+
+    public function testAKioskSeesNobodyOutAndRecordsNothingForIt(): void
+    {
+        $controller = $this->controller(DeviceProfile::Kiosk);
+        $controller->scan($this->post(['code' => 'CODE-1', 'checkpoint' => 'hall', 'device' => 'kiosk-1']));
+
+        $response = $controller->scan($this->post(['code' => 'CODE-1', 'checkpoint' => 'hall', 'device' => 'kiosk-1', 'direction' => 'out']));
+
+        self::assertSame(403, $response->getStatusCode());
+        self::assertSame(['error' => 'not_allowed'], $this->json($response));
+        self::assertSame('no-store, private', $response->headers->get('Cache-Control'));
+        self::assertCount(1, $this->ledger->all());
+        self::assertTrue($this->ledger->attendance('T-1')->inside);
+    }
+
+    public function testAKioskGetsNoManifestAndSendsNoJournal(): void
+    {
+        $controller = $this->controller(DeviceProfile::Kiosk);
+        $scan = ['id' => 's1', 'credential' => 'T-1', 'direction' => 'in', 'outcome' => 'admitted', 'scannedAt' => $this->clock->now()->getTimestamp() - 60];
+
+        $manifest = $controller->manifest($this->get(['checkpoint' => 'hall', 'device' => 'kiosk-1']));
+        $sync = $controller->sync($this->post(['checkpoint' => 'hall', 'device' => 'kiosk-1', 'scans' => [$scan]]));
+
+        self::assertSame([403, ['error' => 'not_allowed']], [$manifest->getStatusCode(), $this->json($manifest)]);
+        self::assertSame([403, ['error' => 'not_allowed']], [$sync->getStatusCode(), $this->json($sync)]);
+        self::assertSame([], $this->ledger->all());
+    }
+
+    public function testTheProfileIsThatOfTheCheckpointAsked(): void
+    {
+        $profiles = new ConfiguredDeviceProfiles(checkpoints: ['lobby' => DeviceProfile::Kiosk]);
+        $controller = new CheckinController($this->desks(), new CheckinRequest(new FixedTokens()), new CheckpointGrants(['hall', 'lobby']), $this->sync(), enabled: true, profiles: $profiles);
+
+        self::assertSame(403, $controller->scan($this->post(['code' => 'CODE-1', 'checkpoint' => 'lobby', 'device' => 'kiosk-1', 'direction' => 'out']))->getStatusCode());
+        self::assertSame(['id' => 'T-1', 'label' => 'Élise'], $this->json($controller->scan($this->post(['code' => 'CODE-1', 'checkpoint' => 'hall', 'device' => 'door-1'])))['credential']);
+    }
+
+    public function testAScannerManifestCarriesTheLabelsTheConfigurationAllows(): void
+    {
+        $desks = new CheckpointDesks(new FixedCredentials(), $this->ledger, $this->clock, new AdmissionPolicy(), new CheckpointRules(new ConfiguredAdmissionRules(), $this->clock), new FixedCredentials(), labels: true, minCodeBits: 0);
+        $controller = new CheckinController($desks, new CheckinRequest(new FixedTokens()), new CheckpointGrants(), $this->sync(), enabled: true, profiles: new ConfiguredDeviceProfiles(DeviceProfile::Scanner));
+
+        $manifest = $this->json($controller->manifest($this->get(['checkpoint' => 'hall', 'device' => 'door-1'])));
+
+        self::assertSame(['Élise', null], array_map(static fn (mixed $entry): mixed => \is_array($entry) ? $entry[2] : false, (array) $manifest['credentials']));
+        self::assertSame([null, null], array_column($desks->manifests(CheckpointId::of('hall'), false)?->issue(CheckpointId::of('hall'), DeviceId::of('door-1'))->toArray()['credentials'] ?? [], 2));
+        self::assertSame([null, null], array_column($this->desks()->manifests(CheckpointId::of('hall'))?->issue(CheckpointId::of('hall'), DeviceId::of('door-1'))->toArray()['credentials'] ?? [], 2));
+    }
+
     /**
      * @return list<mixed>
      */
@@ -361,9 +424,9 @@ final class CheckinControllerTest extends TestCase
         return [$event->id->value, $event->credentialId, $event->checkpoint->value, $event->device->value, $event->direction->value, $event->outcome->value, $event->offline, $event->conflict];
     }
 
-    private function controller(): CheckinController
+    private function controller(DeviceProfile $profile = DeviceProfile::Scanner): CheckinController
     {
-        return new CheckinController($this->desks(), new CheckinRequest(new FixedTokens()), new CheckpointGrants(), $this->sync(), enabled: true, events: $this->events);
+        return new CheckinController($this->desks(), new CheckinRequest(new FixedTokens()), new CheckpointGrants(), $this->sync(), enabled: true, events: $this->events, profiles: new ConfiguredDeviceProfiles($profile));
     }
 
     /**

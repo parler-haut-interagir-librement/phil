@@ -9,7 +9,9 @@ use Phil\Checkin\CheckIn;
 use Phil\Checkin\CheckpointId;
 use Phil\Checkin\Credential;
 use Phil\Checkin\CredentialCode;
+use Phil\Checkin\DeviceAction;
 use Phil\Checkin\DeviceId;
+use Phil\Checkin\DeviceProfile;
 use Phil\Checkin\Direction;
 use Phil\Checkin\Exception\InvalidCheckin;
 use Phil\Checkin\Exception\InvalidOfflineBatch;
@@ -21,7 +23,9 @@ use Phil\Checkin\Offline\OfflineBatch;
 use Phil\Checkin\Offline\OfflineSync;
 use Phil\Checkin\ScanId;
 use Phil\Checkin\ScanResult;
+use Phil\CheckinBundle\Application\Contract\DeviceProfiles;
 use Phil\CheckinBundle\Application\Event\CheckInRecorded;
+use Phil\CheckinBundle\Infrastructure\Profiles\ConfiguredDeviceProfiles;
 use Phil\CheckinBundle\Infrastructure\Rules\CheckpointDesks;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
@@ -43,9 +47,13 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  * The scans and manifests go through the desk of their checkpoint, with its admission rule; each scan recorded,
  * online or from a journal, is dispatched as {@see CheckInRecorded} when the application has an event dispatcher.
  *
- * Errors are `{"error"}`: `disabled` (404), `forbidden` (403), `invalid` (400, with the reason, which never repeats a
- * code), `too_large` (413), `weak_codes` (409, a manifest of codes too short to travel with its key) and `busy` (503,
- * to retry under the same scan identifier).
+ * The device's profile at the checkpoint closes the list of what it may do: a scan in a direction, the offline
+ * endpoints and the holder's label each need their {@see DeviceAction}. A scan or an endpoint the profile does not
+ * allow answers `not_allowed`; a label it does not allow is left out of the answer and of the manifest.
+ *
+ * Errors are `{"error"}`: `disabled` (404), `forbidden` (403), `not_allowed` (403), `invalid` (400, with the reason,
+ * which never repeats a code), `too_large` (413), `weak_codes` (409, a manifest of codes too short to travel with its
+ * key) and `busy` (503, to retry under the same scan identifier).
  */
 final readonly class CheckinController
 {
@@ -62,12 +70,13 @@ final readonly class CheckinController
         private int $batchLimit = OfflineBatch::LIMIT,
         private bool $enabled = false,
         private ?EventDispatcherInterface $events = null,
+        private DeviceProfiles $profiles = new ConfiguredDeviceProfiles(),
     ) {
     }
 
     public function scan(Request $request): Response
     {
-        return $this->handle($request, true, function (array $body, CheckpointId $checkpoint): Response {
+        return $this->handle($request, true, function (array $body, CheckpointId $checkpoint, DeviceProfile $profile): Response {
             $code = $body['code'] ?? null;
             $direction = $body['direction'] ?? Direction::In->value;
             $id = $body['id'] ?? null;
@@ -77,6 +86,11 @@ final readonly class CheckinController
             }
 
             $direction = Direction::tryFrom($direction) ?? throw InvalidCheckin::because('A direction is "in" or "out".');
+
+            if (!$profile->allows(DeviceAction::scan($direction))) {
+                return $this->error(Response::HTTP_FORBIDDEN, 'not_allowed');
+            }
+
             $result = $this->desks->desk($checkpoint, $direction)->scan(
                 CredentialCode::of($code),
                 $checkpoint,
@@ -89,17 +103,21 @@ final readonly class CheckinController
                 $this->events?->dispatch(CheckInRecorded::online($result->checkIn));
             }
 
-            return $this->noStore(new JsonResponse($this->result($result)));
+            return $this->noStore(new JsonResponse($this->result($result, $profile->allows(DeviceAction::ShowHolder))));
         });
     }
 
     public function manifest(Request $request): Response
     {
-        return $this->handle($request, false, function (array $body, CheckpointId $checkpoint): Response {
-            $manifests = $this->desks->manifests($checkpoint);
+        return $this->handle($request, false, function (array $body, CheckpointId $checkpoint, DeviceProfile $profile): Response {
+            $manifests = $this->desks->manifests($checkpoint, $profile->allows(DeviceAction::ShowHolder));
 
             if (!$manifests instanceof ManifestIssuer) {
                 return $this->error(Response::HTTP_NOT_FOUND, 'disabled');
+            }
+
+            if (!$profile->allows(DeviceAction::WorkOffline)) {
+                return $this->error(Response::HTTP_FORBIDDEN, 'not_allowed');
             }
 
             return $this->noStore(new JsonResponse($manifests->issue($checkpoint, $this->device($body))->toArray()));
@@ -114,9 +132,13 @@ final readonly class CheckinController
 
         $sync = $this->sync;
 
-        return $this->handle($request, true, function (array $body, CheckpointId $checkpoint) use ($sync): Response {
+        return $this->handle($request, true, function (array $body, CheckpointId $checkpoint, DeviceProfile $profile) use ($sync): Response {
+            if (!$profile->allows(DeviceAction::WorkOffline)) {
+                return $this->error(Response::HTTP_FORBIDDEN, 'not_allowed');
+            }
+
             $device = $this->device($body);
-            $report = $sync->apply($checkpoint, $device, OfflineBatch::read($body['scans'] ?? null, $this->batchLimit));
+            $report = $sync->apply($checkpoint, $device, OfflineBatch::read($body['scans'] ?? null, $this->batchLimit), $profile);
 
             foreach ($report->recorded() as $checkIn) {
                 $this->events?->dispatch(CheckInRecorded::synchronised($checkIn));
@@ -128,9 +150,9 @@ final readonly class CheckinController
 
     /**
      * Runs an endpoint on the body — or the query of a `GET` — once the request is trusted and the checkpoint granted,
-     * its errors answered with their status.
+     * with the device's profile there, its errors answered with their status.
      *
-     * @param Closure(array<array-key, mixed>, CheckpointId): Response $endpoint
+     * @param Closure(array<array-key, mixed>, CheckpointId, DeviceProfile): Response $endpoint
      */
     private function handle(Request $request, bool $body, Closure $endpoint): Response
     {
@@ -151,7 +173,7 @@ final readonly class CheckinController
                 return $this->error(Response::HTTP_FORBIDDEN, 'forbidden');
             }
 
-            return $endpoint($data, $checkpoint);
+            return $endpoint($data, $checkpoint, $this->profiles->profileAt($checkpoint));
         } catch (JsonException) {
             return $this->error(Response::HTTP_BAD_REQUEST, 'invalid', 'The body is a JSON object.');
         } catch (InvalidCheckin|InvalidOfflineBatch $invalid) {
@@ -180,13 +202,13 @@ final readonly class CheckinController
     /**
      * @return array{outcome: string, replayed: bool, id: ?string, credential: ?array{id: string, label: ?string}, attendance: array{entries: int, inside: bool, lastEntryAt: ?int}}
      */
-    private function result(ScanResult $result): array
+    private function result(ScanResult $result, bool $withLabel): array
     {
         return [
             'outcome' => $result->outcome->value,
             'replayed' => $result->replayed,
             'id' => $result->checkIn?->id->value,
-            'credential' => $result->credential instanceof Credential ? ['id' => $result->credential->id, 'label' => $result->credential->label] : null,
+            'credential' => $result->credential instanceof Credential ? ['id' => $result->credential->id, 'label' => $withLabel ? $result->credential->label : null] : null,
             'attendance' => [
                 'entries' => $result->attendance->entries,
                 'inside' => $result->attendance->inside,
