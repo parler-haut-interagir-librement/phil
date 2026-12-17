@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6ffe1eca14b774cb20832f18f2ee8aa49d2367dbba706fb4565179f350abfb3 -->
+<!-- phil-dev source-sha256=664dbdf2236c673ef581a04decf16d5d599229acfb4b76d4276e5274aceb0a68 -->
 # Configuration
 
 La configuration du bundle vit sous `phil_wiki` :
@@ -29,6 +29,11 @@ phil_wiki:
         enabled: true
         decider: Phil\PageProtection\ProtectionDecider
         viewers: null
+    audit:
+        enabled: true
+        segment: wiki
+    privacy:
+        enabled: true
 ```
 
 | Option | Défaut | Ce qu'elle fait |
@@ -50,6 +55,9 @@ phil_wiki:
 | `edit_lock.next` | `null` | Le magasin de blocs des autres ressources de l'application. |
 | `page_protection.enabled` | `false` | Place les protections de `phil/page-protection` devant la politique, voir [Protection des pages](page-protection.md). |
 | `page_protection.decider` | `Phil\PageProtection\ProtectionDecider` | Le service `ProtectionDecider` à qui les protections sont demandées. |
+| `audit.enabled` | `false` | Inscrit chaque révision effacée à la piste de `phil/audit-bundle` (`AuditRevisionErasures`), sans ce qui a été effacé. |
+| `audit.segment` | `wiki` | Le segment de la piste où vont les effacements. |
+| `privacy.enabled` | `false` | Enregistre `WikiPrivacy`, la part du wiki dans les demandes d'effacement de `phil/privacy-bundle`. |
 | `page_protection.viewers` | `null` | Le service, une `WikiViewersInterface`, qui change un membre en `Viewer` que jugent les protections ; à null, `MemberViewers` donne à un membre son seul identifiant. |
 
 Sans `page_urls` ni `routes`, le bundle n'enregistre aucun `WikiLinkRenderer`.

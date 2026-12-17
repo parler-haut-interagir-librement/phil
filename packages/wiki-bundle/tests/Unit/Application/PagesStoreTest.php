@@ -270,4 +270,15 @@ final class PagesStoreTest extends TestCase
             $this->store->calls('childrenOf'),
         );
     }
+
+    public function testAnErasedRevisionIsSaved(): void
+    {
+        $page = $this->create('Page');
+        $this->world->pages->edit($page->id(), 'bob', World::doc('Two'), 1);
+        $this->store->reset();
+
+        $erased = $this->world->pages->eraseRevision($page->id(), 'mod', 1);
+
+        self::assertSame([[$erased]], $this->store->calls('saveRevision'));
+    }
 }

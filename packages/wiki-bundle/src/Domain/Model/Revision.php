@@ -14,6 +14,10 @@ use Phil\WikiBundle\Domain\Identifier;
  * page had, its author, what the author said of it, and the revision it was restored from when it was. Revisions are
  * numbered from 1 in each page. Only the latest revision of an author changes, when that author saves again within the
  * window the application gives, by `amend()`.
+ *
+ * An erased revision keeps its number, its author and its dates, so that the history keeps its order and the restores
+ * that name it; its content, title and summary are emptied in the row itself, never kept elsewhere (Québec's Law 25,
+ * article 28; GDPR, article 17).
  */
 #[ORM\Entity]
 #[ORM\Table(name: self::TABLE)]
@@ -50,6 +54,9 @@ final class Revision
 
     #[ORM\Column(name: 'saved_at', type: 'datetime_utc_immutable')]
     private DateTimeImmutable $savedAt;
+
+    #[ORM\Column(name: 'erased_at', type: 'datetime_utc_immutable', nullable: true)]
+    private ?DateTimeImmutable $erasedAt = null;
 
     public function __construct(
         string $id,
@@ -103,7 +110,7 @@ final class Revision
         return $this->title;
     }
 
-    /** The content, in UJO JSON. */
+    /** The content, in UJO JSON; empty once erased. */
     public function content(): string
     {
         return $this->content;
@@ -136,11 +143,25 @@ final class Revision
         return $this->savedAt;
     }
 
+    public function erasedAt(): ?DateTimeImmutable
+    {
+        return $this->erasedAt;
+    }
+
+    public function isErased(): bool
+    {
+        return $this->erasedAt instanceof DateTimeImmutable;
+    }
+
     /**
      * Replaces the content of the latest revision of an author who saves again within the window.
      */
     public function amend(string $content, DateTimeImmutable $at): void
     {
+        if ($this->isErased()) {
+            throw InvalidWiki::because('An erased revision is never amended.');
+        }
+
         $this->content = $this->checked($content);
         $this->savedAt = $at;
     }
@@ -151,6 +172,23 @@ final class Revision
     public function reassign(string $author): void
     {
         $this->author = Identifier::member($author);
+    }
+
+    /**
+     * Empties the content, the title and the summary; false when the revision was erased already.
+     */
+    public function erase(DateTimeImmutable $at): bool
+    {
+        if ($this->isErased()) {
+            return false;
+        }
+
+        $this->content = '';
+        $this->title = '';
+        $this->summary = '';
+        $this->erasedAt = $at;
+
+        return true;
     }
 
     private function checked(string $content): string

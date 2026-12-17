@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\WikiBundle\Tests\Unit;
 
+use Phil\AuditBundle\Application\AuditTrail;
 use Phil\ContentAccess\Entitlement\InMemoryEntitlements;
 use Phil\PageProtection\InMemoryProtectionStore;
 use Phil\PageProtection\Level;
@@ -21,14 +22,17 @@ use Phil\WikiBundle\Application\Revisions;
 use Phil\WikiBundle\Application\WikiMaintenance;
 use Phil\WikiBundle\Application\WikiPages;
 use Phil\WikiBundle\Domain\Contract\WikiRepositoryInterface;
+use Phil\WikiBundle\Domain\Event\PageRevisionErased;
 use Phil\WikiBundle\Infrastructure\Doctrine\DoctrineWikiRepository;
 use Phil\WikiBundle\Infrastructure\Memory\InMemoryWikiRepository;
 use Phil\WikiBundle\Infrastructure\Policy\OpenWikiPolicy;
 use Phil\WikiBundle\Infrastructure\Routing\RouterPageUrls;
+use Phil\WikiBundle\Integration\Audit\AuditRevisionErasures;
 use Phil\WikiBundle\Integration\EditLock\WikiBlockStore;
 use Phil\WikiBundle\Integration\PageProtection\MemberViewers;
 use Phil\WikiBundle\Integration\PageProtection\ProtectedWikiPolicy;
 use Phil\WikiBundle\Integration\PageProtection\WikiViewersInterface;
+use Phil\WikiBundle\Integration\Privacy\WikiPrivacy;
 use Phil\WikiBundle\PhilWikiBundle;
 use Phil\WikiBundle\Tests\Unit\Fixture\AssertsThrown;
 use Phil\WikiBundle\Tests\Unit\Fixture\FakePageUrls;
@@ -172,6 +176,24 @@ final class PhilWikiBundleTest extends TestCase
 
         $container = $this->load([['edit_lock' => ['enabled' => true, 'prefix' => 'wiki:', 'next' => 'app.blocks']]]);
         self::assertEquals([new Reference(Pages::class), 'wiki:', new Reference('app.blocks')], $container->getDefinition(WikiBlockStore::class)->getArguments());
+    }
+
+    public function testTheErasureIntegrations(): void
+    {
+        $container = $this->load([[]]);
+        self::assertFalse($container->hasDefinition(AuditRevisionErasures::class));
+        self::assertFalse($container->hasDefinition(WikiPrivacy::class));
+
+        $container = $this->load([['audit' => ['enabled' => true], 'privacy' => ['enabled' => true]]]);
+        $audit = $container->getDefinition(AuditRevisionErasures::class);
+        self::assertEquals([new Reference(AuditTrail::class), 'wiki'], $audit->getArguments());
+        self::assertSame([['event' => PageRevisionErased::class]], $audit->getTag('kernel.event_listener'));
+        $privacy = $container->getDefinition(WikiPrivacy::class);
+        self::assertEquals([new Reference(WikiMaintenance::class)], $privacy->getArguments());
+        self::assertTrue($privacy->hasTag('phil_privacy.eraser'));
+
+        self::assertSame('pages', $this->load([['audit' => ['enabled' => true, 'segment' => 'pages']]])->getDefinition(AuditRevisionErasures::class)->getArgument(1));
+        self::assertThrown(InvalidConfigurationException::class, 'segment', fn (): ContainerBuilder => $this->load([['audit' => ['segment' => '']]]));
     }
 
     public function testTheProtectionsComeBeforeThePolicy(): void

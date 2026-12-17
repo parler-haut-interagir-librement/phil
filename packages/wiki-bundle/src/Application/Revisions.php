@@ -8,6 +8,7 @@ use Phil\TextDiff\TextDiff;
 use Phil\TextDiff\Ujo\DocumentDiff;
 use Phil\Ujo\Html\HtmlRenderer;
 use Phil\WikiBundle\Domain\Enum\WikiAction;
+use Phil\WikiBundle\Domain\Exception\RevisionErased;
 use Phil\WikiBundle\Domain\Exception\RevisionNotFound;
 use Phil\WikiBundle\Domain\Identifier;
 use Phil\WikiBundle\Domain\Model\Revision;
@@ -15,7 +16,8 @@ use Phil\WikiBundle\Domain\Model\Revision;
 /**
  * The history of a page and the comparison of two of its revisions by phil/text-diff: block by block — kept, changed,
  * moved, added, removed —, then word by word inside a changed text, as a list of changes or as HTML with `<ins>` and
- * `<del>`. The service holds no state between calls.
+ * `<del>`. An erased revision stays in the history, emptied, and is neither read nor compared. The service holds no
+ * state between calls.
  */
 final readonly class Revisions
 {
@@ -46,13 +48,19 @@ final readonly class Revisions
 
     /**
      * @throws RevisionNotFound
+     * @throws RevisionErased
      */
     public function revision(string $pageId, int $number, ?string $reader = null): Revision
     {
         $page = $this->access->page($pageId);
         $this->access->allow(WikiAction::Read, $reader, $page->wiki(), $page);
+        $revision = $this->access->repository->revision($page->id(), $number) ?? throw RevisionNotFound::of($page->id(), $number);
 
-        return $this->access->repository->revision($page->id(), $number) ?? throw RevisionNotFound::of($page->id(), $number);
+        if ($revision->isErased()) {
+            throw RevisionErased::of($page->id(), $number);
+        }
+
+        return $revision;
     }
 
     /**

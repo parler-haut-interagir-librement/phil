@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3587156b538687414b8eb95b5409352b5be76ae6a6ce544ab840d17fee5b976 -->
+<!-- phil-dev source-sha256=a88d7c790042d4356ea373ff44658900d16c89bcaa5a37d994cce91a8099622e -->
 # Publication et versions
 
 Les brouillons atteignent les lecteurs en étant **copiés** vers l'étape en ligne. Le workflow éditorial de chaque
@@ -234,6 +234,7 @@ l'archive.
 |---|---|
 | `history(ContentReference, Locale): list<ArchivedVersion>` | chaque version à partir de laquelle la locale a été publiée, avec sa date en UTC, la plus récente d'abord |
 | `read(ContentReference, Locale, int $version): array` | ce que les lecteurs lisaient alors, normalisé : la ligne de brouillon localisée de la version fusionnée par-dessus la ligne partagée de cette version, le corps dans le format de son auteur avec son HTML |
+| `compare(ContentReference, Locale, int $from, int $to): array` | chaque champ normalisé dont la valeur diffère d'une publication à l'autre, par nom, avec `from` et `to` |
 | `isArchived(string $resourceKey): bool` | si l'archive du genre est publique |
 
 - Une version est dans l'archive d'une locale quand la ligne de brouillon de cette locale pour la version porte une
@@ -243,6 +244,32 @@ l'archive.
 
 `Infrastructure\Http\ArchiveController` sert une version sur une route de l'application, et la fonction Twig
 `content_archive()` liste les versions ([rendering.md](rendering.md#larchive-dun-contenu)).
+
+## Effacer une version
+
+Une version qui contient ce qui doit partir — un numéro de téléphone, un nom — s'efface seule, pour répondre à une
+demande sous la Loi 25 du Québec (article 28) ou le RGPD (article 17) :
+
+```php
+$erasure->erase($reference, version: 2, by: 'moderator-1', request: $erasureRequest->id);
+```
+
+`Application\Publication\VersionErasure::erase()` retire les lignes de brouillon de la version, la partagée et une
+par locale, et rend leur nombre.
+
+- L'archive ne les lit plus : la version quitte `history()`, et `read()` et `compare()` répondent `ContentNotFound`
+  pour elle. Les autres versions gardent leur numéro.
+- Seulement une ancienne version servie à aucun lecteur : la dernière version, où les brouillons se modifient, et une
+  version d'où une locale est en ligne sont refusées (`InvalidContent`). Révisez le contenu, publiez-le, puis effacez
+  l'ancienne version. Ce qu'une version plus récente répète de la version effacée reste dans celle-là.
+- `by` et `request` — la demande à laquelle l'effacement répond, comme une demande d'effacement de
+  `phil/privacy-bundle` — sont des lettres, chiffres, `.`, `_`, `:` ou `-`, 128 au plus, les identifiants que la piste
+  d'audit accepte.
+- L'événement `VersionErased` — la référence, la version, les lignes retirées, qui et la demande ; jamais une valeur
+  des lignes — est émis dans la transaction de l'effacement. Avec `phil/audit-bundle` dans le noyau,
+  `Infrastructure\Audit\AuditVersionErasures` l'inscrit à la piste sous l'action `content.version.erased`, le contenu
+  pour sujet, et une piste qui refuse la ligne laisse la version comme elle était.
+- Une version déjà effacée ne retire rien, rend 0 et n'est plus annoncée.
 
 ## Retirer un brouillon
 

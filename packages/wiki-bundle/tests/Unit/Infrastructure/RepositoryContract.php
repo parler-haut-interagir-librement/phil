@@ -167,6 +167,32 @@ abstract class RepositoryContract extends TestCase
         self::assertSame('{"blocks":[{}]}', $this->store()->revision(self::P1, 1)?->content());
     }
 
+    public function testAnErasedRevisionIsSavedEmptied(): void
+    {
+        $this->page(self::P1, 'Page');
+        $revision = $this->revision(self::P1, 1);
+        $revision->erase($this->at('2026-12-01 11:00'));
+        $this->store()->saveRevision($revision);
+        $this->refresh();
+
+        $kept = $this->store()->revision(self::P1, 1);
+        self::assertNotNull($kept);
+        self::assertSame(['', '', '', '2026-12-01 11:00'], [$kept->content(), $kept->title(), $kept->summary(), $kept->erasedAt()?->format('Y-m-d H:i')]);
+        self::assertTrue($kept->isErased());
+    }
+
+    public function testAnErasureBySeviceIsSaved(): void
+    {
+        $world = new World(coalesceSeconds: 0, repository: $this->store());
+        $page = $world->pages->create(World::WIKI, 'alice', 'Page', World::doc('One'));
+        $world->pages->edit($page->id(), 'bob', World::doc('Two'), 1);
+        $world->pages->eraseRevision($page->id(), 'mod', 1);
+        $this->refresh();
+
+        self::assertTrue($this->store()->revision($page->id(), 1)?->isErased());
+        self::assertFalse($this->store()->revision($page->id(), 2)?->isErased());
+    }
+
     public function testLinksBacklinksOrphansAndWanted(): void
     {
         $this->page(self::P1, 'Beta');

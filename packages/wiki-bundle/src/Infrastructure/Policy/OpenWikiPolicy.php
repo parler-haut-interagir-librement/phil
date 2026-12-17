@@ -29,7 +29,7 @@ final readonly class OpenWikiPolicy implements WikiPolicyInterface
         return match ($action) {
             WikiAction::Read => true,
             WikiAction::Create, WikiAction::Edit => null !== $member,
-            WikiAction::EditProtected, WikiAction::Move, WikiAction::Delete, WikiAction::Protect => \in_array($member, $this->moderators, true),
+            WikiAction::EditProtected, WikiAction::Move, WikiAction::Delete, WikiAction::Protect, WikiAction::EraseRevision => \in_array($member, $this->moderators, true),
         };
     }
 }

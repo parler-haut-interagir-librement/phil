@@ -82,13 +82,39 @@ $wiki->category('course-12', 'Algebra'); $wiki->categoriesOf($pageId);
 Each listing holds only the pages the policy lets the reader read; the store is read in batches, at most 1,000 pages
 for one listing, until the readable pages fill it. A listing returns 1 to 200 rows.
 
+## Erasing one revision
+
+A revision that holds what must go — a phone number, a name — is erased on its own, to answer a request under Québec's
+Law 25 (article 28) or the GDPR (article 17):
+
+```php
+$pages->eraseRevision($pageId, 'moderator-1', number: 4, request: $erasureRequest->id);
+```
+
+- The content, title and summary of the revision are emptied in its row; its number, author and dates stay, so that
+  the history keeps its order. `Revision::isErased()` and `erasedAt()` say so.
+- `Revisions::revision()`, `compare()`, `compareHtml()` and `Pages::restore()` throw `RevisionErased` for it: it is
+  neither read, compared nor restored. The history template shows who and when only, and links no comparison to it.
+- The latest revision is the page itself and is refused: revise the page without what must go, then erase the older
+  revision. Whatever a later revision repeats of the erased one stays in that later revision.
+- The `erase_revision` action of the policy decides who erases: the moderators, with the open policy.
+- `request` names the request answered, such as an erasure request of `phil/privacy-bundle`: letters, digits, `.`,
+  `_`, `:` or `-`, 128 at most.
+- The `PageRevisionErased` event is dispatched inside the erasure's transaction. With `audit.enabled`,
+  `AuditRevisionErasures` writes it to the trail of `phil/audit-bundle` — the action `wiki.revision.erased`, the page as
+  the subject, the member as the actor, the revision and the request in the payload, never what was erased —, and a
+  trail that refuses the row leaves the revision as it was. The member who erases is then an identifier the trail
+  accepts: letters, digits, `.`, `_`, `:` or `-`.
+- A revision erased already is returned as it is, and announced once.
+
 ## Erased accounts
 
 `WikiMaintenance::forgetMember()` gives every revision of a member to the stand-in member, so that the history keeps
-its contents without naming the person.
+its contents without naming the person. With `privacy.enabled`, `WikiPrivacy` runs it as the `wiki` module of the
+erasure requests of `phil/privacy-bundle`, and reports `phil_wiki_revision.author` as pseudonymised.
 
 ## Events
 
 Each change is dispatched as a PSR-14 event that carries identifiers only: `PageCreated`, `PageRevised` (with the
-revision it was restored from, when it was), `PageMoved` (with the former slug of a rename), `PageProtected` and
-`PageDeleted`.
+revision it was restored from, when it was), `PageMoved` (with the former slug of a rename), `PageProtected`,
+`PageDeleted` and `PageRevisionErased`.

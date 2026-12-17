@@ -52,7 +52,7 @@ final readonly class ProtectedWikiPolicy implements WikiPolicyInterface
             WikiAction::Move => Gesture::Move,
             WikiAction::Delete => Gesture::Delete,
             WikiAction::Create => Gesture::Create,
-            WikiAction::Read, WikiAction::Protect => null,
+            WikiAction::Read, WikiAction::Protect, WikiAction::EraseRevision => null,
         };
 
         if ($gesture instanceof Gesture && $page instanceof Page) {

@@ -29,4 +29,7 @@ enum WikiAction: string
 
     /** Protects a page, or lifts its protection. */
     case Protect = 'protect';
+
+    /** Erases one revision of a page, its content never read again. */
+    case EraseRevision = 'erase_revision';
 }

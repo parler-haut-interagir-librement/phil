@@ -23,9 +23,9 @@ final class DefaultsTest extends TestCase
         $policy = new OpenWikiPolicy(['mod']);
         $answers = static fn (?string $member): array => array_map(static fn (WikiAction $action): bool => $policy->allows($action, $member, 'w'), WikiAction::cases());
 
-        self::assertSame([true, false, false, false, false, false, false], $answers(null));
-        self::assertSame([true, true, true, false, false, false, false], $answers('alice'));
-        self::assertSame([true, true, true, true, true, true, true], $answers('mod'));
+        self::assertSame([true, false, false, false, false, false, false, false], $answers(null));
+        self::assertSame([true, true, true, false, false, false, false, false], $answers('alice'));
+        self::assertSame([true, true, true, true, true, true, true, true], $answers('mod'));
         self::assertFalse(new OpenWikiPolicy()->allows(WikiAction::Move, 'mod', 'w'));
     }
 

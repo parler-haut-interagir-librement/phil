@@ -37,9 +37,11 @@
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
+        "phil/audit-bundle": "^0.3@dev",
         "phil/content-access": "^0.1@dev",
         "phil/edit-lock-bundle": "^0.3@dev",
         "phil/page-protection": "^0.1@dev",
+        "phil/privacy-bundle": "^0.6@dev",
         "phil/rules": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2.2",
@@ -48,8 +50,10 @@
         "twig/twig": "^3.31.1"
     },
     "suggest": {
+        "phil/audit-bundle": "Writes each erased revision to the audit trail, without what was erased, through phil_wiki.audit.",
         "phil/edit-lock-bundle": "Writes the blocks saved under a lease into the pages, through phil_wiki.edit_lock.",
         "phil/page-protection": "Protects editing, moving, deleting and creating a page, each at its own level, through phil_wiki.page_protection.",
+        "phil/privacy-bundle": "Gives the revisions of an erased member to the stand-in in the erasure requests, through phil_wiki.privacy.",
         "symfony/twig-bundle": "For the templates of a page, its history and the comparison of two revisions"
     },
     "minimum-stability": "dev",

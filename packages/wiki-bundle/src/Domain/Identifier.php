@@ -39,6 +39,9 @@ final class Identifier
 
     private const string WIKI = '#^[A-Za-z0-9][A-Za-z0-9._:/-]{0,190}$#D';
 
+    /** The rule of an audit identifier of phil/audit-bundle, so that a reference is recorded as it is given. */
+    private const string REFERENCE = '/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/D';
+
     private const string SLUG = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/D';
 
     private function __construct()
@@ -67,6 +70,19 @@ final class Identifier
         }
 
         return $id;
+    }
+
+    /**
+     * The reference of a request, such as an erasure request: letters, digits, ".", "_", ":" or "-", starting with a
+     * letter or a digit, 128 at most.
+     */
+    public static function reference(string $reference): string
+    {
+        if (1 !== preg_match(self::REFERENCE, $reference)) {
+            throw InvalidWiki::because('A request reference is 1 to 128 letters, digits, ".", "_", ":" or "-", starting with a letter or a digit.');
+        }
+
+        return $reference;
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentBundle\Tests\Unit;
 
+use Phil\AuditBundle\Application\AuditTrail;
 use Phil\ContentBundle\Application\Content\ContentRootFactory;
 use Phil\ContentBundle\Application\Content\SingleKinds;
 use Phil\ContentBundle\Application\ContentManager;
@@ -51,6 +52,8 @@ use Phil\ContentBundle\Application\Publication\PageEvents;
 use Phil\ContentBundle\Application\Publication\PublicationMarkingStore;
 use Phil\ContentBundle\Application\Publication\PublicationWorkflow;
 use Phil\ContentBundle\Application\Publication\PublishedContents;
+use Phil\ContentBundle\Application\Publication\VersionErased;
+use Phil\ContentBundle\Application\Publication\VersionErasure;
 use Phil\ContentBundle\Application\Rendering\TemplateResolver;
 use Phil\ContentBundle\Application\Routing\RouteResolver;
 use Phil\ContentBundle\Application\Routing\RouteUpdater;
@@ -63,6 +66,7 @@ use Phil\ContentBundle\Domain\Repository\DimensionContentRepository;
 use Phil\ContentBundle\Domain\Repository\PublishedRowRepository;
 use Phil\ContentBundle\Domain\Repository\RouteRepository;
 use Phil\ContentBundle\Domain\Routing\RouteId;
+use Phil\ContentBundle\Infrastructure\Audit\AuditVersionErasures;
 use Phil\ContentBundle\Infrastructure\Console\CreateContentCommand;
 use Phil\ContentBundle\Infrastructure\Console\EditContentCommand;
 use Phil\ContentBundle\Infrastructure\Console\ListContentCommand;
@@ -625,6 +629,29 @@ final class PhilContentBundleTest extends TestCase
         self::assertSame('pages', $provider->getArgument('$index'));
         self::assertTrue($provider->isAutowired());
         self::assertFalse($this->loadWithDoctrine()->hasDefinition(ContentDocumentProvider::class), 'Without the bundle, nothing is fed.');
+    }
+
+    public function testWithTheAuditBundleEachErasedVersionIsWrittenToTheTrail(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', ['PhilAuditBundle' => 'PhilAuditBundle']);
+        $this->load(['audit_segment' => 'pages'], $container);
+
+        $audit = $container->getDefinition(AuditVersionErasures::class);
+        self::assertEquals([new Reference(AuditTrail::class), 'pages'], $audit->getArguments());
+        self::assertSame([['event' => VersionErased::class]], $audit->getTag('kernel.event_listener'));
+        self::assertSame('content', $this->load([], (static function (): ContainerBuilder {
+            $container = new ContainerBuilder();
+            $container->setParameter('kernel.bundles', ['PhilAuditBundle' => 'PhilAuditBundle']);
+
+            return $container;
+        })())->getDefinition(AuditVersionErasures::class)->getArgument(1));
+        self::assertFalse($this->load()->hasDefinition(AuditVersionErasures::class), 'Without the bundle, nothing is written.');
+
+        $erasure = $this->load()->getDefinition(VersionErasure::class);
+        self::assertTrue($erasure->isPublic());
+        self::assertTrue($erasure->isAutowired());
+        self::assertEquals(new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE), $erasure->getArgument('$dispatcher'));
     }
 
     public function testTheDefaultIndexIsNamedByTheBundleItselfAndIsTheProvidersOwn(): void

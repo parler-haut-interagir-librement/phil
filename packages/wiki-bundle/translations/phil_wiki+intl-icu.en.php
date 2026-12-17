@@ -21,6 +21,7 @@ return [
     'history.empty' => 'No revision on this page of the history.',
     'history.size' => '{bytes, plural, one {# byte} other {# bytes}}',
     'history.restored' => 'restores revision {number}',
+    'history.erased' => 'erased',
     'history.compare' => 'changes',
     'history.pages' => 'Pages of the history',
     'history.newer' => 'Newer',

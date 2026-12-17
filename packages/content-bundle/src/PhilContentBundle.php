@@ -7,6 +7,7 @@ namespace Phil\ContentBundle;
 use DateTimeZone;
 use Exception;
 use Override;
+use Phil\AuditBundle\Application\AuditTrail;
 use Phil\ContentBundle\Application\Content\SingleKinds;
 use Phil\ContentBundle\Application\ContentManager;
 use Phil\ContentBundle\Application\Contract\CanonicalAddresses;
@@ -49,10 +50,13 @@ use Phil\ContentBundle\Application\Publication\PageEvents;
 use Phil\ContentBundle\Application\Publication\PublicationMarkingStore;
 use Phil\ContentBundle\Application\Publication\PublicationWorkflow;
 use Phil\ContentBundle\Application\Publication\PublishedContents;
+use Phil\ContentBundle\Application\Publication\VersionErased;
+use Phil\ContentBundle\Application\Publication\VersionErasure;
 use Phil\ContentBundle\Application\Rendering\TemplateResolver;
 use Phil\ContentBundle\Application\Routing\RouteResolver;
 use Phil\ContentBundle\Application\Routing\RouteUpdater;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
+use Phil\ContentBundle\Infrastructure\Audit\AuditVersionErasures;
 use Phil\ContentBundle\Infrastructure\Console\CreateContentCommand;
 use Phil\ContentBundle\Infrastructure\Console\EditContentCommand;
 use Phil\ContentBundle\Infrastructure\Console\ListContentCommand;
@@ -220,6 +224,11 @@ final class PhilContentBundle extends AbstractBundle
                             return $archives;
                         })
                     ->end()
+                ->end()
+                ->scalarNode('audit_segment')
+                    ->info('The segment of the trail of phil/audit-bundle each erased version is written to, without what was erased, when PhilAuditBundle is registered.')
+                    ->defaultValue('content')
+                    ->cannotBeEmpty()
                 ->end()
                 ->scalarNode('entity_manager')
                     ->info('Service id of the entity manager that stores the rows.')
@@ -415,6 +424,12 @@ final class PhilContentBundle extends AbstractBundle
 
         $this->loadPublication($config, $container);
 
+        if ($this->hasBundle($builder, 'PhilAuditBundle')) {
+            $services->set(AuditVersionErasures::class)
+                ->args([service(AuditTrail::class), $config['audit_segment'] ?? 'content'])
+                ->tag('kernel.event_listener', ['event' => VersionErased::class]);
+        }
+
         if (!$this->hasBundle($builder, 'DoctrineBundle')) {
             return;
         }
@@ -500,6 +515,11 @@ final class PhilContentBundle extends AbstractBundle
         $services->set(ContentPublisher::class)
             ->autowire()
             ->arg('$clock', service('clock'));
+
+        $services->set(VersionErasure::class)
+            ->autowire()
+            ->arg('$dispatcher', service('event_dispatcher')->nullOnInvalid())
+            ->public();
 
         // The events of phil/publishing: dispatched when the container has a dispatcher and the canonical addresses
         // (the router, with TwigBundle).

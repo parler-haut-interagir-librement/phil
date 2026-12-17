@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ebefdfe5ef939e4409b15d4f9974e5874f4cf184636cbe61aaec500d027e9af -->
+<!-- phil-dev source-sha256=ed6197181ff53f9b54cd89b6be89bdf6922a01c6e286db7dfc359530949eb945 -->
 # Pages et révisions
 
 Un wiki est un nom que l'application donne — `course-12`, `group:7`, `handbook` — de 1 à 191 lettres, chiffres, `.`,
@@ -86,13 +86,40 @@ $wiki->category('course-12', 'Algebra'); $wiki->categoriesOf($pageId);
 Chaque liste ne porte que les pages que la politique laisse lire au lecteur ; le magasin est lu par lots, au plus
 1 000 pages pour une liste, jusqu'à ce que les pages lisibles la remplissent. Une liste rend de 1 à 200 lignes.
 
+## Effacer une révision
+
+Une révision qui contient ce qui doit partir — un numéro de téléphone, un nom — s'efface seule, pour répondre à une
+demande sous la Loi 25 du Québec (article 28) ou le RGPD (article 17) :
+
+```php
+$pages->eraseRevision($pageId, 'moderator-1', number: 4, request: $erasureRequest->id);
+```
+
+- Le contenu, le titre et le résumé de la révision sont vidés dans sa ligne ; son numéro, son auteur et ses dates
+  restent, si bien que l'historique garde son ordre. `Revision::isErased()` et `erasedAt()` le disent.
+- `Revisions::revision()`, `compare()`, `compareHtml()` et `Pages::restore()` lèvent `RevisionErased` pour elle : elle
+  n'est ni lue, ni comparée, ni restaurée. Le gabarit de l'historique n'en montre que l'auteur et les dates, et ne la
+  relie à aucune comparaison.
+- La dernière révision est la page elle-même et elle est refusée : révisez la page sans ce qui doit partir, puis
+  effacez l'ancienne révision. Ce qu'une révision plus récente répète de la révision effacée reste dans celle-là.
+- L'action `erase_revision` de la politique décide qui efface : les modérateurs, avec la politique ouverte.
+- `request` nomme la demande à laquelle l'effacement répond, comme une demande d'effacement de `phil/privacy-bundle` :
+  lettres, chiffres, `.`, `_`, `:` ou `-`, 128 au plus.
+- L'événement `PageRevisionErased` est émis dans la transaction de l'effacement. Avec `audit.enabled`,
+  `AuditRevisionErasures` l'inscrit à la piste de `phil/audit-bundle` — l'action `wiki.revision.erased`, la page pour
+  sujet, le membre pour acteur, la révision et la demande dans la charge, jamais ce qui a été effacé —, et une piste
+  qui refuse la ligne laisse la révision comme elle était. Le membre qui efface est alors un identifiant que la piste
+  accepte : lettres, chiffres, `.`, `_`, `:` ou `-`.
+- Une révision déjà effacée est rendue telle quelle, et annoncée une seule fois.
+
 ## Comptes effacés
 
 `WikiMaintenance::forgetMember()` donne chaque révision d'un membre au membre de remplacement, si bien que
-l'historique garde son contenu sans nommer la personne.
+l'historique garde son contenu sans nommer la personne. Avec `privacy.enabled`, `WikiPrivacy` l'exécute comme module
+`wiki` des demandes d'effacement de `phil/privacy-bundle`, et déclare `phil_wiki_revision.author` pseudonymisé.
 
 ## Événements
 
 Chaque changement est émis comme un événement PSR-14 qui ne porte que des identifiants : `PageCreated`, `PageRevised`
 (avec la révision d'où elle a été restaurée, quand elle l'a été), `PageMoved` (avec l'ancien slug d'un renommage),
-`PageProtected` et `PageDeleted`.
+`PageProtected`, `PageDeleted` et `PageRevisionErased`.

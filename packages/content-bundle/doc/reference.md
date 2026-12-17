@@ -112,6 +112,7 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `Editing\AuthorRawHtml` | implemented | The raw HTML permission of the author of the revision being written: the user at work, or the author of the working copy being applied |
 | `Publication\PageEvents` | implemented | The `PagePublished` and `PageRetired` events of `phil/publishing`, read from the live row |
 | `Publication\ContentArchive`, `Publication\ArchivedVersion` | implemented, value | The dated archive of a kind, and one publication in it |
+| `Publication\VersionErasure`, `Publication\VersionErased` | implemented, event | The erasure of one older version, and its announcement |
 | `Publication\ScheduledPublication` | value | A transition planned for a moment |
 | `Content\ContentRootFactory` | port | Builds a new root of a kind |
 | `Persistence\ContentTransaction` | port | The unit of work of an operation |
