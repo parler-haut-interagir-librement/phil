@@ -31,6 +31,8 @@ receipt that:
   image button, a `meta` refresh, or a `srcset`;
 - shows an image, a `background` or a CSS `url()` that is not `cid:` — a tracking pixel, a remote logo, a `data:`
   image —, or imports a style sheet;
+- holds an inline SVG element — `<image>`, `<use>`, `<feImage>`, a gradient, a pattern — whose `href` or `xlink:href`
+  is neither a fragment of the receipt (`#id`) nor `cid:`; a link of an SVG, `<a>`, is checked as any other link;
 - holds, in a `style` element or attribute, a CSS function other than those that load nothing — colours, `calc()`,
   `var()`, gradients, transforms, filters, `local()`, `format()`, selectors such as `:not()` — so no `image-set()`,
   `src()`, `image()` nor `expression()`; an at-rule other than `@media`, `@supports`, `@charset`, `@font-face`,

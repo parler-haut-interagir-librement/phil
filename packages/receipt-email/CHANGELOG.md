@@ -8,24 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-### Changed
-
-- The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
-  one.
-
-### Security
-
-- Refuses `symfony/mailer` before 8.2.2 when installed: the package runs it when the application has it, and the
-  security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
-  The advisories fixed: `symfony/mailer` `CVE-2026-149610` and `CVE-2026-151733`.
-
-## 0.2.1-alpha - 2026-12-16
-
 The next version is 0.3.0-alpha.
 
 ### Changed
 
-- Requires `phil/money` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
+  one.
 
 ### Security
 
@@ -34,6 +22,22 @@ The next version is 0.3.0-alpha.
   written: `u\72l(https://…)`, `image-set("https://…")` or `@\69mport` loaded a remote resource the client could count.
   A receipt calling another function — `image-set()`, `src()`, `image()`, `expression()`, an unknown one —, holding
   another at-rule — `@namespace`, an unknown one — or a `url()` a browser would not read is now refused.
+- `TransactionalCheck` refuses an element of an inline SVG whose `href` or `xlink:href` names an address: `<image>`,
+  `<use>`, `<feImage>`, a gradient or a pattern loads what it names, and an `<svg><image href="https://…">` was a
+  tracking pixel no rule saw. Such an element refers to a fragment of the receipt (`#id`) or to `cid:` only; a link of
+  an SVG, `<a>`, is a link, whose `xlink:href` carries no tracking parameter either. See [Sending](doc/sending.md).
+- Refuses `symfony/mailer` before 8.2.2 when installed: the package runs it when the application has it, and the
+  security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
+  The advisories fixed: `symfony/mailer` `CVE-2026-149610` and `CVE-2026-151733`.
+
+## 0.2.1-alpha - 2026-12-16
+
+### Changed
+
+- Requires `phil/money` 0.2, the minor version published on 2026-12-15, and no earlier one.
+
+### Security
+
 - Requires `symfony/mime` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the earlier
   versions, which are no longer accepted. The advisories fixed: `symfony/mime` `CVE-2026-149604` (high),
   `CVE-2026-149605` (high), `CVE-2026-149606` (high), `CVE-2026-149607` and `CVE-2026-149608`.

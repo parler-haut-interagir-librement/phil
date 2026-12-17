@@ -13,8 +13,10 @@ use Phil\ReceiptEmail\Domain\Exception\NotTransactional;
  *
  * - **A plain-text part**, never blank, beside the HTML.
  * - **No remote content**: every image is embedded and shown as `cid:` — no pixel, no address the client loads and
- *   the sender could count —; no script, frame, object, embed, linked style sheet nor `srcset`, and styles read as a
- *   browser reads them by {@see StyleCheck}: no `url()` that is not `cid:`, no `@import`, no function that loads.
+ *   the sender could count —; no script, frame, object, embed, linked style sheet nor `srcset`; an element of an
+ *   inline SVG refers by `href` or `xlink:href` to a fragment of the receipt or to `cid:` only, its links aside; and
+ *   styles read as a browser reads them by {@see StyleCheck}: no `url()` that is not `cid:`, no `@import`, no function
+ *   that loads.
  * - **No tracked link**: no link carries a campaign or click-tracking parameter (`utm_*`, `gclid`, `fbclid`,
  *   `mc_eid`, `_hsenc`…).
  *
@@ -27,6 +29,8 @@ final readonly class TransactionalCheck
 
     /** The elements that load something other than an embedded image. */
     private const string REMOTE_ELEMENTS = 'script, iframe, frame, object, embed, link, audio, video, source, track, picture, input[type=image], meta[http-equiv=refresh i], [srcset]';
+
+    private const string SVG = 'http://www.w3.org/2000/svg';
 
     /** The query parameters that tag a link for tracking. */
     private const string TRACKING_PARAMETER = '/^(?:utm_[a-z0-9_]*|gclid|gbraid|wbraid|dclid|fbclid|msclkid|twclid|ttclid|li_fat_id|mc_cid|mc_eid|_hsenc|_hsmi|__hssc|__hstc|__hsfp|hsctatracking|mkt_tok|vero_id|vero_conv|oly_anon_id|oly_enc_id|_kx|ml_subscriber|ml_subscriber_hash|ck_subscriber_id|trk|trkid|ref_id|s_cid|icid|wickedid|yclid|_openstat|igshid|srsltid)$/i';
@@ -71,10 +75,38 @@ final readonly class TransactionalCheck
         }
 
         foreach ($document->querySelectorAll('[href]') as $link) {
-            $this->untracked($link);
+            $this->untracked($link->getAttribute('href') ?? '');
+        }
+
+        foreach ($document->querySelectorAll('svg, svg *') as $element) {
+            if (self::SVG === $element->namespaceURI) {
+                $this->svgReference($element);
+            }
         }
 
         return $receipt;
+    }
+
+    /**
+     * An element of an inline SVG — `<image>`, `<use>`, `<feImage>`, a gradient or a pattern — loads what its `href` or
+     * `xlink:href` names; a link, `<a>`, is followed only when clicked.
+     */
+    private function svgReference(Element $element): void
+    {
+        // The plain href of a link is checked with every other link.
+        if ('a' === $element->localName) {
+            $this->untracked($element->getAttribute('xlink:href') ?? '');
+
+            return;
+        }
+
+        foreach (['href', 'xlink:href'] as $attribute) {
+            $reference = strtolower(trim($element->getAttribute($attribute) ?? '#', " \t\n\r\f"));
+
+            if (!str_starts_with($reference, '#') && !str_starts_with($reference, 'cid:')) {
+                throw NotTransactional::because('An element of an SVG of a receipt refers to a part of the receipt or to "cid:" only, never to an address.');
+            }
+        }
     }
 
     private function embedded(string $source, string $what): void
@@ -84,10 +116,10 @@ final readonly class TransactionalCheck
         }
     }
 
-    private function untracked(Element $link): void
+    private function untracked(string $link): void
     {
         // The fragment is read by the browser only: what follows "#" is never sent, "?" included.
-        $href = explode('#', $link->getAttribute('href') ?? '', 2)[0];
+        $href = explode('#', $link, 2)[0];
         $start = strpos($href, '?');
 
         if (false === $start) {
