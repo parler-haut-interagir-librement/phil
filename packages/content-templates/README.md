@@ -22,8 +22,8 @@ variables, so what is stored is always usable. Using it gives a **copy** of the 
 template. The copy goes before, after or in place of existing content, or replaces one section of a Markdown document
 after a preview that names the subsections it touches.
 
-It is a plain PHP library on `psr/clock`. The help desk and moderation adapters that offer canned replies through it
-belong to `phil/helpdesk-bundle` and `phil/moderation-bundle`.
+It is a plain PHP library on `psr/clock`. The adapters that offer its replies in `phil/helpdesk-bundle` and
+`phil/moderation-bundle` belong to `phil/content-templates-bundle`.
 
 ## Status
 

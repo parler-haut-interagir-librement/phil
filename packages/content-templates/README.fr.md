@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b38d263e3f5e3822cf5f882ab75f9ff7a4cb21ec281c12298a5092f156526e2 -->
+<!-- phil-dev source-sha256=b8b83452f53cfb2969e96166f683eac0ffa2b1c3efb50e53bd069c821b2b72d9 -->
 # phil/content-templates
 
 **Partir d'un gabarit pour un nouveau contenu, ou répondre par une réponse type : champs avec consigne, variables sûres
@@ -25,8 +25,8 @@ ses variables déclarées, de sorte que ce qui est gardé est toujours utilisabl
 rempli, qui ne garde aucun lien avec le gabarit. La copie va avant, après ou à la place du contenu existant, ou remplace
 une section d'un document Markdown après un aperçu qui nomme les sous-sections touchées.
 
-C'est une bibliothèque PHP sur `psr/clock`. Les adaptateurs du soutien et de la modération qui proposent des réponses
-types par elle appartiennent à `phil/helpdesk-bundle` et à `phil/moderation-bundle`.
+C'est une bibliothèque PHP sur `psr/clock`. Les adaptateurs qui proposent ses réponses dans `phil/helpdesk-bundle` et
+`phil/moderation-bundle` appartiennent à `phil/content-templates-bundle`.
 
 ## État
 

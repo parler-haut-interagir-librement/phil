@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d42764e578d8c69a6b206fa1387aea95ee72aaf26e5c93a6c350d26ece3cf97a -->
+<!-- phil-dev source-sha256=3966971800d5294a6e8ce934250368396c5508e28b4308af72e4294e8a0ea635 -->
 # phil/content-templates-bundle
 
 **Gabarits de contenu et réponses types pour Symfony : gardés dans Doctrine DBAL, choisis côte à côte avec l'aperçu
@@ -11,8 +11,9 @@ les réponses types d'une file du soutien — côte à côte avec l'aperçu de c
 ses questions guides. Qui peut y choisir relève du voteur de l'application ; employer le gabarit choisi relève de la
 page de l'application, vers laquelle le bundle renvoie.
 
-La librairie seule convient à une application sans Symfony. Modifier les gabarits dans une page, et les adaptateurs du
-soutien et de la modération, ne font pas partie de cette version.
+Quand `phil/helpdesk-bundle` ou `phil/moderation-bundle` est enregistré, un adaptateur tire ses réponses des gabarits :
+les réponses types d'une file du soutien, l'explication de la décision d'une personne modératrice. La librairie seule
+convient à une application sans Symfony. Modifier les gabarits dans une page ne fait pas partie de cette version.
 
 ## État
 
@@ -22,7 +23,8 @@ soutien et de la modération, ne font pas partie de cette version.
 | `TemplateLibrary` et `TemplateRenderer` comme services, sur l'horloge de l'application | Implémenté et testé |
 | Le magasin dans Doctrine DBAL, ses deux tables ajoutées au schéma de leur connexion ; un magasin en mémoire pour les tests | Implémenté et testé |
 | La page qui choisit un gabarit, côte à côte avec son aperçu, derrière `PHIL_CONTENT_TEMPLATES_CHOOSE` du voteur | Implémenté et testé |
-| Un éditeur de gabarits, les adaptateurs du soutien et de la modération | Pas écrit |
+| Les réponses types de `phil/helpdesk-bundle` et les explications de `phil/moderation-bundle`, quand ces bundles sont enregistrés | Implémenté et testé |
+| Un éditeur de gabarits | Pas écrit |
 
 ## Documentation
 
@@ -31,6 +33,7 @@ soutien et de la modération, ne font pas partie de cette version.
 | [Installation](doc/fr/installation.md) | Prérequis, installation, les tables et les routes. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Choisir un gabarit](doc/fr/pages.md) | La page qui choisit un gabarit, son accès, son aperçu, et le lien vers la page de l'application. |
+| [Réponses du soutien et de la modération](doc/fr/replies.md) | Les adaptateurs de `phil/helpdesk-bundle` et de `phil/moderation-bundle`, leurs conteneurs et leurs variables. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services à remplacer, les gabarits Twig à remplacer, et quand ils sont stables. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et comment tester du code qui emploie les gabarits. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |
@@ -68,7 +71,8 @@ La page `/templates/content/book/42` les liste alors côte à côte.
 ## Prérequis
 
 PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent et Doctrine DBAL 4.6 ; la page demande Twig et le composant de
-sécurité, et l'écouteur de schéma Doctrine ORM.
+sécurité, et l'écouteur de schéma Doctrine ORM. Les réponses demandent `phil/helpdesk-bundle` 0.2 ou
+`phil/moderation-bundle` 0.3.
 
 ## Contribuer
 

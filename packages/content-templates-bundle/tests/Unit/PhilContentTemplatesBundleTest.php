@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentTemplatesBundle\Tests\Unit;
 
+use DateTimeZone;
 use Phil\ContentTemplates\Contract\TemplateStoreInterface;
 use Phil\ContentTemplates\InMemoryTemplateStore;
 use Phil\ContentTemplates\TemplateLibrary;
@@ -12,11 +13,17 @@ use Phil\ContentTemplatesBundle\Infrastructure\Doctrine\ContentTemplatesSchemaLi
 use Phil\ContentTemplatesBundle\Infrastructure\Doctrine\DbalTemplateStore;
 use Phil\ContentTemplatesBundle\Infrastructure\Http\ChooseController;
 use Phil\ContentTemplatesBundle\Infrastructure\Http\Pages;
+use Phil\ContentTemplatesBundle\Integration\Helpdesk\TemplateCannedReplies;
+use Phil\ContentTemplatesBundle\Integration\Moderation\TemplateModerationReplies;
 use Phil\ContentTemplatesBundle\PhilContentTemplatesBundle;
+use Phil\HelpdeskBundle\PhilHelpdeskBundle;
+use Phil\ModerationBundle\Application\Contract\CurrentModerator;
+use Phil\ModerationBundle\PhilModerationBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
@@ -87,6 +94,51 @@ final class PhilContentTemplatesBundleTest extends TestCase
         self::assertSame([null, 'UTC'], \array_slice($defaults->getDefinition(ChooseController::class)->getArguments(), 5));
     }
 
+    public function testTheRepliesOfTheHelpDeskAndOfTheModerationWhenTheirBundlesAreRegistered(): void
+    {
+        $container = $this->load([['replies' => ['timezone' => 'America/Toronto']]], [PhilHelpdeskBundle::class, PhilModerationBundle::class]);
+        $timezone = new Definition(DateTimeZone::class, ['America/Toronto']);
+
+        $helpdesk = $container->getDefinition(TemplateCannedReplies::class);
+        self::assertTrue($helpdesk->isPublic());
+        self::assertEquals([new Reference(TemplateLibrary::class), $timezone], $helpdesk->getArguments());
+
+        $moderation = $container->getDefinition(TemplateModerationReplies::class);
+        self::assertTrue($moderation->isPublic());
+        self::assertEquals([new Reference(TemplateLibrary::class), new Reference(CurrentModerator::class), $timezone], $moderation->getArguments());
+    }
+
+    public function testTheRepliesInUtcByDefault(): void
+    {
+        $container = $this->load([]);
+        $utc = new Definition(DateTimeZone::class, ['UTC']);
+
+        self::assertEquals($utc, $container->getDefinition(TemplateCannedReplies::class)->getArgument(1));
+        self::assertEquals($utc, $container->getDefinition(TemplateModerationReplies::class)->getArgument(2));
+    }
+
+    public function testNoReplyWithoutTheirBundles(): void
+    {
+        $container = $this->load([], []);
+
+        self::assertFalse($container->hasDefinition(TemplateCannedReplies::class));
+        self::assertFalse($container->hasDefinition(TemplateModerationReplies::class));
+
+        $helpdeskOnly = $this->load([], [PhilHelpdeskBundle::class]);
+        self::assertTrue($helpdeskOnly->hasDefinition(TemplateCannedReplies::class));
+        self::assertFalse($helpdeskOnly->hasDefinition(TemplateModerationReplies::class));
+
+        $moderationOnly = $this->load([], [PhilModerationBundle::class]);
+        self::assertFalse($moderationOnly->hasDefinition(TemplateCannedReplies::class));
+        self::assertTrue($moderationOnly->hasDefinition(TemplateModerationReplies::class));
+    }
+
+    public function testAnUnknownTimezoneIsRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->load([['replies' => ['timezone' => 'Mars/Olympus']]]);
+    }
+
     public function testTheConfigurationCanBeDisabled(): void
     {
         $container = $this->load([['enabled' => false, 'chooser' => true]]);
@@ -95,6 +147,8 @@ final class PhilContentTemplatesBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(TemplateLibrary::class));
         self::assertFalse($container->hasAlias(TemplateStoreInterface::class));
         self::assertFalse($container->hasDefinition(ChooseController::class));
+        self::assertFalse($container->hasDefinition(TemplateCannedReplies::class));
+        self::assertFalse($container->hasDefinition(TemplateModerationReplies::class));
     }
 
     public function testAnUnknownStoreIsRefused(): void
@@ -110,10 +164,15 @@ final class PhilContentTemplatesBundleTest extends TestCase
 
     /**
      * @param list<array<string, mixed>> $configs
+     * @param ?list<class-string>        $bundles the bundles of the kernel, none listed when null
      */
-    private function load(array $configs): ContainerBuilder
+    private function load(array $configs, ?array $bundles = null): ContainerBuilder
     {
         $container = new ContainerBuilder();
+
+        if (null !== $bundles) {
+            $container->setParameter('kernel.bundles', array_combine($bundles, $bundles));
+        }
         $this->extension()->load($configs, $container);
 
         return $container;
