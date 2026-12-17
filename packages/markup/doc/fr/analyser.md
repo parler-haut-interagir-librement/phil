@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1efd42074c38c24d76ea167ecde3137400566631f69b70bbd98a6e66a382db34 -->
+<!-- phil-dev source-sha256=bbe09d435b33c0a2573afce4aa5dca3815210e433f379a2ae65276700e175304 -->
 # L'analyseur
 
 Les lecteurs sont écrits sur un seul analyseur, à la manière d'un analyseur lexical écrit à la main : un curseur qui
@@ -162,3 +162,14 @@ que le normaliseur de `phil/ujo` vérifie ensuite : le nombre de blocs, la longu
 des fois un long chapitre écrit à la main ; une application qui reçoit des textes plus longs le relève, celle qui
 reçoit des commentaires l'abaisse. Un document UJO du même chapitre, avec ses identifiants de blocs et son balisage, en
 exige davantage.
+
+## Le budget des variables
+
+Une variable de BBCode, `[var=name]value[/var]`, ou d'un wiki, `<var name="value">` ou `{{#vardefine:name|value}}`, est
+définie une fois et écrite partout où elle sert : une valeur d'un demi-mégaoctet, appelée par une référence d'une
+douzaine d'octets des dizaines de milliers de fois, faisait d'une source sous son plafond des gigaoctets. Les lecteurs de
+BBCode, de MediaWiki, de DokuWiki et de Creole comptent les octets de la valeur qu'écrit chaque usage, avant de la
+copier, et refusent la source entière par `Exception\InputTooComplex`, dont `$budget` est `expansion` et `$limit` le
+budget, dès que les usages de toutes ses variables ensemble écrivent plus que le plafond du lecteur, son `maxBytes` :
+un document ne contient jamais plus d'octets de variables que sa source ne pouvait en contenir. Une variable jamais
+définie écrit sa balise telle qu'écrite et ne compte rien.

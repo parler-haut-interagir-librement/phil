@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b08d642d7ff6aee3150e6b5d22e2289667e3c39223eef5d9f242e8b8b1efdf54 -->
+<!-- phil-dev source-sha256=b2de32648216e369701e4033f3e7dad215fffd2be238d07862134ff684362a10 -->
 # phil/markup
 
 **Du Markdown, du BBCode, du MediaWiki, du DokuWiki, du Creole, de l'UJO, du HTML ou du texte brut, changés en HTML
@@ -64,6 +64,7 @@ assainisseur.
 | Un plafond sur chaque source, `maxBytes`, refusé par `InputTooLarge` avant qu'elle soit lue | Implémenté et testé |
 | Un budget de lignes sur chaque source Markdown, `maxLines`, refusé par `InputTooComplex` avant que ses lignes soient construites | Implémenté et testé |
 | Un budget de cellules de tableau sur chaque source, `maxTableCells`, cellules vides ajoutées comprises, refusé par `InputTooComplex` | Implémenté et testé |
+| Un budget des variables sur chaque source BBCode et wiki, chaque usage compté jusqu'à `maxBytes`, refusé par `InputTooComplex` | Implémenté et testé |
 | Un plafond sur chaque HTML purifié, `maxBytes`, refusé par `InputTooLarge` avant qu'il soit purifié | Implémenté et testé |
 | Mentions, contenus intégrés, liens externes, ponctuation typographique, dans chaque format | Pas commencé |
 

@@ -11,7 +11,8 @@ use InvalidArgumentException;
  * source is never cut to fit. The budgets are the `maxLines` of `Reader\Markdown\MarkdownReader`,
  * `MarkdownReader::DEFAULT_MAX_LINES` unless configured, counted before the source is parsed, and the `maxTableCells`
  * of each reader of a format with tables, `Reader\MarkupReader::DEFAULT_MAX_TABLE_CELLS` unless configured, counted
- * while it is parsed; `$budget` says which one, `lines` or `cells`, and `$limit` its value.
+ * while it is parsed, and the bytes the variables of a BBCode or wiki source expand to, every use counted, at most the
+ * `maxBytes` of its reader; `$budget` says which one, `lines`, `cells` or `expansion`, and `$limit` its value.
  */
 final class InputTooComplex extends InvalidArgumentException implements MarkupException
 {
@@ -31,5 +32,10 @@ final class InputTooComplex extends InvalidArgumentException implements MarkupEx
     public static function cells(int $limit): self
     {
         return new self(\sprintf('The tables of the input hold more than %d cells.', $limit), 'cells', $limit);
+    }
+
+    public static function expansion(int $limit): self
+    {
+        return new self(\sprintf('The variables of the input expand to more than %d bytes.', $limit), 'expansion', $limit);
     }
 }

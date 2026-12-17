@@ -15,6 +15,8 @@ use Phil\Markup\Exception\InvalidSource;
  * Each reader of the library refuses a source longer than its `maxBytes`, before it parses it; the Markdown reader also
  * refuses one holding more lines than its `maxLines`. Each reader of a written format, and the HTML reader, refuses a
  * source whose tables hold more cells than its `maxTableCells`, the empty ones added to even out their rows included.
+ * Each reader of BBCode or of a wiki refuses a source whose variables, every use counted, write more than its
+ * `maxBytes`.
  */
 interface MarkupReader
 {

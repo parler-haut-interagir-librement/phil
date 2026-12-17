@@ -8,8 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.5-alpha.
+
 ### Security
 
+- `BodyDataMapper` refuses a body over a budget of the compiler — its bytes, the cells of its tables, the bytes its
+  variables expand to — by `InvalidContent`, as it refuses a source that is not valid. `InputTooLarge` and
+  `InputTooComplex` went past it and failed the request with a server error.
 - Refuses `symfony/security-core` before 8.2.2 when installed: the package runs it when the application has it, and the
   security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
   The advisories fixed: `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.

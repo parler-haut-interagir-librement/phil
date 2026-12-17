@@ -6,6 +6,21 @@ All notable changes to `phil/markup` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha: the readers of BBCode and of the wikis refuse a source whose variables expand to more
+bytes than their ceiling, `maxBytes`, by `InputTooComplex`.
+
+### Security
+
+- The readers of BBCode, MediaWiki, DokuWiki and Creole count the bytes each use of a variable writes, before it is
+  copied, and refuse a source whose uses add up to more than their `maxBytes` by `InputTooComplex`, whose `$budget` is
+  `expansion`. The ceiling bounded the source only: a value defined once and used tens of thousands of times grew a
+  source of a megabyte into gigabytes. `Context::$maxExpandedBytes` holds the budget, `Context::expand()` counts it.
+- A bare address of Markdown ended by closing parentheses never opened is trimmed of them in one pass. They were
+  dropped one at a time, the parentheses of the whole address counted again each time: an address followed by a
+  hundred thousand of them took seconds, in a time quadratic in their number.
+
 ## 0.4.1-alpha - 2026-12-16
 
 ### Security

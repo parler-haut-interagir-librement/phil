@@ -50,13 +50,17 @@ final class Context
 
     private int $cells = 0;
 
+    private int $expandedBytes = 0;
+
     /**
-     * @param int<1, max> $maxTableCells the most cells the tables of the document hold, together
+     * @param int<1, max> $maxTableCells    the most cells the tables of the document hold, together
+     * @param int<1, max> $maxExpandedBytes the most bytes the variables of the document expand to, every use counted
      */
     public function __construct(
         public readonly bool $rawHtml,
         public readonly ?MarkdownDialect $dialect = null,
         public readonly int $maxTableCells = MarkupReader::DEFAULT_MAX_TABLE_CELLS,
+        public readonly int $maxExpandedBytes = MarkupReader::DEFAULT_MAX_BYTES,
     ) {
         $this->anchors = new Slugger();
     }
@@ -95,6 +99,23 @@ final class Context
         if ($this->cells > $this->maxTableCells) {
             throw InputTooComplex::cells($this->maxTableCells);
         }
+    }
+
+    /**
+     * The value of a variable where it is used, counted before it is copied: a value defined once and used thousands
+     * of times would otherwise multiply a source under its ceiling of bytes into gigabytes.
+     *
+     * @throws InputTooComplex when the uses of the variables of the document add up to more than `maxExpandedBytes`
+     */
+    public function expand(string $value): string
+    {
+        $this->expandedBytes += \strlen($value);
+
+        if ($this->expandedBytes > $this->maxExpandedBytes) {
+            throw InputTooComplex::expansion($this->maxExpandedBytes);
+        }
+
+        return $value;
     }
 
     /**

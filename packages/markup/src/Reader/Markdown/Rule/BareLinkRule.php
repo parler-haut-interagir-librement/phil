@@ -36,8 +36,11 @@ final readonly class BareLinkRule implements InlineRule
 
         $address = rtrim($cursor->consumeUntil(" \t\n<"), '?!.,:*_~\'"');
 
-        while (str_ends_with($address, ')') && substr_count($address, ')') > substr_count($address, '(')) {
-            $address = substr($address, 0, -1);
+        // Counted once: dropping the parentheses one at a time and counting again was quadratic in a run of them.
+        $unopened = min(\strlen($address) - \strlen(rtrim($address, ')')), substr_count($address, ')') - substr_count($address, '('));
+
+        if ($unopened > 0) {
+            $address = substr($address, 0, -$unopened);
         }
 
         $cursor->moveTo($start + \strlen($address));
