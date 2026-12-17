@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d89dcf76e092ca6248c22607278e3c490f40fc45efc1517363db6f266a5a417 -->
+<!-- phil-dev source-sha256=f127701c2fd5ee5235f3f487a4883041d9a157120dcfc7f0d0842771a947c311 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -27,8 +27,8 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Model\Page`, `Revision`, `Link`, `Redirect`, `Category` | Les entités, mappées par attributs. |
 | `Domain\ValueObject\WikiLink`, `WantedPage` | Un lien lu dans un texte ; un titre lié qu'aucune page ne porte. |
 | `Domain\Enum\WikiAction` | Ce que la politique peut refuser. |
-| `Domain\Event\PageCreated`, `PageRevised`, `PageMoved`, `PageProtected`, `PageDeleted` | Les événements, identifiants seulement. |
-| `Domain\Exception\WikiExceptionInterface` | Chaque exception du paquet : `InvalidWiki`, `ActionNotAllowed`, `PageConflict`, `MoveRefused`, `PageNotFound`, `RevisionNotFound`. |
+| `Domain\Event\PageCreated`, `PageRevised`, `PageMoved`, `PageProtected`, `PageDeleted`, `PageRevisionErased` | Les événements, identifiants seulement. |
+| `Domain\Exception\WikiExceptionInterface` | Chaque exception du paquet : `InvalidWiki`, `ActionNotAllowed`, `PageConflict`, `MoveRefused`, `PageNotFound`, `RevisionNotFound`, `RevisionErased`. |
 | `Domain\Contract\WikiRepositoryInterface` | Où le wiki est gardé. |
 | `Infrastructure\Doctrine\DoctrineWikiRepository` | Le wiki dans Doctrine, écrit à chaque modification. |
 | `Infrastructure\Memory\InMemoryWikiRepository` | Le wiki en mémoire, pour les tests. |

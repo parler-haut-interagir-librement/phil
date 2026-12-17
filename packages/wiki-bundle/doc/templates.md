@@ -63,7 +63,8 @@ return $this->render('@PhilWiki/history.html.twig', [
 
 Each revision shows its number, its author, its date, its size, the revision it restores and its summary, and links to
 its changes from the one before. Its anchor is `revision-<number>`. The `revision_actions` block, which reads the
-revision from the `revision` variable, holds the application's form to restore it.
+revision from the `revision` variable, holds the application's form to restore it. An erased revision shows its
+number, its author, its date and when it was erased only, without `revision_actions`, and no comparison links to it.
 
 ## A comparison
 

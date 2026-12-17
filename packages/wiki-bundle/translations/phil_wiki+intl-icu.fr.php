@@ -21,6 +21,7 @@ return [
     'history.empty' => 'Aucune révision sur cette page de l’historique.',
     'history.size' => '{bytes, plural, one {# octet} other {# octets}}',
     'history.restored' => 'rétablit la révision {number}',
+    'history.erased' => 'effacée',
     'history.compare' => 'modifications',
     'history.pages' => 'Pages de l’historique',
     'history.newer' => 'Plus récentes',

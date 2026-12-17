@@ -145,6 +145,24 @@ final class TemplatesTest extends TestCase
         self::assertStringContainsString('/c?id='.self::PAGE.'&amp;from=1&amp;to=2', $html);
     }
 
+    public function testAnErasedRevisionShowsWhoAndWhenOnly(): void
+    {
+        $erased = $this->revision(2, 'cy', 'Phone number');
+        $erased->erase(new DateTimeImmutable('2026-12-03 08:30 UTC'));
+
+        $override = '{% extends "@PhilWiki/history.html.twig" %}{% block revision_actions %}<form>restore {{ revision.number }}</form>{% endblock %}';
+        $html = $this->render('override', ['page' => $this->page(self::PAGE, 'Algèbre'), 'revisions' => [$this->revision(3, 'bob'), $erased, $this->revision(1, 'bob')], 'compare_route' => 'c'], 'fr', $override);
+
+        self::assertMatchesRegularExpression('/<li id="revision-2">\s+Révision 2\s+· cy,\s+<time datetime="2026-12-02T10:00:00\+00:00">2026-12-02 10:00<\/time>\s+· effacée <time datetime="2026-12-03T08:30:00\+00:00">2026-12-03 08:30<\/time>\s+<\/li>/', $html);
+        self::assertStringNotContainsString('Phone', $html);
+        self::assertStringNotContainsString('<form>restore 2</form>', $html);
+        self::assertStringContainsString('<form>restore 3</form>', $html);
+        self::assertStringNotContainsString('from=2&amp;to=3', $html, 'No comparison takes the erased revision in.');
+        self::assertStringNotContainsString('from=1&amp;to=2', $html);
+        self::assertStringContainsString('<form>restore 1</form>', $html);
+        self::assertStringContainsString('· erased <time', $this->render('history', ['page' => $this->page(self::PAGE, 'Algebra'), 'revisions' => [$erased]]));
+    }
+
     public function testTheComparisonShowsBothRevisionsAndTheChanges(): void
     {
         $html = $this->render('compare', [

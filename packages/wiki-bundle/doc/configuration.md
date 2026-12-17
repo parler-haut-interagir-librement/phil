@@ -28,6 +28,11 @@ phil_wiki:
         enabled: true
         decider: Phil\PageProtection\ProtectionDecider
         viewers: null
+    audit:
+        enabled: true
+        segment: wiki
+    privacy:
+        enabled: true
 ```
 
 | Option | Default | What it does |
@@ -49,6 +54,9 @@ phil_wiki:
 | `edit_lock.next` | `null` | The block store of the other resources of the application. |
 | `page_protection.enabled` | `false` | Puts the protections of `phil/page-protection` before the policy, see [Page protection](page-protection.md). |
 | `page_protection.decider` | `Phil\PageProtection\ProtectionDecider` | The `ProtectionDecider` service the protections are asked of. |
+| `audit.enabled` | `false` | Writes each erased revision to the trail of `phil/audit-bundle` (`AuditRevisionErasures`), without what was erased. |
+| `audit.segment` | `wiki` | The segment of the trail the erasures are written to. |
+| `privacy.enabled` | `false` | Registers `WikiPrivacy`, the wiki's part of the erasure requests of `phil/privacy-bundle`. |
 | `page_protection.viewers` | `null` | The service, a `WikiViewersInterface`, that turns a member into the `Viewer` the protections judge; when null, `MemberViewers` gives a member their identifier alone. |
 
 Without `page_urls` or `routes`, the bundle registers no `WikiLinkRenderer`.

@@ -10,6 +10,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.5-alpha.
 
+### Added
+
+- `VersionErasure::erase()` erases one older version of a content, to answer a request under Law 25 or the GDPR: its
+  draft rows are removed, so that neither the archive's history nor a comparison reads them again. The latest version
+  and a version a locale is live from are refused. The `VersionErased` event carries identifiers only.
+- `ContentArchive::compare()`: the normalized fields that differ from one publication to another.
+- With `phil/audit-bundle` in the kernel, `AuditVersionErasures` writes each erased version to the trail, without what
+  was erased, in the segment `audit_segment` names (`content` by default).
+
 ### Changed
 
 - Requires `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors, identifiers and events of the bundle come

@@ -29,7 +29,7 @@ checked where it enters, and the services hold no state between requests.
 
 | Part | State |
 |---|---|
-| `Pages`: create, edit on a named revision, autosave, restore, rename with redirect, move with the subtree, protect, categorize, delete | Implemented and tested |
+| `Pages`: create, edit on a named revision, autosave, restore, erase one older revision (Law 25), rename with redirect, move with the subtree, protect, categorize, delete | Implemented and tested |
 | `WikiPages`: open by slug, title or former slug, ancestors, children, backlinks, recent changes, categories, orphans, wanted pages, suggestions for a mistyped title | Implemented and tested |
 | `Revisions`: history and comparisons by `phil/text-diff`, as changes or HTML | Implemented and tested |
 | `TitleLinker`, `WikiLinkRenderer`: titles linked on demand, `[[ ]]` links rendered as anchors | Implemented and tested, fuzzed |

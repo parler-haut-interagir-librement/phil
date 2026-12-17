@@ -167,6 +167,20 @@ abstract class RepositoryContract extends TestCase
         self::assertSame('{"blocks":[{}]}', $this->store()->revision(self::P1, 1)?->content());
     }
 
+    public function testAnErasedRevisionIsSavedEmptied(): void
+    {
+        $this->page(self::P1, 'Page');
+        $revision = $this->revision(self::P1, 1);
+        $revision->erase($this->at('2026-12-01 11:00'));
+        $this->store()->saveRevision($revision);
+        $this->refresh();
+
+        $kept = $this->store()->revision(self::P1, 1);
+        self::assertNotNull($kept);
+        self::assertSame(['', '', '', '2026-12-01 11:00'], [$kept->content(), $kept->title(), $kept->summary(), $kept->erasedAt()?->format('Y-m-d H:i')]);
+        self::assertTrue($kept->isErased());
+    }
+
     public function testLinksBacklinksOrphansAndWanted(): void
     {
         $this->page(self::P1, 'Beta');

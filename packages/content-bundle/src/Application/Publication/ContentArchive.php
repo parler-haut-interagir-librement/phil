@@ -30,7 +30,8 @@ use Phil\LocaleDimensions\Version;
  * merged over the shared row of the version, the body in its author's format with its HTML.
  *
  * Only the declared kinds have a public archive: for any other, the history of a content is the editors' business,
- * and asking is refused.
+ * and asking is refused. A version erased by `VersionErasure` has no row left: it is in no history, and is neither
+ * read nor compared.
  */
 final readonly class ContentArchive
 {
@@ -99,6 +100,35 @@ final readonly class ContentArchive
         }
 
         return $this->normalizer->normalize($this->aggregator->aggregate($root, $key));
+    }
+
+    /**
+     * What changed in what readers of `$locale` read from one publication to another: each normalized field whose
+     * value differs, by name, with its value in each.
+     *
+     * @return array<string, array{from: mixed, to: mixed}> sorted by field
+     *
+     * @throws InvalidContent  when the kind has no public archive
+     * @throws ContentNotFound when the root does not exist, or the locale was never published from either version
+     */
+    public function compare(ContentReference $reference, Locale $locale, int $from, int $to): array
+    {
+        $before = $this->read($reference, $locale, $from);
+        $after = $this->read($reference, $locale, $to);
+        $changes = [];
+
+        foreach (array_keys($before + $after) as $field) {
+            $old = $before[$field] ?? null;
+            $new = $after[$field] ?? null;
+
+            if ($old !== $new) {
+                $changes[$field] = ['from' => $old, 'to' => $new];
+            }
+        }
+
+        ksort($changes);
+
+        return $changes;
     }
 
     /**

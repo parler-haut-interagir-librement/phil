@@ -26,8 +26,8 @@ Every public type of the package, with its role.
 | `Domain\Model\Page`, `Revision`, `Link`, `Redirect`, `Category` | The entities, mapped by attributes. |
 | `Domain\ValueObject\WikiLink`, `WantedPage` | A link read in a text; a title linked to that no page holds. |
 | `Domain\Enum\WikiAction` | What the policy may refuse. |
-| `Domain\Event\PageCreated`, `PageRevised`, `PageMoved`, `PageProtected`, `PageDeleted` | The events, identifiers only. |
-| `Domain\Exception\WikiExceptionInterface` | Every exception of the package: `InvalidWiki`, `ActionNotAllowed`, `PageConflict`, `MoveRefused`, `PageNotFound`, `RevisionNotFound`. |
+| `Domain\Event\PageCreated`, `PageRevised`, `PageMoved`, `PageProtected`, `PageDeleted`, `PageRevisionErased` | The events, identifiers only. |
+| `Domain\Exception\WikiExceptionInterface` | Every exception of the package: `InvalidWiki`, `ActionNotAllowed`, `PageConflict`, `MoveRefused`, `PageNotFound`, `RevisionNotFound`, `RevisionErased`. |
 | `Domain\Contract\WikiRepositoryInterface` | Where the wiki is kept. |
 | `Infrastructure\Doctrine\DoctrineWikiRepository` | The wiki in Doctrine, flushed at each write. |
 | `Infrastructure\Memory\InMemoryWikiRepository` | The wiki in memory, for tests. |

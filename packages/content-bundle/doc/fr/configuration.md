@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0506273dfe2096b2056eb325c0c09bfbdbc25fc91841ee27fe8c9ee6c133cad7 -->
+<!-- phil-dev source-sha256=942f7f855060a28bc538e518b802c6ca509df6ca4ab6dde0d84185f365dbcd64 -->
 # Référence de la configuration
 
 La configuration du bundle se trouve sous `phil_content`. Chaque clé est facultative. Une configuration vide construit
@@ -48,6 +48,9 @@ phil_content:
 
     # The index of phil/search-bundle the published contents are fed to (the default).
     search_index: content
+
+    # The segment of the trail of phil/audit-bundle each erased version is written to (the default).
+    audit_segment: content
 
     # The administration, linked from an EasyAdmin back office.
     admin:
@@ -251,6 +254,18 @@ genre garde son historique pour ses rédacteurs.
 
 L'index auquel les contenus publiés sont fournis ([search.md](search.md)).
 
+### `audit_segment`
+
+| | |
+|---|---|
+| Type | chaîne non vide |
+| Valeur par défaut | `content` |
+| Branche | `Phil\ContentBundle\Infrastructure\Audit\AuditVersionErasures` |
+| Exige | `phil/audit-bundle` dans le noyau |
+
+Le segment de la piste où va chaque version effacée, sans ce qui a été effacé
+([publication.md](publication.md#effacer-une-version)).
+
 ### `admin`
 
 | Clé | Type | Valeur par défaut | Contient |
@@ -305,6 +320,8 @@ Les services sont enregistrés sous leur nom de classe et sont privés, sauf les
 | `ContentUrlProvider`, `FeedController`, `PreviewController`, `PreviewLinks`, `phil:content:preview-link` | avec DoctrineBundle et TwigBundle | `routes`, `preview`, `feed_limit` |
 | `SingleKinds` | toujours | `singles` |
 | `ContentArchive` | toujours | `archives` |
+| `VersionErasure` (public) | toujours ; il annonce avec un `event_dispatcher` | — |
+| `AuditVersionErasures` | avec `phil/audit-bundle` | `audit_segment` |
 | `PageEvents` | toujours ; il construit des événements avec un `event_dispatcher` et `CanonicalAddresses` | — |
 | `ContentCanonicalAddresses` (alias `CanonicalAddresses`), `ArchiveController` | avec DoctrineBundle et TwigBundle | `routes`, le mode débogage du noyau |
 | `DoctrineWorkingCopyRepository` (alias `WorkingCopyRepository`), `WorkingCopies` | avec DoctrineBundle | `entity_manager`, le `clock` du conteneur |

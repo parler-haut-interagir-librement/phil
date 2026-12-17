@@ -13,11 +13,13 @@ use Phil\WikiBundle\Domain\Event\PageDeleted;
 use Phil\WikiBundle\Domain\Event\PageMoved;
 use Phil\WikiBundle\Domain\Event\PageProtected;
 use Phil\WikiBundle\Domain\Event\PageRevised;
+use Phil\WikiBundle\Domain\Event\PageRevisionErased;
 use Phil\WikiBundle\Domain\Exception\ActionNotAllowed;
 use Phil\WikiBundle\Domain\Exception\InvalidWiki;
 use Phil\WikiBundle\Domain\Exception\MoveRefused;
 use Phil\WikiBundle\Domain\Exception\PageConflict;
 use Phil\WikiBundle\Domain\Exception\PageNotFound;
+use Phil\WikiBundle\Domain\Exception\RevisionErased;
 use Phil\WikiBundle\Domain\Exception\RevisionNotFound;
 use Phil\WikiBundle\Domain\Identifier;
 use Phil\WikiBundle\Domain\Model\Category;
@@ -36,7 +38,7 @@ use Symfony\Component\Uid\Ulid;
  * Every revision holds the whole content of the page. An edit names the revision it was made on: when another revision
  * came in between, the edit is refused rather than lost over the other. The links written in the latest revision are
  * indexed at each save. A rename leaves the former slug redirecting to the page. Moving a page carries its subtree, and
- * deleting it hands its children to its parent. Each change is dispatched as a PSR-14 event that carries identifiers
+ * deleting it hands its children to its parent. One older revision is erased on its own. Each change is dispatched as a PSR-14 event that carries identifiers
  * only. The service holds no state between calls.
  */
 final readonly class Pages
@@ -224,6 +226,7 @@ final readonly class Pages
      * when its content is that one already.
      *
      * @throws RevisionNotFound when the page has no revision of that number
+     * @throws RevisionErased   when that revision was erased
      */
     public function restore(string $pageId, string $by, int $number, string $summary = ''): Revision
     {
@@ -231,6 +234,10 @@ final readonly class Pages
         $by = Identifier::member($by);
         $this->access->allowEdit($by, $page);
         $old = $this->access->repository->revision($page->id(), $number) ?? throw RevisionNotFound::of($page->id(), $number);
+
+        if ($old->isErased()) {
+            throw RevisionErased::of($page->id(), $number);
+        }
         $latest = $this->latest($page);
 
         if ($latest->content() === $old->content()) {
@@ -238,6 +245,50 @@ final readonly class Pages
         }
 
         return $this->commit($page, $by, $old->content(), $this->content->decode($old->content()), $summary, $number);
+    }
+
+    /**
+     * Erases one older revision of a page: its content, title and summary are emptied in place, and the history keeps
+     * its number, author and dates. The latest revision is the page itself and is refused: revise the page without
+     * what must go, then erase the older revision. A revision erased already is returned as it is, and announced
+     * once. The `PageRevisionErased` event is dispatched inside the erasure's transaction, so that a trail that fails
+     * to record it leaves the revision as it was.
+     *
+     * Whatever a later revision repeats of the erased one stays in that later revision.
+     *
+     * @param string|null $request the request the erasure answers, such as an erasure request of phil/privacy-bundle
+     *
+     * @throws ActionNotAllowed when the policy refuses the member the erasure
+     * @throws RevisionNotFound when the page has no revision of that number
+     * @throws InvalidWiki      when the revision is the latest, or the request reference is not one
+     */
+    public function eraseRevision(string $pageId, string $by, int $number, ?string $request = null): Revision
+    {
+        $page = $this->access->page($pageId);
+        $by = Identifier::member($by);
+        $request = null === $request ? null : Identifier::reference($request);
+        $this->access->allow(WikiAction::EraseRevision, $by, $page->wiki(), $page);
+        $revision = $this->access->repository->revision($page->id(), $number) ?? throw RevisionNotFound::of($page->id(), $number);
+
+        if ($revision->isErased()) {
+            return $revision;
+        }
+
+        if ($number === $page->latestRevision()) {
+            throw InvalidWiki::because('The latest revision is the page itself: revise the page first, then erase the older revision.');
+        }
+
+        $repository = $this->access->repository;
+        $at = $this->clock->now();
+        $events = $this->events;
+
+        $repository->transactional(static function () use ($revision, $at, $repository, $events, $page, $by, $request): void {
+            $revision->erase($at);
+            $repository->saveRevision($revision);
+            $events?->dispatch(new PageRevisionErased($page->id(), $revision->number(), $by, $request));
+        });
+
+        return $revision;
     }
 
     /**

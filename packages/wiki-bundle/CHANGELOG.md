@@ -8,8 +8,23 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- `Pages::eraseRevision()` erases one older revision of a page, to answer a request under Law 25 or the GDPR: its
+  content, title and summary are emptied, and `Revisions::revision()`, `compare()`, `compareHtml()` and
+  `Pages::restore()` throw `RevisionErased` for it. The history keeps its number, author and dates, and the template
+  shows nothing more. The policy decides by the new `WikiAction::EraseRevision`; the latest revision is refused. The
+  `PageRevisionErased` event carries identifiers only.
+- `phil_wiki.audit`: `AuditRevisionErasures` writes each erased revision to the trail of `phil/audit-bundle`, without
+  what was erased.
+- `phil_wiki.privacy`: `WikiPrivacy`, the `wiki` module of the erasure requests of `phil/privacy-bundle`, gives the
+  member's revisions to the stand-in.
+
 ### Changed
 
+- The revision table gains the nullable column `erased_at`: an application adds it by a migration.
+- A policy of the application answers the new action `WikiAction::EraseRevision`: one whose `match` has no default arm
+  adds it.
 - The development requirements take `phil/edit-lock-bundle` 0.3, the minor version published on 2026-12-16, and no
   earlier one.
 

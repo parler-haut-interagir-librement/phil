@@ -6,8 +6,10 @@ namespace Phil\WikiBundle;
 
 use LogicException;
 use Override;
+use Phil\AuditBundle\Application\AuditTrail;
 use Phil\EditLockBundle\Application\BlockStore;
 use Phil\PageProtection\ProtectionDecider;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\TextDiff\TextDiff;
 use Phil\Ujo\Ujo;
 use Phil\WikiBundle\Application\Content;
@@ -22,14 +24,17 @@ use Phil\WikiBundle\Application\WikiAccess;
 use Phil\WikiBundle\Application\WikiMaintenance;
 use Phil\WikiBundle\Application\WikiPages;
 use Phil\WikiBundle\Domain\Contract\WikiRepositoryInterface;
+use Phil\WikiBundle\Domain\Event\PageRevisionErased;
 use Phil\WikiBundle\Infrastructure\Doctrine\DoctrineWikiRepository;
 use Phil\WikiBundle\Infrastructure\Memory\InMemoryWikiRepository;
 use Phil\WikiBundle\Infrastructure\Policy\OpenWikiPolicy;
 use Phil\WikiBundle\Infrastructure\Routing\RouterPageUrls;
+use Phil\WikiBundle\Integration\Audit\AuditRevisionErasures;
 use Phil\WikiBundle\Integration\EditLock\WikiBlockStore;
 use Phil\WikiBundle\Integration\PageProtection\MemberViewers;
 use Phil\WikiBundle\Integration\PageProtection\ProtectedWikiPolicy;
 use Phil\WikiBundle\Integration\PageProtection\WikiViewersInterface;
+use Phil\WikiBundle\Integration\Privacy\WikiPrivacy;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -42,7 +47,8 @@ use Symfony\Component\DependencyInjection\Reference;
  * A wiki in a Symfony application: pages and their full revisions in Doctrine, compared by phil/text-diff, `[[ ]]`
  * links indexed for backlinks, wanted pages and orphans, redirects left by renames, categories, the titles of other
  * pages linked on demand, a free tree with optional level names, the protections of phil/page-protection and the
- * block leases of phil/edit-lock-bundle when they are installed.
+ * block leases of phil/edit-lock-bundle when they are installed; the erasure of one revision written to the trail of
+ * phil/audit-bundle, and the wiki's part of the erasure requests of phil/privacy-bundle.
  *
  * ```yaml
  * phil_wiki:
@@ -57,6 +63,10 @@ use Symfony\Component\DependencyInjection\Reference;
  *         enabled: true
  *         viewers: App\Wiki\Viewers
  *     edit_lock:
+ *         enabled: true
+ *     audit:
+ *         enabled: true
+ *     privacy:
  *         enabled: true
  * ```
  */
@@ -184,6 +194,29 @@ final class PhilWikiBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('audit')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->booleanNode('enabled')
+                            ->info('Writes each erased revision to the trail of phil/audit-bundle, without what was erased.')
+                            ->defaultFalse()
+                        ->end()
+                        ->scalarNode('segment')
+                            ->info('The segment of the trail the erasures are written to.')
+                            ->cannotBeEmpty()
+                            ->defaultValue('wiki')
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('privacy')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->booleanNode('enabled')
+                            ->info("Registers the wiki's part of the erasure requests of phil/privacy-bundle: the revisions of the member go to the stand-in.")
+                            ->defaultFalse()
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
     }
 
@@ -206,7 +239,7 @@ final class PhilWikiBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{enabled: bool, store: string, entity_manager: string, policy: ?string, moderators: list<string>, levels: array{names: list<string>, max_depth: int}, coalesce_seconds: int, skipped_block_types: list<string>, page_urls: ?string, routes: array{page: ?string, create: ?string}, stand_in: string, page_protection: array{enabled: bool, decider: string, viewers: ?string}, edit_lock: array{enabled: bool, prefix: string, next: ?string}} $config */
+        /** @var array{enabled: bool, store: string, entity_manager: string, policy: ?string, moderators: list<string>, levels: array{names: list<string>, max_depth: int}, coalesce_seconds: int, skipped_block_types: list<string>, page_urls: ?string, routes: array{page: ?string, create: ?string}, stand_in: string, page_protection: array{enabled: bool, decider: string, viewers: ?string}, edit_lock: array{enabled: bool, prefix: string, next: ?string}, audit: array{enabled: bool, segment: string}, privacy: array{enabled: bool}} $config */
         $builder->setParameter('phil_wiki.enabled', $config['enabled']);
 
         if (!$config['enabled']) {
@@ -248,6 +281,33 @@ final class PhilWikiBundle extends AbstractBundle
 
         $this->loadLinks($config['page_urls'], $config['routes'], $container, $repository);
         $this->loadEditLock($config['edit_lock'], $container);
+        $this->loadErasure($config['audit'], $config['privacy']['enabled'], $container);
+    }
+
+    /**
+     * @param array{enabled: bool, segment: string} $audit
+     */
+    private function loadErasure(array $audit, bool $privacy, ContainerConfigurator $container): void
+    {
+        $services = $container->services();
+
+        if ($audit['enabled']) {
+            if (!class_exists(AuditTrail::class)) {
+                throw new LogicException('phil_wiki.audit needs phil/audit-bundle: composer require phil/audit-bundle.');
+            }
+
+            $services->set(AuditRevisionErasures::class)
+                ->args([new Reference(AuditTrail::class), $audit['segment']])
+                ->tag('kernel.event_listener', ['event' => PageRevisionErased::class]);
+        }
+
+        if ($privacy) {
+            if (!interface_exists(PersonalDataEraser::class)) {
+                throw new LogicException('phil_wiki.privacy needs phil/privacy-bundle: composer require phil/privacy-bundle.');
+            }
+
+            $services->set(WikiPrivacy::class)->args([new Reference(WikiMaintenance::class)])->tag('phil_privacy.eraser');
+        }
     }
 
     /**

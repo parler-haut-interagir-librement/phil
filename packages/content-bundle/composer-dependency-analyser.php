@@ -17,10 +17,12 @@ return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
     // Used by the production code but only required in development and suggested: the bundle registers the raw HTML
-    // role, the administration and its menu, the schedule of publications and the search feed only when their packages
-    // are there, and bind the preview links to the active tenant only with the tenancy bundle.
+    // role, the administration and its menu, the schedule of publications, the search feed and the trail of the erased
+    // versions only when their packages are there, and bind the preview links to the active tenant only with the
+    // tenancy bundle.
     ->ignoreErrorsOnPackages([
         'easycorp/easyadmin-bundle',
+        'phil/audit-bundle',
         'phil/resource',
         'phil/scheduled-transitions-bundle',
         'phil/search-bundle',

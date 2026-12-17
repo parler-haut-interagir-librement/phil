@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7997fcd3c306ab5b17a0f69331bd02075dc83c58e6eb44a0a12853327e7657ac -->
+<!-- phil-dev source-sha256=19f593a2efa9f582b4219b36ab6d952299758a198bd56e08275d3330ef9ba1ca -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.5-alpha.
+
+### Ajouté
+
+- `VersionErasure::erase()` efface une ancienne version d'un contenu, pour répondre à une demande sous la Loi 25 ou le
+  RGPD : ses lignes de brouillon sont retirées, si bien que ni l'historique de l'archive ni une comparaison ne les
+  lisent encore. La dernière version et une version d'où une locale est en ligne sont refusées. L'événement
+  `VersionErased` ne porte que des identifiants.
+- `ContentArchive::compare()` : les champs normalisés qui diffèrent d'une publication à l'autre.
+- Avec `phil/audit-bundle` dans le noyau, `AuditVersionErasures` inscrit chaque version effacée à la piste, sans ce qui
+  a été effacé, dans le segment que nomme `audit_segment` (`content` par défaut).
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c5916c914d380a7379154dc77fc8b5d0d07f8f97256462cbfee6a3fceb2b3b0 -->
+<!-- phil-dev source-sha256=9b7c334a09b00027e926fb75248d30a27788d79806a362411ffab52f6c1072a0 -->
 # Référence de l'API
 
 Chaque classe et interface du bundle, par couche. Tous les espaces de noms sont sous `Phil\ContentBundle`. « Port »
@@ -113,6 +113,7 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | `Editing\AuthorRawHtml` | implémenté | La permission d'écrire du HTML brut de l'auteur de la révision en cours : l'utilisateur au travail, ou l'auteur de la copie de travail appliquée |
 | `Publication\PageEvents` | implémenté | Les événements `PagePublished` et `PageRetired` de `phil/publishing`, lus sur la ligne en ligne |
 | `Publication\ContentArchive`, `Publication\ArchivedVersion` | implémenté, valeur | L'archive datée d'un genre, et une publication qu'elle contient |
+| `Publication\VersionErasure`, `Publication\VersionErased` | implémenté, événement | L'effacement d'une ancienne version, et son annonce |
 | `Publication\ScheduledPublication` | valeur | Une transition prévue pour un moment |
 | `Content\ContentRootFactory` | port | Construit une nouvelle racine d'un genre |
 | `Persistence\ContentTransaction` | port | L'unité de travail d'une opération |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19efad1cd1560905464ba36f94cc3af98fba57b3b64445e926ee78ff74b28860 -->
+<!-- phil-dev source-sha256=814dcece8f137d183cf59953c68c20fce384a214c82a53bf8a78bcb1cc6a3436 -->
 # Gabarits
 
 Le bundle livre trois gabarits Twig et leurs messages anglais et français, dans le domaine `phil_wiki`. Il n'a ni route
@@ -64,7 +64,9 @@ return $this->render('@PhilWiki/history.html.twig', [
 
 Chaque révision montre son numéro, son auteur, sa date, sa taille, la révision qu'elle restaure et son résumé, et mène à
 ses changements depuis la précédente. Son ancre est `revision-<number>`. Le bloc `revision_actions`, qui lit la
-révision dans la variable `revision`, contient le formulaire de l'application pour la restaurer.
+révision dans la variable `revision`, contient le formulaire de l'application pour la restaurer. Une révision effacée
+ne montre que son numéro, son auteur, sa date et le moment de son effacement, sans `revision_actions`, et aucune
+comparaison n'y mène.
 
 ## Une comparaison
 

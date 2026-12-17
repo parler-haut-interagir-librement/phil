@@ -43,6 +43,7 @@
         "ext-intl": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "easycorp/easyadmin-bundle": "^5.11.2",
+        "phil/audit-bundle": "^0.3@dev",
         "phil/resource": "^0.1@dev",
         "phil/scheduled-transitions-bundle": "^0.2@dev",
         "phil/search-bundle": "^0.3@dev || ^0.4@dev",
@@ -68,6 +69,7 @@
     },
     "suggest": {
         "easycorp/easyadmin-bundle": "For the link of the administration in an EasyAdmin back office (ContentAdmin)",
+        "phil/audit-bundle": "To write each erased version to the audit trail, without what was erased (VersionErasure)",
         "phil/scheduled-transitions-bundle": "To publish and take offline at a set moment (PublicationSchedule)",
         "phil/search-bundle": "To feed the published contents to a search index (ContentDocumentProvider)",
         "phil/tenancy-bundle": "To bind the preview links to the active tenant rather than to the host",

@@ -48,6 +48,9 @@ phil_content:
     # The index of phil/search-bundle the published contents are fed to (the default).
     search_index: content
 
+    # The segment of the trail of phil/audit-bundle each erased version is written to (the default).
+    audit_segment: content
+
     # The administration, linked from an EasyAdmin back office.
     admin:
         enabled: true
@@ -246,6 +249,18 @@ to its editors.
 
 The index the published contents are fed to ([search.md](search.md)).
 
+### `audit_segment`
+
+| | |
+|---|---|
+| Type | string, not empty |
+| Default | `content` |
+| Wires | `Phil\ContentBundle\Infrastructure\Audit\AuditVersionErasures` |
+| Requires | `phil/audit-bundle` in the kernel |
+
+The segment of the trail each erased version is written to, without what was erased
+([publication.md](publication.md#erasing-one-version)).
+
 ### `admin`
 
 | Key | Type | Default | Holds |
@@ -301,6 +316,8 @@ them by class.
 | `ContentUrlProvider`, `FeedController`, `PreviewController`, `PreviewLinks`, `phil:content:preview-link` | with DoctrineBundle and TwigBundle | `routes`, `preview`, `feed_limit` |
 | `SingleKinds` | always | `singles` |
 | `ContentArchive` | always | `archives` |
+| `VersionErasure` (public) | always; it announces with an `event_dispatcher` | — |
+| `AuditVersionErasures` | with `phil/audit-bundle` | `audit_segment` |
 | `PageEvents` | always; it builds events with an `event_dispatcher` and `CanonicalAddresses` | — |
 | `ContentCanonicalAddresses` (alias `CanonicalAddresses`), `ArchiveController` | with DoctrineBundle and TwigBundle | `routes`, the kernel's debug mode |
 | `DoctrineWorkingCopyRepository` (alias `WorkingCopyRepository`), `WorkingCopies` | with DoctrineBundle | `entity_manager`, the container's `clock` |

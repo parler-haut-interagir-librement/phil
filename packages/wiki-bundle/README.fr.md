@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a7e4ae22c1f68f3f5ca4144a37582045c55aa62c54d2282409dd6102e4a813c -->
+<!-- phil-dev source-sha256=804ff696ddab229f2e01f6a386f31c7cb3823469a19073fcd3333b883d569756 -->
 # phil/wiki-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/wiki-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/wiki-bundle)
@@ -31,7 +31,7 @@ entrée est vérifiée là où elle entre, et les services ne gardent aucun éta
 
 | Partie | État |
 |---|---|
-| `Pages` : créer, modifier sur une révision nommée, enregistrer automatiquement, restaurer, renommer avec redirection, déplacer avec le sous-arbre, protéger, classer, supprimer | Implémenté et testé |
+| `Pages` : créer, modifier sur une révision nommée, enregistrer automatiquement, restaurer, effacer une ancienne révision (Loi 25), renommer avec redirection, déplacer avec le sous-arbre, protéger, classer, supprimer | Implémenté et testé |
 | `WikiPages` : ouvrir par slug, titre ou ancien slug, ancêtres, enfants, rétroliens, derniers changements, catégories, orphelines, pages voulues, suggestions pour un titre mal tapé | Implémenté et testé |
 | `Revisions` : historique et comparaisons par `phil/text-diff`, en changements ou en HTML | Implémenté et testé |
 | `TitleLinker`, `WikiLinkRenderer` : titres liés sur demande, liens `[[ ]]` rendus en ancres | Implémenté, testé et soumis au fuzzing |

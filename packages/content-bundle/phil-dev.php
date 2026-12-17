@@ -14,12 +14,15 @@ return [
     'paths' => ['src', 'tests'],
     'deptrac' => [
         // The default rules of the infrastructure, plus the integration of phil/ddd-bundle: the Doctrine types of the
-        // identifiers extend its `IdentifierType`, which sits in that integration.
+        // identifiers extend its `IdentifierType`, which sits in that integration. The trail of phil/audit-bundle
+        // records the erased versions through its `AuditTrail` and its `Facts`.
         'ruleset' => [
             'PhilContentBundleInfrastructure' => [
                 'PhilContentBundleDomain',
                 'PhilContentBundleApplication',
                 'DefaultAllowed',
+                'PhilAuditBundleDomain',
+                'PhilAuditBundleApplication',
                 'Forbidden',
                 'PhilDdd',
                 'PhilDddBundleApplication',

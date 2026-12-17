@@ -224,6 +224,7 @@ the next edit forks a new version; the frozen rows are the archive.
 |---|---|
 | `history(ContentReference, Locale): list<ArchivedVersion>` | every version the locale was published from, with its date in UTC, the latest first |
 | `read(ContentReference, Locale, int $version): array` | what readers read then, normalized: the localized draft row of the version merged over the shared row of that version, the body in its author's format with its HTML |
+| `compare(ContentReference, Locale, int $from, int $to): array` | each normalized field whose value differs from one publication to the other, by name, with `from` and `to` |
 | `isArchived(string $resourceKey): bool` | whether the kind's archive is public |
 
 - A version is in the archive of a locale when that locale's draft row of the version carries a publication date. A
@@ -232,6 +233,31 @@ the next edit forks a new version; the frozen rows are the archive.
 
 `Infrastructure\Http\ArchiveController` serves one version on a route of the application's, and the Twig function
 `content_archive()` lists the versions ([rendering.md](rendering.md#the-archive-of-a-content)).
+
+## Erasing one version
+
+A version that holds what must go — a phone number, a name — is erased on its own, to answer a request under Québec's
+Law 25 (article 28) or the GDPR (article 17):
+
+```php
+$erasure->erase($reference, version: 2, by: 'moderator-1', request: $erasureRequest->id);
+```
+
+`Application\Publication\VersionErasure::erase()` removes the draft rows of the version, the shared one and one per
+locale, and returns how many.
+
+- The archive reads them no more: the version leaves `history()`, and `read()` and `compare()` answer
+  `ContentNotFound` for it. The other versions keep their numbers.
+- Only an older version that no reader is served: the latest version, where the drafts are edited, and a version a
+  locale is live from are refused (`InvalidContent`). Revise the content, publish it, then erase the older version.
+  Whatever a later version repeats of the erased one stays in that later version.
+- `by` and `request` — the request answered, such as an erasure request of `phil/privacy-bundle` — are letters,
+  digits, `.`, `_`, `:` or `-`, 128 at most, the identifiers the audit trail accepts.
+- The `VersionErased` event — the reference, the version, the rows removed, who and the request; never a value of the
+  rows — is dispatched inside the erasure's transaction. With `phil/audit-bundle` in the kernel,
+  `Infrastructure\Audit\AuditVersionErasures` writes it to the trail under the action `content.version.erased`, the
+  content as the subject, and a trail that refuses the row leaves the version as it was.
+- A version erased already removes nothing, returns 0 and is announced no more.
 
 ## Removing a draft
 
