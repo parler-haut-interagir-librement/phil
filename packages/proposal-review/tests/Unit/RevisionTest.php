@@ -97,6 +97,16 @@ final class RevisionTest extends TestCase
         $jury->board->revise('cfp', 'talk-9', 'u-1');
     }
 
+    public function testABoardWithoutDispatcherRevises(): void
+    {
+        $jury = $this->jury();
+        $board = new ReviewBoard($jury->campaigns, $jury->proposals, $jury->reviews, $jury->clock);
+        $jury->events->dispatched = [];
+
+        self::assertSame(2, $board->revise('cfp', 'talk-1', 'u-1')->revision);
+        self::assertSame([], $jury->events->dispatched);
+    }
+
     public function testTheMostReviewsCountTheCurrentRevision(): void
     {
         $jury = $this->jury(new ReviewPolicy(minReviews: 1, maxReviews: 1, assignedOnly: false))->at('2026-11-12 00:00:00 UTC');

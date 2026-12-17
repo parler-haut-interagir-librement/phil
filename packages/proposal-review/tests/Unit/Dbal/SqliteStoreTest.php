@@ -307,6 +307,20 @@ final class SqliteStoreTest extends DbalStoreTestCase
         self::assertSame(['racing'], new DbalProposalStore($connection)->reviewersOf('cfp', 'a'));
     }
 
+    public function testAnAssignmentAlreadyKeptOpensNoTransaction(): void
+    {
+        [$connection, $racing] = $this->racingConnection();
+        $store = new DbalProposalStore($connection);
+        $store->assign('cfp', 'a', 'r');
+        $racing->beforeTransactions(1, static function (DriverConnection $other): void {
+            $other->exec("INSERT INTO phil_review_assignment VALUES ('cfp', 'a', 'witness')");
+        });
+
+        $store->assign('cfp', 'a', 'r');
+
+        self::assertSame(['r'], $store->reviewersOf('cfp', 'a'));
+    }
+
     public function testNumbersReadAsTextAreWhole(): void
     {
         $connection = $this->connection();
