@@ -1,0 +1,59 @@
+{% extends share_links_layout %}
+{% trans_default_domain 'phil_share_links' %}
+{% block title %}{{ 'share.manage.title'|trans }}{% endblock %}
+{% block share_links %}
+<h1>{{ 'share.manage.title'|trans }}</h1>
+{% if error %}<p class="isError" role="alert" id="phil-share-links-error">{{ error|trans }}</p>{% endif %}
+{% if rows is empty %}
+<p>{{ 'share.manage.empty'|trans }}</p>
+{% else %}
+<table>
+    <thead>
+        <tr>
+            <th scope="col">{{ 'share.manage.label'|trans }}</th>
+            <th scope="col">{{ 'share.manage.state'|trans }}</th>
+            <th scope="col">{{ 'share.manage.expires'|trans }}</th>
+            <th scope="col">{{ 'share.manage.visits'|trans }}</th>
+            <th scope="col"><span class="isVisuallyHidden">{{ 'share.manage.actions'|trans }}</span></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+        <tr>
+            <th scope="row">{{ row.link.label }}{% if row.link.includesDescendants %} {{ 'share.manage.descendants'|trans }}{% endif %}{% if row.link.requiresPassword %} {{ 'share.manage.protected'|trans }}{% endif %}</th>
+            <td>{{ ('share.manage.status.' ~ row.status|lower)|trans }}</td>
+            <td>{% if row.link.expiresAt %}<time datetime="{{ row.link.expiresAt|date('c') }}">{{ row.link.expiresAt|date('Y-m-d H:i') }}</time>{% else %}{{ 'share.manage.never'|trans }}{% endif %}</td>
+            <td>{{ 'share.manage.count'|trans({'%total%': row.visits.total, '%unique%': row.visits.unique}) }}</td>
+            <td>
+            {% if row.status == 'Active' %}
+                <form method="post" action="{{ path('phil_share_links_manage_revoke', {type: resource.type, id: resource.id, link: row.link.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token }}">
+                    <button class="isButton" type="submit">{{ 'share.manage.revoke'|trans({'%label%': row.link.label}) }}</button>
+                </form>
+            {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+<h2>{{ 'share.manage.new'|trans }}</h2>
+<form method="post" action="{{ path('phil_share_links_manage_create', {type: resource.type, id: resource.id}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token }}">
+    <label for="phil-share-links-label">{{ 'share.manage.label'|trans }}</label>
+    <input id="phil-share-links-label" type="text" name="label" required maxlength="200">
+    <label for="phil-share-links-expires">{{ 'share.manage.expires_on'|trans }}</label>
+    <input id="phil-share-links-expires" type="date" name="expires_on" aria-describedby="phil-share-links-expires-help">
+    <p id="phil-share-links-expires-help">{{ 'share.manage.expires_help'|trans }}</p>
+    <label><input type="checkbox" name="never_expires" value="1"> {{ 'share.manage.never_expires'|trans }}</label>
+    <label for="phil-share-links-password">{{ 'share.manage.password'|trans }}</label>
+    <input id="phil-share-links-password" type="password" name="password" autocomplete="new-password" maxlength="4096">
+    <label><input type="checkbox" name="include_descendants" value="1"> {{ 'share.manage.include_descendants'|trans }}</label>
+    <label for="phil-share-links-threshold">{{ 'share.manage.alert_threshold'|trans }}</label>
+    <input id="phil-share-links-threshold" type="number" name="alert_threshold" min="1" step="1" inputmode="numeric">
+    <label for="phil-share-links-prefix">{{ 'share.manage.prefix'|trans }}</label>
+    <input id="phil-share-links-prefix" type="text" name="prefix" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" aria-describedby="phil-share-links-prefix-help">
+    <p id="phil-share-links-prefix-help">{{ 'share.manage.prefix_help'|trans }}</p>
+    <button class="isButton isPrimary" type="submit">{{ 'share.manage.create'|trans }}</button>
+</form>
+{% endblock %}

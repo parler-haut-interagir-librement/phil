@@ -1,0 +1,26 @@
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.checkout.title'|trans }}{% endblock %}
+{% block storefront %}
+<h1>{{ 'storefront.checkout.details'|trans }}</h1>
+{% if error %}<p class="phil-storefront__error" role="alert">{{ error }}</p>{% endif %}
+<form class="phil-storefront__form" method="post" action="{{ path('phil_commerce_storefront_checkout') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token }}">
+    <p class="phil-storefront__privacy">{{ 'storefront.checkout.privacy'|trans }}</p>
+    <label>{{ 'storefront.checkout.email'|trans }} <input type="email" name="email" autocomplete="email" maxlength="254" required value="{{ values.email }}"></label>
+    <fieldset>
+        <legend>{{ 'storefront.checkout.address'|trans }}</legend>
+        <label>{{ 'storefront.checkout.name'|trans }} <input name="name" autocomplete="shipping name" maxlength="120" required value="{{ values.name }}"></label>
+        <label>{{ 'storefront.checkout.line1'|trans }} <input name="line1" autocomplete="shipping address-line1" maxlength="120" required value="{{ values.line1 }}"></label>
+        <label>{{ 'storefront.checkout.line2'|trans }} <input name="line2" autocomplete="shipping address-line2" maxlength="120" value="{{ values.line2 }}"></label>
+        <label>{{ 'storefront.checkout.locality'|trans }} <input name="locality" autocomplete="shipping address-level2" maxlength="120" required value="{{ values.locality }}"></label>
+        <label>{{ 'storefront.checkout.region'|trans }} <input name="region" autocomplete="shipping address-level1" maxlength="120" value="{{ values.region }}"></label>
+        <label>{{ 'storefront.checkout.postal_code'|trans }} <input name="postal_code" autocomplete="shipping postal-code" maxlength="120" value="{{ values.postal_code }}"></label>
+        <label>{{ 'storefront.checkout.country'|trans }} <input name="country" autocomplete="shipping country" maxlength="2" minlength="2" required pattern="[A-Za-z]{2}" value="{{ values.country }}"></label>
+    </fieldset>
+    {% if offers_account %}
+    <label class="phil-storefront__check"><input type="checkbox" name="create_account" value="1"> {{ 'storefront.checkout.create_account'|trans }}</label>
+    {% endif %}
+    <button class="isButton isPrimary" type="submit">{{ 'storefront.checkout.continue'|trans }}</button>
+</form>
+{% endblock %}

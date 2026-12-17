@@ -1,0 +1,16 @@
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.account.order'|trans({'%number%': order.number}) }}{% endblock %}
+{% block storefront %}
+<h1>{{ 'storefront.account.order'|trans({'%number%': order.number}) }}</h1>
+<p><span class="isBadge">{{ ('storefront.state.' ~ order.state.value)|trans }}</span></p>
+{{ include('@PhilCommerceStorefront/_lines.html.twig') }}
+{% if pays_again %}
+<form method="post" action="{{ path('phil_commerce_storefront_account_order_pay_again', {number: order.number}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token }}">
+    <p>{{ 'storefront.pay_again.offer'|trans }}</p>
+    <button class="isButton isPrimary" type="submit">{{ 'storefront.pay_again.start'|trans }}</button>
+</form>
+{% endif %}
+<p><a href="{{ path('phil_commerce_storefront_account_orders') }}">{{ 'storefront.account.orders'|trans }}</a></p>
+{% endblock %}

@@ -1,0 +1,6 @@
+# The storefront of the shop: see vendor/phil/commerce-storefront-bundle/doc/configuration.md for every option.
+phil_commerce_storefront:
+    # The payment methods a buyer chooses among, each answered by a PaymentGateway of phil/commerce-bundle.
+    payment_methods: [card]
+    # The tax zone of a shipping address, a zone of phil_commerce.tax_rates.
+    tax_zones: {}

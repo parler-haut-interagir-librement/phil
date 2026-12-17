@@ -1,0 +1,21 @@
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.account.orders'|trans }}{% endblock %}
+{% block storefront %}
+<h1>{{ 'storefront.account.orders'|trans }}</h1>
+{% if orders is empty %}
+<p class="phil-storefront__empty">{{ 'storefront.account.none'|trans }}</p>
+{% else %}
+<ul class="phil-storefront__orders" role="list">
+    {% for order in orders %}
+    <li class="isCard">
+        <a href="{{ path('phil_commerce_storefront_account_order', {number: order.number}) }}">{{ order.number }}</a>
+        {% if order.placedAt %}<time datetime="{{ order.placedAt|date('c') }}">{{ order.placedAt|format_date('medium') }}</time>{% endif %}
+        <span class="isBadge">{{ ('storefront.state.' ~ order.state.value)|trans }}</span>
+        <span>{{ include('@PhilCommerceStorefront/_money.html.twig', {money: order.total}, false) }}</span>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% if next_url %}<p><a class="isButton isOutline" rel="next" href="{{ next_url }}">{{ 'storefront.catalogue.next'|trans }}</a></p>{% endif %}
+{% endblock %}

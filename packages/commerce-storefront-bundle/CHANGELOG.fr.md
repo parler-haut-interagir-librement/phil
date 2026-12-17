@@ -1,0 +1,51 @@
+<!-- phil-dev source-sha256=c0bd1552c07c6fd047b79ee02afc667425c9556c684430cabce72c91cfed7a61 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/commerce-storefront-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-18
+
+### Ajouté
+
+- La liste des produits d'un canal, page par page avec le curseur du catalogue, filtrée par catégorie, disponibilité et
+  prix dans un lien à partager, lue par blocs bornés.
+- La page de produit : les variantes d'une famille, le prix des résolveurs de prix unitaire du noyau, la disponibilité,
+  le formulaire d'ajout au panier, et le `Product` de schema.org en JSON-LD, sans offre quand le prix est masqué.
+- Le panier : une commande à l'état de panier, retrouvée par un jeton aléatoire dans un témoin de connexion `HttpOnly`,
+  `Secure`, `SameSite=Lax` et stockée sous forme de son SHA-256 ; des quantités bornées ; le Live Component
+  `PhilStorefrontCart` par-dessus un formulaire simple, sur `symfony/ux-live-component` 3.8.1 ou ultérieur et Twig
+  3.31.1 ou ultérieur : servi par son nom seulement, jamais par sa classe, rien de rendu pour une action refusée avant
+  son exécution, et le panier jamais écrit dans la barre d'adresse.
+- Le passage à la caisse : les coordonnées de l'acheteur copiées dans `phil_storefront_checkout`, la zone fiscale de
+  l'adresse, les modes de livraison de `DeliveryOptionSource`, la commande passée une seule fois par clé d'idempotence,
+  le paiement par les `Payments` du noyau, et une confirmation sans pistage.
+- L'API du noyau employée là où la vitrine gardait la sienne : les méthodes offertes sont les `payment_methods` que les
+  `PaymentMethods` du noyau acceptent en ce moment, la méthode choisie est gardée sur la commande, et la révision
+  énumère les problèmes que le `OrderModifier` du noyau garde sur le panier — un prix changé, accepté par
+  `POST /checkout/acknowledge` ; une ligne qui n'est plus vendue ; un mode retiré — qui bloquent la passation jusqu'à ce
+  qu'ils soient réglés.
+- Payer de nouveau : un paiement qui ne démarre pas laisse la commande passée ; la confirmation d'une commande qui doit
+  encore offre `POST /checkout/pay-again`, qui crée un lien de paiement des `PaymentLinks` du noyau et révoque ceux
+  encore ouverts ; `/pay?token=…` montre la commande telle que passée, jamais le courriel ni l'adresse de l'acheteur, et
+  paie ce qui reste ; `Application\PaymentRetries` pour une application qui envoie le lien elle-même.
+- Le passage à la caisse en invité : aucune fiche de client à moins que l'acheteur en demande une, et la commande
+  réclamée ensuite par un lien à usage unique de `phil/access-links` envoyé à l'adresse de la commande, par les
+  transports de Mailer pour qu'aucune file d'attente ne garde l'adresse ni le lien ; avec `claims.bus`, un *worker*
+  l'envoie à partir d'un message `SendClaimLink` qui ne contient que le numéro de la commande et la locale.
+- Le compte : les commandes du client connecté par `CustomerAccounts`, le *voter*
+  `phil_commerce_storefront.view_order`, et `POST /account/orders/{number}/pay-again`, qui paie de nouveau depuis sa
+  page une commande qui doit encore quelque chose.
+- Les ports `CustomerAccounts`, `CustomerOrders`, `DeliveryOptionSource`, `TaxZones`, `OrderNumbers`, `ClaimLinks`,
+  `ClaimLinkSender`, `ClaimLinkRequests` et `UnitOfWork`, avec leurs valeurs par défaut et leurs adaptateurs, dont celui
+  de `phil/commerce-logistics-bundle`.
+- La commande `phil:storefront:sweep` : les paniers inactifs abandonnés, les coordonnées des invités oubliées après leur
+  durée de conservation.
+- Le CSRF sans état sur chaque formulaire, les pages privées jamais mises en cache, des gabarits Twig remplaçables en
+  anglais et en français — dont la page de paiement que le script d'un processeur termine —, une feuille de style pour
+  AssetMapper, et la recette Flex.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README ; `CONTRIBUTING.md`, `SECURITY.md` et
+  `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

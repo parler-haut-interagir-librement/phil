@@ -1,0 +1,41 @@
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.catalogue.title'|trans }}{% endblock %}
+{% block storefront %}
+<h1>{{ 'storefront.catalogue.title'|trans }}</h1>
+<form class="phil-storefront__filters" method="get" action="{{ path('phil_commerce_storefront_catalogue') }}" role="search">
+    {% if categories is not empty %}
+    <label>{{ 'storefront.filter.category'|trans }}
+        <select name="category">
+            <option value="">{{ 'storefront.filter.all'|trans }}</option>
+            {% for key, label in categories %}
+            <option value="{{ key }}"{% if filter.category is same as(key) %} selected{% endif %}>{{ label|trans }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    {% endif %}
+    <label class="phil-storefront__check"><input type="checkbox" name="available" value="1"{% if filter.availableOnly %} checked{% endif %}> {{ 'storefront.filter.available'|trans }}</label>
+    <label>{{ 'storefront.filter.min'|trans }} <input type="number" name="min" min="0" step="1" inputmode="numeric" value="{{ filter.minPrice }}"></label>
+    <label>{{ 'storefront.filter.max'|trans }} <input type="number" name="max" min="0" step="1" inputmode="numeric" value="{{ filter.maxPrice }}"></label>
+    <button class="isButton isSecondary" type="submit">{{ 'storefront.filter.apply'|trans }}</button>
+</form>
+{% if page.products is empty %}
+<p class="phil-storefront__empty">{{ 'storefront.catalogue.empty'|trans }}</p>
+{% else %}
+<ul class="phil-storefront__grid" role="list">
+    {% for product in page.products %}
+    <li class="isCard phil-storefront__product">
+        <h2><a href="{{ path('phil_commerce_storefront_product', {sku: product.sku}) }}">{{ product.name }}</a></h2>
+        {% if product.offer.priceShown and not product.isFamily %}
+        <p class="phil-storefront__price">{{ include('@PhilCommerceStorefront/_money.html.twig', {money: product.price}, false) }}</p>
+        {% endif %}
+        {% if not product.offer.orderable %}<span class="isBadge isSecondary">{{ 'storefront.unavailable'|trans }}</span>{% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+<nav class="phil-storefront__pages" aria-label="{{ 'storefront.catalogue.pages'|trans }}">
+    {% if first_url %}<a class="isButton isOutline" href="{{ first_url }}">{{ 'storefront.catalogue.first'|trans }}</a>{% endif %}
+    {% if next_url %}<a class="isButton isOutline" rel="next" href="{{ next_url }}">{{ 'storefront.catalogue.next'|trans }}</a>{% endif %}
+</nav>
+{% endblock %}

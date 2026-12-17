@@ -1,0 +1,20 @@
+{#
+ # The page every page of the content templates extends unless `phil_content_templates.chooser.layout` names the
+ # application's own, which then defines the blocks `title` and `content_templates`. It loads no script and no
+ # stylesheet of a third party.
+ #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en') }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{% block title %}{{ 'templates.title'|trans({}, 'phil_content_templates') }}{% endblock %}</title>
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+<main class="phil-content-templates">
+    {% block content_templates %}{% endblock %}
+</main>
+</body>
+</html>

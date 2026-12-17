@@ -1,0 +1,9 @@
+{#- A payment started from a link that goes on neither at the processor's page nor in this one: paid offline. -#}
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.pay_again.title'|trans }}{% endblock %}
+{% block storefront %}
+<h1>{{ 'storefront.pay_again.title'|trans }}</h1>
+<p role="status">{{ 'storefront.pay_again.started'|trans({'%number%': order.number}) }}</p>
+<p><a class="isButton isOutline" href="{{ path('phil_commerce_storefront_catalogue') }}">{{ 'storefront.cart.continue'|trans }}</a></p>
+{% endblock %}

@@ -1,0 +1,11 @@
+{#- The lines and totals of an order, read only: the review, the confirmation and the account. -#}
+{% trans_default_domain 'phil_commerce_storefront' %}
+<table class="phil-storefront__lines">
+    <thead><tr><th scope="col">{{ 'storefront.cart.item'|trans }}</th><th scope="col">{{ 'storefront.quantity'|trans }}</th><th scope="col">{{ 'storefront.cart.subtotal'|trans }}</th></tr></thead>
+    <tbody>
+    {% for line in order.lines %}
+    <tr><td>{{ line.description }}</td><td>{{ line.quantity }}</td><td>{{ include('@PhilCommerceStorefront/_money.html.twig', {money: line.subtotal}, false) }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{{ include('@PhilCommerceStorefront/_totals.html.twig') }}

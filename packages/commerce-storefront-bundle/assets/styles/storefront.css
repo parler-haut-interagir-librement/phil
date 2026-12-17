@@ -1,0 +1,95 @@
+/*
+ * The layout of the storefront's pages, on top of the PHIL UX stylesheet: one column on a phone, more where there is
+ * room, and nothing wider than the screen. Served by AssetMapper as phil-commerce-storefront/storefront.css.
+ */
+.phil-storefront {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 72rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.phil-storefront *,
+.phil-storefront *::before,
+.phil-storefront *::after {
+    box-sizing: inherit;
+}
+
+.phil-storefront__grid,
+.phil-storefront__cart-lines,
+.phil-storefront__orders {
+    display: grid;
+    gap: 1rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+
+.phil-storefront__cart-lines,
+.phil-storefront__orders {
+    grid-template-columns: 1fr;
+}
+
+.phil-storefront__filters,
+.phil-storefront__form,
+.phil-storefront__add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: end;
+}
+
+.phil-storefront__form {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.phil-storefront__form fieldset {
+    display: grid;
+    gap: 0.75rem;
+    min-inline-size: 0;
+}
+
+.phil-storefront input,
+.phil-storefront select {
+    max-inline-size: 100%;
+}
+
+.phil-storefront__cart-line {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+}
+
+.phil-storefront__lines {
+    inline-size: 100%;
+    border-collapse: collapse;
+}
+
+.phil-storefront__totals {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1rem;
+}
+
+.phil-storefront__totals dd {
+    margin: 0;
+    text-align: end;
+}
+
+.phil-storefront__pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block: 1.5rem;
+}
+
+.phil-storefront__check {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}

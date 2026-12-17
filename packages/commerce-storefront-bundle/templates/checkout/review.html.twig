@@ -1,0 +1,53 @@
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.checkout.title'|trans }}{% endblock %}
+{% block storefront %}
+<h1>{{ 'storefront.checkout.review'|trans }}</h1>
+{% set order = cart.order %}
+{% if issues is not empty %}
+<section class="isCard" role="alert">
+    <h2>{{ 'storefront.checkout.issues'|trans }}</h2>
+    <ul>
+        {% for issue in issues %}
+        {% if issue.kind == 'price_changed' %}
+        <li>{{ 'storefront.checkout.issue.price_changed'|trans({'%item%': issue.description, '%seen%': include('@PhilCommerceStorefront/_money.html.twig', {money: issue.seen}, false), '%new%': include('@PhilCommerceStorefront/_money.html.twig', {money: issue.new}, false)}) }}</li>
+        {% else %}
+        <li>{{ ('storefront.checkout.issue.' ~ issue.kind)|trans({'%item%': issue.description}) }}</li>
+        {% endif %}
+        {% endfor %}
+    </ul>
+    {% if issues|filter(issue => issue.kind == 'price_changed') is not empty %}
+    <form method="post" action="{{ path('phil_commerce_storefront_checkout_acknowledge') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token }}">
+        <button class="isButton isOutline" type="submit">{{ 'storefront.checkout.acknowledge'|trans }}</button>
+    </form>
+    {% endif %}
+    {% if issues|filter(issue => issue.kind == 'unavailable') is not empty %}
+    <p><a href="{{ path('phil_commerce_storefront_cart') }}">{{ 'storefront.checkout.edit_cart'|trans }}</a></p>
+    {% endif %}
+</section>
+{% endif %}
+{{ include('@PhilCommerceStorefront/_lines.html.twig') }}
+{% set address = checkout.address %}
+<section class="isCard">
+    <h2>{{ 'storefront.checkout.address'|trans }}</h2>
+    <p>{{ address.name }}<br>{{ address.line1 }}{% if address.line2 %}<br>{{ address.line2 }}{% endif %}<br>{{ address.locality }}{% if address.region %}, {{ address.region }}{% endif %} {{ address.postalCode }}<br>{{ address.country }}</p>
+    <p>{{ checkout.email.value }}</p>
+    <p><a href="{{ path('phil_commerce_storefront_checkout') }}">{{ 'storefront.checkout.change'|trans }}</a></p>
+</section>
+<form class="phil-storefront__form" method="post" action="{{ path('phil_commerce_storefront_checkout_place') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token }}">
+    <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+    {% if payment_methods|length == 1 %}
+    <input type="hidden" name="payment_method" value="{{ payment_methods|first }}">
+    {% else %}
+    <fieldset>
+        <legend>{{ 'storefront.checkout.payment'|trans }}</legend>
+        {% for method in payment_methods %}
+        <label class="phil-storefront__check"><input type="radio" name="payment_method" value="{{ method }}" required{% if loop.first %} checked{% endif %}> {{ ('storefront.payment.' ~ method)|trans }}</label>
+        {% endfor %}
+    </fieldset>
+    {% endif %}
+    <button class="isButton isPrimary" type="submit">{{ 'storefront.checkout.place'|trans }}</button>
+</form>
+{% endblock %}

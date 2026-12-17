@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\CommerceStorefrontBundle\Application;
+
+use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\Order\OrderState;
+use Phil\CommerceBundle\Domain\Repository\OrderRepository;
+use Phil\CommerceStorefrontBundle\Application\Contract\ClaimLinks;
+use Phil\CommerceStorefrontBundle\Application\Contract\ClaimLinkSender;
+use Phil\CommerceStorefrontBundle\Application\Contract\UnitOfWork;
+use Phil\CommerceStorefrontBundle\Domain\Model\Checkout;
+use Phil\CommerceStorefrontBundle\Domain\Repository\CheckoutRepository;
+use Phil\CommerceStorefrontBundle\Domain\ValueObject\EmailAddress;
+use Psr\Clock\ClockInterface;
+use SensitiveParameter;
+
+/**
+ * Attaching a guest's order to an account afterwards, if the buyer wants it: a one-time link goes to the address the
+ * order was placed with — never to one typed at the time —, and the signed-in customer who opens it and confirms gets
+ * the order, recorded on its checkout since the core keeps the customer of a cart only. Opening the link changes nothing; confirming it is a form of its own.
+ */
+final readonly class GuestClaims
+{
+    public function __construct(
+        private ClaimLinks $links,
+        private ClaimLinkSender $sender,
+        private CheckoutRepository $checkouts,
+        private OrderRepository $orders,
+        private UnitOfWork $work,
+        private ClockInterface $clock,
+        private int $validDays = 7,
+    ) {
+    }
+
+    /**
+     * Sends the link for a guest's order; does nothing for an order that has a customer, has no address any more, or
+     * was sent a link already.
+     *
+     * @return bool whether a link was sent
+     */
+    public function send(string $orderNumber, ?string $locale = null): bool
+    {
+        $order = $this->orders->find($orderNumber);
+        $checkout = $this->checkouts->find($orderNumber);
+        $email = $checkout?->email();
+
+        if (!$order instanceof Order || OrderState::Placed !== $order->state() || null !== $order->customer() || null !== $checkout?->claimedBy() || !$email instanceof EmailAddress) {
+            return false;
+        }
+
+        $url = $this->links->issue($orderNumber, $this->clock->now()->modify(\sprintf('+%d days', $this->validDays)));
+
+        if (null === $url) {
+            return false;
+        }
+
+        $this->sender->send($email, $url, $orderNumber, $locale);
+
+        return true;
+    }
+
+    /**
+     * The order a link names, for its page; reading it uses nothing.
+     */
+    public function orderOf(#[SensitiveParameter] string $token): ?string
+    {
+        $number = $this->links->orderOf($token);
+        $order = null === $number ? null : $this->orders->find($number);
+        $checkout = null === $number ? null : $this->checkouts->find($number);
+
+        return $order instanceof Order && null === $order->customer() && $checkout instanceof Checkout && null === $checkout->claimedBy() ? $number : null;
+    }
+
+    /**
+     * Gives the order to the customer, and uses the link.
+     *
+     * @return string|null the order's number, or `null` when the link opens nothing or the order has a customer
+     */
+    public function claim(#[SensitiveParameter] string $token, string $customer): ?string
+    {
+        if (null === $this->orderOf($token)) {
+            return null;
+        }
+
+        $number = $this->links->consume($token, $customer);
+        $checkout = null === $number ? null : $this->checkouts->find($number);
+
+        if (!$checkout instanceof Checkout || null !== $checkout->claimedBy()) {
+            return null;
+        }
+
+        $checkout->claim($customer, $this->clock->now());
+        $this->work->commit();
+
+        return $number;
+    }
+}

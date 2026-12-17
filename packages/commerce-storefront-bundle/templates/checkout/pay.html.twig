@@ -1,0 +1,12 @@
+{#
+ # The page a payment that goes on in the page itself lands on: the processor's client secret is given, and the
+ # processor's own script would read it. The storefront loads no third-party script, so this page only says the
+ # payment is waiting; an application that uses such a processor overrides this template.
+ #}
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.checkout.title'|trans }}{% endblock %}
+{% block storefront %}
+<h1>{{ 'storefront.checkout.pay'|trans }}</h1>
+<p>{{ 'storefront.checkout.pay_pending'|trans({'%number%': order.number}) }}</p>
+{% endblock %}

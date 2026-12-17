@@ -1,0 +1,17 @@
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.claim.title'|trans }}{% endblock %}
+{% block storefront %}
+<h1>{{ 'storefront.claim.title'|trans }}</h1>
+<p>{{ 'storefront.claim.names'|trans({'%number%': number}) }}</p>
+{% if signed_in %}
+<form method="post" action="{{ path('phil_commerce_storefront_claim') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    <button class="isButton isPrimary" type="submit">{{ 'storefront.claim.confirm'|trans }}</button>
+</form>
+{% else %}
+<p>{{ 'storefront.claim.sign_in'|trans }}</p>
+{% if login_url %}<p><a class="isButton isPrimary" href="{{ login_url }}">{{ 'storefront.claim.sign_in_link'|trans }}</a></p>{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{#
+ # The lines of the cart: one plain form posting to the cart's update route, whose buttons the Live Component takes
+ # over when JavaScript runs. The quantities are bound to the component by their position; a removal names it.
+ #}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% set cart = this.cart %}
+<div{{ attributes.defaults({class: 'phil-storefront__cart'}) }}>
+    <p class="phil-storefront__notice" role="status" aria-live="polite">{{ this.notice }}</p>
+    {% if cart is null or cart.order.isEmpty %}
+    <p class="phil-storefront__empty">{{ 'storefront.cart.empty'|trans }}</p>
+    <p><a class="isButton isOutline" href="{{ path('phil_commerce_storefront_catalogue') }}">{{ 'storefront.cart.continue'|trans }}</a></p>
+    {% else %}
+    <form method="post" action="{{ path('phil_commerce_storefront_cart_update') }}">
+        <input type="hidden" name="_token" value="{{ this.token }}">
+        <ul class="phil-storefront__cart-lines" role="list">
+            {% for line in cart.order.lines|filter(l => true) %}
+            {% set index = loop.index0 %}
+            <li class="isCard phil-storefront__cart-line">
+                <span class="phil-storefront__cart-item">{{ line.description }}</span>
+                <span>{{ include('@PhilCommerceStorefront/_money.html.twig', {money: line.unitPrice}, false) }}</span>
+                <input type="hidden" name="lines[{{ index }}]" value="{{ line.reference.value }}">
+                <label>{{ 'storefront.quantity'|trans }}
+                    <input type="number" name="quantities[{{ index }}]" value="{{ this.quantities[index] ?? line.quantity }}" min="0" max="{{ this.maxQuantity }}" step="1" inputmode="numeric" data-model="norender|quantities[{{ index }}]">
+                </label>
+                <span class="phil-storefront__subtotal">{{ include('@PhilCommerceStorefront/_money.html.twig', {money: line.subtotal}, false) }}</span>
+                <button class="isButton isGhost" type="submit" name="remove" value="{{ line.reference.value }}" data-action="live#action:prevent" data-live-action-param="remove" data-live-index-param="{{ index }}" data-live-token-param="{{ this.token }}">{{ 'storefront.cart.remove'|trans }}</button>
+            </li>
+            {% endfor %}
+        </ul>
+        <button class="isButton isSecondary" type="submit" data-action="live#action:prevent" data-live-action-param="save" data-live-token-param="{{ this.token }}">{{ 'storefront.cart.update'|trans }}</button>
+    </form>
+    {% set order = cart.order %}
+    {{ include('@PhilCommerceStorefront/_totals.html.twig') }}
+    <p><a class="isButton isPrimary" href="{{ path('phil_commerce_storefront_checkout') }}">{{ 'storefront.cart.checkout'|trans }}</a></p>
+    {% endif %}
+</div>

@@ -1,0 +1,1 @@
+{"blocks":[{"id":"h","type":"header","data":{"text":"{{ a }}","level":2}},{"id":"r","type":"toggle","data":{"text":"{{ c }}","blocks":[{"id":"n","type":"paragraph","data":{"text":"{{ a }}"},"tunes":{"template":{"if":"a"}}}]},"tunes":{"template":{"each":"r"}}}]}

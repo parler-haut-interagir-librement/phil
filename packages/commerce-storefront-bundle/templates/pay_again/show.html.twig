@@ -1,0 +1,28 @@
+{#
+ # The page a payment link opens: the order as placed, and the form that pays what it still lacks. Nothing of the
+ # buyer — email, address — is shown, since whoever holds the link may not be them.
+ #}
+{% extends storefront_layout %}
+{% trans_default_domain 'phil_commerce_storefront' %}
+{% block title %}{{ 'storefront.pay_again.title'|trans }}{% endblock %}
+{% block storefront %}
+<h1>{{ 'storefront.pay_again.title'|trans }}</h1>
+<p>{{ 'storefront.pay_again.names'|trans({'%number%': order.number}) }}</p>
+{% if error %}<p class="phil-storefront__error" role="alert">{{ error }}</p>{% endif %}
+{{ include('@PhilCommerceStorefront/_lines.html.twig') }}
+<form class="phil-storefront__form" method="post" action="{{ path('phil_commerce_storefront_pay_again') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    {% if payment_methods|length == 1 %}
+    <input type="hidden" name="payment_method" value="{{ payment_methods|first }}">
+    {% else %}
+    <fieldset>
+        <legend>{{ 'storefront.checkout.payment'|trans }}</legend>
+        {% for method in payment_methods %}
+        <label class="phil-storefront__check"><input type="radio" name="payment_method" value="{{ method }}" required{% if loop.first %} checked{% endif %}> {{ ('storefront.payment.' ~ method)|trans }}</label>
+        {% endfor %}
+    </fieldset>
+    {% endif %}
+    <button class="isButton isPrimary" type="submit">{{ 'storefront.pay_again.pay'|trans }}</button>
+</form>
+{% endblock %}
