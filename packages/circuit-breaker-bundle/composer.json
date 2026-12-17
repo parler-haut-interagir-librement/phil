@@ -40,6 +40,9 @@
         "symfony/http-client": "^8.2.2",
         "symfony/http-client-contracts": "^3.8"
     },
+    "conflict": {
+        "symfony/http-client": "<8.2.2"
+    },
     "suggest": {
         "phil/monitoring-bundle": "For the health check of the circuits",
         "psr/cache": "To keep the circuit states in a cache pool",

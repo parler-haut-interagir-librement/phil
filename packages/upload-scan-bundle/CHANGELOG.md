@@ -6,6 +6,17 @@ All notable changes to `phil/upload-scan-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Refuses `symfony/http-kernel`, `symfony/routing` and `symfony/security-core` before 8.2.2 when installed: the package
+  runs them when the application has them, and the security releases of Symfony of 2026-12-16 fix the advisories on the
+  earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-kernel` `CVE-2026-149617` (high),
+  `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and
+  `CVE-2026-151743`; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and `CVE-2026-149621`;
+  `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.
+
 ## 0.2.1-alpha - 2026-12-16
 
 ### Security

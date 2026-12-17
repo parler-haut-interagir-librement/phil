@@ -135,7 +135,7 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 
 ## Requirements
 
-Symfony UX Twig Component 3.7 or later; Symfony UX Toolkit 3.7 or later to install the recipes; the StimulusBundle for
+Symfony UX Twig Component 3.7 or later; Symfony UX Toolkit 3.9.1 or later to install the recipes; the StimulusBundle for
 the recipes that move and the blurred preview of `Image`; `twig/extra-bundle`, `twig/html-extra`, `symfony/web-link`
 and the bundle of this package for `Image`, which lists the hosts whose images a page may show; `phil/qr-code-bundle`
 for `QrCode`; Symfony UX Chart.js for `ChartJs`; the phil-ux stylesheet of `phil/ux-css`.

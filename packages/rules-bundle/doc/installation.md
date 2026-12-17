@@ -10,7 +10,7 @@ Then register the bundle in `config/bundles.php`, unless Symfony Flex did:
 Phil\RulesBundle\PhilRulesBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later with the extension `mbstring`, Symfony 8.2 or later with FrameworkBundle, whose
+The package needs PHP 8.5 or later with the extension `mbstring`, Symfony 8.2.2 or later with FrameworkBundle, whose
 `clock` service dates each revision, phil/rules and Doctrine ORM 3. DoctrineBundle stores the named rules;
 SecurityBundle registers the voter, and the Console the commands.
 

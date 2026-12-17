@@ -107,7 +107,7 @@ final readonly class NewsFeed implements FeedSource
 
 ## Requirements
 
-PHP 8.5 or later with mbstring and XMLWriter, Symfony 8.2 or later, Twig 3.21 or later.
+PHP 8.5 or later with mbstring and XMLWriter, Symfony 8.2.2 or later, Twig 3.21 or later.
 
 ## Contributing
 

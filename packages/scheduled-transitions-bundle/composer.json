@@ -43,6 +43,9 @@
         "symfony/scheduler": "^8.2",
         "symfony/workflow": "^8.2.2"
     },
+    "conflict": {
+        "symfony/workflow": "<8.2.2"
+    },
     "suggest": {
         "symfony/console": "For phil:scheduled-transitions:run",
         "symfony/scheduler": "To apply the transitions from Symfony Scheduler",

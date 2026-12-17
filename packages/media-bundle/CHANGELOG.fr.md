@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39279268b3c598c79c167c84fa64f2f4063dcaf2619332e4669c7229e1f402b8 -->
+<!-- phil-dev source-sha256=141a19c4fbdfa51f19c83cfec2c193b0741da1da4b064a23ec4faddb490bb0de -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -41,6 +41,10 @@ La prochaine version est la 0.7.0-alpha.
   Symfony), à quiconque détenait encore l'adresse expirée.
 - Supprimer un média supprime ce que d'autres paquets en ont tiré, par `DerivedFiles` : les versions et la forme
   d'onde que `phil/audio-bundle` conserve sous `audio/` restaient dans le stockage après la suppression de leur média.
+- Refuse `symfony/form` et `symfony/validator` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à
+  l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et
+  `CVE-2026-149616` ; `symfony/validator` `CVE-2026-151738` (élevé).
 
 ## 0.6.1-alpha - 2026-12-16
 

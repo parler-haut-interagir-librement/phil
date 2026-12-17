@@ -86,7 +86,7 @@ final readonly class SuspendBouncedAddresses
 
 ## Requirements
 
-PHP 8.5 or later and Symfony 8.2 or later. The form field needs `symfony/form`, the commands `symfony/console`, the
+PHP 8.5 or later and Symfony 8.2.2 or later. The form field needs `symfony/form`, the commands `symfony/console`, the
 webhook consumer `symfony/remote-event`, the forwarding of decisions `symfony/messenger`, and the route
 `symfony/routing`; the bundle registers each part only when its package is installed.
 

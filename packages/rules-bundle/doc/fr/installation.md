@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b10c515175c210b68a808547354e650700ae9dbd8fb2737dcb5b06645b5a7182 -->
+<!-- phil-dev source-sha256=91e974e4de933ac8046b6a5da0aeea6a70f6626d775e73af768b92d92b70332d -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ Enregistrez ensuite le bundle dans `config/bundles.php`, sauf si Symfony Flex l'
 Phil\RulesBundle\PhilRulesBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente avec l'extension `mbstring`, Symfony 8.2 ou une version plus
+Le paquet exige PHP 8.5 ou une version plus récente avec l'extension `mbstring`, Symfony 8.2.2 ou une version plus
 récente avec FrameworkBundle, dont le service `clock` date chaque révision, phil/rules et Doctrine ORM 3. DoctrineBundle
 conserve les règles nommées ; SecurityBundle enregistre le voter, et la Console les commandes.
 

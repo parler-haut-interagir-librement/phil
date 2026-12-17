@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56d18d9e27fbb09171200aea35afa07b346ab1b976877182af28c3df8bd25dc0 -->
+<!-- phil-dev source-sha256=048bda43f71f88409f2d6c470fd929cb281cfa369b34c10165b5d78ef58b29df -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/forms-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/http-client`, `symfony/mailer`, `symfony/routing` et `symfony/security-core` avant la 8.2.2 quand ils
+  sont installés : le paquet s'en sert à l'exécution quand l'application les a, et les versions de sécurité de Symfony
+  du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-client` `CVE-2026-151740` (élevé), `CVE-2026-149624`, `CVE-2026-149625`, `CVE-2026-149634`,
+  `CVE-2026-149651`, `CVE-2026-149652`, `CVE-2026-151737`, `CVE-2026-151741` et `CVE-2026-149626` ; `symfony/mailer`
+  `CVE-2026-149610` et `CVE-2026-151733` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ;
+  `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.4.2-alpha - 2026-12-16
 

@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=b4eae58bce221ece924af0605f54dd8f942ef40c9b5a536c334218c25550fc40 -->
+<!-- phil-dev source-sha256=355cf396556ec10a351932ad4bde6620336a8ef11c10bde1787f1a7fff528a4f -->
 # Installation
 
 ```sh
 composer require phil/qr-code-bundle
 ```
 
-Le bundle exige PHP 8.5 ou plus récent avec `ext-sodium`, Symfony 8.2 ou plus récent, Twig 3.21 ou plus récent et
+Le bundle exige PHP 8.5 ou plus récent avec `ext-sodium`, Symfony 8.2.2 ou plus récent, Twig 3.21 ou plus récent et
 phil/qr-code. Activez-le, quand Symfony Flex ne le fait pas :
 
 ```php

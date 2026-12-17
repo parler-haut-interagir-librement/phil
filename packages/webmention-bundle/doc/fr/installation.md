@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49b0ee959ece914103988213ed6676c4108bb3da9f55a5b316d0b9f43a6388a8 -->
+<!-- phil-dev source-sha256=75c3753b76aa25a09d47ba042733e6e3050152bfec6910641ee3e33a3b28c462 -->
 # Installation
 
 ```sh
@@ -13,7 +13,7 @@ Phil\WebmentionBundle\PhilWebmentionBundle::class => ['all' => true],
 ```
 
 Le paquet demande PHP 8.5 ou une version plus récente avec les extensions DOM, libxml, mbstring, sodium et URI,
-Symfony 8.2 ou une version plus récente avec Doctrine DBAL 4, et un service d'horloge PSR-20 : FrameworkBundle en
+Symfony 8.2.2 ou une version plus récente avec Doctrine DBAL 4, et un service d'horloge PSR-20 : FrameworkBundle en
 inscrit un quand `symfony/clock` est installé.
 
 ## La route

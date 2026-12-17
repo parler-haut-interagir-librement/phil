@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=3afc54e7198a0a821e018dbe77e04d7cb4e6f83373d73f6f8a5a8cf89c9d8815 -->
+<!-- phil-dev source-sha256=0a1b002553be449dc696c0f5b941d32d15dabb58e0ae2c2ad53c32b72456ec2e -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou plus récent, avec les extensions OpenSSL et Sodium.
-- Symfony 8.2 : FrameworkBundle, SecurityBundle, et les composants `security-core` et `security-http`.
+- Symfony 8.2.2 : FrameworkBundle, SecurityBundle, et les composants `security-core` et `security-http`.
 - Doctrine ORM 3.7 avec DoctrineBundle, pour le stockage `doctrine`.
 - Facultatifs : `symfony/console` pour les commandes; `symfony/form`, `symfony/security-csrf` et `twig/twig` pour la
   page des membres; `phil/api-contract-bundle` pour les détails de problème; `phil/rate-limit-bundle` pour les limites

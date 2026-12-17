@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae3d7678099a44f400d0dcc07bf1dcf8a2e3e62156b303ff76c53b7a5e68f759 -->
+<!-- phil-dev source-sha256=b6f46a0adf4c27acfaa1e280b4799f7a11822863888ce87f96cc15956f432639 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/address-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.2.3-alpha - 2026-12-16
 

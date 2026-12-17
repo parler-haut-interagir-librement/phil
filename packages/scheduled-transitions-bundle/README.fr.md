@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07eeb1c31430b80c46f9efc580bf8e26d80909e1d3de2ac9eaaaf755e73d9e37 -->
+<!-- phil-dev source-sha256=97b79b5a452b63ad2ddee19701ecdbc7533acc8c03fbcfaa526f223866f65e9f -->
 # phil/scheduled-transitions-bundle
 
 **Publiez une page lundi à neuf heures, retirez-la un mois plus tard, sans personne en ligne.**
@@ -54,8 +54,8 @@ bin/console messenger:consume scheduler_phil_transitions
 ## Prérequis
 
 PHP 8.5 ou plus récent avec `ext-mbstring` ; Doctrine ORM 3.7 ; PSR-20 ; l'injection de dépendances, la configuration et
-UID de Symfony 8.2 ; `phil/resource` 0.1 pour les références de ressources. Symfony Scheduler et Messenger, Workflow et
-Console sont facultatifs.
+UID de Symfony 8.2.2 ; `phil/resource` 0.1 pour les références de ressources. Symfony Scheduler et Messenger, Workflow
+et Console sont facultatifs.
 
 ## Contribuer
 

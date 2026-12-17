@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c55e9544cd5042a1ca7985232f067cd200d0602f64ac4f422aaace7c29cfcc8 -->
+<!-- phil-dev source-sha256=177b643051b8370f0b86b848e98c014aa3b126083bb853b398e5d02b8f821e5a -->
 # phil/glossary-bundle
 
 **Expliquez votre jargon là où vos lecteurs le croisent : un glossaire par langue dont les termes mènent à leur
@@ -87,7 +87,7 @@ $terms->define(GlossaryScope::of('default', 'en'), GlossaryEntry::create(
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec l'extension intl, et Symfony 8.2 ou plus récent ; Doctrine ORM 3.8 pour les termes
+PHP 8.5 ou plus récent avec l'extension intl, et Symfony 8.2.2 ou plus récent ; Doctrine ORM 3.8 pour les termes
 gardés ; Twig pour le filtre et la page.
 
 ## Contribuer

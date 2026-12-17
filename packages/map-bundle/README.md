@@ -77,9 +77,9 @@ $view = $maps->places('Our venues', [
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2, Symfony UX Map 3.7 and its Leaflet bridge, `phil/geo` and `phil/url`. For the controller,
-Stimulus 3 and AssetMapper; for the list, Symfony UX Twig Component and the Item recipe of the PHIL UX kit. For floor
-plans cut into tiles, PHP's GD extension; for the booths' states, `phil/reservation-bundle`.
+PHP 8.5 or later, Symfony 8.2.2, Symfony UX Map 3.7 and its Leaflet bridge, `phil/geo` and `phil/url`. For the
+controller, Stimulus 3 and AssetMapper; for the list, Symfony UX Twig Component and the Item recipe of the PHIL UX kit.
+For floor plans cut into tiles, PHP's GD extension; for the booths' states, `phil/reservation-bundle`.
 
 ## Contributing
 

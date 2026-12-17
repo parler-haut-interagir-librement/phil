@@ -63,7 +63,7 @@ $form = $this->createForm(ApplicationType::class, $application, ['autosave' => t
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring` and `ext-sodium`, Symfony 8.2, and Stimulus 3 in the browser. For the server
+PHP 8.5 or later with `ext-mbstring` and `ext-sodium`, Symfony 8.2.2, and Stimulus 3 in the browser. For the server
 store: Doctrine DBAL 4 and ORM 3, the routing and CSRF components, a way to name the signed-in user — SecurityBundle
 or a service of the application — and, unless encryption is turned off, `symfony/key-management` with a client and a
 master key.

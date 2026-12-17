@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2efdafe9b8ec7fc90ba9924c51bd732815e3738aa7d2450460924bdfd6b04596 -->
+<!-- phil-dev source-sha256=b40751c24c8ad090b67927d97bcf3d15661d17a2055d142cfb419c29b033b569 -->
 # phil/faq-bundle
 
 **Questions fréquentes par section, consultables sans JavaScript, chacune avec une ancre stable, un vote anonyme
@@ -89,7 +89,7 @@ Les questions sont alors à `/faq/`, ou partout où un gabarit écrit `<twig:Phi
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-intl`, `ext-mbstring` et `ext-sodium`, Symfony 8.2 ou une version plus
+PHP 8.5 ou une version plus récente avec `ext-intl`, `ext-mbstring` et `ext-sodium`, Symfony 8.2.2 ou une version plus
 récente avec sa protection CSRF, Symfony UX Twig Component 3.7 ou une version plus récente, Doctrine DBAL 4.5 et ORM
 3.7. Symfony Security, la console, le composant YAML, AssetMapper, StimulusBundle et EasyAdmin sont facultatifs.
 

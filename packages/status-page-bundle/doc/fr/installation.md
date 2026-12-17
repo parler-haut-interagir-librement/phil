@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=8eb77386936ee30880dcbb9c21f277f55221bde5d1dfa1d1a9c4fb10692126bc -->
+<!-- phil-dev source-sha256=2d6aee4eaa3952a2d499b34fd130290e6e5f14c96fbc17fe4c38802743bb7074 -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou une version plus récente, avec `ext-dom` et `ext-mbstring`.
-- Symfony 8.2 ou une version plus récente : FrameworkBundle, TwigBundle et le composant Routing.
+- Symfony 8.2.2 ou une version plus récente : FrameworkBundle, TwigBundle et le composant Routing.
 - Twig 3.21 ou une version plus récente et Symfony UX Twig Component 3.7 ou une version plus récente.
 - Les recettes `card` et `badge` du kit PHIL UX, ou du kit Shadcn, installées par le Symfony UX Toolkit.
 

@@ -4,7 +4,7 @@
 composer require phil/automations
 ```
 
-The library needs PHP 8.5 or later and the Symfony 8.2 components it requires: Messenger, Scheduler,
+The library needs PHP 8.5 or later and the Symfony 8.2.2 components it requires: Messenger, Scheduler,
 ExpressionLanguage, Cache and the HTTP client. The database stores need `doctrine/dbal` 4.5 or later:
 
 ```sh

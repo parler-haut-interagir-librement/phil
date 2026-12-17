@@ -2,7 +2,7 @@
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later with FrameworkBundle — its forms, their CSRF protection and the translator —,
+PHP 8.5 or later, Symfony 8.2.2 or later with FrameworkBundle — its forms, their CSRF protection and the translator —,
 TwigBundle and Doctrine DBAL. Optional, each used when it is installed:
 
 | Package | For |

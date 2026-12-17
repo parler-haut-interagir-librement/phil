@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=261c165621651d441cf4e1e98d5816cfc10871c2b743936946f40435bcf6b88c -->
+<!-- phil-dev source-sha256=683e12f10c35d63838186a5ef3738d11d5cef32d3a0f009b4dc8c098b29d85b2 -->
 # Installation
 
 ```sh
@@ -12,7 +12,7 @@ Phil\NotificationsBundle\PhilNotificationsBundle::class => ['all' => true],
 Phil\FollowBundle\PhilFollowBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, Doctrine DBAL 4.5 ou une
+Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente, Doctrine DBAL 4.5 ou une
 version plus récente et phil/notifications-bundle 0.3 ou une version plus récente.
 
 ## Les tables

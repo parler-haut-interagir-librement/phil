@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0fda342ea3c9a70c336ec6bf20d76a010087d70f15e8d6339ae5c0578c969de9 -->
+<!-- phil-dev source-sha256=f72595b1a97e154865080f29174e68745a0a470359a2064ec4ea2409b21f9d5f -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ Enregistrez ensuite le bundle dans `config/bundles.php` :
 Phil\SurveyBundle\PhilSurveyBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente.
+Le paquet exige PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente.
 
 ## Les tables
 

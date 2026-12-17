@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3f430f99421a8d546329244421e25bbdad78567de01161b47275450b95668ae -->
+<!-- phil-dev source-sha256=840b365a3fae9b13f592b054977789a39cd5bf5f62acc8b29a038efc138a3bcb -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ Enregistrez ensuite le bundle dans `config/bundles.php` :
 Phil\FieldLayoutBundle\PhilFieldLayoutBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente. Il requiert
+Le paquet exige PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente. Il requiert
 `phil/field-layout` et `phil/form-logic`, et les composants Symfony sur lesquels il s'appuie : Form, OptionsResolver,
 Security Core, Yaml et les contrats du cache. Avec TwigBundle, le bundle ajoute son thème de formulaire à
 `twig.form_themes` ; avec la Console, il enregistre `phil:field-layout:lint`.

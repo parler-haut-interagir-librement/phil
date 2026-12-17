@@ -55,7 +55,7 @@ $invalidator->invalidate('menu');   // purged when the request ends
 
 ## Requirements
 
-PHP 8.5 or later; Symfony 8.2's dependency injection, config and HTTP kernel. Doctrine ORM, Symfony's HTTP client
+PHP 8.5 or later; Symfony 8.2.2's dependency injection, config and HTTP kernel. Doctrine ORM, Symfony's HTTP client
 and Twig are optional.
 
 ## Contributing

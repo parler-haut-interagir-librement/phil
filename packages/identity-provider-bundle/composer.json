@@ -89,6 +89,10 @@
         "symfony/ux-twig-component": "^3.9.1",
         "symfony/yaml": "^8.2"
     },
+    "conflict": {
+        "symfony/mailer": "<8.2.2",
+        "symfony/mime": "<8.2.2"
+    },
     "suggest": {
         "phil/audit-bundle": "To write every event of the accounts to a hash-chained audit trail",
         "phil/privacy-bundle": "For an account's data in the export and the erasure of a person's data: sessions closed, tokens, passkeys and second factors deleted, the account closed and emptied",

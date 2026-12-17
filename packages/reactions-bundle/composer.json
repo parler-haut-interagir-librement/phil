@@ -69,6 +69,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/extra-bundle": "^3.31"
     },
+    "conflict": {
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "phil/media-bundle": "For images of the site's emojis kept as media",
         "phil/privacy-bundle": "For a member's reactions in the export and the erasure of their data",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a63c2de7a6e8eb058fa70e76912db271102ffa311d3fc12cafa7860db94dcb7 -->
+<!-- phil-dev source-sha256=64d09f77979aa386325af4be9c089402d6d9c5b536813ad5440f9a3f7328bd01 -->
 # phil/wiki-bundle
 
 **Faire écrire une communauté ensemble : pages aux révisions complètes comparées mot à mot, liens [[ ]], rétroliens,
@@ -78,7 +78,7 @@ $html = $renderer->render($ujo->toHtml($revision->content()), 'course-12');
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente et Doctrine ORM 3.8 ou une version plus
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Doctrine ORM 3.8 ou une version plus
 récente.
 
 ## Contribuer

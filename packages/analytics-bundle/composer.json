@@ -47,6 +47,9 @@
         "symfony/routing": "^8.2.2",
         "symfony/scheduler": "^8.2"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2"
+    },
     "suggest": {
         "doctrine/dbal": "To keep the counters in two tables of a Doctrine connection, the default store",
         "doctrine/orm": "To add the counter tables to the schema the ORM generates",

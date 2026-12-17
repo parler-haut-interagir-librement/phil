@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=a76dd7017867ee07ca87520d9b3f4aaf73e12f0973e288a7715b1629b02da06f -->
+<!-- phil-dev source-sha256=dd4b832c91684a3b1596ebc98cbea0391c41275189f5034773bde9534f251751 -->
 # Installation
 
 ```sh
 composer require phil/incident-mode-bundle
 ```
 
-Le bundle a besoin de PHP 8.5 ou d'une version plus récente avec `ext-intl`, de Symfony 8.2 ou d'une version plus
+Le bundle a besoin de PHP 8.5 ou d'une version plus récente avec `ext-intl`, de Symfony 8.2.2 ou d'une version plus
 récente, de Doctrine DBAL 4.5, de Twig avec les composants Twig de Symfony UX, et de `phil/incident-mode` 0.2. Symfony
 Flex enregistre le bundle et copie sa recette : la configuration dans `config/packages/phil_incident_mode.yaml` et les
 routes dans `config/routes/phil_incident_mode.yaml`. Sans Flex, enregistrez-le :

@@ -74,7 +74,7 @@ php bin/console phil:sites-console:pull
 
 ## Requirements
 
-PHP 8.5 or later with `ext-sodium` and `ext-mbstring`, and Symfony 8.2 or later.
+PHP 8.5 or later with `ext-sodium` and `ext-mbstring`, and Symfony 8.2.2 or later.
 
 ## Contributing
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea04d53feaa5bd6dcd0f1ca679727509134de35511da42f1bfff4e017b501c42 -->
+<!-- phil-dev source-sha256=c6d8a9fbfcd12deaf5084e5a9c9b4c60592c7f6044e71a067e91314ba385e18e -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ Inscrivez ensuite le bundle dans `config/bundles.php` :
 Phil\CouponsBundle\PhilCouponsBundle::class => ['all' => true],
 ```
 
-Le paquet demande PHP 8.5 ou plus récent avec mbstring, Symfony 8.2 ou plus récent avec Doctrine DBAL 4, un service
+Le paquet demande PHP 8.5 ou plus récent avec mbstring, Symfony 8.2.2 ou plus récent avec Doctrine DBAL 4, un service
 d'horloge PSR-20 — FrameworkBundle en inscrit un quand `symfony/clock` est installé — et `phil/money`.
 
 ## Les tables

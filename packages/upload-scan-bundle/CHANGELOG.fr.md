@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d85bbb39b2c4a0ce6638f99122fbdbb6cc6e82362989601330e01b96899a7f57 -->
+<!-- phil-dev source-sha256=819840d818ab78aca4d3d300b2c8ec64879cd4eaa48e4babd784e92567421b42 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/upload-scan-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/http-kernel`, `symfony/routing` et `symfony/security-core` avant la 8.2.2 quand ils sont installés :
+  le paquet s'en sert à l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-kernel`
+  `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`,
+  `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et
+  `CVE-2026-149621` ; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.2.1-alpha - 2026-12-16
 

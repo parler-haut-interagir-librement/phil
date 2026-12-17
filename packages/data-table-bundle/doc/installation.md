@@ -2,7 +2,7 @@
 
 ## Requirements
 
-PHP 8.5, Symfony 8.2, Twig 3.29 and Symfony UX Live Component 3.7. FrameworkBundle's CSRF protection stays on: the
+PHP 8.5, Symfony 8.2.2, Twig 3.29 and Symfony UX Live Component 3.9.1. FrameworkBundle's CSRF protection stays on: the
 container stops with a message saying so otherwise. The bundle adds its token to the stateless ones, so it needs no session.
 
 ```php

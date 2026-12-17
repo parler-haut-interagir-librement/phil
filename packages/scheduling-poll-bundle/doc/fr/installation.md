@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=557a1c414cdd6eab6fc43ae1bdce17c1a4193e8d2a0342c69faf2f2a23fc52bc -->
+<!-- phil-dev source-sha256=7a1a882031ed0858c4ebc0a5cb247ec9cf6f7b3c740a7ae5f71f0870d9872ffb -->
 # Installation
 
 ```sh
@@ -9,7 +9,7 @@ Enregistrez ensuite le bundle dans `config/bundles.php` :
 ```php
 Phil\SchedulingPollBundle\PhilSchedulingPollBundle::class => ['all' => true],
 ```
-Le paquet exige PHP 8.5 ou une version plus récente avec `ext-intl` et `ext-mbstring`, Symfony 8.2 ou une version plus
+Le paquet exige PHP 8.5 ou une version plus récente avec `ext-intl` et `ext-mbstring`, Symfony 8.2.2 ou une version plus
 récente, Doctrine ORM 3.7 et DBAL 4.5, et les composants Messenger, Mailer et Scheduler. Les pages exigent TwigBundle,
 `twig/intl-extra` pour les dates écrites dans la langue de la page, et les recettes du kit PHIL UX.
 

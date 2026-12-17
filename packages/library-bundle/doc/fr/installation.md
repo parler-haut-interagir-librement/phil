@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=4b9b811870b19003e3ad81ca88e4b34b834f1de512095456a715e460481bcc8b -->
+<!-- phil-dev source-sha256=fbdf648bc59b9a54b196126641a532a0f78c4a1236e1b5505c419e15892e32d7 -->
 # Installation
 
 ```sh
 composer require phil/library-bundle
 ```
 
-Le bundle exige PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, Doctrine ORM 3.7 et DBAL
+Le bundle exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente, Doctrine ORM 3.7 et DBAL
 4.5 ou une version plus récente, Twig et Symfony UX Twig Components. Avec Symfony Flex, la recette enregistre le bundle
 et écrit sa configuration et ses routes ; sinon :
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f83f6535e47505f14d275bc8bdc89c7c37d86cab5f23fdf3b1194f59f451a8e2 -->
+<!-- phil-dev source-sha256=6b80894853959d53ab740fb79a61e4381a0d9ee74db6be62a972d9f98cb4b81f -->
 # phil/virtual-classroom-bundle
 
 **Des cours en direct dans une application Symfony : des salles sur BigBlueButton ou Jitsi, un lien d'accès écrit selon
@@ -89,7 +89,7 @@ $room = $classrooms->schedule('Algebra, week 3', record: true, owner: 'workshop:
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente et Doctrine DBAL 4.5 ou une version plus
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Doctrine DBAL 4.5 ou une version plus
 récente.
 
 ## Contribuer

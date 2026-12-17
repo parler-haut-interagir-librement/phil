@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=941ff2d688eaa6e9f15e51e8cba6b11dbd0dcfdfcaa113c686a444f3ccf23fce -->
+<!-- phil-dev source-sha256=ab3ff315e117d2f7f4b67b21866883ca04774da975d816eaac9b7e12c0cad297 -->
 # phil/forms-autosave-bundle
 
 **La saisie d'un formulaire conservée pendant qu'on le remplit : des brouillons dans le navigateur, restaurés avec un
@@ -66,7 +66,7 @@ $form = $this->createForm(ApplicationType::class, $application, ['autosave' => t
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-mbstring` et `ext-sodium`, Symfony 8.2 et Stimulus 3 dans le navigateur. Pour le
+PHP 8.5 ou plus récent avec `ext-mbstring` et `ext-sodium`, Symfony 8.2.2 et Stimulus 3 dans le navigateur. Pour le
 stockage serveur : Doctrine DBAL 4 et ORM 3, les composants de routage et CSRF, un moyen de nommer l'utilisateur
 connecté (SecurityBundle ou un service de l'application) et, sauf si le chiffrement est désactivé,
 `symfony/key-management` avec un client et une clé maîtresse.

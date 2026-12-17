@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31e5b5c26fd66f5ad1949ee64a3acfe403f131a1dab67d8ff3b54acbcbb5e754 -->
+<!-- phil-dev source-sha256=32bfcaa681b24508896c78fe026f289021360b6f1ebe1399d82baa261a38d4ad -->
 # Installation
 
 ```sh
@@ -12,7 +12,7 @@ La recette Flex enregistre le bundle, écrit `config/packages/phil_age_gate.yaml
 Phil\AgeGateBundle\PhilAgeGateBundle::class => ['all' => true],
 ```
 
-Le paquet demande PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent et Twig 3.31 ou plus récent. La réponse vit dans
+Le paquet demande PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent et Twig 3.31 ou plus récent. La réponse vit dans
 la session : activez `framework.session`. Le formulaire est traduit : activez `framework.translator`.
 
 ## La route

@@ -67,8 +67,8 @@ public function book(Reservations $reservations, ViolationMessages $messages, st
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, Doctrine ORM 3.7 and DBAL 4.5 or later. `symfony/console`, `symfony/messenger` and
-`phil/calendar-bundle` are optional.
+PHP 8.5 or later, Symfony 8.2.2 or later, Doctrine ORM 3.7 and DBAL 4.5 or later. `symfony/console`, `symfony/messenger`
+and `phil/calendar-bundle` are optional.
 
 ## Contributing
 

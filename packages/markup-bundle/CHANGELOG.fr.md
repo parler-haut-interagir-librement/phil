@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=58f6435e460589958d72e01a38782fdcce9b83d38de437ca78ff9cd64ff75b47 -->
+<!-- phil-dev source-sha256=1a98d60445a9a8cef42243a8b1a876480a77cfd3de961b4c777c46fee403457d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/markup-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/form` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616`.
 
 ## 0.1.5-alpha - 2026-12-16
 

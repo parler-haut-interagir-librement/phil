@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=200552df0c5db14400be08e9d9a88c41603f13132751c1bbd3dd122ff1230b62 -->
+<!-- phil-dev source-sha256=7d24e7a362027d2eb514315bfc6b42583c2ed0782dbc850d206146338a39e75a -->
 # phil/sitemap-bundle
 
 **`/sitemap.xml` pour un site Symfony, à partir d'options de route, de fournisseurs d'URL et d'un événement.**
@@ -62,7 +62,7 @@ bin/console phil:sitemap:dump --gzip
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec zlib, Symfony 8.2 ou plus récent, et `phil/sitemap`.
+PHP 8.5 ou plus récent avec zlib, Symfony 8.2.2 ou plus récent, et `phil/sitemap`.
 
 ## Contribuer
 

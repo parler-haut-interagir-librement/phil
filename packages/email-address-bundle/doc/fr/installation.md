@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5970080c8485c6877b1d67d214eca71070d7eb573a0e8638891c46c8bd06508e -->
+<!-- phil-dev source-sha256=d3064e2e1ea2e53ff350045862f423c1c69634318e386f84a451be4f047f7a81 -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ Enregistrez ensuite le bundle dans `config/bundles.php`, ce que fait la recette 
 Phil\EmailAddressBundle\PhilEmailAddressBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente.
+Le paquet exige PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente.
 
 ## Les parties et leurs paquets
 

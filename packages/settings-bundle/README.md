@@ -69,7 +69,7 @@ $settings->save(Subject::user($id), ['author.signature' => 'Ada']);
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later with FrameworkBundle and TwigBundle, and Doctrine DBAL.
+PHP 8.5 or later, Symfony 8.2.2 or later with FrameworkBundle and TwigBundle, and Doctrine DBAL.
 
 ## Contributing
 

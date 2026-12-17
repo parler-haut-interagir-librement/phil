@@ -91,7 +91,7 @@ $sender->sendFor(Url::fromString('https://example.com/post'), $html, $previousHt
 
 ## Requirements
 
-PHP 8.5 or later with the DOM, libxml, mbstring, sodium and URI extensions, Symfony 8.2 or later with Doctrine DBAL 4,
+PHP 8.5 or later with the DOM, libxml, mbstring, sodium and URI extensions, Symfony 8.2.2 or later with Doctrine DBAL 4,
 a PSR-20 clock service (FrameworkBundle registers one with `symfony/clock`), `phil/safe-http` and `phil/url`.
 
 ## Contributing

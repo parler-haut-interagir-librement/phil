@@ -11,7 +11,7 @@ Phil\NotificationsBundle\PhilNotificationsBundle::class => ['all' => true],
 Phil\FollowBundle\PhilFollowBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later, Symfony 8.2 or later, Doctrine DBAL 4.5 or later and phil/notifications-bundle
+The package needs PHP 8.5 or later, Symfony 8.2.2 or later, Doctrine DBAL 4.5 or later and phil/notifications-bundle
 0.3 or later.
 
 ## The tables

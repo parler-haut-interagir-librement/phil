@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3358844213552ae246270bd92fed96fa64053271d6fcabfde05947648cedd84f -->
+<!-- phil-dev source-sha256=e9517ad8f458787b37c2765791d889c4bd9b8ff75b7efeb792d8644f1a93feea -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -55,6 +55,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   ne compte pas pour le verrou.
 - L'effacement d'un compte supprime les codes et les jetons émis pendant qu'il agissait pour un autre compte, qui le
   nomment.
+- Refuse `symfony/mailer` et `symfony/mime` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à l'exécution
+  quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733` ;
+  `symfony/mime` `CVE-2026-149604` (élevé), `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et
+  `CVE-2026-149608`.
 
 ### Corrigé
 

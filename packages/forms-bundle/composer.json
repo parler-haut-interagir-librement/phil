@@ -72,6 +72,12 @@
         "symfony/validator": "^8.2.2",
         "symfony/yaml": "^8.2"
     },
+    "conflict": {
+        "symfony/http-client": "<8.2.2",
+        "symfony/mailer": "<8.2.2",
+        "symfony/routing": "<8.2.2",
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "phil/form-logic": "To show and hide the fields in the browser as the form is filled, and to read the conditions as its whole JsonLogic subset, with JsonLogicConditions",
         "phil/privacy-bundle": "For access and erasure requests that find the entries about a person",

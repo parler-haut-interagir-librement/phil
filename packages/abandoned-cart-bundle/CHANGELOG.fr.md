@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=41cd2c3b7f69fb4d1341d38fa770640b4d908112f8adbe191210e7c56dc3e0fa -->
+<!-- phil-dev source-sha256=8ff807eec80edc5977e48eb8386b70c56023d7aed4de27fd754f01a40057f534 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
   et aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.1.1-alpha - 2026-12-16
 

@@ -84,7 +84,7 @@ $room = $classrooms->schedule('Algebra, week 3', record: true, owner: 'workshop:
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later and Doctrine DBAL 4.5 or later.
+PHP 8.5 or later, Symfony 8.2.2 or later and Doctrine DBAL 4.5 or later.
 
 ## Contributing
 

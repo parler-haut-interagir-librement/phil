@@ -72,9 +72,9 @@ try {
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, `phil/circuit-breaker` and `phil/rate-limit`. `psr/cache` for the default store,
-`symfony/http-client` for the clients behind their circuits, `symfony/web-profiler-bundle` for the panel — each only
-when used.
+PHP 8.5 or later, Symfony 8.2.2 or later, `phil/circuit-breaker` and `phil/rate-limit`. `psr/cache` for the default
+store, `symfony/http-client` for the clients behind their circuits, `symfony/web-profiler-bundle` for the panel — each
+only when used.
 
 ## Contributing
 

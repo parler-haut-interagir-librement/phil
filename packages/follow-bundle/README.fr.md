@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=615a442e39bb14ddf37e8dcfe94acf2878117a5aad71b829e8aef262f1ad5bba -->
+<!-- phil-dev source-sha256=4a4854ccf0ccb864136416f228cccc1f211424e6d89c7191427f89d1a64ae3c5 -->
 # phil/follow-bundle
 
 **Suivez un contenu, un fil, une annonce ou un membre au niveau que chaque membre choisit, et apprenez les nouveautés par
@@ -84,7 +84,7 @@ phil_follow:
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, Doctrine DBAL 4.5 ou une version plus
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente, Doctrine DBAL 4.5 ou une version plus
 récente et phil/notifications-bundle 0.3 ou une version plus récente.
 
 ## Contribuer

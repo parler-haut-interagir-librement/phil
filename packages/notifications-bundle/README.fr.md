@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1341c4f259c35c8ec7645c83a4de546aca1d42d3900d8d0aa3ed38104850a054 -->
+<!-- phil-dev source-sha256=5c9ee9281d9f352248e7ecdcb1db30a75cc7671bbc4f4303e87068948abfed02 -->
 # phil/notifications-bundle
 
 **Des notifications pour les applications Symfony : un centre avec des messages éphémères, le courriel et son résumé,
@@ -105,7 +105,7 @@ $notifications->send('comment.replied', $author->id, new SubjectReference('comme
 
 ## Prérequis
 
-PHP 8.5 ou plus récent et Symfony 8.2 ou plus récent, avec Symfony Notifier, Doctrine DBAL et phil/rate-limit.
+PHP 8.5 ou plus récent et Symfony 8.2.2 ou plus récent, avec Symfony Notifier, Doctrine DBAL et phil/rate-limit.
 
 ## Contribuer
 

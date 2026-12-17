@@ -56,6 +56,10 @@
         "symfony/security-http": "^8.2.2",
         "symfony/yaml": "^8.2"
     },
+    "conflict": {
+        "symfony/http-client": "<8.2.2",
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "doctrine/dbal": "To keep the idempotency keys in a table",
         "doctrine/orm": "To answer a write over a changed version with a 409 problem",

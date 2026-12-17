@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=59dfc631935dce702be54005d02befdc745f3c4f50b8579492b3930da030ef1b -->
+<!-- phil-dev source-sha256=3ef1a9514564d69787d9ecc442e2fbe352e9a481b5180254bc474ece52664c38 -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-mbstring`, Symfony 8.2 avec FrameworkBundle, SecurityBundle, Forms et
+PHP 8.5 ou une version plus récente avec `ext-mbstring`, Symfony 8.2.2 avec FrameworkBundle, SecurityBundle, Forms et
 TwigBundle, et Doctrine DBAL 4 par DoctrineBundle. Avec l'ORM, les tables rejoignent le schéma qu'il génère ; avec
 Messenger, l'attribution passe par le bus ; avec Symfony UX Twig Component, les composants sont enregistrés ; avec
 Console, la commande d'importation ; avec phil/privacy-bundle, l'export et l'effacement.

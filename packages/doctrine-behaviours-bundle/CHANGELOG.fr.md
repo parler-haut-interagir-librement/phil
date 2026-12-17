@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=771d9fb2cfed98d026ee41d9b31b7a9d6b46e294301d4f0ca91e45dcd6a167e6 -->
+<!-- phil-dev source-sha256=d26e73ffb89970992a06e956b4f8561858da94f78413c1bf0c262a5fbb9833b9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `versions.cipher`, donnés à `Versions` comme ses `formerCiphers` : ils ouvrent et ne scellent jamais, quoi que dise
   `versions.personal_fields`, pour qu'un nouvel algorithme ne laisse pas fermées les versions scellées avant lui. Un
   service nommé deux fois, ou aussi comme `versions.cipher` tant que `personal_fields` vaut `encrypt`, est refusé.
+- Refuse `symfony/security-core` et `symfony/workflow` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à
+  l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
+  `CVE-2026-151742` et `CVE-2026-149627` ; `symfony/workflow` `CVE-2026-151742`.
 
 ## 0.3.2-alpha - 2026-12-11
 

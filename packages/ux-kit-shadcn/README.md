@@ -85,7 +85,7 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 
 ## Requirements
  Tailwind CSS 4 with the Shadcn kit's stylesheet and tw-animate-css, as the Shadcn kit installs them; Symfony UX Twig
-Component 3.7 or later; Symfony UX Toolkit 3.7.1 or later to install the recipes; the StimulusBundle for the recipes
+Component 3.7 or later; Symfony UX Toolkit 3.9.1 or later to install the recipes; the StimulusBundle for the recipes
 with a controller (`AnimatedHeadline`, `Carousel`, `Celebration`, `Lightbox`, `ColorPicker`, `CopyButton`, `ErrorSummary`, `Tree`,
 `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `BeforeAfter`, `ThemeSwitcher`, `StickyHeader`, `SeasonalDecor`,
 `Podium`, `ScratchCard`) and the blurred preview of `Image`; `twig/extra-bundle`, `twig/html-extra`, `symfony/web-link`

@@ -50,7 +50,7 @@ composer require phil/ux-bundle
 
 ## Requirements
 
-PHP 8.5 or later; Symfony 8.2's dependency injection, configuration, form, HTTP kernel and Twig bundle; Twig 3.30;
+PHP 8.5 or later; Symfony 8.2.2's dependency injection, configuration, form, HTTP kernel and Twig bundle; Twig 3.30;
 phil/ux-css 0.5. AssetMapper is optional.
 
 ## Contributing

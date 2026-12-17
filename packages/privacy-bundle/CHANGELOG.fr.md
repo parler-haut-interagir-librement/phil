@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fcd631762649755fc1afbea54d925fdb4f9f37cfd1a5993191dbe34fa3ad3693 -->
+<!-- phil-dev source-sha256=6f8a82835eda13d3e9b6bd97000d721c2a1751d57921e5ed06e61888196b2c47 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/privacy-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/mailer` et `symfony/mime` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à l'exécution
+  quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733` ;
+  `symfony/mime` `CVE-2026-149604` (élevé), `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et
+  `CVE-2026-149608`.
 
 ## 0.6.2-alpha - 2026-12-16
 

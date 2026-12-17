@@ -67,6 +67,11 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/form": "<8.2.2",
+        "symfony/routing": "<8.2.2",
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "phil/analytics-bundle": "To count each visit as a server event of the analytics",
         "phil/safe-http": "To read each target before saving it, refusing private networks and targets that do not answer",

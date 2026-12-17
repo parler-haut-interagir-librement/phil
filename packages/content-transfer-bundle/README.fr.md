@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7e1f519d06c22f3937c2854388f293a8fa0f220d01f03f1830f02182b5a4b9e -->
+<!-- phil-dev source-sha256=6160152b8fcaf40196b7e36c7a0f2830166b4e9af08fa551930f2311ac6470b1 -->
 # phil/content-transfer-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-transfer-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-transfer-bundle)
@@ -82,7 +82,7 @@ bin/console phil:content-transfer:import 01JD5Z…
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, Doctrine DBAL 4.6 ou plus récent.
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, Doctrine DBAL 4.6 ou plus récent.
 
 ## Contribuer
 

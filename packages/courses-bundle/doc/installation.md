@@ -4,7 +4,7 @@
 composer require phil/courses-bundle
 ```
 
-The package needs PHP 8.5 or later with the `dom`, `libxml`, `mbstring`, `sodium` and `zip` extensions, Symfony 8.2 or
+The package needs PHP 8.5 or later with the `dom`, `libxml`, `mbstring`, `sodium` and `zip` extensions, Symfony 8.2.2 or
 later, and Doctrine DBAL 4.5. Symfony Flex registers the bundle, its configuration and its routes from the recipe;
 without Flex, register it in `config/bundles.php`:
 

@@ -30,7 +30,7 @@ phil_virtual_classroom:
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, Doctrine DBAL 4.5 or later through DoctrineBundle, and Symfony's HTTP client.
+PHP 8.5 or later, Symfony 8.2.2 or later, Doctrine DBAL 4.5 or later through DoctrineBundle, and Symfony's HTTP client.
 The console, Messenger, Security, phil/courses-bundle and phil/privacy-bundle are optional: each part is registered
 when its package is installed and, for the two PHIL bundles, enabled.
 

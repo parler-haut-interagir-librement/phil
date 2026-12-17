@@ -3,7 +3,7 @@
 ## Requirements
 
 - PHP 8.5 or later, with `ext-intl`, `ext-mbstring` and `ext-sodium`.
-- Symfony 8.2 or later, with FrameworkBundle's CSRF protection on: the votes and the counted searches are checked by
+- Symfony 8.2.2 or later, with FrameworkBundle's CSRF protection on: the votes and the counted searches are checked by
   its stateless token `phil_faq`, which needs neither a session nor a cookie.
 - Doctrine DBAL 4.5 and ORM 3.7, through DoctrineBundle.
 - Twig and Symfony UX Twig Component 3.7 or later.

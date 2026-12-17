@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2dd5f0c0d30e0ab71cfb7bf71778aa78f858ab3a2165c1fb76849f58d1f33002 -->
+<!-- phil-dev source-sha256=3ae332d564eb4caaa121fb053001f0ac16072ec443f7e1396d76b6555cd8c500 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+
+### Sécurité
+
+- Refuse `symfony/http-foundation`, `symfony/http-kernel`, `symfony/mailer`, `symfony/routing` et
+  `symfony/security-core` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à l'exécution quand
+  l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603` (élevé),
+  `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`,
+  `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ;
+  `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et
+  `CVE-2026-149621` ; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.2.3-alpha - 2026-12-16
 

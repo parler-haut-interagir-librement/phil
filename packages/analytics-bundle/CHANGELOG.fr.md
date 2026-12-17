@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=912752f2f40e4d5674d883d6185dc0d8fa4156c6a196c122677ade5f217799aa -->
+<!-- phil-dev source-sha256=25824177f0a6e4b3c57911654615b28e128b01c1cce8a34d4e4bbe8ad44e5715 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/analytics-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.3.0-alpha - 2026-12-16
 

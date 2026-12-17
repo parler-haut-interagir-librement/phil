@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26b6f321ec16092258fb3cccbde1caf08f097590d997cf912e63e7bb9cf15642 -->
+<!-- phil-dev source-sha256=ed4790a5593407044225fe6e53abe53d37c493c43ddbeb1680ba67084dd3e842 -->
 # phil/status-page-bundle
 
 **La page d'état d'un service — composants, incidents, maintenances planifiées et historique — servie par
@@ -83,7 +83,7 @@ phil_status_page:
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-dom` et `ext-mbstring`, Symfony 8.2 ou une version plus récente, Twig
+PHP 8.5 ou une version plus récente avec `ext-dom` et `ext-mbstring`, Symfony 8.2.2 ou une version plus récente, Twig
 3.21 et Symfony UX Twig Component 3.7 ; `phil/url`.
 
 ## Contribuer

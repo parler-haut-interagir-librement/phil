@@ -85,7 +85,7 @@ $conversation = $conversations->startDirect(ParticipantId::fromString($me), Part
 
 ## Requirements
 
-PHP 8.5 or later with `ext-sodium`, Symfony 8.2 or later with its KeyManagement component, and Doctrine DBAL 4.
+PHP 8.5 or later with `ext-sodium`, Symfony 8.2.2 or later with its KeyManagement component, and Doctrine DBAL 4.
 
 ## Contributing
 

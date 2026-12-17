@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=527db29b309b0de3f591979d86238511157e8200a6b42e758b33b9e5d7f331fd -->
+<!-- phil-dev source-sha256=dde743b80e63bdcddf3bd09f9009d021b7d2b1af1cf5df6573eba08cf79acaca -->
 # phil/comments-bundle
 
 **Des commentaires sur une page, et sur des passages d'un texte qu'ils suivent quand il change, avec des remplacements suggérés.**
@@ -102,7 +102,7 @@ $comments->reanchorDocument(ResourceReference::of('article', '42'), $document);
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2, Doctrine ORM 3, `phil/resource` et `phil/ujo`. Pour le contrôleur, Stimulus 3
+PHP 8.5 ou plus récent, Symfony 8.2.2, Doctrine ORM 3, `phil/resource` et `phil/ujo`. Pour le contrôleur, Stimulus 3
 et `phil/block-editor-bundle`. Pour les commentaires sur la page dessinés par le serveur, Symfony UX Twig Component 3.7
 et les recettes du kit PHIL UX.
 

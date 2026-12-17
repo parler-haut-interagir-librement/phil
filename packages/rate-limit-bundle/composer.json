@@ -57,6 +57,10 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/form": "<8.2.2",
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "ext-intl": "For the normalization of the identifiers of the user keys at native speed; symfony/string uses its polyfill without it",
         "ext-mbstring": "For the case folding of the identifiers of the user keys at native speed; symfony/string uses its polyfill without it",

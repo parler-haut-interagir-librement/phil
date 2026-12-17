@@ -45,6 +45,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2"
+    },
     "suggest": {
         "doctrine/dbal": "For the phil_address column type",
         "symfony/routing": "For the format endpoint the Stimulus controller reads",

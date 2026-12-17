@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=e3fa18cb98cf8905183ec02c7cfaf6bff5d12f29a4d70563d1eb60070b718f30 -->
+<!-- phil-dev source-sha256=1593b85af496c9f37742f52b86b8d093e2c13dde77402ed866229330382ca5a6 -->
 # Installation
 
 ## Prérequis
 
-- PHP 8.5 ou plus récent avec `ext-intl`, Symfony 8.2 ou plus récent et Twig, avec le bundle Twig et le traducteur pour
-  les pages.
+- PHP 8.5 ou plus récent avec `ext-intl`, Symfony 8.2.2 ou plus récent et Twig, avec le bundle Twig et le traducteur
+  pour les pages.
 - Symfony UX Twig Components et les recettes `badge` et `table` du kit PHIL UX, installées par le Symfony UX Toolkit,
   pour les pages ; twig/intl-extra écrit leurs listes dans la langue de la page, et
   twig/string-extra met en majuscule la première lettre d'un lien du pied de page sans abaisser les autres.

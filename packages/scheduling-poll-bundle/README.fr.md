@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ef29d7b122eab59378db25149e7ba1d78473db74736e8a9667e5a317120f1d2 -->
+<!-- phil-dev source-sha256=22c102bc54de5d6be527d57f32bc2e49b5921bd7ff10fef30b2870209fce47f6 -->
 # phil/scheduling-poll-bundle
 
 **Trouver une date qui convient à tout le monde : l'organisateur propose des dates, chaque personne répond oui, au
@@ -98,7 +98,7 @@ $link = $polls->invite($poll->id, $organizer, 'Bob', 'bob@example.org');
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-intl` et `ext-mbstring`, Symfony 8.2 ou une version plus récente,
+PHP 8.5 ou une version plus récente avec `ext-intl` et `ext-mbstring`, Symfony 8.2.2 ou une version plus récente,
 Doctrine ORM 3.7 et DBAL 4.5, et Messenger, Mailer et Scheduler de Symfony ; TwigBundle, `twig/intl-extra` et les
 recettes du kit PHIL UX pour les pages.
 

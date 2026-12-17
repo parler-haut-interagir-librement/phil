@@ -60,6 +60,9 @@
         "symfony/yaml": "^8.2",
         "twig/html-extra": "^3.31.1"
     },
+    "conflict": {
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "doctrine/orm": "For the \"doctrine\" source, the versions kept in a table",

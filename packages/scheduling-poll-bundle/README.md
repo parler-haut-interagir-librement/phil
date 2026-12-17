@@ -94,8 +94,8 @@ $link = $polls->invite($poll->id, $organizer, 'Bob', 'bob@example.org');
 
 ## Requirements
 
-PHP 8.5 or later with `ext-intl` and `ext-mbstring`, Symfony 8.2 or later, Doctrine ORM 3.7 and DBAL 4.5, Symfony Messenger, Mailer and
-Scheduler; TwigBundle, `twig/intl-extra` and the recipes of the PHIL UX kit for the pages.
+PHP 8.5 or later with `ext-intl` and `ext-mbstring`, Symfony 8.2.2 or later, Doctrine ORM 3.7 and DBAL 4.5, Symfony
+Messenger, Mailer and Scheduler; TwigBundle, `twig/intl-extra` and the recipes of the PHIL UX kit for the pages.
 
 ## Contributing
 

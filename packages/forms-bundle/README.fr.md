@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8de9217e3eede6457914dede49ccbb9a4ba88b7219c65db61021a92aaef85954 -->
+<!-- phil-dev source-sha256=adcecd9b9803ae56aac50613e6157103dfe27d51ef3317b138f509ec5993fde8 -->
 # phil/forms-bundle
 
 **Des formulaires de contact et d'inscription définis dans la base de données, avec des entrées conservées seulement le
@@ -82,7 +82,7 @@ $repository->save($form);
 
 PHP 8.5 ou plus récent avec `ext-mbstring` ; Doctrine ORM 3.7 ; `phil/email-address` 0.1, `phil/spam-protection-bundle`
 0.1, `phil/standard-webhooks` 0.1 et `phil/url` 0.1.6 ; les composants Form, HttpFoundation et HttpKernel, Uid et
-DependencyInjection de Symfony 8.2 ; l'horloge de PSR-20 ; Twig 3. Symfony Mailer, le client HTTP, Console et Routing
+DependencyInjection de Symfony 8.2.2 ; l'horloge de PSR-20 ; Twig 3. Symfony Mailer, le client HTTP, Console et Routing
 sont facultatifs, tout comme `phil/privacy-bundle` et le cœur de Symfony Security ; `symfony/key-management` scelle les
 valeurs des champs sensibles, et un formulaire qui en a un est refusé sans scelleur ; `phil/form-logic` applique les
 conditions dans le navigateur et en lit de plus riches.

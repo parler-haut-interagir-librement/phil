@@ -77,7 +77,7 @@ public function calendar(): Response { /* the page, with phil_embed_frame_attrib
 
 ## Requirements
 
-PHP 8.5 or later with the sodium extension, Symfony 8.2 and `phil/url`. For the frame controller, Stimulus 3 and
+PHP 8.5 or later with the sodium extension, Symfony 8.2.2 and `phil/url`. For the frame controller, Stimulus 3 and
 AssetMapper; for the policy written into the site's own, `phil/browser-security-bundle`.
 
 ## Contributing

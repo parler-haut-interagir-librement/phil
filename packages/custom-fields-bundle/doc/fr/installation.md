@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=092ee187f891f7516ec1722a7144d324517eac4a0703a94b5136af1b3371a2cc -->
+<!-- phil-dev source-sha256=e6d9ab744f28da4a0a4755729ee6e775a79bba00a5e32631b6abedcb708756e2 -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ Enregistrez ensuite le bundle dans `config/bundles.php` :
 Phil\CustomFieldsBundle\PhilCustomFieldsBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente. Il suggère trois
+Le paquet exige PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente. Il suggère trois
 paquets :
 
 | Paquet | Pour |

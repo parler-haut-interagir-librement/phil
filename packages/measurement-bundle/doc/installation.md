@@ -12,7 +12,7 @@ return [
 ];
 ```
 
-The bundle needs PHP 8.5 or later with the `intl` extension, Symfony 8.2 or later, and `phil/measurement`, which
+The bundle needs PHP 8.5 or later with the `intl` extension, Symfony 8.2.2 or later, and `phil/measurement`, which
 Composer installs with it. Without a configuration, it registers the units the library declares and no channel.
 
 The form type and the constraints need `symfony/form` and `symfony/validator`, which the bundle requires. The Twig

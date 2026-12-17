@@ -2,7 +2,7 @@
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, Doctrine DBAL 4.6 or later with DoctrineBundle. `symfony/console` gives the
+PHP 8.5 or later, Symfony 8.2.2 or later, Doctrine DBAL 4.6 or later with DoctrineBundle. `symfony/console` gives the
 commands; `doctrine/orm` adds the tables to the schema it generates.
 
 ## Installing

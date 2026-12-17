@@ -73,7 +73,8 @@
         "twig/html-extra": "^3.31.1"
     },
     "conflict": {
-        "easycorp/easyadmin-bundle": "<5.11.2"
+        "easycorp/easyadmin-bundle": "<5.11.2",
+        "symfony/form": "<8.2.2"
     },
     "suggest": {
         "doctrine/orm": "To add the three tables to the schema the ORM generates, for doctrine:migrations:diff",

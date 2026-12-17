@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=793df285f1fca18f2aa1db5193ef2e2a25fe353cdab93ed6d5716a53426d7165 -->
+<!-- phil-dev source-sha256=1aa8236a2815f32a14de6fa38d5b78957d4cb6e9904fdeee02eecc5cd38ab3be -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ Enregistrez ensuite le bundle dans `config/bundles.php` :
 Phil\OrganizationsBundle\PhilOrganizationsBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente avec `ext-filter` et `ext-mbstring`, Symfony 8.2 ou une version
+Le paquet exige PHP 8.5 ou une version plus récente avec `ext-filter` et `ext-mbstring`, Symfony 8.2.2 ou une version
 plus récente et Doctrine DBAL 4.5 ou une version plus récente. `symfony/console` apporte les commandes,
 `symfony/security-core` le *voter*, `doctrine/orm` l'écouteur de schéma ; Twig, la protection CSRF, le routeur et la
 sécurité de Symfony apportent les pages d'administration des unités ; `phil/privacy-bundle` et `phil/access-bundle`

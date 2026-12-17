@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2467b5fd88c2b8e550e31b58ecba447abdeca32f10749a4ef0908a30bf4c8968 -->
+<!-- phil-dev source-sha256=6c96cc9aa4e74e0b4e0625b0754b6257d7f21f8a991f7563ce476f7f3e4ee15f -->
 # phil/assessment-bundle
 
 **Questionnaires et examens dans Symfony : écrans de questionnaire, tentatives stockées et administration de la banque
@@ -65,8 +65,8 @@ php bin/console phil:assessment:import questions.json
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 avec FrameworkBundle, SecurityBundle et TwigBundle, Doctrine DBAL 4.6,
-et la protection CSRF de Symfony activée.
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 avec FrameworkBundle, SecurityBundle et TwigBundle, Doctrine DBAL
+4.6, et la protection CSRF de Symfony activée.
 
 ## Contribuer
 

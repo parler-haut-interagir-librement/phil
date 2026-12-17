@@ -59,4 +59,4 @@ configuration; in an environment where the Toolkit is not enabled, as production
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, Symfony UX Map 3.7 or later.
+PHP 8.5 or later, Symfony 8.2.2 or later, Symfony UX Map 3.7 or later.

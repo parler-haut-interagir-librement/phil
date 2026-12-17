@@ -61,6 +61,9 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/yaml": "^8.2"
     },
+    "conflict": {
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "doctrine/orm": "To add the tables to the schema the ORM generates, for doctrine:migrations:diff",
         "phil/courses-bundle": "To offer a live class as an activity of a course, completed by the share of the session attended",

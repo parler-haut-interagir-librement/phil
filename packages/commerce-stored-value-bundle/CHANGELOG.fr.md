@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce12e79c28a5e5d762d0344e5cb6ef3659e90f177bd438aeb2cbeb8bcd9a3213 -->
+<!-- phil-dev source-sha256=88328db2dcc986116115aabb6cb35e8212d48d5fe2b67f31de003236929e8e2c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/commerce-stored-value-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/mailer` et `symfony/mime` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à l'exécution
+  quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733` ;
+  `symfony/mime` `CVE-2026-149604` (élevé), `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et
+  `CVE-2026-149608`.
 
 ## 0.2.6-alpha - 2026-12-16
 

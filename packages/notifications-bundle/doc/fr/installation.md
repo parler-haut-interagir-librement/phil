@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=77cb297851109a4f8351426ff80e8e3eda2e5e718370ce0d37ce610c55f4683b -->
+<!-- phil-dev source-sha256=129c1a202980d63d578028a55cf11d02d43d87da0712c286bd5135ce411dd44b -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent avec FrameworkBundle, Symfony Notifier, Doctrine DBAL,
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent avec FrameworkBundle, Symfony Notifier, Doctrine DBAL,
 phil/rate-limit, qui distingue un stockage local à chaque serveur d'un stockage partagé, et phil/standard-webhooks 0.2.
 Facultatifs, chacun employé lorsqu'il est installé :
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee405d3c6bf7c06872d2681296e90583586b75528e85b4943faf66f29c0e5fcc -->
+<!-- phil-dev source-sha256=590d0944f59b620a13378389c7a3a7a014676c6e7f9885747835d2f549d09e31 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/analytics-bundle` 0.3, la version mineure publiée le 2026-12-16, et
   aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `symfony/form`, `symfony/routing` et `symfony/security-core` avant la 8.2.2 quand ils sont installés : le
+  paquet s'en sert à l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form`
+  `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ;
+  `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.1.3-alpha - 2026-12-16
 

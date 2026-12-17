@@ -43,6 +43,13 @@
         "symfony/security-http": "^8.2.2",
         "symfony/workflow": "^8.2.2"
     },
+    "conflict": {
+        "symfony/http-foundation": "<8.2.2",
+        "symfony/http-kernel": "<8.2.2",
+        "symfony/security-core": "<8.2.2",
+        "symfony/security-http": "<8.2.2",
+        "symfony/workflow": "<8.2.2"
+    },
     "suggest": {
         "doctrine/dbal": "To keep the trail in a table of a Doctrine connection",
         "doctrine/orm": "To record the changes of Auditable entities (sources.doctrine)",

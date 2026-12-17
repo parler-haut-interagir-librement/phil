@@ -34,6 +34,9 @@
         "symfony/http-client-contracts": "^3.8",
         "symfony/validator": "^8.2.2"
     },
+    "conflict": {
+        "symfony/validator": "<8.2.2"
+    },
     "suggest": {
         "symfony/http-client": "For PwnedPasswordsSource, the breach source of the Pwned Passwords range API",
         "symfony/validator": "For the MinimumStrength and NotCompromised constraints"

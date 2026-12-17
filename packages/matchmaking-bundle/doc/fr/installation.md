@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6c1dd616d9d58c4dce854a057fb8dc1ec7e77931365ec299526c0716e11742b -->
+<!-- phil-dev source-sha256=12452b9746c6ac03c83218834d4cb29acd4be7b94da651a1dc71c227eed95367 -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ Puis enregistrez le bundle dans `config/bundles.php` :
 Phil\MatchmakingBundle\PhilMatchmakingBundle::class => ['all' => true],
 ```
 
-Le paquet demande PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, Doctrine DBAL 4.6 ou plus récent, et
+Le paquet demande PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, Doctrine DBAL 4.6 ou plus récent, et
 l'extension `mbstring`. Avec le magasin `doctrine` et `doctrine/orm` installé, les quatre tables rejoignent le schéma
 des migrations.
 

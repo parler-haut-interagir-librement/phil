@@ -51,7 +51,7 @@ bin/console messenger:consume scheduler_phil_transitions
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`; Doctrine ORM 3.7; PSR-20; Symfony 8.2's dependency injection, config and UID;
+PHP 8.5 or later with `ext-mbstring`; Doctrine ORM 3.7; PSR-20; Symfony 8.2.2's dependency injection, config and UID;
 `phil/resource` 0.1 for resource references. Symfony Scheduler and Messenger, Workflow and Console are optional.
 
 ## Contributing

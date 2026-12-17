@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45f42fcc51b0910e939cbb56a23ef5862166b7a31b0564aca538c18b12a82bc5 -->
+<!-- phil-dev source-sha256=6df252b439d1f5b734cd07948a518cb9289d332efa0b89591e7a08010feb7fdb -->
 # Installation
 
 ```sh
@@ -16,7 +16,7 @@ Phil\TenancyDatabaseBundle\PhilTenancyDatabaseBundle::class => ['all' => true],
 ## Prérequis
 
 - PHP 8.5 ou une version plus récente, avec l'extension sodium, que `CredentialSeal` utilise.
-- Symfony 8.2 ou une version plus récente, Doctrine DBAL 4, Doctrine ORM 3 et DoctrineBundle.
+- Symfony 8.2.2 ou une version plus récente, Doctrine DBAL 4, Doctrine ORM 3 et DoctrineBundle.
 - `phil/tenancy-bundle`, configuré : son filtre Doctrine sépare les locataires partagés, et son contexte de locataire
   dit à ce bundle quel locataire est entré.
 - MySQL, MariaDB ou PostgreSQL. Chaque base — la partagée et chaque base dédiée — est sur la plateforme de la

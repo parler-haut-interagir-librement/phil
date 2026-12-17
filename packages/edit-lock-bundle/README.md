@@ -79,7 +79,7 @@ phil_edit_lock:
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2, Doctrine DBAL 4 and ORM 3, `phil/ujo`. For pushed updates, MercureBundle and a Mercure
+PHP 8.5 or later, Symfony 8.2.2, Doctrine DBAL 4 and ORM 3, `phil/ujo`. For pushed updates, MercureBundle and a Mercure
 hub; for the controller, Stimulus 3 and `phil/block-editor-bundle`.
 
 ## Contributing

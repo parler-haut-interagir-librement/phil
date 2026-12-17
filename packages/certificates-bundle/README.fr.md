@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49b747d594760eca319901b9c7eefb06eb649395c0592048694d598b8604f1b6 -->
+<!-- phil-dev source-sha256=9fc2f97b2ca19814783abe718182cd154a6622e6a1a5b301bd31f13f5a513aca -->
 # phil/certificates-bundle
 
 **Des certificats de réussite qu'une application Symfony décerne, imprime et laisse vérifier par n'importe qui : des
@@ -94,7 +94,7 @@ tout vérificateur de Verifiable Credentials 2.0 qui lit VC-JWT ou `eddsa-rdfc-2
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `intl` et `sodium`, Symfony 8.2 ou plus récent, et `phil/open-badges-bundle` et
+PHP 8.5 ou plus récent avec `intl` et `sodium`, Symfony 8.2.2 ou plus récent, et `phil/open-badges-bundle` et
 `phil/paged-media-bundle` enregistrés. L'intégration de l'attestation dans le PDF exige Gotenberg; le registre exige
 TwigBundle; le stockage fourni exige DoctrineBundle; les commandes exigent le composant Console; le verrou de l'indice
 d'état exige `symfony/lock`.

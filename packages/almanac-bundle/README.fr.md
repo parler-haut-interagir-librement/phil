@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=539731f76e189818b00031ecf2f6d0597e91ccfa066f568267215b43245bfce0 -->
+<!-- phil-dev source-sha256=4eae5bb1a32a4c9b4ff735b4fb10a22287bb5de13c10bcfc738716e8b72def78 -->
 # phil/almanac-bundle
 
 **Des jours fériés et des dates calculées déclarés dans la configuration, modifiables par un administrateur, affichés
@@ -63,7 +63,7 @@ phil_almanac:
 ## Prérequis
 
 PHP 8.5 ou plus récent avec `ext-mbstring` ; `phil/almanac` 0.1 ; les composants config, dependency injection, form, HTTP kernel, options
-resolver et validator de Symfony 8.2. Doctrine ORM avec `symfony/uid`, pour les dates stockées, et Twig sont
+resolver et validator de Symfony 8.2.2. Doctrine ORM avec `symfony/uid`, pour les dates stockées, et Twig sont
 facultatifs.
 
 ## Contribuer

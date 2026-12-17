@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=0e7968b3680eafb59c30fee1a0aa44aac4fe74bbb7b694b9f56b047c6199bb5f -->
+<!-- phil-dev source-sha256=c07a15e32f52119eaa0c68438d6a06a9016352ebe9e6e6e3c4d6a3cfd5f6f79f -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent avec FrameworkBundle (ses formulaires, leur protection CSRF et le
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent avec FrameworkBundle (ses formulaires, leur protection CSRF et le
 traducteur), TwigBundle et Doctrine DBAL. Facultatifs, chacun utilisé quand il est installé :
 
 | Paquet | Pour |

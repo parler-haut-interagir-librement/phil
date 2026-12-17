@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=ff7b9cd7a1b2d3e9edac6ab0b1699eb6e2ddf66985789e126f8418ef5d445302 -->
+<!-- phil-dev source-sha256=7c3bfc016a99f012047b517ff6134534cfe4c516ccaed8dd0dab85195b2e78dd -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-sodium` et `ext-mbstring`, Symfony 8.2 ou une version plus récente avec
+PHP 8.5 ou une version plus récente avec `ext-sodium` et `ext-mbstring`, Symfony 8.2.2 ou une version plus récente avec
 son composant KeyManagement, et Doctrine DBAL 4 avec DoctrineBundle. Pour les pages : Twig, Symfony UX Twig Component,
 Routing, la protection CSRF de Symfony Security, et les recettes `Button`, `Badge` et `Textarea` du kit. Facultatifs :
 l'ORM Doctrine, pour les tables ajoutées au schéma qu'il génère ; la console, pour la commande de rotation ; Symfony

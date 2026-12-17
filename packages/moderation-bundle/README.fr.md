@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d87c8929d4851e1a67753bf2e38b9264aebacd00d384f79fa2bd1f669e72ccda -->
+<!-- phil-dev source-sha256=fa07af4e3547140c96b4e8f099563a7da2983ff1de9094eb2c75024a014e72f6 -->
 # phil/moderation-bundle
 
 **Une seule file pour tous les signalements d'un site — messages de forum, commentaires, réactions, annonces,
@@ -89,7 +89,7 @@ phil_moderation:
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, Doctrine DBAL 4.5, Twig
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente, Doctrine DBAL 4.5, Twig
 et Symfony UX Twig Component 3.7. SecurityBundle pour les pages de la modération.
 
 ## Contribuer

@@ -75,6 +75,11 @@
         "symfony/yaml": "^8.2",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/form": "<8.2.2",
+        "symfony/routing": "<8.2.2",
+        "symfony/validator": "<8.2.2"
+    },
     "suggest": {
         "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "phil/api-contract-bundle": "To answer authentication failures with RFC 9457 problem details",

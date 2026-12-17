@@ -114,7 +114,7 @@ $units->addMember($sales->id, $owner, MemberId::fromString($other->id), ['manage
 
 ## Requirements
 
-PHP 8.5 or later with `ext-filter` and `ext-mbstring`, Symfony 8.2 or later, Doctrine DBAL 4.5 or later.
+PHP 8.5 or later with `ext-filter` and `ext-mbstring`, Symfony 8.2.2 or later, Doctrine DBAL 4.5 or later.
 
 ## Contributing
 

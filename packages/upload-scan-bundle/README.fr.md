@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=074d1fc719064e7304895daa5ef3e23afebbd5511e29dad6fa20f09bd86fc060 -->
+<!-- phil-dev source-sha256=e10534e1af7b05eb628affc0f8b6a3c9a267a102e0a96dd75075ee0f2b9138d2 -->
 # phil/upload-scan-bundle
 
 **Des téléversements analysés par ClamAV avant d'être conservés, et des fichiers infectés mis en quarantaine là où
@@ -81,7 +81,7 @@ final class ManuscriptUpload
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2, `ext-sodium`, et un clamd que l'application peut joindre.
+PHP 8.5 ou plus récent, Symfony 8.2.2, `ext-sodium`, et un clamd que l'application peut joindre.
 
 ## Contribuer
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed92c927ad5d3066ae33086cbdaaebc7bc2f514fb334a46a676904d661c5e8a5 -->
+<!-- phil-dev source-sha256=5222f2bb388dc17e3a1a1323cfb54b95690b9b37ae56ec6064fb978732479d5c -->
 # Installation
 
 ```sh
@@ -57,4 +57,4 @@ adresse stable.
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec l'extension sodium, Symfony 8.2 ou une version plus récente.
+PHP 8.5 ou une version plus récente avec l'extension sodium, Symfony 8.2.2 ou une version plus récente.

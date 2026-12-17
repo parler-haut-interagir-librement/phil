@@ -69,7 +69,7 @@ $builder->add('price', MoneyType::class);
 
 ## Requirements
 
-PHP 8.5 or later with `ext-intl`, `phil/money`, and Symfony 8.2's form, validator and intl components. Optional:
+PHP 8.5 or later with `ext-intl`, `phil/money`, and Symfony 8.2.2's form, validator and intl components. Optional:
 `twig/twig` for the filter, `doctrine/dbal` and `doctrine/orm` for the mappings.
 
 ## Contributing

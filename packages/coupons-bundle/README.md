@@ -82,7 +82,7 @@ $coupons->redeem('members-2026', $orderNumber, $purchase);
 
 ## Requirements
 
-PHP 8.5 or later with mbstring, Symfony 8.2 or later with Doctrine DBAL 4, a PSR-20 clock service (FrameworkBundle
+PHP 8.5 or later with mbstring, Symfony 8.2.2 or later with Doctrine DBAL 4, a PSR-20 clock service (FrameworkBundle
 registers one with `symfony/clock`) and `phil/money`.
 
 ## Contributing

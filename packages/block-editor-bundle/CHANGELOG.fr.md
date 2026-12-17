@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca2593aa650bb411658a54a8e607bcfe16159dd61ee317ff31e69f7585a4e748 -->
+<!-- phil-dev source-sha256=d90e046f8219b51e2201bba26573cf936ea721c6a9ffa9daba4b4aa9dbf279c5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,12 @@ La prochaine version est la 0.1.3-alpha.
 - `BlockEditorType` lit un document de blocs vides envoyé sans l'éditeur (un paragraphe vide, une liste d'éléments
   vides, une bascule sans rien dedans) comme une absence de valeur, `null`, comme l'éditeur lui-même l'enregistre, si
   bien que `NotBlank` le refuse aussi côté serveur ; il ne lisait ainsi qu'un document sans bloc.
+
+### Sécurité
+
+- Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.1.2-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=280cfafb6dbbbbbd16efa9ba6c630d2f4fb26d741d5bed06b8e4ab75d9cf46d9 -->
+<!-- phil-dev source-sha256=767d062a7a1ef2236675fd996ef65f97535954ce0080c6f53e13f42d1d276a67 -->
 # PHIL CORS Bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/cors-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/cors-bundle)
@@ -67,7 +67,7 @@ phil_cors:
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente.
+PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente.
 
 ## Contribuer
 

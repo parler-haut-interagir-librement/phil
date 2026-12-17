@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9596648d6a6aeb3ae1b41afac990c9e440e859b38040b39551627f379f947b2 -->
+<!-- phil-dev source-sha256=40bede6a5842e30b3895a34ae2094f30a4848a0394bd6b9efc87cbe69712449b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/passwords` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/validator` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
+  l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/validator` `CVE-2026-151738` (élevé).
 
 ## 0.4.0-alpha - 2026-12-11
 

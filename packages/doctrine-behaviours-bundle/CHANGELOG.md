@@ -14,6 +14,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   before `versions.cipher`, given to `Versions` as its `formerCiphers`: they open and never seal, whatever
   `versions.personal_fields` says, so that a new algorithm does not leave the versions sealed before it unopened. A
   service named twice, or also as `versions.cipher` while `personal_fields` is `encrypt`, is refused.
+- Refuses `symfony/security-core` and `symfony/workflow` before 8.2.2 when installed: the package runs them when the
+  application has them, and the security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions,
+  which are no longer accepted. The advisories fixed: `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and
+  `CVE-2026-149627`; `symfony/workflow` `CVE-2026-151742`.
 
 ## 0.3.2-alpha - 2026-12-11
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=86387dde841696cc50ee1717a7d2c529852d8f31586195e66a3b5c7018e137f3 -->
+<!-- phil-dev source-sha256=e73d363b7f1326ef0dbed5da6387df2b4cf082c671bf2d46dfddbfc55e4961a6 -->
 # Installation
 
 ```sh
@@ -31,7 +31,7 @@ phil_virtual_classroom:
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, Doctrine DBAL 4.5 ou une version plus
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente, Doctrine DBAL 4.5 ou une version plus
 récente par DoctrineBundle, et le client HTTP de Symfony. La console, Messenger, Security, phil/courses-bundle et
 phil/privacy-bundle sont facultatifs : chaque partie est enregistrée quand son paquet est installé et, pour les deux
 bundles PHIL, activé.

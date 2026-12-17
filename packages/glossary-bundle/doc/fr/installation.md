@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=289d408ff6c8b8f19140cbf3a448ef324ec190f6124072686b24c2cc0e7498f9 -->
+<!-- phil-dev source-sha256=f70009f3d5ef5bda69dca79cc5b5fa87905335ac125450e1fd39015ecf1a0f90 -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ Enregistrez ensuite le bundle dans `config/bundles.php` :
 Phil\GlossaryBundle\PhilGlossaryBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente, ainsi que l'extension
+Le paquet exige PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente, ainsi que l'extension
 intl, qui compose les graphies et trie la page du glossaire dans l'ordre alphabétique de sa langue. Les termes sont
 gardés par Doctrine ORM 3.8 ; Twig donne le filtre, les fonctions et le gabarit de page.
 

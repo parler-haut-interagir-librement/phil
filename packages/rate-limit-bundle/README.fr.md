@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72f3c684d20bf1a1296c4ee692bf2ed209dc2759961f56081ef6b6009a9b7593 -->
+<!-- phil-dev source-sha256=fac44fb3d609263b9ccca0ae392f34008babe75392379c12ac9401bcf52ff63f -->
 # phil/rate-limit-bundle
 
 **Des limites de débit déclarées sur les contrôleurs, les routes et les formulaires Symfony.**
@@ -80,11 +80,11 @@ les API, les autres formulaires, les contrôleurs et les routes. Voir [Formulair
 
 ## Prérequis
 
-PHP 8.5 ou plus récent et Symfony 8.2 ou plus récent avec FrameworkBundle et son `rate_limiter` ; TwigBundle pour la page de refus, le
-composant de formulaire pour les formulaires, la sécurité pour les clés d'utilisateur, phil/ip-anonymizer pour les clés
-de réseau, un journal PSR-3 pour les avertissements d'un limiteur en observation et le canal d'abus, psr/cache pour le
-bannissement progressif et la déduplication du canal d'abus. phil/rate-limit, requis, garde les stockages en
-production.
+PHP 8.5 ou plus récent et Symfony 8.2.2 ou plus récent avec FrameworkBundle et son `rate_limiter` ; TwigBundle pour la
+page de refus, le composant de formulaire pour les formulaires, la sécurité pour les clés d'utilisateur,
+phil/ip-anonymizer pour les clés de réseau, un journal PSR-3 pour les avertissements d'un limiteur en observation et le
+canal d'abus, psr/cache pour le bannissement progressif et la déduplication du canal d'abus. phil/rate-limit, requis,
+garde les stockages en production.
 
 ## Contribuer
 

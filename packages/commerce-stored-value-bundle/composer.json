@@ -49,6 +49,10 @@
         "symfony/mime": "^8.2.2",
         "symfony/process": "^8.2"
     },
+    "conflict": {
+        "symfony/mailer": "<8.2.2",
+        "symfony/mime": "<8.2.2"
+    },
     "suggest": {
         "symfony/mailer": "To send the code of each gift card issued by email"
     },

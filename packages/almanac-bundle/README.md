@@ -60,8 +60,8 @@ phil_almanac:
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`; `phil/almanac` 0.1; Symfony 8.2's config, dependency injection, form, HTTP kernel, options resolver
-and validator. Doctrine ORM with `symfony/uid`, for stored dates, and Twig are optional.
+PHP 8.5 or later with `ext-mbstring`; `phil/almanac` 0.1; Symfony 8.2.2's config, dependency injection, form, HTTP
+kernel, options resolver and validator. Doctrine ORM with `symfony/uid`, for stored dates, and Twig are optional.
 
 ## Contributing
 

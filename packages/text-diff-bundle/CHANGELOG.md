@@ -12,6 +12,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - Requires `phil/text-diff` 0.3 and `phil/ujo` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
 
+### Security
+
+- Refuses `symfony/html-sanitizer` before 8.2.2 when installed: the package runs it when the application has it, and the
+  security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
+  The advisories fixed: `symfony/html-sanitizer` `CVE-2026-151736` (high), `CVE-2026-149645`, `CVE-2026-151727`,
+  `CVE-2026-151731` and `CVE-2026-151732`.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Changed

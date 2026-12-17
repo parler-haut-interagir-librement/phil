@@ -2,7 +2,7 @@
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`, Symfony 8.2 with FrameworkBundle, SecurityBundle, Forms and TwigBundle, and
+PHP 8.5 or later with `ext-mbstring`, Symfony 8.2.2 with FrameworkBundle, SecurityBundle, Forms and TwigBundle, and
 Doctrine DBAL 4 through DoctrineBundle. With the ORM, the tables join the schema it generates; with Messenger, the
 allocation runs through the bus; with Symfony UX Twig Component, the components are registered; with Console, the
 import command; with phil/privacy-bundle, the export and the erasure.

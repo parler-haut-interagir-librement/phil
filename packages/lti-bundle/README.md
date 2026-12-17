@@ -96,7 +96,7 @@ final readonly class OpenTheCourse
 ## Requirements
 
 PHP 8.5 or later with the OpenSSL extension; `phil/lti`, which signs through `web-token/jwt-library`, `phil/url` and
-`phil/safe-http`; Symfony 8.2 Config, DependencyInjection, HttpFoundation,
+`phil/safe-http`; Symfony 8.2.2 Config, DependencyInjection, HttpFoundation,
 Routing, Security and Twig; Doctrine DBAL 4. DoctrineBundle, the ORM, Console, KeyManagement, Messenger, AssetMapper
 and the UX Twig components are optional: each part is registered when its package is there.
 

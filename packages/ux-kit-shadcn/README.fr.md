@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a385fbf7ebdb7bd167d3d5940d2c2ed9e1a551bd6964f5650b733e23f5ea507b -->
+<!-- phil-dev source-sha256=c022cd9ebb6df8fdf2343a32dbb0861874bb283224278fd8d42dad7cf7494911 -->
 # phil/ux-kit-shadcn
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-shadcn/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-shadcn)
@@ -88,7 +88,7 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 ## Prérequis
 
 Tailwind CSS 4 avec la feuille de style du kit Shadcn et tw-animate-css, comme le kit Shadcn les installe ; Symfony UX
-Twig Component 3.7 ou plus récent ; Symfony UX Toolkit 3.7.1 ou plus récent pour installer les recettes ; le
+Twig Component 3.7 ou plus récent ; Symfony UX Toolkit 3.9.1 ou plus récent pour installer les recettes ; le
 StimulusBundle pour les recettes dotées d'un contrôleur (`AnimatedHeadline`, `Carousel`, `Celebration`, `Lightbox`,
 `ColorPicker`, `CopyButton`, `ErrorSummary`, `Tree`, `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `BeforeAfter`, `ThemeSwitcher`,
 `StickyHeader`, `SeasonalDecor`, `Podium`, `ScratchCard`) et l'aperçu flou d'`Image` ; `twig/extra-bundle`, `twig/html-extra`,

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23e5105aa0f058cf5ac761bd7c515829c42cdf8c5895acd34753f5897e03733d -->
+<!-- phil-dev source-sha256=221442f520ef85602cbb7798771f3bb8ff69c3037f310e1abae0368d3075f625 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
   ancienne.
+
+### Sécurité
+
+- Refuse `symfony/validator` et `symfony/workflow` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à
+  l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/validator` `CVE-2026-151738` (élevé) ;
+  `symfony/workflow` `CVE-2026-151742`.
 
 ## 0.1.2-alpha - 2026-11-25
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9e0e1fe5c9edaa4855b2f60e5af63513bbf90fd7fce4e42b5644cbc9d132d1c -->
+<!-- phil-dev source-sha256=d684d9f8afb157db1ce19ba51783bd09acd3f8c776b583d89a59ddea035628b6 -->
 # phil/sites-console-bundle
 
 **Exploitez plusieurs sites Symfony depuis une seule console : versions et santé lues par des requêtes signées, alertes, configuration poussée une seule fois, mises à jour par lots qui s'arrêtent au premier échec.**
@@ -75,7 +75,7 @@ php bin/console phil:sites-console:pull
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-sodium` et `ext-mbstring`, et Symfony 8.2 ou une version plus récente.
+PHP 8.5 ou une version plus récente avec `ext-sodium` et `ext-mbstring`, et Symfony 8.2.2 ou une version plus récente.
 
 ## Contribuer
 

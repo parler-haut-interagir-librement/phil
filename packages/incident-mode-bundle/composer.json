@@ -65,6 +65,9 @@
         "symfony/ux-toolkit": "^3.9.1",
         "twig/html-extra": "^3.31.1"
     },
+    "conflict": {
+        "symfony/form": "<8.2.2"
+    },
     "suggest": {
         "doctrine/orm": "To add the table of the incidents to the schema the ORM generates, so that doctrine:migrations:diff writes its migration",
         "phil/audit-bundle": "To write every start, extension and lifting to its tamper-evident trail",

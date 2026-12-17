@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20732eeca69f1d7451cdbbd78e89cd048fb7a8e7eecc32e00a750d0423edc8b7 -->
+<!-- phil-dev source-sha256=c898450366c6e5ae1b1f8a9bcf198c9b34758fe1af40d72e6072da33a19b5c6b -->
 # phil/licensing-bundle
 
 **La licence sous laquelle une œuvre est publiée, ce que cette licence demande et la page qui la présente : déclarée,
@@ -92,7 +92,7 @@ $exportGuard->assertExportable(SubjectReference::of('book', $book->getId()));   
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-mbstring`, `phil/url`, Symfony 8.2 ou plus récent, Doctrine ORM 3.7 et Twig 3.21 ;
+PHP 8.5 ou plus récent avec `ext-mbstring`, `phil/url`, Symfony 8.2.2 ou plus récent, Doctrine ORM 3.7 et Twig 3.21 ;
 DoctrineBundle pour la table, TwigBundle pour la page, `symfony/translation` pour l'anglais et le français, `phil/ujo`
 pour le document UJO, `phil/structured-data` pour le JSON-LD, SecurityBundle pour le voter, `phil/paged-media-bundle`
 pour la garde des impressions, `symfony/form` et `symfony/validator` pour les formulaires.

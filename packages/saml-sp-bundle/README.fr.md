@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66d0d1e4ccb30e7c6d3f02b3f8f2576dbbf59a13636a3da665669fbed8163213 -->
+<!-- phil-dev source-sha256=58be55fbc9c6f98f0f7c31edd52a9f8f71d60587795df144e26f0f253482010c -->
 # phil/saml-sp-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/saml-sp-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/saml-sp-bundle)
@@ -88,7 +88,7 @@ Un lien vers `/saml/acme/login?target=/courses` connecte une personne d'Acme et 
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente ; Symfony 8.2 ou une version plus récente avec FrameworkBundle et SecurityBundle ;
+PHP 8.5 ou une version plus récente ; Symfony 8.2.2 ou une version plus récente avec FrameworkBundle et SecurityBundle ;
 phil/saml-sp. `symfony/console` pour `phil:saml:check`, StimulusBundle pour que la page de la liaison HTTP-POST se poste
 d'elle-même.
 

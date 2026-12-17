@@ -34,6 +34,9 @@
         "symfony/translation": "^8.2",
         "symfony/validator": "^8.2.2"
     },
+    "conflict": {
+        "symfony/validator": "<8.2.2"
+    },
     "suggest": {
         "ext-intl": "For the ICU catalogues of the constraint messages",
         "symfony/validator": "For the SafeSvg constraint"

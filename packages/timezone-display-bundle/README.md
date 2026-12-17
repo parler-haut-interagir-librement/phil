@@ -69,7 +69,7 @@ Then, in a template:
 
 ## Requirements
 
-PHP 8.5 or later, with the `intl` extension, Symfony 8.2 or later, Twig 3.31 or later and Doctrine DBAL 4.6 or later.
+PHP 8.5 or later, with the `intl` extension, Symfony 8.2.2 or later, Twig 3.31 or later and Doctrine DBAL 4.6 or later.
 The templates need the translator of FrameworkBundle, and the offer its CSRF protection. symfony/security-bundle names
 the account; without it, every visitor sees the site's or the event's zone. doctrine/orm and phil/privacy-bundle are
 optional: each part is wired when its package is installed.

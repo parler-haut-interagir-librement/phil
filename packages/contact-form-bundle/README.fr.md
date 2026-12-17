@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=774100a70173567087772756535d0585aa2cdfd760cb9282763a4ab03753f67f -->
+<!-- phil-dev source-sha256=25814fb6139d4a0e54d49aa1d62b1c27ec74e48ca7060c0c4ca49735a82c6823 -->
 # phil/contact-form-bundle
 
 **Une page « écrivez-nous » pour Symfony, protégée du pourriel sans captcha.**
@@ -70,8 +70,8 @@ phil_contact_form:
 ## Prérequis
 
 PHP 8.5 ou plus récent ; `phil/email-address` 0.1 et `phil/spam-protection-bundle` 0.1 ; les composants de formulaire,
-de fondation HTTP, d'envoi de courriels, MIME, de validation, le pont Twig et l'injection de dépendances de Symfony 8.2
-; Twig 3 ; un journaliseur PSR-3.
+de fondation HTTP, d'envoi de courriels, MIME, de validation, le pont Twig et l'injection de dépendances de Symfony
+8.2.2 ; Twig 3 ; un journaliseur PSR-3.
 
 ## Contribuer
 

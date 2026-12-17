@@ -12,7 +12,7 @@ register the bundle in `config/bundles.php`:
 Phil\EasyReadBundle\PhilEasyReadBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later, Symfony 8.2 or later and Doctrine DBAL 4.6 or later. It installs
+The package needs PHP 8.5 or later, Symfony 8.2.2 or later and Doctrine DBAL 4.6 or later. It installs
 `phil/easy-read`, `doctrine/dbal`, `symfony/clock`, `symfony/config` and `symfony/dependency-injection`.
 
 ## The tables

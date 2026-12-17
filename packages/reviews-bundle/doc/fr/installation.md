@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4cf494b4892e99820490dbd4c9c6cc512ea3bf95c5f12d38b5407c55a12ec9c1 -->
+<!-- phil-dev source-sha256=e9c04685f1de7cf61adf4fe53c5cabaf3ff9b883d743f005436337219868855e -->
 # Installation
 
 ```sh
@@ -64,5 +64,5 @@ Avec AssetMapper, le contrôleur Stimulus des votes est servi sans étape de con
 | `symfony/security-bundle` | Le membre courant et ceux qui répondent, à partir de l'utilisateur connecté. |
 | `symfony/console` | `phil:reviews:recompute`. |
 
-Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente et Doctrine DBAL 4.5 ou
+Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Doctrine DBAL 4.5 ou
 une version plus récente.

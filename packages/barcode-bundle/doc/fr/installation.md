@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff134c49ce8ac4f810f4c558efb0c7780229b2b4eed57e42c1725a61ad840c71 -->
+<!-- phil-dev source-sha256=91b281a98018a8a05394c8b1db7c8b50711eb5f79d459b777a2a7811d498eac0 -->
 # Installation
 
 ```sh
@@ -12,7 +12,7 @@ le bundle dans `config/bundles.php` :
 Phil\BarcodeBundle\PhilBarcodeBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente avec son Validator,
+Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente avec son Validator,
 Twig 3.31.1 ou une version plus récente, et phil/barcode. Twig trouve le gabarit du bundle sous `@PhilBarcode` dès que
 TwigBundle est enregistré.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a52ccb53816e93db602a5d9523def1f40d3ed518f3d895df8ac0f9c2903f0d79 -->
+<!-- phil-dev source-sha256=1b05ef5f0b1893b76eb4d56df27449166889ce7ee1ea820f0e7fa5a12b04b33f -->
 # phil/content-access-bundle
 
 **Décidez, dans une application Symfony, qui lit chaque contenu — selon la personne connectée, ses droits et les faits
@@ -73,7 +73,7 @@ public function show(Episode $episode): Response
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 avec FrameworkBundle, et phil/content-access. SecurityBundle donne le
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 avec FrameworkBundle, et phil/content-access. SecurityBundle donne le
 visiteur connecté, TwigBundle les fonctions, la Console la commande ; chacun est facultatif.
 
 ## Contribuer

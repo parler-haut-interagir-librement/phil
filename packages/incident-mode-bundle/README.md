@@ -81,7 +81,7 @@ public function register(Request $request): Response
 
 ## Requirements
 
-PHP 8.5 or later with `ext-intl`, Symfony 8.2 or later, Doctrine DBAL 4.5, Twig and the Symfony UX Twig components,
+PHP 8.5 or later with `ext-intl`, Symfony 8.2.2 or later, Doctrine DBAL 4.5, Twig and the Symfony UX Twig components,
 and `phil/incident-mode` 0.2. The console, the forms, Messenger, Scheduler, the ORM, `phil/audit-bundle` and
 `phil/privacy-bundle` are used when they are installed.
 

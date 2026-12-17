@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbdc3d366d1243d79f5b7b302346e5a3e09595f73db7d5cf04a3c4f0ccb097b4 -->
+<!-- phil-dev source-sha256=aa220bc1df3294ff8582d3c29affe51b63b4c8f5180cd649c7a593f57e2a64ce -->
 # phil/content-bundle
 
 **Des pages et des articles enregistrés par locale, par étape et par version, et publiés du brouillon à la version en
@@ -91,7 +91,7 @@ simples types du domaine.
 ## Prérequis
 
 - PHP 8.5 ou plus récent.
-- Les composants Symfony 8.2 (`dependency-injection`, `config`, `workflow`, `routing`, `http-kernel`, `console`,
+- Les composants Symfony 8.2.2 (`dependency-injection`, `config`, `workflow`, `routing`, `http-kernel`, `console`,
   …), `doctrine/orm` 3.7, `doctrine/dbal` 4.2, `twig/twig` 3.21, `phil/markup`, `phil/locale-dimensions` et
   `phil/ddd-bundle`.
 - Pour le stockage Doctrine et les commandes de console : DoctrineBundle dans le noyau. Pour le contrôleur et les

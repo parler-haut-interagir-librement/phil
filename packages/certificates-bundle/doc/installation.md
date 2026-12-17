@@ -2,7 +2,7 @@
 
 ## Requirements
 
-PHP 8.5 or later with the `intl` and `sodium` extensions, Symfony 8.2 or later. The bundle builds on two others, which
+PHP 8.5 or later with the `intl` and `sodium` extensions, Symfony 8.2.2 or later. The bundle builds on two others, which
 the application registers and configures first:
 
 - `phil/open-badges-bundle`, for the issuer, its key and the status lists it publishes;

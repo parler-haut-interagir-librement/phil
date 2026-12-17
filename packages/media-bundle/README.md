@@ -99,7 +99,7 @@ $repository->save($media);
 ## Requirements
 
 PHP 8.5 or later with `ext-fileinfo`, `ext-gd`, `ext-mbstring` and `ext-sodium`; Doctrine ORM 3.7; Flysystem 3;
-Symfony 8.2's console, dependency injection, config, HTTP foundation and kernel, process, routing, service contracts
+Symfony 8.2.2's console, dependency injection, config, HTTP foundation and kernel, process, routing, service contracts
 and UID; PSR-20's clock. Twig, Twig components, Symfony UX Image, the form and validator components, AssetMapper,
 WebLink, EasyAdmin, `phil/browser-security-bundle`, `phil/creation-disclosure`, `phil/svg-sanitizer` and libvips are
 optional.

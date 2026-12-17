@@ -59,7 +59,7 @@ bin/console phil:newsletter-archive share <campaign-id>
 
 ## Requirements
 
-PHP 8.5 or later, `phil/newsletter-bundle` 0.3 or later, Doctrine DBAL 4.5, Symfony 8.2 and Twig 3.30.
+PHP 8.5 or later, `phil/newsletter-bundle` 0.3 or later, Doctrine DBAL 4.5, Symfony 8.2.2 and Twig 3.30.
 
 ## Contributing
 

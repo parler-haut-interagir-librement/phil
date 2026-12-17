@@ -61,7 +61,7 @@ php bin/console phil:assessment:import questions.json
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 with FrameworkBundle, SecurityBundle and TwigBundle, Doctrine DBAL 4.6, and the CSRF
+PHP 8.5 or later, Symfony 8.2.2 with FrameworkBundle, SecurityBundle and TwigBundle, Doctrine DBAL 4.6, and the CSRF
 protection of Symfony turned on.
 
 ## Contributing

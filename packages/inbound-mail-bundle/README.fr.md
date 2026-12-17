@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51774cb9e4f4f016cba8207bd14f62eb41df31df0b8a4e9d20ec73fa705a548e -->
+<!-- phil-dev source-sha256=628ba8c02d9e2fadae2c120f2aef90925eb6315f4e1e5390e216f08f68dfb831 -->
 # phil/inbound-mail-bundle
 
 **Faire du courriel que les gens envoient un contenu : d'un serveur de courrier, d'IMAP, de Postmark, de Mailgun ou de
@@ -117,7 +117,7 @@ inbound unix - n n - - pipe
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec sodium et mbstring, Symfony 8.2 ou plus récent avec son composant KeyManagement,
+PHP 8.5 ou plus récent avec sodium et mbstring, Symfony 8.2.2 ou plus récent avec son composant KeyManagement,
 phil/mime-reader et phil/upload-scan ; symfony/webhook et phil/safe-http pour les webhooks, un client HTTP et openssl pour
 celui de SES ; phil/helpdesk-bundle pour `HelpdeskReplies`.
 

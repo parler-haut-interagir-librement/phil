@@ -43,6 +43,9 @@
         "symfony/uid": "^8.2",
         "symfony/workflow": "^8.2.2"
     },
+    "conflict": {
+        "symfony/workflow": "<8.2.2"
+    },
     "suggest": {
         "phil/slug": "For the slug carried by an entity",
         "symfony/uid": "For the dated identifier, a UUID v7",

@@ -60,6 +60,13 @@
         "symfony/validator": "^8.2.2",
         "symfony/yaml": "^8.2"
     },
+    "conflict": {
+        "symfony/form": "<8.2.2",
+        "symfony/http-foundation": "<8.2.2",
+        "symfony/http-kernel": "<8.2.2",
+        "symfony/security-core": "<8.2.2",
+        "symfony/validator": "<8.2.2"
+    },
     "suggest": {
         "doctrine/doctrine-bundle": "For the declarations kept in the table phil_licensing_declaration",
         "phil/paged-media-bundle": "For the export guard run before each print that names its work",

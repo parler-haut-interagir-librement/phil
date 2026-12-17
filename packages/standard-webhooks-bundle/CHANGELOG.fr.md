@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec362eba421114327c797a37d337a916bf9cd52d581756aadf0d1275ed803375 -->
+<!-- phil-dev source-sha256=61ec4e11a48467cfc8ffbf9cf21fd180e25f122edb76b932d2f3e9e44a188ba6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,6 +32,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - `ProcessedRetention` n'a plus la propriété publique `$interval` : `before()` soustrait `$seconds`, la durée
   comparée à la tolérance.
+
+### Sécurité
+
+- Refuse `symfony/http-client` et `symfony/webhook` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à
+  l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-client` `CVE-2026-151740` (élevé),
+  `CVE-2026-149624`, `CVE-2026-149625`, `CVE-2026-149634`, `CVE-2026-149651`, `CVE-2026-149652`, `CVE-2026-151737`,
+  `CVE-2026-151741` et `CVE-2026-149626` ; `symfony/webhook` `CVE-2026-149651`.
 
 ## 0.6.0-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be6a5be216c4da2d29da338039b7c7311fb72ee2d1ce73b441ed70ddbed4da28 -->
+<!-- phil-dev source-sha256=951911593afed92b7a676f823f190c614de2184dd7c8814adc4223d8671e5f93 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/edit-lock-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.3.0-alpha - 2026-12-16
 

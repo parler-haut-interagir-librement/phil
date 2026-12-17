@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbde2049524a6092313e80b5ad1045263512a4ae23bddb428cc64ef4058a8b5b -->
+<!-- phil-dev source-sha256=569b68e7e458fd86e377b5b898325e91aec1ec383feddaa4e05c3afa5181086a -->
 # phil/ujo-bundle
 
 **Des documents UJO (Universal JSON Output) dans une application Symfony : un champ qui les vérifie, une contrainte,
@@ -64,7 +64,7 @@ public ?string $body = null;
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 et `phil/ujo`. Twig 3.21, pour les filtres et les fonctions.
+PHP 8.5 ou plus récent, Symfony 8.2.2 et `phil/ujo`. Twig 3.21, pour les filtres et les fonctions.
 
 ## Contribuer
 

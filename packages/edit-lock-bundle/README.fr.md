@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5f5496f8239005a8fe691ea3d5119fc3768fc9ea5b61365292deef833e658e5 -->
+<!-- phil-dev source-sha256=35f6f3680d91e26de6b3e91491e36449402a2b86b131383be0d057f96d573947 -->
 # phil/edit-lock-bundle
 
 **Un rédacteur par bloc : des baux d'édition, la présence et les enregistrements de blocs poussés par Mercure, pour les
@@ -84,8 +84,8 @@ phil_edit_lock:
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2, Doctrine DBAL 4 et ORM 3, `phil/ujo`. Pour les mises à jour poussées, MercureBundle
-et un hub Mercure ; pour le contrôleur, Stimulus 3 et `phil/block-editor-bundle`.
+PHP 8.5 ou plus récent, Symfony 8.2.2, Doctrine DBAL 4 et ORM 3, `phil/ujo`. Pour les mises à jour poussées,
+MercureBundle et un hub Mercure ; pour le contrôleur, Stimulus 3 et `phil/block-editor-bundle`.
 
 ## Contribuer
 

@@ -82,7 +82,7 @@ bin/console phil:content-transfer:import 01JD5Z…
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, Doctrine DBAL 4.6 or later.
+PHP 8.5 or later, Symfony 8.2.2 or later, Doctrine DBAL 4.6 or later.
 
 ## Contributing
 

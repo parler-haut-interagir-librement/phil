@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8d4f58a4bb1869e1e2746eebedea1c38367260fb131093308a371858946adf7 -->
+<!-- phil-dev source-sha256=c7d459c8104a5990b80295a883c9c49a26ea542e557486e2f26ac386e2fe9ca2 -->
 # phil/translation-bundle
 
 **Un écran de traduction pour Symfony : des segments qui survivent aux modifications, une mémoire qui se souvient, un
@@ -97,7 +97,7 @@ $french = $translations->translated('article:42', $article->content(), LanguageT
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2, Doctrine ORM 3.7, Twig 3.21, `phil/translation-memory` et `phil/ujo`.
+PHP 8.5 ou plus récent, Symfony 8.2.2, Doctrine ORM 3.7, Twig 3.21, `phil/translation-memory` et `phil/ujo`.
 
 ## Contribuer
 

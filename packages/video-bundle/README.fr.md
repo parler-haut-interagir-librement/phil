@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=24122fd92a9bec9721a38f992a890276768378465c1797c887cf7494579e23df -->
+<!-- phil-dev source-sha256=98923911deea0d539c7f96eb539eb9abbadc6d79293ec346ed0121a838ec40b8 -->
 # phil/video-bundle
 
 **Les vidéos dans Symfony : fichiers hébergés ou flux HLS joués par l'élément vidéo du navigateur, YouTube et Vimeo
@@ -67,7 +67,7 @@ $trailer = LinkedVideo::fromUrl('trailer', 'The trailer', 'https://www.youtube.c
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente ; Symfony 8.2 ou une version plus récente ; Symfony UX Twig Component 3.7 ou une
+PHP 8.5 ou une version plus récente ; Symfony 8.2.2 ou une version plus récente ; Symfony UX Twig Component 3.7 ou une
 version plus récente, et les recettes Video, Image et Button du kit avec le bundle de phil/ux-kit-bundle, pour le
 lecteur.
 

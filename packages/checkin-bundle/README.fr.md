@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3327a182d046b7e008732fcdb1395ef5772627c4917845dbd9d825e1cbdbcb99 -->
+<!-- phil-dev source-sha256=59bd02774fa8d7a25a9eee61cc50a96cbe574495a268bcb4263eb23dbe9fd080 -->
 # phil/checkin-bundle
 
 **L'enregistrement à l'entrée d'une application Symfony : lu en ligne, décidé hors ligne, enregistré une seule fois.**
@@ -84,7 +84,7 @@ l'application : voyez [Points d'extension](doc/fr/extension-points.md).
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 avec sa protection CSRF active, Doctrine DBAL 4.5 et `phil/checkin`.
+PHP 8.5 ou plus récent, Symfony 8.2.2 avec sa protection CSRF active, Doctrine DBAL 4.5 et `phil/checkin`.
 
 ## Contribuer
 

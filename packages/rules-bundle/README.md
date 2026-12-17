@@ -66,7 +66,7 @@ $rules->define('course:intro/prerequisites', 'course.access', '{"version": 1, "c
 
 ## Requirements
 
-PHP 8.5 or later with the extension `mbstring`, Symfony 8.2 or later, and Doctrine ORM 3 for the stored rules.
+PHP 8.5 or later with the extension `mbstring`, Symfony 8.2.2 or later, and Doctrine ORM 3 for the stored rules.
 
 ## Contributing
 

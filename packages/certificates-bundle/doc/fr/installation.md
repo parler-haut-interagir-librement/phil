@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=9b685642db8280018ada2dc575238376dd0450fdbffb2bea6f7f8bbc8db4c337 -->
+<!-- phil-dev source-sha256=b183b10d3af3c45037652642a233e21f5ccbbd685c447e70c4635beda0ae4a86 -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec les extensions `intl` et `sodium`, Symfony 8.2 ou plus récent. Le bundle s'appuie sur deux
+PHP 8.5 ou plus récent avec les extensions `intl` et `sodium`, Symfony 8.2.2 ou plus récent. Le bundle s'appuie sur deux
 autres bundles, que l'application enregistre et configure d'abord :
 
 - `phil/open-badges-bundle`, pour l'émetteur, sa clé et les listes d'état qu'il publie;

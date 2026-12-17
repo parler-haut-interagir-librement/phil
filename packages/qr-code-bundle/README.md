@@ -61,7 +61,7 @@ phil_qr_code:
 
 ## Requirements
 
-PHP 8.5 or later with `ext-sodium`, Symfony 8.2 or later, Twig 3.21 or later, and `phil/qr-code`. Three integrations
+PHP 8.5 or later with `ext-sodium`, Symfony 8.2.2 or later, Twig 3.21 or later, and `phil/qr-code`. Three integrations
 are optional, suggested rather than required, and registered only when their package is installed: Symfony UX Twig
 Component for the component, phil/svg-blocks (or phil/svg-blocks-bundle) for the `qrCode` blocks of UJO documents,
 and phil/paged-media for QR codes in PDF documents. The bundle installs and passes its tests without them.

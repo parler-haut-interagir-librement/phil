@@ -103,7 +103,7 @@ phil_reporting:
 
 ## Requirements
 
-PHP 8.5 or later, with `intl`, `json`, `mbstring` and `sodium`; Symfony 8.2.
+PHP 8.5 or later, with `intl`, `json`, `mbstring` and `sodium`; Symfony 8.2.2.
 
 ## Contributing
 

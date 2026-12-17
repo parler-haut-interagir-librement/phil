@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=426efb90e410cd687c2899ebf1d8c103008bc66be7bb432c502e3967c9935ff4 -->
+<!-- phil-dev source-sha256=b94b0a51dc74299dbd1ba14c2467bdefdaa0e080c902d416f4f6ca4716f5d390 -->
 # phil/embed-bundle
 
 **Des fonctions d'un site Symfony que d'autres sites intègrent, encadrées par les origines qu'il autorise et par personne d'autre.**
@@ -78,7 +78,7 @@ public function calendar(): Response { /* the page, with phil_embed_frame_attrib
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec l'extension sodium, Symfony 8.2 et `phil/url`. Pour le contrôleur du cadre,
+PHP 8.5 ou une version plus récente avec l'extension sodium, Symfony 8.2.2 et `phil/url`. Pour le contrôleur du cadre,
 Stimulus 3 et AssetMapper ; pour la politique écrite dans celle du site, `phil/browser-security-bundle`.
 
 ## Contribuer

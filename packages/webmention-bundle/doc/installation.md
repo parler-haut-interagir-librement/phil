@@ -11,7 +11,7 @@ Symfony Flex registers the bundle and copies `config/packages/phil_webmention.ya
 Phil\WebmentionBundle\PhilWebmentionBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later with the DOM, libxml, mbstring, sodium and URI extensions, Symfony 8.2 or later
+The package needs PHP 8.5 or later with the DOM, libxml, mbstring, sodium and URI extensions, Symfony 8.2.2 or later
 with Doctrine DBAL 4, and a PSR-20 clock service: FrameworkBundle registers one when `symfony/clock` is installed.
 
 ## The route

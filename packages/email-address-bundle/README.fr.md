@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9046b9381432f8a44b218883248a4e25643ef30705a292152721f569ccc7c81a -->
+<!-- phil-dev source-sha256=d0ed37a9860335df262e326796d5720ac23515d5289f74b698b14e3249720026 -->
 # phil/email-address-bundle
 
 **Accepte les adresses courriel selon une politique par site et par liste, suggère dans le navigateur l'adresse voulue, et
@@ -90,7 +90,7 @@ final readonly class SuspendBouncedAddresses
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente. Le champ de formulaire exige
+PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente. Le champ de formulaire exige
 `symfony/form`, les commandes `symfony/console`, le consommateur de webhook `symfony/remote-event`, la transmission des
 décisions `symfony/messenger`, et la route `symfony/routing` ; le bundle n'enregistre chaque partie que lorsque son
 paquet est installé.

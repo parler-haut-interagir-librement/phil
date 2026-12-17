@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4dc77a0ef0415df3b650ed6d9a7d7a6ec1d12293df133d079f6b004c95f2299a -->
+<!-- phil-dev source-sha256=db61617311b56bcf8a04d11b2286149b03cd2190a6127dbe3b28872dbb21f6f4 -->
 # phil/rules-bundle
 
 **Intégration Symfony des règles : règles nommées et conservées, dont les conditions sont des services étiquetés.**
@@ -71,7 +71,7 @@ $rules->define('course:intro/prerequisites', 'course.access', '{"version": 1, "c
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec l'extension `mbstring`, Symfony 8.2 ou une version plus récente, et
+PHP 8.5 ou une version plus récente avec l'extension `mbstring`, Symfony 8.2.2 ou une version plus récente, et
 Doctrine ORM 3 pour les règles conservées.
 
 ## Contribuer

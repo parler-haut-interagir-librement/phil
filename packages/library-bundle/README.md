@@ -85,7 +85,7 @@ $loans->giveBack('G-0042', CopyCondition::Incomplete, 'Two tiles missing.');
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, Doctrine ORM 3.7 and DBAL 4.5 or later, Twig and Symfony UX Twig Components.
+PHP 8.5 or later, Symfony 8.2.2 or later, Doctrine ORM 3.7 and DBAL 4.5 or later, Twig and Symfony UX Twig Components.
 `symfony/console`, `symfony/messenger`, `phil/privacy-bundle`, `phil/stockroom`, `phil/stockroom-bundle` and EasyAdmin
 are optional.
 

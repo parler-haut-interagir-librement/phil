@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=9154ad6c56edb6e1dc8279b01cea54e01dac8e5492d7cd6ea4e5405659aef9fd -->
+<!-- phil-dev source-sha256=5d13154a3f973c033deef5e811e48eb8a4a14fb550aec0b054f231053ed872eb -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou une version plus récente, avec `ext-mbstring`, `ext-openssl` et `ext-sodium` ;
-- Symfony 8.2 ;
+- Symfony 8.2.2 ;
 - phil/identity-provider-bundle, avec son module `external` activé et Symfony Security configuré comme le dit son
   guide d'installation ;
 - `web-token/jwt-library`, exigé par ce paquet : les pièces OpenID Connect de Symfony vérifient les jetons de Google

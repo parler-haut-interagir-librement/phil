@@ -61,6 +61,9 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9.1"
     },
+    "conflict": {
+        "symfony/form": "<8.2.2"
+    },
     "suggest": {
         "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "doctrine/orm": "To add the tables to the schema the ORM generates, for doctrine:migrations:diff",

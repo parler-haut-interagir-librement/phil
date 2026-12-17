@@ -87,7 +87,7 @@ The questions are then at `/faq/`, or wherever a template writes `<twig:PhilFaq 
 
 ## Requirements
 
-PHP 8.5 or later with `ext-intl`, `ext-mbstring` and `ext-sodium`, Symfony 8.2 or later with its CSRF protection,
+PHP 8.5 or later with `ext-intl`, `ext-mbstring` and `ext-sodium`, Symfony 8.2.2 or later with its CSRF protection,
 Symfony UX Twig Component 3.7 or later, Doctrine DBAL 4.5 and ORM 3.7. Symfony Security, the console, the YAML
 component, AssetMapper, StimulusBundle and EasyAdmin are optional.
 

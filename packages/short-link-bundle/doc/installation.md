@@ -57,5 +57,5 @@ It needs `twig/twig`, `symfony/form`, `symfony/security-csrf` and the translator
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, Doctrine ORM 3.7 and DBAL 4.5 or later. On PHP 8.5, `SortDirection` comes from
+PHP 8.5 or later, Symfony 8.2.2 or later, Doctrine ORM 3.7 and DBAL 4.5 or later. On PHP 8.5, `SortDirection` comes from
 `symfony/polyfill-php86`, installed with the bundle.

@@ -50,6 +50,9 @@
         "symfony/panther": "^2.4",
         "symfony/routing": "^8.2.2"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2"
+    },
     "suggest": {
         "doctrine/orm": "To add the check-in table to the schema the ORM generates",
         "symfony/asset-mapper": "To serve the desk controller and its stylesheet without a build step",

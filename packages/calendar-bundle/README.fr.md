@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8efa42c142079ab6138c35eb78472177c38951449bc20923a424a51534ab327d -->
+<!-- phil-dev source-sha256=2d1beccfb50f7dfaac9618f6307918807749f1f04957057bf90ac380a794ca86 -->
 # phil/calendar-bundle
 
 **Des événements, récurrents ou non, affichés en mois, en semaine, en jour, en liste ou en affiches.**
@@ -100,9 +100,10 @@ foreach ($calendar->occurrences($from, $through, 'association', '42') as $occurr
 
 PHP 8.5 ou plus récent avec `ext-intl`, `ext-mbstring` et `ext-sodium` ; `phil/recurrence`, `phil/recurrence-bundle`, `phil/url`,
 `phil/doctrine-behaviours` et `phil/locale-dimensions` 0.1 ; Doctrine ORM 3.7 et DBAL 4.5 ; les composants dependency
-injection, config, form, HTTP foundation, string, UID, validator et workflow de Symfony 8.2 ; l'horloge de PSR-20 et le journaliseur de PSR-3. Twig,
-Symfony UX Live Component avec Twig Component et le bundle Stimulus avec les recettes du kit PHIL UX, AssetMapper,
-la console, `phil/almanac`, `phil/paged-media`, `phil/privacy-bundle` et `phil/taxonomy-bundle` sont facultatifs.
+injection, config, form, HTTP foundation, string, UID, validator et workflow de Symfony 8.2.2 ; l'horloge de PSR-20 et
+le journaliseur de PSR-3. Twig, Symfony UX Live Component avec Twig Component et le bundle Stimulus avec les recettes du
+kit PHIL UX, AssetMapper, la console, `phil/almanac`, `phil/paged-media`, `phil/privacy-bundle` et
+`phil/taxonomy-bundle` sont facultatifs.
 
 ## Contribuer
 

@@ -22,7 +22,7 @@ controllers `ux:install` copies into `assets/controllers/`.
 
 ## With `ux:install`
 
-The recipes install with Symfony UX Toolkit 3.7.1 or later:
+The recipes install with Symfony UX Toolkit 3.9.1 or later:
 
 ```sh
 php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-librement/ux-kit-shadcn

@@ -6,6 +6,15 @@ All notable changes to `phil/browser-security-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Refuses `symfony/security-http` before 8.2.2 when installed: the package runs it when the application has it, and the
+  security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
+  The advisories fixed: `symfony/security-http` `CVE-2026-149632` (high), `CVE-2026-149629`, `CVE-2026-151728` and
+  `CVE-2026-151739`.
+
 ## 0.3.1-alpha - 2026-12-16
 
 ### Changed

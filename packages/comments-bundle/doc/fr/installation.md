@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=0f9f18d5501bd46965f66697856b032c97eb9a5190381d661f901d91611c8c09 -->
+<!-- phil-dev source-sha256=c1c2570a649cff6b8f3f4e2edb77606314f42abedcce52ff16104b7c27f079be -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `mbstring`, Symfony 8.2 avec FrameworkBundle et sa protection CSRF
+PHP 8.5 ou plus récent avec `mbstring`, Symfony 8.2.2 avec FrameworkBundle et sa protection CSRF
 (`symfony/security-csrf`), DoctrineBundle avec ORM 3, un service `clock` (`symfony/clock`), `phil/resource` et
 `phil/ujo`. Dans le navigateur, Stimulus 3 servi par `symfony/stimulus-bundle` et AssetMapper, et l'éditeur par blocs
 de `phil/block-editor-bundle`. Le surlignage des passages dans l'éditeur utilise la CSS Custom Highlight API, que les

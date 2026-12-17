@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a0387dc6c0df109a0ce209fdbbf0cb59faa142a6af07a54d35e653092a92b9e -->
+<!-- phil-dev source-sha256=a2411ba7e9e0d162cf503a9cdfd04b81db2e20998900d7830527357bd2a5e6a2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/rate-limit` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/cache` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/cache` `CVE-2026-149635` (élevé) et `CVE-2026-149637` (élevé).
 
 ## 0.1.2-alpha - 2026-11-29
 

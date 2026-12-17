@@ -59,7 +59,7 @@ bin/console phil:sitemap:dump --gzip
 
 ## Requirements
 
-PHP 8.5 or later with zlib, Symfony 8.2 or later, and `phil/sitemap`.
+PHP 8.5 or later with zlib, Symfony 8.2.2 or later, and `phil/sitemap`.
 
 ## Contributing
 

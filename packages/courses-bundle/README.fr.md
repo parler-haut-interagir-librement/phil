@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d993d65f48bd5017c1f0ecef400bbbd045077db81217601152084afd97b132a -->
+<!-- phil-dev source-sha256=cde1718c48eb076be859170823837ab122ff8b48a816410275d9b956ad34530f -->
 # phil/courses-bundle
 
 **Cours en ligne pour Symfony : du contenu SCORM, cmi5 et xAPI exécuté dans la plateforme, la formation obligatoire, les relevés.**
@@ -162,7 +162,7 @@ php bin/console phil:courses:import var/import/safety-course.zip
 ## Prérequis
 
 PHP 8.5 ou une version plus récente avec les extensions `mbstring` et `sodium`, et celles avec lesquelles
-phil/elearning-packages lit les paquets — `dom`, `libxml` et `zip` —, Symfony 8.2 ou une version plus récente, et
+phil/elearning-packages lit les paquets — `dom`, `libxml` et `zip` —, Symfony 8.2.2 ou une version plus récente, et
 Doctrine DBAL 4.5, ainsi que phil/safe-http, qui borne les corps que lisent les points xAPI et envoie les énoncés à un
 entrepôt de traces d'apprentissage distant. Les pages d'administration demandent Symfony Security, l'environnement d'exécution SCORM symfony/stimulus-bundle avec AssetMapper, les rappels de la
 formation obligatoire phil/notifications-bundle, et leur calendrier symfony/scheduler avec symfony/messenger.

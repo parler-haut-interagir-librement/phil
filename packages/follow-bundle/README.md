@@ -81,7 +81,7 @@ phil_follow:
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, Doctrine DBAL 4.5 or later and phil/notifications-bundle 0.3 or later.
+PHP 8.5 or later, Symfony 8.2.2 or later, Doctrine DBAL 4.5 or later and phil/notifications-bundle 0.3 or later.
 
 ## Contributing
 

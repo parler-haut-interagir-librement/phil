@@ -112,7 +112,7 @@ inbound unix - n n - - pipe
 
 ## Requirements
 
-PHP 8.5 or later with sodium and mbstring, Symfony 8.2 or later with its KeyManagement component, phil/mime-reader and
+PHP 8.5 or later with sodium and mbstring, Symfony 8.2.2 or later with its KeyManagement component, phil/mime-reader and
 phil/upload-scan; symfony/webhook and phil/safe-http for the webhooks, an HTTP client and openssl for SES's;
 phil/helpdesk-bundle for `HelpdeskReplies`.
 

@@ -96,7 +96,7 @@ Then turn on `notifications` with the routes of the two links, or alias
 
 ## Requirements
 
-PHP 8.5 or later with `ext-filter` and `ext-mbstring`, Symfony 8.2 with `symfony/lock`, `phil/commerce-bundle`,
+PHP 8.5 or later with `ext-filter` and `ext-mbstring`, Symfony 8.2.2 with `symfony/lock`, `phil/commerce-bundle`,
 Doctrine DBAL and ORM.
 
 ## Contributing

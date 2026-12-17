@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2dfc1d058fc7419f5d8b47659cd37b2e8e7220abd44a229f7f075fd9a3e9e206 -->
+<!-- phil-dev source-sha256=ef8bb90e4c109d5b1e15cb79614e33c5b3f21571135b9f1d93487f3122f3573e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/menu-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.1.3-alpha - 2026-12-16
 

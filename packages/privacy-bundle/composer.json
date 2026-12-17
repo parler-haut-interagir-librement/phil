@@ -72,6 +72,10 @@
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2"
     },
+    "conflict": {
+        "symfony/mailer": "<8.2.2",
+        "symfony/mime": "<8.2.2"
+    },
     "suggest": {
         "ext-zlib": "To compress the archives of an export, which are stored without it",
         "doctrine/dbal": "For phil:privacy:anonymize, and the tables of the account deletions, the consent proofs, the requests without an account, the incidents, the erasure requests and the anonymizations, and AssertsRawErasure, which reads the rows an eraser leaves",

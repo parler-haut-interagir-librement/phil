@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=deb84e049a4794b0f6765e85cf24ec45d29d92c7f19ee988c05a944cebcae00e -->
+<!-- phil-dev source-sha256=e04b1f99f59948fbeed159b420183ae83ec7ed4f19d66ff7c206d44a532b6bcd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/shifts-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/form` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616`.
 
 ## 0.1.3-alpha - 2026-12-16
 

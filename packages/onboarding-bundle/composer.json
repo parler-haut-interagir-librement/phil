@@ -59,6 +59,10 @@
         "symfony/yaml": "^8.2",
         "twig/twig": "^3.31.1"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2",
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "doctrine/doctrine-bundle": "To keep the progress of each user in the application's database",
         "phil/privacy-bundle": "For a user's progress in the export and the erasure of their data",

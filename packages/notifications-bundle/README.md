@@ -100,7 +100,7 @@ $notifications->send('comment.replied', $author->id, new SubjectReference('comme
 
 ## Requirements
 
-PHP 8.5 or later and Symfony 8.2 or later, with Symfony Notifier, Doctrine DBAL and phil/rate-limit.
+PHP 8.5 or later and Symfony 8.2.2 or later, with Symfony Notifier, Doctrine DBAL and phil/rate-limit.
 
 ## Contributing
 

@@ -15,6 +15,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Requires `phil/standard-webhooks` 0.2, for the `isSignedByAnyOf()` that `RemoteNotificationController` calls; 0.1 is
   no longer accepted.
 
+### Security
+
+- Refuses `symfony/http-client`, `symfony/mime` and `symfony/routing` before 8.2.2 when installed: the package runs them
+  when the application has them, and the security releases of Symfony of 2026-12-16 fix the advisories on the earlier
+  versions, which are no longer accepted. The advisories fixed: `symfony/http-client` `CVE-2026-151740` (high),
+  `CVE-2026-149624`, `CVE-2026-149625`, `CVE-2026-149634`, `CVE-2026-149651`, `CVE-2026-149652`, `CVE-2026-151737`,
+  `CVE-2026-151741` and `CVE-2026-149626`; `symfony/mime` `CVE-2026-149604` (high), `CVE-2026-149605` (high),
+  `CVE-2026-149606` (high), `CVE-2026-149607` and `CVE-2026-149608`; `symfony/routing` `CVE-2026-149619`,
+  `CVE-2026-149620` and `CVE-2026-149621`.
+
 ## 0.7.0-alpha - 2026-12-16
 
 ### Changed

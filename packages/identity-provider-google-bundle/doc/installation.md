@@ -3,7 +3,7 @@
 ## Requirements
 
 - PHP 8.5 or later, with `ext-mbstring`, `ext-openssl` and `ext-sodium`;
-- Symfony 8.2;
+- Symfony 8.2.2;
 - phil/identity-provider-bundle, with its module `external` on and Symfony Security configured as its installation
   guide says;
 - `web-token/jwt-library`, required by this package: Symfony's OpenID Connect pieces verify Google's tokens with it.

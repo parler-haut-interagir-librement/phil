@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31406468501eb2d02d08f8c8f5be86ae05cdb449418b827caaab379fe13b1a1e -->
+<!-- phil-dev source-sha256=ee0d30313a4ed92e275391a758d2017424f3eda4cdc0b35dfae080f44a2993e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `phil/text-diff` 0.3 et `phil/ujo` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `symfony/html-sanitizer` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
+  l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/html-sanitizer` `CVE-2026-151736` (élevé),
+  `CVE-2026-149645`, `CVE-2026-151727`, `CVE-2026-151731` et `CVE-2026-151732`.
 
 ## 0.1.1-alpha - 2026-11-25
 

@@ -32,6 +32,9 @@
         "symfony/clock": "^8.2",
         "symfony/security-core": "^8.2.2"
     },
+    "conflict": {
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "symfony/event-dispatcher": "To listen to the events of the notes",
         "symfony/messenger": "To decide notes again in the background, by the message ReconsiderNote",

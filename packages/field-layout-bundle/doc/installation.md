@@ -10,7 +10,7 @@ Then register the bundle in `config/bundles.php`:
 Phil\FieldLayoutBundle\PhilFieldLayoutBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later and Symfony 8.2 or later. It requires `phil/field-layout` and `phil/form-logic`,
+The package needs PHP 8.5 or later and Symfony 8.2.2 or later. It requires `phil/field-layout` and `phil/form-logic`,
 and the Symfony components it builds on: Form, OptionsResolver, Security Core, Yaml and the cache contracts. With
 TwigBundle, the bundle adds its form theme to `twig.form_themes`; with the Console, it registers
 `phil:field-layout:lint`.

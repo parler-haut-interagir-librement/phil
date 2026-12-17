@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc50b0e6ab7ae2782919f49d2c2ba903d25fae646cd6f35e30f36f50f966ca02 -->
+<!-- phil-dev source-sha256=24350304852a48af935cd85fb27c087cec655c7c3949785aa4d6635f790f1df5 -->
 # phil/directory-bundle
 
 **Un répertoire de fiches, comme des balados ou des boutiques, que les membres rédigent et que les administrateurs
@@ -80,7 +80,7 @@ phil_directory:
 ## Prérequis
 
 PHP 8.5 ou plus récent ; `phil/content-bundle`, `phil/contact-bundle`, `phil/address-bundle`, `phil/geo-bundle` et
-`phil/ddd-bundle` 0.1 ; `phil/indexing-consent` 0.1 ; Doctrine ORM 3.7 ; Symfony 8.2 (form, routing, security-core) ;
+`phil/ddd-bundle` 0.1 ; `phil/indexing-consent` 0.1 ; Doctrine ORM 3.7 ; Symfony 8.2.2 (form, routing, security-core) ;
 Twig 3.21. `phil/sitemap` énumère les pages lorsque `phil/sitemap-bundle` est installé.
 
 ## Contribuer

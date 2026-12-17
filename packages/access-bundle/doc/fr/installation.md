@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8df814fdfa044f9f4273c902c610845a428615fe7f056036420b9fe7285e5e5 -->
+<!-- phil-dev source-sha256=6790010f67ce09f5ae38dab3ebdf37e558d74045796a5c794038db88b7d15d9e -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ Enregistrez ensuite le bundle dans `config/bundles.php` :
 Phil\AccessBundle\PhilAccessBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente et Doctrine DBAL 4.5 ou
+Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Doctrine DBAL 4.5 ou
 une version plus récente. Les voters exigent SecurityBundle ; les fonctions Twig, TwigBundle ; les composants, Symfony
 UX Twig Component et les recettes du kit PHIL UX ; le voter d'EasyAdmin, EasyAdmin 5.11.2 ou une version plus récente.
 Chaque intégration n'est enregistrée que lorsque son bundle est activé.

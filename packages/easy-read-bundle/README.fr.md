@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b067a5c86a6cf16c2b65ea2229ad41890853c49b7059afca763b41779c30da91 -->
+<!-- phil-dev source-sha256=88e1a7f800ee8cc637d7566c404bc10d8fb725b6f5f0c5ec31e145fd089244d8 -->
 # phil/easy-read-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/easy-read-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/easy-read-bundle)
@@ -61,7 +61,7 @@ bin/console doctrine:migrations:diff
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente et Doctrine DBAL 4.6 ou une version plus
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Doctrine DBAL 4.6 ou une version plus
 récente.
 
 ## Contribuer

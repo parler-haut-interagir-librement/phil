@@ -20,6 +20,12 @@ Tests only.
   bypasses known to SVG sanitizers and those of the advisories of Symfony UX Icons of 2026-11-24; the documentation of
   the threat.
 
+### Security
+
+- Refuses `symfony/validator` before 8.2.2 when installed: the package runs it when the application has it, and the
+  security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
+  The advisories fixed: `symfony/validator` `CVE-2026-151738` (high).
+
 ## 0.1.2-alpha - 2026-11-24
 
 Documentation and tests only.

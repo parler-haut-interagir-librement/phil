@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2dd1b7f5321d309b4448c06f1225007ddaeedb3efbdc8b06bbc6db6dd448c77f -->
+<!-- phil-dev source-sha256=e95c1cc0f9e2001d13e09881e1f44215703a461f93f1ccfeb74fd8bd2970c6f0 -->
 # phil/map-bundle
 
 **Des cartes pour Symfony sur Symfony UX Map et Leaflet, avec des tuiles par lesquelles aucun serveur de tuiles ne peut suivre le visiteur.**
@@ -80,9 +80,9 @@ $view = $maps->places('Our venues', [
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2, Symfony UX Map 3.7 et son pont Leaflet, `phil/geo` et `phil/url`. Pour
-le contrôleur, Stimulus 3 et AssetMapper ; pour la liste, Symfony UX Twig Component et la recette Item du kit PHIL UX.
-Pour les plans d'étage découpés en tuiles, l'extension GD de PHP ; pour les états des kiosques,
+PHP 8.5 ou une version plus récente, Symfony 8.2.2, Symfony UX Map 3.7 et son pont Leaflet, `phil/geo` et `phil/url`.
+Pour le contrôleur, Stimulus 3 et AssetMapper ; pour la liste, Symfony UX Twig Component et la recette Item du kit PHIL
+UX. Pour les plans d'étage découpés en tuiles, l'extension GD de PHP ; pour les états des kiosques,
 `phil/reservation-bundle`.
 
 ## Contribuer

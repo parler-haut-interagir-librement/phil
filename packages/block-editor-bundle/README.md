@@ -70,7 +70,7 @@ $builder->add('summary', BlockEditorType::class, ['preset' => 'reduced']);
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2, `phil/ujo` and `phil/ujo-bundle`. In the browser, Stimulus 3, served by
+PHP 8.5 or later, Symfony 8.2.2, `phil/ujo` and `phil/ujo-bundle`. In the browser, Stimulus 3, served by
 `symfony/stimulus-bundle` and AssetMapper.
 
 ## Contributing

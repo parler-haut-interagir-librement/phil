@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d927f04785e58d6717ce436d5f584dea5c449f75585fb77f14d972e1d44eb2be -->
+<!-- phil-dev source-sha256=c15518fe3f96c6fe5b4c1d9680027cb80a9270971273f968631cb7c221f19a17 -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ Enregistrez ensuite le bundle dans `config/bundles.php` :
 Phil\ProfilesBundle\PhilProfilesBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente avec `ext-dom` et `ext-mbstring`, Symfony 8.2 ou une version plus
+Le paquet exige PHP 8.5 ou une version plus récente avec `ext-dom` et `ext-mbstring`, Symfony 8.2.2 ou une version plus
 récente, et Doctrine ORM 3.8 ou une version plus récente pour le dépôt Doctrine.
 
 ## Les services que le bundle lit

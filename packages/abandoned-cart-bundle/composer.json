@@ -44,6 +44,9 @@
         "symfony/translation-contracts": "^3.8",
         "symfony/uid": "^8.2"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2"
+    },
     "suggest": {
         "phil/notifications-bundle": "To send the reminders by its email channel, through Symfony Mailer",
         "phil/privacy-bundle": "For the consents and the watched carts of a person in the export and the erasure of their data"

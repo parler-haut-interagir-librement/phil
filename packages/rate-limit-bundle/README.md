@@ -79,10 +79,10 @@ controllers and routes. See [Login forms](doc/configuration.md#login-forms).
 
 ## Requirements
 
-PHP 8.5 or later and Symfony 8.2 or later with FrameworkBundle and its `rate_limiter`; TwigBundle for the refusal page, the form component for
-forms, security for the user keys, phil/ip-anonymizer for network keys, a PSR-3 logger for the warnings of a limiter
-in observation and the abuse channel, psr/cache for the progressive ban and the deduplication of the abuse channel.
-phil/rate-limit, required, guards the stores in production.
+PHP 8.5 or later and Symfony 8.2.2 or later with FrameworkBundle and its `rate_limiter`; TwigBundle for the refusal
+page, the form component for forms, security for the user keys, phil/ip-anonymizer for network keys, a PSR-3 logger for
+the warnings of a limiter in observation and the abuse channel, psr/cache for the progressive ban and the deduplication
+of the abuse channel. phil/rate-limit, required, guards the stores in production.
 
 ## Contributing
 

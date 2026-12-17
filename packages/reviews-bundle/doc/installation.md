@@ -62,4 +62,4 @@ With AssetMapper, the Stimulus controller of the votes is served without a build
 | `symfony/security-bundle` | The current member and those who respond, from the signed-in user. |
 | `symfony/console` | `phil:reviews:recompute`. |
 
-The package needs PHP 8.5 or later, Symfony 8.2 or later and Doctrine DBAL 4.5 or later.
+The package needs PHP 8.5 or later, Symfony 8.2.2 or later and Doctrine DBAL 4.5 or later.

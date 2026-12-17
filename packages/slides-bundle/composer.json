@@ -58,6 +58,9 @@
         "symfony/yaml": "^8.2",
         "twig/html-extra": "^3.31.1"
     },
+    "conflict": {
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "phil/paged-media-bundle": "For DeckPdf, the PDF of a deck through the configured print engine",
         "phil/ux-kit-bundle": "For the recipe Button the templates draw their buttons and links with, through the Symfony UX Toolkit; or the Button of the Shadcn kit, with phil/ux-kit-shadcn",

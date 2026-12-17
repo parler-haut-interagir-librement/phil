@@ -80,7 +80,7 @@ application's: see [Extension points](doc/extension-points.md).
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 with its CSRF protection on, Doctrine DBAL 4.5, and `phil/checkin`.
+PHP 8.5 or later, Symfony 8.2.2 with its CSRF protection on, Doctrine DBAL 4.5, and `phil/checkin`.
 
 ## Contributing
 

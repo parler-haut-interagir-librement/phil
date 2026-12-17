@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97cab683c1e0cbc3dd0ab02d31911f1c36584a3625fce5b01f0961780754149b -->
+<!-- phil-dev source-sha256=44c580681edd6e50636e87a9ea13340833904f3bac5ae2b0d1dfb7c5e509bb54 -->
 # phil/commerce-quick-order-bundle
 
 **Commande rapide pour le noyau du commerce : coller ou lire beaucoup de lignes d'un coup, voir ce que
@@ -73,7 +73,7 @@ $applied = $quickOrder->apply($cart, $pasted, PasteMode::SetTo, $now, $choices);
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-mbstring` et `ext-sodium`, Symfony 8.2, `phil/commerce-bundle`,
+PHP 8.5 ou plus récent avec `ext-mbstring` et `ext-sodium`, Symfony 8.2.2, `phil/commerce-bundle`,
 `phil/commerce-catalog-bundle`, `phil/barcode`, Doctrine DBAL et ORM.
 
 ## Contribuer

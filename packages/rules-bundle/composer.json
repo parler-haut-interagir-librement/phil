@@ -45,6 +45,9 @@
         "symfony/security-bundle": "^8.2.2",
         "symfony/security-core": "^8.2.2"
     },
+    "conflict": {
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "doctrine/doctrine-bundle": "For the named rules stored with Doctrine",
         "symfony/console": "For phil:rules:lint, phil:rules:list and phil:rules:types",

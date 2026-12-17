@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56c001085865524608cf999c765d6d6cccfef41e07e60df39bb445686e478d6c -->
+<!-- phil-dev source-sha256=4856bdcd31d78cea305b31ff4161cbf9fbc90a5bac916d095ee9cfc522197dfe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/currency-display` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.1.1-alpha - 2026-12-16
 

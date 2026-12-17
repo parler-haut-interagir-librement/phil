@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9bf0aad0d7eef242d4f2253a0b06e5a8aef64affa332e006cf0ef927f1c53dd -->
+<!-- phil-dev source-sha256=ffe6887df26f26bbad3e702a39f3fafc2d53d03629f1e122efdcd2aee057b1e2 -->
 # phil/api-keys-bundle
 
 **Des jetons d'accès pour une API publique, pour des membres, des organisations ou des applications : montrés une fois,
@@ -122,7 +122,7 @@ curl -H "Authorization: Bearer acme_3kTMd9qXbW1z_…" https://example.com/api/pr
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 avec ses composants de sécurité, Doctrine ORM 3.7.
+PHP 8.5 ou plus récent, Symfony 8.2.2 avec ses composants de sécurité, Doctrine ORM 3.7.
 
 ## Contribuer
 

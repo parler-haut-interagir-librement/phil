@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c954b13c04e7422da4650bb2f2ba9e5c441d603164891fd0613358576fef81d -->
+<!-- phil-dev source-sha256=51bb5c8045b290aae7229d8b6b931dc8de8ea82f7ed862336613129588811751 -->
 # phil/abandoned-cart-bundle
 
 **Un seul rappel d'un panier laissé en plan, envoyé seulement au client qui l'a expressément demandé.**
@@ -99,7 +99,7 @@ Activez ensuite `notifications` avec les routes des deux liens, ou faites pointe
 
 ## Prérequis
 
-PHP 8.5 ou plus avec `ext-filter` et `ext-mbstring`, Symfony 8.2 avec `symfony/lock`, `phil/commerce-bundle`,
+PHP 8.5 ou plus avec `ext-filter` et `ext-mbstring`, Symfony 8.2.2 avec `symfony/lock`, `phil/commerce-bundle`,
 Doctrine DBAL et ORM.
 
 ## Contribuer

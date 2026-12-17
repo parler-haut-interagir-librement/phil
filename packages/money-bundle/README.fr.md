@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b309ab28ec5580b792d52a4bab010be567208ddb5c1e98c18d8378e022aeaa15 -->
+<!-- phil-dev source-sha256=8e33ac1c5eadb2b3b84b8f78c6008618fad79fe087b0cd0c3a9581cb64e5105c -->
 # phil/money-bundle
 
 **Des montants d'argent dans les formulaires, la validation, les gabarits Twig et les entités Doctrine de Symfony, sans
@@ -73,7 +73,7 @@ $builder->add('price', MoneyType::class);
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-intl`, `phil/money`, et les composants form, validator et intl de Symfony 8.2.
+PHP 8.5 ou plus récent avec `ext-intl`, `phil/money`, et les composants form, validator et intl de Symfony 8.2.2.
 Facultatifs : `twig/twig` pour le filtre, `doctrine/dbal` et `doctrine/orm` pour les associations.
 
 ## Contribuer

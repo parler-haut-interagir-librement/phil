@@ -4,7 +4,7 @@
 composer require phil/commerce-quick-order-bundle
 ```
 
-The package needs PHP 8.5 or later with `ext-mbstring` and `ext-sodium`, Symfony 8.2 or later, `phil/commerce-bundle`,
+The package needs PHP 8.5 or later with `ext-mbstring` and `ext-sodium`, Symfony 8.2.2 or later, `phil/commerce-bundle`,
 `phil/commerce-catalog-bundle` and `phil/rate-limit-bundle` registered, and Doctrine DBAL.
 
 ## The bundle

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=46d34ed3b68ba4c69d73b4ae45b16fa9c655293857c7c3edae37b75f15fc6006 -->
+<!-- phil-dev source-sha256=b03ab6dc53dacd20facab1cd442f3aa595d8baf82357ae25d9b9536b78a41428 -->
 # phil/helpdesk-bundle
 
 **Un service d'assistance pour Symfony : des demandes qui sont des conversations, avec des files, des statuts et des réponses types.**
@@ -89,8 +89,8 @@ phil_helpdesk_agents:
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente avec son composant Workflow, Doctrine DBAL
-4, et phil/conversation-bundle avec son service de gestion de clés.
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente avec son composant Workflow, Doctrine
+DBAL 4, et phil/conversation-bundle avec son service de gestion de clés.
 
 ## Contribuer
 

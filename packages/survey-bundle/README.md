@@ -82,7 +82,7 @@ $questionnaires->fromTemplate('session_feedback', 'keynote', 'Feedback on the ke
 
 ## Requirements
 
-PHP 8.5 or later and Symfony 8.2 or later.
+PHP 8.5 or later and Symfony 8.2.2 or later.
 
 ## Contributing
 

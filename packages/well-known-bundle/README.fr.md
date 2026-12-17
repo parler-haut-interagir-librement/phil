@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54f7fca4cf4c3385442e51592dfe19acf3e7e9dd1824769bbc325aeeff682dd4 -->
+<!-- phil-dev source-sha256=4bcf6ab287487ea335f908bd032f524f99db09129d557168a1412dcd9ca686dc -->
 # phil/well-known-bundle
 
 **Les adresses `/.well-known/` d'un site Symfony, chacune activée dans sa configuration.**
@@ -70,7 +70,7 @@ phil_well_known:
 
 ## Prérequis
 
-PHP 8.5 ou plus récent et Symfony 8.2 ou plus récent : HttpKernel, Routing, Config et DependencyInjection.
+PHP 8.5 ou plus récent et Symfony 8.2.2 ou plus récent : HttpKernel, Routing, Config et DependencyInjection.
 
 ## Contribuer
 

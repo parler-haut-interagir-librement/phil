@@ -86,8 +86,8 @@ public function show(Tournament $tournament, NodeCollector $graph, Request $requ
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, `phil/structured-data`, `phil/indexing-consent` and `phil/url`. Twig for the functions,
-`symfony/http-client` to check a page at its address, `phil/menu-bundle` for the breadcrumb,
+PHP 8.5 or later, Symfony 8.2.2 or later, `phil/structured-data`, `phil/indexing-consent` and `phil/url`. Twig for the
+functions, `symfony/http-client` to check a page at its address, `phil/menu-bundle` for the breadcrumb,
 `phil/browser-security-bundle` for the nonce of its content security policy.
 
 ## Contributing

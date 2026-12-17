@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=27e868ccdec2786cc5631e61ca1bf8955b3647d4078afa5d00794731ccd2ac9c -->
+<!-- phil-dev source-sha256=9b0407c2bcaaf29951c6c0bcbd83ef8fd0edd349a79c1a3b1a5709486f6e34cc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   principale, comme la 0.5.
 - Exige `phil/standard-webhooks` 0.2, pour le `isSignedByAnyOf()` qu'appelle `RemoteNotificationController` ; la 0.1
   n'est plus acceptée.
+
+### Sécurité
+
+- Refuse `symfony/http-client`, `symfony/mime` et `symfony/routing` avant la 8.2.2 quand ils sont installés : le paquet
+  s'en sert à l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-client`
+  `CVE-2026-151740` (élevé), `CVE-2026-149624`, `CVE-2026-149625`, `CVE-2026-149634`, `CVE-2026-149651`,
+  `CVE-2026-149652`, `CVE-2026-151737`, `CVE-2026-151741` et `CVE-2026-149626` ; `symfony/mime` `CVE-2026-149604`
+  (élevé), `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et `CVE-2026-149608` ;
+  `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.7.0-alpha - 2026-12-16
 

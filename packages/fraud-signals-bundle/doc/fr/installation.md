@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2211a0149796429ae724b592f25e0afbbf2ad1e74ebfdf17f6a0843fd8e815fc -->
+<!-- phil-dev source-sha256=6ea39f082b0da25fe5e1e858e1749fbedb9865bddee569211cc3601a9d289a07 -->
 # Installation
 
 ```sh
@@ -12,7 +12,7 @@ chaque signal. Sans elle, enregistrez le bundle dans `config/bundles.php` :
 Phil\FraudSignalsBundle\PhilFraudSignalsBundle::class => ['all' => true],
 ```
 
-Le paquet demande PHP 8.5 ou plus récent et Symfony 8.2 ou plus récent. Les signaux de vélocité comptent par défaut
+Le paquet demande PHP 8.5 ou plus récent et Symfony 8.2.2 ou plus récent. Les signaux de vélocité comptent par défaut
 dans `cache.app` : quand plusieurs serveurs répondent, pointez `cache_pool` vers un pool sur Redis ou Valkey. Installez
 `symfony/lock` et configurez le `lock` de FrameworkBundle pour que deux workers ne comptent jamais une même clé à la
 fois.

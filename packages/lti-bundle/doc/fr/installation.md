@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=c801fb52910695fbefaedc7fef85a02744855959cc88e11cd0ba92457a0293cc -->
+<!-- phil-dev source-sha256=653891bcbfae7a568d7d35385913e0f58e8966ecbea2fbc149837cf8010b99e5 -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou plus récent ;
-- FrameworkBundle, SecurityBundle et TwigBundle de Symfony 8.2 ;
+- FrameworkBundle, SecurityBundle et TwigBundle de Symfony 8.2.2 ;
 - Doctrine DBAL 4 avec DoctrineBundle, pour le magasin `dbal` ;
 - le KeyManagement de Symfony avec un client KMS, pour les clés gardées dans la table ;
 - facultatif : l'ORM, pour les migrations ; Console, pour les commandes ; Messenger, pour envoyer les notes par un
