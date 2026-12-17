@@ -25,6 +25,8 @@
         "php": ">=8.5"
     },
     "require-dev": {
+        "ext-dom": "*",
+        "ext-libxml": "*",
         "phpunit/phpunit": "^13.4"
     },
     "minimum-stability": "dev",

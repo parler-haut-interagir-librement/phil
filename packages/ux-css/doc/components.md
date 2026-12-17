@@ -109,12 +109,14 @@ and on focus without JavaScript; dismissing it with Escape takes the controller.
 ## Menus
 
 `isDropdown`, on a `details` or a wrapper, holds an `isDropdownMenu` that opens under its button, or a `popover` that a
-controller places. Its links, buttons and `role="menuitem"` are full-width targets; an `hr` separates them.
+controller places. Its links, buttons and `role="menuitem"` are full-width targets; an `hr` separates them. A list of
+links takes `role="list"`, a menu of `role="menuitem"` the role `menu` (see [Lists without
+bullets](elements.md#lists-without-bullets)).
 
 ```html
 <details class="isDropdown">
     <summary class="isButton isSecondary">Actions</summary>
-    <ul class="isDropdownMenu"><li><a href="/edit">Edit</a></li></ul>
+    <ul role="list" class="isDropdownMenu"><li><a href="/edit">Edit</a></li></ul>
 </details>
 ```
 
@@ -130,8 +132,17 @@ time, natively.
 `isPagination`, on a `nav` holding a list of links or buttons, each a touch target; `aria-current` marks the page and
 `aria-disabled="true"` a link that leads nowhere.
 
-`isStepper`, on an `ol`: numbered steps joined by a line, the current one `aria-current="step"`, the finished ones
-`isDone`; they read downwards on a phone. `isStepperItem` and `isStepperLabel` are the parts of a step.
+`isStepper`, on an `ol role="list"`: numbered steps joined by a line, the current one `aria-current="step"`, the
+finished ones `isDone`; they read downwards on a phone. `isStepperItem` and `isStepperLabel` are the parts of a step.
+The role keeps the count of the steps in Safari, which drops it with the bullets.
+
+```html
+<ol role="list" class="isStepper" aria-label="Order">
+    <li class="isStepperItem isDone"><span class="isStepperLabel">Cart</span></li>
+    <li class="isStepperItem" aria-current="step"><span class="isStepperLabel">Delivery</span></li>
+    <li class="isStepperItem"><span class="isStepperLabel">Payment</span></li>
+</ol>
+```
 
 ## Waiting and placeholders
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c42479801b8d197b479f22f62006f5c81c5703a7f2c0825f4b63da1e4a255c8 -->
+<!-- phil-dev source-sha256=e1c8120f9d6efb8c46b3c405ee3d32bf5c66ce606e7964cded3a1fe7ae1881b6 -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -116,12 +116,13 @@ survol et au focus sans JavaScript ; la fermer avec Échap demande le contrôleu
 
 `isDropdown`, sur un `details` ou un conteneur, contient un `isDropdownMenu` qui s'ouvre sous son bouton, ou un
 `popover` qu'un contrôleur place. Ses liens, ses boutons et ses `role="menuitem"` sont des cibles de pleine largeur ; un
-`hr` les sépare.
+`hr` les sépare. Une liste de liens prend `role="list"`, un menu de `role="menuitem"` le rôle `menu` (voir [Les listes
+sans puces](elements.md#les-listes-sans-puces)).
 
 ```html
 <details class="isDropdown">
     <summary class="isButton isSecondary">Actions</summary>
-    <ul class="isDropdownMenu"><li><a href="/edit">Edit</a></li></ul>
+    <ul role="list" class="isDropdownMenu"><li><a href="/edit">Edit</a></li></ul>
 </details>
 ```
 
@@ -138,9 +139,17 @@ d'écran.
 `isPagination`, sur un `nav` qui contient une liste de liens ou de boutons, chacun une cible tactile ; `aria-current`
 marque la page et `aria-disabled="true"` un lien qui ne mène nulle part.
 
-`isStepper`, sur un `ol` : des étapes numérotées reliées par une ligne, la courante `aria-current="step"`, les
-terminées `isDone` ; elles se lisent de haut en bas sur un téléphone. `isStepperItem` et `isStepperLabel` sont les
-parties d'une étape.
+`isStepper`, sur un `ol role="list"` : des étapes numérotées reliées par une ligne, la courante
+`aria-current="step"`, les terminées `isDone` ; elles se lisent de haut en bas sur un téléphone. `isStepperItem` et
+`isStepperLabel` sont les parties d'une étape. Le rôle garde le nombre d'étapes dans Safari, qui le perd avec les puces.
+
+```html
+<ol role="list" class="isStepper" aria-label="Order">
+    <li class="isStepperItem isDone"><span class="isStepperLabel">Cart</span></li>
+    <li class="isStepperItem" aria-current="step"><span class="isStepperLabel">Delivery</span></li>
+    <li class="isStepperItem"><span class="isStepperLabel">Payment</span></li>
+</ol>
+```
 
 ## Attentes et espaces réservés
 
