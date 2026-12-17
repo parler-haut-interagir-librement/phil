@@ -13,6 +13,11 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
  */
 final class FixedTokens implements CsrfTokenManagerInterface
 {
+    /**
+     * The ids the bundle asks tokens for: a token given for one of them is refused for another one.
+     */
+    private const array IDS = ['phil_share_links_manage', 'phil_share_links_password', 'phil_share_links_subscription'];
+
     #[Override]
     public function getToken(string $tokenId): CsrfToken
     {
@@ -34,6 +39,6 @@ final class FixedTokens implements CsrfTokenManagerInterface
     #[Override]
     public function isTokenValid(CsrfToken $token): bool
     {
-        return 'phil_share_links_manage' === $token->getId() && 'valid' === $token->getValue();
+        return \in_array($token->getId(), self::IDS, true) && 'valid' === $token->getValue();
     }
 }

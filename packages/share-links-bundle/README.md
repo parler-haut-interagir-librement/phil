@@ -4,13 +4,16 @@
 the headers of a shared page, the page that manages the links of a resource, and the alert of a link as an event.**
 
 phil/share-links-bundle is a Symfony bundle. It registers `ShareLinks` of `phil/share-links` and keeps the links, their
-visits and the salt of the day in three tables. With `pages`, it serves the address of a link, `/s/{token}` or
-`/s/{prefix}.{token}`, and the resources below it when the link covers them: it checks the token, the expiry, the
-password, the policy and the scope, then hands the page to the application's `SharedPages`. A protected link asks for
-its password, at most five times in 15 minutes from one address, and keeps it in a sealed cookie for the session of
-the browser. Every page of the bundle's routes is sent `noindex`, `no-referrer` and `no-store`. With `management`, the
-owner of a resource lists its links with their visits, creates one, and revokes one. Past its alert threshold, a link
-dispatches `ShareLinkThresholdReached`, for the application to tell its owner.
+visits, the salt of the day and the subscriptions of the readers in four tables. With `pages`, it serves the address of
+a link, `/s/{token}` or `/s/{prefix}.{token}`, and the resources below it when the link covers them: it checks the
+token, the expiry, the password, the policy and the scope, then hands the page to the application's `SharedPages`. A
+protected link asks for its password, through a form with a CSRF token, at most five times in 15 minutes from one
+address, and keeps it in a sealed cookie for the session of the browser. Every page of the bundle's routes is sent
+`noindex`, `no-referrer` and `no-store`. With `management`, the owner of a resource lists its links with their visits,
+creates one, and revokes one. Past its alert threshold, a link dispatches `ShareLinkThresholdReached`, for the
+application to tell its owner. With `subscriptions`, a reader of a shared page gives an email address, confirms it from
+the email it receives (double opt-in), then gets an email at each change the application announces, with a one-click
+unsubscription.
 
 ## Status
 
@@ -21,7 +24,7 @@ dispatches `ShareLinkThresholdReached`, for the application to tell its owner.
 | The routes a link opens, the password form and its rate limiter, the headers of a shared page | Implemented and tested |
 | The management page: the links of a resource, their visits, creating and revoking | Implemented and tested |
 | The alert of a link as the event `ShareLinkThresholdReached` | Implemented and tested |
-| The anonymous subscription of a reader to the changes of a shared subtree | Planned |
+| The anonymous subscription of a reader to the changes of a shared subtree, with a double opt-in | Implemented and tested |
 
 ## Documentation
 

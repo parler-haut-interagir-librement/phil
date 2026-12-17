@@ -15,8 +15,9 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 
 /**
- * The bundle's three tables: the links, looked up by the keyed hash of their token; the openings, one row per link,
- * UTC day and fingerprint, with their number; and the salt of the current day, the past ones deleted. Dates are written
+ * The bundle's tables: the links, looked up by the keyed hash of their token; the openings, one row per link, UTC day
+ * and fingerprint, with their number; the salt of the current day, the past ones deleted; and the subscriptions of the
+ * readers, one per link and keyed hash of their address. Dates are written
  * in UTC, as text to the microsecond, so that no database moves them to its own time zone and they sort as written.
  *
  * On MySQL and MariaDB the text columns are stored with the `utf8mb4_bin` collation, so that they compare byte by byte,
@@ -29,6 +30,8 @@ final class ShareLinkTables
     public const string VISITS = 'phil_share_link_visits';
 
     public const string SALTS = 'phil_share_link_salts';
+
+    public const string SUBSCRIPTIONS = 'phil_share_link_subscriptions';
 
     private function __construct()
     {
@@ -92,6 +95,29 @@ final class ShareLinkTables
                 ->setUnquotedName(self::SALTS)
                 ->setColumns($text('day', 10), $text('salt', 64))
                 ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('day')->create())
+                ->create());
+        }
+
+        if (!$schema->hasTable(self::SUBSCRIPTIONS)) {
+            $editor->addTable(Table::editor()
+                ->setUnquotedName(self::SUBSCRIPTIONS)
+                ->setColumns(
+                    $text('id', 32),
+                    $text('link_id', 255),
+                    $text('email', 254),
+                    $text('email_key', 64),
+                    $text('token_hash', 64),
+                    $text('sealed', 1024),
+                    $text('locale', 35),
+                    $text('status', 16),
+                    $text('requested_at', 27),
+                    $text('confirmed_at', 27, true),
+                )
+                ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->setIndexes(
+                    Index::editor()->setUnquotedName('uniq_phil_share_link_subscription_token')->setType(IndexType::UNIQUE)->setUnquotedColumnNames('token_hash')->create(),
+                    Index::editor()->setUnquotedName('uniq_phil_share_link_subscription_email')->setType(IndexType::UNIQUE)->setUnquotedColumnNames('link_id', 'email_key')->create(),
+                )
                 ->create());
         }
 

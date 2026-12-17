@@ -8,6 +8,7 @@ use Override;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 /**
@@ -53,18 +54,26 @@ final class TestKernel extends Kernel
             // The limiter counts across requests, between which the kernel resets an array cache.
             'cache' => ['app' => 'cache.adapter.filesystem'],
             'router' => ['utf8' => true],
+            // The password form keeps its CSRF token in the session.
+            'csrf_protection' => true,
+            'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
+            'mailer' => ['dsn' => 'null://null'],
+            'default_locale' => 'en',
         ]);
         $container->extension('twig', ['strict_variables' => true]);
         $container->extension('phil_share_links', [
             'store' => 'memory',
             'pages' => ['renderer' => HandbookPages::class],
+            'subscriptions' => ['sender' => 'pages@docs.example'],
         ]);
 
         $container->services()->set(HandbookPages::class);
+        $container->services()->set(SentEmails::class)->public()->tag('kernel.event_listener', ['event' => MessageEvent::class]);
     }
 
     private function configureRoutes(RoutingConfigurator $routes): void
     {
+        $routes->import('@PhilShareLinksBundle/config/routes/subscriptions.php')->prefix('/s');
         $routes->import('@PhilShareLinksBundle/config/routes.php')->prefix('/s');
     }
 }

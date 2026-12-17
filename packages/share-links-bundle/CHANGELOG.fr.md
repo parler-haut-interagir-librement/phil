@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af76df0580d19a4546be56acfd7d93c079c47e7fe00e1be0e47b30dd85456ade -->
+<!-- phil-dev source-sha256=6adef9e5430a5896af642e9968da10599bb187b73124b309ed51141c72ed115b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,12 +23,25 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   partage est désactivé répond le même 404, un lien révoqué ou expiré un 410. `LinkAddress` lit le préfixe lisible
   facultatif devant le jeton. Un lien protégé montre son formulaire de mot de passe ; le mot de passe est compté par
   le limiteur `phil_share_links_password` que le bundle définit dans FrameworkBundle, cinq essais en 15 minutes par
-  lien et par adresse, puis gardé scellé par `PasswordCookie` pour la session du navigateur. `SharedPageHeaders` envoie
-  `noindex`, `no-referrer` et `no-store` sur chaque réponse des routes du bundle.
+  lien et par adresse, puis gardé scellé par `PasswordCookie` pour la session du navigateur. Le formulaire de mot de
+  passe porte le jeton CSRF `phil_share_links_password`, gardé dans la session ; un envoi sans lui répond 403 avant
+  d'être compté comme un essai. `SharedPageHeaders` envoie `noindex`, `no-referrer` et `no-store` sur chaque réponse
+  des routes du bundle.
 - Sous `management`, les routes de `config/routes/manage.php` : `ManageController` liste les liens d'une ressource
   avec leur état et leurs visites, en crée un avec son expiration, son mot de passe, sa branche, son seuil d'alerte et
   son préfixe lisible, montre son adresse une fois, et en révoque un ; derrière l'attribut `PHIL_SHARE_LINKS_MANAGE`
   et le jeton CSRF `phil_share_links_manage`.
+- Sous `subscriptions`, les routes de `config/routes/subscriptions.php` : le lecteur d'une page partagée s'abonne à
+  ses changements avec une adresse courriel, vérifiée par `phil/email-address`, et la confirme depuis le courriel
+  qu'envoie `SubscriptionMailer` (double inscription, un lien qui fonctionne deux jours) ; `SubscriptionController` ne
+  change rien sur un GET, porte le jeton CSRF `phil_share_links_subscription` et compte les demandes par le limiteur
+  `phil_share_links_subscription`, cinq l'heure par lien et adresse du client et par lien et adresse courriel.
+  `Subscriptions::changed()` écrit aux lecteurs confirmés de chaque lien qui partage une ressource, ou la couvre, tant
+  que le lien s'ouvre ; chaque courriel porte un désabonnement en un clic (RFC 8058). Les abonnements sont gardés par
+  `DbalSubscriptionStore` dans `phil_share_link_subscriptions`, ou en mémoire ; le jeton de leurs courriels comme son
+  hachage à clé, et le jeton avec l'adresse du lien scellés par `SubscriptionSeal`.
+- Des tests montrent que n'importe quel préfixe lisible, ou aucun, ouvre le même lien, et qu'aucun préfixe n'ouvre un
+  lien sans son jeton.
 - La cible de fuzz `share-links-bundle-cookie`.
 - Les gabarits sous `templates/` et leurs catalogues en anglais et en français, `phil_share_links`.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.

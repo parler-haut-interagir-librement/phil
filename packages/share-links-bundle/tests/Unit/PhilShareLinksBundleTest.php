@@ -19,8 +19,10 @@ use Phil\ShareLinks\ShareLinks;
 use Phil\ShareLinks\SharingAllowed;
 use Phil\ShareLinks\TokenHasher;
 use Phil\ShareLinksBundle\Application\Port\SharedPages;
+use Phil\ShareLinksBundle\Application\Port\SubscriptionStore;
 use Phil\ShareLinksBundle\Infrastructure\Doctrine\DbalDailySalts;
 use Phil\ShareLinksBundle\Infrastructure\Doctrine\DbalShareLinkStore;
+use Phil\ShareLinksBundle\Infrastructure\Doctrine\DbalSubscriptionStore;
 use Phil\ShareLinksBundle\Infrastructure\Doctrine\DbalVisitStore;
 use Phil\ShareLinksBundle\Infrastructure\Doctrine\ShareLinksSchemaListener;
 use Phil\ShareLinksBundle\Infrastructure\EventDispatcher\DispatchingThresholdListener;
@@ -29,6 +31,11 @@ use Phil\ShareLinksBundle\Infrastructure\Http\Pages;
 use Phil\ShareLinksBundle\Infrastructure\Http\PasswordCookie;
 use Phil\ShareLinksBundle\Infrastructure\Http\ShareController;
 use Phil\ShareLinksBundle\Infrastructure\Http\SharedPageHeaders;
+use Phil\ShareLinksBundle\Infrastructure\Http\SubscriptionController;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\InMemorySubscriptionStore;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\SubscriptionMailer;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\Subscriptions;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\SubscriptionSeal;
 use Phil\ShareLinksBundle\PhilShareLinksBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -140,6 +147,7 @@ final class PhilShareLinksBundleTest extends TestCase
             new Reference('limiter.phil_share_links_password'),
             new Reference('router'),
             new Reference('clock'),
+            new Reference('security.csrf.token_manager'),
         ], $controller->getArguments());
         self::assertFalse($container->hasDefinition(ManageController::class));
     }
@@ -181,6 +189,85 @@ final class PhilShareLinksBundleTest extends TestCase
         ], $controller->getArguments());
     }
 
+    public function testTheSubscriptionsOfTheReaders(): void
+    {
+        $container = $this->load([['pages' => ['renderer' => 'app.pages'], 'subscriptions' => ['sender' => 'pages@example.com']]]);
+
+        self::assertSame(DbalSubscriptionStore::class, (string) $container->getAlias(SubscriptionStore::class));
+        self::assertTrue($container->getAlias(SubscriptionStore::class)->isPublic());
+        self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(DbalSubscriptionStore::class)->getArguments());
+        self::assertSame(['%kernel.secret%'], $container->getDefinition(SubscriptionSeal::class)->getArguments());
+        self::assertEquals([new Reference('mailer'), new Reference('twig'), new Reference('router'), 'pages@example.com'], $container->getDefinition(SubscriptionMailer::class)->getArguments());
+
+        $subscriptions = $container->getDefinition(Subscriptions::class);
+        self::assertTrue($subscriptions->isPublic());
+        self::assertEquals([
+            new Reference(SubscriptionStore::class),
+            new Reference(ShareLinkStore::class),
+            new Reference(TokenHasher::class),
+            new Reference(Hierarchy::class),
+            new Reference(SharingPolicy::class),
+            new Reference(SubscriptionSeal::class),
+            new Reference(SubscriptionMailer::class),
+            new Reference('clock'),
+        ], $subscriptions->getArguments());
+
+        $controller = $container->getDefinition(SubscriptionController::class);
+        self::assertTrue($controller->isPublic());
+        self::assertTrue($controller->hasTag('controller.service_arguments'));
+        self::assertEquals([
+            new Reference(Subscriptions::class),
+            new Reference(ShareLinks::class),
+            new Reference(ShareLinkStore::class),
+            new Reference(TokenHasher::class),
+            new Reference(Pages::class),
+            new Reference(PasswordCookie::class),
+            new Reference('limiter.phil_share_links_subscription'),
+            new Reference('router'),
+            new Reference('clock'),
+            new Reference('security.csrf.token_manager'),
+        ], $controller->getArguments());
+    }
+
+    public function testTheSubscriptionsInMemoryAndAnotherLimiter(): void
+    {
+        $container = $this->load([['store' => 'memory', 'secret' => '%env(SHARE_SECRET)%', 'pages' => ['renderer' => 'app.pages'], 'subscriptions' => ['sender' => 'pages@example.com', 'limiter' => 'limiter.strict']]]);
+
+        self::assertSame(InMemorySubscriptionStore::class, (string) $container->getAlias(SubscriptionStore::class));
+        self::assertTrue($container->getAlias(SubscriptionStore::class)->isPublic());
+        self::assertTrue($container->hasDefinition(InMemorySubscriptionStore::class));
+        self::assertFalse($container->hasDefinition(DbalSubscriptionStore::class));
+        self::assertSame(['%env(SHARE_SECRET)%'], $container->getDefinition(SubscriptionSeal::class)->getArguments());
+        self::assertEquals(new Reference('limiter.strict'), $container->getDefinition(SubscriptionController::class)->getArgument(6));
+    }
+
+    public function testNoSubscriptionWithoutBeingAsked(): void
+    {
+        $container = $this->load([['pages' => ['renderer' => 'app.pages']]]);
+
+        self::assertFalse($container->hasDefinition(Subscriptions::class));
+        self::assertFalse($container->hasDefinition(SubscriptionController::class));
+        self::assertTrue($container->hasAlias(SubscriptionStore::class));
+    }
+
+    public function testTheSubscriptionsNeedThePages(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('phil_share_links.subscriptions needs phil_share_links.pages');
+
+        $this->load([['subscriptions' => ['sender' => 'pages@example.com']]]);
+    }
+
+    #[TestWith([null])]
+    #[TestWith([''])]
+    public function testTheSubscriptionsNeedTheirSender(?string $sender): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('phil_share_links.subscriptions.sender names the address');
+
+        $this->load([['pages' => ['renderer' => 'app.pages'], 'subscriptions' => ['sender' => $sender]]]);
+    }
+
     #[TestWith([0])]
     #[TestWith([3651])]
     public function testTheLifetimeIsBounded(int $lifetime): void
@@ -206,7 +293,10 @@ final class PhilShareLinksBundleTest extends TestCase
 
         $extension->prepend($builder);
 
-        self::assertSame([['rate_limiter' => ['phil_share_links_password' => ['policy' => 'sliding_window', 'limit' => 5, 'interval' => '15 minutes']]]], $builder->getExtensionConfig('framework'));
+        self::assertSame([['rate_limiter' => [
+            'phil_share_links_password' => ['policy' => 'sliding_window', 'limit' => 5, 'interval' => '15 minutes'],
+            'phil_share_links_subscription' => ['policy' => 'sliding_window', 'limit' => 5, 'interval' => '1 hour'],
+        ]]], $builder->getExtensionConfig('framework'));
 
         $alone = new ContainerBuilder();
         $extension->prepend($alone);

@@ -1,0 +1,16 @@
+{% extends share_links_layout %}
+{% trans_default_domain 'phil_share_links' %}
+{% block title %}{{ ('share.subscription.' ~ step ~ '.title')|trans }}{% endblock %}
+{% block share_links %}
+<h1>{{ ('share.subscription.' ~ step ~ '.title')|trans }}</h1>
+<p>{{ ('share.subscription.' ~ step ~ '.intro')|trans({'%label%': label ?? ''}) }}</p>
+{% if error %}<p class="isError" role="alert" id="phil-share-links-error">{{ error|trans }}</p>{% endif %}
+<form method="post" action="{{ action }}">
+    <input type="hidden" name="_token" value="{{ csrf_token }}">
+    {% if step == 'subscribe' %}
+    <label for="phil-share-links-email">{{ 'share.subscription.subscribe.label'|trans }}</label>
+    <input id="phil-share-links-email" type="email" name="email" autocomplete="email" required maxlength="254"{% if error %} aria-invalid="true" aria-describedby="phil-share-links-error"{% endif %}>
+    {% endif %}
+    <button class="isButton isPrimary" type="submit">{{ ('share.subscription.' ~ step ~ '.submit')|trans }}</button>
+</form>
+{% endblock %}

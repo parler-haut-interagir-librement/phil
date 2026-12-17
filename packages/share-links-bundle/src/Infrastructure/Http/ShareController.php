@@ -20,21 +20,25 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 /**
  * Opens a link for its visitor: the resource it names, or one below it when it covers its descendants, shown by the
  * application's SharedPages; otherwise the page that says why not, or the form of its password.
  *
  * A password is sent by POST, counted against the rate limiter by link and address, then kept in a sealed cookie and
- * answered by a 303 to the same address, whose GET counts the visit. The form carries no CSRF token: the token of the
- * link already is a secret, and with `Referrer-Policy: no-referrer` a browser sends `Origin: null`, which a stateless
- * check would refuse.
+ * answered by a 303 to the same address, whose GET counts the visit. The form carries a CSRF token kept in the session:
+ * with `Referrer-Policy: no-referrer` a browser sends `Origin: null`, which a check of the origin alone would refuse. A
+ * post without a valid token is refused before it counts as a try.
  */
 final readonly class ShareController
 {
     public const string OPEN = 'phil_share_links_open';
 
     public const string OPEN_DESCENDANT = 'phil_share_links_open_descendant';
+
+    public const string CSRF_TOKEN_ID = 'phil_share_links_password';
 
     public function __construct(
         private ShareLinks $links,
@@ -46,6 +50,7 @@ final readonly class ShareController
         private RateLimiterFactoryInterface $passwordAttempts,
         private UrlGeneratorInterface $urls,
         private ClockInterface $clock,
+        private CsrfTokenManagerInterface $csrf,
     ) {
     }
 
@@ -83,9 +88,13 @@ final readonly class ShareController
 
     private function unlock(Request $request, ShareLink $link, string $token, SharedResource $requested, string $address, string $here): Response
     {
+        if (!$this->csrf->isTokenValid(new CsrfToken(self::CSRF_TOKEN_ID, $request->request->getString('_token')))) {
+            return $this->passwordForm($here, 'share.password.expired', Response::HTTP_FORBIDDEN);
+        }
+
         $limit = $this->passwordAttempts->create(\sprintf('%s %s', $link->id, $request->getClientIp() ?? ''))->consume();
         if (!$limit->isAccepted()) {
-            $response = $this->templates->render('password.html.twig', ['action' => $here, 'error' => 'share.password.too_many'], Response::HTTP_TOO_MANY_REQUESTS);
+            $response = $this->passwordForm($here, 'share.password.too_many', Response::HTTP_TOO_MANY_REQUESTS);
             // An HTTP date: the limiter keeps its own time, not the application's clock.
             $response->headers->set('Retry-After', $limit->getRetryAfter()->setTimezone(new DateTimeZone('UTC'))->format('D, d M Y H:i:s \G\M\T'));
 
@@ -115,10 +124,19 @@ final readonly class ShareController
     private function refused(Refusal $refusal, string $here = ''): Response
     {
         return match ($refusal) {
-            Refusal::PasswordRequired => $this->templates->render('password.html.twig', ['action' => $here, 'error' => null]),
-            Refusal::WrongPassword => $this->templates->render('password.html.twig', ['action' => $here, 'error' => 'share.password.wrong'], Response::HTTP_UNPROCESSABLE_ENTITY),
+            Refusal::PasswordRequired => $this->passwordForm($here),
+            Refusal::WrongPassword => $this->passwordForm($here, 'share.password.wrong', Response::HTTP_UNPROCESSABLE_ENTITY),
             Refusal::Revoked, Refusal::Expired => $this->templates->render('refused.html.twig', ['reason' => 'share.refused.ended'], Response::HTTP_GONE),
             default => $this->templates->render('refused.html.twig', ['reason' => 'share.refused.unknown'], Response::HTTP_NOT_FOUND),
         };
+    }
+
+    private function passwordForm(string $action, ?string $error = null, int $status = Response::HTTP_OK): Response
+    {
+        return $this->templates->render('password.html.twig', [
+            'action' => $action,
+            'error' => $error,
+            'csrf_token' => $this->csrf->getToken(self::CSRF_TOKEN_ID)->getValue(),
+        ], $status);
     }
 }

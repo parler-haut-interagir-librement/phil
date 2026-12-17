@@ -11,5 +11,8 @@ change them, and its CHANGELOG says how.
 | Decide who manages the links of a resource | Write a voter for the attribute `PHIL_SHARE_LINKS_MANAGE` on a `SharedResource` |
 | Tell the owner of an alert | Listen to `Application\Event\ShareLinkThresholdReached` |
 | Limit the password tries otherwise | Define a rate limiter and name its service in `pages.password_limiter` |
+| Tell the readers of a change | Call `Infrastructure\Subscription\Subscriptions::changed()` with the resource and a summary |
+| Limit the subscription requests otherwise | Define a rate limiter and name its service in `subscriptions.limiter` |
 | Change a page | Override its template in `templates/bundles/PhilShareLinksBundle/`, or give your `layout` |
 | Keep the links elsewhere | Alias `Phil\ShareLinks\Contract\ShareLinkStore`, `VisitStore` or `DailySalts` to your own service |
+| Keep the subscriptions elsewhere | Alias `Application\Port\SubscriptionStore` to your own service |
