@@ -46,8 +46,8 @@ filled in is escaped, and the services keep nothing between two requests.
 
 ```sh
 composer require phil/legal-notices-bundle
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The recipe of the bundle registers it, mounts its routes, and writes its configuration with the two documents as

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48b05980e12a741f5ad86ca6d0ce6af4f4b0d96693da6f3df25fa89a1d79ba13 -->
+<!-- phil-dev source-sha256=6041d15ff196038a3f283b2944d930785be942274f2c01fb23db04606efed1b3 -->
 # phil/accessibility-statement-bundle
 
 **La déclaration d'accessibilité d'un site Symfony : une page en anglais et en français, ses versions, et une commande
@@ -79,7 +79,7 @@ phil_accessibility_statement:
 ```
 
 ```sh
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit   # and badge, table, button
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle   # and badge, table, button
 ```
 
 ```twig

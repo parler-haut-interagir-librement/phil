@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5796b55639f1381da061ddc0ff8f21d66c45deeffecd551a0da8e169ec41515 -->
+<!-- phil-dev source-sha256=3358844213552ae246270bd92fed96fa64053271d6fcabfde05947648cedd84f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -38,6 +38,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   client et ses acteurs ; `SendLogoutToken` porte `$actors`, et `LogoutTokens::issue()` les prend.
 - `Tokens::bearer()` rend la revendication `act` du jeton en quatrième élément.
 - `GrantRepository::forget()` retire aussi les codes et les jetons qui nomment le compte parmi leurs acteurs.
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ### Sécurité
 

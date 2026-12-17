@@ -35,16 +35,16 @@ this kit's own while the controllers are shared, so the suite checks what the tw
 hides, shows, cuts or paints once a controller has changed the page.
 
 `TailwindStylesheet` compiles `tests/Browser/resources/app.css`, which holds tokens of the names the recipes read. The
-page and the browser come from `Phil\UxKit\Test\BrowserTestCase` and `Phil\UxKit\Test\RecipesPage`, which the PHIL
-UX kit publishes in its `src/Test/`. The media of the page, a two-second WebM clip and its WebVTT captions, are in
-`tests/Browser/resources/media`. Tailwind, tw-animate-css, `@hotwired/stimulus` and axe-core are pinned in
+page and the browser come from `Phil\UxKitBundle\Test\BrowserTestCase` and `Phil\UxKitBundle\Test\RecipesPage`, which
+the PHIL UX kit publishes in its `src/Test/`. The media of the page, a two-second WebM clip and its WebVTT captions, are
+in `tests/Browser/resources/media`. Tailwind, tw-animate-css, `@hotwired/stimulus` and axe-core are pinned in
 `tests/Browser/package.json` and its lock file: development dependencies of these tests, outside the archive of the kit.
 
 Each layout of the images is compared with a reference screenshot of `tests/Browser/screenshots/`, by
 `BrowserTestCase::assertLooksLike()` of the PHIL UX kit: an image `fixed`, `constrained`, `full-width` and cropped to a
 ratio, a gallery in a grid and a figure of three columns, in flat colours without text, in a box `w-full max-w-[480px]`,
-within the tolerance of `Phil\UxKit\Test\Screenshots`. The references are this kit's own, its utilities drawing the
-layouts; after a deliberate change, `PHIL_UX_UPDATE_SCREENSHOTS=1` writes them again, to review in the diff. The
+within the tolerance of `Phil\UxKitBundle\Test\Screenshots`. The references are this kit's own, its utilities drawing
+the layouts; after a deliberate change, `PHIL_UX_UPDATE_SCREENSHOTS=1` writes them again, to review in the diff. The
 comparison uses GD, `ext-gd`, which the root of the monorepo requires.
 
 The suite is apart from the others, in `phpunit.browser.dist.xml`, and needs Chrome and the `chromedriver` of the system:

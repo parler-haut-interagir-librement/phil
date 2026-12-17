@@ -113,7 +113,7 @@ final class AssessmentBrowserTest extends TestCase
     {
         $this->browser()->request('GET', 'http://'.$person.':x@'.self::HOST.':'.self::PORT.$path);
         $this->browser()->waitFor('main');
-        $stylesheet = \dirname(__DIR__, 4).'/../phil/packages/ux-kit/tests/Browser/resources/page.css';
+        $stylesheet = \dirname(__DIR__, 4).'/../phil/packages/ux-kit-bundle/tests/Browser/resources/page.css';
 
         if (is_file($stylesheet)) {
             $this->browser()->executeScript('const style = document.createElement("style"); style.textContent = arguments[0]; document.head.append(style);', [(string) file_get_contents($stylesheet)]);
@@ -151,7 +151,7 @@ final class AssessmentBrowserTest extends TestCase
 
     private function assertAccessible(): void
     {
-        $axe = \dirname(__DIR__, 4).'/../phil/packages/ux-kit/tests/Browser/node_modules/axe-core/axe.min.js';
+        $axe = \dirname(__DIR__, 4).'/../phil/packages/ux-kit-bundle/tests/Browser/node_modules/axe-core/axe.min.js';
 
         if (!is_file($axe)) {
             return;

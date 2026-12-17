@@ -37,8 +37,8 @@ promises at the application boundary.
   table above.
 - In scope but less exposed: packages that only read configuration or data written by the application's developers
   (enums, money, tax, geo, opening hours, sitemap…).
-- Out of scope: `ux-css` and `ux-kit` front-end assets beyond the HTML they emit; development tooling (`vendor-bin/`,
-  `bin/`, `phil-dev.php`); test fixtures and test applications under `packages/*/tests/`.
+- Out of scope: `ux-css` and `ux-kit-bundle` front-end assets beyond the HTML they emit; development tooling
+  (`vendor-bin/`, `bin/`, `phil-dev.php`); test fixtures and test applications under `packages/*/tests/`.
 
 ## Assumptions
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ea16dc7b2e901912a09b5c67ebf1854c525c4f8d1e1a24553c6a7b162745a13 -->
+<!-- phil-dev source-sha256=1c4c6f821683d8e2c79f133e19ccbf4a932a4c0ebce2388c4ba7174288e1d5a0 -->
 # phil/reactions-bundle
 
 **Des réactions à n'importe quel contenu pour les applications Symfony, sous forme de Live Component qui fonctionne
@@ -52,8 +52,8 @@ recherche et le clavier par Stimulus. Les services ne gardent rien entre deux re
 
 ```sh
 composer require phil/reactions-bundle
-php bin/console ux:install reaction-button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install reaction-picker --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install reaction-button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install reaction-picker --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

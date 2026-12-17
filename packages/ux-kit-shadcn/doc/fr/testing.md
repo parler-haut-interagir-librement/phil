@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0577822301f9de033a6e14d85e2fae2ff1e5ee0001a9d0ea5929fd0892567645 -->
+<!-- phil-dev source-sha256=81c8168d6f6ab81ad828dd6bd4a58d9ff6ede421ac015452c566b2126fec844f -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -38,16 +38,16 @@ les deux font ensemble, c'est-à-dire ce qu'un utilitaire compilé cache, montre
 contrôleur a changé la page.
 
 `TailwindStylesheet` compile `tests/Browser/resources/app.css`, qui contient des jetons des noms que lisent les
-recettes. La page et le navigateur viennent de `Phil\UxKit\Test\BrowserTestCase` et de `Phil\UxKit\Test\RecipesPage`,
-que le kit PHIL UX publie dans son `src/Test/`. Les médias de la page, un extrait WebM de deux secondes et ses
-sous-titres WebVTT, sont dans `tests/Browser/resources/media`. Tailwind, tw-animate-css, `@hotwired/stimulus` et
-axe-core sont épinglés dans `tests/Browser/package.json` et son fichier de verrouillage : des dépendances de
-développement de ces tests, hors de l'archive du kit.
+recettes. La page et le navigateur viennent de `Phil\UxKitBundle\Test\BrowserTestCase` et de
+`Phil\UxKitBundle\Test\RecipesPage`, que le kit PHIL UX publie dans son `src/Test/`. Les médias de la page, un extrait
+WebM de deux secondes et ses sous-titres WebVTT, sont dans `tests/Browser/resources/media`. Tailwind, tw-animate-css,
+`@hotwired/stimulus` et axe-core sont épinglés dans `tests/Browser/package.json` et son fichier de verrouillage : des
+dépendances de développement de ces tests, hors de l'archive du kit.
 
 Chaque disposition des images est comparée à une capture de référence de `tests/Browser/screenshots/`, par
 `BrowserTestCase::assertLooksLike()` du kit PHIL UX : une image `fixed`, `constrained`, `full-width` et recadrée à un
 rapport, une galerie en grille et une figure de trois colonnes, en aplats de couleur sans texte, dans une boîte `w-full
-max-w-[480px]`, dans la tolérance de `Phil\UxKit\Test\Screenshots`. Les références sont propres à ce kit, dont les
+max-w-[480px]`, dans la tolérance de `Phil\UxKitBundle\Test\Screenshots`. Les références sont propres à ce kit, dont les
 utilitaires dessinent les dispositions ; après un changement voulu, `PHIL_UX_UPDATE_SCREENSHOTS=1` les écrit de nouveau,
 à relire dans le diff. La comparaison emploie GD, `ext-gd`, que la racine du monodépôt exige.
 

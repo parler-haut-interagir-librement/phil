@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=114ef6b1e3b810ce1883058ec15c7549c1864d629bdcf92bed8b257c4c8af742 -->
+<!-- phil-dev source-sha256=4abf3cddcd5d2d71843af11a8137178b7beaff81a5ce2ea5724715d952554309 -->
 # Images adaptatives
 
 Avec `symfony/ux-twig-component`, le bundle enregistre deux composants Twig qui affichent un média dans un format,
@@ -171,7 +171,7 @@ pointent vers le même fichier : déclarez des `widths` qui suivent les mises en
 
 Les composants `<twig:ux:image>` et `<twig:ux:picture>` et les fonctions `ux_image()` et `ux_picture()` écrivent
 toujours un attribut `style`, qu'une `Content-Security-Policy` dont `style-src` refuse les styles en ligne retire. Les
-recettes d'images de `phil/ux-kit` lisent le même moteur par `ux_image_props()` et gardent leur balisage fait de
+recettes d'images de `phil/ux-kit-bundle` lisent le même moteur par `ux_image_props()` et gardent leur balisage fait de
 classes ; employer directement les composants de Symfony demande `style-src-attr 'unsafe-inline'`. Les composants
 `Img` et `Picture` du bundle n'ont besoin de rien de cela.
 

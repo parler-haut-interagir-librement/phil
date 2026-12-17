@@ -61,9 +61,9 @@ final class TestKernel extends Kernel
 
         // The kit among the development requirements of the monorepo's root, else among those of the package alone.
         $kit = array_find(
-            [__DIR__.'/../../../../../vendor/phil/ux-kit', __DIR__.'/../../../vendor/phil/ux-kit'],
+            [__DIR__.'/../../../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'],
             static fn (string $directory): bool => is_file($directory.'/manifest.json'),
-        ) ?? throw new RuntimeException('The kit phil/ux-kit is missing: composer install.');
+        ) ?? throw new RuntimeException('The kit phil/ux-kit-bundle is missing: composer install.');
 
         foreach (self::KIT_RECIPES as $recipe) {
             $name = explode('/components/', $recipe)[1];

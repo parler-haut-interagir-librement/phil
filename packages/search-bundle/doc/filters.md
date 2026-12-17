@@ -60,10 +60,10 @@ The component is drawn with the recipes Badge, Button, Checkbox and Field of the
 same names and props, which the application installs with the Symfony UX Toolkit:
 
 ```bash
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install checkbox --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install checkbox --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The recipes are named after the components subdirectory of the Toolkit — with `ui`, `ui:Checkbox` —, or after

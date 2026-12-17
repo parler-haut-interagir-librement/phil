@@ -11,9 +11,9 @@ the viewings and the heat maps, the tracker with and without consent, the stores
 WebVTT served, and the configuration.
 
 The functional suite boots a small application — FrameworkBundle, TwigBundle with its extras, TwigComponentBundle with
-the recipes Video, Image and Button copied where `ux:install` would put them, the bundle of phil/ux-kit, and the bundle
-with tracking on and a consent the tests switch — and draws a hosted video and a linked one, in English and in French,
-then posts a viewing to the route. It is skipped where the event dispatcher is installed for development only.
+the recipes Video, Image and Button copied where `ux:install` would put them, the bundle of phil/ux-kit-bundle, and the
+bundle with tracking on and a consent the tests switch — and draws a hosted video and a linked one, in English and in
+French, then posts a viewing to the route. It is skipped where the event dispatcher is installed for development only.
 
 The package is held to 100 % covered mutation score by Infection.
 

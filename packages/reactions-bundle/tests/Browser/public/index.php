@@ -40,7 +40,7 @@ $member = $_COOKIE['member'] ?? 'ada';
 $_SERVER['HTTP_X_MEMBER'] = is_string($member) ? $member : 'ada';
 $_SERVER['HTTP_SEC_FETCH_SITE'] ??= 'same-origin';
 
-$kernel = new TestKernel('test', false, 'ux-kit', 'ui');
+$kernel = new TestKernel('test', false, 'ux-kit-bundle', 'ui');
 $kernel->boot();
 
 $request = Request::createFromGlobals();

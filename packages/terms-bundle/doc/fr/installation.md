@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=470761653e3a835d6f35c7421aa49994fc35b82d9be67d23eb5c8f8d56bff6b1 -->
+<!-- phil-dev source-sha256=3dc3b4773ec6d422fff3eca142bc8558274647995aeca60fab261586d700038f -->
 # Installation
 
 ## Prérequis
@@ -127,7 +127,7 @@ Toolkit :
 
 ```sh
 for recipe in alert badge button checkbox field input native-select table textarea; do
-    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 

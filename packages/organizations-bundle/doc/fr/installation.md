@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=622bbabb66bbf2140269232bdfead35e5a4779a1c8400abd0e9d3a99021a495e -->
+<!-- phil-dev source-sha256=793df285f1fca18f2aa1db5193ef2e2a25fe353cdab93ed6d5716a53426d7165 -->
 # Installation
 
 ```sh
@@ -86,7 +86,7 @@ Les pages des unités dessinent les recettes `Badge`, `Button`, `Input`, `Native
 que le Symfony UX Toolkit installe dans l'application :
 
 ```sh
-php bin/console ux:install badge button input native-select table tree --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install badge button input native-select table tree --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Leurs routes sont importées derrière le pare-feu de l'application :

@@ -136,7 +136,7 @@ on SQLite, MySQL 8.4 and PostgreSQL 17.
 
 ```sh
 composer require phil/courses-bundle
-php bin/console ux:install button badge input native-select progress textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button badge input native-select progress textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

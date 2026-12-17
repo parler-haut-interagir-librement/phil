@@ -12,6 +12,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
   one.
+- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
 
 ## 0.3.1-alpha - 2026-12-16
 

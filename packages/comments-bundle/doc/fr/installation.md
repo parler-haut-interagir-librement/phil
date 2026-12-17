@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=607b51854efea4ade79a252aae3f26c1550ac0b66bbe1b8b0fcdd3b7c22681bb -->
+<!-- phil-dev source-sha256=0f9f18d5501bd46965f66697856b032c97eb9a5190381d661f901d91611c8c09 -->
 # Installation
 
 ## Prérequis
@@ -161,12 +161,12 @@ Les commentaires sur une page dessinés par le serveur utilisent des recettes du
 l'application par le Symfony UX Toolkit ; rien n'est rendu depuis `vendor/` :
 
 ```sh
-php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Elles ont les noms, les props et les blocs du kit Shadcn du Toolkit : un site sur Tailwind les installe donc à partir de

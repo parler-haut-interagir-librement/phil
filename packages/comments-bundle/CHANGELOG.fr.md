@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dad9e8f4b666f843853189622b0b94801f0c5ae6cd2d720b3e8cca30cd5fb121 -->
+<!-- phil-dev source-sha256=a27573368d382da9c3ca7908a5cd674a4f85475f708360050e96b51e14001f32 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/comments-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.3.2-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6faee0197c7748ee8523c185ea3d3baaabf8629d7a474dde7f5de7baea5c58c3 -->
+<!-- phil-dev source-sha256=0b3f8c8f9015bce14d6f1f44d18cdcef4065a515faa8764ca0f802c7d7836ad3 -->
 # Tests
 
 ## Les tests du paquet
@@ -12,10 +12,10 @@ visionnements et les cartes de chaleur, le suiveur avec et sans consentement, le
 contrôleur, le WebVTT servi, et la configuration.
 
 La suite fonctionnelle démarre une petite application — FrameworkBundle, TwigBundle avec ses extras, TwigComponentBundle
-avec les recettes Video, Image et Button copiées là où `ux:install` les mettrait, le bundle de phil/ux-kit, et le bundle
-avec le suivi activé et un consentement que les tests basculent — et dessine une vidéo hébergée et une vidéo liée, en
-anglais et en français, puis envoie un visionnement à la route. Elle est ignorée là où le répartiteur d'événements n'est
-installé que pour le développement.
+avec les recettes Video, Image et Button copiées là où `ux:install` les mettrait, le bundle de phil/ux-kit-bundle, et le
+bundle avec le suivi activé et un consentement que les tests basculent — et dessine une vidéo hébergée et une vidéo
+liée, en anglais et en français, puis envoie un visionnement à la route. Elle est ignorée là où le répartiteur
+d'événements n'est installé que pour le développement.
 
 Le paquet est tenu à 100 % de score de mutation couvert par Infection.
 

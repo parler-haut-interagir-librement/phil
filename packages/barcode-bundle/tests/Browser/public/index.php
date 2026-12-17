@@ -18,7 +18,7 @@ $monorepo = dirname($root, 2);
 require (is_file($monorepo.'/vendor/autoload.php') ? $monorepo : $root).'/vendor/autoload.php';
 
 $scripts = [
-    '/assets/stimulus.js' => $monorepo.'/../phil/packages/ux-kit/tests/Browser/node_modules/@hotwired/stimulus/dist/stimulus.js',
+    '/assets/stimulus.js' => $monorepo.'/../phil/packages/ux-kit-bundle/tests/Browser/node_modules/@hotwired/stimulus/dist/stimulus.js',
     '/assets/scanner_controller.js' => $root.'/assets/src/scanner_controller.js',
     '/assets/scanner.js' => $root.'/assets/src/scanner.js',
 ];

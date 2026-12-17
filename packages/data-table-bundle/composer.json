@@ -45,7 +45,7 @@
         "doctrine/orm": "^3.8",
         "phil/data-table-export": "^0.2@dev",
         "phil/settings-bundle": "^0.2@dev || ^0.3@dev",
-        "phil/ux-kit": ">=0.5.0-alpha <1.0",
+        "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
         "symfony/asset-mapper": "^8.2",
@@ -66,7 +66,7 @@
         "doctrine/orm": "For DoctrineDataSource, a table read from a QueryBuilder",
         "phil/data-table-export": "For the export of a table, filtered and sorted, as CSV or XLSX",
         "phil/settings-bundle": "For the column visibility and the page size each user chooses, kept among their settings",
-        "phil/ux-kit": "For the Button recipe the templates draw, and the tokens the stylesheet reads, through the Symfony UX Toolkit",
+        "phil/ux-kit-bundle": "For the Button recipe the templates draw, and the tokens the stylesheet reads, through the Symfony UX Toolkit",
         "symfony/asset-mapper": "For the stylesheet and the Stimulus controller without a build step",
         "symfony/security-core": "For the voter attributes of the actions and of the editable columns"
     },

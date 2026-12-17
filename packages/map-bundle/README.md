@@ -54,7 +54,7 @@ bridge and decorates them through their events: it adds a Stimulus controller be
 
 ```sh
 composer require phil/map-bundle symfony/ux-leaflet-map
-php bin/console ux:install item --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install item --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

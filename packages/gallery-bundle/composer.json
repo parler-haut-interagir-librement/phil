@@ -50,7 +50,7 @@
         "phil/calendar-bundle": "For the contributions of the participants of an event",
         "phil/moderation-bundle": "For contributions screened by the moderation queue",
         "phil/taxonomy-bundle": "For smart albums by tag and category",
-        "twig/twig": "For gallery_images(), the images of the Gallery recipe of phil/ux-kit"
+        "twig/twig": "For gallery_images(), the images of the Gallery recipe of phil/ux-kit-bundle"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

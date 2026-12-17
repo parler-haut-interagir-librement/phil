@@ -100,7 +100,7 @@ kit, installed by the Symfony UX Toolkit:
 
 ```sh
 for recipe in table field input native-select button; do
-    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 

@@ -10,7 +10,7 @@ use Twig\Attribute\AsTwigFunction;
 
 /**
  * `gallery_images(page)`, `gallery_images(page, 'thumbnail', 640)`: the photos of an album page as the `images` of the
- * `Gallery` recipe of phil/ux-kit, each thumbnail in a format of phil/media-bundle and its signed URL, the original as
+ * `Gallery` recipe of phil/ux-kit-bundle, each thumbnail in a format of phil/media-bundle and its signed URL, the original as
  * the image its lightbox shows.
  *
  * ```twig

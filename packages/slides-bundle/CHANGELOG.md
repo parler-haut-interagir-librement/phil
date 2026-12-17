@@ -18,6 +18,7 @@ The next version is 0.2.0-alpha.
   alias.
 - The development requirements take `phil/paged-media-bundle` 0.2, the minor version published on 2026-12-16, and no
   earlier one.
+- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
 
 ### Security
 

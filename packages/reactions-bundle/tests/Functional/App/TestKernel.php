@@ -31,7 +31,7 @@ final class TestKernel extends Kernel implements CompilerPassInterface
     public function __construct(
         string $environment,
         bool $debug,
-        private readonly string $kit = 'ux-kit',
+        private readonly string $kit = 'ux-kit-bundle',
         private readonly string $subdirectory = 'ui',
         private readonly int $perMember = 1,
         private readonly ?string $assetProjectDir = null,

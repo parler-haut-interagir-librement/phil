@@ -14,6 +14,7 @@ The next version is 0.5.2-alpha.
 
 - The development requirements take `phil/notifications-bundle` 0.7, the minor version published on 2026-12-16, and no
   earlier one.
+- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
 
 ### Security
 

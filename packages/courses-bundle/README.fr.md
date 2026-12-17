@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=765fc199a6abec0923fc94f350d53a1fe94db7abb4884d8d3d9de4d57130bd66 -->
+<!-- phil-dev source-sha256=0d993d65f48bd5017c1f0ecef400bbbd045077db81217601152084afd97b132a -->
 # phil/courses-bundle
 
 **Cours en ligne pour Symfony : du contenu SCORM, cmi5 et xAPI exécuté dans la plateforme, la formation obligatoire, les relevés.**
@@ -141,7 +141,7 @@ utilisent DBAL, et sont testés sur SQLite, MySQL 8.4 et PostgreSQL 17.
 
 ```sh
 composer require phil/courses-bundle
-php bin/console ux:install button badge input native-select progress textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button badge input native-select progress textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

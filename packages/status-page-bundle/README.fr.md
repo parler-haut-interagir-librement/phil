@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=050dec441799257d08a83f6592df38a47395c9139b720b5ca849f620c9831d04 -->
+<!-- phil-dev source-sha256=26b6f321ec16092258fb3cccbde1caf08f097590d997cf912e63e7bb9cf15642 -->
 # phil/status-page-bundle
 
 **La page d'état d'un service — composants, incidents, maintenances planifiées et historique — servie par
@@ -55,8 +55,8 @@ C'est un bundle Symfony ; `phil/monitoring-bundle`, Flysystem, la console, Messe
 
 ```sh
 composer require phil/status-page-bundle
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

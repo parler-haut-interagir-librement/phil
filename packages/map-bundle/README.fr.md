@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9075dc07d89af8dc2d9d0691c467569bc39b7cad7998c9b03b0f034c5b573798 -->
+<!-- phil-dev source-sha256=2dd1b7f5321d309b4448c06f1225007ddaeedb3efbdc8b06bbc6db6dd448c77f -->
 # phil/map-bundle
 
 **Des cartes pour Symfony sur Symfony UX Map et Leaflet, avec des tuiles par lesquelles aucun serveur de tuiles ne peut suivre le visiteur.**
@@ -57,7 +57,7 @@ celui de Leaflet, jamais une carte qui lui soit propre.
 
 ```sh
 composer require phil/map-bundle symfony/ux-leaflet-map
-php bin/console ux:install item --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install item --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

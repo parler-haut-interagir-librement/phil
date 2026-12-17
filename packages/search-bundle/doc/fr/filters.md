@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=921a7277c75ac39acd0637728b8d23c2b8e34d86c1ffb4f2878232c54d4d9586 -->
+<!-- phil-dev source-sha256=dc4e83c572c6d484cd5e6b8a9743fec7c0ec5696dc70e44c57157af63b04ee58 -->
 # Filtres
 
 Les filtres d'une page de résultats : une case par valeur de chaque facette, avec son compte ; les valeurs choisies,
@@ -63,10 +63,10 @@ Le composant est dessiné avec les recettes Badge, Button, Checkbox et Field du 
 mêmes noms et les mêmes propriétés, que l'application installe avec le Toolkit de Symfony UX :
 
 ```bash
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install checkbox --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install checkbox --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Les recettes portent le nom du sous-répertoire des composants du Toolkit — avec `ui`, `ui:Checkbox` —, ou celui de

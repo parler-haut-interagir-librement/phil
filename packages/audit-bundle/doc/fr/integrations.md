@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e9fb44249d52c9b77e2ed4761763118247397abbe7b95c11184f664c9be9929 -->
+<!-- phil-dev source-sha256=fdbfb2cddc7ad978a60c68b6def7b7cef047b66f491e79525f1e82f4e6d7cf40 -->
 # Intégrations
 
 La piste lit son contexte par des ports, chacun avec un adaptateur que le bundle enregistre quand le composant qu'il lit
@@ -67,8 +67,8 @@ final class User implements UserInterface, AuditActor
 
 Un utilisateur qui ne l'implémente pas n'est pas nommé : son identifiant d'utilisateur est souvent une adresse de
 courriel, que la piste ne contient jamais. Le résolveur nomme l'acteur des lignes que le bundle consigne lui-même — une
-transition de workflow, un export de `phil/audit-viewer`; l'application donne l'acteur de ses propres lignes dans leurs
-`Facts`.
+transition de workflow, un export de `phil/audit-viewer-bundle`; l'application donne l'acteur de ses propres lignes dans
+leurs `Facts`.
 
 ## Le locataire de `phil/tenancy-bundle`
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25cc64029b8d5e3ede88a405d6fa84b2b6c385f6d9432ef5d00cad7a397a1df4 -->
+<!-- phil-dev source-sha256=a76dd7017867ee07ca87520d9b3f4aaf73e12f0973e288a7715b1629b02da06f -->
 # Installation
 
 ```sh
@@ -27,7 +27,7 @@ Le bundle utilise ces paquets lorsqu'ils sont installés :
 | `symfony/form` | L'option `suspended_during` des formulaires |
 | `symfony/messenger` | Le message différé qui lève chaque incident à sa fin |
 | `symfony/scheduler` | Le balayage récurrent pour les messages qu'un transport a perdus |
-| `phil/ux-kit`, ou le kit Shadcn de Symfony UX Toolkit avec `phil/ux-kit-shadcn` | Les recettes que dessinent les pages |
+| `phil/ux-kit-bundle`, ou le kit Shadcn de Symfony UX Toolkit avec `phil/ux-kit-shadcn` | Les recettes que dessinent les pages |
 | `phil/audit-bundle` | Chaque début, prolongation et levée écrit dans sa piste |
 | `phil/privacy-bundle` | Les incidents d'un membre dans l'export et l'effacement de ses données |
 
@@ -67,7 +67,7 @@ Installez-les depuis le kit PHIL UX, ou depuis le kit Shadcn de Symfony UX Toolk
 
 ```sh
 for recipe in alert badge button field input native-select table textarea; do
-    php bin/console ux:install "$recipe" --kit=github.com/parler-haut-interagir-librement/ux-kit
+    php bin/console ux:install "$recipe" --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 

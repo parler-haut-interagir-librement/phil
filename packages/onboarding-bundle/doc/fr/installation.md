@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f08748d387108b5541ed84bc7cb93fac6409211c43b9f11f8fe1f98e1028e23 -->
+<!-- phil-dev source-sha256=521f1ea2f3e8c9a317243186cdc00c889a97096142508f5bf2308aecfb60e2c3 -->
 # Installation
 
 ## Prérequis
@@ -109,7 +109,7 @@ La liste de contrôle et la visite dessinent leurs boutons avec la recette `Butt
 l'application par le Symfony UX Toolkit et rien de rendu depuis `vendor/` :
 
 ```sh
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Le `Button` du kit Shadcn accepte les mêmes props. La recette se trouve sous le sous-répertoire des composants de la

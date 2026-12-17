@@ -147,7 +147,7 @@ The bundle draws the pages of the units with the recipes of the PHIL UX kit — 
 `NativeSelect`, `Table` and `Tree` —, which the Symfony UX Toolkit installs in the application:
 
 ```sh
-php bin/console ux:install badge button input native-select table tree --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install badge button input native-select table tree --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The recipe of the bundle imports their routes under `/admin/organizations`:

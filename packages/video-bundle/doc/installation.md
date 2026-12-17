@@ -10,7 +10,7 @@
 | `symfony/config`, `symfony/dependency-injection`, `symfony/http-foundation` | `^8.2` | The bundle, its configuration, the route of the viewings |
 | `symfony/service-contracts`, `psr/event-dispatcher`, `psr/cache` | | The reset of the memory store, `VideoProgressed`, the cache store |
 | `symfony/ux-twig-component` | `^3.7`, optional | The player component |
-| `phil/ux-kit` | `^0.5`, optional | The recipes Video, Image and Button, and `image_origin()`, which the player draws with |
+| `phil/ux-kit-bundle` | `^0.5`, optional | The recipes Video, Image and Button, and `image_origin()`, which the player draws with |
 
 ## Enabling the bundle
 
@@ -29,13 +29,13 @@ return [
 ## The recipes of the kit
 
 The player is drawn with the recipes Video — which calls the recipe Image for its figure — and Button of the PHIL UX
-kit, installed by the Symfony UX Toolkit, and with `image_origin()` of the bundle of phil/ux-kit, which refuses a file
-of a host the site does not list:
+kit, installed by the Symfony UX Toolkit, and with `image_origin()` of the bundle of phil/ux-kit-bundle, which refuses a
+file of a host the site does not list:
 
 ```sh
-composer require symfony/ux-twig-component phil/ux-kit
+composer require symfony/ux-twig-component phil/ux-kit-bundle
 for recipe in video image button; do
-    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 

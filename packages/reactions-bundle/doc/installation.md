@@ -51,8 +51,8 @@ The templates of the bundle draw the buttons with two recipes of the kit, instal
 UX Toolkit and nothing rendered from `vendor/`:
 
 ```sh
-php bin/console ux:install reaction-button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install reaction-picker --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install reaction-button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install reaction-picker --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The kit `github.com/parler-haut-interagir-librement/ux-kit-shadcn` has the same recipes for Tailwind. The components

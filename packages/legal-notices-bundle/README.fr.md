@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9279245730f931453e987c1e0c1365c06fa37168333d6951eaab41333ecf664 -->
+<!-- phil-dev source-sha256=c894cd53cd2e8253550de4b35b01e8a6674ed1b5db771bc683df66dc92cd98da -->
 # phil/legal-notices-bundle
 
 **Les mentions légales et la politique de confidentialité d'un site Symfony, versionnées, dans chaque locale, à
@@ -49,8 +49,8 @@ phil/markup, chaque valeur insérée est échappée, et les services ne gardent 
 
 ```sh
 composer require phil/legal-notices-bundle
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 La recette du bundle l'enregistre, monte ses routes et écrit sa configuration, avec les deux documents en brouillon et

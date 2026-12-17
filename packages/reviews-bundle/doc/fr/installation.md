@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3e4b238610b2c87ab64c45ddb88ad6d8947fae61e6d2a394052d0d3bd3253bd -->
+<!-- phil-dev source-sha256=4cf494b4892e99820490dbd4c9c6cc512ea3bf95c5f12d38b5407c55a12ec9c1 -->
 # Installation
 
 ```sh
@@ -46,8 +46,8 @@ recettes `Rating`, `Button`, `Badge`, `Input`, `Checkbox` et `Textarea` du kit P
 Symfony UX :
 
 ```sh
-composer require symfony/twig-bundle symfony/ux-twig-component phil/ux-kit
-php bin/console ux:install rating button badge input checkbox textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+composer require symfony/twig-bundle symfony/ux-twig-component phil/ux-kit-bundle
+php bin/console ux:install rating button badge input checkbox textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Avec AssetMapper, le contrôleur Stimulus des votes est servi sans étape de construction.

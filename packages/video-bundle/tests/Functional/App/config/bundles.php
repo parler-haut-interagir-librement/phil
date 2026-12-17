@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Phil\UxKit\PhilUxKitBundle;
+use Phil\UxKitBundle\PhilUxKitBundle;
 use Phil\VideoBundle\PhilVideoBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;

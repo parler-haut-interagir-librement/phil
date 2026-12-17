@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8100e25d55060fa295acd3190c34109b703bba6fade9d1f8b9aa99297cbe7070 -->
+<!-- phil-dev source-sha256=2dd5f0c0d30e0ab71cfb7bf71778aa78f858ab3a2165c1fb76849f58d1f33002 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/email-templates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.2.3-alpha - 2026-12-16
 

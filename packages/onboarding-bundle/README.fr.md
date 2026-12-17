@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82444fff3d7e1fd836cd444cce1f4fee91989ae8fa299be0e90115511224f19e -->
+<!-- phil-dev source-sha256=b0feaad0bbb01a9424b1d619eeea672008805aa7c0af606aff9c9a11f31e5b89 -->
 # phil/onboarding-bundle
 
 **L'accueil d'un nouveau membre, pour Symfony : des étapes en ordre, une liste de contrôle et une visite guidée.**
@@ -57,7 +57,7 @@ stockages Doctrine et en mémoire. Il ne garde aucun état entre les requêtes e
 
 ```sh
 composer require phil/onboarding-bundle
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

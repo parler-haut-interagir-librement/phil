@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f02da6a6e4f032e1824b913abf2a5106eb684f0b35eb476570841d0ba476379 -->
+<!-- phil-dev source-sha256=56f93ac45cef09f01f0a301e4a08bcb1f4db75c8ad20d2055fb200ca270641db -->
 # Installation
 
 ## Prérequis
@@ -52,8 +52,8 @@ Les gabarits du bundle dessinent les boutons avec deux recettes du kit, install�
 Toolkit, sans rien rendre depuis `vendor/` :
 
 ```sh
-php bin/console ux:install reaction-button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install reaction-picker --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install reaction-button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install reaction-picker --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Le kit `github.com/parler-haut-interagir-librement/ux-kit-shadcn` a les mêmes recettes pour Tailwind. Les composants

@@ -84,7 +84,7 @@ final class TestKernel extends Kernel
         $root = $this->root().($shadcn ? '/shadcn' : '/phil');
         $target = $root.($shadcn ? '/templates/components' : '/templates/components/ui');
         $kit = $shadcn
-            ? self::shadcnKit() ?? throw new LogicException('The Symfony UX Toolkit is not installed.') : array_find([__DIR__.'/../../../../ux-kit', __DIR__.'/../../../../../vendor/phil/ux-kit', __DIR__.'/../../../vendor/phil/ux-kit'], static fn (string $directory): bool => is_file($directory.'/manifest.json')) ?? throw new LogicException('The PHIL UX kit is not installed.');
+            ? self::shadcnKit() ?? throw new LogicException('The Symfony UX Toolkit is not installed.') : array_find([__DIR__.'/../../../../ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'], static fn (string $directory): bool => is_file($directory.'/manifest.json')) ?? throw new LogicException('The PHIL UX kit is not installed.');
 
         if (!is_dir($target)) {
             mkdir($target, recursive: true);

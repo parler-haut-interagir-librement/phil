@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=600d2c765f19a58e27694d4fc52d9b535a4d753927b8ebb681d0f128602c5ead -->
+<!-- phil-dev source-sha256=561a7ef817ffdc1c1623d849f16520c94bc1872c2d84559e334104a7c69e889b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/map-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.2.4-alpha - 2026-12-16
 

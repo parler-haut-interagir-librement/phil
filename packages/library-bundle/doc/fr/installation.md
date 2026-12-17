@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=326aa552a66cb0bf803e038a042c84953537c4d000fcda0353677e1095fc5bbb -->
+<!-- phil-dev source-sha256=4b9b811870b19003e3ad81ca88e4b34b834f1de512095456a715e460481bcc8b -->
 # Installation
 
 ```sh
@@ -46,11 +46,11 @@ Les gabarits dessinent leurs éléments avec des recettes du kit PHIL UX, instal
 Toolkit :
 
 ```sh
-php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ## Paquets facultatifs

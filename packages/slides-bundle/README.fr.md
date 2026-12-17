@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab7207cb345a70e37afee7f5614240c99e3d3f69aad31cd34ec91f6e9e40b310 -->
+<!-- phil-dev source-sha256=08f42f6076f850097b8181893e0a5ec432d665c8c61cc50d3da5ae67e562dc99 -->
 # phil/slides-bundle
 
 **Des diapositives dans Symfony : un document UJO, ou une source Markdown, découpé en diapositives, avec des notes du
@@ -64,7 +64,7 @@ français.
 
 ```sh
 composer require phil/slides-bundle
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```twig
@@ -108,7 +108,7 @@ Revealed on the next key press.
 PHP 8.5 ou une version plus récente avec `ext-mbstring` ; `phil/ujo` et `phil/ujo-bundle` 0.1, `phil/markup` 0.2,
 `phil/paged-media` 0.1 ; `symfony/config`, `symfony/dependency-injection`, `symfony/http-foundation`,
 `symfony/http-kernel` et `symfony/routing` 8.2 ou plus récent ; `symfony/ux-twig-component` 3.7 ou plus récent ;
-`twig/twig` 3.21 ou plus récent ; la recette `Button` de `phil/ux-kit` ou du kit Shadcn. TwigBundle, AssetMapper,
+`twig/twig` 3.21 ou plus récent ; la recette `Button` de `phil/ux-kit-bundle` ou du kit Shadcn. TwigBundle, AssetMapper,
 StimulusBundle, SecurityBundle, le traducteur et `phil/paged-media-bundle` sont facultatifs.
 
 ## Contribuer

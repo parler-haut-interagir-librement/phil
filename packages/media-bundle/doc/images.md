@@ -169,8 +169,8 @@ or above each one. When a format declares no width large enough, several candida
 
 The `<twig:ux:image>` and `<twig:ux:picture>` components and the `ux_image()` and `ux_picture()` functions always write
 a `style` attribute, which a `Content-Security-Policy` whose `style-src` refuses inline styles drops. The image recipes
-of `phil/ux-kit` read the same engine through `ux_image_props()` and keep their markup made of classes; using Symfony's
-components directly needs `style-src-attr 'unsafe-inline'`. The bundle's own `Img` and `Picture` components need none of
-this.
+of `phil/ux-kit-bundle` read the same engine through `ux_image_props()` and keep their markup made of classes; using
+Symfony's components directly needs `style-src-attr 'unsafe-inline'`. The bundle's own `Img` and `Picture` components
+need none of this.
 
 `symfony/ux-image` is experimental: its API may change between minor versions.

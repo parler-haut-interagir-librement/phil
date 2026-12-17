@@ -44,8 +44,8 @@ The pages need Twig, Symfony Routing and Symfony's CSRF protection, and draw the
 `Input`, `Checkbox` and `Textarea` of the PHIL UX kit, installed with the Symfony UX Toolkit:
 
 ```sh
-composer require symfony/twig-bundle symfony/ux-twig-component phil/ux-kit
-php bin/console ux:install rating button badge input checkbox textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+composer require symfony/twig-bundle symfony/ux-twig-component phil/ux-kit-bundle
+php bin/console ux:install rating button badge input checkbox textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 With AssetMapper, the Stimulus controller of the votes is served without a build step.

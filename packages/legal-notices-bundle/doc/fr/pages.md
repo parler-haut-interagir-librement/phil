@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2fec7cbf6fa67e2e35e5ce6da0fe1c26660820c053b808a3ee2c3b3a3c5628a -->
+<!-- phil-dev source-sha256=f74eda8ef5649a614bc1c359abe2a1c1925a43fc9803d5e46f12f9cd02012140 -->
 # Pages
 
 ## Les routes
@@ -39,8 +39,8 @@ Les gabarits dessinent leurs parties avec des recettes du kit PHIL UX, installé
 Toolkit ; rien n'est rendu depuis `vendor/` :
 
 ```sh
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 | Gabarit | Recettes |

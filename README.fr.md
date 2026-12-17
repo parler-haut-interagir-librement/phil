@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=402a50ed77732f05c1d23b847efd97e9fd6e887c83294f158aa322abfde52bc0 -->
+<!-- phil-dev source-sha256=3c51e8db26233d6212caa8e2839a24dfaa9cc44d8cc1b5d68201962afccdfedf -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -416,7 +416,7 @@ règles que suit un changement.
 | [`phil/invitations`](https://github.com/parler-haut-interagir-librement/invitations) | Laissez les membres inviter de nouvelles personnes sans pourriel : invitations personnelles à une adresse ou liens partagés à nombre d'usages, quotas par personne qui invite, droits appliqués à l'acceptation. |
 | [`phil/privacy-bundle`](https://github.com/parler-haut-interagir-librement/privacy-bundle) | Les lois sur la vie privée en code : champs personnels déclarés, journaux expurgés, export et effacement, purges de conservation, consentement aux témoins refusé par défaut, demandes par lien vérifié et copies de base anonymisées. |
 | [`phil/audit-bundle`](https://github.com/parler-haut-interagir-librement/audit-bundle) | Un journal d'audit en ajout seul : lignes chaînées par empreinte, indexées par acteur, action et enregistrement, engagements salés sur les champs personnels et ancrages externes. |
-| [`phil/audit-viewer`](https://github.com/parler-haut-interagir-librement/audit-viewer) | Le journal d'audit lu dans EasyAdmin : filtres, historique d'un enregistrement, état de chaque chaîne et export CSV journalisé. |
+| [`phil/audit-viewer-bundle`](https://github.com/parler-haut-interagir-librement/audit-viewer-bundle) | Le journal d'audit lu dans EasyAdmin : filtres, historique d'un enregistrement, état de chaque chaîne et export CSV journalisé. |
 | [`phil/user-secrets-bundle`](https://github.com/parler-haut-interagir-librement/user-secrets-bundle) | Les clés d'API et jetons OAuth que les gens confient à un site : scellés par chiffrement d'enveloppe à clés tournantes, rafraîchis sous verrou, révocables et effacés avec le compte. |
 | [`phil/secrets-rotation`](https://github.com/parler-haut-interagir-librement/secrets-rotation) | Fait tourner les secrets d'une application en quatre étapes rejouables sur des anneaux de clés ordonnés : la clé courante signe, les autres vérifient jusqu'à leur retrait ou leur compromission. |
 | [`phil/api-keys-bundle`](https://github.com/parler-haut-interagir-librement/api-keys-bundle) | Des jetons d'accès pour une API publique : conservés en empreinte et montrés une seule fois, à portée limitée, expirants, révocables et renouvelés, vérifiés par Symfony Security. |
@@ -435,7 +435,7 @@ règles que suit un changement.
 | Paquet | Description |
 |---|---|
 | [`phil/ux-css`](https://github.com/parler-haut-interagir-librement/ux-css) | phil-ux, un cadre CSS presque sans classes sur des jetons `--phil-*`, clair et sombre, aux thèmes vérifiés pour le contraste. |
-| [`phil/ux-kit`](https://github.com/parler-haut-interagir-librement/ux-kit) | Le kit PHIL UX du Symfony UX Toolkit : les recettes du kit Shadcn, habillées par phil-ux, copiées par `ux:install`. |
+| [`phil/ux-kit-bundle`](https://github.com/parler-haut-interagir-librement/ux-kit-bundle) | Le kit PHIL UX du Symfony UX Toolkit : les recettes du kit Shadcn, habillées par phil-ux, copiées par `ux:install`. |
 | [`phil/ux-bundle`](https://github.com/parler-haut-interagir-librement/ux-bundle) | Le thème de formulaire PHIL UX sur chaque formulaire d'une application Symfony, et la feuille de `phil/ux-css` dans AssetMapper. |
 | [`phil/ux-easyadmin-bundle`](https://github.com/parler-haut-interagir-librement/ux-easyadmin-bundle) | L'administration EasyAdmin aux couleurs, coins et polices des jetons de phil-ux, en clair et en sombre. |
 | [`phil/ux-kit-shadcn`](https://github.com/parler-haut-interagir-librement/ux-kit-shadcn) | Les versions Tailwind, dans le style du kit Shadcn, des recettes de plus de PHIL UX, sous les mêmes noms et props, copiées par `ux:install`. |

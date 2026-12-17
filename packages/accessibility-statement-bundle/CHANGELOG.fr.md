@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9bd02516a373a4a71e357a9469e8250d585e9ba238cfe838c99db3dc66b43b5 -->
+<!-- phil-dev source-sha256=ef131e8bae036481e348e7d34a49a1ad352161838092371002f737b5452943d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.2-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ### Sécurité
 

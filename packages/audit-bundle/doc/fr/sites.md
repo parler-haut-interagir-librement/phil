@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=656a8c7fb1bf1f6cb5d6f4010f126983bd3edd499c7c3055b52cff1f94b1a6fa -->
+<!-- phil-dev source-sha256=fc592b535b968d3b6477402ecc54f57bae97010d4adbb3627ca84a3e36f7917c -->
 # Une chaîne par site
 
 Une application qui sert plusieurs sites à partir d'une même base de données — un locataire chacun, comme les résout
@@ -69,8 +69,8 @@ Dans un locataire, `ChainStatus::segments()` ne liste que les segments de ce sit
 pour le segment d'un autre site, ou pour un segment partagé, comme pour un segment sans lignes : aucune tête, aucune
 rupture, rien de lu. `AuditLog` limite déjà chaque lecture au locataire courant ([reading.md](reading.md)). Hors de
 tout locataire, chaque segment est listé; un `SegmentStatus` nomme son site avec `site()` — le locataire que porte sa
-ligne de tête — et le segment que vous avez nommé avec `base()`, ce qui permet à `phil/audit-viewer` de regrouper par
-site la page de la chaîne.
+ligne de tête — et le segment que vous avez nommé avec `base()`, ce qui permet à `phil/audit-viewer-bundle` de regrouper
+par site la page de la chaîne.
 
 ## `SiteSegment`
 

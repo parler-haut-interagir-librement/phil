@@ -3,8 +3,8 @@
 An image of the content, in two components under the prop names of Symfony UX Image: `Image`, one `img`, and
 `Picture`, its sources in the order given, AVIF first, before that `img`. No inline style, and no JavaScript but the
 small `image-preview` controller of an optional blurred preview: the sources are given whole, already produced. The
-Twig functions of the bundle of `phil/ux-kit` serve them: `image_origin()`, which keeps the images of other hosts off
-the page unless their host is listed, `image_sources()`, which reads the files of an image among the assets of
+Twig functions of the bundle of `phil/ux-kit-bundle` serve them: `image_origin()`, which keeps the images of other hosts
+off the page unless their host is listed, `image_sources()`, which reads the files of an image among the assets of
 AssetMapper, `image_filters()`, which reads the filter sets of LiipImagine, `ux_image_props()`, which reads the engine
 of Symfony UX Image, `picture_props()`, which asks a provider of the application, `image_json_ld()`, which describes an
 image to search engines, and `image_check()`, which warns in development of a text alternative or a size left wrong.
@@ -23,11 +23,11 @@ image to search engines, and `image_check()`, which warns in development of a te
 
 ::: installation
 
-The recipe needs `phil/ux-kit`, whose bundle Symfony Flex registers, `symfony/web-link`, which preloads the main
+The recipe needs `phil/ux-kit-bundle`, whose bundle Symfony Flex registers, `symfony/web-link`, which preloads the main
 image, and the StimulusBundle, which registers the `image-preview` controller it copies:
 
 ```sh
-composer require phil/ux-kit symfony/web-link symfony/stimulus-bundle
+composer require phil/ux-kit-bundle symfony/web-link symfony/stimulus-bundle
 ```
 
 ## Usage
@@ -114,9 +114,10 @@ container and `sizes` is as given.
 ```
 
 Which layout and which `sizes` to choose, case by case, and the checklist of the main image of a page, are in
-[the guide of the images](https://github.com/parler-haut-interagir-librement/ux-kit/blob/main/doc/images.md) of the
-PHIL UX kit, whose props this recipe shares. Its command `phil:ux-kit:migrate-images`, which comes with `phil/ux-kit`,
-proposes `<twig:Image>` and `<twig:Picture>` in place of hand-written images, and they render through this kit as well.
+[the guide of the images](https://github.com/parler-haut-interagir-librement/ux-kit-bundle/blob/main/doc/images.md) of
+the PHIL UX kit, whose props this recipe shares. Its command `phil:ux-kit:migrate-images`, which comes with
+`phil/ux-kit-bundle`, proposes `<twig:Image>` and `<twig:Picture>` in place of hand-written images, and they render
+through this kit as well.
 
 ### A ratio, a fit and a crop
 
@@ -379,8 +380,9 @@ The addresses are those of the provider: those of another host than the page's a
 ### From an object of the application
 
 `picture_props()` gives the props of a `Picture` for an object the application knows the image of, a medium of a
-library or an image of a catalogue, from the first service implementing `Phil\UxKit\Application\Contract\PicturePropsProvider`
-that supports it. Autoconfiguration tags such a service `phil_ux_kit.picture_props`.
+library or an image of a catalogue, from the first service implementing
+`Phil\UxKitBundle\Application\Contract\PicturePropsProvider` that supports it. Autoconfiguration tags such a service
+`phil_ux_kit.picture_props`.
 
 ```php
 final readonly class PosterPictures implements PicturePropsProvider

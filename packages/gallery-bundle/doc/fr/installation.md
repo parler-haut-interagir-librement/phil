@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ca5e037296d707d32d59251c00d284c31fac8a8a79110abdcceab004aae8bf6 -->
+<!-- phil-dev source-sha256=b33560f27d680d2f3df91932b8bca1fc0a11f09232021c94418c3188878cf1a3 -->
 # Installation
 
 ```sh
@@ -25,7 +25,7 @@ Chaque intégration ne sert que si son paquet est installé et son bundle activ�
 | `phil/taxonomy-bundle` | Les albums intelligents par étiquette et par catégorie : les photos sont étiquetées comme ressources du genre `gallery.photo`. |
 | `phil/calendar-bundle` | Les contributions des participants d'un événement, lus dans ses présences. |
 | `phil/moderation-bundle` | Chaque contribution filtrée par les mots surveillés et le bac à sable du premier message ; les photos dans sa file, comme `gallery.photo`. |
-| `twig/twig` | `gallery_images()`, les images de la recette `Gallery` de phil/ux-kit. |
+| `twig/twig` | `gallery_images()`, les images de la recette `Gallery` de phil/ux-kit-bundle. |
 | `ext-exif` | `CaptureDate`, l'instant où une photo a été prise, lu dans son EXIF. |
 
 Le contrôleur Stimulus est livré dans `assets/` : avec Symfony UX, il s'enregistre sous

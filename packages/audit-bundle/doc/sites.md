@@ -63,7 +63,7 @@ In a tenant, `ChainStatus::segments()` lists that site's segments only, and `Cha
 of another site, or a shared one, as a segment without rows: no head, no breaks, nothing read. `AuditLog` already
 holds every read to the current tenant ([reading.md](reading.md)). Outside any tenant, every segment is listed; a
 `SegmentStatus` names its site with `site()` — the tenant its head row carries — and the segment you named with
-`base()`, which is how `phil/audit-viewer` groups the chain page by site.
+`base()`, which is how `phil/audit-viewer-bundle` groups the chain page by site.
 
 ## `SiteSegment`
 

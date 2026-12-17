@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45baefdab42789f0bb0dc6c461531bc4023cb35f9229494f14fa03aed08f9c93 -->
+<!-- phil-dev source-sha256=db66306d255b0d44b542fb61da174244c890f5f27303493e5b9d5e211aa174da -->
 # Installation
 
 ## Prérequis
@@ -115,10 +115,10 @@ Les écrans dessinent leurs parties avec des recettes du kit PHIL UX, installée
 depuis `vendor/` :
 
 ```sh
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Elles ont les noms, les props et les blocs du kit Shadcn du Toolkit : un site sur Tailwind les installe donc plutôt

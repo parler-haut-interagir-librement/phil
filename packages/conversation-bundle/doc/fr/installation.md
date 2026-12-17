@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=019b80399fc619aad13327b2e1716c747936e706e647c5262f016956c8a2fa43 -->
+<!-- phil-dev source-sha256=ff7b9cd7a1b2d3e9edac6ab0b1699eb6e2ddf66985789e126f8418ef5d445302 -->
 # Installation
 
 ## Prérequis
@@ -105,7 +105,7 @@ Les pages dessinent leurs boutons, leurs comptes et leurs zones de texte avec le
 `Textarea` du kit, installées par le Symfony UX Toolkit et employées telles quelles :
 
 ```sh
-php bin/console ux:install button badge textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button badge textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Le bundle lit le sous-répertoire des composants dans la configuration du Toolkit ; `phil_conversation.kit_subdirectory`

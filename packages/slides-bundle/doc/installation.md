@@ -18,7 +18,7 @@
 | `symfony/translation` | optional | The labels in English and French |
 | `phil/paged-media-bundle` | optional | `DeckPdf`, the PDF of a deck through the configured print engine |
 | `symfony/security-bundle` | optional | The role the presenter routes ask for; without it, they are refused to everyone |
-| `phil/ux-kit`, or the Shadcn kit of `symfony/ux-toolkit` | one of them | The recipe `Button`, installed by the Symfony UX Toolkit |
+| `phil/ux-kit-bundle`, or the Shadcn kit of `symfony/ux-toolkit` | one of them | The recipe `Button`, installed by the Symfony UX Toolkit |
 
 ## Enabling the bundle
 
@@ -55,7 +55,7 @@ The templates draw every button and link of their controls with the recipe `Butt
 installed, through the Symfony UX Toolkit:
 
 ```sh
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 # or, with the Shadcn kit on Tailwind
 php bin/console ux:install button --kit=shadcn
 ```

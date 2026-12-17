@@ -57,7 +57,7 @@ final class TestKernel extends Kernel
     public function __construct(
         string $environment,
         bool $debug,
-        private readonly string $kit = 'ux-kit',
+        private readonly string $kit = 'ux-kit-bundle',
         private readonly string $subdirectory = 'ui',
     ) {
         parent::__construct($environment, $debug);

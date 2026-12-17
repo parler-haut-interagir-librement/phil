@@ -37,7 +37,7 @@ The templates draw their buttons with the Button recipe of the PHIL UX kit, inst
 UX Toolkit; nothing is rendered from `vendor/`:
 
 ```sh
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The recipe has the name, props and blocks of the Shadcn kit's, so a site on Tailwind installs it from the Shadcn kit

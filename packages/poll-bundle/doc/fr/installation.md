@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=266f3dc558875b62b664ee3cbb016ff5f13d9a16d7610a297f645c54b11f4570 -->
+<!-- phil-dev source-sha256=bbab951c756506387e2bdc5dff44181e46a86a992032a7feb1b375b7b7721ce0 -->
 # Installation
 
 ## Prérequis
@@ -40,7 +40,7 @@ Toolkit ; rien n'est rendu depuis `vendor/` :
 
 ```sh
 for recipe in field radio-group checkbox native-select button progress; do
-    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 

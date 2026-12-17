@@ -18,8 +18,8 @@ screen readers, never in the way, and a button closes it for the rest of the hol
 
 ## Usage
 
-The holiday of the day comes from `seasonal_decor()`, a Twig function of the bundle of phil/ux-kit, which counts the days of the holidays of the configuration with
-phil/almanac, in the layout:
+The holiday of the day comes from `seasonal_decor()`, a Twig function of the bundle of phil/ux-kit-bundle, which counts
+the days of the holidays of the configuration with phil/almanac, in the layout:
 
 ```twig
 {% set season = seasonal_decor() %}

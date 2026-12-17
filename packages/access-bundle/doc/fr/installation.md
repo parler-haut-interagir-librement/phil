@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d346130a3edb0e53770b16221f80fefa4bebfc00279b4a1b8695cde8d347a62 -->
+<!-- phil-dev source-sha256=e8df814fdfa044f9f4273c902c610845a428615fe7f056036420b9fe7285e5e5 -->
 # Installation
 
 ```sh
@@ -50,8 +50,8 @@ qui purge chaque locataire à tour de rôle ; voir [Locataires](tenants.md#purge
 La bannière et le résumé dessinent les recettes `Alert`, `Badge`, `Button` et `Table` :
 
 ```sh
-php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```

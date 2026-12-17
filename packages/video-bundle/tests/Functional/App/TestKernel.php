@@ -51,9 +51,9 @@ final class TestKernel extends Kernel
         // The recipes call one another by their names at the root of the components directory, `Image:Figure`.
         $target = $root.'/templates/components';
         $kit = array_find(
-            [__DIR__.'/../../../../../vendor/phil/ux-kit', __DIR__.'/../../../vendor/phil/ux-kit'],
+            [__DIR__.'/../../../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'],
             static fn (string $directory): bool => is_file($directory.'/manifest.json'),
-        ) ?? __DIR__.'/../../../vendor/phil/ux-kit';
+        ) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
 
         foreach (self::RECIPES as $recipe) {
             $source = $kit.'/'.$recipe.'/templates/components';

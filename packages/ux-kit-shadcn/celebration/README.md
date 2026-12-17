@@ -113,9 +113,9 @@ An event of another controller plays it through an action, without a line of scr
 
 ### From the server, without JavaScript
 
-`celebrate()`, a Twig function of the bundle of phil/ux-kit, writes a `<turbo-stream action="celebrate">`, which plays the `Celebration` of the page with its message,
-its effect and its focus: in the Turbo Stream response to a form, so that a bundle celebrates a right answer without a
-line of script, or in a page.
+`celebrate()`, a Twig function of the bundle of phil/ux-kit-bundle, writes a `<turbo-stream action="celebrate">`, which
+plays the `Celebration` of the page with its message, its effect and its focus: in the Turbo Stream response to a form,
+so that a bundle celebrates a right answer without a line of script, or in a page.
 
 ```twig
 {# answer.stream.html.twig #}
@@ -124,7 +124,7 @@ line of script, or in a page.
 ```
 
 Published on a Mercure topic that a `<turbo-stream-source>` of the page listens to, it plays for every viewer at once.
-In PHP, `Phil\UxKit\Application\CelebrationStream` renders the same stream:
+In PHP, `Phil\UxKitBundle\Application\CelebrationStream` renders the same stream:
 
 ```php
 $hub->publish(new Update('raffle/42', $stream->render('We have a winner', 'spotlight', '#ticket-1207')));
@@ -234,8 +234,9 @@ happens on a device without the Vibration API, nor where motion is reduced or th
 ### Words in turn
 
 Without a `message`, `messages` is said in turn, one at random each time, never the same twice in a row, so that a
-screen reader does not repeat "Bravo" every time. `celebration_messages()`, of the bundle of phil/ux-kit, gives eight words of
-praise in the language of the request, English or French; an application gives its own, translated by its translator, for other languages.
+screen reader does not repeat "Bravo" every time. `celebration_messages()`, of the bundle of phil/ux-kit-bundle, gives
+eight words of praise in the language of the request, English or French; an application gives its own, translated by its
+translator, for other languages.
 
 ```twig {"preview":true}
 <twig:Celebration :messages="celebration_messages()" effect="aurora">

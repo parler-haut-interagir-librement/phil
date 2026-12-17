@@ -18,7 +18,7 @@ use SplFileInfo;
  */
 final class KitRecipes
 {
-    public const string PHIL = 'ux-kit';
+    public const string PHIL = 'ux-kit-bundle';
 
     public const string SHADCN = 'shadcn';
 
@@ -58,9 +58,9 @@ final class KitRecipes
             // The kit beside this package in the monorepo, else among the development requirements of the monorepo's
             // root, else among those of the package alone: a kit is a directory with its manifest.
             $directory = array_find(
-                [__DIR__.'/../../../../ux-kit', __DIR__.'/../../../../../vendor/phil/ux-kit'],
+                [__DIR__.'/../../../../ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle'],
                 static fn (string $candidate): bool => is_file($candidate.'/manifest.json'),
-            ) ?? __DIR__.'/../../../vendor/phil/ux-kit';
+            ) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
         }
 
         foreach ($recipes as $recipe) {

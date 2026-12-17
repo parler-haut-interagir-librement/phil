@@ -52,8 +52,8 @@ It is a Symfony bundle; `phil/monitoring-bundle`, Flysystem, the console, Messen
 
 ```sh
 composer require phil/status-page-bundle
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

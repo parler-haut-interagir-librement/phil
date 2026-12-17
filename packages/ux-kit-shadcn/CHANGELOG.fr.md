@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13fe9a95b69e2036ac30245d37c2aa1b59880e71550148c20463c6689cb486c2 -->
+<!-- phil-dev source-sha256=1f7c90b27fa738e7eb82068279b0c094017d455fb52fc27788c4a9dc2b0b2b70 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,7 @@ La prochaine version est la 0.6.0-alpha.
   README montre le badge OpenSSF Scorecard.
 - `AutosaveStatus` vise le contrôleur `phil--forms-autosave-bundle--autosave` de `phil/forms-autosave-bundle`,
   le nouveau nom de `phil/forms-autosave`.
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`.
 
 ## 0.5.0-alpha - 2026-12-11
 

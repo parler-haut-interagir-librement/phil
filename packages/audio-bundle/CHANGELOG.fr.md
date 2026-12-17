@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51eab9895cbe156f87bc5895aa3b7822bfbba803d516be86efee398f125c593a -->
+<!-- phil-dev source-sha256=13f55760da4f66366903207d2f9b6960bf74c1d722fd209c4970353aeb90dc4d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,8 @@ La prochaine version est la 0.2.0-alpha.
 - `RenditionStore` a `delete(string $mediaId)`, qui supprime chaque version, extrait et forme d'onde conservés pour un
   fichier, et `AudioFiles` a `exists(string $mediaId)`, qui dit si le fichier est toujours là : un stockage ou une
   source de fichiers propre à l'application les implémente.
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.1.5-alpha - 2026-12-16
 

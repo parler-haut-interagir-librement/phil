@@ -59,9 +59,9 @@ final class TestKernel extends Kernel
     {
         $target = $this->root().'/templates/components/ui';
         $kit = array_find(
-            [__DIR__.'/../../../../../vendor/phil/ux-kit', __DIR__.'/../../../vendor/phil/ux-kit'],
+            [__DIR__.'/../../../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'],
             static fn (string $directory): bool => is_file($directory.'/manifest.json'),
-        ) ?? throw new RuntimeException('phil/ux-kit is not installed.');
+        ) ?? throw new RuntimeException('phil/ux-kit-bundle is not installed.');
 
         foreach (PhilLibraryBundle::RECIPES as $recipe) {
             $source = $kit.'/'.$recipe.'/templates/components';

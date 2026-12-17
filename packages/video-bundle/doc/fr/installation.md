@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa3cedb524c4fcb1cab2907a90d7cd9ef5e346dbd42dc45174bdf55b0fe13799 -->
+<!-- phil-dev source-sha256=f9b27295fbb16597704a2e90fcc7fabd476a08270e62e1ac80756c748a3c012f -->
 # Installation
 
 ## Prérequis
@@ -11,7 +11,7 @@
 | `symfony/config`, `symfony/dependency-injection`, `symfony/http-foundation` | `^8.2` | Le bundle, sa configuration, la route des visionnements |
 | `symfony/service-contracts`, `psr/event-dispatcher`, `psr/cache` | | La réinitialisation du stockage en mémoire, `VideoProgressed`, le stockage en cache |
 | `symfony/ux-twig-component` | `^3.7`, facultatif | Le composant du lecteur |
-| `phil/ux-kit` | `^0.5`, facultatif | Les recettes Video, Image et Button, et `image_origin()`, avec lesquelles le lecteur dessine |
+| `phil/ux-kit-bundle` | `^0.5`, facultatif | Les recettes Video, Image et Button, et `image_origin()`, avec lesquelles le lecteur dessine |
 
 ## Activer le bundle
 
@@ -30,13 +30,13 @@ return [
 ## Les recettes du kit
 
 Le lecteur est dessiné avec les recettes Video — qui appelle la recette Image pour sa figure — et Button du kit PHIL UX,
-installées par le Symfony UX Toolkit, et avec `image_origin()` du bundle de phil/ux-kit, qui refuse un fichier d'un hôte
-que le site ne liste pas :
+installées par le Symfony UX Toolkit, et avec `image_origin()` du bundle de phil/ux-kit-bundle, qui refuse un fichier
+d'un hôte que le site ne liste pas :
 
 ```sh
-composer require symfony/ux-twig-component phil/ux-kit
+composer require symfony/ux-twig-component phil/ux-kit-bundle
 for recipe in video image button; do
-    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 

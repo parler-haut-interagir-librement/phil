@@ -13,6 +13,7 @@ The next version is 0.2.2-alpha.
 ### Changed
 
 - The development requirements take `phil/backup` 0.3, the minor version published on 2026-12-16, and no earlier one.
+- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
 
 ### Security
 

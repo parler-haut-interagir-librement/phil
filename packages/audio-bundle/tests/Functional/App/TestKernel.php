@@ -52,9 +52,9 @@ final class TestKernel extends Kernel
         $root = sys_get_temp_dir().'/phil-audio-bundle-test/'.hash('xxh128', __DIR__);
         $target = $root.'/templates/components/ui';
         $kit = array_find(
-            [__DIR__.'/../../../../../vendor/phil/ux-kit', __DIR__.'/../../../vendor/phil/ux-kit'],
+            [__DIR__.'/../../../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'],
             static fn (string $directory): bool => is_file($directory.'/manifest.json'),
-        ) ?? __DIR__.'/../../../vendor/phil/ux-kit';
+        ) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
 
         foreach (self::RECIPES as $recipe) {
             $source = $kit.'/'.$recipe.'/templates/components';

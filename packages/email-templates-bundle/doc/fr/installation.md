@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=29c8c251a14507e0af373eeabd34ac506ba000b4c0b3d0132e0831d4f566ed94 -->
+<!-- phil-dev source-sha256=aae05c5c299ac9a18c8e6e07e9b678cc9e311ad481c68eb83190e7281dd67f3a -->
 # Installation
 
 ```sh
@@ -128,7 +128,7 @@ par le Symfony UX Toolkit ; rien n'est produit depuis `vendor/` :
 
 ```sh
 for recipe in alert badge button field input native-select table textarea; do
-    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 

@@ -112,9 +112,9 @@ total and the bounds of the page; a photo whose medium is gone is left out. A li
 </div>
 ```
 
-`gallery_images(page, format, width)` gives each photo as the `Gallery` recipe of phil/ux-kit takes it: the signed URL
-of its thumbnail in a format of phil/media-bundle, its alternative text, size, caption, credit and license, and the
-original as its enlarged image. While a photo is enlarged, the viewer turns to the next one by the arrow keys —
+`gallery_images(page, format, width)` gives each photo as the `Gallery` recipe of phil/ux-kit-bundle takes it: the
+signed URL of its thumbnail in a format of phil/media-bundle, its alternative text, size, caption, credit and license,
+and the original as its enlarged image. While a photo is enlarged, the viewer turns to the next one by the arrow keys —
 reversed in a right-to-left page —, Home and End, or a swipe across it, stops at either end, and the announcer says
 `Photo {position} of {total}`. Escape and the close button still close the dialog, and the focus goes back to the
 thumbnail of the photo last shown.

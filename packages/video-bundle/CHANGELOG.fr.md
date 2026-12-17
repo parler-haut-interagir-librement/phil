@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1715b5b8795ac8efba2cac355ee28b29a8e929c33ad9ffddf6a49d8d9ff58b4 -->
+<!-- phil-dev source-sha256=37bf7a2d5f67e3cf219e03dd903192f64bbe28c1d8116883ab9b11f0c37dfe2d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/video-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.1.6-alpha - 2026-12-16
 

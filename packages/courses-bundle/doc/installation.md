@@ -149,7 +149,7 @@ The pages extend `@PhilCourses/layout.html.twig`, or the layout `phil_courses.la
 kit, which the Symfony UX Toolkit installs in the application:
 
 ```sh
-php bin/console ux:install button badge input native-select progress textarea --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install button badge input native-select progress textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The prices of the catalogues are written as the locale of the request writes them with `ext-intl`, with the decimals

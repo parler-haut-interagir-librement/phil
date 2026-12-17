@@ -37,7 +37,7 @@ final class KitRenderingTest extends WebTestCase
     /** Props of one kit that are not attributes of HTML, and would be written as such by the other. */
     private const array LEAKED_PROPS = ['as', 'level', 'invalid', 'size', 'variant', 'orientation'];
 
-    private static string $kit = 'ux-kit';
+    private static string $kit = 'ux-kit-bundle';
 
     private static string $subdirectory = 'ui';
 
@@ -46,8 +46,8 @@ final class KitRenderingTest extends WebTestCase
      */
     public static function kits(): iterable
     {
-        yield 'PHIL UX in a subdirectory' => ['ux-kit', 'ui'];
-        yield 'PHIL UX' => ['ux-kit', ''];
+        yield 'PHIL UX in a subdirectory' => ['ux-kit-bundle', 'ui'];
+        yield 'PHIL UX' => ['ux-kit-bundle', ''];
         yield 'Shadcn' => [TestKernel::SHADCN, ''];
     }
 

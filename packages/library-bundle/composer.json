@@ -54,7 +54,7 @@
         "phil/privacy-bundle": "^0.6@dev",
         "phil/stockroom": "^0.1@dev",
         "phil/stockroom-bundle": "^0.1@dev",
-        "phil/ux-kit": ">=0.5.0-alpha <1.0",
+        "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",
@@ -78,7 +78,7 @@
         "phil/search-bundle": "To index the titles in the site's search as well",
         "phil/stockroom": "To move the stockroom item a copy is when it is lent, returned or lost",
         "phil/stockroom-bundle": "To keep the stockroom in the database, each movement locked to its item and written in the loan's transaction when both share the connection",
-        "phil/ux-kit": "For the recipes the pages draw — Alert, Badge, Button, Card, Table —, through the Symfony UX Toolkit",
+        "phil/ux-kit-bundle": "For the recipes the pages draw — Alert, Badge, Button, Card, Table —, through the Symfony UX Toolkit",
         "symfony/console": "For phil:library:send-reminders and phil:library:forget-history",
         "symfony/messenger": "To send the reminders as messages the application handles"
     },
