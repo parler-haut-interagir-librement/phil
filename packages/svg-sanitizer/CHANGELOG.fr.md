@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=707466cb5fb6dccf5f4e6c1b3126d38eb0920438253c1dfa49b20d628dd28b6e -->
+<!-- phil-dev source-sha256=8c851cde755c78007c2d9895be58b5e47f54853c7597fcf1f494734f0e4678ac -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
-
-Tests seulement.
+La prochaine version est la 0.2.0-alpha : une image dont les références dessinent plus de 100 000 éléments, ou
+reviennent sur elles-mêmes, est désormais refusée en entier, pour une nouvelle raison,
+`RemovalReason::TooManyInstances`.
 
 ### Ajouté
+
+- `Policy::withMaxInstances()` et le paramètre `maxInstances` du constructeur, 100 000 par défaut : le plus grand
+  nombre d'éléments qu'un moteur de rendu dessine une fois les références de l'image suivies ;
+  `RemovalReason::TooManyInstances`, qui refuse l'image en entier.
 
 - Un test différentiel HTML5 : chaque sortie analysée de nouveau par `Dom\HTMLDocument`, l'analyseur HTML5 de PHP, dans
   un `div`, après un paragraphe et dans un lien, sous la politique par défaut, avec des éléments `<style>`, avec les
@@ -23,6 +27,13 @@ Tests seulement.
 
 ### Sécurité
 
+- Borne les éléments qu'une image dessine par ses références à des fragments. La taille, le nombre d'éléments et la
+  profondeur du XML étaient bornés, mais `<use>`, `url(#…)` et les autres références étaient conservés sans limite
+  sur les instances qu'ils dessinent : dix niveaux de dix `<use>`, moins de 2 000 octets, dessinaient dix milliards
+  d'éléments dans un moteur de rendu sans budget propre. Chaque référence compte désormais une fois de plus l'élément
+  qu'elle nomme, avec tout ce qu'il contient et dessine, sur l'image telle qu'elle est conservée ; au-delà de
+  `maxInstances`, ou sur une référence qui revient sur elle-même, l'image est refusée en entier. Les liens de `<a>` ne
+  dessinent rien et ne sont pas comptés.
 - Refuse `symfony/validator` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
   l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/validator` `CVE-2026-151738` (élevé).

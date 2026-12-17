@@ -135,6 +135,8 @@ final readonly class Policy
      * @param string|null    $idPrefix      written before every `id` and every reference to one; `null` keeps them as
      *                                      written
      * @param bool           $styleElements whether `<style>` elements are kept, as `withStyleElements()` says
+     * @param int            $maxInstances  the most elements a renderer draws once the references are followed, as
+     *                                      `withMaxInstances()` says
      */
     public function __construct(
         ?CssPolicy $css = null,
@@ -145,11 +147,13 @@ final readonly class Policy
         public int $maxAttributes = 256,
         public ?string $idPrefix = self::DEFAULT_ID_PREFIX,
         bool $styleElements = false,
+        public int $maxInstances = 100_000,
     ) {
         $this->atLeastOne('maximum size', $maxBytes);
         $this->atLeastOne('maximum depth', $maxDepth);
         $this->atLeastOne('maximum number of elements', $maxElements);
         $this->atLeastOne('maximum number of attributes', $maxAttributes);
+        $this->atLeastOne('maximum number of instances', $maxInstances);
 
         $this->css = $css ?? new CssPolicy()->withProperties(...self::CSS_PROPERTIES);
         $this->elements = array_fill_keys($styleElements ? [...self::DEFAULT_ELEMENTS, 'style'] : self::DEFAULT_ELEMENTS, true);
@@ -278,6 +282,19 @@ final readonly class Policy
         $this->atLeastOne('maximum number of attributes', $attributes);
 
         return clone ($this, ['maxAttributes' => $attributes]);
+    }
+
+    /**
+     * The most elements a renderer draws once the image's references are followed — each `<use>`, each `url(#…)`, each
+     * `href` to a fragment draws the element it names again, with all it holds —, counted on the image as it is kept;
+     * an image that draws more, or whose references lead back to themselves, is refused whole. A few `<use>` nested in
+     * one another draw billions of elements from an image of a few hundred bytes.
+     */
+    public function withMaxInstances(int $instances): self
+    {
+        $this->atLeastOne('maximum number of instances', $instances);
+
+        return clone ($this, ['maxInstances' => $instances]);
     }
 
     public function allowsElement(string $element): bool

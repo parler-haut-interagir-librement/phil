@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=485b3af1e2ca3279f8c7d035e3165841d66c61f73132ed6655291b46395926d6 -->
+<!-- phil-dev source-sha256=73898599cf716280bfe666f3c1ca94de8e5443b3abc13963552edcb735d7fc40 -->
 # Politique
 
 `new Policy()` permet ce dont un dessin statique a besoin, et rien qui bouge ou qui réagit. Elle est sûre pour une
@@ -137,6 +137,13 @@ gardez le préfixe, `svg-` par défaut, hors des identifiants de la page, afin q
 | `withMaxElements(int)` | 50 000 | Une image qui compte plus d'éléments, conservés ou non, est refusée en entier |
 | `withMaxDepth(int)` | 64 | Une image dont les éléments conservés s'imbriquent plus profondément est refusée en entier |
 | `withMaxAttributes(int)` | 256 | Une image dont un élément contient plus d'attributs, conservés ou non, est refusée en entier, avant d'être analysée |
+| `withMaxInstances(int)` | 100 000 | Une image dont les éléments conservés, une fois ses références suivies, dessinent plus d'éléments est refusée en entier, tout comme une image dont les références reviennent sur elles-mêmes |
 
 Le constructeur prend les mêmes limites, le préfixe d'identifiant et `styleElements` par leur nom :
 `new Policy(maxBytes: 1_048_576)`. Une limite inférieure à 1 lève `InvalidPolicy`.
+
+Chaque référence à un fragment dessine une fois de plus l'élément qu'elle nomme, avec tout ce qu'il contient et
+dessine : `href` et `xlink:href` sur tout élément sauf `<a>`, dont le lecteur suit les liens, et chaque `url(#…)` d'un
+attribut. Un `url(#…)` d'un élément `<style>` est compté une fois pour chaque élément de l'image, puisque sa règle peut
+s'appliquer à tous. Dix niveaux de dix `<use>` dessinent dix milliards d'éléments à partir de moins de 2 000 octets ;
+`maxInstances` les arrête, quelles que soient les limites propres au moteur de rendu.

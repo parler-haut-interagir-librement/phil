@@ -33,6 +33,7 @@ final class RemovalReasonTest extends TestCase
             'elements nested too deep',
             'an image with too many elements',
             'an element with too many attributes',
+            'references that draw too many elements',
         ], $descriptions);
     }
 
@@ -40,6 +41,6 @@ final class RemovalReasonTest extends TestCase
     {
         $whole = array_values(array_filter(RemovalReason::cases(), static fn (RemovalReason $reason): bool => $reason->refusesWhole()));
 
-        self::assertSame([RemovalReason::EntityDeclaration, RemovalReason::Malformed, RemovalReason::NotSvg, RemovalReason::TooLarge, RemovalReason::TooDeep, RemovalReason::TooManyElements, RemovalReason::TooManyAttributes], $whole);
+        self::assertSame([RemovalReason::EntityDeclaration, RemovalReason::Malformed, RemovalReason::NotSvg, RemovalReason::TooLarge, RemovalReason::TooDeep, RemovalReason::TooManyElements, RemovalReason::TooManyAttributes, RemovalReason::TooManyInstances], $whole);
     }
 }

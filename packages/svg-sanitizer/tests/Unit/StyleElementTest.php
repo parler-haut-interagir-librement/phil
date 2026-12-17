@@ -259,25 +259,32 @@ final class StyleElementTest extends TestCase
         self::assertStringContainsString('#'.$this->scope($second).' #'.$this->scope($first).' .node {', $two, 'the rule stays under its own drawing');
     }
 
+    /**
+     * A reference that draws the root again leads back to itself, and refuses the image: links and the rules of
+     * `<style>` elements are the references to the root that are kept.
+     */
     public function testEveryReferenceToTheRootPointsToItsScope(): void
     {
-        $svg = '<svg id="m"><style>.a { fill: url(#m) } #m:hover { fill: red }</style><use href="#m"/><rect style="fill: url(#m)" fill="url(#m)"/><g id="n"/></svg>';
+        $svg = '<svg id="m"><style>.a { fill: url(#m) } #m:hover { fill: red }</style><a href="#m"><rect/></a><g id="n"/></svg>';
         $scope = $this->scope($svg);
 
         self::assertSame(
             '<svg xmlns="http://www.w3.org/2000/svg" id="'.$scope.'"><style>#'.$scope.' .a {'."\n".'  fill: url("#'.$scope.'");'."\n".'}'."\n\n"
-            .'#'.$scope.':hover {'."\n".'  fill: red;'."\n".'}'."\n".'</style><use href="#'.$scope.'"/>'
-            .'<rect style="fill: url(&quot;#'.$scope.'&quot;)" fill="url(#'.$scope.')"/><g id="svg-n"/></svg>',
+            .'#'.$scope.':hover {'."\n".'  fill: red;'."\n".'}'."\n".'</style><a href="#'.$scope.'"><rect/></a><g id="svg-n"/></svg>',
             $this->sanitize($svg)->svg,
         );
 
-        $bare = '<svg id="m"><use href="#m"/><rect fill="url(#m)"/></svg>';
+        $bare = '<svg id="m"><a href="#m"/></svg>';
         $bareScope = $this->scope($bare, '');
         self::assertSame(
-            '<svg xmlns="http://www.w3.org/2000/svg" id="'.$bareScope.'"><use href="#'.$bareScope.'"/><rect fill="url(#'.$bareScope.')"/></svg>',
+            '<svg xmlns="http://www.w3.org/2000/svg" id="'.$bareScope.'"><a href="#'.$bareScope.'"/></svg>',
             new SvgSanitizer(new Policy(idPrefix: null, styleElements: true))->sanitize($bare)->svg,
             'without prefix, the root is still scoped',
         );
+
+        foreach (['<svg id="m"><use href="#m"/></svg>', '<svg id="m"><rect style="fill: url(#m)"/></svg>', '<svg id="m"><rect fill="url(#m)"/></svg>'] as $loop) {
+            self::assertSame([RemovalReason::TooManyInstances], array_map(static fn (Removal $removal): RemovalReason => $removal->reason, $this->sanitize($loop)->removals), $loop);
+        }
     }
 
     /**
