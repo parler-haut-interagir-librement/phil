@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.8.0-alpha.
+
 ### Added
 
 - `password.strength_meter`, off by default: the forms that choose a password — registration, reset, account page —

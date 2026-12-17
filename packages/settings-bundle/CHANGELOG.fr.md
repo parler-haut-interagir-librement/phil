@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.4.0-alpha.
+
 ### Sécurité
 
 - Un réglage qui contiendrait un secret est refusé à la construction du conteneur, avec le conseil de le garder dans

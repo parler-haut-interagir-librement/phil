@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.2-alpha.
+
 ### Changed
 
 - Requires `phil/text-diff` 0.3 and `phil/ujo` 0.2, the minor versions published on 2026-12-15, and no earlier ones.

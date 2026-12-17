@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.5.0-alpha.
+
 ### Security
 
 - `VisibleDocuments`, which a provider implements: at each search, `Search::search()` asks it which of the documents

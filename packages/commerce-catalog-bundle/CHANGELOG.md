@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Changed
 
 - Requires `phil/ddd` 0.1 instead of `phil/ddd-bundle`: the domain errors, identifiers and events of the bundle come

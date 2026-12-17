@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.5-alpha.
+
 ### Security
 
 - Refuses `symfony/expression-language`, `symfony/http-foundation`, `symfony/http-kernel`, `symfony/serializer` and

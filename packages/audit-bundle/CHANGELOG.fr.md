@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.4.0-alpha.
+
 ### Ajouté
 
 - `AuditQuery::inTransaction()` lit toutes les lignes d'une unité de travail. La transaction reste dans la charge, et

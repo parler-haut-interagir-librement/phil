@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.5-alpha.
+
 ### Sécurité
 
 - Refuse `symfony/expression-language`, `symfony/http-foundation`, `symfony/http-kernel`, `symfony/serializer` et

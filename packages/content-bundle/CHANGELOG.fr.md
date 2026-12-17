@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.5-alpha.
+La prochaine version est la 0.5.0-alpha.
 
 ### Ajouté
 

@@ -9,6 +9,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.1.2-alpha.
+
 ### Sécurité
 
 - Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application

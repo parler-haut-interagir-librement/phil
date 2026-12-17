@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.5.0-alpha.
+
 ### Sécurité
 
 - `VisibleDocuments`, qu'un fournisseur implémente : à chaque recherche, `Search::search()` lui demande lesquels des

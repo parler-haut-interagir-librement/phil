@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.5.0-alpha.
+
 Le noyau passe dans `phil/ddd`, et des attributs remplacent les interfaces marqueurs des *handlers* : voir les
 [notes de mise à niveau](UPGRADE.fr.md).
 

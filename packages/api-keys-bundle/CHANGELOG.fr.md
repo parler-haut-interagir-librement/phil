@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.2.7-alpha.
+
 ### Sécurité
 
 - Refuse `symfony/form`, `symfony/routing` et `symfony/validator` avant la 8.2.2 quand ils sont installés : le paquet

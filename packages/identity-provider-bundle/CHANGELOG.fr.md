@@ -9,6 +9,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.8.0-alpha.
+
 ### Ajouté
 
 - `password.strength_meter`, éteinte par défaut : les formulaires qui choisissent un mot de passe — inscription,

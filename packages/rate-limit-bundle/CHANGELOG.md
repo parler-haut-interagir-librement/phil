@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.2-alpha.
+
 ### Security
 
 - Refuses `symfony/form` and `symfony/security-core` before 8.2.2 when installed: the package runs them when the

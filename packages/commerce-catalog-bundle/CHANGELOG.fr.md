@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 ### Modifié
 
 - Exige `phil/ddd` 0.1 au lieu de `phil/ddd-bundle` : les erreurs, identifiants et événements du domaine du bundle

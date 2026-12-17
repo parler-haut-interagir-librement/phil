@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
 ### Added
 
 - `Pages::eraseRevision()` erases one older revision of a page, to answer a request under Law 25 or the GDPR: its

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.3-alpha.
+
 ### Security
 
 - `versions.former_ciphers` names the `VersionCipher` services of the algorithms the versions were sealed with

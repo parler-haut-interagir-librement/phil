@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.3-alpha.
+
 ### Sécurité
 
 - Refuse `symfony/form` et `symfony/routing` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à l'exécution

@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.4-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/analytics-bundle` 0.3, la version mineure publiée le 2026-12-16, et

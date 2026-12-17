@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.1-alpha.
+
 ### Modifié
 
 - La recette Flex dit d'écrire le registre des propriétaires qu'elle nomme, sans lequel le conteneur ne se construit

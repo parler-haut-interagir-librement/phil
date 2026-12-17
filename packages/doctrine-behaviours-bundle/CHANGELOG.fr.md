@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.3-alpha.
+
 ### Sécurité
 
 - `versions.former_ciphers` nomme les services `VersionCipher` des algorithmes qui ont scellé les versions avant

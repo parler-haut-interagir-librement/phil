@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.7.0-alpha.
+
 ### Ajouté
 
 - `signing_key_ring` : le nom d'un secret de `phil/secrets-rotation-bundle` dont l'anneau de clés tient les clés de

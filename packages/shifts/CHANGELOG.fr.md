@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 ### Ajouté
 
 - `Clearance\Requirements`, `Attestation`, `BackgroundCheck`, `CheckResult` et `ExpiryNotice` : les attestations que

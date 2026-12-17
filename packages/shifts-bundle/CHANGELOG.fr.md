@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.2.0-alpha.
+
 ### Ajouté
 
 - Attestations et vérifications des antécédents par rôle, sur les `Requirements` de phil/shifts :

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.4-alpha.
+
 ### Changed
 
 - The development requirements take `phil/analytics-bundle` 0.3, the minor version published on 2026-12-16, and no

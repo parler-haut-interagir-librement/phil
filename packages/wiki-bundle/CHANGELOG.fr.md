@@ -9,6 +9,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.4.0-alpha.
+
 ### Ajouté
 
 - `Pages::eraseRevision()` efface une ancienne révision d'une page, pour répondre à une demande sous la Loi 25 ou le
