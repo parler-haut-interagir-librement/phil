@@ -28,6 +28,7 @@ final class BinaryKeysListenerTest extends TestCase
             self::assertSame([
                 'phil_media' => ['collection', 'id', 'storage_key'],
                 'phil_media_collection' => ['collection_key', 'id'],
+                'phil_media_derived_deletion' => ['media'],
                 'phil_media_version' => ['id', 'media', 'storage_key'],
             ], $this->binaryColumns($this->schema(DriverManager::getConnection(['driver' => 'pdo_mysql', 'serverVersion' => $version]))), $version);
         }

@@ -7,6 +7,7 @@ namespace Phil\BenefitDeliverables\Tests\Unit\Export;
 use DateTimeImmutable;
 use Phil\BenefitDeliverables\Exception\InvalidDeliverable;
 use Phil\BenefitDeliverables\Export\ExportRecord;
+use Phil\BenefitDeliverables\Export\ExportStatus;
 use Phil\BenefitDeliverables\Period;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +33,25 @@ final class ExportRecordTest extends TestCase
         self::assertSame([self::ID, '2026-11', 'postcard', 'staff-1', 3, 1], [$erased->id, $erased->period->name, $erased->benefit, $erased->requestedBy, $erased->rows, $erased->withoutAddress]);
         self::assertEquals($record->expiresAt, $erased->expiresAt);
         self::assertEquals($record->createdAt, $erased->createdAt);
+        self::assertSame(ExportStatus::Written, $erased->status);
+    }
+
+    public function testARefusedExportKeepsItsReservation(): void
+    {
+        $at = new DateTimeImmutable('2026-11-20T10:00:00+00:00');
+        $reservation = new ExportRecord(self::UUID, Period::of('2026-11'), 'postcard', 'staff-1', $at, $at->modify('+1 hour'), 0, 0, null, ExportStatus::Reserved);
+        self::assertFalse($reservation->isAvailable($at));
+        self::assertSame(ExportStatus::Reserved, $reservation->withFileErasedAt($at)->status);
+
+        $refused = $reservation->refused($at->modify('+1 second'));
+
+        self::assertSame(ExportStatus::Refused, $refused->status);
+        self::assertEquals($at->modify('+1 second'), $refused->fileErasedAt);
+        self::assertSame([self::UUID, '2026-11', 'postcard', 'staff-1', 0, 0], [$refused->id, $refused->period->name, $refused->benefit, $refused->requestedBy, $refused->rows, $refused->withoutAddress]);
+        self::assertEquals([$reservation->createdAt, $reservation->expiresAt], [$refused->createdAt, $refused->expiresAt]);
+        self::assertFalse($refused->isAvailable($at));
+        self::assertEquals($at, $reservation->withFileErasedAt($at)->refused($at->modify('+1 minute'))->fileErasedAt);
+        self::assertSame('refused', ExportStatus::from('refused')->value);
     }
 
     public function testItsIdentifierIsAUuidOrHexadecimal(): void
@@ -57,6 +77,9 @@ final class ExportRecordTest extends TestCase
             'An export counts' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $later, -1, 0),
             'An export counts ' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $later, 0, -1),
             'An export expires' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $at, 0, 0),
+            'Only a written export counts' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $later, 1, 0, null, ExportStatus::Reserved),
+            'Only a written export counts ' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $later, 0, 1, $at, ExportStatus::Refused),
+            'A refused export has' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $later, 0, 0, null, ExportStatus::Refused),
         ] as $message => $build) {
             try {
                 $build();

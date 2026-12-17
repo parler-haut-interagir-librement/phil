@@ -92,7 +92,30 @@ waveform of an audio file. See [Deleting](library.md#deleting).
 | `deleteFor(string $mediaId): void` | Deletes what is kept for the medium; nothing kept is no error |
 
 A job that saves such a file while the medium is deleted asks whether the medium is still there once it has saved,
-and deletes what it saved when it is not: the record goes first, so the files never outlive the medium.
+and deletes what it saved when it is not: the record goes first, so the files never outlive the medium. A
+`deleteFor()` that throws is retried by the purge, an hour later at least: it must stay harmless when called again.
+
+### `DerivedFilesDeletionRepository`
+
+`Phil\MediaBundle\Domain\Repository\DerivedFilesDeletionRepository` — the deletions of derived files still owed, by
+medium. `DoctrineDerivedFilesDeletionRepository` keeps them in the table `phil_media_derived_deletion`. See
+[The purge](library.md#the-purge).
+
+| Method | Contract |
+|---|---|
+| `request(string $mediaId, DateTimeImmutable $at): void` | Owed from `$at`; noted again, it starts over |
+| `failed(string $mediaId, DateTimeImmutable $at, string $failure): void` | A failed attempt, its cause cut to 255 characters; one not noted does nothing |
+| `done(string $mediaId): void` | Dropped; one not noted does nothing |
+| `due(DateTimeImmutable $before, int $limit): list<DerivedFilesDeletion>` | At most `$limit` last tried before `$before`, the least recently tried first |
+
+### `ListingMediaStorage`
+
+`Phil\MediaBundle\Application\Contract\ListingMediaStorage` — optional, extends `MediaStorage`: a storage that names
+the files of a folder. Both adapters implement it; `MediaPurge` erases no stale public original without it.
+
+| Method | Contract |
+|---|---|
+| `fileNames(string $folder): list<string>` | The names of the files directly in the folder, in no order; none for a folder that does not exist. A symbolic link of `FilesystemStorage` is not followed. A refused key or a failure of the storage is an `InvalidMedia` |
 
 ### `SvgPurifier`
 
@@ -147,6 +170,7 @@ image copied, scaled, into a part of a new canvas. The configuration names the s
 | `placeholder` | The tiny previews: on or off, their box and quality |
 | `svg` | SVG purification, on or off, and the precision of coordinates |
 | `delete_behaviour` | What a deletion does to the records that show a medium, per column |
+| `purge` | The schedule of the purge: on or off, its period and its UTC time |
 | `admin` | The file explorer's layout, page size, largest upload and access attribute |
 
 See [Installation](installation.md).

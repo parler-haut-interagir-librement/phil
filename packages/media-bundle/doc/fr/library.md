@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61eeb72fbce1d8f00edf28992a503a333705788520ca76898bea26ffbbf983c6 -->
+<!-- phil-dev source-sha256=b000265e95c5365a09cec2756e9473e3a2f261bbb7efcc6a9b03fb579b5ed959 -->
 # La médiathèque
 
 `MediaLibrary` est le service qu'appelle une application ; `MediaRepository` enregistre ce qu'il change.
@@ -149,13 +149,15 @@ nouveau, si bien que pas un pixel ne change :
 | GIF | les commentaires, toute extension d'application sauf la boucle d'une animation (`NETSCAPE2.0`, `ANIMEXTS1.0`), tout ce qui suit la fin | les images, la boucle, le texte simple |
 
 Un média qui déclare comment il a été fait garde cette seule propriété, son type de source numérique, réécrite comme
-dans ses rendus (voir [Images](images.md)). Le fichier épuré est gardé à côté des formats de sa version et relu ; il
-est supprimé avec eux. Ce qu'une version antérieure à 0.7 gardait, sous la clé `original-public`, est supprimé sans être
-lu : il pouvait contenir les segments de métadonnées d'une image JPEG après son premier balayage. Une image que l'épurateur ne sait pas suivre est convertie en entier par le format `original`
-dans son propre type, qui ne garde rien non plus ; une image GIF qu'il ne sait pas suivre est refusée, et son adresse
-répond `404`. Tout autre fichier, un PDF compris, est servi tel quel : voyez ses pièces jointes dans
-l'[explorateur de fichiers](admin.md#les-pièces-jointes-dun-pdf). `MediaLibrary::original()`, `readOriginal()` et
-`copyOriginalTo()` donnent toujours le fichier tel qu'il a été téléversé, pour l'usage de l'application.
+dans ses rendus (voir [Images](images.md)). Le fichier épuré est gardé à côté des formats de sa version et relu ; il est
+supprimé avec eux. Ce qu'une version antérieure à 0.7 gardait, sous la clé `original-public`, est supprimé sans être lu
+: il pouvait contenir les segments de métadonnées d'une image JPEG après son premier balayage. La purge efface ces
+copies de chaque média, sous tout type de source pour lequel elles ont été gardées ([La purge](#la-purge)). Une image
+que l'épurateur ne sait pas suivre est convertie en entier par le format `original` dans son propre type, qui ne garde
+rien non plus ; une image GIF qu'il ne sait pas suivre est refusée, et son adresse répond `404`. Tout autre fichier, un
+PDF compris, est servi tel quel : voyez ses pièces jointes dans l'[explorateur de
+fichiers](admin.md#les-pièces-jointes-dun-pdf). `MediaLibrary::original()`, `readOriginal()` et `copyOriginalTo()`
+donnent toujours le fichier tel qu'il a été téléversé, pour l'usage de l'application.
 
 ## Supprimer
 
@@ -173,6 +175,46 @@ versions précédentes) répond `404` dès que l'enregistrement n'est plus là, 
 (voir [Formats](formats.md)). Un enregistrement qui montre encore le média, dans une colonne de
 type `phil_media`, décide d'abord : [Enregistrements qui montrent des médias](doctrine.md) décrit `restrict`,
 `set_null` et `keep`, et `MediaLibrary::usages($media)` liste où un média est montré, colonne par colonne.
+
+La suppression des fichiers dérivés est notée dans la table `phil_media_derived_deletion` avant que l'enregistrement
+parte, et retirée une fois que chaque paquet les a supprimés. Un paquet qui échoue est signalé au journal comme un
+avertissement, le média reste supprimé, les autres paquets sont sollicités quand même, et la purge réessaie : un échec,
+ou un processus arrêté entre l'enregistrement et les fichiers dérivés, ne laisse aucun orphelin pour de bon. Une
+`MediaLibrary` construite sans `derivedDeletions` ne note rien et lance le premier échec, une fois chaque paquet
+sollicité.
+
+## La purge
+
+```sh
+bin/console phil:media:purge              # what the schedule runs, at once
+bin/console phil:media:purge --limit=50   # at most 50 deleted media retried in this run
+```
+
+`MediaPurge::purge()` fait deux choses, et rien d'autre :
+
+- **Fichiers dérivés orphelins** : chaque suppression notée et non terminée est réessayée une fois vieille d'une heure,
+  pour laisser en paix une suppression en cours, puis une heure après chaque essai manqué, la moins récemment essayée
+  d'abord, 500 au plus par passage. Un média toujours là, dont la suppression s'est arrêtée avant que son
+  enregistrement parte, retire sa suppression et garde ses fichiers.
+- **Originaux publics périmés** : les copies de l'original gardées pour le public avant 0.7, `original-public` et
+  `original-public-<hash>`, sont effacées de la version actuelle de chaque média, quel que soit le type de source pour
+  lequel elles ont été gardées. Les autres fichiers du dossier, dont `original-stripped`, restent. Il lui faut un
+  stockage qui nomme ses fichiers (`ListingMediaStorage`), comme les deux adaptateurs du bundle ; un autre stockage
+  n'en efface aucun, et le dit au journal.
+
+Relancée, elle ne trouve plus rien. La commande répond `1` tant qu'une suppression reste pour la purge suivante. Avec
+Symfony Scheduler et Messenger installés, le bundle ajoute l'horaire `phil_media`, qui envoie `PurgeMedia` une fois
+par jour à 3 h 30 UTC ; un *worker* le consomme :
+
+```sh
+bin/console messenger:consume scheduler_phil_media
+```
+
+```yaml
+phil_media:
+    purge:
+        schedule: { enabled: true, every: '1 day', time: '03:30' }   # false: the command alone, from a cron job
+```
 
 ## Renommer et déplacer
 

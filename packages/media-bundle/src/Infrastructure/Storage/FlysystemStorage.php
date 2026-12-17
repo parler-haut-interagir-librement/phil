@@ -6,7 +6,9 @@ namespace Phil\MediaBundle\Infrastructure\Storage;
 
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
+use League\Flysystem\FilesystemReader;
 use Override;
+use Phil\MediaBundle\Application\Contract\ListingMediaStorage;
 use Phil\MediaBundle\Application\Contract\StreamingMediaStorage;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 
@@ -15,7 +17,7 @@ use Phil\MediaBundle\Domain\Exception\InvalidMedia;
  * starts with a slash, is refused before it reaches the filesystem, and a failure of the filesystem is an
  * `InvalidMedia`.
  */
-final readonly class FlysystemStorage implements StreamingMediaStorage
+final readonly class FlysystemStorage implements StreamingMediaStorage, ListingMediaStorage
 {
     public function __construct(
         private FilesystemOperator $filesystem,
@@ -53,6 +55,24 @@ final readonly class FlysystemStorage implements StreamingMediaStorage
                 $this->filesystem->deleteDirectory($prefix);
             }
         }, $prefix);
+    }
+
+    #[Override]
+    public function fileNames(string $folder): array
+    {
+        $folder = rtrim($this->checked($folder), '/');
+
+        return $this->attempt(function () use ($folder): array {
+            $names = [];
+
+            foreach ($this->filesystem->listContents($folder, FilesystemReader::LIST_SHALLOW) as $attributes) {
+                if ($attributes->isFile()) {
+                    $names[] = basename($attributes->path());
+                }
+            }
+
+            return $names;
+        }, $folder);
     }
 
     /**

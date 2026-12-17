@@ -53,7 +53,16 @@ is kept, and when the file was erased. The record outlives its file, as the trac
 
 The record is reserved before the file is written, no row counted, then replaced once the file is written: an
 implementation of the journal replaces a record of the same identifier. A file whose export stopped halfway thus
-expires all the same. An export refused while its file is written keeps its reservation, its file noted erased at once.
+expires all the same. An export refused while its file is written keeps its reservation, recorded again with its file
+noted erased at once.
+
+`ExportRecord::$status` says where an export stands; a journal stores its value, `reserved`, `written` or `refused`:
+
+| Status | Meaning |
+|---|---|
+| `ExportStatus::Reserved` | Recorded before its file is written; one left so is an export whose process stopped halfway |
+| `ExportStatus::Written` | Its file written and its rows counted; the only status a download accepts |
+| `ExportStatus::Refused` | Stopped while its file was written, a benefit that ships nothing or too many rows for instance: no row counted, no file left |
 
 ## The signed link and the expiry
 
@@ -79,9 +88,17 @@ $exports->purge($now);   // erases the files of the exports expired, up to 500
 ```
 
 `purge()` erases the file of each export expired and notes it in the journal. Within the same limit, it then erases
-through `ExportFileStore::eraseWrittenBefore()` every file older than the longest life of an export, a day, whether the
-journal names it or not, with what a write cut short left behind: no file outlives its export, even one whose process
-stopped before recording it. Run it from a scheduled task, every hour for instance. Run again, it finds nothing left.
+through `ExportFileStore::eraseWrittenBefore()` every file older than a day, whether the journal names it or not, with
+what a write cut short left behind: no file outlives its export, even one whose process stopped before recording it. Run
+it from a scheduled task, every hour for instance. Run again, it finds nothing left.
+
+The day is `$eraseFilesOlderThanSeconds`, from the life of an export, `$ttlSeconds`, to 30 days: no shorter, or the
+purge would erase files still owed to someone. Raise it when the servers that share the directory do not agree on the
+time, the file dates being those of the disk:
+
+```php
+new ShippingExports($checklist, $addresses, $journal, $files, $links, eraseFilesOlderThanSeconds: 2 * 86_400);
+```
 
 ## Where the files wait
 

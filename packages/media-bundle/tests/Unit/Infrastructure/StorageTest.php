@@ -36,6 +36,47 @@ final class StorageTest extends TestCase
         self::assertDirectoryExists($directory.'/originals/b');
     }
 
+    public function testTheFilesOfAFolderAreNamed(): void
+    {
+        $directory = Images::directory();
+        $outside = Images::directory();
+        file_put_contents($outside.'/kept.png', 'kept');
+        $storage = new FilesystemStorage($directory);
+        $storage->write('formats/a/1/original-public', 'one');
+        $storage->write('formats/a/1/thumb.webp', 'two');
+        $storage->write('formats/a/1/nested/deeper.webp', 'three');
+        symlink($outside.'/kept.png', $directory.'/formats/a/1/link.png');
+        symlink($outside, $directory.'/formats/b');
+
+        $names = $storage->fileNames('formats/a/1');
+        sort($names);
+
+        self::assertSame(['original-public', 'thumb.webp'], $names);
+        self::assertSame($names, (static function () use ($storage): array {
+            $names = $storage->fileNames('formats/a/1/');
+            sort($names);
+
+            return $names;
+        })());
+        self::assertSame([], $storage->fileNames('formats/b'));
+        self::assertSame([], $storage->fileNames('formats/none'));
+        self::assertSame([], $storage->fileNames('formats/a/1/thumb.webp'));
+
+        chmod($directory.'/formats/a/1', 0o000);
+
+        try {
+            $storage->fileNames('formats/a/1');
+            self::fail('An unreadable folder was listed.');
+        } catch (InvalidMedia $invalidMedia) {
+            self::assertSame('"formats/a/1" cannot be listed.', $invalidMedia->getMessage());
+        } finally {
+            chmod($directory.'/formats/a/1', 0o700);
+        }
+
+        $this->expectException(InvalidMedia::class);
+        $storage->fileNames('../outside');
+    }
+
     public function testAFileIsReadAsAStream(): void
     {
         $storage = new FilesystemStorage(Images::directory());

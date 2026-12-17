@@ -10,6 +10,7 @@ use Phil\MediaBundle\Application\Contract\StreamingMediaStorage;
 use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\MediaStorage;
+use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
 use Phil\MediaBundle\Infrastructure\Profiler\MediaDataCollector;
@@ -124,11 +125,24 @@ final class ProfilerTest extends TestCase
         self::assertSame('abc', stream_get_contents($stream));
         fclose($stream);
 
+        try {
+            $plain->fileNames('originals/a/1');
+            self::fail('A storage that names no files was listed.');
+        } catch (InvalidMedia $invalidMedia) {
+            self::assertSame('The storage names no files.', $invalidMedia->getMessage());
+        }
+
         self::assertSame([
             ['operation' => 'stream', 'key' => 'originals/a/1/a.txt', 'bytes' => 3, 'found' => true],
             ['operation' => 'stream', 'key' => 'originals/a/2/a.txt', 'bytes' => 0, 'found' => false],
             ['operation' => 'stream', 'key' => 'originals/a/1/a.txt', 'bytes' => 3, 'found' => true],
         ], $trace->storage());
+        $listed = new MediaTrace();
+        $inner->write('originals/a/1/b.txt', 'b');
+        $names = new TraceableMediaStorage($inner, $listed)->fileNames('originals/a/1');
+        sort($names);
+        self::assertSame(['a.txt', 'b.txt'], $names);
+        self::assertSame([['operation' => 'list', 'key' => 'originals/a/1', 'bytes' => 0, 'found' => true]], $listed->storage());
     }
 
     public function testAStreamOfUnknownSizeIsNotedAsEmpty(): void

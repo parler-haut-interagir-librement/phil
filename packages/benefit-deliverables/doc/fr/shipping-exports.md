@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c8b5896a3b770860a4568ced7c59be7f3fc1c0a072137e24818d40d5ed0b09e -->
+<!-- phil-dev source-sha256=fc1d28f02e1a8dbf41e7837122a440ad61a39ac4d79e5c89d2a8e8ee1abef594 -->
 # Exports de livraison
 
 `ShippingExports` écrit, pour un avantage qui expédie un objet, le fichier dont un livreur a besoin pour envoyer les
@@ -56,8 +56,16 @@ comme la trace de ce qui est parti chez un livreur.
 
 L'enregistrement est réservé avant l'écriture du fichier, sans ligne comptée, puis remplacé une fois le fichier écrit :
 une implémentation du journal remplace un enregistrement du même identifiant. Un fichier dont l'export s'est arrêté en
-chemin expire ainsi tout de même. Un export refusé pendant l'écriture de son fichier garde sa réservation, son fichier
-noté effacé aussitôt.
+chemin expire ainsi tout de même. Un export refusé pendant l'écriture de son fichier garde sa réservation, consignée de
+nouveau avec son fichier noté effacé aussitôt.
+
+`ExportRecord::$status` dit où en est un export ; un journal stocke sa valeur, `reserved`, `written` ou `refused` :
+
+| Statut | Sens |
+|---|---|
+| `ExportStatus::Reserved` | Consigné avant l'écriture de son fichier ; resté ainsi, c'est un export dont le processus s'est arrêté en chemin |
+| `ExportStatus::Written` | Son fichier écrit et ses lignes comptées ; le seul statut qu'un téléchargement accepte |
+| `ExportStatus::Refused` | Arrêté pendant l'écriture de son fichier, un avantage qui n'expédie rien ou trop de lignes par exemple : aucune ligne comptée, aucun fichier laissé |
 
 ## Le lien signé et l'expiration
 
@@ -83,10 +91,18 @@ $exports->purge($now);   // erases the files of the exports expired, up to 500
 ```
 
 `purge()` efface le fichier de chaque export expiré et le note dans le journal. Dans la même limite, elle efface
-ensuite par `ExportFileStore::eraseWrittenBefore()` tout fichier plus vieux que la plus longue vie d'un export, un
+ensuite par `ExportFileStore::eraseWrittenBefore()` tout fichier plus vieux qu'un
 jour, que le journal le nomme ou non, avec ce qu'une écriture coupée a laissé : aucun fichier ne survit à son export,
 même celui dont le processus s'est arrêté avant de l'enregistrer. Lancez-la depuis une tâche planifiée, toutes les
 heures par exemple. Lancée de nouveau, elle ne trouve plus rien.
+
+Ce jour est `$eraseFilesOlderThanSeconds`, de la vie d'un export, `$ttlSeconds`, à 30 jours : pas moins, sinon la purge
+effacerait des fichiers encore dus à quelqu'un. Augmentez-le quand les serveurs qui partagent le répertoire ne
+s'accordent pas sur l'heure, les dates des fichiers étant celles du disque :
+
+```php
+new ShippingExports($checklist, $addresses, $journal, $files, $links, eraseFilesOlderThanSeconds: 2 * 86_400);
+```
 
 ## Où les fichiers attendent
 

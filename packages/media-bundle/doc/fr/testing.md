@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16f2629e31b5f06164f88c5e9c92a8689fe8da489a5056d2eb11819e1d1db61b -->
+<!-- phil-dev source-sha256=ef27f31964454f46210fe05fe702d7903578c5e7c5aa0bd62bbe3f2897decd69 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -30,6 +30,7 @@
 | Comment un média a été fait | La divulgation de l'IA selon chaque sorte de type de source numérique, les types retirés, schema.org |
 | `SourceTypeXmp`, `CreationDisclosureSourceType` | Le paquet et les adresses refusées ; chaque type de fichier rendu par GD et par `cwebp` et `avifenc` avec exactement la propriété et sans EXIF, décodé aux mêmes pixels ; EXIF avec une position GPS, XMP, IPTC, commentaires et blocs de texte retirés, le profil ICC gardé ; WebP simple rendu étendu avec son canevas et son alpha ; éléments et références AVIF, décalages déplacés ; fichiers que l'écrivain ne sait pas lire gardés tels quels ; rendus de médias déclarés et non déclarés, clés propres ; `heif-info` et `exiftool` quand ils sont installés |
 | Noms stockés | `photo.php.jpg`, `x.html`, `x.phtml`, `x.svg`, `x.PHP`, `x.php.`, `.htaccess` et d'autres téléversés par la médiathèque et l'explorateur, puis remplacés : chacun stocké sous l'extension du type trouvé dans ses octets, `.bin` pour une page, un script ou un type inconnu, jamais sous une extension du nom envoyé ; la liste des extensions stockées |
+| La purge | Une suppression qui échoue notée, le média supprimé quand même et les autres paquets sollicités, une qui réussit ne laissant rien, la suppression notée avant que l'enregistrement parte ; le premier échec lancé sans les suppressions ; les nouveaux essais après une heure, puis une heure après chaque échec, le moins récemment essayé d'abord, dans la limite ; un média toujours là qui garde ses fichiers ; une suppression notée de nouveau qui recommence ; `original-public` et ses variantes effacés de la version actuelle de chaque média sur plusieurs pages et collections, et rien d'autre ; un stockage qui ne nomme pas ses fichiers ; `fileNames()` des deux adaptateurs et du profileur ; `phil:media:purge`, sa limite et son code de sortie ; l'horaire, son défaut et son gestionnaire |
 | `BinaryKeysListener` | Les clés en `utf8mb4_bin` dans le schéma généré pour MySQL et MariaDB, la collation par défaut sur SQLite, les options qu'un champ a déjà conservées |
 
 La suite `tests/Integration` exécute `BinaryKeysListener` sur un vrai MySQL 8.4 et un vrai PostgreSQL 17 : quatre clés de

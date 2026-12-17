@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace Phil\MediaBundle\Infrastructure\Profiler;
 
 use Override;
+use Phil\MediaBundle\Application\Contract\ListingMediaStorage;
 use Phil\MediaBundle\Application\Contract\StreamingMediaStorage;
 use Phil\MediaBundle\Application\MediaStorage;
 use Phil\MediaBundle\Application\MediaStreams;
+use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 
 /**
  * The storage, each read, stream, write and deletion noted in the trace; registered in debug only.
  */
-final readonly class TraceableMediaStorage implements StreamingMediaStorage
+final readonly class TraceableMediaStorage implements StreamingMediaStorage, ListingMediaStorage
 {
     public function __construct(
         private MediaStorage $storage,
@@ -48,6 +50,22 @@ final readonly class TraceableMediaStorage implements StreamingMediaStorage
         $this->trace->stored('stream', $key, null === $stream ? 0 : (fstat($stream)['size'] ?? 0), null !== $stream);
 
         return $stream;
+    }
+
+    /**
+     * @throws InvalidMedia when the storage traced names no files
+     */
+    #[Override]
+    public function fileNames(string $folder): array
+    {
+        if (!$this->storage instanceof ListingMediaStorage) {
+            throw InvalidMedia::because('The storage names no files.');
+        }
+
+        $names = $this->storage->fileNames($folder);
+        $this->trace->stored('list', $folder);
+
+        return $names;
     }
 
     #[Override]

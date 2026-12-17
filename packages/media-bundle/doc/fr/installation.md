@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=985427dc6fe2a88b20d801188793d2398c664436420f85d9bd4afa2765595820 -->
+<!-- phil-dev source-sha256=38031dff7b1c52c00a412660661f51a8f5dbc65a61f0a62b6470bbe63428cfb4 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -79,6 +79,8 @@ phil_media:
         page_size: 48
         max_upload_bytes: 33554432
         attribute: ROLE_ADMIN
+    purge:
+        schedule: { enabled: true, every: '1 day', time: '03:30' }   # with Symfony Scheduler; false, the command alone
 ```
 
 [Formats et URL](formats.md) décrit chaque transformation, [Stockage](storage.md) les systèmes de fichiers Flysystem.
@@ -103,13 +105,14 @@ DoctrineBundle, le thème de formulaire du sélecteur avec Twig et le composant 
 avec AssetMapper, les composants avec `symfony/ux-twig-component`, le préchargement de l'image principale avec
 `symfony/web-link`, le champ et le lien de menu EasyAdmin avec EasyAdmin, le panneau du profileur en mode débogage.
 
-Avec DoctrineBundle, le bundle mappe lui-même ses entités. Les migrations de l'application créent trois tables :
+Avec DoctrineBundle, le bundle mappe lui-même ses entités. Les migrations de l'application créent quatre tables :
 
 | Table | Contient |
 |---|---|
 | `phil_media` | Un média : son fichier actuel, sa description, sa licence, sa divulgation de l'IA et son point focal |
 | `phil_media_version` | Les fichiers qu'un média a eus avant, une ligne par remplacement, supprimées avec lui |
 | `phil_media_collection` | Les collections, par une clé unique |
+| `phil_media_derived_deletion` | Les suppressions des fichiers que d'autres paquets ont tirés d'un média supprimé, jusqu'à ce qu'elles soient faites ([La purge](library.md#la-purge)) |
 
 ## Collation des clés
 
@@ -124,6 +127,7 @@ MariaDB ; l'association elle-même reste la même sur toutes les plateformes.
 | `phil_media` | `id`, `collection`, `storage_key` |
 | `phil_media_version` | `id`, `media`, `storage_key` |
 | `phil_media_collection` | `id`, `collection_key` |
+| `phil_media_derived_deletion` | `media` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`, selon la
 plateforme de la connexion : la collation par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ne distingue ni la casse ni les

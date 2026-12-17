@@ -8,9 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.7.0-alpha.
+The next version is 0.7.0-alpha. Its migration creates the table `phil_media_derived_deletion`.
 
 ### Added
+
+- `Application\MediaPurge` and the command `phil:media:purge`: the derived files of deleted media left behind are
+  deleted again, and the copies of the original kept for the public before 0.7, `original-public` and
+  `original-public-<hash>`, are erased from the current version of each medium; nothing else is erased. With Symfony
+  Scheduler and Messenger installed, the schedule `phil_media` sends `PurgeMedia` once a day at 03:30 UTC
+  (`purge.schedule`: `enabled`, `every`, `time`). `symfony/messenger` and `symfony/scheduler` are suggested.
+- `Domain\Model\DerivedFilesDeletion`, the port `Domain\Repository\DerivedFilesDeletionRepository` and its adapter
+  `DoctrineDerivedFilesDeletionRepository`, over the table `phil_media_derived_deletion`: the deletions of derived
+  files still owed. `MediaLibrary` takes the port as its last argument, `derivedDeletions`.
+- `Application\Contract\ListingMediaStorage`, implemented by `FilesystemStorage`, `FlysystemStorage` and
+  `TraceableMediaStorage`: the names of the files of a folder. A storage of the application's own may implement it;
+  the purge erases no stale public original without it.
 
 - `MediaLibrary::renderingFormat()`: the format a rendering follows, its width, file type and medium checked
   before anything is read, as `rendered()` checks them.
@@ -70,7 +82,14 @@ The next version is 0.7.0-alpha.
   it stale after the expiry, on an error of the origin for instance (the `stale-if-error` of Symfony's `HttpCache`),
   to whoever still held the expired URL.
 - Deleting a medium deletes what other packages derived from it through `DerivedFiles`: the renditions and the waveform
-  that `phil/audio-bundle` keeps under `audio/` were left in the storage after their medium was deleted.
+  that `phil/audio-bundle` keeps under `audio/` were left in the storage after their medium was deleted. The deletion is
+  noted before the record goes and dropped once done; a package that fails is reported in the log, the others are
+  asked all the same, and the purge retries an hour later, so that a failure, or a process stopped between the record
+  and the derived files, leaves no orphan for good. A `MediaLibrary` without `derivedDeletions` throws the first
+  failure once every package was asked.
+- The copies of the original an earlier version kept for the public, `original-public`, are erased by the purge from
+  every medium, under any source type they were kept for: before, only the one of the current source type was deleted,
+  and only when the original was next asked for.
 - Refuses `symfony/form` and `symfony/validator` before 8.2.2 when installed: the package runs them when the application
   has them, and the security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no
   longer accepted. The advisories fixed: `symfony/form` `CVE-2026-151734` and `CVE-2026-149616`; `symfony/validator`

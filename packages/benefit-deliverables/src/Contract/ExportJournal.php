@@ -16,7 +16,7 @@ interface ExportJournal
 {
     /**
      * Records an export, or replaces the record of the same identifier: an export is recorded first as a reservation,
-     * no row counted, before its file is written, then again once written.
+     * no row counted, before its file is written, then again once written or refused. Store `$record->status->value`.
      */
     public function record(ExportRecord $record): void;
 

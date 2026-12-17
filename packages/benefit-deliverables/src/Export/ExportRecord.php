@@ -9,8 +9,9 @@ use Phil\BenefitDeliverables\Exception\InvalidDeliverable;
 use Phil\BenefitDeliverables\Period;
 
 /**
- * The trace of one shipping export: who asked for it and when, which period and benefit, how many rows it holds, how
- * many members were left out for want of an address, until when its file is kept, and when the file was erased.
+ * The trace of one shipping export: who asked for it and when, which period and benefit, where it stands, how many rows
+ * it holds, how many members were left out for want of an address, until when its file is kept, and when the file was
+ * erased.
  */
 final readonly class ExportRecord
 {
@@ -31,6 +32,7 @@ final readonly class ExportRecord
         public int $rows,
         public int $withoutAddress,
         public ?DateTimeImmutable $fileErasedAt = null,
+        public ExportStatus $status = ExportStatus::Written,
     ) {
         if (!self::isId($id)) {
             throw InvalidDeliverable::because('An export is identified by a lower-case UUID, or 32 lower-case hexadecimal digits.');
@@ -47,6 +49,14 @@ final readonly class ExportRecord
         if ($expiresAt <= $createdAt) {
             throw InvalidDeliverable::because('An export expires after it was made.');
         }
+
+        if (ExportStatus::Written !== $status && (0 !== $rows || 0 !== $withoutAddress)) {
+            throw InvalidDeliverable::because('Only a written export counts its rows.');
+        }
+
+        if (ExportStatus::Refused === $status && !$fileErasedAt instanceof DateTimeImmutable) {
+            throw InvalidDeliverable::because('A refused export has its file erased.');
+        }
     }
 
     public static function isId(string $id): bool
@@ -56,7 +66,7 @@ final readonly class ExportRecord
 
     public function isAvailable(DateTimeImmutable $at): bool
     {
-        return !$this->fileErasedAt instanceof DateTimeImmutable && $at < $this->expiresAt;
+        return ExportStatus::Written === $this->status && !$this->fileErasedAt instanceof DateTimeImmutable && $at < $this->expiresAt;
     }
 
     public function withFileErasedAt(DateTimeImmutable $at): self
@@ -65,6 +75,14 @@ final readonly class ExportRecord
             return $this;
         }
 
-        return new self($this->id, $this->period, $this->benefit, $this->requestedBy, $this->createdAt, $this->expiresAt, $this->rows, $this->withoutAddress, $at);
+        return new self($this->id, $this->period, $this->benefit, $this->requestedBy, $this->createdAt, $this->expiresAt, $this->rows, $this->withoutAddress, $at, $this->status);
+    }
+
+    /**
+     * The reservation of an export stopped while its file was written, its file noted erased at `$at`.
+     */
+    public function refused(DateTimeImmutable $at): self
+    {
+        return new self($this->id, $this->period, $this->benefit, $this->requestedBy, $this->createdAt, $this->expiresAt, 0, 0, $this->fileErasedAt ?? $at, ExportStatus::Refused);
     }
 }

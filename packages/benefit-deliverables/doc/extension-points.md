@@ -23,4 +23,5 @@ Each port that takes a list of members receives at most 1000; an implementation 
 | Write another format than CSV | Pass another `Phil\Spreadsheet\Contract\SpreadsheetWriter` as the last argument of `ShippingExports` |
 | Keep the files elsewhere than on a local disk | Implement `ExportFileStore` over private storage, never served as is |
 | Make links last longer or shorter | Pass `$ttlSeconds`, 60 to 86,400 |
+| Keep stray files longer before the purge erases them | Pass `$eraseFilesOlderThanSeconds`, from `$ttlSeconds` to 2,592,000 |
 | Hold more or fewer rows | Pass `$maxRows`, 1 to 1,000,000 |

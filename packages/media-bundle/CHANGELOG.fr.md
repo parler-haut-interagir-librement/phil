@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5012985245e055274583a3ca0ea2b4efb5d7ef0ddf1e25a4cfb8b19da90edc9b -->
+<!-- phil-dev source-sha256=e10268e8158427fd04e990d7029166ad98c9525e5d6d395374bac9a078dc0ef8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.7.0-alpha.
+La prochaine version est la 0.7.0-alpha. Sa migration crée la table `phil_media_derived_deletion`.
 
 ### Ajouté
+
+- `Application\MediaPurge` et la commande `phil:media:purge` : les fichiers dérivés de médias supprimés restés en
+  arrière sont supprimés de nouveau, et les copies de l'original gardées pour le public avant 0.7, `original-public` et
+  `original-public-<hash>`, sont effacées de la version actuelle de chaque média ; rien d'autre n'est effacé. Avec
+  Symfony Scheduler et Messenger installés, l'horaire `phil_media` envoie `PurgeMedia` une fois par jour à 3 h 30 UTC
+  (`purge.schedule` : `enabled`, `every`, `time`). `symfony/messenger` et `symfony/scheduler` sont suggérés.
+- `Domain\Model\DerivedFilesDeletion`, le port `Domain\Repository\DerivedFilesDeletionRepository` et son adaptateur
+  `DoctrineDerivedFilesDeletionRepository`, sur la table `phil_media_derived_deletion` : les suppressions de fichiers
+  dérivés encore dues. `MediaLibrary` prend le port comme dernier argument, `derivedDeletions`.
+- `Application\Contract\ListingMediaStorage`, implémenté par `FilesystemStorage`, `FlysystemStorage` et
+  `TraceableMediaStorage` : les noms des fichiers d'un dossier. Un stockage propre à l'application peut l'implémenter ;
+  sans lui, la purge n'efface aucun original public périmé.
 
 - `MediaLibrary::renderingFormat()` : le format que suit un rendu, sa largeur, son type de fichier et son média
   vérifiés avant toute lecture, comme `rendered()` les vérifie.
@@ -75,6 +87,13 @@ La prochaine version est la 0.7.0-alpha.
   Symfony), à quiconque détenait encore l'adresse expirée.
 - Supprimer un média supprime ce que d'autres paquets en ont tiré, par `DerivedFiles` : les versions et la forme
   d'onde que `phil/audio-bundle` conserve sous `audio/` restaient dans le stockage après la suppression de leur média.
+  La suppression est notée avant que l'enregistrement parte et retirée une fois faite ; un paquet qui échoue est signalé
+  au journal, les autres sont sollicités quand même, et la purge réessaie une heure plus tard : un échec, ou un
+  processus arrêté entre l'enregistrement et les fichiers dérivés, ne laisse aucun orphelin pour de bon. Une
+  `MediaLibrary` sans `derivedDeletions` lance le premier échec une fois chaque paquet sollicité.
+- Les copies de l'original qu'une version antérieure gardait pour le public, `original-public`, sont effacées par la
+  purge de chaque média, sous tout type de source pour lequel elles ont été gardées : avant, seule celle du type de
+  source actuel était supprimée, et seulement à la prochaine demande de l'original.
 - Refuse `symfony/form` et `symfony/validator` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à
   l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
   versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et

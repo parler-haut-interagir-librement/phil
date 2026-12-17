@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ddf5dd8713a10e28350176ba5687fa738d19a131a1622bc65763ca3a545c7b21 -->
+<!-- phil-dev source-sha256=97aa0bdb84a3bddf8d90cf2ed9bb64544f3678f9a7d955b8af2b2c08e73efbfa -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -20,7 +20,8 @@ Chaque type public du paquet, avec son rôle.
 | `Contract\ExportFileStore` | interface | Où les fichiers d'export attendent |
 | `Contract\DeliverableShipper` | interface | Un élément à livrer confié à un transporteur par son API |
 | `Export\ShippingExports` | `final readonly class` | Écrit, remet et purge les exports de livraison |
-| `Export\ExportRecord` | `final readonly class` | La trace d'un export : qui, quand, combien de lignes, jusqu'à quand, quand son fichier a été effacé |
+| `Export\ExportRecord` | `final readonly class` | La trace d'un export : qui, quand, son statut, combien de lignes, jusqu'à quand, quand son fichier a été effacé |
+| `Export\ExportStatus` | `enum` | Où en est un export : réservé, écrit ou refusé |
 | `Export\ExportResult` | `final readonly class` | Un export tout juste écrit et le jeton de son lien |
 | `Export\DownloadLinks` | `final readonly class` | Signe et lit les jetons des liens de téléchargement |
 | `Export\LocalExportFileStore` | `final readonly class` | Les fichiers d'export dans un répertoire local, `0600` |

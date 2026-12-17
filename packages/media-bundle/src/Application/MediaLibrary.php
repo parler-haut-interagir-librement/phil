@@ -17,6 +17,7 @@ use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Exception\MediaInUse;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\Model\MediaCollection;
+use Phil\MediaBundle\Domain\Repository\DerivedFilesDeletionRepository;
 use Phil\MediaBundle\Domain\Repository\MediaRepository;
 use Phil\MediaBundle\Domain\ValueObject\FileInfo;
 use Phil\MediaBundle\Domain\ValueObject\MediaId;
@@ -25,6 +26,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Mime\FileinfoMimeTypeGuesser;
+use Throwable;
 
 /**
  * The media library: files uploaded and replaced, their versions kept, deleted with everything rendered from them;
@@ -55,15 +57,16 @@ final readonly class MediaLibrary
     public const int PLACEHOLDER_MAX = 4096;
 
     /**
-     * @param array<string, ImageFormat> $formats      by name
-     * @param ImageFormat|null           $original     how the file itself is converted; quality 80, no narrower width by default
-     * @param MediaReferences            $references   the records that show media, which a deletion respects; none by default
-     * @param ImageFormat|null           $placeholder  the format of the tiny previews, rendered to WebP; none by default
-     * @param SvgPurifier|null           $svg          what purifies SVG images before they are kept; kept as uploaded by default
-     * @param DeclaredSourceType|null    $sourceTypes  how media declare they were made, written into their renderings; nothing written by default
-     * @param LoggerInterface|null       $logger       where a failed copy that cannot be removed is reported; nowhere by default
-     * @param iterable<DerivedFiles>     $derivedFiles what other packages derive from a medium, deleted with it; nothing by default
-     * @param DeclaredDataMining|null    $dataMining   whether the mining of media is reserved, written into their renderings; nothing written by default
+     * @param array<string, ImageFormat>          $formats          by name
+     * @param ImageFormat|null                    $original         how the file itself is converted; quality 80, no narrower width by default
+     * @param MediaReferences                     $references       the records that show media, which a deletion respects; none by default
+     * @param ImageFormat|null                    $placeholder      the format of the tiny previews, rendered to WebP; none by default
+     * @param SvgPurifier|null                    $svg              what purifies SVG images before they are kept; kept as uploaded by default
+     * @param DeclaredSourceType|null             $sourceTypes      how media declare they were made, written into their renderings; nothing written by default
+     * @param LoggerInterface|null                $logger           where a failed copy that cannot be removed, or derived files left for the purge, are reported; nowhere by default
+     * @param iterable<DerivedFiles>              $derivedFiles     what other packages derive from a medium, deleted with it; nothing by default
+     * @param DeclaredDataMining|null             $dataMining       whether the mining of media is reserved, written into their renderings; nothing written by default
+     * @param DerivedFilesDeletionRepository|null $derivedDeletions where the deletions of derived files are noted until done, for the purge to retry; a failure is thrown by default
      */
     public function __construct(
         private MediaRepository $media,
@@ -79,6 +82,7 @@ final readonly class MediaLibrary
         private ?LoggerInterface $logger = null,
         private iterable $derivedFiles = [],
         private ?DeclaredDataMining $dataMining = null,
+        private ?DerivedFilesDeletionRepository $derivedDeletions = null,
     ) {
     }
 
@@ -185,6 +189,10 @@ final readonly class MediaLibrary
      * Deletes the medium, its versions, everything rendered from it, its record, then the files other packages derive
      * from it (`DerivedFiles`). A record that still shows it decides first: a column that restricts refuses the deletion
      * with `MediaInUse`, one set to `set_null` is emptied, one that keeps is left alone.
+     *
+     * With `DerivedFilesDeletionRepository`, the deletion of the derived files is noted before the record goes, and
+     * dropped once done: a package that fails to delete its files is reported in the log, the medium stays deleted, and
+     * `MediaPurge` tries again. Without it, the first failure is thrown once every package was asked.
      */
     public function delete(Media $media): void
     {
@@ -208,16 +216,38 @@ final readonly class MediaLibrary
             }
         }
 
+        $owners = new DerivedFilesOwners($this->derivedFiles);
+        $derived = $owners->any();
+
+        if ($derived) {
+            $this->derivedDeletions?->request($media->id, $this->now());
+        }
+
         $this->storage->deletePrefix('originals/'.$media->id);
         $this->storage->deletePrefix('formats/'.$media->id);
 
         $this->media->remove($media);
 
+        if (!$derived) {
+            return;
+        }
+
         // After the record: a job that saves a derived file asks whether the medium is still there once it has saved,
         // and deletes what it saved when it is not.
-        foreach ($this->derivedFiles as $derivedFiles) {
-            $derivedFiles->deleteFor($media->id);
+        $failure = $owners->deleteFor($media->id);
+
+        if (!$failure instanceof Throwable) {
+            $this->derivedDeletions?->done($media->id);
+
+            return;
         }
+
+        if (!$this->derivedDeletions instanceof DerivedFilesDeletionRepository) {
+            throw $failure;
+        }
+
+        $this->derivedDeletions->failed($media->id, $this->now(), $failure->getMessage());
+        $this->logger?->warning('The files derived from the medium {media} were not all deleted; the purge tries again.', ['media' => $media->id, 'exception' => $failure]);
     }
 
     /**
