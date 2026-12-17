@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13f55760da4f66366903207d2f9b6960bf74c1d722fd209c4970353aeb90dc4d -->
+<!-- phil-dev source-sha256=3301e4b6a4f04eacb16da5565de03c5833abd2dd4eb8db233a117f7ec596be32 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,12 @@ La prochaine version est la 0.2.0-alpha.
   média, et une tâche qui en a conservé une pendant la suppression du fichier supprime tout ce qui était conservé pour
   lui dès qu'elle voit le fichier disparu. Avant, elles restaient dans le stockage sous `audio/<medium>/`,
   enregistrements privés compris.
+- `MediaLibraryAudioFiles::localCopy()` crée la copie locale d'un média dans un répertoire à elle, créé pour la copie
+  dans `temporary_directory` et ouvert à son seul propriétaire (mode 0700), supprimé avec la copie à sa libération ou
+  quand la copie échoue. Avant, la copie était un fichier de `temporary_directory` même, né au mode du masque (*umask*)
+  un instant avant son `chmod()` en 0600 : un autre compte local pouvait l'ouvrir à ce moment et lire l'enregistrement
+  privé à mesure qu'il était écrit. Le chemin d'une copie est maintenant `phil-audio-source-<aléatoire>/source`, et
+  `release()` ne supprime qu'un chemin de cette forme exacte.
 
 ### Modifié
 

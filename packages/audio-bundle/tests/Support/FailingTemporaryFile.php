@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Phil\AudioBundle\Tests\Support;
 
 /**
- * A directory whose files accept a creation, a mode and a deletion, then refuse the writing or the flushing, as a full
- * disk does: `$failing` is "write" or "flush".
+ * A directory whose files and directories accept a creation, a mode and a deletion, then refuse the writing or the
+ * flushing, as a full disk does: `$failing` is "write" or "flush"; with "open", the directories are made but no file
+ * opens in them.
  */
 final class FailingTemporaryFile
 {
@@ -34,7 +35,7 @@ final class FailingTemporaryFile
 
     public function stream_open(): bool
     {
-        return true;
+        return 'open' !== self::$failing;
     }
 
     public function stream_write(string $data): int|false
@@ -52,7 +53,19 @@ final class FailingTemporaryFile
         return true;
     }
 
+    public function mkdir(): bool
+    {
+        return true;
+    }
+
     public function unlink(string $path): bool
+    {
+        self::$deleted[] = $path;
+
+        return true;
+    }
+
+    public function rmdir(string $path): bool
     {
         self::$deleted[] = $path;
 

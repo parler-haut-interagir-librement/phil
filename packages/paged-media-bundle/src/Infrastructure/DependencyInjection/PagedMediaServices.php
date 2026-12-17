@@ -56,7 +56,7 @@ final class PagedMediaServices
     /**
      * @param array{url: ?string, username: ?string, password: ?string, timeout: ?float, http_client: string}                                                                                                                                                                                                                                         $gotenberg
      * @param array{certificate: array{type: string, path: ?string, key_path: ?string, password: ?string, certificate: ?string, key: ?string, vault_address: ?string, vault_token: ?string, vault_path: ?string, vault_mount: string}, timestamp_url: ?string, reason: ?string, location: ?string, contact_info: ?string, name: ?string, pades: bool} $signing
-     * @param array{directory: string}                                                                                                                                                                                                                                                                                                                $storage
+     * @param array{directory: string, served_by_web_server: bool}                                                                                                                                                                                                                                                                                    $storage
      * @param array{directory: string, tighten_open_directory: bool, remove_failed: bool, cache_pool: ?string, lifetime: ?int}                                                                                                                                                                                                                        $jobs
      * @param array{enabled: bool, font: ?string, bold_font: ?string}                                                                                                                                                                                                                                                                                 $templates
      */
@@ -108,7 +108,7 @@ final class PagedMediaServices
                 ->setPublic(true);
         }
 
-        $container->register(DirectoryStorage::class, DirectoryStorage::class)->setArguments([$storage['directory']]);
+        $container->register(DirectoryStorage::class, DirectoryStorage::class)->setArguments([$storage['directory'], $storage['served_by_web_server']]);
         $container->setAlias(PdfStorage::class, DirectoryStorage::class)->setPublic(true);
         $container->register(JobCodec::class, JobCodec::class);
         $container->register(DirectoryJobStore::class, DirectoryJobStore::class)->setArguments([$jobs['directory'], new Reference(JobCodec::class), $jobs['tighten_open_directory']]);

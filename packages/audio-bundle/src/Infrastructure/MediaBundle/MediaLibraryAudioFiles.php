@@ -18,12 +18,19 @@ use RuntimeException;
  * named after nothing the uploader chose, created for this copy alone and readable by its owner only, and deleted on
  * release or when the copy fails.
  *
+ * The copy is created in a directory of its own, open to its owner only (mode 0700) from the moment it exists: the
+ * file is born with the mode of the umask before its `chmod()`, and another local account could open it in that
+ * instant and keep reading what is written next. `umask()` would close the window too, but it is shared by every thread
+ * of a process.
+ *
  * The original is streamed into the file from `MediaLibrary::readOriginal()` (phil/media-bundle 0.1.1 and later), so
  * that a long recording never sits whole in memory. An original missing from the storage is a file gone; a storage or a
  * disk that fails is an error the job may retry. The service keeps no state between jobs.
  */
 final readonly class MediaLibraryAudioFiles implements AudioFiles
 {
+    private const string SOURCE = 'source';
+
     public function __construct(
         private MediaRepository $media,
         private MediaLibrary $library,
@@ -35,12 +42,18 @@ final readonly class MediaLibraryAudioFiles implements AudioFiles
     public function localCopy(string $mediaId): string
     {
         $media = $this->media->get($mediaId) ?? throw new AudioNotFound(\sprintf('No medium has the identifier "%s".', $mediaId));
-        $path = $this->prefix().sodium_bin2hex(random_bytes(8));
-        // Mode "x" refuses a name that already exists, so that no other file or link is written through.
-        $target = @fopen($path, 'x');
+        $directory = $this->prefix().sodium_bin2hex(random_bytes(8));
+        $path = $directory.'/'.self::SOURCE;
+        // mkdir() refuses a name that already exists, a link included; mode "x" refuses one in the new directory.
+        $made = @mkdir($directory, 0o700);
+        $target = $made ? @fopen($path, 'x') : false;
 
         if (false === $target) {
-            throw new RuntimeException(\sprintf('No temporary file can be created in "%s".', \dirname($path)));
+            if ($made) {
+                rmdir($directory);
+            }
+
+            throw new RuntimeException(\sprintf('No temporary file can be created in "%s".', \dirname($directory)));
         }
 
         $copied = false;
@@ -61,6 +74,7 @@ final readonly class MediaLibraryAudioFiles implements AudioFiles
 
             if (!$copied) {
                 unlink($path);
+                rmdir($directory);
             }
         }
 
@@ -76,9 +90,13 @@ final readonly class MediaLibraryAudioFiles implements AudioFiles
     #[Override]
     public function release(string $path): void
     {
-        if (str_starts_with($path, $this->prefix()) && is_file($path)) {
-            unlink($path);
+        // Only the exact shape of a copy, so that no other path, `..` included, is ever deleted.
+        if (1 !== preg_match('#^'.preg_quote($this->prefix(), '#').'[0-9a-f]{16}/'.self::SOURCE.'$#D', $path) || !is_file($path)) {
+            return;
         }
+
+        unlink($path);
+        @rmdir(\dirname($path));
     }
 
     /**

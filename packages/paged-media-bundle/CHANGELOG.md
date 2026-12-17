@@ -6,6 +6,25 @@ All notable changes to `phil/paged-media-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `storage.served_by_web_server`, false by default, and the second argument of `DirectoryStorage`,
+  `$servedByWebServer`: they accept a storage directory open to other users, for a web server that serves the files
+  from it.
+
+### Security
+
+- `DirectoryStorage` refuses a storage directory that already exists and is open to its group or to other users,
+  instead of keeping each file in it: the rendered PDFs under it were as reachable as its mode let them. The directory
+  is never narrowed, as it may be shared on purpose: narrow it to its owner (`chmod 0700`), or set
+  `storage.served_by_web_server: true`. The storage directory it creates is open to its owner only (mode 0700), its
+  missing parents too. A directory under the storage keeps its mode. See
+  [The storage and the event](doc/messenger.md#the-storage-and-the-event).
+
 ## 0.2.0-alpha - 2026-12-16
 
 `DirectoryStorage` creates its directories and files readable by their owner only.

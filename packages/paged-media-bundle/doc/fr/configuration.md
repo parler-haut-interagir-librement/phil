@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96dcebd0e5f91ac753a2543e7fb09bfde65e2e0aa60a26210e8b8e877991183c -->
+<!-- phil-dev source-sha256=2616187f8099dce9dcef8b0ea138600c12c3c2120a2d183444b3f5b719456126 -->
 # Configuration
 
 ```yaml
@@ -29,6 +29,7 @@ phil_paged_media:
         pades: false
     storage:
         directory: '%kernel.project_dir%/var/paged-media'
+        served_by_web_server: false                              # true accepts a directory open to other users
     jobs:
         directory: '%kernel.project_dir%/var/paged-media-jobs'   # readable by its owner only
         tighten_open_directory: true                             # false refuses a directory open to other users

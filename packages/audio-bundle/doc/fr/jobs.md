@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6a6538f9c0f10490d05149e337a5e4d6f26151a2c9bc65b0aec72b07a396125 -->
+<!-- phil-dev source-sha256=e2e0949093daa9d0120dcc35e35ee7f11acbf5c2d1d0e26b5b8971d09371a2a1 -->
 # Les tâches
 
 ## À partir d'un téléversement
@@ -45,10 +45,12 @@ supprime tout ce qui était conservé pour lui.
 
 ## Avec phil/media-bundle
 
-`MediaLibraryAudioFiles` copie l'original d'un média dans un fichier temporaire nommé `phil-audio-source-<random>`,
-jamais d'après le nom que la personne a choisi au téléversement, dans `temporary_directory`. Le fichier est créé pour
-cette copie seule — un nom qui existe déjà, fichier ou lien, est refusé — et seul son propriétaire peut le lire. Une
-copie qui échoue est supprimée avant que l'erreur se propage, et `release()` ne supprime que les copies du bundle.
+`MediaLibraryAudioFiles` copie l'original d'un média dans un fichier temporaire, `phil-audio-source-<aléatoire>/source`,
+jamais nommé d'après ce que la personne a choisi au téléversement, dans `temporary_directory`. Le fichier et son
+répertoire sont créés pour cette copie seule — un nom qui existe déjà, fichier ou lien, est refusé —, le répertoire
+ouvert à son seul propriétaire (mode 0700) dès qu'il existe, pour qu'aucun autre compte local ne puisse ouvrir le
+fichier avant qu'il soit lui aussi resserré à son propriétaire. Une copie qui échoue est supprimée avec son répertoire
+avant que l'erreur se propage, et `release()` ne supprime qu'un chemin de cette forme exacte, puis son répertoire.
 
 L'original est lu en flux dans le fichier, par morceaux, par `MediaLibrary::readOriginal()`, que phil/media-bundle a
 depuis la 0.1.1 (les versions plus anciennes sont en conflit avec le bundle) : avec un stockage qui lit en flux, comme

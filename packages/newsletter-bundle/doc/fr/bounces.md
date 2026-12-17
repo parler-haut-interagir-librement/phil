@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9c852b9d501aefe50f04004146bde279c7bd512c526dd9af1a6bd79311f25bb -->
+<!-- phil-dev source-sha256=98fa66c69879ebe511f6bcf88dcfa1db50c7669453929b872b8af43c10276b1a -->
 # Rebonds
 
 Un rebond change l'abonné dont il s'agit :
@@ -41,9 +41,11 @@ arrivé, sinon dans le chemin de retour du message que renvoie un rapport d'abus
 
 N'importe qui peut écrire à la boîte des rebonds, et l'adresse que nomme un rapport est écrite par qui l'envoie : un
 rapport qui ne nomme aucun envoi par une étiquette signée valide — sans `bounces.verp`, tout rapport — ne change rien.
-`BounceHandler` répond `BounceOutcome::Review` et le message est mis de côté pour un opérateur, comme ceux que
-`phil/bounce-parser` laisse à la revue, tel un rapport d'abus dont son `ReportAuthenticator` ne se porte pas garant.
-Activez `bounces.verp` avec `bounces.imap`.
+`BounceHandler` répond `BounceOutcome::Review` et le message est mis de côté pour un opérateur, comme les rapports que
+`phil/bounce-parser` laisse à la revue, tel un rapport d'abus dont son `ReportAuthenticator` ne se porte pas garant. Un
+message que le parseur ne reconnaît pas — un pourriel envoyé à l'adresse des rebonds, une réponse écrite par une
+personne — est ignoré : marqué lu, ou supprimé avec `delete: true`, comme un rapport traité. Activez `bounces.verp` avec
+`bounces.imap`.
 
 ## Les webhooks des fournisseurs
 

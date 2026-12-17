@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cad9c83330932763bf3687a88720552a5dce97db404bef1d69fdbc0d425d785c -->
+<!-- phil-dev source-sha256=5889fb9d48ceda7eaa29ce8469bc6c6a3fcf83a4c1482ef49463c52afcb1e7a3 -->
 # Messenger
 
 `PagedMediaQueue` fait dans un *worker* ce que `PagedMedia` fait tout de suite, puis garde le fichier et l'annonce.
@@ -121,9 +121,15 @@ Flysystem, une médiathèque — pour le garder ailleurs.
 
 Les répertoires que crée `DirectoryStorage` sont ouverts à leur propriétaire seul (mode 0700), et chaque fichier est
 lisible par son propriétaire seul dès qu'il existe : il est écrit sous un nom temporaire de son répertoire, puis renommé
-à son chemin. Aucun lecteur ne le voit ainsi à moitié écrit, et un échec ne laisse rien. Un répertoire qui existe déjà
-garde son mode. Faites tourner les *workers* et l'application sous le même compte, et servez les fichiers par
-l'application plutôt que depuis le répertoire.
+à son chemin. Aucun lecteur ne le voit ainsi à moitié écrit, et un échec ne laisse rien.
+
+Un répertoire de stockage qui existe déjà et qui est ouvert à son groupe ou aux autres utilisateurs est refusé, jamais
+resserré : chaque fichier est refusé par une `StorageFailed` qui nomme le répertoire et son mode. Resserrez-le à son
+propriétaire (`chmod 0700`), ou, pour un serveur web qui sert les fichiers depuis ce répertoire, mettez
+`storage.served_by_web_server: true` — le second argument de `DirectoryStorage`, `$servedByWebServer`, hors du bundle ;
+les fichiers restent lisibles par leur seul propriétaire. Un répertoire sous le stockage qui existe déjà garde son mode.
+Faites tourner les *workers* et l'application sous le même compte, et servez les fichiers par l'application plutôt que
+depuis le répertoire.
 
 Une fois le fichier gardé, un événement `PdfStored` donne l'identifiant de la tâche, le chemin, le nom du fichier, le
 type de média et les comptes de la remédiation :

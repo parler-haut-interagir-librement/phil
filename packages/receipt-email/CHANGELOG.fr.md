@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a6041d156a644cfcd0a994d0fcfeb0a896eca23d224841b241f1e498dbcde29 -->
+<!-- phil-dev source-sha256=98568a719dacafefe171cce15234904ccff8662a75fc2a575a5a057deafe70e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,24 +9,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-### Modifié
-
-- Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
-  plus ancienne.
-
-### Sécurité
-
-- Refuse `symfony/mailer` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
-  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
-  plus acceptées. Les avis corrigés : `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733`.
-
-## 0.2.1-alpha - 2026-12-16
-
 La prochaine version est la 0.3.0-alpha.
 
 ### Modifié
 
-- Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
+  plus ancienne.
 
 ### Sécurité
 
@@ -36,6 +24,23 @@ La prochaine version est la 0.3.0-alpha.
   distante que le client pouvait compter. Un reçu qui appelle une autre fonction — `image-set()`, `src()`, `image()`,
   `expression()`, une inconnue —, qui contient une autre règle @ — `@namespace`, une inconnue — ou un `url()` qu'un
   navigateur ne lirait pas est désormais refusé.
+- `TransactionalCheck` refuse un élément d'un SVG intégré dont le `href` ou le `xlink:href` nomme une adresse :
+  `<image>`, `<use>`, `<feImage>`, un dégradé ou un motif chargent ce qu'ils nomment, et un
+  `<svg><image href="https://…">` était un pixel espion qu'aucune règle ne voyait. Un tel élément ne renvoie qu'à un
+  fragment du reçu (`#id`) ou à `cid:` ; un lien d'un SVG, `<a>`, est un lien, dont le `xlink:href` ne porte pas non
+  plus de paramètre de suivi. Voir [Envoi](doc/fr/sending.md).
+- Refuse `symfony/mailer` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733`.
+
+## 0.2.1-alpha - 2026-12-16
+
+### Modifié
+
+- Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+
+### Sécurité
+
 - Exige `symfony/mime` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/mime` `CVE-2026-149604` (élevé),
   `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et `CVE-2026-149608`.

@@ -31,8 +31,8 @@ use SensitiveParameter;
  * A message of the mailbox changes a subscriber only when it names, by a VERP tag signed under the bundle's key, a
  * delivery the bundle sent: the address a report names is written by whoever sends it, and anyone can mail the bounce
  * mailbox. The tag is read from the address that received the report, else from the return path of the message it
- * returns. A report that names no such delivery, or that the parser leaves to review, changes nothing and is left for
- * an operator to review. A provider's event, posted through its signed webhook, finds the delivery by the metadata of
+ * returns. A recognised report that names no such delivery, or that the parser leaves to review, changes nothing and is
+ * left for an operator to review; a message the parser does not recognise is ignored. A provider's event, posted through its signed webhook, finds the delivery by the metadata of
  * the message, else the subscriber by the address on the current site.
  *
  * A hard bounce or a complaint suppresses the address; soft bounces are counted, and the address is suppressed at the
@@ -70,7 +70,8 @@ final readonly class BounceHandler
             BounceAction::Ignore, BounceAction::Review => null,
         };
 
-        if (BounceAction::Ignore === $report->action) {
+        // A message the parser does not recognise — mail anyone sends to the address — is not worth an operator's look.
+        if (BounceAction::Ignore === $report->action || !$report->isRecognised()) {
             return [BounceOutcome::Ignored];
         }
 

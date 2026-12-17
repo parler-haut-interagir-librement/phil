@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa52d59c7f864e9f518bc0a679bda4b157339e6e4c52cb8b1a0f94c660139027 -->
+<!-- phil-dev source-sha256=1670b6201413e2a97c41c516d95fd441ad7777435e78de2408d69dd3394e117c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.7.1-alpha.
+
 ### Modifié
 
 - Les dépendances de développement acceptent `phil/standard-webhooks-bundle` 0.6, la version mineure qu'ouvre sa branche
   principale, comme la 0.5.
+
+### Corrigé
+
+- Un message de la boîte des rebonds que `phil/bounce-parser` ne reconnaît pas — un pourriel envoyé à l'adresse des
+  rebonds, une réponse écrite par une personne — est de nouveau ignoré, comme avant la 0.7.0-alpha : `BounceHandler`
+  répond `BounceOutcome::Ignored` et le message est marqué lu, ou supprimé avec `delete: true`, au lieu d'être mis de
+  côté et `\Flagged`. Seuls les rapports que le parseur reconnaît mais qui ne nomment aucun envoi signé, ou qu'il laisse
+  à la revue, sont mis de côté pour un opérateur. Voir [Rebonds](doc/fr/bounces.md).
 
 ## 0.7.0-alpha - 2026-12-16
 

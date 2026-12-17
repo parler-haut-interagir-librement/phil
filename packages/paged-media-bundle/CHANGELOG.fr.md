@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1345959402b366eef7d3d7061f14c71e13c5935ac0bdc2230e98c8c7de63e277 -->
+<!-- phil-dev source-sha256=84dfc4a2dd09071e36204afe0fa012f248c056b1311730ac11bf4bdcb39711f3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/paged-media-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `storage.served_by_web_server`, false par défaut, et le second argument de `DirectoryStorage`, `$servedByWebServer` :
+  ils acceptent un répertoire de stockage ouvert aux autres utilisateurs, pour un serveur web qui sert les fichiers
+  depuis ce répertoire.
+
+### Sécurité
+
+- `DirectoryStorage` refuse un répertoire de stockage qui existe déjà et qui est ouvert à son groupe ou aux autres
+  utilisateurs, au lieu d'y garder chaque fichier : les PDF rendus qu'il contenait étaient aussi accessibles que son
+  mode le permettait. Le répertoire n'est jamais resserré, car il peut être partagé exprès : resserrez-le à son
+  propriétaire (`chmod 0700`), ou mettez `storage.served_by_web_server: true`. Le répertoire de stockage qu'il crée est
+  ouvert à son seul propriétaire (mode 0700), ses parents manquants aussi. Un répertoire sous le stockage garde son mode.
+  Voir [Le stockage et l'événement](doc/fr/messenger.md#le-stockage-des-fichiers-et-lévénement).
 
 ## 0.2.0-alpha - 2026-12-16
 

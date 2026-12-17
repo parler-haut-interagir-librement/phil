@@ -25,7 +25,11 @@ final class TransactionalCheckTest extends TestCase
             // A "?" after the "#" starts no query, and an address without "?" has none.
             .'<a href="https://shop.example/orders/A-1#?utm_source=x">Top</a><a href="/utm_source">Path</a>'
             .'<a href="https://shop.example/help?subject=utm&q=gclid">Help</a><a href="mailto:shop@example.com">Write</a>'
-            .'<meta name="color-scheme" content="light dark"><meta http-equiv="X-UA-Compatible" content="IE=edge"></body></html>';
+            .'<meta name="color-scheme" content="light dark"><meta http-equiv="X-UA-Compatible" content="IE=edge">'
+            // An inline SVG refers to its own parts and to embedded images; its links are links.
+            .'<svg><defs><linearGradient id="g"/><path id="p" d="M0 0"/></defs><use href="#p"/><use xlink:href=" #p"/>'
+            .'<rect fill="url(#g)"/><image href="cid:logo"/><image xlink:href="CID:mark"/><a href="https://shop.example/">'
+            .'<text>Shop</text></a><a xlink:href="https://shop.example/help?q=gclid"><text>Help</text></a></svg></body></html>';
 
         $receipt = new RenderedReceipt('Receipt', '', $html, 'Paid');
 
@@ -124,6 +128,21 @@ final class TransactionalCheckTest extends TestCase
         yield 'a parameter with spaces' => ['<a href="https://shop.example/?+mc_eid+=x">Shop</a>', $link];
         yield 'a mailer parameter' => ['<a href="https://shop.example/?_hsenc=x#top">Shop</a>', $link];
         yield 'an area' => ['<map><area href="https://shop.example/?mkt_tok=x"></map>', $link];
+        yield 'a campaign link of an SVG' => ['<svg><a xlink:href="https://shop.example/?utm_source=x"><text>Shop</text></a></svg>', $link];
+
+        $svg = 'An element of an SVG of a receipt refers to a part of the receipt or to "cid:" only, never to an address.';
+
+        yield 'an image of an SVG' => ['<svg><image href="https://track.example/open.gif"/></svg>', $svg];
+        yield 'an image of an SVG by xlink:href' => ['<svg><image xlink:href="https://track.example/open.gif"/></svg>', $svg];
+        yield 'an image of an SVG in uppercase' => ['<SVG><IMAGE XLINK:HREF="//track.example/open.gif"/></SVG>', $svg];
+        yield 'a use of another document' => ['<svg><use href="https://x.example/sprite.svg#icon"/></svg>', $svg];
+        yield 'a filter image' => ['<svg><filter><feImage href="https://x.example/p.png"/></filter></svg>', $svg];
+        yield 'a pattern of another document' => ['<svg><pattern xlink:href="https://x.example/p.svg#p"/></svg>', $svg];
+        yield 'a relative image of an SVG' => ['<svg><image href="open.gif"/></svg>', $svg];
+        yield 'an image of an SVG as data' => ['<svg><image href="data:image/svg+xml,%3Csvg/%3E"/></svg>', $svg];
+        yield 'an image of an SVG whose address only contains #' => ['<svg><image href="https://x.example/#a"/></svg>', $svg];
+        yield 'an image of an SVG in a foreign object' => ['<svg><foreignObject><div><svg><image href="https://x.example/p.gif"/></svg></div></foreignObject></svg>', $svg];
+        yield 'an image of an SVG after a local one' => ['<svg><use href="#p" xlink:href="https://x.example/s.svg#p"/></svg>', $svg];
     }
 
     #[DataProvider('refused')]

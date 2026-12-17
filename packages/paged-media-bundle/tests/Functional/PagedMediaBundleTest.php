@@ -18,6 +18,7 @@ use Phil\PagedMediaBundle\Application\Exception\NotConfigured;
 use Phil\PagedMediaBundle\Application\Exception\StorageFailed;
 use Phil\PagedMediaBundle\Application\Job\RenderJob;
 use Phil\PagedMediaBundle\Application\Message\RenderPdf;
+use Phil\PagedMediaBundle\Application\Output;
 use Phil\PagedMediaBundle\Application\PagedMedia;
 use Phil\PagedMediaBundle\Application\PagedMediaQueue;
 use Phil\PagedMediaBundle\Application\Port\JobStore;
@@ -199,6 +200,28 @@ final class PagedMediaBundleTest extends TestCase
 
         clearstatcache();
         self::assertSame(0o700, fileperms($this->jobs) & 0o777, 'Narrowed by default.');
+    }
+
+    public function testAnOpenStorageDirectoryIsRefusedUnlessServedByAWebServer(): void
+    {
+        mkdir($this->storage, 0o755, true);
+        chmod($this->storage, 0o755);
+        $container = $this->boot(['storage' => ['directory' => $this->storage]]);
+
+        try {
+            $this->service($container, PdfStorage::class, PdfStorage::class)->store('a.pdf', new Output('%PDF', 'a.pdf'));
+            self::fail('An open storage directory is refused.');
+        } catch (StorageFailed $storageFailed) {
+            self::assertStringContainsString('is open to other users (mode 0755)', $storageFailed->getMessage());
+        }
+
+        $this->kernel?->shutdown();
+        $container = $this->boot(['storage' => ['directory' => $this->storage, 'served_by_web_server' => true]]);
+        $this->service($container, PdfStorage::class, PdfStorage::class)->store('a.pdf', new Output('%PDF', 'a.pdf'));
+
+        clearstatcache();
+        self::assertSame('%PDF', file_get_contents($this->storage.'/a.pdf'));
+        self::assertSame(0o755, fileperms($this->storage) & 0o777, 'Never narrowed.');
     }
 
     public function testACertificateOnDiskAndATimestampAuthorityAreWired(): void

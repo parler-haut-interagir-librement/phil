@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e6f88684d288209aceda9e06dda2603741b0ba1bbf14ea0a449a348790d075a -->
+<!-- phil-dev source-sha256=d2185eb8a409ba5325c266a09924dcd2e318c88a05095342c99194e5d239db69 -->
 # Envoi
 
 ## Le courriel
@@ -32,6 +32,9 @@ qui :
   un bouton image, un `meta` de rafraîchissement, ou un `srcset` ;
 - montre une image, un `background` ou un `url()` de CSS qui n'est pas en `cid:` — un pixel espion, un logo distant, une
   image `data:` —, ou importe une feuille de style ;
+- contient un élément de SVG intégré — `<image>`, `<use>`, `<feImage>`, un dégradé, un motif — dont le `href` ou le
+  `xlink:href` n'est ni un fragment du reçu (`#id`) ni `cid:` ; un lien d'un SVG, `<a>`, est vérifié comme tout autre
+  lien ;
 - contient, dans un élément ou un attribut `style`, une fonction CSS autre que celles qui ne chargent rien — couleurs,
   `calc()`, `var()`, dégradés, transformations, filtres, `local()`, `format()`, sélecteurs comme `:not()` — donc ni
   `image-set()`, ni `src()`, ni `image()`, ni `expression()` ; une règle @ autre que `@media`, `@supports`, `@charset`,

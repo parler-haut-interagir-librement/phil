@@ -49,7 +49,8 @@ final class DirectoryStorageTest extends TestCase
 
     public function testTheDirectoriesAndFilesItCreatesArePrivateWhateverTheUmask(): void
     {
-        mkdir($this->directory.'/shared', 0o755, true);
+        mkdir($this->directory, 0o700);
+        mkdir($this->directory.'/shared', 0o755);
         chmod($this->directory.'/shared', 0o755);
         $umask = umask(0);
 
@@ -60,7 +61,7 @@ final class DirectoryStorageTest extends TestCase
             umask($umask);
         }
 
-        self::assertSame(0o755, fileperms($this->directory.'/shared') & 0o777);
+        self::assertSame(0o755, fileperms($this->directory.'/shared') & 0o777, 'A directory under the storage keeps its mode.');
         self::assertSame(0o600, fileperms($this->directory.'/shared/a.pdf') & 0o777);
         self::assertSame(0o700, fileperms($this->directory.'/tickets') & 0o777);
         self::assertSame(0o700, fileperms($this->directory.'/tickets/2026') & 0o777);
@@ -91,6 +92,66 @@ final class DirectoryStorageTest extends TestCase
         self::assertSame($before, $this->strayFiles());
     }
 
+    public function testTheStorageDirectoryItCreatesIsPrivateWhateverTheUmask(): void
+    {
+        $umask = umask(0);
+
+        try {
+            new DirectoryStorage($this->directory.'/storage')->store('a.pdf', new Output('%PDF', 'a.pdf'));
+        } finally {
+            umask($umask);
+        }
+
+        self::assertSame(0o700, fileperms($this->directory) & 0o777);
+        self::assertSame(0o700, fileperms($this->directory.'/storage') & 0o777);
+        self::assertSame(0o600, fileperms($this->directory.'/storage/a.pdf') & 0o777);
+    }
+
+    #[DataProvider('openModes')]
+    public function testAStorageDirectoryOpenToOtherUsersIsRefusedNeverNarrowed(int $mode): void
+    {
+        mkdir($this->directory);
+        chmod($this->directory, $mode);
+
+        try {
+            new DirectoryStorage($this->directory)->store('tickets/a.pdf', new Output('%PDF', 'a.pdf'));
+            self::fail('A file was kept in a storage directory open to other users.');
+        } catch (StorageFailed $storageFailed) {
+            self::assertSame(\sprintf('The storage directory "%s" is open to other users (mode %04o): narrow it to its owner, with mode 0700, or set storage.served_by_web_server.', $this->directory, $mode), $storageFailed->getMessage());
+        }
+
+        clearstatcache();
+        self::assertSame($mode, fileperms($this->directory) & 0o777);
+        self::assertSame([], $this->files($this->directory));
+    }
+
+    /**
+     * @return iterable<array{int}>
+     */
+    public static function openModes(): iterable
+    {
+        yield 'readable by the group' => [0o740];
+        yield 'searchable by the group' => [0o710];
+        yield 'writable by the group' => [0o720];
+        yield 'readable by others' => [0o704];
+        yield 'searchable by others' => [0o701];
+        yield 'writable by others' => [0o702];
+        yield 'open to all' => [0o777];
+    }
+
+    public function testAStorageDirectoryServedByAWebServerMayBeOpen(): void
+    {
+        mkdir($this->directory);
+        chmod($this->directory, 0o755);
+
+        new DirectoryStorage($this->directory, servedByWebServer: true)->store('tickets/a.pdf', new Output('%PDF', 'a.pdf'));
+
+        clearstatcache();
+        self::assertSame(0o755, fileperms($this->directory) & 0o777);
+        self::assertSame(0o700, fileperms($this->directory.'/tickets') & 0o777);
+        self::assertSame(0o600, fileperms($this->directory.'/tickets/a.pdf') & 0o777);
+    }
+
     #[DataProvider('outsidePaths')]
     public function testAPathThatLeavesTheDirectoryIsRefused(string $path): void
     {
@@ -117,7 +178,7 @@ final class DirectoryStorageTest extends TestCase
 
     public function testADirectoryThatCannotBeMadeIsReported(): void
     {
-        mkdir($this->directory);
+        mkdir($this->directory, 0o700);
         file_put_contents($this->directory.'/tickets', 'a file, not a directory');
 
         $this->expectException(StorageFailed::class);
@@ -128,7 +189,8 @@ final class DirectoryStorageTest extends TestCase
 
     public function testAFileThatCannotBeWrittenIsReported(): void
     {
-        mkdir($this->directory.'/a.pdf', 0o777, true);
+        mkdir($this->directory, 0o700);
+        mkdir($this->directory.'/a.pdf');
 
         $this->expectException(StorageFailed::class);
         $this->expectExceptionMessageIsOrContains(\sprintf('The file "%s/a.pdf" cannot be written.', $this->directory));
