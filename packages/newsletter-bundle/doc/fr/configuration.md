@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7278d4320bb696dd4ec448b4f3ee71cbb206ad2ff4cc2373c27e1eba2f9afcc -->
+<!-- phil-dev source-sha256=91fac3d9e3006e59ebade8cd83f4dc295e40f14656cfbbf07337e2b8d4f09f08 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -39,6 +39,10 @@ phil_newsletter:
             resend_delay: '5 minutes'
     webhooks:
         crm: { url: 'https://crm.example.com/hooks/newsletter', events: [confirmed, unsubscribed] }
+    render_budget:
+        max_value_bytes: 1048576
+        max_total_bytes: 16777216
+        max_loop_items: 10000
     preview_role: ROLE_EDITOR
     approval:
         required: true
@@ -64,7 +68,7 @@ phil_newsletter:
 | `clicks.minimum_seconds` | `10` | Un clic aussi proche de l'envoi de son message est celui d'une machine, non compté. |
 | `bounces.soft_threshold` | `3` | Le nombre de rebonds souples d'affilée après lequel une adresse compte comme ayant rebondi. |
 | `bounces.verp` | désactivé | Le chemin de retour signé de chaque message, pour qu'un rebond nomme son envoi. |
-| `bounces.imap` | désactivé | La boîte des rebonds, lue en TLS implicite (port 993, RFC 8314 ; pas de STARTTLS) toutes les cinq minutes. |
+| `bounces.imap` | désactivé | La boîte des rebonds, lue en TLS implicite (port 993, RFC 8314 ; pas de STARTTLS) toutes les cinq minutes. Acceptée sans `bounces.verp`, mais ses rapports ne changent alors aucun abonné, et `phil:newsletter:fetch-bounces` en avertit. |
 | `bounces.remote_event_consumers` | `[]` | Les noms de route des webhooks des fournisseurs de courriel dont le bundle consomme les événements ; un nom seul est accepté, ici ou sous `remote_event_consumer`. Voir [Les webhooks des fournisseurs](bounces.md#les-webhooks-des-fournisseurs). |
 | `rate_limiter_storage` | `cache.rate_limiter` | Le groupe de cache où le rythme et les limites du formulaire d'abonnement sont comptés ; partagé par chaque *worker* et chaque serveur Web. |
 | `subscription.rate_limit.enabled` | `true` | Limite le formulaire d'abonnement public et les confirmations d'une double confirmation ; `rate_limit: false` désactive les limites. Voir [Les limites du formulaire](subscriptions.md#les-limites-du-formulaire). |
@@ -72,6 +76,9 @@ phil_newsletter:
 | `subscription.rate_limit.per_address.limit`, `.interval` | `5`, `1 hour` | Les abonnements par adresse saisie, sur chaque site, abonnée ou non, dans chaque intervalle. |
 | `subscription.rate_limit.resend_delay` | `5 minutes` | Le délai avant qu'une autre confirmation soit envoyée au même abonné. |
 | `webhooks.<name>` | aucun | Les récepteurs des événements d'audience ; un `events` vide les envoie tous. Exige `phil/standard-webhooks-bundle`. |
+| `render_budget.max_value_bytes` | `1048576` (1 Mio) | Les octets de chaque chaîne que produit un rendu de gabarit. Voir [Les gabarits des administrateurs et des membres](campaigns.md#les-gabarits-des-administrateurs-et-des-membres). |
+| `render_budget.max_total_bytes` | `16777216` (16 Mio) | Les octets de toutes les chaînes d'un rendu ensemble. |
+| `render_budget.max_loop_items` | `10000` | Les éléments que parcourent toutes les boucles d'un rendu ensemble. |
 | `preview_role` | `ROLE_ADMIN` | Le rôle auquel répond l'aperçu de l'éditeur. |
 | `approval.required` | `true` | Si une campagne n'est envoyée, ou démarrée à son heure, qu'une fois approuvée. Voir [Approbation](campaigns.md#approbation). |
 | `approval.role` | `ROLE_NEWSLETTER_APPROVER` | Le rôle qui approuve les campagnes. |

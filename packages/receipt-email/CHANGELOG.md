@@ -10,6 +10,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.0-alpha.
 
+### Added
+
+- `TransactionalCheck` takes the CSS functions an application allows besides those that load nothing: the list stays
+  strict by default, and a function that loads or runs — `url()`, `image-set()`, `src()`, `image()`, `cross-fade()`,
+  `element()`, `paint()`, `expression()` and their prefixed forms — or a name that is not a CSS name is refused with
+  `InvalidReceipt`. See [Sending](doc/sending.md).
+
 ### Changed
 
 - The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier

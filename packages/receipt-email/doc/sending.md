@@ -48,6 +48,18 @@ receipt that:
 
 A link to the order, the help page or the shop stays: the check refuses tracking, not links.
 
+The list of CSS functions is strict by default: a newer function, `anchor-size()` or a custom function `--brand()`, is
+refused until the application allows it. `TransactionalCheck` takes the names it adds, case ignored, and is given to
+`ReceiptEmails`:
+
+```php
+$emails = new ReceiptEmails($payments, $donations, $recipients, $renderer, 'receipts@example.com', new TransactionalCheck(['anchor-size']));
+```
+
+A function that loads or runs — `url()`, `src()`, `image()`, `image-set()`, `-webkit-image-set()`, `cross-fade()`,
+`-webkit-cross-fade()`, `element()`, `-moz-element()`, `paint()`, `expression()` — is never added, nor a name that is
+not a CSS name: the constructor throws `InvalidReceipt`.
+
 ## Messenger
 
 `SendPaymentReceipt` carries a receipt's number and `SendDonationReceipt` a serial number, each with whether to attach

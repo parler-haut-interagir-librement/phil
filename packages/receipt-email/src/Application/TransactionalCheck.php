@@ -6,6 +6,7 @@ namespace Phil\ReceiptEmail\Application;
 
 use Dom\Element;
 use Dom\HTMLDocument;
+use Phil\ReceiptEmail\Domain\Exception\InvalidReceipt;
 use Phil\ReceiptEmail\Domain\Exception\NotTransactional;
 
 /**
@@ -32,8 +33,22 @@ final readonly class TransactionalCheck
 
     private const string SVG = 'http://www.w3.org/2000/svg';
 
+    private StyleCheck $styles;
+
     /** The query parameters that tag a link for tracking. */
     private const string TRACKING_PARAMETER = '/^(?:utm_[a-z0-9_]*|gclid|gbraid|wbraid|dclid|fbclid|msclkid|twclid|ttclid|li_fat_id|mc_cid|mc_eid|_hsenc|_hsmi|__hssc|__hstc|__hsfp|hsctatracking|mkt_tok|vero_id|vero_conv|oly_anon_id|oly_enc_id|_kx|ml_subscriber|ml_subscriber_hash|ck_subscriber_id|trk|trkid|ref_id|s_cid|icid|wickedid|yclid|_openstat|igshid|srsltid)$/i';
+
+    /**
+     * @param list<string> $extraCssFunctions the CSS functions a style may call besides those that load nothing by
+     *                                        default — a function the application knows to load nothing either —,
+     *                                        never one that loads, such as `url()` or `image-set()`
+     *
+     * @throws InvalidReceipt when a name is no CSS name, or names a function that loads
+     */
+    public function __construct(array $extraCssFunctions = [])
+    {
+        $this->styles = new StyleCheck($extraCssFunctions);
+    }
 
     /**
      * @return RenderedReceipt the receipt checked
@@ -64,14 +79,12 @@ final readonly class TransactionalCheck
             $this->embedded($element->getAttribute('background') ?? '', 'A background');
         }
 
-        $styles = new StyleCheck();
-
         foreach ($document->querySelectorAll('[style]') as $element) {
-            $styles->check($element->getAttribute('style') ?? '');
+            $this->styles->check($element->getAttribute('style') ?? '');
         }
 
         foreach ($document->querySelectorAll('style') as $style) {
-            $styles->check($style->textContent ?? '');
+            $this->styles->check($style->textContent ?? '');
         }
 
         foreach ($document->querySelectorAll('[href]') as $link) {

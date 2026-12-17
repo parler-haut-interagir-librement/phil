@@ -94,6 +94,12 @@ Phil\NewsletterBundle\Application\Content\SandboxedTemplates
         'method' => 'reset'
       ]
     ]
+  argument 0: inline
+      class: Phil\NewsletterBundle\Application\Content\RenderBudget
+      public: no
+      argument 0: 65536
+      argument 1: 1048576
+      argument 2: 500
 Phil\NewsletterBundle\Application\Contract\AudienceWebhookSender
   class: Phil\NewsletterBundle\Infrastructure\Webhook\StandardWebhooksAudienceSender
   public: no
@@ -380,6 +386,7 @@ Phil\NewsletterBundle\Infrastructure\Console\FetchBouncesCommand
       ]
     ]
   argument 0: @Phil\NewsletterBundle\Application\Handler\FetchBouncesHandler
+  argument 1: true
 Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchemaListener
   class: (none)
   public: no

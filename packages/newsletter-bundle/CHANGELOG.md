@@ -8,7 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.7.1-alpha.
+The next version is 0.8.0-alpha.
+
+### Added
+
+- `render_budget.max_value_bytes`, `render_budget.max_total_bytes` and `render_budget.max_loop_items` set what one
+  render of a sandboxed template may spend; the defaults stay 1 MiB per string, 16 MiB in all and 10,000 loop items.
+  `RenderBudget` takes them in its constructor, and `SandboxedTemplates` takes its `RenderBudget`. See
+  [Campaigns](doc/campaigns.md).
+- `phil:newsletter:fetch-bounces` warns when `bounces.imap` is on without `bounces.verp`: the configuration is
+  accepted, but the reports of the mailbox name no signed delivery and change no subscriber. See
+  [Bounces](doc/bounces.md).
 
 ### Changed
 

@@ -21,6 +21,7 @@ use Phil\NewsletterBundle\Application\Subscriptions;
 use Phil\NewsletterBundle\Application\Tracking\ClickTracker;
 use Phil\NewsletterBundle\Domain\Contract\SuppressionRepository;
 use Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy;
+use Phil\NewsletterBundle\Infrastructure\Console\FetchBouncesCommand;
 use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchemaListener;
 use Phil\NewsletterBundle\Infrastructure\DependencyInjection\NewsletterServices;
 use Phil\NewsletterBundle\Infrastructure\Http\SubscriptionController;
@@ -61,6 +62,7 @@ final class NewsletterServicesTest extends TestCase
             'plain' => ['from' => 'plain@example.com'],
         ],
         'clicks' => ['minimum_seconds' => 4],
+        'render_budget' => ['max_value_bytes' => 65_536, 'max_total_bytes' => 1_048_576, 'max_loop_items' => 500],
         'bounces' => [
             'soft_threshold' => 5,
             'verp' => ['enabled' => true, 'local_part' => 'rebonds', 'domain' => 'bounce.example.com', 'separator' => '-'],
@@ -87,6 +89,13 @@ final class NewsletterServicesTest extends TestCase
         $container = $this->load(self::FULL, ['doctrine']);
 
         Snapshot::assertSame('services-full', DefinitionExporter::export($container));
+    }
+
+    public function testTheBounceMailboxWithoutVerpIsAcceptedAndItsCommandWarns(): void
+    {
+        $container = $this->load(['bounces' => ['imap' => ['host' => 'imap.example.com', 'user' => 'u', 'password' => 'p']]]);
+
+        self::assertFalse($container->getDefinition(FetchBouncesCommand::class)->getArgument(1));
     }
 
     public function testTheLimitsOfTheSubscriptionFormAreOnByDefaultAndTurnedOffExplicitly(): void

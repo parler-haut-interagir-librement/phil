@@ -32,7 +32,17 @@ composer fuzz -- peaks ffprobe
 
 ## With a real ffmpeg
 
-The suite needs no ffmpeg. To check a build of ffmpeg against the commands, run `FfmpegAudio` on a file of your own:
+The unit suite needs no ffmpeg. The integration test of the group `ffmpeg`, `tests/Integration/FfmpegFileModeTest.php`,
+runs the real ffmpeg and ffprobe: in each of the five formats, under a umask of 022, the rendition ffmpeg writes with
+`-y` keeps the mode 0600 of the file `transcode()` reserved for it, whether the target was new or a file of mode 0644.
+It is skipped on a machine without ffmpeg or ffprobe; the workflow `.github/workflows/ffmpeg.yml` of the monorepo
+installs ffmpeg and runs it, a skipped test failing there.
+
+```sh
+vendor/bin/phpunit --group ffmpeg packages/audio/tests
+```
+
+To check a build of ffmpeg against the other commands, run `FfmpegAudio` on a file of your own:
 
 ```php
 $ffmpeg = new Phil\Audio\Ffmpeg\FfmpegAudio();

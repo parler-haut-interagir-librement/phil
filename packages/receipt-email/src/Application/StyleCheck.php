@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ReceiptEmail\Application;
 
+use Phil\ReceiptEmail\Domain\Exception\InvalidReceipt;
 use Phil\ReceiptEmail\Domain\Exception\NotTransactional;
 
 /**
@@ -12,8 +13,9 @@ use Phil\ReceiptEmail\Domain\Exception\NotTransactional;
  *
  * - Every `url()` shows a `cid:` source; a `url()` the browser would not read (a space, a quote or a parenthesis
  *   inside) is refused as well, its source undetermined.
- * - Only the functions of {@see self::FUNCTIONS} are called: `image-set()`, `src()`, `image()` or `expression()` load
- *   from a string or run, and an unknown function might.
+ * - Only the functions of {@see self::FUNCTIONS}, and those the application adds, are called: `image-set()`, `src()`,
+ *   `image()` or `expression()` load from a string or run, and an unknown function might. The functions of
+ *   {@see self::LOADING} are never added.
  * - Only the at-rules of {@see self::AT_RULES} are held: no `@import`, no `@namespace`.
  *
  * @internal
@@ -34,10 +36,46 @@ final readonly class StyleCheck
         'lang', 'dir', 'selector',
     ];
 
+    /** The functions that load from a string, an element or a worklet, or run: an application cannot allow them. */
+    private const array LOADING = [
+        'url', 'src', 'image', 'image-set', '-webkit-image-set', 'cross-fade', '-webkit-cross-fade', 'element',
+        '-moz-element', 'paint', 'expression',
+    ];
+
     /** The at-rules that load nothing but through a `url()`, which is checked. */
     private const array AT_RULES = ['media', 'supports', 'charset', 'font-face', 'keyframes', '-webkit-keyframes', 'page', 'layer', 'container'];
 
     private const string WHITESPACE = " \t\n\r\f";
+
+    /** @var list<string> */
+    private array $functions;
+
+    /**
+     * @param list<string> $extraFunctions the functions the application allows besides {@see self::FUNCTIONS}, by name,
+     *                                     case ignored
+     *
+     * @throws InvalidReceipt when a name is no CSS name, or names a function that loads
+     */
+    public function __construct(array $extraFunctions = [])
+    {
+        $functions = self::FUNCTIONS;
+
+        foreach ($extraFunctions as $function) {
+            $name = strtolower($function);
+
+            if (1 !== preg_match('/^-{0,2}[a-z_][a-z0-9_-]*$/D', $name)) {
+                throw InvalidReceipt::because(\sprintf('"%s" is not the name of a CSS function.', $function));
+            }
+
+            if (\in_array($name, self::LOADING, true)) {
+                throw InvalidReceipt::because(\sprintf('A receipt never calls "%s()", which loads or runs.', $name));
+            }
+
+            $functions[] = $name;
+        }
+
+        $this->functions = $functions;
+    }
 
     /**
      * @throws NotTransactional
@@ -125,7 +163,7 @@ final readonly class StyleCheck
             return null;
         }
 
-        if (!\in_array($name, self::FUNCTIONS, true)) {
+        if (!\in_array($name, $this->functions, true)) {
             throw NotTransactional::because(\sprintf('A style of a receipt calls only CSS functions that load nothing: no "%s()".', $name));
         }
 

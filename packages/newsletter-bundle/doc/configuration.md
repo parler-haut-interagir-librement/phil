@@ -38,6 +38,10 @@ phil_newsletter:
             resend_delay: '5 minutes'
     webhooks:
         crm: { url: 'https://crm.example.com/hooks/newsletter', events: [confirmed, unsubscribed] }
+    render_budget:
+        max_value_bytes: 1048576
+        max_total_bytes: 16777216
+        max_loop_items: 10000
     preview_role: ROLE_EDITOR
     approval:
         required: true
@@ -63,7 +67,7 @@ phil_newsletter:
 | `clicks.minimum_seconds` | `10` | A click this soon after its message was sent is a machine's, not counted. |
 | `bounces.soft_threshold` | `3` | Soft bounces in a row after which an address counts as bounced. |
 | `bounces.verp` | off | The signed return path of each message, so that a bounce names its delivery. |
-| `bounces.imap` | off | The bounce mailbox, read over implicit TLS (port 993, RFC 8314; no STARTTLS) every five minutes. |
+| `bounces.imap` | off | The bounce mailbox, read over implicit TLS (port 993, RFC 8314; no STARTTLS) every five minutes. Accepted without `bounces.verp`, but then its reports change no subscriber, and `phil:newsletter:fetch-bounces` warns so. |
 | `bounces.remote_event_consumers` | `[]` | The webhook route names of the mail providers whose events the bundle consumes; one name alone is accepted, here or as `remote_event_consumer`. See [Providers' webhooks](bounces.md#providers-webhooks). |
 | `rate_limiter_storage` | `cache.rate_limiter` | The cache pool the pace and the limits of the subscription form are counted in; shared by every worker and web server. |
 | `subscription.rate_limit.enabled` | `true` | Limits the public subscription form and the confirmations of a double opt-in; `rate_limit: false` turns the limits off. See [The limits of the form](subscriptions.md#the-limits-of-the-form). |
@@ -71,6 +75,9 @@ phil_newsletter:
 | `subscription.rate_limit.per_address.limit`, `.interval` | `5`, `1 hour` | Subscriptions per address typed, on each site, subscribed or not, in each interval. |
 | `subscription.rate_limit.resend_delay` | `5 minutes` | The delay before another confirmation goes to the same subscriber. |
 | `webhooks.<name>` | none | Receivers of the audience events; `events` empty sends all. Needs `phil/standard-webhooks-bundle`. |
+| `render_budget.max_value_bytes` | `1048576` (1 MiB) | The bytes of each string one render of a template produces. See [Templates of administrators and members](campaigns.md#templates-of-administrators-and-members). |
+| `render_budget.max_total_bytes` | `16777216` (16 MiB) | The bytes of all the strings of one render together. |
+| `render_budget.max_loop_items` | `10000` | The items all the loops of one render walk together. |
 | `preview_role` | `ROLE_ADMIN` | The role the preview of the editor answers. |
 | `approval.required` | `true` | Whether a campaign is sent, or started at its time, only once approved. See [Approval](campaigns.md#approval). |
 | `approval.role` | `ROLE_NEWSLETTER_APPROVER` | The role that approves campaigns. |

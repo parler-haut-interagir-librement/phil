@@ -94,6 +94,12 @@ Phil\NewsletterBundle\Application\Content\SandboxedTemplates
         'method' => 'reset'
       ]
     ]
+  argument 0: inline
+      class: Phil\NewsletterBundle\Application\Content\RenderBudget
+      public: no
+      argument 0: 1048576
+      argument 1: 16777216
+      argument 2: 10000
 Phil\NewsletterBundle\Application\Contract\CurrentSite
   class: Phil\NewsletterBundle\Infrastructure\Site\ConfiguredSite
   public: no

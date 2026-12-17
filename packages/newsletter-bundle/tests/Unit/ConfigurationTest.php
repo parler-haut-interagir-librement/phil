@@ -37,6 +37,7 @@ final class ConfigurationTest extends TestCase
             'rate_limiter_storage' => 'cache.rate_limiter',
             'subscription' => ['rate_limit' => ['enabled' => true, 'per_ip' => ['limit' => 10, 'interval' => '1 hour'], 'per_address' => ['limit' => 5, 'interval' => '1 hour'], 'resend_delay' => '5 minutes']],
             'webhooks' => [],
+            'render_budget' => ['max_value_bytes' => 1_048_576, 'max_total_bytes' => 16_777_216, 'max_loop_items' => 10_000],
             'preview_role' => 'ROLE_ADMIN',
             'approval' => ['required' => true, 'role' => 'ROLE_NEWSLETTER_APPROVER', 'four_eyes' => false],
             'circuit_breaker' => ['enabled' => true, 'minimum' => 100, 'transport_failure_rate' => 10.0, 'bounce_rate' => 5.0, 'complaint_rate' => 0.3],
@@ -61,6 +62,20 @@ final class ConfigurationTest extends TestCase
             self::fail('An empty role was accepted.');
         } catch (InvalidConfigurationException $invalidConfigurationException) {
             self::assertStringContainsString('approval.role', $invalidConfigurationException->getMessage());
+        }
+    }
+
+    public function testEachBudgetOfARenderIsOneAtLeast(): void
+    {
+        self::assertSame(['max_value_bytes' => 1, 'max_total_bytes' => 1, 'max_loop_items' => 1], $this->process(['render_budget' => ['max_value_bytes' => 1, 'max_total_bytes' => 1, 'max_loop_items' => 1]])['render_budget']);
+
+        foreach (['max_value_bytes', 'max_total_bytes', 'max_loop_items'] as $budget) {
+            try {
+                $this->process(['render_budget' => [$budget => 0]]);
+                self::fail('A budget of zero was accepted.');
+            } catch (InvalidConfigurationException $invalidConfigurationException) {
+                self::assertStringContainsString('render_budget.'.$budget, $invalidConfigurationException->getMessage());
+            }
         }
     }
 
