@@ -19,7 +19,7 @@ use Phil\CommerceProductTemplateBundle\Domain\ValueObject\PrintElement;
 use Phil\CommerceProductTemplateBundle\Domain\ValueObject\TemplateOption;
 use Phil\CommerceProductTemplateBundle\Tests\Unit\Support\LootShirts;
 use Phil\CommerceProductTemplateBundle\Tests\Unit\Support\Shirts;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\PrintCompositor\Box;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;

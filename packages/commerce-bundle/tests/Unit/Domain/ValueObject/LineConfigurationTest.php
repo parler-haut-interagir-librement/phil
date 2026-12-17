@@ -7,7 +7,7 @@ namespace Phil\CommerceBundle\Tests\Unit\Domain\ValueObject;
 use Phil\CommerceBundle\Domain\ValueObject\LineConfiguration;
 use Phil\CommerceBundle\Domain\ValueObject\OptionValue;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

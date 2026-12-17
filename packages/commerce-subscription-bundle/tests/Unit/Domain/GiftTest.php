@@ -12,7 +12,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Model\Gift;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\StableIdentifier;
 use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\Offers;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

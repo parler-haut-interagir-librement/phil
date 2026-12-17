@@ -8,6 +8,33 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The core moves to `phil/ddd`, and attributes replace the marker interfaces of the handlers: see the
+[upgrade notes](UPGRADE.md).
+
+### Added
+
+- `#[AsCommandHandler]` and `#[AsQueryHandler]`, in `Phil\DddBundle\Application\Attribute`, on a class or a method: the
+  bundle tags it `messenger.message_handler` on the bus that `phil_ddd.command_bus` or `phil_ddd.query_bus` names, the
+  route Symfony took with `#[AsMessageHandler]`. Neither names a bus; each carries the options of Messenger that matter
+  here: `handles`, `method`, `priority` and `fromTransport`.
+- The container build refuses a handler that carries `#[AsMessageHandler]` as well, on the class or on a method: that
+  attribute would also put it on every bus, a command on the query bus outside its transaction.
+
+### Changed
+
+- Requires `phil/ddd` 0.1, which now holds the core without Symfony, under `Phil\Ddd\`, with no alias:
+  `Identifier`, `DomainError`, `InvalidValue`, `DomainEvent`, `#[IntegrationEvent]`, `#[SharedContract]` (formerly in
+  `Phil\DddBundle\Domain\`), `Command`, `Query`, `CommandBus`, `QueryBus` (formerly in
+  `Phil\DddBundle\Application\Bus\`), and the PHPStan rules `IntegrationEventRule` and `SharedContractRule` with
+  their `extension.neon` (formerly in `Phil\DddBundle\Infrastructure\PHPStan\`). The bundle keeps the Symfony side.
+- `make:ddd:command` and `make:ddd:query` write a handler that carries `#[AsCommandHandler]` or `#[AsQueryHandler]`,
+  and the files they write use `Phil\Ddd\`; `make:ddd:context` names phil/ddd in the Deptrac rules of the domain.
+
+### Removed
+
+- The marker interfaces `CommandHandler` and `QueryHandler`, replaced by the two attributes, with no transition: a
+  handler that implements one is no longer tagged.
+
 ### Security
 
 - Refuses `symfony/http-foundation` before 8.2.2 when installed: the package runs it when the application has it, and

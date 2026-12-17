@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommercePosBundle\Domain\Exception\PosRefused;
 use Phil\CommercePosBundle\Domain\Layaway\LayawayState;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Goods put aside for a customer on a deposit, paid in instalments — the order's payments — until a due date. Paid in

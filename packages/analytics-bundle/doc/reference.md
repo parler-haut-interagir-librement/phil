@@ -2,7 +2,7 @@
 
 Every public type of the bundle, by layer, with its role and state. Namespaces are relative to
 `Phil\AnalyticsBundle`. All value objects are `final readonly`, built by named constructors, and throw
-`Phil\DddBundle\Domain\Exception\InvalidValue` on an invalid value.
+`Phil\Ddd\Exception\InvalidValue` on an invalid value.
 
 ## Bundle
 

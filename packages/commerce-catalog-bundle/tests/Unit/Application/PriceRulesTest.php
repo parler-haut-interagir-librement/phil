@@ -34,7 +34,7 @@ use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
 use Phil\CommerceCatalogBundle\Tests\Unit\Support\InMemoryCommunityCopies;
 use Phil\CommerceCatalogBundle\Tests\Unit\Support\InMemoryProducts;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

@@ -7,7 +7,7 @@ namespace Phil\CommerceReturnsBundle\Domain\Event;
 use DateTimeImmutable;
 use Override;
 use Phil\CommerceReturnsBundle\Domain\Rma\ReturnState;
-use Phil\DddBundle\Domain\Event\DomainEvent;
+use Phil\Ddd\Event\DomainEvent;
 
 /**
  * A return moved: requested — from no state —, authorized, sent back for information, received, resolved, rejected,

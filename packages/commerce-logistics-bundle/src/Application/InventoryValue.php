@@ -13,7 +13,7 @@ use Phil\CommerceLogisticsBundle\Domain\Model\CostEntry;
 use Phil\CommerceLogisticsBundle\Domain\Model\CostLayer;
 use Phil\CommerceLogisticsBundle\Domain\ValueObject\SaleCost;
 use Phil\CommerceLogisticsBundle\Domain\ValueObject\ValuedStock;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 

@@ -9,7 +9,7 @@ use Phil\AnalyticsBundle\Domain\Measure\MeasureNames;
 use Phil\AnalyticsBundle\Domain\Sharing\SharedView;
 use Phil\AnalyticsBundle\Domain\Sharing\ShareToken;
 use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

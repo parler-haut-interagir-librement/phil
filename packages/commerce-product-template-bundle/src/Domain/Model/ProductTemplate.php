@@ -9,7 +9,7 @@ use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
 use Phil\CommerceProductTemplate\Template;
 use Phil\CommerceProductTemplate\TemplateArray;
 use Phil\CommerceProductTemplateBundle\Domain\ValueObject\TemplateOption;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A product template as the store keeps it: its definition — axes, faces, pricing, exclusions, SKU pattern —, what

@@ -1,0 +1,65 @@
+# Upgrade
+
+[Français](UPGRADE.fr.md)
+
+What changes from one minor version of `phil/ddd-bundle` to the next, and what an application does about it. The
+[changelog](CHANGELOG.md) lists every change.
+
+## From 0.4 to 0.5
+
+### The core comes from phil/ddd
+
+The types without Symfony moved to `phil/ddd`, which the bundle requires, with no alias. An application replaces its
+`use` statements:
+
+| 0.4 | 0.5 |
+|---|---|
+| `Phil\DddBundle\Domain\Identifier\Identifier` | `Phil\Ddd\Identifier\Identifier` |
+| `Phil\DddBundle\Domain\Exception\DomainError` | `Phil\Ddd\Exception\DomainError` |
+| `Phil\DddBundle\Domain\Exception\InvalidValue` | `Phil\Ddd\Exception\InvalidValue` |
+| `Phil\DddBundle\Domain\Event\DomainEvent` | `Phil\Ddd\Event\DomainEvent` |
+| `Phil\DddBundle\Domain\Attribute\IntegrationEvent` | `Phil\Ddd\Attribute\IntegrationEvent` |
+| `Phil\DddBundle\Domain\Attribute\SharedContract` | `Phil\Ddd\Attribute\SharedContract` |
+| `Phil\DddBundle\Application\Bus\Command`, `Query`, `CommandBus`, `QueryBus` | `Phil\Ddd\Bus\Command`, `Query`, `CommandBus`, `QueryBus` |
+
+The prefixes are enough for a search and replace across `src/` and `tests/`:
+
+```bash
+grep -rl 'Phil\\DddBundle\\Domain\\' src tests | xargs sed -i '' 's/Phil\\DddBundle\\Domain\\/Phil\\Ddd\\/g'
+grep -rlE 'Phil\\DddBundle\\Application\\Bus\\(Command|Query)' src tests \
+    | xargs sed -i '' -E 's/Phil\\DddBundle\\Application\\Bus\\(Command|CommandBus|Query|QueryBus)\b/Phil\\Ddd\\Bus\\\1/g'
+```
+
+A `phpstan.neon` that includes `vendor/phil/ddd-bundle/extension.neon` includes `vendor/phil/ddd/extension.neon`
+instead; with `phpstan/extension-installer`, nothing changes. The identifiers of the error rules, `philDdd.*`, keep their
+names. A Deptrac configuration that lets the domain of a context reach the bundle lets it reach `Phil\Ddd\` instead (see
+[Maker commands](doc/maker.md)).
+
+### Attributes replace the handler interfaces
+
+`CommandHandler` and `QueryHandler` are gone, with no transition: a class that still implements one is no longer
+tagged, and a command sent to it finds no handler. Each handler carries the attribute instead:
+
+```php
+// 0.4
+use Phil\DddBundle\Application\Bus\CommandHandler;
+
+final readonly class PlaceOrderHandler implements CommandHandler
+{
+    public function __invoke(PlaceOrder $command): void { /* … */ }
+}
+
+// 0.5
+use Phil\DddBundle\Application\Attribute\AsCommandHandler;
+
+#[AsCommandHandler]
+final readonly class PlaceOrderHandler
+{
+    public function __invoke(PlaceOrder $command): void { /* … */ }
+}
+```
+
+`#[AsQueryHandler]` replaces `QueryHandler` the same way. The bus is still the one the configuration names. A handler
+that carried `#[AsMessageHandler]` next to the interface, for its options, moves them to the new attribute
+(`handles`, `method`, `priority`, `fromTransport`) and drops `#[AsMessageHandler]`: the container build now refuses a
+class that carries both. `bin/console debug:messenger` lists each handler under its bus, as before.

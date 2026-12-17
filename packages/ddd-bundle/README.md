@@ -2,11 +2,12 @@
 
 **The few types every bounded context shares: identifiers, domain events, errors, command and query buses.**
 
-phil/ddd-bundle is the DDD/CQRS core of a Symfony application split into bounded contexts. It gives UUIDv7 aggregate
-identifiers that the caller generates, a domain event interface, domain errors, and command and query bus ports with
-their Messenger adapters, the query bus optional and off by default. Command handlers are autoconfigured onto the
-command bus. Two attributes, `#[SharedContract]` and `#[IntegrationEvent]`, mark what a context shares with the others,
-and a PHPStan rule holds the flat shape of an integration event. An optional Doctrine DBAL column type stores
+phil/ddd-bundle brings the DDD/CQRS core of [phil/ddd](https://github.com/parler-haut-interagir-librement/ddd) into a
+Symfony application split into bounded contexts. phil/ddd, which the bundle requires, gives UUIDv7 aggregate
+identifiers that the caller generates, a domain event interface, domain errors, the command and query bus ports, and
+two attributes, `#[SharedContract]` and `#[IntegrationEvent]`, with the PHPStan rules that hold them. The bundle adds the
+Messenger adapters of the two buses, the query bus optional and off by default, and two attributes,
+`#[AsCommandHandler]` and `#[AsQueryHandler]`, that put a handler on the bus the configuration names. An optional Doctrine DBAL column type stores
 identifiers in a native `uuid` column, or `BINARY(16)` where the platform has none; with DoctrineBundle, the bundle
 registers one type per identifier class, and a column typed with an identifier class names no type. When the application has them,
 a controller argument typed with an identifier class receives the route placeholder as that class, a 404 for any
@@ -21,7 +22,7 @@ and a breaking change costs every one of them a major version. Other phil/* bund
 errors build on it, such as `phil/audit-bundle` and `phil/tenancy-bundle`. An application with a single context and
 plain services has little use for it.
 
-It is a Symfony bundle on Messenger and the Uid component, with Doctrine DBAL as an option. The design is ports and
+It is a Symfony bundle on phil/ddd, Messenger and the Uid component, with Doctrine DBAL as an option. The design is ports and
 adapters: the domain and application layers see only `CommandBus` and `QueryBus`, and the Messenger classes sit
 behind them in the infrastructure layer.
 
@@ -29,13 +30,13 @@ behind them in the infrastructure layer.
 
 | Part | State |
 |---|---|
-| `Identifier`, `DomainEvent`, `DomainError`, `InvalidValue` | Implemented and tested |
-| `Command`, `Query`, `CommandBus`, `QueryBus`, `CommandHandler`, `QueryHandler` | Implemented and tested |
+| `Identifier`, `DomainEvent`, `DomainError`, `InvalidValue`, `Command`, `Query`, `CommandBus`, `QueryBus` | In phil/ddd |
+| `#[AsCommandHandler]`, `#[AsQueryHandler]` | Implemented and tested |
 | `MessengerCommandBus`, `MessengerQueryBus`, `PhilDddBundle` (configuration `phil_ddd`) | Implemented and tested |
 | `IdentifierType` (DBAL, optional), one type per identifier class with DoctrineBundle | Implemented; unit-tested on five platforms, integration-tested on MySQL 8 and PostgreSQL |
 | `IdentifierValueResolver` (controller arguments, optional), `IdentifierNormalizer` (Serializer, optional) | Implemented and tested |
 | `make:ddd:context`, `make:ddd:identifier`, `make:ddd:command`, `make:ddd:query`, `make:ddd:event` (MakerBundle, optional) | Implemented and tested |
-| `#[SharedContract]`, `#[IntegrationEvent]` and their PHPStan rules (`extension.neon`) | Implemented and tested |
+| `#[SharedContract]`, `#[IntegrationEvent]` and their PHPStan rules (`extension.neon`) | In phil/ddd |
 | Dispatching domain events after the Doctrine flush, inside the transaction | Not started |
 | Documented Messenger inbox configuration | Not started |
 
@@ -50,7 +51,7 @@ behind them in the infrastructure layer.
 - [Domain events](doc/domain-events.md): the `DomainEvent` interface, its rules, and what is not implemented yet
   for dispatching events.
 - [Domain errors](doc/errors.md): `DomainError` and `InvalidValue`, and how value objects validate themselves.
-- [Command and query buses](doc/command-and-query-buses.md): commands, queries, handlers, why the markers decide
+- [Command and query buses](doc/command-and-query-buses.md): commands, queries, handlers, why the attributes decide
   the bus, how failures come out, and messages on a transport.
 - [Between contexts](doc/between-contexts.md): `#[SharedContract]` and `#[IntegrationEvent]`, the PHPStan rules
   of an integration event, the Deptrac layers that let only them cross, and the routing to the outbox.
@@ -67,6 +68,7 @@ behind them in the infrastructure layer.
 - [Testing](doc/testing.md): the bundle's unit and integration suites, their environment variables, and how an
   application tests its handlers and wiring.
 - [Reference](doc/reference.md): the public API by layer, one line per type.
+- [Upgrade](UPGRADE.md): what changes from one minor version to the next, and what to do.
 
 ## Quick start
 
@@ -96,7 +98,8 @@ final readonly class PlaceOrder implements Command
     public function __construct(public string $orderId) {}
 }
 
-final readonly class PlaceOrderHandler implements CommandHandler
+#[AsCommandHandler]
+final readonly class PlaceOrderHandler
 {
     public function __invoke(PlaceOrder $command): void { /* … */ }
 }
@@ -107,7 +110,7 @@ $commandBus->dispatch(new PlaceOrder($orderId->toString()));
 
 ## Requirements
 
-PHP 8.5 or later; `symfony/config`, `symfony/dependency-injection`, `symfony/messenger` and `symfony/uid` 8.2 or
+PHP 8.5 or later; `phil/ddd` 0.1; `symfony/config`, `symfony/dependency-injection`, `symfony/messenger` and `symfony/uid` 8.2 or
 later; `doctrine/dbal` 4.6 or later only for the identifier column type, and `doctrine/doctrine-bundle` 3.4 or later for its
 registration; `symfony/http-kernel` and
 `symfony/serializer` 8.2 or later only for the controller argument resolver and the normaliser of identifiers;

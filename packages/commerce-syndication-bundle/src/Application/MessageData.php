@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceSyndicationBundle\Application;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Reads the `data` of a received message field by field: a field of the wrong type refuses the message, which the

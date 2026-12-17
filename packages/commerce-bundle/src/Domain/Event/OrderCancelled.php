@@ -7,7 +7,7 @@ namespace Phil\CommerceBundle\Domain\Event;
 use DateTimeImmutable;
 use Override;
 use Phil\CommerceBundle\Domain\Order\OrderState;
-use Phil\DddBundle\Domain\Event\DomainEvent;
+use Phil\Ddd\Event\DomainEvent;
 
 /**
  * An order was given up: cancelled through the workflow, expired unpaid, or forced to `cancelled`. What an activity

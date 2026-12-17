@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceLogisticsBundle\Domain\Carrier;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A box of the packing station and the weight it carries at most. A box whose limit nobody entered is not a box

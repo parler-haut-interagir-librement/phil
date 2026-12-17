@@ -6,10 +6,12 @@ namespace Phil\DddBundle\Tests\Functional;
 
 use Override;
 use Phil\DddBundle\PhilDddBundle;
+use Phil\DddBundle\Tests\Functional\App\Membership\ShoutingHandler;
 use Phil\DddBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\DependencyInjection\Exception\LogicException;
 use Symfony\Component\DependencyInjection\Exception\RuntimeException;
 use Symfony\Component\HttpKernel\KernelInterface;
 
@@ -51,7 +53,7 @@ final class ConfigurationTest extends KernelTestCase
     }
 
     /**
-     * The default, `command.bus`, names no bus of this application: Messenger refuses the handler tags the markers
+     * The default, `command.bus`, names no bus of this application: Messenger refuses the handler tags the attributes
      * added.
      */
     public function testABusIdThatNamesNoServiceStopsTheKernel(): void
@@ -69,9 +71,20 @@ final class ConfigurationTest extends KernelTestCase
     public function testWithoutAQueryBusNothingProvidesTheQueryBusPort(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessageIsOrContains('"Phil\\DddBundle\\Application\\Bus\\QueryBus"');
+        $this->expectExceptionMessageIsOrContains('"Phil\\Ddd\\Bus\\QueryBus"');
 
         self::bootKernel(['configuration' => ['command_bus' => TestKernel::COMMAND_BUS]]);
+    }
+
+    /**
+     * `#[AsMessageHandler]` without a bus would put the handler on every bus, the query bus included.
+     */
+    public function testAHandlerThatAlsoCarriesAsMessageHandlerStopsTheKernel(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessageIsOrContains('"'.ShoutingHandler::class.'" carries #[AsCommandHandler] and #[AsMessageHandler]');
+
+        self::bootKernel(['handlers' => [ShoutingHandler::class]]);
     }
 
     #[Override]
@@ -89,7 +102,13 @@ final class ConfigurationTest extends KernelTestCase
         $configuration = $options['configuration'] ?? TestKernel::CONFIGURATION;
         self::assertIsArray($configuration);
 
-        /** @var array<string, mixed> $configuration */
-        return new TestKernel('test', true, $configuration);
+        $handlers = $options['handlers'] ?? [];
+        self::assertIsArray($handlers);
+
+        /**
+         * @var array<string, mixed> $configuration
+         * @var list<class-string>   $handlers
+         */
+        return new TestKernel('test', true, $configuration, $handlers);
     }
 }

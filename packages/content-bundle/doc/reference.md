@@ -88,7 +88,7 @@ here is implemented and tested; what is not started is listed at the end.
 
 ### `Domain\Exception`
 
-Every class implements `Phil\DddBundle\Domain\Exception\DomainError`.
+Every class implements `Phil\Ddd\Exception\DomainError`.
 
 | Class | Extends | When |
 |---|---|---|

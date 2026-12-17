@@ -6,7 +6,7 @@ namespace Phil\CommercePosBundle\Domain\Exception;
 
 use DateTimeImmutable;
 use DomainException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A cashier could not take over a shared register by PIN: the switch is off, the PIN is wrong — or the cashier has

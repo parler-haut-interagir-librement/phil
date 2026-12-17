@@ -6,7 +6,7 @@ namespace Phil\CommerceBundle\Domain\Event;
 
 use DateTimeImmutable;
 use Override;
-use Phil\DddBundle\Domain\Event\DomainEvent;
+use Phil\Ddd\Event\DomainEvent;
 
 /**
  * A fact of a deferred sale, known by its order's number: a listener reads what else it needs from its own store.

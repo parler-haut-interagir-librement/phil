@@ -6,7 +6,7 @@ namespace Phil\AnalyticsBundle\Tests\Unit\Domain\Retention;
 
 use Phil\AnalyticsBundle\Domain\Retention\CounterRetention;
 use Phil\AnalyticsBundle\Domain\ValueObject\UtcDay;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

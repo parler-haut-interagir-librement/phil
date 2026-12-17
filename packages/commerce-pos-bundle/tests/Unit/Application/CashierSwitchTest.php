@@ -10,7 +10,7 @@ use Phil\CommercePosBundle\Application\CashierSwitch;
 use Phil\CommercePosBundle\Domain\Exception\CashierPinRefused;
 use Phil\CommercePosBundle\Domain\Model\CashierPin;
 use Phil\CommercePosBundle\Tests\Unit\Support\InMemoryPos;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

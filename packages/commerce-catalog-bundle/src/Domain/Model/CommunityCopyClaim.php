@@ -6,7 +6,7 @@ namespace Phil\CommerceCatalogBundle\Domain\Model;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A community copy of a product, claimed by someone who could not pay: one per person and product. The claimant is

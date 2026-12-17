@@ -15,7 +15,7 @@ use Phil\CommerceLogisticsBundle\Domain\Carrier\ShippingMargin;
 use Phil\CommerceLogisticsBundle\Domain\Exception\CarrierRefused;
 use Phil\CommerceLogisticsBundle\Domain\Model\Shipment;
 use Phil\CommerceLogisticsBundle\Domain\Model\ShippingCost;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

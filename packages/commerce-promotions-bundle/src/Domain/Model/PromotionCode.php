@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommercePromotionsBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A code that unlocks a promotion asking for one: printed on a flyer, sent in a batch, given to one buyer. Its uses

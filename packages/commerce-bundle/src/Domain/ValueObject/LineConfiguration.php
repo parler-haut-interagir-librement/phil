@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The option values of an order line, by option code: a text, a choice, an ink, a draw. Checked by the sellable's

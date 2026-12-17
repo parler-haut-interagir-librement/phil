@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=926b1a684b90937bff5955f68b8b34d963a76089d8285e04fdf657d38efb21c5 -->
+<!-- phil-dev source-sha256=60050c946114dab1b8495928d879edac286996827feaddc60c98302c7a69906f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/commerce-stripe-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
+  viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
+  application qui les attrape sous leurs anciens noms change ses `use`.
 
 ## 0.3.1-alpha - 2026-12-16
 

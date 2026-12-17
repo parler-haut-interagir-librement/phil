@@ -21,7 +21,7 @@ use Phil\AuditBundle\Domain\Read\Cursor;
 use Phil\AuditViewerBundle\Infrastructure\Csv\AuditCsv;
 use Phil\AuditViewerBundle\Infrastructure\Http\AuditFilters;
 use Phil\AuditViewerBundle\Infrastructure\Security\AuditViewerVoter;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

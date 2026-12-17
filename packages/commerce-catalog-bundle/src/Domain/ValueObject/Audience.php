@@ -6,7 +6,7 @@ namespace Phil\CommerceCatalogBundle\Domain\ValueObject;
 
 use Phil\CommerceBundle\Domain\Channel\Offer;
 use Phil\CommerceBundle\Domain\ValueObject\Identifier;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The people a reserved sale is for: customer groups — a club, the subscribers of a newsletter, those who accepted an

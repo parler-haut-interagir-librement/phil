@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceProductTemplateBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The results of a set of dice written one character per die, as a production order shows them: `1` to `9`, then `A`

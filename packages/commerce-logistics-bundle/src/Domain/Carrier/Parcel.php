@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceLogisticsBundle\Domain\Carrier;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A parcel as a carrier prices it: its weight in grams and, when known, its length, width and height in millimetres.

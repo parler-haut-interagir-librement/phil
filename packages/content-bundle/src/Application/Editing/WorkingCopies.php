@@ -12,7 +12,7 @@ use Phil\ContentBundle\Domain\Contract\WorkingCopyRepository;
 use Phil\ContentBundle\Domain\Draft\WorkingCopy;
 use Phil\ContentBundle\Domain\Exception\ContentNotFound;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\LocaleDimensions\Locale;
 use Psr\Clock\ClockInterface;
 

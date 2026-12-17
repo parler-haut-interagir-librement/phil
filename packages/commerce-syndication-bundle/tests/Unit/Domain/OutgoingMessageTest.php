@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use Phil\CommerceSyndicationBundle\Domain\Model\OutgoingMessage;
 use Phil\CommerceSyndicationBundle\Domain\Model\ReceivedMessage;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\Partners;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

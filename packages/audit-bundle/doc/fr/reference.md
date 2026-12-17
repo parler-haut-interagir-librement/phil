@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a881f6ae555bea64137bcd01b51cdb9aeaefcc9c1e9dbc1e598e762fe75a2de -->
+<!-- phil-dev source-sha256=807c3c0085c5ed85fa510caf847a23c9235ba6b3377a4372d10aab66faf479fc -->
 # Référence de l'API
 
 Chaque type sous `Phil\AuditBundle\`, par couche.
@@ -99,7 +99,7 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 `ChainConflict` (un `DomainError`) pour une place dans un segment prise deux fois; `ExportFailed` (une
 `RuntimeException`) pour un lot de faits qui n'est pas arrivé. `Salt::fromBytes()`, `Commitment::fromBytes()`,
 `AuditRow::append()`, `Facts`, `Subject`, `SiteSegment::of()`, `AuditQuery` et `Cursor::fromToken()` lèvent
-`Phil\DddBundle\Domain\Exception\InvalidValue` de `phil/ddd-bundle`.
+`Phil\Ddd\Exception\InvalidValue` de `phil/ddd-bundle`.
 
 ## Pas commencé
 

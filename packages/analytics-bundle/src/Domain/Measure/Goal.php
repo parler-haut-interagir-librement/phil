@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\AnalyticsBundle\Domain\Measure;
 
 use Phil\AnalyticsBundle\Domain\ValueObject\CounterKey;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Something a site wants its visitors to reach: a declared route, or a measured event of a declared value.

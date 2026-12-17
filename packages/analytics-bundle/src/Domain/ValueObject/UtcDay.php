@@ -7,7 +7,7 @@ namespace Phil\AnalyticsBundle\Domain\ValueObject;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Stringable;
 
 /**

@@ -11,7 +11,7 @@ use Phil\ContentBundle\Application\Rendering\TemplateResolver;
 use Phil\ContentBundle\Application\Routing\RouteMatch;
 use Phil\ContentBundle\Application\Routing\RouteResolver;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\LocaleDimensions\Exception\InvalidLocaleDimension;
 use Phil\LocaleDimensions\FallbackChain;
 use Phil\LocaleDimensions\Locale;

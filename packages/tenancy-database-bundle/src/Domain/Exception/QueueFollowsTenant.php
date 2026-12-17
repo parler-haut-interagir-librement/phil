@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\TenancyDatabaseBundle\Domain\Exception;
 
 use LogicException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A Messenger queue on the connection that follows the active tenant: each message would be written to the database

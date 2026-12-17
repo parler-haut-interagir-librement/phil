@@ -1,0 +1,4 @@
+# The PHPStan rules of phil/ddd, which hold the classes another context may reach.
+rules:
+    - Phil\Ddd\PHPStan\IntegrationEventRule
+    - Phil\Ddd\PHPStan\SharedContractRule

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyBundle\Tests\Unit\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

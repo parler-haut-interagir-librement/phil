@@ -8,7 +8,7 @@ use DomainException;
 use Phil\CommerceBundle\Domain\Payment\GatewayCapability;
 use Phil\CommerceBundle\Domain\Payment\PaymentEvent;
 use Phil\CommerceBundle\Domain\Payment\PaymentState;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A payment that cannot be started, refunded or moved as asked.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceCatalogBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * One part of a composite product: a product of the catalogue, by its SKU, and how many units of it the composite

@@ -10,7 +10,7 @@ use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
 use Phil\CommerceBundle\Domain\ValueObject\GiftOptions;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**

@@ -23,7 +23,7 @@ use Phil\CommerceLogisticsBundle\Domain\Stock\ReservationState;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\InMemoryLogistics;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\SwitchableAuthorization;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\TypedLineShipping;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

@@ -6,7 +6,7 @@ namespace Phil\CommercePosBundle\Tests\Unit\Domain;
 
 use Phil\CommercePosBundle\Domain\Model\Register;
 use Phil\CommercePosBundle\Domain\ValueObject\CashRounding;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

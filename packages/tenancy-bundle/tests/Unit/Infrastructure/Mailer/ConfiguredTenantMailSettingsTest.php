@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyBundle\Tests\Unit\Infrastructure\Mailer;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyBundle\Infrastructure\Mailer\ConfiguredTenantMailSettings;
 use Phil\TenancyBundle\Infrastructure\Mailer\TenantMail;

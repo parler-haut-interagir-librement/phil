@@ -9,7 +9,7 @@ use Phil\CommerceStorefrontBundle\Domain\ValueObject\CatalogueFilter;
 use Phil\CommerceStorefrontBundle\Domain\ValueObject\DeliveryOption;
 use Phil\CommerceStorefrontBundle\Domain\ValueObject\EmailAddress;
 use Phil\CommerceStorefrontBundle\Domain\ValueObject\ShippingAddress;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

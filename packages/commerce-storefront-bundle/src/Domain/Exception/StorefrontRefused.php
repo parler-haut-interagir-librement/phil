@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceStorefrontBundle\Domain\Exception;
 
 use DomainException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A step of the storefront refused: a value out of bounds, a cart that is no longer one, a link already used. The

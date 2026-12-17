@@ -7,7 +7,7 @@ namespace Phil\CommerceCatalogBundle\Application;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceCatalogBundle\Domain\Model\PriceBook;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**

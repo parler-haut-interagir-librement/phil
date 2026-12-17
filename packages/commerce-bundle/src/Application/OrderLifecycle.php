@@ -13,7 +13,7 @@ use Phil\CommerceBundle\Domain\Exception\OrderLocked;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\OrderStateChange;
 use Phil\CommerceBundle\Domain\Order\OrderState;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Symfony\Component\Workflow\WorkflowInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 

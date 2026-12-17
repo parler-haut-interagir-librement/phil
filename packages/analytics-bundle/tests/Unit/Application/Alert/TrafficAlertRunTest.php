@@ -15,7 +15,7 @@ use Phil\AnalyticsBundle\Domain\ValueObject\CounterKey;
 use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
 use Phil\AnalyticsBundle\Domain\ValueObject\UtcDay;
 use Phil\AnalyticsBundle\Tests\Unit\Fixture\InMemoryCounters;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;

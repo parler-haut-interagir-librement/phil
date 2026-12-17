@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommercePromotionsBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * One group of a bundle: a number of units taken from a list of products — *one rulebook*, *two dice sets out of these

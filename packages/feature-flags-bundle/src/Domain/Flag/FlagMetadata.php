@@ -6,7 +6,7 @@ namespace Phil\FeatureFlagsBundle\Domain\Flag;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * What a flag says about itself: what it guards, who owns it, its kind, and the day it should be gone.

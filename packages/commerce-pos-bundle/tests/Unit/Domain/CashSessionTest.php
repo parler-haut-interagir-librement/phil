@@ -11,7 +11,7 @@ use Phil\CommercePosBundle\Domain\Model\CashSession;
 use Phil\CommercePosBundle\Domain\Model\Register;
 use Phil\CommercePosBundle\Domain\Session\CashMovementKind;
 use Phil\CommercePosBundle\Domain\Session\SessionState;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

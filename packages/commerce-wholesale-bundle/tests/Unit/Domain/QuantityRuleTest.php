@@ -6,7 +6,7 @@ namespace Phil\CommerceWholesaleBundle\Tests\Unit\Domain;
 
 use Phil\CommerceWholesaleBundle\Domain\Model\QuantityRule;
 use Phil\CommerceWholesaleBundle\Domain\Quantity\QuantityBreach;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

@@ -15,7 +15,7 @@ use Phil\AuditBundle\Domain\Chain\Subject;
 use Phil\AuditBundle\Infrastructure\Doctrine\AuditTable;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditRowRepository;
 use Phil\AuditBundle\Tests\Unit\Fixture\JsonSerializer;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

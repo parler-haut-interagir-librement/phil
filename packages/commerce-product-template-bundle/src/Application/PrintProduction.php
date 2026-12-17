@@ -32,7 +32,7 @@ use Phil\CommerceProductTemplateBundle\Domain\ValueObject\PrintElement;
 use Phil\CommerceProductTemplateBundle\Domain\ValueObject\PrintFile;
 use Phil\CommerceProductTemplateBundle\Domain\ValueObject\ProductionLine;
 use Phil\CommerceProductTemplateBundle\Domain\ValueObject\ProductionOrder;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\PrintCompositor\Box;
 use Phil\PrintCompositor\Colour;
 use Phil\PrintCompositor\Exception\PrintCompositorException;

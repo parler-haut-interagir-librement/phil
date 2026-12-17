@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\AuditBundle\Domain\Read;
 
 use Phil\AuditBundle\Domain\Chain\AuditRow;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Where a page stopped: the key of its last row. The next page starts after it, on the index, however many rows

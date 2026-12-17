@@ -11,7 +11,7 @@ use Phil\CommerceBundle\Domain\ValueObject\OptionValue;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommercePosBundle\Application\Contract\TillDrawForm;
 use Phil\CommercePosBundle\Domain\Exception\PosRefused;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The draws made at the counter: once the order is paid, the register lists the options left to draw that a form

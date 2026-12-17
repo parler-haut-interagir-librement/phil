@@ -7,7 +7,7 @@ namespace Phil\ContentBundle\Domain\Exception;
 use Phil\ContentBundle\Domain\Dimension\DimensionKey;
 use Phil\ContentBundle\Domain\Dimension\Stage;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\LocaleDimensions\FallbackChain;
 use Phil\LocaleDimensions\Locale;
 use Phil\LocaleDimensions\Version;

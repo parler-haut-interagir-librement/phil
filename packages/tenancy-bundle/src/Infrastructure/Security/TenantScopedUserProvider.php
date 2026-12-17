@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\TenancyBundle\Infrastructure\Security;
 
 use Override;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Application\Contract\AccountSharing;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;

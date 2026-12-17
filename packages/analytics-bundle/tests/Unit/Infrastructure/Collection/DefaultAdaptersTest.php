@@ -13,7 +13,7 @@ use Phil\AnalyticsBundle\Infrastructure\Collection\ConfiguredCollectionProjectio
 use Phil\AnalyticsBundle\Infrastructure\Collection\NoOutboundLinks;
 use Phil\AnalyticsBundle\Infrastructure\Collection\UnknownCountryResolver;
 use Phil\AnalyticsBundle\Infrastructure\Collection\UserAgentCrawlerDetector;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

@@ -6,7 +6,7 @@ namespace Phil\CommerceBundle\Domain\Exception;
 
 use DomainException;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A change or an adjustment names a line the order does not have.

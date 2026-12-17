@@ -6,7 +6,7 @@ namespace Phil\CommerceSubscriptionBundle\Domain\Event;
 
 use DateTimeImmutable;
 use Override;
-use Phil\DddBundle\Domain\Event\DomainEvent;
+use Phil\Ddd\Event\DomainEvent;
 
 /**
  * A fact of a subscription, with identifiers only: a listener — an activity feed, a mailing, a loyalty programme —

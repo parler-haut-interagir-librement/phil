@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\AnalyticsBundle\Domain\Measure;
 
 use Phil\AnalyticsBundle\Domain\ValueObject\CounterKey;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * What a site measures beyond its page views: what its pages report, and the events its server counts itself. Every

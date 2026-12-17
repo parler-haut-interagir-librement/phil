@@ -10,7 +10,7 @@ use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Types\Types;
 use JsonException;
 use Override;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Application\Edit\WritableFlagDefinitions;
 use Phil\FeatureFlagsBundle\Domain\Edit\RevisedDefinition;
 use Phil\FeatureFlagsBundle\Domain\Flag\DiagnosableFlagProvider;

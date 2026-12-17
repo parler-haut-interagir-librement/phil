@@ -10,7 +10,7 @@ use Phil\CommerceLogisticsBundle\Domain\Model\SerialNumber;
 use Phil\CommerceLogisticsBundle\Domain\Model\StockLevel;
 use Phil\CommerceLogisticsBundle\Domain\Repository\SerialNumberRepository;
 use Phil\CommerceLogisticsBundle\Domain\Repository\StockRepository;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The serial number of each unit, kept with its stock: registered at the location that holds it, never more units

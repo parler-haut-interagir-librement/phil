@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a20309a7c3bdddc0e421ebc11f673ea230d3ac6bbb982158ca1b9ad9f1e0bf2 -->
+<!-- phil-dev source-sha256=eb0cd0f7186cbe4d359db20f35d1d2e2edb8c65aa48cb43e32e008001b81f637 -->
 # Écrire du contenu depuis PHP et depuis les migrations
 
 `Phil\ContentBundle\Application\ContentManager` est l'interface PHP du bundle : ce qu'appellent les commandes de
@@ -60,7 +60,7 @@ lecteurs de la locale).
 ### Les erreurs
 
 Chaque méthode qui prend une locale refuse, par `InvalidDimension`, une locale que `phil_content.locales` ne sert pas
-ou qui est mal formée. Les refus du domaine implémentent tous `Phil\DddBundle\Domain\Exception\DomainError` :
+ou qui est mal formée. Les refus du domaine implémentent tous `Phil\Ddd\Exception\DomainError` :
 
 | Exception | Quand |
 |---|---|

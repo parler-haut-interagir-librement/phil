@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceCatalogBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * What the General Product Safety Regulation asks a product sold at a distance in the European Union to show (EU

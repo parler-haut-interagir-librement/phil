@@ -19,7 +19,7 @@ use Phil\CommerceStorefrontBundle\Application\PaymentRetries;
 use Phil\CommerceStorefrontBundle\Domain\Model\Checkout;
 use Phil\CommerceStorefrontBundle\Domain\ValueObject\EmailAddress;
 use Phil\CommerceStorefrontBundle\Domain\ValueObject\ShippingAddress;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\Money\Money;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;

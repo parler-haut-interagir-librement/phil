@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 
 use Phil\AuditBundle\Domain\Read\Cursor;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 $autoload = getenv('PHIL_DEV_AUTOLOAD');
 

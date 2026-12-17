@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommerceSyndicationBundle\Domain\Exception\SyndicationRefused;
 use Phil\CommerceSyndicationBundle\Domain\Tracking\ReturnState;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 

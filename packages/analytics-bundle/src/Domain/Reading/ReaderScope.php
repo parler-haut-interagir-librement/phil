@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\AnalyticsBundle\Domain\Reading;
 
 use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The sites a reader may read the counters of: **every site** for whoever runs the platform the sites share, or a

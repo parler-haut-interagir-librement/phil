@@ -154,7 +154,7 @@ JSON-encode.
 
 ## Exceptions
 
-All of them implement `Phil\DddBundle\Domain\Exception\DomainError` except `InvalidValue`, which is the DDD bundle's
+All of them implement `Phil\Ddd\Exception\DomainError` except `InvalidValue`, which is the DDD bundle's
 validation exception.
 
 | Exception | Thrown when |

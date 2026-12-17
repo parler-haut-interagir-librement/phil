@@ -6,7 +6,7 @@ namespace Phil\CommerceProductTemplateBundle\Infrastructure\Filesystem;
 
 use Override;
 use Phil\CommerceProductTemplateBundle\Application\Port\ImageStore;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use RuntimeException;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;

@@ -7,7 +7,7 @@ namespace Phil\CommerceLogisticsBundle\Tests\Unit\Domain;
 use Phil\CommerceLogisticsBundle\Domain\Carrier\Box;
 use Phil\CommerceLogisticsBundle\Domain\Carrier\BoxFit;
 use Phil\CommerceLogisticsBundle\Domain\Carrier\Parcel;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

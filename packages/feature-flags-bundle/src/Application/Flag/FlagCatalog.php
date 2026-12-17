@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle\Application\Flag;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Domain\Flag\DiagnosableFlagProvider;
 use Phil\FeatureFlagsBundle\Domain\Flag\EnumerableFlagProvider;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagName;

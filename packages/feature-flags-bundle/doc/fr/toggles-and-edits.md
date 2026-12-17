@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07bfec9447ef8f01331967b99a02433229d259a83d38841e155497a490eeb926 -->
+<!-- phil-dev source-sha256=2a2282de0ed2ed1dfb35482f26a1f1f76dd93fa106bf2af6dbc98a48d9ff8874 -->
 # Bascules et modifications
 
 Deux services changent les indicateurs à l'exécution, tous deux activés par `toggle`
@@ -159,7 +159,7 @@ peut encoder en JSON.
 
 ## Exceptions
 
-Toutes implémentent `Phil\DddBundle\Domain\Exception\DomainError`, sauf `InvalidValue`, qui est l'exception de
+Toutes implémentent `Phil\Ddd\Exception\DomainError`, sauf `InvalidValue`, qui est l'exception de
 validation du bundle DDD.
 
 | Exception | Lancée lorsque |

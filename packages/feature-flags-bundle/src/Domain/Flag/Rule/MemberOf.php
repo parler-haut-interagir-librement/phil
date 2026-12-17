@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\FeatureFlagsBundle\Domain\Flag\Rule;
 
 use Override;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Domain\Flag\EvaluationContext;
 use Phil\FeatureFlagsBundle\Domain\Flag\EvaluationReason;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagName;

@@ -6,7 +6,7 @@ namespace Phil\FeatureFlagsBundle\Tests\Unit\Application\Flag;
 
 use Error;
 use Override;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Application\Flag\FlagEvaluator;
 use Phil\FeatureFlagsBundle\Domain\Flag\Evaluation;
 use Phil\FeatureFlagsBundle\Domain\Flag\EvaluationContext;

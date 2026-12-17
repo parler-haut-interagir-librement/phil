@@ -7,7 +7,7 @@ namespace Phil\ContentBundle\Infrastructure\Scheduling;
 use Phil\ContentBundle\Application\Publication\Publication;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentBundle\Infrastructure\Doctrine\ContentRoots;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\Resource\ResourceReference;
 
 /**

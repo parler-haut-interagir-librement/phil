@@ -12,7 +12,7 @@ use Phil\AnalyticsBundle\Domain\Reading\SuppressedCounts;
 use Phil\AnalyticsBundle\Domain\ValueObject\CounterKey;
 use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
 use Phil\AnalyticsBundle\Domain\ValueObject\UtcDay;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * What a dashboard reads: the counters of one metric and one dimension over a range of UTC days, for one site or

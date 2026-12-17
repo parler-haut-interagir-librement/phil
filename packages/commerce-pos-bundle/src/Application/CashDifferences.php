@@ -6,7 +6,7 @@ namespace Phil\CommercePosBundle\Application;
 
 use DateTimeImmutable;
 use Phil\CommercePosBundle\Domain\Repository\CashSessionRepository;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**

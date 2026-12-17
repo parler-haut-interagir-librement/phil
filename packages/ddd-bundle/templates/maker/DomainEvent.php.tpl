@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace {{namespace}};
 
 use DateTimeImmutable;
-use Phil\DddBundle\Domain\Event\DomainEvent;
+use Phil\Ddd\Event\DomainEvent;
 
 /**
  * {{subject}}: a fact of the context {{context}}, in the past.

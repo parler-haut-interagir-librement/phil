@@ -7,7 +7,7 @@ namespace Phil\CommerceLogisticsBundle\Domain\Event;
 use DateTimeImmutable;
 use DateTimeZone;
 use Override;
-use Phil\DddBundle\Domain\Event\DomainEvent;
+use Phil\Ddd\Event\DomainEvent;
 
 /**
  * A shipment's wrong tracking number was replaced: what sends the customer the right link. It carries identifiers

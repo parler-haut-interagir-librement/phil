@@ -7,7 +7,7 @@ namespace Phil\TenancyBundle\Domain\ValueObject;
 use ArrayIterator;
 use Countable;
 use IteratorAggregate;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Traversable;
 
 /**

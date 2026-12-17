@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\TenancyBundle\Domain\Attribute;
 
 use Attribute;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Declares an entity as owned by one tenant, and names the field that holds its tenant reference.

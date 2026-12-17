@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle\Tests\Unit\Domain\Edit;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Domain\Edit\EditRequest;
 use Phil\FeatureFlagsBundle\Domain\Edit\RevisedDefinition;
 use Phil\FeatureFlagsBundle\Domain\Exception\EditConflict;

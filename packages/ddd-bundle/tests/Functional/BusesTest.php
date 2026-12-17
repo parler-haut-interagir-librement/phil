@@ -67,7 +67,7 @@ final class BusesTest extends FunctionalTestCase
     }
 
     /**
-     * The marker decides the bus: the command handler is not on the query bus, so a command sent there finds no
+     * The attribute decides the bus: the command handler is not on the query bus, so a command sent there finds no
      * handler rather than running without the command bus's middleware.
      */
     public function testACommandHandlerIsOnlyOnTheCommandBus(): void

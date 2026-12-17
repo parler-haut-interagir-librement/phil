@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AuditBundle\Domain\Chain;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The segment of one site — one tenant — of a trail shared by several: the segment the application names, followed

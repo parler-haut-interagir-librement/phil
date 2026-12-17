@@ -6,7 +6,7 @@ namespace Phil\AnalyticsBundle\Tests\Unit\Domain\Reading;
 
 use Phil\AnalyticsBundle\Domain\Reading\ReaderScope;
 use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

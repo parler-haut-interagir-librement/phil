@@ -17,7 +17,7 @@ use Phil\CommerceCatalogBundle\Domain\Model\PriceBook;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\PriceTier;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\Shopper;
 use Phil\CommerceCatalogBundle\Tests\Unit\Support\InMemoryPriceBooks;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Phil\Rules\Exception\InvalidRule;

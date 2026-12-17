@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20e1e2f17f0d5c65d5207753b54e7d514599ad47adc13c3bdcdc1db03fac9d69 -->
+<!-- phil-dev source-sha256=78c8f96ea6edf488b21a8b39e840d415bf3b2c18c3d1c6d3d50c2925173f8985 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,9 @@ La prochaine version est la 0.3.0-alpha.
   type `symfony-bundle` : son espace de noms est `Phil\AuditViewerBundle\`. La configuration et le domaine de traduction
   `phil_audit_viewer` et les gabarits `@PhilAuditViewer` gardent leurs noms. `phil/audit-viewer` ne sort plus ; il n'y a
   pas d'alias.
+- Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
+  viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
+  application qui les attrape sous leurs anciens noms change ses `use`.
 
 ## 0.2.1-alpha - 2026-12-16
 

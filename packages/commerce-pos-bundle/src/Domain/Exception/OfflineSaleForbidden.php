@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommercePosBundle\Domain\Exception;
 
 use DomainException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * The application's `OfflineSaleGate` refused an offline sale: whoever sent it may not import it.

@@ -25,7 +25,7 @@ use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\InMemoryGifts;
 use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\InMemoryOffers;
 use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\InMemorySubscriptions;
 use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\Offers;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

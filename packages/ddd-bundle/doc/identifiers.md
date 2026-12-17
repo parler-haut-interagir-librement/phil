@@ -1,6 +1,6 @@
 # Identifiers
 
-`Phil\DddBundle\Domain\Identifier\Identifier` is the abstract base of every aggregate identifier. It wraps a
+`Phil\Ddd\Identifier\Identifier` is the abstract base of every aggregate identifier. It wraps a
 UUIDv7 from `symfony/uid`.
 
 ## Declaring an identifier
@@ -10,7 +10,7 @@ One empty subclass per aggregate:
 ```php
 namespace App\Ordering\Domain;
 
-use Phil\DddBundle\Domain\Identifier\Identifier;
+use Phil\Ddd\Identifier\Identifier;
 
 final readonly class OrderId extends Identifier
 {

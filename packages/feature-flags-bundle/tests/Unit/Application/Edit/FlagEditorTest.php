@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle\Tests\Unit\Application\Edit;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Application\Edit\FlagEditor;
 use Phil\FeatureFlagsBundle\Application\Flag\FlagCatalog;
 use Phil\FeatureFlagsBundle\Domain\Edit\EditRecord;

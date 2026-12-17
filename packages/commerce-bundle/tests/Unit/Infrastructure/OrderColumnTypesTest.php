@@ -17,7 +17,7 @@ use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceBundle\Infrastructure\Doctrine\Type\AdjustmentsType;
 use Phil\CommerceBundle\Infrastructure\Doctrine\Type\OrderLinesType;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Exception\UnknownCurrency;
 use Phil\Money\Money;

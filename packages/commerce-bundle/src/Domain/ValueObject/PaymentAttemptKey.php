@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The key of one payment attempt limiter state: an order, or a client IP address.

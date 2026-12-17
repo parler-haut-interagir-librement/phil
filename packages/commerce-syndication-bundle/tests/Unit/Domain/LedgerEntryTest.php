@@ -9,7 +9,7 @@ use Phil\CommerceSyndicationBundle\Domain\Exception\SyndicationRefused;
 use Phil\CommerceSyndicationBundle\Domain\Exception\UnknownPartner;
 use Phil\CommerceSyndicationBundle\Domain\Model\LedgerEntry;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\Partners;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

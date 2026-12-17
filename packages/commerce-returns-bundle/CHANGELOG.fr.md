@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5099c5714a7c42a447ab3e29861a7b3d0bfd4e49525c6287b37ec81c6b633f63 -->
+<!-- phil-dev source-sha256=31063b5463edd859a51a5f245dc2cf8352f74082c4b53d019e9f01f87316a053 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/commerce-promotions-bundle` 0.2 et `phil/paged-media` 0.2, les
   versions mineures publiées le 2026-12-16, et aucune plus ancienne.
+- Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
+  viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
+  application qui les attrape sous leurs anciens noms change ses `use`.
 
 ## 0.2.2-alpha - 2026-12-16
 

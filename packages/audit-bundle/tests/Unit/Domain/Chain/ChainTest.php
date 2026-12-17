@@ -14,7 +14,7 @@ use Phil\AuditBundle\Domain\Chain\Facts;
 use Phil\AuditBundle\Domain\Chain\RowKind;
 use Phil\AuditBundle\Domain\Chain\Subject;
 use Phil\AuditBundle\Domain\Exception\ChainConflict;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;

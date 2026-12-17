@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceWholesaleBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A buyer's place in a customer group. The buyer is named as the application names it: an account, or the tenant of

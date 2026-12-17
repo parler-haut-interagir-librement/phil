@@ -10,7 +10,7 @@ use Phil\CommercePosBundle\Domain\Exception\PosRefused;
 use Phil\CommercePosBundle\Domain\Session\CashMovementKind;
 use Phil\CommercePosBundle\Domain\Session\SessionState;
 use Phil\CommercePosBundle\Domain\ValueObject\DrawerCount;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Symfony\Component\Uid\Uuid;

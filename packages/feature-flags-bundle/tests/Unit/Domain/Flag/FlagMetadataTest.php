@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\FeatureFlagsBundle\Tests\Unit\Domain\Flag;
 
 use DateTimeImmutable;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagKind;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagMetadata;
 use PHPUnit\Framework\Attributes\CoversClass;

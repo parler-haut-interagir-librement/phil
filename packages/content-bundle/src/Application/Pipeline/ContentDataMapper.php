@@ -6,7 +6,7 @@ namespace Phil\ContentBundle\Application\Pipeline;
 
 use Phil\ContentBundle\Domain\Content\DimensionContent;
 use Phil\ContentBundle\Domain\Exception\InvalidContent;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * Every data mapper over the two rows of one dimension: what an editing command or form calls with the

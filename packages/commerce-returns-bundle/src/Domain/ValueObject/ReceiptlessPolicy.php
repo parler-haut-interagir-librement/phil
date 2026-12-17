@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceReturnsBundle\Domain\ValueObject;
 
 use Phil\CommerceReturnsBundle\Domain\Rma\ReceiptlessMode;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The shop's rules of returns without a receipt (LS-11): refused unless the shop says otherwise; each unit is worth the

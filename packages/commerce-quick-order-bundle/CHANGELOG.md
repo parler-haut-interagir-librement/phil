@@ -38,6 +38,8 @@ The next version is 0.2.0-alpha.
   earlier ones.
 - The development requirements take `phil/ddd-bundle` 0.4 and `phil/money` 0.2, the minor versions published on
   2026-12-15, and no earlier ones.
+- The tests require `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors they use come from `Phil\Ddd\…`
+  instead of `Phil\DddBundle\Domain\…`.
 
 ### Security
 

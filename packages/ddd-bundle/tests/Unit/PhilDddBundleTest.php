@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Phil\DddBundle\Tests\Unit;
 
 use Override;
-use Phil\DddBundle\Application\Bus\CommandBus;
-use Phil\DddBundle\Application\Bus\CommandHandler;
-use Phil\DddBundle\Application\Bus\QueryBus;
-use Phil\DddBundle\Application\Bus\QueryHandler;
-use Phil\DddBundle\Domain\Identifier\Identifier;
+use Phil\Ddd\Bus\CommandBus;
+use Phil\Ddd\Bus\QueryBus;
+use Phil\Ddd\Identifier\Identifier;
+use Phil\DddBundle\Application\Attribute\AsCommandHandler;
+use Phil\DddBundle\Application\Attribute\AsQueryHandler;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
 use Phil\DddBundle\Infrastructure\HttpKernel\IdentifierValueResolver;
 use Phil\DddBundle\Infrastructure\Maker\MakeDddCommand;
@@ -24,12 +24,14 @@ use Phil\DddBundle\PhilDddBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use stdClass;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Resource\FileExistenceResource;
 use Symfony\Component\Config\Resource\GlobResource;
 use Symfony\Component\Config\Resource\ResourceInterface;
+use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
@@ -50,7 +52,7 @@ final class PhilDddBundleTest extends TestCase
         $container = $this->load([]);
 
         $this->assertBusArgument($container, MessengerCommandBus::class, 'command.bus');
-        $this->assertHandlerTag($container, CommandHandler::class, 'command.bus');
+        $this->assertHandlerTag($container, AsCommandHandler::class, 'command.bus');
     }
 
     /**
@@ -65,8 +67,8 @@ final class PhilDddBundleTest extends TestCase
 
         self::assertFalse($container->hasDefinition(MessengerQueryBus::class));
         self::assertFalse($container->hasAlias(QueryBus::class));
-        self::assertArrayNotHasKey(QueryHandler::class, $container->getAutoconfiguredInstanceof());
-        self::assertArrayHasKey(CommandHandler::class, $container->getAutoconfiguredInstanceof());
+        self::assertArrayNotHasKey(AsQueryHandler::class, $container->getAttributeAutoconfigurators());
+        self::assertArrayHasKey(AsCommandHandler::class, $container->getAttributeAutoconfigurators());
     }
 
     /**
@@ -83,7 +85,7 @@ final class PhilDddBundleTest extends TestCase
         $container = $this->load(['query_bus' => 'query.bus']);
 
         $this->assertBusArgument($container, MessengerQueryBus::class, 'query.bus');
-        $this->assertHandlerTag($container, QueryHandler::class, 'query.bus');
+        $this->assertHandlerTag($container, AsQueryHandler::class, 'query.bus');
         self::assertSame(MessengerQueryBus::class, (string) $container->getAlias(QueryBus::class));
     }
 
@@ -93,8 +95,8 @@ final class PhilDddBundleTest extends TestCase
 
         $this->assertBusArgument($container, MessengerCommandBus::class, 'write.bus');
         $this->assertBusArgument($container, MessengerQueryBus::class, 'read.bus');
-        $this->assertHandlerTag($container, CommandHandler::class, 'write.bus');
-        $this->assertHandlerTag($container, QueryHandler::class, 'read.bus');
+        $this->assertHandlerTag($container, AsCommandHandler::class, 'write.bus');
+        $this->assertHandlerTag($container, AsQueryHandler::class, 'read.bus');
     }
 
     public function testThePortsAreAliasedToTheirAdapters(): void
@@ -381,14 +383,18 @@ final class PhilDddBundleTest extends TestCase
     }
 
     /**
-     * @param class-string $marker
+     * @param class-string<AsCommandHandler|AsQueryHandler> $attribute
      */
-    private function assertHandlerTag(ContainerBuilder $container, string $marker, string $bus): void
+    private function assertHandlerTag(ContainerBuilder $container, string $attribute, string $bus): void
     {
-        $conditionals = $container->getAutoconfiguredInstanceof();
+        $configurators = $container->getAttributeAutoconfigurators();
 
-        self::assertArrayHasKey($marker, $conditionals);
-        self::assertInstanceOf(Definition::class, $conditionals[$marker]);
-        self::assertSame([['bus' => $bus]], $conditionals[$marker]->getTag('messenger.message_handler'));
+        self::assertArrayHasKey($attribute, $configurators);
+        self::assertCount(1, $configurators[$attribute]);
+
+        $definition = new ChildDefinition('');
+        $configurators[$attribute][0]($definition, new $attribute(), new ReflectionClass(stdClass::class));
+
+        self::assertSame([['bus' => $bus]], $definition->getTag('messenger.message_handler'));
     }
 }

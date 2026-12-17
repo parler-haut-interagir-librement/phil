@@ -7,7 +7,7 @@ namespace Phil\AuditBundle\Infrastructure\Console;
 use Override;
 use Phil\AuditBundle\Application\Purging;
 use Phil\AuditBundle\Domain\Chain\Purge;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;

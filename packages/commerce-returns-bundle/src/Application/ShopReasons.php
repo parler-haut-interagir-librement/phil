@@ -7,7 +7,7 @@ namespace Phil\CommerceReturnsBundle\Application;
 use Phil\CommerceReturnsBundle\Domain\Exception\ReturnRefused;
 use Phil\CommerceReturnsBundle\Domain\Rma\ReturnReason;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ShopReason;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The reasons of return the shop keeps, each under one of the module's reasons. A member of the staff picks one of them

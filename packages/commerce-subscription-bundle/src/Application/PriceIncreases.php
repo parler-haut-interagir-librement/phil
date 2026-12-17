@@ -10,7 +10,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Exception\SubscriptionRefused;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Offer;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\OfferRepository;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 

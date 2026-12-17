@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e00071e362633c97794353411e9da712b39c434690dcc52fec7b09404cb64496 -->
+<!-- phil-dev source-sha256=c4a4304aab56ee7196c7d166a67c40f34158c39d7be11cf78b214d0a28bc5533 -->
 # Référence
 
 L'API publique par couche. Toutes les classes se trouvent sous `Phil\FeatureFlagsBundle\`. **État** : *implémenté*
@@ -65,7 +65,7 @@ implémenter), *branché* (enregistré par le bundle à partir de la configurati
 | `ToggleConflict` | Une bascule a perdu une course. | implémenté |
 | `EditConflict` | Une révision périmée, une écriture perdue ou un nom déjà déclaré. | implémenté |
 
-Toutes implémentent `Phil\DddBundle\Domain\Exception\DomainError`.
+Toutes implémentent `Phil\Ddd\Exception\DomainError`.
 
 ## Application\Flag
 

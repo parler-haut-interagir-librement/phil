@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\TenancyBundle\Infrastructure\Mailer;
 
 use Override;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyBundle\Infrastructure\Mailer\Contract\TenantMailSettings;
 use Symfony\Component\Mime\Address;

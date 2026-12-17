@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Phil\DddBundle\Infrastructure\Serializer;
 
 use Override;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
-use Phil\DddBundle\Domain\Identifier\Identifier;
+use Phil\Ddd\Exception\InvalidValue;
+use Phil\Ddd\Identifier\Identifier;
 use ReflectionClass;
 use Symfony\Component\Serializer\Exception\InvalidArgumentException;
 use Symfony\Component\Serializer\Exception\NotNormalizableValueException;

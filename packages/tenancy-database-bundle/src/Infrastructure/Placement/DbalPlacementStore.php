@@ -6,7 +6,7 @@ namespace Phil\TenancyDatabaseBundle\Infrastructure\Placement;
 
 use Doctrine\DBAL\Connection;
 use Override;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Domain\Placement\Placement;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyDatabaseBundle\Application\Contract\PlacedTenants;

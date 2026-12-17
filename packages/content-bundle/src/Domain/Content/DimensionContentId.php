@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentBundle\Domain\Content;
 
-use Phil\DddBundle\Domain\Identifier\Identifier;
+use Phil\Ddd\Identifier\Identifier;
 
 /**
  * The surrogate identifier of a stored dimension row, generated when the row is built.

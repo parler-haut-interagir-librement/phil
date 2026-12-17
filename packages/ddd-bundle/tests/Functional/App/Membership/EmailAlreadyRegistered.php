@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\DddBundle\Tests\Functional\App\Membership;
 
 use DomainException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 final class EmailAlreadyRegistered extends DomainException implements DomainError
 {

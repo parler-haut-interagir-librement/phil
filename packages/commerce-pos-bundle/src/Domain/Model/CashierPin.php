@@ -6,7 +6,7 @@ namespace Phil\CommercePosBundle\Domain\Model;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The PIN by which a cashier takes over a shared register, linked to a user of the application and kept only as a

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceStoredValueBundle\Domain\Exception;
 
 use DomainException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A gift card or a store credit refused an operation.

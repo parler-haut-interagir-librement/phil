@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use DomainException;
 use Phil\CommerceBundle\Domain\Deferred\BalanceTrigger;
 use Phil\CommerceBundle\Domain\Deferred\DeferredSaleState;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A deferred sale that cannot be opened, called or cancelled.

@@ -8,7 +8,7 @@ use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentStart;
 use Phil\CommerceStorefrontBundle\Application\CheckoutFlow;
 use Phil\CommerceStorefrontBundle\Application\PaymentRetries;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

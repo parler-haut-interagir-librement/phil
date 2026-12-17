@@ -21,7 +21,7 @@ return [
                 'PhilContentBundleApplication',
                 'DefaultAllowed',
                 'Forbidden',
-                'PhilDddBundleDomain',
+                'PhilDdd',
                 'PhilDddBundleApplication',
                 'PhilDddBundleInfrastructure',
                 'PhilDddBundleIntegration',

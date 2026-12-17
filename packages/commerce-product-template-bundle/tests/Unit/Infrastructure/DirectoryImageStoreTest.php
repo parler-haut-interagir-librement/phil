@@ -7,7 +7,7 @@ namespace Phil\CommerceProductTemplateBundle\Tests\Unit\Infrastructure;
 use FilesystemIterator;
 use Override;
 use Phil\CommerceProductTemplateBundle\Infrastructure\Filesystem\DirectoryImageStore;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

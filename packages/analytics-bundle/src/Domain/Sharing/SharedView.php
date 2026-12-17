@@ -7,7 +7,7 @@ namespace Phil\AnalyticsBundle\Domain\Sharing;
 use DateTimeImmutable;
 use Phil\AnalyticsBundle\Domain\Measure\MeasureNames;
 use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The measures of a site opened to people without an account: by a share link, or as the site's public board.

@@ -14,7 +14,7 @@ use Phil\CommerceSyndicationBundle\Domain\Model\Partner;
 use Phil\CommerceSyndicationBundle\Domain\Model\PartnerReturn;
 use Phil\CommerceSyndicationBundle\Domain\Model\PartnerShipment;
 use Phil\CommerceSyndicationBundle\Domain\Partner\PartnerRole;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Exception\MoneyException;
 

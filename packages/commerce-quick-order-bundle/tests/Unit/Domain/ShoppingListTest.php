@@ -9,7 +9,7 @@ use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceQuickOrderBundle\Domain\Exception\QuickOrderRefused;
 use Phil\CommerceQuickOrderBundle\Domain\ShoppingList;
 use Phil\CommerceQuickOrderBundle\Domain\ShoppingListLine;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

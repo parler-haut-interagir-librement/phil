@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceSyndicationBundle\Domain\Exception;
 
 use DomainException;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A message or an order the syndication refuses.

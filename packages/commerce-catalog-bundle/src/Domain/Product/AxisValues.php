@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceCatalogBundle\Domain\Product;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The axes of a family, on one level or two, and the values a variant or a sub-family gives the axes of its level: one

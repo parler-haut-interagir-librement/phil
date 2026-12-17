@@ -8,7 +8,7 @@ use Phil\AnalyticsBundle\Domain\Reading\SmallNumberSuppression;
 use Phil\AnalyticsBundle\Domain\Reading\SuppressedCounts;
 use Phil\AnalyticsBundle\Domain\ValueObject\CounterKey;
 use Phil\AnalyticsBundle\Domain\ValueObject\SmallNumberThreshold;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

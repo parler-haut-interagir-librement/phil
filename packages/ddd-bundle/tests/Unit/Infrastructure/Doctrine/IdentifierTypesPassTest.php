@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\DddBundle\Tests\Unit\Infrastructure\Doctrine;
 
-use Phil\DddBundle\Domain\Identifier\Identifier;
+use Phil\Ddd\Identifier\Identifier;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierType;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
 use Phil\DddBundle\Infrastructure\Doctrine\TypedColumnsPass;
-use Phil\DddBundle\Tests\Unit\Domain\Identifier\Fixture\AbstractExampleId;
+use Phil\DddBundle\Tests\Unit\Fixture\Identifier\AbstractExampleId;
 use Phil\DddBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ExampleId;
 use Phil\DddBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\OtherId;
 use PHPUnit\Framework\Attributes\CoversClass;

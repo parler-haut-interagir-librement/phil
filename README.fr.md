@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a5cdc99fff6a49fdc71d4391748c039aa2f659efc72b4fce0cf355bf97855c0 -->
+<!-- phil-dev source-sha256=4714baf1cd8eb9a19aec44c02398e044de221ca2c4ee95e9a38212de472e9c18 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -53,7 +53,8 @@ règles que suit un changement.
 | Paquet | Description |
 |---|---|
 | [`phil/resource`](https://github.com/parler-haut-interagir-librement/resource) | Désignez n'importe quel enregistrement de votre application par son genre et son identifiant, comme `page:42`. |
-| [`phil/ddd-bundle`](https://github.com/parler-haut-interagir-librement/ddd-bundle) | Les quelques types que partagent tous les contextes délimités : identifiants, événements du domaine, erreurs, bus de commandes et de requêtes. |
+| [`phil/ddd`](https://github.com/parler-haut-interagir-librement/ddd) | Les quelques types que partagent tous les contextes délimités, sans cadre d'application : identifiants, événements du domaine, erreurs, contrats des bus de commandes et de requêtes. |
+| [`phil/ddd-bundle`](https://github.com/parler-haut-interagir-librement/ddd-bundle) | phil/ddd dans Symfony : bus de commandes et de requêtes sur Messenger, attributs de *handlers*, types Doctrine des identifiants et commandes `make:ddd:*`. |
 | [`phil/references-bundle`](https://github.com/parler-haut-interagir-librement/references-bundle) | Sachez où chaque ressource est utilisée, et refusez d'en supprimer une dont quelque chose a encore besoin. |
 | [`phil/trash-bundle`](https://github.com/parler-haut-interagir-librement/trash-bundle) | Une corbeille pour les pages et les autres ressources supprimées : restaurez-les, ou purgez-les après un délai fixé. |
 | [`phil/tenancy-bundle`](https://github.com/parler-haut-interagir-librement/tenancy-bundle) | Le locataire actif d'une application multilocataire : résolu par le compte ou l'hôte, gardé par un filtre Doctrine fermé par défaut, porté par Messenger, les sessions, le courriel et les caches. |

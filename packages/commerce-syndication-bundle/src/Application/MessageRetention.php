@@ -6,7 +6,7 @@ namespace Phil\CommerceSyndicationBundle\Application;
 
 use DateTimeImmutable;
 use Phil\CommerceSyndicationBundle\Domain\Repository\MessageRepository;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * How long the messages are kept once their work is done. An outgoing message loses its personal data — the address

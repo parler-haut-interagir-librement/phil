@@ -19,7 +19,7 @@ use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeNotifications;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeObject;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeReading;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\WebhookSignature;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**

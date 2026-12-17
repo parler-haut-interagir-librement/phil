@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommercePosBundle\Application\Contract;
 
 use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A form the register shows to enter a draw made in front of the customer — real dice rolled on the counter — instead

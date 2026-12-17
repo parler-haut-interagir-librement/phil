@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88328db2dcc986116115aabb6cb35e8212d48d5fe2b67f31de003236929e8e2c -->
+<!-- phil-dev source-sha256=853ab85b358d86e063e0db1b6af95b629a004df603c769aff59ff350dfb3681b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/commerce-stored-value-bundle` sont consig
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
+  viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
+  application qui les attrape sous leurs anciens noms change ses `use`.
 
 ### Sécurité
 

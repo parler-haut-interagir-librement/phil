@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51671ad80e233ddd000cef702dc37bfd32a95966798b88725054ca17c232df12 -->
+<!-- phil-dev source-sha256=1aeb1551e6e42200af9d5761131690938ac09313c9049ca565fb0f6fbd264560 -->
 # Commandes Maker
 
 Avec `symfony/maker-bundle` installé, le bundle ajoute cinq commandes qui écrivent le squelette d'un contexte délimité et
@@ -150,9 +150,9 @@ doctrine:
 ### Les règles qui la tiennent
 
 Deux outils vérifient la règle, puisque chacun n'en voit que la moitié. Deptrac vérifie la direction — qui peut
-référencer qui — : de Doctrine, le domaine peut référencer `Doctrine\ORM\Mapping` et rien d'autre. Une application qui
-énumère ses contextes dans ses couches ajoute chaque nouveau, comme le dit le *maker* ; le collecteur ci-dessous couvre
-le domaine de chaque contexte :
+référencer qui — : de Doctrine, le domaine peut référencer `Doctrine\ORM\Mapping` et rien d'autre ; de PHIL, les
+types de phil/ddd. Une application qui énumère ses contextes dans ses couches ajoute chaque nouveau, comme le dit le
+*maker* ; le collecteur ci-dessous couvre le domaine de chaque contexte :
 
 ```yaml
 # deptrac.yaml
@@ -164,8 +164,11 @@ deptrac:
         - name: DoctrineMapping
           collectors:
               - { type: classLike, value: '^Doctrine\\ORM\\Mapping\\.*' }
+        - name: PhilDdd
+          collectors:
+              - { type: classLike, value: '^Phil\\Ddd\\(?!PHPStan\\).*' }
     ruleset:
-        Domain: [DoctrineMapping]
+        Domain: [DoctrineMapping, PhilDdd]
 ```
 
 Deptrac ne voit aucune forme. PHPArkitect (`phparkitect/phparkitect`) vérifie que les classes de `Domain\Model` sont
@@ -273,7 +276,7 @@ $ bin/console make:ddd:context Catalog
  Next: describe the context in src/Catalog/README.md. Its entities go in src/Catalog/Domain/Model, mapped
  by Doctrine attributes, its values in Domain/ValueObject, and the interfaces of its repositories, named
  *RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add
- "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping only.
+ "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping and phil/ddd only.
  Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.
 
 $ bin/console make:ddd:identifier Catalog Product
@@ -323,12 +326,13 @@ declare(strict_types=1);
 
 namespace App\Catalog\Application;
 
-use Phil\DddBundle\Application\Bus\CommandHandler;
+use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 
 /**
  * Handles AddProductCommand, in the transaction of the command bus.
  */
-final readonly class AddProductHandler implements CommandHandler
+#[AsCommandHandler]
+final readonly class AddProductHandler
 {
     public function __invoke(AddProductCommand $command): void
     {

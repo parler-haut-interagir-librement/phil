@@ -6,7 +6,7 @@ namespace Phil\InvoicingBundle\Tests\Unit;
 
 use Phil\CommerceBundle\Application\DocumentRegister;
 use Phil\CommerceBundle\PhilCommerceBundle;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\InvoicingBundle\Application\InvoiceDesk;
 use Phil\InvoicingBundle\Application\Port\InvoiceNumbers;
 use Phil\InvoicingBundle\Application\Port\InvoiceSender;

@@ -11,7 +11,7 @@ use Phil\CommercePromotionsBundle\Domain\Model\PromotionRedemption;
 use Phil\CommercePromotionsBundle\Domain\Model\PromotionTranslation;
 use Phil\CommercePromotionsBundle\Domain\Promotion\PromotionAction;
 use Phil\CommercePromotionsBundle\Domain\ValueObject\BundleGroup;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\LocaleDimensions\Locale;
 use Phil\Money\Currency;
 use Phil\Money\Money;

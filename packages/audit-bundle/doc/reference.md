@@ -98,7 +98,7 @@ Every type under `Phil\AuditBundle\`, by layer.
 `ChainConflict` (a `DomainError`) for a place in a segment taken twice; `ExportFailed` (a `RuntimeException`) for a
 batch of facts that did not land. `Salt::fromBytes()`, `Commitment::fromBytes()`, `AuditRow::append()`, `Facts`,
 `Subject`, `SiteSegment::of()`, `AuditQuery` and `Cursor::fromToken()` throw
-`Phil\DddBundle\Domain\Exception\InvalidValue` from `phil/ddd-bundle`.
+`Phil\Ddd\Exception\InvalidValue` from `phil/ddd-bundle`.
 
 ## Not started
 

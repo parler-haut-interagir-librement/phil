@@ -35,7 +35,8 @@
         "symfony/http-foundation": "^8.2.2"
     },
     "require-dev": {
-        "phil/ddd-bundle": "^0.4@dev",
+        "phil/ddd": "^0.1@dev",
+        "phil/ddd-bundle": "^0.5@dev",
         "phil/money": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/rate-limiter": "^8.2"

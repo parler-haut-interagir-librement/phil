@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceCatalogBundle\Domain\ValueObject;
 
 use DateTimeImmutable;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**

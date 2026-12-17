@@ -6,7 +6,7 @@ namespace Phil\CommerceSyndicationBundle\Domain\Model;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A parcel a supplier sent for an order a reseller forwarded: its id at the supplier, the units of each SKU, the

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyBundle\Infrastructure\Http;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Application\ActiveTenant;
 use Phil\TenancyBundle\Domain\Exception\TenantNotReachable;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;

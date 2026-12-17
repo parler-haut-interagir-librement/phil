@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceLogisticsBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * How many units of one SKU — a shirt in one size — the shop prepares for one convention. A SKU with a quantity at any

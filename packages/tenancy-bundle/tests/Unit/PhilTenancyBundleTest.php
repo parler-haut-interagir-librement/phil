@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\TenancyBundle\Tests\Unit;
 
 use Doctrine\Bundle\DoctrineBundle\DependencyInjection\DoctrineExtension;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Application\ActiveTenant;
 use Phil\TenancyBundle\Application\Contract\AccountSharing;
 use Phil\TenancyBundle\Application\Contract\ActiveTenantStore;

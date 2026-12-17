@@ -6,7 +6,7 @@ namespace Phil\AnalyticsBundle\Domain\ValueObject;
 
 use Phil\AnalyticsBundle\Domain\Collection\SiteStatus;
 use Phil\AnalyticsBundle\Domain\Measure\MeasurePlan;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * What collection knows about one site, and nothing else: its declared origins, its declared routes, its status,

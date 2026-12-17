@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Phil\DddBundle;
 
 use Override;
-use Phil\DddBundle\Application\Bus\CommandBus;
-use Phil\DddBundle\Application\Bus\CommandHandler;
-use Phil\DddBundle\Application\Bus\QueryBus;
-use Phil\DddBundle\Application\Bus\QueryHandler;
-use Phil\DddBundle\Domain\Identifier\Identifier;
+use Phil\Ddd\Bus\CommandBus;
+use Phil\Ddd\Bus\QueryBus;
+use Phil\Ddd\Identifier\Identifier;
+use Phil\DddBundle\Application\Attribute\AsCommandHandler;
+use Phil\DddBundle\Application\Attribute\AsQueryHandler;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
 use Phil\DddBundle\Infrastructure\HttpKernel\IdentifierValueResolver;
 use Phil\DddBundle\Infrastructure\Maker\MakeDddCommand;
@@ -17,6 +17,7 @@ use Phil\DddBundle\Infrastructure\Maker\MakeDddContext;
 use Phil\DddBundle\Infrastructure\Maker\MakeDddEvent;
 use Phil\DddBundle\Infrastructure\Maker\MakeDddIdentifier;
 use Phil\DddBundle\Infrastructure\Maker\MakeDddQuery;
+use Phil\DddBundle\Infrastructure\Messenger\HandlerAutoconfiguration;
 use Phil\DddBundle\Infrastructure\Messenger\MessengerCommandBus;
 use Phil\DddBundle\Infrastructure\Messenger\MessengerQueryBus;
 use Phil\DddBundle\Infrastructure\Serializer\IdentifierNormalizer;
@@ -36,10 +37,10 @@ use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 /**
- * The DDD/CQRS core: two bus ports, their Messenger adapters, and the markers that decide the bus.
+ * The Symfony side of phil/ddd: the Messenger adapters of its two bus ports, and the attributes that decide the bus.
  *
  * **The query bus is optional, and off by default.** Without `query_bus`, a query handler is a service called
- * directly: there is no `QueryBus` to inject, and `QueryHandler` adds no tag. Naming a bus wires both.
+ * directly: there is no `QueryBus` to inject, and `#[AsQueryHandler]` adds no tag. Naming a bus wires both.
  *
  * **The bundle does not declare the Messenger buses themselves.** Their middleware — `doctrine_transaction`
  * on commands, no transaction on queries — is a decision of the application, and it reads in the
@@ -133,10 +134,9 @@ final class PhilDddBundle extends AbstractBundle
             ->args([service($commandBus)]);
         $services->alias(CommandBus::class, MessengerCommandBus::class);
 
-        // The markers decide the bus. Without this, an untagged handler lands on the default bus, and a
-        // command routed to the query bus loses its transaction — silently.
-        $builder->registerForAutoconfiguration(CommandHandler::class)
-            ->addTag('messenger.message_handler', ['bus' => $commandBus]);
+        // The attributes decide the bus. Without this, a handler lands on every bus, and a command handled on the
+        // query bus loses its transaction — silently.
+        $builder->registerAttributeForAutoconfiguration(AsCommandHandler::class, new HandlerAutoconfiguration($commandBus));
 
         if (null !== $config['query_bus']) {
             $queryBus = $this->busId($config, 'query_bus');
@@ -145,8 +145,7 @@ final class PhilDddBundle extends AbstractBundle
                 ->args([service($queryBus)]);
             $services->alias(QueryBus::class, MessengerQueryBus::class);
 
-            $builder->registerForAutoconfiguration(QueryHandler::class)
-                ->addTag('messenger.message_handler', ['bus' => $queryBus]);
+            $builder->registerAttributeForAutoconfiguration(AsQueryHandler::class, new HandlerAutoconfiguration($queryBus));
         }
 
         $builder->registerForAutoconfiguration(Identifier::class)

@@ -9,7 +9,7 @@ use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommerceBundle\Domain\ValueObject\Identifier;
 use Phil\CommerceLogisticsBundle\Domain\Delivery\TrackingCorrection;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Symfony\Component\Uid\Uuid;
 
 /**

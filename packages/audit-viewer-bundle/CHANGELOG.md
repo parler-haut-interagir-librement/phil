@@ -16,6 +16,9 @@ The next version is 0.3.0-alpha.
   `symfony-bundle` say: its namespace is `Phil\AuditViewerBundle\`. The `phil_audit_viewer` configuration and
   translation domain and the `@PhilAuditViewer` templates keep their names. `phil/audit-viewer` is no longer released;
   there is no alias.
+- Requires `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors, identifiers and events of the bundle come
+  from `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) instead of `Phil\DddBundle\Domain\…`, with no alias. An
+  application that catches them by their former names changes its `use`.
 
 ## 0.2.1-alpha - 2026-12-16
 

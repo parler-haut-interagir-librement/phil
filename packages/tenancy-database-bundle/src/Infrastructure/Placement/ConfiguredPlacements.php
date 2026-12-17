@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\TenancyDatabaseBundle\Infrastructure\Placement;
 
 use Override;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Application\Contract\TenantPlacement;
 use Phil\TenancyBundle\Domain\Placement\Placement;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;

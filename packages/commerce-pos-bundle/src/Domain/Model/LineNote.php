@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommercePosBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A free note the cashier writes on one line of a cart — "gift wrap", "for Marie" —, printed under the line on the

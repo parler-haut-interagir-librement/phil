@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Domain\ValueObject;
 
 use DateTimeImmutable;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * What a price may depend on: the quantity on the line, the moment of the sale, the buyer's customer group and the

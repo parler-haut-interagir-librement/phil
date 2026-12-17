@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1ae11628fa2af8e340c18a0892117675b03ee57bf06c6b7cb8ded655a83bd74 -->
+<!-- phil-dev source-sha256=7b464a1565c708b0f3da387cb896f1bf79ab48af3727dd9a7233a729f0ffaaa8 -->
 # Points d'extension
 
 Le bundle n'a aucun port que l'application doit implémenter avant qu'il fonctionne. Ce que l'application écrit contre
@@ -14,8 +14,8 @@ des deux ports de bus.
 | `DomainEvent` | interface | chaque événement d'un contexte | aucun |
 | `DomainError` | interface | chaque exception du domaine d'un contexte | aucun |
 | `Command`, `Query` | interfaces marqueurs | chaque message | aucun |
-| `CommandHandler`, `QueryHandler` | marqueurs d'autoconfiguration | chaque *handler* | étiquette `messenger.message_handler` avec le bus configuré |
-| `CommandBus`, `QueryBus` | ports | `MessengerCommandBus`, et `MessengerQueryBus` quand `query_bus` nomme un bus ; une application peut les décorer ou les remplacer | alias `Phil\DddBundle\Application\Bus\CommandBus` et `…\QueryBus` |
+| `#[AsCommandHandler]`, `#[AsQueryHandler]` | attributs | chaque *handler*, classe ou méthode | étiquette `messenger.message_handler` avec le bus configuré |
+| `CommandBus`, `QueryBus` | ports | `MessengerCommandBus`, et `MessengerQueryBus` quand `query_bus` nomme un bus ; une application peut les décorer ou les remplacer | alias `Phil\Ddd\Bus\CommandBus` et `…\QueryBus` |
 
 ## `Identifier`
 
@@ -66,16 +66,17 @@ des deux ports de bus.
 - Contrat : aucun. Une `Query` déclare le type de son résultat avec `@implements Query<ResultType>`.
 - Invariants : de simples DTO aux propriétés scalaires et tableaux, sûrs pour le sérialiseur JSON.
 
-## `CommandHandler`, `QueryHandler`
+## `#[AsCommandHandler]`, `#[AsQueryHandler]`
 
-- Contrat : une seule méthode publique `__invoke(TheMessage $message)` ; `void` pour un *handler* de commande, le
-  résultat déclaré pour un *handler* de requête.
-- Invariants : un seul marqueur par classe, jamais les deux ; aucun `#[AsMessageHandler]` en plus du marqueur ;
-  exactement un *handler* par requête.
+- Contrat : sur une classe, une méthode publique `__invoke(TheMessage $message)`, ou celle que nomme `method` ; sur une
+  méthode, cette méthode. `void` pour un *handler* de commande, le résultat déclaré pour un *handler* de requête.
+- Invariants : aucun `#[AsMessageHandler]` sur la même classe, ce que la construction du conteneur refuse ; exactement
+  un *handler* par requête.
 - Les services de l'application doivent être autoconfigurés.
 
 ```php
-final readonly class CancelOrderHandler implements CommandHandler
+#[AsCommandHandler]
+final readonly class CancelOrderHandler
 {
     public function __construct(private OrderRepository $orders, private ClockInterface $clock)
     {
@@ -98,8 +99,8 @@ final readonly class CancelOrderHandler implements CommandHandler
 - Une application peut décorer les alias avec la décoration de services de Symfony, pour journaliser ou tracer :
 
 ```php
-use Phil\DddBundle\Application\Bus\Command;
-use Phil\DddBundle\Application\Bus\CommandBus;
+use Phil\Ddd\Bus\Command;
+use Phil\Ddd\Bus\CommandBus;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;

@@ -11,7 +11,7 @@ declare(strict_types=1);
  */
 
 use Phil\CommerceProductTemplateBundle\Domain\ValueObject\DiceCode;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 $autoload = getenv('PHIL_DEV_AUTOLOAD');
 

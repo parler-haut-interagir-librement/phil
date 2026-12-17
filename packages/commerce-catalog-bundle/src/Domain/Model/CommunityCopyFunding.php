@@ -6,7 +6,7 @@ namespace Phil\CommerceCatalogBundle\Domain\Model;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * What one order gave towards the community copies of one product, in the product's minor units: one row per product

@@ -1,7 +1,8 @@
-<!-- phil-dev source-sha256=e0cb9103c402ab586b01981daa78bc716b3ba4c55f5a6e5bddda8139e0021b3d -->
+<!-- phil-dev source-sha256=75f91454705c8a8708ce26f12740874532598e66ad3366117e1cbc3255ac8e0a -->
 # Bus de commandes et de requêtes
 
-Six types dans `Phil\DddBundle\Application\Bus`, et leurs deux adaptateurs Messenger dans
+Quatre types de phil/ddd dans `Phil\Ddd\Bus`, deux attributs du bundle dans
+`Phil\DddBundle\Application\Attribute`, et leurs deux adaptateurs Messenger dans
 `Phil\DddBundle\Infrastructure\Messenger`.
 
 | Type | Nature | Rôle |
@@ -10,12 +11,12 @@ Six types dans `Phil\DddBundle\Application\Bus`, et leurs deux adaptateurs Messe
 | `Query` | interface marqueur, générique sur son résultat (`@template TResult`) | Une question posée au modèle de lecture |
 | `CommandBus` | port | `dispatch(Command $command): void` |
 | `QueryBus` | port | `ask(Query $query): mixed`, typé `TResult` pour l'analyse statique |
-| `CommandHandler` | marqueur d'autoconfiguration | Étiquette le *handler* sur le bus de commandes |
-| `QueryHandler` | marqueur d'autoconfiguration | Étiquette le *handler* sur le bus de requêtes |
+| `#[AsCommandHandler]` | attribut, sur une classe ou une méthode | Étiquette le *handler* sur le bus de commandes |
+| `#[AsQueryHandler]` | attribut, sur une classe ou une méthode | Étiquette le *handler* sur le bus de requêtes |
 | `MessengerCommandBus` | adaptateur de `CommandBus` | Répartit sur le bus de commandes configuré |
 | `MessengerQueryBus` | adaptateur de `QueryBus` | Répartit sur le bus de requêtes configuré et retourne le résultat du *handler* |
 
-**Le bus de requêtes est facultatif, et désactivé par défaut.** `QueryBus`, l'étiquette de `QueryHandler` et
+**Le bus de requêtes est facultatif, et désactivé par défaut.** `QueryBus`, l'étiquette de `#[AsQueryHandler]` et
 `MessengerQueryBus` ne sont câblés que si `phil_ddd.query_bus` nomme un bus ; sinon, un *handler* de requête est un
 service appelé directement (voir [Requêtes](#requêtes)).
 
@@ -24,7 +25,7 @@ service appelé directement (voir [Requêtes](#requêtes)).
 ```php
 namespace App\Ordering\Application\Command;
 
-use Phil\DddBundle\Application\Bus\Command;
+use Phil\Ddd\Bus\Command;
 
 final readonly class PlaceOrder implements Command
 {
@@ -41,9 +42,10 @@ final readonly class PlaceOrder implements Command
 ```php
 namespace App\Ordering\Application\Command;
 
-use Phil\DddBundle\Application\Bus\CommandHandler;
+use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 
-final readonly class PlaceOrderHandler implements CommandHandler
+#[AsCommandHandler]
+final readonly class PlaceOrderHandler
 {
     public function __construct(private OrderRepository $orders)
     {
@@ -72,7 +74,7 @@ $commandBus->dispatch(new PlaceOrder($orderId->toString(), $customerId, $lines))
 ## Requêtes
 
 ```php
-use Phil\DddBundle\Application\Bus\Query;
+use Phil\Ddd\Bus\Query;
 
 /** @implements Query<OrderSummary|null> */
 final readonly class FindOrderSummary implements Query
@@ -85,9 +87,10 @@ final readonly class FindOrderSummary implements Query
 
 ```php
 use Doctrine\DBAL\Connection;
-use Phil\DddBundle\Application\Bus\QueryHandler;
+use Phil\DddBundle\Application\Attribute\AsQueryHandler;
 
-final readonly class FindOrderSummaryHandler implements QueryHandler
+#[AsQueryHandler]
+final readonly class FindOrderSummaryHandler
 {
     public function __construct(private Connection $connection)
     {
@@ -121,16 +124,33 @@ $summary = $queryBus->ask(new FindOrderSummary($orderId)); // OrderSummary|null 
 - **Un bus de requêtes est synchrone et non transactionnel.** Ne routez jamais une requête vers un transport : `ask()`
   ne trouverait aucun résultat et échouerait.
 
-## Pourquoi les marqueurs décident du bus
+## Pourquoi les attributs décident du bus
 
 Avec deux bus et de simples *handlers* `#[AsMessageHandler]`, un *handler* qui ne nomme aucun bus est enregistré sur
 tous les bus. Une commande peut alors être traitée par le bus de requêtes, hors de sa transaction, sans que rien ne le
-signale. Le bundle ferme cette porte : chaque classe qui implémente `CommandHandler` est étiquetée
-`messenger.message_handler` avec `bus: <command_bus>`, et chaque `QueryHandler` avec `bus: <query_bus>` quand il est
-défini. Le marqueur est le seul endroit où le choix se fait, et un réviseur le voit dans la déclaration de la classe.
+signale. Le bundle ferme cette porte : `#[AsCommandHandler]` étiquette sa classe ou sa méthode
+`messenger.message_handler` avec `bus: <command_bus>`, et `#[AsQueryHandler]` avec `bus: <query_bus>` quand il est
+défini. Aucun des deux attributs ne nomme de bus : la configuration le fait, et un réviseur voit le choix dans la
+déclaration de la classe.
 
-N'ajoutez pas `#[AsMessageHandler]` à une classe qui implémente déjà un marqueur : l'attribut enregistrerait une
-seconde définition de *handler*, avec ses propres options.
+Les autres options de l'étiquette de Messenger passent par l'attribut : `handles`, la classe du message quand le type
+de l'argument ne le dit pas ; `method`, la méthode qui le traite, sur une classe seulement ; `priority`, l'ordre parmi
+les *handlers* d'un même message ; `fromTransport`, le seul transport dont le *handler* reçoit le message. Sur une
+méthode, l'attribut fait de cette méthode le *handler*, comme `#[AsMessageHandler]` :
+
+```php
+final readonly class OrderHandlers
+{
+    #[AsCommandHandler]
+    public function place(PlaceOrder $command): void { /* … */ }
+
+    #[AsCommandHandler(priority: 10)]
+    public function cancel(CancelOrder $command): void { /* … */ }
+}
+```
+
+Une classe qui porte aussi `#[AsMessageHandler]`, sur la classe ou sur l'une de ses méthodes, arrête la construction du
+conteneur avec une `LogicException` : l'attribut de Messenger mettrait un second *handler* sur tous les bus.
 
 ## Comment sortent les échecs
 

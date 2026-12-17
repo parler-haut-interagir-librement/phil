@@ -6,7 +6,7 @@ namespace Phil\CommerceBundle\Domain\ValueObject;
 
 use DateInterval;
 use DateTimeImmutable;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The single state of one limiter key: its attempts, its cumulative wait, and when the last attempt happened.

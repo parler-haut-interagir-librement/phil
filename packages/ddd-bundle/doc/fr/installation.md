@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3560df70f89910ae3e3e48f02199b35ffe3c0bdcd5e8cb6a6351af5656e07e0e -->
+<!-- phil-dev source-sha256=e00644cd6f4530da1fa8d1c0227c661d7cb6f944279c4caf592272777d9a89e3 -->
 # Installation
 
 ## Prérequis
@@ -18,7 +18,7 @@
 | `symfony/maker-bundle` | ^1.68, facultatif, dans `require-dev` | Seulement pour les commandes `make:ddd:*`, enregistrées quand il est installé ; les versions antérieures à 1.68 sont déclarées en `conflict` |
 
 `Domain\` ne dépend que de `symfony/uid`. Une application qui restreint ce que sa propre couche `Domain` peut importer
-peut y permettre `Phil\DddBundle\Domain\` sans rien ouvrir d'autre : aucun conteneur, aucune configuration, aucune
+peut y permettre `Phil\Ddd\` sans rien ouvrir d'autre : aucun conteneur, aucune configuration, aucune
 entrée-sortie.
 
 ## Installer
@@ -101,7 +101,7 @@ services:
         autoconfigure: true
 ```
 
-Un *handler* n'a alors qu'à implémenter `CommandHandler`, ou `QueryHandler` avec un bus de requêtes ; ni attribut
+Un *handler* n'a alors qu'à porter `#[AsCommandHandler]`, ou `#[AsQueryHandler]` avec un bus de requêtes ; ni attribut
 `#[AsMessageHandler]` ni option `bus` n'est nécessaire. Voir [command-and-query-buses.md](command-and-query-buses.md).
 
 ## Traductions des contextes
@@ -119,9 +119,9 @@ enregistrée sous un nom de type que choisit l'application. Voir [doctrine-ident
 ## Vérifier l'installation
 
 ```bash
-bin/console debug:container 'Phil\DddBundle\Application\Bus\CommandBus'
+bin/console debug:container 'Phil\Ddd\Bus\CommandBus'
 bin/console debug:messenger
 ```
 
 La première commande montre l'alias vers `MessengerCommandBus` ; la seconde liste chaque *handler* sous le bus que son
-marqueur a choisi.
+attribut a choisi.

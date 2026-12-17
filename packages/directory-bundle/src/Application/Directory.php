@@ -19,7 +19,7 @@ use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
 use Phil\ContentBundle\Domain\Repository\DimensionContentRepository;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentBundle\Domain\ValueObject\PublishedRowQuery;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Phil\DirectoryBundle\Application\Capability\RelatedPipeline;
 use Phil\DirectoryBundle\Domain\Capability\EditedByCapable;
 use Phil\DirectoryBundle\Domain\Capability\RelatedCapable;

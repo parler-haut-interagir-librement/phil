@@ -9,7 +9,7 @@ use Phil\AnalyticsBundle\Domain\Alert\TrafficAlertKind;
 use Phil\AnalyticsBundle\Domain\Alert\TrafficAlertRule;
 use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
 use Phil\AnalyticsBundle\Domain\ValueObject\UtcDay;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

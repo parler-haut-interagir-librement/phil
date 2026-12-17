@@ -6,7 +6,7 @@ namespace Phil\CommerceLogisticsBundle\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommerceLogisticsBundle\Domain\Exception\StockRefused;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The stock of one SKU at one location: what is on hand, and how much of it is reserved for orders.

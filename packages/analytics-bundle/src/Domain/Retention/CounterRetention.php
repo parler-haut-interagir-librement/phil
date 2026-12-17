@@ -6,7 +6,7 @@ namespace Phil\AnalyticsBundle\Domain\Retention;
 
 use Phil\AnalyticsBundle\Domain\ValueObject\UtcDay;
 use Phil\AnalyticsBundle\Domain\ValueObject\UtcMonth;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * How long daily counters are kept before only their monthly totals remain: 13 full months by default, so that a month

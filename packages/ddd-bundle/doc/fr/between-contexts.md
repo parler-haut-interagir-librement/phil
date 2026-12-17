@@ -1,8 +1,8 @@
-<!-- phil-dev source-sha256=ac8b47e35c3a6f02ed4d8f05781276012fbcb8d6b0a9132ffa090c7bf5796909 -->
+<!-- phil-dev source-sha256=60728642c106fa56b8b71bd1944034943705fc8da7759d1a1a42e33109bd4135 -->
 # Entre contextes
 
 Un contexte garde ses classes pour lui. D'un autre contexte, il n'atteint que ce que ce contexte a choisi de partager,
-et le choix est écrit dans le code avec l'un des deux attributs de `Phil\DddBundle\Domain\Attribute` :
+et le choix est écrit dans le code avec l'un des deux attributs de `Phil\Ddd\Attribute` :
 
 | Attribut | Sur | Signifie |
 |---|---|---|
@@ -18,7 +18,7 @@ donc la couche Domain peut les porter.
 ```php
 namespace App\Catalog\Domain;
 
-use Phil\DddBundle\Domain\Attribute\SharedContract;
+use Phil\Ddd\Attribute\SharedContract;
 
 #[SharedContract]
 interface ProductCatalogInterface
@@ -45,7 +45,7 @@ namespace App\Catalog\Domain\Event;
 use App\Catalog\Domain\EventId;
 use App\Catalog\Domain\ProductId;
 use DateTimeImmutable;
-use Phil\DddBundle\Domain\Attribute\IntegrationEvent;
+use Phil\Ddd\Attribute\IntegrationEvent;
 
 #[IntegrationEvent]
 final readonly class ProductPublished
@@ -60,7 +60,7 @@ final readonly class ProductPublished
 }
 ```
 
-Les règles de l'extension PHPStan du bundle tiennent sa forme :
+Les règles de l'extension PHPStan de phil/ddd tiennent sa forme :
 
 | Identifiant | Refuse |
 |---|---|
@@ -75,13 +75,13 @@ qu'une valeur personnelle s'efface à un seul endroit.
 
 ### Charger l'extension PHPStan
 
-Avec `phpstan/extension-installer`, rien à faire : le bundle déclare `extension.neon` dans son `composer.json`.
+Avec `phpstan/extension-installer`, rien à faire : phil/ddd déclare `extension.neon` dans son `composer.json`.
 Sinon, incluez-la :
 
 ```neon
 # phpstan.neon
 includes:
-    - vendor/phil/ddd-bundle/extension.neon
+    - vendor/phil/ddd/extension.neon
 ```
 
 ## Deptrac : seuls les attributs passent
@@ -100,8 +100,8 @@ deptrac:
                 must:
                     - { type: classLike, value: '^App\\Catalog\\.*' }
                 must_not:
-                    - { type: attribute, value: 'Phil\DddBundle\Domain\Attribute\SharedContract' }
-                    - { type: attribute, value: 'Phil\DddBundle\Domain\Attribute\IntegrationEvent' }
+                    - { type: attribute, value: 'Phil\Ddd\Attribute\SharedContract' }
+                    - { type: attribute, value: 'Phil\Ddd\Attribute\IntegrationEvent' }
         - name: CatalogShared
           collectors:
               - type: bool
@@ -115,8 +115,8 @@ deptrac:
                 must:
                     - { type: classLike, value: '^App\\Ordering\\.*' }
                 must_not:
-                    - { type: attribute, value: 'Phil\DddBundle\Domain\Attribute\SharedContract' }
-                    - { type: attribute, value: 'Phil\DddBundle\Domain\Attribute\IntegrationEvent' }
+                    - { type: attribute, value: 'Phil\Ddd\Attribute\SharedContract' }
+                    - { type: attribute, value: 'Phil\Ddd\Attribute\IntegrationEvent' }
         - name: OrderingShared
           collectors:
               - type: bool

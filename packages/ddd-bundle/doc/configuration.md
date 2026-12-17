@@ -28,8 +28,8 @@ phil_ddd:
 
 | Key | Type | Default | Effect |
 |---|---|---|---|
-| `command_bus` | non-empty string, a service id | `command.bus` | The bus `MessengerCommandBus` dispatches to, and the bus every `CommandHandler` is tagged on |
-| `query_bus` | non-empty string, a service id, or `null` | `null` | The bus `MessengerQueryBus` dispatches to, and the bus every `QueryHandler` is tagged on; `null` leaves the query bus out (see [Without a query bus](#without-a-query-bus)) |
+| `command_bus` | non-empty string, a service id | `command.bus` | The bus `MessengerCommandBus` dispatches to, and the bus of every `#[AsCommandHandler]` |
+| `query_bus` | non-empty string, a service id, or `null` | `null` | The bus `MessengerQueryBus` dispatches to, and the bus of every `#[AsQueryHandler]`; `null` leaves the query bus out (see [Without a query bus](#without-a-query-bus)) |
 | `context_translations.enabled` | boolean | `true` | Whether the translations folder of each context is a translator path |
 | `context_translations.source_directory` | non-empty string, a path | `%kernel.project_dir%/src` | The directory whose folders are the contexts |
 
@@ -72,18 +72,18 @@ phil_ddd:
 | Service id | Class | Visibility | Argument |
 |---|---|---|---|
 | `Phil\DddBundle\Infrastructure\Messenger\MessengerCommandBus` | `MessengerCommandBus` | private | a reference to the `command_bus` service |
-| `Phil\DddBundle\Application\Bus\CommandBus` | alias of `MessengerCommandBus` | private | |
+| `Phil\Ddd\Bus\CommandBus` | alias of `MessengerCommandBus` | private | |
 | `Phil\DddBundle\Infrastructure\Messenger\MessengerQueryBus` | `MessengerQueryBus` | private | a reference to the `query_bus` service, when it is set |
-| `Phil\DddBundle\Application\Bus\QueryBus` | alias of `MessengerQueryBus`, when `query_bus` is set | private | |
+| `Phil\Ddd\Bus\QueryBus` | alias of `MessengerQueryBus`, when `query_bus` is set | private | |
 
 Inject the interfaces, `CommandBus` and `QueryBus`; autowiring resolves them through the aliases.
 
-The bundle also registers two autoconfiguration rules:
+The bundle also registers two attributes for autoconfiguration, on a class or a method:
 
-| Interface | Tag added | Tag attribute |
+| Attribute | Tag added | Tag attributes |
 |---|---|---|
-| `Phil\DddBundle\Application\Bus\CommandHandler` | `messenger.message_handler` | `bus: <command_bus>` |
-| `Phil\DddBundle\Application\Bus\QueryHandler` | `messenger.message_handler`, when `query_bus` is set | `bus: <query_bus>` |
+| `Phil\DddBundle\Application\Attribute\AsCommandHandler` | `messenger.message_handler` | `bus: <command_bus>`, and `handles`, `method`, `priority`, `from_transport` when the attribute sets them |
+| `Phil\DddBundle\Application\Attribute\AsQueryHandler` | `messenger.message_handler`, when `query_bus` is set | `bus: <query_bus>`, and the same options |
 
 Two more services follow the components the application installs:
 
@@ -110,12 +110,14 @@ Messenger bus.
 | A value that is not a string, such as `5` or `true` | `InvalidConfigurationException`: `"phil_ddd.<key>" must be a service id.` |
 | `context_translations: { source_directory: '' }` | `InvalidConfigurationException`: the path `phil_ddd.context_translations.source_directory` cannot contain an empty value |
 | Any other key under `phil_ddd` | `InvalidConfigurationException`: unrecognized option |
+| A handler that also carries `#[AsMessageHandler]`, on the class or a method | `LogicException`: `"<class>" carries #[AsCommandHandler] and #[AsMessageHandler]: keep only the first, which decides the bus.` |
+| `method` set on an attribute that is on a method | `LogicException`: the attribute cannot name another method |
 | A bus id that names no service | Symfony refuses to compile the container: the adapter references a service that does not exist, and Messenger refuses a handler tag that names an unknown bus |
 
 ## Without a query bus
 
 `query_bus` is `null` by default: the bundle declares no `MessengerQueryBus` and no `QueryBus` alias, and a class that
-implements `QueryHandler` gets no tag. A query handler is then a service like any other, which reads through DBAL or a
+carries `#[AsQueryHandler]` gets no tag. A query handler is then a service like any other, which reads through DBAL or a
 read repository, and the code that needs the answer injects it and calls it:
 
 ```php

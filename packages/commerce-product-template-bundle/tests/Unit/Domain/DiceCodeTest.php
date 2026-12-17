@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceProductTemplateBundle\Tests\Unit\Domain;
 
 use Phil\CommerceProductTemplateBundle\Domain\ValueObject\DiceCode;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

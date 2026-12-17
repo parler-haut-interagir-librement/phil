@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyBundle\Infrastructure\Doctrine\RowLevelSecurity;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The names the row-level security of PostgreSQL is built on: the session variable that holds the active tenant, and

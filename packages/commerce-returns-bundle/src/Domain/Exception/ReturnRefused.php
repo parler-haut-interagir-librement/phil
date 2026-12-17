@@ -7,7 +7,7 @@ namespace Phil\CommerceReturnsBundle\Domain\Exception;
 use DomainException;
 use Phil\CommerceReturnsBundle\Domain\Rma\ReturnReason;
 use Phil\CommerceReturnsBundle\Domain\Rma\ReturnState;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A return refused, or a step it cannot take.

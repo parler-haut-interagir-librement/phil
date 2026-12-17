@@ -12,8 +12,8 @@ are subclasses, implementations of marker interfaces, and, if it wants, its own 
 | `DomainEvent` | interface | each event of a context | none |
 | `DomainError` | interface | each domain exception of a context | none |
 | `Command`, `Query` | marker interfaces | each message | none |
-| `CommandHandler`, `QueryHandler` | autoconfiguration markers | each handler | tag `messenger.message_handler` with the configured bus |
-| `CommandBus`, `QueryBus` | ports | `MessengerCommandBus`, and `MessengerQueryBus` when `query_bus` names a bus; an application may decorate or replace them | aliases `Phil\DddBundle\Application\Bus\CommandBus` and `…\QueryBus` |
+| `#[AsCommandHandler]`, `#[AsQueryHandler]` | attributes | each handler, class or method | tag `messenger.message_handler` with the configured bus |
+| `CommandBus`, `QueryBus` | ports | `MessengerCommandBus`, and `MessengerQueryBus` when `query_bus` names a bus; an application may decorate or replace them | aliases `Phil\Ddd\Bus\CommandBus` and `…\QueryBus` |
 
 ## `Identifier`
 
@@ -63,16 +63,17 @@ are subclasses, implementations of marker interfaces, and, if it wants, its own 
 - Contract: none. A `Query` declares its result type with `@implements Query<ResultType>`.
 - Invariants: plain DTOs with scalar and array properties, safe for the JSON serializer.
 
-## `CommandHandler`, `QueryHandler`
+## `#[AsCommandHandler]`, `#[AsQueryHandler]`
 
-- Contract: a single public `__invoke(TheMessage $message)`; `void` for a command handler, the declared result for
-  a query handler.
-- Invariants: one marker per class, never both; no `#[AsMessageHandler]` on top of the marker; exactly one
-  handler per query.
+- Contract: on a class, a public `__invoke(TheMessage $message)`, or the method `method` names; on a method, that
+  method. `void` for a command handler, the declared result for a query handler.
+- Invariants: no `#[AsMessageHandler]` on the same class, which the container build refuses; exactly one handler per
+  query.
 - The application's services must be autoconfigured.
 
 ```php
-final readonly class CancelOrderHandler implements CommandHandler
+#[AsCommandHandler]
+final readonly class CancelOrderHandler
 {
     public function __construct(private OrderRepository $orders, private ClockInterface $clock)
     {
@@ -95,8 +96,8 @@ final readonly class CancelOrderHandler implements CommandHandler
 - An application can decorate the aliases with Symfony's service decoration, for logging or tracing:
 
 ```php
-use Phil\DddBundle\Application\Bus\Command;
-use Phil\DddBundle\Application\Bus\CommandBus;
+use Phil\Ddd\Bus\Command;
+use Phil\Ddd\Bus\CommandBus;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;

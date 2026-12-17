@@ -17,7 +17,7 @@
 | `symfony/maker-bundle` | ^1.68, optional, in `require-dev` | Only for the `make:ddd:*` commands, registered when it is installed; versions below 1.68 are a declared `conflict` |
 
 `Domain\` depends on `symfony/uid` alone. An application that restricts what its own `Domain` layer may import
-can allow `Phil\DddBundle\Domain\` there without opening anything else: no container, no configuration, no I/O.
+can allow `Phil\Ddd\` there without opening anything else: no container, no configuration, no I/O.
 
 ## Installing
 
@@ -98,7 +98,7 @@ services:
         autoconfigure: true
 ```
 
-A handler then only implements `CommandHandler`, or `QueryHandler` with a query bus; no `#[AsMessageHandler]`
+A handler then only carries `#[AsCommandHandler]`, or `#[AsQueryHandler]` with a query bus; no `#[AsMessageHandler]`
 attribute and no `bus` option is needed. See [command-and-query-buses.md](command-and-query-buses.md).
 
 ## Translations of the contexts
@@ -116,9 +116,9 @@ type name of the application's choosing. See [doctrine-identifier-type.md](doctr
 ## Checking the installation
 
 ```bash
-bin/console debug:container 'Phil\DddBundle\Application\Bus\CommandBus'
+bin/console debug:container 'Phil\Ddd\Bus\CommandBus'
 bin/console debug:messenger
 ```
 
-The first command shows the alias to `MessengerCommandBus`; the second lists each handler under the bus its marker
+The first command shows the alias to `MessengerCommandBus`; the second lists each handler under the bus its attribute
 chose.

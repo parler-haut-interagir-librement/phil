@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceStoredValueBundle\Application;
 
 use Phil\CommerceStoredValueBundle\Domain\Model\Movement;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**

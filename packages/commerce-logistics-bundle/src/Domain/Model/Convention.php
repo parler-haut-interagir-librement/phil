@@ -6,7 +6,7 @@ namespace Phil\CommerceLogisticsBundle\Domain\Model;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * A convention the shop sells at, from its first day to its last: the stock prepared for it is entered per SKU — one

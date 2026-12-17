@@ -25,7 +25,7 @@ use Phil\CommerceLogisticsBundle\Tests\Unit\Support\InMemoryLogistics;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\InMemoryPayments;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\RecordingDispatcher;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\SwitchableAuthorization;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;

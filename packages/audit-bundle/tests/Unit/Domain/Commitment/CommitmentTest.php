@@ -6,7 +6,7 @@ namespace Phil\AuditBundle\Tests\Unit\Domain\Commitment;
 
 use Phil\AuditBundle\Domain\Commitment\Commitment;
 use Phil\AuditBundle\Domain\Commitment\Salt;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

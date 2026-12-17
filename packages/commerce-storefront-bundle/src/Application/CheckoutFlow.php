@@ -19,7 +19,7 @@ use Phil\CommerceStorefrontBundle\Domain\Repository\CheckoutRepository;
 use Phil\CommerceStorefrontBundle\Domain\ValueObject\DeliveryOption;
 use Phil\CommerceStorefrontBundle\Domain\ValueObject\EmailAddress;
 use Phil\CommerceStorefrontBundle\Domain\ValueObject\ShippingAddress;
-use Phil\DddBundle\Domain\Exception\DomainError;
+use Phil\Ddd\Exception\DomainError;
 use Psr\Clock\ClockInterface;
 use RuntimeException;
 

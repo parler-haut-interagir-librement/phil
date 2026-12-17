@@ -36,7 +36,7 @@ configuration; `CollectionTest` starts the bundle with its default adapters and 
 the route `phil_analytics_collect`, and reads the counters back. It needs no server and no environment variable:
 `vendor/bin/phpunit packages/analytics-bundle/tests/Functional`.
 
-Tests use `Phil\BotDetectionBundle\Domain\Verdict\Verdict` and `Phil\DddBundle\Domain\Exception\InvalidValue`
+Tests use `Phil\BotDetectionBundle\Domain\Verdict\Verdict` and `Phil\Ddd\Exception\InvalidValue`
 from the sibling bundles, which are therefore needed to run them.
 
 ## Running the tests

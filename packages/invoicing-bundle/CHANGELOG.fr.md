@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=872c0022a45f6c0b81f5a178f6718fc0370c67be3e1618ee13814bda6cfd4822 -->
+<!-- phil-dev source-sha256=c5dd209035b6be82f4b8a6fdb0420436a38ca9e59f0d8bb46abec85610fd8f80 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/invoicing-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les tests exigent `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs du domaine qu'ils emploient viennent de
+  `Phil\Ddd\…` au lieu de `Phil\DddBundle\Domain\…`.
 
 ## 0.1.1-alpha - 2026-12-16
 

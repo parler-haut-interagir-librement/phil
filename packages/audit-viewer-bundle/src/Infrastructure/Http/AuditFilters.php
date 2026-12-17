@@ -9,7 +9,7 @@ use DateTimeZone;
 use Phil\AuditBundle\Domain\Chain\Subject;
 use Phil\AuditBundle\Domain\Read\AuditQuery;
 use Phil\AuditBundle\Domain\Read\Cursor;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Symfony\Component\HttpFoundation\InputBag;
 
 /**

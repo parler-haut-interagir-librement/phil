@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle\Application\Edit;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Application\Flag\FlagCatalog;
 use Phil\FeatureFlagsBundle\Application\Toggle\ToggleAuditor;
 use Phil\FeatureFlagsBundle\Application\Toggle\ToggleAuthorizer;

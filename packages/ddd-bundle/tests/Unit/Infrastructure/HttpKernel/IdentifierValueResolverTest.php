@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\DddBundle\Tests\Unit\Infrastructure\HttpKernel;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
-use Phil\DddBundle\Domain\Identifier\Identifier;
+use Phil\Ddd\Exception\InvalidValue;
+use Phil\Ddd\Identifier\Identifier;
 use Phil\DddBundle\Infrastructure\HttpKernel\IdentifierValueResolver;
-use Phil\DddBundle\Tests\Unit\Domain\Identifier\Fixture\AbstractExampleId;
-use Phil\DddBundle\Tests\Unit\Domain\Identifier\Fixture\ExampleId;
-use Phil\DddBundle\Tests\Unit\Domain\Identifier\Fixture\OtherId;
+use Phil\DddBundle\Tests\Unit\Fixture\Identifier\AbstractExampleId;
+use Phil\DddBundle\Tests\Unit\Fixture\Identifier\ExampleId;
+use Phil\DddBundle\Tests\Unit\Fixture\Identifier\OtherId;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

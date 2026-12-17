@@ -22,7 +22,7 @@ use Phil\CommerceLogisticsBundle\Domain\Exception\StockRefused;
 use Phil\CommerceLogisticsBundle\Domain\Model\LineCancellation;
 use Phil\CommerceLogisticsBundle\Domain\Model\Shipment;
 use Phil\CommerceLogisticsBundle\Domain\Repository\ShipmentRepository;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**

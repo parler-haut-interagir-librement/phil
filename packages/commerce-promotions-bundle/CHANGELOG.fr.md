@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71fdbeb6032c4c1bba2f4300224815c2a2aad5e16d35dcd0ff5a606a791bb065 -->
+<!-- phil-dev source-sha256=e37440a0814a17461dc2833442e4da31f3ccaf1be7790d505e4c1586404ba9fe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/commerce-promotions-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
+  viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
+  application qui les attrape sous leurs anciens noms change ses `use`.
 
 ## 0.2.0-alpha - 2026-12-16
 

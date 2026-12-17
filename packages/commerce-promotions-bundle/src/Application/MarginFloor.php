@@ -12,7 +12,7 @@ use Phil\CommerceCatalogBundle\Application\Contract\ProductCosts;
 use Phil\CommerceCatalogBundle\Application\ProductSellables;
 use Phil\CommercePromotionsBundle\Domain\Promotion\MarginFloorAction;
 use Phil\CommercePromotionsBundle\Domain\ValueObject\MarginBreach;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**

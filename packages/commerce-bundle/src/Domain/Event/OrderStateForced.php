@@ -7,7 +7,7 @@ namespace Phil\CommerceBundle\Domain\Event;
 use DateTimeImmutable;
 use Override;
 use Phil\CommerceBundle\Domain\Order\OrderState;
-use Phil\DddBundle\Domain\Event\DomainEvent;
+use Phil\Ddd\Event\DomainEvent;
 
 /**
  * Someone forced an order to a state outside its transitions; the journal holds why. `OrderLifecycle` dispatches it

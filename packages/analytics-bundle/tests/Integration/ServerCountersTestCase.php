@@ -21,7 +21,7 @@ use Phil\AnalyticsBundle\Domain\ValueObject\UtcMonth;
 use Phil\AnalyticsBundle\Infrastructure\Doctrine\CounterTables;
 use Phil\AnalyticsBundle\Infrastructure\Doctrine\DbalCounterRollup;
 use Phil\AnalyticsBundle\Infrastructure\Doctrine\DbalCounterStore;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\TestCase;
 
 /**

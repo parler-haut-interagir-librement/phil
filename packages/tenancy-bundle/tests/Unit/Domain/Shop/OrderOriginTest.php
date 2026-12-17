@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyBundle\Tests\Unit\Domain\Shop;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Domain\Shop\OrderOrigin;
 use Phil\TenancyBundle\Domain\Shop\ShopNetwork;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;

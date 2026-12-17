@@ -6,7 +6,7 @@ namespace Phil\AnalyticsBundle\Tests\Unit\Domain\Collection;
 
 use Phil\AnalyticsBundle\Domain\Collection\ClientDigester;
 use Phil\AnalyticsBundle\Domain\ValueObject\ClientDigest;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IpAnonymizer\FixedSalt;
 use Phil\IpAnonymizer\IpAddress;
 use Phil\IpAnonymizer\Salt;

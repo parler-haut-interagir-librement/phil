@@ -1,7 +1,7 @@
 # Command and query buses
 
-Six types in `Phil\DddBundle\Application\Bus`, and their two Messenger adapters in
-`Phil\DddBundle\Infrastructure\Messenger`.
+Four types of phil/ddd in `Phil\Ddd\Bus`, two attributes of the bundle in `Phil\DddBundle\Application\Attribute`,
+and their two Messenger adapters in `Phil\DddBundle\Infrastructure\Messenger`.
 
 | Type | Kind | Role |
 |---|---|---|
@@ -9,12 +9,12 @@ Six types in `Phil\DddBundle\Application\Bus`, and their two Messenger adapters 
 | `Query` | marker interface, generic on its result (`@template TResult`) | A question asked of the read model |
 | `CommandBus` | port | `dispatch(Command $command): void` |
 | `QueryBus` | port | `ask(Query $query): mixed`, typed `TResult` for static analysis |
-| `CommandHandler` | autoconfiguration marker | Tags the handler on the command bus |
-| `QueryHandler` | autoconfiguration marker | Tags the handler on the query bus |
+| `#[AsCommandHandler]` | attribute, on a class or a method | Tags the handler on the command bus |
+| `#[AsQueryHandler]` | attribute, on a class or a method | Tags the handler on the query bus |
 | `MessengerCommandBus` | adapter of `CommandBus` | Dispatches on the configured command bus |
 | `MessengerQueryBus` | adapter of `QueryBus` | Dispatches on the configured query bus and returns the handler's result |
 
-**The query bus is optional, and off by default.** `QueryBus`, `QueryHandler`'s tag and `MessengerQueryBus` are wired
+**The query bus is optional, and off by default.** `QueryBus`, the tag of `#[AsQueryHandler]` and `MessengerQueryBus` are wired
 only when `phil_ddd.query_bus` names a bus; otherwise a query handler is a service called directly (see
 [Queries](#queries)).
 
@@ -23,7 +23,7 @@ only when `phil_ddd.query_bus` names a bus; otherwise a query handler is a servi
 ```php
 namespace App\Ordering\Application\Command;
 
-use Phil\DddBundle\Application\Bus\Command;
+use Phil\Ddd\Bus\Command;
 
 final readonly class PlaceOrder implements Command
 {
@@ -40,9 +40,10 @@ final readonly class PlaceOrder implements Command
 ```php
 namespace App\Ordering\Application\Command;
 
-use Phil\DddBundle\Application\Bus\CommandHandler;
+use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 
-final readonly class PlaceOrderHandler implements CommandHandler
+#[AsCommandHandler]
+final readonly class PlaceOrderHandler
 {
     public function __construct(private OrderRepository $orders)
     {
@@ -71,7 +72,7 @@ $commandBus->dispatch(new PlaceOrder($orderId->toString(), $customerId, $lines))
 ## Queries
 
 ```php
-use Phil\DddBundle\Application\Bus\Query;
+use Phil\Ddd\Bus\Query;
 
 /** @implements Query<OrderSummary|null> */
 final readonly class FindOrderSummary implements Query
@@ -84,9 +85,10 @@ final readonly class FindOrderSummary implements Query
 
 ```php
 use Doctrine\DBAL\Connection;
-use Phil\DddBundle\Application\Bus\QueryHandler;
+use Phil\DddBundle\Application\Attribute\AsQueryHandler;
 
-final readonly class FindOrderSummaryHandler implements QueryHandler
+#[AsQueryHandler]
+final readonly class FindOrderSummaryHandler
 {
     public function __construct(private Connection $connection)
     {
@@ -120,16 +122,32 @@ $summary = $queryBus->ask(new FindOrderSummary($orderId)); // OrderSummary|null 
 - **A query bus is synchronous and not transactional.** Never route a query to a transport: `ask()` would find
   no result and fail.
 
-## Why the markers decide the bus
+## Why the attributes decide the bus
 
 With two buses and plain `#[AsMessageHandler]` handlers, a handler that names no bus is registered on every bus,
 and a command can end up handled through the query bus, outside its transaction, without anything signalling
-it. The bundle closes that door: every class that implements `CommandHandler` is tagged
-`messenger.message_handler` with `bus: <command_bus>`, every `QueryHandler` with `bus: <query_bus>` when one is set.
-The marker is the single place where the choice is made, and a reviewer sees it in the class declaration.
+it. The bundle closes that door: `#[AsCommandHandler]` tags its class or method `messenger.message_handler` with
+`bus: <command_bus>`, `#[AsQueryHandler]` with `bus: <query_bus>` when one is set. Neither attribute names a bus: the
+configuration does, and a reviewer sees the choice in the class declaration.
 
-Do not add `#[AsMessageHandler]` to a class that already implements a marker: the attribute would register a
-second handler definition with its own options.
+The other options of Messenger's tag pass through the attribute: `handles`, the message class when the type of the
+argument cannot tell it; `method`, the method that handles it, on a class only; `priority`, the order among the handlers
+of one message; `fromTransport`, the only transport the handler receives the message from. On a method, the attribute
+makes that method the handler, as `#[AsMessageHandler]` does:
+
+```php
+final readonly class OrderHandlers
+{
+    #[AsCommandHandler]
+    public function place(PlaceOrder $command): void { /* … */ }
+
+    #[AsCommandHandler(priority: 10)]
+    public function cancel(CancelOrder $command): void { /* … */ }
+}
+```
+
+A class that carries `#[AsMessageHandler]` as well, on the class or on any of its methods, stops the container build
+with a `LogicException`: the Messenger attribute would put a second handler on every bus.
 
 ## How failures come out
 

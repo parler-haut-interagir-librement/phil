@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceReturnsBundle\Domain\ValueObject;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The label a carrier gave to send goods back: the carrier, the tracking number, and where the label's file is kept,

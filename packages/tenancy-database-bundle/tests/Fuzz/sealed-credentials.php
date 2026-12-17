@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Run by `phil-dev fuzz`, which sets PHIL_DEV_AUTOLOAD and gives this file the fuzzer's `$config`.
  */
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyDatabaseBundle\Infrastructure\Credentials\CredentialSeal;
 
 $autoload = getenv('PHIL_DEV_AUTOLOAD');

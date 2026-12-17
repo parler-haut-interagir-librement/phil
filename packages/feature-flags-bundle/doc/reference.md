@@ -64,7 +64,7 @@ The public API by layer. All classes are under `Phil\FeatureFlagsBundle\`. **Sta
 | `ToggleConflict` | A toggle lost a race. | implemented |
 | `EditConflict` | A stale revision, a lost write, or a name already declared. | implemented |
 
-All implement `Phil\DddBundle\Domain\Exception\DomainError`.
+All implement `Phil\Ddd\Exception\DomainError`.
 
 ## Application\Flag
 

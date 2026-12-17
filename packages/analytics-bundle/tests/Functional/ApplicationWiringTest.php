@@ -18,7 +18,7 @@ use Phil\AnalyticsBundle\Domain\ValueObject\SmallNumberThreshold;
 use Phil\AnalyticsBundle\Infrastructure\DependencyInjection\AnalyticsServices;
 use Phil\AnalyticsBundle\Tests\Functional\App\TestKernel;
 use Phil\BotDetectionBundle\Domain\Verdict\Verdict;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerInterface;

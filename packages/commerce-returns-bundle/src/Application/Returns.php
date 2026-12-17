@@ -35,7 +35,7 @@ use Phil\CommerceReturnsBundle\Domain\ValueObject\ReceiptlessPolicy;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnLabel;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnLine;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnPolicy;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;

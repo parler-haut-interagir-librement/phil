@@ -12,7 +12,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Offer\BillingUnit;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\BillingPeriod;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\DunningStage;
 use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\Offers;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

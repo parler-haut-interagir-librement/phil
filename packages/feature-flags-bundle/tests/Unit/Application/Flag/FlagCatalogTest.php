@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle\Tests\Unit\Application\Flag;
 
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\FeatureFlagsBundle\Application\Flag\CatalogEntry;
 use Phil\FeatureFlagsBundle\Application\Flag\FlagCatalog;
 use Phil\FeatureFlagsBundle\Application\Flag\UnreadableEntry;

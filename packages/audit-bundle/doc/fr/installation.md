@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de273e680e8d3acd83c467f45712e6438473d5ea891ac3044130de43c0585031 -->
+<!-- phil-dev source-sha256=b4ad4ab3a919526e68ae4ab5a4d5d9a0d428694e9eb500271e170a4d55ba2497 -->
 # Installation
 
 ## Prérequis
@@ -6,7 +6,7 @@
 | Prérequis | Contrainte | Pourquoi |
 |---|---|---|
 | PHP | `>=8.5` | Le plancher déclaré. `hash_hmac()`, `hash_equals()` et `random_bytes()` font partie de chaque construction de PHP. |
-| `phil/ddd-bundle` | `^0.1@dev` | `Salt` et `Commitment` lèvent son `Phil\DddBundle\Domain\Exception\InvalidValue` : une application attrape donc les erreurs de valeur du bundle d'audit avec le même `DomainError` que les siennes. |
+| `phil/ddd-bundle` | `^0.1@dev` | `Salt` et `Commitment` lèvent son `Phil\Ddd\Exception\InvalidValue` : une application attrape donc les erreurs de valeur du bundle d'audit avec le même `DomainError` que les siennes. |
 | `psr/clock` | `^1.0` | Le moment où une ligne est consignée et où une ancre est prise; le service `clock` du conteneur, que FrameworkBundle enregistre dès que `symfony/clock` est installé. |
 | `symfony/dependency-injection` | `^8.2` | La classe du bundle étend `AbstractBundle`. |
 | `symfony/config` | `^8.2` | Importé nulle part dans le bundle, mais `AbstractBundle` implémente une interface de `symfony/config`, que `symfony/dependency-injection` n'exige qu'en développement : sans lui, la classe du bundle ne peut pas se charger quand le bundle est installé seul. |

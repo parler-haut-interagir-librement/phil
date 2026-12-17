@@ -10,7 +10,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Model\OrderAddress;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\DeliveryAddress;
 use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\Offers;
-use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

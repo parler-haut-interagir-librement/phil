@@ -98,5 +98,5 @@ Which fields are personal, and when to erase, are the application's decisions.
 
 ## Errors
 
-Both value objects throw `Phil\DddBundle\Domain\Exception\InvalidValue` (an `InvalidArgumentException` that
-implements `Phil\DddBundle\Domain\Exception\DomainError`).
+Both value objects throw `Phil\Ddd\Exception\InvalidValue` (an `InvalidArgumentException` that
+implements `Phil\Ddd\Exception\DomainError`).
