@@ -11,8 +11,10 @@ namespace Phil\DocumentImport;
  * `$objects`; how many operations reading the pages of a PDF may take, in `$operations` — each content operator, those
  * of a form each time it is drawn, and each run of text a link is checked against; how much text the pages of a PDF
  * may show, in `$textBytes` — the bytes of each string shown, each time a form shows it, and the bytes of text their
- * codes give. The defaults are far above any text a person writes and far below what a compression bomb, a nesting
- * bomb or a form drawing itself again asks for.
+ * codes give, and the spaces an OpenDocument text repeats; how many entries a DOCX or ODT archive may list, in
+ * `$entries`; how many cells the tables of a DOCX or ODT may hold once their spans and repeats are laid out, nested
+ * tables included, in `$cells`. The defaults are far above any text a person writes and far below what a compression
+ * bomb, a nesting bomb or a form drawing itself again asks for.
  */
 final readonly class Limits
 {
@@ -23,6 +25,8 @@ final readonly class Limits
         public int $objects = 500_000,
         public int $operations = 1_000_000,
         public int $textBytes = 64 * 1024 * 1024,
+        public int $entries = 10_000,
+        public int $cells = 1_000_000,
     ) {
     }
 }

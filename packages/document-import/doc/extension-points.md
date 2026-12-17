@@ -41,7 +41,7 @@ policy: see [Media](media.md).
 ## Limits
 
 `Limits`, given to the `DocumentImporter`, bounds what a document may hold — entries, files and streams once
-decoded, nesting, PDF objects, operations and text: see [Importing](importing.md).
+decoded, nesting, PDF objects, operations and text, archive entries and table cells: see [Importing](importing.md).
 
 ## The report as a block
 

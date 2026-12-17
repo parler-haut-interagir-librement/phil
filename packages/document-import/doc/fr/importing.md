@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8952a3897053fc3efdebae848dbc681f052b6f0b7f59caa41781974bab10aaa6 -->
+<!-- phil-dev source-sha256=4ab238cf91d46d41cf64c026cffab56cd22f14d0a0455ae786f1dbdb53cbaf2b -->
 # Importer
 
 ## L'importateur
@@ -75,15 +75,19 @@ ses `<meta>` nommés.
 | Limite | Valeur par défaut | Borne |
 |---|---|---|
 | `entryBytes` | 64 Mio | Une entrée d'une archive une fois décompressée ; un ODT plat ; un flux PDF une fois décodé |
-| `totalBytes` | 256 Mio | Une archive une fois décompressée ; un fichier RTF, PDF, Markdown ou HTML ; tous les flux d'un PDF une fois décodés |
-| `depth` | 100 | L'imbrication des groupes RTF, des tableaux et dictionnaires PDF et de l'arbre des pages |
+| `totalBytes` | 256 Mio | Une archive une fois décompressée, noms de ses entrées compris ; un fichier RTF, PDF, Markdown ou HTML ; tous les flux d'un PDF une fois décodés |
+| `depth` | 100 | L'imbrication des groupes RTF, des tableaux et dictionnaires PDF et de l'arbre des pages, des tableaux ODT dans des cellules |
 | `objects` | 500 000 | Les objets qu'un PDF déclare |
 | `operations` | 1 000 000 | Le travail de lecture des pages d'un PDF : chaque opérateur de contenu, ceux d'un formulaire chaque fois qu'il est dessiné, et chaque suite de texte contre laquelle un lien est vérifié |
-| `textBytes` | 64 Mio | Le texte que montrent les pages d'un PDF : les octets de chaque chaîne montrée, chaque fois qu'un formulaire la montre, et les octets du texte que donnent leurs codes |
+| `textBytes` | 64 Mio | Le texte que montrent les pages d'un PDF : les octets de chaque chaîne montrée, chaque fois qu'un formulaire la montre, et les octets du texte que donnent leurs codes ; les espaces que répète un ODT |
+| `entries` | 10 000 | Les entrées que liste une archive DOCX ou ODT |
+| `cells` | 1 000 000 | Les cellules des tableaux d'un DOCX ou d'un ODT une fois leurs fusions et répétitions disposées, les lignes plus courtes complétées jusqu'à la plus large, cellules des tableaux imbriqués comprises |
 
 Les tailles que déclare une archive sont vérifiées avant la lecture d'une entrée, et une entrée dont les octets ne
 correspondent pas à sa taille ou à sa somme de contrôle déclarées ne peut pas être lue : une bombe de décompression est
-refusée avant d'être décompressée. Un flux PDF n'est pas décompressé au-delà de sa limite. Un PDF de quelques kilo-octets dont les formulaires se dessinent
+refusée avant d'être décompressée. Le nombre d'entrées que liste une archive est vérifié avant d'en regarder aucune,
+et seules les entrées que demande le format sont lues. Les cellules que dispose un tableau sont comptées d'après ses
+fusions et répétitions avant d'en construire aucune, et les espaces que répète un ODT avant d'être créés. Un flux PDF n'est pas décompressé au-delà de sa limite. Un PDF de quelques kilo-octets dont les formulaires se dessinent
 les uns les autres mille fois demande des milliards d'opérations : il est refusé dès qu'il dépasse `operations`, en
 quelques secondes. Son texte est compté avant d'être gardé : une police dont la CMap `ToUnicode` donne un long texte
 pour chaque code est refusée dès que le texte dépasse `textBytes`. `importFile()` ne lit pas plus d'un octet au-delà de

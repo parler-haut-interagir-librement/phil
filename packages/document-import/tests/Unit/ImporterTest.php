@@ -285,7 +285,9 @@ final class ImporterTest extends TestCase
     public function testAnArchiveLargerThanTheLimitIsRefused(): void
     {
         $bytes = Docx::body(str_repeat('<w:p/>', 1000))->bytes();
-        $total = array_sum($this->sizes($bytes));
+        // The names of the entries count, as their bytes do.
+        $sizes = $this->sizes($bytes);
+        $total = array_sum($sizes) + array_sum(array_map(strlen(...), array_keys($sizes)));
         new DocumentImporter(limits: new Limits(1000000, $total))->import($bytes, Format::Docx);
 
         $this->expectException(LimitExceeded::class);

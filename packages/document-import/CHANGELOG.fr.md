@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78989ef628098ba19869fdcfdf13004cfe5b7068ff4b1f2173d13d62348abd4f -->
+<!-- phil-dev source-sha256=3ea4d3cf4cd4cd201ba52b45b266141128ef980b75f261271eeedd3188ddb3e0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha : `Limits::$textBytes` borne le texte que montre un PDF, 64 Mio par défaut.
+La prochaine version est la 0.2.0-alpha : `Limits::$textBytes` borne le texte que montre un PDF et les espaces que
+répète un ODT, 64 Mio par défaut ; `Limits::$entries` borne les entrées d'une archive, 10 000 par défaut, et
+`Limits::$cells` les cellules des tableaux d'un DOCX ou d'un ODT, 1 000 000 par défaut ; les noms des entrées d'une
+archive comptent dans `Limits::$totalBytes`.
 
 ### Ajouté
 
 - `Limits::$textBytes` : le texte que peuvent montrer les pages d'un PDF, 64 Mio par défaut — les octets de chaque
-  chaîne montrée, chaque fois qu'un formulaire la montre, et les octets du texte que donnent leurs codes.
+  chaîne montrée, chaque fois qu'un formulaire la montre, et les octets du texte que donnent leurs codes ; aussi les
+  espaces que répète un ODT.
+- `Limits::$entries` : le nombre d'entrées que peut lister une archive DOCX ou ODT, 10 000 par défaut.
+- `Limits::$cells` : le nombre de cellules que peuvent contenir les tableaux d'un DOCX ou d'un ODT une fois leurs
+  fusions et répétitions disposées, tableaux imbriqués compris, 1 000 000 par défaut.
 
 ### Sécurité
 
@@ -35,6 +42,21 @@ La prochaine version est la 0.2.0-alpha : `Limits::$textBytes` borne le texte qu
   d'une entrée. Une rangée, ou un caractère, devenait une chaîne à part avant qu'aucune limite ne soit vérifiée : un
   flux de quelques mégaoctets prenait des gigaoctets de mémoire, et un arbre des pages profond copiait ses pages à
   chaque niveau.
+- Les espaces que répète un `text:s` d'un ODT sont comptés contre `Limits::$textBytes` avant d'être créés. Son nombre
+  était pris tel quel : quelques octets demandaient autant d'espaces qu'en contient un entier et épuisaient la mémoire
+  du processus.
+- Un tableau imbriqué dans une cellule d'un ODT est lu par ses propres cellules, et les tableaux imbriqués plus
+  profondément que `Limits::$depth` sont refusés. Chaque tableau imbriqué parcourait toutes les cellules sous lui,
+  celles des tableaux qu'il contenait comprises : le texte des cellules les plus profondes doublait à chaque niveau.
+- Les fusions des cellules d'un DOCX sont comptées contre `Limits::$cells` avant que la grille soit disposée, et une
+  ligne n'est plus recopiée pour chacune de ses cellules. Un `gridSpan` aussi grand qu'un entier, ou une ligne large
+  au-dessus de nombreuses lignes étroites, remplissait la mémoire du processus de cellules vides.
+- Les lignes et colonnes répétées des tableaux d'un ODT sont comptées contre `Limits::$cells` avant d'être disposées,
+  les lignes plus courtes complétées jusqu'à la plus large. Chaque ligne et cellule se répétait 256 fois au plus, mais
+  un tableau de nombreuses lignes semblables demandait des millions de cellules.
+- Une archive est refusée quand elle liste plus d'entrées que `Limits::$entries`, les noms de ses entrées comptent dans
+  `Limits::$totalBytes`, et seules les entrées que demande le format sont lues. Chaque entrée était lue, et son nom
+  gardé, quel que soit le nombre qu'en listait l'archive.
 
 ## 0.1.3-alpha - 2026-12-16
 

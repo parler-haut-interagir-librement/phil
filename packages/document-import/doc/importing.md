@@ -72,14 +72,18 @@ Markdown file gives its front matter, an HTML page its title and named `<meta>`.
 | Limit | Default | Bounds |
 |---|---|---|
 | `entryBytes` | 64 MiB | One entry of an archive once uncompressed; a flat ODT; one PDF stream once decoded |
-| `totalBytes` | 256 MiB | An archive once uncompressed; an RTF, PDF, Markdown or HTML file; all the streams of a PDF once decoded |
-| `depth` | 100 | The nesting of RTF groups, of PDF arrays, dictionaries and page tree |
+| `totalBytes` | 256 MiB | An archive once uncompressed, the names of its entries included; an RTF, PDF, Markdown or HTML file; all the streams of a PDF once decoded |
+| `depth` | 100 | The nesting of RTF groups, of PDF arrays, dictionaries and page tree, of ODT tables inside cells |
 | `objects` | 500 000 | The objects a PDF declares |
 | `operations` | 1 000 000 | The work of reading the pages of a PDF: each content operator, those of a form each time it is drawn, and each run of text a link is checked against |
-| `textBytes` | 64 MiB | The text the pages of a PDF show: the bytes of each string shown, each time a form shows it, and the bytes of text their codes give |
+| `textBytes` | 64 MiB | The text the pages of a PDF show: the bytes of each string shown, each time a form shows it, and the bytes of text their codes give; the spaces an ODT repeats |
+| `entries` | 10 000 | The entries a DOCX or ODT archive lists |
+| `cells` | 1 000 000 | The cells of the tables of a DOCX or ODT once their spans and repeats are laid out, the shorter rows filled to the widest, the cells of nested tables included |
 
 The sizes an archive declares are checked before an entry is read, and an entry whose bytes do not match its declared
-size or checksum cannot be read: a compression bomb is refused before it is inflated. A PDF stream is inflated no
+size or checksum cannot be read: a compression bomb is refused before it is inflated. The count of entries an archive lists is checked before any is looked at, and only the
+entries the format asks for are read. The cells a table lays out are counted from its spans and repeats before any is
+built, and the spaces an ODT repeats before they are made. A PDF stream is inflated no
 further than its limit. A PDF of a few kilobytes whose forms draw one another a thousand times over asks for billions
 of operations: it is refused once it goes past `operations`, within seconds. Its text is counted before it is kept: a
 font whose `ToUnicode` CMap gives a long text for each code is refused once the text goes past `textBytes`.

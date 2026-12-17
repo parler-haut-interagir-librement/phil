@@ -164,10 +164,9 @@ final class ZipTest extends TestCase
 
     public function testAnArchiveOfThePhpVersionIsOpened(): void
     {
-        $archive = Archive::open($this->archive(Zip::inMemory()), new Limits());
+        $read = Archive::read($this->archive(Zip::inMemory()), new Limits(), static fn (Archive $archive): array => [$archive->names(), $archive->get('a.xml')]);
 
-        self::assertSame(['mimetype', 'a.xml'], $archive->names());
-        self::assertSame('<a/>', $archive->get('a.xml'));
+        self::assertSame([['mimetype', 'a.xml'], '<a/>'], $read);
     }
 
     private function closed(ZipArchive $zip): bool

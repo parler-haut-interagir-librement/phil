@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DocumentImport\Internal;
 
+use Closure;
 use Dom\DocumentType;
 use Dom\XMLDocument;
 use DOMException;
@@ -13,28 +14,39 @@ use Phil\DocumentImport\Limits;
 use ZipArchive;
 
 /**
- * The entries of a ZIP archive, read at once within the limits — in memory where the PHP version allows it —, and their XML parsed without network access nor
- * document type.
+ * The entries of a ZIP archive, listed within the limits and read when asked for — in memory where the PHP version
+ * allows it —, and their XML parsed without network access nor document type.
  *
  * @internal
  */
-final readonly class Archive
+final class Archive
 {
     /**
-     * @param array<string, string> $entries
+     * @param array<string, int>    $index the position of each entry in the archive
+     * @param array<string, string> $read  the entries read so far
      */
     private function __construct(
-        private array $entries,
+        private readonly array $index,
+        private readonly ?ZipArchive $zip,
+        private array $read = [],
     ) {
     }
 
     /**
+     * What `$use` takes from the archive of the bytes given, the archive open while it reads.
+     *
+     * @template T
+     *
+     * @param Closure(self): T $use
+     *
+     * @return T
+     *
      * @throws InvalidDocument
      * @throws LimitExceeded
      */
-    public static function open(string $contents, Limits $limits): self
+    public static function read(string $contents, Limits $limits, Closure $use): mixed
     {
-        return new self(Zip::read($contents, static fn (ZipArchive $zip): array => self::entries($zip, $limits), Zip::inMemory()));
+        return Zip::read($contents, static fn (ZipArchive $zip): mixed => $use(new self(self::index($zip, $limits), $zip)), Zip::inMemory());
     }
 
     /**
@@ -42,12 +54,19 @@ final readonly class Archive
      */
     public function names(): array
     {
-        return array_keys($this->entries);
+        return array_keys($this->index + $this->read);
     }
 
+    /**
+     * @throws InvalidDocument
+     */
     public function get(string $name): ?string
     {
-        return $this->entries[$name] ?? null;
+        if (!isset($this->read[$name]) && $this->zip instanceof ZipArchive && isset($this->index[$name])) {
+            $this->read[$name] = $this->entry($this->zip, $this->index[$name], $name);
+        }
+
+        return $this->read[$name] ?? null;
     }
 
     /**
@@ -57,7 +76,7 @@ final readonly class Archive
      */
     public static function of(array $entries): self
     {
-        return new self($entries);
+        return new self([], null, $entries);
     }
 
     /**
@@ -70,7 +89,7 @@ final readonly class Archive
      */
     public function xml(string $name, array $namespaces = []): ?XMLDocument
     {
-        $xml = $this->entries[$name] ?? null;
+        $xml = $this->get($name);
 
         if (null === $xml) {
             return null;
@@ -126,40 +145,46 @@ final readonly class Archive
     }
 
     /**
-     * The entries of an open archive, their sizes as declared checked before they are read; an entry whose bytes
-     * do not match its declared size or checksum cannot be read.
+     * The position of each entry of an open archive, read from its central directory: the count of entries checked
+     * before any is looked at, and the names and declared sizes counted against the limits before any entry is read;
+     * an entry whose bytes do not match its declared size or checksum cannot be read.
      *
-     * @return array<string, string>
+     * @return array<string, int>
      *
      * @throws InvalidDocument
      * @throws LimitExceeded
      */
-    private static function entries(ZipArchive $zip, Limits $limits): array
+    private static function index(ZipArchive $zip, Limits $limits): array
     {
-        $entries = [];
+        if ($zip->numFiles > $limits->entries) {
+            throw LimitExceeded::because(\sprintf('The archive holds more than %d entries.', $limits->entries));
+        }
+
+        $index = [];
         $total = 0;
 
-        for ($index = 0; $index < $zip->numFiles; ++$index) {
-            $stat = $zip->statIndex($index);
+        for ($position = 0; $position < $zip->numFiles; ++$position) {
+            $stat = $zip->statIndex($position);
 
             if (false === $stat) {
-                throw InvalidDocument::because(\sprintf('The entry %d of the archive cannot be read.', $index));
+                throw InvalidDocument::because(\sprintf('The entry %d of the archive cannot be read.', $position));
             }
 
             if ($stat['size'] > $limits->entryBytes) {
                 throw LimitExceeded::because(\sprintf('The entry "%s" is larger than %d bytes once uncompressed.', $stat['name'], $limits->entryBytes));
             }
 
-            $total += $stat['size'];
+            // The names are kept in the index, so they take their share of the archive as the entries do.
+            $total += $stat['size'] + \strlen($stat['name']);
 
             if ($total > $limits->totalBytes) {
                 throw LimitExceeded::because(\sprintf('The archive is larger than %d bytes once uncompressed.', $limits->totalBytes));
             }
 
-            $entries[$stat['name']] = self::read($zip, $index, $stat['name']);
+            $index[$stat['name']] = $position;
         }
 
-        return $entries;
+        return $index;
     }
 
     /**
@@ -167,12 +192,12 @@ final readonly class Archive
      *
      * @throws InvalidDocument
      */
-    private static function read(ZipArchive $zip, int $index, string $name): string
+    private function entry(ZipArchive $zip, int $position, string $name): string
     {
         set_error_handler(static fn (): never => throw InvalidDocument::because(\sprintf('The entry "%s" of the archive cannot be read.', $name)));
 
         try {
-            return (string) $zip->getFromIndex($index);
+            return (string) $zip->getFromIndex($position);
         } finally {
             restore_error_handler();
         }
