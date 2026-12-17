@@ -232,6 +232,7 @@ final class ParserTest extends TestCase
     #[TestWith(["1 0 obj << /Length 99 >> stream\nabc\r\nendstream", 'abc'])]
     #[TestWith(["1 0 obj << /Length 1 >> stream\nabc\nendstream", 'abc'])]
     #[TestWith(["1 0 obj << /Length -1 >> stream\nabc\rendstream", 'abc'])]
+    #[TestWith(["1 0 obj << /Length 99999999999999999999 >> stream\nabc\rendstream", 'abc'])]
     #[TestWith(["1 0 obj << /Length 2 0 R >> stream\nab\n\nendstream", 'ab'])]
     #[TestWith(["1 0 obj << >> stream\r\nab\r\n\r\nendstream", "ab\r\n"])]
     public function testAStreamOfAWrongLengthEndsAtItsEndstream(string $source, string $data): void

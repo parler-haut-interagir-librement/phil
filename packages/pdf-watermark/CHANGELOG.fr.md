@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ddaa9e08e97798f26f27e168a13d6df33415a6ccb99facd8b78e139e5d63339 -->
+<!-- phil-dev source-sha256=5b7f8b5fc29c89e979cb5452cfcd1f642fe076bf1e8092561bae52df0dfd24fb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,8 +10,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.2.0-alpha : le lecteur refuse les flux à prédicteur PNG qui finissent par une ligne
-incomplète, et les fichiers dont les sections de références croisées donnent ensemble plus de 500 000 entrées, deux
-cas qu'il lisait.
+incomplète, les fichiers dont les sections de références croisées donnent ensemble plus de 500 000 entrées, et les
+objets numérotés au-delà de 8 388 607, tous cas qu'il lisait.
 
 ### Sécurité
 
@@ -23,6 +23,13 @@ cas qu'il lisait.
   partagent un budget de 500 000, compté avant qu'aucune entrée soit gardée. Un flux de références croisées à lignes
   d'un octet gardait un tableau PHP par ligne, quelque 220 Mio le million, que ni la limite de décompression ni celle
   des pages ne bornait.
+
+### Corrigé
+
+- Une `/Length` de flux ou un numéro d'objet de plus de chiffres qu'un entier n'en tient donnait une `TypeError` au
+  lieu d'`UnreadablePdf` : une longueur qui dépasse la fin du fichier est maintenant cherchée à son `endstream`, et un
+  objet numéroté au-delà de 8 388 607, le plus haut que permet PDF 1.7, dans une section de références croisées ou par
+  la `/Size` de la remorque, est refusé.
 
 ## 0.1.0-alpha - 2026-12-11
 

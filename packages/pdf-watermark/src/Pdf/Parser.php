@@ -153,7 +153,8 @@ final class Parser
         // A negative length would read the stream backwards from its start; a length past the end of the file finds no
         // endstream there, and the search below then finds it.
         if (\is_int($length) && $length >= 0) {
-            $after = $start + $length;
+            // Clamped so that a length of PHP_INT_MAX, as the parser reads more digits, cannot overflow to a float.
+            $after = $start + min($length, $this->length);
             $after += strspn($this->bytes, self::WHITESPACE, $after);
 
             if ('endstream' === substr($this->bytes, $after, 9)) {

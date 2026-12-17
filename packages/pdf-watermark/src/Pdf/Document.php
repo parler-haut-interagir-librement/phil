@@ -18,6 +18,9 @@ final class Document
 
     public const int MAX_PAGES = 100_000;
 
+    /** The highest object number, as PDF 1.7 sets it (annex C): the update numbers its objects after the last one. */
+    public const int MAX_OBJECT_NUMBER = 8_388_607;
+
     private const int MAX_TREE_DEPTH = 64;
 
     /** About 110 MiB of entries kept, each a PHP array of three integers. */
@@ -114,6 +117,10 @@ final class Document
     public function size(): int
     {
         $size = $this->trailer->get('Size');
+
+        if (\is_int($size) && $size > self::MAX_OBJECT_NUMBER + 1) {
+            throw UnreadablePdf::because(\sprintf('it numbers its objects past %d.', self::MAX_OBJECT_NUMBER));
+        }
 
         return max(\is_int($size) ? $size : 0, [] === $this->entries ? 0 : max(array_keys($this->entries)) + 1);
     }
@@ -330,6 +337,7 @@ final class Document
             }
 
             $this->spendEntries($count);
+            $this->numbered($start, $count);
 
             for ($i = 0; $i < $count; ++$i) {
                 $offset = $parser->integer();
@@ -385,6 +393,7 @@ final class Document
             }
 
             $this->spendEntries($count);
+            $this->numbered($start, $count);
 
             for ($i = 0; $i < $count; ++$i, $position += $row) {
                 $kind = 0 === $widths[0] ? 1 : $this->field($data, $position, $widths[0]);
@@ -415,6 +424,13 @@ final class Document
         }
 
         $this->entriesRead += $count;
+    }
+
+    private function numbered(int $start, int $count): void
+    {
+        if ($start > self::MAX_OBJECT_NUMBER + 1 - $count) {
+            throw UnreadablePdf::because(\sprintf('it numbers its objects past %d.', self::MAX_OBJECT_NUMBER));
+        }
     }
 
     private function field(string $data, int $position, int $width): int

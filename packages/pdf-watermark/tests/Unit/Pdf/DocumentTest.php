@@ -460,6 +460,29 @@ final class DocumentTest extends TestCase
         Document::read($pdf);
     }
 
+    #[TestWith(["xref\n8388608 1\n0000000000 00000 f\r\ntrailer <<>>"])]
+    #[TestWith(["xref\n99999999999999999999 1\n0000000000 00000 f\r\ntrailer <<>>"])]
+    #[TestWith(["1 0 obj\n<< /Type /XRef /W [1 0 0] /Index [8388608 1] /Length 1 >>\nstream\n\x00\nendstream\nendobj"])]
+    public function testObjectsAreNumberedUpTo8388607(string $section): void
+    {
+        self::assertSame(8_388_607, Document::MAX_OBJECT_NUMBER);
+        self::assertSame(8_388_608, Document::read("%PDF-1.7\nxref\n8388607 1\n0000000000 00000 f\r\ntrailer <<>>\nstartxref\n9\n%%EOF")->size());
+        self::assertSame(8_388_608, Document::read("%PDF-1.7\nxref\n0 0\ntrailer << /Size 8388608 >>\nstartxref\n9\n%%EOF")->size());
+
+        $this->expectException(UnreadablePdf::class);
+        $this->expectExceptionMessageIs('The PDF cannot be stamped: it numbers its objects past 8388607.');
+
+        Document::read("%PDF-1.7\n".$section."\nstartxref\n9\n%%EOF");
+    }
+
+    public function testASizePastTheLastObjectNumberIsRefused(): void
+    {
+        $this->expectException(UnreadablePdf::class);
+        $this->expectExceptionMessageIs('The PDF cannot be stamped: it numbers its objects past 8388607.');
+
+        Document::read("%PDF-1.7\nxref\n0 0\ntrailer << /Size 99999999999999999999 >>\nstartxref\n9\n%%EOF")->size();
+    }
+
     public function testTheSizeIsTheTrailersOrPastTheLastObject(): void
     {
         self::assertSame(14, Document::read(str_replace('/Size 14', '/Size 3', PdfBuilder::pages(['A', 'B'])->table()))->size());
