@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b369ca3e0c0318314812089b4aeec0013dad9b6b9b79ca5736b41b32a6f4e3f3 -->
+<!-- phil-dev source-sha256=653b3a8db4cfd6089f7f887cf3274678ebb95a92f41c16c7c3292fed5c68b880 -->
 # Sécurité
 
 Une évaluation par jury décide qui parle, qui est admis, qui gagne. Le moteur fait respecter les règles qui la gardent
@@ -19,6 +19,9 @@ Une évaluation par jury décide qui parle, qui est admis, qui gagne. Le moteur 
   n'influencent pas les suivantes.
 - **Les décisions définitives.** Les décisions restent en attente jusqu'à ce qu'on les applique ensemble ; une décision
   appliquée n'est pas remplacée.
+- **Les corrections évaluées de nouveau.** Une proposition que son auteur corrige reçoit une nouvelle révision, et seuls
+  les avis de cette révision comptent : un texte corrigé ne garde jamais les notes données au précédent. Seul un auteur
+  révise, et seulement tant que la révision peut encore être notée.
 - **Une entrée bornée.** Les identifiants font de 1 à 255 octets sans caractère de contrôle ; une campagne a au plus 50
   critères, une proposition au plus 50 auteurs, une politique au plus 1 000 évaluations ; les poids et les échelles sont
   bornés ; le modèle de Bradley–Terry itère au plus 10 000 fois.
@@ -34,6 +37,11 @@ Une évaluation par jury décide qui parle, qui est admis, qui gagne. Le moteur 
   d'évaluation.
 - **Ce que le contenu révèle.** L'aveugle cache les identifiants des auteurs ; les noms dans le titre, le texte ou les
   fichiers d'une proposition sont à l'application de les caviarder.
+- **Comment s'affiche le texte des intervenants.** Titres, résumés, biographies et réponses sont écrits par les
+  intervenants et s'affichent échappés, en Twig sans `|raw` et jamais sous `autoescape false` : la XSS stockée de
+  pretalx contre les organisateurs (GHSA-5948-5q78-cvg6) venait d'un tel texte. Une mise en forme qui doit survivre
+  passe par un assainisseur HTML avant d'être enregistrée. Les tests du paquet refusent un gabarit ou un exemple Twig
+  documenté qui affiche un texte sans l'échapper.
 - **À quelle fréquence on vote.** Un vote public par paires demande les propres limites de l'application, comme le
   limiteur de débit de Symfony, et ses propres vérifications contre les comptes en double.
 

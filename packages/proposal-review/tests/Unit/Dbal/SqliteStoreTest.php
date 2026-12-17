@@ -75,9 +75,9 @@ final class SqliteStoreTest extends DbalStoreTestCase
         }
 
         self::assertSame(['id', 'definition', 'observed_phase'], $this->columns($schema, 'campaign'));
-        self::assertSame(['campaign', 'id', 'authors'], $this->columns($schema, 'proposal'));
+        self::assertSame(['campaign', 'id', 'authors', 'revision'], $this->columns($schema, 'proposal'));
         self::assertSame(['campaign', 'reviewer', 'kind', 'target'], $this->columns($schema, 'conflict'));
-        self::assertSame(['campaign', 'proposal', 'reviewer', 'scores', 'submitted_at'], $this->columns($schema, 'review'));
+        self::assertSame(['campaign', 'proposal', 'reviewer', 'scores', 'submitted_at', 'revision'], $this->columns($schema, 'review'));
         self::assertSame(['campaign', 'proposal', 'decision', 'recorded_by', 'recorded_at', 'applied_at'], $this->columns($schema, 'decision'));
         self::assertSame(['campaign', 'sequence', 'voter', 'winner', 'loser', 'cast_at'], $this->columns($schema, 'vote'));
 
@@ -324,7 +324,7 @@ final class SqliteStoreTest extends DbalStoreTestCase
     public static function corruptRows(): iterable
     {
         $campaign = ['id' => 'c', 'definition' => '{"schedule":'.self::SCHEDULE.',"criteria":[{"id":"a","weight":1,"min":0,"max":5}],"policy":'.self::POLICY.'}', 'observed_phase' => 'review'];
-        $review = ['campaign' => 'c', 'proposal' => 'p', 'reviewer' => 'r', 'scores' => '[]', 'submitted_at' => '2026-11-12T10:00:00.000000Z'];
+        $review = ['campaign' => 'c', 'proposal' => 'p', 'reviewer' => 'r', 'scores' => '[]', 'submitted_at' => '2026-11-12T10:00:00.000000Z', 'revision' => 1];
         $decision = ['campaign' => 'c', 'proposal' => 'p', 'decision' => 'accepted', 'recorded_by' => 'm', 'recorded_at' => '2026-11-12T10:00:00.000000Z', 'applied_at' => null];
         $vote = ['campaign' => 'c', 'sequence' => 1, 'voter' => 'v', 'winner' => 'a', 'loser' => 'b', 'cast_at' => '2026-11-12T10:00:00.000000Z'];
 
@@ -344,6 +344,7 @@ final class SqliteStoreTest extends DbalStoreTestCase
         yield 'a score value not whole' => ['review', [...$review, 'scores' => '[{"criterion":"a","value":"x"}]'], 'The stored value of a score is not a whole number.'];
         yield 'a score value with a new line' => ['review', [...$review, 'scores' => '[{"criterion":"a","value":"1\n"}]'], 'The stored value of a score is not a whole number.'];
         yield 'a review instant not text' => ['review', [...$review, 'submitted_at' => null], 'The stored instant of a review is not text.'];
+        yield 'a review revision not whole' => ['review', [...$review, 'revision' => 'second'], 'The stored revision of a review is not a whole number.'];
         yield 'a decision unknown' => ['decision', [...$decision, 'decision' => 'maybe'], 'The stored decision is unknown.'];
         yield 'an application instant not one' => ['decision', [...$decision, 'applied_at' => 'tomorrow'], 'The stored instant a decision was applied is not an instant.'];
         yield 'a vote number not whole' => ['vote', [...$vote, 'sequence' => 'first'], 'The stored number of a vote is not a whole number.'];
@@ -382,7 +383,7 @@ final class SqliteStoreTest extends DbalStoreTestCase
 
     public function testAProposalWhoseAuthorsAreNotAListIsRefused(): void
     {
-        $this->connection()->insert('phil_review_proposal', ['campaign' => 'c', 'id' => 'p', 'authors' => '{"a":"u"}']);
+        $this->connection()->insert('phil_review_proposal', ['campaign' => 'c', 'id' => 'p', 'authors' => '{"a":"u"}', 'revision' => 1]);
 
         $this->expectExceptionObject(new UnexpectedValueException('The stored authors of a proposal is not a list.'));
 
@@ -391,11 +392,20 @@ final class SqliteStoreTest extends DbalStoreTestCase
 
     public function testAnAuthorNotTextIsRefused(): void
     {
-        $this->connection()->insert('phil_review_proposal', ['campaign' => 'c', 'id' => 'p', 'authors' => '[5]']);
+        $this->connection()->insert('phil_review_proposal', ['campaign' => 'c', 'id' => 'p', 'authors' => '[5]', 'revision' => 1]);
 
         $this->expectExceptionObject(new UnexpectedValueException('The stored author of a proposal is not text.'));
 
         new DbalProposalStore($this->connection())->ofCampaign('c');
+    }
+
+    public function testAProposalRevisionNotWholeIsRefused(): void
+    {
+        $this->connection()->insert('phil_review_proposal', ['campaign' => 'c', 'id' => 'p', 'authors' => '[]', 'revision' => 'second']);
+
+        $this->expectExceptionObject(new UnexpectedValueException('The stored revision of a proposal is not a whole number.'));
+
+        new DbalProposalStore($this->connection())->get('c', 'p');
     }
 
     /**

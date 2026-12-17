@@ -20,10 +20,10 @@ public API.
 
 | Type | Role |
 |---|---|
-| `Proposal` | A proposal's identifier and its authors' identifiers; `isAuthoredBy()`; `Proposal::MAX_AUTHORS`. |
+| `Proposal` | A proposal's identifier, its authors' identifiers and its revision; `isAuthoredBy()`, `revised()`; `Proposal::MAX_AUTHORS`, `Proposal::MAX_REVISION`. |
 | `ConflictOfInterest` | A reviewer kept from one proposal, or from every proposal of one author; `withProposal()`, `withAuthor()`, `concerns()`. |
 | `Score` | A criterion and the score given on it. |
-| `Review` | A reviewer's scores for a proposal and the instant, in UTC; `scoreFor()`. |
+| `Review` | A reviewer's scores for a revision of a proposal and the instant, in UTC; `scoreFor()`, `isOf()`. |
 | `Decision` | `Accepted`, `Waitlisted` or `Rejected`. |
 | `DecisionRecord` | A decision, who recorded it and when, and when it was applied; `isPending()`, `appliedAt()`. |
 | `Standing` | A proposal's reviews, score, whether it has enough reviews, and its decision. |
@@ -33,7 +33,7 @@ public API.
 
 | Type | Role |
 |---|---|
-| `ReviewBoard` | The engine: `campaign()`, `phaseOf()`, `advance()`, `submit()`, `proposal()`, `declareConflict()`, `isInConflict()`, `assign()`, `assignBalanced()`, `mayReview()`, `review()`, `nextFor()`, `reviewsVisibleTo()`, `authorsVisibleTo()`, `mayRespond()`, `standings()`, `decide()`, `applyDecisions()`. |
+| `ReviewBoard` | The engine: `campaign()`, `phaseOf()`, `advance()`, `submit()`, `revise()`, `proposal()`, `declareConflict()`, `isInConflict()`, `assign()`, `assignBalanced()`, `mayReview()`, `review()`, `nextFor()`, `reviewsVisibleTo()`, `authorsVisibleTo()`, `mayRespond()`, `standings()`, `decide()`, `applyDecisions()`. |
 | `Pairwise\PairwiseVoting` | Pairwise votes: `nextPair()`, `vote()`, `scores()`. |
 | `Pairwise\BradleyTerry` | The Bradley–Terry fit of a vote log: `fit()`; `BradleyTerry::MAX_ITERATIONS`. |
 | `Pairwise\Matchup` | Two proposals to show side by side. |
@@ -56,6 +56,7 @@ public API.
 | Type | Role |
 |---|---|
 | `Event\PhaseChanged` | A campaign entered a new phase: campaign, from, to. |
+| `Event\ProposalRevised` | An author corrected a proposal: campaign, proposal, revision. |
 | `Event\ReviewSubmitted` | A proposal was scored: campaign, proposal, reviewer. |
 | `Event\DecisionRecorded` | A pending decision was recorded: campaign, proposal. |
 | `Event\DecisionsApplied` | Pending decisions were applied: campaign, proposals. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec1ebd2273ff5f7eb462801150bbaaa41bc0caecd9e41e1a335d38df06365ddd -->
+<!-- phil-dev source-sha256=d49172e5660d1d2d0786a10e35a92bb7c71d9c9877b7421416e30626caf0cbc1 -->
 # Événements
 
 Quand on lui donne un répartiteur d'événements PSR-14, le moteur répartit un événement par changement, une fois que le
@@ -9,6 +9,7 @@ numéro de vote — ; un écouteur lit le reste dans les magasins. Aucun ne port
 | Événement | Réparti par | Quand |
 |---|---|---|
 | `PhaseChanged` | `ReviewBoard::advance()` | La campagne est dans une autre phase que la dernière enregistrée ; il porte les deux phases. |
+| `ProposalRevised` | `ReviewBoard::revise()` | Un auteur a corrigé une proposition ; il porte la nouvelle révision, de retour dans la file d'évaluation. |
 | `ReviewSubmitted` | `ReviewBoard::review()` | Un évaluateur a noté une proposition, ou l'a notée de nouveau. |
 | `DecisionRecorded` | `ReviewBoard::decide()` | Une décision en attente a été consignée ou remplacée. |
 | `DecisionsApplied` | `ReviewBoard::applyDecisions()` | Des décisions en attente ont été appliquées ; il liste leurs propositions. Non réparti quand aucune n'était en attente. |

@@ -17,7 +17,7 @@ use UnexpectedValueException;
 
 /**
  * The proposals, their assignments and the conflicts declared, in three tables of a Doctrine DBAL connection: a
- * proposal's authors as a JSON list, an assignment as a row keyed by campaign, proposal and reviewer, a conflict as a
+ * proposal's authors as a JSON list beside its revision, an assignment as a row keyed by campaign, proposal and reviewer, a conflict as a
  * row keyed by campaign, reviewer, kind ("proposal" or "author") and target.
  */
 final readonly class DbalProposalStore implements ProposalStore
@@ -63,6 +63,7 @@ final readonly class DbalProposalStore implements ProposalStore
                     Tables::identifierColumn('campaign', $platform),
                     Tables::identifierColumn('id', $platform),
                     Tables::textColumn('authors'),
+                    Tables::integerColumn('revision'),
                 )
                 ->setPrimaryKeyConstraint(Tables::primaryKey(['campaign', 'id']))
                 ->create();
@@ -113,7 +114,7 @@ final readonly class DbalProposalStore implements ProposalStore
             return null;
         }
 
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT campaign, id, authors FROM %s WHERE campaign = ? AND id = ?', $this->proposals), [$campaign, $id]);
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT campaign, id, authors, revision FROM %s WHERE campaign = ? AND id = ?', $this->proposals), [$campaign, $id]);
 
         return false === $row ? null : $this->proposal($row);
     }
@@ -125,7 +126,7 @@ final readonly class DbalProposalStore implements ProposalStore
             return [];
         }
 
-        $rows = $this->connection->fetchAllAssociative(\sprintf('SELECT campaign, id, authors FROM %s WHERE campaign = ?', $this->proposals), [$campaign]);
+        $rows = $this->connection->fetchAllAssociative(\sprintf('SELECT campaign, id, authors, revision FROM %s WHERE campaign = ?', $this->proposals), [$campaign]);
 
         return Tables::sortBy(array_map($this->proposal(...), $rows), static fn (Proposal $proposal): string => $proposal->id);
     }
@@ -137,6 +138,7 @@ final readonly class DbalProposalStore implements ProposalStore
             'campaign' => Tables::identifier($proposal->campaign),
             'id' => Tables::identifier($proposal->id),
             'authors' => Tables::encode(array_map(Tables::identifier(...), $proposal->authors)),
+            'revision' => $proposal->revision,
         ];
 
         $this->connection->transactional(function (Connection $connection) use ($row): void {
@@ -252,6 +254,7 @@ final readonly class DbalProposalStore implements ProposalStore
             Tables::text($row['campaign'], 'campaign of a proposal'),
             Tables::text($row['id'], 'identifier of a proposal'),
             Tables::each(Tables::decode($row['authors'], 'authors of a proposal'), 'authors of a proposal', static fn (mixed $author): string => Tables::text($author, 'author of a proposal')),
+            Tables::integer($row['revision'], 'revision of a proposal'),
         );
     }
 }

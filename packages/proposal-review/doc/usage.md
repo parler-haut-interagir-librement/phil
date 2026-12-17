@@ -53,8 +53,8 @@ $campaigns->save($campaign);
 | Phase | Open |
 |---|---|
 | `NotStarted` | Declaring conflicts, assigning reviewers. |
-| `Submission` | `submit()`; conflicts, assignments. |
-| `Review` | `review()`, `nextFor()`, pairwise votes; conflicts, assignments. |
+| `Submission` | `submit()`, `revise()`; conflicts, assignments. |
+| `Review` | `review()`, `nextFor()`, `revise()`, pairwise votes; conflicts, assignments. |
 | `AuthorResponse` | `mayRespond()` is true for the authors; conflicts, assignments. |
 | `Deliberation` | `decide()`, `applyDecisions()`. |
 | `Closed` | `applyDecisions()` for decisions still pending. |
@@ -74,8 +74,29 @@ $board->submit('costume-contest-2027', 'entry-17', authors: ['u-201', 'u-202']);
 ```
 
 The proposal is the application's identifier with its authors' identifiers; its content stays in the application.
-Submitting again during submission replaces the authors. A campaign whose proposals come from elsewhere, without a
-submission window, saves them straight into the `ProposalStore`.
+Submitting again during submission replaces the authors and keeps the revision. A campaign whose proposals come from
+elsewhere, without a submission window, saves them straight into the `ProposalStore`.
+
+### A corrected proposal
+
+```php
+$board->revise('costume-contest-2027', 'entry-17', author: 'u-201');
+```
+
+When an author corrects their proposal during submission or review, `revise()` gives it a new revision and dispatches
+`ProposalRevised`. The new revision goes back into the review queue: `nextFor()` offers it again, to the reviewers who
+scored an earlier revision too, and `standings()`, `mayReview()` and the most reviews count the reviews of the current
+revision only. The earlier reviews stay as history: `reviewsVisibleTo()` still gives them, each with its `revision`,
+until their reviewer scores again. Only an author revises; an annotation by the committee — a tag, a note, a fixed
+typo — is not a revision, so the application does not call `revise()` for it and the proposal keeps its place. From the
+author response on, a correction is refused: no one could score it any more.
+
+### Speaker text
+
+Titles, abstracts, biographies and responses stay in the application, which renders them escaped: in Twig, `{{ }}`
+without `|raw`, never inside `{% autoescape false %}`. Text that must keep some formatting goes through an HTML
+sanitizer, such as `phil/markup`, before it is stored, and is still printed escaped by the template that shows it to the
+jury. The package's tests fail if one of its templates, or a Twig example of its documentation, does otherwise.
 
 ## Reviewers and conflicts
 

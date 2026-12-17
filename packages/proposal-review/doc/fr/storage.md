@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33f25417cbde8197b1dad2ea179e4998f16972300fa9c1ea0aee917eb6db09de -->
+<!-- phil-dev source-sha256=303959ffd13b0de82c42251f141f6694c85b1c059b89835d7c79c844356ca247 -->
 # Stockage
 
 Le moteur lit et écrit par quatre ports sous `Contract\`. Le paquet les fournit en mémoire, sous `Memory\`, pour les
@@ -40,10 +40,10 @@ foreach ($schema->toSql($connection->getDatabasePlatform()) as $sql) {
 | Table | Clé primaire | Contient |
 |---|---|---|
 | `campaign` | `id` | Le calendrier, les critères et la politique en un seul document JSON ; la dernière phase enregistrée |
-| `proposal` | `campaign`, `id` | Les auteurs, en liste JSON |
+| `proposal` | `campaign`, `id` | Les auteurs, en liste JSON ; la révision |
 | `assignment` | `campaign`, `proposal`, `reviewer` | Une ligne par évaluateur assigné |
 | `conflict` | `campaign`, `reviewer`, `kind`, `target` | Un conflit avec une proposition (`kind` `proposal`) ou avec un auteur (`author`) |
-| `review` | `campaign`, `proposal`, `reviewer` | Les notes en liste JSON ; l'instant |
+| `review` | `campaign`, `proposal`, `reviewer` | Les notes en liste JSON ; l'instant ; la révision notée |
 | `decision` | `campaign`, `proposal` | La décision, qui l'a consignée, quand ; quand elle a été appliquée, vide tant qu'elle est en attente |
 | `vote` | `campaign`, `sequence` | Le votant, le gagnant, le perdant et l'instant |
 

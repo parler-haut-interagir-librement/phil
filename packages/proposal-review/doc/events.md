@@ -7,6 +7,7 @@ the stores. None carries a score, a name or an address, so an event may go to a 
 | Event | Dispatched by | When |
 |---|---|---|
 | `PhaseChanged` | `ReviewBoard::advance()` | The campaign is in another phase than the one last recorded; it carries both phases. |
+| `ProposalRevised` | `ReviewBoard::revise()` | An author corrected a proposal; it carries the new revision, back in the review queue. |
 | `ReviewSubmitted` | `ReviewBoard::review()` | A reviewer scored a proposal, or scored it again. |
 | `DecisionRecorded` | `ReviewBoard::decide()` | A pending decision was recorded or replaced. |
 | `DecisionsApplied` | `ReviewBoard::applyDecisions()` | Pending decisions were applied; it lists their proposals. Not dispatched when none was pending. |

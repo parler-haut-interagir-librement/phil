@@ -10,10 +10,26 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
+### Added
+
+- `ReviewBoard::revise()`: an author's correction, during submission or review, gives the proposal a new revision and
+  sends it back into the review queue, to the reviewers who scored an earlier one too; `Event\ProposalRevised`.
+  `Proposal` and `Review` carry their revision; the reviews of earlier revisions stay as history and no longer count in
+  the standings, the most reviews or "save and next". A committee annotation is not a revision.
+
 ### Changed
 
 - Requires the latest minor of each dependency (`symfony/polyfill-php86` 1.43), and of each development requirement
   (`doctrine/dbal` 4.6).
+- The DBAL stores keep a `revision` column in the `proposal` and `review` tables: add it, set to 1, to tables built by
+  0.1.0-alpha.
+
+### Security
+
+- Speaker text is rendered escaped: a test fails if a template of the package, or a Twig example of its documentation,
+  uses `|raw`, `{% apply raw %}` or `{% autoescape false %}` (pretalx GHSA-5948-5q78-cvg6). The documentation tells
+  applications to do the same.
+- A corrected proposal no longer keeps the scores given to its earlier text.
 
 ## 0.1.0-alpha - 2026-11-20
 

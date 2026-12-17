@@ -38,10 +38,10 @@ foreach ($schema->toSql($connection->getDatabasePlatform()) as $sql) {
 | Table | Primary key | Holds |
 |---|---|---|
 | `campaign` | `id` | The schedule, criteria and policy as one JSON document; the last phase recorded |
-| `proposal` | `campaign`, `id` | The authors as a JSON list |
+| `proposal` | `campaign`, `id` | The authors as a JSON list; the revision |
 | `assignment` | `campaign`, `proposal`, `reviewer` | One row per reviewer assigned |
 | `conflict` | `campaign`, `reviewer`, `kind`, `target` | A conflict with a proposal (`kind` `proposal`) or with an author (`author`) |
-| `review` | `campaign`, `proposal`, `reviewer` | The scores as a JSON list; the instant |
+| `review` | `campaign`, `proposal`, `reviewer` | The scores as a JSON list; the instant; the revision scored |
 | `decision` | `campaign`, `proposal` | The decision, who recorded it, when; when it was applied, empty while pending |
 | `vote` | `campaign`, `sequence` | The voter, the winner, the loser and the instant |
 
