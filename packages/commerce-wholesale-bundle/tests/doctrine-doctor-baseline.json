@@ -1,0 +1,89 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "f28e0d0dd9",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: DeferredSale::$priceCeilingMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/DeferredSale.php"
+        },
+        {
+            "id": "5f2be29053",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: OrderChange::$totalBeforeMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/OrderChange.php"
+        },
+        {
+            "id": "859cb633b7",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Payment::$amountMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/Payment.php"
+        },
+        {
+            "id": "8e5e7993d8",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Refund::$amountMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/Refund.php"
+        },
+        {
+            "id": "692e26d114",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: DocumentSequence::$last",
+            "file": "packages/commerce-bundle/src/Infrastructure/Doctrine/Entity/DocumentSequence.php"
+        },
+        {
+            "id": "5d2b21d88c",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: CreditAccount::$owedMinorUnits",
+            "file": "packages/commerce-wholesale-bundle/src/Domain/Model/CreditAccount.php"
+        },
+        {
+            "id": "ea7ae5bfea",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: CustomerGroup::$minimumOrderMinorUnits",
+            "file": "packages/commerce-wholesale-bundle/src/Domain/Model/CustomerGroup.php"
+        },
+        {
+            "id": "0a3e31a8ea",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in QuantityRule (2 columns)",
+            "file": "packages/commerce-wholesale-bundle/src/Domain/Model/QuantityRule.php"
+        },
+        {
+            "id": "addda66073",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Receivable::$paidMinorUnits",
+            "file": "packages/commerce-wholesale-bundle/src/Domain/Model/Receivable.php"
+        }
+    ]
+}

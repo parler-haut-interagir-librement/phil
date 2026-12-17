@@ -1,0 +1,54 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "0faea95d75",
+            "severity": "warning",
+            "type": "integrity_generic",
+            "title": "Table Name Not in snake_case",
+            "file": "packages/geo-bundle/tests/Functional/App/Entity/Store.php"
+        },
+        {
+            "id": "0983e44780",
+            "severity": "warning",
+            "type": "embeddable_mutability",
+            "title": "Mutable Embeddable: Coordinates",
+            "file": "packages/geo/src/Coordinates.php"
+        },
+        {
+            "id": "40052ac2c0",
+            "severity": "info",
+            "type": "embeddable_without_value_object_methods",
+            "title": "Incomplete Value Object: Coordinates",
+            "file": "packages/geo/src/Coordinates.php"
+        },
+        {
+            "id": "7145dcb363",
+            "severity": "warning",
+            "type": "integrity_generic",
+            "title": "Table Name Not in snake_case",
+            "file": "packages/geo/src/Coordinates.php"
+        }
+    ]
+}

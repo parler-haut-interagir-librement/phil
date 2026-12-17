@@ -1,0 +1,145 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "f28e0d0dd9",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: DeferredSale::$priceCeilingMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/DeferredSale.php"
+        },
+        {
+            "id": "5f2be29053",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: OrderChange::$totalBeforeMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/OrderChange.php"
+        },
+        {
+            "id": "859cb633b7",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Payment::$amountMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/Payment.php"
+        },
+        {
+            "id": "8e5e7993d8",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Refund::$amountMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/Refund.php"
+        },
+        {
+            "id": "692e26d114",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: DocumentSequence::$last",
+            "file": "packages/commerce-bundle/src/Infrastructure/Doctrine/Entity/DocumentSequence.php"
+        },
+        {
+            "id": "f0212c0a19",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in FedSku (2 columns)",
+            "file": "packages/commerce-syndication-bundle/src/Domain/Model/FedSku.php"
+        },
+        {
+            "id": "c8afde215e",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: LedgerEntry::$amountMinorUnits",
+            "file": "packages/commerce-syndication-bundle/src/Domain/Model/LedgerEntry.php"
+        },
+        {
+            "id": "6684c0d0b7",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in PartnerReturn (2 columns)",
+            "file": "packages/commerce-syndication-bundle/src/Domain/Model/PartnerReturn.php"
+        },
+        {
+            "id": "93df4875b5",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: PartnerReturn::$creditMinorUnits",
+            "file": "packages/commerce-syndication-bundle/src/Domain/Model/PartnerReturn.php"
+        },
+        {
+            "id": "ce7a6287e5",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in PartnerShipment (2 columns)",
+            "file": "packages/commerce-syndication-bundle/src/Domain/Model/PartnerShipment.php"
+        },
+        {
+            "id": "8371751902",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: PublishedPrice::$retailMinorUnits",
+            "file": "packages/commerce-syndication-bundle/src/Domain/Model/PublishedPrice.php"
+        },
+        {
+            "id": "9937c16b47",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in ReceivedMessage (2 columns)",
+            "file": "packages/commerce-syndication-bundle/src/Domain/Model/ReceivedMessage.php"
+        },
+        {
+            "id": "162f9e6f91",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: SyndicatedProduct::$retailMinorUnits",
+            "file": "packages/commerce-syndication-bundle/src/Domain/Model/SyndicatedProduct.php"
+        },
+        {
+            "id": "cc682c8a92",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in SyndicatedProduct (2 columns)",
+            "file": "packages/commerce-syndication-bundle/src/Domain/Model/SyndicatedProduct.php"
+        },
+        {
+            "id": "0c9fcac61c",
+            "severity": "critical",
+            "type": "security",
+            "title": "SQL Injection via sprintf() in DoctrineSyndicationRepository::purgeOutgoing()",
+            "file": "packages/commerce-syndication-bundle/src/Infrastructure/Doctrine/DoctrineSyndicationRepository.php"
+        },
+        {
+            "id": "2d16b74ab0",
+            "severity": "critical",
+            "type": "security",
+            "title": "SQL Injection via sprintf() in DoctrineSyndicationRepository::purgeReceived()",
+            "file": "packages/commerce-syndication-bundle/src/Infrastructure/Doctrine/DoctrineSyndicationRepository.php"
+        },
+        {
+            "id": "e9cf19a68f",
+            "severity": "critical",
+            "type": "security",
+            "title": "SQL Injection via sprintf() in DoctrineSyndicationRepository::claim()",
+            "file": "packages/commerce-syndication-bundle/src/Infrastructure/Doctrine/DoctrineSyndicationRepository.php"
+        }
+    ]
+}

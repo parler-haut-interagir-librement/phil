@@ -1,0 +1,89 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "f28e0d0dd9",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: DeferredSale::$priceCeilingMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/DeferredSale.php"
+        },
+        {
+            "id": "5f2be29053",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: OrderChange::$totalBeforeMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/OrderChange.php"
+        },
+        {
+            "id": "859cb633b7",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Payment::$amountMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/Payment.php"
+        },
+        {
+            "id": "8e5e7993d8",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Refund::$amountMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/Refund.php"
+        },
+        {
+            "id": "692e26d114",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: DocumentSequence::$last",
+            "file": "packages/commerce-bundle/src/Infrastructure/Doctrine/Entity/DocumentSequence.php"
+        },
+        {
+            "id": "738fb1b64c",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Instrument::$balanceMinorUnits",
+            "file": "packages/commerce-stored-value-bundle/src/Domain/Model/Instrument.php"
+        },
+        {
+            "id": "22e68630e8",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Movement::$amountMinorUnits",
+            "file": "packages/commerce-stored-value-bundle/src/Domain/Model/Movement.php"
+        },
+        {
+            "id": "d8d6fe1432",
+            "severity": "info",
+            "type": "redundant_index",
+            "title": "Redundant Index: phil_commerce_stored_value_movement.IDX_54FE0657551F0F81",
+            "file": "packages/commerce-stored-value-bundle/src/Domain/Model/Movement.php"
+        },
+        {
+            "id": "deec85caa7",
+            "severity": "info",
+            "type": "redundant_index",
+            "title": "Redundant Index: phil_commerce_stored_value_movement.IDX_54FE06573CBF69DD",
+            "file": "packages/commerce-stored-value-bundle/src/Domain/Model/Movement.php"
+        }
+    ]
+}

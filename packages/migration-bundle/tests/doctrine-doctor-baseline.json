@@ -1,0 +1,40 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "076b0f7556",
+            "severity": "info",
+            "type": "migration_not_reversible",
+            "title": "Migration Without down(): Version20261104000000",
+            "file": "packages/migration-bundle/tests/Functional/App/Migrations/Version20261104000000.php"
+        },
+        {
+            "id": "d81c6b8559",
+            "severity": "info",
+            "type": "migration_not_reversible",
+            "title": "Migration Without down(): Version20261104000100",
+            "file": "packages/migration-bundle/tests/Functional/App/Migrations/Version20261104000100.php"
+        }
+    ]
+}
