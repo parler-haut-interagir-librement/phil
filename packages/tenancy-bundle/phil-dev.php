@@ -36,6 +36,18 @@ return [
                     'tests/Unit/Infrastructure/Doctrine/Fixture/UnscopedSubclass.php',
                 ],
             ],
+            // Un flux est une ressource, que PHP ne sait pas typer nativement : readStream() de Flysystem et l'aide du
+            // test qui en ouvre un ne peuvent déclarer leur retour qu'en PHPDoc.
+            [
+                'identifier' => 'typeCoverage.returnTypeCoverage',
+                // La couverture se calcule sur les fichiers analysés : une analyse des seuls fichiers indexés ne la
+                // relève pas toujours.
+                'reportUnmatched' => false,
+                'paths' => [
+                    'src/Infrastructure/Storage/TenantScopedFilesystem.php',
+                    'tests/Unit/Infrastructure/Storage/TenantScopedFilesystemTest.php',
+                ],
+            ],
         ],
     ],
     'infection' => [
