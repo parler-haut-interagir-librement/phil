@@ -15,16 +15,20 @@ canonical form:
   `&copy`, the `&not` of `&notin` —, except in an attribute before a letter, a digit or `=`, so `?a=1&copy=2` keeps
   its query; a number needs no semicolon; `&#0;`, a surrogate and a number past U+10FFFF become U+FFFD, and a C1
   control the character windows-1252 puts there, `&#128;` the `€`;
-- a NUL between tags is dropped, as a browser ignores it, and becomes U+FFFD in an attribute or in the text of an
-  element below;
+- a NUL between tags is dropped, as a browser ignores it, and becomes U+FFFD in an attribute, in the text of an
+  element below and in that of a formula, outside its tokens `mi`, `mo`, `mn`, `ms` and `mtext`;
 - the content of `xmp`, `plaintext`, `noembed` and `noframes` is text, `<xmp><b>` shows `<b>`: up to the element's
   end tag, or to the end of the fragment for `plaintext`; the content of `script`, `style`, `iframe`, `noscript`,
   `textarea` and `title` ends at their end tag the same way, even inside what looks like an attribute;
 - a tag's name runs to a space, `/` or `>`, as in HTML5: `<b<p>` is an element named `b<p`, unwrapped;
+- a value is quoted only when a quote opens it: `title=a"b` is `a"b`, and the tag ends at the next `>`;
+- a tag the end of the fragment cuts, `a<b` or `<b title="x`, is dropped, as a browser drops it;
 - an element no tool of the profile writes is unwrapped: its text stays;
 - `script`, `style`, `iframe`, `object`, `embed`, `template`, `noscript`, `textarea`, `select`, `svg`, `math`, `title`,
   `head`, `frameset`, `frame`, `applet`, `audio`, `video`, `canvas`, `form` and `annotation-xml` are dropped with
-  their content, unless the profile reads them: `rich` and `mathml` read `math`;
+  their content, unless the profile reads them: `rich` and `mathml` read `math`; the content runs to the end tag that
+  closes the element, not that of one it holds, `<template><template></template>…</template>`; `<svg/>` and
+  `<math/>` hold nothing;
 - a tool kept only `within` other elements is unwrapped elsewhere: a ruby's `<rt>` outside a `<ruby>`, an element of
   MathML outside a `<math>`;
 - comments are dropped: `<!-- -->`, closed by `-->`, `--!>` or the end, the abrupt `<!-->` and `<!--->`, and the bogus
