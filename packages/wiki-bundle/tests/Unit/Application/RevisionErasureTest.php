@@ -9,8 +9,10 @@ use Phil\AuditBundle\Application\AuditTrail;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\TextDiff\Ujo\DocumentDiff;
+use Phil\WikiBundle\Application\Levels;
 use Phil\WikiBundle\Application\Pages;
 use Phil\WikiBundle\Application\Revisions;
+use Phil\WikiBundle\Application\WikiAccess;
 use Phil\WikiBundle\Domain\Event\PageRevisionErased;
 use Phil\WikiBundle\Domain\Exception\ActionNotAllowed;
 use Phil\WikiBundle\Domain\Exception\InvalidWiki;
@@ -84,6 +86,12 @@ final class RevisionErasureTest extends TestCase
         self::assertSame('2026-12-02 10:00', $again->erasedAt()?->format('Y-m-d H:i'), 'The first erasure stands.');
         self::assertSame([], $world->events->take());
         self::assertFalse($again->erase(new DateTimeImmutable('2027-01-01 UTC')));
+
+        $silent = new Pages(new WikiAccess($world->repository, $world->policy), $world->content, new Levels([], 4), $world->clock);
+        self::assertTrue($silent->eraseRevision($page->id(), 'mod', 2)->isErased(), 'Without a dispatcher, the erasure runs all the same.');
+
+        $fresh = new Revision('01JKR00000000000000000000Z', $page->id(), 1, 'alice', 'Page', '{}', '', new DateTimeImmutable('2026-12-02 UTC'));
+        self::assertTrue($fresh->erase(new DateTimeImmutable('2027-01-01 UTC')), 'A first erasure says so.');
         self::assertThrown(InvalidWiki::class, 'An erased revision is never amended.', static fn () => $again->amend('{"blocks":[]}', new DateTimeImmutable('2027-01-01 UTC')));
     }
 

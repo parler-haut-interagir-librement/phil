@@ -94,6 +94,13 @@ final class VersionErasureTest extends TestCase
         self::assertSame(['excerptDescription' => ['from' => null, 'to' => 'Plus']], $archive->compare($reference, $fr, 1, 2));
         self::assertSame(['excerptDescription' => ['from' => 'Plus', 'to' => null]], $archive->compare($reference, $fr, 2, 1));
         self::assertSame([], $archive->compare($reference, $fr, 2, 2));
+
+        $contents->manager->edit($reference, 'fr', ['excerptTitle' => 'Trois', 'excerptDescription' => 'Moins']);
+        $contents->manager->publish($reference, 'fr');
+        self::assertSame([
+            'excerptDescription' => ['from' => 'Plus', 'to' => 'Moins'],
+            'excerptTitle' => ['from' => 'Un', 'to' => 'Trois'],
+        ], $archive->compare($reference, $fr, 2, 3), 'Every changed field, by name.');
     }
 
     public function testWhatIsRefused(): void

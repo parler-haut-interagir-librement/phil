@@ -181,6 +181,18 @@ abstract class RepositoryContract extends TestCase
         self::assertTrue($kept->isErased());
     }
 
+    public function testAnErasureBySeviceIsSaved(): void
+    {
+        $world = new World(coalesceSeconds: 0, repository: $this->store());
+        $page = $world->pages->create(World::WIKI, 'alice', 'Page', World::doc('One'));
+        $world->pages->edit($page->id(), 'bob', World::doc('Two'), 1);
+        $world->pages->eraseRevision($page->id(), 'mod', 1);
+        $this->refresh();
+
+        self::assertTrue($this->store()->revision($page->id(), 1)?->isErased());
+        self::assertFalse($this->store()->revision($page->id(), 2)?->isErased());
+    }
+
     public function testLinksBacklinksOrphansAndWanted(): void
     {
         $this->page(self::P1, 'Beta');
