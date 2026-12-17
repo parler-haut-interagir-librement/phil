@@ -11,6 +11,7 @@ use Phil\SitemapBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Filesystem\Filesystem;
@@ -18,6 +19,8 @@ use Symfony\Component\Filesystem\Filesystem;
 #[CoversClass(PhilSitemapBundle::class)]
 final class SitemapBundleTest extends WebTestCase
 {
+    use ClockSensitiveTrait;
+
     #[Override]
     protected static function getKernelClass(): string
     {
@@ -32,8 +35,8 @@ final class SitemapBundleTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'application/xml; charset=UTF-8');
         $index = (string) $client->getResponse()->getContent();
-        self::assertSame(4, substr_count($index, '<sitemap>'));
-        foreach (['default', 'pages', 'articles_0', 'articles_1'] as $file) {
+        self::assertSame(5, substr_count($index, '<sitemap>'));
+        foreach (['default', 'pages', 'fresh', 'articles_0', 'articles_1'] as $file) {
             self::assertStringContainsString('<loc>https://example.com/sitemap.'.$file.'.xml</loc>', $index);
         }
 
@@ -54,6 +57,7 @@ final class SitemapBundleTest extends WebTestCase
 
         $client->request('GET', '/sitemap.articles_1.xml');
         self::assertStringContainsString('<image:loc>https://example.com/trois.png</image:loc>', (string) $client->getResponse()->getContent());
+        self::assertStringNotContainsString('/private/', (string) $client->getResponse()->getContent());
         self::assertSame(1, substr_count((string) $client->getResponse()->getContent(), '<url>'));
 
         foreach (['nope', 'articles_2', 'nope_1', 'articles_1_1'] as $missing) {
@@ -82,11 +86,48 @@ final class SitemapBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(304);
         self::assertSame('', (string) $client->getResponse()->getContent());
 
-        $client->request('GET', '/sitemap.xml', server: ['HTTP_IF_MODIFIED_SINCE' => 'Thu, 05 Nov 2026 00:00:00 GMT']);
+        $client->request('GET', '/sitemap.articles_1.xml', server: ['HTTP_IF_MODIFIED_SINCE' => 'Thu, 05 Nov 2026 00:00:00 GMT']);
         self::assertResponseStatusCodeSame(304);
 
         $client->request('GET', '/sitemap.pages.xml');
         self::assertFalse($client->getResponse()->headers->has('Last-Modified'), 'No page of the section says when it changed.');
+    }
+
+    /**
+     * A route changed "now" keeps the date the container was built: a crawl the next day gets the same file, and a
+     * `304` for the one it holds.
+     */
+    public function testALastmodOfNowStaysPutBetweenCrawls(): void
+    {
+        self::mockTime('2026-11-04 08:00');
+        $client = self::createClient(server: ['HTTP_HOST' => 'example.com', 'HTTPS' => 'on']);
+        $client->request('GET', '/sitemap.fresh.xml');
+
+        $first = (string) $client->getResponse()->getContent();
+        $etag = (string) $client->getResponse()->getEtag();
+        self::assertMatchesRegularExpression('#<loc>https://example.com/fresh</loc>\n    <lastmod>\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d</lastmod>#', $first);
+
+        self::mockTime('2026-11-05 08:00');
+        $client->request('GET', '/sitemap.fresh.xml');
+        self::assertSame($first, (string) $client->getResponse()->getContent());
+
+        $client->request('GET', '/sitemap.fresh.xml', server: ['HTTP_IF_NONE_MATCH' => $etag]);
+        self::assertResponseStatusCodeSame(304);
+    }
+
+    /**
+     * Each host asked announces its own sitemap, after the configured groups.
+     */
+    public function testRobotsTxtAnnouncesTheSitemapOfItsHost(): void
+    {
+        $client = self::createClient();
+
+        foreach (['https://boutique.example.ca', 'https://shop.example.com'] as $host) {
+            $client->request('GET', $host.'/robots.txt');
+            self::assertResponseIsSuccessful();
+            self::assertResponseHeaderSame('Content-Type', 'text/plain; charset=UTF-8');
+            self::assertSame("User-agent: *\nDisallow: /admin\n\nSitemap: ".$host."/sitemap.xml\n", $client->getResponse()->getContent());
+        }
     }
 
     public function testTheSitemapIsDumped(): void
@@ -113,7 +154,7 @@ final class SitemapBundleTest extends WebTestCase
         }
 
         sort($files);
-        self::assertSame(['mysitemap.a.xml', 'robots.txt', 'sitemap.a.xml.bak', 'sitemap.articles_0.xml.gz', 'sitemap.articles_1.xml.gz', 'sitemap.default.xml.gz', 'sitemap.pages.xml.gz', 'sitemap.xml'], $files);
+        self::assertSame(['mysitemap.a.xml', 'robots.txt', 'sitemap.a.xml.bak', 'sitemap.articles_0.xml.gz', 'sitemap.articles_1.xml.gz', 'sitemap.default.xml.gz', 'sitemap.fresh.xml.gz', 'sitemap.pages.xml.gz', 'sitemap.xml'], $files);
         self::assertStringContainsString('<loc>https://cdn.example.com/sitemap.pages.xml.gz</loc>', (string) file_get_contents($directory.'/sitemap.xml'));
         self::assertStringContainsString('https://example.com/about', (string) gzdecode((string) file_get_contents($directory.'/sitemap.pages.xml.gz')));
 
@@ -122,7 +163,7 @@ final class SitemapBundleTest extends WebTestCase
         self::assertSame(0, $code, $written);
         self::assertStringContainsString('<loc>https://example.com/sitemap.default.xml</loc>', (string) file_get_contents($directory.'/plain/sitemap.xml'));
         self::assertStringContainsString('sitemap.default.xml:2pages', $written);
-        self::assertStringContainsString('4filesandtheirindex', $written);
+        self::assertStringContainsString('5filesandtheirindex', $written);
         self::assertStringContainsString('<loc>https://example.com/</loc>', (string) file_get_contents($directory.'/plain/sitemap.default.xml'));
 
         new Filesystem()->remove($directory);

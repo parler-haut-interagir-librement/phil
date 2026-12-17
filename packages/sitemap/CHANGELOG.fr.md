@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0f0d326aa43d41ea5423c92db6fa637678c6e4191d7041d1c1f5d689ca38fa2 -->
+<!-- phil-dev source-sha256=b9996af55143ddec585f561d43323167600daad23a0752765762c9e3e1b8d4d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.2-alpha.
+
+### Ajouté
+
+- Un fichier contient au plus 52 428 800 octets de XML non compressé, comme le dit le protocole : `Sitemap::files()`
+  prend `$maxBytes`, `Sitemap::MAX_BYTES` par défaut, et ferme un fichier avant la page qui lui ferait dépasser ces
+  octets ou les pages ; les longues adresses, les accents encodés, les variantes et les images atteignent les octets bien
+  avant les 50 000 pages. `XmlWriter::url()` écrit le `<url>` d'une page, et `XmlWriter::URLSET_START` et `URLSET_END`
+  ce qui les entoure.
+- `Url::withImages()` : la même page avec seulement les images données, pour un site dont un dossier d'images est
+  devenu privé.
+- La référence dit ce qu'est `lastmod` — le dernier changement qu'un lecteur remarquerait, écrit avec son décalage — et
+  que Google ignore `changefreq` et `priority`.
 
 ### Modifié
 

@@ -22,17 +22,25 @@ use Symfony\Component\Routing\RouterInterface;
  * `section`, each falling back on the defaults —, at their absolute URL. The locales of a localized route are each a
  * page, with the others as alternates. Every route is read whatever the section asked for, so that a bad option shows
  * at once; the container keeps only the section asked for.
+ *
+ * A `lastmod` of "now" is the moment the container was built, at the last deployment: the page of a route changes
+ * with the code, never between two crawls. A `lastmod` that moved at each request would teach search engines to
+ * ignore the site's dates, and would change the XML, hence its `ETag`, every second.
  */
 final readonly class RouteUrlProvider implements UrlProvider
 {
     private const array KEYS = ['priority', 'changefreq', 'lastmod', 'section'];
 
     /**
+     * @param int                                                            $builtAt  the Unix time the container was built,
+     *                                                                                 which a `lastmod` of "now" stands for;
+     *                                                                                 the clock gives its time zone
      * @param array{priority: ?float, changefreq: ?string, lastmod: ?string} $defaults
      */
     public function __construct(
         private RouterInterface $router,
         private ClockInterface $clock,
+        private int $builtAt,
         private string $defaultSection,
         private array $defaults,
         private bool $allowLocalhost = false,
@@ -141,7 +149,7 @@ final readonly class RouteUrlProvider implements UrlProvider
         }
 
         if ('now' === $lastmod) {
-            return $this->clock->now();
+            return $this->clock->now()->setTimestamp($this->builtAt);
         }
 
         try {

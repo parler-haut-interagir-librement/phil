@@ -36,6 +36,7 @@ final readonly class SitemapController
         private int $perFile,
         private int $maxAge,
         private bool $allowLocalhost = false,
+        private int $maxBytes = Sitemap::MAX_BYTES,
     ) {
     }
 
@@ -43,7 +44,7 @@ final readonly class SitemapController
     {
         $files = [];
 
-        foreach ($this->sitemaps->build()->files($this->perFile) as $name => $urls) {
+        foreach ($this->sitemaps->build()->files($this->perFile, $this->maxBytes) as $name => $urls) {
             $files[$this->urls->generate(self::FILE_ROUTE, ['name' => $name], UrlGeneratorInterface::ABSOLUTE_URL)] = $urls;
         }
 
@@ -58,7 +59,7 @@ final readonly class SitemapController
             throw new NotFoundHttpException(\sprintf('The sitemap has no file "%s".', $name), $invalidSitemap);
         }
 
-        $urls = $this->sitemaps->build($section)->files($this->perFile)[$name] ?? throw new NotFoundHttpException(\sprintf('The sitemap has no file "%s".', $name));
+        $urls = $this->sitemaps->build($section)->files($this->perFile, $this->maxBytes)[$name] ?? throw new NotFoundHttpException(\sprintf('The sitemap has no file "%s".', $name));
 
         return $this->xml($request, XmlWriter::urlset($urls), $urls);
     }

@@ -52,11 +52,30 @@ final class RouteUrlProviderTest extends TestCase
         self::assertSame([[], []], [$default[2]->alternates, $default[3]->alternates]);
 
         [$page, $french, $english] = $sitemap->sections()['pages'];
-        self::assertSame(['https://example.com/page', 1.0, ChangeFrequency::Never, '2026-11-04T08:00:00-05:00'], [$page->loc, $page->priority, $page->changefreq, $page->lastmod?->format(\DATE_ATOM)]);
+        self::assertSame(['https://example.com/page', 1.0, ChangeFrequency::Never, '2026-10-20T09:30:00-04:00'], [$page->loc, $page->priority, $page->changefreq, $page->lastmod?->format(\DATE_ATOM)]);
         self::assertSame(['https://example.com/a-propos', 'https://example.com/about'], [$french->loc, $english->loc]);
         self::assertSame([['fr', 'https://example.com/a-propos'], ['en-CA', 'https://example.com/about']], array_map(static fn (Alternate $alternate): array => [$alternate->hreflang, $alternate->href], $english->alternates));
         self::assertEquals($french->alternates, $english->alternates);
         self::assertSame(['default', 'pages'], array_keys($sitemap->sections()));
+    }
+
+    /**
+     * "now" is the build of the container, in the clock's time zone: two crawls a day apart read the same date.
+     */
+    public function testNowStaysTheMomentTheContainerWasBuilt(): void
+    {
+        $collection = new RouteCollection();
+        $collection->add('home', new Route('/', options: ['sitemap' => ['lastmod' => 'now']]));
+
+        $router = new Router(new ClosureLoader(), static fn (): RouteCollection => $collection, [], new RequestContext(host: 'example.com', scheme: 'https'));
+        $clock = new MockClock(new DateTimeImmutable('2026-11-04 08:00', new DateTimeZone('Europe/Paris')));
+        $sitemaps = new Sitemaps([new RouteUrlProvider($router, $clock, $this->builtAt(), 'default', ['priority' => null, 'changefreq' => null, 'lastmod' => null])]);
+
+        $first = $sitemaps->build()->sections()['default'][0]->lastmod;
+        $clock->modify('+1 day');
+        $second = $sitemaps->build()->sections()['default'][0]->lastmod;
+
+        self::assertSame(['2026-10-20T15:30:00+02:00', '2026-10-20T15:30:00+02:00'], [$first?->format(\DATE_ATOM), $second?->format(\DATE_ATOM)]);
     }
 
     public function testARouterOnLocalhostMakesPagesOnlyWhenAllowed(): void
@@ -143,8 +162,13 @@ final class RouteUrlProviderTest extends TestCase
 
         $router = new Router(new ClosureLoader(), static fn (): RouteCollection => $collection, [], new RequestContext(host: $host, scheme: 'example.com' === $host ? 'https' : 'http'));
         $clock = new MockClock(new DateTimeImmutable('2026-11-04 08:00', new DateTimeZone('America/Toronto')));
-        $provider = $allowLocalhost ? new RouteUrlProvider($router, $clock, $defaultSection, $defaults, true) : new RouteUrlProvider($router, $clock, $defaultSection, $defaults);
+        $provider = $allowLocalhost ? new RouteUrlProvider($router, $clock, $this->builtAt(), $defaultSection, $defaults, true) : new RouteUrlProvider($router, $clock, $this->builtAt(), $defaultSection, $defaults);
 
         return new Sitemaps([$provider], $dispatcher)->build($section);
+    }
+
+    private function builtAt(): int
+    {
+        return new DateTimeImmutable('2026-10-20 09:30', new DateTimeZone('America/Toronto'))->getTimestamp();
     }
 }

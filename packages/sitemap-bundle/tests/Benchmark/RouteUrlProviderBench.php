@@ -88,7 +88,7 @@ final class RouteUrlProviderBench
 
     private function provider(Router $router): RouteUrlProvider
     {
-        return new RouteUrlProvider($router, $this->clock, 'default', ['priority' => 0.5, 'changefreq' => 'weekly', 'lastmod' => null]);
+        return new RouteUrlProvider($router, $this->clock, $this->clock->now()->getTimestamp(), 'default', ['priority' => 0.5, 'changefreq' => 'weekly', 'lastmod' => null]);
     }
 
     /**

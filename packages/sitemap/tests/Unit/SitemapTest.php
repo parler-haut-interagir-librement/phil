@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\Sitemap\Tests\Unit;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\Sitemap\Alternate;
 use Phil\Sitemap\ChangeFrequency;
 use Phil\Sitemap\Image;
@@ -117,6 +118,66 @@ final class SitemapTest extends TestCase
                 self::assertSame(\sprintf('A file holds 1 to 50000 pages; %d is not.', $perFile), $invalidSitemap->getMessage());
             }
         }
+    }
+
+    /**
+     * Long addresses — accents, parameters, a translation each — reach the bytes of a file long before its pages: the
+     * file closes before the page that would take it past them, and the index then names every part.
+     */
+    public function testAFileIsCutAtItsBytes(): void
+    {
+        $sitemap = new Sitemap();
+        $pages = [];
+
+        foreach (range(1, 5) as $number) {
+            $path = '/l’été/'.str_repeat('é', 200).'?page='.$number;
+            $page = new Url('https://example.com/fr'.$path, alternates: [new Alternate('fr', 'https://example.com/fr'.$path), new Alternate('en', 'https://example.com/en'.$path)]);
+            $pages[] = $page;
+            $sitemap->add($page, 'catalog');
+        }
+
+        $frame = \strlen(XmlWriter::URLSET_START.XmlWriter::URLSET_END);
+        $page = \strlen(XmlWriter::url($pages[0]));
+
+        self::assertSame($frame, \strlen(XmlWriter::urlset([])));
+        self::assertSame($frame + 5 * $page, \strlen(XmlWriter::urlset($pages)));
+        self::assertSame(['catalog' => $pages], $sitemap->files(5, $frame + 5 * $page));
+        self::assertSame(['catalog_0' => [$pages[0], $pages[1]], 'catalog_1' => [$pages[2], $pages[3]], 'catalog_2' => [$pages[4]]], $sitemap->files(Sitemap::MAX_PER_FILE, $frame + 2 * $page));
+        self::assertSame(['catalog_0' => [$pages[0]], 'catalog_1' => [$pages[1]], 'catalog_2' => [$pages[2]], 'catalog_3' => [$pages[3]], 'catalog_4' => [$pages[4]]], $sitemap->files(Sitemap::MAX_PER_FILE, $frame + 2 * $page - 1));
+        self::assertSame(['catalog_0' => [$pages[0], $pages[1], $pages[2]], 'catalog_1' => [$pages[3], $pages[4]]], $sitemap->files(3, $frame + 4 * $page));
+
+        foreach ($sitemap->files(Sitemap::MAX_PER_FILE, $frame + 2 * $page) as $urls) {
+            self::assertLessThanOrEqual($frame + 2 * $page, \strlen(XmlWriter::urlset($urls)));
+        }
+
+        // A page heavier than a file on its own still has a file, alone.
+        self::assertCount(5, $sitemap->files(Sitemap::MAX_PER_FILE, 1));
+        self::assertSame([52_428_800, ['catalog' => $pages]], [Sitemap::MAX_BYTES, $sitemap->files()]);
+        self::assertSame(['catalog' => $pages], $sitemap->files(Sitemap::MAX_PER_FILE, Sitemap::MAX_BYTES));
+    }
+
+    public function testAFileWeighsWhatTheProtocolLets(): void
+    {
+        foreach ([0, Sitemap::MAX_BYTES + 1] as $bytes) {
+            try {
+                new Sitemap()->files(Sitemap::MAX_PER_FILE, $bytes);
+                self::fail(\sprintf('%d bytes make a file.', $bytes));
+            } catch (InvalidSitemap $invalidSitemap) {
+                self::assertSame(\sprintf('A file weighs 1 to 52428800 bytes; %d is not.', $bytes), $invalidSitemap->getMessage());
+            }
+        }
+    }
+
+    /**
+     * Google reads a `lastmod` with its offset: 9:15 in Toronto in winter stays 9:15 at -05:00, never a date without
+     * its time zone.
+     */
+    public function testALastModificationKeepsItsOffset(): void
+    {
+        $xml = XmlWriter::url(new Url('https://example.com/l’été', new DateTimeImmutable('2026-01-15 09:15:00', new DateTimeZone('America/Toronto'))));
+
+        self::assertStringContainsString('<lastmod>2026-01-15T09:15:00-05:00</lastmod>', $xml);
+        self::assertStringContainsString('<loc>https://example.com/l%E2%80%99%C3%A9t%C3%A9</loc>', $xml);
     }
 
     public function testAQuoteThatStaysInAPathIsEscaped(): void

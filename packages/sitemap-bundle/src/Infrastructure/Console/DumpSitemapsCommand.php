@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\SitemapBundle\Infrastructure\Console;
 
 use DirectoryIterator;
+use Phil\Sitemap\Sitemap;
+use Phil\Sitemap\Url;
 use Phil\Sitemap\XmlWriter;
 use Phil\SitemapBundle\Infrastructure\Sitemaps;
 use RuntimeException;
@@ -18,7 +20,8 @@ use Symfony\Component\Routing\RequestContext;
 
 /**
  * Writes the sitemap as files: `sitemap.{name}.xml` — gzipped with `--gzip` — for each section or part, and the
- * `sitemap.xml` index that points at them, under the base URL of the router or the one given.
+ * `sitemap.xml` index that points at them, under the base URL of the router or the one given. Each file is reported
+ * with its pages and bytes, and a numbered part with the limit that closed it.
  *
  * Nothing is touched until the sitemap is built, so a provider that fails leaves the previous dump whole. Each file is
  * then written under a temporary name and renamed into place, the index last, so a crawler never reads half a file nor
@@ -44,6 +47,7 @@ final readonly class DumpSitemapsCommand
         private int $perFile,
         private bool $allowLocalhost = false,
         private ?CompressorInterface $compressor = null,
+        private int $maxBytes = Sitemap::MAX_BYTES,
     ) {
     }
 
@@ -65,7 +69,7 @@ final readonly class DumpSitemapsCommand
         }
 
         $base = rtrim($baseUrl ?? $this->baseUrl(), '/');
-        $files = $this->sitemaps->build()->files($this->perFile);
+        $files = $this->sitemaps->build()->files($this->perFile, $this->maxBytes);
 
         if (!@mkdir($directory, 0o775, true) && !is_dir($directory)) {
             $io->error(\sprintf('The directory "%s" cannot be made.', $directory));
@@ -76,7 +80,10 @@ final readonly class DumpSitemapsCommand
         $index = [];
         $written = [];
 
-        foreach ($files as $name => $urls) {
+        $names = array_keys($files);
+
+        foreach ($names as $position => $name) {
+            $urls = $files[$name];
             $file = 'sitemap.'.$name.'.xml'.($gzip ? '.gz' : '');
             $xml = XmlWriter::urlset($urls);
             $temporary = $this->write($directory, $gzip ? gzencode($xml, 9) : $xml);
@@ -93,7 +100,7 @@ final readonly class DumpSitemapsCommand
 
             $written = [...$written, ...$copies, $file => $temporary];
             $index[$base.'/'.$file] = $urls;
-            $io->writeln(\sprintf('%s: %d pages', $file, \count($urls)));
+            $io->writeln(\sprintf('%s: %d pages, %d bytes%s', $file, \count($urls), \strlen($xml), $this->cut($urls, $name, $names[$position + 1] ?? null)));
         }
 
         $temporary = $this->write($directory, XmlWriter::index($index, $this->allowLocalhost));
@@ -216,6 +223,21 @@ final readonly class DumpSitemapsCommand
                 @unlink($earlier->getPathname());
             }
         }
+    }
+
+    /**
+     * Why a numbered part ends where the next of its section begins: the pages a file may hold, or the bytes, which
+     * long addresses and many images reach first. The last file of a section ends with its pages, and says nothing.
+     *
+     * @param list<Url> $urls
+     */
+    private function cut(array $urls, string $name, ?string $next): string
+    {
+        if (null === $next || Sitemap::sectionOfFile($next) !== Sitemap::sectionOfFile($name)) {
+            return '';
+        }
+
+        return \count($urls) === $this->perFile ? ', cut at the pages limit' : ', cut at the bytes limit';
     }
 
     private function baseUrl(): string

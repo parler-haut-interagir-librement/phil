@@ -29,6 +29,11 @@ class that implements `UrlProvider` is enough. The bundle gathers the pages, and
 | `/sitemap.xml` and `/sitemap.{name}.xml` | Implemented and tested |
 | `phil:sitemap:dump`, with `--gzip` and `--base-url` | Implemented and tested |
 | Precompressed copies of the dumped files, through AssetMapper | Implemented and tested |
+| Files cut at 50,000 pages or 50 MB, whichever comes first, the dump saying which | Implemented and tested |
+| Images of a private folder left out, through `ImageVisibility` | Implemented and tested |
+| A published page left out of the sitemap, through `ExcludableFromSitemap` | Implemented and tested |
+| `lastmod: now` stable between deployments | Implemented and tested |
+| `/robots.txt`, with its groups and the `Sitemap` line of each host | Implemented and tested |
 
 ## Documentation
 

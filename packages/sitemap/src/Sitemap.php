@@ -6,13 +6,16 @@ namespace Phil\Sitemap;
 
 /**
  * The pages of a site by section, maybe of one section only, and the files they make: one per section, or numbered
- * parts when a section holds more pages than a file may.
+ * parts when a section holds more pages, or more bytes of XML, than a file may.
  */
 final class Sitemap implements UrlContainer
 {
     public const int MAX_PER_FILE = 50000;
 
-    /** @var array<string, list<Url>> */
+    /** The 50 MB a file of the protocol weighs at most, uncompressed: 52,428,800 bytes. */
+    public const int MAX_BYTES = 52_428_800;
+
+    /** @var array<string, non-empty-list<Url>> */
     private array $sections = [];
 
     /**
@@ -78,7 +81,7 @@ final class Sitemap implements UrlContainer
     }
 
     /**
-     * @return array<string, list<Url>>
+     * @return array<string, non-empty-list<Url>>
      */
     public function sections(): array
     {
@@ -87,19 +90,26 @@ final class Sitemap implements UrlContainer
 
     /**
      * The files of the sitemap, by name: the section's own when it fits one file, "news_0", "news_1"… when it does not.
+     * A file is closed before the page that would take it past `$perFile` pages or past `$maxBytes` bytes of XML, as
+     * `XmlWriter::urlset()` writes it: long addresses and many images reach the bytes long before the pages. A page
+     * heavier than `$maxBytes` on its own still makes a file, the only one it can be in.
      *
      * @return array<string, list<Url>>
      */
-    public function files(int $perFile = self::MAX_PER_FILE): array
+    public function files(int $perFile = self::MAX_PER_FILE, int $maxBytes = self::MAX_BYTES): array
     {
         if ($perFile < 1 || $perFile > self::MAX_PER_FILE) {
             throw InvalidSitemap::because(\sprintf('A file holds 1 to %d pages; %d is not.', self::MAX_PER_FILE, $perFile));
         }
 
+        if ($maxBytes < 1 || $maxBytes > self::MAX_BYTES) {
+            throw InvalidSitemap::because(\sprintf('A file weighs 1 to %d bytes; %d is not.', self::MAX_BYTES, $maxBytes));
+        }
+
         $files = [];
 
         foreach ($this->sections as $section => $urls) {
-            $parts = array_chunk($urls, $perFile);
+            $parts = $this->parts($urls, $perFile, $maxBytes);
 
             foreach ($parts as $index => $part) {
                 $files[1 === \count($parts) ? $section : $section.'_'.$index] = $part;
@@ -107,5 +117,35 @@ final class Sitemap implements UrlContainer
         }
 
         return $files;
+    }
+
+    /**
+     * @param non-empty-list<Url> $urls
+     *
+     * @return non-empty-list<non-empty-list<Url>>
+     */
+    private function parts(array $urls, int $perFile, int $maxBytes): array
+    {
+        $frame = \strlen(XmlWriter::URLSET_START) + \strlen(XmlWriter::URLSET_END);
+        $parts = [];
+        $part = [];
+        $bytes = $frame;
+
+        foreach ($urls as $url) {
+            $size = \strlen(XmlWriter::url($url));
+
+            if ([] !== $part && (\count($part) === $perFile || $bytes + $size > $maxBytes)) {
+                $parts[] = $part;
+                $part = [];
+                $bytes = $frame;
+            }
+
+            $part[] = $url;
+            $bytes += $size;
+        }
+
+        $parts[] = $part;
+
+        return $parts;
     }
 }

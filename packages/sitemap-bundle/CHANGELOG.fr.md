@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef620dc8c58fec59efcbd90f30ea9b1c012d39c0dc6e7474664959bab7f90617 -->
+<!-- phil-dev source-sha256=2ac7e888a898619b5745ccd52046dde85c70ebed40d14467bd713eb0c4949eab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,35 @@
 Tous les changements notables de `phil/sitemap-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Sécurité
+
+- Les images d'un dossier privé quittent le plan de site : un service qui implémente `Contract\ImageVisibility`,
+  autoconfiguré avec l'étiquette `phil_sitemap.image_visibility`, est interrogé sur chaque image de chaque page —
+  routes, fournisseurs, écouteurs — et une image qu'il ne tient plus pour publique est retirée, même si l'image
+  elle-même est encore publiée. Voyez [Les images des dossiers privés](doc/fr/pages.md#les-images-des-dossiers-privés).
+
+### Ajouté
+
+- `bytes_by_set`, 52 428 800 par défaut : un fichier est coupé aux octets du protocole comme aux `items_by_set` pages,
+  au premier atteint, servi ou écrit. `phil:sitemap:dump` donne chaque fichier avec ses pages et ses octets, et une
+  partie numérotée avec la limite qui l'a fermée.
+- `Contract\ExcludableFromSitemap` : l'équipe éditoriale retire la page d'une fiche du plan de site tout en la gardant
+  publiée et indexable ; `SitemapRecords::add()` et `PopulateSitemap::addRecord()` en tiennent compte.
+- `/robots.txt`, par les routes de `config/robots.php` : les groupes de `robots.groups`, vérifiés à la construction du
+  conteneur, puis la ligne `Sitemap` de l'hôte demandé, si bien que chaque domaine annonce son propre index.
+
+### Modifié
+
+- `lastmod: now` est le moment où le conteneur a été construit, le dernier déploiement, et non plus l'heure de chaque
+  requête : le XML, son `Last-Modified` et son `ETag` restent les mêmes entre deux visites, et un moteur de recherche
+  n'apprend pas à ignorer les dates du site. `RouteUrlProvider` prend ce moment en troisième argument. Voyez
+  [Dernière modification](doc/fr/pages.md#dernière-modification).
+- Exige `phil/sitemap` 0.1.2, pour les octets d'un fichier et `Url::withImages()`.
 
 ## 0.1.3-alpha - 2026-12-16
 

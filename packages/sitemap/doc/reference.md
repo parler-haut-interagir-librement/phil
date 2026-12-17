@@ -4,7 +4,7 @@
 
 | Type | Kind | Role |
 |---|---|---|
-| `Url` | `final readonly class` | A page: `loc`, `lastmod`, `changefreq`, `priority`, `alternates`, `images` |
+| `Url` | `final readonly class` | A page: `loc`, `lastmod`, `changefreq`, `priority`, `alternates`, `images`; `withImages($images)` keeps only the images given |
 | `ChangeFrequency` | enum | `always`, `hourly`, `daily`, `weekly`, `monthly`, `yearly`, `never` |
 | `Alternate` | `final readonly class` | The same page in another language: `hreflang` and `href` |
 | `Image` | `final readonly class` | An image the page shows, by its address |
@@ -18,6 +18,14 @@
 | A `hreflang` | a language, maybe followed by a script or a region — `fr`, `fr-CA`, `zh-Hant-TW` — or `x-default`; `fr_CA` is written `fr-CA` |
 
 Search engines expect a page's alternates to list every language of the page, its own included.
+
+`lastmod` is when the content of the page last changed in a way a reader would notice. Google reads it only when it
+proves accurate over time, and ignores `changefreq` and `priority`, kept for the other engines: give the date the page
+keeps — its `updatedAt` —, never the time the sitemap is built, which would move at each crawl. It is written as W3C
+Datetime with the offset of its date: a page changed at 9:15 in Toronto in winter is `2026-01-15T09:15:00-05:00`.
+
+`withImages($images)` gives the same page with the images given only — those a site may still list when a folder
+becomes private —, under the same limit of 1000.
 
 `Url::$loc`, `Alternate::$href` and `Image::$loc` hold the address as phil/url writes it: `HTTPS://Example.COM/a/../b`
 is `https://example.com/b`, `https://bücher.example/` is `https://xn--bcher-kva.example/`. An address with a user name
@@ -39,15 +47,20 @@ ending in an underscore and digits (`news_1`), which name the numbered parts of 
 `Sitemap` built for one section keeps only that one's pages; a provider asked for one section may skip the others so
 as not to load them.
 
-`files($perFile)` gives each file its name: the section's own — `news` — when its pages fit one file, numbered parts
-— `news_0`, `news_1` — when they do not. A file holds 50,000 pages at most, as the protocol says.
+`files($perFile, $maxBytes)` gives each file its name: the section's own — `news` — when its pages fit one file,
+numbered parts — `news_0`, `news_1` — when they do not. A file holds 50,000 pages (`Sitemap::MAX_PER_FILE`) and
+52,428,800 bytes of XML, uncompressed (`Sitemap::MAX_BYTES`, the protocol's 50 MB), at most; smaller limits may be
+given. A file is closed before the page that would take it past either: the bytes are those `XmlWriter::urlset()`
+writes, so long addresses, encoded accents, alternates and images reach them long before the pages. A page heavier than
+`$maxBytes` on its own still has a file, alone.
 `Sitemap::sectionOfFile($name)` reads the section back from a file's name: `news` for `news` and for `news_1`.
 `Sitemap::sectionNamed($key)` gives a provider the section of a key of its own that may end in an underscore and
 digits — a kind of content, a genre —: that underscore becomes a hyphen, `news_2026` gives `news-2026`.
 
 ## XML
 
-`XmlWriter::urlset($urls)` writes a file: each page with its `<loc>`, then what it knows of `<lastmod>`,
-`<changefreq>` and `<priority>`, one `<xhtml:link rel="alternate">` per alternate and one `<image:image>` per image.
+`XmlWriter::urlset($urls)` writes a file: `XmlWriter::URLSET_START`, then each page as `XmlWriter::url($url)` writes it
+— its `<loc>`, then what it knows of `<lastmod>`, `<changefreq>` and `<priority>`, one `<xhtml:link rel="alternate">`
+per alternate and one `<image:image>` per image —, then `XmlWriter::URLSET_END`.
 `XmlWriter::index($files)` writes the `sitemapindex`: the address of each file and the latest `<lastmod>` of its
 pages, when one has any. Text is escaped for XML.

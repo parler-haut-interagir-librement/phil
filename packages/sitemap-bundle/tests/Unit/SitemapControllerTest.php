@@ -9,6 +9,7 @@ use Phil\Sitemap\InvalidSitemap;
 use Phil\Sitemap\Url;
 use Phil\Sitemap\UrlContainer;
 use Phil\Sitemap\UrlProvider;
+use Phil\Sitemap\XmlWriter;
 use Phil\SitemapBundle\Infrastructure\Http\SitemapController;
 use Phil\SitemapBundle\Infrastructure\Sitemaps;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -79,6 +80,34 @@ final class SitemapControllerTest extends TestCase
         }
 
         self::assertStringContainsString('<loc>http://localhost/sitemap.news.xml</loc>', (string) new SitemapController(new Sitemaps([$pages]), $router, 50000, 0, true)->index(Request::create('/sitemap.xml'))->getContent());
+    }
+
+    /**
+     * A file served stays under the bytes given: the index names every part, and each part is served.
+     */
+    public function testAFileIsCutAtItsBytes(): void
+    {
+        $pages = new class implements UrlProvider {
+            public function provide(UrlContainer $urls, ?string $section): void
+            {
+                foreach (range(1, 3) as $number) {
+                    $urls->add(new Url('https://example.com/'.str_repeat('a', 1000).$number), 'news');
+                }
+            }
+        };
+        $router = self::createStub(UrlGeneratorInterface::class);
+        $router->method('generate')->willReturnCallback(static fn (string $route, array $parameters): string => \sprintf('https://example.com/sitemap.%s.xml', \is_string($parameters['name'] ?? null) ? $parameters['name'] : ''));
+        $maxBytes = \strlen(XmlWriter::urlset([new Url('https://example.com/'.str_repeat('a', 1000).'1')])) + 100;
+        $controller = new SitemapController(new Sitemaps([$pages]), $router, 50000, 0, false, $maxBytes);
+
+        $index = (string) $controller->index(Request::create('/sitemap.xml'))->getContent();
+
+        foreach (['news_0', 'news_1', 'news_2'] as $part) {
+            self::assertStringContainsString('<loc>https://example.com/sitemap.'.$part.'.xml</loc>', $index);
+            $file = (string) $controller->file(Request::create('/sitemap.'.$part.'.xml'), $part)->getContent();
+            self::assertLessThanOrEqual($maxBytes, \strlen($file));
+            self::assertSame(1, substr_count($file, '<url>'));
+        }
     }
 
     public function testAPartTheSectionDoesNotHaveIsNotFound(): void

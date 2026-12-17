@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=998ba941ce591320e08677dd935a9734e0d693e7b7b18124d1f1bc6864b25d24 -->
+<!-- phil-dev source-sha256=7636d39c78d840dba00e3eb32d1be71e6b90bd1e173104e6a6d64cffeb8f8a79 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
 |---|---|
-| `Url`, `Alternate`, `Image`, `ChangeFrequency` | Chaque champ et ses bornes, les adresses refusées, les graphies de `hreflang`, les images d'une page |
-| `Sitemap` | Les pages par section, une seule section, les fichiers et les parties numérotées, les bornes d'un fichier, les sections refusées |
-| `XmlWriter` | Le XML exact d'un fichier et d'un index, l'échappement, un index sans dates, une entrée d'index qui n'est pas une adresse |
+| `Url`, `Alternate`, `Image`, `ChangeFrequency` | Chaque champ et ses bornes, les adresses refusées, les graphies de `hreflang`, les images d'une page, celles que garde `withImages()` |
+| `Sitemap` | Les pages par section, une seule section, les fichiers et les parties numérotées, coupés à leurs pages ou à leurs octets, les bornes d'un fichier, les sections refusées |
+| `XmlWriter` | Le XML exact d'un fichier et d'un index, l'échappement, un index sans dates, une entrée d'index qui n'est pas une adresse, un `lastmod` avec son décalage, une adresse accentuée encodée |
 
 ```sh
 vendor/bin/phpunit packages/sitemap/tests

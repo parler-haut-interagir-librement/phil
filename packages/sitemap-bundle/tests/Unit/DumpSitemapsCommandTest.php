@@ -10,6 +10,7 @@ use Phil\Sitemap\InvalidSitemap;
 use Phil\Sitemap\Url;
 use Phil\Sitemap\UrlContainer;
 use Phil\Sitemap\UrlProvider;
+use Phil\Sitemap\XmlWriter;
 use Phil\SitemapBundle\Infrastructure\Console\DumpSitemapsCommand;
 use Phil\SitemapBundle\Infrastructure\Sitemaps;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -92,6 +93,40 @@ final class DumpSitemapsCommandTest extends TestCase
         self::assertSame(["sitemap.kept.xml\n", 'sitemap.news.xml', 'sitemap.xml'], array_keys($files));
         self::assertStringContainsString('<loc>https://example.com/sitemap.news.xml</loc>', $files['sitemap.xml']);
         self::assertStringContainsString('<loc>https://example.com/a</loc>', $files['sitemap.news.xml']);
+    }
+
+    /**
+     * The report names each file with its pages and bytes, and a part with the limit that closed it: the pages, or the
+     * bytes, which long addresses reach first.
+     */
+    public function testTheReportSaysWhichLimitCutAFile(): void
+    {
+        $pages = new class implements UrlProvider {
+            public function provide(UrlContainer $urls, ?string $section): void
+            {
+                foreach (range(1, 5) as $number) {
+                    $urls->add(new Url('https://example.com/news/'.$number), 'news');
+                }
+
+                $urls->add(new Url('https://example.com/'.str_repeat('l', 1500)), 'long');
+                $urls->add(new Url('https://example.com/'.str_repeat('m', 1500)), 'long');
+                $urls->add(new Url('https://example.com/about'), 'pages');
+            }
+        };
+        $page = \strlen(XmlWriter::url(new Url('https://example.com/news/1')));
+        $frame = \strlen(XmlWriter::urlset([]));
+        $command = new DumpSitemapsCommand(new Sitemaps([$pages]), new RequestContext(host: 'example.com', scheme: 'https'), $this->directory, 2, maxBytes: 2000);
+
+        self::assertSame(Command::SUCCESS, $command(new SymfonyStyle(new ArrayInput([]), $this->output)));
+        $report = $this->output->fetch();
+
+        self::assertStringContainsString(\sprintf('sitemap.news_0.xml: 2 pages, %d bytes, cut at the pages limit', $frame + 2 * $page), $report);
+        self::assertStringContainsString('sitemap.news_1.xml: 2 pages, '.($frame + 2 * $page).' bytes, cut at the pages limit', $report);
+        self::assertStringContainsString('sitemap.news_2.xml: 1 pages, '.($frame + $page).' bytes'."\n", $report);
+        self::assertMatchesRegularExpression('/sitemap\.long_0\.xml: 1 pages, \d+ bytes, cut at the bytes limit\n/', $report);
+        self::assertMatchesRegularExpression('/sitemap\.long_1\.xml: 1 pages, \d+ bytes\n/', $report);
+        self::assertMatchesRegularExpression('/sitemap\.pages\.xml: 1 pages, \d+ bytes\n/', $report);
+        self::assertSame(['sitemap.long_0.xml', 'sitemap.long_1.xml', 'sitemap.news_0.xml', 'sitemap.news_1.xml', 'sitemap.news_2.xml', 'sitemap.pages.xml', 'sitemap.xml'], array_keys($this->files()));
     }
 
     public function testABaseUrlOnLocalhostIsRefusedUnlessAllowed(): void
