@@ -333,6 +333,22 @@ final class MarksControllerTest extends TestCase
         self::assertStringContainsString('depuis le 2026-06-01', $html);
     }
 
+    public function testAnOrganizationShowsTheNameItIsGiven(): void
+    {
+        $site = new Site(names: true);
+        $site->signIn('ada');
+        $site->marks->recognizeMember('spokesperson-1', Site::member('ada'), new SubjectRef('organization', 'o1'));
+        $site->marks->recognizeMember('spokesperson-2', Site::member('ada'), new SubjectRef('organization', 'o2'));
+
+        $html = (string) $site->controller->index()->getContent();
+
+        self::assertStringContainsString('Member of Org One', $html);
+        self::assertStringContainsString('Member of organization:o2', $html);
+        self::assertSame('Org One', $site->twig->createTemplate("{{ verification_mark_organization('organization:o1') }}")->render());
+        self::assertSame('o1', $site->twig->createTemplate("{{ verification_mark_organization('o1') }}")->render(), 'A key the library refuses shows as it is.');
+        self::assertSame('organization:o1', $this->site->twig->createTemplate("{{ verification_mark_organization('organization:o1') }}")->render(), 'Nobody names it.');
+    }
+
     public function testTheMarksOfASubjectInAnyTemplate(): void
     {
         $this->site->marks->grant('verifier-1', Site::member('ada'), 'Author of the book');

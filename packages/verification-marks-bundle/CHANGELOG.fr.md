@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc84b62fcbcd39d07d1edc7acf2313a3cc7aaf1d86f5dd45549e38cf4e625d4c -->
+<!-- phil-dev source-sha256=c91d4bcc77411336c53c5ce14208ea2877e8b8000fffe540010605c36fc9ad1d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,7 +33,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   prouver avec sa valeur, son enregistrement et son fichier, le compte déclaré automatisé, une marque retirée ; pour les
   vérificateurs et les porte-parole, une marque à accorder, un membre à reconnaître, une marque à révoquer avec une
   raison. Chaque refus de la bibliothèque revient avec son message et son statut.
-- Les fonctions Twig `verification_marks()` et `is_automated_account()`, et le gabarit `_marks.html.twig`.
+- Les fonctions Twig `verification_marks()` et `is_automated_account()`, sur un service étiqueté `twig.runtime`, et le
+  gabarit `_marks.html.twig`.
 - `MemberDirectoryInterface` et `TokenMemberDirectory` : le membre connecté et le membre que nomme un vérificateur.
 - Les gabarits Twig et les messages en anglais et en français, dans le domaine `phil_verification_marks`.
 - Les revérifications des liens et des domaines dont la vérification est due, les plus anciens d'abord, un lot à la
@@ -50,7 +51,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - La documentation dans `doc/` : installation, configuration, preuves, pages, stockage, points d'extension, tests et
   référence.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+- Le fichier de preuve du domaine du site, `/.well-known/<name>.txt`, servi par phil/well-known-bundle avec
+  `well_known` : une ligne `<name>=<jeton>` par jeton de la configuration, par hôte ; un `404` sans jeton. La
+  construction s'arrête quand phil/well-known-bundle n'est pas inscrit.
+- `OrganizationNamesInterface`, `OrganizationsBundleNames` sur le magasin de phil/organizations-bundle quand il est
+  inscrit, l'option `organizations` et la fonction Twig `verification_mark_organization()` : une marque d'appartenance
+  montre le nom de l'organisation, sinon sa clé. `_marks.html.twig` est documenté comme le gabarit qu'une application
+  remplace.
+- `ExpiredChallengesInterface` : chaque tour de revérifications retire les défis de domaine expirés, par leur
+  expiration indexée ; `RecheckReport::$expiredChallenges` et la commande disent combien.
 
 ### Sécurité
 
+- Les cinquante marques en vigueur d'un sujet sont tenues par la table : `standing_slot` donne à chaque marque en
+  vigueur une place, de 0 à 49, unique par sujet, si bien que deux requêtes qui lisent le compte en même temps ne
+  donnent plus de cinquante et unième marque ; la requête qui perd la dernière place reçoit `MarkLimitReached`.
+- Accorder, reconnaître et révoquer sur la page des vérificateurs demandent `IS_AUTHENTICATED_RECENTLY` : une session
+  restée ouverte au-delà de `security.recent_authentication_lifetime`, ou un membre retenu, est renvoyé se connecter.
+- Un défi de domaine expiré, qui nomme encore un sujet et un domaine, ne reste plus dans la table jusqu'à ce que le sujet
+  recommence ou soit effacé.
 - Exige `phil/safe-http` 0.5.1-alpha ou plus récent, sa dernière version de sécurité.

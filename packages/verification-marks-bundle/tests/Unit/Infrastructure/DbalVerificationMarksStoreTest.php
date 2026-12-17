@@ -6,13 +6,16 @@ namespace Phil\VerificationMarksBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Schema\Schema;
 use Override;
 use Phil\VerificationMarks\DomainChallenge;
 use Phil\VerificationMarks\DomainProof;
+use Phil\VerificationMarks\Exception\MarkLimitReached;
 use Phil\VerificationMarks\Kind;
 use Phil\VerificationMarks\Mark;
 use Phil\VerificationMarks\NamedVerifiers;
@@ -23,6 +26,7 @@ use Phil\VerificationMarksBundle\Application\Exception\StoredMarkUnreadable;
 use Phil\VerificationMarksBundle\Application\Exception\VerificationMarksBundleExceptionInterface;
 use Phil\VerificationMarksBundle\Infrastructure\Doctrine\DbalVerificationMarksStore;
 use Phil\VerificationMarksBundle\Infrastructure\Doctrine\VerificationMarksTables;
+use Phil\VerificationMarksBundle\Tests\Unit\Fixture\SlotThief;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -167,6 +171,116 @@ final class DbalVerificationMarksStoreTest extends TestCase
         self::assertSame($this->id(2), $this->store->findStanding($this->subject('ada'), Kind::Automated, '')?->id);
         self::assertSame(1, $this->store->countStanding($this->subject('ada')));
         self::assertSame(0, $this->store->countStanding($this->subject('bob')));
+    }
+
+    public function testAStandingMarkTakesTheLowestFreePlaceAndARevokedOneGivesItBack(): void
+    {
+        foreach ([1, 2, 3] as $n) {
+            $this->store->save($this->mark($n, 'ada', Kind::Granted, 'Statement '.$n));
+        }
+
+        $this->store->save($this->mark(9, 'bob', Kind::Granted, 'Statement 9'));
+        $this->store->save(($this->store->find($this->id(2)) ?? self::fail())->revoked(new DateTimeImmutable('2026-06-02 00:00:00 UTC'), null, 'No.'));
+        $this->store->save(($this->store->find($this->id(3)) ?? self::fail())->checked(new DateTimeImmutable('2026-06-03 00:00:00 UTC'), null));
+        $this->store->save($this->mark(4, 'ada', Kind::Granted, 'Statement 4'));
+        $this->store->save($this->mark(5, 'ada', Kind::Granted, 'Statement 5')->revoked(new DateTimeImmutable('2026-06-02 00:00:00 UTC'), null, 'No.'));
+
+        self::assertSame([1 => 0, 2 => null, 3 => 2, 4 => 1, 5 => null, 9 => 0], $this->slots());
+    }
+
+    public function testTheTableKeepsASubjectToFiftyStandingMarks(): void
+    {
+        for ($n = 1; $n <= 50; ++$n) {
+            $this->store->save($this->mark($n, 'ada', Kind::Granted, 'Statement '.$n));
+        }
+
+        try {
+            $this->store->save($this->mark(51, 'ada', Kind::Granted, 'Statement 51'));
+            self::fail('A fifty-first standing mark was saved.');
+        } catch (MarkLimitReached $markLimitReached) {
+            self::assertSame('The subject "member:ada" holds 50 standing marks already, the most it may.', $markLimitReached->getMessage());
+        }
+
+        $this->store->save($this->mark(52, 'ada', Kind::Granted, 'Statement 52')->revoked(new DateTimeImmutable('2026-06-02 00:00:00 UTC'), null, 'No.'));
+        $this->store->save($this->mark(53, 'bob', Kind::Granted, 'Statement 53'));
+
+        self::assertNull($this->store->find($this->id(51)));
+        self::assertSame(range(0, 49), \array_slice($this->slots(), 0, 50));
+        self::assertSame(50, $this->store->countStanding($this->subject('ada')));
+    }
+
+    public function testTheTableRefusesASecondStandingMarkInAPlace(): void
+    {
+        $this->store->save($this->mark(1, 'ada', Kind::Granted, 'Statement 1'));
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        $this->connection->insert(VerificationMarksTables::MARKS, [
+            'id' => $this->id(2), 'subject_type' => 'member', 'subject_id' => 'ada', 'kind' => 'granted', 'claim' => 'Statement 2',
+            'standing_key' => str_repeat('a', 64), 'standing_slot' => 0, 'issued_at' => '2026-06-01 10:00:00', 'checked_at' => '2026-06-01 10:00:00',
+        ]);
+    }
+
+    public function testAPlaceTakenMeanwhileIsPassedForTheNextFreeOne(): void
+    {
+        $thief = new SlotThief();
+        [$connection, $store] = $this->raced($thief);
+        $store->save($this->mark(1, 'ada', Kind::Granted, 'Statement 1'));
+        $store->save($this->mark(2, 'ada', Kind::Granted, 'Statement 2')->revoked(new DateTimeImmutable('2026-06-02 00:00:00 UTC'), null, 'No.'));
+
+        $thief->arm('ada', 1);
+        $thief->arm('ada', 2);
+
+        $store->save($this->mark(3, 'ada', Kind::Granted, 'Statement 3'));
+
+        self::assertEquals(3, $connection->fetchOne('SELECT standing_slot FROM '.VerificationMarksTables::MARKS.' WHERE id = ?', [$this->id(3)]));
+        self::assertSame(4, $store->countStanding($this->subject('ada')));
+    }
+
+    public function testTheLastPlaceTakenMeanwhileRefusesTheMark(): void
+    {
+        $thief = new SlotThief();
+        [, $store] = $this->raced($thief);
+
+        for ($n = 1; $n <= 49; ++$n) {
+            $store->save($this->mark($n, 'ada', Kind::Granted, 'Statement '.$n));
+        }
+
+        $thief->arm('ada', 49);
+
+        try {
+            $store->save($this->mark(50, 'ada', Kind::Granted, 'Statement 50'));
+            self::fail('A fifty-first standing mark was saved.');
+        } catch (MarkLimitReached) {
+        }
+
+        self::assertNull($store->find($this->id(50)));
+        self::assertSame(50, $store->countStanding($this->subject('ada')));
+    }
+
+    public function testTheSameMarkSavedMeanwhileIsToldApartFromATakenPlace(): void
+    {
+        $thief = new SlotThief();
+        [, $store] = $this->raced($thief);
+        $store->save($this->mark(1, 'ada', Kind::Automated, ''));
+        $thief->arm('ada', 1);
+
+        $this->expectException(StandingMarkExists::class);
+
+        $store->save($this->mark(2, 'ada', Kind::Automated, ''));
+    }
+
+    public function testTheExpiredChallengesArePurged(): void
+    {
+        $this->store->saveChallenge($this->challenge($this->subject('ada'), 'example.org', self::TOKEN));
+        $this->store->saveChallenge(new DomainChallenge($this->subject('ada'), new DomainProof('verification-mark', 'example.com', self::TOKEN), new DateTimeImmutable('2026-06-01 10:00:00 UTC'), new DateTimeImmutable('2026-06-08 10:00:01 UTC')));
+        $this->store->saveChallenge($this->challenge($this->subject('bob'), 'example.org', self::TOKEN));
+
+        self::assertSame(0, $this->store->purgeExpiredChallenges(new DateTimeImmutable('2026-06-08 09:59:59 UTC')));
+        self::assertSame(2, $this->store->purgeExpiredChallenges(new DateTimeImmutable('2026-06-08 06:00:00 America/Toronto')));
+        self::assertNull($this->store->findChallenge($this->subject('ada'), 'example.org'));
+        self::assertNull($this->store->findChallenge($this->subject('bob'), 'example.org'));
+        self::assertNotNull($this->store->findChallenge($this->subject('ada'), 'example.com'));
     }
 
     public function testTheMarksOfASubjectInTheOrderTheyWereIssued(): void
@@ -437,6 +551,38 @@ final class DbalVerificationMarksStoreTest extends TestCase
         $this->connection->executeStatement('ALTER TABLE '.$table.' RENAME TO strict_copy');
         $this->connection->executeStatement('CREATE TABLE '.$table.' ('.implode(', ', array_filter($columns, \is_string(...))).')');
         $this->connection->executeStatement('INSERT INTO '.$table.' SELECT * FROM strict_copy');
+    }
+
+    /**
+     * The place of each mark, by its number.
+     *
+     * @return array<int, int|null>
+     */
+    private function slots(): array
+    {
+        $slots = [];
+
+        foreach ($this->connection->fetchAllKeyValue('SELECT id, standing_slot FROM '.VerificationMarksTables::MARKS.' ORDER BY id') as $id => $slot) {
+            $slots[(int) substr(\is_string($id) ? $id : '', -3)] = is_numeric($slot) ? (int) $slot : null;
+        }
+
+        return $slots;
+    }
+
+    /**
+     * A store whose connection lets the thief take places between the read and the insert.
+     *
+     * @return array{Connection, DbalVerificationMarksStore}
+     */
+    private function raced(SlotThief $thief): array
+    {
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], new Configuration()->setMiddlewares([$thief]));
+
+        foreach (VerificationMarksTables::configure(Schema::editor()->create())->toSql($connection->getDatabasePlatform()) as $sql) {
+            $connection->executeStatement($sql);
+        }
+
+        return [$connection, new DbalVerificationMarksStore($connection)];
     }
 
     private function id(int $n): string

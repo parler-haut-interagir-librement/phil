@@ -1,6 +1,8 @@
 {#
  # The standing marks of one subject, each saying what it proves and who gave it, never "verified" alone; nothing when
- # it holds none. An application includes it beside a name, or writes its own from the same marks.
+ # it holds none. An application includes it beside a name, or writes its own from the same marks, or replaces this one
+ # at templates/bundles/PhilVerificationMarksBundle/_marks.html.twig. An organization shows the name
+ # `verification_mark_organization()` gives, else its key.
  #
  # Variables: marks, the list `verification_marks()` gives.
  #}
@@ -16,7 +18,7 @@
         {%- elseif mark.kind.value == 'granted' -%}
         {{ (mark.issuer is null ? 'mark.granted_by_former' : 'mark.granted')|trans({'%statement%': mark.claim, '%verifier%': mark.issuer ?? ''}, domain) }}
         {%- elseif mark.kind.value == 'membership' -%}
-        {{ 'mark.membership'|trans({'%organization%': mark.claim}, domain) }}
+        {{ 'mark.membership'|trans({'%organization%': verification_mark_organization(mark.claim)}, domain) }}
         {%- else -%}
         {{ 'mark.automated'|trans({}, domain) }}
         {%- endif -%}

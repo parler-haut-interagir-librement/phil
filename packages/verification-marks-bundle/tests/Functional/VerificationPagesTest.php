@@ -14,10 +14,12 @@ use Phil\VerificationMarksBundle\Infrastructure\Doctrine\VerificationMarksSchema
 use Phil\VerificationMarksBundle\Infrastructure\Http\MarksController;
 use Phil\VerificationMarksBundle\Infrastructure\Http\VerifierController;
 use Phil\VerificationMarksBundle\Infrastructure\Routing\RouteProfileAddresses;
+use Phil\VerificationMarksBundle\Infrastructure\WellKnown\ProofFileDocument;
 use Phil\VerificationMarksBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 
 /**
  * The bundle in an application: its tables from the ORM's schema, its translated templates, and its forms posted as a
@@ -134,6 +136,17 @@ final class VerificationPagesTest extends WebTestCase
         $this->client->submitForm('Grant the mark', ['member' => 'ada', 'statement' => 'Author of the book']);
 
         self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testAMemberSignedInWithoutARecentProofIsAskedToSignInAgain(): void
+    {
+        $this->client->loginUser(new InMemoryUser('verifier', 'x', ['ROLE_USER']));
+        $this->client->request('GET', '/verification/verify');
+        $this->client->submitForm('Grant the mark', ['member' => 'ada', 'statement' => 'Author of the book']);
+
+        self::assertResponseRedirects('http://localhost/login');
+        self::assertSame([], $this->kernel()->marks()->historyOf(new SubjectRef('member', 'ada')));
+        self::assertFalse($this->kernel()->getContainer()->has(ProofFileDocument::class));
     }
 
     private function signIn(string $member): void

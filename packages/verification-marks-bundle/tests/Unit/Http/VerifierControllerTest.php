@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Core\Authorization\Voter\AuthenticatedVoter;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 #[CoversClass(VerifierController::class)]
@@ -177,6 +178,38 @@ final class VerifierControllerTest extends TestCase
         self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $this->site->verifier->revoke($this->site->post(['mark' => $mark->id, 'reason' => '']))->getStatusCode());
         self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $this->site->verifier->revoke($this->site->post(['mark' => 'nothing', 'reason' => 'No.']))->getStatusCode());
         self::assertTrue($this->site->marks->mark($mark->id)->isStanding());
+    }
+
+    public function testEachFormNeedsASignInOfTheLastTwoHours(): void
+    {
+        $mark = $this->site->marks->grant('verifier-1', Site::member('bob'), 'Author of the book');
+        $this->site->signIn('verifier-1', 7201);
+
+        foreach ([
+            fn (): Response => $this->site->verifier->grant($this->site->post(['member' => 'ada', 'statement' => 'Author'])),
+            fn (): Response => $this->site->verifier->recognize($this->site->post(['member' => 'ada', 'organization' => 'organization:o1'])),
+            fn (): Response => $this->site->verifier->revoke($this->site->post(['mark' => $mark->id, 'reason' => 'Not the author.'])),
+        ] as $post) {
+            try {
+                $post();
+                self::fail('A sign-in of long ago was taken.');
+            } catch (AccessDeniedException $denied) {
+                self::assertSame('Granting or revoking a mark needs a recent sign-in.', $denied->getMessage());
+                self::assertSame([AuthenticatedVoter::IS_AUTHENTICATED_RECENTLY], $denied->getAttributes());
+                self::assertSame(AuthenticatedVoter::IS_AUTHENTICATED_RECENTLY, $denied->getAccessDecision()?->votes[0]->reAuthenticationAttribute);
+            }
+        }
+
+        self::assertSame([], $this->site->marks->historyOf(Site::member('ada')));
+        self::assertTrue($this->site->marks->mark($mark->id)->isStanding());
+        self::assertSame(Response::HTTP_OK, $this->site->verifier->show(new Request())->getStatusCode());
+    }
+
+    public function testASignInOfTwoHoursAgoIsStillRecent(): void
+    {
+        $this->site->signIn('verifier-1', 7200);
+
+        self::assertSame(Response::HTTP_SEE_OTHER, $this->site->verifier->grant($this->site->post(['member' => 'ada', 'statement' => 'Author of the book']))->getStatusCode());
     }
 
     public function testAFormFromAnotherSiteIsRefused(): void

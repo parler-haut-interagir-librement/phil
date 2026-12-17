@@ -15,6 +15,7 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 use Phil\VerificationMarks\DomainName;
 use Phil\VerificationMarks\Identifier;
+use Phil\VerificationMarks\VerificationMarks;
 use Phil\VerificationMarks\WebAddress;
 
 /**
@@ -23,7 +24,10 @@ use Phil\VerificationMarks\WebAddress;
  *
  * `standing_key` holds a digest of the subject, the kind and the claim while the mark stands and null once it is
  * revoked: its unique index keeps one standing mark per claim even when two requests give it at once, since every
- * platform lets a unique index hold many nulls, and a digest keeps the index short whatever the length of the claim. On
+ * platform lets a unique index hold many nulls, and a digest keeps the index short whatever the length of the claim.
+ * `standing_slot` holds, while the mark stands, one of the `MAX_STANDING_MARKS` places of its subject, 0 to 49: the unique
+ * index on the subject and the place keeps the subject to fifty standing marks even when requests give them at once,
+ * which a count read before the insert cannot. A challenge is found by its expiry, for the purge. On
  * MySQL and MariaDB the text columns are stored with the `utf8mb4_bin` collation, so that they compare byte by byte, as
  * PostgreSQL and SQLite compare them.
  */
@@ -32,6 +36,9 @@ final class VerificationMarksTables
     public const string MARKS = 'phil_verification_marks';
 
     public const string CHALLENGES = 'phil_verification_challenges';
+
+    /** How many places a subject has for its standing marks, numbered from 0. */
+    public const int SLOTS = VerificationMarks::MAX_STANDING_MARKS;
 
     /** The longest claim or proof: an address, longer than a domain, a statement or the key of an organization. */
     public const int CLAIM_LENGTH = WebAddress::MAX_LENGTH;
@@ -75,6 +82,7 @@ final class VerificationMarksTables
                 self::string('kind', 16, $binary),
                 self::string('claim', self::CLAIM_LENGTH, $binary),
                 self::string('standing_key', 64, $binary, true),
+                Column::editor()->setUnquotedName('standing_slot')->setTypeName(Types::SMALLINT)->setNotNull(false)->create(),
                 self::string('issuer', $member, $binary, true),
                 self::instant('issued_at'),
                 self::instant('checked_at'),
@@ -86,6 +94,7 @@ final class VerificationMarksTables
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
             ->setIndexes(
                 self::index(self::MARKS, 'standing', ['standing_key'], true),
+                self::index(self::MARKS, 'slot', ['subject_type', 'subject_id', 'standing_slot'], true),
                 self::index(self::MARKS, 'subject', ['subject_type', 'subject_id', 'issued_at']),
                 self::index(self::MARKS, 'kind', ['kind', 'revoked_at']),
                 self::index(self::MARKS, 'checked', ['kind', 'checked_at']),
@@ -109,6 +118,7 @@ final class VerificationMarksTables
                 self::instant('expires_at'),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('subject_type', 'subject_id', 'domain')->create())
+            ->setIndexes(self::index(self::CHALLENGES, 'expires', ['expires_at']))
             ->create();
     }
 

@@ -31,7 +31,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   record and its file, the account declared automated, a mark taken off; for the verifiers and spokespeople, a mark to
   grant, a member to recognize, a mark to revoke with a reason. Each refusal of the library comes back with its message
   and status.
-- The Twig functions `verification_marks()` and `is_automated_account()`, and the template `_marks.html.twig`.
+- The Twig functions `verification_marks()` and `is_automated_account()`, on a service tagged `twig.runtime`, and the
+  template `_marks.html.twig`.
 - `MemberDirectoryInterface` and `TokenMemberDirectory`: the member signed in and the member a verifier names.
 - The templates in Twig and the messages in English and in French, in the domain `phil_verification_marks`.
 - The rechecks of the links and domains whose check is due, the oldest first, a batch at a time, a proof that cannot be
@@ -48,7 +49,23 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The documentation in `doc/`: installation, configuration, proofs, pages, storage, extension points, testing and
   reference.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+- The proof file of the site's own domain, `/.well-known/<name>.txt`, served by phil/well-known-bundle with
+  `well_known`: one line `<name>=<token>` per token of the configuration, by host; a `404` without one. The build stops
+  when phil/well-known-bundle is not registered.
+- `OrganizationNamesInterface`, `OrganizationsBundleNames` on the store of phil/organizations-bundle when it is
+  registered, the option `organizations` and the Twig function `verification_mark_organization()`: a membership mark
+  shows the organization's name, else its key. `_marks.html.twig` is documented as the template an application
+  replaces.
+- `ExpiredChallengesInterface`: each round of rechecks removes the expired domain challenges, by their indexed expiry;
+  `RecheckReport::$expiredChallenges` and the command say how many.
 
 ### Security
 
+- The fifty standing marks of a subject are kept by the table: `standing_slot` gives each standing mark a place, 0 to
+  49, unique per subject, so two requests that read the count at once no longer give a fifty-first mark; the request
+  that loses the last place gets `MarkLimitReached`.
+- Granting, recognizing and revoking on the verifiers' page need `IS_AUTHENTICATED_RECENTLY`: a session left open past
+  `security.recent_authentication_lifetime`, or a remembered member, is sent to sign in again.
+- An expired domain challenge, which still names a subject and a domain, no longer stays in the table until the subject
+  starts again or is erased.
 - Requires `phil/safe-http` 0.5.1-alpha or later, its latest security release.

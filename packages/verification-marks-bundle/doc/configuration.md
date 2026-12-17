@@ -35,6 +35,14 @@ phil_verification_marks:
             enabled: false
             every: 1 hour
             time: '03:00'
+    organizations:
+        names: ~                    # an OrganizationNamesInterface; phil/organizations-bundle when null and registered
+        type: organization
+    well_known:
+        enabled: false
+        name: ~                     # proof_name when null
+        tokens: []                  # ['0123456789abcdef0123456789abcdef']
+        hosts: {}                   # 'example.org': ['0123456789abcdef0123456789abcdef']
     privacy:
         enabled: true
 ```
@@ -66,10 +74,17 @@ phil_verification_marks:
 | `recheck.schedule.enabled` | `false` | Checks the links and domains on a Symfony Scheduler schedule. The Flex recipe turns it on. |
 | `recheck.schedule.every` | `1 hour` | The period of the rounds, a positive relative time. |
 | `recheck.schedule.time` | `03:00` | The UTC time of day, `HH:MM`, the first round starts at. |
+| `organizations.names` | `null` | The service that names the organization of a membership mark. When null, the organizations of phil/organizations-bundle when it is registered, else none: the mark shows the key. |
+| `organizations.type` | `organization` | The subject type of the organizations of phil/organizations-bundle. |
+| `well_known.enabled` | `false` | Serves `/.well-known/<name>.txt` through phil/well-known-bundle, which must be registered, with its routes imported. |
+| `well_known.name` | `null` | The name of the proof the other site uses; `proof_name` when null. |
+| `well_known.tokens` | `[]` | The tokens other sites gave this site, 32 lowercase hexadecimal characters each, served on every host `hosts` does not name. |
+| `well_known.hosts` | `{}` | The tokens of each host, keyed by the host in its lowercase ASCII form. |
 | `privacy.enabled` | `true` | Answers the export and the erasure of phil/privacy-bundle, when installed. |
 
 A value the bundle does not take stops the build of the container with a message that names it: a verifier given by
-email address, an organization without its type, limits phil/safe-http refuses, a period of thirty minutes.
+email address, an organization without its type, limits phil/safe-http refuses, a period of thirty minutes, a token
+in capitals. So does `well_known` without phil/well-known-bundle.
 
 An application whose users sign in by email address gives its own `members` service: the library refuses an email
 address as a member, and the default directory would name the member by it.

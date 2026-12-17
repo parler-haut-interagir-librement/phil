@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69a631d915e77bfabcf1c84a4b0cbd54b1347c4d0f55926987b304417ae15f6f -->
+<!-- phil-dev source-sha256=9c42a655e954968c15642342874b817b19c7516aef47053fc0bebb9029a6758c -->
 # Configuration
 
 Chaque option de `phil_verification_marks`, avec sa valeur par défaut :
@@ -36,6 +36,14 @@ phil_verification_marks:
             enabled: false
             every: 1 hour
             time: '03:00'
+    organizations:
+        names: ~                    # an OrganizationNamesInterface; phil/organizations-bundle when null and registered
+        type: organization
+    well_known:
+        enabled: false
+        name: ~                     # proof_name when null
+        tokens: []                  # ['0123456789abcdef0123456789abcdef']
+        hosts: {}                   # 'example.org': ['0123456789abcdef0123456789abcdef']
     privacy:
         enabled: true
 ```
@@ -67,11 +75,17 @@ phil_verification_marks:
 | `recheck.schedule.enabled` | `false` | Vérifie les liens et les domaines selon un horaire de Symfony Scheduler. La recette Flex l'active. |
 | `recheck.schedule.every` | `1 hour` | La période des tours, un temps relatif positif. |
 | `recheck.schedule.time` | `03:00` | L'heure UTC du jour, `HH:MM`, où part le premier tour. |
+| `organizations.names` | `null` | Le service qui nomme l'organisation d'une marque d'appartenance. Si null, les organisations de phil/organizations-bundle quand il est inscrit, sinon aucun : la marque montre la clé. |
+| `organizations.type` | `organization` | Le type de sujet des organisations de phil/organizations-bundle. |
+| `well_known.enabled` | `false` | Sert `/.well-known/<name>.txt` par phil/well-known-bundle, qui doit être inscrit, ses routes importées. |
+| `well_known.name` | `null` | Le nom de la preuve qu'emploie l'autre site ; `proof_name` si null. |
+| `well_known.tokens` | `[]` | Les jetons que d'autres sites ont donnés à ce site, 32 caractères hexadécimaux minuscules chacun, servis sur tout hôte que `hosts` ne nomme pas. |
+| `well_known.hosts` | `{}` | Les jetons de chaque hôte, sous l'hôte dans sa forme ASCII en minuscules. |
 | `privacy.enabled` | `true` | Répond à l'export et à l'effacement de phil/privacy-bundle, quand il est installé. |
 
 Une valeur que le bundle ne prend pas arrête la construction du conteneur avec un message qui la nomme : un vérificateur
 donné par adresse courriel, une organisation sans son type, des limites que refuse phil/safe-http, une période de trente
-minutes.
+minutes, un jeton en majuscules. De même `well_known` sans phil/well-known-bundle.
 
 Une application dont les utilisateurs se connectent par adresse courriel donne son propre service `members` : la
 bibliothèque refuse une adresse courriel comme membre, et l'annuaire par défaut nommerait le membre par elle.

@@ -8,9 +8,13 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
 use Override;
+use Phil\VerificationMarks\DomainChallenge;
+use Phil\VerificationMarks\DomainProof;
+use Phil\VerificationMarks\Exception\MarkLimitReached;
 use Phil\VerificationMarks\Kind;
 use Phil\VerificationMarks\Mark;
 use Phil\VerificationMarks\NamedVerifiers;
@@ -26,7 +30,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The store on a real server read from the environment: instants in UTC to the second, one standing mark per claim kept
  * by the unique index even inside the application's transaction, identifiers that differ by case or accent kept apart,
- * a claim of the longest address, the subjects grouped, and the library's whole round.
+ * a claim of the longest address, the subjects grouped, fifty standing marks a subject kept by the unique index of the
+ * places, the expired challenges purged, and the library's whole round.
  */
 abstract class ServerStoresTestCase extends TestCase
 {
@@ -80,6 +85,46 @@ abstract class ServerStoresTestCase extends TestCase
         self::assertSame('01JD5Z0000000000000000000B', $store->findStanding(new SubjectRef('member', 'member-e'), Kind::Automated, '')?->id);
         self::assertCount(1, $store->marksOf(new SubjectRef('member', 'Member-E')));
         self::assertSame(['member:member-é', 'member:member-e', 'member:Member-E'], array_map(static fn (SubjectRef $subject): string => $subject->key(), $store->subjectsWith(Kind::Automated, 10, 0)));
+    }
+
+    public function testTheServerKeepsASubjectToFiftyStandingMarks(): void
+    {
+        $store = $this->store();
+
+        for ($n = 10; $n < 60; ++$n) {
+            $store->save(new Mark('01JD5Z00000000000000000'.$n.'A', new SubjectRef('member', 'ada'), Kind::Granted, 'Statement '.$n, 'verifier-1', new DateTimeImmutable('2026-06-01 10:00:00 UTC'), new DateTimeImmutable('2026-06-01 10:00:00 UTC')));
+        }
+
+        $this->connection()->transactional(function () use ($store): void {
+            try {
+                $store->save(new Mark('01JD5Z0000000000000000060A', new SubjectRef('member', 'ada'), Kind::Granted, 'Statement 60', 'verifier-1', new DateTimeImmutable('2026-06-01 10:00:00 UTC'), new DateTimeImmutable('2026-06-01 10:00:00 UTC')));
+                self::fail('A fifty-first standing mark was saved.');
+            } catch (MarkLimitReached) {
+            }
+
+            try {
+                $this->connection()->insert(VerificationMarksTables::MARKS, [
+                    'id' => '01JD5Z0000000000000000061A', 'subject_type' => 'member', 'subject_id' => 'ada', 'kind' => 'granted', 'claim' => 'Statement 61',
+                    'standing_key' => str_repeat('a', 64), 'standing_slot' => 49, 'issued_at' => '2026-06-01 10:00:00', 'checked_at' => '2026-06-01 10:00:00',
+                ]);
+                self::fail('The server took a second standing mark in a place.');
+            } catch (UniqueConstraintViolationException) {
+            }
+        });
+
+        self::assertSame(50, $store->countStanding(new SubjectRef('member', 'ada')));
+    }
+
+    public function testTheExpiredChallengesArePurged(): void
+    {
+        $store = $this->store();
+        $ada = new SubjectRef('member', 'ada');
+        $proof = new DomainProof('verification-mark', 'example.org', '0123456789abcdef0123456789abcdef');
+        $store->saveChallenge(new DomainChallenge($ada, $proof, new DateTimeImmutable('2026-06-01 10:00:00 UTC'), new DateTimeImmutable('2026-06-08 10:00:00 UTC')));
+
+        self::assertSame(0, $store->purgeExpiredChallenges(new DateTimeImmutable('2026-06-08 09:59:59 UTC')));
+        self::assertSame(1, $store->purgeExpiredChallenges(new DateTimeImmutable('2026-06-08 06:00:00', new DateTimeZone('America/Toronto'))));
+        self::assertNull($store->findChallenge($ada, 'example.org'));
     }
 
     public function testAClaimOfTheLongestAddress(): void

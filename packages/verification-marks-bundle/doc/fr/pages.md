@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee10a72801eccf6993510fb8d6e3482b4ebe9b0fee8caf8180f8aeb412b843c8 -->
+<!-- phil-dev source-sha256=695f58dcf76ceedc5b563a7b88db6e3697b90fe976585728bbe081a4e90da53a -->
 # Pages
 
 Les pages sont des formulaires HTML simples qui marchent sans JavaScript, rendus par Twig dans la mise en page que
@@ -27,6 +27,16 @@ Sous le préfixe que leur donne l'application, `/verification` dans la recette F
 Un domaine s'écrit sous sa forme ASCII, comme la bibliothèque le garde. Un défi ou une marque qui n'est pas celle du
 membre répond 404, comme s'il n'existait pas, pour que les pages ne disent jamais qui prouve quoi. Un membre dont la
 bibliothèque refuse l'identifiant, comme une adresse courriel, est envoyé se connecter comme un visiteur.
+
+## Une connexion récente pour accorder et révoquer
+
+Une marque qu'un vérificateur accorde ou révoque parle au nom de l'application. Les trois formulaires de `/verify` —
+accorder, reconnaître, révoquer — demandent une connexion des deux dernières heures, `IS_AUTHENTICATED_RECENTLY` de
+Symfony, dont la fenêtre est `security.recent_authentication_lifetime` (7200 secondes par défaut). Une session restée
+ouverte plus longtemps, ou un membre seulement retenu par un témoin, est refusé avant que le formulaire soit lu, et rien
+ne change : le pare-feu renvoie le membre se connecter de nouveau quand son point d'entrée le peut, comme `form_login`,
+sinon il répond 403. La page elle-même, et les formulaires du membre pour ses propres marques, ne demandent qu'une
+connexion.
 
 ## Refus
 
@@ -57,9 +67,13 @@ Deux fonctions Twig, inscrites dès que Twig l'est, montrent les marques d'un su
 
 `verification_marks()` donne les marques en vigueur dans l'ordre où elles ont été émises ; un sujet que refuse la
 bibliothèque n'en a aucune plutôt que de casser la page. Le gabarit `_marks.html.twig` écrit une ligne par marque — le
-site avec `rel="me nofollow noopener"`, le domaine, la déclaration et qui l'a confirmée, la clé de l'organisation, le
-compte automatisé — avec la date depuis laquelle elle vaut. Un vérificateur que la bibliothèque a oublié est montré comme
-un ancien vérificateur.
+site avec `rel="me nofollow noopener"`, le domaine, la déclaration et qui l'a confirmée, l'organisation, le compte
+automatisé — avec la date depuis laquelle elle vaut. Un vérificateur que la bibliothèque a oublié est montré comme un
+ancien vérificateur.
+
+`verification_mark_organization()` donne le nom de l'organisation d'une marque d'appartenance, à partir de sa clé : le
+nom que donne `OrganizationNamesInterface`, sinon la clé, `organization:o1`. Avec phil/organizations-bundle inscrit, les
+organisations de son magasin sont nommées, les archivées aussi.
 
 ## Mise en page et traductions
 
@@ -67,5 +81,6 @@ Les pages étendent `@PhilVerificationMarks/layout.html.twig`, une page HTML ent
 l'application, qui définit les blocs `title` et `content`. Le balisage prend les classes de la trousse UX de PHIL
 (`isStack`, `isAlert`, `isBadge`) et ne charge aucun script.
 
-Les messages sont dans le domaine `phil_verification_marks`, en anglais et en français. Une organisation est montrée par
-sa clé, `organization:o1` : une application qui nomme ses organisations remplace `_marks.html.twig`.
+Les messages sont dans le domaine `phil_verification_marks`, en anglais et en français. Une application qui montre les
+marques à sa façon remplace `_marks.html.twig` par `templates/bundles/PhilVerificationMarksBundle/_marks.html.twig` :
+les pages l'incluent aussi, elles montrent donc la version de l'application.

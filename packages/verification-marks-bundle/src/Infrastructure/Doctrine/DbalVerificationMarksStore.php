@@ -14,10 +14,12 @@ use Override;
 use Phil\VerificationMarks\Contract\VerificationMarksStoreInterface;
 use Phil\VerificationMarks\DomainChallenge;
 use Phil\VerificationMarks\DomainProof;
+use Phil\VerificationMarks\Exception\MarkLimitReached;
 use Phil\VerificationMarks\Exception\VerificationMarksExceptionInterface;
 use Phil\VerificationMarks\Kind;
 use Phil\VerificationMarks\Mark;
 use Phil\VerificationMarks\SubjectRef;
+use Phil\VerificationMarksBundle\Application\Contract\ExpiredChallengesInterface;
 use Phil\VerificationMarksBundle\Application\Exception\StandingMarkExists;
 use Phil\VerificationMarksBundle\Application\Exception\StoredMarkUnreadable;
 use ValueError;
@@ -27,12 +29,14 @@ use ValueError;
  * supports.
  *
  * A standing mark fills `standing_key`, whose unique index refuses a second standing mark of the same subject, kind and
- * claim: of two requests that give it at once, the second gets `StandingMarkExists`. The `INSERT` runs in a transaction
- * of its own, a savepoint when the application's is open, so that the refusal does not abort the application's
- * transaction on PostgreSQL. Marks are read in the order they were issued: by instant, then by identifier, a ULID that
- * grows with time. The role of the application needs `SELECT`, `INSERT`, `UPDATE` and `DELETE` on both tables.
+ * claim: of two requests that give it at once, the second gets `StandingMarkExists`. It also takes the lowest free place
+ * of its subject, `standing_slot`, whose unique index refuses the fifty-first standing mark the library's count lets in
+ * during a race: the store then tries the next free place, or refuses with `MarkLimitReached` when none is left. The
+ * `INSERT` runs in a transaction of its own, a savepoint when the application's is open, so that a refusal does not
+ * abort the application's transaction on PostgreSQL. Marks are read in the order they were issued: by instant, then by
+ * identifier, a ULID that grows with time. The role of the application needs `SELECT`, `INSERT`, `UPDATE` and `DELETE` on both tables.
  */
-final readonly class DbalVerificationMarksStore implements VerificationMarksStoreInterface
+final readonly class DbalVerificationMarksStore implements VerificationMarksStoreInterface, ExpiredChallengesInterface
 {
     private const string COLUMNS = 'id, subject_type, subject_id, kind, claim, issuer, issued_at, checked_at, proof, revoked_at, revoked_by, revocation_reason';
 
@@ -63,16 +67,18 @@ final readonly class DbalVerificationMarksStore implements VerificationMarksStor
 
     /**
      * @throws StandingMarkExists when another request saved the same standing mark first
+     * @throws MarkLimitReached   when other requests took the last places of the subject first
      */
     #[Override]
     public function save(Mark $mark): void
     {
+        $standing = $mark->isStanding();
         $values = [
             'subject_type' => $mark->subject->type,
             'subject_id' => $mark->subject->id,
             'kind' => $mark->kind->value,
             'claim' => $mark->claim,
-            'standing_key' => $mark->isStanding() ? $this->standingKey($mark->subject, $mark->kind, $mark->claim) : null,
+            'standing_key' => $standing ? $this->standingKey($mark->subject, $mark->kind, $mark->claim) : null,
             'issuer' => $mark->issuer,
             'issued_at' => $mark->issuedAt,
             'checked_at' => $mark->checkedAt,
@@ -84,16 +90,34 @@ final readonly class DbalVerificationMarksStore implements VerificationMarksStor
 
         // MySQL counts the rows an UPDATE changes, not those it matches: whether the row exists is read apart.
         if (false !== $this->connection->fetchOne('SELECT 1 FROM '.self::MARKS.' WHERE id = ?', [$mark->id])) {
-            $this->connection->update(self::MARKS, $values, ['id' => $mark->id], self::TYPES);
+            // A standing mark keeps its place; a revoked one gives it back.
+            $this->connection->update(self::MARKS, $standing ? $values : [...$values, 'standing_slot' => null], ['id' => $mark->id], self::TYPES);
 
             return;
         }
 
-        try {
-            $this->connection->transactional(fn (): int|string => $this->connection->insert(self::MARKS, ['id' => $mark->id, ...$values], self::TYPES));
-        } catch (UniqueConstraintViolationException) {
-            throw StandingMarkExists::for($mark->subject->key(), $mark->kind->value);
+        if (!$standing) {
+            $this->connection->insert(self::MARKS, ['id' => $mark->id, ...$values], self::TYPES);
+
+            return;
         }
+
+        // A place refused was taken by another request meanwhile: the next free one is tried, never one tried before.
+        $slot = $this->freeSlot($mark->subject, 0);
+
+        while (null !== $slot) {
+            if ($this->insert(['id' => $mark->id, ...$values, 'standing_slot' => $slot])) {
+                return;
+            }
+
+            if ($this->findStanding($mark->subject, $mark->kind, $mark->claim) instanceof Mark) {
+                throw StandingMarkExists::for($mark->subject->key(), $mark->kind->value);
+            }
+
+            $slot = $this->freeSlot($mark->subject, $slot + 1);
+        }
+
+        throw MarkLimitReached::for($mark->subject->key(), VerificationMarksTables::SLOTS);
     }
 
     #[Override]
@@ -188,6 +212,12 @@ final readonly class DbalVerificationMarksStore implements VerificationMarksStor
     }
 
     #[Override]
+    public function purgeExpiredChallenges(DateTimeImmutable $now): int
+    {
+        return (int) $this->connection->executeStatement('DELETE FROM '.self::CHALLENGES.' WHERE expires_at <= ?', [$now], [Types::DATETIME_UTC_IMMUTABLE]);
+    }
+
+    #[Override]
     public function marksInvolving(string $member): array
     {
         return $this->marks('SELECT '.self::COLUMNS.' FROM '.self::MARKS.' WHERE issuer = ? OR revoked_by = ?'.self::ORDER, [$member, $member]);
@@ -210,6 +240,43 @@ final readonly class DbalVerificationMarksStore implements VerificationMarksStor
                 $this->connection->update(self::MARKS, [$column => null], [$column => $member]);
             }
         });
+    }
+
+    /**
+     * Inserts the standing mark in a transaction of its own.
+     *
+     * @param array<string, mixed> $row
+     *
+     * @return bool false when a unique index refused it
+     */
+    private function insert(array $row): bool
+    {
+        try {
+            $this->connection->transactional(fn (): int|string => $this->connection->insert(self::MARKS, $row, self::TYPES));
+        } catch (UniqueConstraintViolationException) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * The lowest place of the subject from that one on that no standing mark holds, or null when none is left.
+     */
+    private function freeSlot(SubjectRef $subject, int $from): ?int
+    {
+        $taken = array_map(
+            fn (mixed $slot): mixed => $this->connection->convertToPHPValue($slot, Types::SMALLINT),
+            $this->connection->fetchFirstColumn('SELECT standing_slot FROM '.self::MARKS.' WHERE subject_type = ? AND subject_id = ? AND standing_slot IS NOT NULL', [$subject->type, $subject->id]),
+        );
+
+        for ($slot = $from; $slot < VerificationMarksTables::SLOTS; ++$slot) {
+            if (!\in_array($slot, $taken, true)) {
+                return $slot;
+            }
+        }
+
+        return null;
     }
 
     /**

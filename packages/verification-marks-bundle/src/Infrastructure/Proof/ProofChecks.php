@@ -18,6 +18,7 @@ use Phil\VerificationMarks\Mark;
 use Phil\VerificationMarks\SubjectRef;
 use Phil\VerificationMarks\VerificationMarks;
 use Phil\VerificationMarks\WebAddress;
+use Phil\VerificationMarksBundle\Application\Contract\ExpiredChallengesInterface;
 use Phil\VerificationMarksBundle\Application\Contract\TxtRecordsInterface;
 use Phil\VerificationMarksBundle\Application\Exception\ProofUnreachable;
 use Phil\VerificationMarksBundle\Application\RecheckReport;
@@ -118,11 +119,13 @@ final readonly class ProofChecks
     }
 
     /**
-     * Checks again the links and domains whose last check is older than the period, the oldest first, at most a batch.
+     * Checks again the links and domains whose last check is older than the period, the oldest first, at most a batch,
+     * after removing the domain challenges past their expiry when the store can.
      */
     public function recheckDue(): RecheckReport
     {
         $now = $this->clock->now();
+        $expired = $this->store instanceof ExpiredChallengesInterface ? $this->store->purgeExpiredChallenges($now) : 0;
         $due = $now->sub($this->after);
         $lostBefore = $due->sub($this->lostAfter);
         $confirmed = 0;
@@ -141,7 +144,7 @@ final readonly class ProofChecks
             }
         }
 
-        return new RecheckReport($confirmed, $revoked, $unreachable);
+        return new RecheckReport($confirmed, $revoked, $unreachable, $expired);
     }
 
     /**
