@@ -1,0 +1,47 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "51237d173b",
+            "severity": "critical",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in MemoryRecord (3 columns)",
+            "file": "packages/translation-bundle/src/Domain/Model/MemoryRecord.php"
+        },
+        {
+            "id": "5a5f8d066a",
+            "severity": "critical",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in SegmentRecord (3 columns)",
+            "file": "packages/translation-bundle/src/Domain/Model/SegmentRecord.php"
+        },
+        {
+            "id": "c60bbb2b6f",
+            "severity": "critical",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in TermRecord (3 columns)",
+            "file": "packages/translation-bundle/src/Domain/Model/TermRecord.php"
+        }
+    ]
+}

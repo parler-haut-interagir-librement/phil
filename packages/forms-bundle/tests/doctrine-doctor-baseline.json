@@ -1,0 +1,68 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "a3371b9683",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Foreign Key Missing _id Suffix",
+            "file": "packages/forms-bundle/src/Domain/Model/ChoiceCount.php"
+        },
+        {
+            "id": "a788e7e304",
+            "severity": "critical",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in ChoiceCount (3 columns)",
+            "file": "packages/forms-bundle/src/Domain/Model/ChoiceCount.php"
+        },
+        {
+            "id": "c909067e06",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Foreign Key Missing _id Suffix",
+            "file": "packages/forms-bundle/src/Domain/Model/Entry.php"
+        },
+        {
+            "id": "32fb35bd97",
+            "severity": "critical",
+            "type": "security",
+            "title": "SQL Injection: String concatenation in DoctrineFormRepository::taken()",
+            "file": "packages/forms-bundle/src/Infrastructure/Doctrine/DoctrineFormRepository.php"
+        },
+        {
+            "id": "3d1b2aa537",
+            "severity": "critical",
+            "type": "security",
+            "title": "SQL Injection: String concatenation in DoctrineFormRepository::increment()",
+            "file": "packages/forms-bundle/src/Infrastructure/Doctrine/DoctrineFormRepository.php"
+        },
+        {
+            "id": "be9fb7f52e",
+            "severity": "critical",
+            "type": "security",
+            "title": "SQL Injection: String concatenation in DoctrineFormRepository::release()",
+            "file": "packages/forms-bundle/src/Infrastructure/Doctrine/DoctrineFormRepository.php"
+        }
+    ]
+}

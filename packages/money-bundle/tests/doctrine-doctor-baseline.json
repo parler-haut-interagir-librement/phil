@@ -1,0 +1,68 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "830a52481a",
+            "severity": "warning",
+            "type": "integrity_generic",
+            "title": "Column Name Not in snake_case",
+            "file": "packages/money-bundle/tests/Functional/App/Entity/Product.php"
+        },
+        {
+            "id": "d35f50179a",
+            "severity": "warning",
+            "type": "integrity_generic",
+            "title": "Table Name Not in snake_case",
+            "file": "packages/money-bundle/tests/Functional/App/Entity/Product.php"
+        },
+        {
+            "id": "090beccead",
+            "severity": "info",
+            "type": "embeddable_without_value_object_methods",
+            "title": "Incomplete Value Object: Money",
+            "file": "packages/money/src/Money.php"
+        },
+        {
+            "id": "1965e8aeaa",
+            "severity": "warning",
+            "type": "integrity_generic",
+            "title": "Table Name Not in snake_case",
+            "file": "packages/money/src/Money.php"
+        },
+        {
+            "id": "649a7884c6",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Money::$minorUnits",
+            "file": "packages/money/src/Money.php"
+        },
+        {
+            "id": "7749d45cd9",
+            "severity": "warning",
+            "type": "embeddable_mutability",
+            "title": "Mutable Embeddable: Money",
+            "file": "packages/money/src/Money.php"
+        }
+    ]
+}

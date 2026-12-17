@@ -1,0 +1,40 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "f07c654218",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Foreign Key Missing _id Suffix",
+            "file": "packages/media-bundle/src/Domain/Model/Media.php"
+        },
+        {
+            "id": "8789c8b25d",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Foreign Key Missing _id Suffix",
+            "file": "packages/media-bundle/src/Domain/Model/MediaVersion.php"
+        }
+    ]
+}

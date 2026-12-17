@@ -1,0 +1,40 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "13d93c7921",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Table Name Should Be Singular",
+            "file": "packages/onboarding-bundle/src/Domain/Model/Progress.php"
+        },
+        {
+            "id": "bf99c2ef95",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in Progress (2 columns)",
+            "file": "packages/onboarding-bundle/src/Domain/Model/Progress.php"
+        }
+    ]
+}

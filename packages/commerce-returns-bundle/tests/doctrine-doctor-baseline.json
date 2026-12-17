@@ -1,0 +1,229 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "f28e0d0dd9",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: DeferredSale::$priceCeilingMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/DeferredSale.php"
+        },
+        {
+            "id": "5f2be29053",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: OrderChange::$totalBeforeMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/OrderChange.php"
+        },
+        {
+            "id": "859cb633b7",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Payment::$amountMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/Payment.php"
+        },
+        {
+            "id": "8e5e7993d8",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Refund::$amountMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/Refund.php"
+        },
+        {
+            "id": "692e26d114",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: DocumentSequence::$last",
+            "file": "packages/commerce-bundle/src/Infrastructure/Doctrine/Entity/DocumentSequence.php"
+        },
+        {
+            "id": "6801ec923e",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in CommunityCopyClaim (2 columns)",
+            "file": "packages/commerce-catalog-bundle/src/Domain/Model/CommunityCopyClaim.php"
+        },
+        {
+            "id": "94f03d13df",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: CommunityCopyFunding::$amount",
+            "file": "packages/commerce-catalog-bundle/src/Domain/Model/CommunityCopyFunding.php"
+        },
+        {
+            "id": "cfa0344528",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in CommunityCopyFunding (2 columns)",
+            "file": "packages/commerce-catalog-bundle/src/Domain/Model/CommunityCopyFunding.php"
+        },
+        {
+            "id": "7ed861496e",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Product::$priceMinorUnits",
+            "file": "packages/commerce-catalog-bundle/src/Domain/Model/Product.php"
+        },
+        {
+            "id": "4d94462746",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Foreign Key Missing _id Suffix",
+            "file": "packages/commerce-catalog-bundle/src/Domain/Model/ProductTranslation.php"
+        },
+        {
+            "id": "d87680f165",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in ConventionQuantity (2 columns)",
+            "file": "packages/commerce-logistics-bundle/src/Domain/Model/ConventionQuantity.php"
+        },
+        {
+            "id": "a8136b1010",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: CostEntry::$value",
+            "file": "packages/commerce-logistics-bundle/src/Domain/Model/CostEntry.php"
+        },
+        {
+            "id": "9e26baa18e",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: CostLayer::$value",
+            "file": "packages/commerce-logistics-bundle/src/Domain/Model/CostLayer.php"
+        },
+        {
+            "id": "2802a6631d",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: DeliveryMethod::$priceMinorUnits",
+            "file": "packages/commerce-logistics-bundle/src/Domain/Model/DeliveryMethod.php"
+        },
+        {
+            "id": "ac49629b21",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in SerialNumber (2 columns)",
+            "file": "packages/commerce-logistics-bundle/src/Domain/Model/SerialNumber.php"
+        },
+        {
+            "id": "93ceb11e05",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: ShippingCost::$costMinorUnits",
+            "file": "packages/commerce-logistics-bundle/src/Domain/Model/ShippingCost.php"
+        },
+        {
+            "id": "4e15e276a1",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in StockLevel (2 columns)",
+            "file": "packages/commerce-logistics-bundle/src/Domain/Model/StockLevel.php"
+        },
+        {
+            "id": "1544aa24d0",
+            "severity": "warning",
+            "type": "integrity_generic",
+            "title": "Column Name is SQL Reserved Keyword",
+            "file": "packages/commerce-promotions-bundle/src/Domain/Model/Promotion.php"
+        },
+        {
+            "id": "385b5ece1d",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Promotion::$amountMinorUnits",
+            "file": "packages/commerce-promotions-bundle/src/Domain/Model/Promotion.php"
+        },
+        {
+            "id": "fefe8dfed1",
+            "severity": "warning",
+            "type": "integrity_generic",
+            "title": "Column Name is SQL Reserved Keyword",
+            "file": "packages/commerce-promotions-bundle/src/Domain/Model/Promotion.php"
+        },
+        {
+            "id": "2367876e49",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in PromotionCustomerUse (2 columns)",
+            "file": "packages/commerce-promotions-bundle/src/Domain/Model/PromotionCustomerUse.php"
+        },
+        {
+            "id": "646f24aad7",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in PromotionRedemption (2 columns)",
+            "file": "packages/commerce-promotions-bundle/src/Domain/Model/PromotionRedemption.php"
+        },
+        {
+            "id": "545b62699f",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Foreign Key Missing _id Suffix",
+            "file": "packages/commerce-promotions-bundle/src/Domain/Model/PromotionTranslation.php"
+        },
+        {
+            "id": "37e7d84993",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: ReturnCreditNote::$specialDiscount",
+            "file": "packages/commerce-returns-bundle/src/Domain/Model/ReturnCreditNote.php"
+        },
+        {
+            "id": "714c807e5a",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: ReturnRequest::$deliveryRefund",
+            "file": "packages/commerce-returns-bundle/src/Domain/Model/ReturnRequest.php"
+        },
+        {
+            "id": "738fb1b64c",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Instrument::$balanceMinorUnits",
+            "file": "packages/commerce-stored-value-bundle/src/Domain/Model/Instrument.php"
+        },
+        {
+            "id": "22e68630e8",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Movement::$amountMinorUnits",
+            "file": "packages/commerce-stored-value-bundle/src/Domain/Model/Movement.php"
+        },
+        {
+            "id": "d8d6fe1432",
+            "severity": "info",
+            "type": "redundant_index",
+            "title": "Redundant Index: phil_commerce_stored_value_movement.IDX_54FE0657551F0F81",
+            "file": "packages/commerce-stored-value-bundle/src/Domain/Model/Movement.php"
+        },
+        {
+            "id": "deec85caa7",
+            "severity": "info",
+            "type": "redundant_index",
+            "title": "Redundant Index: phil_commerce_stored_value_movement.IDX_54FE06573CBF69DD",
+            "file": "packages/commerce-stored-value-bundle/src/Domain/Model/Movement.php"
+        }
+    ]
+}

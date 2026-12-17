@@ -1,0 +1,82 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "d9047ca417",
+            "severity": "warning",
+            "type": "integrity_generic",
+            "title": "Table Name Not in snake_case",
+            "file": "packages/content-bundle/src/Domain/Content/AbstractContentRoot.php"
+        },
+        {
+            "id": "8dd09ecee5",
+            "severity": "warning",
+            "type": "integrity_generic",
+            "title": "Table Name Not in snake_case",
+            "file": "packages/content-bundle/src/Domain/Content/AbstractDimensionContent.php"
+        },
+        {
+            "id": "594e0cd136",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Table Name Should Be Singular",
+            "file": "packages/content-bundle/tests/Functional/App/Entity/News.php"
+        },
+        {
+            "id": "6c9245a690",
+            "severity": "info",
+            "type": "nullable_boolean",
+            "title": "Nullable Boolean: NewsDimension::$seoNoFollow",
+            "file": "packages/content-bundle/tests/Functional/App/Entity/NewsDimension.php"
+        },
+        {
+            "id": "7bcf1b8250",
+            "severity": "info",
+            "type": "nullable_boolean",
+            "title": "Nullable Boolean: NewsDimension::$seoHideInSitemap",
+            "file": "packages/content-bundle/tests/Functional/App/Entity/NewsDimension.php"
+        },
+        {
+            "id": "f633eee244",
+            "severity": "info",
+            "type": "nullable_boolean",
+            "title": "Nullable Boolean: NewsDimension::$seoNoIndex",
+            "file": "packages/content-bundle/tests/Functional/App/Entity/NewsDimension.php"
+        },
+        {
+            "id": "fbdad95c59",
+            "severity": "info",
+            "type": "timestampable_public_setter",
+            "title": "Public Setter on Timestamp: NewsDimension::$workflowPublished",
+            "file": "packages/content-bundle/tests/Functional/App/Entity/NewsDimension.php"
+        },
+        {
+            "id": "1c839f1849",
+            "severity": "info",
+            "type": "timestampable_public_setter",
+            "title": "Public Setter on Timestamp: StaticPageDimension::$workflowPublished",
+            "file": "packages/content-bundle/tests/Functional/App/Entity/StaticPageDimension.php"
+        }
+    ]
+}
