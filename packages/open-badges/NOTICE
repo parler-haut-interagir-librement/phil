@@ -19,3 +19,8 @@ The RDF Dataset Canonicalization test suite in tests/Fixtures/rdfc10/ is copied
 unchanged from https://github.com/w3c/rdf-canon (tests/, commit 5ffaaa1),
 Copyright (c) World Wide Web Consortium, under the W3C Test Suite License and
 the W3C 3-clause BSD License (tests/Fixtures/rdfc10/LICENCE.md).
+
+The JSON Schemas of Open Badges 3.0 in tests/Fixtures/ob30-schema/ are copied
+unchanged from https://purl.imsglobal.org/spec/ob/v3p0/schema/json/ (the
+AchievementCredential, EndorsementCredential and Profile schemas, read on
+2026-12-17), Copyright (c) 1EdTech Consortium, Inc., for the tests only.

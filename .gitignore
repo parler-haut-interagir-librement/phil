@@ -2,6 +2,8 @@
 /vendor-bin/*/vendor/
 /var/
 /packages/*/tests/Browser/node_modules/
+/packages/*/tests/Interop/*/node_modules/
+/packages/*/tests/Interop/*/package-lock.json
 .phpunit.cache/
 .php-cs-fixer.cache
 /infection*.log

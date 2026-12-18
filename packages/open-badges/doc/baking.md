@@ -28,11 +28,13 @@ after it. A compressed credential chunk is refused. An image of more than 16 MiB
 
 ## SVG
 
-The credential is an `openbadges:credential` element in the namespace `https://purl.imsglobal.org/ob/v3p0`, first
-child of the `svg` root: a token in its `verify` attribute, a document as its character data — in two sections where
-it holds `]]>`. The image is parsed, in UTF-8, by the DOM of PHP without the network; a NUL, a declaration of entities, an internal
-subset of the document type, a root that is not an SVG `svg` element, or an image of more than 4 MiB is refused. The
-image is written back with an XML declaration in UTF-8.
+The credential is an `openbadges:credential` element in the namespace `https://purl.imsglobal.org/ob/v3p0`, first child
+of the `svg` root: a token in its `verify` attribute, a document as a single CDATA section, its `<` and `>` escaped as
+`\u003C` and `\u003E`, as `JSON_HEX_TAG` does. The JSON means the same, holds neither `]]>` nor `</script>`, and the
+1EdTech validator, which reads the first section only, reads all of it. The image is parsed, in UTF-8, by the DOM of PHP
+without the network; a NUL, a declaration of entities, an internal subset of the document type, a root that is not an
+SVG `svg` element, or an image of more than 4 MiB is refused. The image is written back with an XML declaration in
+UTF-8.
 
 The rest of the image is kept as it is, scripts and event handlers included. An SVG served inline from the issuer's
 origin runs what it holds, so sanitize an uploaded design before baking it, for example with `phil/svg-sanitizer`.

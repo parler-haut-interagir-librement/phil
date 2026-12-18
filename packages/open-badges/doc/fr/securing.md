@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=50644e576a77c9f288e7ec15692d3ab54f029c532d6ba1157ab382babe0c773d -->
+<!-- phil-dev source-sha256=afccda2a5f9b0251476cff187b53022114be4d0562220c58c7984110a8362585 -->
 # Sécuriser
 
 Un titre est sécurisé de l'une des deux façons que reconnaît Open Badges 3.0. Les deux se vérifient hors ligne avec
@@ -26,6 +26,25 @@ reprennent son émetteur, son identifiant, l'identifiant de son sujet et sa pér
 Un titre qui porte lui-même une de ces revendications est refusé avec `InvalidBadge` : elles reprennent ses champs, sans
 jamais les contredire. `CredentialIssuer::issue()` le fait pour un `OpenBadgeCredential` ; `JwtSigner` sécurise tout titre que construit la
 bibliothèque : un appui, un relevé d'apprentissage, une liste d'état.
+
+### Pour le validateur de 1EdTech
+
+Le validateur de 1EdTech ne lit qu'un jeton signé en `RS256` ou `ES256`, donc pas un de l'algorithme par défaut de la
+bibliothèque, `Ed25519`. Avec un `kid` dans l'en-tête, il télécharge cette adresse et la lit comme une JSON Web Key, ce
+que le profil de l'émetteur n'est pas ; sans `kid`, il prend la clé de l'en-tête `jwk`. Un jeton pour le validateur est
+donc signé par une clé RSA, sans identifiant de clé :
+
+```php
+use Phil\OpenBadges\Jwt\JwtSigner;
+use Phil\OpenBadges\Key\RsaSigner;
+
+$token = new JwtSigner(RsaSigner::fromPem($privateKeyPem))->sign($credential);
+```
+
+`CredentialIssuer::issue()` signe ainsi quand l'émetteur ne reçoit aucun identifiant de clé. Le validateur vérifie la
+signature avec la clé que porte le jeton ; le vérificateur de la bibliothèque ne se fie jamais à cette clé, et vérifie
+un jeton sans `kid` avec sa méthode par défaut, la clé RSA de l'émetteur ([Vérification](verifying.md)). Le jeu de
+JSON Web Keys que publie l'application nomme toujours la clé par son identifiant ; seul le jeton l'omet.
 
 ## Data Integrity
 

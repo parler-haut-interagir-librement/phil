@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=613af59a9126c217557b769dc78dcf7a552dbd0c3942f508f8f7a79ead336788 -->
+<!-- phil-dev source-sha256=2cbc60b36bbd822894b31157c224034b10557e2b6e5d8852e3c59d4191729322 -->
 <!-- phil-dev source-sha256=x -->
 # Conformité
 
@@ -44,6 +44,27 @@ Chacun de ces moyens lit une attestation que le bundle a émise; les deux dernie
    un émetteur sur un hôte HTTPS public. `phil/certificates-bundle` écrit la procédure (déployer, décerner, exporter,
    donner les fichiers au validateur, révoquer et vérifier de nouveau) dans son `doc/validation.md`; elle vaut pour
    toute attestation que ce bundle sécurise.
+
+## Des jetons pour le validateur de 1EdTech
+
+Le validateur ne lit que des jetons signés en `RS256` ou `ES256`, et télécharge l'adresse que nomme un `kid` pour la
+lire comme une JSON Web Key, ce que le profil de l'émetteur n'est pas. Les jetons qu'émet le bundle nomment leur clé,
+`<id de l'émetteur>#key-1` : pour le validateur, l'application signe donc un jeton à elle, avec `key.algorithm: RS256`,
+le service `Signer` du bundle et un `JwtSigner` sans identifiant de clé ([Sécurisation](https://github.com/parler-haut-interagir-librement/open-badges/blob/main/doc/fr/securing.md#pour-le-validateur-de-1edtech)
+dans `phil/open-badges`).
+
+```php
+use Phil\OpenBadges\Contract\Signer;
+use Phil\OpenBadges\CredentialIssuer;
+use Phil\OpenBadges\Jwt\JwtSigner;
+
+// $signer et $issuer sont les services du bundle, injectés par leur classe.
+$token = new JwtSigner($signer)->sign($issuer->credential($achievement, $recipient, $id, $validFrom));
+```
+
+Le validateur prend la clé dans l'en-tête `jwk` du jeton. Le vérificateur du bundle et sa page de vérification
+vérifient un tel jeton avec la clé de l'émetteur, la méthode par défaut `<id de l'émetteur>#key-1`, jamais avec la clé
+que porte le jeton.
 
 ## Les contextes JSON-LD
 

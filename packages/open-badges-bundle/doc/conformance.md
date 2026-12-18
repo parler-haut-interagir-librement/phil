@@ -42,6 +42,26 @@ Each of these reads a credential the bundle issued; the last two need nothing of
    files to the validator, revoke and check again — in its `doc/validation.md`; it applies to any credential this
    bundle secures.
 
+## Tokens for the 1EdTech validator
+
+The validator reads tokens signed with `RS256` or `ES256` only, and fetches the address a `kid` names as a JSON Web
+Key, which the issuer's profile is not. The tokens the bundle issues name their key, `<issuer id>#key-1`, so for the
+validator the application signs a token of its own: with `key.algorithm: RS256`, the bundle's `Signer` service and a
+`JwtSigner` given no key identifier ([Securing](https://github.com/parler-haut-interagir-librement/open-badges/blob/main/doc/securing.md#for-the-1edtech-validator)
+in `phil/open-badges`).
+
+```php
+use Phil\OpenBadges\Contract\Signer;
+use Phil\OpenBadges\CredentialIssuer;
+use Phil\OpenBadges\Jwt\JwtSigner;
+
+// $signer and $issuer are the bundle's services, injected by their class.
+$token = new JwtSigner($signer)->sign($issuer->credential($achievement, $recipient, $id, $validFrom));
+```
+
+The validator takes the key from the token's `jwk` header. The bundle's verifier and its verification page check such
+a token with the issuer's key, the default method `<issuer id>#key-1`, never with the key the token carries.
+
 ## The JSON-LD contexts
 
 The Open Badges 3.0 and CLR 2.0 contexts are published by 1EdTech under their own terms, so the bundle does not ship

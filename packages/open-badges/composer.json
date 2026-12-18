@@ -37,6 +37,7 @@
         "web-token/jwt-library": "^4.3.1"
     },
     "require-dev": {
+        "opis/json-schema": "^2.6.3",
         "phpunit/phpunit": "^13.4",
         "symfony/http-client": "^8.2.2",
         "symfony/http-client-contracts": "^3.8"
