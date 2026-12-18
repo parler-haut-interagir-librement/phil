@@ -1,6 +1,6 @@
 {
     "name": "phil/open-data",
-    "description": "Publishes a site's open data in dated versions never rewritten: CSV with its Data Package, a DCAT catalogue and a schema.org Dataset. An aggregate of personal information is published only while its anonymization holds, small counts suppressed, and withdrawn with every version once it fails.",
+    "description": "Open data in dated versions never rewritten: CSV with Data Package, DCAT and schema.org Dataset; personal aggregates only while their anonymization holds.",
     "license": "MIT",
     "type": "library",
     "keywords": [

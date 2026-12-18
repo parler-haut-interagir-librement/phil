@@ -1,6 +1,6 @@
 {
     "name": "phil/expenses-bundle",
-    "description": "Expense claims for Symfony: reimbursements or invoices under a policy shown to every requester, private receipts, mileage and recoverable taxes, approved by someone other than the requester, twice above a threshold, paid, repeated, and published as public amounts.",
+    "description": "Expense claims for Symfony: reimbursements and invoices under a shown policy, private receipts, mileage, taxes, approved by someone else, paid and published.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [

@@ -1,6 +1,6 @@
 {
     "name": "phil/membership-bundle",
-    "description": "Paid memberships for Symfony through the commerce: levels with fixed or anniversary terms and a grace period, computed statuses, seniority, family members, counted uses, quotas, member cards.",
+    "description": "Paid memberships for Symfony: levels with fixed or anniversary terms and grace, computed statuses, seniority, family members, quotas and member cards.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [

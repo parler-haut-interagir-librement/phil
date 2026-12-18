@@ -1,6 +1,6 @@
 {
     "name": "phil/contracts-bundle",
-    "description": "Contracts for Symfony: versioned templates with escaped fields, signers in order or all at once, signatures bound to the document's SHA-256, a journal, reminders, expiry, termination, renewal and a certificate of completion.",
+    "description": "Contracts for Symfony: versioned templates, signers in order or together, signatures bound to the SHA-256, reminders, expiry, renewal, completion certificate.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [
