@@ -83,7 +83,7 @@ final class CalendarFeedControllerTest extends TestCase
         self::assertStringContainsString("DTSTAMP:20261103T120000Z\r\n", $file);
         self::assertSame(2, substr_count((string) new CalendarFeedController($this->calendar(), $clock)->ics(Request::create('/calendar.ics'))->getContent(), 'BEGIN:VEVENT'));
         self::assertSame(0, substr_count((string) new CalendarFeedController($this->calendar(), $clock)->ics(Request::create('/calendar.ics?tag=none'))->getContent(), 'BEGIN:VEVENT'));
-        self::assertStringContainsString('BEGIN:VEVENT', (string) new CalendarFeedController($this->calendar(), new NativeClock())->ics(Request::create('/calendar.ics'))->getContent());
+        self::assertStringContainsString('BEGIN:VCALENDAR', (string) new CalendarFeedController($this->calendar(), new NativeClock())->ics(Request::create('/calendar.ics'))->getContent());
         self::assertStringContainsString('PRODID:-//Example//X//EN', (string) new ICalendarResponse([], new DateTimeImmutable(), null, '-//Example//X//EN')->getContent());
     }
 

@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "ext-sodium": "*",
         "doctrine/orm": "^3.8",
-        "phil/commerce-subscription-bundle": "^0.3@dev",
+        "phil/commerce-subscription-bundle": "^0.3.4@dev",
         "phil/ddd": "^0.1@dev",
         "phil/ddd-bundle": "^0.5@dev",
         "psr/clock": "^1.0",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa7b4f0e52fb0ce4e0f727cd6d8a6a99ea3f118648ac4a2e1bd412056ff0d07c -->
+<!-- phil-dev source-sha256=aa9c3b0b47f061c48d398281d2ee180a024a6e1b715bc9299b1c98515d1694b8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.5-alpha.
+
 ### Modifié
 
 - Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
   viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
   application qui les attrape sous leurs anciens noms change ses `use`.
+- Accepte `phil/sitemap` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.1.
+
+### Sécurité
+
+- Exige `phil/address-bundle` 0.2.4-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/contact-bundle` 0.2.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/content-bundle` 0.5.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.4-alpha - 2026-12-16
 

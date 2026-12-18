@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=daf6b19c2ce66d61420dad14727a2c36611275dd1eb518f0e6db760c7d89ec79 -->
+<!-- phil-dev source-sha256=bd9f55e340a57a6b4facc20705181c57ba71b96ea6daa72a071e975c25ae31b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.2.2-alpha.
+
 ### Modifié
 
 - Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
   viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
   application qui les attrape sous leurs anciens noms change ses `use`.
+- Accepte `phil/enums` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+
+### Sécurité
+
+- Exige `phil/circuit-breaker-bundle` 0.3.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.2.1-alpha - 2026-12-16
 
