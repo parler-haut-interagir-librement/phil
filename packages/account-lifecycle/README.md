@@ -90,6 +90,9 @@ $runner->keepAlive($token);                 // from the keep-alive page, on POST
 
 PHP 8.5 or later with `ext-sodium`, `psr/clock` and `psr/event-dispatcher`.
 
+`phil/ddd` 0.1, without a framework, gives the errors of the domain the `DomainError` an application catches them by,
+and the events their `DomainEvent`.
+
 ## Contributing
 
 Contributions are welcome on the PHIL monorepo: read the [contribution guide](CONTRIBUTING.md) and the

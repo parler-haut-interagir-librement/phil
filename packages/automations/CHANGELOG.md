@@ -6,6 +6,15 @@ All notable changes to `phil/automations` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `phil/ddd` 0.1, the vocabulary shared by the libraries and bundles that model a domain. `InvalidDefinition`
+  and `InvalidPayload` implement `Phil\Ddd\Exception\DomainError`: an application catches them with the other errors of
+  the domain in a single `catch`. `UnknownComponent` and `ActionFailed`, a registry and the failure of an action, stay
+  as they were.
+
 ## 0.1.3-alpha - 2026-12-16
 
 ### Changed

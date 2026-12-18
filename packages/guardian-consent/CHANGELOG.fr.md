@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9c3c7601afb597e2c3ab837c8e8b42d2a90adaa9c6ab181045bd99d5ddf4b56 -->
+<!-- phil-dev source-sha256=f0895556bfb85c179f06a5c4c9d830f5846bc49a0b6535ced556aec9348f1dec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/guardian-consent` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ddd` 0.1, le vocabulaire commun des bibliothèques et des bundles qui modélisent un domaine.
+  `InvalidConsent`, `InvalidIdentifier`, `ConsentNotRequired`, `ExpiredRequest` et `NotAGuardian` implémentent
+  `Phil\Ddd\Exception\DomainError` : une application les attrape avec les autres erreurs du domaine d'un seul `catch`.
+  `InvalidConfiguration`, `UnknownJurisdiction` et `InvalidToken`, un réglage et un lien qui n'ouvre rien, ne sont pas
+  des erreurs du domaine et restent tels quels.
 
 ## 0.1.3-alpha - 2026-12-16
 

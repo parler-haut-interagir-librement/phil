@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\GuardianConsent\Exception;
 
+use Phil\Ddd\Exception\DomainError;
 use RuntimeException;
 
 /**
  * A guardian's consent asked, given or withdrawn for a member who is not, or no longer, below the age of consent.
  */
-final class ConsentNotRequired extends RuntimeException implements GuardianConsentException
+final class ConsentNotRequired extends RuntimeException implements GuardianConsentException, DomainError
 {
     public static function notAMinor(): self
     {

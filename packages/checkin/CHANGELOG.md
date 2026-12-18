@@ -20,6 +20,13 @@ The next version is 0.3.0-alpha.
 - `Offline\OfflineSync::apply()` takes the device's profile as an optional fourth argument, and rejects the scans it
   does not allow.
 
+### Changed
+
+- Requires `phil/ddd` 0.1, the vocabulary shared by the libraries and bundles that model a domain. `InvalidCheckin`
+  implements `Phil\Ddd\Exception\DomainError`: an application catches it with the other errors of the domain in a single
+  `catch`. `InvalidOfflineBatch`, `ManifestTooLarge`, `WeakManifestCodes` and `LedgerContention`, a malformed batch,
+  limits of the catalog and a contention of the ledger, stay as they were.
+
 ### Security
 
 - What follows a synchronisation can read the check-ins written rather than the scans sent. A journal may repeat an

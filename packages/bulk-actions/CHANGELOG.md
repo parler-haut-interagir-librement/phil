@@ -6,6 +6,15 @@ All notable changes to `phil/bulk-actions` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `phil/ddd` 0.1, the vocabulary shared by the libraries and bundles that model a domain. `InvalidInput`,
+  `NothingToRetry`, `AccessDenied`, `RunNotFound`, `ItemRefused` and `VersionConflict` implement
+  `Phil\Ddd\Exception\DomainError`: an application catches them with the other errors of the domain in a single `catch`.
+  `SelectionUnavailable` and `UnknownAction`, a token that opens nothing and an undeclared action, stay as they were.
+
 ## 0.1.2-alpha - 2026-12-08
 
 ### Changed

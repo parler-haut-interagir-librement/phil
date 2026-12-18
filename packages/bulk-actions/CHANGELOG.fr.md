@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5236f5e2bdc6d9228fac6187550a94ed0e38376762b4842d94f8c782dc4ab3d -->
+<!-- phil-dev source-sha256=7b95e40b8123322f5a5ac23ab093011d59917c2de3993142448f98f16ede04a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+### Modifié
+
+- Exige `phil/ddd` 0.1, le vocabulaire commun des bibliothèques et des bundles qui modélisent un domaine.
+  `InvalidInput`, `NothingToRetry`, `AccessDenied`, `RunNotFound`, `ItemRefused` et `VersionConflict` implémentent
+  `Phil\Ddd\Exception\DomainError` : une application les attrape avec les autres erreurs du domaine d'un seul `catch`.
+  `SelectionUnavailable` et `UnknownAction`, un jeton qui n'ouvre rien et une action non déclarée, restent tels quels.
+
+## 0.1.2-alpha - 2026-12-08
 
 ### Modifié
 

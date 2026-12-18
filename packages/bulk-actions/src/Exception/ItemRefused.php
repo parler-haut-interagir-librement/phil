@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\BulkActions\Exception;
 
+use Phil\Ddd\Exception\DomainError;
 use RuntimeException;
 
 /**
  * Thrown by an action that will not change one item, such as an order already shipped: the item is reported as refused,
  * with the translation key given, and the other items go on.
  */
-final class ItemRefused extends RuntimeException implements BulkActionsException
+final class ItemRefused extends RuntimeException implements BulkActionsException, DomainError
 {
     public function __construct(public readonly string $reason)
     {

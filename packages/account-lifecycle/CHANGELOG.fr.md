@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb6331ebe9bc5c9ae908ea12a776cee451e1973992c98bc015b863711c83e310 -->
+<!-- phil-dev source-sha256=2e07b05f3375d58c01ed127fbdaaa35794c1c028ee4cf05f433678f568392a2d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/account-lifecycle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ddd` 0.1, le vocabulaire commun des bibliothèques et des bundles qui modélisent un domaine. Les événements
+  `AccountWarned`, `ReminderSent`, `AccountDeactivated`, `AccountReactivated` et `AccountErased` implémentent
+  `Phil\Ddd\Event\DomainEvent`, dont `occurredAt()` donne leur `occurredAt`. `InvalidAccount` implémente
+  `Phil\Ddd\Exception\DomainError` ; `InvalidPolicy`, `InvalidKeys` et `StaleLifecycleState`, des réglages et une
+  écriture concurrente, restent tels quels.
 
 ## 0.1.1-alpha - 2026-12-16
 

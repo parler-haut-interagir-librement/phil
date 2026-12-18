@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\Listings\Exception;
 
+use Phil\Ddd\Exception\DomainError;
 use Phil\Listings\Refusal;
 use RuntimeException;
 
 /**
  * A member may not respond to a listing, or a response may no longer be accepted; {@see self::$refusal} says why.
  */
-final class ResponseRefused extends RuntimeException implements ListingsException
+final class ResponseRefused extends RuntimeException implements ListingsException, DomainError
 {
     public function __construct(
         public readonly Refusal $refusal,

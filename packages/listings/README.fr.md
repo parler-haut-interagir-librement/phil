@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b37bebc5a30023bb884ec87969fd1e84e68c97699cfd05cea9e82b71f05bc371 -->
+<!-- phil-dev source-sha256=a3782f16c01024b70d02c59c910f511398bf4ee075d0c6ae59c76181c3728380 -->
 # phil/listings
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/listings/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/listings)
@@ -98,6 +98,8 @@ d'extension](doc/fr/extension-points.md).
 ## Prérequis
 
 PHP 8.5 ou plus récent, `ext-mbstring` et `psr/clock`.
+
+`phil/ddd` 0.1, sans cadre, donne aux erreurs du domaine le `DomainError` par lequel une application les attrape.
 
 ## Contribuer
 
