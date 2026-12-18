@@ -16,6 +16,7 @@ use Phil\ContentBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
 
 /**
@@ -80,10 +81,10 @@ final class ContentPermissionsTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
-        self::assertSame(['2', '1'], $crawler->filter('tbody tr td:first-child')->each(static fn ($cell): string => $cell->text()));
-        self::assertContains('bodySource', $crawler->filter('dl dt')->each(static fn ($term): string => $term->text()));
-        self::assertStringContainsString('Première version', implode(' ', $crawler->filter('dl del')->each(static fn ($value): string => $value->text())));
-        self::assertStringContainsString('Seconde version', implode(' ', $crawler->filter('dl ins')->each(static fn ($value): string => $value->text())));
+        self::assertSame(['2', '1'], $crawler->filter('tbody tr td:first-child')->each(static fn (Crawler $cell): string => $cell->text()));
+        self::assertContains('bodySource', $crawler->filter('dl dt')->each(static fn (Crawler $term): string => $term->text()));
+        self::assertStringContainsString('Première version', implode(' ', $crawler->filter('dl del')->each(static fn (Crawler $value): string => $value->text())));
+        self::assertStringContainsString('Seconde version', implode(' ', $crawler->filter('dl ins')->each(static fn (Crawler $value): string => $value->text())));
     }
 
     public function testTheHistoryOfAnEditorWhoHoldsTheRightCoversEveryKind(): void
