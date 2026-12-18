@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68eaa17db6e4eeeb0a0415a225bc68557752a628e8dd8452f076abb0645bd009 -->
+<!-- phil-dev source-sha256=db504e2f0e67736d21363fda86d73568feb5175063b3eb53c1a545c3f68a4f3c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ### Modifié
 
-- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
-- Les dépendances de développement acceptent `phil/commerce-logistics-bundle` 0.6, la version mineure qu'ouvre sa
-  branche principale, ainsi que 0.5.
+- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/commerce-logistics-bundle` 0.6, la version mineure qui sort avec lui,
+  et aucune plus ancienne.
 - Les dépendances de développement acceptent `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi
   que 0.2.
 

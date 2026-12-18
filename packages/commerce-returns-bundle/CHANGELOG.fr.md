@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10dc931fb5733e6cde8db487acfd72c466a754faa9a61e992da23eba5eb56eeb -->
+<!-- phil-dev source-sha256=f5ffec6400b1768fa81a331b1d9c15fbdc82a6b8870730a9fde0f2774ed83d48 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,11 +18,11 @@ La prochaine version est la 0.3.0-alpha.
 - Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
   viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
   application qui les attrape sous leurs anciens noms change ses `use`.
-- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
-- Les dépendances de développement acceptent `phil/commerce-logistics-bundle` 0.6, la version mineure qu'ouvre sa
-  branche principale, ainsi que 0.5.
-- Les dépendances de développement acceptent `phil/commerce-promotions-bundle` 0.3, la version mineure qu'ouvre sa
-  branche principale, ainsi que 0.2.
+- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/commerce-logistics-bundle` 0.6, la version mineure qui sort avec lui,
+  et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/commerce-promotions-bundle` 0.3, la version mineure qui sort avec lui,
+  et aucune plus ancienne.
 
 ## 0.2.2-alpha - 2026-12-16
 

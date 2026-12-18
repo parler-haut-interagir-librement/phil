@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=376e2f2502188b5f0f88770a716eb3d022db6f592abac4e969bd2ef60e8ee535 -->
+<!-- phil-dev source-sha256=38bbf8057f5721fa83e2dd72e72431cf8ab36b14aac5a5a3d64f2cfec2da9f8c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,7 +19,7 @@ La prochaine version est la 0.3.0-alpha.
 - Les événements du bundle implémentent `Phil\Ddd\Event\DomainEvent` : `occurredAt()` rend l'heure du changement, `$at`.
   `ReleaseLockMoved` et `ReleasePostponed`, qui n'avaient pas d'heure, prennent `$at` comme dernier argument de leur
   constructeur ; un écouteur qui les construit dans ses tests le passe.
-- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
+- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
 
 ## 0.2.1-alpha - 2026-12-16
 

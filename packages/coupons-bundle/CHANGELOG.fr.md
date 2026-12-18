@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76006a923596726996bf4d80e2c8013c128ee2cb54604278355d3fd2b153960d -->
+<!-- phil-dev source-sha256=be471affb0a16438121ca8eda910476362378470889e1d45593de0cc075df7bd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -43,8 +43,8 @@ La prochaine version est la 0.2.0-alpha.
   `AlreadyUsed` quand c'est le motif, `Exhausted` sinon.
 - La table `phil_coupons_customer_uses` est ajoutée au schéma : lancez `doctrine:migrations:diff` après la mise à jour.
 - Exige `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
-- Les dépendances de développement acceptent `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche
-  principale, ainsi que 0.5.
+- Les dépendances de développement prennent `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8390f82bca31781b7c79f792f2ccb161210b78d67dde0625060afcc0635da52b -->
+<!-- phil-dev source-sha256=6047fac5561179dfa0ba97ece2f9a649a37776537272f9703979a12058251eb0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,8 +22,8 @@ La prochaine version est la 0.3.0-alpha.
 
 - Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
   plus ancienne.
-- Les dépendances de développement acceptent `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche
-  principale, ainsi que 0.5.
+- Les dépendances de développement prennent `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 

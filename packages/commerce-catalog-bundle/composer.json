@@ -25,7 +25,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/barcode": "^0.1@dev || ^0.2@dev",
-        "phil/commerce-bundle": "^0.5.8@dev || ^0.6@dev",
+        "phil/commerce-bundle": "^0.6@dev",
         "phil/ddd": "^0.1@dev",
         "phil/ddd-bundle": "^0.5@dev",
         "phil/doctrine-behaviours": "^0.4.1@dev",
@@ -43,7 +43,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "phil/commerce-logistics-bundle": "^0.5@dev || ^0.6@dev",
+        "phil/commerce-logistics-bundle": "^0.6@dev",
         "phil/commerce-quick-order-bundle": "^0.1@dev",
         "phil/custom-fields": "^0.1@dev",
         "phil/custom-fields-bundle": "^0.1@dev",
@@ -95,7 +95,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

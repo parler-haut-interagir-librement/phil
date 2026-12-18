@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37676d0b4f14bd0722d865fb6e1650b1ac3b30a97bc2e455b781eacb8e03a0c2 -->
+<!-- phil-dev source-sha256=c924b8645dd1d6727aeb16d9cb03bb042b535cc9a0aa5304368f9a55655eb48d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,8 +21,8 @@ Développement seulement.
   `doctrine/dbal` 4.6).
 - Les dépendances de développement prennent `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
   ancienne.
-- Les dépendances de développement acceptent `phil/commerce-subscription-bundle` 0.4, la version mineure qu'ouvre sa
-  branche principale, ainsi que 0.3.
+- Les dépendances de développement prennent `phil/commerce-subscription-bundle` 0.4, la version mineure qui sort avec
+  lui, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-11-20
 

@@ -32,10 +32,10 @@ The next version is 0.3.0-alpha.
   an application that catches it changes its `use`. Its checks of an identifier and of a quantity move to
   `Domain\Service\LedgerInput`.
 - The development requirements take `phil/invoicing-bundle` 0.2 and `phil/tax` 0.1, for the tests of `SaleInvoiceLines`.
-- Accepts `phil/commerce-bundle` 0.6, the minor version its main branch opens, as well as 0.5.8.
-- Accepts `phil/commerce-logistics-bundle` 0.6, the minor version its main branch opens, as well as 0.5.1.
-- The development requirements accept `phil/commerce-returns-bundle` 0.3, the minor version its main branch opens, as
-  well as 0.2.
+- Requires `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
+- Requires `phil/commerce-logistics-bundle` 0.6, the minor version released with it, and no earlier one.
+- The development requirements take `phil/commerce-returns-bundle` 0.3, the minor version released with it, and no
+  earlier one.
 
 ## 0.2.0-alpha - 2026-12-16
 

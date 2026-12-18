@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5732ec74d6678678c6316555c7dda6cd3ba2471ed6206401dcea0ac41a2519d -->
+<!-- phil-dev source-sha256=2c485da720bbf335213181aa155b2266d695853c2b8fa9359a9670dd82bc4738 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,11 +16,11 @@ La prochaine version est la 0.2.2-alpha.
 - Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain.
   `InvalidFigure` implémente `Phil\Ddd\Exception\DomainError` : une application l'attrape avec les autres erreurs du
   domaine d'un seul `catch`.
-- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
-- Les dépendances de développement acceptent `phil/commerce-logistics-bundle` 0.6, la version mineure qu'ouvre sa
-  branche principale, ainsi que 0.5.
-- Les dépendances de développement acceptent `phil/commerce-pos-bundle` 0.4, la version mineure qu'ouvre sa branche
-  principale, ainsi que 0.3.
+- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/commerce-logistics-bundle` 0.6, la version mineure qui sort avec lui,
+  et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/commerce-pos-bundle` 0.4, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ### Sécurité
 

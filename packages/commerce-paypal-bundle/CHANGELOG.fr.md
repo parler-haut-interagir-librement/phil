@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be7add04f8e281e3a1e6b925922e41b93920ee8bc7860692b502a5c16875ef0a -->
+<!-- phil-dev source-sha256=f971c4f126f8f9720bbca774c5d68f64ffc044b8ae612862a7719e348e6be100 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,7 +11,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ### Modifié
 
-- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
+- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
 - Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
 
 ## 0.1.0-alpha - 2026-12-18

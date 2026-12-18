@@ -18,8 +18,8 @@ Development only.
   no earlier one, so that the package installs on its own beside that bundle.
 - The development requirements ask for the latest minor of each dependency (`doctrine/orm` 3.8, `doctrine/dbal` 4.6).
 - The development requirements take `phil/money` 0.2, the minor version published on 2026-12-15, and no earlier one.
-- The development requirements accept `phil/commerce-subscription-bundle` 0.4, the minor version its main branch opens,
-  as well as 0.3.
+- The development requirements take `phil/commerce-subscription-bundle` 0.4, the minor version released with it, and no
+  earlier one.
 
 ## 0.1.0-alpha - 2026-11-20
 
