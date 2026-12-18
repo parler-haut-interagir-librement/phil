@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Added
 
 - `phil:outbox:dead:show --format=json` writes the counts by state and the dead records — identifier, type, attempts,

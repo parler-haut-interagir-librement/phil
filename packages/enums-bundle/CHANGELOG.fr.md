@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b6c2c4d56d38c3c4dfbb76e86bd07749a4dc5191cb5388dea1c895bdb56d9dd -->
+<!-- phil-dev source-sha256=2d8f5a1336f4a8d5b01d1364f0f73602bbb9309c794e1dde97c8ce2939224c76 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,7 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Modifié
 
+- Accepte `phil/enums` 0.4, dont il n'emploie pas les changements de tri.
 - `EnumsExpressionProvider` prend la liste des classes permises, et ses `from()` et `meta()` statiques, qu'appellent les
   expressions compilées, prennent l'expression de cette liste ; les deux sont internes. Une expression qui nommait une
   enum hors d'`App\Enum` a besoin que sa classe soit ajoutée à la liste.

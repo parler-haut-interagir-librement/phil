@@ -24,7 +24,7 @@
         "php": ">=8.5",
         "ext-sodium": "*",
         "mcp/sdk": "^0.9",
-        "phil/api-keys-bundle": "^0.2@dev",
+        "phil/api-keys-bundle": "^0.2.7@dev",
         "psr/cache": "^3.0",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
