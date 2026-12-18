@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Phil\IdentityProviderBundle\Application;
 
 use Closure;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Application\Contract\AccountMailer;
 use Phil\IdentityProviderBundle\Application\Contract\AfterResponse;
 use Phil\IdentityProviderBundle\Application\Contract\LinkOrigin;
 use Phil\IdentityProviderBundle\Application\Contract\Transactions;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Domain\Contract\AccountRepository;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 

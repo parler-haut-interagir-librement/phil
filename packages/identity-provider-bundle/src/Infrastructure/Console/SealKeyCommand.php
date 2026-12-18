@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Infrastructure\Console;
 
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Application\Contract\SecretCipher;
 use Phil\IdentityProviderBundle\Application\Jose\PrivateKey;
 use Phil\IdentityProviderBundle\Application\Oidc\FileSigningKeys;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
 use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;

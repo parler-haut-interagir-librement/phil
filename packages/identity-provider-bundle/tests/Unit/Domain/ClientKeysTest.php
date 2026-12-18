@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Phil\IdentityProviderBundle\Tests\Unit\Domain;
 
 use DateTimeImmutable;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Encoding\Base64Url;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Model\Oidc\Client;
 use Phil\IdentityProviderBundle\Domain\Model\Oidc\IssuedToken;
 use Phil\IdentityProviderBundle\Domain\Model\Oidc\UsedAssertion;

@@ -6,10 +6,10 @@ namespace Phil\IdentityProviderBundle\Tests\Unit\Domain;
 
 use Jose\Component\Core\JWK;
 use OpenSSLAsymmetricKey;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Application\Jose\Jws;
 use Phil\IdentityProviderBundle\Application\Jose\PrivateKey;
 use Phil\IdentityProviderBundle\Domain\Encoding\Base64Url;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Exception\MalformedInput;
 use Phil\IdentityProviderBundle\Domain\Exception\VerificationFailed;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;

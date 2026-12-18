@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Infrastructure\DependencyInjection;
 
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Application\Contract\SecretCipher;
 use Phil\IdentityProviderBundle\Application\Contract\SigningKeySource;
 use Phil\IdentityProviderBundle\Application\Modules;
 use Phil\IdentityProviderBundle\Application\Oidc\FileSigningKeys;
 use Phil\IdentityProviderBundle\Application\Oidc\SigningKeys;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\AttestationPolicy;
 use Phil\IdentityProviderBundle\Infrastructure\Secret\KeyManagementSecretCipher;

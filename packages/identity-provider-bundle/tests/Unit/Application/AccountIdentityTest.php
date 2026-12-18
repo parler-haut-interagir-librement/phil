@@ -6,6 +6,7 @@ namespace Phil\IdentityProviderBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
 use Override;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Application\AccountAddresses;
 use Phil\IdentityProviderBundle\Application\Accounts;
 use Phil\IdentityProviderBundle\Application\Contract\AccountIdGenerator;
@@ -17,7 +18,6 @@ use Phil\IdentityProviderBundle\Application\Identifier\UuidV7AccountIdGenerator;
 use Phil\IdentityProviderBundle\Application\Sessions;
 use Phil\IdentityProviderBundle\Domain\Account\AccountState;
 use Phil\IdentityProviderBundle\Domain\Account\AddressPurpose;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Phil\IdentityProviderBundle\Domain\Model\Account\AccountAddress;
 use Phil\IdentityProviderBundle\Domain\Model\Session\AccountSession;

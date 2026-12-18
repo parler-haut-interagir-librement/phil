@@ -42,7 +42,7 @@
 | `Domain\Oidc\AuthorizationRequestParser`, `AuthorizationRequest`, `Pkce`, `QueryString`, `Scopes`, `TokenKind`, `ClientAuthMethod`, `SubjectType` | The provider's protocol. |
 | `Domain\Totp\Totp`, `Domain\Security\RecoveryCodes`, `Domain\Security\LockoutPolicy` | One-time passwords, recovery codes, the lock. |
 | `Domain\Encoding\Base64Url`, `Base32`, `Der` | Encodings. |
-| `Domain\Exception\*` | The exceptions, all implementing `IdentityProviderException`. |
+| `Domain\Exception\*` | The exceptions, all implementing `IdentityProviderException`; `VerificationFailed` and `AuthorizationError` also implement `Phil\Ddd\Exception\DomainError`. A value a model or a setting refuses throws `Phil\Ddd\Exception\InvalidValue`. |
 | `Infrastructure\Federation\Contract\ExternalProvider` | The port of federated providers. |
 
 ## Services for the firewall

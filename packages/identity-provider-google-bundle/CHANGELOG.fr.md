@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed5a302b1563b23c7621217b4d1c27a6a261e4cf6ae4a0f3ea1731fe7e8a34fa -->
+<!-- phil-dev source-sha256=576f65c8c22eb9bd724c2c63294885f32824330a7490d58db22cc1b75264ca96 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/identity-provider-google-bundle` seront c
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain.
+  `InvalidSecurityEventToken` implémente `Phil\Ddd\Exception\DomainError` : une application l'attrape avec les autres erreurs du
+  domaine d'un seul `catch`.
 
 ### Sécurité
 

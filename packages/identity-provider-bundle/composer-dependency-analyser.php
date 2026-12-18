@@ -15,6 +15,9 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * `symfony/notifier` for the SMS codes, `symfony/messenger` and `symfony/http-client-contracts` for the back-channel
  * logout — are used by the production code but only required in development and suggested: the bundle registers each
  * only when it is installed and the configuration asks for it.
+ *
+ * phil/ddd-bundle is the shared vocabulary every bundle with a Domain layer requires; its errors come through phil/ddd,
+ * which it requires.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -32,4 +35,5 @@ return new Configuration()
         'symfony/notifier',
         'symfony/translation-contracts',
         'symfony/twig-bridge',
-    ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackage('phil/ddd-bundle', [ErrorType::UNUSED_DEPENDENCY]);

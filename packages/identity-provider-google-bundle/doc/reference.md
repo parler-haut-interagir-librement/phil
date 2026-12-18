@@ -9,7 +9,7 @@ Every public type of the package, with its role.
 | `Domain\Risc\SecurityEventType` | The security events read, by their URI, and whether each closes the sessions. |
 | `Domain\Risc\SecurityEvent` | One event: its type, the issuer and identifier of its subject, its `reason` and `state`. |
 | `Domain\Risc\SecurityEventToken` | The claims of a security event token, read within bounds: issuer, identifier, issue time, audiences, events. |
-| `Domain\Exception\InvalidSecurityEventToken` | A token refused, with its RFC 8935 error code. |
+| `Domain\Exception\InvalidSecurityEventToken` | A token refused, with its RFC 8935 error code, a `Phil\Ddd\Exception\DomainError`. |
 
 ## Application
 

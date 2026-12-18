@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Domain\Totp;
 
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Encoding\Base32;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use SensitiveParameter;
 
 /**

@@ -6,10 +6,10 @@ namespace Phil\IdentityProviderBundle\Application\Oidc;
 
 use Jose\Component\Core\JWK;
 use Override;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Application\Contract\SecretCipher;
 use Phil\IdentityProviderBundle\Application\Contract\SigningKeySource;
 use Phil\IdentityProviderBundle\Application\Jose\PrivateKey;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
 
 /**

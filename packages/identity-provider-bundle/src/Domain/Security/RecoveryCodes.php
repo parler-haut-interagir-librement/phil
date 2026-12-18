@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Domain\Security;
 
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use SensitiveParameter;
 
 /**

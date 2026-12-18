@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- Requires `phil/ddd-bundle` 0.5 and `phil/ddd` 0.1, the shared vocabulary of the bundles with a Domain layer.
+  `InvalidNotification` implements `Phil\Ddd\Exception\DomainError`: an application catches it with the other errors of the
+  domain in a single `catch`.
+
 ### Security
 
 - Requires `web-token/jwt-library` 4.3.1 or later, as `phil/identity-provider-bundle` already does: the 4.3.1 security

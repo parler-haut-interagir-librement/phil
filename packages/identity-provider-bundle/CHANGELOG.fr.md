@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4679662279fdc0179a436452fa4ee014f6065e521d9297a6726188406d67cbb -->
+<!-- phil-dev source-sha256=eb2d9d0571b26a13bef9f0ccf524087b754d65ddc619841e15bf05d8052719db -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,6 +35,12 @@ La prochaine version est la 0.8.0-alpha.
 
 ### Modifié
 
+- Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain. Les
+  valeurs qu'un modèle ou un réglage refuse lèvent `Phil\Ddd\Exception\InvalidValue` au lieu du
+  `Domain\Exception\InvalidValue` du bundle, retiré sans alias : une application qui l'attrape change son `use`, et il
+  n'implémente plus `IdentityProviderException`. `VerificationFailed` et `AuthorizationError` implémentent
+  `Phil\Ddd\Exception\DomainError` : une application les attrape avec les autres erreurs du domaine d'un seul `catch` ;
+  `MalformedInput`, des octets qu'un lecteur n'a pas pu lire, n'est pas une erreur du domaine et reste tel quel.
 - Quand une personne agit pour un autre compte, le code n'est émis qu'une fois que ce compte a consenti lui-même au
   client, comme la personne qui agit l'a fait sur la page de consentement ; sinon l'autorisation répond
   `consent_required`. Un client de première partie ne demande ni l'un ni l'autre.

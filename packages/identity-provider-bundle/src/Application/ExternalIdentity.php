@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Application;
 
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Model\External\LinkedIdentity;
 
 /**
