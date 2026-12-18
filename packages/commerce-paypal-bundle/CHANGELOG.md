@@ -6,13 +6,6 @@ All notable changes to `phil/commerce-paypal-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-### Changed
-
-- Requires `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
-- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
-
 ## 0.1.0-alpha - 2026-12-18
 
 It needs phil/commerce-bundle 0.5.7, for `DeclaresCapabilities`.
@@ -34,3 +27,9 @@ It needs phil/commerce-bundle 0.5.7, for `DeclaresCapabilities`.
   asked again once on a `401`, the sandbox or the live host, errors named by PayPal's name, issue and debug id.
 - The configuration `phil_commerce_paypal`, its Flex recipe, a fuzz target of the events, and a test against PayPal's
   sandbox, skipped without its credentials.
+
+### Changed
+
+- Requires `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
+

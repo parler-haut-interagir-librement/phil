@@ -6,22 +6,6 @@ All notable changes to `phil/guardian-consent-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.1.1-alpha.
-
-### Changed
-
-- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
-
-### Security
-
-- The links of the confirmation and of the handover notice no longer take the host the request named, which its
-  client chooses: `mailer.public_origin`, the canonical address of the site, gives their origin, so that a forged
-  `Host` header cannot send a guardian, and the confirmation token, to another site. Without it, they take the host of
-  the request, which `framework.trusted_hosts` must then bound: in the `prod` environment, the bundle refuses to boot
-  when neither is set. Requires `phil/url`, which reads the origin.
-
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added
@@ -41,3 +25,16 @@ The next version is 0.1.1-alpha.
 - The exporter and eraser of phil/privacy-bundle, module `guardian_consent`, a guardian found by their address.
 - The fuzz target `guardian-identifier`.
 - The documentation in `doc/`, in English and French.
+
+### Changed
+
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
+
+### Security
+
+- The links of the confirmation and of the handover notice no longer take the host the request named, which its
+  client chooses: `mailer.public_origin`, the canonical address of the site, gives their origin, so that a forged
+  `Host` header cannot send a guardian, and the confirmation token, to another site. Without it, they take the host of
+  the request, which `framework.trusted_hosts` must then bound: in the `prod` environment, the bundle refuses to boot
+  when neither is set. Requires `phil/url`, which reads the origin.
+

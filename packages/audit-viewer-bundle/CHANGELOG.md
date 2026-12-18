@@ -6,9 +6,7 @@ All notable changes to `phil/audit-viewer-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.0-alpha.
+## 0.2.1-alpha - 2026-12-18
 
 ### Changed
 
@@ -19,8 +17,6 @@ The next version is 0.3.0-alpha.
 - Requires `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors, identifiers and events of the bundle come
   from `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) instead of `Phil\DddBundle\Domain\…`, with no alias. An
   application that catches them by their former names changes its `use`.
-
-## 0.2.1-alpha - 2026-12-16
 
 ### Security
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d316afdc8f21f59e5a5e115fae3d4798b8cef2743bcf0556aa8050948eebdc55 -->
+<!-- phil-dev source-sha256=d3df374dddc21c2624119e7933ca4a86507f60cf205933158f01192c3e4e93a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,17 +7,7 @@ Tous les changements notables de `phil/easy-read` seront consignés dans ce fich
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
-
-### Modifié
-
-- `Rule\PassiveVoice` sort des règles par défaut de `Checker` : elle trouve les verbes de mouvement qui prennent
-  « être », comme « il est parti ». Une application qui la veut l'ajoute à sa propre liste de règles.
-- La cible de fuzz `easy-read-check` fait tourner la voix passive à côté des règles par défaut.
-
-## 0.1.0-alpha - 2026-12-09
+## 0.1.0-alpha - 2026-12-18
 
 ### Ajouté
 
@@ -53,3 +43,10 @@ La prochaine version est la 0.1.1-alpha.
 - Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Modifié
+
+- `Rule\PassiveVoice` sort des règles par défaut de `Checker` : elle trouve les verbes de mouvement qui prennent
+  « être », comme « il est parti ». Une application qui la veut l'ajoute à sa propre liste de règles.
+- La cible de fuzz `easy-read-check` fait tourner la voix passive à côté des règles par défaut.
+

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1ac79c99c5812e9a4fd3ea7fe905f15ea1ea1814a065da3d1e8c91df7e12eeef -->
+<!-- phil-dev source-sha256=45bf78a677560c0016d468bdffb6079e9664b09a48fbf6a87f6f2058fc993085 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,22 +7,13 @@ Tous les changements notables de `phil/live-chat` seront consignés dans ce fich
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.0-alpha - 2026-12-18
 
 ### Ajouté
 
 - `HelpdeskHandoff`, le relais hors ligne vers `phil/helpdesk-bundle` : la conversation d'un clavardage ouvert quand
   personne ne répond devient une demande de la file qu'il nomme, par `Helpdesk::adopt()`, sans rien recopier. Le service
   d'assistance est suggéré, et exigé en développement.
-
-### Modifié
-
-- Exige `phil/conversation-bundle` 0.2, la version mineure publiée le 2026-12-16, et aucune plus ancienne.
-
-## 0.1.0-alpha - 2026-12-11
-
-### Ajouté
-
 - `LiveChat`, le service, sur le `Conversations` de `phil/conversation-bundle` : `start()`, `isAvailable()`,
   `visitorChat()`, `visitorSay()`, `visitorThread()`, `visitorClose()`, `transcript()`, `sendTranscript()`, `queue()`,
   `chat()`, `activeOf()`, `take()`, `agentSay()`, `transfer()`, `close()`, `closeIdle()` et `purge()`.
@@ -51,3 +42,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Modifié
+
+- Exige `phil/conversation-bundle` 0.2, la version mineure publiée le 2026-12-16, et aucune plus ancienne.
+

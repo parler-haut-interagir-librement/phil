@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b06a677755e5f91b9780e0163211041431de63f014c4e357a58a7195acd9553 -->
+<!-- phil-dev source-sha256=18a108f041b2ec986ab1ba501979e8d500c0fe9c801f67bc7eb1b01e57dea28d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/assessment` seront consignés dans ce fic
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.0-alpha - 2026-12-18
 
 ### Ajouté
 
@@ -23,19 +23,6 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   désaccords à relire et, à part, les copies qui attendent leur seconde note.
 - `Attempt::seedFor()` : la graine d'une question dans une tentative.
 - L'import CSV lit `draw`, `unit` et `equivalent_units`.
-
-### Modifié
-
-- Le tirage d'un choix unique et l'ordre des éléments et des cibles suivent l'identifiant de la tentative avec celui
-  de la question, de sorte que deux questions dont les choix partagent des identifiants ne sont ni tirées ni ordonnées
-  pareil. Une tentative commencée avant garde ses réponses, mais peut montrer d'autres choix.
-- `DistractorAnalysis` ne compte un choix laissé hors du tirage d'une tentative que parmi les tentatives qui l'ont vu :
-  `ChoiceCount::$upperShown` et `$lowerShown`, et `deservesReview()` compare les parts de chaque groupe.
-
-## 0.1.0-alpha - 2026-12-11
-
-### Ajouté
-
 - `Question`, `Stimulus`, `QuestionType`, `PartialCredit`, `Choice` et `Answer` : une version d'une question avec son
   énoncé, son interaction, sa rétroaction, son stimulus partagé et jusqu'à 20 étiquettes, des identifiants de 64
   caractères au plus et des textes bornés.
@@ -81,3 +68,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - La documentation dans `doc/` : installation, questions, notation, banque et tentatives, format d'échange, import CSV,
   points d'extension, tests et référence.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Modifié
+
+- Le tirage d'un choix unique et l'ordre des éléments et des cibles suivent l'identifiant de la tentative avec celui
+  de la question, de sorte que deux questions dont les choix partagent des identifiants ne sont ni tirées ni ordonnées
+  pareil. Une tentative commencée avant garde ses réponses, mais peut montrer d'autres choix.
+- `DistractorAnalysis` ne compte un choix laissé hors du tirage d'une tentative que parmi les tentatives qui l'ont vu :
+  `ChoiceCount::$upperShown` et `$lowerShown`, et `deservesReview()` compare les parts de chaque groupe.
+

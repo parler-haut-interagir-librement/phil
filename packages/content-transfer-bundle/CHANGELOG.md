@@ -6,38 +6,7 @@ All notable changes to `phil/content-transfer-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
-
-### Changed
-
-- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
-- Requires `phil/safe-http` 0.5, the minor version published on 2026-12-15, and no earlier one.
-- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
-
-### Security
-
-- Requires `symfony/http-foundation` and `symfony/routing` 8.2.2: the security releases of Symfony of 2026-12-16 fix the
-  advisories on the earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation`
-  `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`,
-  `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and
-  `CVE-2026-149621`.
-
-- A source's token is no longer sent in clear. The export of a source is an `https` address: the configuration refuses
-  `http`, and `PackagePuller` checks it again just before sending, with `PullFailed`, but for `localhost` and the names
-  under `.localhost` of a source with `allow_localhost`, which never cross a network (audit P-25).
-- Two identifiers that differ by trailing spaces are two items. On MySQL and MariaDB, `utf8mb4_bin` pads, so that
-  importing `42 ` updated, or linked to, the record imported for `42`: the identifiers take `utf8mb4_0900_bin` on
-  MySQL and `utf8mb4_nopad_bin` on MariaDB. `DbalIdentityMap` matches each identifier byte for byte whatever the
-  collation, never forgets another item's row, and refuses with `IdentityCollision` an item a table still in
-  `utf8mb4_bin` cannot hold beside another (audit P-65). Run `doctrine:migrations:diff`;
-  [storage](doc/storage.md#upgrading-from-01) tells how to find the items a padded table may have confused.
-- The export answers `400` to a package whose media files pass 64 MiB in base 64, counted before each file is read,
-  instead of filling the memory of the source site (audit P-54). The `SourceSiteInterface` of the application takes
-  the new `$maxBytes` of `phil/content-transfer`.
-
-## 0.1.0-alpha - 2026-12-15
+## 0.1.0-alpha - 2026-12-18
 
 ### Added
 
@@ -70,3 +39,31 @@ The next version is 0.2.0-alpha.
 - The documentation in `doc/`: installation, configuration, transfers, storage, extension points, testing and
   reference.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Changed
+
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
+- Requires `phil/safe-http` 0.5, the minor version published on 2026-12-15, and no earlier one.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
+
+### Security
+
+- Requires `symfony/http-foundation` and `symfony/routing` 8.2.2: the security releases of Symfony of 2026-12-16 fix the
+  advisories on the earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation`
+  `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and
+  `CVE-2026-149621`.
+
+- A source's token is no longer sent in clear. The export of a source is an `https` address: the configuration refuses
+  `http`, and `PackagePuller` checks it again just before sending, with `PullFailed`, but for `localhost` and the names
+  under `.localhost` of a source with `allow_localhost`, which never cross a network (audit P-25).
+- Two identifiers that differ by trailing spaces are two items. On MySQL and MariaDB, `utf8mb4_bin` pads, so that
+  importing `42 ` updated, or linked to, the record imported for `42`: the identifiers take `utf8mb4_0900_bin` on
+  MySQL and `utf8mb4_nopad_bin` on MariaDB. `DbalIdentityMap` matches each identifier byte for byte whatever the
+  collation, never forgets another item's row, and refuses with `IdentityCollision` an item a table still in
+  `utf8mb4_bin` cannot hold beside another (audit P-65). Run `doctrine:migrations:diff`;
+  [storage](doc/storage.md#upgrading-from-01) tells how to find the items a padded table may have confused.
+- The export answers `400` to a package whose media files pass 64 MiB in base 64, counted before each file is read,
+  instead of filling the memory of the source site (audit P-54). The `SourceSiteInterface` of the application takes
+  the new `$maxBytes` of `phil/content-transfer`.
+

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15266f96f6681c08a7f3679deb19538e925b93d02ccc99cd8b403d5075ec7f6b -->
+<!-- phil-dev source-sha256=c1389d49d08eb9801480a18863088915dfa9933e8f9d9d0853235e48cecbc3f2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,13 +6,6 @@
 Tous les changements notables de `phil/convention-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
-
-## Non publié
-
-### Modifié
-
-- Les dépendances de développement prennent `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune
-  plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-18
 
@@ -53,3 +46,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
+

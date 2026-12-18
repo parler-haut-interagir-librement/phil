@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f971c4f126f8f9720bbca774c5d68f64ffc044b8ae612862a7719e348e6be100 -->
+<!-- phil-dev source-sha256=c5c67620ae3576ee480b8d4049c51f935c08bdf94f40fc890baa4599efc303c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,13 +6,6 @@
 Tous les changements notables de `phil/commerce-paypal-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
-
-## Non publié
-
-### Modifié
-
-- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
-- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
 
 ## 0.1.0-alpha - 2026-12-18
 
@@ -39,3 +32,9 @@ Elle demande phil/commerce-bundle 0.5.7, pour `DeclaresCapabilities`.
   le problème et l'identifiant de débogage de PayPal.
 - La configuration `phil_commerce_paypal`, sa recette Flex, une cible de fuzz des événements, et un test au bac à
   sable de PayPal, sauté sans ses identifiants.
+
+### Modifié
+
+- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
+

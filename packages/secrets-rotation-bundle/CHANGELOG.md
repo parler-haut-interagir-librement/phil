@@ -6,7 +6,7 @@ All notable changes to `phil/secrets-rotation-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.0-alpha - 2026-12-18
 
 ### Added
 
@@ -15,11 +15,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - A Symfony AI Mate extension, through `extra.ai-mate` of `composer.json`: the tool `phil-secrets-rotation-status`
   gives a coding agent that report, read by the application's console. `symfony/ai-mate` is suggested, 1.0 beta or
   later. See `doc/commands.md`.
-
-## 0.1.0-alpha - 2026-12-18
-
-### Added
-
 - `PhilSecretsRotationBundle` and its configuration `phil_secrets_rotation`: the inventory of `phil/secrets-rotation`
   declared under `secrets`, each secret with its retirement, retirement window, maximal age, propagation delay,
   generator and length, impact, placement, testers and rewrap progress; the durations checked as ISO 8601 when the
@@ -34,3 +29,4 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `schedule: false` leaves it out.
 - With `symfony/console`, the commands `phil:secrets-rotation:advance`, `rotate` (with `--step`), `compromise` (with
   `--whole-ring`, `--all` and `--force`, asking first) and `status`, which fails when a rotation is overdue.
+

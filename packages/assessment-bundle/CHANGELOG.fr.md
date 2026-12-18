@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=736ad78e0b0c9b0d15b8a74b3a1d43e284fd71a60968341eb6651961b4c942ec -->
+<!-- phil-dev source-sha256=f9ff81b3712d73806e5dd6baeca25e2acf6540f32a34280e32aef3032c0cef8d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,35 +7,12 @@ Tous les changements notables de `phil/assessment-bundle` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.0-alpha - 2026-12-18
 
 ### Ajouté
 
 - Les messages des étapes `numeric.converted`, `numeric.dimension`, `numeric.unit_refused` et `ordering.transitions`,
   et du refus `answer.unknown_unit` ; l'unité d'une question numérique à côté de son champ et dans son corrigé.
-
-### Modifié
-
-- Le tirage et l'ordre d'une question suivent `Attempt::seedFor()`, l'identifiant de la tentative avec celui de la
-  question.
-- La recette Flex écrit `phil_assessment: ~` et nomme les valeurs par défaut en commentaire, plutôt que de répéter
-  `grace_seconds`, `roles.grader` et `roles.manager`.
-
-### Sécurité
-
-- Exige `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing` et `symfony/security-core` en 8.2.2 : les
-  versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus
-  acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé),
-  `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et
-  `CVE-2026-150267` ; `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`,
-  `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing`
-  `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-core` `CVE-2026-149612`,
-  `CVE-2026-151742` et `CVE-2026-149627`.
-
-## 0.1.0-alpha - 2026-12-11
-
-### Ajouté
-
 - `AssessmentTables` et `AssessmentSchemaListener` : les versions des questions et des stimuli, les évaluations, les
   adaptations et les tentatives dans cinq tables ajoutées au schéma que génère l'ORM, les clés et les identifiants
   comparés octet par octet sur MySQL et MariaDB.
@@ -71,3 +48,22 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - La documentation dans `doc/` : installation, configuration, écrans de tentative, notation et administration, stockage
   et vie privée, points d'extension, tests et référence.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Modifié
+
+- Le tirage et l'ordre d'une question suivent `Attempt::seedFor()`, l'identifiant de la tentative avec celui de la
+  question.
+- La recette Flex écrit `phil_assessment: ~` et nomme les valeurs par défaut en commentaire, plutôt que de répéter
+  `grace_seconds`, `roles.grader` et `roles.manager`.
+
+### Sécurité
+
+- Exige `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing` et `symfony/security-core` en 8.2.2 : les
+  versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus
+  acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé),
+  `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et
+  `CVE-2026-150267` ; `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`,
+  `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing`
+  `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-core` `CVE-2026-149612`,
+  `CVE-2026-151742` et `CVE-2026-149627`.
+

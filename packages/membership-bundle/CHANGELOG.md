@@ -6,12 +6,6 @@ All notable changes to `phil/membership-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-### Changed
-
-- Requires `phil/commerce-subscription-bundle` 0.4, the minor version released with it, and no earlier one.
-
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added
@@ -38,3 +32,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The fuzz target `membership-card-code`.
 - The package skeleton, its documentation in `doc/`, and `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`,
   each with its French twin beside it.
+
+### Changed
+
+- Requires `phil/commerce-subscription-bundle` 0.4, the minor version released with it, and no earlier one.
+

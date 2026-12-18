@@ -6,7 +6,7 @@ All notable changes to `phil/sms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.0-alpha - 2026-12-18
 
 ### Added
 
@@ -14,16 +14,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   update; `ConsentTable` for a migration and `ConsentSchemaListener` for the schema the ORM generates. A row that no
   longer reads throws `UnreadableConsentRecord` instead of being skipped.
 - The configuration `consent_connection`, the Doctrine connection of the table; not with `consent_store`.
-
-### Changed
-
-- In the `prod` environment, the bundle refuses to boot with the records in memory: name `consent_connection` or
-  `consent_store`. The recipe comments `consent_connection: default`.
-
-## 0.1.0-alpha - 2026-12-09
-
-### Added
-
 - `SmsSender`: `send()` through the texter of `symfony/notifier`, to the number in E.164, after its checks — a text of
   UTF-8 that says something and takes no more than `max_segments` segments, a number of a numbering plan, mobile unless
   `require_mobile` is `false`, a recipient who has not withdrawn their consent; `preview()` counts the segments.
@@ -46,3 +36,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Changed
+
+- In the `prod` environment, the bundle refuses to boot with the records in memory: name `consent_connection` or
+  `consent_store`. The recipe comments `consent_connection: default`.
+

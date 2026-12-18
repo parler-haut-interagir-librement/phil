@@ -1,6 +1,6 @@
 {
     "name": "phil/secrets-rotation-bundle",
-    "description": "Wires phil/secrets-rotation into Symfony: the inventory of secrets in configuration, key rings kept in files, a daily advance on the Scheduler, commands that rotate and compromise, and KeyRings for the bundles that sign.",
+    "description": "Secret rotation for Symfony: inventory of configured secrets, key rings in files, a daily advance on the Scheduler, rotate and compromise commands, KeyRings for signing bundles.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [

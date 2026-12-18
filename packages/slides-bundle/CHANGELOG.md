@@ -6,9 +6,7 @@ All notable changes to `phil/slides-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.1.6-alpha - 2026-12-18
 
 ### Changed
 
@@ -19,6 +17,7 @@ The next version is 0.2.0-alpha.
 - The development requirements take `phil/paged-media-bundle` 0.2, the minor version published on 2026-12-16, and no
   earlier one.
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
+- Requires `phil/markup` 0.4 and `phil/ujo` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
 
 ### Security
 
@@ -30,15 +29,6 @@ The next version is 0.2.0-alpha.
 - Refuses `symfony/security-core` before 8.2.2 when installed: the package runs it when the application has it, and the
   security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
   The advisories fixed: `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.
-
-## 0.1.6-alpha - 2026-12-16
-
-### Changed
-
-- Requires `phil/markup` 0.4 and `phil/ujo` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
-
-### Security
-
 - Requires `symfony/http-foundation`, `symfony/http-kernel` and `symfony/routing` 8.2.2: the security releases of
   Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The advisories fixed:
   `symfony/http-foundation` `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high),

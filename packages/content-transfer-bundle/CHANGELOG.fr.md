@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=75432939c15393b6b1c3bb25014887e58c8ea0dad5f56918ffa153b0f7355471 -->
+<!-- phil-dev source-sha256=cd895ca7a0ff1c8dc97d2ec55547c0d84a46abcebbffa171885df662a187e6f7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,39 +7,7 @@ Tous les changements notables de `phil/content-transfer-bundle` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
-
-### Modifié
-
-- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
-- Exige `phil/safe-http` 0.5, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
-- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
-
-### Sécurité
-
-- Exige `symfony/http-foundation` et `symfony/routing` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16
-  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
-  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
-  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/routing`
-  `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
-
-- Le jeton d'une source n'est plus envoyé en clair. L'export d'une source est une adresse `https` : la configuration
-  refuse `http`, et `PackagePuller` le vérifie de nouveau juste avant l'envoi, par `PullFailed`, sauf pour `localhost`
-  et les noms sous `.localhost` d'une source avec `allow_localhost`, qui ne traversent aucun réseau (audit P-25).
-- Deux identifiants qui diffèrent par des espaces finaux sont deux éléments. Sur MySQL et MariaDB, `utf8mb4_bin`
-  complète par des espaces, si bien qu'importer `42 ` mettait à jour, ou reliait, l'enregistrement importé pour `42` :
-  les identifiants prennent `utf8mb4_0900_bin` sur MySQL et `utf8mb4_nopad_bin` sur MariaDB. `DbalIdentityMap` compare
-  chaque identifiant octet par octet quelle que soit la collation, n'oublie jamais la ligne d'un autre élément, et
-  refuse par `IdentityCollision` un élément qu'une table encore en `utf8mb4_bin` ne peut pas garder à côté d'un autre
-  (audit P-65). Lancez `doctrine:migrations:diff` ; le [stockage](doc/fr/storage.md#migrer-depuis-01) dit comment
-  trouver les éléments qu'une table qui complète a pu confondre.
-- L'export répond `400` à un paquet dont les fichiers médias dépassent 64 Mio en base 64, comptés avant la lecture de
-  chaque fichier, au lieu de remplir la mémoire du site source (audit P-54). Le `SourceSiteInterface` de l'application
-  prend le nouveau `$maxBytes` de `phil/content-transfer`.
-
-## 0.1.0-alpha - 2026-12-15
+## 0.1.0-alpha - 2026-12-18
 
 ### Ajouté
 
@@ -74,3 +42,32 @@ La prochaine version est la 0.2.0-alpha.
 - La documentation dans `doc/` : installation, configuration, transferts, stockage, points d'extension, tests et
   référence.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Modifié
+
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+- Exige `phil/safe-http` 0.5, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
+
+### Sécurité
+
+- Exige `symfony/http-foundation` et `symfony/routing` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/routing`
+  `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
+
+- Le jeton d'une source n'est plus envoyé en clair. L'export d'une source est une adresse `https` : la configuration
+  refuse `http`, et `PackagePuller` le vérifie de nouveau juste avant l'envoi, par `PullFailed`, sauf pour `localhost`
+  et les noms sous `.localhost` d'une source avec `allow_localhost`, qui ne traversent aucun réseau (audit P-25).
+- Deux identifiants qui diffèrent par des espaces finaux sont deux éléments. Sur MySQL et MariaDB, `utf8mb4_bin`
+  complète par des espaces, si bien qu'importer `42 ` mettait à jour, ou reliait, l'enregistrement importé pour `42` :
+  les identifiants prennent `utf8mb4_0900_bin` sur MySQL et `utf8mb4_nopad_bin` sur MariaDB. `DbalIdentityMap` compare
+  chaque identifiant octet par octet quelle que soit la collation, n'oublie jamais la ligne d'un autre élément, et
+  refuse par `IdentityCollision` un élément qu'une table encore en `utf8mb4_bin` ne peut pas garder à côté d'un autre
+  (audit P-65). Lancez `doctrine:migrations:diff` ; le [stockage](doc/fr/storage.md#migrer-depuis-01) dit comment
+  trouver les éléments qu'une table qui complète a pu confondre.
+- L'export répond `400` à un paquet dont les fichiers médias dépassent 64 Mio en base 64, comptés avant la lecture de
+  chaque fichier, au lieu de remplir la mémoire du site source (audit P-54). Le `SourceSiteInterface` de l'application
+  prend le nouveau `$maxBytes` de `phil/content-transfer`.
+

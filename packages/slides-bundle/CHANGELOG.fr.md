@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ef02eda4547cd0a39bcb10b466b0fa6eb67312f773f5013d4af159b5b8cd15e -->
+<!-- phil-dev source-sha256=c0f14eafea2d830f47ca6d27557a918316281c49baeb250c201f3808eaabb46b -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -8,9 +8,7 @@ Tous les changements notables de `phil/slides-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.1.6-alpha - 2026-12-18
 
 ### Modifié
 
@@ -22,6 +20,7 @@ La prochaine version est la 0.2.0-alpha.
   aucune plus ancienne.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+- Exige `phil/markup` 0.4 et `phil/ujo` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 
@@ -34,15 +33,6 @@ La prochaine version est la 0.2.0-alpha.
   l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
   `CVE-2026-151742` et `CVE-2026-149627`.
-
-## 0.1.6-alpha - 2026-12-16
-
-### Modifié
-
-- Exige `phil/markup` 0.4 et `phil/ujo` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
-
-### Sécurité
-
 - Exige `symfony/http-foundation`, `symfony/http-kernel` et `symfony/routing` en 8.2.2 : les versions de sécurité de
   Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
   `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),

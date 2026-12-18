@@ -6,9 +6,7 @@ All notable changes to `phil/forms-autosave-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.5.0-alpha.
+## 0.4.1-alpha - 2026-12-18
 
 ### Changed
 
@@ -17,6 +15,7 @@ The next version is 0.5.0-alpha.
   Stimulus controller `phil--forms-autosave-bundle--autosave`. `phil/forms-autosave` is no longer released; there is
   no alias.
 - The suggestions name `phil/ux-kit-bundle`, the new name of `phil/ux-kit`.
+- Requires `phil/safe-http` 0.5, the minor version published on 2026-12-15, and no earlier one.
 
 ### Security
 
@@ -24,15 +23,6 @@ The next version is 0.5.0-alpha.
   application has them, and the security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions,
   which are no longer accepted. The advisories fixed: `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and
   `CVE-2026-149621`; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.
-
-## 0.4.1-alpha - 2026-12-16
-
-### Changed
-
-- Requires `phil/safe-http` 0.5, the minor version published on 2026-12-15, and no earlier one.
-
-### Security
-
 - Requires `symfony/form`, `symfony/http-foundation` and `symfony/http-kernel` 8.2.2: the security releases of Symfony
   of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The advisories fixed:
   `symfony/form` `CVE-2026-151734` and `CVE-2026-149616`; `symfony/http-foundation` `CVE-2026-149603` (high),

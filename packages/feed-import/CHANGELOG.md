@@ -6,31 +6,12 @@ All notable changes to `phil/feed-import` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-### Security
-
-- A long common base no longer multiplies the work of resolving short links (audit P-73): the parsed base is reused
-  from one address to the next, a base longer than an address may be (`Url::MAX_LENGTH`) is no base, the Atom reader
-  checks a link's relation before resolving it, and it stops at `MAX_LIST` links of a relation and `MAX_LIST`
-  enclosures. `Feed::$hubs` now holds at most `MAX_LIST` hubs.
+## 0.1.0-alpha - 2026-12-18
 
 ### Added
 
 - `HttpFeedFetcher::create()` and `FeedLocator::create()` take `resolve`, fixed addresses for host names, which
   `SafeHttpClient` still checks against the private networks.
-
-### Changed
-
-- Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
-- Requires `phil/markup` 0.4, `phil/safe-http` 0.5 and `phil/url` 0.2, the minor versions published on 2026-12-15, and
-  no earlier ones.
-- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
-
-## 0.1.0-alpha - 2026-12-09
-
-### Added
-
 - `Feed\FeedReader`: RSS 2.0 (and 0.91, 0.92), RSS 1.0 (and 0.90) and Atom 1.0, each element found by its namespace; a
   feed refused whole past its bytes, when it declares an entity or an internal document type, when it is not well-formed
   or not a feed; the network never read; titles, authors and categories as plain text on one line, cut; summaries and
@@ -59,3 +40,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Changed
+
+- Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
+- Requires `phil/markup` 0.4, `phil/safe-http` 0.5 and `phil/url` 0.2, the minor versions published on 2026-12-15, and
+  no earlier ones.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
+
+### Security
+
+- A long common base no longer multiplies the work of resolving short links (audit P-73): the parsed base is reused
+  from one address to the next, a base longer than an address may be (`Url::MAX_LENGTH`) is no base, the Atom reader
+  checks a link's relation before resolving it, and it stops at `MAX_LIST` links of a relation and `MAX_LIST`
+  enclosures. `Feed::$hubs` now holds at most `MAX_LIST` hubs.
+

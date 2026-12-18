@@ -6,15 +6,6 @@ All notable changes to `phil/commerce-storefront-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-### Changed
-
-- Requires `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
-- The development requirements take `phil/commerce-logistics-bundle` 0.6, the minor version released with it, and no
-  earlier one.
-- The development requirements accept `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
-
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added
@@ -56,6 +47,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
+- Requires `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
+- The development requirements take `phil/commerce-logistics-bundle` 0.6, the minor version released with it, and no
+  earlier one.
+- The development requirements accept `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
 - Requires `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors, identifiers and events of the bundle come
   from `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) instead of `Phil\DddBundle\Domain\…`, with no alias. An
   application that catches them by their former names changes its `use`.
+

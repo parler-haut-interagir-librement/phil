@@ -6,12 +6,6 @@ All notable changes to `phil/digital-downloads-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-### Changed
-
-- The development requirements take `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
-
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added
@@ -45,6 +39,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   catalog to write and the pages commented.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
 
+### Changed
+
+- The development requirements take `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
+
 ### Security
 
 - Requires `phil/digital-downloads` 0.2.0-alpha or later, its latest security release.
+

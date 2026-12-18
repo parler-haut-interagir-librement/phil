@@ -6,15 +6,7 @@ All notable changes to `phil/search-console` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-### Changed
-
-- Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
-- Requires `phil/safe-http` 0.5 and `phil/url` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
-- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
-
-## 0.1.0-alpha - 2026-12-11
+## 0.1.0-alpha - 2026-12-18
 
 ### Added
 
@@ -40,3 +32,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Changed
+
+- Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
+- Requires `phil/safe-http` 0.5 and `phil/url` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
+

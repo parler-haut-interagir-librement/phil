@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=95bb27f1835e69067d8ca034d116ba4cf3f9c55059a7448dde65ada365fa1c66 -->
+<!-- phil-dev source-sha256=64229bbb5d452ffbc34010e397d30e76881eebd63a7684a5510acc9572f4c2b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,14 +7,7 @@ Tous les changements notables de `phil/press-accreditation` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-### Modifié
-
-- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
-- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
-
-## 0.1.0-alpha - 2026-12-15
+## 0.1.0-alpha - 2026-12-18
 
 ### Ajouté
 
@@ -47,3 +40,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Modifié
+
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
+

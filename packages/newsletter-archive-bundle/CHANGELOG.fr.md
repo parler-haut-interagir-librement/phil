@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee1860073fa6b7427fb00d8e86ec98e6865c81d8e0369486a490fc27072abf44 -->
+<!-- phil-dev source-sha256=1025c8898c8ea6d475715647de83c47a9bcd0ef67112db21a6d6952c8cec1989 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,20 +7,13 @@ Tous les changements notables de `phil/newsletter-archive-bundle` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.1.3-alpha - 2026-12-18
 
 ### Modifié
 
 - Le paquet s'appelle désormais `phil/newsletter-archive-bundle`, comme le disent sa classe
   `PhilNewsletterArchiveBundle` et son type `symfony-bundle` : son espace de noms est `Phil\NewsletterArchiveBundle\`.
   `phil/newsletter-archive` ne sort plus ; il n'y a pas d'alias.
-
-## 0.1.3-alpha - 2026-12-16
-
-### Modifié
-
 - Exige `phil/markup` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 - Exige `phil/newsletter-bundle` 0.6, la version mineure publiée le 2026-12-11, et aucune plus ancienne.
 

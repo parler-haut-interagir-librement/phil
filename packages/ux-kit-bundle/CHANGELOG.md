@@ -6,9 +6,7 @@ All notable changes to `phil/ux-kit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.10.0-alpha.
+## 0.9.1-alpha - 2026-12-18
 
 ### Added
 
@@ -35,6 +33,7 @@ The next version is 0.10.0-alpha.
 - `AutosaveStatus` targets the controller `phil--forms-autosave-bundle--autosave` of `phil/forms-autosave-bundle`,
   the new name of `phil/forms-autosave`.
 - Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
+- Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
 ### Fixed
 
@@ -43,12 +42,6 @@ The next version is 0.10.0-alpha.
 - `Video` writes the `??` that finds its default track in parentheses: Twig 3.15 deprecates a `??` next to another
   operator without them, whose precedence changes in Twig 4. A test parses every template of the recipes and fails on
   any deprecation of Twig.
-
-## 0.9.1-alpha - 2026-12-16
-
-### Changed
-
-- Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
 ### Security
 

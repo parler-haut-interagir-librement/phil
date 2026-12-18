@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ca8c06d61a70406aa0c756384e3988f39b710028749ebab676f822615719a99 -->
+<!-- phil-dev source-sha256=84b2f7678dd1872692681f361b84f40f427f2ae37c7e5bc2079a04237854f7f0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,12 +6,6 @@
 Tous les changements notables de `phil/membership-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
-
-## Non publié
-
-### Modifié
-
-- Exige `phil/commerce-subscription-bundle` 0.4, la version mineure qui sort avec lui, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-18
 
@@ -41,3 +35,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - La cible de fuzz `membership-card-code`.
 - Le squelette du paquet, sa documentation dans `doc/`, et `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`,
   chacun avec son jumeau français à côté.
+
+### Modifié
+
+- Exige `phil/commerce-subscription-bundle` 0.4, la version mineure qui sort avec lui, et aucune plus ancienne.
+

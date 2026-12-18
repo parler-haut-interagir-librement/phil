@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c2fd3d52215d3bc1230ada2ab85943ac1086f2717c437477f803a3e351a4cc1 -->
+<!-- phil-dev source-sha256=c7e8abe112f670014e3cf946d20d313d39c4f16a39e7cfa64fdfb316c4df6dca -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-quick-order-bundle` seront consi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.1.0-alpha - 2026-12-18
 
 ### Ajouté
 
@@ -26,35 +24,6 @@ La prochaine version est la 0.2.0-alpha.
   les nomment par défaut ; un autre limiteur, ou `~` pour aucun, peut être nommé à la place, et un limiteur du même nom
   déclaré par l'application est fusionné par-dessus celui du bundle. Un limiteur nommé doit être l'un de ceux que
   déclare `PhilRateLimitBundle`, sinon la construction s'arrête (`QuickOrderRateLimitPass`).
-
-### Modifié
-
-- `phil/rate-limit-bundle` et `symfony/http-foundation` sont requis : les collages et les lectures sont limités par
-  défaut, et sans `PhilRateLimitBundle` enregistré la construction du conteneur s'arrête, à moins que
-  `rate_limits.paste` et `rate_limits.scan` soient tous deux `~`.
-
-- Sans `gtin_index`, la recherche du catalogue lit le service `GtinIndex` quand il existe : le `DbalGtinIndex` que
-  déclare `phil/commerce-catalog-bundle` 0.1.5-alpha, de sorte que les GTIN et les ISBN sont trouvés sans configuration.
-- Accepte `phil/rate-limit-bundle` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
-- Exige `phil/barcode` 0.2 et `phil/commerce-catalog-bundle` 0.2, les versions mineures publiées le 2026-12-15, et
-  aucune plus ancienne.
-- Les dépendances de développement prennent `phil/ddd-bundle` 0.4 et `phil/money` 0.2, les versions mineures publiées le
-  2026-12-15, et aucune plus ancienne.
-- Les tests exigent `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs du domaine qu'ils emploient viennent de
-  `Phil\Ddd\…` au lieu de `Phil\DddBundle\Domain\…`.
-- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
-
-### Sécurité
-
-- Exige `symfony/http-foundation` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur
-  les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
-  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
-  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
-
-## 0.1.0-alpha - 2026-12-09
-
-### Ajouté
-
 - `QuickOrder`, le service : `preview()` lit un collage — un `code` ou `code quantité` par ligne, séparés par une
   tabulation, un point-virgule, une virgule ou des espaces — et dit, ligne par ligne, ce qu'il ferait au panier, sans
   rien écrire ; `apply()` recherche tout de nouveau et change le panier par l'`OrderModifier` du noyau, aux prix que
@@ -85,3 +54,28 @@ La prochaine version est la 0.2.0-alpha.
 - La cible de fuzz `quick-order-paste` et le banc `QuickOrderBench`.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Modifié
+
+- `phil/rate-limit-bundle` et `symfony/http-foundation` sont requis : les collages et les lectures sont limités par
+  défaut, et sans `PhilRateLimitBundle` enregistré la construction du conteneur s'arrête, à moins que
+  `rate_limits.paste` et `rate_limits.scan` soient tous deux `~`.
+
+- Sans `gtin_index`, la recherche du catalogue lit le service `GtinIndex` quand il existe : le `DbalGtinIndex` que
+  déclare `phil/commerce-catalog-bundle` 0.1.5-alpha, de sorte que les GTIN et les ISBN sont trouvés sans configuration.
+- Accepte `phil/rate-limit-bundle` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
+- Exige `phil/barcode` 0.2 et `phil/commerce-catalog-bundle` 0.2, les versions mineures publiées le 2026-12-15, et
+  aucune plus ancienne.
+- Les dépendances de développement prennent `phil/ddd-bundle` 0.4 et `phil/money` 0.2, les versions mineures publiées le
+  2026-12-15, et aucune plus ancienne.
+- Les tests exigent `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs du domaine qu'ils emploient viennent de
+  `Phil\Ddd\…` au lieu de `Phil\DddBundle\Domain\…`.
+- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `symfony/http-foundation` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur
+  les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
+

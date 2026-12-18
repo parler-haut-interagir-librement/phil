@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de355572c2b1576a63501de7f15ab3289948b914a2002c9e29269f55d10bea2e -->
+<!-- phil-dev source-sha256=2f628c57b5cac8e61476c4a8c8ca131434f63a19136d78101e50a31d02fb4e38 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,22 +6,6 @@
 Tous les changements notables de `phil/guardian-consent-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
-
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
-
-### Modifié
-
-- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
-
-### Sécurité
-
-- Les liens de la confirmation et de l'avis de passation ne prennent plus l'hôte que la requête a nommé, que son
-  client choisit : `mailer.public_origin`, l'adresse canonique du site, en donne l'origine, pour qu'un en-tête `Host`
-  forgé ne puisse envoyer un titulaire de l'autorité parentale, et le jeton de confirmation, vers un autre site. Sans
-  elle, ils prennent l'hôte de la requête, que `framework.trusted_hosts` doit alors borner : dans l'environnement
-  `prod`, le bundle refuse de démarrer quand ni l'une ni l'autre n'est réglée. Exige `phil/url`, qui lit l'origine.
 
 ## 0.1.0-alpha - 2026-12-18
 
@@ -42,3 +26,16 @@ La prochaine version est la 0.1.1-alpha.
 - L'exportateur et l'effaceur de phil/privacy-bundle, module `guardian_consent`, un parent retrouvé par son adresse.
 - La cible de fuzzing `guardian-identifier`.
 - La documentation dans `doc/`, en anglais et en français.
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
+
+### Sécurité
+
+- Les liens de la confirmation et de l'avis de passation ne prennent plus l'hôte que la requête a nommé, que son
+  client choisit : `mailer.public_origin`, l'adresse canonique du site, en donne l'origine, pour qu'un en-tête `Host`
+  forgé ne puisse envoyer un titulaire de l'autorité parentale, et le jeton de confirmation, vers un autre site. Sans
+  elle, ils prennent l'hôte de la requête, que `framework.trusted_hosts` doit alors borner : dans l'environnement
+  `prod`, le bundle refuse de démarrer quand ni l'une ni l'autre n'est réglée. Exige `phil/url`, qui lit l'origine.
+

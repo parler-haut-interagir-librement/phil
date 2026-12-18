@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be471affb0a16438121ca8eda910476362378470889e1d45593de0cc075df7bd -->
+<!-- phil-dev source-sha256=cb7cf2ea1beb50c3e5fc84ff9d64c553f2b865d2238f41566e5b4e88a192b46c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/coupons-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.1.0-alpha - 2026-12-18
 
 ### Ajouté
 
@@ -29,6 +27,23 @@ La prochaine version est la 0.2.0-alpha.
 - Avec `phil/commerce-bundle` installé et `next_order.offer` réglé, le coupon de la prochaine commande est émis à chaque
   `OrderPurchased` et envoyé à son client (`next_order.send`) ; un coupon qui ne peut pas être émis ou envoyé est
   consigné et ne fait jamais échouer le paiement.
+- Les offres, gardées à part de leurs codes : un pourcentage ou un montant fixe sur les articles que couvrent leurs
+  portées, ou des articles cachés débloqués sans rabais.
+- Les coupons et leurs conditions : usages, client, premier achat seulement, dates d'ouverture et de fermeture, budget
+  de rabais pour tous les usages ensemble, étiquette. Un code retiré refuse tout achat et n'est jamais redonné.
+- `Coupons::check()`, qui dit ce qu'un code donne à un achat ou pourquoi il ne donne rien, avec un motif traduit en
+  anglais et en français ; `redeem()`, qui compte l'usage une fois la commande passée, en une seule étape atomique, et
+  `release()`, qui le rend quand la commande est annulée.
+- Les codes lus comme une personne les tape, et générés en lots dans un alphabet sans caractères qui se confondent,
+  jamais plus du centième de ce que le format permet ; `phil:coupons:generate`.
+- Un lien qui garde un code dans la session jusqu'au paiement, à travers la connexion ; `PendingCoupon`.
+- `NextOrderCoupons`, qui émet le coupon de la prochaine commande une fois une commande confirmée, une fois par
+  commande.
+- Le magasin dans Doctrine DBAL, trois tables ajoutées au schéma de l'ORM, et en mémoire ; tests unitaires et
+  fonctionnels, une cible de fuzz pour la lecture des codes.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README, avec son miroir français.
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
 
 ### Modifié
 
@@ -58,24 +73,3 @@ La prochaine version est la 0.2.0-alpha.
   l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
   plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
-## 0.1.0-alpha - 2026-12-09
-
-### Ajouté
-
-- Les offres, gardées à part de leurs codes : un pourcentage ou un montant fixe sur les articles que couvrent leurs
-  portées, ou des articles cachés débloqués sans rabais.
-- Les coupons et leurs conditions : usages, client, premier achat seulement, dates d'ouverture et de fermeture, budget
-  de rabais pour tous les usages ensemble, étiquette. Un code retiré refuse tout achat et n'est jamais redonné.
-- `Coupons::check()`, qui dit ce qu'un code donne à un achat ou pourquoi il ne donne rien, avec un motif traduit en
-  anglais et en français ; `redeem()`, qui compte l'usage une fois la commande passée, en une seule étape atomique, et
-  `release()`, qui le rend quand la commande est annulée.
-- Les codes lus comme une personne les tape, et générés en lots dans un alphabet sans caractères qui se confondent,
-  jamais plus du centième de ce que le format permet ; `phil:coupons:generate`.
-- Un lien qui garde un code dans la session jusqu'au paiement, à travers la connexion ; `PendingCoupon`.
-- `NextOrderCoupons`, qui émet le coupon de la prochaine commande une fois une commande confirmée, une fois par
-  commande.
-- Le magasin dans Doctrine DBAL, trois tables ajoutées au schéma de l'ORM, et en mémoire ; tests unitaires et
-  fonctionnels, une cible de fuzz pour la lecture des codes.
-- La documentation dans `doc/`, un fichier par sujet, indexée par le README, avec son miroir français.
-- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
-- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

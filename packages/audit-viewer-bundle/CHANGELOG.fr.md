@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78c8f96ea6edf488b21a8b39e840d415bf3b2c18c3d1c6d3d50c2925173f8985 -->
+<!-- phil-dev source-sha256=a3c3a41d34ab40eabdb2a460b41cdfee0f97e99e223bcfc8ea37ecf506f10832 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/audit-viewer-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.2.1-alpha - 2026-12-18
 
 ### Modifié
 
@@ -20,8 +18,6 @@ La prochaine version est la 0.3.0-alpha.
 - Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
   viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
   application qui les attrape sous leurs anciens noms change ses `use`.
-
-## 0.2.1-alpha - 2026-12-16
 
 ### Sécurité
 
