@@ -8,6 +8,7 @@
 | `ext-mbstring` | any | The length of names and attribute values, in characters |
 | `phil/commerce-bundle` | ^0.4@dev | The core the module plugs into: `SellableResolver`, `UnitPriceResolver`, `SellableAvailability`, `OrderPurchased` |
 | `phil/ddd` | ^0.1@dev | `InvalidValue` and `DomainError` |
+| `phil/ddd-bundle` | ^0.5@dev | The shared vocabulary of the bundles with a Domain layer |
 | `phil/doctrine-behaviours` | ^0.2@dev | The translations of product names |
 | `phil/locale-dimensions` | ^0.1@dev | The locales served and their fallback chains |
 | `phil/money` | ^0.1@dev | Base prices, price book prices and price rules |

@@ -9,7 +9,6 @@ use Phil\CommerceConsignmentBundle\Application\UnsoldStock;
 use Phil\CommerceConsignmentBundle\Domain\Consignor\StatementFrequency;
 use Phil\CommerceConsignmentBundle\Domain\Consignor\UnsoldPolicy;
 use Phil\CommerceConsignmentBundle\Domain\Exception\ConsignmentRefused;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\Service\Ledger;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\ConsignmentTerms;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\DueUnits;
@@ -20,6 +19,7 @@ use Phil\CommerceConsignmentBundle\Infrastructure\Memory\InMemoryConsignorReposi
 use Phil\CommerceConsignmentBundle\Infrastructure\Memory\InMemoryLedgerRepository;
 use Phil\CommerceConsignmentBundle\Tests\Unit\Support\Fixtures;
 use Phil\CommerceConsignmentBundle\Tests\Unit\Support\RecordingStockMovements;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

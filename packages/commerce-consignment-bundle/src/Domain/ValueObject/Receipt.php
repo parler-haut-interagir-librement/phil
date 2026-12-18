@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\CommerceConsignmentBundle\Domain\ValueObject;
 
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
+use Phil\CommerceConsignmentBundle\Domain\Service\LedgerInput;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Goods that came in at one location under one reference — a delivery note, a consignment slip —, optionally against a
@@ -36,10 +37,10 @@ final readonly class Receipt
         }
 
         return new self(
-            InvalidValue::checkIdentifier($reference, 'reference'),
-            InvalidValue::checkIdentifier($location, 'location'),
+            LedgerInput::identifier($reference, 'reference'),
+            LedgerInput::identifier($location, 'location'),
             $lines,
-            null === $purchaseOrder ? null : InvalidValue::checkIdentifier($purchaseOrder, 'purchase order'),
+            null === $purchaseOrder ? null : LedgerInput::identifier($purchaseOrder, 'purchase order'),
         );
     }
 

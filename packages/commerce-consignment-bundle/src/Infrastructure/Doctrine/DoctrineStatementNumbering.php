@@ -7,8 +7,8 @@ namespace Phil\CommerceConsignmentBundle\Infrastructure\Doctrine;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\CommerceConsignmentBundle\Application\Contract\StatementNumbering;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorStatement;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The statements' series in their own table: the prefix, then eight digits, one more than the highest number written

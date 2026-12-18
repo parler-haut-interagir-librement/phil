@@ -7,7 +7,6 @@ namespace Phil\CommerceConsignmentBundle\Tests\Unit\Application;
 use Phil\CommerceConsignmentBundle\Application\ConfiguredIssueOrder;
 use Phil\CommerceConsignmentBundle\Application\ConsignmentStock;
 use Phil\CommerceConsignmentBundle\Domain\Exception\ConsignmentRefused;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
 use Phil\CommerceConsignmentBundle\Domain\Service\Ledger;
 use Phil\CommerceConsignmentBundle\Domain\Stock\EntryKind;
@@ -20,6 +19,7 @@ use Phil\CommerceConsignmentBundle\Domain\ValueObject\ReceiptLine;
 use Phil\CommerceConsignmentBundle\Infrastructure\Memory\InMemoryLedgerRepository;
 use Phil\CommerceConsignmentBundle\Tests\Unit\Support\Fixtures;
 use Phil\CommerceConsignmentBundle\Tests\Unit\Support\RecordingStockMovements;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

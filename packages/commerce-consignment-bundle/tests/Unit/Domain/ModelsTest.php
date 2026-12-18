@@ -6,7 +6,6 @@ namespace Phil\CommerceConsignmentBundle\Tests\Unit\Domain;
 
 use DateTimeZone;
 use Phil\CommerceConsignmentBundle\Domain\Exception\ConsignmentRefused;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
 use Phil\CommerceConsignmentBundle\Domain\Model\StockLayer;
 use Phil\CommerceConsignmentBundle\Domain\Stock\EntryKind;
@@ -15,6 +14,7 @@ use Phil\CommerceConsignmentBundle\Domain\ValueObject\ConsignmentTerms;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Margin;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\ReceiptLine;
 use Phil\CommerceConsignmentBundle\Tests\Unit\Support\Fixtures;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

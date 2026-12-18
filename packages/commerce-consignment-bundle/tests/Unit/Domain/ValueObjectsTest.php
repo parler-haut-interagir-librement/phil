@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceConsignmentBundle\Tests\Unit\Domain;
 
 use Closure;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
+use Phil\CommerceConsignmentBundle\Domain\Service\LedgerInput;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\ConsignmentTerms;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Margin;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Owner;
@@ -14,6 +14,7 @@ use Phil\CommerceConsignmentBundle\Domain\ValueObject\ReceiptLine;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Sale;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\SaleLine;
 use Phil\CommerceConsignmentBundle\Tests\Unit\Support\Fixtures;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -25,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Receipt::class)]
 #[CoversClass(Margin::class)]
 #[CoversClass(Sale::class)]
-#[CoversClass(InvalidValue::class)]
+#[CoversClass(LedgerInput::class)]
 final class ValueObjectsTest extends TestCase
 {
     public function testTheShopAndAConsignor(): void
@@ -87,7 +88,7 @@ final class ValueObjectsTest extends TestCase
         self::assertSame(0, ConsignmentTerms::share(Fixtures::cad(0))->share?->minorUnits);
         self::assertSame(0, ReceiptLine::purchased('A', 1, Fixtures::cad(0))->unitCost?->minorUnits);
         self::assertCount(500, Receipt::of('DN', 'store', array_fill(0, 500, ReceiptLine::purchased('A', 1, Fixtures::cad(1))))->lines);
-        self::assertSame(1, InvalidValue::checkQuantity(1));
+        self::assertSame(1, LedgerInput::quantity(1));
     }
 
     public function testTermsAreAShareOrACommission(): void

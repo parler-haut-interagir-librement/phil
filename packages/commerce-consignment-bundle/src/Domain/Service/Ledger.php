@@ -8,7 +8,6 @@ use DateTimeImmutable;
 use Phil\CommerceConsignmentBundle\Domain\Contract\LedgerRepository;
 use Phil\CommerceConsignmentBundle\Domain\Contract\MarginCalculator;
 use Phil\CommerceConsignmentBundle\Domain\Exception\ConsignmentRefused;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
 use Phil\CommerceConsignmentBundle\Domain\Model\StockLayer;
 use Phil\CommerceConsignmentBundle\Domain\Stock\EntryKind;
@@ -23,6 +22,7 @@ use Phil\CommerceConsignmentBundle\Domain\ValueObject\ReturnSlip;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Sale;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\SaleLine;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\SlipLine;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**
@@ -95,8 +95,8 @@ final readonly class Ledger
      */
     public function sell(string $reference, string $sku, string $location, int $quantity, Money $unitPrice, IssueOrder $order, DateTimeImmutable $at): Sale
     {
-        InvalidValue::checkIdentifier($reference, 'reference');
-        InvalidValue::checkQuantity($quantity);
+        LedgerInput::identifier($reference, 'reference');
+        LedgerInput::quantity($quantity);
 
         if ($unitPrice->isNegative()) {
             throw InvalidValue::because(\sprintf('A unit price is zero or more; %s is not.', $unitPrice->toDecimal()));
@@ -145,8 +145,8 @@ final readonly class Ledger
      */
     public function returnSold(string $reference, string $sku, string $location, int $quantity, DateTimeImmutable $at): Sale
     {
-        InvalidValue::checkIdentifier($location, 'location');
-        InvalidValue::checkQuantity($quantity);
+        LedgerInput::identifier($location, 'location');
+        LedgerInput::quantity($quantity);
         $returnable = $this->returnableParts($reference, $sku);
         $total = array_sum(array_map(static fn (array $part): int => $part[2], $returnable));
 
@@ -185,8 +185,8 @@ final readonly class Ledger
             throw ConsignmentRefused::sameLocation($from);
         }
 
-        InvalidValue::checkIdentifier($to, 'location');
-        InvalidValue::checkQuantity($quantity);
+        LedgerInput::identifier($to, 'location');
+        LedgerInput::quantity($quantity);
         $moved = [];
 
         foreach ($this->plan($order->sort($this->layersAt($sku, $from, $owner)), $sku, $from, $quantity) as [$layer, $part]) {
@@ -239,7 +239,7 @@ final readonly class Ledger
      */
     public function giveBack(string $reference, Owner $consignor, string $location, array $quantities, DateTimeImmutable $at): ReturnSlip
     {
-        InvalidValue::checkIdentifier($reference, 'reference');
+        LedgerInput::identifier($reference, 'reference');
         $this->checkConsigned($consignor, 'A return slip');
 
         if ([] === $quantities || \count($quantities) > Receipt::MAX_LINES) {
@@ -249,7 +249,7 @@ final readonly class Ledger
         $plans = [];
 
         foreach ($quantities as $sku => $quantity) {
-            InvalidValue::checkQuantity($quantity);
+            LedgerInput::quantity($quantity);
             $plans[] = $this->plan(IssueOrder::OldestFirst->sort($this->layersAt((string) $sku, $location, $consignor)), (string) $sku, $location, $quantity);
         }
 
@@ -273,8 +273,8 @@ final readonly class Ledger
      */
     public function buyOut(string $reference, Owner $consignor, string $sku, string $location, int $quantity, ?Money $unitCost, DateTimeImmutable $at): ReturnSlip
     {
-        InvalidValue::checkIdentifier($reference, 'reference');
-        InvalidValue::checkQuantity($quantity);
+        LedgerInput::identifier($reference, 'reference');
+        LedgerInput::quantity($quantity);
         $this->checkConsigned($consignor, 'A buy-out');
 
         if ($unitCost?->isNegative() ?? false) {

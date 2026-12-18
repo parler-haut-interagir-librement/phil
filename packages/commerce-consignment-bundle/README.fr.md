@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=130f7fa66941d1d707a4597392352e22eb9875fb0310610389844f3153a6d4e8 -->
+<!-- phil-dev source-sha256=ec4b912116d2048ddbee2a209e278819cb77e42ed97da058eb85236fda2a523a -->
 # phil/commerce-consignment-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-consignment-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-consignment-bundle)
@@ -114,6 +114,9 @@ $entityManager->flush();
 
 PHP 8.5 ou une version plus récente et Symfony 8.2 ou une version plus récente, avec `phil/commerce-bundle` 0.4 et
 `phil/commerce-logistics-bundle` 0.1.1.
+
+Le bundle exige aussi `phil/ddd-bundle` 0.5, le vocabulaire commun des bundles qui ont une couche Domain, qui amène
+`phil/ddd`.
 
 ## Contribuer
 

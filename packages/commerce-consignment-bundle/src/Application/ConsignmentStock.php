@@ -8,9 +8,9 @@ use DateTimeImmutable;
 use Phil\CommerceConsignmentBundle\Application\Contract\IssueOrderPolicy;
 use Phil\CommerceConsignmentBundle\Application\Contract\StockMovements;
 use Phil\CommerceConsignmentBundle\Domain\Exception\ConsignmentRefused;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\Model\StockLayer;
 use Phil\CommerceConsignmentBundle\Domain\Service\Ledger;
+use Phil\CommerceConsignmentBundle\Domain\Service\LedgerInput;
 use Phil\CommerceConsignmentBundle\Domain\Stock\EntryKind;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Movement;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Owner;
@@ -96,8 +96,8 @@ final readonly class ConsignmentStock
      */
     public function takeBack(string $reference, string $sku, string $location, int $quantity, DateTimeImmutable $at): ?Sale
     {
-        InvalidValue::checkIdentifier($location, 'location');
-        $owned = min(InvalidValue::checkQuantity($quantity), $this->ledger->returnable($reference, $sku));
+        LedgerInput::identifier($location, 'location');
+        $owned = min(LedgerInput::quantity($quantity), $this->ledger->returnable($reference, $sku));
         $sale = $owned > 0 ? $this->ledger->returnSold($reference, $sku, $location, $owned, $at) : null;
         $this->stock->restock($sku, $location, $quantity, $at, $reference);
 

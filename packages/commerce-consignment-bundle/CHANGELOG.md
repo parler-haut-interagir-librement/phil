@@ -6,6 +6,18 @@ All notable changes to `phil/commerce-consignment-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Changed
+
+- Requires `phil/ddd-bundle` 0.5 and `phil/ddd` 0.1, the shared vocabulary of the bundles with a Domain layer.
+  `ConsignmentRefused` implements `Phil\Ddd\Exception\DomainError`, and the values the ledger refuses throw
+  `Phil\Ddd\Exception\InvalidValue` instead of the bundle's own `Domain\Exception\InvalidValue`, removed with no alias:
+  an application that catches it changes its `use`. Its checks of an identifier and of a quantity move to
+  `Domain\Service\LedgerInput`.
+
 ## 0.2.0-alpha - 2026-12-16
 
 ### Added

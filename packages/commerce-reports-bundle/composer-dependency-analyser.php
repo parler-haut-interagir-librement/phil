@@ -10,6 +10,9 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  *
  * The point of sale and the logistics module are used by the production code but only required in development and
  * suggested: the bundle registers the adapter that reads each one only when its repositories are in the container.
+ *
+ * phil/ddd-bundle is the shared vocabulary every bundle with a Domain layer requires; its errors come through phil/ddd,
+ * which it requires.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -17,4 +20,5 @@ return new Configuration()
     ->ignoreErrorsOnPackages([
         'phil/commerce-logistics-bundle',
         'phil/commerce-pos-bundle',
-    ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackage('phil/ddd-bundle', [ErrorType::UNUSED_DEPENDENCY]);

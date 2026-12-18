@@ -6,6 +6,19 @@ All notable changes to `phil/preorders-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Changed
+
+- Requires `phil/ddd-bundle` 0.5 and `phil/ddd` 0.1, the shared vocabulary of the bundles with a Domain layer.
+  `PreorderRefused` and `InvalidPreorder` implement `Phil\Ddd\Exception\DomainError`: an application catches them with
+  the other errors of the domain in a single `catch`.
+- The events of the bundle implement `Phil\Ddd\Event\DomainEvent`: `occurredAt()` returns the time of the change, `$at`.
+  `ReleaseLockMoved` and `ReleasePostponed`, which had no time, take `$at` as their last constructor argument; a
+  listener that builds them in its tests passes it.
+
 ## 0.2.1-alpha - 2026-12-16
 
 ### Security

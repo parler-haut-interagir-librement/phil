@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=222c379ee75bf0fe58ec714ae0a0611d817e11df9f0b74569db97a8d797801b0 -->
+<!-- phil-dev source-sha256=2f590f9ea36f668c6e62f0b58c5016354a71e6ba9fba5c4937743c1ff269da6b -->
 # phil/accounting-export-bundle
 
 **Les ventes et les paiements de la boutique en écritures comptables : une écriture équilibrée par versement du processeur, en CSV, Beancount ou Ledger.**
@@ -65,6 +65,9 @@ bin/console phil:accounting:export 2026-12-01 2026-12-31 --format=beancount >> b
 ## Prérequis
 
 PHP 8.5 ou une version plus récente, Symfony 8.2 ou plus récent et phil/commerce-bundle.
+
+Le bundle exige aussi `phil/ddd-bundle` 0.5, le vocabulaire commun des bundles qui ont une couche Domain, qui amène
+`phil/ddd`.
 
 ## Contribuer
 

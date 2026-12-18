@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2cd6dd76b15d64b882ef39d075fd1232b3dd87564e95819587a87c41134c589b -->
+<!-- phil-dev source-sha256=b786086d49d88e9b87a128d5ccefb079099d86e0632b4163596ea08a34387238 -->
 # phil/coupons-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/coupons-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/coupons-bundle)
@@ -88,6 +88,9 @@ $coupons->redeem('members-2026', $orderNumber, $purchase);
 
 PHP 8.5 ou plus récent avec mbstring, Symfony 8.2.2 ou plus récent avec Doctrine DBAL 4, un service d'horloge PSR-20
 (FrameworkBundle en inscrit un avec `symfony/clock`) et `phil/money`.
+
+Le bundle exige aussi `phil/ddd-bundle` 0.5, le vocabulaire commun des bundles qui ont une couche Domain, qui amène
+`phil/ddd`.
 
 ## Contribuer
 

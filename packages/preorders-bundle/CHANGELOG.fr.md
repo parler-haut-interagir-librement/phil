@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4eb5ee85a58908c297ace818910089e58c70b7e9bd7fdcdf46520d6aa5695d09 -->
+<!-- phil-dev source-sha256=216952a1740e1d0e31d71910960499accdfe2a83e5df1211cbc001a11cb5eaba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/preorders-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain.
+  `PreorderRefused` et `InvalidPreorder` implémentent `Phil\Ddd\Exception\DomainError` : une application les attrape
+  avec les autres erreurs du domaine d'un seul `catch`.
+- Les événements du bundle implémentent `Phil\Ddd\Event\DomainEvent` : `occurredAt()` rend l'heure du changement, `$at`.
+  `ReleaseLockMoved` et `ReleasePostponed`, qui n'avaient pas d'heure, prennent `$at` comme dernier argument de leur
+  constructeur ; un écouteur qui les construit dans ses tests le passe.
 
 ## 0.2.1-alpha - 2026-12-16
 

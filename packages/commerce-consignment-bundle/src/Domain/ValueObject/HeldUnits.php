@@ -6,7 +6,7 @@ namespace Phil\CommerceConsignmentBundle\Domain\ValueObject;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Units of one layer a consignor still had in the shop at an instant, and how many whole days they had been there.

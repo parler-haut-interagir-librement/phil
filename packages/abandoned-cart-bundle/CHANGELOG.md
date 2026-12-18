@@ -12,6 +12,10 @@ The next version is 0.1.2-alpha.
 
 ### Changed
 
+- Requires `phil/ddd-bundle` 0.5 and `phil/ddd` 0.1, the shared vocabulary of the bundles with a Domain layer.
+  `InvalidAbandonedCart` implements `Phil\Ddd\Exception\DomainError`: an application catches it with the other errors of
+  the domain in a single `catch`; `ReminderNotSent`, the failure of a sender, is not an error of the domain and stays as
+  it was.
 - The development requirements take `phil/notifications-bundle` 0.7, the minor version published on 2026-12-16, and no
   earlier one.
 

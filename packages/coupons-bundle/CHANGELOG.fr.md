@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=840c2939459e3e5b53a4faa3ccc71b12f1565c3f84d35bca903666809c333546 -->
+<!-- phil-dev source-sha256=ca64df559a19ac98da51f3f3e5b6518f33c028b58b261979f4b2334b1beced44 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,6 +32,10 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Modifié
 
+- Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain.
+  `CouponRefused` et `InvalidCoupon` implémentent `Phil\Ddd\Exception\DomainError` : une application les attrape avec
+  les autres erreurs du domaine d'un seul `catch` ; `CouponNotSent`, l'échec d'un expéditeur, n'est pas une erreur du
+  domaine et reste tel quel.
 - `CouponStore` gagne `usedBy()`, et son `claim()` refuse un second usage d'un code une fois par client par le même
   client, ou tout usage par un invité : un magasin de l'application les implémente. Les conditions gardées avant se
   lisent comme ne valant pas une fois par client.

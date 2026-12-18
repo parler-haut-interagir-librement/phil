@@ -7,8 +7,9 @@ namespace Phil\CommerceConsignmentBundle\Domain\Model;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
+use Phil\CommerceConsignmentBundle\Domain\Service\LedgerInput;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Owner;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Symfony\Component\Uid\Uuid;
@@ -76,13 +77,13 @@ final class ConsignorPayout
 
         return new self(
             Uuid::v7()->toRfc4122(),
-            InvalidValue::checkIdentifier($idempotencyKey, 'payout key'),
+            LedgerInput::identifier($idempotencyKey, 'payout key'),
             (string) $consignor->consignor,
             $amount->currency->code,
             $amount->minorUnits,
             $paidAt->setTimezone($utc),
             $method,
-            null === $reference ? null : InvalidValue::checkIdentifier($reference, 'payout reference'),
+            null === $reference ? null : LedgerInput::identifier($reference, 'payout reference'),
             null,
             $recordedAt->setTimezone($utc),
         );
@@ -101,7 +102,7 @@ final class ConsignorPayout
 
         return new self(
             Uuid::v7()->toRfc4122(),
-            InvalidValue::checkIdentifier($idempotencyKey, 'payout key'),
+            LedgerInput::identifier($idempotencyKey, 'payout key'),
             $this->consignor,
             $this->currency,
             -$this->amount,

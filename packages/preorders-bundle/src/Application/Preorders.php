@@ -105,7 +105,7 @@ final readonly class Preorders
         $previous = $release->expectedOn();
         $release->postpone($expectedOn);
         $this->store->saveRelease($release);
-        $this->dispatcher?->dispatch(new ReleasePostponed($key, $previous, $expectedOn));
+        $this->dispatcher?->dispatch(new ReleasePostponed($key, $previous, $expectedOn, $this->clock->now()));
 
         return $release;
     }
@@ -135,9 +135,10 @@ final readonly class Preorders
     {
         $release = $this->releaseOf($key);
         $previous = $release->locksAt();
-        $release->scheduleLock($locksAt, $this->clock->now());
+        $now = $this->clock->now();
+        $release->scheduleLock($locksAt, $now);
         $this->store->saveRelease($release);
-        $this->dispatcher?->dispatch(new ReleaseLockMoved($key, $previous, $locksAt));
+        $this->dispatcher?->dispatch(new ReleaseLockMoved($key, $previous, $locksAt, $now));
 
         return $release;
     }

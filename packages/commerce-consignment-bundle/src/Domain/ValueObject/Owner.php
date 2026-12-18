@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceConsignmentBundle\Domain\ValueObject;
 
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
+use Phil\CommerceConsignmentBundle\Domain\Service\LedgerInput;
 
 /**
  * Who owns units of stock: the shop, which bought them, or a consignor, who left them to be sold for a share.
@@ -26,7 +26,7 @@ final readonly class Owner
 
     public static function consignor(string $consignor): self
     {
-        return new self(InvalidValue::checkIdentifier($consignor, 'consignor'));
+        return new self(LedgerInput::identifier($consignor, 'consignor'));
     }
 
     /**

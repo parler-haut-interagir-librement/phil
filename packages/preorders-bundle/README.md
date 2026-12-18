@@ -66,6 +66,9 @@ $preorders->release('deck-2');
 
 PHP 8.5 or later and Symfony 8.2 or later.
 
+The bundle also requires `phil/ddd-bundle` 0.5, the shared vocabulary of the bundles with a Domain layer, which brings
+`phil/ddd`.
+
 ## Contributing
 
 Contributions are welcome on the PHIL monorepo: read the [contribution guide](CONTRIBUTING.md) and the

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f283a6e43f78aea15fcde7adfe8891bea18c73af71c7efbfdeb718a9d82448f4 -->
+<!-- phil-dev source-sha256=9091707c0d2dfc2b00132642bb0adb94425668095cf732088ea44f61292a87ea -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/commerce-reports-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain.
+  `InvalidFigure` implémente `Phil\Ddd\Exception\DomainError` : une application l'attrape avec les autres erreurs du
+  domaine d'un seul `catch`.
 
 ## 0.2.1-alpha - 2026-12-16
 

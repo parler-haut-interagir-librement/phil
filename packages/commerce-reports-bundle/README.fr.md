@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64348bc1bcc10a43b97d59df26a5104cd2b5acfc07115a2760a822fa0e24a69c -->
+<!-- phil-dev source-sha256=c67744cfbaacef9c6e3d2ac13869e0d172688f4f85a968fc9c7b6526ded491b7 -->
 # PHIL Commerce Reports Bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-reports-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-reports-bundle)
@@ -56,6 +56,9 @@ bin/console phil:reporting:export commerce_sales --period=last_month --output=va
 ## Prérequis
 
 PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente.
+
+Le bundle exige aussi `phil/ddd-bundle` 0.5, le vocabulaire commun des bundles qui ont une couche Domain, qui amène
+`phil/ddd`.
 
 ## Contribuer
 

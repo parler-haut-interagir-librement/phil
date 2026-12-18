@@ -11,6 +11,9 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * The optional integrations — `phil/privacy-bundle` for the export and the erasure, `phil/notifications-bundle` with
  * the Notifier, Routing, Uid and translation contracts of Symfony for the sender — are required in development only and
  * suggested: the bundle wires their classes only when the application installs them and turns them on.
+ *
+ * phil/ddd-bundle is the shared vocabulary every bundle with a Domain layer requires; its errors come through phil/ddd,
+ * which it requires.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -22,4 +25,5 @@ return new Configuration()
         'symfony/routing',
         'symfony/translation-contracts',
         'symfony/uid',
-    ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackage('phil/ddd-bundle', [ErrorType::UNUSED_DEPENDENCY]);

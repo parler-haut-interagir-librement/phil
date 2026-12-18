@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Phil\CommerceConsignmentBundle\Domain\Exception;
 
 use DomainException;
+use Phil\Ddd\Exception\DomainError;
 use Phil\Money\Money;
 
 /**
  * An operation the ledger refuses before anything moves: more units than its owners hold, a return of units never sold.
  */
-final class ConsignmentRefused extends DomainException
+final class ConsignmentRefused extends DomainException implements DomainError
 {
     public static function shortage(string $sku, string $location, int $wanted, int $held): self
     {

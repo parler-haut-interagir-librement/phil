@@ -9,9 +9,9 @@ use Phil\CommerceConsignmentBundle\Application\Contract\StockMovements;
 use Phil\CommerceConsignmentBundle\Domain\Contract\ConsignorRepository;
 use Phil\CommerceConsignmentBundle\Domain\Contract\LedgerRepository;
 use Phil\CommerceConsignmentBundle\Domain\Exception\ConsignmentRefused;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignmentAgreement;
 use Phil\CommerceConsignmentBundle\Domain\Service\Ledger;
+use Phil\CommerceConsignmentBundle\Domain\Service\LedgerInput;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\DueUnits;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Owner;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\ReturnSlip;
@@ -88,7 +88,7 @@ final readonly class UnsoldStock
         $slip = $this->ledger->giveBack($reference, $consignor, $location, $quantities, $at);
 
         foreach ($quantities as $sku => $quantity) {
-            $this->stock->giveBack((string) $sku, $location, InvalidValue::checkQuantity($quantity), $at, $reference);
+            $this->stock->giveBack((string) $sku, $location, LedgerInput::quantity($quantity), $at, $reference);
         }
 
         return $slip;
