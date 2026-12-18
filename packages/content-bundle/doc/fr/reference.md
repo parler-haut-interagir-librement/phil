@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b7c334a09b00027e926fb75248d30a27788d79806a362411ffab52f6c1072a0 -->
+<!-- phil-dev source-sha256=46c57df374d6394840e553eac5e245b4b84b331d9a40fdefb76d2a0865499597 -->
 # Référence de l'API
 
 Chaque classe et interface du bundle, par couche. Tous les espaces de noms sont sous `Phil\ContentBundle`. « Port »
@@ -124,6 +124,7 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | `Pipeline\ContentNormalizer` | implémenté | Exécute chaque normaliseur, refuse une clé répétée |
 | `DataMapper\TemplateDataMapper`, `SeoDataMapper`, `ExcerptDataMapper`, `LinkDataMapper`, `RoutableDataMapper`, `BodyDataMapper` | implémenté | Un mappeur de données par capacité (aucun pour le workflow) |
 | `DataMapper\SubmittedData` | implémenté | Lecteurs typés des données soumises |
+| `Contract\ContentOwners` | port | À qui appartient un contenu : tout autre utilisateur se voit demander le droit `others` |
 | `Contract\RawHtmlPermission` | port | Si l'utilisateur au travail a le rôle de confiance : les corps qu'il écrit le retiennent, montrent son HTML brut et le gardent une fois publiés, par n'importe qui |
 | `Merger\TemplateMerger`, `WorkflowMerger`, `SeoMerger`, `ExcerptMerger`, `LinkMerger`, `RoutableMerger`, `BodyMerger` | implémenté | Un fusionneur par capacité |
 | `Normalizer\TemplateNormalizer`, `WorkflowNormalizer`, `SeoNormalizer`, `ExcerptNormalizer`, `LinkNormalizer`, `RoutableNormalizer`, `BodyNormalizer` | implémenté | Un normaliseur par capacité |
@@ -172,7 +173,7 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | `ResourceRoutes` | Les routes Symfony qui servent chaque genre |
 | `ContentCanonicalAddresses` | Adaptateur de `CanonicalAddresses` sur le routeur |
 | `ArchiveController` | Sert une version datée d'un contenu d'un genre archivé |
-| `ContentAdminController` | L'administration : liste, création, écran de modification, enregistrement automatique |
+| `ContentAdminController` | L'administration : liste, création, écran de modification, enregistrement automatique, historique ; chaque écran demande son droit |
 | `FeedController`, `PreviewController`, `PreviewLinks` | Les flux Atom, les aperçus de brouillons et leurs liens signés, liés au locataire ou à l'hôte, avec la version de leur signature |
 
 ### `Infrastructure\EasyAdmin`
@@ -203,6 +204,13 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | `Markup\UjoBodyConverter` | Adaptateur de `BodyConverter` et de `ConversionLosses` : les lecteurs de `phil/markup`, l'encodeur de `phil/ujo`, compilé et purifié |
 | `Markup\RawHtmlRole` | Adaptateur de `RawHtmlPermission` : le rôle de confiance de `raw_html_role`, vérifié par le vérificateur d'autorisation de Symfony |
 | `Markup\RawHtmlAuthorPass` | Passe de compilation : avec une `RawHtmlPermission`, l'enveloppe dans `AuthorRawHtml` pour `BodyDataMapper` et `WorkingCopies`, et dit à `UjoBodyConverter` que le HTML brut est configuré |
+
+### `Infrastructure\Security`
+
+| Classe | Rôle |
+|---|---|
+| `Security\ContentPermission` | Énumération des sept attributs `phil_content.*`, un par droit de `permissions` |
+| `Security\ContentVoter` | *Voter* : le rôle que chaque genre donne à chaque droit, et le droit `others` sur un contenu qui n'est pas celui de l'utilisateur |
 
 ### `Infrastructure\Twig`
 

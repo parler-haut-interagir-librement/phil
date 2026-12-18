@@ -363,6 +363,16 @@ and holds no state between two requests. `RawHtmlAuthorPass` wraps whichever ser
 `AuthorRawHtml`, so the permission is checked on the author of each revision, a working copy's included, and never
 on the publisher.
 
+### `ContentOwners`
+
+| Port | Method | Contract | Default adapter |
+|---|---|---|---|
+| `Phil\ContentBundle\Application\Contract\ContentOwners` | `ownerOf(ContentReference): ?string` | the user identifier of the security token that owns the content, or `null` | none: every content is someone else's |
+
+`ContentVoter` asks the right `others` of `phil_content.permissions` on any content whose owner is not the user at work
+([administration.md](administration.md#rights)). The application answers from its own record of authors, and aliases
+the port with `#[AsAlias(ContentOwners::class)]`.
+
 ## Workflow events
 
 When the container has an `event_dispatcher`, the workflow named `phil_content` dispatches the events of

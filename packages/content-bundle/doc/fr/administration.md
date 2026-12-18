@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc4288db76e7307852e46976df2611158b0ab8ab9228d63843bd3fa389d47446 -->
+<!-- phil-dev source-sha256=2973cf9540abc84ae482a13142c64e98784a9ccf50e00eb64eebbd6d8b8f2ce3 -->
 # Administration et copies de travail
 
 L'administration modifie et publie les contenus depuis un tableau de bord. Ses écrans passent par les services
@@ -23,8 +23,8 @@ phil_content_admin:
     prefix: /admin/contents
 ```
 
-Les routes se placent derrière le pare-feu de l'application ; chaque écran redemande `admin.role`. L'administration a
-besoin de SecurityBundle avec la protection CSRF (`framework.csrf_protection`), et de `symfony/translation` pour ses
+Les routes se placent derrière le pare-feu de l'application ; chaque écran redemande `admin.role`, puis le droit de ce
+qu'il montre ou fait ([droits](#droits)). L'administration a besoin de SecurityBundle avec la protection CSRF (`framework.csrf_protection`), et de `symfony/translation` pour ses
 libellés, dans le domaine `phil_content`, en anglais et en français.
 
 Dans le tableau de bord EasyAdmin :
@@ -49,6 +49,7 @@ public function configureMenuItems(): iterable
 | `phil_content_admin_create` | `/new/{resourceKey}` | Crée un contenu du genre dans une locale, avec son slug, puis ouvre son écran de modification |
 | `phil_content_admin_edit` | `/{reference}/{locale}` | L'écran de modification d'un contenu dans une locale |
 | `phil_content_admin_autosave` | `/{reference}/{locale}/autosave` | Garde le formulaire de modification comme enregistrement automatique de l'auteur ; répond 204, ou 422 avec la raison |
+| `phil_content_admin_history` | `/{reference}/{locale}/history` | Les publications de la locale, la plus récente d'abord ; avec `?from=1&to=2`, les champs normalisés qui diffèrent entre ces deux versions (`ContentArchive::compare()`) |
 
 L'écran de modification montre les champs que donnent les capacités du brouillon — gabarit, slug, titre, résumé, titre
 de référencement, description et URL canonique, le format du texte et le texte, et les trois indicateurs de
@@ -63,6 +64,7 @@ référencement — et ses boutons :
 | Planifier, annuler ce qui est planifié | `PublicationSchedule::schedule()` et `cancel()`, à un moment de `admin.timezone` ; montrés seulement quand une planification est installée |
 | Enregistrer comme brouillon nommé, l'utiliser, le supprimer | `WorkingCopies::saveNamed()`, `applyNamed()`, `deleteNamed()` |
 | Les restaurer, les écarter | `WorkingCopies::applyAutosave()` et `discardAutosave()` sur l'enregistrement automatique de l'auteur |
+| Supprimer pour de bon | `ContentManager::delete()` : chaque locale, version, copie de travail et adresse du contenu ; puis la liste |
 
 - **Un refus montre sa raison** et garde ce qui a été saisi, avec la réponse 422 : un slug pris, une valeur refusée,
   une publication qui perd du contenu.
@@ -70,6 +72,57 @@ référencement — et ses boutons :
   la réponse 400.
 - **Chaque écran est servi `no-store`.**
 - **L'auteur** est l'identifiant d'utilisateur du jeton de sécurité ; une requête sans utilisateur connecté est refusée.
+
+## Droits
+
+Chaque genre de `phil_content.roots` donne sept droits, chacun à un rôle de `phil_content.permissions`
+([configuration.md](configuration.md#permissions)) ; un droit qu'un genre omet demande `admin.role`, si bien qu'une
+application qui n'en configure aucun garde un seul rôle pour tout. `ContentVoter` les décide comme les attributs de
+`Infrastructure\Security\ContentPermission`, demandés sur une `ContentReference`, ou sur une clé de ressource pour le
+genre seul :
+
+| Droit | Attribut | L'administration le demande pour |
+|---|---|---|
+| `view` | `phil_content.view` | lister le genre et chacun de ses contenus, ouvrir l'écran de modification |
+| `create` | `phil_content.create` | ouvrir l'écran de création et créer (sur le genre) |
+| `save` | `phil_content.save` | enregistrer, écarter les modifications, garder et appliquer des brouillons nommés, l'enregistrement automatique et sa restauration |
+| `delete` | `phil_content.delete` | supprimer pour de bon |
+| `publish` | `phil_content.publish` | publier (avec `save`), mettre hors ligne, planifier et annuler |
+| `history` | `phil_content.history` | lire l'historique et comparer deux versions (avec `view`) |
+| `others` | `phil_content.others` | faire l'une de ces choses sur un contenu qui n'est pas celui de l'utilisateur |
+
+```yaml
+phil_content:
+    admin:
+        enabled: true
+        role: ROLE_EDITOR
+    permissions:
+        static_page:
+            create: ROLE_CHIEF
+            publish: ROLE_CHIEF
+            delete: ROLE_CHIEF
+            history: ROLE_CHIEF
+            others: ROLE_CHIEF
+```
+
+- **Un contenu est celui de l'utilisateur** quand `Application\Contract\ContentOwners` nomme son identifiant
+  d'utilisateur ([extension-points.md](extension-points.md#contentowners)). Sans implémentation, ou pour un contenu
+  auquel elle répond `null`, chaque contenu est celui de quelqu'un d'autre, et `others` est demandé sur chacun.
+- **Un droit refusé reçoit la réponse 403**, et l'écran ne montre ni bouton ni lien pour lui : un éditeur sans
+  `publish` ne voit pas « Publier », sans `history` pas « Historique ».
+- **L'historique est celui des éditeurs, pour chaque genre.** Une version remplacée garde ce que le contenu disait
+  alors, que ses lecteurs ne sont peut-être plus censés lire : l'écran demande `history`. L'archive publique de
+  `phil_content.archives` ([publication.md](publication.md)) reste lisible par tous, comme ses genres le déclarent.
+- **Hors de l'administration**, un contrôleur de l'application demande les mêmes droits :
+
+```php
+use Phil\ContentBundle\Infrastructure\Security\ContentPermission;
+
+$this->denyAccessUnlessGranted(ContentPermission::Publish->value, $reference);
+```
+
+Un genre qui n'est pas une racine n'est pas décidé par `ContentVoter` : il est refusé, à moins qu'un autre *voter* ne le
+permette. Les commandes de la console s'exécutent sans utilisateur et ne demandent aucun droit.
 
 ## Copies de travail
 

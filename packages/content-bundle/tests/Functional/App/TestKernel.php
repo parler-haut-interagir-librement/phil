@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ContentBundle\Tests\Functional\App;
 
 use Override;
+use Phil\ContentBundle\Application\Contract\ContentOwners;
 use Phil\ContentBundle\Infrastructure\Http\ArchiveController;
 use Phil\ContentBundle\Infrastructure\Http\ContentController;
 use Phil\ContentBundle\Infrastructure\Http\FeedController;
@@ -73,12 +74,14 @@ final class TestKernel extends Kernel
             'csrf_protection' => true,
             'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
         ]);
-        // The administration behind a firewall of editors in memory, signed in by the tests; carol alone writes raw HTML.
+        // The administration behind a firewall of editors in memory, signed in by the tests; carol alone writes raw HTML,
+        // and dora alone holds the rights a static page keeps to its chief editors.
         $container->extension('security', [
             'providers' => ['editors' => ['memory' => ['users' => [
                 'alice' => ['password' => 'unused', 'roles' => ['ROLE_EDITOR']],
                 'bob' => ['password' => 'unused', 'roles' => ['ROLE_EDITOR']],
                 'carol' => ['password' => 'unused', 'roles' => ['ROLE_EDITOR', 'ROLE_HTML']],
+                'dora' => ['password' => 'unused', 'roles' => ['ROLE_EDITOR', 'ROLE_CHIEF']],
                 'reader' => ['password' => 'unused', 'roles' => ['ROLE_USER']],
             ]]]],
             'firewalls' => ['main' => ['lazy' => true, 'provider' => 'editors']],
@@ -88,6 +91,8 @@ final class TestKernel extends Kernel
         $container->services()->set(PageEventRecorder::class)->autoconfigure()->public();
         // The identifier of the application's root, which the kernel does not scan: its Doctrine type comes from the tag.
         $container->services()->set(NewsId::class)->resourceTag(IdentifierTypesPass::TAG);
+        $container->services()->set(ContentOwnersByName::class)->public();
+        $container->services()->alias(ContentOwners::class, ContentOwnersByName::class);
         $container->services()->set(SlugTakenMeanwhile::class)->public()->tag('doctrine.event_listener', ['event' => 'onFlush']);
         $container->extension('doctrine', [
             'dbal' => ['url' => self::databaseUrl()],
@@ -115,6 +120,8 @@ final class TestKernel extends Kernel
             'archives' => ['news'],
             'admin' => ['enabled' => true, 'role' => 'ROLE_EDITOR', 'timezone' => 'America/Montreal'],
             'raw_html_role' => 'ROLE_HTML',
+            // An editor sees and saves their own static pages; creating one, and the rest, is the chief editors'.
+            'permissions' => ['static_page' => ['create' => 'ROLE_CHIEF', 'delete' => 'ROLE_CHIEF', 'publish' => 'ROLE_CHIEF', 'history' => 'ROLE_CHIEF', 'others' => 'ROLE_CHIEF']],
         ]);
     }
 

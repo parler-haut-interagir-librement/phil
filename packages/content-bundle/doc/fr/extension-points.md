@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c5d04bd835a13567acc76b570e5039b212042379cd75bc983e18d168fb7dfad -->
+<!-- phil-dev source-sha256=66e2bfae763afb8e6e869f12c1dd6799da3914e273db5c0a1c7dbdcfa92f803b -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace ou utilise. Chaque port a un adaptateur Doctrine enregistré quand le noyau a
@@ -370,6 +370,16 @@ port un alias vers son propre service avec `#[AsAlias(RawHtmlPermission::class)]
 et ne garde aucun état entre deux requêtes. `RawHtmlAuthorPass` enveloppe le service que nomme le port dans
 `AuthorRawHtml`, pour que la permission soit vérifiée sur l'auteur de chaque révision, celle d'une copie de travail
 comprise, et jamais sur le publieur.
+
+### `ContentOwners`
+
+| Port | Méthode | Contrat | Adaptateur par défaut |
+|---|---|---|---|
+| `Phil\ContentBundle\Application\Contract\ContentOwners` | `ownerOf(ContentReference): ?string` | l'identifiant d'utilisateur du jeton de sécurité à qui appartient le contenu, ou `null` | aucun : chaque contenu est celui de quelqu'un d'autre |
+
+`ContentVoter` demande le droit `others` de `phil_content.permissions` sur tout contenu dont le propriétaire n'est pas
+l'utilisateur au travail ([administration.md](administration.md#droits)). L'application répond d'après son propre
+registre d'auteurs, et fait du port un alias avec `#[AsAlias(ContentOwners::class)]`.
 
 ## Les événements du workflow
 

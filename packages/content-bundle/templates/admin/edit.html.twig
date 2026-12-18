@@ -4,7 +4,10 @@
 
 {% block content %}
     <h1>{{ reference.toString }} <small>({{ locale }})</small></h1>
-    <p><a href="{{ path('phil_content_admin_list') }}">{{ 'admin.back'|trans({}, 'phil_content') }}</a></p>
+    <p>
+        <a href="{{ path('phil_content_admin_list') }}">{{ 'admin.back'|trans({}, 'phil_content') }}</a>
+        {% if can.history %}· <a id="phil-content-history" href="{{ path('phil_content_admin_history', {reference: reference.toString, locale: locale}) }}">{{ 'admin.history'|trans({}, 'phil_content') }}</a>{% endif %}
+    </p>
 
     {% if done %}<p role="status">{{ ('done.' ~ done)|trans({}, 'phil_content') }}</p>{% endif %}
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
@@ -15,7 +18,7 @@
         {% endfor %}
     </ul>
 
-    {% if autosaved %}
+    {% if autosaved and can.save %}
         <form method="post" aria-labelledby="phil-content-autosave">
             <h2 id="phil-content-autosave">{{ 'admin.autosave'|trans({}, 'phil_content') }}</h2>
             <p>{{ 'admin.autosaved_at'|trans({'%at%': autosaved.savedAt|date('Y-m-d H:i', timezone)}, 'phil_content') }}</p>
@@ -64,21 +67,23 @@
         {% endif %}
 
         <p>
-            <button type="submit" name="action" value="save">{{ 'action.save'|trans({}, 'phil_content') }}</button>
-            <button type="submit" name="action" value="publish">{{ 'action.publish'|trans({}, 'phil_content') }}</button>
-            <button type="submit" name="action" value="unpublish">{{ 'action.unpublish'|trans({}, 'phil_content') }}</button>
-            <button type="submit" name="action" value="remove_draft">{{ 'action.remove_draft'|trans({}, 'phil_content') }}</button>
+            {% if can.save %}<button type="submit" name="action" value="save">{{ 'action.save'|trans({}, 'phil_content') }}</button>{% endif %}
+            {% if can.save and can.publish %}<button type="submit" name="action" value="publish">{{ 'action.publish'|trans({}, 'phil_content') }}</button>{% endif %}
+            {% if can.publish %}<button type="submit" name="action" value="unpublish">{{ 'action.unpublish'|trans({}, 'phil_content') }}</button>{% endif %}
+            {% if can.save %}<button type="submit" name="action" value="remove_draft">{{ 'action.remove_draft'|trans({}, 'phil_content') }}</button>{% endif %}
         </p>
 
-        <fieldset>
-            <legend>{{ 'admin.named'|trans({}, 'phil_content') }}</legend>
-            <label for="phil-content-name">{{ 'admin.name'|trans({}, 'phil_content') }}</label>
-            <input id="phil-content-name" name="name" maxlength="100">
-            <button type="submit" name="action" value="save_named">{{ 'action.save_named'|trans({}, 'phil_content') }}</button>
-        </fieldset>
+        {% if can.save %}
+            <fieldset>
+                <legend>{{ 'admin.named'|trans({}, 'phil_content') }}</legend>
+                <label for="phil-content-name">{{ 'admin.name'|trans({}, 'phil_content') }}</label>
+                <input id="phil-content-name" name="name" maxlength="100">
+                <button type="submit" name="action" value="save_named">{{ 'action.save_named'|trans({}, 'phil_content') }}</button>
+            </fieldset>
+        {% endif %}
     </form>
 
-    {% if named is not empty %}
+    {% if named is not empty and can.save %}
         <ul aria-label="{{ 'admin.named'|trans({}, 'phil_content') }}">
             {% for copy in named %}
                 <li>
@@ -94,7 +99,7 @@
         </ul>
     {% endif %}
 
-    {% if scheduling %}
+    {% if scheduling and can.publish %}
         <form method="post" aria-labelledby="phil-content-schedule">
             <h2 id="phil-content-schedule">{{ 'admin.schedule'|trans({}, 'phil_content') }}</h2>
             <input type="hidden" name="_token" value="{{ csrf_token }}">
@@ -112,6 +117,15 @@
                 <input type="datetime-local" id="phil-content-at" name="at" required>
                 <button type="submit" name="action" value="schedule">{{ 'action.schedule'|trans({}, 'phil_content') }}</button>
             </p>
+        </form>
+    {% endif %}
+
+    {% if can.delete %}
+        <form method="post" aria-labelledby="phil-content-delete">
+            <h2 id="phil-content-delete">{{ 'admin.delete'|trans({}, 'phil_content') }}</h2>
+            <p>{{ 'admin.delete_warning'|trans({}, 'phil_content') }}</p>
+            <input type="hidden" name="_token" value="{{ csrf_token }}">
+            <button type="submit" name="action" value="delete">{{ 'action.delete'|trans({}, 'phil_content') }}</button>
         </form>
     {% endif %}
 {% endblock %}

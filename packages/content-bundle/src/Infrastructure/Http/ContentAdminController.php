@@ -12,11 +12,13 @@ use Phil\ContentBundle\Application\Contract\ConversionLosses;
 use Phil\ContentBundle\Application\Contract\PublicationSchedule;
 use Phil\ContentBundle\Application\Editing\WorkingCopies;
 use Phil\ContentBundle\Application\Exception\PublicationLosesContent;
+use Phil\ContentBundle\Application\Publication\ContentArchive;
 use Phil\ContentBundle\Application\Publication\ConversionLoss;
 use Phil\ContentBundle\Application\Publication\Publication;
 use Phil\ContentBundle\Domain\Exception\ContentNotFound;
 use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
+use Phil\ContentBundle\Infrastructure\Security\ContentPermission;
 use Phil\Ddd\Exception\DomainError;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -45,8 +47,11 @@ use Twig\Environment;
  * - **The autosave** endpoint keeps what the editing form holds for its author alone; the page's Stimulus controller
  *   posts it once the typing stops.
  *
- * Every page asks the role `phil_content.admin.role`; every form carries a CSRF token. The pages extend
- * `phil_content.admin.layout`, which the application points to a template of its back office.
+ * - **The history** lists the publications of one content in one locale, and compares two of them field by field.
+ *
+ * Every page asks the role `phil_content.admin.role`, then the right of `phil_content.permissions` (`ContentPermission`)
+ * of what it shows or does; every form carries a CSRF token. The pages extend `phil_content.admin.layout`, which the
+ * application points to a template of its back office.
  */
 final readonly class ContentAdminController
 {
@@ -57,6 +62,8 @@ final readonly class ContentAdminController
     public const string EDIT_ROUTE = 'phil_content_admin_edit';
 
     public const string AUTOSAVE_ROUTE = 'phil_content_admin_autosave';
+
+    public const string HISTORY_ROUTE = 'phil_content_admin_history';
 
     public const string CSRF_TOKEN_ID = 'phil_content_admin';
 
@@ -71,6 +78,26 @@ final readonly class ContentAdminController
      * The yes-or-no fields of the editing form, each shown when the draft has the key.
      */
     public const array FLAG_FIELDS = ['seoNoIndex', 'seoNoFollow', 'seoHideInSitemap'];
+
+    /**
+     * The rights each action of the editing page asks; publishing saves the form first.
+     *
+     * @var array<string, list<ContentPermission>>
+     */
+    private const array RIGHTS = [
+        'save' => [ContentPermission::Save],
+        'publish' => [ContentPermission::Save, ContentPermission::Publish],
+        'unpublish' => [ContentPermission::Publish],
+        'remove_draft' => [ContentPermission::Save],
+        'schedule' => [ContentPermission::Publish],
+        'cancel_schedule' => [ContentPermission::Publish],
+        'save_named' => [ContentPermission::Save],
+        'apply_named' => [ContentPermission::Save],
+        'delete_named' => [ContentPermission::Save],
+        'apply_autosave' => [ContentPermission::Save],
+        'discard_autosave' => [ContentPermission::Save],
+        'delete' => [ContentPermission::Delete],
+    ];
 
     /**
      * @param list<string> $resourceKeys the kinds of `phil_content.roots`
@@ -89,6 +116,7 @@ final readonly class ContentAdminController
         private string $timezone = 'UTC',
         private ?ConversionLosses $losses = null,
         private ?PublicationSchedule $schedule = null,
+        private ?ContentArchive $history = null,
     ) {
     }
 
@@ -97,11 +125,19 @@ final readonly class ContentAdminController
         $this->denyUnlessGranted();
         $kinds = [];
 
+        $creatable = [];
+
         foreach ($this->resourceKeys as $resourceKey) {
-            $kinds[$resourceKey] = array_map(fn (ContentReference $reference): array => ['reference' => $reference, 'statuses' => $this->contents->status($reference)], $this->contents->list($resourceKey));
+            if (!$this->isGranted(ContentPermission::View, $resourceKey)) {
+                continue;
+            }
+
+            $visible = array_filter($this->contents->list($resourceKey), fn (ContentReference $reference): bool => $this->isGranted(ContentPermission::View, $reference));
+            $kinds[$resourceKey] = array_map(fn (ContentReference $reference): array => ['reference' => $reference, 'statuses' => $this->contents->status($reference)], array_values($visible));
+            $creatable[$resourceKey] = $this->isGranted(ContentPermission::Create, $resourceKey);
         }
 
-        return $this->render('list', ['kinds' => $kinds]);
+        return $this->render('list', ['kinds' => $kinds, 'creatable' => $creatable]);
     }
 
     public function create(Request $request, string $resourceKey): Response
@@ -111,6 +147,8 @@ final readonly class ContentAdminController
         if (!\in_array($resourceKey, $this->resourceKeys, true)) {
             throw new NotFoundHttpException(\sprintf('"%s" is not a kind of content.', $resourceKey));
         }
+
+        $this->denyUnless([ContentPermission::Create], $resourceKey);
 
         $locale = $request->request->getString('locale');
         $slug = trim($request->request->getString('slug'));
@@ -134,6 +172,7 @@ final readonly class ContentAdminController
     {
         $this->denyUnlessGranted();
         $content = $this->reference($reference);
+        $this->denyUnless([ContentPermission::View], $content);
 
         if (!$request->isMethod('POST')) {
             return $this->page($content, $locale, null, null, $request->query->getString('done'));
@@ -141,6 +180,18 @@ final readonly class ContentAdminController
 
         $this->guardForm($request);
         $action = $request->request->getString('action', 'save');
+        $this->denyUnless(self::RIGHTS[$action] ?? [], $content);
+
+        if ('delete' === $action) {
+            try {
+                $this->contents->delete($content);
+            } catch (DomainError $domainError) {
+                return $this->page($content, $locale, null, $domainError, null, Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            return $this->seeOther(self::LIST_ROUTE, []);
+        }
+
         $data = $this->submitted($request);
 
         try {
@@ -161,14 +212,48 @@ final readonly class ContentAdminController
     {
         $this->denyUnlessGranted();
         $this->guardForm($request);
+        $content = $this->reference($reference);
+        $this->denyUnless([ContentPermission::View, ContentPermission::Save], $content);
 
         try {
-            $this->copies->autosave($this->reference($reference), $locale, $this->author(), $this->submitted($request));
+            $this->copies->autosave($content, $locale, $this->author(), $this->submitted($request));
         } catch (DomainError $domainError) {
             return new Response($domainError->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store']);
         }
 
         return new Response(null, Response::HTTP_NO_CONTENT, ['Cache-Control' => 'no-store']);
+    }
+
+    /**
+     * The publications of one content in one locale, the latest first; with `from` and `to` in the query, the fields
+     * that differ between those two versions. Only for the holders of the right `history`: a version that was replaced
+     * keeps what the content said then, which its current readers may no longer be meant to read.
+     */
+    public function history(Request $request, string $reference, string $locale): Response
+    {
+        $this->denyUnlessGranted();
+        $content = $this->reference($reference);
+        $this->denyUnless([ContentPermission::View, ContentPermission::History], $content);
+        $from = $request->query->getInt('from');
+        $to = $request->query->getInt('to');
+
+        try {
+            $served = $this->contents->servedLocale($locale);
+            $versions = $this->archive()->history($content, $served);
+            $changes = $from > 0 && $to > 0 ? $this->archive()->compare($content, $served, $from, $to) : null;
+        } catch (DomainError $domainError) {
+            throw new NotFoundHttpException($domainError->getMessage(), $domainError);
+        }
+
+        return $this->render('history', [
+            'reference' => $content,
+            'locale' => $served->value,
+            'versions' => $versions,
+            'from' => $from,
+            'to' => $to,
+            'changes' => $changes,
+            'timezone' => $this->timezone,
+        ]);
     }
 
     /**
@@ -270,6 +355,12 @@ final readonly class ContentAdminController
             'scheduling' => $this->schedule instanceof PublicationSchedule,
             'pending' => $this->schedule?->pending(Publication::of($content, $locale)) ?? [],
             'timezone' => $this->timezone,
+            'can' => [
+                'save' => $this->isGranted(ContentPermission::Save, $content),
+                'publish' => $this->isGranted(ContentPermission::Publish, $content),
+                'delete' => $this->isGranted(ContentPermission::Delete, $content),
+                'history' => $this->history instanceof ContentArchive && $this->isGranted(ContentPermission::History, $content),
+            ],
         ], $status, true);
     }
 
@@ -315,6 +406,11 @@ final readonly class ContentAdminController
         }
 
         return $data;
+    }
+
+    private function archive(): ContentArchive
+    {
+        return $this->history ?? throw new NotFoundHttpException('The history of the contents is not installed.');
     }
 
     private function scheduled(): PublicationSchedule
@@ -378,6 +474,27 @@ final readonly class ContentAdminController
             $exception->setAttributes([$this->role]);
 
             throw $exception;
+        }
+    }
+
+    private function isGranted(ContentPermission $permission, ContentReference|string $subject): bool
+    {
+        return $this->authorizationChecker->isGranted($permission->value, $subject);
+    }
+
+    /**
+     * @param list<ContentPermission> $permissions
+     */
+    private function denyUnless(array $permissions, ContentReference|string $subject): void
+    {
+        foreach ($permissions as $permission) {
+            if (!$this->isGranted($permission, $subject)) {
+                $exception = new AccessDeniedException();
+                $exception->setAttributes([$permission->value]);
+                $exception->setSubject($subject);
+
+                throw $exception;
+            }
         }
     }
 

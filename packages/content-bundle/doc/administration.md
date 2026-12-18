@@ -21,7 +21,8 @@ phil_content_admin:
     prefix: /admin/contents
 ```
 
-The routes go behind the application's firewall; every page asks `admin.role` again. The administration needs
+The routes go behind the application's firewall; every page asks `admin.role` again, then the right of what it shows
+or does ([rights](#rights)). The administration needs
 SecurityBundle with the CSRF protection (`framework.csrf_protection`), and `symfony/translation` for its labels, in the
 `phil_content` domain, in English and in French.
 
@@ -47,6 +48,7 @@ public function configureMenuItems(): iterable
 | `phil_content_admin_create` | `/new/{resourceKey}` | Creates a content of the kind in a locale, with its slug, then opens its editing page |
 | `phil_content_admin_edit` | `/{reference}/{locale}` | The editing page of one content in one locale |
 | `phil_content_admin_autosave` | `/{reference}/{locale}/autosave` | Keeps the editing form as the author's autosave; answers 204, or 422 with the reason |
+| `phil_content_admin_history` | `/{reference}/{locale}/history` | The publications of the locale, the latest first; with `?from=1&to=2`, the normalized fields that differ between those two versions (`ContentArchive::compare()`) |
 
 The editing page shows the fields the draft's capabilities give — template, slug, title, summary, SEO title,
 description and canonical URL, the text's format and the text, and the three SEO flags — and its buttons:
@@ -60,12 +62,63 @@ description and canonical URL, the text's format and the text, and the three SEO
 | Schedule, cancel what is scheduled | `PublicationSchedule::schedule()` and `cancel()`, at a moment of `admin.timezone`; shown only when a schedule is installed |
 | Save as a named draft, use it, delete | `WorkingCopies::saveNamed()`, `applyNamed()`, `deleteNamed()` |
 | Restore them, discard them | `WorkingCopies::applyAutosave()` and `discardAutosave()` on the author's autosave |
+| Delete for good | `ContentManager::delete()`: every locale, version, working copy and address of the content; then the list |
 
 - **A refusal shows its reason** and keeps what was typed, answered 422: a slug taken, a value refused, a publication
   that loses content.
 - **Every form carries a CSRF token** of the id `phil_content_admin`; a form without it is answered 400.
 - **Every page is answered `no-store`.**
 - **The author** is the user identifier of the security token; a request without a signed-in user is refused.
+
+## Rights
+
+Each kind of `phil_content.roots` gives seven rights, each to a role of `phil_content.permissions`
+([configuration.md](configuration.md#permissions)); a right a kind leaves out asks `admin.role`, so that an application
+that configures none keeps one role for everything. `ContentVoter` decides them as the attributes of
+`Infrastructure\Security\ContentPermission`, asked on a `ContentReference`, or on a resource key for the kind alone:
+
+| Right | Attribute | The administration asks it to |
+|---|---|---|
+| `view` | `phil_content.view` | list the kind and each of its contents, open the editing page |
+| `create` | `phil_content.create` | open the creation page and create (on the kind) |
+| `save` | `phil_content.save` | save, discard the changes, keep and apply named drafts, autosave and restore |
+| `delete` | `phil_content.delete` | delete for good |
+| `publish` | `phil_content.publish` | publish (with `save`), take offline, schedule and cancel |
+| `history` | `phil_content.history` | read the history and compare two versions (with `view`) |
+| `others` | `phil_content.others` | do any of the above on a content that is not the user's own |
+
+```yaml
+phil_content:
+    admin:
+        enabled: true
+        role: ROLE_EDITOR
+    permissions:
+        static_page:
+            create: ROLE_CHIEF
+            publish: ROLE_CHIEF
+            delete: ROLE_CHIEF
+            history: ROLE_CHIEF
+            others: ROLE_CHIEF
+```
+
+- **A content is the user's own** when `Application\Contract\ContentOwners` names their user identifier
+  ([extension-points.md](extension-points.md#contentowners)). Without an implementation, or for a content it answers
+  `null` for, every content is someone else's, and `others` is asked on each.
+- **A right refused is answered 403**, and the page shows no button nor link for it: an editor without `publish` sees
+  no « Publish », without `history` no « History ».
+- **The history is the editors' for every kind.** A version that was replaced keeps what the content said then, which
+  its readers may no longer be meant to read: the page asks `history`. The public archive of `phil_content.archives`
+  ([publication.md](publication.md)) stays readable by everyone, as its kinds declare.
+- **Outside the administration**, a controller of the application asks the same rights:
+
+```php
+use Phil\ContentBundle\Infrastructure\Security\ContentPermission;
+
+$this->denyAccessUnlessGranted(ContentPermission::Publish->value, $reference);
+```
+
+A kind that is not a root is not decided by `ContentVoter`, so it is refused unless another voter allows it. The
+console commands run without a user and ask no right.
 
 ## Working copies
 

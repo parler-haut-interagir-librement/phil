@@ -11,6 +11,7 @@ use Phil\AuditBundle\Application\AuditTrail;
 use Phil\ContentBundle\Application\Content\SingleKinds;
 use Phil\ContentBundle\Application\ContentManager;
 use Phil\ContentBundle\Application\Contract\CanonicalAddresses;
+use Phil\ContentBundle\Application\Contract\ContentOwners;
 use Phil\ContentBundle\Application\Contract\PublicationSchedule;
 use Phil\ContentBundle\Application\DataMapper\BodyDataMapper;
 use Phil\ContentBundle\Application\DataMapper\ExcerptDataMapper;
@@ -101,6 +102,8 @@ use Phil\ContentBundle\Infrastructure\Scheduling\PublicationReferences;
 use Phil\ContentBundle\Infrastructure\Scheduling\PublicationSubjects;
 use Phil\ContentBundle\Infrastructure\Scheduling\ScheduledTransitionsPublicationSchedule;
 use Phil\ContentBundle\Infrastructure\Search\ContentDocumentProvider;
+use Phil\ContentBundle\Infrastructure\Security\ContentPermission;
+use Phil\ContentBundle\Infrastructure\Security\ContentVoter;
 use Phil\ContentBundle\Infrastructure\Sitemap\ContentUrlProvider;
 use Phil\ContentBundle\Infrastructure\Twig\ContentExtension;
 use Phil\ContentBundle\Infrastructure\Twig\ContentRuntime;
@@ -108,6 +111,7 @@ use Phil\ContentBundle\Infrastructure\Workflow\PublicationWorkflowPass;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\TenancyBundle\Application\TenantContext;
 use ReflectionClass;
+use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -149,6 +153,11 @@ final class PhilContentBundle extends AbstractBundle
     public const string CAPABILITY_MAPPING_TAG = 'phil_content.capability_mapping';
 
     public const string ADMIN_LAYOUT = '@PhilContent/admin/layout.html.twig';
+
+    /**
+     * The `ContentArchive` of every kind that the administration shows to the holders of the right `history`.
+     */
+    public const string EDITOR_HISTORY = 'phil_content.editor_history';
 
     /**
      * The index of phil/search-bundle fed by default, named here so that the configuration never loads
@@ -290,11 +299,16 @@ final class PhilContentBundle extends AbstractBundle
                         ->thenInvalid('An index is 1 to 64 lower-case letters, digits or "_", starting with a letter; %s is not.')
                     ->end()
                 ->end()
+                ->append($this->permissionsNode())
                 ->arrayNode('admin')
                     ->info('The administration of the contents, mounted from config/routes_admin.php behind the firewall and linked from an EasyAdmin back office. Needs SecurityBundle and the CSRF protection.')
                     ->canBeEnabled()
                     ->children()
-                        ->scalarNode('role')->defaultValue('ROLE_ADMIN')->cannotBeEmpty()->end()
+                        ->scalarNode('role')
+                            ->info('The role every page asks, and each right of "permissions" a kind leaves out.')
+                            ->defaultValue('ROLE_ADMIN')
+                            ->cannotBeEmpty()
+                        ->end()
                         ->scalarNode('layout')
                             ->info('The Twig layout the pages extend; it defines the "title" and "content" blocks.')
                             ->defaultValue(self::ADMIN_LAYOUT)
@@ -322,6 +336,26 @@ final class PhilContentBundle extends AbstractBundle
                     ->defaultFalse()
                 ->end()
             ->end();
+    }
+
+    /**
+     * `permissions`: per kind, the role of each right of `ContentPermission`, every one optional.
+     */
+    private function permissionsNode(): ArrayNodeDefinition
+    {
+        $node = new ArrayNodeDefinition('permissions');
+        $rights = $node
+            ->info('The role each right asks, per kind of content: "news: { publish: ROLE_CHIEF, others: ROLE_CHIEF }". A right left out asks "admin.role"; "others" is asked as well on a content that is not the user\'s own (ContentOwners). Needs SecurityBundle.')
+            ->normalizeKeys(false)
+            ->useAttributeAsKey('resource_key')
+            ->arrayPrototype()
+                ->children();
+
+        foreach (ContentPermission::keys() as $right) {
+            $rights->scalarNode($right)->cannotBeEmpty()->end();
+        }
+
+        return $node;
     }
 
     #[Override]
@@ -423,6 +457,15 @@ final class PhilContentBundle extends AbstractBundle
             ->arg('$mergers', tagged_iterator(self::MERGER_TAG));
 
         $this->loadPublication($config, $container);
+
+        /** @var array{enabled: bool, role: string} $admin */
+        $admin = $config['admin'];
+
+        if ($admin['enabled'] || $this->hasBundle($builder, 'SecurityBundle')) {
+            $services->set(ContentVoter::class)
+                ->args([service('security.access.decision_manager'), $this->permissionRoles($config, $admin['role']), service(ContentOwners::class)->nullOnInvalid()])
+                ->tag('security.voter');
+        }
 
         if ($this->hasBundle($builder, 'PhilAuditBundle')) {
             $services->set(AuditVersionErasures::class)
@@ -645,6 +688,11 @@ final class PhilContentBundle extends AbstractBundle
         $admin = $config['admin'];
 
         if ($admin['enabled']) {
+            // The history of every kind, for the editors who hold its right: the public archive covers the declared kinds only.
+            $services->set(self::EDITOR_HISTORY, ContentArchive::class)
+                ->autowire()
+                ->arg('$resourceKeys', ContentRoots::fromClassNames($config['roots'] ?? [])->resourceKeys());
+
             $services->set(ContentAdminController::class)
                 ->autowire()
                 ->arg('$twig', service('twig'))
@@ -657,6 +705,7 @@ final class PhilContentBundle extends AbstractBundle
                 ->arg('$layout', $admin['layout'])
                 ->arg('$timezone', $admin['timezone'])
                 ->arg('$schedule', service(PublicationSchedule::class)->nullOnInvalid())
+                ->arg('$history', service(self::EDITOR_HISTORY))
                 ->public()
                 ->tag('controller.service_arguments');
         }
@@ -666,6 +715,38 @@ final class PhilContentBundle extends AbstractBundle
             ->autowire()
             ->arg('$requests', service('request_stack'))
             ->tag('twig.runtime');
+    }
+
+    /**
+     * The role of each right of each kind of `phil_content.roots`: the one `permissions` gives, `admin.role` otherwise.
+     *
+     * @param array<array-key, mixed> $config
+     *
+     * @return array<string, array<string, string>>
+     */
+    private function permissionRoles(array $config, string $default): array
+    {
+        /** @var array<string, array<string, string>> $permissions */
+        $permissions = $config['permissions'] ?? [];
+        /** @var list<string> $classes */
+        $classes = $config['roots'] ?? [];
+        $kinds = ContentRoots::fromClassNames($classes)->resourceKeys();
+
+        foreach (array_keys($permissions) as $kind) {
+            if (!\in_array($kind, $kinds, true)) {
+                throw new InvalidConfigurationException(\sprintf('"phil_content.permissions" names "%s", which is not the resource key of a root of "phil_content.roots".', $kind));
+            }
+        }
+
+        $roles = [];
+
+        foreach ($kinds as $kind) {
+            foreach (ContentPermission::keys() as $right) {
+                $roles[$kind][$right] = $permissions[$kind][$right] ?? $default;
+            }
+        }
+
+        return $roles;
     }
 
     /**

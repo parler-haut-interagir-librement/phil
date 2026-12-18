@@ -123,6 +123,7 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `Pipeline\ContentNormalizer` | implemented | Runs every normalizer, refuses a repeated key |
 | `DataMapper\TemplateDataMapper`, `SeoDataMapper`, `ExcerptDataMapper`, `LinkDataMapper`, `RoutableDataMapper`, `BodyDataMapper` | implemented | One data mapper per capability (none for the workflow) |
 | `DataMapper\SubmittedData` | implemented | Typed readers of submitted data |
+| `Contract\ContentOwners` | port | Who owns a content: anyone else is asked the right `others` |
 | `Contract\RawHtmlPermission` | port | Whether the user at work holds the trusted role: the bodies they write record it, show their raw HTML and keep it when published, by anyone |
 | `Merger\TemplateMerger`, `WorkflowMerger`, `SeoMerger`, `ExcerptMerger`, `LinkMerger`, `RoutableMerger`, `BodyMerger` | implemented | One merger per capability |
 | `Normalizer\TemplateNormalizer`, `WorkflowNormalizer`, `SeoNormalizer`, `ExcerptNormalizer`, `LinkNormalizer`, `RoutableNormalizer`, `BodyNormalizer` | implemented | One normalizer per capability |
@@ -171,7 +172,7 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `ResourceRoutes` | Which Symfony routes serve each kind |
 | `ContentCanonicalAddresses` | Adapter of `CanonicalAddresses` over the router |
 | `ArchiveController` | Serves one dated version of a content of an archived kind |
-| `ContentAdminController` | The administration: list, creation, editing page, autosave |
+| `ContentAdminController` | The administration: list, creation, editing page, autosave, history; each page asks its right |
 | `FeedController`, `PreviewController`, `PreviewLinks` | Atom feeds, previews of drafts and their signed links, bound to the tenant or the host, with the version of their signature |
 
 ### `Infrastructure\EasyAdmin`
@@ -202,6 +203,13 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `Markup\UjoBodyConverter` | Adapter of `BodyConverter` and `ConversionLosses`: `phil/markup`'s readers, `phil/ujo`'s encoder, compiled and purified |
 | `Markup\RawHtmlRole` | Adapter of `RawHtmlPermission`: the trusted role of `raw_html_role`, checked by Symfony's authorization checker |
 | `Markup\RawHtmlAuthorPass` | Compiler pass: with a `RawHtmlPermission`, wraps it in `AuthorRawHtml` for `BodyDataMapper` and `WorkingCopies`, and tells `UjoBodyConverter` that raw HTML is configured |
+
+### `Infrastructure\Security`
+
+| Class | Role |
+|---|---|
+| `Security\ContentPermission` | Enum of the seven attributes `phil_content.*`, one per right of `permissions` |
+| `Security\ContentVoter` | Voter: the role each kind gives each right, and the right `others` on a content that is not the user's own |
 
 ### `Infrastructure\Twig`
 
