@@ -6,6 +6,9 @@ namespace Phil\MapBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
 use Phil\Geo\Coordinates;
+use Phil\Geo\Distance;
+use Phil\Geo\Privacy\PrivacyZone;
+use Phil\Geo\Privacy\PrivacyZones;
 use Phil\MapBundle\Application\ListedPlace;
 use Phil\MapBundle\Application\MapMessages;
 use Phil\MapBundle\Application\Maps;
@@ -44,7 +47,8 @@ final class MapsTest extends TestCase
         self::assertTrue($map['fitBoundsToMarkers']);
         self::assertNull($map['center']);
         self::assertSame(13.0, $map['zoom']);
-        self::assertSame(['phil' => ['k' => 'v']], $map['extra']);
+        self::assertSame(['phil' => ['k' => 'v', 'cluster' => ['radius' => 48, 'label' => '%count% places here, zoom in to see them']]], $map['extra']);
+        self::assertSame(['Search the list', '%shown% of %total% shown'], [$view->searchLabel, $view->shownLabel]);
         self::assertSame(['url' => '/t/{z}/{x}/{y}', 'attribution' => '© X', 'options' => []], $this->at($map, 'options', 'tileLayer'));
         self::assertCount(2, (array) $this->at($map, 'markers'));
         self::assertSame(['lat' => 45.5, 'lng' => -73.6], $this->at($map, 'markers', 0, 'position'));
@@ -59,13 +63,50 @@ final class MapsTest extends TestCase
 
     public function testAGivenCenterIsKeptAndNoExtraWithoutOne(): void
     {
-        $map = $this->maps()->places('Map', [], Coordinates::of(10, 20), 9)->map->toArray();
+        $map = $this->maps()->neighbourhood('Map', [], Coordinates::of(10, 20), 9)->map->toArray();
 
         self::assertSame(['lat' => 10.0, 'lng' => 20.0], $map['center']);
         self::assertSame(9.0, $map['zoom']);
         self::assertFalse($map['fitBoundsToMarkers']);
         self::assertNull($map['extra']);
+        self::assertSame(['lat' => 10.0, 'lng' => 20.0], $this->maps()->places('Map', [], Coordinates::of(10, 20), 9)->map->toArray()['center']);
         self::assertFalse($this->at($map, 'options', 'tileLayer'));
+    }
+
+    public function testAPlaceInsideAPrivacyZoneIsNeitherAMarkerNorListed(): void
+    {
+        $home = Coordinates::of(45.5017, -73.5673);
+        $zones = PrivacyZones::of(PrivacyZone::around($home, Distance::meters(500), 'the secret of the application'));
+        $view = $this->maps()->places('Our venues', [
+            MapPlace::of('home', 'Home', $home),
+            MapPlace::of('near', 'Next door', $home->moved(10, Distance::meters(50))),
+            MapPlace::of('park', 'Park', Coordinates::of(45.6, -73.5)),
+        ], zones: $zones);
+        $map = $view->map->toArray();
+
+        self::assertEquals([new ListedPlace('Park')], $view->places);
+        self::assertCount(1, (array) $this->at($map, 'markers'));
+        self::assertStringNotContainsString('45.5017', (string) json_encode($map));
+        self::assertCount(3, $this->maps()->places('Our venues', [MapPlace::of('home', 'Home', $home), MapPlace::of('a', 'A', $home), MapPlace::of('b', 'B', $home)], zones: PrivacyZones::none())->places);
+    }
+
+    public function testAMapWhosePlacesAreAllHiddenNeedsACenter(): void
+    {
+        $home = Coordinates::of(45.5017, -73.5673);
+
+        $this->expectExceptionObject(InvalidMap::because('A map without places is given its center.'));
+
+        $this->maps()->places('Map', [MapPlace::of('home', 'Home', $home)], zones: PrivacyZones::of(PrivacyZone::of($home, Distance::meters(100))));
+    }
+
+    public function testThePositionsInsideAPrivacyZoneAreNotCounted(): void
+    {
+        $home = Coordinates::of(45.5017, -73.5673);
+        $positions = [$home, Coordinates::of(45.5040, -73.5650), Coordinates::of(45.5045, -73.5660)];
+
+        self::assertSame('3 people in this area', $this->maps()->neighbourhood('M', $positions, $home)->places[0]->name);
+        self::assertSame('2 people in this area', $this->maps()->neighbourhood('M', $positions, $home, zones: PrivacyZones::of(PrivacyZone::of($home, Distance::meters(100))))->places[0]->name);
+        self::assertSame([], $this->maps()->neighbourhood('M', $positions, $home, zones: PrivacyZones::of(PrivacyZone::of($home, Distance::meters(1000))))->places);
     }
 
     public function testAMapWithoutPlacesNeedsACenter(): void

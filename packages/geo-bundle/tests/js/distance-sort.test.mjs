@@ -118,6 +118,8 @@ const controllerFor = (items, values = {}) => {
     controller.systemValue = values.system ?? 'metric';
     controller.hasLocaleValue = 'locale' in values;
     controller.localeValue = values.locale ?? '';
+    controller.hasRadiusValue = 'radius' in values;
+    controller.radiusValue = values.radius ?? 0;
 
     return { controller, list, dispatched };
 };
@@ -130,6 +132,7 @@ test('the controller sorts from a given origin and writes each distance', () => 
         locate: { type: Boolean, default: false },
         system: { type: String, default: 'metric' },
         locale: String,
+        radius: Number,
     });
 
     const items = [element('toronto', toronto), element('nowhere', null), element('montreal', montreal)];
@@ -191,5 +194,41 @@ test('the controller takes the Symfony locale of the request as it is', () => {
 
     assert.deepEqual(list.children.map((item) => item.name), ['montreal', 'toronto']);
     assert.match(items[0].label.textContent, /^50\d,\d km$/);
+    assert.deepEqual(dispatched, [['sorted', { origin: montreal }]]);
+});
+
+test('a radius hides the places beyond it and those without a position', () => {
+    const items = [element('toronto', toronto), element('nowhere', null), element('quebec', quebec), element('montreal', montreal)];
+    const { controller, list, dispatched } = controllerFor(items, { ...montreal, radius: 250000 });
+
+    controller.connect();
+
+    assert.deepEqual(list.children.map((item) => item.name), ['montreal', 'quebec', 'toronto', 'nowhere']);
+    assert.deepEqual(list.children.map((item) => item.hidden), [false, false, true, true]);
+    assert.deepEqual(dispatched, [['sorted', { origin: montreal, shown: 2 }]]);
+
+    controller.radiusValue = 600000;
+    controller.sortFrom(montreal);
+
+    assert.deepEqual(list.children.map((item) => item.hidden), [false, false, false, true]);
+    assert.deepEqual(dispatched[1], ['sorted', { origin: montreal, shown: 3 }]);
+});
+
+test('a place exactly on the radius is shown', () => {
+    const items = [element('quebec', quebec)];
+    const { controller } = controllerFor(items, { ...montreal, radius: distance(montreal, quebec) });
+
+    controller.connect();
+
+    assert.equal(items[0].hidden, false);
+});
+
+test('without a radius, no place is hidden or counted', () => {
+    const items = [element('toronto', toronto)];
+    const { controller, dispatched } = controllerFor(items, { ...montreal });
+
+    controller.connect();
+
+    assert.equal(items[0].hidden, undefined);
     assert.deepEqual(dispatched, [['sorted', { origin: montreal }]]);
 });

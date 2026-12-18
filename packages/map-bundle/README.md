@@ -32,6 +32,7 @@ bridge and decorates them through their events: it adds a Stimulus controller be
 | `ReservationBoothAvailability`: the states from `phil/reservation-bundle` | Implemented and tested |
 | `GdImageTiler` and `phil:map:tile-image`: large images cut into tiles with GD | Implemented and tested |
 | `Maps`, `MapView` and `phil_map()`: the maps and their lists, with the Item recipe of the kit | Implemented and tested |
+| Markers grouped when close, a search over the list, privacy zones left out | Implemented and tested; the controller's logic under Node |
 | The `map` controller: plans, archives and the classes of booths and areas | Implemented; pure module tested under Node, the controller driven in Chrome by the browser suite |
 | The Flex recipe: the bundle, the proxied tiles and the proxy's route | Written in `recipe/0.1`, for the recipes repository of PHIL |
 

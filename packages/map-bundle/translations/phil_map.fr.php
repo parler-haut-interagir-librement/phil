@@ -15,4 +15,7 @@ return [
     'booth.taken' => 'Réservé',
     'booth.closed' => 'Fermé',
     'booth.unknown' => 'Disponibilité inconnue',
+    'legend.search' => 'Chercher dans la liste',
+    'legend.shown' => '%shown% sur %total% affichés',
+    'cluster.places' => '%count% lieux ici, zoomez pour les voir',
 ];

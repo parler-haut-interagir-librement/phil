@@ -9,10 +9,12 @@ use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Override;
 use Phil\Geo\Coordinates;
+use Phil\Geo\Geocoding\IpLocator;
 use Phil\Geo\Geocoding\Timeouts;
 use Phil\GeoBundle\Infrastructure\DependencyInjection\GeocodingServices;
 use Phil\GeoBundle\Infrastructure\Doctrine\CoordinatesMappingDriver;
 use Phil\GeoBundle\Infrastructure\Form\CoordinatesType;
+use Phil\GeoBundle\Infrastructure\Http\VisitorCountry;
 use Phil\GeoBundle\Infrastructure\Twig\GeoExtension;
 use Symfony\Component\Config\Definition\Configuration;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -23,6 +25,7 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Lock\LockFactory;
 use Twig\Attribute\AsTwigFilter;
 
@@ -261,9 +264,16 @@ final class PhilGeoBundle extends AbstractBundle
         $services = $container->services();
         $services->set(CoordinatesType::class)->tag('form.type');
 
+        if ($builder->hasAlias(IpLocator::class) && class_exists(RequestStack::class)) {
+            $services->set(VisitorCountry::class)->args([new Reference(IpLocator::class), new Reference('request_stack')]);
+        }
+
         if (class_exists(AsTwigFilter::class)) {
             $services->set(GeoExtension::class)
-                ->args([new Reference(self::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+                ->args([
+                    new Reference(self::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                    new Reference(VisitorCountry::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                ])
                 ->tag('twig.attribute_extension')
                 ->tag('twig.runtime');
         }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=561a7ef817ffdc1c1623d849f16520c94bc1872c2d84559e334104a7c69e889b -->
+<!-- phil-dev source-sha256=b4d44d576f106240e3dd9ebb1e4a7d2272aa246df4af4e61e780b5799ffad501 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,30 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+### Ajouté
+
+- Une recherche au-dessus de chaque liste de plus d'une ligne, cachée jusqu'à ce que le contrôleur se connecte : elle
+  cache les lignes, et les marqueurs, qui ne contiennent pas tous les mots tapés, sans égard aux accents ni à la casse,
+  et son état dit combien sont montrées. `MapView` prend son libellé et son état comme derniers arguments, facultatifs,
+  `searchLabel` et `shownLabel`.
+- Les marqueurs proches à l'écran regroupés en un seul qui dit combien de lieux il tient et zoome sur eux quand on le
+  choisit, refaits à chaque zoom (`Maps::CLUSTER_PIXELS`, sous `extra.phil.cluster` de la carte).
+- `Maps::places()` et `Maps::neighbourhood()` prennent les `PrivacyZones` de phil/geo comme dernier argument, `zones` :
+  un lieu dans une zone n'est ni un marqueur ni une ligne, une position dans une zone n'est pas comptée.
+- Les messages `legend.search`, `legend.shown` et `cluster.places`, en anglais et en français.
+- Un test fonctionnel de la page telle que la reçoit un navigateur sans JavaScript : les listes entières, la recherche
+  cachée, aucune position de membre dans le quartier.
+
 ### Modifié
 
+- `PrivacyGrid` calcule ses cellules avec le `CellGrid` de phil/geo, ce qui demande la prochaine version de phil/geo.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+
+### Corrigé
+
+- Une cellule de la grille de vie privée qui commence à l'antiméridien a son coin ouest à -179.9999999 au lieu de -180,
+  que `Coordinates` changeait en 180 : son rectangle ne couvre plus toute la Terre.
 
 ## 0.2.4-alpha - 2026-12-16
 

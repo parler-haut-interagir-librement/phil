@@ -7,8 +7,10 @@ namespace Phil\GeoBundle\Tests\Unit;
 use Doctrine\Bundle\DoctrineBundle\DependencyInjection\Compiler\DoctrineOrmMappingsPass;
 use Doctrine\Bundle\DoctrineBundle\DependencyInjection\DoctrineExtension;
 use Phil\Geo\Coordinates;
+use Phil\Geo\Geocoding\IpLocator;
 use Phil\GeoBundle\Infrastructure\Doctrine\CoordinatesMappingDriver;
 use Phil\GeoBundle\Infrastructure\Form\CoordinatesType;
+use Phil\GeoBundle\Infrastructure\Http\VisitorCountry;
 use Phil\GeoBundle\Infrastructure\Twig\GeoExtension;
 use Phil\GeoBundle\PhilGeoBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -35,9 +37,20 @@ final class PhilGeoBundleTest extends TestCase
 
         self::assertSame(['service_container', CoordinatesType::class, GeoExtension::class], array_keys($container->getDefinitions()));
         self::assertTrue($container->getDefinition(CoordinatesType::class)->hasTag('form.type'));
-        self::assertEquals([new Reference(PhilGeoBundle::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(GeoExtension::class)->getArguments());
+        self::assertEquals([
+            new Reference(PhilGeoBundle::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference(VisitorCountry::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+        ], $container->getDefinition(GeoExtension::class)->getArguments());
         self::assertTrue($container->getDefinition(GeoExtension::class)->hasTag('twig.attribute_extension'));
         self::assertTrue($container->getDefinition(GeoExtension::class)->hasTag('twig.runtime'));
+    }
+
+    public function testTheVisitorsCountryIsRegisteredWithAnIpLocator(): void
+    {
+        $container = $this->load([['ip_locator' => ['ipstack' => ['access_key' => 'secret']]]]);
+
+        self::assertEquals([new Reference(IpLocator::class), new Reference('request_stack')], $container->getDefinition(VisitorCountry::class)->getArguments());
+        self::assertFalse($this->load([])->hasDefinition(VisitorCountry::class));
     }
 
     public function testTheEmbeddableIsTurnedOnBesideTheOrm(): void

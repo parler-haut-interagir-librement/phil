@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d44bd863fa820e25352f006ebac61db6126e8edf7e0036f73134cc914f2306ee -->
+<!-- phil-dev source-sha256=be05be9316389fe6b43b2503144d3cb8a587a9b02d7735140f2b76a44c582936 -->
 # phil/geo-bundle
 
 **Des coordonnées stockées, des distances dans Twig, des géocodeurs configurés et des listes triées du plus proche au
@@ -27,7 +27,8 @@ navigateur calcule la même distance orthodromique que `Coordinates::distanceTo(
 | `Coordinates` comme objet intégrable Doctrine, facultatif | Implémenté et testé |
 | `CoordinatesType` : une position en deux champs | Implémenté et testé |
 | Twig : `geo_distance()`, `format_distance`, `geo_attributes()`, `geo_schema()` | Implémenté et testé |
-| Le contrôleur Stimulus `distance-sort` | Implémenté et testé |
+| Le contrôleur Stimulus `distance-sort`, et son filtre par rayon | Implémenté et testé |
+| `VisitorCountry` et `geo_visitor_country()` ; `geo_blur` | Implémenté et testé |
 | Les géocodeurs de la configuration (en chaîne, mis en cache) et le localisateur IP, MaxMind ou ipstack | Implémenté et testé |
 | `phil:geo:maxmind:update` : la plus récente base MaxMind, vérifiée et mise en place | Implémenté et testé |
 

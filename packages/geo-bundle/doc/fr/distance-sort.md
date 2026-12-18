@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1679231faf5455ddc2e897d51def463765b14f64cbfd54d6ac834fc948fe35b7 -->
+<!-- phil-dev source-sha256=ad8d49a58b1c58a2e673b99e6c93ed06e833249d10dcc16cc84bbda088730c87 -->
 # Trier par distance
 
 Le contrôleur `distance-sort` trie les lieux selon leur distance au visiteur **dans le navigateur**. La position du
@@ -24,6 +24,7 @@ brouillés si leur position exacte est privée, et ne sait rien de qui est près
 | `locate` | `false` | Demande la position du visiteur dès que la page se connecte |
 | `system` | `metric` | `metric` ou `imperial` |
 | `locale` | celle du navigateur | La locale dans laquelle les distances sont écrites : une étiquette BCP 47, ou une locale Symfony comme `fr_CA`, lue comme `fr-CA` |
+| `radius` | aucune | Un filtre par rayon, en mètres : les éléments plus loin, et ceux sans position, sont cachés |
 
 - Chaque cible `item` porte `data-latitude` et `data-longitude` ; les éléments sont réordonnés dans leur parent, du plus
   proche au plus loin, et ceux qui n'ont pas de position vont à la fin, dans leur ordre.
@@ -31,6 +32,9 @@ brouillés si leur position exacte est privée, et ne sait rien de qui est près
 - L'action `locate` demande la position sur demande : un bouton est plus courtois qu'une demande au chargement de la
   page.
 - Le contrôleur émet `sorted`, avec l'origine dans `detail.origin`, et `denied` quand le navigateur ne donne pas de
-  position ; écoutez ce dernier pour expliquer pourquoi la liste est restée telle quelle.
+  position ; écoutez ce dernier pour expliquer pourquoi la liste est restée telle quelle. Avec un `radius`, `sorted`
+  porte aussi `detail.shown`, le nombre d'éléments dans le rayon, pour le dire à côté de la liste.
+- Le filtre par rayon tourne lui aussi dans le navigateur : la position du visiteur n'atteint jamais le serveur.
+  Laissez la liste complète dans la page, pour qu'elle dise encore tout sans JavaScript.
 
 La distance est la même distance orthodromique que `Coordinates::distanceTo()`, dans `assets/src/distance.js`.

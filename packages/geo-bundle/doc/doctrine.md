@@ -19,6 +19,15 @@ $candidates = $repository->createQueryBuilder('s')
     ->getQuery()->getResult();
 ```
 
+Or let phil/geo's `Radius` give the box and keep the places within the circle, nearest first:
+
+```php
+$radius = Radius::around($venue->position, Distance::kilometers(10));
+$box = $radius->box;
+// ... the same query on $box ...
+$near = $radius->filter($candidates, static fn (Store $store): Coordinates => $store->position);
+```
+
 ## How the mapping is declared
 
 The mapping is written in Doctrine attributes, on `Infrastructure\Doctrine\CoordinatesEmbeddable`: `#[ORM\Embeddable]`,

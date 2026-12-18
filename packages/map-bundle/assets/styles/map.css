@@ -60,3 +60,38 @@
     fill: var(--phil-color-surface-raised, #f4f4f5);
     stroke-dasharray: 4 3;
 }
+
+.phil-map-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0 0 0.5rem;
+}
+
+.phil-map-search[hidden],
+.phil-map-list li[hidden] {
+    display: none;
+}
+
+.phil-map-search-input {
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--phil-color-border, #71717a);
+    border-radius: var(--phil-radius-md, 0.5rem);
+}
+
+.phil-map-search-input:focus-visible {
+    outline: 2px solid var(--phil-color-focus, #2563eb);
+    outline-offset: 2px;
+}
+
+.phil-map-cluster {
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--phil-color-info-border-loud, #1d4ed8);
+    border-radius: 50%;
+    background: var(--phil-color-surface, #fff);
+    color: var(--phil-color-text, #18181b);
+    font-weight: 700;
+}

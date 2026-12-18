@@ -163,4 +163,42 @@ final class CoordinatesTest extends TestCase
         self::assertInstanceOf(Distance::class, Coordinates::of(0, 0)->distanceTo(Coordinates::of(0, 0)));
         self::assertInstanceOf(GeoException::class, InvalidCoordinates::text('x'));
     }
+
+    public function testAPointIsMovedAlongAGreatCircle(): void
+    {
+        $montreal = Coordinates::of(45.5017, -73.5673);
+        $north = $montreal->moved(0, Distance::kilometers(10));
+        $east = $montreal->moved(90, Distance::kilometers(10));
+
+        self::assertEqualsWithDelta(45.5916, $north->latitude, 0.0001);
+        self::assertEqualsWithDelta(-73.5673, $north->longitude, 0.000001);
+        self::assertEqualsWithDelta(45.5017, $east->latitude, 0.001);
+        self::assertEqualsWithDelta(-73.4389, $east->longitude, 0.0001);
+        self::assertEqualsWithDelta(10_000, $montreal->distanceTo($montreal->moved(217.5, Distance::kilometers(10)))->meters, 0.001);
+        self::assertEqualsWithDelta(45.4118, $montreal->moved(180, Distance::kilometers(10))->latitude, 0.0001);
+        self::assertEqualsWithDelta(-73.6957, $montreal->moved(-90, Distance::kilometers(10))->longitude, 0.0001);
+        self::assertLessThan(0.000001, $montreal->moved(123, Distance::meters(0))->distanceTo($montreal)->meters);
+    }
+
+    public function testAMoveAcrossTheAntimeridianOrAPoleStaysOnTheEarth(): void
+    {
+        $east = Coordinates::of(0.0, 179.99)->moved(90, Distance::kilometers(10));
+        $pole = Coordinates::of(89.99, 0.0)->moved(0, Distance::kilometers(10));
+
+        self::assertEqualsWithDelta(-179.92, $east->longitude, 0.001);
+        self::assertEqualsWithDelta(0.0, $east->latitude, 0.000001);
+        self::assertEqualsWithDelta(89.92, $pole->latitude, 0.001);
+        self::assertEqualsWithDelta(180.0, abs($pole->longitude), 0.000001);
+        self::assertEqualsWithDelta(90.0, Coordinates::of(89.0, 0.0)->moved(0, Distance::meters(111_195.08))->latitude, 0.000001);
+        self::assertEqualsWithDelta(0.0, Coordinates::of(0.0, 0.0)->moved(450, Distance::kilometers(10))->latitude, 0.000001);
+    }
+
+    public function testANonFiniteBearingIsRefused(): void
+    {
+        self::assertSame('A bearing is a finite number of degrees; INF is not.', InvalidCoordinates::bearing(\INF)->getMessage());
+
+        $this->expectExceptionObject(InvalidCoordinates::bearing(\NAN));
+
+        Coordinates::of(0.0, 0.0)->moved(\NAN, Distance::meters(1));
+    }
 }

@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace Phil\MapBundle\Domain\ValueObject;
 
 use Phil\Geo\Coordinates;
+use Phil\Geo\Distance;
+use Phil\Geo\Privacy\Cell;
+use Phil\Geo\Privacy\CellGrid;
 use Phil\MapBundle\Domain\Exception\InvalidMap;
 
 /**
- * The fixed grid of the neighbourhood layer: cells about as many metres high and wide, rows from the equator and
- * columns from the prime meridian, so that a position always falls in the same cell. A position is only ever shown as
- * its cell, and a cell only when it holds at least the minimum of positions.
- *
- * The grid is fixed rather than random: noise added to each answer averages out over repeated requests, a fixed cell
- * does not. A column's width follows the latitude of its row, so cells keep their size away from the equator; above
- * about 89.4° they stop narrowing.
+ * The fixed grid of the neighbourhood layer, phil/geo's `CellGrid`: cells about as many metres high and wide, so that a
+ * position always falls in the same cell. A position is only ever shown as its cell, and a cell only when it holds at
+ * least the minimum of positions.
  */
 final readonly class PrivacyGrid
 {
@@ -24,16 +23,13 @@ final readonly class PrivacyGrid
 
     public const int MAX_MINIMUM = 1000;
 
-    /** Metres in one degree of latitude, and of longitude at the equator. */
-    private const float METRES_PER_DEGREE = 111_320.0;
-
-    /** The cosine below which columns stop narrowing, near the poles. */
-    private const float MIN_COSINE = 0.01;
+    private CellGrid $grid;
 
     private function __construct(
         public int $metres,
         public int $minimum,
     ) {
+        $this->grid = CellGrid::of(Distance::meters($metres));
     }
 
     /**
@@ -60,10 +56,9 @@ final readonly class PrivacyGrid
      */
     public function cellOf(Coordinates $position): GridCell
     {
-        $height = $this->latitudeStep();
-        $row = (int) floor($position->latitude / $height);
+        $cell = $this->grid->cellOf($position);
 
-        return new GridCell($row, (int) floor($position->longitude / $this->longitudeStep($row)));
+        return new GridCell($cell->row, $cell->column);
     }
 
     /**
@@ -73,13 +68,7 @@ final readonly class PrivacyGrid
      */
     public function bounds(GridCell $cell): array
     {
-        $height = $this->latitudeStep();
-        $width = $this->longitudeStep($cell->row);
-
-        return [
-            Coordinates::of(max(-90.0, $cell->row * $height), max(-180.0, $cell->column * $width)),
-            Coordinates::of(min(90.0, ($cell->row + 1) * $height), min(180.0, ($cell->column + 1) * $width)),
-        ];
+        return $this->grid->bounds(new Cell($cell->row, $cell->column));
     }
 
     /**
@@ -87,20 +76,6 @@ final readonly class PrivacyGrid
      */
     public function center(GridCell $cell): Coordinates
     {
-        [$southWest, $northEast] = $this->bounds($cell);
-
-        return Coordinates::of(($southWest->latitude + $northEast->latitude) / 2, ($southWest->longitude + $northEast->longitude) / 2);
-    }
-
-    private function latitudeStep(): float
-    {
-        return $this->metres / self::METRES_PER_DEGREE;
-    }
-
-    private function longitudeStep(int $row): float
-    {
-        $middle = ($row + 0.5) * $this->latitudeStep();
-
-        return $this->metres / (self::METRES_PER_DEGREE * max(self::MIN_COSINE, cos(deg2rad(min(90.0, max(-90.0, $middle))))));
+        return $this->grid->center(new Cell($cell->row, $cell->column));
     }
 }

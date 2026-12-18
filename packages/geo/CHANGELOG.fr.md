@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8be611a79b57b77c319d588ef7e3fea5fcd634e76fba92f6f718403c9993d085 -->
+<!-- phil-dev source-sha256=3be263966fbde9104cda09823f2725767c6729204c4b8d9a20ccefd887605f01 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+### Ajouté
+
+- `Privacy\CellGrid` et `Privacy\Cell` : une grille fixe de cellules de 10 m à 1 000 km ; `blur()` donne le milieu de
+  la cellule où tombe une position, le même pour toutes les positions de la cellule.
+- `Privacy\PrivacyZone` et `Privacy\PrivacyZones` : des cercles de 100 m à 50 km autour de lieux à cacher, un domicile
+  le plus souvent ; `hides()` et `visible()` écartent les positions qui y sont. `PrivacyZone::around()` déplace le
+  milieu du lieu d'au plus la moitié du rayon, tiré d'un HMAC du lieu sous une clé dérivée du secret de l'application
+  (16 octets au moins), pour que des positions arrêtées au bord ne dessinent jamais le lieu.
+- `Radius` : les lieux à une distance d'un point au plus, les plus proches d'abord, par son rectangle englobant (`$box`)
+  puis la distance exacte ; au plus la moitié de la circonférence de la Terre.
+- `Coordinates::moved()` : le point atteint selon un cap après une distance, sur un grand cercle.
+- `InvalidCoordinates::bearing()`, `cell()`, `radius()`, `zone()`, `secret()`, `zones()` et `item()`.
+- La documentation de la confidentialité, en anglais et en français.
+
+## 0.1.2-alpha - 2026-12-08
 
 ### Sécurité
 

@@ -1,7 +1,8 @@
 {#-
  # A map of phil/map-bundle: Symfony UX Map's element, with the bundle's controller beside Leaflet's, named for
  # assistive technologies by the view's label and described by the list under it, which says in text what the map
- # shows and stays whether or not JavaScript runs. The list is drawn with the Item recipe of the PHIL UX kit.
+ # shows and stays whether or not JavaScript runs. The list is drawn with the Item recipe of the PHIL UX kit. The
+ # search above it stays hidden until the controller connects: without JavaScript, it would be a field that does nothing.
  #}
 <figure id="{{ id }}" class="phil-map is{{ view.kind|capitalize }}">
     {{ ux_map(view.map, attributes|merge({
@@ -13,6 +14,13 @@
     })) }}
     <figcaption id="{{ id }}-list" class="phil-map-list">
         <{{ heading }} class="phil-map-list-title">{{ view.listTitle }}</{{ heading }}>
+        {%- if view.searchLabel is not empty and view.places|length > 1 %}
+        <p class="phil-map-search" hidden>
+            <label for="{{ id }}-search">{{ view.searchLabel }}</label>
+            <input id="{{ id }}-search" type="search" class="phil-map-search-input" autocomplete="off" data-shown="{{ view.shownLabel }}">
+            <span class="phil-map-search-status" role="status"></span>
+        </p>
+        {%- endif -%}
         {%- component (phil_map_kit('Item:Group')) -%}
             {%- block content -%}
                 {%- for place in view.places -%}

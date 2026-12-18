@@ -25,6 +25,9 @@ final readonly class MapMessages
         'booth.taken' => 'Taken',
         'booth.closed' => 'Closed',
         'booth.unknown' => 'Availability unknown',
+        'legend.search' => 'Search the list',
+        'legend.shown' => '%shown% of %total% shown',
+        'cluster.places' => '%count% places here, zoom in to see them',
     ];
 
     private TranslatorInterface $english;

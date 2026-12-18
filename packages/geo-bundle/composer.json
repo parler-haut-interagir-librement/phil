@@ -54,8 +54,9 @@
         "doctrine/orm": "To embed Coordinates in an entity",
         "symfony/console": "For phil:geo:maxmind:update",
         "symfony/http-client": "For the geocoders, the IP locator and phil:geo:maxmind:update",
+        "symfony/http-foundation": "For VisitorCountry and geo_visitor_country, with an IP locator",
         "symfony/lock": "For phil:geo:maxmind:update",
-        "twig/twig": "For geo_distance, format_distance and geo_attributes"
+        "twig/twig": "For geo_distance, format_distance, geo_attributes, geo_blur and geo_visitor_country"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
