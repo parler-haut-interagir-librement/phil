@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=acd15ccbf3b9cf4d6278ed30b084714bb7e1396dd12fbf1195bdafdfb17649a4 -->
+<!-- phil-dev source-sha256=a4f2ebf57990160032a3fe97dd376031a14498cceeb3fb02d65c269dfdc22cfb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,43 @@
 Tous les changements notables de `phil/http-cache-tags-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est 0.1.3-alpha.
+
+### Sécurité
+
+- La durée d'un fragment atteint la page : le `s-maxage` et le `max-age` de la réponse principale sont ramenés à la
+  durée la plus courte que donnent ses fragments (`cache_max_age()`, `ResponseTags::maxAge()`, ou un fragment rendu en
+  ligne avec son propre `Cache-Control`), pour qu'un bloc frais une minute ne reste plus dix minutes dans une page ; un
+  fragment `private` qui a une durée rend la page `private`. Voir [Durée et variantes](doc/fr/variants.md).
+- Le `Vary` des fragments atteint la page : `cache_vary()`, `ResponseTags::varyBy()` ou le `Vary` d'un fragment
+  ajoutent `Accept-Language`, `Cookie` ou `Sec-GPC` à la réponse principale, une fois chacun, pour qu'un cache partagé
+  ne serve plus la langue ou la réponse de consentement d'un visiteur à un autre. Le coût de chacun dans un cache
+  partagé, et la façon de garder un bandeau de consentement hors de la page partagée, sont documentés.
+- Une réponse qui pose ou efface le témoin de contexte, ou dont le rendu se fait dans une valeur de contexte que
+  personne n'a déclarée, est rendue `private` : un cache partagé ne garde jamais le `Set-Cookie`, ni une variante que
+  personne n'a bornée.
+
+### Ajouté
+
+- `cache_changes_at()` et `ResponseTags::changesAt()` : une page expire quand son contenu est publié ou retiré par
+  planification ; un moment déjà passé ne raccourcit rien.
+- `ScheduledChanges`, configuré automatiquement avec l'étiquette `phil_http_cache_tags.schedule`, et
+  `phil:http-cache-tags:purge-scheduled` : les entités publiées ou retirées dans la fenêtre, cinq minutes par défaut,
+  sont passées aux résolveurs et leurs étiquettes purgées ; à lancer chaque minute. Elle demande `symfony/console` et une
+  horloge PSR-20. Voir [Purge](doc/fr/purging.md#quand-une-publication-ou-un-retrait-était-planifié).
+- `CacheContext`, configuré automatiquement avec l'étiquette `phil_http_cache_tags.context`, `ContextFingerprint` et
+  `ContextCookieListener` : les valeurs des contextes (une devise, un affichage des taxes) sont réunies dans un HMAC
+  sous une clé dérivée du secret du noyau, gardé dans le témoin `phil_cache_context` que le cache placé devant ajoute à
+  sa clé, pour que les visiteurs d'un même contexte partagent une seule page ; `context.cookie` et
+  `context.max_variants`, 32 par défaut, bornent les variantes.
+
+### Modifié
+
+- `symfony/http-foundation` est exigé : les écouteurs lisent et écrivent le `Cache-Control`, le `Vary` et les témoins
+  de la réponse.
 
 ## 0.1.2-alpha - 2026-12-16
 

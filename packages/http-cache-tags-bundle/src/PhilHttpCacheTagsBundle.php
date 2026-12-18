@@ -5,17 +5,24 @@ declare(strict_types=1);
 namespace Phil\HttpCacheTagsBundle;
 
 use Override;
+use Phil\HttpCacheTagsBundle\Application\CacheContext;
 use Phil\HttpCacheTagsBundle\Application\CacheTagPurger;
 use Phil\HttpCacheTagsBundle\Application\CacheTagResolver;
+use Phil\HttpCacheTagsBundle\Application\ContextFingerprint;
 use Phil\HttpCacheTagsBundle\Application\Invalidator;
 use Phil\HttpCacheTagsBundle\Application\ResponseTags;
+use Phil\HttpCacheTagsBundle\Application\ScheduledChanges;
+use Phil\HttpCacheTagsBundle\Infrastructure\Console\PurgeScheduledCommand;
 use Phil\HttpCacheTagsBundle\Infrastructure\Doctrine\InvalidateOnFlushListener;
+use Phil\HttpCacheTagsBundle\Infrastructure\Http\ContextCookieListener;
 use Phil\HttpCacheTagsBundle\Infrastructure\Http\InvalidationFlushListener;
 use Phil\HttpCacheTagsBundle\Infrastructure\Http\ResponseTagsListener;
 use Phil\HttpCacheTagsBundle\Infrastructure\Purger\CloudflarePurger;
 use Phil\HttpCacheTagsBundle\Infrastructure\Purger\VarnishPurger;
 use Phil\HttpCacheTagsBundle\Infrastructure\Twig\CacheTagExtension;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -30,12 +37,17 @@ use Twig\Attribute\AsTwigFunction;
 
 /**
  * HTTP cache tags: gathered while a response is rendered — a controller's `#[CacheTag]`, a template's `cache_tag()`,
- * `ResponseTags` —, written into the header the cache in front reads; purged at the end of a request, a command or a
- * worker's message when an entity changes or the application says so, from Varnish or Cloudflare.
+ * `ResponseTags` —, written into the header the cache in front reads, with the shortest lifetime and the `Vary` of the
+ * fragments; purged at the end of a request, a command or a worker's message when an entity changes, is published or
+ * withdrawn by schedule, or the application says so, from Varnish or Cloudflare.
  */
 final class PhilHttpCacheTagsBundle extends AbstractBundle
 {
     public const string RESOLVER_TAG = 'phil_http_cache_tags.resolver';
+
+    public const string CONTEXT_TAG = 'phil_http_cache_tags.context';
+
+    public const string SCHEDULE_TAG = 'phil_http_cache_tags.schedule';
 
     /** Messenger's events, only named in listener tags: the bundle does not require Messenger. */
     public const string WORKER_MESSAGE_HANDLED = WorkerMessageHandledEvent::class;
@@ -89,6 +101,26 @@ final class PhilHttpCacheTagsBundle extends AbstractBundle
                     ->info('Whether the tags of the entities a Doctrine flush changes are invalidated.')
                     ->defaultTrue()
                 ->end()
+                ->arrayNode('context')
+                    ->info('The fingerprint of the CacheContext services, kept in a cookie the cache in front adds to its key.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('cookie')
+                            ->info('The name of the cookie.')
+                            ->defaultValue('phil_cache_context')
+                            ->validate()
+                                ->ifTrue(static fn (bool|float|int|string|null $name): bool => 1 !== preg_match('/^[A-Za-z0-9_-]{1,64}$/D', (string) $name))
+                                ->thenInvalid('A cookie name is 1 to 64 letters, digits, "_" or "-": %s is not.')
+                            ->end()
+                        ->end()
+                        ->integerNode('max_variants')
+                            ->info('How many variants of a page the contexts may make together, each cached apart.')
+                            ->defaultValue(32)
+                            ->min(1)
+                            ->max(1024)
+                        ->end()
+                    ->end()
+                ->end()
             ->end()
             ->validate()
                 ->ifTrue($this->lacksVarnishUrls(...))
@@ -122,8 +154,10 @@ final class PhilHttpCacheTagsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{header: string, purger: string, http: array{client: string, timeout: float, max_duration: float}, varnish: array{urls: list<string>, header: string}, cloudflare: array{zone: ?string, token: ?string}, invalidate_entities: bool} $config */
+        /** @var array{header: string, purger: string, http: array{client: string, timeout: float, max_duration: float}, varnish: array{urls: list<string>, header: string}, cloudflare: array{zone: ?string, token: ?string}, invalidate_entities: bool, context: array{cookie: string, max_variants: positive-int}} $config */
         $builder->registerForAutoconfiguration(CacheTagResolver::class)->addTag(self::RESOLVER_TAG);
+        $builder->registerForAutoconfiguration(CacheContext::class)->addTag(self::CONTEXT_TAG);
+        $builder->registerForAutoconfiguration(ScheduledChanges::class)->addTag(self::SCHEDULE_TAG);
         $services = $container->services();
         [$header, $separator] = self::HEADERS[$config['header']];
 
@@ -134,6 +168,13 @@ final class PhilHttpCacheTagsBundle extends AbstractBundle
             ->args([new Reference(ResponseTags::class), $header, $separator])
             ->tag('kernel.event_listener', ['event' => 'kernel.controller', 'method' => 'onController'])
             ->tag('kernel.event_listener', ['event' => 'kernel.response', 'method' => 'onResponse', 'after' => SessionListener::class, 'before' => ProfilerListener::class]);
+
+        $services->set(ContextFingerprint::class)
+            ->args([new TaggedIteratorArgument(self::CONTEXT_TAG), '%kernel.secret%', $config['context']['max_variants']])
+            ->public();
+        $services->set(ContextCookieListener::class)
+            ->args([new Reference(ContextFingerprint::class), $config['context']['cookie']])
+            ->tag('kernel.event_listener', ['event' => 'kernel.response', 'method' => 'onResponse']);
 
         if ('varnish' === $config['purger']) {
             $services->set(VarnishPurger::class)->args([new Reference($config['http']['client']), $config['varnish']['urls'], $config['varnish']['header'], $config['http']['timeout'], $config['http']['max_duration']]);
@@ -160,6 +201,12 @@ final class PhilHttpCacheTagsBundle extends AbstractBundle
             $services->set(InvalidateOnFlushListener::class)
                 ->args([new Reference(Invalidator::class)])
                 ->tag('doctrine.event_listener', ['event' => 'onFlush']);
+        }
+
+        if (class_exists(Command::class)) {
+            $services->set(PurgeScheduledCommand::class)
+                ->args([new Reference(Invalidator::class), new TaggedIteratorArgument(self::SCHEDULE_TAG), new Reference(ClockInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+                ->tag('console.command', ['command' => PurgeScheduledCommand::NAME, 'description' => PurgeScheduledCommand::DESCRIPTION]);
         }
 
         if (class_exists(AsTwigFunction::class)) {

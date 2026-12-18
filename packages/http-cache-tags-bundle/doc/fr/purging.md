@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f25f81a7034fe7b8d3854a860baed69d7a2ae220a13aaed08a92ebcf8a55a819 -->
+<!-- phil-dev source-sha256=b59c66060cf41fe5da9f3eaf04a1479048cc445caa41db66c574bb9ae77f04b6 -->
 # Purge
 
 `Invalidator::invalidate('menu')` recueille des étiquettes à purger ; elles sont purgées une seule fois, chaque
@@ -27,6 +27,35 @@ final class PageTags implements CacheTagResolver
 ```
 
 `Invalidator::invalidateEntity($entity)` fait la même chose pour un objet qui ne passe pas par un flush.
+
+## Quand une publication ou un retrait était planifié
+
+Une page publiée à neuf heures, ou retirée à minuit, change sans flush : rien ne purge la liste qui l'affiche désormais,
+ou l'affiche encore. Un service `ScheduledChanges` donne les entités dont la publication ou le retrait est tombé dans
+une fenêtre ; avec la configuration automatique, le bundle le trouve. `phil:http-cache-tags:purge-scheduled` interroge
+chacun d'eux sur les cinq dernières minutes, passe chaque entité aux résolveurs et purge leurs étiquettes.
+
+```php
+final readonly class ScheduledPages implements ScheduledChanges
+{
+    public function changedBetween(DateTimeImmutable $since, DateTimeImmutable $until): iterable
+    {
+        return $this->pages->publishedOrWithdrawnBetween($since, $until);   // after $since, up to $until included
+    }
+}
+```
+
+Lancez la commande chaque minute, depuis Symfony Scheduler ou cron. La fenêtre, `--window=300` secondes par défaut, de
+60 à 86 400, dépasse exprès le temps entre deux exécutions : une exécution en retard ne manque alors rien, et une
+étiquette purgée deux fois coûte un appel de plus. La commande lit l'heure de l'horloge PSR-20 du conteneur,
+`symfony/clock`, et demande `symfony/console`.
+
+```php
+#[AsCronTask('* * * * *')]   // on the command's class, with Symfony Scheduler
+```
+
+La page qui affiche l'entité elle-même expire à l'heure sans la commande quand son gabarit dit quand elle change,
+`{{ cache_changes_at(page.unpublishAt) }}` : voir [Durée et variantes](variants.md).
 
 ## Les caches
 

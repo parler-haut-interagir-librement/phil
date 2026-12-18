@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Phil\HttpCacheTagsBundle\Tests\Unit;
 
+use Phil\HttpCacheTagsBundle\Application\CacheContext;
 use Phil\HttpCacheTagsBundle\Application\CacheTagPurger;
 use Phil\HttpCacheTagsBundle\Application\CacheTagResolver;
+use Phil\HttpCacheTagsBundle\Application\ContextFingerprint;
 use Phil\HttpCacheTagsBundle\Application\Invalidator;
 use Phil\HttpCacheTagsBundle\Application\ResponseTags;
+use Phil\HttpCacheTagsBundle\Application\ScheduledChanges;
+use Phil\HttpCacheTagsBundle\Infrastructure\Console\PurgeScheduledCommand;
 use Phil\HttpCacheTagsBundle\Infrastructure\Doctrine\InvalidateOnFlushListener;
+use Phil\HttpCacheTagsBundle\Infrastructure\Http\ContextCookieListener;
 use Phil\HttpCacheTagsBundle\Infrastructure\Http\InvalidationFlushListener;
 use Phil\HttpCacheTagsBundle\Infrastructure\Http\ResponseTagsListener;
 use Phil\HttpCacheTagsBundle\Infrastructure\Purger\CloudflarePurger;
@@ -17,6 +22,7 @@ use Phil\HttpCacheTagsBundle\Infrastructure\Twig\CacheTagExtension;
 use Phil\HttpCacheTagsBundle\PhilHttpCacheTagsBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -36,7 +42,7 @@ final class PhilHttpCacheTagsBundleTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame('phil_http_cache_tags', $this->extension()->getAlias());
-        self::assertSame(['service_container', ResponseTags::class, ResponseTagsListener::class, Invalidator::class, InvalidationFlushListener::class, InvalidateOnFlushListener::class, CacheTagExtension::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', ResponseTags::class, ResponseTagsListener::class, ContextFingerprint::class, ContextCookieListener::class, Invalidator::class, InvalidationFlushListener::class, InvalidateOnFlushListener::class, PurgeScheduledCommand::class, CacheTagExtension::class], array_keys($container->getDefinitions()));
         self::assertSame([['method' => 'reset']], $container->getDefinition(ResponseTags::class)->getTag('kernel.reset'));
         self::assertTrue($container->getDefinition(ResponseTags::class)->isPublic());
         self::assertEquals([new Reference(ResponseTags::class), 'xkey', ' '], $container->getDefinition(ResponseTagsListener::class)->getArguments());
@@ -55,6 +61,14 @@ final class PhilHttpCacheTagsBundleTest extends TestCase
         self::assertFalse($container->hasAlias(CacheTagPurger::class));
         self::assertTrue($container->getAutoconfiguredInstanceof()[CacheTagResolver::class]->hasTag(PhilHttpCacheTagsBundle::RESOLVER_TAG));
         self::assertSame('phil_http_cache_tags.resolver', PhilHttpCacheTagsBundle::RESOLVER_TAG);
+        self::assertTrue($container->getAutoconfiguredInstanceof()[CacheContext::class]->hasTag('phil_http_cache_tags.context'));
+        self::assertTrue($container->getAutoconfiguredInstanceof()[ScheduledChanges::class]->hasTag('phil_http_cache_tags.schedule'));
+        self::assertEquals([new TaggedIteratorArgument('phil_http_cache_tags.context'), '%kernel.secret%', 32], $container->getDefinition(ContextFingerprint::class)->getArguments());
+        self::assertTrue($container->getDefinition(ContextFingerprint::class)->isPublic());
+        self::assertEquals([new Reference(ContextFingerprint::class), 'phil_cache_context'], $container->getDefinition(ContextCookieListener::class)->getArguments());
+        self::assertSame([['event' => 'kernel.response', 'method' => 'onResponse']], $container->getDefinition(ContextCookieListener::class)->getTag('kernel.event_listener'));
+        self::assertEquals([new Reference(Invalidator::class), new TaggedIteratorArgument('phil_http_cache_tags.schedule'), new Reference(ClockInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(PurgeScheduledCommand::class)->getArguments());
+        self::assertSame([['command' => 'phil:http-cache-tags:purge-scheduled', 'description' => 'Purges the tags of the entities published or withdrawn by schedule']], $container->getDefinition(PurgeScheduledCommand::class)->getTag('console.command'));
         self::assertFalse($this->load([['invalidate_entities' => false]])->hasDefinition(InvalidateOnFlushListener::class));
     }
 
@@ -74,6 +88,25 @@ final class PhilHttpCacheTagsBundleTest extends TestCase
         self::assertEquals([new Reference('app.cdn'), 'z', 't', 1.5, 3.0], $this->load([['purger' => 'cloudflare', 'cloudflare' => ['zone' => 'z', 'token' => 't'], 'http' => ['client' => 'app.cdn', 'timeout' => 1.5, 'max_duration' => 3.0]]])->getDefinition(CloudflarePurger::class)->getArguments());
         self::assertSame(CloudflarePurger::class, (string) $cloudflare->getAlias(CacheTagPurger::class));
         self::assertFalse($cloudflare->hasDefinition(VarnishPurger::class));
+    }
+
+    public function testTheContextCookie(): void
+    {
+        $container = $this->load([['context' => ['cookie' => 'ctx_A-1', 'max_variants' => 4]]]);
+
+        self::assertSame('ctx_A-1', $container->getDefinition(ContextCookieListener::class)->getArgument(1));
+        self::assertSame(4, $container->getDefinition(ContextFingerprint::class)->getArgument(2));
+        self::assertSame(str_repeat('c', 64), $this->load([['context' => ['cookie' => str_repeat('c', 64)]]])->getDefinition(ContextCookieListener::class)->getArgument(1));
+        self::assertSame([1, 1024], [$this->load([['context' => ['max_variants' => 1]]])->getDefinition(ContextFingerprint::class)->getArgument(2), $this->load([['context' => ['max_variants' => 1024]]])->getDefinition(ContextFingerprint::class)->getArgument(2)]);
+
+        foreach ([['cookie' => 'a b'], ['cookie' => ''], ['cookie' => str_repeat('c', 65)], ['cookie' => "ctx\n"], ['max_variants' => 0], ['max_variants' => 1025]] as $context) {
+            try {
+                $this->load([['context' => $context]]);
+                self::fail((string) json_encode($context));
+            } catch (InvalidConfigurationException $invalidConfigurationException) {
+                self::assertStringContainsString('phil_http_cache_tags.context.', $invalidConfigurationException->getMessage());
+            }
+        }
     }
 
     public function testAPurgerNeedsItsSettings(): void

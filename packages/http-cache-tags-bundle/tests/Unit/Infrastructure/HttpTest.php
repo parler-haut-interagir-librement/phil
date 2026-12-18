@@ -74,6 +74,17 @@ final class HttpTest extends TestCase
         $listener->onController($this->controller($request, [new CacheTag('a tag the developer wrote wrong')]));
     }
 
+    public function testATagWrittenOutrightDoesNotEndTheAttribute(): void
+    {
+        $tags = new ResponseTags();
+        $request = Request::create('/pages/42');
+        $request->attributes->set('id', 42);
+
+        new ResponseTagsListener($tags)->onController($this->controller($request, [new CacheTag('menu', 'page:{id}', 'footer')]));
+
+        self::assertSame(['menu', 'page:42', 'footer'], $tags->all());
+    }
+
     public function testASubRequestKeepsItsTagsForTheMainOne(): void
     {
         $tags = new ResponseTags();

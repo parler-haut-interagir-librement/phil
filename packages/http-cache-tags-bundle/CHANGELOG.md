@@ -6,6 +6,42 @@ All notable changes to `phil/http-cache-tags-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Security
+
+- A fragment's lifetime reaches the page: the main response's `s-maxage` and `max-age` are lowered to the shortest
+  lifetime its fragments give — `cache_max_age()`, `ResponseTags::maxAge()`, or a fragment rendered inline with its
+  own `Cache-Control` —, so that a block fresh for a minute no longer stays ten in a page; a `private` fragment with
+  a lifetime makes the page `private`. See [Lifetime and variants](doc/variants.md).
+- The `Vary` of the fragments reaches the page: `cache_vary()`, `ResponseTags::varyBy()` or a fragment's own `Vary`
+  add `Accept-Language`, `Cookie` or `Sec-GPC` to the main response, each once, so that a shared cache no longer
+  serves one visitor's language or consent answer to another. The cost of each in a shared cache, and keeping a
+  consent banner out of the shared page, are documented.
+- A response that sets or clears the context cookie, or that is rendered in a context value nobody declared, is made
+  `private`: a shared cache never keeps the `Set-Cookie`, nor a variant no one bounded.
+
+### Added
+
+- `cache_changes_at()` and `ResponseTags::changesAt()`: a page expires when its content is published or withdrawn by
+  schedule; a moment already past shortens nothing.
+- `ScheduledChanges`, autoconfigured with the tag `phil_http_cache_tags.schedule`, and
+  `phil:http-cache-tags:purge-scheduled`: the entities published or withdrawn within the window, five minutes by
+  default, are passed to the resolvers and their tags purged; run every minute. It needs `symfony/console` and a
+  PSR-20 clock. See [Purging](doc/purging.md#when-a-publication-or-a-withdrawal-was-scheduled).
+- `CacheContext`, autoconfigured with the tag `phil_http_cache_tags.context`, `ContextFingerprint` and
+  `ContextCookieListener`: the values of the contexts — a currency, a tax display — are folded into an HMAC under a
+  key derived from the kernel secret, kept in the `phil_cache_context` cookie the cache in front adds to its key, so
+  that visitors in the same context share one page; `context.cookie` and `context.max_variants`, 32 by default, bound
+  the variants.
+
+### Changed
+
+- `symfony/http-foundation` is required: the listeners read and write the response's `Cache-Control`, `Vary` and
+  cookies.
+
 ## 0.1.2-alpha - 2026-12-16
 
 ### Security
