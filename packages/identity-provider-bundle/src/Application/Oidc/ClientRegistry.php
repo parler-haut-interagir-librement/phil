@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Application\Oidc;
 
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\Journal;
 use Phil\IdentityProviderBundle\Domain\Contract\ClientRepository;
 use Phil\IdentityProviderBundle\Domain\Encoding\Base64Url;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Model\Oidc\Client;
 use Phil\Url\Exception\InvalidUrl;
 use Phil\Url\Url;

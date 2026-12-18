@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=112390eb85c9d33ca2b1c360d99fb0d879e7dd4f11146ee3f759e7adb9940d95 -->
+<!-- phil-dev source-sha256=0972b93e14c5080c7b46a7a3a231664f65739c3f2d77c7a628260fee8cd0589a -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -10,7 +10,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Risc\SecurityEventType` | Les événements de sécurité lus, par leur URI, et si chacun ferme les sessions. |
 | `Domain\Risc\SecurityEvent` | Un événement : son type, l'émetteur et l'identifiant de son sujet, son `reason` et son `state`. |
 | `Domain\Risc\SecurityEventToken` | Les revendications d'un jeton d'événement de sécurité, lues dans des bornes : émetteur, identifiant, heure d'émission, audiences, événements. |
-| `Domain\Exception\InvalidSecurityEventToken` | Un jeton refusé, avec son code d'erreur de la RFC 8935. |
+| `Domain\Exception\InvalidSecurityEventToken` | Un jeton refusé, avec son code d'erreur de la RFC 8935, une `Phil\Ddd\Exception\DomainError`. |
 
 ## Application
 

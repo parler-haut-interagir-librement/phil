@@ -6,6 +6,7 @@ namespace Phil\IdentityProviderBundle\Application;
 
 use Closure;
 use DateTimeImmutable;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Application\Contract\AccountIdGenerator;
 use Phil\IdentityProviderBundle\Application\Contract\AddressCanonicalizer;
 use Phil\IdentityProviderBundle\Application\Contract\AfterResponse;
@@ -14,7 +15,6 @@ use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\Identifier\UlidAccountIdGenerator;
 use Phil\IdentityProviderBundle\Domain\Account\AccountState;
 use Phil\IdentityProviderBundle\Domain\Contract\AccountRepository;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Phil\IdentityProviderBundle\Domain\Security\LockoutPolicy;
 use Psr\Clock\ClockInterface;

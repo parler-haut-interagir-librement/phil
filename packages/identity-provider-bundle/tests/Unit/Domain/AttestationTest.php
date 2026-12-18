@@ -6,8 +6,8 @@ namespace Phil\IdentityProviderBundle\Tests\Unit\Domain;
 
 use Closure;
 use OpenSSLAsymmetricKey;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Encoding\Base64Url;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Exception\MalformedInput;
 use Phil\IdentityProviderBundle\Domain\Exception\VerificationFailed;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\AttestationPolicy;

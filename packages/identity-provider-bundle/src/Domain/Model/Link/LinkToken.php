@@ -6,7 +6,7 @@ namespace Phil\IdentityProviderBundle\Domain\Model\Link;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 
 /**

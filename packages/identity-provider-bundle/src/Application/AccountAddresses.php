@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Application;
 
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Application\Contract\AddressCanonicalizer;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Domain\Account\AddressPurpose;
 use Phil\IdentityProviderBundle\Domain\Contract\AccountAddressRepository;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Phil\IdentityProviderBundle\Domain\Model\Account\AccountAddress;
 use Psr\Clock\ClockInterface;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Domain\Exception;
 
+use Phil\Ddd\Exception\DomainError;
 use Phil\IdentityProviderBundle\Domain\Oidc\QueryString;
 use RuntimeException;
 
@@ -13,7 +14,7 @@ use RuntimeException;
  * state; otherwise — an unknown client, a redirect address it did not register — it is shown to the person and never
  * redirected, so that the provider cannot be used to send people anywhere.
  */
-final class AuthorizationError extends RuntimeException implements IdentityProviderException
+final class AuthorizationError extends RuntimeException implements IdentityProviderException, DomainError
 {
     public function __construct(
         public readonly string $error,

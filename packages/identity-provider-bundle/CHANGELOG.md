@@ -32,6 +32,12 @@ The next version is 0.8.0-alpha.
 
 ### Changed
 
+- Requires `phil/ddd-bundle` 0.5 and `phil/ddd` 0.1, the shared vocabulary of the bundles with a Domain layer. The
+  values a model or a setting refuses throw `Phil\Ddd\Exception\InvalidValue` instead of the bundle's own
+  `Domain\Exception\InvalidValue`, removed with no alias: an application that catches it changes its `use`, and it no
+  longer implements `IdentityProviderException`. `VerificationFailed` and `AuthorizationError` implement
+  `Phil\Ddd\Exception\DomainError`: an application catches them with the other errors of the domain in a single
+  `catch`; `MalformedInput`, bytes a reader could not read, is not an error of the domain and stays as it was.
 - When a person acts for another account, the code is issued only once that account consented to the client itself,
   as the person who acts did on the consent page; otherwise the authorization answers `consent_required`. A
   first-party client asks neither.

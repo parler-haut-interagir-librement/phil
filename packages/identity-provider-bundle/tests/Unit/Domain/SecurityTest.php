@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\IdentityProviderBundle\Tests\Unit\Domain;
 
 use DateTimeImmutable;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Security\LockoutPolicy;
 use Phil\IdentityProviderBundle\Domain\Security\RecoveryCodes;
 use PHPUnit\Framework\Attributes\CoversClass;

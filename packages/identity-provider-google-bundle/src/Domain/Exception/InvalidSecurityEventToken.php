@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Phil\IdentityProviderGoogleBundle\Domain\Exception;
 
 use InvalidArgumentException;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A security event token refused, with the error code RFC 8935 answers it with: `invalid_request` for a token that is
  * not a security event token, `invalid_key` and `authentication_failed` for a signature, `invalid_issuer` and
  * `invalid_audience` for a token meant for someone else. The description names no value of the token.
  */
-final class InvalidSecurityEventToken extends InvalidArgumentException
+final class InvalidSecurityEventToken extends InvalidArgumentException implements DomainError
 {
     public const string INVALID_REQUEST = 'invalid_request';
 

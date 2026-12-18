@@ -26,6 +26,8 @@
         "ext-mbstring": "*",
         "ext-openssl": "*",
         "ext-sodium": "*",
+        "phil/ddd": "^0.1@dev",
+        "phil/ddd-bundle": "^0.5@dev",
         "phil/identity-provider-bundle": "^0.8@dev",
         "phil/safe-http": "^0.5.1@dev",
         "phil/url": "^0.2@dev",

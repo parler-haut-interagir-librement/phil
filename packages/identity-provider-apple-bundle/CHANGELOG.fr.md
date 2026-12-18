@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=747707911f0971aa0dd1cbebe4739a021da76abbb8d225e1106e59e7336be94b -->
+<!-- phil-dev source-sha256=64a47f95770808b975195e11e1a90bdc0e5627afcd9f98e3baa4fb37323cd94d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/identity-provider-apple-bundle` sont cons
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain.
+  `InvalidNotification` implémente `Phil\Ddd\Exception\DomainError` : une application l'attrape avec les autres erreurs du
+  domaine d'un seul `catch`.
 
 ### Sécurité
 

@@ -8,7 +8,7 @@ Every public type of the package, with its role.
 |---|---|
 | `Domain\Notification\NotificationType` | The types of Apple's notifications, and whether each closes the sessions. |
 | `Domain\Notification\AppleNotification` | A notification read: its identifier, its type — null for an unknown one —, its subject and the time of its event. |
-| `Domain\Exception\InvalidNotification` | A notification refused. |
+| `Domain\Exception\InvalidNotification` | A notification refused, a `Phil\Ddd\Exception\DomainError`. |
 
 ## Application
 

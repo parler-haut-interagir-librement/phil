@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f427f9db11e7a809c07077a716b7ef0b3175a7babe6c46ac936c10f0565e884 -->
+<!-- phil-dev source-sha256=638b38fd2aeb23a104d7269fe6bf08e580c9e2b62124825c91ccc4ccc869f705 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -9,7 +9,7 @@ Chaque type public du paquet, avec son rôle.
 |---|---|
 | `Domain\Notification\NotificationType` | Les types des notifications d'Apple, et si chacun ferme les sessions. |
 | `Domain\Notification\AppleNotification` | Une notification lue : son identifiant, son type — nul pour un type inconnu —, son sujet et l'heure de son événement. |
-| `Domain\Exception\InvalidNotification` | Une notification refusée. |
+| `Domain\Exception\InvalidNotification` | Une notification refusée, une `Phil\Ddd\Exception\DomainError`. |
 
 ## Application
 

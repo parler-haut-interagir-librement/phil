@@ -6,8 +6,8 @@ namespace Phil\IdentityProviderBundle\Domain\Model\Account;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Account\AddressPurpose;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 
 /**
  * An address of an account for a purpose other than signing in, as a row of `phil_identity_address`: the address as

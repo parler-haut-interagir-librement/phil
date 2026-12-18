@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\IdentityProviderBundle\Domain\Security;
 
 use DateTimeImmutable;
-use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Progressive lockout: after `threshold` failed sign-ins in a row, each further failure locks the account for twice as
