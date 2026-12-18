@@ -97,21 +97,42 @@ final class ShareCorrectionTest extends TestCase
 
     public function testTheCorrectionIsWrittenOnTheSaleAndCountsTheEarlierOnes(): void
     {
-        $this->ledger->receive(Fixtures::consigned(2, 'artisan-bo', ConsignmentTerms::commission(300_000), 'CS-1'), Fixtures::at(9));
+        $this->ledger->receive(Fixtures::consigned(3, 'artisan-bo', ConsignmentTerms::commission(300_000), 'CS-1'), Fixtures::at(9));
         $sale = $this->ledger->sell('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 2, Fixtures::cad(4000), IssueOrder::OldestFirst, Fixtures::at(10));
+        // A movement without money under the sale's reference: nothing the sale owes.
+        $this->ledger->transfer(Fixtures::BOOK, Fixtures::SHELF, Fixtures::BACK, 1, IssueOrder::OldestFirst, Fixtures::at(10, 30), 'ORD-1');
 
         self::assertSame(-1000, $this->ledger->correctShare('ORD-1', Fixtures::BOOK, $this->artisan, Fixtures::cad(4600), Fixtures::at(11))->minorUnits);
-        self::assertSame(400, $this->ledger->correctShare('ORD-1', Fixtures::BOOK, $this->artisan, Fixtures::cad(5000), Fixtures::at(12))->minorUnits);
 
-        $correction = $this->repository->entriesOf('ORD-1', Fixtures::BOOK)[2];
+        // A copy brought back to the back room takes half of the correction with it: 23.00 are owed, then 27.00.
+        self::assertSame(-2300, $this->ledger->returnSold('ORD-1', Fixtures::BOOK, Fixtures::BACK, 1, Fixtures::at(11, 30))->margin()?->cost->minorUnits);
+        self::assertSame(400, $this->ledger->correctShare('ORD-1', Fixtures::BOOK, $this->artisan, Fixtures::cad(2700), Fixtures::at(12))->minorUnits);
+
+        $entries = $this->repository->entriesOf('ORD-1', Fixtures::BOOK);
+        self::assertSame(['sold', 'transferred_out', 'transferred_in', 'corrected', 'returned', 'corrected', 'corrected'], array_map(static fn (LedgerEntry $entry): string => $entry->kind->value, $entries));
+        $correction = $entries[6];
         self::assertSame([$sale->lines[0]->layer, Fixtures::BOOK, Fixtures::SHELF, 'artisan-bo', EntryKind::Corrected, 0, 'ORD-1'], [$correction->layer, $correction->sku, $correction->location, $correction->owner()->key(), $correction->kind, $correction->quantity, $correction->reference]);
         self::assertSame('2026-11-20 17:00:00', $correction->movedAt()->format('Y-m-d H:i:s'));
         self::assertNull($correction->unitPrice());
         self::assertSame([0, 400], [$correction->margin()?->revenue->minorUnits, $correction->margin()?->cost->minorUnits]);
-        self::assertSame(5000, $this->repository->owedTo('artisan-bo', 'CAD'));
+        self::assertSame(Fixtures::BACK, $entries[5]->location);
+        self::assertSame(2700, $this->repository->owedTo('artisan-bo', 'CAD'));
         self::assertSame(2, $this->ledger->sold('ORD-1', Fixtures::BOOK));
-        self::assertSame(2, $this->ledger->returnable('ORD-1', Fixtures::BOOK));
+        self::assertSame(1, $this->ledger->returnable('ORD-1', Fixtures::BOOK));
         self::assertSame(0, $this->ledger->held(Fixtures::BOOK, Fixtures::SHELF));
+    }
+
+    public function testAReturnOfTwoLayersOfOneConsignorSharesTheCorrectionBetweenThem(): void
+    {
+        $this->ledger->receive(Fixtures::consigned(2, 'artisan-bo', ConsignmentTerms::share(Fixtures::cad(1500)), 'CS-2'), Fixtures::at(9));
+        $this->ledger->receive(Fixtures::consigned(2, 'artisan-bo', ConsignmentTerms::share(Fixtures::cad(1500)), 'CS-3'), Fixtures::at(9, 30));
+        $this->ledger->sell('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 4, Fixtures::cad(2000), IssueOrder::OldestFirst, Fixtures::at(10));
+        $this->ledger->correctShare('ORD-1', Fixtures::BOOK, $this->artisan, Fixtures::cad(6003), Fixtures::at(11));
+
+        $return = $this->ledger->returnSold('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 4, Fixtures::at(12));
+
+        self::assertSame([['artisan-bo', 2, -4000, -3002], ['artisan-bo', 2, -4000, -3001]], $this->lines($return->lines));
+        self::assertSame(0, $this->repository->owedTo('artisan-bo', 'CAD'));
     }
 
     public function testAReturnGivesBackItsPartOfTheCorrection(): void
