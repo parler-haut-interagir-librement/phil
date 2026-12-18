@@ -18,6 +18,7 @@ The next version is 0.2.0-alpha.
 
 ### Changed
 
+- Accepts `phil/enums` 0.4, whose changes to the sorts it does not use.
 - `EnumsExpressionProvider` takes the list of allowed classes, and its static `from()` and `meta()`, which compiled
   expressions call, take the expression of that list; both are internal. An expression that named an enum outside
   `App\Enum` needs its class added to the list.

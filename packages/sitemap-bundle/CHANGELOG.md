@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.4-alpha.
+The next version is 0.2.0-alpha.
 
 ### Security
 
@@ -33,7 +33,7 @@ The next version is 0.1.4-alpha.
   XML, its `Last-Modified` and its `ETag` stay the same between two crawls, and a search engine does not learn to ignore
   the site's dates. `RouteUrlProvider` takes that time as its third argument. See
   [Last modification](doc/pages.md#last-modification).
-- Requires `phil/sitemap` 0.1.2, for the bytes of a file and `Url::withImages()`.
+- Requires `phil/sitemap` 0.2, for the bytes of a file and `Url::withImages()`.
 
 ## 0.1.3-alpha - 2026-12-16
 

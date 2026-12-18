@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.3-alpha.
+The next version is 0.6.0-alpha.
 
 ### Security
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ac7e888a898619b5745ccd52046dde85c70ebed40d14467bd713eb0c4949eab -->
+<!-- phil-dev source-sha256=5bb5799c76c8a73adb931872ebb59b145e43530ffe0c85d8ac815ca7b510b77b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.4-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
@@ -34,7 +34,7 @@ La prochaine version est la 0.1.4-alpha.
   requête : le XML, son `Last-Modified` et son `ETag` restent les mêmes entre deux visites, et un moteur de recherche
   n'apprend pas à ignorer les dates du site. `RouteUrlProvider` prend ce moment en troisième argument. Voyez
   [Dernière modification](doc/fr/pages.md#dernière-modification).
-- Exige `phil/sitemap` 0.1.2, pour les octets d'un fichier et `Url::withImages()`.
+- Exige `phil/sitemap` 0.2, pour les octets d'un fichier et `Url::withImages()`.
 
 ## 0.1.3-alpha - 2026-12-16
 
