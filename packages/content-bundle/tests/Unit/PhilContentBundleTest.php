@@ -732,11 +732,14 @@ final class PhilContentBundleTest extends TestCase
         $security = new ContainerBuilder();
         $security->setParameter('kernel.bundles', ['SecurityBundle' => 'SecurityBundle']);
 
-        $voter = $this->load(['roots' => [Article::class], 'permissions' => ['article' => ['publish' => 'ROLE_CHIEF', 'others' => 'ROLE_CHIEF']]], $security)->getDefinition(ContentVoter::class);
+        $voter = $this->load(['roots' => [Article::class, Page::class], 'permissions' => ['article' => ['publish' => 'ROLE_CHIEF', 'others' => 'ROLE_CHIEF']]], $security)->getDefinition(ContentVoter::class);
 
         self::assertTrue($voter->hasTag('security.voter'));
         $this->assertReference('security.access.decision_manager', $voter->getArgument(0));
-        self::assertSame(['article' => ['view' => 'ROLE_ADMIN', 'create' => 'ROLE_ADMIN', 'save' => 'ROLE_ADMIN', 'delete' => 'ROLE_ADMIN', 'publish' => 'ROLE_CHIEF', 'history' => 'ROLE_ADMIN', 'others' => 'ROLE_CHIEF']], $voter->getArgument(1));
+        self::assertSame([
+            'article' => ['view' => 'ROLE_ADMIN', 'create' => 'ROLE_ADMIN', 'save' => 'ROLE_ADMIN', 'delete' => 'ROLE_ADMIN', 'publish' => 'ROLE_CHIEF', 'history' => 'ROLE_ADMIN', 'others' => 'ROLE_CHIEF'],
+            'page' => array_fill_keys(ContentPermission::keys(), 'ROLE_ADMIN'),
+        ], $voter->getArgument(1));
         $owners = $voter->getArgument(2);
         $this->assertReference(ContentOwners::class, $owners);
         self::assertInstanceOf(Reference::class, $owners);
@@ -749,9 +752,10 @@ final class PhilContentBundleTest extends TestCase
     public function testThePermissionsOfAKindThatIsNotARootAreRefused(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessageIsOrContains('"phil_content.permissions" names "event", which is not the resource key of a root of "phil_content.roots".');
+        // Named as written: "news-item" is not read as "news_item".
+        $this->expectExceptionMessageIsOrContains('"phil_content.permissions" names "news-item", which is not the resource key of a root of "phil_content.roots".');
 
-        $this->load(['roots' => [Article::class], 'admin' => ['enabled' => true], 'permissions' => ['event' => ['view' => 'ROLE_EDITOR']]]);
+        $this->load(['roots' => [Article::class], 'admin' => ['enabled' => true], 'permissions' => ['news-item' => ['view' => 'ROLE_EDITOR']]]);
     }
 
     public function testAnUnknownOrEmptyRightIsRefused(): void
