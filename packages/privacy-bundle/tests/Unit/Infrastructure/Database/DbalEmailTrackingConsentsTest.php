@@ -12,20 +12,27 @@ use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Types;
 use Override;
+use Phil\PrivacyBundle\Application\EmailTracking\EmailTrackingConsents;
 use Phil\PrivacyBundle\Domain\EmailTracking\EmailTrackingChoice;
 use Phil\PrivacyBundle\Domain\Exception\InvalidPrivacyValue;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\PrivacyBundle\Infrastructure\Database\DbalEmailTrackingConsents;
 use Phil\PrivacyBundle\Infrastructure\Database\PrivacyTables;
 use Phil\PrivacyBundle\Infrastructure\Database\UtcMoments;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(DbalEmailTrackingConsents::class)]
 #[CoversClass(UtcMoments::class)]
 #[CoversClass(PrivacyTables::class)]
+#[CoversClass(EmailTrackingConsents::class)]
 final class DbalEmailTrackingConsentsTest extends TestCase
 {
+    use AssertsRawErasure;
+
     private Connection $connection;
 
     private DbalEmailTrackingConsents $store;
@@ -53,6 +60,21 @@ final class DbalEmailTrackingConsentsTest extends TestCase
         self::assertTrue($table->getColumn('opens')->getNotnull());
         self::assertTrue($table->getColumn('clicks')->getNotnull());
         self::assertSame('phil_privacy_email_tracking', $this->store->store());
+    }
+
+    public function testTheErasureLeavesNoChoiceOfTheMemberInTheRawRows(): void
+    {
+        $consents = new EmailTrackingConsents($this->store, new MockClock('2026-11-14 10:00:00 UTC'), '2');
+        $consents->decide(DataSubject::fromString('member-ada'), true, false);
+        $consents->decide(DataSubject::fromString('member-2'), false, true);
+
+        self::assertErasureLeavesNoPersonalValue(
+            $this->connection,
+            $consents,
+            DataSubject::fromString('member-ada'),
+            PersonalColumns::named(PrivacyTables::EMAIL_TRACKING, PrivacyTables::EMAIL_TRACKING, ['subject'], ['subject' => 'member-ada']),
+        );
+        self::assertSame(['member-2'], $this->connection->fetchFirstColumn('SELECT subject FROM '.PrivacyTables::EMAIL_TRACKING));
     }
 
     public function testAChoiceIsReadBackAndTheLastOneReplacesTheOneBefore(): void

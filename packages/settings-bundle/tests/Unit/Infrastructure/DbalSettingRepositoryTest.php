@@ -13,6 +13,10 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Override;
+use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
+use Phil\SettingsBundle\Application\Settings;
 use Phil\SettingsBundle\Domain\Contract\SettingMigrationStore;
 use Phil\SettingsBundle\Domain\Contract\SettingRepository;
 use Phil\SettingsBundle\Domain\Migration\StoredValue;
@@ -20,14 +24,39 @@ use Phil\SettingsBundle\Domain\ValueObject\Subject;
 use Phil\SettingsBundle\Infrastructure\Doctrine\DbalSettingRepository;
 use Phil\SettingsBundle\Infrastructure\Doctrine\SettingSchemaListener;
 use Phil\SettingsBundle\Infrastructure\Doctrine\SettingTables;
+use Phil\SettingsBundle\Infrastructure\Privacy\SettingsPrivacy;
+use Phil\SettingsBundle\Tests\Unit\Fixture\Catalogs;
+use Phil\SettingsBundle\Tests\Unit\Fixture\FixedUser;
+use Phil\SettingsBundle\Tests\Unit\Fixture\FixedVisitor;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(DbalSettingRepository::class)]
 #[CoversClass(SettingTables::class)]
 #[CoversClass(SettingSchemaListener::class)]
+#[CoversClass(SettingsPrivacy::class)]
 final class DbalSettingRepositoryTest extends RepositoryTestCase
 {
+    use AssertsRawErasure;
+
     private Connection $connection;
+
+    public function testTheErasureLeavesNoSettingOfTheUserInTheRawRows(): void
+    {
+        $repository = $this->repository();
+        $settings = new Settings(Catalogs::sample(), $repository, new FixedUser(), new FixedVisitor(), new MockClock());
+        $repository->save(Subject::user('ada-user'), ['display.motion' => '"reduce"', 'author.signature' => '"Ada Lovelace, comtesse"'], [], new DateTimeImmutable());
+        $repository->save(Subject::user('bob'), ['display.motion' => '"reduce"'], [], new DateTimeImmutable());
+
+        self::assertErasureLeavesNoPersonalValue(
+            $this->connection,
+            new SettingsPrivacy(Catalogs::sample(), $repository, $settings),
+            DataSubject::fromString('ada-user'),
+            PersonalColumns::named(SettingTables::SETTINGS, SettingTables::SETTINGS, ['subject', 'value'], ['scope' => 'user', 'subject' => 'ada-user', 'setting_key' => 'author.signature']),
+            PersonalColumns::named(SettingTables::SETTINGS, SettingTables::SETTINGS, ['subject'], ['scope' => 'user', 'subject' => 'ada-user']),
+        );
+        self::assertSame(['bob'], $this->connection->fetchFirstColumn('SELECT subject FROM '.SettingTables::SETTINGS));
+    }
 
     public function testOneRowPerSubjectAndKeyWithItsDate(): void
     {

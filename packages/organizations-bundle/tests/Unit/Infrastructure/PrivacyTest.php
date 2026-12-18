@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\OrganizationsBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\DriverManager;
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
 use Phil\OrganizationsBundle\Application\Contract\UnitStore;
 use Phil\OrganizationsBundle\Application\MemberErasure;
@@ -18,10 +19,14 @@ use Phil\OrganizationsBundle\Domain\ValueObject\OrganizationId;
 use Phil\OrganizationsBundle\Domain\ValueObject\Roles;
 use Phil\OrganizationsBundle\Domain\ValueObject\TeamId;
 use Phil\OrganizationsBundle\Domain\ValueObject\UnitId;
+use Phil\OrganizationsBundle\Infrastructure\Dbal\DbalOrganizationStore;
+use Phil\OrganizationsBundle\Infrastructure\Dbal\OrganizationTables;
 use Phil\OrganizationsBundle\Infrastructure\Privacy\OrganizationsPrivacy;
 use Phil\OrganizationsBundle\Tests\Fixtures\Stage;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -29,6 +34,8 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(OrganizationsPrivacy::class)]
 final class PrivacyTest extends TestCase
 {
+    use AssertsRawErasure;
+
     public function testExportAndErase(): void
     {
         $stage = new Stage();
@@ -68,6 +75,37 @@ final class PrivacyTest extends TestCase
         self::assertEquals($report, $privacy->erase(DataSubject::fromString('bob')));
         self::assertEquals($report, $privacy->erase(DataSubject::fromString('bob@example.org')));
         self::assertNotNull($stage->members->membership($acme->id, Stage::member('cam')));
+    }
+
+    /**
+     * On SQLite, read in the raw rows: no membership, role or invitation names the member after the erasure.
+     */
+    public function testTheErasureLeavesNothingOfTheMemberInTheRawRows(): void
+    {
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $store = new DbalOrganizationStore($connection);
+        $manager = $connection->createSchemaManager();
+        $manager->migrateSchema($store->configureSchema($manager->introspectSchema()));
+        $stage = new Stage($store);
+        $acme = $stage->acme();
+        $team = $stage->teams->create($acme->id, Stage::member('ann'), 'Design');
+        $stage->teams->addMember($team->id, Stage::member('ann'), Stage::member('bob'), ['maintainer']);
+        $stage->invitations->create($acme->id, Stage::member('bob'), ['member'], null, 3);
+        $sales = $stage->units->create($acme->id, Stage::member('ann'), 'Sales');
+        $stage->units->addMember($sales->id, Stage::member('ann'), Stage::member('bob'), ['manager']);
+        $member = ['member_id' => 'bob'];
+
+        self::assertErasureLeavesNoPersonalValue(
+            $connection,
+            new OrganizationsPrivacy($stage->store, $stage->erasure, $stage->unitStore),
+            DataSubject::fromString('bob'),
+            PersonalColumns::named(OrganizationTables::MEMBER, OrganizationTables::MEMBER, ['member_id'], $member),
+            PersonalColumns::named(OrganizationTables::MEMBER_ROLE, OrganizationTables::MEMBER_ROLE, ['member_id'], $member),
+            PersonalColumns::named(OrganizationTables::TEAM_MEMBER, OrganizationTables::TEAM_MEMBER, ['member_id'], $member),
+            PersonalColumns::named(OrganizationTables::UNIT_MEMBER, OrganizationTables::UNIT_MEMBER, ['member_id'], $member),
+            PersonalColumns::named(OrganizationTables::INVITATION, OrganizationTables::INVITATION, ['created_by'], ['created_by' => 'bob']),
+        );
+        self::assertNotSame([], $connection->fetchFirstColumn('SELECT member_id FROM '.OrganizationTables::MEMBER), 'the other members stay');
     }
 
     public function testAMembershipWhoseOrganizationOrTeamIsGoneIsExportedWithoutAName(): void

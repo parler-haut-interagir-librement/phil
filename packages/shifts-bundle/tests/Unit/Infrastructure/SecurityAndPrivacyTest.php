@@ -7,11 +7,14 @@ namespace Phil\ShiftsBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use Phil\Shifts\Clearance\CheckResult;
 use Phil\Shifts\Roster\PlaceStatus;
 use Phil\ShiftsBundle\Application\Exception\RequestRefused;
 use Phil\ShiftsBundle\Domain\Model\Absence;
 use Phil\ShiftsBundle\Domain\Model\GuardianContact;
+use Phil\ShiftsBundle\Infrastructure\Doctrine\ShiftsTables;
 use Phil\ShiftsBundle\Infrastructure\Http\Access;
 use Phil\ShiftsBundle\Infrastructure\Http\ShiftsGuard;
 use Phil\ShiftsBundle\Infrastructure\Privacy\ShiftsPrivacy;
@@ -43,6 +46,8 @@ use Symfony\Component\Security\Csrf\TokenStorage\TokenStorageInterface as CsrfSt
 #[CoversClass(ShiftsPrivacy::class)]
 final class SecurityAndPrivacyTest extends TestCase
 {
+    use AssertsRawErasure;
+
     public function testWhoVolunteersAndWhoCoordinates(): void
     {
         $decisions = new AccessDecisionManager([new RoleVoter()]);
@@ -209,6 +214,45 @@ final class SecurityAndPrivacyTest extends TestCase
         self::assertNotNull($stage->attestations->checkOf('bob'));
         self::assertSame(['bob'], $stage->absenceRepository->absentFrom('late'));
         self::assertSame(PlaceStatus::Reserve, $stage->rosters->find('desk-am')?->statusOf('bob'));
+    }
+
+    /**
+     * Read in the raw rows: the volunteer is in no table, nor in the copy of the places each shift keeps.
+     */
+    public function testTheErasureLeavesNothingOfTheVolunteerInTheRawRows(): void
+    {
+        $stage = new Stage();
+        $stage->rosters->plan(Stage::desk(capacity: 1));
+        $stage->rosters->plan(Stage::cloakroom());
+        $stage->rosters->signUp('desk-am', 'ada-volunteer', []);
+        $stage->rosters->signUp('desk-am', 'bob', []);
+        $stage->rosters->assign('cloakroom', 'ada-volunteer', 'grace');
+        $stage->swaps->offer('desk-am', 'ada-volunteer', 'Malade');
+        $stage->guardianRepository->save(new GuardianContact('ada-volunteer', 'Marie Curie', '514-555-0100', 'marie.curie@example.org', 'grace', new DateTimeImmutable('2026-11-27T09:00:00Z'), 'olga'));
+        $stage->guardianRepository->save(new GuardianContact('bob', 'Pierre', null, 'pierre@example.org', 'grace'));
+        $stage->absenceRepository->add(new Absence('cloakroom', 'ada-volunteer', new DateTimeImmutable('2026-11-20T09:00:00Z'), 'grace'));
+        $stage->attestations->record('ada-volunteer', 'first-aid-card', new DateTimeImmutable('2026-01-15T00:00:00Z'), new DateTimeImmutable('2029-01-15T00:00:00Z'));
+        $stage->attestations->recordCheck('ada-volunteer', new DateTimeImmutable('2026-02-01T00:00:00Z'), CheckResult::Cleared);
+        $volunteer = static fn (string $table, array $columns = ['volunteer']): PersonalColumns => PersonalColumns::named($table, $table, $columns, ['volunteer' => 'ada-volunteer']);
+
+        self::assertErasureLeavesNoPersonalValue(
+            $stage->connection,
+            new ShiftsPrivacy($stage->rosterRepository, $stage->swapRepository, $stage->guardianRepository, $stage->absenceRepository, $stage->clearanceRepository),
+            DataSubject::fromString('ada-volunteer'),
+            $volunteer(ShiftsTables::PLACES),
+            PersonalColumns::named(ShiftsTables::SWAPS, ShiftsTables::SWAPS, ['offered_by', 'state'], ['offered_by' => 'ada-volunteer']),
+            $volunteer(ShiftsTables::GUARDIANS, ['volunteer', 'name', 'phone', 'email']),
+            $volunteer(ShiftsTables::ABSENCES),
+            $volunteer(ShiftsTables::ATTESTATIONS),
+            $volunteer(ShiftsTables::CHECKS),
+        );
+
+        foreach ($stage->connection->fetchFirstColumn('SELECT places FROM '.ShiftsTables::SHIFTS) as $places) {
+            self::assertIsString($places);
+            self::assertStringNotContainsString('ada-volunteer', $places, 'the copy of the places of a shift');
+        }
+
+        self::assertSame(['bob'], $stage->connection->fetchFirstColumn('SELECT volunteer FROM '.ShiftsTables::GUARDIANS));
     }
 
     /**

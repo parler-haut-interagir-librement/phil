@@ -11,7 +11,13 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
+use Phil\UserSecretsBundle\Application\Audit\AuditTrail;
+use Phil\UserSecretsBundle\Application\UserSecrets;
 use Phil\UserSecretsBundle\Domain\Contract\StoredSecretRepository;
+use Phil\UserSecretsBundle\Domain\Credential\ApiKey;
 use Phil\UserSecretsBundle\Domain\Credential\CredentialKind;
 use Phil\UserSecretsBundle\Domain\Model\StoredSecret;
 use Phil\UserSecretsBundle\Domain\ValueObject\Owner;
@@ -19,17 +25,42 @@ use Phil\UserSecretsBundle\Domain\ValueObject\SealedSecret;
 use Phil\UserSecretsBundle\Domain\ValueObject\SecretName;
 use Phil\UserSecretsBundle\Domain\ValueObject\ServiceName;
 use Phil\UserSecretsBundle\Infrastructure\Doctrine\DoctrineStoredSecretRepository;
+use Phil\UserSecretsBundle\Infrastructure\Privacy\UserSecretsPrivacy;
+use Phil\UserSecretsBundle\Tests\Unit\Fixture\Keys;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * The store on SQLite in memory, its table created from the mapping, each row read back with the entity manager
  * cleared.
  */
 #[CoversClass(DoctrineStoredSecretRepository::class)]
+#[CoversClass(UserSecretsPrivacy::class)]
 #[CoversClass(StoredSecret::class)]
 final class DoctrineRepositoryTest extends RepositoryTestCase
 {
+    use AssertsRawErasure;
+
     private ?EntityManager $entityManager = null;
+
+    public function testTheErasureLeavesNoSecretOfTheOwnerInTheRawRows(): void
+    {
+        $clock = new MockClock('2026-11-06 10:00:00 UTC');
+        $secrets = new UserSecrets($this->repository(), Keys::envelope(), new AuditTrail($clock), $clock);
+        $secrets->store(Owner::fromString('member-ada'), SecretName::fromString('openai'), ServiceName::fromString('openai'), ApiKey::of('sk-ada-secret'));
+        $secrets->store(Owner::fromString('member-ada'), SecretName::fromString('github'), ServiceName::fromString('github'), ApiKey::of('gh-ada-secret'));
+        $secrets->store(Owner::fromString('member-2'), SecretName::fromString('openai'), ServiceName::fromString('openai'), ApiKey::of('sk-other'));
+        $this->clear();
+        $connection = $this->entityManager?->getConnection() ?? self::fail('On Doctrine.');
+
+        self::assertErasureLeavesNoPersonalValue(
+            $connection,
+            new UserSecretsPrivacy($secrets),
+            DataSubject::fromString('member-ada'),
+            PersonalColumns::named(StoredSecret::TABLE, StoredSecret::TABLE, ['owner', 'ciphertext'], ['owner' => 'member-ada']),
+        );
+        self::assertSame(['member-2'], $connection->fetchFirstColumn('SELECT owner FROM '.StoredSecret::TABLE));
+    }
 
     public function testTheTableIsKeyedByOwnerAndName(): void
     {

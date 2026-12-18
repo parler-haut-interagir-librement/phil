@@ -12,6 +12,8 @@ use Phil\ModerationBundle\Domain\ValueObject\TargetReference;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\PrivacyBundle\Domain\Subject\ErasureReport;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use Phil\ReviewsBundle\Application\ErasureMode;
 use Phil\ReviewsBundle\Application\IdentifierDirectory;
 use Phil\ReviewsBundle\Application\RemovalCriteria;
@@ -39,6 +41,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(AggregateRatings::class)]
 final class IntegrationsTest extends TestCase
 {
+    use AssertsRawErasure;
+
     private Store $store;
 
     protected function setUp(): void
@@ -80,6 +84,32 @@ final class IntegrationsTest extends TestCase
         self::assertSame([['review' => $other->id->value, 'text' => 'Thanks', 'responded_at' => '2026-11-21T10:00:00+00:00']], $export['responses']);
         self::assertSame([], $privacy->export(DataSubject::fromString('nobody')));
         self::assertSame([], $privacy->export(DataSubject::fromString('ada@example.org')));
+    }
+
+    /**
+     * Read in the raw rows, in both modes: the review keeps its rating at most, never its author nor their words.
+     */
+    public function testTheErasureLeavesNothingOfTheMemberInTheRawRows(): void
+    {
+        foreach ([ErasureMode::Anonymise, ErasureMode::Remove] as $mode) {
+            $store = new Store();
+            $store->responders->members = ['ada-member'];
+            $store->reviews->write(Store::game(), Store::member('ada-member'), new ReviewContent(4, ['rules' => 3], 'Le titre d’Ada', 'Le texte d’Ada', ['quick']), Compensation::received('Une copie pour Ada'));
+            $other = $store->reviews->write(Store::game(), Store::member('bob'), new ReviewContent(2, [], 'Le titre de Bob', 'Le texte de Bob'));
+            $store->reviews->vote($other->id, Store::member('ada-member'), true);
+            $store->reviews->respond($other->id, Store::member('ada-member'), 'La réponse d’Ada');
+            $review = static fn (array $columns, string $column): PersonalColumns => PersonalColumns::named('phil_review', 'phil_review', $columns, [$column => 'ada-member']);
+
+            self::assertErasureLeavesNoPersonalValue(
+                $store->connection,
+                new ReviewPrivacy($store->repository, $store->ratings, $mode),
+                DataSubject::fromString('ada-member'),
+                $review(['author', 'title', 'body', 'compensation_note'], 'author'),
+                $review(['response', 'response_by'], 'response_by'),
+                PersonalColumns::named('phil_review_vote', 'phil_review_vote', ['voter'], ['voter' => 'ada-member']),
+            );
+            self::assertSame([['bob', 'Le texte de Bob']], $store->connection->fetchAllNumeric('SELECT author, body FROM phil_review WHERE author IS NOT NULL'), $mode->name);
+        }
     }
 
     public function testAResponseWithoutTextIsExportedAsEmpty(): void
