@@ -77,9 +77,11 @@ protégé envoie d'abord son visiteur à son mot de passe, un lien révoqué ou 
   secret.
 
 Les courriels sont en texte brut, envoyés par Symfony Mailer depuis `subscriptions.sender`. Ils pointent vers des
-adresses absolues : depuis une commande ou un travailleur, réglez le `default_uri` du routeur. Le jeton d'un
-abonnement est gardé comme son hachage à clé ; le jeton et l'adresse du lien sont gardés scellés par
-XSalsa20-Poly1305 sous une clé dérivée de `secret`, puisque chaque courriel les redonne.
+adresses absolues sur `subscriptions.public_origin`, quel que soit l'hôte que la requête a nommé ; sans elle, sur
+l'hôte du routeur : celui de la requête, que `framework.trusted_hosts` doit alors borner, ou, depuis une commande ou
+un travailleur, le `default_uri` du routeur. Le jeton d'un abonnement est gardé comme son hachage à clé ; le jeton et
+l'adresse du lien sont gardés scellés par XSalsa20-Poly1305 sous une clé dérivée de `secret`, puisque chaque courriel
+les redonne.
 
 ## Les en-têtes d'une page partagée
 

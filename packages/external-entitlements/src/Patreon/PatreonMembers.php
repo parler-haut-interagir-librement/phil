@@ -119,7 +119,11 @@ final readonly class PatreonMembers
     }
 
     /**
+     * The next page Patreon links to, only under the API's own address: the access token goes with the request.
+     *
      * @param array<array-key, mixed> $document
+     *
+     * @psalm-taint-escape ssrf
      */
     private function next(array $document): ?string
     {

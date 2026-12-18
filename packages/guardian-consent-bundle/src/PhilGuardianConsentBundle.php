@@ -36,6 +36,7 @@ use Phil\GuardianConsentBundle\Infrastructure\Http\ConfirmationController;
 use Phil\GuardianConsentBundle\Infrastructure\Http\FormGuard;
 use Phil\GuardianConsentBundle\Infrastructure\Http\MemberController;
 use Phil\GuardianConsentBundle\Infrastructure\Http\Pages;
+use Phil\GuardianConsentBundle\Infrastructure\Mailer\LinkOrigin;
 use Phil\GuardianConsentBundle\Infrastructure\Mailer\MailerNotifier;
 use Phil\GuardianConsentBundle\Infrastructure\Privacy\GuardianConsentPrivacy;
 use Phil\GuardianConsentBundle\Infrastructure\Security\TokenCurrentMember;
@@ -43,8 +44,10 @@ use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpFoundation\Request;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
@@ -127,6 +130,7 @@ final class PhilGuardianConsentBundle extends AbstractBundle
                     ->canBeUnset()
                     ->children()
                         ->scalarNode('from')->info('The address the messages are sent from.')->isRequired()->cannotBeEmpty()->end()
+                        ->scalarNode('public_origin')->info('The canonical address of the site, such as https://example.org, that the links of the messages point to; null takes the host of the request, which framework.trusted_hosts must then bound. In the prod environment, the bundle refuses to boot when neither is set.')->defaultNull()->end()
                     ->end()
                 ->end()
                 ->scalarNode('notifier')->info('The service id of a Notifier of the application, in place of the Mailer one.')->defaultNull()->end()
@@ -138,6 +142,27 @@ final class PhilGuardianConsentBundle extends AbstractBundle
                 ->ifTrue(static fn (array $config): bool => !isset($config['mailer']) && null === $config['notifier'])
                 ->thenInvalid('A notifier sends the confirmation: set phil_guardian_consent.mailer.from, or phil_guardian_consent.notifier.')
             ->end();
+    }
+
+    /**
+     * Refuses to boot, in the `prod` environment, when the messages are sent by Mailer and their links would take the
+     * host of the request: no `mailer.public_origin` and no `framework.trusted_hosts`. The origin is read here, once
+     * its environment variable is known.
+     */
+    #[Override]
+    public function boot(): void
+    {
+        // Unset until the kernel gives the container, which it does before booting a bundle.
+        $container = $this->container ?? null;
+
+        if (!$container instanceof ContainerInterface || !$container->hasParameter(LinkOrigin::PARAMETER)) {
+            return;
+        }
+
+        $origin = $container->getParameter(LinkOrigin::PARAMETER);
+        $environment = $container->getParameter('kernel.environment');
+
+        LinkOrigin::assertBound(LinkOrigin::read(\is_string($origin) ? $origin : null, true === $container->getParameter('kernel.debug')), \is_string($environment) ? $environment : '', Request::getTrustedHosts());
     }
 
     #[Override]
@@ -157,7 +182,7 @@ final class PhilGuardianConsentBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{token_keys: list<string>, guardian_key: string, features: array<string, string>, notice: array{version: string, url: string|null}, request_lifetime_days: int, retention_days: int, default_jurisdiction: string, jurisdictions: array<string, array{consent_age: int, majority_age: int, time_zone: string, leap_day: string}>, layout: string, mailer?: array{from: string}, notifier: string|null, guardian_link: string|null, member_directory: string|null, current_member: string|null} $config */
+        /** @var array{token_keys: list<string>, guardian_key: string, features: array<string, string>, notice: array{version: string, url: string|null}, request_lifetime_days: int, retention_days: int, default_jurisdiction: string, jurisdictions: array<string, array{consent_age: int, majority_age: int, time_zone: string, leap_day: string}>, layout: string, mailer?: array{from: string, public_origin: string|null}, notifier: string|null, guardian_link: string|null, member_directory: string|null, current_member: string|null} $config */
         // Read now, so that a feature, a version or a jurisdiction the configuration gets wrong stops the container
         // from building. The keys come from the environment, read only when the services are built.
         new FeatureCatalog($config['features']);
@@ -190,6 +215,8 @@ final class PhilGuardianConsentBundle extends AbstractBundle
         $services->alias(CurrentMember::class, $config['current_member'] ?? TokenCurrentMember::class);
 
         if (isset($config['mailer'])) {
+            $builder->setParameter(LinkOrigin::PARAMETER, $config['mailer']['public_origin']);
+            $services->set(LinkOrigin::class)->args(['%'.LinkOrigin::PARAMETER.'%', '%kernel.debug%']);
             $services->set(MailerNotifier::class)->args([
                 service('mailer.transports'),
                 service('twig'),
@@ -197,6 +224,7 @@ final class PhilGuardianConsentBundle extends AbstractBundle
                 service(FeatureCatalog::class),
                 service(MemberDirectory::class),
                 $config['mailer']['from'],
+                service(LinkOrigin::class),
             ]);
         }
 

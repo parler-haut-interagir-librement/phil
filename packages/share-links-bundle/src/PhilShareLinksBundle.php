@@ -34,16 +34,19 @@ use Phil\ShareLinksBundle\Infrastructure\Http\ShareController;
 use Phil\ShareLinksBundle\Infrastructure\Http\SharedPageHeaders;
 use Phil\ShareLinksBundle\Infrastructure\Http\SubscriptionController;
 use Phil\ShareLinksBundle\Infrastructure\Subscription\InMemorySubscriptionStore;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\LinkOrigin;
 use Phil\ShareLinksBundle\Infrastructure\Subscription\SubscriptionMailer;
 use Phil\ShareLinksBundle\Infrastructure\Subscription\Subscriptions;
 use Phil\ShareLinksBundle\Infrastructure\Subscription\SubscriptionSeal;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
@@ -61,10 +64,11 @@ use Symfony\Component\HttpKernel\KernelEvents;
  *     management: true
  *     subscriptions:
  *         sender: 'pages@example.com'
+ *         public_origin: 'https://example.com'
  * ```
  *
  * @phpstan-type WebPages array{enabled: bool, renderer: ?string, password_limiter: string}
- * @phpstan-type ReaderSubscriptions array{enabled: bool, sender: ?string, limiter: string}
+ * @phpstan-type ReaderSubscriptions array{enabled: bool, sender: ?string, public_origin: ?string, limiter: string}
  * @phpstan-type Config array{enabled: bool, secret: string, store: string, connection: string, lifetime: int, hierarchy: ?string, policy: ?string, layout: string, pages: WebPages, management: array{enabled: bool}, subscriptions: ReaderSubscriptions}
  */
 final class PhilShareLinksBundle extends AbstractBundle
@@ -154,6 +158,10 @@ final class PhilShareLinksBundle extends AbstractBundle
                             ->info('The address the emails of the subscriptions are sent from.')
                             ->defaultNull()
                         ->end()
+                        ->scalarNode('public_origin')
+                            ->info('The canonical address of the site, such as https://example.com, that the links of the emails point to; null takes the host of the request, which framework.trusted_hosts must then bound. In the prod environment, the bundle refuses to boot when neither is set.')
+                            ->defaultNull()
+                        ->end()
                         ->scalarNode('limiter')
                             ->info('The rate limiter factory of the subscription form.')
                             ->cannotBeEmpty()
@@ -240,6 +248,7 @@ final class PhilShareLinksBundle extends AbstractBundle
         }
 
         if ($config['subscriptions']['enabled']) {
+            $builder->setParameter(LinkOrigin::PARAMETER, $config['subscriptions']['public_origin']);
             $this->wireSubscriptions($config, $container);
         }
 
@@ -257,6 +266,27 @@ final class PhilShareLinksBundle extends AbstractBundle
                 ->public()
                 ->tag('controller.service_arguments');
         }
+    }
+
+    /**
+     * Refuses to boot, in the `prod` environment, when the readers subscribe and the links of their emails would take
+     * the host of the request: no `subscriptions.public_origin` and no `framework.trusted_hosts`. The origin is read
+     * here, once its environment variable is known.
+     */
+    #[Override]
+    public function boot(): void
+    {
+        // Unset until the kernel gives the container, which it does before booting a bundle.
+        $container = $this->container ?? null;
+
+        if (!$container instanceof ContainerInterface || !$container->hasParameter(LinkOrigin::PARAMETER)) {
+            return;
+        }
+
+        $origin = $container->getParameter(LinkOrigin::PARAMETER);
+        $environment = $container->getParameter('kernel.environment');
+
+        LinkOrigin::assertBound(LinkOrigin::read(\is_string($origin) ? $origin : null, true === $container->getParameter('kernel.debug')), \is_string($environment) ? $environment : '', Request::getTrustedHosts());
     }
 
     #[Override]
@@ -314,7 +344,8 @@ final class PhilShareLinksBundle extends AbstractBundle
 
         $services = $container->services();
         $services->set(SubscriptionSeal::class)->args([$config['secret']]);
-        $services->set(SubscriptionMailer::class)->args([new Reference('mailer'), new Reference('twig'), new Reference('router'), $config['subscriptions']['sender']]);
+        $services->set(LinkOrigin::class)->args(['%'.LinkOrigin::PARAMETER.'%', '%kernel.debug%']);
+        $services->set(SubscriptionMailer::class)->args([new Reference('mailer'), new Reference('twig'), new Reference('router'), $config['subscriptions']['sender'], new Reference(LinkOrigin::class)]);
         $services->set(Subscriptions::class)
             ->args([
                 new Reference(SubscriptionStore::class),

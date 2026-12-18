@@ -36,6 +36,7 @@ use Phil\GuardianConsentBundle\Infrastructure\Http\ConfirmationController;
 use Phil\GuardianConsentBundle\Infrastructure\Http\FormGuard;
 use Phil\GuardianConsentBundle\Infrastructure\Http\MemberController;
 use Phil\GuardianConsentBundle\Infrastructure\Http\Pages;
+use Phil\GuardianConsentBundle\Infrastructure\Mailer\LinkOrigin;
 use Phil\GuardianConsentBundle\Infrastructure\Mailer\MailerNotifier;
 use Phil\GuardianConsentBundle\Infrastructure\Privacy\GuardianConsentPrivacy;
 use Phil\GuardianConsentBundle\Infrastructure\Security\TokenCurrentMember;
@@ -160,7 +161,24 @@ final class PhilGuardianConsentBundleTest extends TestCase
             new Reference(FeatureCatalog::class),
             new Reference(MemberDirectory::class),
             'no-reply@example.org',
+            new Reference(LinkOrigin::class),
         ], $this->load([self::MINIMAL])->getDefinition(MailerNotifier::class)->getArguments());
+    }
+
+    public function testTheLinksTakeTheOriginOfTheConfiguration(): void
+    {
+        $container = $this->load([self::MINIMAL]);
+        self::assertNull($container->getParameter(LinkOrigin::PARAMETER));
+        self::assertSame(['%'.LinkOrigin::PARAMETER.'%', '%kernel.debug%'], $container->getDefinition(LinkOrigin::class)->getArguments());
+
+        $configured = $this->load([[...self::MINIMAL, 'mailer' => ['from' => 'no-reply@example.org', 'public_origin' => 'https://example.org']]]);
+        self::assertSame('https://example.org', $configured->getParameter(LinkOrigin::PARAMETER));
+
+        $config = self::MINIMAL;
+        unset($config['mailer']);
+        $own = $this->load([[...$config, 'notifier' => 'app.notifier']]);
+        self::assertFalse($own->hasParameter(LinkOrigin::PARAMETER));
+        self::assertFalse($own->hasDefinition(LinkOrigin::class));
     }
 
     public function testThePagesTheCommandAndThePrivacyModuleAreRegistered(): void

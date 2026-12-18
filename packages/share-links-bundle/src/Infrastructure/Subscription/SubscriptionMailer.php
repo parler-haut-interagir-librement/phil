@@ -25,6 +25,7 @@ final readonly class SubscriptionMailer
         private Environment $twig,
         private UrlGeneratorInterface $urls,
         private string $sender,
+        private LinkOrigin $origin = new LinkOrigin(),
     ) {
     }
 
@@ -70,6 +71,6 @@ final readonly class SubscriptionMailer
      */
     private function url(string $route, array $parameters): string
     {
-        return $this->urls->generate($route, $parameters, UrlGeneratorInterface::ABSOLUTE_URL);
+        return $this->origin->link($this->urls, $route, $parameters);
     }
 }

@@ -22,6 +22,7 @@ phil_share_links:
     subscriptions:
         enabled: true
         sender: 'pages@example.com'
+        public_origin: 'https://example.com'
         limiter: limiter.phil_share_links_subscription
 ```
 
@@ -41,6 +42,7 @@ phil_share_links:
 | `management.enabled` | `false` | Serves the page that creates, lists and revokes the links of a resource. |
 | `subscriptions.enabled` | `false` | Serves the subscription of a reader to the changes of what a link shares, by email with a double opt-in; needs `pages`. |
 | `subscriptions.sender` | `null` | The address the emails of the subscriptions are sent from; required with `subscriptions`. |
+| `subscriptions.public_origin` | `null` | The canonical address of the site, such as `https://example.com`, that the links of the emails point to, whatever host the request named. Null takes the host of the request, which `framework.trusted_hosts` must then bound: in the `prod` environment, the bundle refuses to boot when neither is set. `localhost` only in debug mode. |
 | `subscriptions.limiter` | `limiter.phil_share_links_subscription` | The rate limiter factory of the subscription form. |
 
 The bundle defines the rate limiter `phil_share_links_password` in FrameworkBundle: a sliding window of five tries in

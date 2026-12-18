@@ -73,10 +73,11 @@ link sends its visitor to its password first, a revoked or expired one answers 4
 - Each change carries `List-Unsubscribe` and `List-Unsubscribe-Post` (RFC 8058): a mailbox unsubscribes in one click
   by posting `List-Unsubscribe=One-Click`, without a session; the token of the subscription in the path is the secret.
 
-The emails are plain text, sent by Symfony Mailer from `subscriptions.sender`. They link to absolute addresses: from a
-command or a worker, set the router's `default_uri`. The token of a subscription is kept as its keyed hash; the token
-and the address of the link are kept sealed with XSalsa20-Poly1305 under a key derived from `secret`, since each email
-gives them back.
+The emails are plain text, sent by Symfony Mailer from `subscriptions.sender`. They link to absolute addresses on
+`subscriptions.public_origin`, whatever host the request named; without it, on the router's host: the request's,
+which `framework.trusted_hosts` must then bound, or, from a command or a worker, the router's `default_uri`. The
+token of a subscription is kept as its keyed hash; the token and the address of the link are kept sealed with
+XSalsa20-Poly1305 under a key derived from `secret`, since each email gives them back.
 
 ## The headers of a shared page
 
