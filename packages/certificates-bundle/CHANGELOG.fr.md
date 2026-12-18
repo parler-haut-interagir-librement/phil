@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=215a4be5aec75a5d24603088888463b88c9c6c991aae96be5dac2535a3a4bfc6 -->
+<!-- phil-dev source-sha256=1fcd776299fa1b3350e0b109af548eac7c28eb7859455ec2c9b3a3cdebf4e4df -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/certificates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/open-badges` 0.6.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.5-alpha - 2026-12-16
 

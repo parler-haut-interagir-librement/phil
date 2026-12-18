@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d0df73ce6cb3a4f8b2108c66a27607e5efbb59a317b560bc0f668236709c396a -->
+<!-- phil-dev source-sha256=fa585adaa05f3a59ae3a812ba11fa3c1373fb283c46572a8dcf74751b6c47594 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
+
+### Sécurité
+
+- Exige `phil/forms-bundle` 0.4.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.3-alpha - 2026-12-16
 

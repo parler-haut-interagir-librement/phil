@@ -21,6 +21,10 @@ The next version is 0.2.2-alpha.
 - The development requirements accept `phil/commerce-pos-bundle` 0.4, the minor version its main branch opens, as well
   as 0.3.
 
+### Security
+
+- Requires `phil/reporting-bundle` 0.4.3-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.2.1-alpha - 2026-12-16
 
 ### Changed

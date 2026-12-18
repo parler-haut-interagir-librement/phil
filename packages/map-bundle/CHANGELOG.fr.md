@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c739bf76c70628ff26a3d5472a2afe742a1ad651cbc9d957112a4d567e9f6f6 -->
+<!-- phil-dev source-sha256=b59fd754df3b2f336b657ab75e07472ec99c2750d647edb3211878936e42f4e8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/map-bundle` sont consignés dans ce fichi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.0-alpha.
 
 ### Ajouté
 
@@ -29,6 +31,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
 - Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
+- Exige `phil/geo` 0.2, la version mineure qui sort avec lui, et aucune plus ancienne.
 
 ### Corrigé
 

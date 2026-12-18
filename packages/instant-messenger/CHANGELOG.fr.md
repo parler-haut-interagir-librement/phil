@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e6a5a3581bbe9dc7413b1130a2ddf026e38e1b851d6b0ab166612ddae56036c -->
+<!-- phil-dev source-sha256=ab165073805e44177fd212fd95a5071d7b12e52db54809a3254a61b819e64f2a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
+- Accepte `phil/enums` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.1.3-alpha - 2026-12-16
 

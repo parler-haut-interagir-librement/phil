@@ -12,6 +12,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
 
+### Security
+
+- Requires `phil/accessibility-check` 0.1.3-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.4-alpha - 2026-12-16
 
 ### Changed

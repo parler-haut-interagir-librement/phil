@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - `Privacy\CellGrid` and `Privacy\Cell`: a fixed grid of cells 10 m to 1,000 km wide; `blur()` gives the middle of

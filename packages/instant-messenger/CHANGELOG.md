@@ -11,6 +11,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
+- Accepts `phil/enums` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ## 0.1.3-alpha - 2026-12-16
 
