@@ -6,9 +6,9 @@ namespace Phil\CommerceConsignmentBundle\Domain\ValueObject;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
 use Phil\CommerceConsignmentBundle\Domain\Stock\EntryKind;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 

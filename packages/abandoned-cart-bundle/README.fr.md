@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9346c09b7ea4ddfa9b23eece3e2604c5f552418cfa75520c99c1c88901c9ce2f -->
+<!-- phil-dev source-sha256=6324f342e739cd70e00fe742b3ca076aa7f1ca1f9ae6cab4005e416583e1752c -->
 # phil/abandoned-cart-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/abandoned-cart-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/abandoned-cart-bundle)
@@ -103,6 +103,9 @@ Activez ensuite `notifications` avec les routes des deux liens, ou faites pointe
 
 PHP 8.5 ou plus avec `ext-filter` et `ext-mbstring`, Symfony 8.2.2 avec `symfony/lock`, `phil/commerce-bundle`,
 Doctrine DBAL et ORM.
+
+Le bundle exige aussi `phil/ddd-bundle` 0.5, le vocabulaire commun des bundles qui ont une couche Domain, qui amène
+`phil/ddd`.
 
 ## Contribuer
 

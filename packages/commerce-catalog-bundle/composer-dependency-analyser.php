@@ -17,8 +17,12 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * index is wired only when the application registers it. So is
  * `phil/custom-fields-bundle`, with the `phil/custom-fields` it validates with: the product types are its kits. And
  * `phil/redirects-bundle`: the redirects of withdrawn products are wired only when the application registers it.
+ *
+ * phil/ddd-bundle is the shared vocabulary every bundle with a Domain layer requires; its errors come through phil/ddd,
+ * which it requires.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
-    ->ignoreErrorsOnPackages(['phil/commerce-logistics-bundle', 'phil/commerce-quick-order-bundle', 'phil/custom-fields', 'phil/custom-fields-bundle', 'phil/product-feeds', 'phil/redirects-bundle', 'phil/resource', 'phil/taxonomy-bundle', 'phil/url', 'symfony/console', 'symfony/http-foundation', 'symfony/http-kernel', 'symfony/messenger'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnPackages(['phil/commerce-logistics-bundle', 'phil/commerce-quick-order-bundle', 'phil/custom-fields', 'phil/custom-fields-bundle', 'phil/product-feeds', 'phil/redirects-bundle', 'phil/resource', 'phil/taxonomy-bundle', 'phil/url', 'symfony/console', 'symfony/http-foundation', 'symfony/http-kernel', 'symfony/messenger'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackage('phil/ddd-bundle', [ErrorType::UNUSED_DEPENDENCY]);

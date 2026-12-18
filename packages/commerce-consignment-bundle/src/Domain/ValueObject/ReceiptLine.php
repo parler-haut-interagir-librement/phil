@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\CommerceConsignmentBundle\Domain\ValueObject;
 
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
+use Phil\CommerceConsignmentBundle\Domain\Service\LedgerInput;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**
@@ -28,11 +29,11 @@ final readonly class ReceiptLine
             throw InvalidValue::because(\sprintf('A unit cost is zero or more; %s is not.', $unitCost->toDecimal()));
         }
 
-        return new self(InvalidValue::checkIdentifier($sku, 'SKU'), InvalidValue::checkQuantity($quantity), Owner::shop(), $unitCost, null);
+        return new self(LedgerInput::identifier($sku, 'SKU'), LedgerInput::quantity($quantity), Owner::shop(), $unitCost, null);
     }
 
     public static function consigned(string $sku, int $quantity, string $consignor, ConsignmentTerms $terms): self
     {
-        return new self(InvalidValue::checkIdentifier($sku, 'SKU'), InvalidValue::checkQuantity($quantity), Owner::consignor($consignor), null, $terms);
+        return new self(LedgerInput::identifier($sku, 'SKU'), LedgerInput::quantity($quantity), Owner::consignor($consignor), null, $terms);
     }
 }

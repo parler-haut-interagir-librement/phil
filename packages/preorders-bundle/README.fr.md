@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6050ceb6b443689a3a9807ef53aa01a33cc7db69036bbe59fba1fc11653c3941 -->
+<!-- phil-dev source-sha256=e7cc640656eca196981ad8a329b7b5bcc4d8e933a62e88c279edd0be711db037 -->
 # phil/preorders-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/preorders-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/preorders-bundle)
@@ -68,6 +68,9 @@ $preorders->release('deck-2');
 ## Prérequis
 
 PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente.
+
+Le bundle exige aussi `phil/ddd-bundle` 0.5, le vocabulaire commun des bundles qui ont une couche Domain, qui amène
+`phil/ddd`.
 
 ## Contribuer
 

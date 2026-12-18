@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3243efbe9f6b4bbebdb1b3f2e0a5a6f52ee4926abbd30d323ae2fe6dc39333ce -->
+<!-- phil-dev source-sha256=9aa5ed735d21de83884123912b638d9e411fe658659902f4d9e0cd344d093539 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/accounting-export-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain.
+  `InvalidEntry` implémente `Phil\Ddd\Exception\DomainError` : une application l'attrape avec les autres erreurs du
+  domaine d'un seul `catch`.
 
 ## 0.1.1-alpha - 2026-12-16
 

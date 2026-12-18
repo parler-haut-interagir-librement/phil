@@ -23,6 +23,8 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "phil/commerce-bundle": "^0.5.8@dev",
+        "phil/ddd": "^0.1@dev",
+        "phil/ddd-bundle": "^0.5@dev",
         "phil/money": "^0.1@dev || ^0.2@dev",
         "phil/reporting-bundle": "^0.4.2@dev",
         "psr/clock": "^1.0",

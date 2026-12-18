@@ -110,6 +110,9 @@ $entityManager->flush();
 
 PHP 8.5 or later and Symfony 8.2 or later, with `phil/commerce-bundle` 0.4 and `phil/commerce-logistics-bundle` 0.1.1.
 
+The bundle also requires `phil/ddd-bundle` 0.5, the shared vocabulary of the bundles with a Domain layer, which brings
+`phil/ddd`.
+
 ## Contributing
 
 Contributions are welcome on the PHIL monorepo: read the [contribution guide](CONTRIBUTING.md) and the

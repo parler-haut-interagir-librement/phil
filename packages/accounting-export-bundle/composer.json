@@ -24,6 +24,8 @@
     "require": {
         "php": ">=8.5",
         "phil/commerce-bundle": "^0.5.8@dev",
+        "phil/ddd": "^0.1@dev",
+        "phil/ddd-bundle": "^0.5@dev",
         "phil/money": "^0.2@dev",
         "symfony/config": "^8.2",
         "symfony/console": "^8.2",

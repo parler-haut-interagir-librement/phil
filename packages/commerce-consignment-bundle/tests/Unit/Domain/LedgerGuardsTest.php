@@ -6,7 +6,6 @@ namespace Phil\CommerceConsignmentBundle\Tests\Unit\Domain;
 
 use Closure;
 use Phil\CommerceConsignmentBundle\Domain\Exception\ConsignmentRefused;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
 use Phil\CommerceConsignmentBundle\Domain\Model\StockLayer;
 use Phil\CommerceConsignmentBundle\Domain\Service\Ledger;
@@ -17,6 +16,7 @@ use Phil\CommerceConsignmentBundle\Domain\ValueObject\Owner;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\OwnerQuantity;
 use Phil\CommerceConsignmentBundle\Infrastructure\Memory\InMemoryLedgerRepository;
 use Phil\CommerceConsignmentBundle\Tests\Unit\Support\Fixtures;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

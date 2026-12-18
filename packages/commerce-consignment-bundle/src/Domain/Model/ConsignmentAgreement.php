@@ -9,8 +9,8 @@ use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommerceConsignmentBundle\Domain\Consignor\StatementFrequency;
 use Phil\CommerceConsignmentBundle\Domain\Consignor\UnsoldPolicy;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Owner;
+use Phil\Ddd\Exception\InvalidValue;
 use Symfony\Component\Uid\Uuid;
 
 /**

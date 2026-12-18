@@ -6,7 +6,7 @@ namespace Phil\CommerceConsignmentBundle\Domain\ValueObject;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * The span of a statement, in UTC and half-open: the entries moved at its start or after, and before its end.

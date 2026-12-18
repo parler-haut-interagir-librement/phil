@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\CommerceConsignmentBundle\Tests\Unit\Domain;
 
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorPayout;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorStatement;
+use Phil\CommerceConsignmentBundle\Domain\Service\LedgerInput;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Owner;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\StatementPeriod;
 use Phil\CommerceConsignmentBundle\Tests\Unit\Support\Fixtures;
@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A refused value is quoted in the message, cut to a length that keeps the message readable, character by character.
  */
-#[CoversClass(InvalidValue::class)]
+#[CoversClass(LedgerInput::class)]
 #[CoversClass(ConsignorStatement::class)]
 #[CoversClass(ConsignorPayout::class)]
 final class ExceptionsTest extends TestCase
@@ -25,7 +25,7 @@ final class ExceptionsTest extends TestCase
     public function testALongIdentifierIsQuotedOnItsFirstEightyCharacters(): void
     {
         $this->expectExceptionMessageIsOrContains('A SKU has 1 to 64 characters, none of them a control character; "'.str_repeat('é', 80).'" does not.');
-        InvalidValue::checkIdentifier(str_repeat('é', 81), 'SKU');
+        LedgerInput::identifier(str_repeat('é', 81), 'SKU');
     }
 
     public function testALongStatementNumberIsQuotedOnItsFirstFortyCharacters(): void

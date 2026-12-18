@@ -101,6 +101,9 @@ Then turn on `notifications` with the routes of the two links, or alias
 PHP 8.5 or later with `ext-filter` and `ext-mbstring`, Symfony 8.2.2 with `symfony/lock`, `phil/commerce-bundle`,
 Doctrine DBAL and ORM.
 
+The bundle also requires `phil/ddd-bundle` 0.5, the shared vocabulary of the bundles with a Domain layer, which brings
+`phil/ddd`.
+
 ## Contributing
 
 Contributions are welcome on the PHIL monorepo: read the [contribution guide](CONTRIBUTING.md) and the

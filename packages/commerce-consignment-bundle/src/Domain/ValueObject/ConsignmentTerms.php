@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceConsignmentBundle\Domain\ValueObject;
 
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**

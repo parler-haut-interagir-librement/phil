@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Phil\CommerceConsignmentBundle\Tests\Unit\Domain;
 
 use Phil\CommerceConsignmentBundle\Domain\Consignor\PayoutState;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorPayout;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\ConsignorBalance;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Owner;
 use Phil\CommerceConsignmentBundle\Tests\Unit\Support\Fixtures;
+use Phil\Ddd\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

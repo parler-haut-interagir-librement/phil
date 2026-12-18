@@ -60,8 +60,8 @@ Every public type of the package, with its role.
 | `Application\Contract\IssueOrderPolicy` | The issue order of a SKU. |
 | `Application\Contract\StockMovements` | Moves the stock another module keeps. |
 | `Application\Contract\ShippedUnits` | What an order shipped, by SKU and location. |
-| `Domain\Exception\ConsignmentRefused` | An operation refused before anything moved. |
-| `Domain\Exception\InvalidValue` | A value the ledger cannot hold. |
+| `Domain\Exception\ConsignmentRefused` | An operation refused before anything moved; a `Phil\Ddd\Exception\DomainError`. |
+| `Domain\Service\LedgerInput` | Checks an identifier and a quantity the ledger stores; throws `Phil\Ddd\Exception\InvalidValue` for a value it cannot hold. |
 
 ## Adapters
 

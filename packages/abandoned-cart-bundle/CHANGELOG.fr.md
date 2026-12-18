@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b900de48c27bcc0c6200a0e0cbca5234da4870c2fa8c7a25e9dbd4c0bcaad2e0 -->
+<!-- phil-dev source-sha256=405d8e3bf4f15fccac93cbfc32f70fa189dd0f598d44a2b6e048505ea78dc930 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,10 @@ La prochaine version est la 0.1.2-alpha.
 
 ### Modifié
 
+- Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain.
+  `InvalidAbandonedCart` implémente `Phil\Ddd\Exception\DomainError` : une application l'attrape avec les autres erreurs
+  du domaine d'un seul `catch` ; `ReminderNotSent`, l'échec d'un expéditeur, n'est pas une erreur du domaine et reste
+  tel quel.
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
   et aucune plus ancienne.
 

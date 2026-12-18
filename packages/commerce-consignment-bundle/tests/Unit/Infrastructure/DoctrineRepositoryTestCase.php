@@ -18,7 +18,6 @@ use Phil\CommerceConsignmentBundle\Application\ConsignorPayouts;
 use Phil\CommerceConsignmentBundle\Application\ConsignorStatements;
 use Phil\CommerceConsignmentBundle\Domain\Contract\ConsignorRepository;
 use Phil\CommerceConsignmentBundle\Domain\Contract\LedgerRepository;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorStatement;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
 use Phil\CommerceConsignmentBundle\Domain\Model\StockLayer;
@@ -34,6 +33,7 @@ use Phil\CommerceConsignmentBundle\Infrastructure\Doctrine\DoctrineConsignorRepo
 use Phil\CommerceConsignmentBundle\Infrastructure\Doctrine\DoctrineLedgerRepository;
 use Phil\CommerceConsignmentBundle\Infrastructure\Doctrine\DoctrineStatementNumbering;
 use Phil\CommerceConsignmentBundle\Tests\Unit\Support\Fixtures;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 
 /**

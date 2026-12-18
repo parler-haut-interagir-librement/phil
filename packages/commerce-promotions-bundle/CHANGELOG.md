@@ -12,8 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - Requires `phil/ddd` 0.1 instead of `phil/ddd-bundle`: the domain errors, identifiers and events of the bundle come
   from `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) instead of `Phil\DddBundle\Domain\…`, with no alias. An
-  application that catches them by their former names changes its `use`. The bundle uses nothing of
-  `phil/ddd-bundle` any longer, which only `phil/commerce-bundle` still brings.
+  application that catches them by their former names changes its `use`. The bundle still requires `phil/ddd-bundle`
+  0.5, the shared vocabulary of the bundles with a Domain layer, which requires `phil/ddd`.
 
 ## 0.2.0-alpha - 2026-12-16
 

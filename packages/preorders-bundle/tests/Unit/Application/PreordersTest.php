@@ -356,7 +356,7 @@ final class PreordersTest extends TestCase
 
         self::assertEquals(new DateTimeImmutable('2027-06-01 UTC'), $this->store->findRelease('deck')?->expectedOn());
         self::assertEquals($release, $this->store->findRelease('deck'));
-        self::assertEquals([new ReleasePostponed('deck', new DateTimeImmutable('2027-03-01 UTC'), new DateTimeImmutable('2027-06-01 UTC'))], $this->dispatcher->events);
+        self::assertEquals([new ReleasePostponed('deck', new DateTimeImmutable('2027-03-01 UTC'), new DateTimeImmutable('2027-06-01 UTC'), $this->clock->now())], $this->dispatcher->events);
     }
 
     public function testLockingIsKept(): void
@@ -569,8 +569,8 @@ final class PreordersTest extends TestCase
         self::assertNull($this->store->findRelease('deck')?->locksAt());
 
         self::assertEquals([
-            new ReleaseLockMoved('deck', null, new DateTimeImmutable('2027-02-01 UTC')),
-            new ReleaseLockMoved('deck', new DateTimeImmutable('2027-02-01 UTC'), null),
+            new ReleaseLockMoved('deck', null, new DateTimeImmutable('2027-02-01 UTC'), $this->clock->now()),
+            new ReleaseLockMoved('deck', new DateTimeImmutable('2027-02-01 UTC'), null, $this->clock->now()),
         ], $this->dispatcher->events);
     }
 

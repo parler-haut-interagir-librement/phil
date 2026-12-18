@@ -6,11 +6,12 @@ namespace Phil\CouponsBundle\Domain\Exception;
 
 use DomainException;
 use Phil\CouponsBundle\Domain\Refusal;
+use Phil\Ddd\Exception\DomainError;
 
 /**
  * A code that cannot be redeemed for this purchase, with the reason to tell the customer.
  */
-final class CouponRefused extends DomainException implements CouponsException
+final class CouponRefused extends DomainException implements CouponsException, DomainError
 {
     public function __construct(
         public readonly Refusal $refusal,

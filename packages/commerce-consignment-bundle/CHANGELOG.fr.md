@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2bf43b54ccc778453be1c446d954ec75e8c0aefd50848decfaba957530dc7525 -->
+<!-- phil-dev source-sha256=26b370148240c6cad6a971c85e10b01a709c6ffa92e129069a53a55e65443932 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/commerce-consignment-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain.
+  `ConsignmentRefused` implémente `Phil\Ddd\Exception\DomainError`, et les valeurs que le grand livre refuse lèvent
+  `Phil\Ddd\Exception\InvalidValue` au lieu du `Domain\Exception\InvalidValue` propre au bundle, retiré sans alias : une
+  application qui l'attrape change son `use`. Ses vérifications d'un identifiant et d'une quantité passent à
+  `Domain\Service\LedgerInput`.
 
 ## 0.2.0-alpha - 2026-12-16
 

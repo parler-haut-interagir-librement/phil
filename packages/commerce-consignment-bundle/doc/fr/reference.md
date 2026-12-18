@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=674dc4b4ac685edf1ea5900587410d5053ece479a070d7144a59509906c74c7c -->
+<!-- phil-dev source-sha256=b5883a477c2781890f1471406a5de8ceab0bd0655d11a1fbfddf8f0cd971457f -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -61,8 +61,8 @@ Chaque type public du paquet, avec son rôle.
 | `Application\Contract\IssueOrderPolicy` | L'ordre de sortie d'un SKU. |
 | `Application\Contract\StockMovements` | Déplace le stock que tient un autre module. |
 | `Application\Contract\ShippedUnits` | Ce qu'une commande a expédié, par SKU et par emplacement. |
-| `Domain\Exception\ConsignmentRefused` | Une opération refusée avant que rien ne bouge. |
-| `Domain\Exception\InvalidValue` | Une valeur que le grand livre ne peut pas contenir. |
+| `Domain\Exception\ConsignmentRefused` | Une opération refusée avant que rien ne bouge ; une `Phil\Ddd\Exception\DomainError`. |
+| `Domain\Service\LedgerInput` | Vérifie un identifiant et une quantité que le grand livre garde ; lève `Phil\Ddd\Exception\InvalidValue` pour une valeur qu'il ne peut pas contenir. |
 
 ## Adaptateurs
 

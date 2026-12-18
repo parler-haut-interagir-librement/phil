@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommerceConsignmentBundle\Domain\Exception\ConsignmentRefused;
-use Phil\CommerceConsignmentBundle\Domain\Exception\InvalidValue;
+use Phil\CommerceConsignmentBundle\Domain\Service\LedgerInput;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\ConsignmentTerms;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Owner;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\ReceiptLine;
@@ -76,7 +76,7 @@ final class StockLayer
             $id,
             $id,
             $line->sku,
-            InvalidValue::checkIdentifier($location, 'location'),
+            LedgerInput::identifier($location, 'location'),
             $line->owner->key(),
             $money?->currency->code,
             $line->unitCost?->minorUnits,
@@ -108,7 +108,7 @@ final class StockLayer
             null,
             $at->setTimezone(new DateTimeZone('UTC')),
             $reference,
-            InvalidValue::checkQuantity($quantity),
+            LedgerInput::quantity($quantity),
         );
     }
 
@@ -121,7 +121,7 @@ final class StockLayer
             Uuid::v7()->toRfc4122(),
             $this->origin,
             $this->sku,
-            InvalidValue::checkIdentifier($location, 'location'),
+            LedgerInput::identifier($location, 'location'),
             $this->consignor,
             $this->currency,
             $this->unitCost,
@@ -129,7 +129,7 @@ final class StockLayer
             $this->commissionPpm,
             $this->receivedAt,
             $this->reference,
-            InvalidValue::checkQuantity($quantity),
+            LedgerInput::quantity($quantity),
         );
     }
 
@@ -178,7 +178,7 @@ final class StockLayer
      */
     public function take(int $quantity): void
     {
-        InvalidValue::checkQuantity($quantity);
+        LedgerInput::quantity($quantity);
 
         if ($quantity > $this->remaining) {
             throw ConsignmentRefused::shortage($this->sku, $this->location, $quantity, $this->remaining);
@@ -192,6 +192,6 @@ final class StockLayer
      */
     public function restock(int $quantity): void
     {
-        $this->remaining += InvalidValue::checkQuantity($quantity);
+        $this->remaining += LedgerInput::quantity($quantity);
     }
 }

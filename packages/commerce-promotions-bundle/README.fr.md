@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14f3cca4fb7cfd1e5ca3dfec79ac881e3ac62a2777b323f646b0f50f800be65a -->
+<!-- phil-dev source-sha256=22904110054fed2aab8aac2c43e225f625bf9877916832ed0f7597c485113cd7 -->
 # phil/commerce-promotions-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-promotions-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-promotions-bundle)
@@ -74,6 +74,9 @@ PHP 8.5 ou plus récent avec `ext-mbstring` ; `phil/commerce-bundle`, `phil/comm
 `phil/ddd`, `phil/doctrine-behaviours`, `phil/locale-dimensions` et `phil/money` 0.1 ; Doctrine ORM 3.7 ;
 `psr/clock` 1.0, dont l'application fournit l'horloge ; `symfony/config` et `symfony/dependency-injection` 8.2 ou plus
 récent ; `symfony/translation-contracts` 3.6 ou plus récent.
+
+Le bundle exige aussi `phil/ddd-bundle` 0.5, le vocabulaire commun des bundles qui ont une couche Domain, qui amène
+`phil/ddd`.
 
 ## Contribuer
 

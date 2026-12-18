@@ -31,6 +31,10 @@ The next version is 0.2.0-alpha.
 
 ### Changed
 
+- Requires `phil/ddd-bundle` 0.5 and `phil/ddd` 0.1, the shared vocabulary of the bundles with a Domain layer.
+  `CouponRefused` and `InvalidCoupon` implement `Phil\Ddd\Exception\DomainError`: an application catches them with the
+  other errors of the domain in a single `catch`; `CouponNotSent`, the failure of a sender, is not an error of the
+  domain and stays as it was.
 - `CouponStore` gains `usedBy()`, and its `claim()` refuses a second use of a code once per customer by the same
   customer, or any by a guest: a store of the application implements them. The terms kept before read as not once per
   customer.

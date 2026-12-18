@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Phil\PreordersBundle\Domain\Exception;
 
 use DomainException;
+use Phil\Ddd\Exception\DomainError;
 use Phil\PreordersBundle\Domain\PreorderState;
 use Phil\PreordersBundle\Domain\ReleaseState;
 
 /**
  * A step the release or the pre-order does not allow where it stands.
  */
-final class PreorderRefused extends DomainException implements PreordersException
+final class PreorderRefused extends DomainException implements PreordersException, DomainError
 {
     public static function unknownRelease(string $key): self
     {
