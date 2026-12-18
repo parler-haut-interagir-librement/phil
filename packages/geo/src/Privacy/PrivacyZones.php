@@ -18,7 +18,7 @@ final readonly class PrivacyZones implements Countable
     public const int MAX = 1000;
 
     /**
-     * @param list<PrivacyZone> $zones
+     * @param array<PrivacyZone> $zones
      */
     private function __construct(
         private array $zones,
@@ -34,7 +34,7 @@ final readonly class PrivacyZones implements Countable
             throw InvalidCoordinates::zones(self::MAX);
         }
 
-        return new self(array_values($zones));
+        return new self($zones);
     }
 
     public static function none(): self

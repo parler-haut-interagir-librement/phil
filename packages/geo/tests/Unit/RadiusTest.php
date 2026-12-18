@@ -33,6 +33,9 @@ final class RadiusTest extends TestCase
             array_column($radius->filter([$far, $outside, $near, $corner, $twin], static fn (array $place): Coordinates => $place['at']), 'name'),
         );
         self::assertSame([$montreal], $radius->filter([$outside['at'], $montreal]));
+        $first = ['name' => 'first', 'at' => $montreal];
+        $second = ['name' => 'second', 'at' => $montreal];
+        self::assertSame(['second', 'first'], array_column($radius->filter([$second, $first], static fn (array $place): Coordinates => $place['at']), 'name'), 'At the same distance, in their order.');
         self::assertSame([], $radius->filter([]));
     }
 

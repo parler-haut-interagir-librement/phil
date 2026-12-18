@@ -60,10 +60,11 @@ final readonly class PrivacyZone
         }
 
         $zone = self::of($place, $radius);
-        $hash = hash_hmac('sha256', $place->toString(), hash_hkdf('sha256', $secret, 32, self::KEY_LABEL), true);
+        /** @var array{1: int, 2: int} $numbers the first eight bytes of the hash, as two numbers of four */
+        $numbers = unpack('N2', hash_hmac('sha256', $place->toString(), hash_hkdf('sha256', $secret, 32, self::KEY_LABEL), true));
 
         return new self(
-            $place->moved(360.0 * self::fraction(substr($hash, 0, 4)), Distance::meters($radius->meters / 2 * self::fraction(substr($hash, 4, 4)))),
+            $place->moved(360.0 * self::fraction($numbers[1]), Distance::meters($radius->meters / 2 * self::fraction($numbers[2]))),
             $zone->radius,
         );
     }
@@ -77,13 +78,10 @@ final readonly class PrivacyZone
     }
 
     /**
-     * Four bytes of the hash as a number from 0 up to, but not including, 1.
+     * A number of four bytes as a fraction from 0 up to, but not including, 1.
      */
-    private static function fraction(string $bytes): float
+    private static function fraction(int $number): float
     {
-        /** @var array{1: int} $number four bytes always unpack to one integer */
-        $number = unpack('N', $bytes);
-
-        return $number[1] / 4_294_967_296;
+        return $number * 2 ** -32;
     }
 }

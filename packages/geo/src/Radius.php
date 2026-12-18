@@ -72,13 +72,14 @@ final readonly class Radius
                 $meters = $this->center->distanceTo($point)->meters;
 
                 if ($meters <= $this->distance->meters) {
-                    $kept[] = [$meters, \count($kept), $item];
+                    $kept[] = [$meters, $item];
                 }
             }
         }
 
-        usort($kept, static fn (array $a, array $b): int => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
+        // usort() is stable: the items at the same distance keep their order.
+        usort($kept, static fn (array $a, array $b): int => $a[0] <=> $b[0]);
 
-        return array_column($kept, 2);
+        return array_column($kept, 1);
     }
 }

@@ -32,8 +32,7 @@ final class PrivacyZoneTest extends TestCase
         self::assertLessThanOrEqual(200, $offset, 'The place stays half a radius inside.');
         self::assertEquals($zone, PrivacyZone::around($home, Distance::meters(400), self::SECRET), 'The same place and secret give the same zone.');
         self::assertNotEquals($zone, PrivacyZone::around($home, Distance::meters(400), 'another secret, as long'));
-        self::assertEqualsWithDelta(45.50173, $zone->center->latitude, 0.0001);
-        self::assertEqualsWithDelta(-73.56672, $zone->center->longitude, 0.00001);
+        self::assertSame('45.5017313,-73.5667163', $zone->center->toString(), 'Drawn from the first eight bytes of the HMAC.');
     }
 
     public function testEveryPositionWithinTheRadiusOfTheMiddleIsHiddenAndNoOther(): void

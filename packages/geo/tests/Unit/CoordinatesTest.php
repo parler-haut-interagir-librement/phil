@@ -178,6 +178,7 @@ final class CoordinatesTest extends TestCase
         self::assertEqualsWithDelta(45.4118, $montreal->moved(180, Distance::kilometers(10))->latitude, 0.0001);
         self::assertEqualsWithDelta(-73.6957, $montreal->moved(-90, Distance::kilometers(10))->longitude, 0.0001);
         self::assertLessThan(0.000001, $montreal->moved(123, Distance::meters(0))->distanceTo($montreal)->meters);
+        self::assertEqualsWithDelta(-45.0899, Coordinates::of(-45.0, 0.0)->moved(180, Distance::kilometers(10))->latitude, 0.0001);
     }
 
     public function testAMoveAcrossTheAntimeridianOrAPoleStaysOnTheEarth(): void
