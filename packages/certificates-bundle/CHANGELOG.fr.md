@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1fcd776299fa1b3350e0b109af548eac7c28eb7859455ec2c9b3a3cdebf4e4df -->
+<!-- phil-dev source-sha256=3d7c8ee703ac5eb1241446b8f4b6e96ad5c7a197fe7af69f65e2a6f1ff0931db -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Sécurité
 
 - Exige `phil/open-badges` 0.6.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/open-badges-bundle` 0.1.10-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
+- Exige `phil/paged-media-bundle` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
   acceptées.
 
 ## 0.3.5-alpha - 2026-12-16
