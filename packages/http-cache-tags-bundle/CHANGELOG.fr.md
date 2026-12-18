@@ -24,6 +24,8 @@ La prochaine version est la 0.2.0-alpha.
 - Une réponse qui pose ou efface le témoin de contexte, ou dont le rendu se fait dans une valeur de contexte que
   personne n'a déclarée, est rendue `private` : un cache partagé ne garde jamais le `Set-Cookie`, ni une variante que
   personne n'a bornée.
+- Le témoin de contexte que renvoie un client est comparé à l'empreinte par `hash_equals()`, en temps constant, pour
+  que la durée de la réponse ne dise rien du HMAC ; un témoin qui n'est pas une chaîne n'est pas l'empreinte.
 
 ### Ajouté
 

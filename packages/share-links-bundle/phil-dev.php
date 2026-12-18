@@ -42,5 +42,12 @@ return [
         ],
         'corpus' => 'tests/Fuzz/corpus',
     ],
+    'psalm' => [
+        'suppress' => [
+            // request_host: the links are on subscriptions.public_origin; without it, they take the router's host only
+            // where framework.trusted_hosts bounds it, the bundle refusing to boot in prod otherwise (LinkOrigin).
+            'TaintedCustom' => ['src/Infrastructure/Subscription/SubscriptionMailer.php'],
+        ],
+    ],
     'docs' => ['public' => true, 'translations' => 'blocking'],
 ];

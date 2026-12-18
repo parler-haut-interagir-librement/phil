@@ -23,6 +23,7 @@ phil_guardian_consent:
     layout: 'base.html.twig'
     mailer:
         from: 'no-reply@example.org'
+        public_origin: 'https://example.org'
     notifier: ~
     guardian_link: ~
     member_directory: App\Consent\Members
@@ -42,6 +43,7 @@ phil_guardian_consent:
 | `jurisdictions` | Québec alone | The jurisdictions served, by ISO 3166 code: the age of consent, the age of majority, the time zone the days are counted in, and `leap_day`, `march-1` or `february-28`, the birthday of a person born on 29 February. |
 | `layout` | `@PhilGuardianConsent/layout.html.twig` | The template the pages extend; it defines the blocks `title` and `content`. |
 | `mailer.from` | none | The address the emails are sent from. Unset `mailer` when `notifier` names the application's own. |
+| `mailer.public_origin` | `null` | The canonical address of the site, such as `https://example.org`, that the links of the emails point to, whatever host the request named. Null takes the host of the request, which `framework.trusted_hosts` must then bound: in the `prod` environment, the bundle refuses to boot when neither is set. `localhost` only in debug mode. |
 | `notifier` | `null` | The service id of a `Notifier` of the application, in place of the Mailer one. |
 | `guardian_link` | `null` | The service id of a `GuardianLink`, naming the adults who manage a member's account and may withdraw. |
 | `member_directory` | `null` | The service id of a `MemberDirectory`, giving a member's name to the guardian and their address for the handover notice. |

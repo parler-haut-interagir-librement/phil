@@ -6,6 +6,18 @@ All notable changes to `phil/share-links-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- The links of the emails of a subscription no longer take the host the request named, which its client chooses:
+  `subscriptions.public_origin`, the canonical address of the site, gives their origin, so that a forged `Host` header
+  cannot send the token of a confirmation, or the address of a shared page, to another site. Without it, they take the
+  host of the request, which `framework.trusted_hosts` must then bound: in the `prod` environment, the bundle refuses
+  to boot when the readers subscribe and neither is set. Requires `phil/url`, which reads the origin.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added

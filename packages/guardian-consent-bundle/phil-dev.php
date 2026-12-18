@@ -23,5 +23,12 @@ return [
         ],
         'corpus' => 'tests/Fuzz/corpus',
     ],
+    'psalm' => [
+        'suppress' => [
+            // request_host: the links are on mailer.public_origin; without it, they take the router's host only where
+            // framework.trusted_hosts bounds it, the bundle refusing to boot in prod otherwise (LinkOrigin).
+            'TaintedCustom' => ['src/Infrastructure/Mailer/MailerNotifier.php'],
+        ],
+    ],
     'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['HMAC']],
 ];

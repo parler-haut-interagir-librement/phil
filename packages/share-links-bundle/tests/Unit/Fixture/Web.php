@@ -17,6 +17,7 @@ use Phil\ShareLinksBundle\Infrastructure\Http\PasswordCookie;
 use Phil\ShareLinksBundle\Infrastructure\Http\ShareController;
 use Phil\ShareLinksBundle\Infrastructure\Http\SubscriptionController;
 use Phil\ShareLinksBundle\Infrastructure\Subscription\InMemorySubscriptionStore;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\LinkOrigin;
 use Phil\ShareLinksBundle\Infrastructure\Subscription\SubscriptionMailer;
 use Phil\ShareLinksBundle\Infrastructure\Subscription\Subscriptions;
 use Phil\ShareLinksBundle\Infrastructure\Subscription\SubscriptionSeal;
@@ -79,7 +80,7 @@ final readonly class Web
 
     public Subscriptions $subscriptions;
 
-    public function __construct()
+    public function __construct(?LinkOrigin $origin = null)
     {
         $this->clock = new MockClock('2026-12-16 10:00:00', 'UTC');
         $this->store = new InMemoryShareLinkStore();
@@ -132,7 +133,7 @@ final readonly class Web
             new Tree(),
             $this->policy,
             new SubscriptionSeal(self::SECRET),
-            new SubscriptionMailer($this->mailer, $this->twig, $this->urls, 'pages@docs.example'),
+            new SubscriptionMailer($this->mailer, $this->twig, $this->urls, 'pages@docs.example', $origin ?? new LinkOrigin()),
             $this->clock,
         );
     }

@@ -45,7 +45,8 @@ final readonly class ContextCookieListener
 
         $sent = $request->cookies->all()[$this->cookie] ?? null;
 
-        if ($fingerprint === $sent) {
+        // The fingerprint is an HMAC: compared in constant time, a client cannot learn it byte by byte.
+        if (null === $fingerprint ? null === $sent : \is_string($sent) && hash_equals($fingerprint, $sent)) {
             return;
         }
 

@@ -22,6 +22,8 @@ The next version is 0.2.0-alpha.
   consent banner out of the shared page, are documented.
 - A response that sets or clears the context cookie, or that is rendered in a context value nobody declared, is made
   `private`: a shared cache never keeps the `Set-Cookie`, nor a variant no one bounded.
+- The context cookie a client sends back is compared with the fingerprint by `hash_equals()`, in constant time, so
+  that the time of the answer tells nothing of the HMAC; a cookie that is no string is not the fingerprint.
 
 ### Added
 

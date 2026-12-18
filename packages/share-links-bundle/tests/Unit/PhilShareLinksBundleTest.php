@@ -33,6 +33,7 @@ use Phil\ShareLinksBundle\Infrastructure\Http\ShareController;
 use Phil\ShareLinksBundle\Infrastructure\Http\SharedPageHeaders;
 use Phil\ShareLinksBundle\Infrastructure\Http\SubscriptionController;
 use Phil\ShareLinksBundle\Infrastructure\Subscription\InMemorySubscriptionStore;
+use Phil\ShareLinksBundle\Infrastructure\Subscription\LinkOrigin;
 use Phil\ShareLinksBundle\Infrastructure\Subscription\SubscriptionMailer;
 use Phil\ShareLinksBundle\Infrastructure\Subscription\Subscriptions;
 use Phil\ShareLinksBundle\Infrastructure\Subscription\SubscriptionSeal;
@@ -197,7 +198,9 @@ final class PhilShareLinksBundleTest extends TestCase
         self::assertTrue($container->getAlias(SubscriptionStore::class)->isPublic());
         self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(DbalSubscriptionStore::class)->getArguments());
         self::assertSame(['%kernel.secret%'], $container->getDefinition(SubscriptionSeal::class)->getArguments());
-        self::assertEquals([new Reference('mailer'), new Reference('twig'), new Reference('router'), 'pages@example.com'], $container->getDefinition(SubscriptionMailer::class)->getArguments());
+        self::assertEquals([new Reference('mailer'), new Reference('twig'), new Reference('router'), 'pages@example.com', new Reference(LinkOrigin::class)], $container->getDefinition(SubscriptionMailer::class)->getArguments());
+        self::assertSame(['%'.LinkOrigin::PARAMETER.'%', '%kernel.debug%'], $container->getDefinition(LinkOrigin::class)->getArguments());
+        self::assertNull($container->getParameter(LinkOrigin::PARAMETER));
 
         $subscriptions = $container->getDefinition(Subscriptions::class);
         self::assertTrue($subscriptions->isPublic());

@@ -176,6 +176,24 @@ final class CacheabilityListenerTest extends TestCase
         self::assertSame('ctx', ($named->headers->getCookies()[0] ?? null)?->getName());
     }
 
+    public function testAFingerprintMatchedOnlyInPartOrSentAsAnArrayIsSetAgain(): void
+    {
+        $usd = new ContextFingerprint([$this->currency('USD')], 'secret', 32);
+        $fingerprint = $usd->current();
+        self::assertIsString($fingerprint);
+
+        foreach ([substr($fingerprint, 0, -1), $fingerprint.'0', [$fingerprint]] as $sent) {
+            $response = $this->cookie($usd, Request::create('/', cookies: ['phil_cache_context' => $sent]));
+
+            self::assertSame([$fingerprint, 'private'], [($response->headers->getCookies()[0] ?? null)?->getValue(), $response->headers->get('Cache-Control')]);
+        }
+
+        // Back to the defaults, a cookie that is no string is cleared all the same.
+        $cad = new ContextFingerprint([$this->currency('CAD')], 'secret', 32);
+        $cleared = $this->cookie($cad, Request::create('/', cookies: ['phil_cache_context' => [$fingerprint]]));
+        self::assertTrue(($cleared->headers->getCookies()[0] ?? null)?->isCleared());
+    }
+
     public function testAnUndeclaredContextValueMakesThePagePrivate(): void
     {
         $response = $this->cookie(new ContextFingerprint([$this->currency('GBP')], 'secret', 32), Request::create('/'));

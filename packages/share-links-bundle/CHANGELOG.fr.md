@@ -7,6 +7,19 @@ Tous les changements notables de `phil/share-links-bundle` sont consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Les liens des courriels d'un abonnement ne prennent plus l'hôte que la requête a nommé, que son client choisit :
+  `subscriptions.public_origin`, l'adresse canonique du site, en donne l'origine, pour qu'un en-tête `Host` forgé ne
+  puisse envoyer le jeton d'une confirmation, ou l'adresse d'une page partagée, vers un autre site. Sans elle, ils
+  prennent l'hôte de la requête, que `framework.trusted_hosts` doit alors borner : dans l'environnement `prod`, le
+  bundle refuse de démarrer quand les lecteurs s'abonnent et que ni l'une ni l'autre n'est réglée. Exige `phil/url`,
+  qui lit l'origine.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Ajouté

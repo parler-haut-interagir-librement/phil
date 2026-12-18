@@ -57,5 +57,12 @@ return [
             'UnwrapArrayValues' => ['ignoreSourceCodeByRegex' => ['.*\\$recipients = .*array_values\\(array_filter\\(.*']],
         ],
     ],
+    'psalm' => [
+        'suppress' => [
+            // fetch() only reads an address of Amazon SNS: certificate() and confirm() check it against AMAZON_HOST,
+            // scheme and host anchored, before the request.
+            'TaintedSSRF' => ['src/Infrastructure/Webhook/SesRequestParser.php'],
+        ],
+    ],
     'docs' => ['public' => true, 'translations' => 'blocking'],
 ];

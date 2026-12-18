@@ -37,6 +37,7 @@ final readonly class MailerNotifier implements Notifier
         private FeatureCatalog $catalog,
         private MemberDirectory $directory,
         private string $from,
+        private LinkOrigin $origin = new LinkOrigin(),
     ) {
     }
 
@@ -44,7 +45,7 @@ final readonly class MailerNotifier implements Notifier
     public function sendConfirmation(ConsentRequest $request, #[SensitiveParameter] ConfirmationToken $token): void
     {
         $this->send($request->guardian->email, 'confirmation', [
-            'link' => $this->urls->generate(ConfirmationController::OPEN, ['token' => $token->toString()], UrlGeneratorInterface::ABSOLUTE_URL),
+            'link' => $this->origin->link($this->urls, ConfirmationController::OPEN, ['token' => $token->toString()]),
             'member_name' => $this->directory->nameOf($request->member),
             'features' => array_map(fn (Feature $feature): string => $this->catalog->labels[$feature->name] ?? $feature->name, $request->features),
             'expires_at' => $request->expiresAt,
@@ -57,7 +58,7 @@ final readonly class MailerNotifier implements Notifier
         $address = $this->directory->addressOf($member);
 
         if (null !== $address) {
-            $this->send($address, 'handover', ['link' => $this->urls->generate(MemberController::HANDOVER_FORM, [], UrlGeneratorInterface::ABSOLUTE_URL)]);
+            $this->send($address, 'handover', ['link' => $this->origin->link($this->urls, MemberController::HANDOVER_FORM)]);
         }
     }
 
