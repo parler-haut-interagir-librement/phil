@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=128758848db5d7e556c3fb87f4fcefc6710db2776c735400c49f943fdcb2ed72 -->
+<!-- phil-dev source-sha256=a4e20058d9131efde5831ac3ccbfdeb6ee11acee7cf1f08e7bf2faf6ee2ea3db -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/geo-bundle` sont consignés dans ce fichi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.0-alpha.
 
 ### Ajouté
 
@@ -24,6 +26,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - `GeoExtension` prend le service `VisitorCountry` comme second argument, facultatif.
+- Exige `phil/geo` 0.2, la version mineure qui sort avec lui, et aucune plus ancienne.
 
 ## 0.2.1-alpha - 2026-12-16
 

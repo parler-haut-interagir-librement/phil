@@ -24,7 +24,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "phil/enums": "^0.3@dev",
+        "phil/enums": "^0.3@dev || ^0.4@dev",
         "phil/phone": "^0.1.2@dev",
         "phil/url": "^0.2@dev || ^0.3@dev"
     },

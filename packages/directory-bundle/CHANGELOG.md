@@ -16,6 +16,8 @@ The next version is 0.4.0-alpha.
   from `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) instead of `Phil\DddBundle\Domain\…`, with no alias. An
   application that catches them by their former names changes its `use`.
 - Accepts `phil/sitemap` 0.2, the minor version its main branch opens, as well as 0.1.1.
+- Accepts `phil/geo` 0.2, the minor version its main branch opens, as well as 0.1.2.
+- Accepts `phil/geo-bundle` 0.3, the minor version its main branch opens, as well as 0.2.1.
 
 ### Security
 

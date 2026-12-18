@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3be263966fbde9104cda09823f2725767c6729204c4b8d9a20ccefd887605f01 -->
+<!-- phil-dev source-sha256=84eb92088baa43cc9a5ecdfe9c72126e3f05548da836b0ee3f5ec65a11e01b74 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/geo` sont consignés dans ce fichier.
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 

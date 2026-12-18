@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "ext-uri": "*",
-        "phil/enums": "^0.3@dev",
+        "phil/enums": "^0.3@dev || ^0.4@dev",
         "symfony/polyfill-intl-idn": "^1.43"
     },
     "require-dev": {

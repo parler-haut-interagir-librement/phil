@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Added
 
 - `Infrastructure\Http\VisitorCountry`, registered with an IP locator: the ISO 3166-1 alpha-2 code of the visitor's
@@ -23,6 +25,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - `GeoExtension` takes the `VisitorCountry` service as its second, optional argument.
+- Requires `phil/geo` 0.2, the minor version released with it, and no earlier one.
 
 ## 0.2.1-alpha - 2026-12-16
 

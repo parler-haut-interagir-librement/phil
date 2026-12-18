@@ -12,6 +12,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - Accepts `phil/url-bundle` 0.3, the minor version its main branch opens, as well as 0.2.1.
 
+### Security
+
+- Requires `phil/rate-limit-bundle` 0.3.2-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/upload-scan-bundle` 0.2.2-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.6-alpha - 2026-12-16
 
 ### Changed

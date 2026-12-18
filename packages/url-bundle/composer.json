@@ -22,7 +22,7 @@
     "require": {
         "php": ">=8.5",
         "ext-filter": "*",
-        "phil/enums": "^0.3@dev",
+        "phil/enums": "^0.3@dev || ^0.4@dev",
         "phil/url": "^0.3@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",

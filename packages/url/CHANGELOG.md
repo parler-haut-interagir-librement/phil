@@ -30,6 +30,7 @@ The next version is 0.3.0-alpha.
 
 - Empty delimiters are tested: a `?` or a `#` alone is dropped, `&&`, `?&`, `?=` and empty path segments are kept as
   written; `withoutTracking()` and `withCampaign()` drop the empty parameters of the query they rewrite.
+- Accepts `phil/enums` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ## 0.2.0-alpha - 2026-12-15
 

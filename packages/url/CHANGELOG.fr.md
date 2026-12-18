@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=016ff1d3c9e8fb322afde747414818518ed0d9f8dfff9bfd3d7b840a5430e412 -->
+<!-- phil-dev source-sha256=3c385847d1f228fc16b99ddc17bb09fedd7eda9d417c44e435e06284c8697076 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,7 @@ La prochaine version est la 0.3.0-alpha.
 - Les délimiteurs vides sont testés : un `?` ou un `#` seul est retiré, `&&`, `?&`, `?=` et les segments de chemin
   vides sont gardés tels qu'écrits ; `withoutTracking()` et `withCampaign()` retirent les paramètres vides de la
   requête qu'ils réécrivent.
+- Accepte `phil/enums` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.2.0-alpha - 2026-12-15
 
