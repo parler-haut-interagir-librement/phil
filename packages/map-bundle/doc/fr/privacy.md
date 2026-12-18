@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=efd94dc72fbbd40afcef0eb68c9afe27b1529fdada05a8d6974ca74617790881 -->
+<!-- phil-dev source-sha256=0392d58c7fc652c2655afd6d6f63486bf2b5cbbe6efc195324b5ddb2e0ce9579 -->
 # Vie privée
 
 La couche de quartier répond à une question comme « y a-t-il des membres près de chez moi ? » sans dire où se trouve
@@ -39,3 +39,21 @@ entrée dans la liste nomme son milieu à deux décimales.
 Une personne près du bord d'une cellule est dans cette cellule, non dans la suivante : quelqu'un qui sait qu'une cellule
 contient exactement le minimum, et qui connaît tous ses habitants sauf un, apprend que le dernier est dans cette
 cellule — jamais plus précisément.
+
+## Zones de confidentialité
+
+`places()` et `neighbourhood()` prennent les `PrivacyZones` de phil/geo comme dernier argument, `zones` : un lieu dans
+une zone n'est ni un marqueur ni une ligne de la liste, et une position dans une zone n'est pas comptée.
+
+```php
+$zones = PrivacyZones::of(...array_map(
+    static fn (Member $member): PrivacyZone => PrivacyZone::of($member->zoneCenter, $member->zoneRadius),
+    $members,
+));
+$view = $maps->neighbourhood('Members nearby', $positions, $center, zones: $zones);
+```
+
+Construisez chaque zone une fois avec `PrivacyZone::around($home, $radius, $secret)` et gardez son milieu et son rayon :
+le milieu est déplacé du domicile, pour que des positions arrêtées au bord de la zone ne dessinent jamais le domicile.
+Une zone cache un domicile ; la grille et son minimum cachent encore tous les autres. Voir la documentation de la
+confidentialité de phil/geo.

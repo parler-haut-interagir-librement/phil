@@ -6,6 +6,24 @@ All notable changes to `phil/geo-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `Infrastructure\Http\VisitorCountry`, registered with an IP locator: the ISO 3166-1 alpha-2 code of the visitor's
+  country, from `Request::getClientIp()`, kept on the request so that a page asks the locator once, null when the
+  address is unknown or the locator fails; the address is kept nowhere. `geo_visitor_country()` gives it in Twig.
+- `geo_blur(meters)`, a Twig filter: the middle of the cell of phil/geo's `CellGrid` the position falls in.
+- The `radius` value of the `distance-sort` controller: the places farther than it, and those without a position, are
+  hidden, in the browser, so that the visitor's position never reaches the server; `sorted` then carries
+  `detail.shown`.
+- The documentation of the visitor's country, of the blurring by cell and of the filter by radius, with phil/geo's
+  `Radius` beside the Doctrine query, in English and in French.
+
+### Changed
+
+- `GeoExtension` takes the `VisitorCountry` service as its second, optional argument.
+
 ## 0.2.1-alpha - 2026-12-16
 
 ### Security

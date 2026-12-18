@@ -8,9 +8,28 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- A search above each list of more than one line, hidden until the controller connects: it hides the lines, and the
+  markers, that do not hold every word typed, accents and case ignored, and its status says how many are shown.
+  `MapView` takes its label and its status as its last, optional arguments, `searchLabel` and `shownLabel`.
+- Markers close on the screen grouped into one that says how many places it holds and zooms on them when chosen, made
+  again at each zoom (`Maps::CLUSTER_PIXELS`, under the map's `extra.phil.cluster`).
+- `Maps::places()` and `Maps::neighbourhood()` take phil/geo's `PrivacyZones` as their last argument, `zones`: a place
+  inside a zone is neither a marker nor a line, a position inside one is not counted.
+- The messages `legend.search`, `legend.shown` and `cluster.places`, in English and in French.
+- A functional test of the page as a browser without JavaScript gets it: the lists whole, the search hidden, no
+  member's position in the neighbourhood.
+
 ### Changed
 
+- `PrivacyGrid` computes its cells with phil/geo's `CellGrid`, which needs the next version of phil/geo.
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
+
+### Fixed
+
+- A cell of the privacy grid that starts at the antimeridian has its west corner at -179.9999999 instead of -180, which
+  `Coordinates` turned into 180: its rectangle no longer spans the whole Earth.
 
 ## 0.2.4-alpha - 2026-12-16
 

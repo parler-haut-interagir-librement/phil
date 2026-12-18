@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a7f0883395ae9a762dba2190ba05fd86a736f2b5da9bb49c3a017bf28b284e7 -->
+<!-- phil-dev source-sha256=a9fe9c675879a5b4226f0f93d93704c4ccc016c4828206b2fac9abdb1589e3eb -->
 # Géocodage
 
 ```yaml
@@ -151,6 +151,29 @@ retenir un *worker* pendant `max_retries + 1` fois `http.max_duration`, plus les
 `http.client` sert chaque fournisseur, ipstack et la mise à jour de MaxMind. Un fournisseur public listé à côté de celui
 qui est auto-hébergé passe par le même client avec une adresse à lui : ses échecs sont retentés aussi, sur son propre
 hôte, et chaque nouvelle tentative est une requête que compte son quota.
+
+## Le pays du visiteur
+
+Avec un localisateur d'IP configuré, `Phil\GeoBundle\Infrastructure\Http\VisitorCountry` donne le code ISO 3166-1
+alpha-2 du pays du visiteur, pour choisir une devise, une langue ou les règles qui s'appliquent ;
+`geo_visitor_country()` le donne dans Twig.
+
+```php
+public function __construct(private VisitorCountry $country) {}
+
+$code = $this->country->current();   // 'CA', or null
+$code = $this->country->of($request);
+```
+
+- L'adresse est `Request::getClientIp()` : derrière un mandataire, réglez les mandataires de confiance de Symfony,
+  sinon chaque visiteur a le pays du mandataire. Un en-tête qu'un client pourrait envoyer, comme `CF-IPCountry`, n'est
+  jamais lu.
+- L'adresse n'est gardée nulle part ; le code est gardé sur la requête, sous l'attribut `_phil_geo_visitor_country`,
+  pour qu'une page ne demande qu'une fois au localisateur.
+- La réponse est nulle pour une adresse inconnue, privée ou réservée, et quand le localisateur échoue : un pays est un
+  indice, jamais une raison de refuser une page. Localiser l'adresse est un traitement de données personnelles :
+  dites-le dans l'avis de confidentialité, et préférez la base MaxMind sur le serveur, qui n'envoie l'adresse nulle
+  part, à ipstack.
 
 ## Tenir la base MaxMind à jour
 

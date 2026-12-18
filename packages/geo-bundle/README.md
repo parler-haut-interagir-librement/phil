@@ -25,7 +25,8 @@ geography of its own: each piece wraps a library type, and the browser computes 
 | `Coordinates` as a Doctrine embeddable, optional | Implemented and tested |
 | `CoordinatesType`: a position as two fields | Implemented and tested |
 | Twig: `geo_distance()`, `format_distance`, `geo_attributes()`, `geo_schema()` | Implemented and tested |
-| The Stimulus controller `distance-sort` | Implemented and tested |
+| The Stimulus controller `distance-sort`, and its filter by radius | Implemented and tested |
+| `VisitorCountry` and `geo_visitor_country()`; `geo_blur` | Implemented and tested |
 | Geocoders from the configuration — chained, cached — and the IP locator, MaxMind or ipstack | Implemented and tested |
 | `phil:geo:maxmind:update`: the latest MaxMind database, checked and put in place | Implemented and tested |
 

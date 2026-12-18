@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e95c1cc0f9e2001d13e09881e1f44215703a461f93f1ccfeb74fd8bd2970c6f0 -->
+<!-- phil-dev source-sha256=6bcb9e224a33a3cfe0f7a5181ab17472c656619e51356bab82a8034ce5d93cfe -->
 # phil/map-bundle
 
 **Des cartes pour Symfony sur Symfony UX Map et Leaflet, avec des tuiles par lesquelles aucun serveur de tuiles ne peut suivre le visiteur.**
@@ -35,6 +35,7 @@ celui de Leaflet, jamais une carte qui lui soit propre.
 | `ReservationBoothAvailability` : les états tirés de `phil/reservation-bundle` | Implémenté et testé |
 | `GdImageTiler` et `phil:map:tile-image` : de grandes images découpées en tuiles avec GD | Implémenté et testé |
 | `Maps`, `MapView` et `phil_map()` : les cartes et leurs listes, avec la recette Item du kit | Implémenté et testé |
+| Marqueurs regroupés quand ils sont proches, recherche dans la liste, zones de confidentialité écartées | Implémenté et testé ; la logique du contrôleur sous Node |
 | Le contrôleur `map` : plans, archives et classes des kiosques et des zones | Implémenté ; module pur testé sous Node, contrôleur piloté dans Chrome par la suite de navigateur |
 | La recette Flex : le bundle, les tuiles par le site et la route du mandataire | Écrite dans `recipe/0.1`, pour le dépôt de recettes de PHIL |
 

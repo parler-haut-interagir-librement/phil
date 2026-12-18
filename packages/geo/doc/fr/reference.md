@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45b8ef869897a4d446f8bdb03987d3d0b85dff78f8388ddc3407c29ce243c04c -->
+<!-- phil-dev source-sha256=cd6b69913a5b4e2754b2b0fa001908d89b7e1eed7d6ae67c69febdf16ce119b8 -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -6,8 +6,11 @@
 | `Coordinates` | `final readonly class` | Un point en degrés décimaux ; texte, égalité, brouillage, distance |
 | `Distance` | `final readonly class` | Une distance en mètres, kilomètres ou milles |
 | `BoundingBox` | `final readonly class` | Les latitudes et longitudes autour d'un point, dans une distance donnée |
+| `Radius` | `final readonly class` | Les lieux à une distance d'un point au plus, les plus proches d'abord |
+| `Privacy\CellGrid`, `Privacy\Cell` | `final readonly class` | Une grille fixe ; une position floutée au milieu de sa cellule |
+| `Privacy\PrivacyZone`, `Privacy\PrivacyZones` | `final readonly class` | Des cercles autour de lieux à cacher ; les positions hors d'eux |
 | `Exception\GeoException` | interface | Toutes les exceptions de la bibliothèque |
-| `Exception\InvalidCoordinates` | `final class`, `InvalidArgumentException` | Une latitude, une longitude, une distance, une précision ou un texte refusé |
+| `Exception\InvalidCoordinates` | `final class`, `InvalidArgumentException` | Une latitude, une longitude, une distance, un cap, une précision ou un texte refusé ; une grille, un rayon, une zone ou un secret hors de ses bornes |
 | `Exception\InvalidPlace` | `final class`, `InvalidArgumentException` | Un code de pays ou une adresse IP refusé |
 | `Exception\GeocodingFailed` | `final class`, `RuntimeException` | Un fournisseur de géocodage qui n'a pas pu répondre |
 | `Geocoding\Geocoder`, `Geocoding\IpLocator` | interfaces | Les deux ports du géocodage |

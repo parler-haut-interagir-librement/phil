@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e72852be142b0a8ff7587e9ecd0d20c130baec53fdcd9d2424d835fb2ced0a23 -->
+<!-- phil-dev source-sha256=28089571b3008a170577db06321975ecc7653a3fac91da4f6ef4bf6c4b48d709 -->
 # phil/geo
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/geo/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/geo)
@@ -36,6 +36,7 @@ spécification du format et lit le fichier là où mène chaque recherche, sans 
 | `Coordinates` : validation, lecture et écriture de `lat,lng`, égalité, brouillage | Implémenté et testé |
 | Distance orthodromique (haversine), `Distance` en mètres, kilomètres et milles | Implémenté et testé |
 | `BoundingBox` autour d'un point, pôles et antiméridien compris | Implémenté et testé |
+| Confidentialité : floutage par cellule (`CellGrid`), zones de confidentialité déplacées du lieu qu'elles cachent, filtre par rayon, `Coordinates::moved()` | Implémenté et testé |
 | Exceptions sous une seule interface `GeoException` | Implémenté et testé |
 | Géocodage : `Geocoder`, `IpLocator`, `Place` ; Nominatim, Photon, Google Maps, Ressources naturelles Canada, OpenCage, HERE, Mapbox, Azure Maps, Adresses Québec, ipstack, chaîne et cache | Implémenté et testé |
 | Fichiers MaxMind DB lus sur le serveur ; `MaxMindLocator` pour GeoLite2 et GeoIP2 City | Implémenté et testé |
@@ -47,6 +48,7 @@ spécification du format et lit le fichier là où mène chaque recherche, sans 
 | [Installation](doc/fr/installation.md) | Les prérequis et l'installation. |
 | [Coordonnées](doc/fr/coordinates.md) | `Coordinates` : bornes, texte, égalité, brouillage. |
 | [Distances](doc/fr/distances.md) | Les distances orthodromiques, `Distance`, les zones englobantes et la recherche de lieux près d'un point. |
+| [Confidentialité](doc/fr/privacy.md) | Floutage par cellule, zones de confidentialité, filtre par rayon. |
 | [Géocodage](doc/fr/geocoding.md) | Les ports, les lieux, les adaptateurs, la chaîne et le cache. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports, les arguments et les données qu'une application choisit ou remplace. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque et son seuil de mutation. |

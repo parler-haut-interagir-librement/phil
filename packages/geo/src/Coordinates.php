@@ -84,6 +84,28 @@ final readonly class Coordinates implements Stringable
     }
 
     /**
+     * The point reached by going a distance from this one on a bearing, in degrees clockwise from north, along a great
+     * circle.
+     *
+     * @throws InvalidCoordinates when the bearing is not finite
+     */
+    public function moved(float $bearing, Distance $distance): self
+    {
+        if (!is_finite($bearing)) {
+            throw InvalidCoordinates::bearing($bearing);
+        }
+
+        $angle = $distance->meters / self::EARTH_RADIUS;
+        $heading = deg2rad($bearing);
+        $latitude = deg2rad($this->latitude);
+        $sine = sin($latitude) * cos($angle) + cos($latitude) * sin($angle) * cos($heading);
+        $reached = asin(max(-1.0, min(1.0, $sine)));
+        $longitude = deg2rad($this->longitude) + atan2(sin($heading) * sin($angle) * cos($latitude), cos($angle) - sin($latitude) * sin($reached));
+
+        return self::of(rad2deg($reached), fmod(rad2deg($longitude) + 540.0, 360.0) - 180.0);
+    }
+
+    /**
      * The great-circle distance to another point, by the haversine formula.
      */
     public function distanceTo(self $other): Distance

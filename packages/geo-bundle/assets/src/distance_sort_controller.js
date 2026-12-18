@@ -14,6 +14,9 @@
  * with `data-distance`. The origin is the `latitude` and `longitude` values when given, or the visitor's position:
  * asked when the page connects if `locate` is true, or by the `locate` action. It dispatches `sorted` with the
  * origin, and `denied` when the browser gives no position.
+ *
+ * With a `radius` value, in meters, the items farther than it, and those without a position, are hidden: a filter by
+ * radius that never sends the visitor's position either. `sorted` then carries how many items are `shown`.
  */
 import { Controller } from '@hotwired/stimulus';
 import { formatDistance, positionOf, sortByDistance } from './distance.js';
@@ -27,6 +30,7 @@ export default class extends Controller {
         locate: { type: Boolean, default: false },
         system: { type: String, default: 'metric' },
         locale: String,
+        radius: Number,
     };
 
     connect() {
@@ -56,8 +60,16 @@ export default class extends Controller {
     sortFrom(origin) {
         const locale = this.hasLocaleValue ? this.localeValue : undefined;
 
+        let shown = 0;
+
         for (const { item, meters } of sortByDistance(this.itemTargets, origin, positionOf)) {
             item.parentNode.appendChild(item);
+
+            if (this.hasRadiusValue) {
+                item.hidden = meters === null || meters > this.radiusValue;
+            }
+
+            shown += item.hidden ? 0 : 1;
             const label = item.querySelector('[data-distance]');
 
             if (label) {
@@ -65,6 +77,6 @@ export default class extends Controller {
             }
         }
 
-        this.dispatch('sorted', { detail: { origin } });
+        this.dispatch('sorted', { detail: this.hasRadiusValue ? { origin, shown } : { origin } });
     }
 }

@@ -8,14 +8,17 @@ use Locale;
 use NumberFormatter;
 use Phil\Geo\Coordinates;
 use Phil\Geo\Distance;
+use Phil\Geo\Privacy\CellGrid;
 use Phil\Geo\SchemaOrg;
+use Phil\GeoBundle\Infrastructure\Http\VisitorCountry;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
 
 /**
- * Distances in templates, and the attributes the `distance-sort` Stimulus controller sorts places by — in the
- * browser, so that the visitor's position never reaches the server.
+ * Distances in templates, the attributes the `distance-sort` Stimulus controller sorts places by — in the browser, so
+ * that the visitor's position never reaches the server —, positions blurred to the middle of their cell, and the
+ * visitor's country.
  */
 final class GeoExtension
 {
@@ -28,10 +31,12 @@ final class GeoExtension
     private array $formatters = [];
 
     /**
-     * @param LocaleAwareInterface|null $current the current locale, Symfony's `LocaleSwitcher`; PHP's default one when null
+     * @param LocaleAwareInterface|null $current        the current locale, Symfony's `LocaleSwitcher`; PHP's default one when null
+     * @param VisitorCountry|null       $visitorCountry registered when an IP locator is configured
      */
     public function __construct(
         private readonly ?LocaleAwareInterface $current = null,
+        private readonly ?VisitorCountry $visitorCountry = null,
     ) {
     }
 
@@ -99,6 +104,26 @@ final class GeoExtension
         $shown = $position->blurred($decimals);
 
         return \sprintf('%s data-latitude="%s" data-longitude="%s"', $target, ...explode(',', $shown->toString()));
+    }
+
+    /**
+     * The middle of the cell of a fixed grid the position falls in, cells about `meters` wide: the same for every
+     * position of the cell, so that repeated pages never narrow it down.
+     */
+    #[AsTwigFilter(name: 'geo_blur')]
+    public function blur(?Coordinates $position, float $meters): ?Coordinates
+    {
+        return $position instanceof Coordinates ? CellGrid::of(Distance::meters($meters))->blur($position) : null;
+    }
+
+    /**
+     * The ISO 3166-1 alpha-2 code of the visitor's country, or null: without an IP locator, outside a request, or for
+     * an address the locator does not know.
+     */
+    #[AsTwigFunction(name: 'geo_visitor_country')]
+    public function visitorCountry(): ?string
+    {
+        return $this->visitorCountry?->current();
     }
 
     /**

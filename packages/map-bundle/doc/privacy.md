@@ -34,3 +34,20 @@ drawn as its rectangle, with its count; its list entry names its middle to two d
 
 A person near the edge of a cell is in that cell, not in the next: someone who knows a cell holds exactly the minimum,
 and knows all but one of the people in it, learns that the last one is in that cell — never more precisely.
+
+## Privacy zones
+
+`places()` and `neighbourhood()` take phil/geo's `PrivacyZones` as their last argument, `zones`: a place inside a zone
+is neither a marker nor a line of the list, and a position inside one is not counted.
+
+```php
+$zones = PrivacyZones::of(...array_map(
+    static fn (Member $member): PrivacyZone => PrivacyZone::of($member->zoneCenter, $member->zoneRadius),
+    $members,
+));
+$view = $maps->neighbourhood('Members nearby', $positions, $center, zones: $zones);
+```
+
+Build each zone once with `PrivacyZone::around($home, $radius, $secret)` and store its middle and radius: the middle is
+moved off the home, so that positions stopping at the edge of the zone never draw the home. A zone hides a home; the
+grid and its minimum still hide everyone else. See phil/geo's documentation of privacy.

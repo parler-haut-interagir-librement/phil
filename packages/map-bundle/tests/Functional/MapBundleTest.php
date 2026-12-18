@@ -69,6 +69,36 @@ final class MapBundleTest extends KernelTestCase
         self::assertSame('/plans/hall.png', $this->at($extra, 'phil', 'plan', 'image'));
     }
 
+    /**
+     * What a browser without JavaScript gets: the canvas, which the stylesheet hides until the controller marks it, the
+     * search left hidden, and lists that say it all; the neighbourhood shows its areas, never a member's position.
+     */
+    public function testThePageWithoutJavaScript(): void
+    {
+        $html = (string) $this->get('/maps')->getContent();
+        $page = new Crawler($html);
+
+        self::assertCount(0, $page->filter('.hasScript'));
+        self::assertCount(0, $page->filter('script'));
+
+        $search = $page->filter('#venues .phil-map-search');
+        self::assertSame('', $search->attr('hidden'));
+        self::assertSame('Chercher dans la liste', $search->filter('label[for="venues-search"]')->text());
+        self::assertSame(['search', '%shown% sur %total% affichés'], [$search->filter('#venues-search')->attr('type'), $search->filter('#venues-search')->attr('data-shown')]);
+        self::assertSame('status', $search->filter('.phil-map-search-status')->attr('role'));
+        self::assertCount(0, $page->filter('#members .phil-map-search'), 'A list of one line is not searched.');
+        self::assertSame(['Booth 1', 'Booth 2'], $page->filter('#plan .isItemTitle')->each(static fn (Crawler $title): string => $title->text()));
+
+        $members = $page->filter('#members')->outerHtml();
+        $extra = json_decode((string) $page->filter('#venues [data-controller]')->attr('data-symfony--ux-leaflet-map--map-extra-value'), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($extra);
+        self::assertSame(['radius' => 48, 'label' => '%count% lieux ici, zoomez pour les voir'], $this->at($extra, 'phil', 'cluster'));
+
+        foreach (['45.5017', '73.5673', '45.5018', '73.5672', '46.8', '71.2'] as $exact) {
+            self::assertStringNotContainsString($exact, $members);
+        }
+    }
+
     public function testAnIdIsGivenWhenNoneIsAndTheHeadingIsChecked(): void
     {
         $twig = self::getContainer()->get('twig');

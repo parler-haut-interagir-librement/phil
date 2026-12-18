@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2b71faff9c9738fe966d7edf263e55330340326756c8fd1c378b59d8c39787a -->
+<!-- phil-dev source-sha256=c2495f80caa7aef998caeda48104dcadb1aaf36db81dae68012100a6713c743a -->
 # Doctrine
 
 Avec l'ORM configuré et `doctrine_mapping` laissé activé, `Phil\Geo\Coordinates` est un objet intégrable de deux
@@ -19,6 +19,15 @@ $candidates = $repository->createQueryBuilder('s')
     ->andWhere('s.position.longitude BETWEEN :west AND :east')
     ->setParameters(['south' => $box->south, 'north' => $box->north, 'west' => $box->west, 'east' => $box->east])
     ->getQuery()->getResult();
+```
+
+Ou laissez le `Radius` de phil/geo donner le rectangle et garder les lieux dans le cercle, les plus proches d'abord :
+
+```php
+$radius = Radius::around($venue->position, Distance::kilometers(10));
+$box = $radius->box;
+// ... the same query on $box ...
+$near = $radius->filter($candidates, static fn (Store $store): Coordinates => $store->position);
 ```
 
 ## Comment le mappage est déclaré

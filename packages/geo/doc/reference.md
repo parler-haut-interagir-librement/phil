@@ -5,8 +5,11 @@
 | `Coordinates` | `final readonly class` | A point in decimal degrees; text, equality, blurring, distance |
 | `Distance` | `final readonly class` | A distance in meters, kilometers or miles |
 | `BoundingBox` | `final readonly class` | The latitudes and longitudes around a point within a distance |
+| `Radius` | `final readonly class` | The places within a distance of a point, nearest first |
+| `Privacy\CellGrid`, `Privacy\Cell` | `final readonly class` | A fixed grid; a position blurred to the middle of its cell |
+| `Privacy\PrivacyZone`, `Privacy\PrivacyZones` | `final readonly class` | Circles around places to hide; the positions outside them |
 | `Exception\GeoException` | interface | Every exception of the library |
-| `Exception\InvalidCoordinates` | `final class`, `InvalidArgumentException` | A latitude, longitude, distance, precision or text refused |
+| `Exception\InvalidCoordinates` | `final class`, `InvalidArgumentException` | A latitude, longitude, distance, bearing, precision or text refused; a grid, radius, zone or secret out of its bounds |
 | `Exception\InvalidPlace` | `final class`, `InvalidArgumentException` | A country code or an IP address refused |
 | `Exception\GeocodingFailed` | `final class`, `RuntimeException` | A geocoding provider that could not answer |
 | `Geocoding\Geocoder`, `Geocoding\IpLocator` | interfaces | The two ports of geocoding |

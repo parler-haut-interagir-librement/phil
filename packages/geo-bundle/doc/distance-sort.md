@@ -23,12 +23,16 @@ blurred if their exact position is private, and knows nothing of who is near whi
 | `locate` | `false` | Asks the visitor's position as the page connects |
 | `system` | `metric` | `metric` or `imperial` |
 | `locale` | the browser's | The locale distances are written in: a BCP 47 tag, or a Symfony locale such as `fr_CA`, read as `fr-CA` |
+| `radius` | none | A filter by radius, in meters: the items farther than it, and those without a position, are hidden |
 
 - Each `item` target carries `data-latitude` and `data-longitude`; items are reordered within their parent, nearest
   first, and those without a position go last, in their order.
 - An element of the item with `data-distance` receives the distance, `2,7 km`.
 - The `locate` action asks the position on demand — a button is kinder than asking as the page loads.
 - The controller dispatches `sorted`, with the origin in `detail.origin`, and `denied` when the browser gives no
-  position; listen to the latter to explain why the list stayed as it was.
+  position; listen to the latter to explain why the list stayed as it was. With a `radius`, `sorted` also carries
+  `detail.shown`, how many items are within it, to say so beside the list.
+- The filter by radius runs in the browser too: the visitor's position never reaches the server. Leave the full list
+  in the page, so that it still says everything without JavaScript.
 
 The distance is the same great-circle distance as `Coordinates::distanceTo()`, in `assets/src/distance.js`.

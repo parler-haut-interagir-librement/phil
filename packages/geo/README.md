@@ -33,6 +33,7 @@ where each lookup leads, never loading it whole.
 | `Coordinates`: validation, reading and writing `lat,lng`, equality, blurring | Implemented and tested |
 | Great-circle distance (haversine), `Distance` in meters, kilometers and miles | Implemented and tested |
 | `BoundingBox` around a point, poles and antimeridian included | Implemented and tested |
+| Privacy: blurring by cell (`CellGrid`), privacy zones moved off the place they hide, filtering by radius, `Coordinates::moved()` | Implemented and tested |
 | Exceptions under one `GeoException` interface | Implemented and tested |
 | Geocoding: `Geocoder`, `IpLocator`, `Place`; Nominatim, Photon, Google Maps, Natural Resources Canada, OpenCage, HERE, Mapbox, Azure Maps, Adresses Québec, ipstack, chain and cache | Implemented and tested |
 | MaxMind DB files read on the server; `MaxMindLocator` for GeoLite2 and GeoIP2 City | Implemented and tested |
@@ -44,6 +45,7 @@ where each lookup leads, never loading it whole.
 | [Installation](doc/installation.md) | Requirements and installing. |
 | [Coordinates](doc/coordinates.md) | `Coordinates`: bounds, text, equality, blurring. |
 | [Distances](doc/distances.md) | Great-circle distances, `Distance`, bounding boxes, and finding places near a point. |
+| [Privacy](doc/privacy.md) | Blurring by cell, privacy zones, filtering by radius. |
 | [Geocoding](doc/geocoding.md) | The ports, the places, the adapters, the chain and the cache. |
 | [Extension points](doc/extension-points.md) | The ports, arguments and data an application chooses or replaces. |
 | [Testing](doc/testing.md) | The library's tests and mutation bar. |

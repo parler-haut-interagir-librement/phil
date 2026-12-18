@@ -148,6 +148,27 @@ times `http.max_duration`, plus the delays between the attempts.
 one goes through the same client with an address of its own: its failures are retried too, on its own host, and each
 retry is a request its quota counts.
 
+## The visitor's country
+
+With an IP locator configured, `Phil\GeoBundle\Infrastructure\Http\VisitorCountry` gives the ISO 3166-1 alpha-2
+code of the visitor's country, to choose a currency, a language or the rules that apply; `geo_visitor_country()` gives
+it in Twig.
+
+```php
+public function __construct(private VisitorCountry $country) {}
+
+$code = $this->country->current();   // 'CA', or null
+$code = $this->country->of($request);
+```
+
+- The address is `Request::getClientIp()`: behind a proxy, set Symfony's trusted proxies, or every visitor has the
+  proxy's country. A header a client could send, such as `CF-IPCountry`, is never read.
+- The address is kept nowhere; the code is kept on the request, under the `_phil_geo_visitor_country` attribute, so
+  that a page asks the locator once.
+- The answer is null for an unknown, private or reserved address, and when the locator fails: a country is a hint,
+  never a reason to refuse a page. Locating the address is a processing of personal data: say so in the privacy
+  notice, and prefer the MaxMind database on the server, which sends the address nowhere, to ipstack.
+
 ## Keeping the MaxMind database up to date
 
 ```sh

@@ -6,6 +6,22 @@ All notable changes to `phil/geo` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `Privacy\CellGrid` and `Privacy\Cell`: a fixed grid of cells 10 m to 1,000 km wide; `blur()` gives the middle of
+  the cell a position falls in, the same for every position of the cell.
+- `Privacy\PrivacyZone` and `Privacy\PrivacyZones`: circles of 100 m to 50 km around places to hide, a home most often;
+  `hides()` and `visible()` leave out the positions inside. `PrivacyZone::around()` moves the middle off the place by up
+  to half the radius, drawn from an HMAC of the place under a key derived from the application's secret (16 bytes at
+  least), so that positions stopping at the edge never draw the place.
+- `Radius`: the places within a distance of a point, nearest first, through its bounding box (`$box`) then the exact
+  distance; at most half the Earth's circumference.
+- `Coordinates::moved()`: the point reached on a bearing after a distance, along a great circle.
+- `InvalidCoordinates::bearing()`, `cell()`, `radius()`, `zone()`, `secret()`, `zones()` and `item()`.
+- The documentation of privacy, in English and in French.
+
 ## 0.1.2-alpha - 2026-12-08
 
 ### Security

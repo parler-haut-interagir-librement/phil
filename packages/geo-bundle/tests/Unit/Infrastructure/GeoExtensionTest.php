@@ -8,14 +8,21 @@ use Locale;
 use Override;
 use Phil\Geo\Coordinates;
 use Phil\Geo\Distance;
+use Phil\Geo\Geocoding\IpLocator;
+use Phil\Geo\Geocoding\Place;
+use Phil\Geo\Privacy\CellGrid;
+use Phil\GeoBundle\Infrastructure\Http\VisitorCountry;
 use Phil\GeoBundle\Infrastructure\Twig\GeoExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Translation\LocaleSwitcher;
 
 #[CoversClass(GeoExtension::class)]
+#[UsesClass(VisitorCountry::class)]
 final class GeoExtensionTest extends TestCase
 {
     private string $locale;
@@ -84,6 +91,34 @@ final class GeoExtensionTest extends TestCase
         self::assertSame('data-phil--geo-bundle--distance-sort-target="item" data-latitude="45.5" data-longitude="-73.57"', $extension->attributes($place, 2));
         self::assertSame('data-phil--geo-bundle--distance-sort-target="item"', $extension->attributes(null));
         self::assertSame('phil--geo-bundle--distance-sort', GeoExtension::CONTROLLER);
+    }
+
+    public function testAPositionIsBlurredToTheMiddleOfItsCell(): void
+    {
+        $extension = new GeoExtension();
+        $home = Coordinates::of(45.5017, -73.5673);
+        $blurred = $extension->blur($home, 1000);
+
+        self::assertInstanceOf(Coordinates::class, $blurred);
+        self::assertTrue($blurred->equals(CellGrid::of(Distance::kilometers(1))->blur($home)));
+        self::assertEquals($blurred, $extension->blur(Coordinates::of(45.5018, -73.5672), 1000));
+        self::assertFalse($blurred->equals($home));
+        self::assertNull($extension->blur(null, 1000));
+    }
+
+    public function testTheVisitorsCountryNeedsALocator(): void
+    {
+        self::assertNull(new GeoExtension()->visitorCountry());
+
+        $requests = new RequestStack([Request::create('/', server: ['REMOTE_ADDR' => '203.0.113.7'])]);
+        $locator = new class implements IpLocator {
+            public function locate(string $ip): Place
+            {
+                return new Place(Coordinates::of(48.85, 2.35), 'test', countryCode: 'FR');
+            }
+        };
+
+        self::assertSame('FR', new GeoExtension(null, new VisitorCountry($locator, $requests))->visitorCountry());
     }
 
     public function testAPositionIsGeoCoordinates(): void

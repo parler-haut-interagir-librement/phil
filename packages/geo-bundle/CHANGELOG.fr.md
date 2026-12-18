@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=27fd2ba5600f3c0987e4cab308fd3ab84196a9913e379bce6f49a39ffe4cd74b -->
+<!-- phil-dev source-sha256=128758848db5d7e556c3fb87f4fcefc6710db2776c735400c49f943fdcb2ed72 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/geo-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `Infrastructure\Http\VisitorCountry`, inscrit avec un localisateur d'IP : le code ISO 3166-1 alpha-2 du pays du
+  visiteur, tiré de `Request::getClientIp()`, gardé sur la requête pour qu'une page ne demande qu'une fois au
+  localisateur, nul quand l'adresse est inconnue ou que le localisateur échoue ; l'adresse n'est gardée nulle part.
+  `geo_visitor_country()` le donne dans Twig.
+- `geo_blur(meters)`, un filtre Twig : le milieu de la cellule du `CellGrid` de phil/geo où tombe la position.
+- La valeur `radius` du contrôleur `distance-sort` : les lieux plus loin, et ceux sans position, sont cachés, dans le
+  navigateur, pour que la position du visiteur n'atteigne jamais le serveur ; `sorted` porte alors `detail.shown`.
+- La documentation du pays du visiteur, du floutage par cellule et du filtre par rayon, avec le `Radius` de phil/geo à
+  côté de la requête Doctrine, en anglais et en français.
+
+### Modifié
+
+- `GeoExtension` prend le service `VisitorCountry` comme second argument, facultatif.
 
 ## 0.2.1-alpha - 2026-12-16
 
