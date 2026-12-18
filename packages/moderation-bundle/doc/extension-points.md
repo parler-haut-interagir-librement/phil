@@ -13,7 +13,7 @@ change them, and its CHANGELOG says how.
 | Trust members to hide | Alias `Application\Contract\TrustedHiders` to the adapter of `phil/trust-levels-bundle` |
 | Offer the incident mode in the queue | Register `phil/incident-mode-bundle` with its administration on ([Incident mode](incident-mode.md)) |
 | Hold content by another rule | Alias `Application\Contract\SandboxPolicy` to your service |
-| React to the moderation | Listen to `ReportFiled`, `DecisionTaken`, `ContentHeld`, `ContentHiddenByMember` and `StatementIssued` |
+| React to the moderation | Listen to `ReportFiled`, `DecisionTaken`, `ContentHeld`, `ContentHiddenByMember`, `StatementIssued`, `ContentHeldForReview`, `ReportsDeferred`, `AppealFiled` and `AppealResolved` |
 | Tell a member of a statement of reasons | Name a type of `phil/notifications-bundle` in `statements.notification_type`, or listen to `StatementIssued` |
 | Ground the reasons in the terms or the law | Configure `statements.grounds` |
 | Change a page | Override the template under `templates/bundles/PhilModerationBundle/` |

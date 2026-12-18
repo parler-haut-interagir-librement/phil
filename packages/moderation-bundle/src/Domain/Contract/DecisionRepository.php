@@ -16,6 +16,11 @@ interface DecisionRepository
     public function add(Decision $decision): void;
 
     /**
+     * @phpstan-impure
+     */
+    public function find(string $id): ?Decision;
+
+    /**
      * @return list<Decision> the latest first
      *
      * @phpstan-impure

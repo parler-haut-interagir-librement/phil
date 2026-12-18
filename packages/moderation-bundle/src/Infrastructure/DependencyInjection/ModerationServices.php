@@ -6,12 +6,14 @@ namespace Phil\ModerationBundle\Infrastructure\DependencyInjection;
 
 use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Phil\IncidentMode\IncidentMode;
+use Phil\ModerationBundle\Application\Appeals;
 use Phil\ModerationBundle\Application\Contract\CurrentMember;
 use Phil\ModerationBundle\Application\Contract\CurrentModerator;
 use Phil\ModerationBundle\Application\Contract\SandboxPolicy;
 use Phil\ModerationBundle\Application\Contract\TrustedHiders;
 use Phil\ModerationBundle\Application\Contract\WordScreen;
 use Phil\ModerationBundle\Application\Decisions;
+use Phil\ModerationBundle\Application\Deferrals;
 use Phil\ModerationBundle\Application\Event\StatementIssued;
 use Phil\ModerationBundle\Application\FirstPostSandbox;
 use Phil\ModerationBundle\Application\MemberNotes;
@@ -26,17 +28,22 @@ use Phil\ModerationBundle\Application\Reasons;
 use Phil\ModerationBundle\Application\Redress;
 use Phil\ModerationBundle\Application\Reports;
 use Phil\ModerationBundle\Application\ReportSurge;
+use Phil\ModerationBundle\Application\ReviewHolds;
 use Phil\ModerationBundle\Application\Role;
 use Phil\ModerationBundle\Application\Roles;
 use Phil\ModerationBundle\Application\StatementsOfReasons;
 use Phil\ModerationBundle\Application\Submissions;
 use Phil\ModerationBundle\Application\TemporaryHides;
+use Phil\ModerationBundle\Domain\Contract\AppealRepository;
 use Phil\ModerationBundle\Domain\Contract\DecisionRepository;
+use Phil\ModerationBundle\Domain\Contract\DeferralRepository;
 use Phil\ModerationBundle\Domain\Contract\MemberNoteRepository;
 use Phil\ModerationBundle\Domain\Contract\ReportRepository;
 use Phil\ModerationBundle\Domain\Contract\SandboxRepository;
 use Phil\ModerationBundle\Domain\Contract\StatementRepository;
+use Phil\ModerationBundle\Infrastructure\Doctrine\DbalAppealRepository;
 use Phil\ModerationBundle\Infrastructure\Doctrine\DbalDecisionRepository;
+use Phil\ModerationBundle\Infrastructure\Doctrine\DbalDeferralRepository;
 use Phil\ModerationBundle\Infrastructure\Doctrine\DbalMemberNoteRepository;
 use Phil\ModerationBundle\Infrastructure\Doctrine\DbalReportRepository;
 use Phil\ModerationBundle\Infrastructure\Doctrine\DbalSandboxRepository;
@@ -67,7 +74,8 @@ use Symfony\Component\DependencyInjection\Reference;
  *
  * Every port has a default the application replaces by aliasing the interface to its own service: `CurrentMember` and
  * `CurrentModerator` read the security token, `WordScreen` lets every text through, `TrustedHiders` trusts nobody,
- * `SandboxPolicy` holds the first content of the configured types. With `phil/incident-mode-bundle` registered, the queue
+ * `SandboxPolicy` holds the first content of the configured types. The appeals are on unless the configuration turns
+ * them off; the review holds wait for their threshold. With `phil/incident-mode-bundle` registered, the queue
  * offers its incident mode through `IncidentProposal`.
  *
  * @phpstan-type Config array{
@@ -78,6 +86,8 @@ use Symfony\Component\DependencyInjection\Reference;
  *     journal: array{page_size: positive-int},
  *     sandbox: array{types: list<string>},
  *     surge: array{reports: int, within: int},
+ *     review_hold: array{reports: positive-int|null},
+ *     appeals: array{enabled: bool, window: int},
  *     statements: array{enabled: bool, grounds: array<string, array{ground: string, reference: string|null}>, terms_url: string|null, complaint_url: string|null, out_of_court: list<array{name: string, url: string}>, notification_type: string|null, page_size: positive-int},
  *     kit_subdirectory: string|null,
  * }
@@ -118,6 +128,8 @@ final class ModerationServices
         $container->register(MemberNoteRepository::class, DbalMemberNoteRepository::class)->setArguments([$connection]);
         $container->register(SandboxRepository::class, DbalSandboxRepository::class)->setArguments([$connection]);
         $container->register(StatementRepository::class, DbalStatementRepository::class)->setArguments([$connection]);
+        $container->register(AppealRepository::class, DbalAppealRepository::class)->setArguments([$connection]);
+        $container->register(DeferralRepository::class, DbalDeferralRepository::class)->setArguments([$connection]);
         $container->register(ModerationSchemaListener::class, ModerationSchemaListener::class)
             ->setArguments([$connection])
             ->addTag('doctrine.event_listener', ['event' => 'postGenerateSchema']);
@@ -140,20 +152,36 @@ final class ModerationServices
         $container->register(FirstPostSandbox::class, FirstPostSandbox::class)
             ->setArguments([new Reference(SandboxRepository::class), $config['sandbox']['types']]);
 
+        $container->register(ReviewHolds::class, ReviewHolds::class)->setArguments([
+            new Reference(ReportRepository::class), new Reference(ModerationTargets::class), new Reference(CurrentMember::class),
+            $clock, $config['review_hold']['reports'], new Reference(DeferralRepository::class), $events,
+        ]);
         $container->register(Reports::class, Reports::class)->setArguments([
             new Reference(ReportRepository::class), new Reference(ModerationTargets::class), new Reference(Reasons::class),
-            new Reference(CurrentMember::class), $clock, $events,
+            new Reference(CurrentMember::class), $clock, $events, new Reference(ReviewHolds::class),
         ]);
         $statements = self::statements($config['statements'], $container, $events);
         $container->register(Decisions::class, Decisions::class)->setArguments([
             new Reference(DecisionRepository::class), new Reference(ReportRepository::class), new Reference(SandboxRepository::class),
             new Reference(ModerationTargets::class), new Reference(CurrentModerator::class), $clock, $events,
-            $statements ? new Reference(StatementsOfReasons::class) : null,
+            $statements ? new Reference(StatementsOfReasons::class) : null, new Reference(DeferralRepository::class),
         ]);
         $container->register(ModerationQueue::class, ModerationQueue::class)->setArguments([
             new Reference(ReportRepository::class), new Reference(DecisionRepository::class), new Reference(ModerationTargets::class),
-            new Reference(CurrentModerator::class),
+            new Reference(CurrentModerator::class), $clock,
         ]);
+        $container->register(Deferrals::class, Deferrals::class)->setArguments([
+            new Reference(DeferralRepository::class), new Reference(ReportRepository::class), new Reference(CurrentModerator::class),
+            $clock, $events,
+        ]);
+        $appeals = $config['appeals']['enabled'];
+
+        if ($appeals) {
+            $container->register(Appeals::class, Appeals::class)->setArguments([
+                new Reference(AppealRepository::class), new Reference(DecisionRepository::class), new Reference(ModerationTargets::class),
+                new Reference(CurrentMember::class), new Reference(CurrentModerator::class), $clock, $config['appeals']['window'], $events,
+            ]);
+        }
         $container->register(Submissions::class, Submissions::class)->setArguments([
             new Reference(Reports::class), new Reference(WordScreen::class), new Reference(SandboxPolicy::class), $events,
         ]);
@@ -170,12 +198,12 @@ final class ModerationServices
         ]);
 
         self::incidents($container, $security);
-        self::http($config, $container, $security, $statements);
+        self::http($config, $container, $security, $statements, $appeals);
         $container->register(KitComponents::class, KitComponents::class)->setArguments([$config['kit_subdirectory']]);
         $container->register(ModerationExtension::class, ModerationExtension::class)
             ->setArguments([
                 new Reference(Reasons::class), new Reference(TemporaryHides::class), new Reference('security.csrf.token_manager'),
-                new Reference(KitComponents::class),
+                new Reference(KitComponents::class), new Reference(ReviewHolds::class),
             ])
             ->addTag('twig.attribute_extension')
             ->addTag('twig.runtime');
@@ -185,6 +213,7 @@ final class ModerationServices
                 ->setArguments([
                     new Reference(ReportRepository::class), new Reference(DecisionRepository::class), new Reference(MemberNoteRepository::class),
                     new Reference(SandboxRepository::class), new Reference(StatementRepository::class),
+                    new Reference(AppealRepository::class), new Reference(DeferralRepository::class),
                 ])
                 ->addTag(self::EXPORTER_TAG)
                 ->addTag(self::ERASER_TAG);
@@ -264,7 +293,7 @@ final class ModerationServices
     /**
      * @param Config $config
      */
-    private static function http(array $config, ContainerBuilder $container, bool $security, bool $statements): void
+    private static function http(array $config, ContainerBuilder $container, bool $security, bool $statements, bool $appeals): void
     {
         $container->register(ReportController::class, ReportController::class)
             ->setArguments([new Reference(Reports::class), new Reference(TemporaryHides::class), new Reference('security.csrf.token_manager')])
@@ -280,6 +309,7 @@ final class ModerationServices
                 ->setArguments([
                     new Reference(StatementsOfReasons::class), new Reference(CurrentMember::class), new Reference('twig'),
                     $config['admin']['layout'], $config['statements']['page_size'],
+                    $appeals ? new Reference(Appeals::class) : null, new Reference('security.csrf.token_manager'), new Reference('router'),
                 ])
                 ->addTag('controller.service_arguments')
                 ->setPublic(true);
@@ -297,6 +327,7 @@ final class ModerationServices
                 new Reference('router'),
                 $config['admin']['layout'], $config['admin']['page_size'],
                 new Reference(IncidentProposal::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), $statements,
+                new Reference(Deferrals::class), $appeals ? new Reference(Appeals::class) : null,
             ])
             ->addTag('controller.service_arguments')
             ->setPublic(true);

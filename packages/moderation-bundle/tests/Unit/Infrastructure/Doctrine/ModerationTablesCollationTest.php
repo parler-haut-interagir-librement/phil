@@ -28,6 +28,8 @@ final class ModerationTablesCollationTest extends TestCase
             ModerationTables::NOTES => ['author', 'id', 'member'],
             ModerationTables::SANDBOX => ['member'],
             ModerationTables::STATEMENTS => ['decision_id', 'id', 'recipient', 'target_id', 'target_type'],
+            ModerationTables::APPEALS => ['appellant', 'decision_id', 'id', 'reviewer', 'target_id', 'target_type'],
+            ModerationTables::DEFERRALS => ['deferred_by', 'target_id', 'target_type'],
         ];
         ksort($expected);
 

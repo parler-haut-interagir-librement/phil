@@ -28,12 +28,13 @@ final readonly class Reports
         private CurrentMember $currentMember,
         private ClockInterface $clock,
         private ?EventDispatcherInterface $events = null,
+        private ?ReviewHolds $holds = null,
     ) {
     }
 
     /**
      * The current member reports the target. A member reports a target once while it is open: a second report gives
-     * back the first.
+     * back the first. A report that brings the target to the threshold of the review holds hides it for review.
      *
      * @throws ModerationRefused       when nobody is signed in or the reason is not in the catalogue
      * @throws Exception\UnknownTarget when no package registered the type
@@ -48,7 +49,16 @@ final readonly class Reports
 
         $this->targets->get($target->type);
 
-        return $this->reports->openBy($target, $reporter) ?? $this->file($target, ReportSource::Member, $reason, $reporter, $comment);
+        $earlier = $this->reports->openBy($target, $reporter);
+
+        if ($earlier instanceof Report) {
+            return $earlier;
+        }
+
+        $report = $this->file($target, ReportSource::Member, $reason, $reporter, $comment);
+        $this->holds?->consider($target);
+
+        return $report;
     }
 
     /**

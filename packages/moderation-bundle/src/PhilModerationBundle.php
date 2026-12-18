@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ModerationBundle;
 
 use Override;
+use Phil\ModerationBundle\Application\Appeals;
 use Phil\ModerationBundle\Application\Contract\ModerationTarget;
 use Phil\ModerationBundle\Application\Reasons;
 use Phil\ModerationBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
@@ -19,7 +20,8 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  * A single report queue for every kind of content — forum posts, comments, reactions, listings, messages, profiles —,
  * each package plugging in its own `ModerationTarget`, with the roles of the moderation and the history of their
  * decisions, the hook of the first-post sandbox and of the watched words, temporary hiding by trusted members, notes
- * of the moderation on members, a public journal that shows the role and never the name, and the incident mode of
+ * of the moderation on members, hiding for review after enough reports, deferred reports, the appeal of a decision
+ * resolved by another role, a public journal that shows the role and never the name, and the incident mode of
  * `phil/incident-mode-bundle` offered to the role that runs it when that bundle is registered.
  *
  * ```yaml
@@ -102,6 +104,20 @@ final class PhilModerationBundle extends AbstractBundle
                     ->children()
                         ->integerNode('reports')->defaultValue(25)->min(1)->end()
                         ->integerNode('within')->info('Seconds.')->defaultValue(3600)->min(60)->max(86400)->end()
+                    ->end()
+                ->end()
+                ->arrayNode('review_hold')
+                    ->info('Hides a content for review once this many members reported it, until a moderator restores or confirms it; its author reads the reason most reports gave.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('reports')->info('Open reports from distinct members; never when null.')->defaultNull()->min(2)->end()
+                    ->end()
+                ->end()
+                ->arrayNode('appeals')
+                    ->info('The appeal of a decision that restricted a member (article 20 of the European Digital Services Act), resolved by another role than the one that decided.')
+                    ->canBeDisabled()
+                    ->children()
+                        ->integerNode('window')->info('Days after the decision; six months at least.')->defaultValue(Appeals::DEFAULT_WINDOW_DAYS)->min(Appeals::DEFAULT_WINDOW_DAYS)->end()
                     ->end()
                 ->end()
                 ->arrayNode('statements')

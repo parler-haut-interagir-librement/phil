@@ -23,7 +23,7 @@ The recipe of the bundle registers it and writes `config/packages/phil_moderatio
 
 ## The tables
 
-The bundle adds its five tables to the schema the ORM generates for its connection; generate the migration:
+The bundle adds its seven tables to the schema the ORM generates for its connection; generate the migration:
 
 ```sh
 php bin/console doctrine:migrations:diff
@@ -42,6 +42,8 @@ report of the target `post:Abc` never closed with the reports of `post:abc`.
 | `phil_moderation_note` | `id`, `member`, `author` |
 | `phil_moderation_sandbox` | `member` |
 | `phil_moderation_statement` | `id`, `decision_id`, `recipient`, `target_type`, `target_id` |
+| `phil_moderation_appeal` | `id`, `decision_id`, `target_type`, `target_id`, `appellant`, `reviewer` |
+| `phil_moderation_deferral` | `target_type`, `target_id`, `deferred_by` |
 
 On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation, given the
 connection's platform: the default collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL's

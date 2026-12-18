@@ -2,7 +2,9 @@
     A statement of reasons, for the member it is addressed to: what was decided on their content and its reach, the
     reason, whether it rests on the terms of the site or on the law, the facts, how the decision came about — a report
     or the moderation's own initiative, automated detection or not, always a person deciding —, and the ways to contest
-    it. It never names the moderator nor the member who reported. Its parts are recipes of the kit — Alert, Badge.
+    it, with the form that appeals it inside the site and then the answer of the appeal, which never names the reviewer.
+    It never names the moderator nor the member who reported. Its parts are recipes of the kit — Alert, Badge, Button,
+    Field, Textarea.
 #}
 {% extends layout %}
 
@@ -13,6 +15,8 @@
 {% block main %}
     <h1>{{ 'statement.title'|trans({}, domain) }}</h1>
     <p><a href="{{ path(list_route) }}">{{ 'statement.all'|trans({}, domain) }}</a></p>
+
+    {{ include('@PhilModeration/admin/_error.html.twig') }}
 
     {% component (phil_moderation_kit('Alert')) with {role: 'status'} %}
         {% block content %}
@@ -65,4 +69,37 @@
             <li>{{ 'statement.redress.court'|trans({}, domain) }}</li>
         </ul>
     </section>
+
+    {% if appeal is not null %}
+        <section aria-labelledby="phil-moderation-appeal">
+            <h2 id="phil-moderation-appeal">{{ 'appeal.title'|trans({}, domain) }}</h2>
+            <p>{{ 'appeal.filed'|trans({}, domain) }} <time datetime="{{ appeal.filedAt|date('c') }}">{{ appeal.filedAt|date('Y-m-d H:i') }}</time></p>
+            <blockquote>{{ appeal.statement|nl2br }}</blockquote>
+            {% if appeal.outcome is null %}
+                <p>{{ 'appeal.pending'|trans({}, domain) }}</p>
+            {% else %}
+                {% component (phil_moderation_kit('Alert')) with {role: 'status'} %}
+                    {% block content %}
+                        {% component (phil_moderation_kit('Alert:Title')) %}{% block content %}{{ ('appeal.outcome.' ~ appeal.outcome.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                        {% component (phil_moderation_kit('Alert:Description')) %}{% block content %}{{ appeal.response|nl2br }}{% endblock %}{% endcomponent %}
+                    {% endblock %}
+                {% endcomponent %}
+            {% endif %}
+        </section>
+    {% elseif may_appeal %}
+        <section aria-labelledby="phil-moderation-appeal">
+            <h2 id="phil-moderation-appeal">{{ 'appeal.title'|trans({}, domain) }}</h2>
+            <form method="post" action="{{ path(appeal_route, {id: statement.id}) }}">
+                <input type="hidden" name="_token" value="{{ appeal_token }}">
+                {% component (phil_moderation_kit('Field')) %}
+                    {% block content %}
+                        {% component (phil_moderation_kit('Field:Label')) with {for: 'phil-moderation-appeal-text'} %}{% block content %}{{ 'appeal.why'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                        {% component (phil_moderation_kit('Textarea')) with {id: 'phil-moderation-appeal-text', name: 'appeal', rows: 4, maxlength: 2000, required: true, 'aria-describedby': 'phil-moderation-appeal-help'} %}{% block content %}{% endblock %}{% endcomponent %}
+                        {% component (phil_moderation_kit('Field:Description')) with {id: 'phil-moderation-appeal-help'} %}{% block content %}{{ 'appeal.help'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                    {% endblock %}
+                {% endcomponent %}
+                <p>{% component (phil_moderation_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'appeal.submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}</p>
+            </form>
+        </section>
+    {% endif %}
 {% endblock %}

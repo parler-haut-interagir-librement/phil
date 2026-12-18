@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\ModerationBundle\Tests\Unit;
 
+use Phil\ModerationBundle\Application\Appeals;
 use Phil\ModerationBundle\Application\Contract\CurrentMember;
 use Phil\ModerationBundle\Application\Contract\CurrentModerator;
 use Phil\ModerationBundle\Application\Contract\SandboxPolicy;
 use Phil\ModerationBundle\Application\Contract\TrustedHiders;
 use Phil\ModerationBundle\Application\Contract\WordScreen;
 use Phil\ModerationBundle\Application\Decisions;
+use Phil\ModerationBundle\Application\Deferrals;
 use Phil\ModerationBundle\Application\Event\StatementIssued;
 use Phil\ModerationBundle\Application\FirstPostSandbox;
 use Phil\ModerationBundle\Application\MemberNotes;
@@ -24,17 +26,22 @@ use Phil\ModerationBundle\Application\Reasons;
 use Phil\ModerationBundle\Application\Redress;
 use Phil\ModerationBundle\Application\Reports;
 use Phil\ModerationBundle\Application\ReportSurge;
+use Phil\ModerationBundle\Application\ReviewHolds;
 use Phil\ModerationBundle\Application\Roles;
 use Phil\ModerationBundle\Application\StatementsOfReasons;
 use Phil\ModerationBundle\Application\Submissions;
 use Phil\ModerationBundle\Application\TemporaryHides;
+use Phil\ModerationBundle\Domain\Contract\AppealRepository;
 use Phil\ModerationBundle\Domain\Contract\DecisionRepository;
+use Phil\ModerationBundle\Domain\Contract\DeferralRepository;
 use Phil\ModerationBundle\Domain\Contract\MemberNoteRepository;
 use Phil\ModerationBundle\Domain\Contract\ReportRepository;
 use Phil\ModerationBundle\Domain\Contract\SandboxRepository;
 use Phil\ModerationBundle\Domain\Contract\StatementRepository;
 use Phil\ModerationBundle\Infrastructure\DependencyInjection\ModerationServices;
+use Phil\ModerationBundle\Infrastructure\Doctrine\DbalAppealRepository;
 use Phil\ModerationBundle\Infrastructure\Doctrine\DbalDecisionRepository;
+use Phil\ModerationBundle\Infrastructure\Doctrine\DbalDeferralRepository;
 use Phil\ModerationBundle\Infrastructure\Doctrine\DbalMemberNoteRepository;
 use Phil\ModerationBundle\Infrastructure\Doctrine\DbalSandboxRepository;
 use Phil\ModerationBundle\Infrastructure\Doctrine\DbalStatementRepository;
@@ -80,14 +87,19 @@ final class ModerationWiringTest extends TestCase
             MemberNoteRepository::class => [DbalMemberNoteRepository::class, [$connection]],
             SandboxRepository::class => [DbalSandboxRepository::class, [$connection]],
             ModerationSchemaListener::class => [ModerationSchemaListener::class, [$connection]],
-            Reports::class => [Reports::class, [new Reference(ReportRepository::class), new Reference(ModerationTargets::class), new Reference(Reasons::class), new Reference(CurrentMember::class), $clock, $events]],
-            Decisions::class => [Decisions::class, [new Reference(DecisionRepository::class), new Reference(ReportRepository::class), new Reference(SandboxRepository::class), new Reference(ModerationTargets::class), new Reference(CurrentModerator::class), $clock, $events, new Reference(StatementsOfReasons::class)]],
+            AppealRepository::class => [DbalAppealRepository::class, [$connection]],
+            DeferralRepository::class => [DbalDeferralRepository::class, [$connection]],
+            ReviewHolds::class => [ReviewHolds::class, [new Reference(ReportRepository::class), new Reference(ModerationTargets::class), new Reference(CurrentMember::class), $clock, null, new Reference(DeferralRepository::class), $events]],
+            Reports::class => [Reports::class, [new Reference(ReportRepository::class), new Reference(ModerationTargets::class), new Reference(Reasons::class), new Reference(CurrentMember::class), $clock, $events, new Reference(ReviewHolds::class)]],
+            Decisions::class => [Decisions::class, [new Reference(DecisionRepository::class), new Reference(ReportRepository::class), new Reference(SandboxRepository::class), new Reference(ModerationTargets::class), new Reference(CurrentModerator::class), $clock, $events, new Reference(StatementsOfReasons::class), new Reference(DeferralRepository::class)]],
+            Deferrals::class => [Deferrals::class, [new Reference(DeferralRepository::class), new Reference(ReportRepository::class), new Reference(CurrentModerator::class), $clock, $events]],
+            Appeals::class => [Appeals::class, [new Reference(AppealRepository::class), new Reference(DecisionRepository::class), new Reference(ModerationTargets::class), new Reference(CurrentMember::class), new Reference(CurrentModerator::class), $clock, 183, $events]],
             StatementRepository::class => [DbalStatementRepository::class, [$connection]],
             ReasonGrounds::class => [ReasonGrounds::class, [[]]],
             Redress::class => [Redress::class, [null, null, []]],
             StatementsOfReasons::class => [StatementsOfReasons::class, [new Reference(StatementRepository::class), new Reference(Reasons::class), new Reference(ReasonGrounds::class), new Reference(CurrentMember::class), new Reference(Redress::class), $events]],
-            StatementController::class => [StatementController::class, [new Reference(StatementsOfReasons::class), new Reference(CurrentMember::class), new Reference('twig'), '@PhilModeration/layout.html.twig', 25]],
-            ModerationQueue::class => [ModerationQueue::class, [new Reference(ReportRepository::class), new Reference(DecisionRepository::class), new Reference(ModerationTargets::class), new Reference(CurrentModerator::class)]],
+            StatementController::class => [StatementController::class, [new Reference(StatementsOfReasons::class), new Reference(CurrentMember::class), new Reference('twig'), '@PhilModeration/layout.html.twig', 25, new Reference(Appeals::class), new Reference('security.csrf.token_manager'), new Reference('router')]],
+            ModerationQueue::class => [ModerationQueue::class, [new Reference(ReportRepository::class), new Reference(DecisionRepository::class), new Reference(ModerationTargets::class), new Reference(CurrentModerator::class), $clock]],
             Submissions::class => [Submissions::class, [new Reference(Reports::class), new Reference(WordScreen::class), new Reference(SandboxPolicy::class), $events]],
             TemporaryHides::class => [TemporaryHides::class, [new Reference(Reports::class), new Reference(ModerationTargets::class), new Reference(TrustedHiders::class), new Reference(CurrentMember::class), $events]],
             MemberNotes::class => [MemberNotes::class, [new Reference(MemberNoteRepository::class), new Reference(CurrentModerator::class), $clock]],
@@ -108,6 +120,38 @@ final class ModerationWiringTest extends TestCase
         self::assertTrue($container->getDefinition(AdminController::class)->isPublic());
         self::assertTrue($container->getDefinition(StatementController::class)->isPublic());
         self::assertTrue($container->getDefinition(AdminController::class)->getArgument(10));
+        self::assertEquals(new Reference(Deferrals::class), $container->getDefinition(AdminController::class)->getArgument(11));
+        self::assertEquals(new Reference(Appeals::class), $container->getDefinition(AdminController::class)->getArgument(12));
+    }
+
+    public function testTheAppealsTurnOffAndTheReviewHoldTakesItsThreshold(): void
+    {
+        $container = $this->load([['appeals' => ['enabled' => false, 'window' => 365], 'review_hold' => ['reports' => 4]]], ['SecurityBundle' => self::class]);
+
+        self::assertFalse($container->hasDefinition(Appeals::class));
+        self::assertNull($container->getDefinition(AdminController::class)->getArgument(12));
+        self::assertNull($container->getDefinition(StatementController::class)->getArgument(5));
+        self::assertSame(4, $container->getDefinition(ReviewHolds::class)->getArgument(4));
+
+        self::assertSame(2, $this->load([['review_hold' => ['reports' => 2]]])->getDefinition(ReviewHolds::class)->getArgument(4), 'two reports are the least');
+        $longer = $this->load([['appeals' => ['window' => 365]]], ['SecurityBundle' => self::class]);
+
+        self::assertSame(365, $longer->getDefinition(Appeals::class)->getArgument(6));
+    }
+
+    public function testTheAppealWindowIsSixMonthsAtLeastAndTheHoldTwoReports(): void
+    {
+        foreach ([['appeals' => ['window' => 182]], ['review_hold' => ['reports' => 1]]] as $config) {
+            $refused = false;
+
+            try {
+                $this->load([$config]);
+            } catch (InvalidConfigurationException) {
+                $refused = true;
+            }
+
+            self::assertTrue($refused, (string) json_encode($config));
+        }
     }
 
     public function testThePrivacyAndTheTwigExtensionAreGivenTheirCollaborators(): void
@@ -115,11 +159,11 @@ final class ModerationWiringTest extends TestCase
         $container = $this->load([], ['SecurityBundle' => self::class]);
 
         self::assertEquals(
-            [new Reference(ReportRepository::class), new Reference(DecisionRepository::class), new Reference(MemberNoteRepository::class), new Reference(SandboxRepository::class), new Reference(StatementRepository::class)],
+            [new Reference(ReportRepository::class), new Reference(DecisionRepository::class), new Reference(MemberNoteRepository::class), new Reference(SandboxRepository::class), new Reference(StatementRepository::class), new Reference(AppealRepository::class), new Reference(DeferralRepository::class)],
             $container->getDefinition(ModerationPrivacy::class)->getArguments(),
         );
         self::assertEquals(
-            [new Reference(Reasons::class), new Reference(TemporaryHides::class), new Reference('security.csrf.token_manager'), new Reference(KitComponents::class)],
+            [new Reference(Reasons::class), new Reference(TemporaryHides::class), new Reference('security.csrf.token_manager'), new Reference(KitComponents::class), new Reference(ReviewHolds::class)],
             $container->getDefinition(ModerationExtension::class)->getArguments(),
         );
     }

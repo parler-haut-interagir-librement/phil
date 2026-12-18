@@ -1,0 +1,63 @@
+{#
+    An appeal as a reviewer reads it: the decision it contests, with its role, what the member says, and the form that
+    resolves it — the outcome and the answer the member reads —, offered only to a role other than the one that decided
+    and to another moderator than the one who did. Its parts are recipes of the kit — Alert, Button, Field,
+    NativeSelect, Textarea.
+#}
+{% extends layout %}
+
+{% set domain = 'phil_moderation' %}
+
+{% block title %}{{ 'appeal.title'|trans({}, domain) }}{% endblock %}
+
+{% block main %}
+    <h1>{{ 'appeal.title'|trans({}, domain) }}</h1>
+    {{ include('@PhilModeration/admin/_nav.html.twig') }}
+
+    <p>
+        <a href="{{ path(routes.entry, {type: appeal.target.type, id: appeal.target.id}) }}">{{ appeal.target.type }} · {{ appeal.target.id }}</a>
+        · {{ 'appeal.filed'|trans({}, domain) }} <time datetime="{{ appeal.filedAt|date('c') }}">{{ appeal.filedAt|date('Y-m-d H:i') }}</time>
+    </p>
+
+    {{ include('@PhilModeration/admin/_error.html.twig') }}
+
+    <section aria-labelledby="phil-moderation-contested">
+        <h2 id="phil-moderation-contested">{{ 'appeal.decision'|trans({}, domain) }}</h2>
+        {{ include('@PhilModeration/admin/_decisions.html.twig', {decisions: decision is null ? [] : [decision]}) }}
+    </section>
+
+    <section aria-labelledby="phil-moderation-appeal-text">
+        <h2 id="phil-moderation-appeal-text">{{ 'appeal.why'|trans({}, domain) }}</h2>
+        <blockquote>{{ appeal.statement|nl2br }}</blockquote>
+    </section>
+
+    {% if may_resolve %}
+        <section aria-labelledby="phil-moderation-resolve">
+            <h2 id="phil-moderation-resolve">{{ 'appeal.resolve'|trans({}, domain) }}</h2>
+            <form method="post" action="{{ path(routes.appeal_resolve, {id: appeal.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token }}">
+                {% component (phil_moderation_kit('Field')) %}
+                    {% block content %}
+                        {% component (phil_moderation_kit('Field:Label')) with {for: 'phil-moderation-outcome'} %}{% block content %}{{ 'appeal.outcome'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                        {% component (phil_moderation_kit('NativeSelect')) with {id: 'phil-moderation-outcome', name: 'outcome', required: true} %}
+                            {% block content %}
+                                {% for outcome in outcomes %}
+                                    {% component (phil_moderation_kit('NativeSelect:Option')) with {value: outcome.value} %}{% block content %}{{ ('appeal.outcome.' ~ outcome.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                                {% endfor %}
+                            {% endblock %}
+                        {% endcomponent %}
+                    {% endblock %}
+                {% endcomponent %}
+                {% component (phil_moderation_kit('Field')) %}
+                    {% block content %}
+                        {% component (phil_moderation_kit('Field:Label')) with {for: 'phil-moderation-response'} %}{% block content %}{{ 'appeal.response'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                        {% component (phil_moderation_kit('Textarea')) with {id: 'phil-moderation-response', name: 'response', rows: 4, maxlength: 2000, required: true} %}{% block content %}{% endblock %}{% endcomponent %}
+                    {% endblock %}
+                {% endcomponent %}
+                <p>{% component (phil_moderation_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'appeal.submit_resolution'|trans({}, domain) }}{% endblock %}{% endcomponent %}</p>
+            </form>
+        </section>
+    {% else %}
+        <p>{{ 'appeal.other_role'|trans({}, domain) }}</p>
+    {% endif %}
+{% endblock %}

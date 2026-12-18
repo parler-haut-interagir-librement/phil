@@ -52,6 +52,12 @@ final readonly class DbalDecisionRepository implements DecisionRepository
     }
 
     #[Override]
+    public function find(string $id): ?Decision
+    {
+        return $this->select('id = ?', [$id])[0] ?? null;
+    }
+
+    #[Override]
     public function on(TargetReference $target): array
     {
         return $this->select('target_type = ? AND target_id = ?', [$target->type, $target->id]);

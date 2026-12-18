@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22069bbee63d01e5280914d5d148edc8db9fa00a6053f8f40075dc61a4d5468b -->
+<!-- phil-dev source-sha256=0e99bba78ef8a3af383ce4df009d94dfb7e9fe64afa3801a25b1a3b05185073a -->
 # Installation
 
 ## Prérequis
@@ -25,7 +25,7 @@ La recette du bundle l'enregistre et écrit `config/packages/phil_moderation.yam
 
 ## Les tables
 
-Le bundle ajoute ses cinq tables au schéma que l'ORM génère pour sa connexion ; générez la migration :
+Le bundle ajoute ses sept tables au schéma que l'ORM génère pour sa connexion ; générez la migration :
 
 ```sh
 php bin/console doctrine:migrations:diff
@@ -44,6 +44,8 @@ listés pour `ann`, et un signalement de la cible `post:Abc` jamais clos avec le
 | `phil_moderation_note` | `id`, `member`, `author` |
 | `phil_moderation_sandbox` | `member` |
 | `phil_moderation_statement` | `id`, `decision_id`, `recipient`, `target_type`, `target_id` |
+| `phil_moderation_appeal` | `id`, `decision_id`, `target_type`, `target_id`, `appellant`, `reviewer` |
+| `phil_moderation_deferral` | `target_type`, `target_id`, `deferred_by` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`, selon la
 plateforme de la connexion : la collation par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents.

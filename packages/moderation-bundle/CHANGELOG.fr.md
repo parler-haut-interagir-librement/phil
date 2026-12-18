@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32940dbf4a7bd7799d2dfe54409c4cf5a16528548bba84183e7662ec3c0a9804 -->
+<!-- phil-dev source-sha256=3136dcd0746cc993fa1ad1c66406eaa4d3a2e71000ba9d6c8f3d6f9172737486 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,36 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.7-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+Pour mettre à jour : exécutez la migration qu'écrit `doctrine:migrations:diff`, qui crée les tables
+`phil_moderation_appeal` et `phil_moderation_deferral`. Une application qui a son propre `ReportRepository` ou
+`DecisionRepository` suit les signatures modifiées ci-dessous.
+
+### Ajouté
+
+- La contestation d'une décision, comme le demande l'article 20 du règlement européen sur les services numériques : le
+  membre qu'une décision a restreint la conteste depuis la page de son exposé des motifs, une fois, dans les
+  `appeals.window` jours (183 par défaut et au moins). Un autre rôle que celui qui a décidé la tranche, jamais le
+  modérateur qui a décidé : `Appeals::resolve()` les refuse. Un masquage ou un retrait annulé rétablit le contenu et
+  reste dans l'historique sous le rôle de l'examinateur ; le membre lit l'issue et la réponse, jamais le nom de
+  l'examinateur. Pages `phil_moderation_appeals`, `phil_moderation_appeal` et `phil_moderation_statement_appeal` ;
+  événements `AppealFiled` et `AppealResolved` ; `appeals: false` les désactive.
+- Le masquage pour examen après des signalements : avec `review_hold.reports` (désactivé par défaut), le signalement qui
+  porte à ce nombre les signalements ouverts de membres distincts masque le contenu jusqu'à l'examen d'un modérateur,
+  avec un signalement de source `review_threshold` et la raison que la plupart des signalements ont donnée. Son auteur
+  lit cette raison par `phil_moderation_review_hold()` et `@PhilModeration/_review_hold.html.twig` ; personne d'autre.
+  Événement `ContentHeldForReview`.
+- Les signalements ajournés : un modérateur met de côté les signalements ouverts d'une cible jusqu'à une date dans les
+  90 jours, avec un motif ; la cible quitte la file et revient d'elle-même, ou par `Deferrals::resume()`, une décision
+  ou un masquage pour examen. Formulaire sur la page d'une cible ; événement `ReportsDeferred`.
+- L'export d'un membre contient ses contestations et les signalements qu'il a ajournés ; l'effacement supprime ses
+  contestations et le retire de celles qu'il a tranchées et des ajournements qu'il a faits.
 
 ### Modifié
+
+- `ReportRepository::queue()` et `countOpenTargets()` prennent le moment après lequel une cible ajournée attend hors de
+  la file, et `DecisionRepository` gagne `find()`.
 
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
   et aucune plus ancienne.

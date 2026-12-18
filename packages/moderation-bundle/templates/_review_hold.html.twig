@@ -1,0 +1,17 @@
+{#
+    For the author of a content hidden for review after enough reports: why, and since when, as the recipe Alert of the
+    kit; nothing for anyone else. A page of the site includes it with the content's `type` and `id`.
+#}
+{% set hold = phil_moderation_review_hold(type, id) %}
+{% if hold is not null %}
+    {% component (phil_moderation_kit('Alert')) with {role: 'status'} %}
+        {% block content %}
+            {% component (phil_moderation_kit('Alert:Description')) %}
+                {% block content %}
+                    {{ 'review_hold.notice'|trans({'%reason%': include('@PhilModeration/_label.html.twig', {prefix: 'reason', code: hold.reason})}, 'phil_moderation') }}
+                    · <time datetime="{{ hold.since|date('c') }}">{{ hold.since|date('Y-m-d H:i') }}</time>
+                {% endblock %}
+            {% endcomponent %}
+        {% endblock %}
+    {% endcomponent %}
+{% endif %}

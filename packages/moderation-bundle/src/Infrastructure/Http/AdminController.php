@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\ModerationBundle\Infrastructure\Http;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+use Exception;
+use Phil\ModerationBundle\Application\Appeals;
 use Phil\ModerationBundle\Application\Contract\CurrentModerator;
 use Phil\ModerationBundle\Application\Decisions;
+use Phil\ModerationBundle\Application\Deferrals;
 use Phil\ModerationBundle\Application\Exception\ModerationRefused;
 use Phil\ModerationBundle\Application\Exception\UnknownTarget;
 use Phil\ModerationBundle\Application\Grounds;
@@ -14,7 +19,9 @@ use Phil\ModerationBundle\Application\MemberNotes;
 use Phil\ModerationBundle\Application\ModerationQueue;
 use Phil\ModerationBundle\Application\Moderator;
 use Phil\ModerationBundle\Domain\Exception\InvalidModeration;
+use Phil\ModerationBundle\Domain\Status\AppealOutcome;
 use Phil\ModerationBundle\Domain\Status\DecisionAction;
+use Phil\ModerationBundle\Domain\ValueObject\Appeal;
 use Phil\ModerationBundle\Domain\ValueObject\MemberId;
 use Phil\ModerationBundle\Domain\ValueObject\TargetReference;
 use Phil\ModerationBundle\Infrastructure\EasyAdmin\ModerationAdmin;
@@ -36,8 +43,9 @@ use Twig\Environment;
 /**
  * The pages of the moderation, for moderators only, every one through the bundle's services: the single queue, a page
  * per target with its reports, its history and the decision form — with the grounds a statement of reasons tells the
- * author when the decision restricts them —, the page of a member with the decisions on their
- * content and the notes of the moderation. When `phil/incident-mode-bundle` is registered with its administration, the
+ * author when the decision restricts them — and the form that defers its reports until a date, the page of a member with
+ * the decisions on their content and the notes of the moderation, and the appeals, each resolved by a role other than
+ * the one that decided. When `phil/incident-mode-bundle` is registered with its administration, the
  * pages link to its page of the incidents for the role that runs it, and the queue proposes an incident when reports
  * surge. The forms are posted with a CSRF token. A member who is no moderator meets the firewall,
  * as with any denied page.
@@ -60,6 +68,16 @@ final readonly class AdminController
     public const string NOTE_ROUTE = 'phil_moderation_note';
 
     public const string NOTE_REMOVE_ROUTE = 'phil_moderation_note_remove';
+
+    public const string DEFER_ROUTE = 'phil_moderation_defer';
+
+    public const string RESUME_ROUTE = 'phil_moderation_resume';
+
+    public const string APPEALS_ROUTE = 'phil_moderation_appeals';
+
+    public const string APPEAL_ROUTE = 'phil_moderation_appeal';
+
+    public const string RESOLVE_ROUTE = 'phil_moderation_appeal_resolve';
 
     public const string CSRF_TOKEN_ID = 'phil_moderation_admin';
 
@@ -88,6 +106,8 @@ final readonly class AdminController
         private int $pageSize,
         private ?IncidentProposal $incidents = null,
         private bool $statements = false,
+        private ?Deferrals $deferrals = null,
+        private ?Appeals $appeals = null,
     ) {
     }
 
@@ -121,12 +141,7 @@ final readonly class AdminController
         $this->moderator();
         $target = $this->target($request->query->getString('type'), $request->query->getString('id'));
 
-        return $this->render($request, '@PhilModeration/admin/entry.html.twig', [
-            'entry' => $this->queue->entry($target),
-            'actions' => DecisionAction::cases(),
-            'may_decide' => $this->decisions->mayDecide($target->type),
-            'error' => null,
-        ]);
+        return $this->entryPage($request, $target, $this->decisions->mayDecide($target->type));
     }
 
     #[AdminRoute(path: '/entry', name: 'decide', options: ['methods' => ['POST']])]
@@ -151,15 +166,91 @@ final readonly class AdminController
         } catch (UnknownTarget) {
             throw new NotFoundHttpException('No such target.');
         } catch (InvalidModeration $invalid) {
-            return $this->render($request, '@PhilModeration/admin/entry.html.twig', [
-                'entry' => $this->queue->entry($target),
-                'actions' => DecisionAction::cases(),
-                'may_decide' => true,
-                'error' => $invalid->getMessage(),
-            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->entryPage($request, $target, true, $invalid->getMessage());
         }
 
         return $this->redirect($request, 'queue');
+    }
+
+    #[AdminRoute(path: '/entry/defer', name: 'defer', options: ['methods' => ['POST']])]
+    public function defer(Request $request): Response
+    {
+        $this->moderator();
+        $this->checkToken($request);
+        $target = $this->target($request->request->getString('type'), $request->request->getString('id'));
+        $deferrals = $this->deferrals ?? throw new NotFoundHttpException('The deferrals are off.');
+
+        try {
+            $deferrals->defer($target, $request->request->getString('motive'), $this->moment($request->request->getString('resume_at')));
+        } catch (ModerationRefused $refused) {
+            throw $this->denied($refused->getMessage());
+        } catch (InvalidModeration $invalid) {
+            return $this->entryPage($request, $target, true, $invalid->getMessage());
+        }
+
+        return $this->redirect($request, 'queue');
+    }
+
+    #[AdminRoute(path: '/entry/resume', name: 'resume', options: ['methods' => ['POST']])]
+    public function resume(Request $request): RedirectResponse
+    {
+        $this->moderator();
+        $this->checkToken($request);
+        $target = $this->target($request->request->getString('type'), $request->request->getString('id'));
+        $deferrals = $this->deferrals ?? throw new NotFoundHttpException('The deferrals are off.');
+
+        try {
+            $deferrals->resume($target);
+        } catch (ModerationRefused $moderationRefused) {
+            throw $this->denied($moderationRefused->getMessage());
+        }
+
+        return $this->redirect($request, 'entry', ['type' => $target->type, 'id' => $target->id]);
+    }
+
+    #[AdminRoute(path: '/appeals', name: 'appeals', options: ['methods' => ['GET']])]
+    public function appeals(Request $request, #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
+    {
+        $this->moderator();
+        $appeals = $this->appealsOn();
+        $page = $query->page;
+        $total = $appeals->countOpen();
+
+        return $this->render($request, '@PhilModeration/admin/appeals.html.twig', [
+            'appeals' => $appeals->open($this->pageSize, ($page - 1) * $this->pageSize),
+            'page' => $page,
+            'pages' => max(1, intdiv($total + $this->pageSize - 1, $this->pageSize)),
+            'total' => $total,
+        ]);
+    }
+
+    #[AdminRoute(path: '/appeals/{id}', name: 'appeal', options: ['requirements' => ['id' => self::ID], 'methods' => ['GET']])]
+    public function appeal(Request $request, string $id): Response
+    {
+        $this->moderator();
+
+        return $this->appealPage($request, $this->appealOf($id));
+    }
+
+    #[AdminRoute(path: '/appeals/{id}', name: 'appeal_resolve', options: ['requirements' => ['id' => self::ID], 'methods' => ['POST']])]
+    public function resolveAppeal(Request $request, string $id): Response
+    {
+        $this->moderator();
+        $this->checkToken($request);
+        $appeal = $this->appealOf($id);
+        $outcome = AppealOutcome::tryFrom($request->request->getString('outcome')) ?? throw new BadRequestHttpException('No such outcome.');
+
+        try {
+            $this->appealsOn()->resolve($appeal->id, $outcome, $request->request->getString('response'));
+        } catch (ModerationRefused $refused) {
+            throw $this->denied($refused->getMessage());
+        } catch (UnknownTarget) {
+            throw new NotFoundHttpException('No such target.');
+        } catch (InvalidModeration $invalid) {
+            return $this->appealPage($request, $appeal, $invalid->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        return $this->redirect($request, 'appeals');
     }
 
     #[AdminRoute(path: '/member', name: 'member', options: ['methods' => ['GET']])]
@@ -209,6 +300,57 @@ final readonly class AdminController
         }
 
         return $this->redirect($request, 'member', ['member' => $member->value]);
+    }
+
+    private function entryPage(Request $request, TargetReference $target, bool $mayDecide, ?string $error = null): Response
+    {
+        return $this->render($request, '@PhilModeration/admin/entry.html.twig', [
+            'entry' => $this->queue->entry($target),
+            'actions' => DecisionAction::cases(),
+            'may_decide' => $mayDecide,
+            'deferral' => $this->deferrals?->on($target),
+            'deferrals' => $this->deferrals instanceof Deferrals,
+            'error' => $error,
+        ], null === $error ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
+    private function appealPage(Request $request, Appeal $appeal, ?string $error = null, int $status = Response::HTTP_OK): Response
+    {
+        $appeals = $this->appealsOn();
+
+        return $this->render($request, '@PhilModeration/admin/appeal.html.twig', [
+            'appeal' => $appeal,
+            'decision' => $appeals->decisionOf($appeal),
+            'may_resolve' => $appeals->mayResolve($appeal),
+            'outcomes' => AppealOutcome::cases(),
+            'error' => $error,
+        ], $status);
+    }
+
+    private function appealsOn(): Appeals
+    {
+        return $this->appeals ?? throw new NotFoundHttpException('The appeals are off.');
+    }
+
+    private function appealOf(string $id): Appeal
+    {
+        return $this->appealsOn()->find($id) ?? throw new NotFoundHttpException('No such appeal.');
+    }
+
+    /**
+     * The moment a form gives, as `datetime-local` sends it, read in UTC.
+     */
+    private function moment(string $value): DateTimeImmutable
+    {
+        if ('' === trim($value)) {
+            throw InvalidModeration::because('A deferral names the date its reports come back.');
+        }
+
+        try {
+            return new DateTimeImmutable($value, new DateTimeZone('UTC'));
+        } catch (Exception) {
+            throw InvalidModeration::because('The date of resumption does not read.');
+        }
     }
 
     /**
@@ -278,6 +420,11 @@ final readonly class AdminController
             'member' => self::MEMBER_ROUTE,
             'note' => self::NOTE_ROUTE,
             'note_remove' => self::NOTE_REMOVE_ROUTE,
+            'defer' => self::DEFER_ROUTE,
+            'resume' => self::RESUME_ROUTE,
+            'appeals' => self::APPEALS_ROUTE,
+            'appeal' => self::APPEAL_ROUTE,
+            'appeal_resolve' => self::RESOLVE_ROUTE,
         ];
         $dashboard = ModerationAdmin::dashboardRoute($request);
 
@@ -299,6 +446,7 @@ final readonly class AdminController
             'csrf_token' => $this->csrfTokens->getToken(self::CSRF_TOKEN_ID)->getValue(),
             'incidents_route' => true === $this->incidents?->isOffered() ? IncidentProposal::ROUTE : null,
             'statements' => $this->statements,
+            'appeals_on' => $this->appeals instanceof Appeals,
         ]), $status, ['Cache-Control' => 'no-store']);
     }
 }

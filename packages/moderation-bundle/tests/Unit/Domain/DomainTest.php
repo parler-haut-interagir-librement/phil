@@ -7,10 +7,13 @@ namespace Phil\ModerationBundle\Tests\Unit\Domain;
 use DateTimeImmutable;
 use Phil\ModerationBundle\Domain\Exception\InvalidModeration;
 use Phil\ModerationBundle\Domain\Identifiers;
+use Phil\ModerationBundle\Domain\Status\AppealOutcome;
 use Phil\ModerationBundle\Domain\Status\DecisionAction;
 use Phil\ModerationBundle\Domain\Status\Ground;
 use Phil\ModerationBundle\Domain\Status\ReportSource;
+use Phil\ModerationBundle\Domain\ValueObject\Appeal;
 use Phil\ModerationBundle\Domain\ValueObject\Decision;
+use Phil\ModerationBundle\Domain\ValueObject\Deferral;
 use Phil\ModerationBundle\Domain\ValueObject\MemberId;
 use Phil\ModerationBundle\Domain\ValueObject\MemberNote;
 use Phil\ModerationBundle\Domain\ValueObject\QueueItem;
@@ -33,6 +36,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Ground::class)]
 #[CoversClass(StatementOfReasons::class)]
 #[CoversClass(InvalidModeration::class)]
+#[CoversClass(Appeal::class)]
+#[CoversClass(Deferral::class)]
+#[CoversClass(AppealOutcome::class)]
 final class DomainTest extends TestCase
 {
     use Refusals;
@@ -194,6 +200,70 @@ final class DomainTest extends TestCase
             array_values(array_map(static fn (DecisionAction $action): string => $action->value, array_filter(DecisionAction::cases(), static fn (DecisionAction $action): bool => $action->restricts()))),
         );
         self::assertSame(['terms', 'illegal'], array_map(static fn (Ground $ground): string => $ground->value, Ground::cases()));
+    }
+
+    public function testAnAppeal(): void
+    {
+        $filed = Appeal::file(str_repeat('d', 32), TargetReference::of('forum.post', '1'), MemberId::of('author'), '  Wrong.  ', new DateTimeImmutable('2026-11-13 10:00 UTC'));
+
+        self::assertMatchesRegularExpression(Identifiers::PATTERN, $filed->id);
+        self::assertSame('Wrong.', $filed->statement);
+        self::assertTrue($filed->isOpen());
+        self::assertNull($filed->response);
+        self::assertSame(str_repeat('é', 2000), Appeal::file(str_repeat('d', 32), TargetReference::of('forum.post', '1'), MemberId::of('author'), str_repeat('é', 2000), new DateTimeImmutable())->statement);
+
+        $resolved = $filed->resolve(AppealOutcome::Upheld, MemberId::of('admin-1'), 'administrator', ' It stands. ', new DateTimeImmutable('2026-11-14 10:00 UTC'));
+        self::assertFalse($resolved->isOpen());
+        self::assertSame('It stands.', $resolved->response);
+        self::assertSame($filed->id, $resolved->id);
+        self::assertSame($filed->filedAt, $resolved->filedAt);
+        self::assertSame(str_repeat('é', 2000), $filed->resolve(AppealOutcome::Upheld, MemberId::of('admin-1'), 'administrator', str_repeat('é', 2000), new DateTimeImmutable())->response);
+
+        $at = new DateTimeImmutable();
+        $target = TargetReference::of('forum.post', '1');
+        $author = MemberId::of('author');
+        $id = str_repeat('a', 32);
+        $decision = str_repeat('d', 32);
+        foreach ([
+            ['An appeal says why the decision is contested.', static fn (): Appeal => new Appeal($id, $decision, $target, $author, ' ', $at)],
+            ['An appeal has at most 2000 characters.', static fn (): Appeal => new Appeal($id, $decision, $target, $author, str_repeat('é', 2001), $at)],
+            ['An appeal is identified', static fn (): Appeal => new Appeal('nope', $decision, $target, $author, 'Wrong.', $at)],
+            ['A decision is identified', static fn (): Appeal => new Appeal($id, 'nope', $target, $author, 'Wrong.', $at)],
+            ['An open appeal has no answer yet.', static fn (): Appeal => new Appeal($id, $decision, $target, $author, 'Wrong.', $at, reviewerRole: 'administrator')],
+            ['An open appeal has no answer yet.', static fn (): Appeal => new Appeal($id, $decision, $target, $author, 'Wrong.', $at, response: 'Yes.')],
+            ['An open appeal has no answer yet.', static fn (): Appeal => new Appeal($id, $decision, $target, $author, 'Wrong.', $at, resolvedAt: $at)],
+            ['A resolved appeal has the role that reviewed it', static fn (): Appeal => new Appeal($id, $decision, $target, $author, 'Wrong.', $at, AppealOutcome::Upheld, null, null, 'Yes.', $at)],
+            ['A resolved appeal has the role that reviewed it', static fn (): Appeal => new Appeal($id, $decision, $target, $author, 'Wrong.', $at, AppealOutcome::Upheld, null, 'administrator', null, $at)],
+            ['A resolved appeal has the role that reviewed it', static fn (): Appeal => new Appeal($id, $decision, $target, $author, 'Wrong.', $at, AppealOutcome::Upheld, null, 'administrator', 'Yes.')],
+            ['is not a role', static fn (): Appeal => new Appeal($id, $decision, $target, $author, 'Wrong.', $at, AppealOutcome::Upheld, null, 'Admin', 'Yes.', $at)],
+            ['An answer has at most 2000 characters.', static fn (): Appeal => $filed->resolve(AppealOutcome::Upheld, $author, 'administrator', str_repeat('é', 2001), $at)],
+            ['The answer to an appeal tells the member why.', static fn (): Appeal => $filed->resolve(AppealOutcome::Upheld, $author, 'administrator', null, $at)],
+            ['The appeal is already resolved.', static fn (): Appeal => $resolved->resolve(AppealOutcome::Reversed, $author, 'administrator', 'Yes.', $at)],
+        ] as [$message, $build]) {
+            self::assertRefused(InvalidModeration::class, $message, $build);
+        }
+    }
+
+    public function testADeferral(): void
+    {
+        $at = new DateTimeImmutable('2026-11-13 10:00 UTC');
+        $target = TargetReference::of('forum.post', '1');
+        $deferral = new Deferral($target, '  Court.  ', $at->modify('+90 days'), null, 'moderator', $at);
+
+        self::assertSame('Court.', $deferral->reason);
+        self::assertTrue($deferral->isPendingAt($at->modify('+90 days -1 second')));
+        self::assertFalse($deferral->isPendingAt($at->modify('+90 days')));
+        self::assertSame(str_repeat('é', 500), new Deferral($target, str_repeat('é', 500), $at->modify('+1 second'), null, 'moderator', $at)->reason);
+
+        foreach ([
+            ['A deferral says why the reports wait.', static fn (): Deferral => new Deferral($target, null, $at->modify('+1 day'), null, 'moderator', $at)],
+            ['A motive has at most 500 characters.', static fn (): Deferral => new Deferral($target, str_repeat('é', 501), $at->modify('+1 day'), null, 'moderator', $at)],
+            ['A deferral resumes after the moment it is made.', static fn (): Deferral => new Deferral($target, 'Court.', $at, null, 'moderator', $at)],
+            ['A deferral resumes within 90 days.', static fn (): Deferral => new Deferral($target, 'Court.', $at->modify('+90 days +1 second'), null, 'moderator', $at)],
+            ['is not a role', static fn (): Deferral => new Deferral($target, 'Court.', $at->modify('+1 day'), null, 'Moderator', $at)],
+        ] as [$message, $build]) {
+            self::assertRefused(InvalidModeration::class, $message, $build);
+        }
     }
 
     public function testAStatementOfReasons(): void

@@ -1795,6 +1795,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         reports?: int|Param, // Default: 25
  *         within?: int|Param, // Seconds. // Default: 3600
  *     },
+ *     review_hold?: array{ // Hides a content for review once this many members reported it, until a moderator restores or confirms it; its author reads the reason most reports gave.
+ *         reports?: int|Param|null, // Open reports from distinct members; never when null. // Default: null
+ *     },
+ *     appeals?: bool|array{ // The appeal of a decision that restricted a member (article 20 of the European Digital Services Act), resolved by another role than the one that decided.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         window?: int|Param, // Days after the decision; six months at least. // Default: 183
+ *     },
  *     statements?: bool|array{ // The statements of reasons a decision that restricts the author of a content — hide, remove, warn — comes with.
  *         enabled?: bool|Param, // Resolved at compile time // Default: true
  *         grounds?: array<array{ // Default: []

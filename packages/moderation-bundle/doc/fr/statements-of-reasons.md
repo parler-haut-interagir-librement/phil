@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c122cefa9241769150ceeeb9f421091a6fe8a83186ac7fe8a6088875d0ef7a88 -->
+<!-- phil-dev source-sha256=597bba5f9629c78fb4b6d78c1bcb341da62e5626ee306b837f063a901b22d2be -->
 # Exposés des motifs
 
 Une décision qui restreint l'auteur d'un contenu — `Hide`, `Remove` ou `Warn` — s'accompagne d'un **exposé des motifs**
@@ -114,5 +114,21 @@ sont pas enregistrées. La table reste dans le schéma, de sorte que les réacti
 
 ## Appel
 
-Un membre conteste une décision par la page de plainte que nomme la configuration. Un appel examiné dans le bundle, par
-un autre rôle que celui qui a décidé, n'est pas commencé.
+Le membre qu'une décision a restreint la conteste dans le site, comme le demande l'article 20 du règlement sur les
+services numériques : la page de l'exposé offre le formulaire tant que le délai court — `appeals.window` jours après la
+décision, six mois par défaut et au moins —, puis montre la contestation et sa réponse. Une décision est contestée une
+fois ; seul son auteur la conteste, et seulement une décision qui restreint — masquer, retirer, avertir. La
+contestation dit pourquoi, jusqu'à 2 000 caractères.
+
+**Un autre rôle que celui qui a décidé tranche la contestation**, et jamais le modérateur qui a décidé, même sous un
+autre rôle : `Appeals::resolve($appealId, $outcome, $answer)` les refuse avec `ModerationRefused`, comme il refuse un
+rôle qui ne couvre pas le type. L'issue est `Upheld`, la décision est maintenue, ou `Reversed` : un contenu masqué ou
+retiré est alors rétabli par son paquet, et l'historique garde ce rétablissement sous le rôle de l'examinateur, aussi
+public que l'était la décision ; un avertissement annulé ne change aucun contenu. La réponse est exigée, jusqu'à 2 000
+caractères ; le membre la lit sur l'exposé, sans le nom de l'examinateur. Un rétablissement qui échoue laisse la
+contestation ouverte, et une contestation qu'un autre examinateur a tranchée d'abord est refusée.
+
+Un site qui n'a qu'un rôle ne peut pas trancher une contestation : il confie les contestations à un second rôle. Les
+contestations ouvertes des types qu'un rôle couvre sont listées sur `phil_moderation_appeals` ([Pages](pages.md)).
+`appeals: false` désactive les contestations : l'exposé renvoie alors à la page de plainte que nomme la configuration,
+et la table reste dans le schéma.

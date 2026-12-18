@@ -6963,6 +6963,52 @@
                         },
                         "description": "When reports come this fast, the queue proposes the incident mode of phil/incident-mode-bundle, when it is registered."
                     },
+                    "review_hold": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "reports": {
+                                "$ref": "#/$defs/types/integer_null",
+                                "minimum": 2,
+                                "default": null,
+                                "description": "Open reports from distinct members; never when null."
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "reports": null
+                        },
+                        "description": "Hides a content for review once this many members reported it, until a moderator restores or confirms it; its author reads the reason most reports gave."
+                    },
+                    "appeals": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "enabled": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": true
+                                    },
+                                    "window": {
+                                        "$ref": "#/$defs/types/integer",
+                                        "minimum": 183,
+                                        "default": 183,
+                                        "description": "Days after the decision; six months at least."
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": [
+                                    "boolean"
+                                ]
+                            }
+                        ],
+                        "default": {
+                            "enabled": true,
+                            "window": 183
+                        },
+                        "description": "The appeal of a decision that restricted a member (article 20 of the European Digital Services Act), resolved by another role than the one that decided."
+                    },
                     "statements": {
                         "anyOf": [
                             {

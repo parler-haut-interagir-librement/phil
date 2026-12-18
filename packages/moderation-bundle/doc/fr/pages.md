@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fad6b1bbe1784b2778a8704720847fd12f3552976a2ad7a0b9a62fb7c0d70fb6 -->
+<!-- phil-dev source-sha256=ade45e7665d5110fff607d00dd558db3370ec4ebc6569e77ac75070000b888ad -->
 # Pages
 
 ## L'interface d'administration
@@ -11,13 +11,16 @@ page refusée. Chaque formulaire est envoyé avec un jeton CSRF, et chaque page 
 | La file | `phil_moderation_queue` | La file unique, une page à la fois ; avec `phil/incident-mode-bundle`, le lien vers sa page et la proposition d'un incident quand les signalements montent en flèche ([Mode d'incident](incident-mode.md)) |
 | Une cible | `phil_moderation_entry`, `phil_moderation_decide` | Ce que son paquet en dit, ses signalements ouverts, le formulaire de décision avec les motifs d'un exposé des motifs, son historique |
 | Un membre | `phil_moderation_member`, `phil_moderation_note`, `phil_moderation_note_remove` | Les décisions sur son contenu et les notes de la modération à son sujet |
+| Un ajournement | `phil_moderation_defer`, `phil_moderation_resume` | Sur la page d'une cible : le formulaire qui ajourne ses signalements jusqu'à une date avec le motif, ou l'ajournement et le bouton qui la ramène ([La file](queue.md#signalements-ajournés)) |
+| Les contestations | `phil_moderation_appeals`, `phil_moderation_appeal`, `phil_moderation_appeal_resolve` | Les contestations ouvertes des types que le rôle couvre ; une contestation avec la décision qu'elle conteste et, pour un autre rôle que celui qui a décidé, le formulaire qui la tranche ([Exposés des motifs](statements-of-reasons.md#appel)) |
 
 Les pages étendent la mise en page de `admin.layout`, qui définit les blocs `title` et `main`.
 
 ## Les exposés des motifs
 
 Le membre à qui un exposé des motifs est adressé le lit sur `phil_moderation_statement`, et tous les siens sur
-`phil_moderation_statements` ([Exposés des motifs](statements-of-reasons.md#où-le-membre-le-lit)).
+`phil_moderation_statements` ([Exposés des motifs](statements-of-reasons.md#où-le-membre-le-lit)), et le conteste sur
+`phil_moderation_statement_appeal`.
 
 ## Notes sur un membre
 

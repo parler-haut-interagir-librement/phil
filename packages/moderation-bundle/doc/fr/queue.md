@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9634bedb19cc2c77def3ff7ebd292b28e1df073a65bb494e5c338841f726ae74 -->
+<!-- phil-dev source-sha256=aa8cf8089c1da84822d42d8a26d985dab0d7434cb8a9a54df5c7f762d6f04108 -->
 # La file
 
 ## Cibles
@@ -49,7 +49,8 @@ est ouverte** : un second signalement rend le premier. Un signalement sur un typ
 refusé avec `UnknownTarget` ; celui d'un visiteur, ou celui dont la raison est hors du catalogue, avec
 `ModerationRefused`.
 
-Chaque signalement garde sa source : `member`, `watched_words`, `sandbox` ou `trusted_hide` ([Crochets](hooks.md)).
+Chaque signalement garde sa source : `member`, `watched_words`, `sandbox`, `trusted_hide` ou `review_threshold`
+([Crochets](hooks.md)).
 
 ## La file unique
 
@@ -57,7 +58,20 @@ Chaque signalement garde sa source : `member`, `watched_words`, `sandbox` ou `tr
 ancien d'abord, avec leur nombre, leur premier et leur dernier moment, leurs raisons et leurs sources, chacune une fois.
 Un modérateur voit les types que son rôle couvre ; un membre qui n'est pas modérateur ne voit rien. `entry($target)`
 donne une cible telle qu'un modérateur l'examine : ce que son paquet en dit, ses signalements ouverts et son
-historique.
+historique. Les cibles qu'un modérateur a ajournées attendent hors de la file jusqu'à leur date.
+
+## Signalements ajournés
+
+`Deferrals::defer($target, $motive, $resumeAt)` met de côté les signalements ouverts d'une cible jusqu'à une date, avec
+le motif — attendre un tribunal, la réponse de l'auteur, la fin d'un événement. La cible quitte la file, ses
+signalements restent ouverts, et elle revient d'elle-même à la date venue : un ajournement n'est pas un rejet. Le motif
+est exigé, jusqu'à 500 caractères ; la date est à venir, dans les 90 jours, pour qu'aucun signalement ne soit enterré.
+Une cible sans signalement ouvert, ou d'un type que le rôle du modérateur ne couvre pas, est refusée avec
+`ModerationRefused`.
+
+Une cible a un seul ajournement, le dernier remplaçant le précédent. `resume($target)` la ramène aussitôt ; une décision
+sur la cible, ou son masquage pour examen, met aussi fin à l'ajournement. `on($target)` donne l'ajournement encore en
+cours, et `pending($limit)` ceux des types que couvre le rôle du modérateur, la reprise la plus proche d'abord.
 
 ## Rôles
 
@@ -79,8 +93,9 @@ est accordé. Un rôle avec `types` décide sur ces types seulement, et ne voit 
 
 La décision garde le modérateur, le rôle, la raison que montre le journal public (jusqu'à 500 caractères), la note que
 seule la modération lit (jusqu'à 2 000), et l'auteur que le paquet de la cible a désigné à ce moment. Elle ferme chaque
-signalement ouvert sur la cible. Un membre qui n'est pas modérateur, ou dont le rôle ne couvre pas le type, est refusé
-avec `ModerationRefused`. `on($target)` et `about($author)` donnent l'historique, le plus récent d'abord.
+signalement ouvert sur la cible et met fin à son ajournement. Un membre qui n'est pas modérateur, ou dont le rôle ne
+couvre pas le type, est refusé avec `ModerationRefused`. `on($target)` et `about($author)` donnent l'historique, le plus
+récent d'abord.
 
 `Hide`, `Remove` et `Warn` restreignent l'auteur : **une telle décision sur un contenu qui a un auteur s'accompagne
 d'un exposé des motifs**, et ses `Grounds` — une raison, les faits, une disposition — sont obligatoires et vérifiés
@@ -95,6 +110,10 @@ avant que l'action soit appliquée ([Exposés des motifs](statements-of-reasons.
 | `ContentHeld` | Un contenu attend la modération : un premier message, ou un texte que les mots surveillés ont retenu |
 | `ContentHiddenByMember` | Un membre de confiance a masqué un contenu |
 | `StatementIssued` | Un exposé des motifs a été émis à l'auteur d'un contenu restreint, après `DecisionTaken` |
+| `ContentHeldForReview` | Assez de membres ont signalé un contenu pour qu'il soit masqué jusqu'à l'examen de la modération |
+| `ReportsDeferred` | Un modérateur a mis de côté les signalements d'une cible jusqu'à une date |
+| `AppealFiled` | Un membre a contesté une décision qui l'a restreint |
+| `AppealResolved` | Un autre rôle a tranché une contestation ; après `DecisionTaken` quand il a rétabli le contenu |
 
 Ils sont répartis dans le processus, avec le signalement, la décision ou l'exposé ; un écouteur qui envoie un message ne
 porte que leurs identifiants.

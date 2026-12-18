@@ -1,0 +1,53 @@
+{#
+    The open appeals on the types the moderator's role covers, the earliest first: the content's type, when the member
+    appealed, and the link to the appeal. Its parts are recipes of the kit — Table.
+#}
+{% extends layout %}
+
+{% set domain = 'phil_moderation' %}
+
+{% block title %}{{ 'appeals.title'|trans({}, domain) }}{% endblock %}
+
+{% block main %}
+    <h1>{{ 'appeals.title'|trans({}, domain) }}</h1>
+    {{ include('@PhilModeration/admin/_nav.html.twig') }}
+
+    <p>{{ 'appeals.total'|trans({'%count%': total}, domain) }}</p>
+
+    {% if appeals is empty %}
+        <p>{{ 'appeals.empty'|trans({}, domain) }}</p>
+    {% else %}
+        {% component (phil_moderation_kit('Table')) %}
+            {% block content %}
+                {% component (phil_moderation_kit('Table:Header')) %}
+                    {% block content %}
+                        {% component (phil_moderation_kit('Table:Row')) %}
+                            {% block content %}
+                                {% component (phil_moderation_kit('Table:Head')) with {scope: 'col'} %}{% block content %}{{ 'appeals.content'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                                {% component (phil_moderation_kit('Table:Head')) with {scope: 'col'} %}{% block content %}{{ 'appeals.filed'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                            {% endblock %}
+                        {% endcomponent %}
+                    {% endblock %}
+                {% endcomponent %}
+                {% component (phil_moderation_kit('Table:Body')) %}
+                    {% block content %}
+                        {% for appeal in appeals %}
+                            {% component (phil_moderation_kit('Table:Row')) %}
+                                {% block content %}
+                                    {% component (phil_moderation_kit('Table:Cell')) %}{% block content %}<a href="{{ path(routes.appeal, {id: appeal.id}) }}">{{ appeal.target.type }} · {{ appeal.target.id }}</a>{% endblock %}{% endcomponent %}
+                                    {% component (phil_moderation_kit('Table:Cell')) %}{% block content %}<time datetime="{{ appeal.filedAt|date('c') }}">{{ appeal.filedAt|date('Y-m-d H:i') }}</time>{% endblock %}{% endcomponent %}
+                                {% endblock %}
+                            {% endcomponent %}
+                        {% endfor %}
+                    {% endblock %}
+                {% endcomponent %}
+            {% endblock %}
+        {% endcomponent %}
+        {% if pages > 1 %}
+            <nav aria-label="{{ 'pagination.label'|trans({}, domain) }}">
+                {% if page > 1 %}<a href="{{ path(routes.appeals, {page: page - 1}) }}" rel="prev">{{ 'pagination.previous'|trans({}, domain) }}</a>{% endif %}
+                {% if page < pages %}<a href="{{ path(routes.appeals, {page: page + 1}) }}" rel="next">{{ 'pagination.next'|trans({}, domain) }}</a>{% endif %}
+            </nav>
+        {% endif %}
+    {% endif %}
+{% endblock %}

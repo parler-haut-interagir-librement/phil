@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1e6cdf4c6ae354ed87763dbeca47ddb8285d02ec024f52cc5ee55669232ddc3 -->
+<!-- phil-dev source-sha256=14bdc68ca5f6dbef88dc67a3cdc58c31b52e56edad79474cfa0551c739d6ea17 -->
 # phil/moderation-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/moderation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/moderation-bundle)
@@ -21,13 +21,16 @@ sa propre page et dont il peut être notifié.
 La même file reçoit ce que le site retient de lui-même : un paquet appelle `Submissions::submit()` quand un membre
 publie, et les mots surveillés bloquent, retiennent ou signalent le texte, tandis que le bac à sable du premier message
 retient le premier contenu d'un nouveau venu jusqu'à ce qu'un modérateur en approuve un. Les membres d'un niveau de
-confiance élevé peuvent masquer un contenu sur-le-champ, jusqu'à ce que la modération l'examine. Les modérateurs
+confiance élevé peuvent masquer un contenu sur-le-champ, jusqu'à ce que la modération l'examine ; assez de
+signalements de membres masquent un contenu pour examen, et son auteur lit pourquoi. Un modérateur ajourne les
+signalements d'une cible jusqu'à une date, avec le motif. Un membre conteste une décision qui l'a restreint, et un autre
+rôle que celui qui a décidé tranche la contestation. Les modérateurs
 gardent des notes sur un membre, que le membre ne lit jamais. Le journal public énumère les décisions publiques avec le
 rôle sous lequel elles ont été prises. Quand `phil/incident-mode-bundle` est enregistré, la file
 offre son mode d'incident au rôle qui l'exploite, et propose un incident quand les signalements montent en flèche.
 
 Les membres sont désignés par un identifiant stable, jamais une adresse de courriel. Les enregistrements vivent dans
-cinq tables d'une connexion Doctrine DBAL, leurs moments en UTC, et rejoignent l'export et l'effacement d'un membre
+sept tables d'une connexion Doctrine DBAL, leurs moments en UTC, et rejoignent l'export et l'effacement d'un membre
 par `phil/privacy-bundle`. Les pages répondent sur les routes du bundle et, avec EasyAdmin, dans chaque tableau de
 bord ; elles dessinent leurs éléments avec les recettes du kit PHIL UX.
 
@@ -41,6 +44,9 @@ bord ; elles dessinent leurs éléments avec les recettes du kit PHIL UX.
 | Les exposés des motifs : motifs vérifiés avant l'action, conditions ou loi selon la raison, signalement et détection automatisée, recours ; les pages du membre ; la notification avec `phil/notifications-bundle` | Implémenté et testé |
 | `Submissions` : le crochet des mots surveillés (bloquer, retenir, signaler, remplacer) et du bac à sable du premier message | Implémenté et testé |
 | Le masquage temporaire par des membres de confiance, examiné par la modération | Implémenté et testé |
+| Le masquage pour examen après un nombre configuré de signalements, sa raison montrée à l'auteur | Implémenté et testé |
+| Les signalements ajournés, avec un motif et une date de reprise | Implémenté et testé |
+| La contestation d'une décision, tranchée par un autre rôle que celui qui a décidé (article 20 du règlement sur les services numériques) | Implémenté et testé |
 | Les profils comme cible, par les `MemberProfiles` de l'application | Implémenté et testé |
 | Les notes de la modération sur un membre | Implémenté et testé |
 | Le journal public : le rôle, jamais le nom | Implémenté et testé |
@@ -59,9 +65,9 @@ bord ; elles dessinent leurs éléments avec les recettes du kit PHIL UX.
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, le bundle, les tables, les routes, les recettes, les membres. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
-| [La file](doc/fr/queue.md) | Les cibles, les signalements, les rôles, les décisions et leur historique. |
-| [Crochets](doc/fr/hooks.md) | Le bac à sable du premier message, les mots surveillés, le masquage temporaire par des membres de confiance, les profils. |
-| [Exposés des motifs](doc/fr/statements-of-reasons.md) | Les motifs d'une restriction, ce que lit l'auteur, la notification, le recours. |
+| [La file](doc/fr/queue.md) | Les cibles, les signalements, les signalements ajournés, les rôles, les décisions et leur historique. |
+| [Crochets](doc/fr/hooks.md) | Le bac à sable du premier message, les mots surveillés, le masquage temporaire par des membres de confiance, le masquage pour examen après des signalements, les profils. |
+| [Exposés des motifs](doc/fr/statements-of-reasons.md) | Les motifs d'une restriction, ce que lit l'auteur, la notification, le recours, la contestation. |
 | [Pages](doc/fr/pages.md) | L'interface d'administration, EasyAdmin, les notes sur les membres, le formulaire de signalement, le journal public. |
 | [Mode d'incident](doc/fr/incident-mode.md) | Le mode d'incident de `phil/incident-mode-bundle` dans la file, et ses points de contrôle dans les pages du site. |
 | [Renseignements personnels](doc/fr/privacy.md) | Les identifiants stables, l'export et l'effacement. |

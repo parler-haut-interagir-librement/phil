@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ModerationBundle\Tests\Functional;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Override;
 use Phil\IncidentMode\Dbal\IncidentTables;
@@ -405,6 +406,124 @@ final class ModerationBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertNotSame('Posted', $this->client->getResponse()->getContent());
         self::assertNotSame('', $this->client->getResponse()->getContent(), 'the form says until when');
+    }
+
+    public function testTheAuthorAppealsAndAnotherRoleResolves(): void
+    {
+        $this->report('m-1', 'spam');
+        $this->client->request('POST', '/admin/moderation/entry', [
+            'type' => 'forum.post', 'id' => '1', 'action' => 'hide', 'ground' => 'spam', 'explanation' => 'The post advertises a shop.',
+            'public' => '1', '_token' => $this->adminToken('mod-1'),
+        ], server: $this->as('mod-1'));
+        self::assertResponseRedirects('/admin/moderation/');
+
+        $list = $this->client->request('GET', '/moderation/statements/', server: $this->as('author'));
+        $statement = (string) $list->filter('a[href^="/moderation/statements/"]')->first()->attr('href');
+        $page = $this->client->request('GET', $statement, server: $this->as('author'));
+        $form = $page->filter('form[action="'.$statement.'/appeal"]');
+        self::assertCount(1, $form, 'the author is offered the appeal');
+
+        $this->client->request('POST', $statement.'/appeal', ['appeal' => 'x', '_token' => 'forged'], server: $this->as('author'));
+        self::assertResponseStatusCodeSame(400);
+
+        $this->client->submit($form->form(['appeal' => '   ']), [], $this->as('author'));
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('An appeal says why the decision is contested.', (string) $this->client->getResponse()->getContent());
+
+        $this->client->submit($form->form(['appeal' => 'It is my own shop, which the rules allow.']), [], $this->as('author'));
+        self::assertResponseRedirects($statement);
+        $this->client->request('GET', $statement, server: $this->as('author'));
+        $pending = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Your appeal waits for a review.', $pending);
+        self::assertStringNotContainsString('/appeal"', $pending, 'a decision is appealed once');
+
+        $appeals = $this->client->request('GET', '/admin/moderation/appeals', server: $this->as('mod-1'));
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('One open appeal', (string) $this->client->getResponse()->getContent());
+        $link = (string) $appeals->filter('a[href^="/admin/moderation/appeals/"]')->first()->attr('href');
+
+        $this->client->request('GET', $link, server: $this->as('mod-1'));
+        $same = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('It is my own shop', $same);
+        self::assertStringContainsString('Another role than the one that decided resolves this appeal', $same);
+        self::assertStringNotContainsString('name="outcome"', $same);
+
+        $this->client->request('POST', $link, ['outcome' => 'reversed', 'response' => 'Fine.', '_token' => $this->adminToken('mod-1')], server: $this->as('mod-1'));
+        self::assertResponseStatusCodeSame(403, 'the role that decided does not resolve the appeal');
+
+        $token = $this->adminToken('admin-1');
+        $this->client->request('POST', $link, ['outcome' => 'never', 'response' => 'Fine.', '_token' => $token], server: $this->as('admin-1'));
+        self::assertResponseStatusCodeSame(400);
+        $this->client->request('POST', $link, ['outcome' => 'reversed', 'response' => '', '_token' => $token], server: $this->as('admin-1'));
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('The answer to an appeal tells the member why.', (string) $this->client->getResponse()->getContent());
+
+        $resolve = $this->client->request('GET', $link, server: $this->as('admin-1'))->filter('form[action="'.$link.'"]');
+        $this->client->submit($resolve->form(['outcome' => 'reversed', 'response' => 'Your own shop is allowed.']), [], $this->as('admin-1'));
+        self::assertResponseRedirects('/admin/moderation/appeals');
+        self::assertSame("1 hide\n1 restore\n", $this->actions());
+
+        $this->client->request('GET', $statement, server: $this->as('author'));
+        $answered = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('The decision is reversed', $answered);
+        self::assertStringContainsString('Your own shop is allowed.', $answered);
+        self::assertStringNotContainsString('admin-1', $answered);
+
+        $this->client->request('GET', '/admin/moderation/appeals/'.substr($link, -36), server: $this->as('keeper'));
+        self::assertResponseStatusCodeSame(404, 'a role that does not cover the type does not read the appeal');
+        $this->client->request('POST', $statement.'/appeal', ['appeal' => 'Again.', '_token' => (string) $page->filter('input[name="_token"]')->attr('value')], server: $this->as('author'));
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('The decision is already appealed.', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testAModeratorDefersTheReportsUntilADate(): void
+    {
+        $this->report('m-1', 'spam');
+        $entry = $this->client->request('GET', '/admin/moderation/entry?type=forum.post&id=1', server: $this->as('mod-1'));
+        $form = $entry->filter('form[action="/admin/moderation/entry/defer"]');
+
+        $this->client->submit($form->form(['motive' => 'Waiting for the court.', 'resume_at' => '']), [], $this->as('mod-1'));
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('A deferral names the date its reports come back.', (string) $this->client->getResponse()->getContent());
+        $this->client->submit($form->form(['motive' => 'Waiting for the court.', 'resume_at' => 'not a date']), [], $this->as('mod-1'));
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('The date of resumption does not read.', (string) $this->client->getResponse()->getContent());
+
+        $this->client->submit($form->form(['motive' => 'Waiting for the court.', 'resume_at' => new DateTimeImmutable('+10 days')->format('Y-m-d\TH:i')]), [], $this->as('mod-1'));
+        self::assertResponseRedirects('/admin/moderation/');
+        $this->client->request('GET', '/admin/moderation/', server: $this->as('mod-1'));
+        self::assertStringNotContainsString('Cheap watches', (string) $this->client->getResponse()->getContent());
+        self::assertSame(1, $this->openReports(), 'a deferred report stays open');
+
+        $deferred = $this->client->request('GET', '/admin/moderation/entry?type=forum.post&id=1', server: $this->as('mod-1'));
+        self::assertStringContainsString('Waiting for the court.', (string) $this->client->getResponse()->getContent());
+        $this->client->request('POST', '/admin/moderation/entry/resume', ['type' => 'forum.post', 'id' => '1', '_token' => $this->adminToken('keeper')], server: $this->as('keeper'));
+        self::assertResponseStatusCodeSame(403);
+        $this->client->submit($deferred->filter('form[action="/admin/moderation/entry/resume"]')->form(), [], $this->as('mod-1'));
+        self::assertResponseRedirects('/admin/moderation/entry?type=forum.post&id=1');
+        $this->client->request('GET', '/admin/moderation/', server: $this->as('mod-1'));
+        self::assertStringContainsString('Cheap watches', (string) $this->client->getResponse()->getContent());
+
+        $this->client->request('POST', '/admin/moderation/entry/defer', ['type' => 'forum.post', 'id' => '1', 'motive' => 'x', 'resume_at' => '2099-01-01', '_token' => $this->adminToken('keeper')], server: $this->as('keeper'));
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testEnoughReportsHideTheContentAndItsAuthorReadsWhy(): void
+    {
+        $this->report('m-1', 'spam');
+        $this->report('trusted', 'hate');
+        self::assertSame('', $this->actions());
+        $this->report('keeper', 'spam');
+
+        self::assertSame("1 hide\n", $this->actions());
+        $this->client->request('GET', '/forum/1', server: $this->as('author'));
+        $author = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Hidden until the moderation reviews it, after reports for: Spam', $author);
+        $this->client->request('GET', '/forum/1', server: $this->as('m-1'));
+        self::assertStringNotContainsString('Hidden until the moderation reviews it', (string) $this->client->getResponse()->getContent());
+
+        $this->client->request('GET', '/admin/moderation/entry?type=forum.post&id=1', server: $this->as('mod-1'));
+        self::assertStringContainsString('hidden for review after several reports', (string) $this->client->getResponse()->getContent());
     }
 
     private function incidents(): IncidentMode
