@@ -8,7 +8,7 @@
     {% for kind, contents in kinds %}
         <section aria-labelledby="phil-content-admin-{{ kind }}">
             <h2 id="phil-content-admin-{{ kind }}">{{ ('kind.' ~ kind)|trans({}, 'phil_content') }} <small>({{ kind }})</small></h2>
-            <p><a href="{{ path('phil_content_admin_create', {resourceKey: kind}) }}">{{ 'admin.create'|trans({}, 'phil_content') }}</a></p>
+            {% if creatable[kind] %}<p><a href="{{ path('phil_content_admin_create', {resourceKey: kind}) }}">{{ 'admin.create'|trans({}, 'phil_content') }}</a></p>{% endif %}
 
             {% if contents is empty %}
                 <p>{{ 'admin.none'|trans({}, 'phil_content') }}</p>

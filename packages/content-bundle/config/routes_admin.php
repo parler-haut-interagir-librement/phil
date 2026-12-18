@@ -32,4 +32,8 @@ return static function (RoutingConfigurator $routes): void {
         ->controller([ContentAdminController::class, 'autosave'])
         ->requirements(['reference' => $reference, 'locale' => $locale])
         ->methods(['POST']);
+    $routes->add(ContentAdminController::HISTORY_ROUTE, '/{reference}/{locale}/history')
+        ->controller([ContentAdminController::class, 'history'])
+        ->requirements(['reference' => $reference, 'locale' => $locale])
+        ->methods(['GET']);
 };

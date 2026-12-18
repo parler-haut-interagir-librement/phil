@@ -1,0 +1,53 @@
+{% extends layout %}
+
+{% block title %}{{ 'admin.history'|trans({}, 'phil_content') }} — {{ reference.toString }} ({{ locale }}){% endblock %}
+
+{% block content %}
+    <h1>{{ 'admin.history'|trans({}, 'phil_content') }} — {{ reference.toString }} <small>({{ locale }})</small></h1>
+    <p><a href="{{ path('phil_content_admin_edit', {reference: reference.toString, locale: locale}) }}">{{ 'admin.back_to_content'|trans({}, 'phil_content') }}</a></p>
+
+    {% if versions is empty %}
+        <p>{{ 'admin.no_history'|trans({}, 'phil_content') }}</p>
+    {% else %}
+        <form method="get">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">{{ 'admin.version'|trans({}, 'phil_content') }}</th>
+                    <th scope="col">{{ 'admin.published_at'|trans({'%timezone%': timezone}, 'phil_content') }}</th>
+                    <th scope="col">{{ 'admin.compare_from'|trans({}, 'phil_content') }}</th>
+                    <th scope="col">{{ 'admin.compare_to'|trans({}, 'phil_content') }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for archived in versions %}
+                    <tr>
+                        <td>{{ archived.version }}</td>
+                        <td>{{ archived.publishedAt|date('Y-m-d H:i', timezone) }}</td>
+                        <td><input type="radio" name="from" value="{{ archived.version }}" aria-label="{{ 'admin.compare_from'|trans({}, 'phil_content') }} {{ archived.version }}"{% if archived.version == from %} checked{% endif %}></td>
+                        <td><input type="radio" name="to" value="{{ archived.version }}" aria-label="{{ 'admin.compare_to'|trans({}, 'phil_content') }} {{ archived.version }}"{% if archived.version == to %} checked{% endif %}></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <p><button type="submit">{{ 'action.compare'|trans({}, 'phil_content') }}</button></p>
+        </form>
+    {% endif %}
+
+    {% if changes is not null %}
+        <section aria-labelledby="phil-content-changes">
+            <h2 id="phil-content-changes">{{ 'admin.changes'|trans({'%from%': from, '%to%': to}, 'phil_content') }}</h2>
+            {% if changes is empty %}
+                <p>{{ 'admin.no_changes'|trans({}, 'phil_content') }}</p>
+            {% else %}
+                <dl>
+                    {% for field, change in changes %}
+                        <dt>{{ field }}</dt>
+                        <dd><del>{{ change.from is iterable ? change.from|json_encode : change.from }}</del></dd>
+                        <dd><ins>{{ change.to is iterable ? change.to|json_encode : change.to }}</ins></dd>
+                    {% endfor %}
+                </dl>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

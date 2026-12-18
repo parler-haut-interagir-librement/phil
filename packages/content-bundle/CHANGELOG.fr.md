@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4bf367ee998c7fb5479c155363883ea06b0173625b0c679864e7939cc25eb63a -->
+<!-- phil-dev source-sha256=dd3f6c1d5c3c42e8392678ee1ba9583fbe3da63175b0c8621ef44fbdfb2de2c1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,6 +30,16 @@ La prochaine version est la 0.5.0-alpha.
 
 ### Sécurité
 
+- Droits par genre de contenu : `phil_content.permissions` donne les droits `view`, `create`, `save`, `delete`,
+  `publish`, `history` et `others` de chaque genre à un rôle, `admin.role` par défaut, et `ContentVoter` les décide
+  comme les attributs de `ContentPermission` sur une `ContentReference` ou une clé de ressource. Chaque écran et chaque
+  action de l'administration demande son droit, et ne montre ni bouton ni lien qu'il refuserait ; sur un contenu qui
+  n'est pas celui de l'utilisateur (`ContentOwners`, implémenté par l'application), `others` est demandé aussi.
+  L'administration supprime aussi un contenu, derrière `delete`.
+- L'administration montre l'historique d'un contenu dans une locale et compare deux de ses publications, pour chaque
+  genre, aux seuls détenteurs de `history` : auparavant, une version remplacée ne se lisait que par l'archive publique
+  de `phil_content.archives`, et une application qui montrait l'historique des éditeurs n'avait aucun droit à demander
+  (la leçon de la CVE-2026-44197 de Wagtail, dont la vue de comparaison était ouverte à qui ne pouvait pas modifier).
 - `BodyDataMapper` refuse par `InvalidContent` un corps qui dépasse un budget du compilateur (ses octets, les cellules
   de ses tableaux, les octets que développent ses variables), comme il refuse une source qui n'est pas valide.
   `InputTooLarge` et `InputTooComplex` passaient outre et faisaient échouer la requête par une erreur du serveur.

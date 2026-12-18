@@ -28,6 +28,16 @@ The next version is 0.5.0-alpha.
 
 ### Security
 
+- Rights per kind of content: `phil_content.permissions` gives each kind's `view`, `create`, `save`, `delete`,
+  `publish`, `history` and `others` to a role, `admin.role` by default, and `ContentVoter` decides them as the
+  attributes of `ContentPermission` on a `ContentReference` or a resource key. Every page and action of the
+  administration asks its right, and shows no button nor link it would refuse; on a content that is not the user's own
+  (`ContentOwners`, implemented by the application), `others` is asked as well. The administration also deletes a
+  content, behind `delete`.
+- The administration shows the history of a content in a locale and compares two of its publications, for every kind,
+  only to the holders of `history`: before, a version that was replaced was only readable through the public archive
+  of `phil_content.archives`, and an application that showed the editors' history had no right to ask (the lesson of
+  Wagtail's CVE-2026-44197, whose comparison view was open to whoever could not edit).
 - `BodyDataMapper` refuses a body over a budget of the compiler — its bytes, the cells of its tables, the bytes its
   variables expand to — by `InvalidContent`, as it refuses a source that is not valid. `InputTooLarge` and
   `InputTooComplex` went past it and failed the request with a server error.

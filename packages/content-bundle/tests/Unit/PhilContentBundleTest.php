@@ -9,6 +9,7 @@ use Phil\ContentBundle\Application\Content\ContentRootFactory;
 use Phil\ContentBundle\Application\Content\SingleKinds;
 use Phil\ContentBundle\Application\ContentManager;
 use Phil\ContentBundle\Application\Contract\CanonicalAddresses;
+use Phil\ContentBundle\Application\Contract\ContentOwners;
 use Phil\ContentBundle\Application\Contract\ConversionLosses;
 use Phil\ContentBundle\Application\Contract\PublicationSchedule;
 use Phil\ContentBundle\Application\Contract\RawHtmlPermission;
@@ -112,6 +113,8 @@ use Phil\ContentBundle\Infrastructure\Scheduling\PublicationReferences;
 use Phil\ContentBundle\Infrastructure\Scheduling\PublicationSubjects;
 use Phil\ContentBundle\Infrastructure\Scheduling\ScheduledTransitionsPublicationSchedule;
 use Phil\ContentBundle\Infrastructure\Search\ContentDocumentProvider;
+use Phil\ContentBundle\Infrastructure\Security\ContentPermission;
+use Phil\ContentBundle\Infrastructure\Security\ContentVoter;
 use Phil\ContentBundle\Infrastructure\Sitemap\ContentUrlProvider;
 use Phil\ContentBundle\Infrastructure\Twig\ContentExtension;
 use Phil\ContentBundle\Infrastructure\Twig\ContentRuntime;
@@ -714,10 +717,57 @@ final class PhilContentBundleTest extends TestCase
         self::assertSame(PhilContentBundle::ADMIN_LAYOUT, $admin->getArgument('$layout'));
         self::assertSame('America/Montreal', $admin->getArgument('$timezone'));
         self::assertSame([Article::resourceKey()], $admin->getArgument('$resourceKeys'));
+        self::assertSame([Article::resourceKey()], $this->load(['roots' => [Article::class], 'archives' => [], 'admin' => ['enabled' => true]], $twig())->getDefinition(PhilContentBundle::EDITOR_HISTORY)->getArgument('$resourceKeys'), 'Every kind, archived or not.');
         $this->assertReference('security.token_storage', $admin->getArgument('$tokens'));
         $this->assertReference('security.authorization_checker', $admin->getArgument('$authorizationChecker'));
         $this->assertReference('security.csrf.token_manager', $admin->getArgument('$csrfTokens'));
         $this->assertReference(PublicationSchedule::class, $admin->getArgument('$schedule'));
+        $this->assertReference(PhilContentBundle::EDITOR_HISTORY, $admin->getArgument('$history'));
+    }
+
+    public function testTheVoterGivesEachRightOfEachKindItsRoleOrTheRoleOfTheAdministration(): void
+    {
+        self::assertFalse($this->load(['roots' => [Article::class]])->hasDefinition(ContentVoter::class), 'Without SecurityBundle nor the administration.');
+
+        $security = new ContainerBuilder();
+        $security->setParameter('kernel.bundles', ['SecurityBundle' => 'SecurityBundle']);
+
+        $voter = $this->load(['roots' => [Article::class, Page::class], 'permissions' => ['article' => ['publish' => 'ROLE_CHIEF', 'others' => 'ROLE_CHIEF']]], $security)->getDefinition(ContentVoter::class);
+
+        self::assertTrue($voter->hasTag('security.voter'));
+        $this->assertReference('security.access.decision_manager', $voter->getArgument(0));
+        self::assertSame([
+            'article' => ['view' => 'ROLE_ADMIN', 'create' => 'ROLE_ADMIN', 'save' => 'ROLE_ADMIN', 'delete' => 'ROLE_ADMIN', 'publish' => 'ROLE_CHIEF', 'history' => 'ROLE_ADMIN', 'others' => 'ROLE_CHIEF'],
+            'page' => array_fill_keys(ContentPermission::keys(), 'ROLE_ADMIN'),
+        ], $voter->getArgument(1));
+        $owners = $voter->getArgument(2);
+        $this->assertReference(ContentOwners::class, $owners);
+        self::assertInstanceOf(Reference::class, $owners);
+        self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $owners->getInvalidBehavior());
+
+        $admin = $this->load(['roots' => [Article::class], 'admin' => ['enabled' => true, 'role' => 'ROLE_EDITOR']])->getDefinition(ContentVoter::class);
+        self::assertSame(['article' => array_fill_keys(ContentPermission::keys(), 'ROLE_EDITOR')], $admin->getArgument(1));
+    }
+
+    public function testThePermissionsOfAKindThatIsNotARootAreRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        // Named as written: "news-item" is not read as "news_item".
+        $this->expectExceptionMessageIsOrContains('"phil_content.permissions" names "news-item", which is not the resource key of a root of "phil_content.roots".');
+
+        $this->load(['roots' => [Article::class], 'admin' => ['enabled' => true], 'permissions' => ['news-item' => ['view' => 'ROLE_EDITOR']]]);
+    }
+
+    public function testAnUnknownOrEmptyRightIsRefused(): void
+    {
+        foreach ([['article' => ['erase' => 'ROLE_CHIEF']], ['article' => ['view' => '']]] as $permissions) {
+            try {
+                $this->load(['roots' => [Article::class], 'permissions' => $permissions]);
+                self::fail('Refused: '.json_encode($permissions));
+            } catch (InvalidConfigurationException $invalidConfigurationException) {
+                self::assertStringContainsString('phil_content.permissions.article', $invalidConfigurationException->getMessage());
+            }
+        }
     }
 
     public function testATimeZoneThatIsNotAStringIsRefused(): void

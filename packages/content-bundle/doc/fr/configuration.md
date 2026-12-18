@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=942f7f855060a28bc538e518b802c6ca509df6ca4ab6dde0d84185f365dbcd64 -->
+<!-- phil-dev source-sha256=e2aa39dd877ce155360fca110dcac9e3f0947bde2e682d9e12adf5b9cb88e2db -->
 # Référence de la configuration
 
 La configuration du bundle se trouve sous `phil_content`. Chaque clé est facultative. Une configuration vide construit
@@ -58,6 +58,12 @@ phil_content:
         role: ROLE_EDITOR
         layout: admin/content_layout.html.twig
         timezone: America/Toronto
+
+    # The role of each right, per kind; a right left out asks admin.role.
+    permissions:
+        news:
+            publish: ROLE_CHIEF
+            others: ROLE_CHIEF
 
     # Whether the workflows dispatch workflow.announce after each transition (off by default).
     workflow_announce: false
@@ -271,7 +277,7 @@ Le segment de la piste où va chaque version effacée, sans ce qui a été effac
 | Clé | Type | Valeur par défaut | Contient |
 |---|---|---|---|
 | `enabled` | booléen | `false` | Si l'administration est enregistrée |
-| `role` | chaîne | `ROLE_ADMIN` | Le rôle que demande chaque écran de l'administration |
+| `role` | chaîne | `ROLE_ADMIN` | Le rôle que demande chaque écran de l'administration, et chaque droit que `permissions` omet |
 | `layout` | chaîne | `@PhilContent/admin/layout.html.twig` | La mise en page Twig que les écrans étendent, avec un bloc `title` et un bloc `content` |
 | `timezone` | chaîne | `UTC` | Le fuseau horaire des moments que l'administration montre et planifie, un identifiant que PHP connaît : `America/Toronto` |
 
@@ -281,6 +287,19 @@ Le segment de la piste où va chaque version effacée, sans ce qui a été effac
 | Exige | DoctrineBundle, TwigBundle, SecurityBundle avec la protection CSRF, `symfony/translation` pour ses libellés |
 
 L'administration des contenus ([administration.md](administration.md)).
+
+### `permissions`
+
+| | |
+|---|---|
+| Type | table d'une clé de ressource de `roots` vers une table de droits, chacun un rôle non vide |
+| Valeur par défaut | `{}` : chaque droit de chaque genre demande `admin.role` |
+| Branche | `Phil\ContentBundle\Infrastructure\Security\ContentVoter`, étiqueté `security.voter`, avec `ContentOwners` quand l'application en a un |
+| Exige | SecurityBundle, ou `admin.enabled` |
+
+Les droits sont `view`, `create`, `save`, `delete`, `publish`, `history` et `others`
+([administration.md](administration.md#droits)). Un genre qui n'est pas la clé de ressource d'une racine, un droit
+inconnu ou un rôle vide est refusé à la construction du conteneur.
 
 ### `workflow_announce`
 
@@ -327,7 +346,8 @@ Les services sont enregistrés sous leur nom de classe et sont privés, sauf les
 | `DoctrineWorkingCopyRepository` (alias `WorkingCopyRepository`), `WorkingCopies` | avec DoctrineBundle | `entity_manager`, le `clock` du conteneur |
 | `PublicationReferences`, `PublicationSubjects`, `ScheduledTransitionsPublicationSchedule` (alias `PublicationSchedule`) | avec DoctrineBundle et `phil/scheduled-transitions-bundle` | `roots` |
 | `ContentDocumentProvider` | avec DoctrineBundle et `phil/search-bundle` | `search_index`, `roots`, `locales` |
-| `ContentAdminController` | avec DoctrineBundle, TwigBundle et `admin.enabled` | `admin`, `roots` |
+| `ContentAdminController`, `phil_content.editor_history` (un `ContentArchive` de chaque genre) | avec DoctrineBundle, TwigBundle et `admin.enabled` | `admin`, `roots` |
+| `ContentVoter` | avec SecurityBundle ou `admin.enabled` | `permissions`, `admin.role`, `roots`, `ContentOwners` quand il existe |
 
 Avec DoctrineBundle, le bundle ajoute aussi en tête de la configuration `doctrine` les types DBAL `phil_content_locale`,
 `phil_content_stage` et `phil_content_version`, et les mappages `PhilContentBundle`, `PhilContentBundleRouting` et
