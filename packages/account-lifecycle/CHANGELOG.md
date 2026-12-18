@@ -6,6 +6,16 @@ All notable changes to `phil/account-lifecycle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `phil/ddd` 0.1, the vocabulary shared by the libraries and bundles that model a domain. The events
+  `AccountWarned`, `ReminderSent`, `AccountDeactivated`, `AccountReactivated` and `AccountErased` implement
+  `Phil\Ddd\Event\DomainEvent`, whose `occurredAt()` gives their `occurredAt`. `InvalidAccount` implements
+  `Phil\Ddd\Exception\DomainError`; `InvalidPolicy`, `InvalidKeys` and `StaleLifecycleState`, settings and a concurrent
+  write, stay as they were.
+
 ## 0.1.1-alpha - 2026-12-16
 
 ### Security

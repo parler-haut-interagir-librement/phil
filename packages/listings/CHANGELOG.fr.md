@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5816971e5632d57725d57002db34391b941bb14dccb99388c64ca8575c855fd3 -->
+<!-- phil-dev source-sha256=a1850bc64b0ce6fe81e0e18470ace6b7e595555fc56e910e7abea1e356621818 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/listings` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ddd` 0.1, le vocabulaire commun des bibliothèques et des bundles qui modélisent un domaine.
+  `InvalidListing`, `ResponseRefused` et `ForbiddenTransition` implémentent `Phil\Ddd\Exception\DomainError` : une
+  application les attrape avec les autres erreurs du domaine d'un seul `catch`. `UnknownKind`, un genre pour lequel la
+  configuration ne déclare aucune politique, reste tel quel.
 
 ## 0.1.0-alpha - 2026-11-11
 

@@ -6,6 +6,15 @@ All notable changes to `phil/listings` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `phil/ddd` 0.1, the vocabulary shared by the libraries and bundles that model a domain. `InvalidListing`,
+  `ResponseRefused` and `ForbiddenTransition` implement `Phil\Ddd\Exception\DomainError`: an application catches them
+  with the other errors of the domain in a single `catch`. `UnknownKind`, a kind the configuration declares no policy
+  for, stays as it was.
+
 ## 0.1.0-alpha - 2026-11-11
 
 ### Added

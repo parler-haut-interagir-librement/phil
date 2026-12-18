@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=146bb67037d403db644c9881bef4feba1e26f04f5f24f8b3e4e8b90edd479b6a -->
+<!-- phil-dev source-sha256=811ea9c79f02d4c90e349589d3ed837115488d2a1004c4bdfb2ff0f92d5336b7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,13 @@ La prochaine version est la 0.3.0-alpha.
   `allows()` et `DeviceAction::scan()`.
 - `Offline\OfflineSync::apply()` prend le profil de l'appareil en quatrième argument facultatif, et rejette les lectures
   qu'il ne permet pas.
+
+### Modifié
+
+- Exige `phil/ddd` 0.1, le vocabulaire commun des bibliothèques et des bundles qui modélisent un domaine.
+  `InvalidCheckin` implémente `Phil\Ddd\Exception\DomainError` : une application l'attrape avec les autres erreurs du
+  domaine d'un seul `catch`. `InvalidOfflineBatch`, `ManifestTooLarge`, `WeakManifestCodes` et `LedgerContention`, un
+  lot mal formé, des limites du catalogue et une contention du registre, restent tels quels.
 
 ### Sécurité
 

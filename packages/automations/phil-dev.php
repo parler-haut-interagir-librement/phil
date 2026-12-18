@@ -15,7 +15,7 @@ return [
             'PhilAutomationsDbal' => '^Phil\\\\Automations\\\\Dbal\\\\.*',
         ],
         'ruleset' => [
-            'PhilAutomations' => ['DefaultAllowed', 'PhilStandardWebhooks', 'PhilUrl'],
+            'PhilAutomations' => ['DefaultAllowed', 'PhilDdd', 'PhilStandardWebhooks', 'PhilUrl'],
             'PhilAutomationsDbal' => ['PhilAutomations', 'DefaultAllowed', 'Forbidden'],
         ],
     ],

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6809cfc21ca47ba9904c7d9f59a53f458566d240d0d9c04f05a852d369a6298 -->
+<!-- phil-dev source-sha256=7cccff77c5288a00c8556103746fec134ec48957acc5ba08e972d420a90e8e10 -->
 # phil/checkin
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/checkin/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/checkin)
@@ -79,6 +79,8 @@ d'extension](doc/fr/extension-points.md).
 ## Prérequis
 
 PHP 8.5 ou plus récent, l'extension sodium et `psr/clock`.
+
+`phil/ddd` 0.1, sans cadre, donne aux erreurs du domaine le `DomainError` par lequel une application les attrape.
 
 ## Contribuer
 

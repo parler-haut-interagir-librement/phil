@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=29f5f057e9f21f2cc08c664c260a77b053bd9584526ac7e9dc8d62e4f5b7aa62 -->
+<!-- phil-dev source-sha256=00ee8a7b9098d709e97805fdc6a2804895b44379d52fce2f677890048c95e236 -->
 # phil/account-lifecycle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/account-lifecycle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/account-lifecycle)
@@ -90,6 +90,9 @@ $runner->keepAlive($token);                 // from the keep-alive page, on POST
 ## Prérequis
 
 PHP 8.5 ou une version plus récente avec `ext-sodium`, `psr/clock` et `psr/event-dispatcher`.
+
+`phil/ddd` 0.1, sans cadre, donne aux erreurs du domaine le `DomainError` par lequel une application les attrape, et
+aux événements leur `DomainEvent`.
 
 ## Contribuer
 

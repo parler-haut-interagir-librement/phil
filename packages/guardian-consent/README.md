@@ -89,6 +89,8 @@ $consent->decide($token, [new Feature('messages')]);                    // messa
 
 PHP 8.5 or later with `sodium`.
 
+`phil/ddd` 0.1, without a framework, gives the errors of the domain the `DomainError` an application catches them by.
+
 ## Contributing
 
 Contributions are welcome on the PHIL monorepo: read the [contribution guide](CONTRIBUTING.md) and the

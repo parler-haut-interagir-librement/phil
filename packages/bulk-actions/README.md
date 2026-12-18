@@ -91,8 +91,9 @@ $run = $confirmer->confirm($user, SelectionToken::fromString($tokenFromThePage),
 
 ## Requirements
 
-PHP 8.5 or later, with `ext-sodium`. No other package: Symfony Messenger, an outbox and an audit trail are reached
-through ports.
+PHP 8.5 or later, with `ext-sodium`, and `phil/ddd` 0.1, without a framework, which gives the errors of the domain the
+`DomainError` an application catches them by. No other package: Symfony Messenger, an outbox and an audit trail are
+reached through ports.
 
 ## Contributing
 

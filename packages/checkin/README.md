@@ -76,6 +76,8 @@ if (ScanOutcome::Admitted === $result->outcome) {
 
 PHP 8.5 or later, the sodium extension, and `psr/clock`.
 
+`phil/ddd` 0.1, without a framework, gives the errors of the domain the `DomainError` an application catches them by.
+
 ## Contributing
 
 Contributions are welcome on the PHIL monorepo: read the [contribution guide](CONTRIBUTING.md) and the

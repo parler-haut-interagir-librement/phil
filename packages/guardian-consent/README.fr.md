@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e20e6aa1457549f739be4f8865478f63c48c64fc89ed8f9929297b2571b3040a -->
+<!-- phil-dev source-sha256=f98e2d098ac32f82366b2199a03fe02711a65cb8f37c14fffc0123db8c7a28d5 -->
 # phil/guardian-consent
 
 **Tranches d'âge par juridiction, et consentement parental fonctionnalité par fonctionnalité pour les membres sous l'âge du consentement.**
@@ -92,6 +92,8 @@ $consent->decide($token, [new Feature('messages')]);                    // messa
 ## Prérequis
 
 PHP 8.5 ou une version plus récente, avec `sodium`.
+
+`phil/ddd` 0.1, sans cadre, donne aux erreurs du domaine le `DomainError` par lequel une application les attrape.
 
 ## Contribuer
 

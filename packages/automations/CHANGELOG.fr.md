@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9bd12287cf0251e9b1cf0f31d7c5c39ad926ee77019bad3a244885b647263408 -->
+<!-- phil-dev source-sha256=ae412d766d8a75039d68e3b71246f1101d66ddd6e29a4ba149823b9c2eb985cd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/automations` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ddd` 0.1, le vocabulaire commun des bibliothèques et des bundles qui modélisent un domaine.
+  `InvalidDefinition` et `InvalidPayload` implémentent `Phil\Ddd\Exception\DomainError` : une application les attrape
+  avec les autres erreurs du domaine d'un seul `catch`. `UnknownComponent` et `ActionFailed`, un registre et l'échec
+  d'une action, restent tels quels.
 
 ## 0.1.3-alpha - 2026-12-16
 
