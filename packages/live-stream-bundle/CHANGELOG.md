@@ -6,14 +6,7 @@ All notable changes to `phil/live-stream-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-### Changed
-
-- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
-- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
-
-## 0.1.0-alpha - 2026-12-15
+## 0.1.0-alpha - 2026-12-18
 
 ### Added
 
@@ -42,3 +35,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The Flex recipe in `recipe/0.1`: the bundle registered and `config/packages/phil_live_stream.yaml` with its two
   options.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Changed
+
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
+

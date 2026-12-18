@@ -6,7 +6,7 @@ All notable changes to `phil/assessment` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.0-alpha - 2026-12-18
 
 ### Added
 
@@ -22,19 +22,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   disagreements to read again and, apart, the copies awaiting their second mark.
 - `Attempt::seedFor()`: the seed of a question in an attempt.
 - The CSV import reads `draw`, `unit` and `equivalent_units`.
-
-### Changed
-
-- The draw of a single choice and the order of the items and targets follow the attempt's identifier with the
-  question's, so that two questions whose choices share identifiers are not drawn and ordered alike. An attempt
-  started before keeps its answers, but may show other choices.
-- `DistractorAnalysis` counts an option left out of an attempt's draw only among the attempts shown it:
-  `ChoiceCount::$upperShown` and `$lowerShown`, and `deservesReview()` compares the shares of each group.
-
-## 0.1.0-alpha - 2026-12-11
-
-### Added
-
 - `Question`, `Stimulus`, `QuestionType`, `PartialCredit`, `Choice` and `Answer`: one version of a question with its
   stem, interaction, feedback, shared stimulus and up to 20 tags, identifiers of 64 characters at most and bounded
   texts.
@@ -77,3 +64,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The documentation in `doc/`: installation, questions, marking, bank and attempts, exchange format, CSV import,
   extension points, testing and reference.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Changed
+
+- The draw of a single choice and the order of the items and targets follow the attempt's identifier with the
+  question's, so that two questions whose choices share identifiers are not drawn and ordered alike. An attempt
+  started before keeps its answers, but may show other choices.
+- `DistractorAnalysis` counts an option left out of an attempt's draw only among the attempts shown it:
+  `ChoiceCount::$upperShown` and `$lowerShown`, and `deservesReview()` compares the shares of each group.
+

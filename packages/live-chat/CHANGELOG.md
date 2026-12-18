@@ -6,22 +6,13 @@ All notable changes to `phil/live-chat` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.0-alpha - 2026-12-18
 
 ### Added
 
 - `HelpdeskHandoff`, the offline hand-off to `phil/helpdesk-bundle`: the conversation of a chat opened while nobody
   answers becomes a request of the queue it names, through `Helpdesk::adopt()`, nothing copied. The help desk is
   suggested, and required in development.
-
-### Changed
-
-- Requires `phil/conversation-bundle` 0.2, the minor version published on 2026-12-16, and no earlier one.
-
-## 0.1.0-alpha - 2026-12-11
-
-### Added
-
 - `LiveChat`, the service, on the `Conversations` of `phil/conversation-bundle`: `start()`, `isAvailable()`,
   `visitorChat()`, `visitorSay()`, `visitorThread()`, `visitorClose()`, `transcript()`, `sendTranscript()`, `queue()`,
   `chat()`, `activeOf()`, `take()`, `agentSay()`, `transfer()`, `close()`, `closeIdle()` and `purge()`.
@@ -47,3 +38,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Changed
+
+- Requires `phil/conversation-bundle` 0.2, the minor version published on 2026-12-16, and no earlier one.
+

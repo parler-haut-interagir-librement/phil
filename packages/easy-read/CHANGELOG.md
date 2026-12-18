@@ -6,17 +6,7 @@ All notable changes to `phil/easy-read` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.1.1-alpha.
-
-### Changed
-
-- `Rule\PassiveVoice` is left out of the default rules of `Checker`: it finds the French verbs of motion that take
-  "être", such as "il est parti". An application that wants it adds it to its own list of rules.
-- The fuzz target `easy-read-check` runs the passive voice beside the default rules.
-
-## 0.1.0-alpha - 2026-12-09
+## 0.1.0-alpha - 2026-12-18
 
 ### Added
 
@@ -49,3 +39,10 @@ The next version is 0.1.1-alpha.
 - The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Changed
+
+- `Rule\PassiveVoice` is left out of the default rules of `Checker`: it finds the French verbs of motion that take
+  "être", such as "il est parti". An application that wants it adds it to its own list of rules.
+- The fuzz target `easy-read-check` runs the passive voice beside the default rules.
+

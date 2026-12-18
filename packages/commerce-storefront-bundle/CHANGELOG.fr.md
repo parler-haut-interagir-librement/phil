@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db504e2f0e67736d21363fda86d73568feb5175063b3eb53c1a545c3f68a4f3c -->
+<!-- phil-dev source-sha256=86d1187c861da9c830e567c61508d59f5fe3f888c795c7a6da907b70600d4ff2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,16 +6,6 @@
 Tous les changements notables de `phil/commerce-storefront-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
-
-## Non publié
-
-### Modifié
-
-- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
-- Les dépendances de développement prennent `phil/commerce-logistics-bundle` 0.6, la version mineure qui sort avec lui,
-  et aucune plus ancienne.
-- Les dépendances de développement acceptent `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi
-  que 0.2.
 
 ## 0.1.0-alpha - 2026-12-18
 
@@ -62,6 +52,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ### Modifié
 
+- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/commerce-logistics-bundle` 0.6, la version mineure qui sort avec lui,
+  et aucune plus ancienne.
+- Les dépendances de développement acceptent `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi
+  que 0.2.
 - Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
   viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
   application qui les attrape sous leurs anciens noms change ses `use`.
+

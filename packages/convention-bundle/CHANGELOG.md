@@ -6,12 +6,6 @@ All notable changes to `phil/convention-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-### Changed
-
-- The development requirements take `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
-
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added
@@ -48,3 +42,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Changed
+
+- The development requirements take `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
+

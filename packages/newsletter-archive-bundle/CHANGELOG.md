@@ -6,20 +6,13 @@ All notable changes to `phil/newsletter-archive-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.1.3-alpha - 2026-12-18
 
 ### Changed
 
 - The package is now called `phil/newsletter-archive-bundle`, as its class `PhilNewsletterArchiveBundle` and its
   type `symfony-bundle` say: its namespace is `Phil\NewsletterArchiveBundle\`. `phil/newsletter-archive` is no longer
   released; there is no alias.
-
-## 0.1.3-alpha - 2026-12-16
-
-### Changed
-
 - Requires `phil/markup` 0.4, the minor version published on 2026-12-15, and no earlier one.
 - Requires `phil/newsletter-bundle` 0.6, the minor version published on 2026-12-11, and no earlier one.
 

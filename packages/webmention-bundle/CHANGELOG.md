@@ -6,23 +6,7 @@ All notable changes to `phil/webmention-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-### Security
-
-- The approval policy now judges the address that answered too: a mention whose source redirects to another address is
-  approved at once only if the policy approves a mention sent from that address, so that a trusted domain redirecting
-  elsewhere no longer shows another site's words unmoderated (audit P-12).
-- A new mention is admitted in one operation that checks the queue and writes it: mentions sent at the same time can
-  no longer push the mentions due past `max_due` (audit P-99). `MentionStore::admit()` is new: a store of the
-  application implements it.
-- Requires `symfony/http-foundation`, `symfony/http-kernel` and `symfony/routing` 8.2.2: the security releases of
-  Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The advisories fixed:
-  `symfony/http-foundation` `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high),
-  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`;
-  `symfony/http-kernel` `CVE-2026-149617` (high), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
-  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and `CVE-2026-151743`; `symfony/routing` `CVE-2026-149619`,
-  `CVE-2026-149620` and `CVE-2026-149621`.
+## 0.1.0-alpha - 2026-12-18
 
 ### Added
 
@@ -40,19 +24,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - With `phil/comments-bundle` registered and `comments.subjects` naming a `CommentSubjects`, the shown replies become
   comments of the page's resource (`RepliesAsComments`, `CommentLink`), a reply to a reply in its parent's thread,
   moved there when the parent arrives after it, deleted when withdrawn; `MentionAuthors` names their authors.
-
-### Changed
-
-- `Verifier` and `Mentions` take a `MentionEvents`, and `MentionStore` gains `purge()`: a store of an application
-  implements it.
-- Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
-- Requires `phil/safe-http` 0.5 and `phil/url` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
-- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
-
-## 0.1.0-alpha - 2026-12-09
-
-### Added
-
 - The endpoint, route `phil_webmention_receive`: `source` and `target` form-encoded in 8 KiB at most, answered `202`,
   `400`, `413`, `415` or `429` with `Retry-After`; `Receiver`, which checks the request — a public source, a target of
   the `TargetPolicy`, two different pages — and keeps the mention due, a pair sent again made due again, up to
@@ -80,3 +51,28 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The Flex recipe in `recipe/0.1`: the bundle registered, `config/packages/phil_webmention.yaml` with its hosts
   commented, and the route of the endpoint in `config/routes/phil_webmention.yaml`.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Changed
+
+- `Verifier` and `Mentions` take a `MentionEvents`, and `MentionStore` gains `purge()`: a store of an application
+  implements it.
+- Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
+- Requires `phil/safe-http` 0.5 and `phil/url` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
+
+### Security
+
+- The approval policy now judges the address that answered too: a mention whose source redirects to another address is
+  approved at once only if the policy approves a mention sent from that address, so that a trusted domain redirecting
+  elsewhere no longer shows another site's words unmoderated (audit P-12).
+- A new mention is admitted in one operation that checks the queue and writes it: mentions sent at the same time can
+  no longer push the mentions due past `max_due` (audit P-99). `MentionStore::admit()` is new: a store of the
+  application implements it.
+- Requires `symfony/http-foundation`, `symfony/http-kernel` and `symfony/routing` 8.2.2: the security releases of
+  Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The advisories fixed:
+  `symfony/http-foundation` `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`;
+  `symfony/http-kernel` `CVE-2026-149617` (high), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and `CVE-2026-151743`; `symfony/routing` `CVE-2026-149619`,
+  `CVE-2026-149620` and `CVE-2026-149621`.
+

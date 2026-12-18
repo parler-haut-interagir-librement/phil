@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9dd25abff8a69dcc85ed61b1a7f47812dbf53ccd9a16f271ffc6816253be4cee -->
+<!-- phil-dev source-sha256=c0c5b45e60acf463ab7200cade21cf07b0713e7df18aaae65eee1dd9591c55d7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,31 +7,12 @@ Tous les changements notables de `phil/feed-import` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-### Sécurité
-
-- Une longue base commune ne multiplie plus le travail de résolution de liens courts (audit P-73) : la base analysée
-  sert d'une adresse à la suivante, une base plus longue qu'une adresse ne peut l'être (`Url::MAX_LENGTH`) n'est pas
-  une base, le lecteur Atom vérifie la relation d'un lien avant de le résoudre, et il s'arrête à `MAX_LIST` liens d'une
-  relation et à `MAX_LIST` pièces jointes. `Feed::$hubs` contient désormais au plus `MAX_LIST` concentrateurs.
+## 0.1.0-alpha - 2026-12-18
 
 ### Ajouté
 
 - `HttpFeedFetcher::create()` et `FeedLocator::create()` prennent `resolve`, des adresses fixées pour des noms d'hôte,
   que `SafeHttpClient` vérifie toujours contre les réseaux privés.
-
-### Modifié
-
-- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
-- Exige `phil/markup` 0.4, `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et
-  aucune plus ancienne.
-- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
-
-## 0.1.0-alpha - 2026-12-09
-
-### Ajouté
-
 - `Feed\FeedReader` : RSS 2.0 (et 0.91, 0.92), RSS 1.0 (et 0.90) et Atom 1.0, chaque élément trouvé par son espace de
   noms ; un fil refusé en entier au-delà de ses octets, quand il déclare une entité ou un type de document interne,
   quand il n'est pas bien formé ou n'est pas un fil ; le réseau jamais lu ; titres, auteurs et catégories en texte brut
@@ -62,3 +43,18 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Modifié
+
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
+- Exige `phil/markup` 0.4, `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et
+  aucune plus ancienne.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
+
+### Sécurité
+
+- Une longue base commune ne multiplie plus le travail de résolution de liens courts (audit P-73) : la base analysée
+  sert d'une adresse à la suivante, une base plus longue qu'une adresse ne peut l'être (`Url::MAX_LENGTH`) n'est pas
+  une base, le lecteur Atom vérifie la relation d'un lien avant de le résoudre, et il s'arrête à `MAX_LIST` liens d'une
+  relation et à `MAX_LIST` pièces jointes. `Feed::$hubs` contient désormais au plus `MAX_LIST` concentrateurs.
+

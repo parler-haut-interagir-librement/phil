@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e4a6f24e24f96e7e899043a453e6cd143e45b05fbe8a2a67fbde888de51775b5 -->
+<!-- phil-dev source-sha256=fdc63a9c7de3ed5b6ecd1301c39e22ac8a5c6763bf5de4ceb5c23d2d51e35f2f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/sms-bundle` seront consignés dans ce fic
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.0-alpha - 2026-12-18
 
 ### Ajouté
 
@@ -15,16 +15,6 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   chacun et jamais une mise à jour ; `ConsentTable` pour une migration et `ConsentSchemaListener` pour le schéma que
   l'ORM génère. Une ligne qui ne se lit plus lève `UnreadableConsentRecord` au lieu d'être sautée.
 - La configuration `consent_connection`, la connexion Doctrine de la table ; pas avec `consent_store`.
-
-### Modifié
-
-- Dans l'environnement `prod`, le bundle refuse de démarrer avec les changements en mémoire : nommez
-  `consent_connection` ou `consent_store`. La recette met `consent_connection: default` en commentaire.
-
-## 0.1.0-alpha - 2026-12-09
-
-### Ajouté
-
 - `SmsSender` : `send()` par le texter de `symfony/notifier`, vers le numéro en E.164, après ses vérifications — un
   texto en UTF-8 qui dit quelque chose et ne prend pas plus de `max_segments` segments, un numéro d'un plan de
   numérotation, mobile sauf si `require_mobile` vaut `false`, un destinataire qui n'a pas retiré son consentement ;
@@ -48,3 +38,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Modifié
+
+- Dans l'environnement `prod`, le bundle refuse de démarrer avec les changements en mémoire : nommez
+  `consent_connection` ou `consent_store`. La recette met `consent_connection: default` en commentaire.
+

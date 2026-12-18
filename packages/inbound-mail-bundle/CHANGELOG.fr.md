@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=829feb7b444dd11615fce48389cf789f16efe570728c07d7903241a520662b1f -->
+<!-- phil-dev source-sha256=21aebf010d1a14fef93d5c4b10431f43486718b7ce8ae836ad485e6b846fa682 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,16 +6,6 @@
 Tous les changements notables de `phil/inbound-mail-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
-
-## Non publié
-
-### Sécurité
-
-- Refuse `symfony/http-foundation` et `symfony/webhook` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à
-  l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
-  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
-  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
-  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/webhook` `CVE-2026-149651`.
 
 ## 0.1.0-alpha - 2026-12-18
 
@@ -66,4 +56,10 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ### Sécurité
 
+- Refuse `symfony/http-foundation` et `symfony/webhook` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à
+  l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/webhook` `CVE-2026-149651`.
 - Exige `phil/upload-scan` 0.1.2-alpha ou plus récent, sa dernière version de sécurité.
+

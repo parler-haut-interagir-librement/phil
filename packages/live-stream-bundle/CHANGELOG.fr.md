@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31db92520a3a6805135adcdc37b7ea72430b34cec0b925802251bf09d800a45a -->
+<!-- phil-dev source-sha256=9e89f319755063ae35877004994309591bdf35f4ff08c6e924a9946bbc93062f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,14 +7,7 @@ Tous les changements notables de `phil/live-stream-bundle` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-### Modifié
-
-- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
-- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
-
-## 0.1.0-alpha - 2026-12-15
+## 0.1.0-alpha - 2026-12-18
 
 ### Ajouté
 
@@ -46,3 +39,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - La recette Flex dans `recipe/0.1` : le bundle enregistré et `config/packages/phil_live_stream.yaml` avec ses deux
   options.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Modifié
+
+- Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
+

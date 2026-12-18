@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef99cbbe2674ed853da60267ab9f05c6d7f8f76c5753cc6c67b6a78b9d709c24 -->
+<!-- phil-dev source-sha256=cb6be985667831475a5044dc4fb03b5a3c386033f797ca3dd9c711e534b03335 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/forms-autosave-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.4.1-alpha - 2026-12-18
 
 ### Modifié
 
@@ -18,6 +16,7 @@ La prochaine version est la 0.5.0-alpha.
   `@phil/forms-autosave-bundle` et son contrôleur Stimulus `phil--forms-autosave-bundle--autosave`.
   `phil/forms-autosave` ne sort plus ; il n'y a pas d'alias.
 - Les suggestions nomment `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`.
+- Exige `phil/safe-http` 0.5, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 
@@ -26,15 +25,6 @@ La prochaine version est la 0.5.0-alpha.
   versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` et `CVE-2026-149621` ; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et
   `CVE-2026-149627`.
-
-## 0.4.1-alpha - 2026-12-16
-
-### Modifié
-
-- Exige `phil/safe-http` 0.5, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
-
-### Sécurité
-
 - Exige `symfony/form`, `symfony/http-foundation` et `symfony/http-kernel` en 8.2.2 : les versions de sécurité de
   Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
   `symfony/form` `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/http-foundation` `CVE-2026-149603` (élevé),

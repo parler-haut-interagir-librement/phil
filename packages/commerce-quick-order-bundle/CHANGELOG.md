@@ -6,9 +6,7 @@ All notable changes to `phil/commerce-quick-order-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.1.0-alpha - 2026-12-18
 
 ### Added
 
@@ -24,35 +22,6 @@ The next version is 0.2.0-alpha.
   them by default; another limiter, or `~` for none, can be named instead, and a limiter of the same name declared by
   the application is merged over the bundle's. A limiter named must be one `PhilRateLimitBundle` declares, or the build
   stops (`QuickOrderRateLimitPass`).
-
-### Changed
-
-- `phil/rate-limit-bundle` and `symfony/http-foundation` are required: pastes and scans are limited by default, and
-  without `PhilRateLimitBundle` registered the container build stops unless `rate_limits.paste` and `rate_limits.scan`
-  are both `~`.
-
-- Without `gtin_index`, the catalogue lookup reads the `GtinIndex` service when there is one: the `DbalGtinIndex` that
-  `phil/commerce-catalog-bundle` 0.1.5-alpha declares, so that GTINs and ISBNs are found with no configuration.
-- Accepts `phil/rate-limit-bundle` 0.3, the minor version its main branch opens, as well as 0.2.
-- Requires `phil/barcode` 0.2 and `phil/commerce-catalog-bundle` 0.2, the minor versions published on 2026-12-15, and no
-  earlier ones.
-- The development requirements take `phil/ddd-bundle` 0.4 and `phil/money` 0.2, the minor versions published on
-  2026-12-15, and no earlier ones.
-- The tests require `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors they use come from `Phil\Ddd\…`
-  instead of `Phil\DddBundle\Domain\…`.
-- Requires `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
-
-### Security
-
-- Requires `symfony/http-foundation` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the
-  earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603`
-  (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
-  `CVE-2026-151222` and `CVE-2026-150267`.
-
-## 0.1.0-alpha - 2026-12-09
-
-### Added
-
 - `QuickOrder`, the service: `preview()` reads a paste — one `code` or `code quantity` per line, separated by a tab,
   a semicolon, a comma or spaces — and says, line by line, what it would do to the cart, writing nothing; `apply()`
   looks everything up again and changes the cart through the core's `OrderModifier`, the prices those its resolvers
@@ -81,3 +50,28 @@ The next version is 0.2.0-alpha.
 - The fuzz target `quick-order-paste` and the benchmark `QuickOrderBench`.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+
+### Changed
+
+- `phil/rate-limit-bundle` and `symfony/http-foundation` are required: pastes and scans are limited by default, and
+  without `PhilRateLimitBundle` registered the container build stops unless `rate_limits.paste` and `rate_limits.scan`
+  are both `~`.
+
+- Without `gtin_index`, the catalogue lookup reads the `GtinIndex` service when there is one: the `DbalGtinIndex` that
+  `phil/commerce-catalog-bundle` 0.1.5-alpha declares, so that GTINs and ISBNs are found with no configuration.
+- Accepts `phil/rate-limit-bundle` 0.3, the minor version its main branch opens, as well as 0.2.
+- Requires `phil/barcode` 0.2 and `phil/commerce-catalog-bundle` 0.2, the minor versions published on 2026-12-15, and no
+  earlier ones.
+- The development requirements take `phil/ddd-bundle` 0.4 and `phil/money` 0.2, the minor versions published on
+  2026-12-15, and no earlier ones.
+- The tests require `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors they use come from `Phil\Ddd\…`
+  instead of `Phil\DddBundle\Domain\…`.
+- Requires `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
+
+### Security
+
+- Requires `symfony/http-foundation` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the
+  earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603`
+  (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` and `CVE-2026-150267`.
+
