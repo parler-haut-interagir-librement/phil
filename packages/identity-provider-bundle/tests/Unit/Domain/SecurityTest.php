@@ -13,7 +13,6 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(LockoutPolicy::class)]
 #[CoversClass(RecoveryCodes::class)]
-#[CoversClass(InvalidValue::class)]
 final class SecurityTest extends TestCase
 {
     public function testTheLockDoublesFromTheThresholdUpToTheMaximum(): void
