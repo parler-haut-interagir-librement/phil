@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.5-alpha.
+The next version is 0.4.0-alpha.
 
 ### Changed
 

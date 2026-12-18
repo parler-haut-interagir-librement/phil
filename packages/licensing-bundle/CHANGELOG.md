@@ -15,6 +15,7 @@ The next version is 0.2.1-alpha.
 - The development requirements take `phil/ujo` 0.2, the minor version published on 2026-12-15, and no earlier one.
 - The development requirements take `phil/paged-media` 0.2 and `phil/paged-media-bundle` 0.2, the minor versions
   published on 2026-12-16, and no earlier ones.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
 
 ### Security
 

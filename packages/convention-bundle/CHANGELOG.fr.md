@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f271a119ad4bbf3668225559d5234e10c17c688511538041fcc2efb7b32693e -->
+<!-- phil-dev source-sha256=bc0e613c2428d4ec25af70c76a2b17cbf2b24fd879c6f6917841b7548f7a970a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/convention-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.5.
 
 ## 0.1.0-alpha - 2026-12-18
 

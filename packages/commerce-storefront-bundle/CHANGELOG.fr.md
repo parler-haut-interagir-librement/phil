@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=490fd1ee82413395602c8b6ec729350afbf29983e276b67764a3631c3d9b7dff -->
+<!-- phil-dev source-sha256=68eaa17db6e4eeeb0a0415a225bc68557752a628e8dd8452f076abb0645bd009 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/commerce-storefront-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
+- Les dépendances de développement acceptent `phil/commerce-logistics-bundle` 0.6, la version mineure qu'ouvre sa
+  branche principale, ainsi que 0.5.
+- Les dépendances de développement acceptent `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi
+  que 0.2.
 
 ## 0.1.0-alpha - 2026-12-18
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb2d9d0571b26a13bef9f0ccf524087b754d65ddc619841e15bf05d8052719db -->
+<!-- phil-dev source-sha256=cc25ef2ad6a2dbb103170a5d6bfdc699e053227aeb7a2c3990f4117e605533fc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -53,6 +53,7 @@ La prochaine version est la 0.8.0-alpha.
 - `SecretCipher` gagne `isEncrypted()`, et `SecondFactorRepository` gagne `totpAccountIds()`. La propriété de
   `TotpCredential` est `$ciphertext`, lue par `ciphertext()` au lieu de `storedSecret()`, et `sealAgain()` la remplace ;
   la colonne reste `secret`.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
 
 ### Sécurité
 

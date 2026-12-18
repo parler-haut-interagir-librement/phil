@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0fbe29e5b23f0b8080feda06e66da312d335b19e34fb3e3db5cf6bef36a96511 -->
+<!-- phil-dev source-sha256=ac0399dfc055035e30eb52c504789c3747721e520f8918f43ef1f59bba1e74ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/link-checker` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.3-alpha - 2026-12-16
 

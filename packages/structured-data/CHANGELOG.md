@@ -35,6 +35,7 @@ The next version is 0.2.0-alpha.
   `Offer` needs one of `price`, `priceSpecification`; an `Event` should have `eventAttendanceMode` and `performer`; a
   `Product` its `gtin`; a `LocalBusiness` its `priceRange`; an `ImageObject` its `acquireLicensePage`, `creditText`
   and `copyrightNotice`.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ## 0.1.1-alpha - 2026-11-11
 

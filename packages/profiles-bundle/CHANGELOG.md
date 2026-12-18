@@ -6,6 +6,12 @@ All notable changes to `phil/profiles-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
+
 ## 0.2.0-alpha - 2026-12-16
 
 ### Changed

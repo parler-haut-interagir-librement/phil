@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=576f65c8c22eb9bd724c2c63294885f32824330a7490d58db22cc1b75264ca96 -->
+<!-- phil-dev source-sha256=a105792e29db71ce7080eb031f26f42ebc3fd65bcfeab5be9fb7af58a4092339 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain.
   `InvalidSecurityEventToken` implémente `Phil\Ddd\Exception\DomainError` : une application l'attrape avec les autres erreurs du
   domaine d'un seul `catch`.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ### Sécurité
 

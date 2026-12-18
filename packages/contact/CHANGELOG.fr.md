@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6bd6e0a08cbcd2b793e530531cf6a4af32922652786b819a26a9d55a9612c783 -->
+<!-- phil-dev source-sha256=3c3019bedc5f21df66a181588a6685e398159f694eccf1ff2436363716a87207 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/contact` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.3-alpha - 2026-12-16
 

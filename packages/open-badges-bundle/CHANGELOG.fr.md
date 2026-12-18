@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f4c48ce853d805dd0cfe77fc075809f3b33fab2363b124e43894d738e6c371f -->
+<!-- phil-dev source-sha256=a2b8fa7e1a604c9fd37c6528c19810423ab0eaac2717f15b86e6b085501cadaf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/open-badges-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.9-alpha - 2026-12-16
 

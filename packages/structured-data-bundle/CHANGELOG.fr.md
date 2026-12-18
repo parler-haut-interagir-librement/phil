@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01029b33b54218de99d23c8a307b257f54d7951e1d94956e61f6eb051aa180b1 -->
+<!-- phil-dev source-sha256=89d66f021676d367d93589aae9323d27e78140d0da4c8963c7f101cbf07a5baa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,7 @@ La prochaine version est la 0.2.0-alpha.
 
 - Exige `phil/structured-data` 0.1.2, pour `ApprovedRevision`.
 - Accepte `phil/structured-data` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.2.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.3-alpha - 2026-12-16
 

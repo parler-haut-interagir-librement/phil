@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7911f64839c4a01d79d9e590ede4e1696356f96352b2ceb47b07effc2900f989 -->
+<!-- phil-dev source-sha256=b3694da31e4bb4d0cce59840b777e226013535def803e79a20ff2317a722d79c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/content-access-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/commerce-subscription-bundle` 0.4, la version mineure qu'ouvre sa
+  branche principale, ainsi que 0.3.
 
 ## 0.1.1-alpha - 2026-12-16
 

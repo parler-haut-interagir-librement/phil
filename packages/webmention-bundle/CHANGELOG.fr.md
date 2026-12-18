@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51c1fda2b0f5090902c21d6377fba556dbe9a6cb7402601dda86d4083f736e48 -->
+<!-- phil-dev source-sha256=75795d128f938a422dcbaf3c4eb8fa3e3541690891a222d6c992b76e7043bd7c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -50,6 +50,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   l'implémente.
 - Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 - Exige `phil/safe-http` 0.5 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.0-alpha - 2026-12-09
 

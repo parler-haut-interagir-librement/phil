@@ -13,6 +13,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Requires `phil/ddd-bundle` 0.5 and `phil/ddd` 0.1, the shared vocabulary of the bundles with a Domain layer.
   `InvalidSecurityEventToken` implements `Phil\Ddd\Exception\DomainError`: an application catches it with the other errors of the
   domain in a single `catch`.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ### Security
 

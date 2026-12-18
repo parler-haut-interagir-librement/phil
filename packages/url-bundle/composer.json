@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "ext-filter": "*",
         "phil/enums": "^0.3@dev",
-        "phil/url": "^0.2@dev",
+        "phil/url": "^0.3@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/form": "^8.2.2",

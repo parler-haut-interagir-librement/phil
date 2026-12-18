@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64a47f95770808b975195e11e1a90bdc0e5627afcd9f98e3baa4fb37323cd94d -->
+<!-- phil-dev source-sha256=4cbe401e991205ccc6063a23296b4c379cf746b3365fab58523fd461a04f8aab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain.
   `InvalidNotification` implémente `Phil\Ddd\Exception\DomainError` : une application l'attrape avec les autres erreurs du
   domaine d'un seul `catch`.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ### Sécurité
 

@@ -33,6 +33,7 @@ The next version is 0.2.0-alpha.
   and `AudioFiles` has `exists(string $mediaId)`, which says whether the file is still there: a store or a source of
   files of the application's own implements them.
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
+- The development requirements accept `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ## 0.1.5-alpha - 2026-12-16
 

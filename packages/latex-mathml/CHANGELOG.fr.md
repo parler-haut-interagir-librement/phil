@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af5203aef81f2dae2c329d599771c65f70c8c52ca7c89764429b7e044405284e -->
+<!-- phil-dev source-sha256=de5e8eb8b90344b488f7c7d8d6b691bb9b5a1c344163b1c1992ff4d2ae1a8623 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,7 @@ La prochaine version est la 0.1.2-alpha.
 ### Modifié
 
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.1-alpha - 2026-12-01
 

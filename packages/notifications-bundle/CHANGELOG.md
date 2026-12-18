@@ -16,6 +16,7 @@ The next version is 0.7.1-alpha.
   well as 0.5.
 - Requires `phil/standard-webhooks` 0.2, for the `isSignedByAnyOf()` that `RemoteNotificationController` calls; 0.1 is
   no longer accepted.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ### Security
 

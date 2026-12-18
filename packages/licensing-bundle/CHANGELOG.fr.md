@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa92f1a72bda5c91cdac739c48170aef69a907eb18adafecc0bd3a4e422e27ad -->
+<!-- phil-dev source-sha256=8742cf4429e64de42ab302c000d1c5f3ef6a6fb4f0bbb409ec57fd713a56ee14 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,7 @@ La prochaine version est la 0.2.1-alpha.
   ancienne.
 - Les dépendances de développement prennent `phil/paged-media` 0.2 et `phil/paged-media-bundle` 0.2, les versions
   mineures publiées le 2026-12-16, et aucune plus ancienne.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
 
 ### Sécurité
 

@@ -11,6 +11,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 The next version is 0.5.0-alpha: the readers of BBCode and of the wikis refuse a source whose variables expand to more
 bytes than their ceiling, `maxBytes`, by `InputTooComplex`.
 
+### Changed
+
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
+
 ### Security
 
 - The readers of BBCode, MediaWiki, DokuWiki and Creole count the bytes each use of a variable writes, before it is

@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.6.0-alpha.
 
+### Changed
+
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
+
 ### Security
 
 - An SVG holds a baked document as a single CDATA section, its `<` and `>` escaped as `\u003C` and `\u003E`, as

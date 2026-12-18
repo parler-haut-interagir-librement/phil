@@ -36,7 +36,7 @@
     },
     "require-dev": {
         "doctrine/orm": "^3.8",
-        "phil/commerce-bundle": "^0.5@dev",
+        "phil/commerce-bundle": "^0.5@dev || ^0.6@dev",
         "phil/money": "^0.2@dev",
         "phpunit/phpunit": "^13.4"
     },

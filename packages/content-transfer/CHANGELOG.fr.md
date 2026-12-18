@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1707352868ecdc7e5bacc0c8e025ef97fb1b3f4a6a78ccc88b66bea0b4f3aaa1 -->
+<!-- phil-dev source-sha256=836b897afec580035392680542b054e7d310c840938174a60b996b21b25fbd1b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,7 @@ La prochaine version est la 0.2.0-alpha.
 - `SourceSiteInterface::bytesOf()` prend `$maxBytes`, la taille que le fichier déclare, et ne lit pas au-delà : une
   implémentation ajoute le paramètre et lit un flux par `stream_get_contents($stream, $maxBytes)`, jamais un fichier
   entier.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ### Sécurité
 

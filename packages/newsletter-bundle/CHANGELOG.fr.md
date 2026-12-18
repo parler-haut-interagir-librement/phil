@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=17b66ee7979dc02f5f356e3106b005d40be2ec90cde21e26cf27b4766346f216 -->
+<!-- phil-dev source-sha256=7f0f0bee0683ae5eeae566a51cb6c9165582776868618f0a5c6c6eb7cb967666 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,7 @@ La prochaine version est la 0.8.0-alpha.
 
 - Les dépendances de développement acceptent `phil/standard-webhooks-bundle` 0.6, la version mineure qu'ouvre sa branche
   principale, comme la 0.5.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ### Corrigé
 

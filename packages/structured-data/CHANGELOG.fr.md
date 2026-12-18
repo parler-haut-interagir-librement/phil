@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0cd373a40c56b1779e9e1f7a03a15ef41272374c2fe1067565e41566c110ee2c -->
+<!-- phil-dev source-sha256=a8ed84ba9388678871ab35103bfc9609a8ecde69a85bff0bdef837ea8c9a723f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -38,6 +38,7 @@ La prochaine version est la 0.2.0-alpha.
   `aggregateRating`, `review` ; une `Offer` a besoin de l'une de `price`, `priceSpecification` ; un `Event` devrait
   avoir `eventAttendanceMode` et `performer` ; un `Product`, son `gtin` ; un `LocalBusiness`, son `priceRange` ; une
   `ImageObject`, ses `acquireLicensePage`, `creditText` et `copyrightNotice`.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.1-alpha - 2026-11-11
 

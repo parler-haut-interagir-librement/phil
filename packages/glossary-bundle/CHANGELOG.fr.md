@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23c0cedf31a0bf2219ca53262d0ee86d43ccfc96add1f5f714d3a88fd1d56925 -->
+<!-- phil-dev source-sha256=6189ec6ebb7b86821edb490a76364c4801d1a715cc3484943c9d4efe9382b244 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/glossary-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.1-alpha - 2026-12-16
 

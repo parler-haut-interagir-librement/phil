@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=274ab68f2b09d6b82d49633a0ba025d25dca55f7a33e05d28f8433b7a628e141 -->
+<!-- phil-dev source-sha256=d520879472372c718f91a97018621ed44c6b6c21ccbece711dfff9c0af8a493b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/membership-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/commerce-subscription-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.4.
 
 ## 0.1.0-alpha - 2026-12-18
 

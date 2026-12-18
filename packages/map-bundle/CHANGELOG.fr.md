@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4d44d576f106240e3dd9ebb1e4a7d2272aa246df4af4e61e780b5799ffad501 -->
+<!-- phil-dev source-sha256=3c739bf76c70628ff26a3d5472a2afe742a1ad651cbc9d957112a4d567e9f6f6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - `PrivacyGrid` calcule ses cellules avec le `CellGrid` de phil/geo, ce qui demande la prochaine version de phil/geo.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ### Corrigé
 

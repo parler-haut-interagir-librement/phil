@@ -19,7 +19,7 @@
         "doctrine/persistence": "^4.2",
         "phil/ddd": "^0.1@dev",
         "phil/ddd-bundle": "^0.5@dev",
-        "phil/url": "^0.2@dev",
+        "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0",
         "symfony/config": "^8.2",

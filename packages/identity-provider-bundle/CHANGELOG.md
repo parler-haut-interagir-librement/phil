@@ -49,6 +49,7 @@ The next version is 0.8.0-alpha.
 - `SecretCipher` gains `isEncrypted()`, and `SecondFactorRepository` gains `totpAccountIds()`. The property of
   `TotpCredential` is `$ciphertext`, read by `ciphertext()` in place of `storedSecret()`, and `sealAgain()` replaces it;
   the column stays `secret`.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
 
 ### Security
 

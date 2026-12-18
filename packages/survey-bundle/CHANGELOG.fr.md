@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b8f5da26b5fe95e02e4b590ceb7b9beef8799baa5aea9a54333dd12793e7208 -->
+<!-- phil-dev source-sha256=d0df73ce6cb3a4f8b2108c66a27607e5efbb59a317b560bc0f668236709c396a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/survey-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.3.3-alpha - 2026-12-16
 

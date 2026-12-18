@@ -42,6 +42,8 @@ The next version is 0.2.0-alpha.
   `AlreadyUsed` when it is the reason, `Exhausted` otherwise.
 - The table `phil_coupons_customer_uses` is added to the schema: run `doctrine:migrations:diff` after the update.
 - Requires `phil/money` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements accept `phil/commerce-bundle` 0.6, the minor version its main branch opens, as well as
+  0.5.
 
 ### Security
 

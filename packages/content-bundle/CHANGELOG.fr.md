@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd3f6c1d5c3c42e8392678ee1ba9583fbe3da63175b0c8621ef44fbdfb2de2c1 -->
+<!-- phil-dev source-sha256=537d01c0dbc282fabf04ea9a70bead0fa10795c63474a06c86b84d8576c68b35 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,7 @@ La prochaine version est la 0.5.0-alpha.
   viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
   application qui les attrape sous leurs anciens noms change ses `use`.
 - Accepte `phil/sitemap` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.1.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
 
 ### Sécurité
 

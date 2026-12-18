@@ -14,6 +14,7 @@ The next version is 0.1.4-alpha.
 
 - The development requirements take `phil/analytics-bundle` 0.3, the minor version published on 2026-12-16, and no
   earlier one.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ### Security
 

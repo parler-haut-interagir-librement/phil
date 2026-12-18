@@ -30,7 +30,7 @@
         "phil/ddd-bundle": "^0.5@dev",
         "phil/identity-provider-bundle": "^0.8@dev",
         "phil/safe-http": "^0.5.1@dev",
-        "phil/url": "^0.2@dev",
+        "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/cache": "^3.0",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",

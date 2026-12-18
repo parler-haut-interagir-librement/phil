@@ -6,6 +6,13 @@ All notable changes to `phil/content-access-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements accept `phil/commerce-subscription-bundle` 0.4, the minor version its main branch opens,
+  as well as 0.3.
+
 ## 0.1.1-alpha - 2026-12-16
 
 ### Changed

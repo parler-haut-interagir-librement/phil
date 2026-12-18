@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3246b5bdbbcee88ee26cb49e859c150e2f532f37d080d8143bcc43167fcfa9d0 -->
+<!-- phil-dev source-sha256=1dab1100c7eec2f86049c09f065ca952accb65c6114bc845e73341995fe11424 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -34,6 +34,10 @@ La prochaine version est la 0.3.0-alpha.
   `Domain\Service\LedgerInput`.
 - Les dépendances de développement prennent `phil/invoicing-bundle` 0.2 et `phil/tax` 0.1, pour les tests de
   `SaleInvoiceLines`.
+- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
+- Accepte `phil/commerce-logistics-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
+- Les dépendances de développement acceptent `phil/commerce-returns-bundle` 0.3, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.2.
 
 ## 0.2.0-alpha - 2026-12-16
 

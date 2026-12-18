@@ -24,7 +24,7 @@
         "ext-mbstring": "*",
         "doctrine/orm": "^3.8",
         "phil/ranking": "^0.1@dev",
-        "phil/url": "^0.2@dev",
+        "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/clock": "^8.2",

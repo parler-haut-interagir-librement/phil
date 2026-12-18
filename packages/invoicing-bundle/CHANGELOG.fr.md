@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cafafd33ba5e0fac53d7e9bcde4b302fa07a42e9603d7d483359eb599886dd80 -->
+<!-- phil-dev source-sha256=d605327b7c61a7e6acb37a8e23728ddb7d9ecec26d2cd1e670d36151cf93fef8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,7 @@ La prochaine version est la 0.2.0-alpha.
 
 - Les tests exigent `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs du domaine qu'ils emploient viennent de
   `Phil\Ddd\…` au lieu de `Phil\DddBundle\Domain\…`.
+- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
 
 ## 0.1.1-alpha - 2026-12-16
 

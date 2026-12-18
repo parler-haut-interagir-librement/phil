@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=405d8e3bf4f15fccac93cbfc32f70fa189dd0f598d44a2b6e048505ea78dc930 -->
+<!-- phil-dev source-sha256=776115a9cdeeb01e165f25d3dabb93f9a04b5eab2e91c45639ec3f84dc275153 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,7 @@ La prochaine version est la 0.1.2-alpha.
   tel quel.
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
   et aucune plus ancienne.
+- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
 
 ### Sécurité
 

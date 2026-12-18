@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae412d766d8a75039d68e3b71246f1101d66ddd6e29a4ba149823b9c2eb985cd -->
+<!-- phil-dev source-sha256=15eae4822170bf5929ca0ae7fc877fa6a81a96a380b1bb48ff4a0883bd7ed42f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `InvalidDefinition` et `InvalidPayload` implémentent `Phil\Ddd\Exception\DomainError` : une application les attrape
   avec les autres erreurs du domaine d'un seul `catch`. `UnknownComponent` et `ActionFailed`, un registre et l'échec
   d'une action, restent tels quels.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.3-alpha - 2026-12-16
 

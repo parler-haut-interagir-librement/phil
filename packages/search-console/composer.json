@@ -28,7 +28,7 @@
         "ext-openssl": "*",
         "ext-sodium": "*",
         "phil/safe-http": "^0.5@dev",
-        "phil/url": "^0.2@dev",
+        "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0"
     },
     "require-dev": {
