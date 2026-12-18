@@ -101,4 +101,18 @@ The status code of the view follows readiness: `503` while a check is down.
 bin/console phil:monitoring:health
 ```
 
-prints one line per check and the overall status, and fails while a check is down.
+prints one line per check and the overall status, and fails while a check is down. With `--format=json`, it writes
+the report of the detailed view instead — `status`, `checked_at` and `checks` — with the same exit code.
+
+## Symfony AI Mate
+
+The bundle is an extension of [Symfony AI Mate](https://symfony.com/doc/current/ai/components/mate.html), the command
+line that gives a coding agent the tools of a project, in development: `extra.ai-mate` of its `composer.json` points
+Mate at `src/Integration/Mate/` and `config/mate.php`. Once `symfony/ai-mate` is installed (`composer require --dev
+symfony/ai-mate`, 1.0 beta or later) and the extension enabled (`vendor/bin/mate discover`), the tool
+`phil-monitoring-health` runs `bin/console phil:monitoring:health --format=json` in the project and returns its report.
+A check that throws is reported by the class of its exception, never by its message, which may hold a password.
+
+```sh
+vendor/bin/mate tools:call phil-monitoring-health
+```

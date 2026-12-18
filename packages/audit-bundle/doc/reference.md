@@ -84,7 +84,7 @@ Every type under `Phil\AuditBundle\`, by layer.
 | `DbalFeedCheckpoints` | The feeds' places in `phil_audit_feed`, only ever moved forward | Implemented and tested |
 | `JsonLinesFactExporter`, `OtlpLogExporter` | Facts as JSON Lines; facts as OpenTelemetry log records over OTLP/HTTP | Implemented and tested |
 | `JsonLinesAnchorStore` | Anchors appended to a file: development and tests | Implemented and tested |
-| `AnchorCommand`, `VerifyCommand`, `FeedCommand`, `PurgeCommand` | `phil:audit:anchor`, `phil:audit:verify [--tenant] [--accept-explained]`, `phil:audit:feed [--max]`, `phil:audit:purge [--older-than] [--dry-run]` | Implemented and tested |
+| `AnchorCommand`, `VerifyCommand`, `FeedCommand`, `PurgeCommand` | `phil:audit:anchor`, `phil:audit:verify [--tenant] [--accept-explained] [--format=json]`, `phil:audit:feed [--max]`, `phil:audit:purge [--older-than] [--dry-run]` | Implemented and tested |
 | `DbalSegmentPurger` | The purge on `phil_audit_row`, through a connection whose account may delete | Implemented and tested |
 | `AuditDataCollector`, `AuditReport` | The profiler's panel: the rows of a request, without their payload | Implemented and tested |
 | `DbalAuditLogReader`, `ScanningAuditLogReader` | The log read on the table's indexes, every row held to the query with `===`, or by scanning a repository | Implemented and tested |

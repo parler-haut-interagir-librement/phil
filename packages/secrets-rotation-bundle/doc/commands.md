@@ -48,3 +48,19 @@ overdue — seven days past its due date and its propagation delay —, for a mo
 | payments    | 2       | 12         | on demand        | pending  | 2    | 0           |
 +-------------+---------+------------+------------------+----------+------+-------------+
 ```
+
+With `--format=json`, one object per secret — `secret`, `initialized`, `version`, `age_days`, `due_at`, `due`,
+`overdue`, `rotation`, `keys`, `compromised_keys` — and `overdue` for them all; never a key.
+
+## Symfony AI Mate
+
+The bundle is an extension of [Symfony AI Mate](https://symfony.com/doc/current/ai/components/mate.html), the command
+line that gives a coding agent the tools of a project, in development: `extra.ai-mate` of its `composer.json` points
+Mate at `src/Integration/Mate/` and `config/mate.php`. Once `symfony/ai-mate` is installed (`composer require --dev
+symfony/ai-mate`, 1.0 beta or later) and the extension enabled (`vendor/bin/mate discover`), the tool
+`phil-secrets-rotation-status` runs `bin/console phil:secrets-rotation:status --format=json` in the project and returns
+its report: versions, ages, dates and counts of keys, never a key.
+
+```shell
+vendor/bin/mate tools:call phil-secrets-rotation-status
+```

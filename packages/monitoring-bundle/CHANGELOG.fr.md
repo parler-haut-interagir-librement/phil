@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80b56e294989b20d96e7f46876b71ff251ffb975ad5ef4964fa3dfac1d9cb863 -->
+<!-- phil-dev source-sha256=728826fec02854299d3fb7a6f51c2ed71b3b09695114d1f866b1fda3932cdaaf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.2-alpha.
+
+### Ajouté
+
+- `phil:monitoring:health --format=json` écrit le rapport de la vue détaillée : l'état, le moment de la vérification
+  et chaque vérification ; le code de sortie est inchangé.
+- Une extension de Symfony AI Mate, par l'`extra.ai-mate` de `composer.json` : l'outil `phil-monitoring-health`
+  donne ce rapport à un agent de code, exécuté par la console de l'application. `symfony/ai-mate` est suggéré, 1.0 bêta
+  ou plus récente. Voir `doc/health-checks.md`.
 
 ### Sécurité
 

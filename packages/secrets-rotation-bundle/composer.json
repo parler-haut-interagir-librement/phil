@@ -31,15 +31,18 @@
     "require-dev": {
         "ext-sodium": "*",
         "phpunit/phpunit": "^13.4",
+        "symfony/ai-mate": "^1.0@beta",
         "symfony/clock": "^8.2",
         "symfony/console": "^8.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/http-kernel": "^8.2.2",
         "symfony/messenger": "^8.2",
+        "symfony/process": "^8.2",
         "symfony/scheduler": "^8.2"
     },
     "suggest": {
+        "symfony/ai-mate": "For the Mate tool phil-secrets-rotation-status, which shows a coding agent where each secret stands, never a key (1.0 beta or later)",
         "symfony/console": "For the phil:secrets-rotation commands: advance, rotate, compromise and status",
         "symfony/scheduler": "To advance every secret once a day, on the schedule phil_secrets_rotation"
     },
@@ -63,6 +66,14 @@
         }
     },
     "extra": {
+        "ai-mate": {
+            "includes": [
+                "config/mate.php"
+            ],
+            "scan-dirs": [
+                "src/Integration/Mate"
+            ]
+        },
         "branch-alias": {
             "dev-main": "0.1.x-dev"
         }

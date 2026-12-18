@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\OutboxBundle\Infrastructure\Console;
 
+use DateTimeInterface;
 use Phil\Outbox\Exception\InvalidRecord;
 use Phil\Outbox\Housekeeping;
 use Phil\Outbox\OutboxRecord;
@@ -12,11 +13,14 @@ use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
  * Lists the dead records, the oldest first, with the count of the records by state; or shows one of them, its payload
- * and its last error included.
+ * and its last error included. With --format=json, the list only: the counts and, for each dead record, its identifier,
+ * its type, its attempts and since when it is dead — never its payload, its keys or its error, which may hold personal
+ * data.
  */
 #[AsCommand(name: 'phil:outbox:dead:show', description: 'Lists the dead records of the outbox, or shows one of them')]
 final readonly class DeadShowCommand
@@ -34,7 +38,19 @@ final readonly class DeadShowCommand
         int $limit = 50,
         #[Option('The records to skip, the oldest first')]
         int $offset = 0,
+        #[Option('txt, or json: the counts and the dead records, without payload, keys or error')]
+        string $format = 'txt',
     ): int {
+        if ('json' === $format) {
+            if (null !== $id) {
+                $io->error('--format=json lists the dead records; it never shows one, whose payload may hold personal data.');
+
+                return Command::FAILURE;
+            }
+
+            return $this->json($io, max(1, $limit), max(0, $offset));
+        }
+
         if (null !== $id) {
             return $this->show($io, $id);
         }
@@ -57,6 +73,21 @@ final readonly class DeadShowCommand
             $record->settledAt?->format('Y-m-d H:i:s') ?? '',
             mb_strimwidth($record->lastError ?? '', 0, 80, '…'),
         ], $dead));
+
+        return Command::SUCCESS;
+    }
+
+    private function json(SymfonyStyle $io, int $limit, int $offset): int
+    {
+        $io->writeln(json_encode([
+            'counts' => $this->housekeeping->counts(),
+            'dead' => array_map(static fn (OutboxRecord $record): array => [
+                'id' => $record->id->value,
+                'type' => $record->type,
+                'attempts' => $record->attempts,
+                'dead_since' => $record->settledAt?->format(DateTimeInterface::ATOM),
+            ], $this->housekeeping->dead($limit, $offset)),
+        ], \JSON_PRETTY_PRINT | \JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
 
         return Command::SUCCESS;
     }

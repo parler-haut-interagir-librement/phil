@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e65a682a1ce21e441a7f2c27127a8b9408d08ee4256d1ab31c86155ae5cf4d75 -->
+<!-- phil-dev source-sha256=a419f10a59b5c597bdab385a0611e19a871db96311b9cc7bd02bb2cade957016 -->
 # Commandes
 
 Les commandes exigent `symfony/console`. Aucune n'affiche une clé.
@@ -49,4 +49,20 @@ rotation est en retard — sept jours après son échéance et son délai de pro
 | remember-me | 3       | 30         | 2026-12-31 (due) |          | 2    | 0           |
 | payments    | 2       | 12         | on demand        | pending  | 2    | 0           |
 +-------------+---------+------------+------------------+----------+------+-------------+
+```
+
+Avec `--format=json`, un objet par secret — `secret`, `initialized`, `version`, `age_days`, `due_at`, `due`,
+`overdue`, `rotation`, `keys`, `compromised_keys` — et `overdue` pour l'ensemble ; jamais une clé.
+
+## Symfony AI Mate
+
+Le bundle est une extension de [Symfony AI Mate](https://symfony.com/doc/current/ai/components/mate.html), la ligne de
+commande qui donne à un agent de code les outils d'un projet, en développement : l'`extra.ai-mate` de son
+`composer.json` dirige Mate vers `src/Integration/Mate/` et `config/mate.php`. Une fois `symfony/ai-mate` installé
+(`composer require --dev symfony/ai-mate`, 1.0 bêta ou plus récente) et l'extension activée (`vendor/bin/mate
+discover`), l'outil `phil-secrets-rotation-status` exécute `bin/console phil:secrets-rotation:status --format=json` dans
+le projet et rend son rapport : versions, âges, dates et nombres de clés, jamais une clé.
+
+```shell
+vendor/bin/mate tools:call phil-secrets-rotation-status
 ```

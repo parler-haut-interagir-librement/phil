@@ -22,4 +22,6 @@ return new Configuration()
         'symfony/lock',
         'symfony/messenger',
         'symfony/scheduler',
-    ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    // Symfony AI Mate loads the tool of src/Integration/Mate itself, with its own Process component.
+    ->ignoreErrorsOnPath(__DIR__.'/src/Integration/Mate', [ErrorType::DEV_DEPENDENCY_IN_PROD]);

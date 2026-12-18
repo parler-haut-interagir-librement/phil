@@ -12,6 +12,7 @@ Every public type of the bundle, with its role. The library's own types are in i
 | `Infrastructure\Console\RotateCommand` | `phil:secrets-rotation:rotate`. |
 | `Infrastructure\Console\CompromiseCommand` | `phil:secrets-rotation:compromise`. |
 | `Infrastructure\Console\StatusCommand` | `phil:secrets-rotation:status`. |
+| `Integration\Mate\SecretsRotationCapabilities` | The Mate tool `phil-secrets-rotation-status`. |
 | `Infrastructure\Scheduler\SecretsRotationSchedule` | The schedule `phil_secrets_rotation`. |
 | `Infrastructure\DependencyInjection\InventoryFactory` | Builds the `Inventory` of the configuration. |
 | `Infrastructure\Store\KeyRingDirectory` | Opens the `FileKeyRingStore` of a directory, created for its owner only. |

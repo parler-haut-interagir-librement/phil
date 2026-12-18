@@ -31,6 +31,7 @@
         "phil/url": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
+        "symfony/ai-mate": "^1.0@beta",
         "symfony/clock": "^8.2",
         "symfony/console": "^8.2",
         "symfony/event-dispatcher": "^8.2",
@@ -40,6 +41,7 @@
         "symfony/http-foundation": "^8.2.2",
         "symfony/http-kernel": "^8.2.2",
         "symfony/messenger": "^8.2",
+        "symfony/process": "^8.2",
         "symfony/security-core": "^8.2.2",
         "symfony/security-http": "^8.2.2",
         "symfony/workflow": "^8.2.2"
@@ -56,6 +58,7 @@
         "doctrine/orm": "To record the changes of Auditable entities (sources.doctrine)",
         "phil/tenancy-bundle": "To stamp each row with the active tenant and hold reading to it",
         "phil/url": "To read the collector's endpoint (feed.otlp), with symfony/http-client",
+        "symfony/ai-mate": "For the Mate tool phil-audit-verify, which verifies the audit trail for a coding agent (1.0 beta or later)",
         "symfony/console": "For phil:audit:anchor, phil:audit:verify, phil:audit:feed and phil:audit:purge, and to record the end of commands (sources.console)",
         "symfony/http-client": "To send the facts to an OpenTelemetry collector (feed.otlp)",
         "symfony/http-kernel": "To link the rows of one request (transaction_id), and to show them in the Symfony profiler",
@@ -77,6 +80,14 @@
         }
     },
     "extra": {
+        "ai-mate": {
+            "includes": [
+                "config/mate.php"
+            ],
+            "scan-dirs": [
+                "src/Integration/Mate"
+            ]
+        },
         "branch-alias": {
             "dev-main": "0.3.x-dev"
         }

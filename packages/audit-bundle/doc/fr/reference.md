@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7431ea1d7690b837795a81d33c764a5c488cfd7bc3c7996b5ed84a71fc89be93 -->
+<!-- phil-dev source-sha256=da5da1fca601fd3de43492d5fa82d473f421b2ae3e2ad282e2c90dbd2bd9cec5 -->
 # Référence de l'API
 
 Chaque type sous `Phil\AuditBundle\`, par couche.
@@ -85,7 +85,7 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 | `DbalFeedCheckpoints` | Les emplacements des alimentations dans `phil_audit_feed`, toujours déplacés vers l'avant seulement | Implémenté et testé |
 | `JsonLinesFactExporter`, `OtlpLogExporter` | Des faits en JSON Lines; des faits en enregistrements de journal OpenTelemetry sur OTLP/HTTP | Implémenté et testé |
 | `JsonLinesAnchorStore` | Des ancres ajoutées à un fichier : développement et tests | Implémenté et testé |
-| `AnchorCommand`, `VerifyCommand`, `FeedCommand`, `PurgeCommand` | `phil:audit:anchor`, `phil:audit:verify [--tenant] [--accept-explained]`, `phil:audit:feed [--max]`, `phil:audit:purge [--older-than] [--dry-run]` | Implémenté et testé |
+| `AnchorCommand`, `VerifyCommand`, `FeedCommand`, `PurgeCommand` | `phil:audit:anchor`, `phil:audit:verify [--tenant] [--accept-explained] [--format=json]`, `phil:audit:feed [--max]`, `phil:audit:purge [--older-than] [--dry-run]` | Implémenté et testé |
 | `DbalSegmentPurger` | La purge sur `phil_audit_row`, par une connexion dont le compte peut supprimer | Implémenté et testé |
 | `AuditDataCollector`, `AuditReport` | Le panneau du profileur : les lignes d'une requête, sans leur charge | Implémenté et testé |
 | `DbalAuditLogReader`, `ScanningAuditLogReader` | Le journal lu sur les index de la table, chaque ligne soumise à la requête avec `===`, ou en balayant un dépôt | Implémenté et testé |

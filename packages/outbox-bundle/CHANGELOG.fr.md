@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=394f279eb072bf8feef75266c03478455d69bc29ee5efb27ec085eff2802626f -->
+<!-- phil-dev source-sha256=31649251ac17df956e8fd639710fbf3940a13d7459299b21619f2b36f8b304b2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+### Ajouté
+
+- `phil:outbox:dead:show --format=json` écrit les comptes par état et les enregistrements morts — identifiant, type,
+  tentatives, mort — sans charge utile, clés ni erreur ; refusé avec un identifiant.
+- Une extension de Symfony AI Mate, par l'`extra.ai-mate` de `composer.json` : l'outil `phil-outbox-state` donne ce
+  document à un agent de code, exécuté par la console de l'application. `symfony/ai-mate` est suggéré, 1.0 bêta ou plus
+  récente. Voir `doc/console.md`.
+
+## 0.2.2-alpha - 2026-12-08
 
 ### Modifié
 

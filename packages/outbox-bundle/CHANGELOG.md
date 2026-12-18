@@ -6,6 +6,16 @@ All notable changes to `phil/outbox-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `phil:outbox:dead:show --format=json` writes the counts by state and the dead records — identifier, type, attempts,
+  death — without payload, keys or error; refused with an identifier.
+- A Symfony AI Mate extension, through `extra.ai-mate` of `composer.json`: the tool `phil-outbox-state` gives a coding
+  agent that document, run by the application's console. `symfony/ai-mate` is suggested, 1.0 beta or later. See
+  `doc/console.md`.
+
 ## 0.2.2-alpha - 2026-12-08
 
 ### Changed

@@ -10,6 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.2-alpha.
 
+### Added
+
+- `phil:monitoring:health --format=json` writes the report of the detailed view: the status, when it was checked
+  and each check; the exit code is unchanged.
+- A Symfony AI Mate extension, through `extra.ai-mate` of `composer.json`: the tool `phil-monitoring-health` gives a
+  coding agent that report, run by the application's console. `symfony/ai-mate` is suggested, 1.0 beta or later. See
+  `doc/health-checks.md`.
+
 ### Security
 
 - Refuses `symfony/routing` and `symfony/security-core` before 8.2.2 when installed: the package runs them when the

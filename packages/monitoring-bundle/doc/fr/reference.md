@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8792bb1b02614e606faf8a99d949557a06adf122295346d53896b342d7f9495 -->
+<!-- phil-dev source-sha256=35f224070bf591ce3ba70e1c547568cd402e5449529768a49ca8578c84a18388 -->
 # Référence
 
 ## Classes
@@ -89,7 +89,7 @@ Quand EasyAdminBundle est enregistré, `#[AdminRoute]` ajoute `<dashboard>_queue
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `phil:monitoring:health` | Exécute les vérifications ; échoue tant que l'une est hors service |
+| `phil:monitoring:health` | Exécute les vérifications ; échoue tant que l'une est hors service ; `--format=json` pour le rapport de la vue détaillée |
 | `phil:monitoring:heartbeat <task>` | Émet le battement d'une tâche ; échoue pour une tâche non déclarée |
 | `phil:monitoring:watch` | Lance une ronde de l'interrupteur d'homme mort ; échoue tant qu'une tâche est en retard |
 | `phil:monitoring:maintenance [enable\|disable\|status] [--retry-after=N]` | Active, désactive ou affiche le mode maintenance |

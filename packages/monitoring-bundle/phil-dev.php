@@ -7,6 +7,11 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
+    'deptrac' => [
+        // The suggested packages: Symfony AI Mate in Integration, Flysystem in the checks, EasyAdmin in its pages and their
+        // wiring, each only when installed.
+        'integrations' => ['Integration', 'Infrastructure/Check', 'Infrastructure/DependencyInjection', 'Infrastructure/EasyAdmin', 'Infrastructure/Http'],
+    ],
     'infection' => [
         'mutators' => [
             // The two formats are digit strings: without the casts, PHP subtracts the numeric strings to the same

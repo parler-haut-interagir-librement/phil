@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=795c736b3b1ad2ea0b934d7bf4c4d569084c3844b072cb06843b490ebdab35d2 -->
+<!-- phil-dev source-sha256=3af51eb3dee4e0bdb7bd7eaac9b23b638ca3d233269b4c1e8162b7979e54ab61 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/secrets-rotation-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `phil:secrets-rotation:status --format=json` : un objet par secret, sa version, son âge, son échéance, sa
+  rotation en cours et ses nombres de clés, jamais une clé ; le code de sortie est inchangé.
+- Une extension de Symfony AI Mate, par l'`extra.ai-mate` de `composer.json` : l'outil
+  `phil-secrets-rotation-status` donne ce rapport à un agent de code, lu par la console de l'application.
+  `symfony/ai-mate` est suggéré, 1.0 bêta ou plus récente. Voir `doc/commands.md`.
 
 ## 0.1.0-alpha - 2026-12-18
 

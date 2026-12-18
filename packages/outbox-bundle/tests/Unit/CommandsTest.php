@@ -182,6 +182,45 @@ final class CommandsTest extends TestCase
         self::assertSame(0, substr_count($tester->getDisplay(), 'quiz:q1'));
     }
 
+    public function testTheDeadRecordsAsJsonHoldNoPayloadKeyOrError(): void
+    {
+        $outboxes = new Outboxes();
+        $at = $outboxes->clock->now();
+        $record = new OutboxRecord(RecordId::generate(), 'member.registered', '{"email":"ada@example.com"}', 'member:ada@example.com', 'idem-ada@example.com', $at, $at, RecordState::Dead, 3, 'SMTP refused ada@example.com', $at);
+        $outboxes->store->add($record);
+        $outboxes->store->add(new OutboxRecord(RecordId::generate(), 'quiz.completed', '{}', null, null, $at, $at, RecordState::Dead, 1));
+        $outboxes->outbox->record('quiz.completed', ['quiz' => 'q0']);
+
+        $tester = $this->tester(new DeadShowCommand($outboxes->housekeeping), 'phil:outbox:dead:show');
+
+        self::assertSame(Command::SUCCESS, $tester->execute(['--format' => 'json', '--limit' => '1']));
+        self::assertSame([
+            'counts' => ['pending' => 1, 'delivered' => 0, 'skipped' => 0, 'dead' => 2],
+            'dead' => [['id' => $record->id->value, 'type' => 'member.registered', 'attempts' => 3, 'dead_since' => $at->format(\DATE_ATOM)]],
+        ], json_decode($tester->getDisplay(), true, flags: \JSON_THROW_ON_ERROR));
+        self::assertStringNotContainsString('ada@', $tester->getDisplay());
+        self::assertStringStartsWith("{\n    \"counts\": {\n", $tester->getDisplay());
+
+        $tester->execute(['--format' => 'json', '--offset' => '1']);
+        $document = json_decode($tester->getDisplay(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($document);
+        self::assertIsArray($document['dead']);
+        self::assertCount(1, $document['dead']);
+        self::assertIsArray($document['dead'][0]);
+        self::assertSame(['type' => 'quiz.completed', 'attempts' => 1, 'dead_since' => null], array_diff_key($document['dead'][0], ['id' => true]));
+
+        $tester->execute(['--format' => 'json', '--limit' => '0', '--offset' => '-1']);
+        $document = json_decode($tester->getDisplay(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($document);
+        self::assertIsArray($document['dead']);
+        self::assertCount(1, $document['dead'], 'The list holds one record at least, from the first.');
+        self::assertStringContainsString($record->id->value, $tester->getDisplay());
+
+        self::assertSame(Command::FAILURE, $tester->execute(['--format' => 'json', 'id' => $record->id->value]));
+        $this->assertSees('--format=json lists the dead records; it never shows one', $tester);
+        self::assertStringNotContainsString('ada@', $tester->getDisplay());
+    }
+
     public function testALongErrorIsCutInTheList(): void
     {
         $outboxes = new Outboxes();
@@ -223,6 +262,9 @@ final class CommandsTest extends TestCase
 
         $tester->execute(['--offset' => '-4']);
         self::assertSame([RecordState::Dead, 50, 0], $store->lists[1]);
+
+        $tester->execute(['--offset' => '-4', '--limit' => '-2', '--format' => 'json']);
+        self::assertSame([RecordState::Dead, 1, 0], $store->lists[2]);
     }
 
     public function testADeadRecordWithoutASettlementIsListedAndShown(): void

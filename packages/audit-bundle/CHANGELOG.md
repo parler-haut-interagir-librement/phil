@@ -12,6 +12,11 @@ The next version is 0.4.0-alpha.
 
 ### Added
 
+- `phil:audit:verify --format=json` writes each segment with its state and its breaks, then the number of alarms and
+  of explained breaks and whether the trail holds; never the facts of a row. The exit code is unchanged.
+- A Symfony AI Mate extension, through `extra.ai-mate` of `composer.json`: the tool `phil-audit-verify` gives a coding
+  agent that report, run by the application's console. `symfony/ai-mate` is suggested, 1.0 beta or later. See
+  `doc/hash-chain.md`.
 - `AuditQuery::inTransaction()` reads every row of one unit of work. The transaction stays in the payload, so the row
   hash does not change: MySQL and MariaDB derive a virtual column `transaction_id` from the payload, PostgreSQL a
   stored one, each indexed; SQLite is read on the payload itself. A row names a transaction when its payload is a JSON
