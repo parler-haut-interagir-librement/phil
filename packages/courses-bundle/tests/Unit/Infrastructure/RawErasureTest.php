@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Tests\Unit\Infrastructure;
 
+use Phil\CoursesBundle\Domain\Model\Assignment;
 use Phil\CoursesBundle\Domain\Training\AssigneeKind;
+use Phil\CoursesBundle\Domain\ValueObject\AssignmentId;
 use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
 use Phil\CoursesBundle\Infrastructure\Doctrine\CourseTables;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalAssignmentRepository;
@@ -66,5 +68,21 @@ final class RawErasureTest extends TestCase
         );
         self::assertSame([['grace', null]], $store->connection->fetchAllNumeric('SELECT assignee, assigned_by FROM '.CourseTables::ASSIGNMENT));
         self::assertSame(['grace'], $store->connection->fetchFirstColumn('SELECT learner FROM '.CourseTables::OBLIGATION));
+    }
+
+    /**
+     * A group or a unit may bear the learner's identifier: its assignment is not theirs, and stays with its signature.
+     */
+    public function testTheErasureLeavesTheAssignmentsOfOthers(): void
+    {
+        $store = new Store();
+        $course = $store->courses->create('Fire safety');
+        $due = $store->clock->now()->modify('+30 days');
+        $group = new Assignment(AssignmentId::of('group'), $course->id, AssigneeKind::Group, 'ada-learner', $due, $store->clock->now(), null, LearnerId::of('olga'));
+        $store->assignmentStore->save($group);
+
+        new TrainingPrivacy($store->assignmentStore, $store->transcriptStore)->erase(DataSubject::fromString('ada-learner'));
+
+        self::assertSame([['group', 'ada-learner', 'olga']], $store->connection->fetchAllNumeric('SELECT kind, assignee, assigned_by FROM '.CourseTables::ASSIGNMENT));
     }
 }
