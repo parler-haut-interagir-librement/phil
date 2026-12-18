@@ -6,7 +6,8 @@
 |---|---|
 | `Domain\Model\Invoice` | An invoice from its draft to its last payment: lines, issue, payments, discount, void, reminders, balance |
 | `Domain\InvoiceStatus` | `Draft`, `Open`, `Paid`, `Void` |
-| `Domain\ValueObject\InvoiceLine` | A description, a quantity, a unit price before taxes and its rates |
+| `Domain\ValueObject\InvoiceLine` | A description, a quantity, a unit price before taxes, its rates and, when sold for someone else, its beneficiary |
+| `Domain\ValueObject\Beneficiary` | Who a line is sold for and the rule agreed with them for that line |
 | `Domain\ValueObject\Customer` | Who an invoice is addressed to, copied onto it |
 | `Domain\ValueObject\Payment` | A payment received: reference, amount, day, method |
 | `Domain\ValueObject\PaymentTerms` | Net days, and an early payment discount with its period |

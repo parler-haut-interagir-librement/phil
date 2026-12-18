@@ -128,6 +128,29 @@ abstract class RepositoryTestCase extends TestCase
         self::assertSame(2, $ledger->returnSold('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 2, Fixtures::at(11))->quantity());
     }
 
+    public function testACorrectionIsStoredAndReadBackAfterItsSale(): void
+    {
+        $ledger = new Ledger($this->repository());
+        $ledger->receive(Fixtures::consigned(3, 'artisan-bo', ConsignmentTerms::share(Fixtures::cad(1500)), 'CS-2'), Fixtures::at(9));
+        $ledger->sell('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 3, Fixtures::cad(2000), IssueOrder::OldestFirst, Fixtures::at(10));
+        $this->flushAndClear();
+
+        new Ledger($this->repository())->correctShare('ORD-1', Fixtures::BOOK, Owner::consignor('artisan-bo'), Fixtures::cad(4800), Fixtures::at(11));
+        $this->flushAndClear();
+
+        $entries = $this->repository()->entriesOf('ORD-1', Fixtures::BOOK);
+        self::assertSame(['sold', 'corrected'], array_map(static fn (LedgerEntry $entry): string => $entry->kind->value, $entries));
+        self::assertNull($entries[1]->unitPrice());
+        self::assertSame([0, 300, 0], [$entries[1]->margin()?->revenue->minorUnits, $entries[1]->margin()?->cost->minorUnits, $entries[1]->quantity]);
+        self::assertSame(4800, $this->repository()->owedTo('artisan-bo', 'CAD'));
+
+        $return = new Ledger($this->repository())->returnSold('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 3, Fixtures::at(12));
+        self::assertSame(-4800, $return->margin()?->cost->minorUnits);
+        $this->flushAndClear();
+
+        self::assertSame(0, $this->repository()->owedTo('artisan-bo', 'CAD'));
+    }
+
     public function testAConsignorsEntriesHeldUnitsAndBalanceAreRead(): void
     {
         $ledger = new Ledger($this->repository());

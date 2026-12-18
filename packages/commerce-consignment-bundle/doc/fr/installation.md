@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1dd4c6d8f3247f7497a99ab508dfa6c6ada958fcb5e4b3017e4e07f705d99016 -->
+<!-- phil-dev source-sha256=cdb91f3346be7cde5cdcdb7b148c87b3ca8a3cbcfd8d06ca25e302541e2c7551 -->
 # Installation
 
 ```sh
@@ -35,7 +35,7 @@ bin/console doctrine:migrations:migrate
 | Table | Ce qu'elle contient |
 |---|---|
 | `phil_commerce_consignment_layer` | Une ligne par couche : `id`, `origin` (la couche de la réception), `sku`, `location`, `consignor` (vide pour la boutique), `currency`, `unit_cost`, `share`, `commission_ppm`, `received_at`, `reference`, `received`, `remaining` et `version`. |
-| `phil_commerce_consignment_entry` | Une ligne par mouvement, jamais modifiée : `id`, `layer`, `sku`, `location`, `consignor`, `kind`, `quantity`, `reference`, `moved_at` et, pour une vente, un retour ou un rachat, `currency`, `unit_price`, `revenue` et `cost`. |
+| `phil_commerce_consignment_entry` | Une ligne par mouvement, jamais modifiée : `id`, `layer`, `sku`, `location`, `consignor`, `kind`, `quantity`, `reference`, `moved_at` et, pour une vente, un retour ou un rachat, `currency`, `unit_price`, `revenue` et `cost` — une correction les a tous sauf `unit_price`. |
 | `phil_commerce_consignment_agreement` | Une ligne par version d'une entente, jamais modifiée : `id`, `consignor`, `effective_from` (unique avec le consignataire), `term_days`, `unsold_policy`, `extension_days`, `extensions`, `frequency` et `recorded_at`. |
 | `phil_commerce_consignment_statement` | Une ligne par relevé, jamais modifiée : `id`, `number` (unique), `consignor`, `currency`, `period_start`, `period_end`, `issued_at`, les unités vendues, retournées, rachetées et rendues, `revenue`, `share`, `commission`, ainsi que les lignes et les unités en main figées, dans `entry_lines` et `held_units`, en JSON. |
 | `phil_commerce_consignment_payout` | Une ligne par versement ou contrepassation, jamais modifiée : `id`, `idempotency_key` (unique), `consignor`, `currency`, `amount`, `paid_at`, `method`, `reference`, `reverses` (unique : un versement n'est contrepassé qu'une fois) et `recorded_at`. |

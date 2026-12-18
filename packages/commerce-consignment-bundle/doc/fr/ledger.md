@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2238aee3c738566a50101fca15dfe7241b2590902dcd7191a50f16cba8a1dc0e -->
+<!-- phil-dev source-sha256=002811ba7cbda51aec73bbe2dfa4d905ac577552b77e327d5f618eaa016bb569 -->
 # Le grand livre de propriété
 
 Le module de logistique sait combien d'unités d'un SKU sont en main à chaque emplacement. Le grand livre sait à qui
@@ -38,7 +38,7 @@ table sans rien de restant, et les recherches d'unités en main l'ignorent.
 Chaque mouvement d'une couche est une **écriture** du grand livre, jamais modifiée ni supprimée : la couche, le SKU,
 l'emplacement, le propriétaire, le genre, les unités gagnées ou perdues, la référence, l'instant et, pour une vente,
 un retour ou un rachat, le prix unitaire, ce que les unités ont rapporté et ce qu'elles ont coûté ou ce qu'elles doivent
-à leur consignataire.
+à leur consignataire ; une correction a ce qu'elle change à ce que la vente doit, et pas de prix unitaire.
 
 | Genre | Écrite par | Unités |
 |---|---|---|
@@ -50,6 +50,7 @@ un retour ou un rachat, le prix unitaire, ce que les unités ont rapporté et ce
 | `counted` | `count()` | l'écart qu'un inventaire a trouvé |
 | `given_back` | `UnsoldStock::giveBack()` — des unités invendues rendues à leur consignataire | perdues |
 | `bought_out`, `bought_in` | `UnsoldStock::buyOut()` — la boutique achète des unités d'un consignataire au coût convenu | perdues par la couche du consignataire, gagnées par celle de la boutique |
+| `corrected` | `ConsignorPayouts::correctShare()` — ce qu'une vente doit à son consignataire, corrigé après coup —, et `returnSold()` pour la part d'une correction qu'un retour rend | aucune |
 
 Les relevés des consignataires sont lus dans ces écritures : voir [Relevés](statements.md). Les unités invendues rendues
 et rachetées sont expliquées dans [Unités invendues](unsold-units.md).

@@ -10,6 +10,7 @@ use JsonException;
 use Phil\InvoicingBundle\Domain\Exception\InvalidInvoice;
 use Phil\InvoicingBundle\Domain\InvoiceStatus;
 use Phil\InvoicingBundle\Domain\Model\Invoice;
+use Phil\InvoicingBundle\Domain\ValueObject\Beneficiary;
 use Phil\InvoicingBundle\Domain\ValueObject\Customer;
 use Phil\InvoicingBundle\Domain\ValueObject\InvoiceLine;
 use Phil\InvoicingBundle\Domain\ValueObject\Payment;
@@ -22,7 +23,8 @@ use Phil\Tax\TaxRate;
 
 /**
  * An invoice as one JSON document, the way the stores keep it: amounts in minor units, days as `Y-m-d`, rates in parts
- * per million, never a float.
+ * per million, never a float. A line sold for no one else has no `beneficiary` key, as in the documents written before
+ * lines had one.
  *
  * A document is read strictly: a key missing, a value of the wrong type or an invoice its own rules refuse throws
  * InvalidInvoice, and nothing else.
@@ -53,7 +55,7 @@ final class InvoiceDocument
                 'quantity' => $line->quantity,
                 'unit_price' => $line->unitPrice->minorUnits,
                 'taxes' => array_map(static fn (TaxRate $rate): array => ['code' => $rate->code, 'ppm' => $rate->partsPerMillion], $line->taxRates),
-            ], $invoice->lines()),
+            ] + ($line->beneficiary instanceof Beneficiary ? ['beneficiary' => ['payee' => $line->beneficiary->payee, 'rule' => $line->beneficiary->rule]] : []), $invoice->lines()),
             'number' => $invoice->number(),
             'issued_on' => $invoice->issuedOn()?->format(self::DAY),
             'terms' => $terms instanceof PaymentTerms ? ['net_days' => $terms->netDays, 'discount_ppm' => $terms->discountPartsPerMillion, 'discount_days' => $terms->discountDays] : null,
@@ -102,6 +104,7 @@ final class InvoiceDocument
                 $line->int('quantity'),
                 Money::of($line->int('unit_price'), $currency),
                 array_map(static fn (Fields $rate): TaxRate => TaxRate::of($rate->string('code'), $rate->int('ppm')), $line->list('taxes')),
+                self::beneficiary($line->optionalFields('beneficiary')),
             ), $data->list('lines')),
             $data->optionalString('number'),
             null === $issuedOn ? null : self::day($issuedOn),
@@ -116,6 +119,11 @@ final class InvoiceDocument
             array_map(self::day(...), $data->strings('reminders')),
             $data->optionalString('void_reason'),
         );
+    }
+
+    private static function beneficiary(?Fields $beneficiary): ?Beneficiary
+    {
+        return $beneficiary instanceof Fields ? Beneficiary::of($beneficiary->string('payee'), $beneficiary->string('rule')) : null;
     }
 
     private static function terms(Fields $terms): PaymentTerms

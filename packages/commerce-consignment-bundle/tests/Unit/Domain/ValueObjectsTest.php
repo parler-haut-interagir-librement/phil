@@ -138,10 +138,10 @@ final class ValueObjectsTest extends TestCase
     public function testASaleTotalsItsLines(): void
     {
         $sale = new Sale('ORD-1', 'BOOK', [
-            new SaleLine('a', 'store', Owner::shop(), 2, Margin::of(Fixtures::cad(4000), Fixtures::cad(2400))),
-            new SaleLine('b', 'store', Owner::consignor('ann'), 1, Margin::of(Fixtures::cad(2000), Fixtures::cad(1500))),
-            new SaleLine('c', 'store', Owner::consignor('ann'), 3, Margin::of(Fixtures::cad(6000), Fixtures::cad(4500))),
-            new SaleLine('d', 'store', Owner::consignor('bo'), 1, Margin::of(Fixtures::cad(2000), Fixtures::cad(1000))),
+            new SaleLine('a', 'store', Owner::shop(), 2, Margin::of(Fixtures::cad(4000), Fixtures::cad(2400)), Fixtures::cad(2000), null),
+            new SaleLine('b', 'store', Owner::consignor('ann'), 1, Margin::of(Fixtures::cad(2000), Fixtures::cad(1500)), Fixtures::cad(2000), ConsignmentTerms::share(Fixtures::cad(1500))),
+            new SaleLine('c', 'store', Owner::consignor('ann'), 3, Margin::of(Fixtures::cad(6000), Fixtures::cad(4500)), Fixtures::cad(2000), ConsignmentTerms::share(Fixtures::cad(1500))),
+            new SaleLine('d', 'store', Owner::consignor('bo'), 1, Margin::of(Fixtures::cad(2000), Fixtures::cad(1000)), Fixtures::cad(2000), ConsignmentTerms::commission(500_000)),
         ]);
 
         self::assertSame(7, $sale->quantity());

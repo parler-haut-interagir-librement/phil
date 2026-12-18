@@ -9,6 +9,7 @@ use Phil\CommerceConsignmentBundle\Domain\Contract\ConsignorRepository;
 use Phil\CommerceConsignmentBundle\Domain\Contract\LedgerRepository;
 use Phil\CommerceConsignmentBundle\Domain\Exception\ConsignmentRefused;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorPayout;
+use Phil\CommerceConsignmentBundle\Domain\Service\Ledger;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\ConsignorBalance;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Owner;
 use Phil\Money\Currency;
@@ -63,6 +64,18 @@ final readonly class ConsignorPayouts
         $this->consignors->addPayout($reversal);
 
         return $reversal;
+    }
+
+    /**
+     * Corrects what a sale owes a consignor after the fact — a wrong commission, a share agreed again — with an entry of
+     * its own: the payouts and the statements already issued stay as they were, and the next statement carries the
+     * difference under the sale's reference. Returns the difference written.
+     *
+     * @param Money $share what the sale owes the consignor in all, its returns counted
+     */
+    public function correctShare(string $reference, string $sku, Owner $consignor, Money $share, DateTimeImmutable $at): Money
+    {
+        return new Ledger($this->ledger)->correctShare($reference, $sku, $consignor, $share, $at);
     }
 
     /**

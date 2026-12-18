@@ -32,7 +32,8 @@ never deleted: an emptied one stays in the table with nothing remaining, and the
 
 Every movement of a layer is an **entry** of the ledger, never changed nor deleted: the layer, the SKU, the location,
 the owner, the kind, the units gained or lost, the reference, the instant, and for a sale, a return or a buy-out the
-unit price, what the units brought in and what they cost or owe their consignor.
+unit price, what the units brought in and what they cost or owe their consignor; a correction has what it changes in
+what the sale owes, and no unit price.
 
 | Kind | Written by | Units |
 |---|---|---|
@@ -44,6 +45,7 @@ unit price, what the units brought in and what they cost or owe their consignor.
 | `counted` | `count()` | the difference a count found |
 | `given_back` | `UnsoldStock::giveBack()` — unsold units back to their consignor | lost |
 | `bought_out`, `bought_in` | `UnsoldStock::buyOut()` — the shop buys a consignor's units at the agreed cost | lost by the consignor's layer, gained by the shop's |
+| `corrected` | `ConsignorPayouts::correctShare()` — what a sale owes its consignor, corrected after the fact —, and `returnSold()` for the part of a correction a return gives back | none |
 
 The statements of the consignors are read from these entries: see [Statements](statements.md). Unsold units given back
 and bought out are explained in [Unsold units](unsold-units.md).

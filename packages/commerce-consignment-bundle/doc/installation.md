@@ -32,7 +32,7 @@ bin/console doctrine:migrations:migrate
 | Table | What it holds |
 |---|---|
 | `phil_commerce_consignment_layer` | One row per layer: `id`, `origin` (the receipt's layer), `sku`, `location`, `consignor` (empty for the shop), `currency`, `unit_cost`, `share`, `commission_ppm`, `received_at`, `reference`, `received`, `remaining` and `version`. |
-| `phil_commerce_consignment_entry` | One row per movement, never changed: `id`, `layer`, `sku`, `location`, `consignor`, `kind`, `quantity`, `reference`, `moved_at`, and for a sale, a return or a buy-out `currency`, `unit_price`, `revenue` and `cost`. |
+| `phil_commerce_consignment_entry` | One row per movement, never changed: `id`, `layer`, `sku`, `location`, `consignor`, `kind`, `quantity`, `reference`, `moved_at`, and for a sale, a return or a buy-out `currency`, `unit_price`, `revenue` and `cost` — a correction has them all but `unit_price`. |
 | `phil_commerce_consignment_agreement` | One row per version of an agreement, never changed: `id`, `consignor`, `effective_from` (unique with the consignor), `term_days`, `unsold_policy`, `extension_days`, `extensions`, `frequency` and `recorded_at`. |
 | `phil_commerce_consignment_statement` | One row per statement, never changed: `id`, `number` (unique), `consignor`, `currency`, `period_start`, `period_end`, `issued_at`, the units sold, returned, bought out and given back, `revenue`, `share`, `commission`, and the frozen lines and units held in `entry_lines` and `held_units`, as JSON. |
 | `phil_commerce_consignment_payout` | One row per payout or reversal, never changed: `id`, `idempotency_key` (unique), `consignor`, `currency`, `amount`, `paid_at`, `method`, `reference`, `reverses` (unique: a payout is reversed once) and `recorded_at`. |

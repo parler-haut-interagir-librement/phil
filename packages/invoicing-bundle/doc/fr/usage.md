@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ca7eca47e3d634502f8aeea63b6626110ec03a73613c90e9f1a6a2e0dce93f5 -->
+<!-- phil-dev source-sha256=14d34981abd687d00ed53f3fcfc34c4f26732d7e8017e5f10fac7aef2035311c -->
 # Utilisation
 
 `Phil\InvoicingBundle\Application\InvoiceDesk`, tiré du conteneur, fait ce que l'application fait des factures. Chaque
@@ -27,6 +27,22 @@ $desk->removeLine($invoice->id, 1);
   — négatif pour une remise — et ses taux, chaque code une fois. Chaque taxe est arrondie sur sa ligne ; `taxes()` les
   additionne par code.
 - **Un brouillon tient jusqu'à 500 lignes**, dans une seule devise.
+
+### Pour qui une ligne est vendue
+
+Une ligne vendue pour un autre que le vendeur — l'exemplaire d'un consignataire, le produit d'un agent — le nomme, avec
+la règle convenue avec lui pour cette ligne :
+
+```php
+use Phil\InvoicingBundle\Domain\ValueObject\Beneficiary;
+
+$desk->addLine($invoice->id, InvoiceLine::of('Carcassonne', 1, Money::of(4_000, $cad), $rates, Beneficiary::of('artisan-bo', 'commission 300000 ppm')));
+```
+
+Le bénéficiaire tient de 1 à 64 caractères et la règle de 1 à 200, l'un et l'autre sur une ligne, sans les espaces des
+bouts, tels que l'application les écrit. La facture les garde sur la ligne et ne change rien à ses totaux : ce que le
+vendeur reverse à chaque bénéficiaire se calcule sur ses propres lignes, jamais sur la facture entière. Une ligne sans
+bénéficiaire est enregistrée comme avant.
 
 ## L'émission et l'envoi
 

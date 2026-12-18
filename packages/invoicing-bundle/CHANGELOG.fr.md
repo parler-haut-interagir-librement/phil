@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5dd209035b6be82f4b8a6fdb0420436a38ca9e59f0d8bb46abec85610fd8f80 -->
+<!-- phil-dev source-sha256=b935094afbfe07042034b39d7bb42ba5695c14dc002f730de9a2788cde7472ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,14 @@ Tous les changements notables de `phil/invoicing-bundle` seront consignés dans 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Ajouté
+
+- `Beneficiary` : pour qui une ligne est vendue quand ce n'est pas le vendeur seul — un consignataire, un agent — et la
+  règle convenue avec lui pour cette ligne, donné à `InvoiceLine::of()` et gardé dans la facture enregistrée. Une ligne
+  sans bénéficiaire est enregistrée comme avant.
 
 ### Modifié
 

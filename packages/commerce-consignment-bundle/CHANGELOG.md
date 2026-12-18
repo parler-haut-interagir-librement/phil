@@ -10,7 +10,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.0-alpha.
 
+### Added
+
+- `ConsignorPayouts::correctShare()` (and `Ledger::correctShare()`): what a sale owes its consignor, corrected after the
+  fact with an entry of its own, of the new kind `corrected`, under the sale's reference. The payouts and the statements
+  already issued never change; the next statement carries the difference, and a statement issued again for its period
+  lists the same lines. A return of a corrected sale gives back the correction's part of its units.
+- `SaleInvoiceLines`, for `phil/invoicing-bundle` 0.1.2-alpha or later (suggested, and in conflict below it): one
+  invoice line per layer a sale took units from, with the consignor who owned them and the terms of their layer as its
+  beneficiary; the shop's own units have none.
+- `ConsignmentTerms::describe()`: the terms in words, as an invoice line repeats them.
+
 ### Changed
+
+- `SaleLine` holds the unit price of its units and the terms of their layer (`null` for the shop's own): its
+  constructor takes them after the margin.
 
 - Requires `phil/ddd-bundle` 0.5 and `phil/ddd` 0.1, the shared vocabulary of the bundles with a Domain layer.
   `ConsignmentRefused` implements `Phil\Ddd\Exception\DomainError`, and the values the ledger refuses throw

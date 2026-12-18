@@ -13,7 +13,8 @@ use Phil\Tax\TaxBreakdown;
 use Phil\Tax\TaxRate;
 
 /**
- * One line of an invoice: what is billed, how many, at what unit price before taxes, and the rates that apply to it.
+ * One line of an invoice: what is billed, how many, at what unit price before taxes, the rates that apply to it, and
+ * who it is sold for when not the seller alone.
  *
  * A negative unit price is a discount line; the invoice as a whole is never issued at zero or below.
  */
@@ -29,19 +30,20 @@ final readonly class InvoiceLine
         public int $quantity,
         public Money $unitPrice,
         public array $taxRates,
+        public ?Beneficiary $beneficiary,
     ) {
     }
 
     /**
      * @param list<TaxRate> $taxRates each code once
      */
-    public static function of(string $description, int $quantity, Money $unitPrice, array $taxRates = []): self
+    public static function of(string $description, int $quantity, Money $unitPrice, array $taxRates = [], ?Beneficiary $beneficiary = null): self
     {
         if ($quantity < 1 || $quantity > self::MAX_QUANTITY) {
             throw InvalidInvoice::because(\sprintf('A quantity is 1 to %d.', self::MAX_QUANTITY));
         }
 
-        $line = new self(Text::printable($description, 500, 'A line description'), $quantity, $unitPrice, $taxRates);
+        $line = new self(Text::printable($description, 500, 'A line description'), $quantity, $unitPrice, $taxRates, $beneficiary);
 
         // A rate given twice or an amount out of range is refused here, not when the invoice is totalled.
         try {

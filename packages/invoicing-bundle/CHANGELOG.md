@@ -8,6 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.2-alpha.
+
+### Added
+
+- `Beneficiary`: who a line is sold for when not the seller alone — a consignor, an agent — and the rule agreed with
+  them for that line, given to `InvoiceLine::of()` and kept in the stored invoice. A line without one is stored as
+  before.
+
 ### Changed
 
 - The tests require `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors they use come from `Phil\Ddd\…`

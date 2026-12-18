@@ -12,10 +12,12 @@
   consignor.
 - Writes the sales of the orders the logistics module ships, once.
 - Takes back to their owners the units of the returns `phil/commerce-returns-bundle` receives.
+- Bills a sale with the lines of `phil/invoicing-bundle`, each with the consignor who owned its units and their terms.
 - Keeps what the shop agreed with each consignor, version after version: the term, what happens to the unsold units,
   how often statements are issued.
 - Issues numbered statements, read from the ledger and frozen, in CSV and as data for a template.
-- Keeps what each consignor is owed and what was paid them, with partial payouts and reversals; moves no money.
+- Keeps what each consignor is owed and what was paid them, with partial payouts, reversals and commissions corrected
+  after the fact; moves no money.
 - Lists the unsold units due, gives them back to their consignor — off the ledger and off the shelf — or has the shop
   buy them at the agreed cost.
 

@@ -90,6 +90,29 @@ final class LedgerEntry
         );
     }
 
+    /**
+     * A correction of what this entry's sale owes its consignor: the same layer and reference, no unit, nothing brought
+     * in, and the difference as the share — more owed when positive, less when negative.
+     */
+    public function correction(Money $share, DateTimeImmutable $at): self
+    {
+        return new self(
+            Uuid::v7()->toRfc4122(),
+            $this->layer,
+            $this->sku,
+            $this->location,
+            $this->consignor,
+            EntryKind::Corrected,
+            0,
+            $this->reference,
+            $at->setTimezone(new DateTimeZone('UTC')),
+            $share->currency->code,
+            null,
+            0,
+            $share->minorUnits,
+        );
+    }
+
     public function owner(): Owner
     {
         return Owner::fromKey($this->consignor);
@@ -101,7 +124,7 @@ final class LedgerEntry
     }
 
     /**
-     * The price of one unit, for a sale or a return.
+     * The price of one unit, for a sale or a return; null for a correction.
      */
     public function unitPrice(): ?Money
     {
@@ -109,7 +132,8 @@ final class LedgerEntry
     }
 
     /**
-     * What the units brought in and cost — or owe the consignor —, for a sale or a return; null for any other movement.
+     * What the units brought in and cost — or owe the consignor —, for a sale, a return or a correction; null for any
+     * other movement.
      */
     public function margin(): ?Margin
     {
