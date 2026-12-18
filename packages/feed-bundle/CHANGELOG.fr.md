@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a1aa608b5bd7eb333c079d76f7610877a1fa050d9a63a6c2cef94b1549a6fc4 -->
+<!-- phil-dev source-sha256=0afd98e17d861be88361fd8cfe57d8867a83f10221fa15dd91a0ace906bf502b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/feed-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
 
 ## 0.1.4-alpha - 2026-12-16
 

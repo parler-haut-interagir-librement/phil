@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01676a1d47ddba1e2913623d3e71b1b0d691f2e7531b42e22156cebddec92c4d -->
+<!-- phil-dev source-sha256=9149340f67cfd2e505497660aa1811c65f3d4c5d304895a27a9097883dfdd29a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/embed-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.4-alpha - 2026-12-16
 

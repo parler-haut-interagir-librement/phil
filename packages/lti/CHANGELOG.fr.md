@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9a2bfae017028fa09659147ec0b7f990c8d95de7667c9ec5a2ec80cf20cd53f -->
+<!-- phil-dev source-sha256=f1fd8d4274e8aeb486bef9c6361b4f7902e0c6c03435472d918caee66a8e00fa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/lti` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
 
 ## 0.3.1-alpha - 2026-12-16
 

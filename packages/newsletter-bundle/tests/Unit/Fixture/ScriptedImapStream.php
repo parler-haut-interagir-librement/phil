@@ -6,7 +6,8 @@ namespace Phil\NewsletterBundle\Tests\Unit\Fixture;
 
 /**
  * A stream wrapper that plays an IMAP server from a script, hands the bytes over a few at a time, never past the end
- * of a line, and keeps what the client writes: `imapscript://name`.
+ * of a line, and keeps what the client writes: `newsletterimap://name`. The scheme is the bundle's own: inbound-mail-
+ * bundle registers `imapscript` with its own class, and one ParaTest worker may run the tests of both.
  */
 final class ScriptedImapStream
 {
@@ -27,8 +28,8 @@ final class ScriptedImapStream
 
     public static function register(): void
     {
-        if (!\in_array('imapscript', stream_get_wrappers(), true)) {
-            stream_wrapper_register('imapscript', self::class);
+        if (!\in_array('newsletterimap', stream_get_wrappers(), true)) {
+            stream_wrapper_register('newsletterimap', self::class);
         }
     }
 
@@ -40,7 +41,7 @@ final class ScriptedImapStream
         self::register();
         self::$scripts[$name] = $script;
         self::$written[$name] = '';
-        $stream = fopen('imapscript://'.$name, 'r+');
+        $stream = fopen('newsletterimap://'.$name, 'r+');
         \assert(\is_resource($stream));
 
         return $stream;
@@ -48,7 +49,7 @@ final class ScriptedImapStream
 
     public function stream_open(string $path): bool
     {
-        $this->name = substr($path, \strlen('imapscript://'));
+        $this->name = substr($path, \strlen('newsletterimap://'));
 
         return isset(self::$scripts[$this->name]);
     }

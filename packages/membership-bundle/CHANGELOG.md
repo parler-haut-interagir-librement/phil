@@ -6,6 +6,12 @@ All notable changes to `phil/membership-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Accepts `phil/commerce-subscription-bundle` 0.4, the minor version its main branch opens, as well as 0.3.4.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added

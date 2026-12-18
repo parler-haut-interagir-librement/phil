@@ -36,7 +36,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
-        "phil/commerce-bundle": "^0.5@dev",
+        "phil/commerce-bundle": "^0.5@dev || ^0.6@dev",
         "phil/notifications-bundle": "^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",

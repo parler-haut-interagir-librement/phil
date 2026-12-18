@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d401f64d37dce56599d57c20aa60c9e05d3c6f27ee1491a01818ec3e5b4575b -->
+<!-- phil-dev source-sha256=d0ce917f6e3d47cadb55081a1b7d27e90e1acb5380555e7a5f5cca77857a7530 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/url-bundle` sont consignés dans ce fichi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.0-alpha.
 
 ### Ajouté
 
@@ -24,6 +26,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - `phil_url.public_suffix_list` et le service `PublicSuffixList`, tirés de la liste que l'application tient à jour.
 - L'option `strip_tracking` de `TypedUrlType`, `phil_url.link.strip_tracking` et `phil_url.tracking_parameters` : les
   paramètres de pistage retirés des adresses gardées.
+
+### Modifié
+
+- Exige `phil/url` 0.3, la version mineure qui sort avec lui, et aucune plus ancienne.
 
 ## 0.2.1-alpha - 2026-12-16
 

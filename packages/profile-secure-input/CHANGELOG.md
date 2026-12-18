@@ -6,6 +6,12 @@ All notable changes to `phil/profile-secure-input` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Accepts `phil/url-bundle` 0.3, the minor version its main branch opens, as well as 0.2.1.
+
 ## 0.1.6-alpha - 2026-12-16
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7947ed6316ade4f240d7bba6431239aef3c9dfb17ac49cba93678fb29c54408a -->
+<!-- phil-dev source-sha256=4a218e0747fb9aa47309e90559e5bfa76b1d964d170dd29a1248b49a691c485a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.5.0-alpha : les lecteurs de BBCode et des wikis refusent par `InputTooComplex` une
 source dont les variables se développent en plus d'octets que leur plafond, `maxBytes`.
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
 
 ### Sécurité
 

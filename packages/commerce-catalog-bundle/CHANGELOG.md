@@ -16,6 +16,10 @@ The next version is 0.3.0-alpha.
   from `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) instead of `Phil\DddBundle\Domain\…`, with no alias. An
   application that catches them by their former names changes its `use`. The bundle still requires `phil/ddd-bundle`
   0.5, the shared vocabulary of the bundles with a Domain layer, which requires `phil/ddd`.
+- Accepts `phil/commerce-bundle` 0.6, the minor version its main branch opens, as well as 0.5.8.
+- The development requirements accept `phil/commerce-logistics-bundle` 0.6, the minor version its main branch opens, as
+  well as 0.5.
+- The development requirements accept `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ### Security
 

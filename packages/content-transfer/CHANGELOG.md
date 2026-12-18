@@ -15,6 +15,7 @@ The next version is 0.2.0-alpha.
 - `SourceSiteInterface::bytesOf()` takes `$maxBytes`, the size the file declares, and reads no further: an
   implementation adds the parameter and reads a stream with `stream_get_contents($stream, $maxBytes)`, never a whole
   file.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ### Security
 

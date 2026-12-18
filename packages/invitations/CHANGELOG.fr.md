@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7694b656aa2037dd67b9fbdd6897abcdcfb0322559a890d8cb988ccb366bd50d -->
+<!-- phil-dev source-sha256=c63ecd342f039d26c252748e36e0057e6c4ce64ea3542628cc62c157af401dbb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/invitations` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.2.0-alpha - 2026-12-16
 

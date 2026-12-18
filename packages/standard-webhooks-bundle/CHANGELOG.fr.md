@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7486841469c534aa1ce8932d5d1fa201089f6f394576daf3b4035636db8b64ea -->
+<!-- phil-dev source-sha256=cd2fe376ab5c7ecdf9b81fe5dc30a53d398b05821de845114d6485bc265a751d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -42,6 +42,7 @@ La prochaine version est la 0.7.0-alpha.
   comparée à la tolérance.
 - Les dépendances de développement prennent `phil/secrets-rotation` et `phil/secrets-rotation-bundle` 0.1, pour les
   tests de `signing_key_ring`.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ### Sécurité
 

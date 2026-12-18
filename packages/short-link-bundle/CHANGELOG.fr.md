@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f2c26505df7b56fb4cbb84a9f6aa0baa254e87a5ab634b036fd9302183af88b -->
+<!-- phil-dev source-sha256=24812726553eb3082dae1e1e88bfa8e7b626fd4646b1f924ca0c9668f0b0ee91 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.1.4-alpha.
 
 - Les dépendances de développement prennent `phil/analytics-bundle` 0.3, la version mineure publiée le 2026-12-16, et
   aucune plus ancienne.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ### Sécurité
 

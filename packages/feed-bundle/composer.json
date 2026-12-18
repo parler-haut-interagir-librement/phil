@@ -26,7 +26,7 @@
         "ext-xmlwriter": "*",
         "phil/publishing": "^0.1.1@dev",
         "phil/safe-http": "^0.5.1@dev",
-        "phil/url": "^0.1.6@dev || ^0.2@dev",
+        "phil/url": "^0.1.6@dev || ^0.2@dev || ^0.3@dev",
         "psr/log": "^3.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",

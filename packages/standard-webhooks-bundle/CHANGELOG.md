@@ -39,6 +39,7 @@ The next version is 0.7.0-alpha.
   checked against the tolerance.
 - The development requirements take `phil/secrets-rotation` and `phil/secrets-rotation-bundle` 0.1, for the tests of
   `signing_key_ring`.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ### Security
 

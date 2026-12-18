@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31063b5463edd859a51a5f245dc2cf8352f74082c4b53d019e9f01f87316a053 -->
+<!-- phil-dev source-sha256=10dc931fb5733e6cde8db487acfd72c466a754faa9a61e992da23eba5eb56eeb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/commerce-promotions-bundle` 0.2 et `phil/paged-media` 0.2, les
@@ -16,6 +18,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
   viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
   application qui les attrape sous leurs anciens noms change ses `use`.
+- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
+- Les dépendances de développement acceptent `phil/commerce-logistics-bundle` 0.6, la version mineure qu'ouvre sa
+  branche principale, ainsi que 0.5.
+- Les dépendances de développement acceptent `phil/commerce-promotions-bundle` 0.3, la version mineure qu'ouvre sa
+  branche principale, ainsi que 0.2.
 
 ## 0.2.2-alpha - 2026-12-16
 

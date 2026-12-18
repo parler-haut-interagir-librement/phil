@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4877669f7361c9ebeb8a9d1e4c3b6e84b99a0054e8d44ff7f0352117ea52044 -->
+<!-- phil-dev source-sha256=0d4f4ee18145c3f3abeab76090732d08cdeca742510cf600a7ae210a3e5cbd28 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/usage-meter-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/commerce-subscription-bundle` 0.4, la version mineure qu'ouvre sa
+  branche principale, ainsi que 0.3.
 
 ## 0.1.3-alpha - 2026-12-16
 

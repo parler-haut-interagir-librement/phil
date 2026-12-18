@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9aa5ed735d21de83884123912b638d9e411fe658659902f4d9e0cd344d093539 -->
+<!-- phil-dev source-sha256=70c252159dcdb96794238f2eb397fc58d8475f6f088def80c777f125db472a03 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,7 @@ La prochaine version est la 0.1.2-alpha.
 - Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain.
   `InvalidEntry` implémente `Phil\Ddd\Exception\DomainError` : une application l'attrape avec les autres erreurs du
   domaine d'un seul `catch`.
+- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
 
 ## 0.1.1-alpha - 2026-12-16
 

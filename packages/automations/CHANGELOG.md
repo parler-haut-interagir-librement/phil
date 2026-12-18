@@ -14,6 +14,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   and `InvalidPayload` implement `Phil\Ddd\Exception\DomainError`: an application catches them with the other errors of
   the domain in a single `catch`. `UnknownComponent` and `ActionFailed`, a registry and the failure of an action, stay
   as they were.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ## 0.1.3-alpha - 2026-12-16
 

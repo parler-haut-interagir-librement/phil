@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96dda6666363e2ecc7c8b65371464f8e39c7ce8e89715a01f8707dc36571d014 -->
+<!-- phil-dev source-sha256=2118e2bae3b52ffd0fb561fc1f0395bfdf8b762322a8c23009c9b3885027ad96 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/user-secrets-bundle` 0.3, la version mineure publiée le 2026-12-15, et
   aucune plus ancienne.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
 
 ## 0.1.3-alpha - 2026-12-15
 

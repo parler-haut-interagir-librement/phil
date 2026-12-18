@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Added
 
 - `LinkType`, the field of a link as an editor sets it, to and from a `Link`: a web address, an e-mail address, a phone
@@ -22,6 +24,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - `phil_url.public_suffix_list` and the service `PublicSuffixList`, from the list the application keeps up to date.
 - The option `strip_tracking` of `TypedUrlType`, `phil_url.link.strip_tracking` and `phil_url.tracking_parameters`:
   the tracking parameters taken out of the addresses kept.
+
+### Changed
+
+- Requires `phil/url` 0.3, the minor version released with it, and no earlier one.
 
 ## 0.2.1-alpha - 2026-12-16
 

@@ -24,6 +24,7 @@ The next version is 0.8.0-alpha.
 
 - The development requirements accept `phil/standard-webhooks-bundle` 0.6, the minor version its main branch opens, as
   well as 0.5.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ### Fixed
 

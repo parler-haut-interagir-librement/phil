@@ -34,6 +34,7 @@ The next version is 0.10.0-alpha.
   README shows the OpenSSF Scorecard badge.
 - `AutosaveStatus` targets the controller `phil--forms-autosave-bundle--autosave` of `phil/forms-autosave-bundle`,
   the new name of `phil/forms-autosave`.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ### Fixed
 

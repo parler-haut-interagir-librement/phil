@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81f3932f90d9926bf88687cdbaf6baad11a42025f27ff99ab102f7bb064e16d2 -->
+<!-- phil-dev source-sha256=650a9c858b98ced69c9e582f26ad417cf2554072c90830131cb8a855761c4764 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,13 +9,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.6-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Modifié
 
 - Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
   viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
   application qui les attrape sous leurs anciens noms change ses `use`.
+- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
 
 ### Sécurité
 

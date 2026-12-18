@@ -12,6 +12,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/user-secrets-bundle` 0.3, the minor version published on 2026-12-15, and no
   earlier one.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
 
 ## 0.1.3-alpha - 2026-12-15
 

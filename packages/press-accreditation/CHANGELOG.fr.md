@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d9dde6c201df0ba8a7fd2ab46d351ff820f22ba457008d36c1d0894c020126ca -->
+<!-- phil-dev source-sha256=95bb27f1835e69067d8ca034d116ba4cf3f9c55059a7448dde65ada365fa1c66 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ### Modifié
 
 - Accepte `phil/url` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
 
 ## 0.1.0-alpha - 2026-12-15
 

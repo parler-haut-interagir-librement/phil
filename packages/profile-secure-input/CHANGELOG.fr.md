@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=876915d52d2faf9c54731023f87bd98629e783528a7dbaa37d8d74722e7cf44c -->
+<!-- phil-dev source-sha256=ebaedafaf847a2c8ac16c6568a418ce2519c45be694e346616d92f142e770f73 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/profile-secure-input` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/url-bundle` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.1.
 
 ## 0.1.6-alpha - 2026-12-16
 

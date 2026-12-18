@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e62e547d7702bf25da05e8a2aed9f5a560be0399576d27e2e9204dbebe22e66 -->
+<!-- phil-dev source-sha256=854b56b8460fc192caac332273a43c4f267dba05ffa70f66c291334279e88ca1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,7 @@ La prochaine version est la 0.7.1-alpha.
   principale, comme la 0.5.
 - Exige `phil/standard-webhooks` 0.2, pour le `isSignedByAnyOf()` qu'appelle `RemoteNotificationController` ; la 0.1
   n'est plus acceptée.
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ### Sécurité
 

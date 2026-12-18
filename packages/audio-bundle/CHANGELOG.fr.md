@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3301e4b6a4f04eacb16da5565de03c5833abd2dd4eb8db233a117f7ec596be32 -->
+<!-- phil-dev source-sha256=31dc6226755d20eabb267968fd8cbd7e18cfdfba5543681b7096f91e6f7f8624 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,8 @@ La prochaine version est la 0.2.0-alpha.
   source de fichiers propre à l'application les implémente.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+- Les dépendances de développement acceptent `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi
+  que 0.2.
 
 ## 0.1.5-alpha - 2026-12-16
 

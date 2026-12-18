@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d6a7e3669d192ccacb1f3c2a90248453c0881aed84383cb1dce08de1c50ee5a -->
+<!-- phil-dev source-sha256=df8c14313d932c08411add5c75dce817ffa5a2b82e6fb673627f1a645c62243b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/digital-downloads-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.5.
 
 ## 0.1.0-alpha - 2026-12-18
 
