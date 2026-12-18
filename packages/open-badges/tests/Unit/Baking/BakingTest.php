@@ -260,14 +260,43 @@ final class BakingTest extends TestCase
         self::assertNull(SvgBaker::extract(self::SVG));
     }
 
-    public function testAnSvgHoldsADocumentAsCharacterData(): void
+    public function testAnSvgHoldsADocumentAsASingleCdataSectionWithItsTagsEscaped(): void
     {
-        $document = ['id' => 'urn:x', 'name' => 'a ]]> b', 'proof' => ['type' => 'DataIntegrityProof']];
+        $document = ['id' => 'urn:x', 'name' => 'a ]]> b </script><script>', 'proof' => ['type' => 'DataIntegrityProof']];
+        $escaped = '{"id":"urn:x","name":"a ]]\u003E b \u003C/script\u003E\u003Cscript\u003E","proof":{"type":"DataIntegrityProof"}}';
         $baked = SvgBaker::bake(SvgBaker::bake(self::SVG, self::JWT), $document);
 
-        self::assertStringContainsString('<openbadges:credential xmlns:openbadges="https://purl.imsglobal.org/ob/v3p0"><![CDATA[{"id":"urn:x","name":"a ]]]]><![CDATA[> b","proof":{"type":"DataIntegrityProof"}}]]></openbadges:credential><rect', $baked);
-        self::assertSame('{"id":"urn:x","name":"a ]]> b","proof":{"type":"DataIntegrityProof"}}', SvgBaker::extract($baked));
+        self::assertSame($escaped, json_encode($document, \JSON_HEX_TAG | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE));
+        self::assertStringContainsString('<openbadges:credential xmlns:openbadges="https://purl.imsglobal.org/ob/v3p0"><![CDATA['.$escaped.']]></openbadges:credential><rect', $baked);
+        self::assertSame(1, substr_count($baked, '<![CDATA['));
+        self::assertStringNotContainsString('</script>', $baked);
+        self::assertSame($escaped, SvgBaker::extract($baked));
+        self::assertSame($document, json_decode($escaped, true, flags: \JSON_THROW_ON_ERROR));
         self::assertSame(1, substr_count($baked, 'openbadges:credential xmlns'));
+    }
+
+    public function testADocumentGivenAsJsonIsEscapedTheSame(): void
+    {
+        $json = '{"id":"urn:x","name":"a\\\\>]]><b>","proof":{"type":"DataIntegrityProof"}}';
+        $extracted = SvgBaker::extract(SvgBaker::bake(self::SVG, $json));
+
+        self::assertSame('{"id":"urn:x","name":"a\\\\\u003E]]\u003E\u003Cb\u003E","proof":{"type":"DataIntegrityProof"}}', $extracted);
+        self::assertIsArray($decoded = json_decode($json, true));
+        self::assertSame('a\\>]]><b>', $decoded['name']);
+        self::assertNotNull($extracted);
+        self::assertSame($decoded, json_decode($extracted, true));
+    }
+
+    public function testADocumentTooLongOnceEscapedIsRefused(): void
+    {
+        $document = ['proof' => ['type' => 'x'], 'name' => str_repeat('>', 1_000)];
+        $document['pad'] = str_repeat('a', Baked::MAX_LENGTH - \strlen(Baked::text($document)) - 10);
+
+        self::assertLessThanOrEqual(Baked::MAX_LENGTH, \strlen(Baked::text($document)));
+
+        $this->expectExceptionObject(InvalidImage::because('A baked credential is at most 1048576 bytes.'));
+
+        SvgBaker::bake(self::SVG, $document);
     }
 
     public function testAnSvgCredentialIsTrimmed(): void

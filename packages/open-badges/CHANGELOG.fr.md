@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=77e836c034038fe9849964f6e1fe968935f8cef56cc4dbe83d821e13ebcdb561 -->
+<!-- phil-dev source-sha256=fc9bc8770363522e8ecfcd91c051b303d48fa51ee378d6c959c4c4fb1e64b320 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/open-badges` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.3-alpha.
+
+### Sécurité
+
+- Un SVG porte un document intégré en une seule section CDATA, ses `<` et `>` échappés en `\u003C` et `\u003E`, comme
+  le fait `JSON_HEX_TAG` : un document qui contenait `]]>` était coupé en sections, dont le validateur de 1EdTech ne lit
+  que la première, et un qui contenait `</script>` le gardait tel quel. Le JSON dit la même chose, et une image intégrée
+  avant se lit toujours.
+
+### Ajouté
+
+- Les schémas JSON d'Open Badges 3.0 d'`AchievementCredential`, d'`EndorsementCredential` et de `Profile` sont vérifiés
+  hors ligne dans les tests face à ce qu'émet la bibliothèque, avec `opis/json-schema` en dépendance de développement
+  seulement.
+- `tests/Interop/rdf-canonize` compare les formes canoniques à celles de rdf-canonize, lancé à la main avec Node.js ;
+  `doc/securing.md` décrit le jeton que lit le validateur de 1EdTech : `RS256`, sans `kid`.
 
 ## 0.5.2-alpha - 2026-12-16
 

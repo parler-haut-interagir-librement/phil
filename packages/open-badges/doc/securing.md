@@ -26,6 +26,25 @@ carries one of those claims itself is refused with `InvalidBadge`: they mirror i
 `CredentialIssuer::issue()` does this for an `OpenBadgeCredential`; `JwtSigner` secures any credential the library
 builds — an endorsement, a learner record, a status list.
 
+### For the 1EdTech validator
+
+The validator of 1EdTech reads a token signed with `RS256` or `ES256` only, so not one of the library's default,
+`Ed25519`. With a `kid` in the header, it fetches that address and reads it as a JSON Web Key, which the issuer's
+profile is not; with none, it takes the key from the `jwk` header. A token for the validator is therefore signed by an
+RSA key, with no key identifier:
+
+```php
+use Phil\OpenBadges\Jwt\JwtSigner;
+use Phil\OpenBadges\Key\RsaSigner;
+
+$token = new JwtSigner(RsaSigner::fromPem($privateKeyPem))->sign($credential);
+```
+
+`CredentialIssuer::issue()` signs so when the issuer is given no key identifier. The validator checks the signature
+with the key the token carries; the library's verifier never trusts that key, and checks a token without `kid` with its
+default method, the issuer's RSA key ([Verifying](verifying.md)). The JSON Web Key Set the application publishes
+still names the key by its identifier; only the token leaves it out.
+
 ## Data Integrity
 
 ```php

@@ -14,8 +14,9 @@ use ValueError;
 /**
  * Bakes a credential into an SVG image, and reads it back: an `openbadges:credential` element, in the namespace
  * `https://purl.imsglobal.org/ob/v3p0`, first child of the root — a JSON Web Token in its `verify` attribute, the JSON
- * of a document with a Data Integrity proof as its character data, split in two sections where it holds `]]>`. The
- * image keeps a single one: baking again replaces it.
+ * of a document with a Data Integrity proof as a single CDATA section, its `<` and `>` escaped as `JSON_HEX_TAG` does:
+ * the document can then hold neither `]]>` nor `</script>`, and the 1EdTech validator, which reads the first section
+ * only, reads all of it. The image keeps a single credential: baking again replaces it.
  *
  * The image is parsed without the network; a declaration of entities, an internal subset of its document type, or an
  * image larger than `MAX_BYTES` is refused.
@@ -41,7 +42,8 @@ final class SvgBaker
      */
     public static function bake(string $svg, array|string $credential): string
     {
-        $text = Baked::text($credential);
+        // `<` and `>` stand only inside the strings of a valid JSON text, where `\u003C` and `\u003E` mean the same.
+        $text = Baked::check(str_replace(['<', '>'], ['\u003C', '\u003E'], Baked::text($credential)));
         [$document, $root] = self::load($svg);
 
         foreach (self::credentials($document) as $old) {
@@ -53,12 +55,7 @@ final class SvgBaker
         if (Baked::isJwt($text)) {
             $element->setAttribute('verify', $text);
         } else {
-            $pieces = explode(']]>', $text);
-            $last = \count($pieces) - 1;
-
-            foreach ($pieces as $index => $piece) {
-                $element->append($document->createCDATASection((0 === $index ? '' : '>').$piece.($index === $last ? '' : ']]')));
-            }
+            $element->append($document->createCDATASection($text));
         }
 
         $root->prepend($element);

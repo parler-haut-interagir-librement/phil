@@ -1,0 +1,10 @@
+{
+    "name": "phil-open-badges-rdf-canonize-comparison",
+    "private": true,
+    "description": "Canonicalizes the cases of Cases.php with rdf-canonize, the RDFC-1.0 of the Digital Bazaar JSON-LD stack, for compare.sh.",
+    "license": "MIT",
+    "type": "module",
+    "dependencies": {
+        "rdf-canonize": "^4.0.1"
+    }
+}

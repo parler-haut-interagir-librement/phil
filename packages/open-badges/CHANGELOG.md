@@ -6,6 +6,23 @@ All notable changes to `phil/open-badges` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.3-alpha.
+
+### Security
+
+- An SVG holds a baked document as a single CDATA section, its `<` and `>` escaped as `\u003C` and `\u003E`, as
+  `JSON_HEX_TAG` does: a document holding `]]>` was split into sections, of which the 1EdTech validator reads the first
+  only, and one holding `</script>` kept it as written. The JSON means the same, and an image baked before still reads.
+
+### Added
+
+- The JSON Schemas of Open Badges 3.0 for `AchievementCredential`, `EndorsementCredential` and `Profile` are checked
+  offline in the tests against what the library issues, with `opis/json-schema` as a development requirement only.
+- `tests/Interop/rdf-canonize` compares the canonical forms with those of rdf-canonize, run by hand with Node.js;
+  `doc/securing.md` describes the token the 1EdTech validator reads: `RS256`, with no `kid`.
+
 ## 0.5.2-alpha - 2026-12-16
 
 ### Changed

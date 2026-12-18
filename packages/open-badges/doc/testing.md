@@ -12,7 +12,9 @@ the document through `phil/safe-http` against a mock HTTP client.
 Two published vectors anchor the cryptography: the `eddsa-rdfc-2022` example of the W3C specification of the EdDSA
 cryptosuites — its canonical form and its proof value are reproduced exactly — and the key pair of its examples as a
 Multikey. The canonicalization passes the W3C RDFC-1.0 suite, copied in `tests/Fixtures/rdfc10`, and
-`ValidatorConformanceTest` holds issued credentials against the offline checks of the 1EdTech validator: see
+`ValidatorConformanceTest` holds issued credentials against the offline checks of the 1EdTech validator, and
+`JsonSchemaConformanceTest` against the JSON Schemas of Open Badges 3.0, copied in `tests/Fixtures/ob30-schema`. The
+script of `tests/Interop/rdf-canonize`, run by hand, compares the canonical forms with those of rdf-canonize: see
 [Conformance](conformance.md).
 
 Two tokens issued by version 0.1, in `tests/Fixtures`, keep the tokens stable from one version to the next: an

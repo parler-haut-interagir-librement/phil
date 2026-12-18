@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea25b6e52ea38d2873e605bb64968b4e3367883f2d9c14dd94e749a00944014c -->
+<!-- phil-dev source-sha256=779b8ffb14ab12283e5f61f5d89b74ca84a9aaaf2df3171897fcfa2de1fe2eff -->
 # Intégrer à l'image
 
 Une image intégrée porte son propre titre : le badge qu'un destinataire partage est la preuve.
@@ -31,10 +31,12 @@ plus de 16 Mio est refusée avant d'être lue.
 ## SVG
 
 Le titre est un élément `openbadges:credential` dans l'espace de noms `https://purl.imsglobal.org/ob/v3p0`, premier
-enfant de la racine `svg` : un jeton dans son attribut `verify`, un document dans ses données textuelles — en deux
-sections quand il contient `]]>`. L'image est analysée, en UTF-8, par le DOM de PHP sans accès au réseau. Sont
-refusés : un NUL, une déclaration d'entités, un sous-ensemble interne du type de document, une racine qui n'est pas un
-élément `svg` du SVG, ou une image de plus de 4 Mio. L'image est réécrite avec une déclaration XML en UTF-8.
+enfant de la racine `svg` : un jeton dans son attribut `verify`, un document en une seule section CDATA, ses `<` et `>`
+échappés en `\u003C` et `\u003E`, comme le fait `JSON_HEX_TAG`. Le JSON dit la même chose, ne contient ni `]]>` ni
+`</script>`, et le validateur de 1EdTech, qui ne lit que la première section, le lit en entier. L'image est analysée, en
+UTF-8, par le DOM de PHP sans accès au réseau. Sont refusés : un NUL, une déclaration d'entités, un sous-ensemble
+interne du type de document, une racine qui n'est pas un élément `svg` du SVG, ou une image de plus de 4 Mio. L'image
+est réécrite avec une déclaration XML en UTF-8.
 
 Le reste de l'image est gardé tel quel, scripts et gestionnaires d'événements compris. Un SVG servi en ligne depuis
 l'origine de l'émetteur exécute ce qu'il contient : assainissez un dessin téléversé avant de l'intégrer, par exemple

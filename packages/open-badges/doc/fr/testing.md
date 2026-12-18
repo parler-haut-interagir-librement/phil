@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60ec5b8b94affd3f602ceabdd7e0c44b38ee9bf845a0f602c99cb355f65c21ec -->
+<!-- phil-dev source-sha256=da180b545aa8eec9169b9d1401eab25dfb10f6e8197fa2a2b0b255ceee209634 -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -13,8 +13,10 @@ règle que doit suivre son document DID et la lecture du document par `phil/safe
 Deux vecteurs publiés ancrent la cryptographie : l'exemple `eddsa-rdfc-2022` de la spécification du W3C des suites
 cryptographiques EdDSA — sa forme canonique et la valeur de sa preuve sont reproduites exactement — et la paire de clés
 de ses exemples sous forme de Multikey. La canonicalisation passe la suite RDFC-1.0 du W3C, copiée dans
-`tests/Fixtures/rdfc10`, et `ValidatorConformanceTest` confronte les titres émis aux contrôles hors ligne du validateur
-de 1EdTech : voir [Conformité](conformance.md).
+`tests/Fixtures/rdfc10`, `ValidatorConformanceTest` confronte les titres émis aux contrôles hors ligne du validateur
+de 1EdTech, et `JsonSchemaConformanceTest` aux schémas JSON d'Open Badges 3.0, copiés dans `tests/Fixtures/ob30-schema`.
+Le script de `tests/Interop/rdf-canonize`, lancé à la main, compare les formes canoniques à celles de rdf-canonize :
+voir [Conformité](conformance.md).
 
 Deux jetons émis par la version 0.1, dans `tests/Fixtures`, gardent les jetons stables d'une version à la suivante :
 un jeton `EdDSA` signé avec cette paire de clés, qui se vérifie encore et, signé de nouveau, ne diffère que par l'`alg`
