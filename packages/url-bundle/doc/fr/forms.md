@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a554e496522b952a342fc1e61d2f07f954e66c09c91dad86681b0bc202eeca77 -->
+<!-- phil-dev source-sha256=ce29018ce8ccc6c17096ecfba013e1422ec7e4dcc3456ce6ea52e9265566190e -->
 # Formulaires
 
 `TypedUrlType` est un seul champ texte, qui va vers un `TypedUrl` et en revient : le genre de l'adresse est détecté
@@ -12,3 +12,9 @@ $builder->add('social', TypedUrlType::class, ['types' => [KnownUrlType::Facebook
   `https://instagram.com/shop`.
 - Un champ vide vaut `null` ; une adresse d'aucun genre accepté rend le champ invalide avec *This address is not one
   of the accepted kinds.*
+- Avec `'strip_tracking' => true`, les paramètres de pistage — `utm_*`, `fbclid`, `gclid`… et les noms de
+  `phil_url.tracking_parameters` — sont retirés de l'adresse gardée : un lien enregistré dans une fiche ne porte pas le
+  pistage de quiconque l'a partagé.
+
+Pour un lien de tout genre — une adresse courriel, un numéro de téléphone, une page de l'application —, voir
+[`LinkType`](links.md).

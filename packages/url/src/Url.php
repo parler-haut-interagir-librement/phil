@@ -83,6 +83,68 @@ final readonly class Url implements Stringable
         return self::fromString($resolved->toAsciiString(), $allowLocalhost);
     }
 
+    /**
+     * The address without its tracking parameters — `utm_*`, `fbclid`, `gclid`… —, for a link saved in a record. Every
+     * other parameter stays as written and in its order; the empty ones between two `&` go with the tracking ones. An
+     * address without a tracking parameter is returned as it is.
+     */
+    public function withoutTracking(?TrackingParameters $parameters = null): self
+    {
+        $parameters ??= TrackingParameters::shared();
+        $segments = $this->querySegments();
+        $kept = array_filter($segments, static fn (string $segment): bool => !$parameters->tracks(explode('=', $segment)[0]));
+
+        return \count($kept) === \count($segments) ? $this : $this->withQuerySegments($kept);
+    }
+
+    /**
+     * The address tagged for a campaign: the parameters `utm_*` it had are replaced by those of the campaign, written
+     * after the others; the fragment stays.
+     *
+     * @throws InvalidUrl when the tagged address is longer than 2048 characters
+     */
+    public function withCampaign(Campaign $campaign): self
+    {
+        $campaigns = new TrackingParameters([], TrackingParameters::PREFIXES);
+        $segments = array_filter($this->querySegments(), static fn (string $segment): bool => !$campaigns->tracks(explode('=', $segment)[0]));
+
+        foreach ($campaign->parameters() as $name => $value) {
+            $segments[] = $name.'='.$value;
+        }
+
+        return $this->withQuerySegments($segments);
+    }
+
+    /**
+     * The scheme, the host and the port, as a browser compares two pages: `https://example.com`,
+     * `http://example.com:8080`.
+     */
+    public function origin(): string
+    {
+        return $this->scheme.'://'.$this->host.(null === $this->port ? '' : ':'.$this->port);
+    }
+
+    /**
+     * The query cut at each `&`, empty parameters left out: `a=1&&b=2` and `&a=1&b=2&` are `a=1` and `b=2`.
+     *
+     * @return array<int, string>
+     */
+    private function querySegments(): array
+    {
+        return array_filter(explode('&', $this->query ?? ''), static fn (string $segment): bool => '' !== $segment);
+    }
+
+    /**
+     * @param array<int, string> $segments
+     */
+    private function withQuerySegments(array $segments): self
+    {
+        $url = new self($this->scheme, $this->host, $this->port, $this->path, AddressReader::nonEmpty(implode('&', $segments)), $this->fragment);
+        AddressReader::checkLength($url->toString());
+
+        return $url;
+    }
+
     public function toString(): string
     {
         return AddressReader::write($this->scheme, $this->host, $this->port, $this->path, $this->query, $this->fragment);

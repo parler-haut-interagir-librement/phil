@@ -27,6 +27,9 @@ Twig.
 | `UrlOfType`: a text, a `Url` or a `TypedUrl` of an accepted kind | Implemented and tested |
 | The column type `phil_url`, optional | Implemented and tested |
 | Twig: `url_display`, `url_type()`, `url_type_label` | Implemented and tested |
+| `LinkType` and `link_tag()`: links of every kind, the application's included, as whole tags | Implemented and tested |
+| `TrustedRedirects`, `LocaleOrigins` and `canonical_url()`, `campaign_url`, `PublicSuffixList` as services | Implemented and tested |
+| `TypedUrlType`'s `strip_tracking` | Implemented and tested |
 | Messages in English and French | Implemented and tested |
 
 ## Documentation
@@ -38,6 +41,7 @@ Twig.
 | [Forms](doc/forms.md) | `TypedUrlType`. |
 | [Validation](doc/validation.md) | `UrlOfType`. |
 | [Doctrine](doc/doctrine.md) | The column type `phil_url`, and keeping an address with its kind. |
+| [Links](doc/links.md) | `LinkType` and `link_tag`, redirects after a form, canonical addresses by language, campaign links, public suffixes. |
 | [Twig](doc/twig.md) | `url_display`, `url_type()`, `url_type_label`. |
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
 | [Testing](doc/testing.md) | How the bundle is tested. |

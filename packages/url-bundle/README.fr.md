@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68b6c4c68791dcc7788fbd44101352731cb41861810a0959a5fd61132716d99d -->
+<!-- phil-dev source-sha256=47dc273ee7c20e901213ca09e44eff5edf2cdff698373da781e8cca3d8948628 -->
 # phil/url-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/url-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/url-bundle)
@@ -29,6 +29,9 @@ Validator, Doctrine DBAL et Twig.
 | `UrlOfType` : un texte, un `Url` ou un `TypedUrl` d'un genre accepté | Implémenté et testé |
 | Le type de colonne `phil_url`, facultatif | Implémenté et testé |
 | Twig : `url_display`, `url_type()`, `url_type_label` | Implémenté et testé |
+| `LinkType` et `link_tag()` : des liens de tout genre, ceux de l'application compris, en balises entières | Implémentés et testés |
+| `TrustedRedirects`, `LocaleOrigins` et `canonical_url()`, `campaign_url`, `PublicSuffixList` en services | Implémentés et testés |
+| `strip_tracking` de `TypedUrlType` | Implémenté et testé |
 | Les messages en anglais et en français | Implémenté et testé |
 
 ## Documentation
@@ -40,6 +43,7 @@ Validator, Doctrine DBAL et Twig.
 | [Formulaires](doc/fr/forms.md) | `TypedUrlType`. |
 | [Validation](doc/fr/validation.md) | `UrlOfType`. |
 | [Doctrine](doc/fr/doctrine.md) | Le type de colonne `phil_url`, et la façon de garder une adresse avec son genre. |
+| [Liens](doc/fr/links.md) | `LinkType` et `link_tag`, redirections après un formulaire, adresses canoniques par langue, liens de campagne, suffixes publics. |
 | [Twig](doc/fr/twig.md) | `url_display`, `url_type()`, `url_type_label`. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |
 | [Tests](doc/fr/testing.md) | Comment le bundle est testé. |

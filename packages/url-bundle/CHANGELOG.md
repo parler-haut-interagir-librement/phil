@@ -6,6 +6,23 @@ All notable changes to `phil/url-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `LinkType`, the field of a link as an editor sets it, to and from a `Link`: a web address, an e-mail address, a phone
+  number, a text message, or a kind of the application's — a page, a file — by a service implementing `LinkKind`;
+  its text, a new window, a title, a name for screen readers, a download and an anchor. `link_tag()` writes it as a
+  whole `<a>` tag, every attribute escaped, `rel="noopener noreferrer"` with a new window.
+- `phil_url.trusted_origins` and the service `TrustedRedirects`: a form redirects only to the site's own pages and to
+  these origins.
+- `phil_url.locale_origins`, the service `LocaleOrigins` and `canonical_url()`: a page's canonical address on the
+  domain of its language, whatever domain served it.
+- `campaign_url`, the site's own links tagged with the `utm_*` parameters of a campaign.
+- `phil_url.public_suffix_list` and the service `PublicSuffixList`, from the list the application keeps up to date.
+- The option `strip_tracking` of `TypedUrlType`, `phil_url.link.strip_tracking` and `phil_url.tracking_parameters`:
+  the tracking parameters taken out of the addresses kept.
+
 ## 0.2.1-alpha - 2026-12-16
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=012d1e5b7d017b8e6af823eddbffce7519d368c139b47e30372a60ad8c965137 -->
+<!-- phil-dev source-sha256=dd7a9778bb853e828787e35fcefb855e9c2700543b5c232ae9695a88489dcfd5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/url` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `TrustedRedirects` : où un formulaire peut envoyer son visiteur une fois envoyé — l'origine de la page elle-même, ou
+  une origine à laquelle l'application fait confiance —, la cible résolue comme le navigateur résout `Location`, pour
+  que `//evil.example`, `/\evil.example`, une tabulation entre les barres obliques, `javascript:` ou `data:` soient
+  refusés (OWASP ASVS 5.1.5) ; `trusts()` pour CORS et `postMessage`.
+- `Url::withoutTracking()` et `TrackingParameters` : les paramètres de campagne `utm_*` et les identifiants de clic des
+  grands réseaux (`fbclid`, `gclid`, `msclkid`, `mc_eid`…) retirés d'une adresse, notre propre liste courte, qu'une
+  application étend avec `TrackingParameters::with()`.
+- `Url::withCampaign()` et `Campaign` : les liens du site lui-même marqués des cinq paramètres `utm_*`, ceux déjà
+  présents remplacés.
+- `Url::origin()` : le schéma, l'hôte et le port.
+- `PublicSuffixList` : le suffixe public et le domaine enregistrable d'un hôte, et `sameSite()`, tirés de la liste des
+  suffixes publics que l'application tient à jour ; le paquet n'en livre aucune copie.
+- Le banc d'essai `benchImport`, et le coût de la normalisation mesuré sur une importation (doc
+  `links-and-redirects.md`).
+
+### Modifié
+
+- Les délimiteurs vides sont testés : un `?` ou un `#` seul est retiré, `&&`, `?&`, `?=` et les segments de chemin
+  vides sont gardés tels qu'écrits ; `withoutTracking()` et `withCampaign()` retirent les paramètres vides de la
+  requête qu'ils réécrivent.
 
 ## 0.2.0-alpha - 2026-12-15
 

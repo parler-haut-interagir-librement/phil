@@ -35,3 +35,13 @@ data still name is a migration of the data.
 | Which hosts are services | The arguments of `new ServiceHosts(...)`: names without a domain, names of a private zone, IP addresses; 256 at most |
 | Where the list comes from | A parameter or an environment variable, never a form or a request |
 | Sharing it | One instance for the application: it is immutable and keeps nothing between requests |
+
+## Redirects, tracking and public suffixes
+
+See [Redirects, tracking, campaigns and public suffixes](links-and-redirects.md).
+
+| Point | How |
+|---|---|
+| Where a form may redirect | The origins given to `new TrustedRedirects([...])`, from the configuration, never from a request |
+| Which parameters are tracking | `TrackingParameters::with(...)` adds names to ours; `new TrackingParameters($names, $prefixes)` replaces them |
+| Where the public suffixes come from | The file the application downloads from publicsuffix.org and keeps up to date, read by `PublicSuffixList::fromFile()` |

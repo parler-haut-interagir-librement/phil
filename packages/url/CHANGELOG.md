@@ -6,6 +6,29 @@ All notable changes to `phil/url` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `TrustedRedirects`: where a form may send its visitor once sent — the page's own origin, or an origin the
+  application trusts —, the target resolved as the browser resolves `Location`, so that `//evil.example`,
+  `/\evil.example`, a tab between the slashes, `javascript:` or `data:` are refused (OWASP ASVS 5.1.5); `trusts()` for
+  CORS and `postMessage`.
+- `Url::withoutTracking()` and `TrackingParameters`: the campaign parameters `utm_*` and the click identifiers of the
+  large networks (`fbclid`, `gclid`, `msclkid`, `mc_eid`…) taken out of an address, our own short list, which an
+  application extends with `TrackingParameters::with()`.
+- `Url::withCampaign()` and `Campaign`: the site's own links tagged with the five `utm_*` parameters, those already
+  there replaced.
+- `Url::origin()`: the scheme, the host and the port.
+- `PublicSuffixList`: the public suffix and the registrable domain of a host, and `sameSite()`, from the Public Suffix
+  List the application keeps up to date; the package ships no copy of it.
+- The benchmark `benchImport`, and the cost of normalisation measured on an import (doc `links-and-redirects.md`).
+
+### Changed
+
+- Empty delimiters are tested: a `?` or a `#` alone is dropped, `&&`, `?&`, `?=` and empty path segments are kept as
+  written; `withoutTracking()` and `withCampaign()` drop the empty parameters of the query they rewrite.
+
 ## 0.2.0-alpha - 2026-12-15
 
 ### Added

@@ -20,6 +20,8 @@ return [
             'url-service-addresses' => 'tests/Fuzz/url-service-addresses.php',
             // The address a message shows, by its origin alone, on any text.
             'url-shown-addresses' => 'tests/Fuzz/url-shown-addresses.php',
+            // Where a form redirects, on any target, and the address cleaned of its tracking.
+            'url-trusted-redirects' => 'tests/Fuzz/url-trusted-redirects.php',
         ],
     ],
     'infection' => [
@@ -65,6 +67,11 @@ return [
             ],
             'LogicalAndAllSubExprNegation' => [
                 'ignoreSourceCodeByRegex' => ['1 === preg_match\\(.\\/\\^\\[a-z0-9\\.-\\]\\+\\$\\/.*=> \\$name,'],
+            ],
+            // A directory or a file that cannot be read gives false or an empty text to file_get_contents(), and the list
+            // without rules is refused either way: reading it anyway only adds a PHP warning.
+            'LogicalAnd' => [
+                'ignoreSourceCodeByRegex' => ['\\$list = is_file\\(\\$path\\) && is_readable\\(\\$path\\) \\? file_get_contents\\(\\$path\\) : false;'],
             ],
             // A Url refuses every whitespace in its text, so the path of a Vimeo address never ends with a new line: the
             // pattern of its path matches the same with or without the D modifier.

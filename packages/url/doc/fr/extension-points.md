@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=17d2001111fa184416dfe0308aa86e6dde3956a53f5665d66b64b5afc5afd4b9 -->
+<!-- phil-dev source-sha256=a166816c569d82dd3c5233298455d05c3bc241375e0cbabbdc869d2ed8769ac9 -->
 # Points d'extension
 
 La bibliothèque est du PHP simple et ne déclare aucun service. Ce qu'une application ajoute, ce sont des genres
@@ -36,3 +36,13 @@ l'application. Voir [Adresses de service](service-addresses.md).
 | Quels hôtes sont des services | Les arguments de `new ServiceHosts(...)` : des noms sans domaine, des noms d'une zone privée, des adresses IP ; 256 au plus |
 | D'où vient la liste | Un paramètre ou une variable d'environnement, jamais un formulaire ni une requête |
 | La partager | Une seule instance pour l'application : elle est immuable et ne garde rien entre les requêtes |
+
+## Redirections, pistage et suffixes publics
+
+Voir [Redirections, pistage, campagnes et suffixes publics](links-and-redirects.md).
+
+| Point | Comment |
+|---|---|
+| Où un formulaire peut rediriger | Les origines données à `new TrustedRedirects([...])`, tirées de la configuration, jamais d'une requête |
+| Quels paramètres sont du pistage | `TrackingParameters::with(...)` ajoute des noms aux nôtres ; `new TrackingParameters($names, $prefixes)` les remplace |
+| D'où viennent les suffixes publics | Le fichier que l'application télécharge de publicsuffix.org et tient à jour, lu par `PublicSuffixList::fromFile()` |

@@ -15,6 +15,7 @@ An enum of the application's implementing `Phil\Url\UrlType` is accepted whereve
 | The kinds a field detects | The `types` option of `TypedUrlType` — see [Forms](forms.md) |
 | The kinds accepted | The `types` of `UrlOfType`; its `message` and `typeMessage` — see [Validation](validation.md) |
 | More than the field does | A form type extension of the application's on `TypedUrlType` |
+| The kinds of link `LinkType` offers | A service of the application implementing `LinkKind`, autoconfigured with the tag `phil_url.link_kind` — see [Links](links.md) |
 
 ## Storage and Twig
 

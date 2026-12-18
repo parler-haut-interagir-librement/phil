@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2811b492cef0c4fc2fa8392f5bfc275379324967a07926b15de2acf0767bbfac -->
+<!-- phil-dev source-sha256=43dcf565b19694fd8c161af33aacb0b7626688328d24d55b5142ffaaa1e89621 -->
 # phil/url
 
 **Des adresses Web comme des valeurs normalisées, avec leur genre détecté : Facebook, YouTube, Mastodon, un site Web.**
@@ -35,6 +35,9 @@ quelle enum qui dit s'il accepte une adresse.
 | `TypedUrl`, et `UrlTypes` : détection du genre parmi des ensembles d'enums | Implémenté et testé |
 | `CookielessVideo` : lecteurs YouTube et Vimeo sans témoins | Implémenté et testé |
 | `ServiceUrl` et `ServiceHosts` : adresses de service sur des hôtes déclarés | Implémentés et testés |
+| `TrustedRedirects` : redirections après un formulaire, vers le site et les origines de confiance seulement | Implémenté et testé |
+| `withoutTracking()`, `withCampaign()` : paramètres de pistage retirés, paramètres de campagne ajoutés | Implémentés et testés |
+| `PublicSuffixList` : suffixes publics et domaines enregistrables, tirés de la liste que tient l'application | Implémenté et testé |
 | Exceptions sous une seule interface `UrlException` | Implémenté et testé |
 
 ## Documentation
@@ -44,6 +47,7 @@ quelle enum qui dit s'il accepte une adresse.
 | [Installation](doc/fr/installation.md) | Prérequis et installation. |
 | [Adresses](doc/fr/addresses.md) | `Url` : ce qui est accepté, comment c'est normalisé et affiché, les références résolues. |
 | [Adresses de service](doc/fr/service-addresses.md) | `ServiceUrl` et `ServiceHosts` : les adresses des propres services d'une application, sur les hôtes qu'elle déclare. |
+| [Redirections, pistage, campagnes et suffixes publics](doc/fr/links-and-redirects.md) | `TrustedRedirects` contre les redirections ouvertes, `withoutTracking()`, `withCampaign()`, `PublicSuffixList`, et ce que coûte la normalisation. |
 | [Genres](doc/fr/kinds.md) | `UrlType`, les genres internationaux, ceux de l'application, la détection parmi des ensembles d'enums, les lecteurs vidéo sans témoins. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports, les arguments et les données qu'une application choisit ou remplace. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque et son seuil de mutation. |

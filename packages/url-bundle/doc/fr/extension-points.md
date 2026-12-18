@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9f0060c73d8805a10cbd2d050d71c6bb7f6a4a99561579b1304cc7e2cda6f0e -->
+<!-- phil-dev source-sha256=39b53849fadf87c6866cafb547dbccc3050a454ca86b261787134d86ee641e01 -->
 # Points d'extension
 
 Ce qu'une application ajoute ou étend. Les adresses et les genres sont ceux de `phil/url`.
@@ -16,6 +16,7 @@ Une enum de l'application qui implémente `Phil\Url\UrlType` est acceptée parto
 |---|---|
 | Les genres qu'un champ détecte | L'option `types` de `TypedUrlType` ; voir [Formulaires](forms.md) |
 | Les genres acceptés | Les `types` de `UrlOfType` ; ses `message` et `typeMessage` ; voir [Validation](validation.md) |
+| Les genres de lien qu'offre `LinkType` | Un service de l'application qui implémente `LinkKind`, autoconfiguré avec l'étiquette `phil_url.link_kind` — voir [Liens](links.md) |
 | Plus que ce que fait le champ | Une extension de type de formulaire de l'application sur `TypedUrlType` |
 
 ## Stockage et Twig
