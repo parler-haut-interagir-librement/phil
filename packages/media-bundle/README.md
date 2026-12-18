@@ -1,5 +1,7 @@
 # phil/media-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/media-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/media-bundle)
+
 **Uploaded files and images, described, versioned and served at signed URLs in the formats you declare.**
 
 phil/media-bundle is a media library for a Symfony application. Files are kept in a directory or on any Flysystem

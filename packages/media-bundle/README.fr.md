@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=a190874da00e89efbd7cd53d9da64ea4e10f6736f925666657561b42da8ee227 -->
+<!-- phil-dev source-sha256=330330f4f8d80426eda3c802bd99bd4c6bf050d41113a061306febad5c4ae66b -->
 # phil/media-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/media-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/media-bundle)
 
 **Des fichiers et des images téléversés, décrits, versionnés et servis à des URL signées dans les formats que vous
 déclarez.**
