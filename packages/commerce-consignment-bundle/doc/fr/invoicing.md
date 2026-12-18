@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64642830e20493159ca4ff37053ea86dde7fd56a32c9cc78923ddd0f96d2d035 -->
+<!-- phil-dev source-sha256=ccf0491ed8911279a45208634b11e51deea506ecd793d7dfa206cbe08e082b3d -->
 # Avec le module de facturation
 
 `phil/invoicing-bundle` prépare, émet et envoie des factures hors du panier. Une vente qui prend des unités de
@@ -34,6 +34,6 @@ Un retour se crédite, il ne se facture pas : `SaleInvoiceLines::of()` refuse la
 
 ## Exigences
 
-Le module de facturation est facultatif : `composer require phil/invoicing-bundle`, en 0.1.2-alpha ou plus récent — la
+Le module de facturation est facultatif : `composer require phil/invoicing-bundle`, en 0.2.0-alpha ou plus récent — la
 première version dont les lignes ont un bénéficiaire. Rien n'est inscrit dans le conteneur : l'application appelle
 `SaleInvoiceLines::of()` là où elle prépare ses factures.

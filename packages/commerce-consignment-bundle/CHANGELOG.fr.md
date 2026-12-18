@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8746879850f7b3cbad3be4b191335d98e0a47e28f81eb5e5a27de8f9b9ca49eb -->
+<!-- phil-dev source-sha256=3246b5bdbbcee88ee26cb49e859c150e2f532f37d080d8143bcc43167fcfa9d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,7 +17,7 @@ La prochaine version est la 0.3.0-alpha.
   après coup par une écriture à part, du nouveau genre `corrected`, sous la référence de la vente. Les versements et
   les relevés déjà émis ne changent jamais ; le relevé suivant porte la différence, et un relevé émis de nouveau pour
   sa période donne les mêmes lignes. Le retour d'une vente corrigée rend la part de la correction de ses unités.
-- `SaleInvoiceLines`, pour `phil/invoicing-bundle` 0.1.2-alpha ou plus récent (suggéré, et en conflit en deçà) : une
+- `SaleInvoiceLines`, pour `phil/invoicing-bundle` 0.2.0-alpha ou plus récent (suggéré, et en conflit en deçà) : une
   ligne de facture par couche d'où une vente a pris des unités, avec pour bénéficiaire le consignataire qui les
   possédait et les conditions de leur couche ; les unités de la boutique n'en ont pas.
 - `ConsignmentTerms::describe()` : les conditions en mots, telles qu'une ligne de facture les reprend.
@@ -32,6 +32,8 @@ La prochaine version est la 0.3.0-alpha.
   `Phil\Ddd\Exception\InvalidValue` au lieu du `Domain\Exception\InvalidValue` propre au bundle, retiré sans alias : une
   application qui l'attrape change son `use`. Ses vérifications d'un identifiant et d'une quantité passent à
   `Domain\Service\LedgerInput`.
+- Les dépendances de développement prennent `phil/invoicing-bundle` 0.2 et `phil/tax` 0.1, pour les tests de
+  `SaleInvoiceLines`.
 
 ## 0.2.0-alpha - 2026-12-16
 
