@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c68ee19567d339e62c35177e86c2fe502fbe329be581c92c59e0757ca245566a -->
+<!-- phil-dev source-sha256=63fbfe9986d1c5aafd818a27ee19dafa713d021b0ab6ce3230f6fcd5e6d578e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,12 @@ La prochaine version est la 0.2.5-alpha.
 
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+
+### Corrigé
+
+- La visite guidée donne au traducteur les paramètres de sa progression, `%current%` et `%total%`, tels quels : le
+  contrôleur Stimulus les remplit à chaque étape, et Symfony Language Tools ne signale plus un message dont les
+  paramètres ne correspondent pas.
 
 ### Sécurité
 

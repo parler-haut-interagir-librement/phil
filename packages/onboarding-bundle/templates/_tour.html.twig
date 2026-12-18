@@ -4,6 +4,9 @@
  # question shows the form that answers it. Without script, nothing shows: the checklist is the way through the flow.
  # The buttons are the recipe `Button` of the kit, installed by the Symfony UX Toolkit.
  #
+ # The progress keeps its placeholders %current% and %total%, given to the translator as themselves: the Stimulus
+ # controller fills them at each step.
+ #
  # data: what OnboardingView::tour() gives. autostart: whether it starts when the page loads. attributes: those of the
  # component, or null.
  #}
@@ -19,7 +22,7 @@
     (prefix ~ 'header-value'): data.header,
     (prefix ~ 'dismiss-url-value'): data.urls.dismiss,
     (prefix ~ 'autostart-value'): autostart ? 'true' : 'false',
-    (prefix ~ 'progress-value'): 'tour.progress'|trans({}, 'phil_onboarding'),
+    (prefix ~ 'progress-value'): 'tour.progress'|trans({'%current%': '%current%', '%total%': '%total%'}, 'phil_onboarding'),
     (prefix ~ 'next-value'): 'tour.next'|trans({}, 'phil_onboarding'),
     (prefix ~ 'finish-value'): 'tour.finish'|trans({}, 'phil_onboarding'),
 } -%}
