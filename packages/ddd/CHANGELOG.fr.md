@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d5fd7cdf8b4b9e23e0820c46dccfa8c66db63caa17e0ac1ebe4dbe2dc8d04de -->
+<!-- phil-dev source-sha256=eab8f0503232666a2a21471efb440ffd38fa3b44cd864ddb23b5adb756ab65f4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/ddd` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.0-alpha - 2026-12-18
 
 Le noyau de `phil/ddd-bundle` 0.4, sans Symfony, pour qu'une bibliothèque qui modélise un domaine puisse l'exiger.
 

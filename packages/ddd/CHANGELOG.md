@@ -6,7 +6,7 @@ All notable changes to `phil/ddd` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.0-alpha - 2026-12-18
 
 The core of `phil/ddd-bundle` 0.4, without Symfony, so that a library which models a domain can require it.
 
