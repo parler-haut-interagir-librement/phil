@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=102b0a0e0d19ca6cd51ee1c4842f2e124f33ced8ab6835235939701a2fd86314 -->
+<!-- phil-dev source-sha256=4bf367ee998c7fb5479c155363883ea06b0173625b0c679864e7939cc25eb63a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,7 @@ La prochaine version est la 0.5.0-alpha.
 - Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
   viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
   application qui les attrape sous leurs anciens noms change ses `use`.
+- Accepte `phil/sitemap` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.1.
 
 ### Sécurité
 
@@ -36,6 +37,8 @@ La prochaine version est la 0.5.0-alpha.
   l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
   `CVE-2026-151742` et `CVE-2026-149627`.
+- Exige `phil/markup` 0.5.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/ujo` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.4.4-alpha - 2026-12-16
 

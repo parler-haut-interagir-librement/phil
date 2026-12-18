@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d7a9c557ea86c9ee817795b295fa0cca49f7171526f0e97cc2df6f9370623293 -->
+<!-- phil-dev source-sha256=a5e68e2d8dbcf26eb3b0792de8779ad1ddf87c7fe21f75f69fef6bf369978b4d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.11-alpha.
+
 ### Modifié
 
 - Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
   viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
   application qui les attrape sous leurs anciens noms change ses `use`.
+
+### Sécurité
+
+- Exige `phil/tenancy-bundle` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.10-alpha - 2026-12-16
 

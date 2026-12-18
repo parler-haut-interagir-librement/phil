@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4005bd57e5acc8a6effa118e1fcdefb8245242a6a04da8d18f53630b8b044cd -->
+<!-- phil-dev source-sha256=1c107fb357c707bb3e23933ca49ed6936b81ce578c43c9da77e6aff556943b26 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,8 @@ La prochaine version est la 0.3.0-alpha.
   `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/doctrine-behaviours` 0.4.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.2.1-alpha - 2026-12-16
 

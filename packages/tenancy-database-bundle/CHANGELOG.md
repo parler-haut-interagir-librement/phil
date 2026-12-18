@@ -8,11 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.11-alpha.
+
 ### Changed
 
 - Requires `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors, identifiers and events of the bundle come
   from `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) instead of `Phil\DddBundle\Domain\…`, with no alias. An
   application that catches them by their former names changes its `use`.
+
+### Security
+
+- Requires `phil/tenancy-bundle` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.10-alpha - 2026-12-16
 

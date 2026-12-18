@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1247bb2a41581bca63c3ba3fb852a22131b404a41936331092cb7bf139fd64f8 -->
+<!-- phil-dev source-sha256=288af26684b179774020ffa7840d3e2e0d3f9f572f542e6172f192a21cd5e78b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,8 @@ La prochaine version est la 0.2.4-alpha.
   `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et
   `CVE-2026-149621` ; `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627`.
 - Exige `phil/markup` 0.5.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/content-bundle` 0.5.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.3-alpha - 2026-12-16
 
