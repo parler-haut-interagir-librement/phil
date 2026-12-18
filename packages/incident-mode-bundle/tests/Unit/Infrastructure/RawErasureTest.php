@@ -34,6 +34,7 @@ final class RawErasureTest extends TestCase
         $store = new DbalActivationStore($connection);
         $incidents = new IncidentMode(Presets::defaults(), $store, new MockClock('2026-11-17 10:00:00 UTC'));
         $incidents->start(Presets::SUSPEND_SIGNUPS, DurationInput::parse('1h'), Actor::of('ada-member'), 'A reason');
+
         $lifted = $incidents->start(Presets::SUSPEND_INVITATIONS, DurationInput::parse('1h'), Actor::of('admin-1'), 'Spam wave');
         $incidents->lift($lifted->id, Actor::of('ada-member'));
 

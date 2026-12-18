@@ -50,6 +50,7 @@ final class StoredPrivacyTest extends TestCase
         $club = Event::schedule('Club', new DateTimeImmutable('2026-11-10 19:00', $zone), new DateTimeImmutable('2026-11-10 21:00', $zone));
         $proposal = Event::schedule('Proposé', new DateTimeImmutable('2026-11-12 19:00', $zone), new DateTimeImmutable('2026-11-12 21:00', $zone));
         $proposal->proposeBy($ada);
+
         $events->save($club);
         $events->save($proposal);
 

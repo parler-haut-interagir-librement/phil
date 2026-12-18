@@ -35,6 +35,7 @@ final class RawErasureTest extends TestCase
     {
         $configuration = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 3).'/src/Domain/Model'], true);
         $configuration->enableNativeLazyObjects(true);
+
         $manager = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), $configuration);
         new SchemaTool($manager)->createSchema($manager->getMetadataFactory()->getAllMetadata());
         $now = new DateTimeImmutable('2026-11-13 15:00:00 UTC');
@@ -49,6 +50,7 @@ final class RawErasureTest extends TestCase
         $loans = new DoctrineLoanRepository($manager);
         $loans->save(Loan::lend($first, 'card-ada', $now->modify('+14 days'), $now));
         $loans->save(Loan::lend($second, 'card-8', $now->modify('+14 days'), $now));
+
         $manager->clear();
         $connection = $manager->getConnection();
 

@@ -71,6 +71,7 @@ final class PrivacyTest extends TestCase
         $stage->addenda->add($signed, (string) $receipt->addendumToken, 'Un ajout de la main d’Ann');
         $stage->submissions->submit($anonymous, ['colour' => 'blue'], 'member:ann-lee');
         $stage->submissions->submit($signed, ['colour' => 'blue'], 'member:bob');
+
         $digest = $stage->participations->digest('member:ann-lee');
 
         self::assertErasureLeavesNoPersonalValue(

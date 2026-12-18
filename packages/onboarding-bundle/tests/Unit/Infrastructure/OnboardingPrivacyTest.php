@@ -96,6 +96,7 @@ final class OnboardingPrivacyTest extends TestCase
         $onboarding->complete('ada-user', 'author', 'profile');
         $onboarding->complete('ada-user', 'other', 'first');
         $onboarding->complete('bob', 'author', 'profile');
+
         $entityManager->clear();
         $connection = $entityManager->getConnection();
 

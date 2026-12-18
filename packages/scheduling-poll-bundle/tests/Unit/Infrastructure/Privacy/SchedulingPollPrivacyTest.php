@@ -46,6 +46,7 @@ final class SchedulingPollPrivacyTest extends TestCase
         $test->polls->answer($member->token, [$first => Availability::Yes], 'Europe/Paris');
         $test->polls->join($poll->id, 'Ada Byron', 'ada.byron@example.org');
         $test->polls->join($poll->id, 'Carol', 'carol@example.org');
+
         $connection = $test->entityManager?->getConnection() ?? self::fail('On Doctrine.');
         $test->entityManager->clear();
         $privacy = new SchedulingPollPrivacy($test->respondentStore, $test->pollStore, 'member');

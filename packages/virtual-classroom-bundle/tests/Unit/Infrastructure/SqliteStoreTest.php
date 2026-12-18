@@ -52,6 +52,7 @@ final class SqliteStoreTest extends StoreTestCase
         $store->leave($room, ParticipantId::fromString('user-ada'), self::at(600));
         $store->arrive(RoomId::fromString('room2'), ParticipantId::fromString('user-ada'), self::at(1000));
         $store->arrive($room, ParticipantId::fromString('user-8'), self::at(0));
+
         $stays = ClassroomTables::stays(ClassroomTables::PREFIX);
 
         self::assertErasureLeavesNoPersonalValue(

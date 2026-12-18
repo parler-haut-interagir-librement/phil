@@ -93,9 +93,11 @@ final class PrivacyTest extends KernelTestCase
         $created = new Page('home');
         $created->blameCreated('ada-blamed');
         $created->blameUpdated('grace');
+
         $updated = new Page('about');
         $updated->blameCreated('grace');
         $updated->blameUpdated('ada-blamed');
+
         $deleted = new Page('old');
         $deleted->blameCreated('ada-blamed');
         $deleted->markDeleted(new DateTimeImmutable('2026-12-01 00:00:00 UTC'));

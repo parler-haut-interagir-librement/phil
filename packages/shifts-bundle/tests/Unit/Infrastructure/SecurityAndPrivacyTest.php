@@ -233,6 +233,7 @@ final class SecurityAndPrivacyTest extends TestCase
         $stage->absenceRepository->add(new Absence('cloakroom', 'ada-volunteer', new DateTimeImmutable('2026-11-20T09:00:00Z'), 'grace'));
         $stage->attestations->record('ada-volunteer', 'first-aid-card', new DateTimeImmutable('2026-01-15T00:00:00Z'), new DateTimeImmutable('2029-01-15T00:00:00Z'));
         $stage->attestations->recordCheck('ada-volunteer', new DateTimeImmutable('2026-02-01T00:00:00Z'), CheckResult::Cleared);
+
         $volunteer = static fn (string $table, array $columns = ['volunteer']): PersonalColumns => PersonalColumns::named($table, $table, $columns, ['volunteer' => 'ada-volunteer']);
 
         self::assertErasureLeavesNoPersonalValue(

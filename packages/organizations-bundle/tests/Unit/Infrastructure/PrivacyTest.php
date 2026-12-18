@@ -86,11 +86,13 @@ final class PrivacyTest extends TestCase
         $store = new DbalOrganizationStore($connection);
         $manager = $connection->createSchemaManager();
         $manager->migrateSchema($store->configureSchema($manager->introspectSchema()));
+
         $stage = new Stage($store);
         $acme = $stage->acme();
         $team = $stage->teams->create($acme->id, Stage::member('ann'), 'Design');
         $stage->teams->addMember($team->id, Stage::member('ann'), Stage::member('bob'), ['maintainer']);
         $stage->invitations->create($acme->id, Stage::member('bob'), ['member'], null, 3);
+
         $sales = $stage->units->create($acme->id, Stage::member('ann'), 'Sales');
         $stage->units->addMember($sales->id, Stage::member('ann'), Stage::member('bob'), ['manager']);
         $member = ['member_id' => 'bob'];

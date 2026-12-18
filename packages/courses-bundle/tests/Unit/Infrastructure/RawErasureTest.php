@@ -56,6 +56,7 @@ final class RawErasureTest extends TestCase
         $due = $store->clock->now()->modify('+30 days');
         $store->assignments->assign($course->id, AssigneeKind::Learner, 'ada-learner', $due, by: LearnerId::of('grace'));
         $store->assignments->assign($course->id, AssigneeKind::Learner, 'grace', $due, by: LearnerId::of('ada-learner'));
+
         $learner = ['learner' => 'ada-learner'];
 
         self::assertErasureLeavesNoPersonalValue(
