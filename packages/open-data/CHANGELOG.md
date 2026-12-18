@@ -1,0 +1,35 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/open-data` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-18
+
+### Added
+
+- `Dataset`: a dataset of facts (`nonPersonal()`), or an aggregate of personal information (`aggregate()`) of
+  dimensions and one integer count, naming its line of the register of anonymizations and its threshold, 5 by default
+  and never under 3.
+- `Field` and `FieldType`: the columns of the Table Schema, each cell checked by its type (text, integer, number,
+  boolean, date).
+- `OpenData`: `publish()` writes the version of a day, never rewritten, never in the future, always after the latest;
+  an aggregate only while its line of the register is anonymized, its rows unique by their dimensions. `review()`
+  withdraws every aggregate whose line is not anonymized, a due reassessment included unless `withdrawWhenOverdue` is
+  `false`; `withdraw()` by hand. A withdrawn version loses its CSV and keeps its day, size, rows and SHA-256.
+  `version()`, `history()` and `published()` for the files, pages and catalogue.
+- `SmallCellSuppression`: counts from 1 to the threshold minus one suppressed, then the complementary suppression in
+  every line of the table; zeros kept.
+- `Csv`: RFC 4180, UTF-8, CRLF, text cells that a spreadsheet would run as a formula behind an apostrophe.
+- `DataPackage` (Frictionless Data Package 2.0, SHA-256 of the file), `DcatCatalog` (DCAT 3 in JSON-LD) and
+  `SchemaOrgDataset` (a node of phil/structured-data); `AbsoluteUrl` checks the addresses they point to.
+- `Licence`, `Source`, `AnonymizationStatus`, `Version`, `PublishedDataset` and `Withdrawal`.
+- `Contract\VersionStore`, `Contract\AnonymizationStatuses` and `Contract\DatasetUrls`; `InMemoryVersionStore` and
+  `InMemoryAnonymizationStatuses`.
+- `OpenDataException`, `InvalidOpenData` and `PublicationRefused`.
+- The fuzz target `open-data-csv`.
+- The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

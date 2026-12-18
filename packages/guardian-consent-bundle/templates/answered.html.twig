@@ -1,0 +1,15 @@
+{#
+ # The answer recorded. The link no longer opens anything.
+ #
+ # Variables: granted.
+ #}
+{% extends guardian_consent_layout %}
+{%- set domain = 'phil_guardian_consent' -%}
+{% block title %}{{ 'answered.title'|trans({}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-guardian-consent isStack">
+    <h1>{{ 'answered.title'|trans({}, domain) }}</h1>
+    <p role="status">{{ (granted is empty ? 'answered.none' : 'answered.some')|trans({}, domain) }}</p>
+    <p>{{ 'answered.revoke'|trans({}, domain) }}</p>
+</section>
+{% endblock %}

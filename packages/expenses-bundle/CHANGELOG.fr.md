@@ -1,0 +1,38 @@
+<!-- phil-dev source-sha256=9dc250f6bc266b43a0a079cf7bb1fab954d4a54a329767e07899d617d1a293ef -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/expenses-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-18
+
+### Ajouté
+
+- La politique configurée sous `phil_expenses` : son texte, montré à chaque demandeur et gardé par son SHA-256 sur
+  chaque note soumise, la devise, des catégories avec un libellé, un compte du plan comptable, des taxes récupérables
+  et une limite par ligne, le seuil d'un reçu, le seuil d'une seconde approbation, et le taux de kilométrage au
+  kilomètre ou au mille ; une politique erronée échoue à la construction du conteneur.
+- Des notes de remboursement ou de facture, écrites en brouillon par leur demandeur : des lignes dépensées, dont les
+  taxes récupérables sont retirées avec phil/tax, ou parcourues, au taux publié arrondi au cent supérieur à partir du
+  demi-cent ; des positions jamais réutilisées ; des reçus et des factures en renvoi par leur clé dans le stockage de
+  l'application, avec un nom et un type vérifiés.
+- La politique vérifiée à la soumission : aucune ligne, une catégorie qui n'est plus dans la politique, un reçu
+  manquant, une ligne au-dessus de la limite de sa catégorie, une facture manquante ; chaque manquement donné d'un coup.
+- Les révisions : approbation par une autre personne que le demandeur, deux approbations par deux personnes
+  différentes au-dessus du seuil, refus et renvoi au brouillon avec un motif, retrait par le demandeur, paiement par
+  une autre personne que le demandeur avec sa référence.
+- La répétition aux 1 à 12 mois, comptée à partir de son premier jour pour que le 31 reste la fin de chaque mois ; la
+  commande quotidienne `phil:expenses:repeat` rédige la note suivante, datée de l'occurrence, sans reçus.
+- Le registre public d'une période : titre, total et part de chaque catégorie des notes approuvées, sans personnes ni
+  reçus.
+- Le journal de chaque étape avec qui l'a faite ; les événements `ExpenseSubmitted`, `ApprovalRecorded`,
+  `ExpenseApproved` avec les montants hors taxes par compte et les taxes à récupérer, `ExpenseRejected`,
+  `ExpenseReturned`, `ExpenseWithdrawn`, `ExpensePaid` et `RepeatDrafted`.
+- Le stockage sur l'ORM Doctrine, mappé sur les modèles du Domain ; les notes de frais dans une demande d'accès de
+  phil/privacy-bundle.
+- Les cibles de fuzz `expense-distance` et `expense-receipt-name`.
+- Le squelette du paquet, sa documentation dans `doc/`, et `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`,
+  chacun avec son jumeau français à côté.

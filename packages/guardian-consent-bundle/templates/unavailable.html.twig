@@ -1,0 +1,15 @@
+{#
+ # Why the link answers nothing: unknown or used (invalid), expired, or no longer needed. An unknown token and a used
+ # one read the same, so that a guess learns nothing.
+ #
+ # Variables: reason.
+ #}
+{% extends guardian_consent_layout %}
+{%- set domain = 'phil_guardian_consent' -%}
+{% block title %}{{ 'unavailable.title'|trans({}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-guardian-consent isStack">
+    <h1>{{ 'unavailable.title'|trans({}, domain) }}</h1>
+    <p role="alert">{{ ('unavailable.' ~ reason)|trans({}, domain) }}</p>
+</section>
+{% endblock %}

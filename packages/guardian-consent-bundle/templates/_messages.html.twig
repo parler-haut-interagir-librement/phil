@@ -1,0 +1,11 @@
+{#
+ # What the last form did, or why it was refused, announced to screen readers as soon as the page loads.
+ #
+ # Variables: done, refusal, domain.
+ #}
+{%- if done is defined and done is not null %}
+<p class="isAlert isSuccess" role="status">{{ done|trans({}, domain) }}</p>
+{%- endif %}
+{%- if refusal is not null %}
+<p class="isAlert isWarning" role="alert">{{ refusal|trans({}, domain) }}</p>
+{%- endif %}

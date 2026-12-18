@@ -1,0 +1,84 @@
+{
+    "name": "phil/mcp-bundle",
+    "description": "A site's MCP server on symfony/mcp-bundle: module tools, off by default, API key scopes, rate limits, writes approved by a person, lethal trifecta refused.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "mcp",
+        "model-context-protocol",
+        "ai-agents",
+        "oauth2",
+        "api-keys",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-sodium": "*",
+        "mcp/sdk": "^0.9",
+        "phil/api-keys-bundle": "^0.2@dev",
+        "psr/cache": "^3.0",
+        "psr/clock": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/lock": "^8.2",
+        "symfony/mcp-bundle": "^1.0@beta",
+        "symfony/rate-limiter": "^8.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/security-http": "^8.2.2"
+    },
+    "require-dev": {
+        "phil/audit-bundle": "^0.3@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/cache": "^8.2.2",
+        "symfony/clock": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/filesystem": "^8.2",
+        "symfony/process": "^8.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
+        "twig/twig": "^3.31.1"
+    },
+    "suggest": {
+        "phil/audit-bundle": "To keep the decisions on the tool calls and the approvals in the audit trail.",
+        "symfony/console": "For the commands that list, approve and deny the calls waiting for a person.",
+        "symfony/routing": "With Twig and symfony/security-csrf, for the page where the owner of the tokens approves the calls of their agents.",
+        "symfony/security-csrf": "With Twig and symfony/routing, for the page where the owner of the tokens approves the calls of their agents.",
+        "twig/twig": "With symfony/routing and symfony/security-csrf, for the page where the owner of the tokens approves the calls of their agents."
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\McpBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\McpBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

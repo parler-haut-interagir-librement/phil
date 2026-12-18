@@ -1,0 +1,44 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/convention-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-18
+
+### Added
+
+- `Programme`: rooms and their tables, at a venue of `phil/calendar-bundle` or none; slots; sessions in a slot and a
+  room, at 1 to 500 tables of `minSeats` to `maxSeats` players, with a BCP 47 language; rooms and slots removed once
+  no session uses them; sessions cancelled with their sign-ups.
+- Sign-ups to play or to run a table: a player seated at the table asked for or at the one with the fewest players,
+  else on the waiting list; a game master at the table asked for or the first without one; `withdraw()` gives the seat
+  freed to the first waiting who can take it; `seats()` and `programmeOf()`.
+- Conflicts found by `phil/reservation`: a room's tables booked by the sessions of overlapping slots, a person who
+  holds one seat at a time; `ProgrammeConflict` and its `ConflictReason` name the sessions clashed with.
+- `ProgrammeCalendar`: a session published as an event of `phil/calendar-bundle` — the times of its slot, its room and
+  venue, its seats as the capacity, the configured tags —, updated, or unpublished; `draftOf()`.
+- `Domain\Contract\ProgrammeStore`, with `DbalProgrammeStore` on four tables (`ProgrammeTables`, added to the schema
+  the ORM generates by `ProgrammeSchemaListener`) and `InMemoryProgrammeStore`; every change in one transaction.
+- Locks of `symfony/lock`, a requirement, given a `LockFactory`: scheduling under the room's then the slot's,
+  removing a room under the room's, removing a slot under the slot's, a sign-up under the session's then the
+  person's, a withdrawal under the session's then that of whoever it seats, a cancellation under the session's; held
+  until the transaction is committed, so that two sign-ups at once never both take the last seat, and no session is
+  scheduled in a slot removed at the same time.
+- Paid sessions: a session's `Fee`, a player's seat signed up through the order that paid it, `paidBy()`; with
+  `phil/commerce-bundle` registered, `SessionSellables` (type `convention_session`, nothing sold once the tables are
+  full), `SessionPurchases` at `OrderPurchased` and `SessionRefunds` at `OrderRefunded`.
+- Events told to a PSR-14 dispatcher once the change is committed: `PaidSeatReleased` when a paid seat is withdrawn or
+  its session cancelled, `GameMasterWithdrew` when a game master leaves a table, which stays open.
+- `ProgrammeImport`: a programme from another platform merged without overwriting — rooms and slots matched or added,
+  sessions known by their source, an `ImportReport` of what was created, unchanged, changed, missing, refused or
+  skipped; `TabletopEventsReader` for the API of Tabletop.Events, with a fuzz target.
+- `FrabExport`: the programme as a frab schedule, `schedule.xml` or its JSON form of the C3VOC schema; game masters
+  named only through the application's `PublicNames`.
+- The configuration `store`, `connection`, `clock`, `lock_factory`, `public_names`, `commerce` (`tax_category`) and
+  `calendar` (`enabled`, `tags`).
+- The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
