@@ -130,7 +130,8 @@ final class RevisionErasureTest extends TestCase
         $row = $rows->rows[0];
         self::assertSame(['pages', 'wiki.revision.erased', 'mod', 'wiki_page', $page->id()], [$row->segment, $row->facts->action, $row->facts->actor, $row->facts->subject?->type, $row->facts->subject?->id]);
         self::assertSame('{"request":"erasure-01","revision":2}', $row->payload);
-        self::assertStringNotContainsString('555', print_r($rows->rows, true));
+        // "555" alone may come up in a hash or a date of the rows: look for the erased words themselves.
+        self::assertStringNotContainsString('555-0199', print_r($rows->rows, true));
 
         $audit(new PageRevisionErased($page->id(), 1, 'mod'));
         self::assertSame('{"request":null,"revision":1}', $rows->head('pages')?->payload);
