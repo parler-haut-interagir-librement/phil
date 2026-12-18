@@ -1,0 +1,2 @@
+{{ cache_tag('catalogue') }}{{ cache_vary('Accept-Language') }}<h1>{{ language == 'fr' ? 'Catalogue' : 'Catalog' }}</h1>
+{{ render(controller('Phil\\HttpCacheTagsBundle\\Tests\\Functional\\App\\CatalogueController::banner')) }}

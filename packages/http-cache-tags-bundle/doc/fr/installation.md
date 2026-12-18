@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7ac1b2657377ad79a870093a4e9d10b75b3b8bc2363a25e179e47d39a4c660c -->
+<!-- phil-dev source-sha256=0d4d0c75ed564d1e203b78c93f561c2645db40c06ca37e66abd248a4de9f7fc4 -->
 # Installation
 
 | Prérequis | Version | Raison |
@@ -10,6 +10,7 @@
 | `twig/twig` | facultatif | `cache_tag()` |
 | `psr/log` | facultatif | Une purge refusée journalisée plutôt que lancée ; le `logger` du conteneur |
 | `symfony/messenger` | facultatif | Les étiquettes recueillies dans le message d'un worker, purgées une fois qu'il est traité |
+| `symfony/console`, `symfony/clock` | facultatif | `phil:http-cache-tags:purge-scheduled`, qui lit l'heure de l'horloge PSR-20 |
 
 ```sh
 composer require phil/http-cache-tags-bundle
@@ -39,7 +40,11 @@ phil_http_cache_tags:
         timeout: 5.0             # the longest wait for a byte of an answer, in seconds
         max_duration: 10.0       # the longest purge call, in seconds
     invalidate_entities: true    # tags of the entities a Doctrine flush changes
+    context:
+        cookie: phil_cache_context   # the cookie of the context fingerprint
+        max_variants: 32             # how many variants of a page the contexts may make, 1 to 1024
 ```
 
 `purger: varnish` sans URL, ou `purger: cloudflare` sans zone ni jeton, est refusé à la construction du conteneur. Un
-service `CacheTagPurger` propre à l'application, déclaré comme alias, remplace celui qui est configuré.
+service `CacheTagPurger` propre à l'application, déclaré comme alias, remplace celui qui est configuré. L'empreinte de
+contexte est clé de `framework.secret`.

@@ -9,6 +9,7 @@
 | `twig/twig` | optional | `cache_tag()` |
 | `psr/log` | optional | A refused purge logged rather than thrown; the container's `logger` |
 | `symfony/messenger` | optional | Tags gathered in a worker's message purged once it is handled |
+| `symfony/console`, `symfony/clock` | optional | `phil:http-cache-tags:purge-scheduled`, which reads the time from the PSR-20 clock |
 
 ```sh
 composer require phil/http-cache-tags-bundle
@@ -38,7 +39,11 @@ phil_http_cache_tags:
         timeout: 5.0             # the longest wait for a byte of an answer, in seconds
         max_duration: 10.0       # the longest purge call, in seconds
     invalidate_entities: true    # tags of the entities a Doctrine flush changes
+    context:
+        cookie: phil_cache_context   # the cookie of the context fingerprint
+        max_variants: 32             # how many variants of a page the contexts may make, 1 to 1024
 ```
 
 `purger: varnish` without URLs, or `purger: cloudflare` without a zone and a token, is refused when the container is
-built. A `CacheTagPurger` service of the application's own, aliased, replaces the configured one.
+built. A `CacheTagPurger` service of the application's own, aliased, replaces the configured one. The context
+fingerprint is keyed by `framework.secret`.

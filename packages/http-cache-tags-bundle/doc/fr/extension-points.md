@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03d46631964fa57c12923ca2661a69c950d032f0795780162198c853ff421c1d -->
+<!-- phil-dev source-sha256=dbb1a122b872d5aadb80bddc7d58fea1d6c0bb346f0ce19a836e6285024b892c -->
 # Points d'extension
 
 Ce qu'une application implémente, étiquette, configure ou utilise.
@@ -14,6 +14,28 @@ Voir [Purge](purging.md).
 | Méthode | Contrat |
 |---|---|
 | `tagsFor(object $entity): iterable<string>` | Les étiquettes à purger quand l'entité change, aucune pour une entité qu'il ne connaît pas ; peu coûteux, puisque chaque entité qu'un flush modifie est passée à chaque résolveur |
+
+### `CacheContext`
+
+`Phil\HttpCacheTagsBundle\Application\CacheContext` : ce qui, en dehors de l'URL, change une page pour chaque
+visiteur qui la partage. Un service qui l'implémente reçoit l'étiquette de service `phil_http_cache_tags.context` par
+configuration automatique. Voir [Durée et variantes](variants.md#lempreinte-de-contexte).
+
+| Méthode | Contrat |
+|---|---|
+| `name(): string` | Un nom qui lui est propre parmi les contextes |
+| `values(): non-empty-list<string>` | Chaque valeur que le contexte peut prendre, celle par défaut en premier ; leur nombre borne les variantes |
+| `current(): string` | La valeur pour la requête en cours, l'une de `values()` |
+
+### `ScheduledChanges`
+
+`Phil\HttpCacheTagsBundle\Application\ScheduledChanges` : les entités dont la publication ou le retrait était
+planifié. Un service qui l'implémente reçoit l'étiquette de service `phil_http_cache_tags.schedule` par configuration
+automatique. Voir [Purge](purging.md#quand-une-publication-ou-un-retrait-était-planifié).
+
+| Méthode | Contrat |
+|---|---|
+| `changedBetween(DateTimeImmutable $since, DateTimeImmutable $until): iterable<object>` | Les entités publiées ou retirées après `$since`, jusqu'à `$until` compris |
 
 ### `CacheTagPurger`
 
@@ -35,6 +57,16 @@ purgeur Fastly, un CDN qui lui est propre.
 
 Voir [Étiquetage](tagging.md).
 
+## Durée et variantes
+
+| Depuis | Comment |
+|---|---|
+| Un gabarit | `cache_max_age()`, `cache_changes_at()`, `cache_vary()` |
+| Le code | `ResponseTags::maxAge()`, `changesAt()`, `varyBy()` |
+| Un fragment rendu en ligne | Son `Cache-Control` et son `Vary` |
+
+Voir [Durée et variantes](variants.md).
+
 ## Configuration
 
 | Option | Ce qu'elle étend |
@@ -44,6 +76,7 @@ Voir [Étiquetage](tagging.md).
 | `varnish`, `cloudflare` | Où et comment |
 | `http.client`, `http.timeout`, `http.max_duration` | Le client HTTP des purgeurs, `http_client` par défaut, et la durée qu'un appel de purge peut prendre : 5 secondes d'attente d'un octet, 10 pour l'appel entier, par défaut |
 | `invalidate_entities` | Si chaque entité qu'un flush de Doctrine modifie est passée aux résolveurs |
+| `context.cookie`, `context.max_variants` | Le témoin de l'empreinte de contexte, `phil_cache_context` par défaut, et le nombre de variantes d'une page que les contextes peuvent faire, 32 par défaut |
 
 ## Services
 
@@ -51,6 +84,8 @@ Voir [Étiquetage](tagging.md).
 |---|---|
 | `Invalidator` | `invalidate()` et `invalidateEntity()`, pour les étiquettes et les objets qu'aucun flush ne porte ; purgés une seule fois à la fin de la requête, de la commande ou du message |
 | `ResponseTags` | Les étiquettes de la réponse courante ; public, remis à zéro entre les requêtes |
+| `ContextFingerprint` | `current()`, l'empreinte des contextes du visiteur, `null` à leurs valeurs par défaut |
+| `phil:http-cache-tags:purge-scheduled` | La commande qui purge les changements planifiés, chaque minute |
 
 Les échecs de purge sont journalisés sur le canal `http_cache` : un gestionnaire Monolog de l'application sur ce canal
 les envoie où elle veut.

@@ -25,6 +25,35 @@ final class PageTags implements CacheTagResolver
 
 `Invalidator::invalidateEntity($entity)` does the same for an object that is not flushed.
 
+## When a publication or a withdrawal was scheduled
+
+A page published at nine, or withdrawn at midnight, changes with no flush: nothing purges the list that now shows it,
+or still shows it. A `ScheduledChanges` service gives the entities whose publication or withdrawal fell within a
+window; with autoconfiguration, the bundle finds it. `phil:http-cache-tags:purge-scheduled` asks every one of them for
+the last five minutes, passes each entity to the resolvers, and purges their tags.
+
+```php
+final readonly class ScheduledPages implements ScheduledChanges
+{
+    public function changedBetween(DateTimeImmutable $since, DateTimeImmutable $until): iterable
+    {
+        return $this->pages->publishedOrWithdrawnBetween($since, $until);   // after $since, up to $until included
+    }
+}
+```
+
+Run the command every minute, from Symfony Scheduler or cron. The window, `--window=300` seconds by default, 60 to
+86,400, is longer than the time between two runs on purpose: a late run then misses nothing, and a tag purged twice
+costs one more call. The command reads the time from the container's PSR-20 clock, `symfony/clock`, and needs
+`symfony/console`.
+
+```php
+#[AsCronTask('* * * * *')]   // on the command's class, with Symfony Scheduler
+```
+
+The page that shows the entity itself expires on time without the command when its template says when it changes,
+`{{ cache_changes_at(page.unpublishAt) }}`: see [Lifetime and variants](variants.md).
+
 ## The caches
 
 | Purger | What it sends |

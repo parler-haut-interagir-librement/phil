@@ -17,5 +17,5 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
-    ->ignoreErrorsOnPackages(['doctrine/orm', 'psr/log', 'symfony/http-client-contracts', 'symfony/messenger', 'twig/twig'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackages(['doctrine/orm', 'psr/clock', 'psr/log', 'symfony/console', 'symfony/http-client-contracts', 'symfony/messenger', 'twig/twig'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreUnknownFunctions(['Symfony\Component\DependencyInjection\Loader\Configurator\service']);
