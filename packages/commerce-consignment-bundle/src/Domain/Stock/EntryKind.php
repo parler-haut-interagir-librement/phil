@@ -26,4 +26,9 @@ enum EntryKind: string
     case BoughtOut = 'bought_out';
     /** The same units, in the shop's own layer they reach. */
     case BoughtIn = 'bought_in';
+    /**
+     * A change to what a sale owes its consignor, written apart and under the sale's reference: no unit moves, and the
+     * sale's entry, the statements that listed it and the payouts made since stay as they were.
+     */
+    case Corrected = 'corrected';
 }

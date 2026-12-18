@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43c9d7a2db42128156e5dca345bdb31a58f9ee3302424123084d45f6f5ddb224 -->
+<!-- phil-dev source-sha256=89fc645e43b4fb3bbd8c55f71c9d8872e2b8516480548259e5d0f6236638f498 -->
 # Référence
 
 ## Domaine
@@ -7,7 +7,8 @@
 |---|---|
 | `Domain\Model\Invoice` | Une facture de son brouillon à son dernier paiement : lignes, émission, paiements, escompte, annulation, relances, solde |
 | `Domain\InvoiceStatus` | `Draft`, `Open`, `Paid`, `Void` |
-| `Domain\ValueObject\InvoiceLine` | Une description, une quantité, un prix unitaire avant taxes et ses taux |
+| `Domain\ValueObject\InvoiceLine` | Une description, une quantité, un prix unitaire avant taxes, ses taux et, quand elle est vendue pour un autre, son bénéficiaire |
+| `Domain\ValueObject\Beneficiary` | Pour qui une ligne est vendue et la règle convenue avec lui pour cette ligne |
 | `Domain\ValueObject\Customer` | À qui une facture est adressée, copié sur elle |
 | `Domain\ValueObject\Payment` | Un paiement reçu : référence, montant, jour, moyen |
 | `Domain\ValueObject\PaymentTerms` | Les jours nets, et un escompte de règlement avec sa période |

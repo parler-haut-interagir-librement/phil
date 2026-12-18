@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26b370148240c6cad6a971c85e10b01a709c6ffa92e129069a53a55e65443932 -->
+<!-- phil-dev source-sha256=8746879850f7b3cbad3be4b191335d98e0a47e28f81eb5e5a27de8f9b9ca49eb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,7 +11,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.0-alpha.
 
+### Ajouté
+
+- `ConsignorPayouts::correctShare()` (et `Ledger::correctShare()`) : ce qu'une vente doit à son consignataire, corrigé
+  après coup par une écriture à part, du nouveau genre `corrected`, sous la référence de la vente. Les versements et
+  les relevés déjà émis ne changent jamais ; le relevé suivant porte la différence, et un relevé émis de nouveau pour
+  sa période donne les mêmes lignes. Le retour d'une vente corrigée rend la part de la correction de ses unités.
+- `SaleInvoiceLines`, pour `phil/invoicing-bundle` 0.1.2-alpha ou plus récent (suggéré, et en conflit en deçà) : une
+  ligne de facture par couche d'où une vente a pris des unités, avec pour bénéficiaire le consignataire qui les
+  possédait et les conditions de leur couche ; les unités de la boutique n'en ont pas.
+- `ConsignmentTerms::describe()` : les conditions en mots, telles qu'une ligne de facture les reprend.
+
 ### Modifié
+
+- `SaleLine` tient le prix unitaire de ses unités et les conditions de leur couche (`null` pour celles de la
+  boutique) : son constructeur les prend après la marge.
 
 - Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain.
   `ConsignmentRefused` implémente `Phil\Ddd\Exception\DomainError`, et les valeurs que le grand livre refuse lèvent

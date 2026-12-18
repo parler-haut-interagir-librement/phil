@@ -102,4 +102,19 @@ final class ConsignmentRefused extends DomainException implements DomainError
     {
         return new self(\sprintf('A payout of %s to %s is more than the %s the shop owes them.', $amount, $consignor, $balance));
     }
+
+    public static function notSoldTo(string $reference, string $sku, string $consignor, string $currency): self
+    {
+        return new self(\sprintf('The sale %s owes %s nothing for %s in %s: only what a sale owes can be corrected.', $reference, $consignor, $sku, $currency));
+    }
+
+    public static function nothingToCorrect(string $reference, string $sku, string $share): self
+    {
+        return new self(\sprintf('The sale %s of %s owes %s already: a correction changes what is owed.', $reference, $sku, $share));
+    }
+
+    public static function returnInvoiced(string $reference): self
+    {
+        return new self(\sprintf('%s brings units back: a return is credited, not invoiced.', $reference));
+    }
 }

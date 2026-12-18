@@ -10,6 +10,7 @@ use Phil\InvoicingBundle\Domain\Exception\InvalidInvoice;
 use Phil\InvoicingBundle\Domain\Exception\InvoiceNotFound;
 use Phil\InvoicingBundle\Domain\Exception\InvoiceNotSent;
 use Phil\InvoicingBundle\Domain\Exception\InvoicingExceptionInterface;
+use Phil\InvoicingBundle\Domain\ValueObject\Beneficiary;
 use Phil\InvoicingBundle\Domain\ValueObject\Customer;
 use Phil\InvoicingBundle\Domain\ValueObject\Day;
 use Phil\InvoicingBundle\Domain\ValueObject\InvoiceLine;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[CoversClass(Beneficiary::class)]
 #[CoversClass(Customer::class)]
 #[CoversClass(Day::class)]
 #[CoversClass(InvoiceLine::class)]
@@ -114,6 +116,37 @@ final class ValuesTest extends TestCase
         self::assertSame(2_993, $line->taxes()->line('QST')?->amount->minorUnits);
         self::assertSame(34_493, $line->taxes()->totalWithTax()->minorUnits);
         self::assertSame([], InvoiceLine::of('Free', 1, Money::of(0, $cad))->taxRates);
+        self::assertNull($line->beneficiary);
+    }
+
+    public function testALineKeepsWhoItIsSoldForAndTheRuleAgreedWithThem(): void
+    {
+        $beneficiary = Beneficiary::of(' author-ann ', ' commission 300000 ppm ');
+        $line = InvoiceLine::of('Book', 1, Money::of(2_000, Currency::of('CAD')), [], $beneficiary);
+
+        self::assertSame($beneficiary, $line->beneficiary);
+        self::assertSame(['author-ann', 'commission 300000 ppm'], [$beneficiary->payee, $beneficiary->rule]);
+        self::assertSame(64, mb_strlen(Beneficiary::of(str_repeat('é', 64), str_repeat('r', 200))->payee));
+        self::assertSame(200, mb_strlen(Beneficiary::of('a', str_repeat('r', 200))->rule));
+    }
+
+    #[TestWith(['', 'share', 'A beneficiary holds 1 to 64 characters, without control characters.'])]
+    #[TestWith(['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'share', 'A beneficiary holds 1 to 64 characters, without control characters.'])]
+    #[TestWith(['ann', " \t ", "A beneficiary's rule holds 1 to 200 characters, without control characters."])]
+    public function testABeneficiaryIsRefused(string $payee, string $rule, string $message): void
+    {
+        $this->expectException(InvalidInvoice::class);
+        $this->expectExceptionMessageIs($message);
+
+        Beneficiary::of($payee, $rule);
+    }
+
+    public function testARuleOfMoreThan200CharactersIsRefused(): void
+    {
+        $this->expectException(InvalidInvoice::class);
+        $this->expectExceptionMessageIs("A beneficiary's rule holds 1 to 200 characters, without control characters.");
+
+        Beneficiary::of('ann', str_repeat('r', 201));
     }
 
     #[TestWith([0])]

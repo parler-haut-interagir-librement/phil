@@ -40,11 +40,16 @@ A statement is read from the entries of the ledger, never worked out again from 
 | A customer's return (`returned`) | negative | negative | negative | negative |
 | A buy-out (`bought_out`) | the units the shop bought | the agreed cost | the agreed cost | zero |
 | Units given back (`given_back`) | the units given back | zero | zero | zero |
+| A correction (`corrected`) | zero | zero | what the sale owes more, or less when negative | the opposite of the share |
 
 A customer's return lowers what the consignor is owed in the period it is written, even when the sale was in an
 earlier period: the earlier statement stays as it was, and this one carries the difference. The totals are the sums of
 the lines; the share and the commission add up to the revenue, line by line and in total, and a statement whose sums
 would not is refused: no cent is lost or created.
+
+A commission corrected after the fact — see [Payouts](payouts.md#a-commission-corrected-after-a-payout) — works the
+same way: the correction is on the statement of the period it is written in, under the sale's reference, and the
+statement that listed the sale is never issued differently. Issued again for its period, it lists the same lines.
 
 A statement is in one currency: the sales, returns and buy-outs in another currency go to the statement of that
 currency, issued separately. The units given back, which carry no money, are on every statement of the period.

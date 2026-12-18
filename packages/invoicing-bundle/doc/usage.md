@@ -26,6 +26,21 @@ $desk->removeLine($invoice->id, 1);
   negative for a discount — and its rates, each code once. Each tax is rounded on its line; `taxes()` sums them by code.
 - **A draft holds up to 500 lines**, in one currency.
 
+### Who a line is sold for
+
+A line sold for someone else than the seller — a consignor's copy, an agent's product — names them, with the rule
+agreed with them for that line:
+
+```php
+use Phil\InvoicingBundle\Domain\ValueObject\Beneficiary;
+
+$desk->addLine($invoice->id, InvoiceLine::of('Carcassonne', 1, Money::of(4_000, $cad), $rates, Beneficiary::of('artisan-bo', 'commission 300000 ppm')));
+```
+
+The payee holds 1 to 64 characters and the rule 1 to 200, both on one line, trimmed, as the application writes them.
+The invoice keeps them on the line and changes nothing of its totals: what the seller pays each beneficiary back is
+worked out from their own lines, never from the invoice as a whole. A line without one is stored as before.
+
 ## Issuing and sending
 
 ```php

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e578621d457ad7297fcb5d55843ced9c831274011e4f7fadccc09b1d185bff20 -->
+<!-- phil-dev source-sha256=5c57d631b520f0ba7f9d36451efe7334d13f9018dd7d36c9dac08664073241ad -->
 # Portée
 
 ## Ce que fait le bundle
@@ -13,11 +13,13 @@
   à chaque consignataire.
 - Écrit une seule fois les ventes des commandes que le module de logistique expédie.
 - Rend à leurs propriétaires les unités des retours que reçoit `phil/commerce-returns-bundle`.
+- Facture une vente avec les lignes de `phil/invoicing-bundle`, chacune avec le consignataire qui possédait ses unités et
+  ses conditions.
 - Garde ce que la boutique a convenu avec chaque consignataire, version après version : la durée, le sort des unités
   invendues, la fréquence des relevés.
 - Émet des relevés numérotés, lus dans le grand livre et figés, en CSV et en données pour un gabarit.
-- Garde ce que chaque consignataire est en droit de recevoir et ce qui lui a été versé, avec des versements partiels et
-  des contrepassations ; ne déplace aucun argent.
+- Garde ce que chaque consignataire est en droit de recevoir et ce qui lui a été versé, avec des versements partiels,
+  des contrepassations et des commissions corrigées après coup ; ne déplace aucun argent.
 - Liste les unités invendues à l'échéance, les rend à leur consignataire — hors du grand livre et de la tablette — ou
   fait que la boutique les achète au coût convenu.
 

@@ -144,7 +144,7 @@ final class StatementTest extends TestCase
     {
         $layer = $this->layer();
 
-        $this->expectExceptionMessageIsOrContains('A statement lists units sold, returned, bought out or given back; not counted.');
+        $this->expectExceptionMessageIsOrContains('A statement lists units sold, returned, bought out or given back, and corrections; not counted.');
         ConsignorStatement::issue('ST-1', Owner::consignor(Fixtures::AUTHOR), $this->cad(), $this->period(), [StatementLine::fromEntry(LedgerEntry::movement($layer, EntryKind::Counted, -1, null, Fixtures::at(9)), $this->cad())], [], Fixtures::at(23));
     }
 

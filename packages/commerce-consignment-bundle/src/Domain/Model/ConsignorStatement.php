@@ -109,7 +109,8 @@ final class ConsignorStatement
                 EntryKind::Returned => $returned -= $line->units,
                 EntryKind::BoughtOut => $boughtOut += $line->units,
                 EntryKind::GivenBack => $givenBack += $line->units,
-                default => throw InvalidValue::because(\sprintf('A statement lists units sold, returned, bought out or given back; not %s.', $line->kind->value)),
+                EntryKind::Corrected => null,
+                default => throw InvalidValue::because(\sprintf('A statement lists units sold, returned, bought out or given back, and corrections; not %s.', $line->kind->value)),
             };
             $revenue = $revenue->add($line->revenue);
             $share = $share->add($line->share);
@@ -165,7 +166,7 @@ final class ConsignorStatement
 
     /**
      * What the shop owes the consignor for the period: their share of the units sold and bought out, less the share of
-     * the units customers brought back — sold in this period or in an earlier one.
+     * the units customers brought back — sold in this period or in an earlier one —, and the corrections written in it.
      */
     public function share(): Money
     {

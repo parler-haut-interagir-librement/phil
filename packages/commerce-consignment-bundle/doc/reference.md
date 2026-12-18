@@ -12,7 +12,7 @@ Every public type of the package, with its role.
 | `Application\ConfiguredIssueOrder` | The issue order of the configuration, for every SKU and per SKU. |
 | `Application\ConsignorAgreements` | The versions of each consignor's agreement, checked against the past; the version in effect at an instant. |
 | `Application\ConsignorStatements` | Issues the statements of a period, read from the ledger; the last period over at the agreement's frequency. |
-| `Application\ConsignorPayouts` | Writes payouts and their reversals; the balance of a consignor. |
+| `Application\ConsignorPayouts` | Writes payouts and their reversals, corrects what a sale owes after the fact; the balance of a consignor. |
 | `Application\UnsoldStock` | The units due; units given back to their consignor; units bought by the shop. |
 | `Application\Export\StatementCsv` | A statement as CSV. |
 | `Application\Export\StatementView` | A statement as plain data for a template, and the name of the bundle's template. |
@@ -26,7 +26,7 @@ Every public type of the package, with its role.
 | `Domain\ValueObject\Owner` | The shop or a consignor. |
 | `Domain\ValueObject\ConsignmentTerms` | A share per unit or a commission in parts per million. |
 | `Domain\ValueObject\Receipt`, `ReceiptLine` | Goods received, line by line bought or consigned. |
-| `Domain\ValueObject\Sale`, `SaleLine` | Units sold or returned, by layer, with their margin and what each consignor is owed. |
+| `Domain\ValueObject\Sale`, `SaleLine` | Units sold or returned, by layer, with their unit price, their margin, the terms of their layer and what each consignor is owed. |
 | `Domain\ValueObject\Margin` | Revenue, cost or consignor's share, margin or commission. |
 | `Domain\ValueObject\Movement` | Units a transfer put in a layer. |
 | `Domain\ValueObject\OwnerQuantity` | The units of a SKU one owner holds. |
@@ -78,6 +78,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Logistics\LogisticsShippedUnits` | The shipped units, read from its reservations. |
 | `Infrastructure\Logistics\UnitsShippedListener` | Writes the sales of an order when the logistics module announces `UnitsShipped`. |
 | `Infrastructure\Messenger\RecordShipmentHandler` | Handles `RecordShipment`. |
+| `Infrastructure\Invoicing\SaleInvoiceLines` | The lines of `phil/invoicing-bundle` that bill a sale, each with its consignor and their terms. |
 | `Infrastructure\Returns\ReturnsRestocking` | The `Restocking` of `phil/commerce-returns-bundle`: a received return back to its owners, then on the shelf. |
 | `Infrastructure\DependencyInjection\SingleRestockingPass` | Stops the container when the returns module's `logistics_restocking` would restock a return a second time. |
 

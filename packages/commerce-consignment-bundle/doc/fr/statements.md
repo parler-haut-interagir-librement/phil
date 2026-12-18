@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd4894c90093a5c332a670edcf9d58d99c56e571aaa64a4c52595e1a3ffe43a7 -->
+<!-- phil-dev source-sha256=f323cc64859c7a6d757a2aff785ac1f94d356ce392f6be25093548f3d4b19187 -->
 # Relevés
 
 Un **relevé** dit à un consignataire ce qui est arrivé à ses unités pendant une période : ce qui s'est vendu, ce que les
@@ -41,11 +41,16 @@ Un relevé est lu dans les écritures du grand livre, jamais recalculé à parti
 | Le retour d'un client (`returned`) | négatives | négatif | négative | négative |
 | Un rachat (`bought_out`) | les unités que la boutique a achetées | le coût convenu | le coût convenu | zéro |
 | Des unités rendues (`given_back`) | les unités rendues | zéro | zéro | zéro |
+| Une correction (`corrected`) | zéro | zéro | ce que la vente doit de plus, ou de moins quand elle est négative | l'opposé de la part |
 
 Le retour d'un client diminue ce qui est dû au consignataire dans la période où il est écrit, même quand la vente
 était dans une période antérieure : le relevé antérieur reste tel quel, et celui-ci porte la différence. Les totaux sont
 les sommes des lignes ; la part et la commission font le revenu, ligne par ligne et au total, et un relevé dont les
 sommes ne le feraient pas est refusé : aucun cent n'est perdu ni créé.
+
+Une commission corrigée après coup — voir [Versements](payouts.md#une-commission-corrigée-après-un-versement) — suit la
+même règle : la correction est sur le relevé de la période où elle est écrite, sous la référence de la vente, et le
+relevé qui donnait la vente n'est jamais émis autrement. Émis de nouveau pour sa période, il donne les mêmes lignes.
 
 Un relevé est dans une devise : les ventes, les retours et les rachats dans une autre devise vont au relevé de cette
 devise, émis à part. Les unités rendues, qui ne portent aucun argent, sont sur chaque relevé de la période.

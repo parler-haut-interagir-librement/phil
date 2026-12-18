@@ -108,10 +108,53 @@ final readonly class Ledger
             $layer->take($part);
             $margin = $this->margin($layer, $unitPrice, $part);
             $this->layers->record(LedgerEntry::sale($layer, EntryKind::Sold, -$part, $reference, $unitPrice, $margin, $at));
-            $lines[] = new SaleLine($layer->id, $layer->location, $layer->owner(), $part, $margin);
+            $lines[] = new SaleLine($layer->id, $layer->location, $layer->owner(), $part, $margin, $unitPrice, $layer->terms());
         }
 
         return new Sale($reference, $sku, $lines);
+    }
+
+    /**
+     * Sets what a sale owes one of its consignors for the SKU, in the share's currency, by writing the difference apart:
+     * the sale's entries, the statements that listed them and the payouts made since never change. The correction goes
+     * on the statement of the period it is written in, under the sale's reference.
+     *
+     * @param Money $share what the sale owes the consignor in all, its returns and earlier corrections counted
+     *
+     * @return Money the difference written: more owed when positive, less when negative
+     */
+    public function correctShare(string $reference, string $sku, Owner $consignor, Money $share, DateTimeImmutable $at): Money
+    {
+        $this->checkConsigned($consignor, 'A commission correction');
+
+        if ($share->isNegative()) {
+            throw InvalidValue::because(\sprintf("A consignor's share is zero or more; %s is not.", $share->toDecimal()));
+        }
+
+        $sale = null;
+        $owed = Money::zero($share->currency);
+
+        foreach ($this->layers->entriesOf($reference, $sku) as $entry) {
+            $cost = $entry->margin()?->cost;
+
+            if (null !== $cost && $cost->currency->equals($share->currency) && $entry->owner()->equals($consignor)) {
+                $sale ??= $entry;
+                $owed = $owed->add($cost);
+            }
+        }
+
+        if (!$sale instanceof LedgerEntry) {
+            throw ConsignmentRefused::notSoldTo($reference, $sku, $consignor->describe(), $share->currency->code);
+        }
+
+        if ($owed->equals($share)) {
+            throw ConsignmentRefused::nothingToCorrect($reference, $sku, $share->toDecimal());
+        }
+
+        $difference = $share->subtract($owed);
+        $this->layers->record($sale->correction($difference, $at));
+
+        return $difference;
     }
 
     /**
@@ -141,7 +184,8 @@ final readonly class Ledger
     /**
      * Takes back units of a sale into the layers they left, the units sold last first, at the location they are brought
      * back to: a layer split off from theirs when that location is another one. Their owner gets them back, and their
-     * margin is the sale's, negated.
+     * margin is the sale's, negated. A consignor whose share of the sale was corrected gives back the correction's part
+     * of the units returned, written as a correction of its own.
      */
     public function returnSold(string $reference, string $sku, string $location, int $quantity, DateTimeImmutable $at): Sale
     {
@@ -154,6 +198,7 @@ final readonly class Ledger
             throw ConsignmentRefused::notSold($reference, $sku, $quantity, $total);
         }
 
+        $corrections = $this->corrections($reference, $sku);
         $lines = [];
         $left = $quantity;
 
@@ -162,8 +207,22 @@ final readonly class Ledger
             $left -= $part;
             $target = $this->restockAt($layer, $location, $part);
             $margin = $this->margin($layer, $unitPrice, $part)->negate();
-            $this->layers->record(LedgerEntry::sale($target, EntryKind::Returned, $part, $reference, $unitPrice, $margin, $at));
-            $lines[] = new SaleLine($target->id, $location, $layer->owner(), $part, $margin);
+            $returned = LedgerEntry::sale($target, EntryKind::Returned, $part, $reference, $unitPrice, $margin, $at);
+            $this->layers->record($returned);
+            $key = $layer->owner()->key().' '.$unitPrice->currency->code;
+
+            if (isset($corrections[$key])) {
+                [$corrected, $units] = $corrections[$key];
+                [$givenBack, $kept] = $corrected->allocate($part, $units - $part);
+                $corrections[$key] = [$kept, $units - $part];
+
+                if (!$givenBack->isZero()) {
+                    $this->layers->record($returned->correction($givenBack->negate(), $at));
+                    $margin = $margin->add(Margin::of(Money::zero($unitPrice->currency), $givenBack->negate()));
+                }
+            }
+
+            $lines[] = new SaleLine($target->id, $location, $layer->owner(), $part, $margin, $unitPrice, $layer->terms());
 
             if (0 === $left) {
                 break;
@@ -389,6 +448,41 @@ final readonly class Ledger
         }
 
         return array_values(array_reverse(array_filter($parts, static fn (array $part): bool => $part[2] > 0)));
+    }
+
+    /**
+     * The corrections of a sale not given back yet, with the units they still apply to, by owner and currency; only the
+     * owners whose share was corrected.
+     *
+     * @return array<string, array{Money, int}>
+     */
+    private function corrections(string $reference, string $sku): array
+    {
+        $corrected = [];
+        $units = [];
+
+        foreach ($this->layers->entriesOf($reference, $sku) as $entry) {
+            $margin = $entry->margin();
+
+            if (!$margin instanceof Margin) {
+                continue;
+            }
+
+            $key = $entry->owner()->key().' '.$margin->cost->currency->code;
+            $units[$key] = ($units[$key] ?? 0) - $entry->quantity;
+
+            if (EntryKind::Corrected === $entry->kind) {
+                $corrected[$key] = ($corrected[$key] ?? Money::zero($margin->cost->currency))->add($margin->cost);
+            }
+        }
+
+        $pending = [];
+
+        foreach ($corrected as $key => $amount) {
+            $pending[$key] = [$amount, $units[$key]];
+        }
+
+        return $pending;
     }
 
     /**

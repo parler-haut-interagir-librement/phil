@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9788ee325786a811ee171e0dbc20656f70afb40ac22871596dc26d5b28273c90 -->
+<!-- phil-dev source-sha256=e63a648b62973f3a38e3b548abd97bacda759fbf0f08853350443c6574d150d0 -->
 # Versements
 
 Le bundle **ne déplace aucun argent**. L'application paie ses consignataires — un virement, un chèque, de l'argent
@@ -50,12 +50,48 @@ qu'elle annule. Un versement n'est contrepassé qu'une fois — la table refuse 
 requêtes en même temps —, et une contrepassation n'est jamais contrepassée : on écrit plutôt de nouveau le bon
 versement.
 
+## Une commission corrigée après un versement
+
+La commission d'une vente peut se révéler fausse une fois le consignataire payé : un taux mal saisi, une part
+convenue de nouveau. Le versement et le relevé qu'il a réglé restent tels quels ; la correction est une écriture à
+part :
+
+```php
+// ORD-1 sold a mug at 40.00 on a commission of 30 %: 28.00 were owed, and paid. The whole 40.00 was the artisan's.
+$difference = $payouts->correctShare(
+    reference: 'ORD-1',
+    sku: 'MUG-7',
+    consignor: Owner::consignor('artisan-bo'),
+    share: Money::of(4000, Currency::of('CAD')),
+    at: $clock->now(),
+);
+$entityManager->flush();
+
+$difference->toDecimal(); // "12.00": the shop owes 12.00 more, and its commission is 12.00 less
+```
+
+- **`share` est ce que la vente doit au consignataire en tout**, dans la devise où elle a été faite, ses retours et
+  les corrections antérieures comptés ; l'écriture tient la différence. Une seconde demande avec la même part est
+  refusée, puisqu'il ne reste rien à corriger : la même correction envoyée deux fois n'est jamais écrite deux fois.
+- **L'écriture nomme la vente** : sa référence, son SKU, le consignataire et la couche d'où la vente a pris des unités.
+  Elle ne déplace aucune unité, ne rapporte rien, et sa commission est l'opposé de sa part.
+- **Elle va au relevé de la période où elle est écrite** ; le relevé qui donnait la vente ne change pas et, émis de
+  nouveau pour sa période, donne les mêmes lignes.
+- **Le solde suit** : une correction à la hausse est due — payée au versement suivant —, une à la baisse fait que le
+  consignataire doit à la boutique, comme un retour.
+- **Un retour rend sa part** : quand des unités d'une vente corrigée reviennent, la correction les suit en proportion
+  — un tiers des unités, un tiers de la correction, arrondi de sorte que la dernière unité prenne le reste —, dans une
+  écriture à elle à côté de celle du retour.
+
+La correction d'une vente qui ne doit rien au consignataire dans cette devise, des unités de la boutique ou vers une
+part négative est refusée, et rien n'est écrit.
+
 ## Le solde
 
 ```php
 $balance = $payouts->balance(Owner::consignor('author-17'), Currency::of('CAD'));
 
-$balance->owed;     // from the ledger: the shares of the units sold and bought out, less those brought back
+$balance->owed;     // from the ledger: the shares of the units sold and bought out, less those brought back, corrections counted
 $balance->paid;     // the payouts, reversals deducted
 $balance->balance;  // owed less paid
 $balance->state;    // PayoutState::Due, PartlyPaid or Paid

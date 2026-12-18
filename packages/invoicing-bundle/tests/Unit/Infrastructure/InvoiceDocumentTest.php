@@ -7,6 +7,7 @@ namespace Phil\InvoicingBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use Phil\InvoicingBundle\Domain\Exception\InvalidInvoice;
 use Phil\InvoicingBundle\Domain\Model\Invoice;
+use Phil\InvoicingBundle\Domain\ValueObject\Beneficiary;
 use Phil\InvoicingBundle\Domain\ValueObject\Customer;
 use Phil\InvoicingBundle\Domain\ValueObject\InvoiceLine;
 use Phil\InvoicingBundle\Domain\ValueObject\Payment;
@@ -54,6 +55,24 @@ final class InvoiceDocumentTest extends TestCase
         self::assertEquals($draft, InvoiceDocument::decode('I-1', InvoiceDocument::encode($draft)));
     }
 
+    public function testTheBeneficiaryOfALineIsWrittenAndReadBack(): void
+    {
+        $cad = Currency::of('CAD');
+        $invoice = Invoice::draft('I-1', Customer::of('C-1', 'Ann'), $cad);
+        $invoice->addLine(InvoiceLine::of('Book', 1, Money::of(2_000, $cad), [], Beneficiary::of('author-ann', 'share 15.00 CAD a unit')));
+        $invoice->addLine(InvoiceLine::of('Book', 1, Money::of(2_000, $cad)));
+
+        $document = InvoiceDocument::encode($invoice);
+
+        self::assertStringContainsString(
+            '"lines":[{"description":"Book","quantity":1,"unit_price":2000,"taxes":[],"beneficiary":{"payee":"author-ann","rule":"share 15.00 CAD a unit"}},'
+            .'{"description":"Book","quantity":1,"unit_price":2000,"taxes":[]}]',
+            $document,
+        );
+        self::assertEquals($invoice, InvoiceDocument::decode('I-1', $document));
+        self::assertNull(InvoiceDocument::decode('I-1', str_replace('"taxes":[]}]', '"taxes":[],"beneficiary":null}]', $document))->lines()[1]->beneficiary);
+    }
+
     /**
      * @return iterable<string, array{string, string}>
      */
@@ -81,6 +100,10 @@ final class InvoiceDocumentTest extends TestCase
         yield 'a quantity that is not an integer' => [$with(['lines' => [['quantity' => '2']]]), 'The invoice.lines.quantity of a stored invoice is not an integer or null.'];
         yield 'a quantity missing' => [$with(['lines' => [['quantity' => null]]]), 'The invoice.lines.quantity of a stored invoice is not an integer.'];
         yield 'a rate refused' => [$with(['lines' => [['taxes' => [['ppm' => 2_000_000]]]]]), 'A tax rate lies between 0 and 1000000 parts per million; 2000000 does not.'];
+        yield 'a beneficiary that is not an object' => [$with(['lines' => [['beneficiary' => 'ann']]]), 'The invoice.lines.beneficiary of a stored invoice is not an object.'];
+        yield 'a beneficiary without a rule' => [$with(['lines' => [['beneficiary' => ['payee' => 'ann']]]]), 'The invoice.lines.beneficiary.rule of a stored invoice is not a string.'];
+        yield 'a beneficiary without a payee' => [$with(['lines' => [['beneficiary' => ['rule' => 'x']]]]), 'The invoice.lines.beneficiary.payee of a stored invoice is not a string.'];
+        yield 'a beneficiary refused' => [$with(['lines' => [['beneficiary' => ['payee' => '', 'rule' => 'x']]]]), 'A beneficiary holds 1 to 64 characters, without control characters.'];
         yield 'a number that is not a string' => [$with(['number' => 1]), 'The invoice.number of a stored invoice is not a string or null.'];
         yield 'a day that is not one' => [$with(['issued_on' => '2026-02-30']), '"2026-02-30" is not a day.'];
         yield 'a day of another form' => [$with(['issued_on' => '1/12/2026']), '"1/12/2026" is not a day.'];
