@@ -71,14 +71,14 @@ With phil/privacy-bundle installed, the module `courses_training` gives in an ac
 — the assignment, the course, the cycle, the moments of the assignment, the due date, the completion and the renewal,
 and the reminders sent — and their transcript with its totals.
 
-An erasure deletes the obligations and takes the person's name off the assignments they made, which stay unsigned. The
-transcript is deleted too, unless the application keeps transcripts under a legal obligation, as continuing education
+An erasure deletes the obligations and the assignments made to the person alone, and takes their name off the
+assignments they made, which stay unsigned. The transcript is deleted too, unless the application keeps transcripts under a legal obligation, as continuing education
 often asks: with `phil_courses.training.keep_transcripts: true`, the transcript survives and the report says so.
 
 | Store | Erasure |
 |---|---|
 | `phil_course_obligation` | `deleted` |
-| `phil_course_assignment` | `redacted`: the name of who assigned is removed |
+| `phil_course_assignment` | `redacted`: the assignments made to the person alone are deleted, the name of who assigned is removed |
 | `phil_course_transcript` | `deleted`, or `survives` with `keep_transcripts` |
 
 The application declares the transcripts in its retention schedule, with the period its obligation sets:

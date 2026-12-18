@@ -24,8 +24,8 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
  * The mandatory training and the transcript of a learner in an access or erasure request, under the module
  * `courses_training`: the person is named by the stable identifier the courses know them by. The export gives their
  * obligations — the assignment, the course, the cycle, the due date, the completion, the renewal and the reminders
- * sent — and their transcript, with its totals. The erasure deletes the obligations, takes their name off the
- * assignments they made, which stay unsigned, and deletes the transcript, unless the application keeps transcripts
+ * sent — and their transcript, with its totals. The erasure deletes the obligations and the assignments made to the
+ * learner alone, takes their name off the assignments they made, which stay unsigned, and deletes the transcript, unless the application keeps transcripts
  * under a legal obligation, as continuing education often asks: then the transcript survives, and the report says so.
  */
 final readonly class TrainingPrivacy implements PersonalDataExporter, PersonalDataEraser

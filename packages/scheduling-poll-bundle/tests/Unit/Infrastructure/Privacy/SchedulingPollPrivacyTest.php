@@ -8,6 +8,8 @@ use Closure;
 use DateTimeImmutable;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use Phil\Resource\ResourceReference;
 use Phil\SchedulingPollBundle\Domain\Availability;
 use Phil\SchedulingPollBundle\Domain\Model\Respondent;
@@ -21,6 +23,8 @@ use Symfony\Component\Uid\Uuid;
 #[CoversClass(SchedulingPollPrivacy::class)]
 final class SchedulingPollPrivacyTest extends TestCase
 {
+    use AssertsRawErasure;
+
     /**
      * @return iterable<string, array{Closure(): Fixtures}>
      */
@@ -28,6 +32,34 @@ final class SchedulingPollPrivacyTest extends TestCase
     {
         yield 'memory' => [static fn (): Fixtures => Fixtures::memory()];
         yield 'doctrine' => [static fn (): Fixtures => Fixtures::doctrine()];
+    }
+
+    /**
+     * Read in the raw rows: no answer of the person is left, by their account nor by their address.
+     */
+    public function testTheErasureLeavesNoAnswerOfThePersonInTheRawRows(): void
+    {
+        $test = Fixtures::doctrine();
+        $poll = $test->poll();
+        [$first] = $test->slotIds($poll);
+        $member = $test->polls->join($poll->id, 'Ada Lovelace', 'ada.lovelace@example.org', ResourceReference::of('member', 'ada-42'), 'fr');
+        $test->polls->answer($member->token, [$first => Availability::Yes], 'Europe/Paris');
+        $test->polls->join($poll->id, 'Ada Byron', 'ada.byron@example.org');
+        $test->polls->join($poll->id, 'Carol', 'carol@example.org');
+
+        $connection = $test->entityManager?->getConnection() ?? self::fail('On Doctrine.');
+        $test->entityManager->clear();
+        $privacy = new SchedulingPollPrivacy($test->respondentStore, $test->pollStore, 'member');
+        $columns = ['name', 'email', 'account', 'timezone'];
+
+        $before = self::personalValuesBefore(
+            $connection,
+            PersonalColumns::named(Respondent::TABLE, Respondent::TABLE, $columns, ['account' => 'member:ada-42']),
+            PersonalColumns::named(Respondent::TABLE, Respondent::TABLE, ['name', 'email'], ['email' => 'ada.byron@example.org']),
+        );
+        $privacy->erase(DataSubject::fromString('ada-42'));
+        self::assertNoPersonalValueSurvives($connection, $before, $privacy->erase(DataSubject::fromString('ada.byron@example.org')));
+        self::assertSame(['Carol'], $connection->fetchFirstColumn('SELECT name FROM '.Respondent::TABLE));
     }
 
     /**

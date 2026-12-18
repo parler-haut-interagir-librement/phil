@@ -47,6 +47,9 @@ Pour mettre à jour : exécutez la migration qu'écrit `doctrine:migrations:diff
 
 ### Sécurité
 
+- L'effacement d'un membre retire, avec son nom, le commentaire qu'il a écrit des signalements qu'il a faits : ce
+  commentaire, le sien et que l'export lui donne, restait dans `phil_moderation_report`. Un test lit les lignes brutes de
+  chaque table après un effacement, avec `AssertsRawErasure` de `phil/privacy-bundle`.
 - Exige `symfony/ux-twig-component` en 3.9.1 : la version de sécurité de Symfony UX du 2026-12-16 l'associe au
   `symfony/ux-live-component` corrigé, qui l'exige, et les versions antérieures ne sont plus acceptées.
   `symfony/ux-twig-component` n'a pas d'avis propre ; les avis de `symfony/ux-live-component` qu'il accompagne :

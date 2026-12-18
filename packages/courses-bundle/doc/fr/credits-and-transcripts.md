@@ -74,15 +74,15 @@ Avec phil/privacy-bundle installé, le module `courses_training` fournit dans un
 l'apprenant — l'assignation, le cours, le cycle, les moments de l'assignation, l'échéance, l'achèvement et le
 renouvellement, et les rappels envoyés — et son relevé avec ses totaux.
 
-Un effacement supprime les obligations et retire le nom de la personne des assignations qu'elle a faites, qui restent
-non signées. Le relevé est supprimé aussi, à moins que l'application ne garde les relevés en vertu d'une obligation
+Un effacement supprime les obligations et les assignations faites à la personne seule, et retire son nom des
+assignations qu'elle a faites, qui restent non signées. Le relevé est supprimé aussi, à moins que l'application ne garde les relevés en vertu d'une obligation
 légale, comme la formation continue l'exige souvent : avec `phil_courses.training.keep_transcripts: true`, le relevé
 survit et le rapport le dit.
 
 | Magasin | Effacement |
 |---|---|
 | `phil_course_obligation` | `deleted` |
-| `phil_course_assignment` | `redacted` : le nom de la personne qui a assigné est retiré |
+| `phil_course_assignment` | `redacted` : les assignations faites à la personne seule sont supprimées, le nom de la personne qui a assigné est retiré |
 | `phil_course_transcript` | `deleted`, ou `survives` avec `keep_transcripts` |
 
 L'application déclare les relevés dans son calendrier de conservation, avec la durée que son obligation fixe :

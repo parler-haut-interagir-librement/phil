@@ -76,7 +76,8 @@ interface ReportRepository
     public function madeBy(MemberId $reporter): array;
 
     /**
-     * Removes the member from the reports they made, which stay without a reporter.
+     * Removes the member and the comment they wrote from the reports they made, which stay without a reporter: the
+     * comment is theirs, and the export gives it to them.
      *
      * @return int how many were changed
      */

@@ -26,6 +26,6 @@ The export holds, for the member the request is about:
 It never names another member: no moderator, no reporter, no author of a note; the private note of a decision stays out.
 
 The erasure deletes the notes on the member, the statements of reasons addressed to them, their appeals and the record
-of the sandbox, and takes the member out of the reports they made, of the decisions — as author and as moderator, the
-role staying —, of the appeals they resolved, of the deferrals they made, and of the notes they wrote. It may be
-replayed. The incidents a member started or lifted are answered by `phil/incident-mode-bundle`.
+of the sandbox, and takes the member out of the reports they made, with the comment they wrote, of the decisions — as
+author and as moderator, the role staying —, of the appeals they resolved, of the deferrals they made, and of the notes
+they wrote. It may be replayed. The incidents a member started or lifted are answered by `phil/incident-mode-bundle`.

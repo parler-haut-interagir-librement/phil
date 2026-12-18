@@ -17,6 +17,9 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Override;
+use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use Phil\VirtualClassroom\ParticipantId;
 use Phil\VirtualClassroom\Recording;
 use Phil\VirtualClassroom\RoomId;
@@ -25,6 +28,7 @@ use Phil\VirtualClassroomBundle\Domain\Model\Room;
 use Phil\VirtualClassroomBundle\Infrastructure\Dbal\ClassroomTables;
 use Phil\VirtualClassroomBundle\Infrastructure\Dbal\DbalClassroomStore;
 use Phil\VirtualClassroomBundle\Infrastructure\Doctrine\ClassroomSchemaListener;
+use Phil\VirtualClassroomBundle\Infrastructure\Privacy\ClassroomPrivacy;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\AbstractLogger;
 use Stringable;
@@ -32,9 +36,33 @@ use Stringable;
 #[CoversClass(DbalClassroomStore::class)]
 #[CoversClass(ClassroomTables::class)]
 #[CoversClass(ClassroomSchemaListener::class)]
+#[CoversClass(ClassroomPrivacy::class)]
 final class SqliteStoreTest extends StoreTestCase
 {
+    use AssertsRawErasure;
+
     private ?Connection $connection = null;
+
+    public function testTheErasureLeavesNoStayOfTheParticipantInTheRawRows(): void
+    {
+        $store = $this->store();
+        $connection = $this->connection ?? self::fail('On SQLite.');
+        $room = RoomId::fromString('room1');
+        $store->arrive($room, ParticipantId::fromString('user-ada'), self::at(0));
+        $store->leave($room, ParticipantId::fromString('user-ada'), self::at(600));
+        $store->arrive(RoomId::fromString('room2'), ParticipantId::fromString('user-ada'), self::at(1000));
+        $store->arrive($room, ParticipantId::fromString('user-8'), self::at(0));
+
+        $stays = ClassroomTables::stays(ClassroomTables::PREFIX);
+
+        self::assertErasureLeavesNoPersonalValue(
+            $connection,
+            new ClassroomPrivacy($store),
+            DataSubject::fromString('user-ada'),
+            PersonalColumns::named($stays, $stays, ['participant_id'], ['participant_id' => 'user-ada']),
+        );
+        self::assertSame(['user-8'], $connection->fetchFirstColumn('SELECT participant_id FROM '.$stays));
+    }
 
     public function testTheTablesAreAddedOnceWithTheirPrefix(): void
     {

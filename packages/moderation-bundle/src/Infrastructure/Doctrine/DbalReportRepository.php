@@ -154,7 +154,7 @@ final readonly class DbalReportRepository implements ReportRepository
     #[Override]
     public function forgetReporter(MemberId $reporter): int
     {
-        return (int) $this->connection->executeStatement('UPDATE '.ModerationTables::REPORTS.' SET reporter = NULL WHERE reporter = ?', [$reporter->value]);
+        return (int) $this->connection->executeStatement('UPDATE '.ModerationTables::REPORTS.' SET reporter = NULL, comment = NULL WHERE reporter = ?', [$reporter->value]);
     }
 
     /**

@@ -20,6 +20,9 @@ La prochaine version est la 0.7.2-alpha.
 
 ### Sécurité
 
+- L'effacement d'un apprenant par `TrainingPrivacy` supprime les assignations faites à lui seul : leur colonne
+  `assignee` le nommait encore, et la tâche suivante de la formation lui redonnait une obligation. Un test lit les
+  lignes brutes des parcours et de la formation après un effacement, avec `AssertsRawErasure` de `phil/privacy-bundle`.
 - Refuse `symfony/security-core` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
   l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,

@@ -26,8 +26,9 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
 /**
  * The organizations' part of an access or erasure request of `phil/privacy-bundle`, the data subject being the member:
  * the export lists their memberships, team memberships, unit memberships and the invitations they created; the erasure
- * removes their memberships, team memberships and unit memberships, revokes the invitations they created that could still be used, and forgets them
- * as the creator of the others. A subject that is not a member identifier holds nothing here.
+ * removes their memberships, team memberships and unit memberships, revokes the invitations they created that could
+ * still be used, and forgets them as the creator of the others. A subject that is not a member identifier holds nothing
+ * here.
  */
 final readonly class OrganizationsPrivacy implements PersonalDataExporter, PersonalDataEraser
 {

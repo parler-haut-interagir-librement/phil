@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\FormsBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
 use Override;
 use Phil\FormsBundle\Application\HmacEmailDigester;
 use Phil\FormsBundle\Domain\Model\Entry;
@@ -16,6 +17,8 @@ use Phil\FormsBundle\Tests\Unit\Fixtures\Database;
 use Phil\FormsBundle\Tests\Unit\Fixtures\Forms;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
@@ -31,7 +34,11 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 #[CoversClass(TokenCurrentSubject::class)]
 final class PrivacyTest extends TestCase
 {
+    use AssertsRawErasure;
+
     private DoctrineFormRepository $repository;
+
+    private Connection $connection;
 
     private HmacEmailDigester $digester;
 
@@ -40,7 +47,9 @@ final class PrivacyTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->repository = new DoctrineFormRepository(Database::entityManager());
+        $entityManager = Database::entityManager();
+        $this->connection = $entityManager->getConnection();
+        $this->repository = new DoctrineFormRepository($entityManager);
         $this->digester = new HmacEmailDigester('key');
         $this->form = Forms::registration();
         $this->form->identifyBy('email');
@@ -84,6 +93,26 @@ final class PrivacyTest extends TestCase
         self::assertSame(['forms', ['phil_form_entry' => ErasureEffect::Deleted]], [$report->module->value, $report->effects]);
         self::assertSame([$other->id, $member->id], array_map(static fn (Entry $entry): string => $entry->id, $this->repository->entries($this->form)));
         self::assertEquals($report, $privacy->erase(DataSubject::fromString('ada@example.com')), 'the same report once there is nothing left');
+    }
+
+    public function testTheErasureLeavesNoValueOfThePersonInTheRawRows(): void
+    {
+        $this->entry(['name' => 'Ada Lovelace', 'email' => 'ada.lovelace@example.com', 'site' => 'https://lovelace.example.com'] + Forms::values(), '2026-11-01 10:00', 'member-ada');
+        $this->entry(['name' => 'Ada Lovelace', 'email' => 'ada.lovelace@example.com', 'site' => 'https://lovelace.example.com'] + Forms::values(), '2026-11-02 10:00');
+        $other = $this->entry(['name' => 'Grace', 'email' => 'grace@example.com', 'site' => 'https://grace.example.com'] + Forms::values(), '2026-11-03 10:00', 'member-8');
+        $privacy = new FormEntriesPrivacy($this->repository, $this->digester);
+        $columns = ['entry_values', 'subject', 'email_digest'];
+
+        $before = self::personalValuesBefore(
+            $this->connection,
+            PersonalColumns::named(FormEntriesPrivacy::STORE, FormEntriesPrivacy::STORE, $columns, ['subject' => 'member-ada']),
+            PersonalColumns::named(FormEntriesPrivacy::STORE, FormEntriesPrivacy::STORE, ['entry_values', 'email_digest'], ['email_digest' => $this->digester->digest('ada.lovelace@example.com')]),
+        );
+        $privacy->erase(DataSubject::fromString('member-ada'));
+        $report = $privacy->erase(DataSubject::fromString('ada.lovelace@example.com'));
+
+        self::assertNoPersonalValueSurvives($this->connection, $before, $report);
+        self::assertSame([$other->id], $this->connection->fetchFirstColumn('SELECT id FROM '.FormEntriesPrivacy::STORE));
     }
 
     /**

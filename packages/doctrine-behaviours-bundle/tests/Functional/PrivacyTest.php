@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DoctrineBehavioursBundle\Tests\Functional;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
@@ -24,6 +25,8 @@ use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataExporter;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -38,6 +41,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(PersonalDataFields::class)]
 final class PrivacyTest extends KernelTestCase
 {
+    use AssertsRawErasure;
+
     private EntityManagerInterface $manager;
 
     #[Override]
@@ -78,6 +83,41 @@ final class PrivacyTest extends KernelTestCase
         self::assertSame([], $privacy->export($ada));
         self::assertSame($report->effects, $privacy->erase($ada)->effects, 'a second run reports the same');
         self::assertNull($this->manager->getConnection()->fetchOne("SELECT created_by FROM page WHERE id = 'home'"));
+    }
+
+    /**
+     * Read in the raw rows, a soft deleted page among them: no column of the blame still names the person.
+     */
+    public function testTheErasureOfTheBlameLeavesNoNameInTheRawRows(): void
+    {
+        $created = new Page('home');
+        $created->blameCreated('ada-blamed');
+        $created->blameUpdated('grace');
+
+        $updated = new Page('about');
+        $updated->blameCreated('grace');
+        $updated->blameUpdated('ada-blamed');
+
+        $deleted = new Page('old');
+        $deleted->blameCreated('ada-blamed');
+        $deleted->markDeleted(new DateTimeImmutable('2026-12-01 00:00:00 UTC'));
+
+        foreach ([$created, $updated, $deleted] as $page) {
+            $this->manager->persist($page);
+        }
+
+        $this->manager->flush();
+        $connection = $this->manager->getConnection();
+
+        $report = self::assertErasureLeavesNoPersonalValue(
+            $connection,
+            $this->privacy('test.blame_privacy'),
+            DataSubject::fromString('ada-blamed'),
+            PersonalColumns::named('page', 'page', ['created_by'], ['created_by' => 'ada-blamed']),
+            PersonalColumns::named('page', 'page', ['updated_by'], ['updated_by' => 'ada-blamed']),
+        );
+        self::assertSame(ErasureEffect::Redacted, $report->effects['page']);
+        self::assertSame([[null, 'grace'], ['grace', null], [null, null]], $connection->fetchAllNumeric("SELECT created_by, updated_by FROM page ORDER BY CASE id WHEN 'home' THEN 1 WHEN 'about' THEN 2 ELSE 3 END"));
     }
 
     public function testTheOwnerIsExportedAndHandedToThePseudonym(): void

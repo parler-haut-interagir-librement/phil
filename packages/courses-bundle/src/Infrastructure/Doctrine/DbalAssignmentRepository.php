@@ -147,6 +147,7 @@ final readonly class DbalAssignmentRepository implements AssignmentRepository
     public function removeOf(LearnerId $learner): void
     {
         $this->connection->delete(CourseTables::OBLIGATION, ['learner' => $learner->value]);
+        $this->connection->delete(CourseTables::ASSIGNMENT, ['kind' => AssigneeKind::Learner->value, 'assignee' => $learner->value]);
         $this->connection->update(CourseTables::ASSIGNMENT, ['assigned_by' => null], ['assigned_by' => $learner->value]);
     }
 

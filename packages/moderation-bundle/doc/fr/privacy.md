@@ -28,7 +28,7 @@ Il ne nomme jamais un autre membre : aucun modérateur, aucun signaleur, aucun a
 décision reste hors de l'export.
 
 L'effacement supprime les notes sur le membre, les exposés des motifs qui lui sont adressés, ses contestations et
-l'enregistrement du bac à sable, et retire le membre des signalements qu'il a faits, des décisions — comme auteur et
-comme modérateur, le rôle demeurant —, des contestations qu'il a tranchées, des ajournements qu'il a faits et des notes
-qu'il a écrites. Il peut être rejoué. Les incidents qu'un membre a déclenchés ou levés sont du ressort de
-`phil/incident-mode-bundle`.
+l'enregistrement du bac à sable, et retire le membre des signalements qu'il a faits, avec le commentaire qu'il y a
+écrit, des décisions — comme auteur et comme modérateur, le rôle demeurant —, des contestations qu'il a tranchées, des
+ajournements qu'il a faits et des notes qu'il a écrites. Il peut être rejoué. Les incidents qu'un membre a déclenchés ou
+levés sont du ressort de `phil/incident-mode-bundle`.
