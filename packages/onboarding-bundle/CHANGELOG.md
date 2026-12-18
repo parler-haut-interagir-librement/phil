@@ -14,6 +14,12 @@ The next version is 0.2.5-alpha.
 
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
 
+### Fixed
+
+- The guided tour gives the translator the placeholders of its progress, `%current%` and `%total%`, as themselves: the
+  Stimulus controller fills them at each step, and Symfony Language Tools no longer reports a message whose
+  placeholders do not match.
+
 ### Security
 
 - Refuses `symfony/routing` and `symfony/security-core` before 8.2.2 when installed: the package runs them when the
