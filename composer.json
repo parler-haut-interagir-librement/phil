@@ -63,6 +63,7 @@
         "psr/link": "^2.0",
         "psr/log": "^3.0",
         "shipmonk/composer-dependency-analyser": "^1.8",
+        "symfony/ai-mate": "^1.0@beta",
         "symfony/ai-platform": "^0.15",
         "symfony/asset": "^8.2",
         "symfony/asset-mapper": "^8.2",
@@ -185,7 +186,8 @@
     "config": {
         "allow-plugins": {
             "bamarni/composer-bin-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "symfony/ai-mate-composer-plugin": false
         },
         "process-timeout": 0,
         "sort-packages": true

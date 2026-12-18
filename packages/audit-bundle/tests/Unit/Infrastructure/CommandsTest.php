@@ -81,6 +81,51 @@ final class CommandsTest extends TestCase
         self::assertSame("0 segment(s) anchored.\n", $empty->getDisplay());
     }
 
+    public function testTheVerificationAsJsonNamesNoFact(): void
+    {
+        $rows = new InMemoryAuditRows();
+        new AuditTrail($rows, new JsonSerializer(), new MockClock('2026-11-04 12:00 UTC'))->record('members', ['email' => 'ada@example.com']);
+        new AuditTrail($rows, new JsonSerializer(), new MockClock('2026-11-04 12:00 UTC'))->record('orders', ['order' => 1]);
+        new AuditTrail($rows, new JsonSerializer(), new MockClock('2026-11-04 12:00 UTC'))->record('orders', ['order' => 2]);
+        $store = new JsonLinesAnchorStore(sys_get_temp_dir().'/phil-audit-'.bin2hex(random_bytes(4)).'.jsonl');
+        new Anchoring($rows, $store)->anchor(new DateTimeImmutable('2026-11-04 23:59 UTC'));
+        $verify = new CommandTester(new VerifyCommand(new TrailVerification($rows, $store)));
+
+        self::assertSame(Command::SUCCESS, $verify->execute(['--format' => 'json']));
+        self::assertSame(['segments' => [['segment' => 'members', 'state' => 'holds', 'breaks' => []], ['segment' => 'orders', 'state' => 'holds', 'breaks' => []]], 'broken' => 0, 'explained' => 0, 'holds' => true], json_decode($verify->getDisplay(), true, flags: \JSON_THROW_ON_ERROR));
+
+        unset($rows->rows['orders'][2]);
+        new AuditTrail($rows, new JsonSerializer(), new MockClock('2026-11-05 00:10 UTC'))->recordDiscontinuity('orders', 'restored from the backup of 2026-11-04');
+        $rows->rows['members'][1] = AuditRow::restore('members', 1, RowKind::Event, new DateTimeImmutable('2026-11-04 12:00 UTC'), 'test-1', '{"email":"ada@example.com"}', AuditRow::GENESIS, str_repeat('f', 64));
+        $verify = new CommandTester(new VerifyCommand(new TrailVerification($rows, $store)));
+
+        self::assertSame(Command::FAILURE, $verify->execute(['--format' => 'json', 'segments' => ['orders']]));
+        self::assertSame([
+            'segments' => [['segment' => 'orders', 'state' => 'broken', 'breaks' => [
+                ['sequence' => null, 'reason' => 'no row has the head hash anchored at 2026-11-04T23:59:00+00:00', 'explained' => false],
+                ['sequence' => 2, 'reason' => 'the discontinuity is covered by no anchor', 'explained' => false],
+            ]]],
+            'broken' => 2,
+            'explained' => 0,
+            'holds' => false,
+        ], json_decode($verify->getDisplay(), true, flags: \JSON_THROW_ON_ERROR));
+
+        self::assertSame(Command::FAILURE, $verify->execute(['--format' => 'json']));
+        self::assertStringContainsString('"state": "broken"', $verify->getDisplay());
+        self::assertStringNotContainsString('ada@example.com', $verify->getDisplay());
+
+        new Anchoring($rows, $store)->anchor(new DateTimeImmutable('2026-11-05 00:15 UTC'));
+        $verify = new CommandTester(new VerifyCommand(new TrailVerification($rows, $store)));
+
+        self::assertSame(Command::FAILURE, $verify->execute(['--format' => 'json', 'segments' => ['orders']]));
+        $report = json_decode($verify->getDisplay(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($report);
+        self::assertSame([['segment' => 'orders', 'state' => 'explained', 'breaks' => [['sequence' => 2, 'reason' => 'no row has the head hash anchored at 2026-11-04T23:59:00+00:00: explained by this discontinuity', 'explained' => true]]]], $report['segments']);
+        self::assertSame([0, 1, false], [$report['broken'], $report['explained'], $report['holds']]);
+        self::assertSame(Command::SUCCESS, $verify->execute(['--format' => 'json', 'segments' => ['orders'], '--accept-explained' => true]));
+        self::assertStringContainsString('"holds": true', $verify->getDisplay());
+    }
+
     public function testAnAnchoredRestoreHoldsButIsSaid(): void
     {
         $rows = new InMemoryAuditRows();

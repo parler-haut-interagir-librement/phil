@@ -45,6 +45,7 @@
         "league/flysystem": "^3.36",
         "league/flysystem-memory": "^3.31",
         "phpunit/phpunit": "^13.4",
+        "symfony/ai-mate": "^1.0@beta",
         "symfony/browser-kit": "^8.2.2",
         "symfony/cache": "^8.2.2",
         "symfony/clock": "^8.2",
@@ -52,6 +53,7 @@
         "symfony/doctrine-messenger": "^8.2",
         "symfony/dom-crawler": "^8.2.2",
         "symfony/framework-bundle": "^8.2",
+        "symfony/process": "^8.2",
         "symfony/routing": "^8.2.2",
         "symfony/scheduler": "^8.2",
         "symfony/security-bundle": "^8.2.2",
@@ -73,6 +75,7 @@
         "doctrine/dbal": "To check DBAL connections",
         "easycorp/easyadmin-bundle": "To graft the page of the queues on the dashboards of an EasyAdmin back office",
         "league/flysystem": "To check Flysystem storages",
+        "symfony/ai-mate": "For the Mate tool phil-monitoring-health, which runs the health checks for a coding agent (1.0 beta or later)",
         "symfony/routing": "For the health endpoints and the page of the queues",
         "symfony/scheduler": "To beat a task each time its scheduled message runs",
         "symfony/security-core": "For the roles of the maintenance mode and of the page of the queues",
@@ -93,6 +96,14 @@
         }
     },
     "extra": {
+        "ai-mate": {
+            "includes": [
+                "config/mate.php"
+            ],
+            "scan-dirs": [
+                "src/Integration/Mate"
+            ]
+        },
         "branch-alias": {
             "dev-main": "0.4.x-dev"
         }

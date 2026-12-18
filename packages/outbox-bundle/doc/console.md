@@ -26,6 +26,10 @@ Lists the dead records, the oldest first, with the count of the records by state
 (0). Given an identifier, shows that record: its type, state, payload, keys, occurrence, attempts, settlement and last
 error, the class and code of the exception of its last attempt.
 
+With `--format=json`, the list as a document: `counts` by state, and `dead` with the identifier, type, attempts and
+`dead_since` of each record. Never a payload, a key or an error, which may hold personal data: with an identifier,
+`--format=json` is refused.
+
 ## `phil:outbox:dead:retry`
 
 Puts the named dead records back to pending, relayed at once with their attempts back to 0, or the oldest ones with
@@ -54,3 +58,15 @@ again rewrites nothing. Registered with the `dbal` store.
 
 Shows the SQL that creates the table when its connection lacks it, and runs it with `--force`. A table that is there
 is left as it is. Registered with the `dbal` store.
+
+## Symfony AI Mate
+
+The bundle is an extension of [Symfony AI Mate](https://symfony.com/doc/current/ai/components/mate.html), the command
+line that gives a coding agent the tools of a project, in development: `extra.ai-mate` of its `composer.json` points
+Mate at `src/Integration/Mate/` and `config/mate.php`. Once `symfony/ai-mate` is installed (`composer require --dev
+symfony/ai-mate`, 1.0 beta or later) and the extension enabled (`vendor/bin/mate discover`), the tool
+`phil-outbox-state` runs `bin/console phil:outbox:dead:show --format=json` in the project and returns its document.
+
+```sh
+vendor/bin/mate tools:call phil-outbox-state
+```

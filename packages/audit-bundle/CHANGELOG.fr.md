@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6afea0aebcff87c11ac80cfaa346f85e0e76b09fb2d1743d2e0b5b5f474af44e -->
+<!-- phil-dev source-sha256=4ac5e087213853d782851b20c23ab463cbe634deafdde7ec18137e929b0549e8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,11 @@ La prochaine version est la 0.4.0-alpha.
 
 ### Ajouté
 
+- `phil:audit:verify --format=json` écrit chaque segment avec son état et ses ruptures, puis le nombre d'alarmes et de
+  ruptures expliquées et si la piste tient ; jamais les faits d'une ligne. Le code de sortie est inchangé.
+- Une extension de Symfony AI Mate, par l'`extra.ai-mate` de `composer.json` : l'outil `phil-audit-verify` donne ce
+  rapport à un agent de code, exécuté par la console de l'application. `symfony/ai-mate` est suggéré, 1.0 bêta ou plus
+  récente. Voir `doc/hash-chain.md`.
 - `AuditQuery::inTransaction()` lit toutes les lignes d'une unité de travail. La transaction reste dans la charge, et
   le hachage de la ligne ne change pas : MySQL et MariaDB tirent de la charge une colonne virtuelle `transaction_id`,
   PostgreSQL une colonne stockée, chacune indexée ; SQLite est lu sur la charge elle-même. Une ligne nomme une

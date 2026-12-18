@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f35c86710c10c4be3240f18ce098c92d1f1f2639f7f466e7fa6940e9b4e6ae3d -->
+<!-- phil-dev source-sha256=26e96b1b04cd30224805a95d522e0f0c4322a3fcfaccf6bd299d7503c7f57da1 -->
 # Console
 
 ## `phil:outbox:relay`
@@ -28,6 +28,10 @@ Liste les enregistrements morts, les plus anciens d'abord, avec le compte des en
 (50) et `--offset` (0). Avec un identifiant, montre cet enregistrement : son type, son état, sa charge utile, ses clés,
 son occurrence, ses tentatives, son règlement et sa dernière erreur, la classe et le code de l'exception de sa dernière tentative.
 
+Avec `--format=json`, la liste en document : `counts` par état, et `dead` avec l'identifiant, le type, les tentatives et
+le `dead_since` de chaque enregistrement. Jamais de charge utile, de clé ni d'erreur, qui peuvent contenir des données
+personnelles : avec un identifiant, `--format=json` est refusé.
+
 ## `phil:outbox:dead:retry`
 
 Remet en attente les enregistrements morts nommés, relayés aussitôt avec leurs tentatives remises à 0, ou les plus
@@ -56,3 +60,16 @@ propres à l'outbox restent telles quelles, et la relancer ne réécrit rien. En
 
 Montre le SQL qui crée la table quand sa connexion en est dépourvue, et l'exécute avec `--force`. Une table déjà là est
 laissée telle quelle. Enregistrée avec l'entrepôt `dbal`.
+
+## Symfony AI Mate
+
+Le bundle est une extension de [Symfony AI Mate](https://symfony.com/doc/current/ai/components/mate.html), la ligne de
+commande qui donne à un agent de code les outils d'un projet, en développement : l'`extra.ai-mate` de son
+`composer.json` dirige Mate vers `src/Integration/Mate/` et `config/mate.php`. Une fois `symfony/ai-mate` installé
+(`composer require --dev symfony/ai-mate`, 1.0 bêta ou plus récente) et l'extension activée (`vendor/bin/mate
+discover`), l'outil `phil-outbox-state` exécute `bin/console phil:outbox:dead:show --format=json` dans le projet et rend
+son document.
+
+```sh
+vendor/bin/mate tools:call phil-outbox-state
+```

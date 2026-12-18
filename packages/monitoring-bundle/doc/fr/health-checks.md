@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96299fdef12e9c7b1e83eb819ea50db5c9c63109323b4d9ec7b99f8c772b2bb2 -->
+<!-- phil-dev source-sha256=78359c24c7c94dc8070984322cb34258d8c921395056ac7dd4578a91c0d82ff5 -->
 # Vérifications de santé
 
 ## Les vérifications du bundle
@@ -107,4 +107,20 @@ Le code d'état de la vue suit la disponibilité : `503` tant qu'une vérificati
 bin/console phil:monitoring:health
 ```
 
-affiche une ligne par vérification et l'état global, et échoue tant qu'une vérification est hors service.
+affiche une ligne par vérification et l'état global, et échoue tant qu'une vérification est hors service. Avec
+`--format=json`, elle écrit plutôt le rapport de la vue détaillée — `status`, `checked_at` et `checks` — avec le même
+code de sortie.
+
+## Symfony AI Mate
+
+Le bundle est une extension de [Symfony AI Mate](https://symfony.com/doc/current/ai/components/mate.html), la ligne de
+commande qui donne à un agent de code les outils d'un projet, en développement : l'`extra.ai-mate` de son
+`composer.json` dirige Mate vers `src/Integration/Mate/` et `config/mate.php`. Une fois `symfony/ai-mate` installé
+(`composer require --dev symfony/ai-mate`, 1.0 bêta ou plus récente) et l'extension activée (`vendor/bin/mate
+discover`), l'outil `phil-monitoring-health` exécute `bin/console phil:monitoring:health --format=json` dans le projet et
+rend son rapport. Une vérification qui lève une exception est rapportée par la classe de l'exception, jamais par son
+message, qui peut contenir un mot de passe.
+
+```sh
+vendor/bin/mate tools:call phil-monitoring-health
+```

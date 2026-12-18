@@ -7,6 +7,11 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
+    'deptrac' => [
+        // The suggested packages: Symfony AI Mate in Integration, Doctrine ORM, phil/url and phil/tenancy-bundle where the
+        // bundle wires them, each only when installed.
+        'integrations' => ['Integration', 'Infrastructure/DependencyInjection', 'Infrastructure/Doctrine', 'Infrastructure/Export', 'Infrastructure/Tenancy'],
+    ],
     'infection' => [
         'mutators' => [
             // The answer of a segment is a pure function of the segment and the tenant: keeping it for the next rows only

@@ -96,7 +96,22 @@ after recording one.
 
 The rows are read once, in order. What verification keeps is the first hash, the sequence at which each anchored
 head was found and the discontinuity rows, so its memory grows with the anchors and the restores, not with the
-rows. The command prints every break and exits with a failure on any alarm: watch its code.
+rows. The command prints every break and exits with a failure on any alarm: watch its code. With `--format=json`, it
+writes each segment with its state (`holds`, `explained`, `broken`) and its breaks — sequence, reason, whether
+explained — then `broken`, `explained` and `holds`, with the same exit code. The facts of a row are never in it.
+
+### Symfony AI Mate
+
+The bundle is an extension of [Symfony AI Mate](https://symfony.com/doc/current/ai/components/mate.html), the command
+line that gives a coding agent the tools of a project, in development: `extra.ai-mate` of its `composer.json` points
+Mate at `src/Integration/Mate/` and `config/mate.php`. Once `symfony/ai-mate` is installed (`composer require --dev
+symfony/ai-mate`, 1.0 beta or later) and the extension enabled (`vendor/bin/mate discover`), the tool
+`phil-audit-verify` runs `bin/console phil:audit:verify --format=json` in the project — on the segments given, or on
+all — and returns its report.
+
+```sh
+vendor/bin/mate tools:call phil-audit-verify
+```
 
 ## Not started
 

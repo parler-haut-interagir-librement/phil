@@ -88,7 +88,7 @@ With EasyAdminBundle registered, `#[AdminRoute]` adds `<dashboard>_queues_index`
 
 | Command | What it does |
 |---|---|
-| `phil:monitoring:health` | Runs the checks; fails while one is down |
+| `phil:monitoring:health` | Runs the checks; fails while one is down; `--format=json` for the report of the detailed view |
 | `phil:monitoring:heartbeat <task>` | Beats a task; fails for a task not declared |
 | `phil:monitoring:watch` | Runs a round of the dead-man switch; fails while a task is late |
 | `phil:monitoring:maintenance [enable\|disable\|status] [--retry-after=N]` | Enables, disables or shows the maintenance mode |

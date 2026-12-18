@@ -21,6 +21,7 @@ use Phil\MonitoringBundle\Tests\Unit\Support\InMemoryMaintenance;
 use Phil\MonitoringBundle\Tests\Unit\Support\StubCheck;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -53,6 +54,27 @@ final class CommandsTest extends TestCase
         self::assertSame(Command::SUCCESS, $tester->execute([]));
         self::assertSame("database: up, 0 ms\ncache.app: degraded, 0 ms — slow\nOverall: degraded\n", $tester->getDisplay());
         self::assertSame('phil:monitoring:health', new HealthCommand(new HealthChecker([], $this->clock))->getName());
+    }
+
+    public function testTheHealthAsJson(): void
+    {
+        $failing = new StubCheck('database', static fn (): CheckOutcome => throw new RuntimeException('Cannot reach mysql://app:s3cret-password@db/app'));
+        $tester = new CommandTester(new HealthCommand(new HealthChecker([$failing, StubCheck::answering('cache.app', CheckOutcome::degraded('slow'))], $this->clock)));
+
+        self::assertSame(Command::FAILURE, $tester->execute(['--format' => 'json']));
+        self::assertSame([
+            'status' => 'down',
+            'checked_at' => '2026-11-08T10:00:00+00:00',
+            'checks' => [
+                ['name' => 'database', 'status' => 'down', 'summary' => 'The check failed with RuntimeException.', 'duration_ms' => 0, 'incident_since' => null],
+                ['name' => 'cache.app', 'status' => 'degraded', 'summary' => 'slow', 'duration_ms' => 0, 'incident_since' => null],
+            ],
+        ], json_decode($tester->getDisplay(), true, flags: \JSON_THROW_ON_ERROR));
+        self::assertStringNotContainsString('s3cret', $tester->getDisplay());
+
+        $tester = new CommandTester(new HealthCommand(new HealthChecker([StubCheck::answering('cache.app', CheckOutcome::degraded('slow'))], $this->clock)));
+
+        self::assertSame(Command::SUCCESS, $tester->execute(['--format' => 'json']));
     }
 
     public function testTheHealthFailsWhileACheckIsDown(): void

@@ -6,6 +6,16 @@ All notable changes to `phil/secrets-rotation-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `phil:secrets-rotation:status --format=json`: one object per secret, its version, age, due date, rotation in
+  flight and counts of keys, never a key; the exit code is unchanged.
+- A Symfony AI Mate extension, through `extra.ai-mate` of `composer.json`: the tool `phil-secrets-rotation-status`
+  gives a coding agent that report, read by the application's console. `symfony/ai-mate` is suggested, 1.0 beta or
+  later. See `doc/commands.md`.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added

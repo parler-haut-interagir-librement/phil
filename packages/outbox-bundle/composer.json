@@ -36,16 +36,19 @@
         "doctrine/orm": "^3.8",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
+        "symfony/ai-mate": "^1.0@beta",
         "symfony/console": "^8.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/http-kernel": "^8.2.2",
         "symfony/lock": "^8.2",
         "symfony/messenger": "^8.2",
+        "symfony/process": "^8.2",
         "symfony/scheduler": "^8.2"
     },
     "suggest": {
         "doctrine/orm": "To add the outbox table to the schema the ORM generates",
+        "symfony/ai-mate": "For the Mate tool phil-outbox-state, which gives a coding agent the state of the outbox (1.0 beta or later)",
         "symfony/console": "For phil:outbox:relay, phil:outbox:schema, phil:outbox:purge and the commands of the dead records",
         "symfony/lock": "For one run of the relay at a time",
         "symfony/messenger": "To relay the events to a Messenger bus, and for the scheduled trigger",
@@ -71,6 +74,14 @@
         }
     },
     "extra": {
+        "ai-mate": {
+            "includes": [
+                "config/mate.php"
+            ],
+            "scan-dirs": [
+                "src/Integration/Mate"
+            ]
+        },
         "branch-alias": {
             "dev-main": "0.2.x-dev"
         }

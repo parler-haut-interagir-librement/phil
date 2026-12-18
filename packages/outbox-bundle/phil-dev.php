@@ -7,6 +7,11 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
+    'deptrac' => [
+        // The suggested packages: Symfony AI Mate in Integration, Symfony Console in the commands, Doctrine ORM in the
+        // schema listener, and their wiring, each only when installed.
+        'integrations' => ['Integration', 'Infrastructure/Console', 'Infrastructure/DependencyInjection', 'Infrastructure/Doctrine'],
+    ],
     'docs' => ['public' => true],
     'infection' => [
         'mutators' => [

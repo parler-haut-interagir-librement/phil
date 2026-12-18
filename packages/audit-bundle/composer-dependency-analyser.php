@@ -18,4 +18,6 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
-    ->ignoreErrorsOnPackages(['doctrine/dbal', 'doctrine/orm', 'phil/tenancy-bundle', 'phil/url', 'symfony/console', 'symfony/http-client-contracts', 'symfony/http-foundation', 'symfony/http-kernel', 'symfony/messenger', 'symfony/security-core', 'symfony/security-http', 'symfony/workflow'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnPackages(['doctrine/dbal', 'doctrine/orm', 'phil/tenancy-bundle', 'phil/url', 'symfony/console', 'symfony/http-client-contracts', 'symfony/http-foundation', 'symfony/http-kernel', 'symfony/messenger', 'symfony/security-core', 'symfony/security-http', 'symfony/workflow'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    // Symfony AI Mate loads the tool of src/Integration/Mate itself, with its own Process component.
+    ->ignoreErrorsOnPath(__DIR__.'/src/Integration/Mate', [ErrorType::DEV_DEPENDENCY_IN_PROD]);

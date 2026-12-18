@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f14f1c74eb0db566054e9d5c68c033f86f0c9c8202c56b2c25dc4ca8f89148c1 -->
+<!-- phil-dev source-sha256=d8d251df4d4e98e8553d7ad20e8fa4f2de83edbf41086989ee2d38d992230e7b -->
 # La chaîne d'empreintes
 
 **État : implémentée, sauf l'opération d'effacement.** Cette page énonce la conception et, section par section, ce que
@@ -106,7 +106,22 @@ ancre ne couvre est une alarme (`the discontinuity is covered by no anchor`) : a
 Les lignes sont lues une seule fois, dans l'ordre. La vérification garde la première empreinte, la séquence à laquelle
 chaque tête ancrée a été trouvée et les lignes de discontinuité : sa mémoire croît donc avec les ancres et les
 restaurations, pas avec les lignes. La commande affiche chaque rupture et se termine en échec à la moindre alarme :
-surveillez son code de sortie.
+surveillez son code de sortie. Avec `--format=json`, elle écrit chaque segment avec son état (`holds`, `explained`,
+`broken`) et ses ruptures — séquence, raison, expliquée ou non —, puis `broken`, `explained` et `holds`, avec le même
+code de sortie. Les faits d'une ligne n'y sont jamais.
+
+### Symfony AI Mate
+
+Le bundle est une extension de [Symfony AI Mate](https://symfony.com/doc/current/ai/components/mate.html), la ligne de
+commande qui donne à un agent de code les outils d'un projet, en développement : l'`extra.ai-mate` de son
+`composer.json` dirige Mate vers `src/Integration/Mate/` et `config/mate.php`. Une fois `symfony/ai-mate` installé
+(`composer require --dev symfony/ai-mate`, 1.0 bêta ou plus récente) et l'extension activée (`vendor/bin/mate
+discover`), l'outil `phil-audit-verify` exécute `bin/console phil:audit:verify --format=json` dans le projet — sur les
+segments donnés, ou sur tous — et rend son rapport.
+
+```sh
+vendor/bin/mate tools:call phil-audit-verify
+```
 
 ## Pas commencé
 
