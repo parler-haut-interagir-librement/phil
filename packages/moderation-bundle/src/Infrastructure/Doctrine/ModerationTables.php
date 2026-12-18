@@ -14,19 +14,22 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Schema\UniqueConstraint;
 use Doctrine\DBAL\Types\Types;
 use Phil\ModerationBundle\Domain\Identifiers;
+use Phil\ModerationBundle\Domain\ValueObject\Deferral;
 use Phil\ModerationBundle\Domain\ValueObject\MemberId;
 use Phil\ModerationBundle\Domain\ValueObject\StatementOfReasons;
 use Phil\ModerationBundle\Domain\ValueObject\TargetReference;
 
 /**
- * The five tables of the bundle, added to the schema Doctrine generates so that the application's migrations create
+ * The seven tables of the bundle, added to the schema Doctrine generates so that the application's migrations create
  * them; the moments in UTC (`datetime_utc_immutable`):
  *
  * - `phil_moderation_report`: the reports, one row each, closed by the identifier of a decision;
  * - `phil_moderation_decision`: the decisions, only ever added;
  * - `phil_moderation_note`: the notes of the moderation on members;
  * - `phil_moderation_sandbox`: the members who left the sandbox of the first post;
- * - `phil_moderation_statement`: the statements of reasons, by the member each is addressed to.
+ * - `phil_moderation_statement`: the statements of reasons, by the member each is addressed to;
+ * - `phil_moderation_appeal`: the appeals, one per decision, open until a reviewer resolves them;
+ * - `phil_moderation_deferral`: the targets whose reports wait until a date, one row each.
  *
  * **Identifiers compare byte by byte.** Members, targets and the identifiers of rows decide what a query reads — the
  * notes on a member, the reports of a target, the statements addressed to a member: given the platform, MySQL and
@@ -46,12 +49,16 @@ final class ModerationTables
 
     public const string STATEMENTS = 'phil_moderation_statement';
 
+    public const string APPEALS = 'phil_moderation_appeal';
+
+    public const string DEFERRALS = 'phil_moderation_deferral';
+
     private function __construct()
     {
     }
 
     /**
-     * The schema with the five tables added, those it already has left as they are. Without a platform, the columns
+     * The schema with the seven tables added, those it already has left as they are. Without a platform, the columns
      * keep the connection's default collation: the schema listener always gives the platform of its connection.
      */
     public static function configure(Schema $schema, ?AbstractPlatform $platform = null): Schema
@@ -147,6 +154,39 @@ final class ModerationTables
                 ->addIndex(self::index('idx_phil_moderation_statement_recipient', 'recipient', 'issued_at'))
                 ->addUniqueConstraint(UniqueConstraint::editor()->setUnquotedName('uniq_phil_moderation_statement_decision')->setUnquotedColumnNames('decision_id')->create())
                 ->create(),
+            Table::editor()
+                ->setUnquotedName(self::APPEALS)
+                ->addColumn(self::id('id', $binary))
+                ->addColumn(self::id('decision_id', $binary))
+                ->addColumn(self::column('target_type', Types::STRING, 64, true, $binary))
+                ->addColumn(self::column('target_id', Types::STRING, TargetReference::MAX_ID_LENGTH, true, $binary))
+                ->addColumn(self::column('appellant', Types::STRING, MemberId::MAX_LENGTH, true, $binary))
+                ->addColumn(self::column('statement', Types::TEXT, null, true))
+                ->addColumn(self::column('filed_at', Types::DATETIME_UTC_IMMUTABLE, null, true))
+                ->addColumn(self::column('outcome', Types::STRING, 16, false))
+                ->addColumn(self::column('reviewer', Types::STRING, MemberId::MAX_LENGTH, false, $binary))
+                ->addColumn(self::column('reviewer_role', Types::STRING, 64, false))
+                ->addColumn(self::column('response', Types::TEXT, null, false))
+                ->addColumn(self::column('resolved_at', Types::DATETIME_UTC_IMMUTABLE, null, false))
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->addUniqueConstraint(UniqueConstraint::editor()->setUnquotedName('uniq_phil_moderation_appeal_decision')->setUnquotedColumnNames('decision_id')->create())
+                ->addIndex(self::index('idx_phil_moderation_appeal_open', 'outcome', 'filed_at'))
+                ->addIndex(self::index('idx_phil_moderation_appeal_appellant', 'appellant'))
+                ->addIndex(self::index('idx_phil_moderation_appeal_reviewer', 'reviewer'))
+                ->create(),
+            Table::editor()
+                ->setUnquotedName(self::DEFERRALS)
+                ->addColumn(self::keyPart('target_type', 64, $binary))
+                ->addColumn(self::keyPart('target_id', TargetReference::MAX_ID_LENGTH, $binary))
+                ->addColumn(self::column('reason', Types::STRING, Deferral::MAX_REASON_LENGTH, true))
+                ->addColumn(self::column('resume_at', Types::DATETIME_UTC_IMMUTABLE, null, true))
+                ->addColumn(self::column('deferred_by', Types::STRING, MemberId::MAX_LENGTH, false, $binary))
+                ->addColumn(self::column('role', Types::STRING, 64, true))
+                ->addColumn(self::column('deferred_at', Types::DATETIME_UTC_IMMUTABLE, null, true))
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('target_type', 'target_id')->create())
+                ->addIndex(self::index('idx_phil_moderation_deferral_resume', 'resume_at'))
+                ->addIndex(self::index('idx_phil_moderation_deferral_moderator', 'deferred_by'))
+                ->create(),
         ];
     }
 
@@ -158,6 +198,16 @@ final class ModerationTables
     private static function key(string $name, bool $binary): Column
     {
         return self::column($name, Types::STRING, MemberId::MAX_LENGTH, true, $binary);
+    }
+
+    /**
+     * A column of a primary key of several, which no platform lets hold a null.
+     *
+     * @param non-empty-string $name
+     */
+    private static function keyPart(string $name, int $length, bool $binary): Column
+    {
+        return self::column($name, Types::STRING, $length, true, $binary);
     }
 
     /**

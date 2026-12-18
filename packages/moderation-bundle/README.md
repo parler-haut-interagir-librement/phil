@@ -17,13 +17,16 @@ whether it rests on the terms of the site or on the law, the facts, whether a re
 it, and the ways to contest it, which the author reads on their own page and may be notified of.
 
 The same queue receives what the site holds back on its own: a package calls `Submissions::submit()` when a member
-posts, and the watched words block, hold or flag the text, while the sandbox of the first post holds the first
-content of a newcomer until a moderator approves one. Members of a high trust level may hide a content at once, until
-the moderation reviews it. Moderators keep notes on a member, which the member never reads. The public journal lists
-the public decisions with the role they were taken under. When `phil/incident-mode-bundle` is registered, the queue
-offers its incident mode to the role that runs it, and proposes an incident when reports surge.
+posts, and the watched words block, hold or flag the text, while the sandbox of the first post holds the first content
+of a newcomer until a moderator approves one. Members of a high trust level may hide a content at once, until the
+moderation reviews it; enough reports from members hide a content for review, and its author reads why. A moderator
+defers the reports of a target until a date, with the motive. A member appeals a decision that restricted them, and
+another role than the one that decided resolves the appeal. Moderators keep notes on a member, which the member never
+reads. The public journal lists the public decisions with the role they were taken under. When
+`phil/incident-mode-bundle` is registered, the queue offers its incident mode to the role that runs it, and proposes an
+incident when reports surge.
 
-Members are designated by a stable identifier, never an e-mail address. The records live in five tables of a Doctrine
+Members are designated by a stable identifier, never an e-mail address. The records live in seven tables of a Doctrine
 DBAL connection, their moments in UTC, and join a member's export and erasure through `phil/privacy-bundle`. The
 pages answer on the bundle's routes and, with EasyAdmin, inside every dashboard; they draw their parts with recipes of
 the PHIL UX kit.
@@ -38,6 +41,9 @@ the PHIL UX kit.
 | Statements of reasons: grounds checked before the action, terms or law by reason, report and automated detection, redress; the member's pages; the notification with `phil/notifications-bundle` | Implemented and tested |
 | `Submissions`: the hook of the watched words (block, hold, flag, replace) and of the first-post sandbox | Implemented and tested |
 | Temporary hiding by trusted members, reviewed by the moderation | Implemented and tested |
+| Hiding for review after a configured number of reports, its reason shown to the author | Implemented and tested |
+| Deferred reports, with a motive and a date of resumption | Implemented and tested |
+| The appeal of a decision, resolved by another role than the one that decided (article 20 of the Digital Services Act) | Implemented and tested |
 | Profiles as a target, through the application's `MemberProfiles` | Implemented and tested |
 | Notes of the moderation on a member | Implemented and tested |
 | The public journal: role, never name | Implemented and tested |
@@ -56,9 +62,9 @@ the PHIL UX kit.
 |---|---|
 | [Installation](doc/installation.md) | Requirements, the bundle, the tables, the routes, the recipes, the members. |
 | [Configuration](doc/configuration.md) | Every option, with an example. |
-| [The queue](doc/queue.md) | Targets, reports, roles, decisions and their history. |
-| [Hooks](doc/hooks.md) | The first-post sandbox, the watched words, temporary hiding by trusted members, profiles. |
-| [Statements of reasons](doc/statements-of-reasons.md) | The grounds of a restriction, what the author reads, the notification, the redress. |
+| [The queue](doc/queue.md) | Targets, reports, deferred reports, roles, decisions and their history. |
+| [Hooks](doc/hooks.md) | The first-post sandbox, the watched words, temporary hiding by trusted members, hiding for review after reports, profiles. |
+| [Statements of reasons](doc/statements-of-reasons.md) | The grounds of a restriction, what the author reads, the notification, the redress, the appeal. |
 | [Pages](doc/pages.md) | The back office, EasyAdmin, the notes on members, the report form, the public journal. |
 | [Incident mode](doc/incident-mode.md) | The incident mode of `phil/incident-mode-bundle` in the queue, and its checkpoints in the pages of the site. |
 | [Personal data](doc/privacy.md) | Stable identifiers, the export and the erasure. |

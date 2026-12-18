@@ -49,6 +49,7 @@ return [
             'TrueValue' => [
                 'ignoreSourceCodeByRegex' => [
                     'return self::column\\(\\$name, Types::STRING, MemberId::MAX_LENGTH, true, \\$binary\\);',
+                    'return self::column\\(\\$name, Types::STRING, \\$length, true, \\$binary\\);',
                     'private static function id\\(string \\$name, bool \\$binary, bool \\$required = true\\): Column',
                 ],
             ],

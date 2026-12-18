@@ -37,6 +37,11 @@ final class ModerationAdmin
         AdminController::MEMBER_ROUTE => '_moderation_member',
         AdminController::NOTE_ROUTE => '_moderation_note',
         AdminController::NOTE_REMOVE_ROUTE => '_moderation_note_remove',
+        AdminController::DEFER_ROUTE => '_moderation_defer',
+        AdminController::RESUME_ROUTE => '_moderation_resume',
+        AdminController::APPEALS_ROUTE => '_moderation_appeals',
+        AdminController::APPEAL_ROUTE => '_moderation_appeal',
+        AdminController::RESOLVE_ROUTE => '_moderation_appeal_resolve',
     ];
 
     private function __construct()

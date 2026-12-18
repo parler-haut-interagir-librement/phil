@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2363f475aaf7995450fb2f54613d61d34db3ae4612384d41a63eeddce35eab8f -->
+<!-- phil-dev source-sha256=295780fd45f2499692ec76052cdcb60cead7cc7fcc18bc0d1af8fc6f3f2f461d -->
 # Points d'extension
 
 Le bundle est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -14,7 +14,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | Faire confiance à des membres pour masquer | Donnez à `Application\Contract\TrustedHiders` un alias vers l'adaptateur de `phil/trust-levels-bundle` |
 | Offrir le mode d'incident dans la file | Enregistrez `phil/incident-mode-bundle` avec son administration activée ([Mode d'incident](incident-mode.md)) |
 | Retenir du contenu selon une autre règle | Donnez à `Application\Contract\SandboxPolicy` un alias vers votre service |
-| Réagir à la modération | Écoutez `ReportFiled`, `DecisionTaken`, `ContentHeld`, `ContentHiddenByMember` et `StatementIssued` |
+| Réagir à la modération | Écoutez `ReportFiled`, `DecisionTaken`, `ContentHeld`, `ContentHiddenByMember`, `StatementIssued`, `ContentHeldForReview`, `ReportsDeferred`, `AppealFiled` et `AppealResolved` |
 | Informer un membre d'un exposé des motifs | Nommez un type de `phil/notifications-bundle` dans `statements.notification_type`, ou écoutez `StatementIssued` |
 | Fonder les raisons sur les conditions ou sur la loi | Configurez `statements.grounds` |
 | Changer une page | Remplacez le gabarit sous `templates/bundles/PhilModerationBundle/` |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d7c6b51de81b603682c4e0fe9db1790166fb1f63041bb50fa8baa310ee470ed -->
+<!-- phil-dev source-sha256=921f7440caecd8ea4864f4148a2a1bc843f5d06abde73c44658a13ccefcf17dc -->
 # Crochets
 
 ## La soumission d'un contenu
@@ -46,6 +46,27 @@ sur-le-champ : le paquet de la cible le masque, et un signalement attend (source
 `hidden-by-member`), où un modérateur le rétablit ou le confirme. Qui est de confiance est un port, `TrustedHiders` ; la
 valeur par défaut ne fait confiance à personne, et `phil/trust-levels-bundle` apporte l'adaptateur. `mayHide()` dit
 si le membre courant le peut.
+
+## Le masquage pour examen après des signalements
+
+Avec `review_hold.reports`, le signalement d'un membre qui porte à ce nombre les signalements ouverts de membres
+distincts masque le contenu jusqu'à l'examen de la modération : un signalement du bundle rejoint la file (source
+`review_threshold`), avec la raison que la plupart des signalements ont donnée — à égalité, la première donnée —, puis le
+paquet de la cible masque le contenu, et l'ajournement de la cible, s'il y en a un, prend fin. Les signalements des mots
+surveillés, du bac à sable et des membres de confiance ne comptent pas, et un contenu déjà masqué pour examen ou par un
+membre de confiance n'est pas masqué de nouveau. Chaque décision ferme les signalements, donc le compte repart après
+elle : un modérateur rétablit le contenu, ou confirme le masquage.
+
+L'auteur lit pourquoi, et personne d'autre : `phil_moderation_review_hold(type, id)` donne la raison et le moment à
+l'auteur du contenu, `null` à tout autre, jamais qui a signalé ni combien. Le gabarit
+`@PhilModeration/_review_hold.html.twig` l'affiche :
+
+```twig
+{{ include('@PhilModeration/_review_hold.html.twig', {type: 'forum.post', id: post.id}) }}
+```
+
+Désactivé par défaut : un nombre de signalements de membres est un signal qu'un groupe peut atteindre exprès, ce qu'un
+site pèse avant de le régler.
 
 ## Les profils
 

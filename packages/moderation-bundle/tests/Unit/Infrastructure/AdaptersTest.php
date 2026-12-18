@@ -15,10 +15,12 @@ use Phil\IncidentMode\IncidentMode;
 use Phil\IncidentMode\InMemoryActivationStore;
 use Phil\IncidentMode\Presets;
 use Phil\ModerationBundle\Application\Contract\ModerationMember;
+use Phil\ModerationBundle\Application\Grounds;
 use Phil\ModerationBundle\Application\Reasons;
 use Phil\ModerationBundle\Application\Role;
 use Phil\ModerationBundle\Application\Roles;
 use Phil\ModerationBundle\Application\TargetView;
+use Phil\ModerationBundle\Domain\Status\AppealOutcome;
 use Phil\ModerationBundle\Domain\Status\DecisionAction;
 use Phil\ModerationBundle\Domain\ValueObject\MemberId;
 use Phil\ModerationBundle\Domain\ValueObject\TargetReference;
@@ -163,6 +165,50 @@ final class AdaptersTest extends TestCase
         self::assertArrayHasKey(ModerationTables::NOTES, $privacy->erase(DataSubject::fromString('someone@example.org'))->effects);
     }
 
+    public function testTheAppealsAndDeferralsInThePrivacyOfAMember(): void
+    {
+        $stage = new Stage(sandboxTypes: []);
+        $privacy = new ModerationPrivacy($stage->reportRepository, $stage->decisionRepository, $stage->noteRepository, $stage->sandboxRepository, $stage->statementRepository, $stage->appealRepository, $stage->deferralRepository);
+        $post = TargetReference::of('forum.post', '1');
+        $stage->posts->contents['1'] = new TargetView('A post', author: MemberId::of('author'));
+        $stage->people->signIn('mod-1', $stage->moderator);
+        $decision = $stage->reasoned->decide($post, DecisionAction::Hide, grounds: new Grounds('spam', 'Ads'));
+        $stage->people->signIn('author');
+        $appeal = $stage->appeals->file($decision->id, 'My own shop.');
+        self::assertSame([[
+            'target_type' => 'forum.post', 'target_id' => '1', 'appeal' => 'My own shop.', 'filed_at' => '2026-11-13T10:00:00+00:00',
+            'outcome' => null, 'answer' => null, 'resolved_at' => null,
+        ]], $privacy->export(DataSubject::fromString('author'))['my_appeals'], 'an open appeal');
+        $stage->people->signIn('admin-1', $stage->administrator);
+        $stage->appeals->resolve($appeal->id, AppealOutcome::Upheld, 'It stands.');
+        $stage->people->signIn('m-1');
+        $stage->reports->report($post, 'spam');
+        $stage->people->signIn('mod-1', $stage->moderator);
+        $stage->deferrals->defer($post, 'Court.', $stage->clock->now()->modify('+1 day'));
+
+        self::assertSame([[
+            'target_type' => 'forum.post', 'target_id' => '1', 'appeal' => 'My own shop.', 'filed_at' => '2026-11-13T10:00:00+00:00',
+            'outcome' => 'upheld', 'answer' => 'It stands.', 'resolved_at' => '2026-11-13T10:00:00+00:00',
+        ]], $privacy->export(DataSubject::fromString('author'))['my_appeals']);
+        self::assertStringNotContainsString('admin-1', json_encode($privacy->export(DataSubject::fromString('author')), \JSON_THROW_ON_ERROR));
+        self::assertSame([[
+            'target_type' => 'forum.post', 'target_id' => '1', 'motive' => 'Court.', 'resume_at' => '2026-11-14T10:00:00+00:00',
+            'role' => 'moderator', 'deferred_at' => '2026-11-13T10:00:00+00:00',
+        ]], $privacy->export(DataSubject::fromString('mod-1'))['reports_deferred']);
+
+        $privacy->erase(DataSubject::fromString('admin-1'));
+        self::assertNull($stage->appealRepository->find($appeal->id)?->reviewer);
+        self::assertSame('administrator', $stage->appealRepository->find($appeal->id)?->reviewerRole);
+        $privacy->erase(DataSubject::fromString('mod-1'));
+        self::assertNull($stage->deferralRepository->on($post)?->deferredBy);
+        self::assertSame('Court.', $stage->deferralRepository->on($post)?->reason);
+
+        $effects = $privacy->erase(DataSubject::fromString('author'))->effects;
+        self::assertSame(ErasureEffect::Deleted, $effects[ModerationTables::APPEALS]);
+        self::assertSame(ErasureEffect::Pseudonymised, $effects[ModerationTables::DEFERRALS]);
+        self::assertNull($stage->appealRepository->find($appeal->id));
+    }
+
     public function testTheIncidentModeIsProposedWhenReportsSurgeToItsRoleOnly(): void
     {
         $stage = new Stage();
@@ -225,6 +271,21 @@ final class AdaptersTest extends TestCase
         self::assertSame('Button', new ModerationExtension(new Reasons(), $stage->hides, $tokens)->kit('Button'));
         self::assertSame('Button', new KitComponents('/')->name('Button'));
         self::assertSame('ui:Button', new KitComponents('/ui/')->name('Button'));
+        self::assertNull($extension->reviewHold('forum.post', '1'), 'without review holds, nothing');
+
+        $held = new Stage(sandboxTypes: [], holdThreshold: 2);
+        $held->posts->contents['1'] = new TargetView('A post', author: MemberId::of('author'));
+        foreach (['m-1', 'm-2'] as $member) {
+            $held->people->signIn($member);
+            $held->reports->report(TargetReference::of('forum.post', '1'), 'spam');
+        }
+        $holds = new ModerationExtension(new Reasons(), $held->hides, $tokens, null, $held->holds);
+        $held->people->signIn('author');
+
+        self::assertSame('spam', $holds->reviewHold('forum.post', '1')?->reason);
+        self::assertNull($holds->reviewHold('Bad type', '1'));
+        $held->people->signIn('m-1');
+        self::assertNull($holds->reviewHold('forum.post', '1'));
     }
 
     public function testTheTablesJoinTheSchemaOfTheirConnectionOnly(): void
@@ -247,7 +308,8 @@ final class AdaptersTest extends TestCase
         self::assertSame('admin_moderation_queue', ModerationAdmin::menuItem()->getAsDto()->getRouteName());
         self::assertSame('back_moderation_queue', ModerationAdmin::menuItem('back')->getAsDto()->getRouteName());
         self::assertSame('Moderation', ModerationAdmin::menuItem()->getAsDto()->getLabel());
-        self::assertCount(6, ModerationAdmin::ROUTES);
+        self::assertCount(11, ModerationAdmin::ROUTES);
+        self::assertSame('_moderation_appeal_resolve', ModerationAdmin::ROUTES[AdminController::RESOLVE_ROUTE]);
         self::assertSame('_moderation_decide', ModerationAdmin::ROUTES[AdminController::DECIDE_ROUTE]);
         self::assertNull(ModerationAdmin::dashboardRoute(new Request()));
 

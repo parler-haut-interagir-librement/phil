@@ -10,13 +10,16 @@ is posted with a CSRF token, and every page is `no-store`.
 | The queue | `phil_moderation_queue` | The single queue, a page at a time; with `phil/incident-mode-bundle`, the link to its page and the proposal of an incident when reports surge ([Incident mode](incident-mode.md)) |
 | A target | `phil_moderation_entry`, `phil_moderation_decide` | What its package says of it, its open reports, the decision form with the grounds of a statement of reasons, its history |
 | A member | `phil_moderation_member`, `phil_moderation_note`, `phil_moderation_note_remove` | The decisions on their content and the notes of the moderation on them |
+| A deferral | `phil_moderation_defer`, `phil_moderation_resume` | On the page of a target: the form that defers its reports until a date with the motive, or the deferral and the button that brings it back ([The queue](queue.md#deferred-reports)) |
+| The appeals | `phil_moderation_appeals`, `phil_moderation_appeal`, `phil_moderation_appeal_resolve` | The open appeals of the types the role covers; an appeal with the decision it contests and, for another role than the one that decided, the form that resolves it ([Statements of reasons](statements-of-reasons.md#appeal)) |
 
 The pages extend the layout of `admin.layout`, which defines the blocks `title` and `main`.
 
 ## The statements of reasons
 
 The member a statement of reasons is addressed to reads it on `phil_moderation_statement`, and all of theirs on
-`phil_moderation_statements` ([Statements of reasons](statements-of-reasons.md#where-the-member-reads-it)).
+`phil_moderation_statements` ([Statements of reasons](statements-of-reasons.md#where-the-member-reads-it)), and appeals
+it on `phil_moderation_statement_appeal`.
 
 ## Notes on a member
 

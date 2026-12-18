@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5607fe4b8f5b22650a67c03607fa3b90f5891ea9e650a07a3ad71f72f7abd686 -->
+<!-- phil-dev source-sha256=ac29f3ab0df005c0df460f38291a8124f5edb5b427d5a88f6a7735447dfab973 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_moderation` :
@@ -22,6 +22,11 @@ phil_moderation:
     surge:
         reports: 25
         within: 3600
+    review_hold:
+        reports: 5
+    appeals:
+        enabled: true
+        window: 183
     statements:
         enabled: true
         grounds:
@@ -46,6 +51,9 @@ phil_moderation:
 | `journal.page_size` | `50` | Les lignes du journal public par page, de 1 à 200. |
 | `sandbox.types` | aucun | Les types de cibles dont le premier contenu d'un membre attend la modération. |
 | `surge.reports`, `surge.within` | `25`, `3600` | Quand autant de signalements arrivent en autant de secondes (de 60 à 86 400), la file propose le mode d'incident de `phil/incident-mode-bundle` au rôle de son administration ([Mode d'incident](incident-mode.md)). |
+| `review_hold.reports` | `null` | Combien de signalements ouverts de membres distincts masquent un contenu pour examen, 2 ou plus ; jamais quand `null` ([Crochets](hooks.md#le-masquage-pour-examen-après-des-signalements)). |
+| `appeals.enabled` | `true` | Si un membre conteste dans le site une décision qui l'a restreint ([Exposés des motifs](statements-of-reasons.md#appel)) ; `appeals: false` désactive les contestations. |
+| `appeals.window` | `183` | Les jours après la décision dont un membre dispose pour la contester, 183 ou plus : l'article 20 du règlement sur les services numériques demande six mois au moins. |
 | `statements.enabled` | `true` | Si une décision qui restreint l'auteur s'accompagne d'un exposé des motifs ([Exposés des motifs](statements-of-reasons.md)) ; `statements: false` les désactive. |
 | `statements.grounds` | aucun | Sur quoi repose chaque raison, par son code : `ground` vaut `terms` ou `illegal`, `reference` est la disposition qu'un exposé nomme par défaut. Une raison absente de la liste repose sur les conditions ; `illegal` repose sur la loi. |
 | `statements.terms_url`, `statements.complaint_url` | `null` | Les conditions du site et la page où un membre conteste une décision : un chemin du site ou une adresse `https`. |

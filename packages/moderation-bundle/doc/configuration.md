@@ -21,6 +21,11 @@ phil_moderation:
     surge:
         reports: 25
         within: 3600
+    review_hold:
+        reports: 5
+    appeals:
+        enabled: true
+        window: 183
     statements:
         enabled: true
         grounds:
@@ -45,6 +50,9 @@ phil_moderation:
 | `journal.page_size` | `50` | Lines of the public journal per page, 1 to 200. |
 | `sandbox.types` | none | The target types whose first content of a member waits for the moderation. |
 | `surge.reports`, `surge.within` | `25`, `3600` | When this many reports come within this many seconds (60 to 86,400), the queue proposes the incident mode of `phil/incident-mode-bundle` to the role of its administration ([Incident mode](incident-mode.md)). |
+| `review_hold.reports` | `null` | How many open reports from distinct members hide a content for review, 2 or more; never when `null` ([Hooks](hooks.md#hiding-for-review-after-reports)). |
+| `appeals.enabled` | `true` | Whether a member appeals a decision that restricted them inside the site ([Statements of reasons](statements-of-reasons.md#appeal)); `appeals: false` turns the appeals off. |
+| `appeals.window` | `183` | The days after the decision a member has to appeal it, 183 or more: article 20 of the Digital Services Act asks for six months at least. |
 | `statements.enabled` | `true` | Whether a decision that restricts the author comes with a statement of reasons ([Statements of reasons](statements-of-reasons.md)); `statements: false` turns them off. |
 | `statements.grounds` | none | What each reason rests on, by its code: `ground` is `terms` or `illegal`, `reference` the provision a statement names by default. A reason not listed rests on the terms; `illegal` rests on the law. |
 | `statements.terms_url`, `statements.complaint_url` | `null` | The terms of the site and the page where a member contests a decision: a path of the site or an `https` address. |

@@ -2,7 +2,8 @@
     A target as a moderator reviews it: what the package says of it, its open reports, the decision form — the action,
     the grounds the statement of reasons tells the author when the decision restricts them, the reason the public
     journal shows, the note only the moderation reads, whether the journal shows it —, and the
-    history of the decisions on it, with the role of each moderator. Its parts are recipes of the kit — Alert, Badge,
+    history of the decisions on it, with the role of each moderator; and its deferral, or the form that sets its reports
+    aside until a date with the motive. Its parts are recipes of the kit — Alert, Badge,
     Button, Field, Input, NativeSelect, Textarea, Table.
 #}
 {% extends layout %}
@@ -116,6 +117,45 @@
                     {% component (phil_moderation_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'entry.submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                 </p>
             </form>
+        </section>
+    {% endif %}
+
+    {% if may_decide and deferrals %}
+        <section aria-labelledby="phil-moderation-defer">
+            <h2 id="phil-moderation-defer">{{ 'entry.defer'|trans({}, domain) }}</h2>
+            {% if deferral is not null %}
+                <p>
+                    {{ 'entry.deferred_until'|trans({}, domain) }} <time datetime="{{ deferral.resumeAt|date('c') }}">{{ deferral.resumeAt|date('Y-m-d H:i') }}</time>
+                    · {{ include('@PhilModeration/_label.html.twig', {prefix: 'role', code: deferral.role}) }}
+                </p>
+                <blockquote>{{ deferral.reason }}</blockquote>
+                <form method="post" action="{{ path(routes.resume) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="type" value="{{ entry.target.type }}">
+                    <input type="hidden" name="id" value="{{ entry.target.id }}">
+                    {% component (phil_moderation_kit('Button')) with {type: 'submit', variant: 'outline'} %}{% block content %}{{ 'entry.resume'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                </form>
+            {% elseif entry.reports is not empty %}
+                <form method="post" action="{{ path(routes.defer) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="type" value="{{ entry.target.type }}">
+                    <input type="hidden" name="id" value="{{ entry.target.id }}">
+                    {% component (phil_moderation_kit('Field')) %}
+                        {% block content %}
+                            {% component (phil_moderation_kit('Field:Label')) with {for: 'phil-moderation-motive'} %}{% block content %}{{ 'entry.motive'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                            {% component (phil_moderation_kit('Textarea')) with {id: 'phil-moderation-motive', name: 'motive', rows: 2, maxlength: 500, required: true} %}{% block content %}{% endblock %}{% endcomponent %}
+                        {% endblock %}
+                    {% endcomponent %}
+                    {% component (phil_moderation_kit('Field')) %}
+                        {% block content %}
+                            {% component (phil_moderation_kit('Field:Label')) with {for: 'phil-moderation-resume-at'} %}{% block content %}{{ 'entry.resume_at'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                            {% component (phil_moderation_kit('Input')) with {id: 'phil-moderation-resume-at', name: 'resume_at', type: 'datetime-local', required: true, 'aria-describedby': 'phil-moderation-resume-at-help'} %}{% endcomponent %}
+                            {% component (phil_moderation_kit('Field:Description')) with {id: 'phil-moderation-resume-at-help'} %}{% block content %}{{ 'entry.resume_at_help'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                        {% endblock %}
+                    {% endcomponent %}
+                    <p>{% component (phil_moderation_kit('Button')) with {type: 'submit', variant: 'outline'} %}{% block content %}{{ 'entry.defer_submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}</p>
+                </form>
+            {% endif %}
         </section>
     {% endif %}
 

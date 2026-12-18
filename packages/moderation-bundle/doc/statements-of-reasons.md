@@ -112,5 +112,20 @@ statements are not registered. The table stays in the schema, so that turning th
 
 ## Appeal
 
-A member contests a decision through the complaint page the configuration names. An appeal reviewed inside the
-bundle, by another role than the one that decided, is not started.
+The member a decision restricted appeals it inside the site, as article 20 of the Digital Services Act asks: the page of
+the statement offers the form while the window is open — `appeals.window` days after the decision, six months by
+default and at the least —, and shows the appeal and its answer afterwards. A decision is appealed once; only its
+author appeals it, and only a decision that restricts — hide, remove, warn. The appeal says why, up to 2,000
+characters.
+
+**Another role than the one that decided resolves the appeal**, and never the moderator who decided, even under another
+role: `Appeals::resolve($appealId, $outcome, $answer)` refuses them with `ModerationRefused`, as it refuses a role that
+does not cover the type. The outcome is `Upheld`, the decision stands, or `Reversed`: a hidden or removed content is
+then restored through its package, and the history keeps that restoration under the reviewer's role, as public as the
+decision was; a reversed warning changes no content. The answer is required, up to 2,000 characters; the member reads
+it on the statement, without the reviewer's name. A failed restoration leaves the appeal open, and an appeal another
+reviewer resolved first is refused.
+
+A site with a single role cannot resolve an appeal: it gives the appeals to a second role. The open appeals of the
+types a role covers are listed on `phil_moderation_appeals` ([Pages](pages.md)). `appeals: false` turns the appeals
+off: the statement then points to the complaint page the configuration names, and the table stays in the schema.

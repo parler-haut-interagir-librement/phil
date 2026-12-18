@@ -18,4 +18,15 @@ return static function (RoutingConfigurator $routes): void {
         ->controller([AdminController::class, 'removeNote'])
         ->requirements(['id' => AdminController::ID])
         ->methods(['POST']);
+    $routes->add(AdminController::DEFER_ROUTE, '/entry/defer')->controller([AdminController::class, 'defer'])->methods(['POST']);
+    $routes->add(AdminController::RESUME_ROUTE, '/entry/resume')->controller([AdminController::class, 'resume'])->methods(['POST']);
+    $routes->add(AdminController::APPEALS_ROUTE, '/appeals')->controller([AdminController::class, 'appeals'])->methods(['GET']);
+    $routes->add(AdminController::APPEAL_ROUTE, '/appeals/{id}')
+        ->controller([AdminController::class, 'appeal'])
+        ->requirements(['id' => AdminController::ID])
+        ->methods(['GET']);
+    $routes->add(AdminController::RESOLVE_ROUTE, '/appeals/{id}')
+        ->controller([AdminController::class, 'resolveAppeal'])
+        ->requirements(['id' => AdminController::ID])
+        ->methods(['POST']);
 };

@@ -20,7 +20,8 @@ use Phil\ModerationBundle\Domain\ValueObject\TargetReference;
 
 /**
  * The reports in `phil_moderation_report`, through DBAL. The queue is one grouped query over the open reports, then
- * one for the reasons and sources of the targets of the page; a row that no longer reads is left out.
+ * one for the reasons and sources of the targets of the page; a row that no longer reads is left out. The targets
+ * deferred past the moment given wait outside the queue, by `phil_moderation_deferral`.
  */
 final readonly class DbalReportRepository implements ReportRepository
 {
@@ -71,9 +72,9 @@ final readonly class DbalReportRepository implements ReportRepository
     }
 
     #[Override]
-    public function queue(int $limit, int $offset = 0, array $types = []): array
+    public function queue(int $limit, int $offset = 0, array $types = [], ?DateTimeImmutable $now = null): array
     {
-        [$where, $parameters, $parameterTypes] = $this->open($types);
+        [$where, $parameters, $parameterTypes] = $this->open($types, $now);
         $sql = $this->connection->getDatabasePlatform()->modifyLimitQuery(
             'SELECT target_type, target_id, COUNT(*) AS reports, MIN(reported_at) AS first_at, MAX(reported_at) AS last_at FROM '.ModerationTables::REPORTS
             .' WHERE '.$where.' GROUP BY target_type, target_id ORDER BY first_at, target_type, target_id',
@@ -111,9 +112,9 @@ final readonly class DbalReportRepository implements ReportRepository
     }
 
     #[Override]
-    public function countOpenTargets(array $types = []): int
+    public function countOpenTargets(array $types = [], ?DateTimeImmutable $now = null): int
     {
-        [$where, $parameters, $parameterTypes] = $this->open($types);
+        [$where, $parameters, $parameterTypes] = $this->open($types, $now);
 
         return $this->rows->number(['count' => $this->connection->fetchOne(
             'SELECT COUNT(*) FROM (SELECT target_type, target_id FROM '.ModerationTables::REPORTS.' WHERE '.$where.' GROUP BY target_type, target_id) open_targets',
@@ -157,17 +158,32 @@ final readonly class DbalReportRepository implements ReportRepository
     }
 
     /**
-     * The condition of the open reports of the types given, with its parameters.
+     * The condition of the open reports of the types given, without those of a target deferred past the moment when
+     * one is given, with its parameters.
      *
      * @param list<string> $types
      *
-     * @return array{string, list<mixed>, list<ParameterType|ArrayParameterType>}
+     * @return array{string, list<mixed>, list<ArrayParameterType|ParameterType|string>}
      */
-    private function open(array $types): array
+    private function open(array $types, ?DateTimeImmutable $now): array
     {
-        return [] === $types
-            ? ['decision_id IS NULL', [], []]
-            : ['decision_id IS NULL AND target_type IN (?)', [$types], [ArrayParameterType::STRING]];
+        $where = 'decision_id IS NULL';
+        $parameters = [];
+        $parameterTypes = [];
+
+        if ([] !== $types) {
+            $where .= ' AND target_type IN (?)';
+            $parameters[] = $types;
+            $parameterTypes[] = ArrayParameterType::STRING;
+        }
+
+        if ($now instanceof DateTimeImmutable) {
+            $where .= ' AND NOT EXISTS (SELECT 1 FROM '.ModerationTables::DEFERRALS.' d WHERE d.target_type = '.ModerationTables::REPORTS.'.target_type AND d.target_id = '.ModerationTables::REPORTS.'.target_id AND d.resume_at > ?)';
+            $parameters[] = $now;
+            $parameterTypes[] = Types::DATETIME_UTC_IMMUTABLE;
+        }
+
+        return [$where, $parameters, $parameterTypes];
     }
 
     /**

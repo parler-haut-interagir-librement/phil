@@ -31,7 +31,7 @@ final class SqliteRepositoriesTest extends RepositoriesTestCase
     {
         $schema = ModerationTables::configure(Schema::editor()->create());
 
-        foreach ([ModerationTables::REPORTS, ModerationTables::DECISIONS, ModerationTables::NOTES, ModerationTables::SANDBOX, ModerationTables::STATEMENTS] as $name) {
+        foreach ([ModerationTables::REPORTS, ModerationTables::DECISIONS, ModerationTables::NOTES, ModerationTables::SANDBOX, ModerationTables::STATEMENTS, ModerationTables::APPEALS, ModerationTables::DEFERRALS] as $name) {
             self::assertTrue($schema->hasTable($name));
         }
 
@@ -78,6 +78,15 @@ final class SqliteRepositoriesTest extends RepositoriesTestCase
                 'action' => [16, true], 'reason' => [64, true], 'ground' => [16, true], 'reference' => [255, false], 'explanation' => [null, true],
                 'prompted' => [null, true], 'automated_detection' => [null, true], 'issued_at' => [null, true],
             ],
+            ModerationTables::APPEALS => [
+                'id' => [36, true], 'decision_id' => [36, true], 'target_type' => [64, true], 'target_id' => [190, true], 'appellant' => [190, true],
+                'statement' => [null, true], 'filed_at' => [null, true], 'outcome' => [16, false], 'reviewer' => [190, false],
+                'reviewer_role' => [64, false], 'response' => [null, false], 'resolved_at' => [null, false],
+            ],
+            ModerationTables::DEFERRALS => [
+                'target_type' => [64, true], 'target_id' => [190, true], 'reason' => [500, true], 'resume_at' => [null, true],
+                'deferred_by' => [190, false], 'role' => [64, true], 'deferred_at' => [null, true],
+            ],
         ];
 
         foreach ($columns as $table => $expected) {
@@ -97,6 +106,15 @@ final class SqliteRepositoriesTest extends RepositoriesTestCase
         self::assertFalse($statements->getColumn('decision_id')->getFixed());
         self::assertTrue($statements->hasIndex('idx_phil_moderation_statement_recipient'));
         self::assertSame(['decision_id'], array_map(static fn (UnqualifiedName $name): string => $name->toString(), $statements->getUniqueConstraint('uniq_phil_moderation_statement_decision')->getColumnNames()));
+        $appeals = $schema->getTable(ModerationTables::APPEALS);
+        self::assertSame(['decision_id'], array_map(static fn (UnqualifiedName $name): string => $name->toString(), $appeals->getUniqueConstraint('uniq_phil_moderation_appeal_decision')->getColumnNames()));
+        self::assertTrue($appeals->hasIndex('idx_phil_moderation_appeal_open'));
+        self::assertTrue($appeals->hasIndex('idx_phil_moderation_appeal_appellant'));
+        self::assertTrue($appeals->hasIndex('idx_phil_moderation_appeal_reviewer'));
+        $deferrals = $schema->getTable(ModerationTables::DEFERRALS);
+        self::assertSame(['target_type', 'target_id'], array_map(static fn (UnqualifiedName $name): string => $name->toString(), $deferrals->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
+        self::assertTrue($deferrals->hasIndex('idx_phil_moderation_deferral_resume'));
+        self::assertTrue($deferrals->hasIndex('idx_phil_moderation_deferral_moderator'));
     }
 
     public function testTheRowsReadWhatTheDriverGives(): void

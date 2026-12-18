@@ -8,6 +8,7 @@ use Phil\ModerationBundle\Application\Contract\CurrentModerator;
 use Phil\ModerationBundle\Application\Event\DecisionTaken;
 use Phil\ModerationBundle\Application\Exception\ModerationRefused;
 use Phil\ModerationBundle\Domain\Contract\DecisionRepository;
+use Phil\ModerationBundle\Domain\Contract\DeferralRepository;
 use Phil\ModerationBundle\Domain\Contract\ReportRepository;
 use Phil\ModerationBundle\Domain\Contract\SandboxRepository;
 use Phil\ModerationBundle\Domain\Exception\InvalidModeration;
@@ -24,7 +25,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * A moderator decides on a target: the target's package applies the action, the reports open on it are closed with the
- * decision, and the history keeps it. Approving the first post of a member takes them out of the sandbox.
+ * decision, any deferral of the target ends, and the history keeps it. Approving the first post of a member takes them out of the sandbox.
  *
  * A decision that restricts the author — hide, remove, warn — comes with a statement of reasons addressed to them: its
  * grounds are checked before the action is applied, so that a decision refused for want of them changes nothing.
@@ -40,6 +41,7 @@ final readonly class Decisions
         private ClockInterface $clock,
         private ?EventDispatcherInterface $events = null,
         private ?StatementsOfReasons $statements = null,
+        private ?DeferralRepository $deferrals = null,
     ) {
     }
 
@@ -67,6 +69,7 @@ final readonly class Decisions
 
         $this->decisions->add($decision);
         $this->reports->close($target, $decision->id);
+        $this->deferrals?->lift($target);
 
         if (DecisionAction::Approve === $action && $author instanceof MemberId && array_any($open, static fn (Report $report): bool => ReportSource::Sandbox === $report->source)) {
             $this->sandbox->clear($author, $decision->decidedAt);

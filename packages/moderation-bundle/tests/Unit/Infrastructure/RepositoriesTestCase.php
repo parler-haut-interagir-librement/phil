@@ -7,17 +7,22 @@ namespace Phil\ModerationBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
+use Phil\ModerationBundle\Domain\Status\AppealOutcome;
 use Phil\ModerationBundle\Domain\Status\DecisionAction;
 use Phil\ModerationBundle\Domain\Status\Ground;
 use Phil\ModerationBundle\Domain\Status\ReportSource;
+use Phil\ModerationBundle\Domain\ValueObject\Appeal;
 use Phil\ModerationBundle\Domain\ValueObject\Decision;
+use Phil\ModerationBundle\Domain\ValueObject\Deferral;
 use Phil\ModerationBundle\Domain\ValueObject\MemberId;
 use Phil\ModerationBundle\Domain\ValueObject\MemberNote;
 use Phil\ModerationBundle\Domain\ValueObject\QueueItem;
 use Phil\ModerationBundle\Domain\ValueObject\Report;
 use Phil\ModerationBundle\Domain\ValueObject\StatementOfReasons;
 use Phil\ModerationBundle\Domain\ValueObject\TargetReference;
+use Phil\ModerationBundle\Infrastructure\Doctrine\DbalAppealRepository;
 use Phil\ModerationBundle\Infrastructure\Doctrine\DbalDecisionRepository;
+use Phil\ModerationBundle\Infrastructure\Doctrine\DbalDeferralRepository;
 use Phil\ModerationBundle\Infrastructure\Doctrine\DbalMemberNoteRepository;
 use Phil\ModerationBundle\Infrastructure\Doctrine\DbalReportRepository;
 use Phil\ModerationBundle\Infrastructure\Doctrine\DbalSandboxRepository;
@@ -326,6 +331,100 @@ abstract class RepositoriesTestCase extends TestCase
         self::assertTrue($sandbox->forget(MemberId::of('m-1')));
         self::assertNull($sandbox->clearedAt(MemberId::of('m-1')));
         self::assertInstanceOf(DateTimeImmutable::class, $sandbox->clearedAt(MemberId::of('m-2')));
+    }
+
+    public function testTheAppeals(): void
+    {
+        $appeals = new DbalAppealRepository($this->tables());
+        $post = TargetReference::of('forum.post', '1');
+        $comment = TargetReference::of('comment', '2');
+        $appeals->add($first = new Appeal(str_repeat('a', 32), str_repeat('d', 32), $post, MemberId::of('author'), 'Wrong.', $this->at('10:00')));
+        $appeals->add($second = new Appeal(str_repeat('b', 32), str_repeat('e', 32), $comment, MemberId::of('author'), 'Wrong too.', $this->at('09:00')));
+        $appeals->add(new Appeal(str_repeat('c', 32), str_repeat('f', 32), $post, MemberId::of('other'), 'Mine.', $this->at('11:00')));
+
+        $read = $appeals->find($first->id);
+        self::assertEquals($first, $read);
+        self::assertSame($second->id, $appeals->forDecision(str_repeat('e', 32))?->id);
+        self::assertNull($appeals->find(str_repeat('9', 32)));
+        self::assertNull($appeals->forDecision(str_repeat('9', 32)));
+        self::assertSame([$second->id, $first->id, str_repeat('c', 32)], $this->ids($appeals->open(10)));
+        self::assertSame([$first->id], $this->ids($appeals->open(1, 1)));
+        self::assertSame([$first->id, str_repeat('c', 32)], $this->ids($appeals->open(10, 0, ['forum.post', 'listing'])));
+        self::assertSame(3, $appeals->countOpen());
+        self::assertSame(1, $appeals->countOpen(['comment']));
+        self::assertSame(0, $appeals->countOpen(['listing']));
+
+        $resolved = $first->resolve(AppealOutcome::Reversed, MemberId::of('admin-1'), 'administrator', 'Allowed.', $this->at('12:00'));
+        self::assertTrue($appeals->resolve($resolved));
+        self::assertFalse($appeals->resolve($first->resolve(AppealOutcome::Upheld, MemberId::of('admin-2'), 'administrator', 'No.', $this->at('12:30'))), 'an appeal is resolved once');
+        self::assertEquals($resolved, $appeals->find($first->id));
+        self::assertSame('2026-11-13T12:00:00+00:00', $appeals->find($first->id)?->resolvedAt?->format(\DATE_ATOM));
+        self::assertSame(2, $appeals->countOpen());
+        self::assertSame([$first->id, $second->id], $this->ids($appeals->filedBy(MemberId::of('author'))));
+
+        self::assertSame(1, $appeals->forgetReviewer(MemberId::of('admin-1')));
+        self::assertNull($appeals->find($first->id)?->reviewer);
+        self::assertSame('administrator', $appeals->find($first->id)?->reviewerRole);
+        self::assertSame(2, $appeals->erase(MemberId::of('author')));
+        self::assertSame([], $appeals->filedBy(MemberId::of('author')));
+        self::assertSame(1, $appeals->countOpen());
+    }
+
+    public function testTheDeferralsAndTheQueue(): void
+    {
+        $connection = $this->tables();
+        $deferrals = new DbalDeferralRepository($connection);
+        $reports = new DbalReportRepository($connection);
+        $post = TargetReference::of('forum.post', '1');
+        $comment = TargetReference::of('comment', '2');
+        $reports->add($this->report('a', $post, '09:00', 'm-1'));
+        $reports->add($this->report('b', $comment, '09:30', 'm-1'));
+
+        $deferrals->defer(new Deferral($post, 'First.', $this->at('18:00'), MemberId::of('mod-1'), 'moderator', $this->at('10:00')));
+        $deferrals->defer($later = new Deferral($post, 'Court.', $this->at('20:00'), MemberId::of('mod-2'), 'moderator', $this->at('10:30')));
+        $deferrals->defer($soon = new Deferral($comment, 'Answer.', $this->at('12:00'), MemberId::of('mod-1'), 'keeper', $this->at('10:00')));
+
+        self::assertEquals($later, $deferrals->on($post), 'the latest replaces the one before');
+        self::assertNull($deferrals->on(TargetReference::of('forum.post', '9')));
+        self::assertEquals([$soon, $later], $deferrals->pending($this->at('11:00'), 10));
+        self::assertEquals([$soon], $deferrals->pending($this->at('11:00'), 1));
+        self::assertEquals([$later], $deferrals->pending($this->at('11:00'), 10, ['forum.post', 'listing']));
+        self::assertEquals([$later], $deferrals->pending($this->at('12:00'), 10), 'a deferral whose date came is no longer pending');
+
+        self::assertSame([], $reports->queue(10, 0, [], $this->at('11:00')));
+        self::assertSame(0, $reports->countOpenTargets([], $this->at('11:00')));
+        self::assertSame(['comment'], array_map(static fn (QueueItem $item): string => $item->target->type, $reports->queue(10, 0, [], $this->at('12:00'))));
+        self::assertSame(1, $reports->countOpenTargets(['comment'], $this->at('12:00')));
+        self::assertSame(0, $reports->countOpenTargets(['forum.post'], $this->at('12:00')));
+        self::assertSame(2, $reports->countOpenTargets(), 'without a moment, the deferrals are not read');
+
+        self::assertEquals([$soon], $deferrals->madeBy(MemberId::of('mod-1')));
+        self::assertSame(1, $deferrals->forget(MemberId::of('mod-1')));
+        self::assertNull($deferrals->on($comment)?->deferredBy);
+        self::assertSame([], $deferrals->madeBy(MemberId::of('mod-1')));
+        self::assertSame(1, $deferrals->lift($post));
+        self::assertSame(0, $deferrals->lift($post));
+        self::assertNull($deferrals->on($post));
+        self::assertSame(1, $reports->countOpenTargets(['forum.post'], $this->at('11:00')));
+    }
+
+    public function testADecisionIsFoundByItsIdentifier(): void
+    {
+        $decisions = new DbalDecisionRepository($this->tables());
+        $decisions->add($decision = $this->decision('a', TargetReference::of('forum.post', '1'), '10:00', 'mod-1', 'author', true));
+
+        self::assertEquals($decision, $decisions->find($decision->id));
+        self::assertNull($decisions->find(str_repeat('b', 32)));
+    }
+
+    /**
+     * @param list<Appeal> $appeals
+     *
+     * @return list<string>
+     */
+    private function ids(array $appeals): array
+    {
+        return array_map(static fn (Appeal $appeal): string => $appeal->id, $appeals);
     }
 
     /**

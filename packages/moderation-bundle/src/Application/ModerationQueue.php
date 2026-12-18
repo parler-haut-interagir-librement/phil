@@ -9,10 +9,11 @@ use Phil\ModerationBundle\Domain\Contract\DecisionRepository;
 use Phil\ModerationBundle\Domain\Contract\ReportRepository;
 use Phil\ModerationBundle\Domain\ValueObject\QueueItem;
 use Phil\ModerationBundle\Domain\ValueObject\TargetReference;
+use Psr\Clock\ClockInterface;
 
 /**
  * The single queue: every target with open reports, of every registered type, that the current moderator's role
- * covers, the earliest report first.
+ * covers, the earliest report first. With a clock, the targets deferred past its moment wait outside it.
  */
 final readonly class ModerationQueue
 {
@@ -21,6 +22,7 @@ final readonly class ModerationQueue
         private DecisionRepository $decisions,
         private ModerationTargets $targets,
         private CurrentModerator $currentModerator,
+        private ?ClockInterface $clock = null,
     ) {
     }
 
@@ -36,7 +38,7 @@ final readonly class ModerationQueue
     {
         $types = $this->types();
 
-        return null === $types ? [] : $this->reports->queue($limit, $offset, $types);
+        return null === $types ? [] : $this->reports->queue($limit, $offset, $types, $this->clock?->now());
     }
 
     /**
@@ -46,7 +48,7 @@ final readonly class ModerationQueue
     {
         $types = $this->types();
 
-        return null === $types ? 0 : $this->reports->countOpenTargets($types);
+        return null === $types ? 0 : $this->reports->countOpenTargets($types, $this->clock?->now());
     }
 
     /**

@@ -1,9 +1,12 @@
 {#
-    The links between the pages of the moderation, and to the page of the incidents of phil/incident-mode-bundle for
+    The links between the pages of the moderation — the queue, the appeals when they are on —, and to the page of the incidents of phil/incident-mode-bundle for
     the role that runs it.
 #}
 <nav aria-label="{{ 'nav.label'|trans({}, 'phil_moderation') }}">
     <a href="{{ path(routes.queue) }}">{{ 'queue.title'|trans({}, 'phil_moderation') }}</a>
+    {% if appeals_on %}
+        · <a href="{{ path(routes.appeals) }}">{{ 'appeals.title'|trans({}, 'phil_moderation') }}</a>
+    {% endif %}
     {% if incidents_route %}
         · <a href="{{ path(incidents_route) }}">{{ 'incidents.title'|trans({}, 'phil_moderation') }}</a>
     {% endif %}

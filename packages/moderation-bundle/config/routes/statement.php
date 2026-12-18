@@ -16,4 +16,8 @@ return static function (RoutingConfigurator $routes): void {
         ->controller([StatementController::class, 'show'])
         ->requirements(['id' => AdminController::ID])
         ->methods(['GET']);
+    $routes->add(StatementController::APPEAL_ROUTE, '/{id}/appeal')
+        ->controller([StatementController::class, 'appeal'])
+        ->requirements(['id' => AdminController::ID])
+        ->methods(['POST']);
 };
