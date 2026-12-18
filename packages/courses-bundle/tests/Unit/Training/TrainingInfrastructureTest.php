@@ -147,7 +147,7 @@ final class TrainingInfrastructureTest extends TestCase
         self::assertSame(['phil_course_obligation' => ErasureEffect::Deleted, 'phil_course_assignment' => ErasureEffect::Redacted, 'phil_course_transcript' => ErasureEffect::Survives], $kept->erase(DataSubject::fromString('ada'))->effects);
         self::assertSame(['transcript', 'credit_totals'], array_keys($privacy->export(DataSubject::fromString('ada'))));
         self::assertNull($store->assignmentStore->to(AssigneeKind::Learner, 'grace')[0]->assignedBy);
-        self::assertSame('grace', $store->assignmentStore->to(AssigneeKind::Learner, 'ada')[0]->assignedBy?->value);
+        self::assertSame([], $store->assignmentStore->to(AssigneeKind::Learner, 'ada'), 'the assignment made to her alone goes');
 
         self::assertSame(['phil_course_obligation' => ErasureEffect::Deleted, 'phil_course_assignment' => ErasureEffect::Redacted, 'phil_course_transcript' => ErasureEffect::Deleted], $privacy->erase(DataSubject::fromString('ada'))->effects);
         self::assertSame([], $privacy->export(DataSubject::fromString('ada')));

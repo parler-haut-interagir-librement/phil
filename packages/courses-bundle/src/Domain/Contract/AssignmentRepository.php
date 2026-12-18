@@ -81,7 +81,8 @@ interface AssignmentRepository
     public function dueBy(DateTimeImmutable $horizon, int $limit, int $offset = 0): array;
 
     /**
-     * Removes the learner's obligations, and their name from the assignments they made: they are kept unsigned.
+     * Removes the learner's obligations and the assignments made to them alone, which name them and would give them an
+     * obligation again; the assignments they made lose their name and are kept unsigned.
      */
     public function removeOf(LearnerId $learner): void;
 }

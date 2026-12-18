@@ -37,8 +37,8 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
  * reporter, no author of a note. The incidents a member started or lifted are answered by `phil/incident-mode-bundle`.
  *
  * Erasing deletes the notes on the member, the statements addressed to them, their appeals and the record of the
- * sandbox, and takes the member out of the reports, the decisions, the appeals they resolved, the deferrals and the
- * notes they wrote, which stay without them.
+ * sandbox, and takes the member out of the reports, with the comment they wrote, the decisions, the appeals they
+ * resolved, the deferrals and the notes they wrote, which stay without them.
  */
 final readonly class ModerationPrivacy implements PersonalDataExporter, PersonalDataEraser
 {

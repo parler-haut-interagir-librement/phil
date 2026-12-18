@@ -45,6 +45,9 @@ signatures below.
 
 ### Security
 
+- The erasure of a member takes the comment they wrote off the reports they made, with their name: the comment, theirs
+  and given to them by the export, stayed in `phil_moderation_report`. A test reads the raw rows of every table after an
+  erasure, with `AssertsRawErasure` of `phil/privacy-bundle`.
 - Requires `symfony/ux-twig-component` 3.9.1: the security release of Symfony UX of 2026-12-16 pairs it with the patched
   `symfony/ux-live-component`, which requires it, and earlier versions are no longer accepted.
   `symfony/ux-twig-component` has no advisory of its own; the advisories of `symfony/ux-live-component` it goes with:

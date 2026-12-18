@@ -17,6 +17,10 @@ use Phil\AiBundle\Domain\Repository\JournalRepository;
 use Phil\AiBundle\Domain\ValueObject\Subject;
 use Phil\AiBundle\Domain\ValueObject\TaskKind;
 use Phil\AiBundle\Infrastructure\Doctrine\DoctrineJournalRepository;
+use Phil\AiBundle\Infrastructure\Privacy\AiJournalPrivacy;
+use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
@@ -25,8 +29,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
  */
 #[CoversClass(DoctrineJournalRepository::class)]
 #[CoversClass(JournalEntry::class)]
+#[CoversClass(AiJournalPrivacy::class)]
 final class DoctrineRepositoryTest extends RepositoryTestCase
 {
+    use AssertsRawErasure;
+
     private ?EntityManager $entityManager = null;
 
     public function testTheTableHoldsNoContent(): void
@@ -61,6 +68,26 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         $this->clear();
 
         self::assertSame(['t-1', null, 't-3'], [$journal->get('t-1')?->id(), $journal->get('t-2'), $journal->get('t-3')?->id()]);
+    }
+
+    public function testTheErasureLeavesNoEntryOfTheSubjectInTheRawRows(): void
+    {
+        $journal = $this->repository();
+        $entry = static fn (string $id, string $subject): JournalEntry => JournalEntry::failed($id, TaskKind::fromString('k'), Subject::fromString($subject), 'main', 'm', KeySource::Application, 'USD', new DateTimeImmutable('2026-11-06 10:00:00 UTC'), 30);
+        $journal->save($entry('t-1', 'ada-subject'));
+        $journal->save($entry('t-2', 'ada-subject'));
+        $journal->save($entry('t-3', 'linus'));
+        $this->clear();
+        $connection = $this->entityManager?->getConnection();
+        self::assertNotNull($connection);
+
+        self::assertErasureLeavesNoPersonalValue(
+            $connection,
+            new AiJournalPrivacy($journal),
+            DataSubject::fromString('ada-subject'),
+            PersonalColumns::named(JournalEntry::TABLE, JournalEntry::TABLE, ['subject'], ['subject' => 'ada-subject']),
+        );
+        self::assertSame(['t-3'], $connection->fetchFirstColumn('SELECT id FROM '.JournalEntry::TABLE));
     }
 
     /**

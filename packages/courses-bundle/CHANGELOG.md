@@ -18,6 +18,9 @@ The next version is 0.7.2-alpha.
 
 ### Security
 
+- The erasure of a learner by `TrainingPrivacy` deletes the assignments made to them alone: their `assignee` column
+  still named them, and the next run of the training gave them an obligation again. A test reads the raw rows of the
+  paths and the training after an erasure, with `AssertsRawErasure` of `phil/privacy-bundle`.
 - Refuses `symfony/security-core` before 8.2.2 when installed: the package runs it when the application has it, and the
   security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
   The advisories fixed: `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.
