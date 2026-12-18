@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5e573ecd6576f97d884f47e5b5d4e19a7c536307d4a4a6ea908a7b139cd809a -->
+<!-- phil-dev source-sha256=5bb5799c76c8a73adb931872ebb59b145e43530ffe0c85d8ac815ca7b510b77b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -34,7 +34,7 @@ La prochaine version est la 0.2.0-alpha.
   requête : le XML, son `Last-Modified` et son `ETag` restent les mêmes entre deux visites, et un moteur de recherche
   n'apprend pas à ignorer les dates du site. `RouteUrlProvider` prend ce moment en troisième argument. Voyez
   [Dernière modification](doc/fr/pages.md#dernière-modification).
-- Exige `phil/sitemap` 0.1.2, pour les octets d'un fichier et `Url::withImages()`.
+- Exige `phil/sitemap` 0.2, pour les octets d'un fichier et `Url::withImages()`.
 
 ## 0.1.3-alpha - 2026-12-16
 
