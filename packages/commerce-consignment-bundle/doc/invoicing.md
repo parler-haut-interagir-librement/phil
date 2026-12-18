@@ -33,6 +33,6 @@ A return is credited, not invoiced: `SaleInvoiceLines::of()` refuses the `Sale` 
 
 ## Requirements
 
-The invoicing module is optional: `composer require phil/invoicing-bundle`, at 0.1.2-alpha or later — the first
+The invoicing module is optional: `composer require phil/invoicing-bundle`, at 0.2.0-alpha or later — the first
 version whose lines have a beneficiary. Nothing is registered in the container: the application calls
 `SaleInvoiceLines::of()` where it drafts its invoices.

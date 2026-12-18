@@ -41,7 +41,7 @@
         "doctrine/event-manager": "^2.0",
         "doctrine/persistence": "^4.1",
         "phil/commerce-returns-bundle": "^0.2@dev",
-        "phil/invoicing-bundle": "^0.1@dev",
+        "phil/invoicing-bundle": "^0.2@dev",
         "phil/tax": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
@@ -53,7 +53,7 @@
         "twig/twig": "^3.31.1"
     },
     "conflict": {
-        "phil/invoicing-bundle": "<0.1.2"
+        "phil/invoicing-bundle": "<0.2"
     },
     "suggest": {
         "doctrine/doctrine-bundle": "For the ledger's tables: the layers of stock and their entries",

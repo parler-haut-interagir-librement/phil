@@ -16,7 +16,7 @@ The next version is 0.3.0-alpha.
   fact with an entry of its own, of the new kind `corrected`, under the sale's reference. The payouts and the statements
   already issued never change; the next statement carries the difference, and a statement issued again for its period
   lists the same lines. A return of a corrected sale gives back the correction's part of its units.
-- `SaleInvoiceLines`, for `phil/invoicing-bundle` 0.1.2-alpha or later (suggested, and in conflict below it): one
+- `SaleInvoiceLines`, for `phil/invoicing-bundle` 0.2.0-alpha or later (suggested, and in conflict below it): one
   invoice line per layer a sale took units from, with the consignor who owned them and the terms of their layer as its
   beneficiary; the shop's own units have none.
 - `ConsignmentTerms::describe()`: the terms in words, as an invoice line repeats them.
@@ -31,6 +31,7 @@ The next version is 0.3.0-alpha.
   `Phil\Ddd\Exception\InvalidValue` instead of the bundle's own `Domain\Exception\InvalidValue`, removed with no alias:
   an application that catches it changes its `use`. Its checks of an identifier and of a quantity move to
   `Domain\Service\LedgerInput`.
+- The development requirements take `phil/invoicing-bundle` 0.2 and `phil/tax` 0.1, for the tests of `SaleInvoiceLines`.
 
 ## 0.2.0-alpha - 2026-12-16
 
