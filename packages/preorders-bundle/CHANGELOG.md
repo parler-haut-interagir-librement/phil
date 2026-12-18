@@ -18,7 +18,7 @@ The next version is 0.3.0-alpha.
 - The events of the bundle implement `Phil\Ddd\Event\DomainEvent`: `occurredAt()` returns the time of the change, `$at`.
   `ReleaseLockMoved` and `ReleasePostponed`, which had no time, take `$at` as their last constructor argument; a
   listener that builds them in its tests passes it.
-- Accepts `phil/commerce-bundle` 0.6, the minor version its main branch opens, as well as 0.5.8.
+- Requires `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
 
 ## 0.2.1-alpha - 2026-12-16
 

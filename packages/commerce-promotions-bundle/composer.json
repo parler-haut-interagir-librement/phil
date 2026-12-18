@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "doctrine/orm": "^3.8",
-        "phil/commerce-bundle": "^0.5.8@dev || ^0.6@dev",
+        "phil/commerce-bundle": "^0.6@dev",
         "phil/commerce-catalog-bundle": "^0.3@dev",
         "phil/ddd": "^0.1@dev",
         "phil/ddd-bundle": "^0.5@dev",
@@ -63,7 +63,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

@@ -10,8 +10,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
-- The development requirements accept `phil/commerce-subscription-bundle` 0.4, the minor version its main branch opens,
-  as well as 0.3.
+- The development requirements take `phil/commerce-subscription-bundle` 0.4, the minor version released with it, and no
+  earlier one.
 
 ## 0.1.3-alpha - 2026-12-16
 

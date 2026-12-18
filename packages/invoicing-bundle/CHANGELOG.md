@@ -20,7 +20,7 @@ The next version is 0.2.0-alpha.
 
 - The tests require `phil/ddd` 0.1 and `phil/ddd-bundle` 0.5: the domain errors they use come from `Phil\Ddd\…`
   instead of `Phil\DddBundle\Domain\…`.
-- Accepts `phil/commerce-bundle` 0.6, the minor version its main branch opens, as well as 0.5.8.
+- Requires `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
 
 ## 0.1.1-alpha - 2026-12-16
 

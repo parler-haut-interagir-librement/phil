@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae53f428fb2db99df698a4754f240e5bcdbfdc984092ec86ce8054f6aeef079f -->
+<!-- phil-dev source-sha256=a338fa7ed0a879497ecfa44c48eb44334de836cb3b5ea7d2daf1ad6b9fe61737 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,7 +17,7 @@ La prochaine version est la 0.3.0-alpha.
   viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
   application qui les attrape sous leurs anciens noms change ses `use`. Le bundle exige toujours `phil/ddd-bundle` 0.5,
   le vocabulaire commun des bundles qui ont une couche Domain, qui exige `phil/ddd`.
-- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
+- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
 
 ### Sécurité
 

@@ -15,7 +15,7 @@ The next version is 0.1.2-alpha.
 - Requires `phil/ddd-bundle` 0.5 and `phil/ddd` 0.1, the shared vocabulary of the bundles with a Domain layer.
   `InvalidEntry` implements `Phil\Ddd\Exception\DomainError`: an application catches it with the other errors of the
   domain in a single `catch`.
-- Accepts `phil/commerce-bundle` 0.6, the minor version its main branch opens, as well as 0.5.8.
+- Requires `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
 
 ## 0.1.1-alpha - 2026-12-16
 

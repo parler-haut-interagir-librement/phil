@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d4f4ee18145c3f3abeab76090732d08cdeca742510cf600a7ae210a3e5cbd28 -->
+<!-- phil-dev source-sha256=bc4b033e5fd3b02a250f7cadae8d4ff415dfa3d7de017eee392830b1671a1bf2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,8 +11,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
-- Les dépendances de développement acceptent `phil/commerce-subscription-bundle` 0.4, la version mineure qu'ouvre sa
-  branche principale, ainsi que 0.3.
+- Les dépendances de développement prennent `phil/commerce-subscription-bundle` 0.4, la version mineure qui sort avec
+  lui, et aucune plus ancienne.
 
 ## 0.1.3-alpha - 2026-12-16
 

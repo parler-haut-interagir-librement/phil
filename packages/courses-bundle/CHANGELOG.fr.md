@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f38ae32a937effe8f48283b0e993fd175665c6f80dab40881965745c7c1136f5 -->
+<!-- phil-dev source-sha256=6dc7373cf1b4804a45f1f8570973196053092a6f0e3bac00cedf8dcdf1ca0739 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,8 +18,8 @@ La prochaine version est la 0.7.2-alpha.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
 - Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
-- Les dépendances de développement acceptent `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche
-  principale, ainsi que 0.5.
+- Les dépendances de développement prennent `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 

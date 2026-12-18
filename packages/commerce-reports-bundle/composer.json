@@ -22,7 +22,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "phil/commerce-bundle": "^0.5.8@dev || ^0.6@dev",
+        "phil/commerce-bundle": "^0.6@dev",
         "phil/ddd": "^0.1@dev",
         "phil/ddd-bundle": "^0.5@dev",
         "phil/money": "^0.1@dev || ^0.2@dev",
@@ -32,8 +32,8 @@
         "symfony/dependency-injection": "^8.2"
     },
     "require-dev": {
-        "phil/commerce-logistics-bundle": "^0.5@dev || ^0.6@dev",
-        "phil/commerce-pos-bundle": "^0.3@dev || ^0.4@dev",
+        "phil/commerce-logistics-bundle": "^0.6@dev",
+        "phil/commerce-pos-bundle": "^0.4@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",
