@@ -39,9 +39,17 @@ Neither throws.
 composer fuzz -- url-shown-addresses
 ```
 
+The fuzz target `url-trusted-redirects` feeds `TrustedRedirects::target()` with any target, from the seeds of
+`tests/Fuzz/corpus/url-trusted-redirects`: the address it gives is on the page's origin or the trusted one, never
+another, and `withoutTracking()` keeps its origin, path and fragment and no tracking parameter. Neither throws.
+
+```sh
+composer fuzz -- url-trusted-redirects
+```
+
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark/` measure `Url::fromString()` and `display()` on short, typical, international and long addresses, and on a refused one. From the monorepo root:
+The phpbench benchmarks in `tests/Benchmark/` measure `Url::fromString()`, `display()` and an import — reading then `withoutTracking()` — on short, typical, uppercase, tracked, international and long addresses, default ports among them, and on a refused one; [the figures](links-and-redirects.md#measuring-the-normalisation). From the monorepo root:
 
 ```sh
 composer bench -- packages/url/tests/Benchmark

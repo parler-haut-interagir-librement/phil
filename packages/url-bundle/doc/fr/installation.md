@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c18e477fc07e62bc34b732fe52998e5204467596b9ae71744b193ebd05b658e -->
+<!-- phil-dev source-sha256=4500264a6a158f27f1f3b636f5b167847a6cf27620d6da444240656af8cece02 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -33,6 +33,28 @@ type de colonne `phil_url` ; avec Twig, son extension ; les messages sont fourni
 |---|---|---|
 | `allow_localhost` | `false` | Rien |
 | `column_type` | `null` | `doctrine/dbal` et DoctrineBundle quand elle vaut `true` |
+| `trusted_origins` | `[]` | Rien |
+| `tracking_parameters` | `[]` | Rien |
+| `public_suffix_list` | `null` | Le fichier de la liste des suffixes publics |
+| `locale_origins` | `{}` | Twig pour `canonical_url` |
+| `link.strip_tracking` | `false` | Rien |
+
+### Liens, redirections et adresses canoniques
+
+```yaml
+# config/packages/phil_url.yaml
+phil_url:
+    trusted_origins: ['https://shop.example.com'] # where a form may also send its visitor; the site's own pages always
+    tracking_parameters: ['ref']                  # added to the tracking parameters of phil/url
+    public_suffix_list: '%kernel.project_dir%/var/public_suffix_list.dat' # downloaded from publicsuffix.org, kept up to date
+    locale_origins:
+        fr: 'https://exemple.ca'
+        en: 'https://example.ca'
+    link:
+        strip_tracking: true # LinkType keeps web addresses without their tracking parameters
+```
+
+Voir [Liens](links.md).
 
 ### `allow_localhost`
 

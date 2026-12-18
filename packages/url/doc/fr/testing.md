@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d34bda8a514af632cb9bba50f9ab9eecf51f677cd1a4c19b4299af9a86ebc5ea -->
+<!-- phil-dev source-sha256=d6030d1435707b93b829fb395be0ae975b2d439a497795106ce0ad3ed7319343 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -40,10 +40,20 @@ tient sur une seule ligne. Ni l'une ni l'autre ne lance d'exception.
 composer fuzz -- url-shown-addresses
 ```
 
+La cible de fuzzing `url-trusted-redirects` donne à `TrustedRedirects::target()` une cible quelconque, à partir des
+germes de `tests/Fuzz/corpus/url-trusted-redirects` : l'adresse qu'elle donne est sur l'origine de la page ou sur celle
+de confiance, jamais une autre, et `withoutTracking()` en garde l'origine, le chemin et le fragment et aucun paramètre de
+pistage. Ni l'une ni l'autre ne lance d'exception.
+
+```sh
+composer fuzz -- url-trusted-redirects
+```
+
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `Url::fromString()` et `display()` sur des adresses courtes,
-typiques, internationales et longues, et sur une adresse refusée. Depuis la racine du monodépôt :
+Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `Url::fromString()`, `display()` et une importation — la lecture
+puis `withoutTracking()` — sur des adresses courtes, typiques, en majuscules, pistées, internationales et longues, ports
+par défaut compris, et sur une adresse refusée ; [les chiffres](links-and-redirects.md#mesure-de-la-normalisation). Depuis la racine du monodépôt :
 
 ```sh
 composer bench -- packages/url/tests/Benchmark

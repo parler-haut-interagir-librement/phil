@@ -64,6 +64,21 @@ final class InvalidUrl extends InvalidArgumentException implements UrlException
         return new self(\sprintf('"%s" is not a declared service host.', mb_substr($host, 0, 100)));
     }
 
+    public static function campaign(string $parameter, int $max): self
+    {
+        return new self(\sprintf('%s is a text of 1 to %d characters, without control characters.', $parameter, $max));
+    }
+
+    public static function trustedOrigin(string $origin): self
+    {
+        return new self(\sprintf('"%s" is not an origin: name the scheme and the host alone, with the port if any.', ShownAddress::of($origin)));
+    }
+
+    public static function publicSuffixList(): self
+    {
+        return new self('The public suffix list holds no rule.');
+    }
+
     public static function leavesService(string $reference, string $origin): self
     {
         return new self(\sprintf('"%s" leaves the service at %s.', ShownAddress::of($reference), $origin));

@@ -11,3 +11,8 @@ $builder->add('social', TypedUrlType::class, ['types' => [KnownUrlType::Facebook
   `https://instagram.com/shop`.
 - An empty field is `null`; an address of no accepted kind makes the field invalid with *This address is not one of
   the accepted kinds.*
+- With `'strip_tracking' => true`, the tracking parameters — `utm_*`, `fbclid`, `gclid`… and the names of
+  `phil_url.tracking_parameters` — are taken out of the address kept: a link saved in a record does not carry the
+  tracking of whoever shared it.
+
+For a link of any kind — an e-mail address, a phone number, a page of the application —, see [`LinkType`](links.md).

@@ -6,6 +6,7 @@ namespace Phil\UrlBundle\Tests\Unit\Infrastructure;
 
 use Phil\Enums\Collection\EnumSet;
 use Phil\Url\KnownUrlType;
+use Phil\Url\TrackingParameters;
 use Phil\Url\TypedUrl;
 use Phil\UrlBundle\Infrastructure\Form\TypedUrlTransformer;
 use Phil\UrlBundle\Infrastructure\Form\TypedUrlType;
@@ -78,6 +79,22 @@ final class TypedUrlTypeTest extends TestCase
             self::fail('A localhost address was taken by default.');
         } catch (TransformationFailedException) {
         }
+    }
+
+    public function testTrackingIsTakenOutWhenTheFieldAsks(): void
+    {
+        $kept = $this->forms()->create(TypedUrlType::class);
+        $kept->submit('example.com/a?utm_source=x&b=1');
+        self::assertSame('https://example.com/a?utm_source=x&b=1', $kept->getData()?->url->toString());
+        self::assertFalse($kept->getConfig()->getOption('strip_tracking'));
+
+        $stripped = $this->forms()->create(TypedUrlType::class, null, ['strip_tracking' => true]);
+        $stripped->submit('example.com/a?utm_source=x&b=1&ref=home');
+        self::assertSame('https://example.com/a?b=1&ref=home', $stripped->getData()?->url->toString());
+
+        $own = Forms::createFormFactoryBuilder()->addType(new TypedUrlType(tracking: TrackingParameters::with('ref')))->getFormFactory()->create(TypedUrlType::class, null, ['strip_tracking' => true]);
+        $own->submit('example.com/a?utm_source=x&b=1&ref=home');
+        self::assertSame('https://example.com/a?b=1', $own->getData()?->url->toString());
     }
 
     public function testTheTransformer(): void

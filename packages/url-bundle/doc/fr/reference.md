@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f803d08279846ffcc0e53b4b343ceb95f0e1b7d44b193bc0924421516b433be5 -->
+<!-- phil-dev source-sha256=27362fd3dd05dc523c612c9ad8660c2a3144b8a2ebdd35f6dc6d4356fe154498 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -10,3 +10,10 @@
 | `Infrastructure\Validator\UrlOfType`, `UrlOfTypeValidator` | contrainte et validateur | Une adresse d'un genre accepté |
 | `Infrastructure\Doctrine\UrlColumnType` | type DBAL `phil_url` | Un `Url` dans un `VARCHAR(2048)` |
 | `Infrastructure\Twig\UrlExtension` | extension Twig | `url_display`, `url_type()`, `url_type_label` |
+| `Application\Link\Link` | `final readonly class` | Un lien : son genre, sa valeur, son `href` et les attributs de sa balise |
+| `Application\Link\LinkKind` | interface, port | Un genre de lien qu'offre `LinkType`, ceux de l'application compris |
+| `Application\Link\LinkKinds` | `final readonly class` | Les genres offerts, par nom ; `link()` |
+| `Application\Link\WebLink`, `EmailLink`, `PhoneLink` | `LinkKind` | `url`, `email`, `phone` et `sms` |
+| `Application\LocaleOrigins` | `final readonly class` | L'origine de chaque langue ; `canonical()`, `origin()` |
+| `Infrastructure\Form\LinkType`, `LinkTransformer` | type de formulaire et transformateur de données | Un lien réglé par un rédacteur |
+| `Infrastructure\Twig\LinkExtension` | extension Twig | `link_tag()`, `canonical_url()`, `campaign_url` |

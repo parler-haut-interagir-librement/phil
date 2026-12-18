@@ -31,6 +31,9 @@ constraint `UrlOfType`, a Doctrine column type and Twig filters. The design rest
 | `TypedUrl`, and `UrlTypes`: detecting the kind among enum sets | Implemented and tested |
 | `CookielessVideo`: YouTube and Vimeo players without cookies | Implemented and tested |
 | `ServiceUrl` and `ServiceHosts`: service addresses on declared hosts | Implemented and tested |
+| `TrustedRedirects`: redirects after a form, to the site and trusted origins only | Implemented and tested |
+| `withoutTracking()`, `withCampaign()`: tracking parameters out, campaign parameters in | Implemented and tested |
+| `PublicSuffixList`: public suffixes and registrable domains, from the list the application keeps | Implemented and tested |
 | Exceptions under one `UrlException` interface | Implemented and tested |
 
 ## Documentation
@@ -40,6 +43,7 @@ constraint `UrlOfType`, a Doctrine column type and Twig filters. The design rest
 | [Installation](doc/installation.md) | Requirements and installing. |
 | [Addresses](doc/addresses.md) | `Url`: what is accepted, how it is normalised and shown, references resolved. |
 | [Service addresses](doc/service-addresses.md) | `ServiceUrl` and `ServiceHosts`: the addresses of an application's own services, on the hosts it declares. |
+| [Redirects, tracking, campaigns and public suffixes](doc/links-and-redirects.md) | `TrustedRedirects` against open redirects, `withoutTracking()`, `withCampaign()`, `PublicSuffixList`, and what normalisation costs. |
 | [Kinds](doc/kinds.md) | `UrlType`, the international kinds, an application's own, detection among enum sets, video players without cookies. |
 | [Extension points](doc/extension-points.md) | The ports, arguments and data an application chooses or replaces. |
 | [Testing](doc/testing.md) | The library's tests and mutation bar. |

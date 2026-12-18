@@ -7,6 +7,7 @@ namespace Phil\UrlBundle\Infrastructure\Form;
 use Override;
 use Phil\Enums\Collection\EnumSet;
 use Phil\Url\Exception\UrlException;
+use Phil\Url\TrackingParameters;
 use Phil\Url\TypedUrl;
 use Phil\Url\Url;
 use Phil\Url\UrlType;
@@ -25,10 +26,12 @@ final readonly class TypedUrlTransformer implements DataTransformerInterface
      * @param non-empty-list<EnumSet<covariant UrlType>> $accepted
      * @param bool                                       $allowLocalhost whether `localhost` and the names under `.localhost` are
      *                                                                   read as addresses
+     * @param TrackingParameters|null                    $tracking       the parameters taken out of the address, none by default
      */
     public function __construct(
         private array $accepted,
         private bool $allowLocalhost = false,
+        private ?TrackingParameters $tracking = null,
     ) {
     }
 
@@ -46,7 +49,9 @@ final readonly class TypedUrlTransformer implements DataTransformerInterface
         }
 
         try {
-            return UrlTypes::type(Url::fromString($value, allowLocalhost: $this->allowLocalhost), ...$this->accepted);
+            $url = Url::fromString($value, allowLocalhost: $this->allowLocalhost);
+
+            return UrlTypes::type($this->tracking instanceof TrackingParameters ? $url->withoutTracking($this->tracking) : $url, ...$this->accepted);
         } catch (UrlException $urlException) {
             throw new TransformationFailedException($urlException->getMessage(), 0, $urlException);
         }

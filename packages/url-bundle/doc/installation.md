@@ -32,6 +32,28 @@ installs the bundle alone. With `doctrine/dbal` and DoctrineBundle, the bundle a
 |---|---|---|
 | `allow_localhost` | `false` | Nothing |
 | `column_type` | `null` | `doctrine/dbal` and DoctrineBundle when `true` |
+| `trusted_origins` | `[]` | Nothing |
+| `tracking_parameters` | `[]` | Nothing |
+| `public_suffix_list` | `null` | The file of the Public Suffix List |
+| `locale_origins` | `{}` | Twig for `canonical_url` |
+| `link.strip_tracking` | `false` | Nothing |
+
+### Links, redirects and canonical addresses
+
+```yaml
+# config/packages/phil_url.yaml
+phil_url:
+    trusted_origins: ['https://shop.example.com'] # where a form may also send its visitor; the site's own pages always
+    tracking_parameters: ['ref']                  # added to the tracking parameters of phil/url
+    public_suffix_list: '%kernel.project_dir%/var/public_suffix_list.dat' # downloaded from publicsuffix.org, kept up to date
+    locale_origins:
+        fr: 'https://exemple.ca'
+        en: 'https://example.ca'
+    link:
+        strip_tracking: true # LinkType keeps web addresses without their tracking parameters
+```
+
+See [Links](links.md).
 
 ### `allow_localhost`
 

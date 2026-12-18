@@ -1,0 +1,5 @@
+// A few rules of the Public Suffix List, for the tests.
+com
+ca
+qc.ca
+github.io
