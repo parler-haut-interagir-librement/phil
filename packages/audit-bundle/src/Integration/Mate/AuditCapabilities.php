@@ -41,10 +41,9 @@ final readonly class AuditCapabilities
     {
         // After --, an argument that starts with a dash stays an argument, never an option of the command.
         $process = new Process([\PHP_BINARY, $this->console, $command, '--format=json', '--no-interaction', ...([] === $arguments ? [] : ['--', ...$arguments])], $this->rootDir);
-        $process->run();
-
+        $exitCode = $process->run();
         $report = json_decode($process->getOutput(), true);
 
-        return \is_array($report) ? $report : ['error' => \sprintf('%s wrote no JSON (exit code %d).', $command, $process->getExitCode() ?? -1)];
+        return \is_array($report) ? $report : ['error' => \sprintf('%s wrote no JSON (exit code %d).', $command, $exitCode)];
     }
 }

@@ -199,6 +199,7 @@ final class CommandsTest extends TestCase
             'dead' => [['id' => $record->id->value, 'type' => 'member.registered', 'attempts' => 3, 'dead_since' => $at->format(\DATE_ATOM)]],
         ], json_decode($tester->getDisplay(), true, flags: \JSON_THROW_ON_ERROR));
         self::assertStringNotContainsString('ada@', $tester->getDisplay());
+        self::assertStringStartsWith("{\n    \"counts\": {\n", $tester->getDisplay());
 
         $tester->execute(['--format' => 'json', '--offset' => '1']);
         $document = json_decode($tester->getDisplay(), true, flags: \JSON_THROW_ON_ERROR);
@@ -261,6 +262,9 @@ final class CommandsTest extends TestCase
 
         $tester->execute(['--offset' => '-4']);
         self::assertSame([RecordState::Dead, 50, 0], $store->lists[1]);
+
+        $tester->execute(['--offset' => '-4', '--limit' => '-2', '--format' => 'json']);
+        self::assertSame([RecordState::Dead, 1, 0], $store->lists[2]);
     }
 
     public function testADeadRecordWithoutASettlementIsListedAndShown(): void

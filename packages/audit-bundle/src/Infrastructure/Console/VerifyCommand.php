@@ -118,7 +118,7 @@ final class VerifyCommand extends Command
         }
 
         $holds = 0 === $broken && (0 === $explained || $acceptExplained);
-        $output->writeln(json_encode(['segments' => $segments, 'broken' => $broken, 'explained' => $explained, 'holds' => $holds], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
+        $output->writeln(json_encode(['segments' => $segments, 'broken' => $broken, 'explained' => $explained, 'holds' => $holds], \JSON_PRETTY_PRINT | \JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
 
         return $holds ? Command::SUCCESS : Command::FAILURE;
     }

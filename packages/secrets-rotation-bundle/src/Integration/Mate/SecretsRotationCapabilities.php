@@ -27,10 +27,9 @@ final readonly class SecretsRotationCapabilities
     public function status(): array
     {
         $process = new Process([\PHP_BINARY, $this->console, 'phil:secrets-rotation:status', '--format=json', '--no-interaction'], $this->rootDir);
-        $process->run();
-
+        $exitCode = $process->run();
         $status = json_decode($process->getOutput(), true);
 
-        return \is_array($status) ? $status : ['error' => \sprintf('phil:secrets-rotation:status wrote no JSON (exit code %d).', $process->getExitCode() ?? -1)];
+        return \is_array($status) ? $status : ['error' => \sprintf('phil:secrets-rotation:status wrote no JSON (exit code %d).', $exitCode)];
     }
 }

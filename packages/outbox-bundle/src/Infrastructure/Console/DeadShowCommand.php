@@ -87,7 +87,7 @@ final readonly class DeadShowCommand
                 'attempts' => $record->attempts,
                 'dead_since' => $record->settledAt?->format(DateTimeInterface::ATOM),
             ], $this->housekeeping->dead($limit, $offset)),
-        ], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
+        ], \JSON_PRETTY_PRINT | \JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
 
         return Command::SUCCESS;
     }

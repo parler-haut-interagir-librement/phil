@@ -112,6 +112,7 @@ final class CommandsTest extends TestCase
 
         self::assertSame(Command::FAILURE, $verify->execute(['--format' => 'json']));
         self::assertStringContainsString('"state": "broken"', $verify->getDisplay());
+        self::assertStringContainsString("\n    \"broken\": 4,\n", $verify->getDisplay(), 'The alarms of every segment add up.');
         self::assertStringNotContainsString('ada@example.com', $verify->getDisplay());
 
         new Anchoring($rows, $store)->anchor(new DateTimeImmutable('2026-11-05 00:15 UTC'));
@@ -124,6 +125,8 @@ final class CommandsTest extends TestCase
         self::assertSame([0, 1, false], [$report['broken'], $report['explained'], $report['holds']]);
         self::assertSame(Command::SUCCESS, $verify->execute(['--format' => 'json', 'segments' => ['orders'], '--accept-explained' => true]));
         self::assertStringContainsString('"holds": true', $verify->getDisplay());
+        $verify->execute(['--format' => 'json', 'segments' => ['orders', 'members']]);
+        self::assertStringContainsString("\n    \"explained\": 1,\n", $verify->getDisplay(), 'The explained breaks of every segment add up.');
     }
 
     public function testAnAnchoredRestoreHoldsButIsSaid(): void

@@ -73,7 +73,7 @@ final class StatusCommand extends Command
             'compromised_keys' => $status->compromisedKeys,
         ], $this->rotator->report());
         $overdue = \in_array(true, array_column($secrets, 'overdue'), true);
-        $output->writeln(json_encode(['secrets' => $secrets, 'overdue' => $overdue], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
+        $output->writeln(json_encode(['secrets' => $secrets, 'overdue' => $overdue], \JSON_PRETTY_PRINT | \JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
 
         return $overdue ? Command::FAILURE : Command::SUCCESS;
     }

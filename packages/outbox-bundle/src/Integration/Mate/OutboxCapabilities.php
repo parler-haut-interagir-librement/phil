@@ -35,13 +35,12 @@ final readonly class OutboxCapabilities
      *
      * @return array<mixed>
      */
-    private function console(string $command, string ...$arguments): array
+    private function console(string $command): array
     {
-        $process = new Process([\PHP_BINARY, $this->console, $command, ...$arguments, '--format=json', '--no-interaction'], $this->rootDir);
-        $process->run();
-
+        $process = new Process([\PHP_BINARY, $this->console, $command, '--format=json', '--no-interaction'], $this->rootDir);
+        $exitCode = $process->run();
         $report = json_decode($process->getOutput(), true);
 
-        return \is_array($report) ? $report : ['error' => \sprintf('%s wrote no JSON (exit code %d).', $command, $process->getExitCode() ?? -1)];
+        return \is_array($report) ? $report : ['error' => \sprintf('%s wrote no JSON (exit code %d).', $command, $exitCode)];
     }
 }

@@ -51,7 +51,7 @@ final class HealthCommand extends Command
                     'duration_ms' => $result->durationMilliseconds,
                     'incident_since' => $result->incidentSince?->format(DateTimeInterface::ATOM),
                 ], $report->results),
-            ], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
+            ], \JSON_PRETTY_PRINT | \JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
 
             return $report->status()->isAvailable() ? Command::SUCCESS : Command::FAILURE;
         }

@@ -71,6 +71,7 @@ final class CommandsTest extends TestCase
             ],
         ], json_decode($tester->getDisplay(), true, flags: \JSON_THROW_ON_ERROR));
         self::assertStringNotContainsString('s3cret', $tester->getDisplay());
+        self::assertStringStartsWith("{\n    \"status\": \"down\",\n", $tester->getDisplay());
 
         $tester = new CommandTester(new HealthCommand(new HealthChecker([StubCheck::answering('cache.app', CheckOutcome::degraded('slow'))], $this->clock)));
 
