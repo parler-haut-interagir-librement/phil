@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fdc63a9c7de3ed5b6ecd1301c39e22ac8a5c6763bf5de4ceb5c23d2d51e35f2f -->
+<!-- phil-dev source-sha256=3395a43d7f83370a8402e5a84506d5fcd99d1f3d267c6c131730c70866f4f844 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -43,4 +43,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 - Dans l'environnement `prod`, le bundle refuse de démarrer avec les changements en mémoire : nommez
   `consent_connection` ou `consent_store`. La recette met `consent_connection: default` en commentaire.
-

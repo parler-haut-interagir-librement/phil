@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84f7e10d40c91b232457fe6bc2950a8ad8f49fab8bbef3e56abbb10956253bbd -->
+<!-- phil-dev source-sha256=37893ae858dc9d33ddf2b982ab824f7332257fa623b0c3ba86696a8e109e0dc0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/circuit-breaker-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.2-alpha.
+## 0.3.2-alpha - 2026-12-18
 
 ### Sécurité
 

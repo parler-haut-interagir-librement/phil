@@ -6,9 +6,9 @@ All notable changes to `phil/pdf-watermark` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-18
 
-The next version is 0.2.0-alpha: the reader refuses PNG-predicted streams that end with an incomplete row, files whose
+The reader refuses PNG-predicted streams that end with an incomplete row, files whose
 cross-reference sections give more than 500,000 entries together, and objects numbered past 8,388,607, all of which it
 used to read.
 

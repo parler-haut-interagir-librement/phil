@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb274a95de1d8d19d3194174f27190cfa4c33d5053ca1ab3bb6a8d0e1fd396d9 -->
+<!-- phil-dev source-sha256=c0b52e99a66c173ddec5704811d287d1d67725dbd85293293ed5c546e9845082 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/audio` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-18
 
 ### Modifié
 

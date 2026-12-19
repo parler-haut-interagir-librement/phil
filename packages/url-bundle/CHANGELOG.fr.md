@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c30a21fcd3f6091220e3bb236f956e5d44458e95ba9202781c31ce39b1ca3b0 -->
+<!-- phil-dev source-sha256=094590220b483ad8b6966708e9047337cf82cb7495d6b4544ed8839880d48f92 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/url-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-18
 
 ### Ajouté
 

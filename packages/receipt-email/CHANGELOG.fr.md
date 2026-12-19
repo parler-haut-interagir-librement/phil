@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6047fac5561179dfa0ba97ece2f9a649a37776537272f9703979a12058251eb0 -->
+<!-- phil-dev source-sha256=3262e036d2ead6dfc8f0b1098a5a6c492627a2fbc8a1b95206f3309c37c0d31e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/receipt-email` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-18
 
 ### Ajouté
 

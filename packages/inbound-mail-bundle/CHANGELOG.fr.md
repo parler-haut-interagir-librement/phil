@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21aebf010d1a14fef93d5c4b10431f43486718b7ce8ae836ad485e6b846fa682 -->
+<!-- phil-dev source-sha256=a666b6726a2246e44981e82690c6a3af3f67f2f38aa10f195fc07acdb65df834 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -62,4 +62,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
   `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/webhook` `CVE-2026-149651`.
 - Exige `phil/upload-scan` 0.1.2-alpha ou plus récent, sa dernière version de sécurité.
-

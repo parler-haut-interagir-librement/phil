@@ -69,4 +69,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Refuses `symfony/routing` before 8.2.2 when installed: the package runs it when the application has it, and the
   security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
   The advisories fixed: `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and `CVE-2026-149621`.
-

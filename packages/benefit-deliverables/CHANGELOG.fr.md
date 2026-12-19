@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=169456200384d269872264c76cffaa112c4943434872aaf51046d4b5f878567c -->
+<!-- phil-dev source-sha256=65f310638744a5eca2b04a72a130b96dc01086d976fa2e83cf6a2fff4153090b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/benefit-deliverables` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-18
 
 `ExportFileStore` a une nouvelle méthode, `ExportJournal::record()` reçoit chaque export deux fois, et
 `ExportRecord` a un statut.

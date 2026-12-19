@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5ee5669f9f772a50fc2a845ca515ec3700aec37111b5d13af4a541c767067d9 -->
+<!-- phil-dev source-sha256=50156c4612ca563274ec10acfdc4faa39c963f94700fa0a0c4d8310ca86ddca3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/enums` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0.
+## 0.4.0 - 2026-12-18
 
 ### Ajouté
 

@@ -6,9 +6,9 @@ All notable changes to `phil/document-import` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-18
 
-The next version is 0.2.0-alpha: `Limits::$textBytes` bounds the text a PDF shows and the spaces an ODT repeats, 64 MiB
+`Limits::$textBytes` bounds the text a PDF shows and the spaces an ODT repeats, 64 MiB
 by default; `Limits::$entries` bounds the entries of an archive, 10 000 by default, and `Limits::$cells` the cells of
 the tables of a DOCX or ODT, 1 000 000 by default; the names of the entries of an archive count against
 `Limits::$totalBytes`.

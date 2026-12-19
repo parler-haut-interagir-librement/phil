@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5bb5799c76c8a73adb931872ebb59b145e43530ffe0c85d8ac815ca7b510b77b -->
+<!-- phil-dev source-sha256=5b77fa1b45b46dc6fdc2fb1262a0f83c88694270087e06f3b9b02b62d04d15cc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/sitemap-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-18
 
 ### Sécurité
 

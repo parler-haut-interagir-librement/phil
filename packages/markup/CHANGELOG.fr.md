@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a218e0747fb9aa47309e90559e5bfa76b1d964d170dd29a1248b49a691c485a -->
+<!-- phil-dev source-sha256=e7f8e944edeb1a49f9f5ffe858cc544ae33008727902a69261df4e929aff302f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/markup` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.5.0-alpha - 2026-12-18
 
-La prochaine version est la 0.5.0-alpha : les lecteurs de BBCode et des wikis refusent par `InputTooComplex` une
+Les lecteurs de BBCode et des wikis refusent par `InputTooComplex` une
 source dont les variables se développent en plus d'octets que leur plafond, `maxBytes`.
 
 ### Modifié

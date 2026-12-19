@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b94935ff9aef105fe5ae869782fa82777467e54a058baf2ff7a300d338b3df1 -->
+<!-- phil-dev source-sha256=238d2bd30e354b4d4a9fb99bf42db7f8d0cf221b8b7e946d1cb8d08c46bf92e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/contact` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.4-alpha - 2026-12-18
 
 ### Modifié
 

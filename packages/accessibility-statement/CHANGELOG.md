@@ -6,7 +6,7 @@ All notable changes to `phil/accessibility-statement` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.5-alpha - 2026-12-18
 
 ### Changed
 

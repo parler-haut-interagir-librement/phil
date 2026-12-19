@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18a108f041b2ec986ab1ba501979e8d500c0fe9c801f67bc7eb1b01e57dea28d -->
+<!-- phil-dev source-sha256=ce7aa5cb476124d88745cbfc7786a32291c5b7f49cdf1ea57713443f94847167 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -76,4 +76,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   pareil. Une tentative commencée avant garde ses réponses, mais peut montrer d'autres choix.
 - `DistractorAnalysis` ne compte un choix laissé hors du tirage d'une tentative que parmi les tentatives qui l'ont vu :
   `ChoiceCount::$upperShown` et `$lowerShown`, et `deservesReview()` compare les parts de chaque groupe.
-

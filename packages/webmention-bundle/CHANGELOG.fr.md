@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3249543b4a1c73a8bb8bbabe10db1ea67417e68034cc187abafcf69104710889 -->
+<!-- phil-dev source-sha256=bbbce9e852de5cab9185ef1a2d55be4a0487181690af15ec2c7512d39b1f5c12 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -79,4 +79,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`,
   `CVE-2026-149620` et `CVE-2026-149621`.
-

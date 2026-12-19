@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9318b8bc800be5785c93eb87255661e900d7a53a891b0c6865540578eccdb03d -->
+<!-- phil-dev source-sha256=77adbb35e23f1e4d543e186ff29bce04178f9f5b8dd26ed88bd3473ce64a98fe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/sitemap` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-18
 
 ### Ajouté
 

@@ -42,4 +42,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - Requires `phil/conversation-bundle` 0.2, the minor version published on 2026-12-16, and no earlier one.
-

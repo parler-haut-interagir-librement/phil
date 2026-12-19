@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8ed84ba9388678871ab35103bfc9609a8ecde69a85bff0bdef837ea8c9a723f -->
+<!-- phil-dev source-sha256=7595c620045052282854a7c98c666bb0dc9943b1ab45164ca9fbeb18fbc5ffc9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/structured-data` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-18
 
 ### Sécurité
 

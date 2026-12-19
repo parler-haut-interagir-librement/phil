@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=836b897afec580035392680542b054e7d310c840938174a60b996b21b25fbd1b -->
+<!-- phil-dev source-sha256=7ad2ab21f0178841122a5db78428e04a5178b46aa9376a6afb406bf4f29ee442 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/content-transfer` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-18
 
 ### Modifié
 

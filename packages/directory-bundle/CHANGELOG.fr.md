@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f391fdf0d209b319e1333b4f8efeb87da0552a2683a66cfc3423d20384fb9af -->
+<!-- phil-dev source-sha256=0d518387a9a5129f3b66dbd564f65f55fdb3e0be79643bb33d156d358b540f0b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/directory-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-18
 
 ### Modifié
 

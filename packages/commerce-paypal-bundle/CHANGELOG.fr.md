@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5c67620ae3576ee480b8d4049c51f935c08bdf94f40fc890baa4599efc303c4 -->
+<!-- phil-dev source-sha256=60a4092b2dcd7f9617068366a9dfad7d9538eadba576c00510c84c5156ebad1c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -37,4 +37,3 @@ Elle demande phil/commerce-bundle 0.5.7, pour `DeclaresCapabilities`.
 
 - Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
 - Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
-

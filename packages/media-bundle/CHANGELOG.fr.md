@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e407e03070d248eaede34359408c84624ad115a5edb19008c5d25e4b9cd8fa34 -->
+<!-- phil-dev source-sha256=8f817c00b171243e9d786fe78661ccbe4904be6a96f0c1e2525b10d060f72555 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/media-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.7.0-alpha.
+## 0.7.0-alpha - 2026-12-18
 
 Sa migration crée la table `phil_media_derived_deletion`.
 

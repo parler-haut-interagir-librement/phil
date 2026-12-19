@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d285ea68ff19de18e3f722957425cbc5164d1ee8b5efccebc2911aa1297ea5f3 -->
+<!-- phil-dev source-sha256=15477891ce0e3d459ba5200db7b6a51d0e779925d61aca4dc74d5a378dc38c00 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/spreadsheet` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.0-alpha - 2026-12-18
 
-La prochaine version est la 0.3.0-alpha : trois nouvelles limites de lecture, avec leurs défauts, refusent des
+Trois nouvelles limites de lecture, avec leurs défauts, refusent des
 fichiers que les lecteurs lisaient, et le lecteur CSV découpe lui-même les enregistrements.
 
 ### Sécurité

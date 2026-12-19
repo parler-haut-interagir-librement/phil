@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9cee0492ef32c3a22558dec9aa1da449418ae766bc095009ab1e09bb15878100 -->
+<!-- phil-dev source-sha256=1fb6244f9fb09120137ad894e8d25b41fdc600ee0c56ad4fe5a7c486379100c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-syndication-bundle` sont consign
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-18
 
 ### Modifié
 

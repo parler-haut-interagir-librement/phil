@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ec90f29ceb2e32fbe77f5cc8c4fe46e9a5b27defa2c984d4509af759437518c -->
+<!-- phil-dev source-sha256=be41d785b781c40c7ea6de16ba1596ea539cb0c525da943f51fd72f2a4ddb697 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/text-diff-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-18
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3df374dddc21c2624119e7933ca4a86507f60cf205933158f01192c3e4e93a9 -->
+<!-- phil-dev source-sha256=90c96466122e8684123e879e8964cc527f2daa4545cf550d37d36057a29b1a19 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -49,4 +49,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - `Rule\PassiveVoice` sort des règles par défaut de `Checker` : elle trouve les verbes de mouvement qui prennent
   « être », comme « il est parti ». Une application qui la veut l'ajoute à sa propre liste de règles.
 - La cible de fuzz `easy-read-check` fait tourner la voix passive à côté des règles par défaut.
-

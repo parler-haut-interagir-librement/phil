@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e3e442cb082b4d1de450be2a94692093993c325fb3c224fa9d996f69e759c48 -->
+<!-- phil-dev source-sha256=3cc4ff1a7e6c9bb2d0bfb5598146cdd0cb1040f957d05dbd30ea680019807548 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/outbox-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-18
 
 ### Ajouté
 

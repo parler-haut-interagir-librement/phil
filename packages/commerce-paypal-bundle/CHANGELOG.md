@@ -32,4 +32,3 @@ It needs phil/commerce-bundle 0.5.7, for `DeclaresCapabilities`.
 
 - Requires `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
 - Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
-

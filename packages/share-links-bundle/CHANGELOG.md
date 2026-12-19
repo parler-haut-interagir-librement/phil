@@ -54,4 +54,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   cannot send the token of a confirmation, or the address of a shared page, to another site. Without it, they take the
   host of the request, which `framework.trusted_hosts` must then bound: in the `prod` environment, the bundle refuses
   to boot when the readers subscribe and neither is set. Requires `phil/url`, which reads the origin.
-

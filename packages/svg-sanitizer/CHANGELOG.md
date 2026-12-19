@@ -6,9 +6,9 @@ All notable changes to `phil/svg-sanitizer` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-18
 
-The next version is 0.2.0-alpha: an image whose references draw more than 100 000 elements, or lead back to
+An image whose references draw more than 100 000 elements, or lead back to
 themselves, is now refused whole, under a new reason, `RemovalReason::TooManyInstances`.
 
 ### Added

@@ -36,4 +36,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - Requires `phil/commerce-subscription-bundle` 0.4, the minor version released with it, and no earlier one.
-

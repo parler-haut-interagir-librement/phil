@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6dc7373cf1b4804a45f1f8570973196053092a6f0e3bac00cedf8dcdf1ca0739 -->
+<!-- phil-dev source-sha256=cbccd13920e6016d43a1ace295a3c87c16d5f83959411a2432b3127d634e24c8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/courses-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.7.2-alpha.
+## 0.7.2-alpha - 2026-12-18
 
 ### Modifié
 

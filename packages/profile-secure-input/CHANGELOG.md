@@ -6,7 +6,7 @@ All notable changes to `phil/profile-secure-input` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.7-alpha - 2026-12-18
 
 ### Changed
 

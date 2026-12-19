@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1389d49d08eb9801480a18863088915dfa9933e8f9d9d0853235e48cecbc3f2 -->
+<!-- phil-dev source-sha256=74c72519147bc55b458f5f04bc79569389fabb65b23b6652609981d53e858250 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -51,4 +51,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 - Les dépendances de développement prennent `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune
   plus ancienne.
-

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6189ec6ebb7b86821edb490a76364c4801d1a715cc3484943c9d4efe9382b244 -->
+<!-- phil-dev source-sha256=432f602c59e69c5e6ead2c5d527edc6d81629d3af3f1b268b67eec5113d65765 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/glossary-bundle` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.2-alpha - 2026-12-18
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=537d01c0dbc282fabf04ea9a70bead0fa10795c63474a06c86b84d8576c68b35 -->
+<!-- phil-dev source-sha256=8200a2646c843825a4f2b5a302d48e948b0788a90a938dd7ece368ddda9bb5ae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/content-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-18
 
 ### Ajouté
 

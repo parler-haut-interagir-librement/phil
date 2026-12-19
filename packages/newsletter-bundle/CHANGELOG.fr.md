@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f0f0bee0683ae5eeae566a51cb6c9165582776868618f0a5c6c6eb7cb967666 -->
+<!-- phil-dev source-sha256=28ef41b836df4b57b530ac786b565de8da7a2da20a99d3c35270b4ead88bbae4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/newsletter-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.8.0-alpha.
+## 0.8.0-alpha - 2026-12-18
 
 ### Ajouté
 

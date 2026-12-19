@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=818717a021391e993ff105111d1c8d9598be49aacabdfc9fc7d1ce3938ae2ec1 -->
+<!-- phil-dev source-sha256=ce5a33ace04f6608c8df676b0d2cb81a9af45fa9eedfd943e9f683e1f2911b39 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ddd-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-18
 
 Le noyau passe dans `phil/ddd`, et des attributs remplacent les interfaces marqueurs des *handlers* : voir les
 [notes de mise à niveau](UPGRADE.fr.md).

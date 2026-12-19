@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45bf78a677560c0016d468bdffb6079e9664b09a48fbf6a87f6f2058fc993085 -->
+<!-- phil-dev source-sha256=1a1a94239d98e91b647e6f8afbd8c41d76d82b115bce1d70e918ca0baf6c9642 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -46,4 +46,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ### Modifié
 
 - Exige `phil/conversation-bundle` 0.2, la version mineure publiée le 2026-12-16, et aucune plus ancienne.
-

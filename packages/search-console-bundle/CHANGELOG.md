@@ -38,4 +38,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
 - Requires `phil/safe-http` 0.5, the minor version published on 2026-12-15, and no earlier one.
-

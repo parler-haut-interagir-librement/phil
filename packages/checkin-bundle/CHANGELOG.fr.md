@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0fb906235ad45e720027c8cb1104ee01150c9b759d6b68cb6398260c52efada -->
+<!-- phil-dev source-sha256=28492438ef8aaf78457cd8adcbd054daa483a269d65d1588e94dfda0d5539b39 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/checkin-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-18
 
 ### Ajouté
 

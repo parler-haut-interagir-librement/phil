@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb7cf2ea1beb50c3e5fc84ff9d64c553f2b865d2238f41566e5b4e88a192b46c -->
+<!-- phil-dev source-sha256=0129102bfc08d73a2f9e61b413b554aa0b64ccf67196b4ca01668e74bcb26a79 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -72,4 +72,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
   l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
   plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
-

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=652fddc59a93d0585de04406459eefacb591507b688c919ee51b5801f0a51c86 -->
+<!-- phil-dev source-sha256=69d595d6df91c7d30b8fadf3bf823e35f8f0f9aaa2738d44fda9af4494af5968 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -42,4 +42,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - Refuse `symfony/form` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
   l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
   plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616`.
-

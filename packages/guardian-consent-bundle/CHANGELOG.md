@@ -37,4 +37,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `Host` header cannot send a guardian, and the confirmation token, to another site. Without it, they take the host of
   the request, which `framework.trusted_hosts` must then bound: in the `prod` environment, the bundle refuses to boot
   when neither is set. Requires `phil/url`, which reads the origin.
-

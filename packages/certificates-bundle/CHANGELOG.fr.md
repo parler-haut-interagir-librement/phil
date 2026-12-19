@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d7c8ee703ac5eb1241446b8f4b6e96ad5c7a197fe7af69f65e2a6f1ff0931db -->
+<!-- phil-dev source-sha256=deaa06b1c8439072046f8304fab79abe384552e3359588284c652a3d32c5d5b7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/certificates-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.6-alpha - 2026-12-18
 
 ### Sécurité
 

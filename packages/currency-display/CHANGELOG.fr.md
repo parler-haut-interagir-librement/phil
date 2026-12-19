@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9fff7709be31c1709ca54e5f2872ec4d748558de9377a472e9777ecea70937bf -->
+<!-- phil-dev source-sha256=ea5c36b0aa7d205c20a68f2b82a39667b226effd0ef74b8b9eb68224ce61a398 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/currency-display` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-18
 
 ### Sécurité
 

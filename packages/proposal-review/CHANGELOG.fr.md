@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a21a2077e0c772a896737d641938607c81099469a6cd64ea56bac0703211131 -->
+<!-- phil-dev source-sha256=cbb42572457e8104b8c135622f6ee790f692b49b9996a5581460ceda5e94aaf0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/proposal-review` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-18
 
 ### Ajouté
 

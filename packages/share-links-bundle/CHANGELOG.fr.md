@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5688233ffa2d486a674f3309dc998a4b4fb927fbc050d8a34e04230b60be397a -->
+<!-- phil-dev source-sha256=298e423e1d3d18be56f6921c0f97286c88e5792624d0f80951d342719eb27678 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -59,4 +59,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   prennent l'hôte de la requête, que `framework.trusted_hosts` doit alors borner : dans l'environnement `prod`, le
   bundle refuse de démarrer quand les lecteurs s'abonnent et que ni l'une ni l'autre n'est réglée. Exige `phil/url`,
   qui lit l'origine.
-

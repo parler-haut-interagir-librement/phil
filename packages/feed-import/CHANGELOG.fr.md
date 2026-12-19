@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0c5b45e60acf463ab7200cade21cf07b0713e7df18aaae65eee1dd9591c55d7 -->
+<!-- phil-dev source-sha256=2ddf1d580f51534d8b3644e5ee03364a1f1f421c2257b12adce97fd5e6e368f7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -57,4 +57,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   sert d'une adresse à la suivante, une base plus longue qu'une adresse ne peut l'être (`Url::MAX_LENGTH`) n'est pas
   une base, le lecteur Atom vérifie la relation d'un lien avant de le résoudre, et il s'arrête à `MAX_LIST` liens d'une
   relation et à `MAX_LIST` pièces jointes. `Feed::$hubs` contient désormais au plus `MAX_LIST` concentrateurs.
-

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab165073805e44177fd212fd95a5071d7b12e52db54809a3254a61b819e64f2a -->
+<!-- phil-dev source-sha256=9905882f4cdff3d68653750850ae6b93603fb61098c84982fb5a2a88d9f56b8a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/instant-messenger` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.4-alpha - 2026-12-18
 
 ### Modifié
 

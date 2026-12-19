@@ -66,4 +66,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The export answers `400` to a package whose media files pass 64 MiB in base 64, counted before each file is read,
   instead of filling the memory of the source site (audit P-54). The `SourceSiteInterface` of the application takes
   the new `$maxBytes` of `phil/content-transfer`.
-

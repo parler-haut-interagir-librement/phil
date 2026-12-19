@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f7c13591731590277a1b22d9ae5389a64cb3d1b0f06e47835920b9adc5db17b -->
+<!-- phil-dev source-sha256=4770935ee104bee30ad1f60bd768db4b7fea3a2d7fe3f8eac2fa46432a4482c3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/barcode` seront consignés dans ce fichie
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-18
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b27270bef99a3e82f5b72bdc842493838d7bfe1c7a42c3dd91958f78d1f3f85d -->
+<!-- phil-dev source-sha256=4a3c120101531bf4443f821b9e6f5649692f454b96b029c9361c25b19ccba59c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -49,4 +49,3 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Sécurité
 
 - Exige `phil/digital-downloads` 0.2.0-alpha ou plus récent, sa dernière version de sécurité.
-

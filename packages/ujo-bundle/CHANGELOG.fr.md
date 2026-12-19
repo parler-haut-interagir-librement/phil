@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8b8ac713b368625eafc267687ce50f6ff424c30279cae6fa3863660f56d02a1 -->
+<!-- phil-dev source-sha256=4379075c3302d88a0e38b2c78b2fe0f79d1ee9b7c768669e81343ecc92d39445 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ujo-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.4-alpha.
+## 0.1.4-alpha - 2026-12-18
 
 ### Modifié
 

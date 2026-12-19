@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ff2a4faf1db6acd95c5d2b8951c30c6d643c73e90b8f22650218ca73ea029dd -->
+<!-- phil-dev source-sha256=35fd56de8baf54fa41f04ac1c9bc15dd37c91a6cdb70e10286da60cba9412434 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/access-links` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.3-alpha - 2026-12-18
 
 ### Modifié
 

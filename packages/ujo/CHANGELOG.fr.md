@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7eac3f03f019061cd5a6289469f27ad4e1a75a77dfbe4e74fbe22f24f7c88676 -->
+<!-- phil-dev source-sha256=4649b3848504cb3ba1e364d8e4fcc421290d935476ea5b44cafb58a86298414b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ujo` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-18
 
 ### Ajouté
 

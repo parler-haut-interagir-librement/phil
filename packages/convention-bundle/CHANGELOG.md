@@ -46,4 +46,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - The development requirements take `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
-

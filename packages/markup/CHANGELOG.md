@@ -6,9 +6,9 @@ All notable changes to `phil/markup` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.5.0-alpha - 2026-12-18
 
-The next version is 0.5.0-alpha: the readers of BBCode and of the wikis refuse a source whose variables expand to more
+The readers of BBCode and of the wikis refuse a source whose variables expand to more
 bytes than their ceiling, `maxBytes`, by `InputTooComplex`.
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84b2f7678dd1872692681f361b84f40f427f2ae37c7e5bc2079a04237854f7f0 -->
+<!-- phil-dev source-sha256=9a3d68c935dc3fd40f2a4ce3bfa7ab990b85fa8b4eef7d96e6cc099739fcf17e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -39,4 +39,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ### Modifié
 
 - Exige `phil/commerce-subscription-bundle` 0.4, la version mineure qui sort avec lui, et aucune plus ancienne.
-

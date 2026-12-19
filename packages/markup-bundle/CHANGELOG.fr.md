@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00ac515f0b0a1e6ee0d7ad64265546a9ae65956177daab97b4fde414e11fc601 -->
+<!-- phil-dev source-sha256=22f1e42350079ad56f50812b03da92095eed06c7ce8ec452a36f5c343af0d1b6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/markup-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.6-alpha.
+## 0.1.6-alpha - 2026-12-18
 
 ### Sécurité
 

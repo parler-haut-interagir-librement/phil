@@ -46,4 +46,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Security
 
 - Requires `phil/digital-downloads` 0.2.0-alpha or later, its latest security release.
-

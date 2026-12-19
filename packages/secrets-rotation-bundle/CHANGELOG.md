@@ -29,4 +29,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `schedule: false` leaves it out.
 - With `symfony/console`, the commands `phil:secrets-rotation:advance`, `rotate` (with `--step`), `compromise` (with
   `--whole-ring`, `--all` and `--force`, asking first) and `status`, which fails when a rotation is overdue.
-

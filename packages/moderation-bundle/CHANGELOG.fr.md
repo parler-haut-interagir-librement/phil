@@ -7,9 +7,7 @@ Tous les changements notables de `phil/moderation-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-18
 
 Pour mettre à jour : exécutez la migration qu'écrit `doctrine:migrations:diff`, qui crée les tables
 `phil_moderation_appeal` et `phil_moderation_deferral`. Une application qui a son propre `ReportRepository` ou

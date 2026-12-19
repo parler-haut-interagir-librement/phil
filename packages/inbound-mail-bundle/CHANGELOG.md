@@ -56,4 +56,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
   `CVE-2026-151222` and `CVE-2026-150267`; `symfony/webhook` `CVE-2026-149651`.
 - Requires `phil/upload-scan` 0.1.2-alpha or later, its latest security release.
-

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd13741638f915955e131cfd5454c6452408d8dd3e59a049b6980de239efbaf0 -->
+<!-- phil-dev source-sha256=f8e4230dcb1e508e37de96e9dc52c118506e78ea483924fc6911fc80f3ad3660 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-consignment-bundle` sont consign
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-18
 
 ### Ajouté
 

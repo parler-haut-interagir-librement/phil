@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b7f8b5fc29c89e979cb5452cfcd1f642fe076bf1e8092561bae52df0dfd24fb -->
+<!-- phil-dev source-sha256=1bf7bbc32a318c78c51590e78f6e546f081701001446ab65defd6f237002b230 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/pdf-watermark` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : le lecteur refuse les flux à prédicteur PNG qui finissent par une ligne
+Le lecteur refuse les flux à prédicteur PNG qui finissent par une ligne
 incomplète, les fichiers dont les sections de références croisées donnent ensemble plus de 500 000 entrées, et les
 objets numérotés au-delà de 8 388 607, tous cas qu'il lisait.
 

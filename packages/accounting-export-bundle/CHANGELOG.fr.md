@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=639bdbd025f4bbc9b7c9e11ab588ae9c67a8bf58f423a93f52726de919234060 -->
+<!-- phil-dev source-sha256=39a822077be1705eb32e16a696f4a4d76d0a8a9ee6547705550c5e94d1a828c7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/accounting-export-bundle` seront consign�
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-18
 
 ### Modifié
 

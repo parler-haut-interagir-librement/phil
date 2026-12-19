@@ -54,4 +54,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   from one address to the next, a base longer than an address may be (`Url::MAX_LENGTH`) is no base, the Atom reader
   checks a link's relation before resolving it, and it stops at `MAX_LIST` links of a relation and `MAX_LIST`
   enclosures. `Feed::$hubs` now holds at most `MAX_LIST` hubs.
-

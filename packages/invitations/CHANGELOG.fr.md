@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c63ecd342f039d26c252748e36e0057e6c4ce64ea3542628cc62c157af401dbb -->
+<!-- phil-dev source-sha256=1ace6f5324f510cea123a7ae4a082df30659eadbdaf1ccd734b50f1e5cfd4c01 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/invitations` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-18
 
 ### Modifié
 

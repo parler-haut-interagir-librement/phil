@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f628c57b5cac8e61476c4a8c8ca131434f63a19136d78101e50a31d02fb4e38 -->
+<!-- phil-dev source-sha256=6470afbf4f946d7c0ca3867386fed17a0c8b21aa6cc34608fb3360152dbc462c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -38,4 +38,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   forgé ne puisse envoyer un titulaire de l'autorité parentale, et le jeton de confirmation, vers un autre site. Sans
   elle, ils prennent l'hôte de la requête, que `framework.trusted_hosts` doit alors borner : dans l'environnement
   `prod`, le bundle refuse de démarrer quand ni l'une ni l'autre n'est réglée. Exige `phil/url`, qui lit l'origine.
-

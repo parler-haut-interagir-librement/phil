@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd895ca7a0ff1c8dc97d2ec55547c0d84a46abcebbffa171885df662a187e6f7 -->
+<!-- phil-dev source-sha256=4b0e3cf7b667274ce0e56a6846e492d42d50f6a188426448985ded445a73b523 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -70,4 +70,3 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - L'export répond `400` à un paquet dont les fichiers médias dépassent 64 Mio en base 64, comptés avant la lecture de
   chaque fichier, au lieu de remplir la mémoire du site source (audit P-54). Le `SourceSiteInterface` de l'application
   prend le nouveau `$maxBytes` de `phil/content-transfer`.
-

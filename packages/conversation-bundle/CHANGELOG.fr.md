@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=428e807199ee8164f723740f2c0d3733b7f286cec282aef22192f0808de201bc -->
+<!-- phil-dev source-sha256=bf70d3483146fe7eb59e8ccd17ed0cd135db0294922af4c71dc62b631ade081a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/conversation-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2026-12-18
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea5458409d7b8ecb402ba5ad6bfd9b294cc6e67a9a379393c92e7eaf0c25e7d1 -->
+<!-- phil-dev source-sha256=aa17139ed3b0c5b089eb4b5f15d51a4a04472e07e84127f0d0a3efd7704b4cd1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/social-cards-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.7-alpha.
+## 0.1.7-alpha - 2026-12-18
 
 ### Sécurité
 

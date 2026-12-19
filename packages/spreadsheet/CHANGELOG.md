@@ -6,9 +6,9 @@ All notable changes to `phil/spreadsheet` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.3.0-alpha - 2026-12-18
 
-The next version is 0.3.0-alpha: three new read limits, with defaults, refuse files the readers used to read, and the
+Three new read limits, with defaults, refuse files the readers used to read, and the
 CSV reader splits the records itself.
 
 ### Security

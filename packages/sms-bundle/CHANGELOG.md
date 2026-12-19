@@ -41,4 +41,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - In the `prod` environment, the bundle refuses to boot with the records in memory: name `consent_connection` or
   `consent_store`. The recipe comments `consent_connection: default`.
-

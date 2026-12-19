@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e53a17994ce572da5e46295740d03999e521cb2e6c25b8c881a9a281a75a638 -->
+<!-- phil-dev source-sha256=bf8f157415be37a46349991c75c59b3dbba2fdd7d56867345e9d1d1ba19e799e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/svg-sanitizer` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : une image dont les références dessinent plus de 100 000 éléments, ou
+Une image dont les références dessinent plus de 100 000 éléments, ou
 reviennent sur elles-mêmes, est désormais refusée en entier, pour une nouvelle raison,
 `RemovalReason::TooManyInstances`.
 

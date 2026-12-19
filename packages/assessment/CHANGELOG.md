@@ -72,4 +72,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   started before keeps its answers, but may show other choices.
 - `DistractorAnalysis` counts an option left out of an attempt's draw only among the attempts shown it:
   `ChoiceCount::$upperShown` and `$lowerShown`, and `deservesReview()` compares the shares of each group.
-

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80dd4f3a96350aa3cc9397c9b89b11f2d8847e71bfabae7ff3de5f2f9a01fa3f -->
+<!-- phil-dev source-sha256=4d859e34291d66e45289a30268357274994a4183e6f06bfba16677d64d90bf90 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/instant-messenger-bundle` sont consignés
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.4-alpha - 2026-12-18
 
 ### Modifié
 

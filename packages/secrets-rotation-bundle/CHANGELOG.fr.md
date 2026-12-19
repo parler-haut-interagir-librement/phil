@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=633c05d23b7cd49d2d3d41c1b04c69046c5a96fd5fecc15135adc4fad276689a -->
+<!-- phil-dev source-sha256=6b8586cc7ba9aa6d7869ba94f24a80f172fbdf514bcf01511677119890fc085e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,4 +31,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   `schedule: false` l'écarte.
 - Avec `symfony/console`, les commandes `phil:secrets-rotation:advance`, `rotate` (avec `--step`), `compromise` (avec
   `--whole-ring`, `--all` et `--force`, qui demande d'abord) et `status`, qui échoue quand une rotation est en retard.
-

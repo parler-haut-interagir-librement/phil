@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b59fd754df3b2f336b657ab75e07472ec99c2750d647edb3211878936e42f4e8 -->
+<!-- phil-dev source-sha256=03da843709fbec24b691df0da7b2d424d7c22a5ffdb8d38afd5935a310c57b7f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/map-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-18
 
 ### Ajouté
 

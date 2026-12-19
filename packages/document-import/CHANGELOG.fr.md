@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d36be221d04a5ab41c42247588b747756801d5b26b132f8f58dd1514d6fafa1 -->
+<!-- phil-dev source-sha256=e7ba29916f567d01339f6da59286e886032ce3e97e2d1e488d5c4f7a4905d9a8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/document-import` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : `Limits::$textBytes` borne le texte que montre un PDF et les espaces que
+`Limits::$textBytes` borne le texte que montre un PDF et les espaces que
 répète un ODT, 64 Mio par défaut ; `Limits::$entries` borne les entrées d'une archive, 10 000 par défaut, et
 `Limits::$cells` les cellules des tableaux d'un DOCX ou d'un ODT, 1 000 000 par défaut ; les noms des entrées d'une
 archive comptent dans `Limits::$totalBytes`.
