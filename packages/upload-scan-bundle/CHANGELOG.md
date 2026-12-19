@@ -6,6 +6,13 @@ All notable changes to `phil/upload-scan-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/media-bundle` 0.7 and `phil/monitoring-bundle` 0.5, the minor versions
+  published on 2026-12-18, and no earlier ones.
+
 ## 0.2.2-alpha - 2026-12-18
 
 ### Security

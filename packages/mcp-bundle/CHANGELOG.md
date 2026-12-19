@@ -6,6 +6,13 @@ All notable changes to `phil/mcp-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/audit-bundle` 0.4, the minor version published on 2026-12-18, and no earlier
+  one.
+
 ## 0.1.0-alpha - 2026-12-18
 
 It needs symfony/mcp-bundle 1.0 (beta), on mcp/sdk 0.9.

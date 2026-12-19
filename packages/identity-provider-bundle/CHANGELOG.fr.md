@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5a954ff420fe6554f63e8835cfc7e683dd9b8aa8bc942f85aa829cb84973780 -->
+<!-- phil-dev source-sha256=70b0aa7eb9a6364422b7affd7f423d91c35490b33b9425a8bb59c68246193d9b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/identity-provider-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/audit-bundle` 0.4, la version mineure publiée le 2026-12-18, et aucune
+  plus ancienne.
 
 ## 0.8.0-alpha - 2026-12-18
 

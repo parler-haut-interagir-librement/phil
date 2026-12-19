@@ -26,6 +26,8 @@ The next version is 0.6.0-alpha.
 - `AutosaveStatus` targets the controller `phil--forms-autosave-bundle--autosave` of `phil/forms-autosave-bundle`,
   the new name of `phil/forms-autosave`.
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`.
+- The development requirements take `phil/structured-data` 0.2, the minor version published on 2026-12-18, and no
+  earlier one.
 
 ### Fixed
 

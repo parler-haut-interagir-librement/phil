@@ -28,7 +28,7 @@
     "require-dev": {
         "ext-zip": "*",
         "phil/qr-code-bundle": "^0.1@dev",
-        "phil/structured-data": "^0.1@dev",
+        "phil/structured-data": "^0.2@dev",
         "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",

@@ -6,6 +6,12 @@ All notable changes to `phil/search-loupe` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `phil/search-bundle` 0.5, the minor version published on 2026-12-18, and no earlier one.
+
 ## 0.2.0-alpha - 2026-12-11
 
 ### Added

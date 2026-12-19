@@ -53,7 +53,7 @@
         "phil/paged-media": "^0.2@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phil/resource": "^0.1@dev",
-        "phil/structured-data": "^0.1@dev",
+        "phil/structured-data": "^0.2@dev",
         "phil/taxonomy-bundle": "^0.2@dev",
         "phil/ux-kit-bundle": "^0.9@dev",
         "phpunit/phpunit": "^13.4",

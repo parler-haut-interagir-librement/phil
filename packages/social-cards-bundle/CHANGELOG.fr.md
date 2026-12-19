@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa17139ed3b0c5b089eb4b5f15d51a4a04472e07e84127f0d0a3efd7704b4cd1 -->
+<!-- phil-dev source-sha256=118e2af7c2f2e53c20a426818b52d62071062d53135f2e48cf46fdbc5d6d6aaf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/social-cards-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/http-cache-tags-bundle` 0.2 et `phil/media-bundle` 0.7, les versions
+  mineures publiées le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.7-alpha - 2026-12-18
 

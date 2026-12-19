@@ -6,6 +6,12 @@ All notable changes to `phil/paged-media-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/ujo` 0.3, the minor version published on 2026-12-18, and no earlier one.
+
 ## 0.3.0-alpha - 2026-12-18
 
 ### Added

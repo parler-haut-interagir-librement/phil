@@ -29,7 +29,7 @@
         "phil/content-warnings-bundle": "^0.2.1",
         "phil/footnotes-sidenotes": "^0.1",
         "phil/markup-bundle": "^0.1.5",
-        "phil/structured-data-bundle": "^0.1.3"
+        "phil/structured-data-bundle": "^0.2"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4",

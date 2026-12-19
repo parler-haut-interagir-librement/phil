@@ -35,7 +35,7 @@
     "require-dev": {
         "phil/link-checker": "^0.1@dev",
         "phil/social-cards": "^0.1@dev",
-        "phil/structured-data": "^0.1@dev",
+        "phil/structured-data": "^0.2@dev",
         "phpunit/phpunit": "^13.4"
     },
     "suggest": {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70cfbbca193d5fba0bf47b4a20cd352af67a9e1c2afa4f7e024bb7261523ebc9 -->
+<!-- phil-dev source-sha256=2df0f2c43d095fad29da4252faa2b02d45c6823838a65995943a6c07937c2b8c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/document-import-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/document-import` 0.2, `phil/svg-sanitizer` 0.2 et `phil/ujo` 0.3, les versions mineures publiées le
+  2026-12-18, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/media-bundle` 0.7, la version mineure publiée le 2026-12-18, et aucune
+  plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dfe85080469f7387fe40eb0b278e83eb8bdbd19e1cd7a83b1d9b69836c50a542 -->
+<!-- phil-dev source-sha256=a8b02a0c3e89bf13d47a82047fbbefe2aeecc7d02f501c96a5d5a480808840fb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/terms-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ujo` 0.3, la version mineure publiée le 2026-12-18, et aucune plus
+  ancienne.
 
 ## 0.5.2-alpha - 2026-12-18
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1df19b3bec1c1c95a99496297f63884abc45cf7b98f425dc5dd70e7924cf7518 -->
+<!-- phil-dev source-sha256=31804ecdcf68764180386d227f12b3366c6b14dba1303163c42905bb3081e944 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/ux-kit-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.9.1-alpha - 2026-12-18
 

@@ -6,6 +6,13 @@ All notable changes to `phil/commerce-returns-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/commerce-catalog-bundle` 0.3 and `phil/commerce-stored-value-bundle` 0.3, the
+  minor versions published on 2026-12-18, and no earlier ones.
+
 ## 0.3.0-alpha - 2026-12-18
 
 ### Changed

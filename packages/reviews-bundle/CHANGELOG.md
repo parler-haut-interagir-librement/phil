@@ -6,6 +6,13 @@ All notable changes to `phil/reviews-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/moderation-bundle` 0.4 and `phil/structured-data` 0.2, the minor versions
+  published on 2026-12-18, and no earlier ones.
+
 ## 0.1.5-alpha - 2026-12-18
 
 ### Changed

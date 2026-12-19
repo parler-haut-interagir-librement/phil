@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3ae0103dbeeda0368cf95a03ba2902579c096b4f1489029aa47a5f5269599f0 -->
+<!-- phil-dev source-sha256=d983802c66456553bebacbdfdd0c740f6acac0b2d012a958af64abdae44335c8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/browser-security-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/structured-data-bundle` 0.2, la version mineure publiée le 2026-12-18,
+  et aucune plus ancienne.
 
 ## 0.3.2-alpha - 2026-12-18
 

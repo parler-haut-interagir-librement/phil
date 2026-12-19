@@ -6,6 +6,13 @@ All notable changes to `phil/browser-security-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/structured-data-bundle` 0.2, the minor version published on 2026-12-18, and no
+  earlier one.
+
 ## 0.3.2-alpha - 2026-12-18
 
 ### Changed

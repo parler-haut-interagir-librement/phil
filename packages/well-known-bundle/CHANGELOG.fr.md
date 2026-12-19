@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af2736ff4272fc59a566bae471d385654c4a9934215c42e670d03c66b68d4074 -->
+<!-- phil-dev source-sha256=ba3554f29e648940204bfe6f6e9fd1b72e148f6f96d599e62dcd7f9b66ed7f96 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/well-known-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/monitoring-bundle` 0.5, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.2.1-alpha - 2026-12-16
 

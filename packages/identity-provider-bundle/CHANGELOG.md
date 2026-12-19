@@ -6,6 +6,13 @@ All notable changes to `phil/identity-provider-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/audit-bundle` 0.4, the minor version published on 2026-12-18, and no earlier
+  one.
+
 ## 0.8.0-alpha - 2026-12-18
 
 ### Added

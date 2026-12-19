@@ -6,6 +6,13 @@ All notable changes to `phil/reactions-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/media-bundle` 0.7 and `phil/settings-bundle` 0.4, the minor versions published
+  on 2026-12-18, and no earlier ones.
+
 ## 0.1.5-alpha - 2026-12-18
 
 ### Changed

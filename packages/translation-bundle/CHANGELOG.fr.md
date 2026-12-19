@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78be2c7b90ee9aeb5952b03b848149126025ef80f6065fb5fbf2e9ea7f485abf -->
+<!-- phil-dev source-sha256=1967c424da4896ae97916753f8be0377b2c1fda0e28f9f300cbcf1b16286f33d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/translation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ujo` 0.3, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.2.5-alpha - 2026-12-16
 

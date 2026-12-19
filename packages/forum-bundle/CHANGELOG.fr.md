@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62f8804aaf30fa4f2ddb50494a06f82f27bd65d3a055df4fed50796e069c9885 -->
+<!-- phil-dev source-sha256=90a8927535fb29a5665e8238aaf001b5874455ef056054a84aa7adfd90816127 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/forum-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/moderation-bundle` 0.4, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.2.2-alpha - 2026-12-18
 

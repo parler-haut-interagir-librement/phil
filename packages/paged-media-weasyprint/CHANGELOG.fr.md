@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c387f6d2020b128186c9cddd61681df888732f5128c3c370349d9d74c232a2fb -->
+<!-- phil-dev source-sha256=02488a6f430ed77631245f05c8a308899c3189f544edf732f753023533302d4d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/paged-media-weasyprint` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/paged-media-bundle` 0.3, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.2-alpha - 2026-12-16
 

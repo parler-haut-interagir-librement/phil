@@ -64,7 +64,7 @@
         "phil/browser-security-bundle": "^0.3@dev",
         "phil/creation-disclosure": "^0.1@dev",
         "phil/resource": "^0.1@dev",
-        "phil/svg-sanitizer": "^0.1@dev",
+        "phil/svg-sanitizer": "^0.2@dev",
         "phil/trash-bundle": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "psr/link": "^2.0",

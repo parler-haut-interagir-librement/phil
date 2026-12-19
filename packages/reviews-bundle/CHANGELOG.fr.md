@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=805fe2902e96ee7a665c04f791a0dfde152ec93a1cbb454237d2f6aeef979687 -->
+<!-- phil-dev source-sha256=ac61af850020601921d99d9535cbff659255fdf0aaea30b4fb0df00d2971c823 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/reviews-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/moderation-bundle` 0.4 et `phil/structured-data` 0.2, les versions
+  mineures publiées le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.5-alpha - 2026-12-18
 

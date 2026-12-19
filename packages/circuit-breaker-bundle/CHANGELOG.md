@@ -6,6 +6,13 @@ All notable changes to `phil/circuit-breaker-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/monitoring-bundle` 0.5, the minor version published on 2026-12-18, and no
+  earlier one.
+
 ## 0.3.2-alpha - 2026-12-18
 
 ### Security

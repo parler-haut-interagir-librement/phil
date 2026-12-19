@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9dfcb1a1473440a89e3ebe323a0fac73b29b4a019273af4a15fb081369b68824 -->
+<!-- phil-dev source-sha256=fc646a07e0efa426a1e2ef01b38c976274e85b349701844ed5f3ceda777d9cfc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/gallery-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/media-bundle` 0.7, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/moderation-bundle` 0.4, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-12-16
 

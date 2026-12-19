@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e45be5cfa41dcea82e8ef52958e3ea9d566a19cba7f69ada735cd310390b2e0 -->
+<!-- phil-dev source-sha256=da5280656a6868abefbd059420c6b9ecd681e8c32a5fbcbbb7155248189b5420 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/contact-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.2.3-alpha - 2026-12-18
 

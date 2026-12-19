@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b75d496827ef5e267278eff53d2dd6336e62a53df0830ec62ae59ab99972dd9 -->
+<!-- phil-dev source-sha256=b13833fbd964004b274b8790e90a24ad3388de35309e6889867c404ffed26fe9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/trade-in-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/commerce-stored-value-bundle` 0.3, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-12-16
 

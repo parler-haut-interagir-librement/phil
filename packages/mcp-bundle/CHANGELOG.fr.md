@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=965d7712a6933fded30a0c73d1deda37411d86d9fd7688eaa2bb38d022014836 -->
+<!-- phil-dev source-sha256=f19f2aecdd67c4e8150196470de564a7ce94542611474f25fb83e373225f7abe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/mcp-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/audit-bundle` 0.4, la version mineure publiée le 2026-12-18, et aucune
+  plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-18
 

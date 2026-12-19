@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cccdf5c6556412602f03e710cc8ff4241a5aa1c74f77ede9e5aefdb79f2e4219 -->
+<!-- phil-dev source-sha256=841e02c5178ac752aa9f2f03a508240103905e1f6c03b843ac3658ea50264a7d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/privacy-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/outbox-bundle` 0.3, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.6.3-alpha - 2026-12-18
 

@@ -6,6 +6,14 @@ All notable changes to `phil/legal-notices-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/markup` 0.5, `phil/sitemap` 0.2, `phil/sitemap-bundle` 0.2,
+  `phil/structured-data` 0.2 and `phil/structured-data-bundle` 0.2, the minor versions published on 2026-12-18, and no
+  earlier ones.
+
 ## 0.2.2-alpha - 2026-12-18
 
 ### Changed

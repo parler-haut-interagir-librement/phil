@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44e5c1508cb20302ce1e2f1f5d83d02157ba64d913922cb699d348a250dac7a1 -->
+<!-- phil-dev source-sha256=ebfae4ac8585f0f2d5659658a9b88ddb0d888f46aaf0104ea16ef89f7e354e44 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/ux-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/ux-css` 0.7, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.3-alpha - 2026-12-16
 

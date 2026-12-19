@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22fd515b3cd940fe260eba5eb06613875f510e26dda715019d13f845896379e0 -->
+<!-- phil-dev source-sha256=9586183c9eafa0e046d427c0ea1ac4dd8719ee17e2a43553e9e55b0e31cf41cf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/search-loupe` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/search-bundle` 0.5, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-11
 

@@ -6,6 +6,15 @@ All notable changes to `phil/document-import-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `phil/document-import` 0.2, `phil/svg-sanitizer` 0.2 and `phil/ujo` 0.3, the minor versions published on
+  2026-12-18, and no earlier ones.
+- The development requirements take `phil/media-bundle` 0.7, the minor version published on 2026-12-18, and no earlier
+  one.
+
 ## 0.2.0-alpha - 2026-12-16
 
 `FilesystemPendingImports` refuses a directory open to other accounts.

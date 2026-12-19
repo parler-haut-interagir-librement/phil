@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c9c4afbfe2633e6305ab4524d3a294dab34e489307d5f9b3a383f427e8bf36f -->
+<!-- phil-dev source-sha256=e7d0f917200343913151f6e81acffddaeed8a73e1dcadb08d71e796d683099cf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/content-templates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/moderation-bundle` 0.4, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-18
 

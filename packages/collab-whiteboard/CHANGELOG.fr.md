@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4f69671c9c78fee367d42802b8166ea1125e5f642a60017540282dceb9d5e78 -->
+<!-- phil-dev source-sha256=50683a9a8e34a296378922507b32da23cda35eadfc8d0594f246dc044b8ae7ff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/collab-whiteboard` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/svg-sanitizer` 0.2, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-15
 

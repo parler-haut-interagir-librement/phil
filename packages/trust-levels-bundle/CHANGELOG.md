@@ -12,6 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/notifications-bundle` 0.7, the minor version published on 2026-12-16, and no
   earlier one.
+- The development requirements take `phil/moderation-bundle` 0.4, the minor version published on 2026-12-18, and no
+  earlier one.
 
 ## 0.1.1-alpha - 2026-12-11
 

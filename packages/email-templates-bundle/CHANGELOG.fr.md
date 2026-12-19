@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de22c20af77e6b97e7ea28cf345009e28e87b977d6356e9e27fa77f8c9699342 -->
+<!-- phil-dev source-sha256=1ea5fe6f64b66735ca5f4aa46014270cad20a95ddbcedde6376cb8803f3f056a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/email-templates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/audit-bundle` 0.4 et `phil/tenancy-bundle` 0.3, les versions mineures
+  publiées le 2026-12-18, et aucune plus ancienne.
 
 ## 0.2.4-alpha - 2026-12-18
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c723b63a4faeaf1e955eee42ff5bf2c169692e4e029c98e35b39f1cd2a0c5485 -->
+<!-- phil-dev source-sha256=364d67d388050438804a93b71179d7cf9d4ce4b03b44da52fe39bbc97096682b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
   et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/moderation-bundle` 0.4, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-12-11
 

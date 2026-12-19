@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f634bb4cb3ec44014605d1a5cbbd2d0a2f4366591599d8af8c9e97db72da812 -->
+<!-- phil-dev source-sha256=dd5ada23690b72c96d8aac56468e1c2c257c28b2e6013810ffa4a3d61af60d66 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/licensing-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/paged-media-bundle` 0.3, `phil/structured-data` 0.2 et `phil/ujo` 0.3,
+  les versions mineures publiées le 2026-12-18, et aucune plus ancienne.
 
 ## 0.2.1-alpha - 2026-12-18
 

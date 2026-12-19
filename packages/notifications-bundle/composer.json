@@ -54,7 +54,7 @@
         "nyholm/psr7": "^1.8",
         "phil/circuit-breaker": "^0.1@dev || ^0.2@dev",
         "phil/idempotency": "^0.3@dev",
-        "phil/standard-webhooks-bundle": "^0.5@dev || ^0.6@dev",
+        "phil/standard-webhooks-bundle": "^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/asset": "^8.2",
         "symfony/asset-mapper": "^8.2",

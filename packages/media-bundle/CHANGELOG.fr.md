@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f817c00b171243e9d786fe78661ccbe4904be6a96f0c1e2525b10d060f72555 -->
+<!-- phil-dev source-sha256=6876df7769f6569b492e7a43be408d61116839306effa6c1ba6efe8386c0515a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/media-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/svg-sanitizer` 0.2, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.7.0-alpha - 2026-12-18
 

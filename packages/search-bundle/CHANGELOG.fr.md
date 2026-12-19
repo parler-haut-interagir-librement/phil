@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dac691f83da3a9149a7174bd5919dc2b9f7f13f0f6ff05c90c9c9e032b769cbf -->
+<!-- phil-dev source-sha256=b12a00f220a95f3ae16f71a805d69b231a658c412aef3afe69a2246635565271 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/search-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/outbox-bundle` 0.3, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.5.0-alpha - 2026-12-18
 

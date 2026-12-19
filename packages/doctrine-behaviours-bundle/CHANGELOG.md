@@ -6,6 +6,13 @@ All notable changes to `phil/doctrine-behaviours-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/search-bundle` 0.5, the minor version published on 2026-12-18, and no earlier
+  one.
+
 ## 0.3.3-alpha - 2026-12-18
 
 ### Changed

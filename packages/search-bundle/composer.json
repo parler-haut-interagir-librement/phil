@@ -33,7 +33,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "phil/outbox": "^0.3@dev",
-        "phil/outbox-bundle": "^0.2@dev",
+        "phil/outbox-bundle": "^0.3@dev",
         "phil/search-synonyms": "^0.1@dev",
         "phil/ux-kit-bundle": "^0.9@dev",
         "php-webdriver/webdriver": "^1.16",

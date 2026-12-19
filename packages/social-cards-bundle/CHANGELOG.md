@@ -6,6 +6,13 @@ All notable changes to `phil/social-cards-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/http-cache-tags-bundle` 0.2 and `phil/media-bundle` 0.7, the minor versions
+  published on 2026-12-18, and no earlier ones.
+
 ## 0.1.7-alpha - 2026-12-18
 
 ### Security

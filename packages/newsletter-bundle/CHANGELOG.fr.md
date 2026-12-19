@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28ef41b836df4b57b530ac786b565de8da7a2da20a99d3c35270b4ead88bbae4 -->
+<!-- phil-dev source-sha256=08c8709842c307791017e733c427793207e9cbafe9ba773141cf3c98420e4ba0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/newsletter-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/standard-webhooks-bundle` 0.7, la version mineure publiée le
+  2026-12-18, et aucune plus ancienne.
 
 ## 0.8.0-alpha - 2026-12-18
 

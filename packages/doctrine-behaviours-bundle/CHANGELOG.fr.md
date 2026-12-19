@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ddb91abbe7dc002df9056c092d603470a1c4f0e3cbf3a5bd6976297b44f86bf -->
+<!-- phil-dev source-sha256=a0856d94931a1e5d705c2f0c6a17b334af78c5e86cd4ebc55ce8bb7ceedb5113 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/doctrine-behaviours-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/search-bundle` 0.5, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.3.3-alpha - 2026-12-18
 

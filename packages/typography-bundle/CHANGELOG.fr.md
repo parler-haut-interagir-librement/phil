@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bef81cddfad1591e4ec8ff1ebd8732c45809c144cfa5d3ab13f4a52218d14a52 -->
+<!-- phil-dev source-sha256=6e919f92720a62c109790d7b97560972b215b3b141223fec05ec69b5165821b6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/typography-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ujo` 0.3, la version mineure publiée le 2026-12-18, et aucune plus
+  ancienne.
 
 ## 0.1.3-alpha - 2026-12-16
 

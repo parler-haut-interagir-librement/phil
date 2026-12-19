@@ -6,6 +6,12 @@ All notable changes to `phil/svg-blocks` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `phil/svg-sanitizer` 0.2 and `phil/ujo` 0.3, the minor versions published on 2026-12-18, and no earlier ones.
+
 ## 0.1.3-alpha - 2026-12-16
 
 ### Changed

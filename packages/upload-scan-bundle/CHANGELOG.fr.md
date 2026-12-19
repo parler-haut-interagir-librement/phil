@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5e7bf70b13209c39ae0e432e8ae17034bc332392cdba39bd0682b40deaf6e2a -->
+<!-- phil-dev source-sha256=00343f9e2c3ac3fbfa55446f50741ada169f76d34221a81256f706fd791c40af -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/upload-scan-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/media-bundle` 0.7 et `phil/monitoring-bundle` 0.5, les versions
+  mineures publiées le 2026-12-18, et aucune plus ancienne.
 
 ## 0.2.2-alpha - 2026-12-18
 

@@ -6,6 +6,13 @@ All notable changes to `phil/incident-mode-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/audit-bundle` 0.4, the minor version published on 2026-12-18, and no earlier
+  one.
+
 ## 0.1.7-alpha - 2026-12-18
 
 ### Changed

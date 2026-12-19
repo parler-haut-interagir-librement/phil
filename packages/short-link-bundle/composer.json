@@ -43,7 +43,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
-        "phil/analytics-bundle": "^0.3@dev",
+        "phil/analytics-bundle": "^0.4@dev",
         "phil/safe-http": "^0.5@dev",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",

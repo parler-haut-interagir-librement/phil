@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37893ae858dc9d33ddf2b982ab824f7332257fa623b0c3ba86696a8e109e0dc0 -->
+<!-- phil-dev source-sha256=d434088089426bd57385c7d3df77c0f8d46efeb3d8369887944fa6448227af49 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/circuit-breaker-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/monitoring-bundle` 0.5, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.3.2-alpha - 2026-12-18
 

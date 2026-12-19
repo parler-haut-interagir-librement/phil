@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9226cc0e8b84e080aee1b2f92169d93d69d776a42e228b1c351f3145ab3fef4 -->
+<!-- phil-dev source-sha256=9105ff1bedd84b3a7c5f08c2e19082c3ee5bae97ca961bd2c53aeee9ce8ac42e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,8 @@ La prochaine version est la 0.6.0-alpha.
 - `AutosaveStatus` vise le contrôleur `phil--forms-autosave-bundle--autosave` de `phil/forms-autosave-bundle`,
   le nouveau nom de `phil/forms-autosave`.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`.
+- Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ### Corrigé
 

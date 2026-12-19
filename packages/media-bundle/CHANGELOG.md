@@ -6,6 +6,13 @@ All notable changes to `phil/media-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/svg-sanitizer` 0.2, the minor version published on 2026-12-18, and no earlier
+  one.
+
 ## 0.7.0-alpha - 2026-12-18
 
 Its migration creates the table `phil_media_derived_deletion`.

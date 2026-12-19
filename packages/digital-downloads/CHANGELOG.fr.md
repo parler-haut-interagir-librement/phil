@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2232fb2050b16bdb5eecfb42d0fe30a4df53cde2930e41e030c24afb2f647de2 -->
+<!-- phil-dev source-sha256=10edcce33bacc57b6590d98dd2a44d2c1d1d05e8afaa89a66d39580a05217505 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/digital-downloads` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/pdf-watermark` 0.2, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.3.0-alpha - 2026-12-18
 

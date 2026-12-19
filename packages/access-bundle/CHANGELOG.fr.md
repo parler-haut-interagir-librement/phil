@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b0777bb185a3f1a0cf0ec9823fb648806ae5e29989c2edbf4328252664f09ba -->
+<!-- phil-dev source-sha256=f8c37c59e59b7b3e7b141d421af0875cb3043cbbab91a92390b0361bacde4f63 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/access-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/tenancy-bundle` 0.3, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.3.2-alpha - 2026-12-18
 

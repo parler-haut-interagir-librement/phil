@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b06b7e5a43c9192ef782899bf0755bc532f6d72ad95242e784396be69bbbd274 -->
+<!-- phil-dev source-sha256=e7fa1f436d01c9cecdc0f0d33c028b95b998a7b5faa6075296620ed691a062de -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,6 +7,12 @@ Tous les changements notables de `phil/svg-chart` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/), et les versions suivent le
 [versionnage sémantique](https://semver.org/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/svg-sanitizer` 0.2, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-11-15
 

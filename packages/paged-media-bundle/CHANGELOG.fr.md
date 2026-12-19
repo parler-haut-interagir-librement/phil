@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0b4b6a026d2461ec8675c0c43591bb054724a487d53b304963ec28d5410d3ce3 -->
+<!-- phil-dev source-sha256=e27d8bfc3e4c270995c5d1b9d688a4ea631bfcc3e283776c99f5d1b3ea3cdce4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/paged-media-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ujo` 0.3, la version mineure publiée le 2026-12-18, et aucune plus
+  ancienne.
 
 ## 0.3.0-alpha - 2026-12-18
 

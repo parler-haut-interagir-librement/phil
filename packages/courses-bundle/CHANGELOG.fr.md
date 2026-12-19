@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cbccd13920e6016d43a1ace295a3c87c16d5f83959411a2432b3127d634e24c8 -->
+<!-- phil-dev source-sha256=f487345574c11ef5e8ecf90e75b31a3e38d5764895b3e9600df5c018fcc6bb1a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/courses-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/audit-bundle` 0.4, la version mineure publiée le 2026-12-18, et aucune
+  plus ancienne.
 
 ## 0.7.2-alpha - 2026-12-18
 

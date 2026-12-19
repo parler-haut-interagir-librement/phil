@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8200a2646c843825a4f2b5a302d48e948b0788a90a938dd7ece368ddda9bb5ae -->
+<!-- phil-dev source-sha256=e9f3db3b188a6712539aad4455f655ac99366c5e771a9c0a3c1f7c8f32d071c9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/content-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/audit-bundle` 0.4, `phil/search-bundle` 0.5 et `phil/tenancy-bundle`
+  0.3, les versions mineures publiées le 2026-12-18, et aucune plus ancienne.
 
 ## 0.5.0-alpha - 2026-12-18
 

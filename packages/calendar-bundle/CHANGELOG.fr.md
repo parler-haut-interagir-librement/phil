@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69b18276b83a8b7655b7780d90edddfb128c1289953baced1cdc79c5f75d92b3 -->
+<!-- phil-dev source-sha256=6a81b1d37868214a6a06abcc25037d309c587d6336efc37ea1bdf769073b9963 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.3.2-alpha - 2026-12-18
 

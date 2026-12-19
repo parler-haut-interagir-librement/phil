@@ -42,7 +42,7 @@
     "require-dev": {
         "ext-dom": "*",
         "ext-libxml": "*",
-        "phil/content-bundle": "^0.4@dev",
+        "phil/content-bundle": "^0.5@dev",
         "phil/locale-dimensions": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/browser-kit": "^8.2.2",

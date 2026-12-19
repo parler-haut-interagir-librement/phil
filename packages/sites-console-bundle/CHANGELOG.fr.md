@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be00703bc3b5c27fcf95b6bfa11caed66df2344f8a0e62b014dfaa0a30bc3329 -->
+<!-- phil-dev source-sha256=5c59ef63249767b8950a45babc4412af59a8ac3ce15e5021aec6596bbd9e276d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/sites-console-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/monitoring-bundle` 0.5, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.1.4-alpha - 2026-12-18
 

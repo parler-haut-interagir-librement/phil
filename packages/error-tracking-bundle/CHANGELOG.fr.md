@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d81307d9036680b8b64d92b8317a81b53df8f5751c257357dea8f6f3df36cba -->
+<!-- phil-dev source-sha256=2a3caa7273e7c1a9350c17291d8d988fd4921c41260771df0c68045e0199a970 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/error-tracking-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/monitoring-bundle` 0.5, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.2.2-alpha - 2026-12-18
 

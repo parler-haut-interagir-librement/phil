@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a7ea6973fa8322b06b293da89b0fc0f41a7a23565d19b725a3394c4708312e2 -->
+<!-- phil-dev source-sha256=8f5f75e502fb33abd6bd6bb3de94135721d004bc016b0e755f50bbdd9a076233 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/profile-editorial` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/structured-data-bundle` 0.2, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.3-alpha - 2026-12-16
 

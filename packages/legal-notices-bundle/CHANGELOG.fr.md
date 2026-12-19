@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3994b8a2151cd6b7d0c66c6f10e8a6211a4fdaf3f8ee01c92ca72959fea285a7 -->
+<!-- phil-dev source-sha256=d8572d68e2b414c2c945abd52668eeff08a4bfa379b790e793e85e8a76bfd03d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/legal-notices-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/markup` 0.5, `phil/sitemap` 0.2, `phil/sitemap-bundle` 0.2,
+  `phil/structured-data` 0.2 et `phil/structured-data-bundle` 0.2, les versions mineures publiées le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.2.2-alpha - 2026-12-18
 
