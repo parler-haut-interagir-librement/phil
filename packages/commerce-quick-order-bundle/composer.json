@@ -28,7 +28,7 @@
         "doctrine/orm": "^3.8",
         "phil/barcode": "^0.2@dev",
         "phil/commerce-bundle": "^0.6@dev",
-        "phil/commerce-catalog-bundle": "^0.2@dev",
+        "phil/commerce-catalog-bundle": "^0.3@dev",
         "phil/rate-limit-bundle": "^0.2@dev || ^0.3@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
