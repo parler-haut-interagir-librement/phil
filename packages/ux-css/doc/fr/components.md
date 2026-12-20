@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1c8120f9d6efb8c46b3c405ee3d32bf5c66ce606e7964cded3a1fe7ae1881b6 -->
+<!-- phil-dev source-sha256=ecd18b4bd5071b90f475e8ce3c33bb2087aa9631520e45a8484b4fd600870bda -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -504,6 +504,7 @@ Chaque recette écrit l'une de ces classes sur chacune de ses parties.
 | Champ de fichiers | `isFileInput`, `isFileInputZone`, avec `isDragging` pendant un glisser ; `isFileInputField`, `isFileInputLabel`, `isFileInputHint`, `isFileInputList`, `isFileInputItem`, `isFileInputError`, `isFileInputClear` |
 | Étiquette | `isTag`, sur laquelle une tonalité s'applique ; `isTagLabel`, `isTagRemove` |
 | Temps relatif | `isRelativeTime` |
+| Date et heure | `isTime`, une date ou une heure écrite en entier ; ses chiffres gardent leur largeur |
 | Anneau de progression | `isProgressRing`, avec `isIndeterminate` sans valeur ; `isProgressRingImage`, `isProgressRingTrack`, `isProgressRingValue`, `isProgressRingText` |
 | Courbe miniature | `isSparkline`, `isSparklineLine`, `isSparklineArea`, `isSparklineDot` |
 | Graphique | `isChart`, `isChartCaption`, `isChartImage`, `isChartGrid`, `isChartAxis`, `isChartTick`, `isChartSeries` et `isChartBar`, `isChartLine`, `isChartLegend`, `isChartSwatch`, `isChartTable`, `isChartData` ; `hasChartJs` et `isChartCanvas` autour du canevas de Chart.js. Chaque série, sa ligne et sa pastille prennent une tonalité — `isPrimary`, `isInfo`, `isSuccess`, `isWarning`, `isDanger`, `isNeutral` — et la ligne de chaque tonalité sauf `isPrimary` un tiret à elle |

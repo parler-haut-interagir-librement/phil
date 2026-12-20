@@ -172,6 +172,10 @@
 | `relative-time/manifest.json`, `relative-time/README.md` | The `RelativeTime` recipe |
 | `relative-time/templates/components/` | The `RelativeTime` component |
 | `relative-time/assets/controllers/` | The Stimulus controller of the recipe |
+| `time/manifest.json`, `time/README.md` | The `Time` recipe |
+| `time/component.json` | The manifest of the `Time` component: its props, variants, accessibility, states, edge cases and tests, checked against the recipe |
+| `time/templates/components/` | The `Time` component |
+| `time/assets/controllers/` | The Stimulus controller of the recipe and its core, `time_core.js`, without Stimulus or the DOM |
 | `progress-ring/manifest.json`, `progress-ring/README.md` | The `ProgressRing` recipe |
 | `progress-ring/templates/components/` | The `ProgressRing` component |
 | `sparkline/manifest.json`, `sparkline/README.md` | The `Sparkline` recipe |

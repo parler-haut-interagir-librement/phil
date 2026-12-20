@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=923430c00ab1d03527a5eb0aed789753f2ba452be4ec22ded6289813b9193c42 -->
+<!-- phil-dev source-sha256=c97b8157ca1742e9ebff80e2e0414577c4d02ce505802a749721236555ab53bf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/ux-css` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `css/layers/components.css` : une date ou une heure écrite en entier, `isTime`, pour la recette `Time` de
+  `phil/ux-kit-bundle` : ses chiffres gardent leur largeur quand un script la réécrit dans le fuseau du lecteur, et elle
+  passe à la ligne entre ses mots.
 
 ## 0.7.0-alpha - 2026-12-18
 

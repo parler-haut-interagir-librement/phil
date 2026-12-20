@@ -492,6 +492,7 @@ Each recipe writes one of these classes on each of its parts.
 | File input | `isFileInput`, `isFileInputZone`, with `isDragging` under a drag; `isFileInputField`, `isFileInputLabel`, `isFileInputHint`, `isFileInputList`, `isFileInputItem`, `isFileInputError`, `isFileInputClear` |
 | Tag | `isTag`, on which a tone applies; `isTagLabel`, `isTagRemove` |
 | Relative time | `isRelativeTime` |
+| Time | `isTime`, a date or a time written whole; its digits keep their width |
 | Progress ring | `isProgressRing`, with `isIndeterminate` without a value; `isProgressRingImage`, `isProgressRingTrack`, `isProgressRingValue`, `isProgressRingText` |
 | Sparkline | `isSparkline`, `isSparklineLine`, `isSparklineArea`, `isSparklineDot` |
 | Chart | `isChart`, `isChartCaption`, `isChartImage`, `isChartGrid`, `isChartAxis`, `isChartTick`, `isChartSeries` and `isChartBar`, `isChartLine`, `isChartLegend`, `isChartSwatch`, `isChartTable`, `isChartData`; `hasChartJs` and `isChartCanvas` around the canvas of Chart.js. Each series, its line and its swatch take a tone — `isPrimary`, `isInfo`, `isSuccess`, `isWarning`, `isDanger`, `isNeutral` — and the line of each tone but `isPrimary` a dash of its own |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=193fae88af735c3438bdd913220483ea391602205b1ce8169e88a75c33c62106 -->
+<!-- phil-dev source-sha256=f384d0613a2c0184379bb5e330f8c5ea84f8e80a86633625964602962e93e68d -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -1681,6 +1681,25 @@ relancée quand la page revient.
 | `locale` | `null` | La langue du texte ; celle de la page quand elle est nulle |
 | `length` | `long` | La longueur des mots |
 | `limit` | `0` | Jusqu'à quel âge un moment reste relatif, en secondes ; 0 pour toujours |
+
+## Time
+
+`<twig:Time>` : un `time` de classe `isTime`, son texte écrit par `format_datetime` de `twig/intl-extra`, son
+`datetime` l'instant avec son décalage, ou le jour pour une date seule ; rien pour un moment manquant. Avec `isLocal`,
+contrôleur `time`, qui réécrit le moment une fois dans le fuseau du navigateur, par son noyau `time_core.js`. Le fuseau
+et l'heure du lecteur sont dits par les messages `time.zone` et `time.local` du domaine `phil_ux_kit`. Son manifeste
+est `time/component.json`.
+
+| Prop | Par défaut | |
+|---|---|---|
+| `datetime` | `null` | Le moment ; rien n'est écrit quand il est nul ou vide |
+| `dateStyle` | `medium` | `none`, `short`, `medium`, `long` ou `full` |
+| `timeStyle` | `none` | `none`, `short` ou `medium` |
+| `timezone` | `null` | Le fuseau dans lequel le serveur écrit le moment ; celui de Twig quand il est nul |
+| `hasZone` | `false` | Si le fuseau est nommé après l'heure |
+| `zoneStyle` | `short` | `short` ou `long` |
+| `locale` | `null` | La langue du texte, écrite dans `lang` ; celle de la page quand elle est nulle |
+| `isLocal` | `false` | Si le contrôleur réécrit le moment dans le fuseau du navigateur |
 
 ## ProgressRing
 

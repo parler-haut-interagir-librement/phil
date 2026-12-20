@@ -93,6 +93,7 @@ either kit, and adds recipes of its own. Their Tailwind versions, under the same
 | [FileInput](file-input/README.md) | component | A file field that also takes a drop, listing what it holds with the size of each. | Implemented and tested |
 | [Tag](tag/README.md) | component | A short label, which a button can take away. | Implemented and tested |
 | [RelativeTime](relative-time/README.md) | component | A moment written by the server as a date, then by a script as the time from now, which it keeps right. | Implemented and tested |
+| [Time](time/README.md) | component | A date, a time or both, written whole by the server in the language of the page, in a `time` machines read; with `isLocal`, written again in the reader's zone and said to be theirs. | Implemented and tested |
 | [ProgressRing](progress-ring/README.md) | component | Progress as a ring, with the percentage in its centre. Pure CSS and SVG. | Implemented and tested |
 | [Sparkline](sparkline/README.md) | component | A small line of values, drawn by the server. | Implemented and tested |
 | [BeforeAfter](before-after/README.md) | component | Two pictures one above the other, the first cut where a slider says. | Implemented and tested |
@@ -138,7 +139,9 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 Symfony UX Twig Component 3.7 or later; Symfony UX Toolkit 3.9.1 or later to install the recipes; the StimulusBundle for
 the recipes that move and the blurred preview of `Image`; `twig/extra-bundle`, `twig/html-extra`, `symfony/web-link`
 and the bundle of this package for `Image`, which lists the hosts whose images a page may show; `phil/qr-code-bundle`
-for `QrCode`; Symfony UX Chart.js for `ChartJs`; the phil-ux stylesheet of `phil/ux-css`.
+for `QrCode`; Symfony UX Chart.js for `ChartJs`; `twig/intl-extra`, the `intl` extension of PHP, the Translation
+component and the bundle of this package, whose `phil_ux_kit` catalogs it reads, for `Time`; the phil-ux stylesheet of
+`phil/ux-css`.
 
 ## Contributing
 

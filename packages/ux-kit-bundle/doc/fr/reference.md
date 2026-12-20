@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98b235a69630aedde21485a526d51f09da0211ba997104ce148e292c296375af -->
+<!-- phil-dev source-sha256=cb25ea625f77f418938db82796ad47cee0dc1c0a4424d0b255a06dc1c301573a -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -173,6 +173,10 @@
 | `relative-time/manifest.json`, `relative-time/README.md` | La recette `RelativeTime` |
 | `relative-time/templates/components/` | Le composant `RelativeTime` |
 | `relative-time/assets/controllers/` | Le contrôleur Stimulus de la recette |
+| `time/manifest.json`, `time/README.md` | La recette `Time` |
+| `time/component.json` | Le manifeste du composant `Time` : ses props, ses variantes, son accessibilité, ses états, ses cas limites et ses tests, vérifiés contre la recette |
+| `time/templates/components/` | Le composant `Time` |
+| `time/assets/controllers/` | Le contrôleur Stimulus de la recette et son noyau, `time_core.js`, sans Stimulus ni DOM |
 | `progress-ring/manifest.json`, `progress-ring/README.md` | La recette `ProgressRing` |
 | `progress-ring/templates/components/` | Le composant `ProgressRing` |
 | `sparkline/manifest.json`, `sparkline/README.md` | La recette `Sparkline` |

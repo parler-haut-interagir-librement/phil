@@ -1662,6 +1662,25 @@ the page comes back.
 | `length` | `long` | The length of the words |
 | `limit` | `0` | How old a moment stays relative, in seconds; 0 for always |
 
+## Time
+
+`<twig:Time>`: a `time` of class `isTime`, its text written by `format_datetime` of `twig/intl-extra`, its `datetime`
+the instant with its offset, or the day for a date alone; nothing for a missing moment. With `isLocal`, controller
+`time`, which writes the moment again once in the zone of the browser, through its core `time_core.js`. The zone and
+the reader's time are said by the messages `time.zone` and `time.local` of the `phil_ux_kit` domain. Its manifest is
+`time/component.json`.
+
+| Prop | Default | |
+|---|---|---|
+| `datetime` | `null` | The moment; nothing is written when null or empty |
+| `dateStyle` | `medium` | `none`, `short`, `medium`, `long` or `full` |
+| `timeStyle` | `none` | `none`, `short` or `medium` |
+| `timezone` | `null` | The zone the server writes the moment in; that of Twig when null |
+| `hasZone` | `false` | Whether the zone is named after the time |
+| `zoneStyle` | `short` | `short` or `long` |
+| `locale` | `null` | The language of the text, written in `lang`; that of the page when null |
+| `isLocal` | `false` | Whether the controller writes the moment again in the zone of the browser |
+
 ## ProgressRing
 
 `<twig:ProgressRing>`: a `div` of `role="progressbar"` and class `isProgressRing`; no controller.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90b814d9576c4dbdc216cb0b315a00f9014c4b69f11e74faae6d63e3cd970a84 -->
+<!-- phil-dev source-sha256=198ff06c10f933de8a52062135ef8a4f1db195b5f63bf3f216a941431b6463c7 -->
 # Installation
 
 ## La feuille de style
@@ -122,6 +122,8 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | Tag | `tag/assets/controllers/` | `assets/controllers/` |
 | RelativeTime | `relative-time/templates/components/` | `templates/components/` |
 | RelativeTime | `relative-time/assets/controllers/` | `assets/controllers/` |
+| Time | `time/templates/components/` | `templates/components/` |
+| Time | `time/assets/controllers/` | `assets/controllers/` |
 | ProgressRing | `progress-ring/templates/components/` | `templates/components/` |
 | Sparkline | `sparkline/templates/components/` | `templates/components/` |
 | BeforeAfter | `before-after/templates/components/` | `templates/components/` |

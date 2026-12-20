@@ -21,9 +21,10 @@ final class KitTest extends TestCase
     private const string KIT = __DIR__.'/../..';
 
     /**
-     * The directories of the package that are not recipes.
+     * The directories of the package that are not recipes; `translations/` holds the phil_ux_kit catalogs, which the
+     * bundle gives the application.
      */
-    private const array PACKAGE_DIRECTORIES = ['doc', 'src', 'tests'];
+    private const array PACKAGE_DIRECTORIES = ['doc', 'src', 'tests', 'translations'];
 
     /**
      * The directories of the package the archive leaves out; `src/` stays, for Composer to install the browser test
@@ -119,6 +120,7 @@ final class KitTest extends TestCase
         'tag' => ['component', 'Tag'],
         'textarea' => ['component', 'Textarea'],
         'theme-switcher' => ['component', 'ThemeSwitcher'],
+        'time' => ['component', 'Time'],
         'timeline' => ['component', 'Timeline'],
         'toggle' => ['component', 'Toggle'],
         'toggle-group' => ['component', 'ToggleGroup'],
@@ -330,9 +332,20 @@ final class KitTest extends TestCase
         self::assertNotSame([], $templates);
 
         foreach ($templates as $template) {
-            preg_match_all('/\\b(?:is|has)[A-Z][A-Za-z]+\\b/', (string) preg_replace('/\{#.*?#\}/s', '', (string) file_get_contents($template)), $classes);
+            $source = (string) preg_replace('/\{#.*?#\}/s', '', (string) file_get_contents($template));
+            preg_match_all('/\\b(?:is|has)[A-Z][A-Za-z]+\\b/', $source, $classes);
+            // A boolean prop named as a variant, `isLocal` of Time, is a variable of the template: it is a class only
+            // where the template writes it as one, in a string of Twig or a class attribute.
+            preg_match('/\{%-? props(.*?)-?%\}/s', $source, $props);
+            preg_match_all('/^\s*([a-z][A-Za-z]*)(?: = .+?)?,?$/m', $props[1] ?? '', $names);
+            preg_match_all('/\'([^\']*)\'|class="([^"]*)"/', str_replace($props[0] ?? '', '', $source), $strings);
+            $written = implode(' ', [...$strings[1], ...$strings[2]]);
 
             foreach (array_unique($classes[0]) as $class) {
+                if (\in_array($class, $names[1], true) && 1 !== preg_match('/\\b'.$class.'\\b/', $written)) {
+                    continue;
+                }
+
                 self::assertMatchesRegularExpression('/\\.'.$class.'\\b/', $css, basename($template).' writes '.$class);
             }
         }

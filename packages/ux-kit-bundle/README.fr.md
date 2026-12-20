@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6009a77028c435f1baf42de6eb72835813749cde5443a882e9134c859178d4c0 -->
+<!-- phil-dev source-sha256=6741625e39b7ddd5dda0eba95f4cf9ff8222cc12e32344f125460d0d1a56ed4c -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
@@ -94,6 +94,7 @@ noms et props, sont le kit [`phil/ux-kit-shadcn`](https://github.com/parler-haut
 | [FileInput](file-input/README.md) | composant | Un champ de fichier qui accepte aussi un dépôt, et qui liste ce qu'il contient avec la taille de chacun. | Implémenté et testé |
 | [Tag](tag/README.md) | composant | Une courte étiquette, qu'un bouton peut retirer. | Implémenté et testé |
 | [RelativeTime](relative-time/README.md) | composant | Un moment écrit par le serveur comme une date, puis par un script comme le temps écoulé depuis maintenant, qu'il garde juste. | Implémenté et testé |
+| [Time](time/README.md) | composant | Une date, une heure ou les deux, écrites en entier par le serveur dans la langue de la page, dans un `time` que les machines lisent ; avec `isLocal`, réécrites dans le fuseau du lecteur, qui sait que c'est le sien. | Implémenté et testé |
 | [ProgressRing](progress-ring/README.md) | composant | Une progression en anneau, avec le pourcentage au centre. Du CSS et du SVG seulement. | Implémenté et testé |
 | [Sparkline](sparkline/README.md) | composant | Une petite ligne de valeurs, dessinée par le serveur. | Implémenté et testé |
 | [BeforeAfter](before-after/README.md) | composant | Deux images l'une sur l'autre, la première coupée là où le dit un curseur. | Implémenté et testé |
@@ -139,7 +140,9 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 Symfony UX Twig Component 3.7 ou plus récent ; Symfony UX Toolkit 3.9.1 ou plus récent pour installer les recettes ; le
 StimulusBundle pour les recettes qui bougent et l'aperçu flou d'`Image` ; `twig/extra-bundle`, `twig/html-extra`,
 `symfony/web-link` et le bundle de ce paquet pour `Image`, qui liste les hôtes dont une page peut montrer les images ;
-`phil/qr-code-bundle` pour `QrCode` ; Symfony UX Chart.js pour `ChartJs` ; la feuille de style phil-ux de `phil/ux-css`.
+`phil/qr-code-bundle` pour `QrCode` ; Symfony UX Chart.js pour `ChartJs` ; `twig/intl-extra`, l'extension `intl` de
+PHP, le composant Translation et le bundle de ce paquet, dont elle lit les catalogues `phil_ux_kit`, pour `Time` ; la
+feuille de style phil-ux de `phil/ux-css`.
 
 ## Contribuer
 

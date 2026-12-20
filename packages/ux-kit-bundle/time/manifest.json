@@ -1,0 +1,17 @@
+{
+    "type": "component",
+    "name": "Time",
+    "copy-files": {
+        "assets/controllers/": "%CONTROLLERS_DIR%/",
+        "templates/components/": "%COMPONENTS_DIR%/"
+    },
+    "dependencies": {
+        "composer": [
+            "symfony/stimulus-bundle:^3.7",
+            "symfony/translation:^8.2",
+            "symfony/ux-twig-component:^3.7",
+            "twig/extra-bundle:^3.31",
+            "twig/intl-extra:^3.31"
+        ]
+    }
+}

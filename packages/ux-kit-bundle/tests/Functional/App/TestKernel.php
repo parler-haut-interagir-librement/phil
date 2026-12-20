@@ -94,6 +94,9 @@ final class TestKernel extends Kernel
             'web_link' => ['enabled' => true],
             // The assets image_sources() reads: the images of the unit tests, under images/.
             'asset_mapper' => ['paths' => [__DIR__.'/../../Unit/Fixtures/images' => 'images']],
+            // The words of the recipes, from the phil_ux_kit catalogs of the bundle, as an application reads them.
+            'translator' => ['fallbacks' => ['en']],
+            'default_locale' => 'en',
         ]);
         // The check of text alternatives follows the debug of the kernel; the environment "quiet" turns it off.
         $container->extension('phil_ux_kit', ['image' => ['hosts' => ['images.example.com']] + ('quiet' === $this->environment ? ['check' => false] : []), 'seasonal' => ['enabled' => true, 'time_zone' => 'America/Toronto']]);

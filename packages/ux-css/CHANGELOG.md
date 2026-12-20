@@ -6,6 +6,13 @@ All notable changes to `phil/ux-css` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `css/layers/components.css`: a date or a time written whole, `isTime`, for the `Time` recipe of `phil/ux-kit-bundle`:
+  its digits keep their width when a script writes it again in the reader's zone, and it wraps between its words.
+
 ## 0.7.0-alpha - 2026-12-18
 
 ### Added

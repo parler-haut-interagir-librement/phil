@@ -1,0 +1,38 @@
+{#-
+ # A date or a time written whole by the server through ICU, in the language of the page, inside a `time` whose
+ # `datetime` machines read. With `isLocal`, the `time` controller writes it again in the zone of the browser and says
+ # so; without a script, the zone of the server stays written beside it. Nothing is written for a missing moment.
+ #}
+{%- props
+    ## \DateTimeInterface|string|int|null The moment; nothing is written when null or empty.
+    datetime = null,
+    ## 'none'|'short'|'medium'|'long'|'full' How the date is written; none leaves it out.
+    dateStyle = 'medium',
+    ## 'none'|'short'|'medium' How the time is written; none leaves it out.
+    timeStyle = 'none',
+    ## string|null The zone the server writes the moment in; that of Twig when null.
+    timezone = null,
+    ## bool Whether the zone is named after the time; isLocal always names it.
+    hasZone = false,
+    ## 'short'|'long' How the zone is named.
+    zoneStyle = 'short',
+    ## string|null The language of the text, written in lang; that of the page when null.
+    locale = null,
+    ## bool Whether the controller writes the moment again in the zone of the browser.
+    isLocal = false
+-%}
+{%- if datetime is not null and datetime is not same as('') -%}
+    {#- Both styles left out would write the raw pattern of ICU: the date stays. -#}
+    {%- set dateStyle = dateStyle == 'none' and timeStyle == 'none' ? 'medium' : dateStyle -%}
+    {%- set withTime = timeStyle != 'none' -%}
+    {%- set text = datetime|format_datetime(dateStyle, timeStyle, timezone: timezone, locale: locale) -%}
+    {%- if withTime and (hasZone or isLocal) -%}
+        {%- set zone = datetime|format_datetime(pattern: zoneStyle == 'long' ? 'zzzz' : 'z', timezone: timezone, locale: locale) -%}
+        {%- set text = 'time.zone'|trans({time: text, zone: zone}, 'phil_ux_kit', locale) -%}
+    {%- endif -%}
+    {#- A date alone is a date in its zone; the controller needs the instant to move it. -#}
+    <time datetime="{{ withTime or isLocal ? datetime|date('c', timezone) : datetime|date('Y-m-d', timezone) }}"
+        {%- if locale %} lang="{{ locale|replace({'_': '-'}) }}"{% endif %}
+        {%- if isLocal %} data-time-locale-value="{{ locale ?? '' }}" data-time-date-style-value="{{ dateStyle }}" data-time-time-style-value="{{ timeStyle }}" data-time-zone-style-value="{{ zoneStyle }}" data-time-label-value="{{ 'time.local'|trans({time: '{time}', zone: '{zone}'}, 'phil_ux_kit', locale) }}"{% endif %}
+        {{- attributes.defaults({class: 'isTime'}|merge(isLocal ? {'data-controller': 'time'} : {})) }}>{{ text }}</time>
+{%- endif -%}

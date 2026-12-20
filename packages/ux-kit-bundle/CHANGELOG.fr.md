@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31804ecdcf68764180386d227f12b3366c6b14dba1303163c42905bb3081e944 -->
+<!-- phil-dev source-sha256=df53e9c5a0ec4782faf7472c8911a1577bd5c5b82b4833f96208b04a5aa1c7cc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,20 @@ Tous les changements notables de `phil/ux-kit-bundle` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- La recette `Time` : une date, une heure ou les deux, écrites en entier par ICU dans la langue de la page
+  (`format_datetime` de `twig/intl-extra`) dans les styles de `dateStyle` et `timeStyle`, dans un `time` dont le
+  `datetime` est l'instant, ou le jour pour une date seule ; jamais de `Y-m-d` ni de `H:i` écrits à la main. `hasZone`
+  nomme le fuseau après l'heure, en court ou en long ; `locale` écrit une autre langue, dans `lang`. Avec `isLocal`, le
+  contrôleur `time` réécrit le moment dans le fuseau du navigateur et dit que c'est l'heure du lecteur ; sans script,
+  l'heure du serveur reste, son fuseau nommé. Ses mots viennent du noyau `time_core.js`, sans Stimulus ni DOM, testé
+  seul. Rien n'est écrit pour un moment manquant. Le `component.json` de la recette décrit ses props, ses états, ses cas
+  limites et ses tests.
+- Les catalogues du domaine `phil_ux_kit`, en anglais et en français, sous `translations/` : le bundle donne les mots
+  des recettes à l'application, qui remplace n'importe lequel dans son propre catalogue. `Time` est la première à s'en
+  servir, par `|trans`.
 
 ### Modifié
 

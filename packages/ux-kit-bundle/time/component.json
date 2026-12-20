@@ -1,0 +1,194 @@
+{
+    "name": "Time",
+    "summary": "A date, a time or both, written whole by the server in the language of the page, inside a time element machines read; with isLocal, written again in the reader's zone.",
+    "lot": "A",
+    "element": "time",
+    "classes": ["isTime"],
+    "pattern": {
+        "apg": null,
+        "html": "The time element and its datetime attribute: a valid date string for a date alone, a global date and time string with its offset otherwise."
+    },
+    "props": [
+        {
+            "name": "datetime",
+            "type": "\\DateTimeInterface|string|int|null",
+            "default": null,
+            "description": "The moment; nothing is written when null or empty."
+        },
+        {
+            "name": "dateStyle",
+            "type": "string",
+            "values": ["none", "short", "medium", "long", "full"],
+            "default": "medium",
+            "description": "How the date is written; none leaves it out."
+        },
+        {
+            "name": "timeStyle",
+            "type": "string",
+            "values": ["none", "short", "medium"],
+            "default": "none",
+            "description": "How the time is written; none leaves it out."
+        },
+        {
+            "name": "timezone",
+            "type": "string|null",
+            "default": null,
+            "description": "The zone the server writes the moment in; that of Twig when null."
+        },
+        {
+            "name": "hasZone",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the zone is named after the time; isLocal always names it."
+        },
+        {
+            "name": "zoneStyle",
+            "type": "string",
+            "values": ["short", "long"],
+            "default": "short",
+            "description": "How the zone is named."
+        },
+        {
+            "name": "locale",
+            "type": "string|null",
+            "default": null,
+            "description": "The language of the text, written in lang; that of the page when null."
+        },
+        {
+            "name": "isLocal",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the controller writes the moment again in the zone of the browser."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "hasZone",
+            "class": null,
+            "description": "The zone named after the time, through the message time.zone; a date alone names none."
+        },
+        {
+            "prop": "isLocal",
+            "class": null,
+            "description": "The moment written again in the zone of the browser by the controller time, through the message time.local; the zone of the server named until then."
+        }
+    ],
+    "controller": {
+        "identifier": "time",
+        "core": "time_core.js",
+        "values": {
+            "locale": "The language; the nearest lang, then that of the document, when empty.",
+            "dateStyle": "As the prop.",
+            "timeStyle": "As the prop.",
+            "zoneStyle": "As the prop.",
+            "label": "The message time.local, translated by the server, {time} and {zone} left in it."
+        },
+        "events": []
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["time.zone", "time.local"]
+    },
+    "a11y": {
+        "role": "None: a time element, read as its text.",
+        "keyboard": "None: the element is not interactive and takes no focus.",
+        "live": "None: the controller writes once, when it connects, before anyone reads it; a live region would interrupt for nothing.",
+        "language": "With locale, lang on the element (WCAG 3.1.2).",
+        "wcag": ["1.3.1", "1.4.10", "3.1.2", "4.1.2"],
+        "notes": [
+            "The text says the moment whole, never a format left to guess (2026-12-20 is read as a number by some voices).",
+            "The zone is said in text, never by an icon or a colour (1.4.1).",
+            "With isLocal, the words say it is the reader's time: two readers in two zones never compare figures without knowing."
+        ]
+    },
+    "states": [
+        {
+            "name": "server",
+            "description": "The words of the server, in its zone, named when there is a time and hasZone or isLocal is on. The state of a page without a script.",
+            "next": ["local", "server-kept"]
+        },
+        {
+            "name": "local",
+            "description": "isLocal: the controller has written the moment in the zone of the browser, with the label time.local. Final: the controller does not write again.",
+            "next": []
+        },
+        {
+            "name": "server-kept",
+            "description": "isLocal, but the core could not write it (no zone reported, datetime unreadable, zone unknown to Intl): the words of the server stay, their zone named.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "datetime null or empty",
+            "behaviour": "Nothing is written: no empty time element."
+        },
+        {
+            "case": "datetime a string that is no date",
+            "behaviour": "Twig fails at rendering, as the filter date does: the caller passes a DateTimeInterface it has read."
+        },
+        {
+            "case": "a timezone that does not exist",
+            "behaviour": "Twig fails at rendering."
+        },
+        {
+            "case": "dateStyle and timeStyle both none",
+            "behaviour": "The date stays, in the style medium, on the server and in the core alike: ICU would otherwise write its raw pattern."
+        },
+        {
+            "case": "a date alone across zones",
+            "behaviour": "Without isLocal, datetime is the day in the zone of the server. With isLocal, datetime keeps the instant and the core writes the day of the reader, which may be the next or the previous one; no zone is named for a date."
+        },
+        {
+            "case": "the browser's zone is the server's",
+            "behaviour": "The controller still writes, with the label: the words say whose time it is."
+        },
+        {
+            "case": "a language Intl does not know, or written with an underscore",
+            "behaviour": "fr_CA is read as fr-CA; an unknown tag falls back to the language of the browser in the core, the server having written its own."
+        },
+        {
+            "case": "a translated label that holds $& or $1",
+            "behaviour": "Taken as text: the core never reads the label as a pattern of replace."
+        },
+        {
+            "case": "without ext-intl",
+            "behaviour": "The polyfill of symfony/intl writes English alone: the recipe asks for ext-intl, as twig/intl-extra does."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/TimeTest.php",
+                "covers": "Rendering, each style, the zone of the server, hasZone, isLocal and its values, lang, a missing, unreadable or timestamp moment, an unknown zone, escaping.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the template: its props in order, its classes in phil-ux, its messages in both catalogs.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/time.test.mjs",
+                "covers": "The core: zones, styles, a date alone moved across the date line, the label taken as text, what it cannot write; the controller: the language of the page or its own, the server's words kept.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            },
+            {
+                "what": "axe-core on the page of the browser tests",
+                "result": "not done: Time is not yet on tests/Browser/resources/page.html.twig"
+            }
+        ],
+        "knownIssues": [
+            "With isLocal the text changes once after the first paint: a line may reflow when the reader's words are longer than the server's."
+        ]
+    }
+}
