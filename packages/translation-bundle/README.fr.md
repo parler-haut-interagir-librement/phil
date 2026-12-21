@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20580848b394e8402a707acdcf13dec4eb64478458e9fcc2442997823e1bc963 -->
+<!-- phil-dev source-sha256=e6e4fa194618309b05cda9aadfd91d853f6cc02efa37318a8a3bb42c98cf8d1e -->
 # phil/translation-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/translation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/translation-bundle)
@@ -99,7 +99,7 @@ $french = $translations->translated('article:42', $article->content(), LanguageT
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2.2, Doctrine ORM 3.7, Twig 3.21, `phil/translation-memory` et `phil/ujo`.
+PHP 8.5 ou plus récent, Symfony 8.2.2, Doctrine ORM 3.7, Twig 3.32.1, `phil/translation-memory` et `phil/ujo`.
 
 ## Contribuer
 

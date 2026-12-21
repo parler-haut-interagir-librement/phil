@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00dbf99630609e9e3d11aada9c350ddb505f44638e85960703d260e5399319bc -->
+<!-- phil-dev source-sha256=b8a04a42fea5bad537d0d492a47e860c6e963a12913c94e13e01b0e91a597825 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/commerce-storefront-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.0-alpha - 2026-12-18
 

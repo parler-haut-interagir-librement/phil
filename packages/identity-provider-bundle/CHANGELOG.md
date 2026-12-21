@@ -15,6 +15,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The pages draw with the new `Button` and `Alert` of `phil/ux-kit-bundle`: a destructive button or a refusal takes
   `danger`, a submit button `primary`; the refusals and the notices, rendered with the page, take no live role.
 
+### Security
+
+- Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,
+  which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`, `CVE-2026-156285` and
+  `CVE-2026-156286`.
+
 ## 0.8.0-alpha - 2026-12-18
 
 ### Added

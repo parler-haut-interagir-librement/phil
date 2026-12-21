@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c3b0282b7d0c14f64d5b4c7fe0d17da61c2d535beace22a126d98a8c883df50 -->
+<!-- phil-dev source-sha256=bc1aa66da54b09d67f61b2d9b6ba3720b26809a24f570473fa15824d5e1b1dfd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/faq-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.2.4-alpha - 2026-12-18
 

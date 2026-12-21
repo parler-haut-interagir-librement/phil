@@ -82,7 +82,7 @@ entity implements `Auditable` shows a "History" button to them and to the holder
 ## Requirements
 
 PHP 8.5 or later, `phil/audit-bundle` 0.1 on a Doctrine connection, EasyAdmin 5.11.2, Symfony 8.2.2 with SecurityBundle,
-CSRF protection, the router and the translator, and Twig 3.21.
+CSRF protection, the router and the translator, and Twig 3.32.1.
 
 ## Contributing
 

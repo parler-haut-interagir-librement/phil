@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=043fc1be7b0de37c7a0bdbebfd8cc28b9ce9c4f339ef9f555c44a2d05478fee0 -->
+<!-- phil-dev source-sha256=bd40933aba021ea6c2ce23900c1dcc692d448ff2cbcd7d1c06a91379d8204b0c -->
 # phil/enums-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/enums-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/enums-bundle)
@@ -93,7 +93,7 @@ public ?OrderStatus $status = null;
 ## Prérequis
 
 PHP 8.5 ou plus récent avec `ext-mbstring` et `ext-tokenizer`, `phil/enums`, et les composants de formulaire et de
-validation ainsi que les contrats de traduction de Symfony 8.2.2 ; Twig 3.21 ou plus récent pour la partie Twig.
+validation ainsi que les contrats de traduction de Symfony 8.2.2 ; Twig 3.32.1 ou plus récent pour la partie Twig.
 Facultatifs : `symfony/translation`, `symfony/console`, `symfony/serializer`, `doctrine/dbal`, `doctrine/orm`,
 `symfony/http-kernel`, `symfony/expression-language` et `symfony/workflow`, API Platform, NelmioApiDoc et MakerBundle,
 pour les parties qui en ont besoin ; `ext-intl` pour les catalogues ICU des messages des contraintes.

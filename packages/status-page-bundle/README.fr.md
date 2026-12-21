@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6bf151e2ccbb8de33acd02f35826e4977b97896cf4b22ecbdf2ecc865ee50fbc -->
+<!-- phil-dev source-sha256=b33882e8ea87145456cf46e4634a5defc2bc392feaa48ebb9696f5b3098a7735 -->
 # phil/status-page-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/status-page-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/status-page-bundle)

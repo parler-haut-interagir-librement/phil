@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ccb8e457a61f6f7151395b7bbb01e6d922f86e6f1edd670faac223edd66a2c7c -->
+<!-- phil-dev source-sha256=d9421f0e78e9b941c0db8fb410ef693c4fdfcab93a9d213278f80a67126c93dd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/timezone-display-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.0-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48a619a8711af6cfb9909fae8cc54748c7b8db91601f80b10a08a780a561a804 -->
+<!-- phil-dev source-sha256=42ddb0cac313e5dc24494174b7ec3c0ea8361625183983ba8089867ea821b3af -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Le kit Shadcn n'est plus proposé pour les recettes de la page : `phil/ux-kit-shadcn` est abandonné, et la page se
   dessine avec `phil/ux-kit-bundle` seul.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.6-alpha - 2026-12-18
 

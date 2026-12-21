@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e9a7dd6b09bbd973a7590b5c77f29a9f13d4e33671ae227ed6e230e948494ab -->
+<!-- phil-dev source-sha256=75f47b7e5755a9f09b5ad14c41b505721ad4de2844ef9dd32c458a9aac0d55bd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/survey-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.3.4-alpha - 2026-12-18
 

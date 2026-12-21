@@ -11,7 +11,7 @@ The Flex recipe registers the bundle, writes `config/packages/phil_age_gate.yaml
 Phil\AgeGateBundle\PhilAgeGateBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later, Symfony 8.2.2 or later and Twig 3.31 or later. The answer lives in the session:
+The package needs PHP 8.5 or later, Symfony 8.2.2 or later and Twig 3.32.1 or later. The answer lives in the session:
 enable `framework.session`. The form is translated: enable `framework.translator`.
 
 ## The route

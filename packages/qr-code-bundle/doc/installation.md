@@ -4,7 +4,7 @@
 composer require phil/qr-code-bundle
 ```
 
-The bundle needs PHP 8.5 or later with `ext-sodium`, Symfony 8.2.2 or later, Twig 3.21 or later and phil/qr-code.
+The bundle needs PHP 8.5 or later with `ext-sodium`, Symfony 8.2.2 or later, Twig 3.32.1 or later and phil/qr-code.
 Enable it, when Symfony Flex does not:
 
 ```php

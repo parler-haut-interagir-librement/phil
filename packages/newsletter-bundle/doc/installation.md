@@ -5,7 +5,8 @@ composer require phil/newsletter-bundle
 ```
 
 The bundle needs PHP 8.5 or later, Symfony 8.2.2 or later with FrameworkBundle, TwigBundle, the mailer, Messenger, the
-scheduler, the rate limiter, CSRF protection and SecurityBundle, Twig 3.30 or later and a Doctrine DBAL 4.5 connection.
+scheduler, the rate limiter, CSRF protection and SecurityBundle, Twig 3.32.1 or later and a Doctrine DBAL 4.5
+connection.
 
 With Symfony Flex, the recipe registers the bundle, writes `config/packages/phil_newsletter.yaml` with the site's base
 address and one sender profile, imports the routes under `/newsletter` in `config/routes/phil_newsletter.yaml`, and

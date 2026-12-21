@@ -95,7 +95,7 @@ $french = $translations->translated('article:42', $article->content(), LanguageT
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2.2, Doctrine ORM 3.7, Twig 3.21, `phil/translation-memory` and `phil/ujo`.
+PHP 8.5 or later, Symfony 8.2.2, Doctrine ORM 3.7, Twig 3.32.1, `phil/translation-memory` and `phil/ujo`.
 
 ## Contributing
 

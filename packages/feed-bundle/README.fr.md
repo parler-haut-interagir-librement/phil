@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b2b3af559a2de438fac4ffd726a58d3c94bcd4abca0527baaa3bb5d05fad383d -->
+<!-- phil-dev source-sha256=91e531cb2140adcd7737e9cb2650ae51082955496ce1c18db4a9d8032561f5d1 -->
 # phil/feed-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/feed-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/feed-bundle)
@@ -111,8 +111,8 @@ final readonly class NewsFeed implements FeedSource
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec mbstring et XMLWriter, Symfony 8.2.2 ou une version plus récente, Twig 3.21 ou
-une version plus récente.
+PHP 8.5 ou une version plus récente avec mbstring et XMLWriter, Symfony 8.2.2 ou une version plus récente, Twig 3.32.1
+ou une version plus récente.
 
 ## Contribuer
 

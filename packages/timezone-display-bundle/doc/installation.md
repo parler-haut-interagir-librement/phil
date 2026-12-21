@@ -11,7 +11,7 @@ The Flex recipe registers the bundle, writes `config/packages/phil_timezone_disp
 Phil\TimezoneDisplayBundle\PhilTimezoneDisplayBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later with the `intl` extension, Symfony 8.2.2 or later, Twig 3.31 or later and Doctrine
+The package needs PHP 8.5 or later with the `intl` extension, Symfony 8.2.2 or later, Twig 3.32.1 or later and Doctrine
 DBAL 4.6 or later. Its templates are translated: enable `framework.translator`.
 
 ## The table

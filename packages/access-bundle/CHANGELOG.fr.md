@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ae4a64e1872848cc2c16a2d03614f487adc71c80a20029c5beac031624adb97 -->
+<!-- phil-dev source-sha256=c978d106d52e60f4afdf1aa5319c6c668f5f68b3216ef135b6b3c6ccf42214d7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   aucune plus ancienne.
 - Le bandeau « voir comme ce membre » prend le nouvel `Alert` de `phil/ux-kit-bundle` sans rôle : rendu avec la
   page, il est lu dans son flux au lieu d'être annoncé en `status`.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.3.2-alpha - 2026-12-18
 

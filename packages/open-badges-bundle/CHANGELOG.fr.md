@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f78d70e5d9772a39260601cadcb48cfe5640662dcc14c3bf2753c70db870c411 -->
+<!-- phil-dev source-sha256=bd9b2ba14fbdab109bfa819a7618cfa8740858f9a99c4f3ace27d3a17d8d0399 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/open-badges-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.10-alpha - 2026-12-18
 

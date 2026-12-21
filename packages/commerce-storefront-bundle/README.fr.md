@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31aca3098d5ef8d926b876d9297aee3ec8ae27b2478f6adbd82859cf0f65ae10 -->
+<!-- phil-dev source-sha256=e5febe596937f1f458b96062e5860fb91edf8139aad27ce83f81b65d39d0d2c5 -->
 # phil/commerce-storefront-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-storefront-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-storefront-bundle)
@@ -76,7 +76,7 @@ phil_commerce_storefront:
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, Twig 3.31.1 ou une version plus
+PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, Twig 3.32.1 ou une version plus
 récente, Symfony UX LiveComponent 3.8.1 ou une version plus récente, `phil/commerce-bundle` 0.5 et
 `phil/commerce-catalog-bundle` 0.1.
 

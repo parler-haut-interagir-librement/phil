@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e4d345c85d31f4578ed3b186104f5a84703adf85d449885131f69bd6f7dc323 -->
+<!-- phil-dev source-sha256=0af8096854e9ac33785e9682ea48265b47a9b3a60739519de396180912275a90 -->
 # Installation
 
 ```sh
@@ -12,8 +12,8 @@ La recette Flex inscrit le bundle, écrit `config/packages/phil_ownership_transf
 Phil\OwnershipTransferBundle\PhilOwnershipTransferBundle::class => ['all' => true],
 ```
 
-Le paquet demande PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, Twig 3.31 ou plus récent et Doctrine DBAL 4.6 ou
-plus récent.
+Le paquet demande PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, Twig 3.32.1 ou plus récent et Doctrine DBAL 4.6
+ou plus récent.
 
 ## Le registre des propriétaires
 

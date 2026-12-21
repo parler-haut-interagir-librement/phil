@@ -20,7 +20,7 @@ phil_commerce_storefront:
     prefix: /shop
 ```
 
-The package needs PHP 8.5 or later, Symfony 8.2 or later, Twig 3.31.1 or later, Symfony UX LiveComponent 3.8.1 or
+The package needs PHP 8.5 or later, Symfony 8.2 or later, Twig 3.32.1 or later, Symfony UX LiveComponent 3.8.1 or
 later, `phil/commerce-bundle` 0.5 and `phil/commerce-catalog-bundle` 0.1, both configured, with at least one open
 channel and one `PaymentGateway`.
 

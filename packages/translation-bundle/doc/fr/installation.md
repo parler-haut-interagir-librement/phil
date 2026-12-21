@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0fdb9e8ddf434ceb9030f0f39eea06344569cda1c582f5166ac040086e1427d -->
+<!-- phil-dev source-sha256=ac102c4c65575f479c8ef0addcda057b13ec9920694c9374a2242c0b1a23e574 -->
 # Installation
 
 ## Prérequis
@@ -9,7 +9,7 @@
 | `phil/translation-memory` | Segments, segmentation, mémoire, glossaire et XLIFF |
 | `phil/ujo` | Les documents traduits |
 | `doctrine/orm` 3.7 | Les tables des segments, de la mémoire, des termes et des commentaires |
-| `twig/twig` 3.21 | L'écran de traduction |
+| `twig/twig` 3.32.1 | L'écran de traduction |
 | `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing` 8.2 | Le contrôleur et les routes de l'écran |
 | `symfony/security-csrf` 8.2 | La vérification CSRF sans état des formulaires de l'écran |
 | `symfony/stimulus-bundle`, `symfony/asset-mapper`, facultatifs | Le contrôleur `csrf` de l'écran, sans étape de construction |

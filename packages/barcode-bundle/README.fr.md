@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71ee9b01ebaa4ba5b0ba968ad36332c890528371439088199addb4d183cdc6f9 -->
+<!-- phil-dev source-sha256=8c9c6dc68be365631e55bb650603abd3b82f2a8d622b741127c43ceda1420595 -->
 # phil/barcode-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/barcode-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/barcode-bundle)
@@ -64,7 +64,7 @@ final class Product
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente avec son Validator, Twig 3.31.1 ou une
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente avec son Validator, Twig 3.32.1 ou une
 version plus récente, et phil/barcode. Le champ de lecture exige Stimulus, par Symfony UX et AssetMapper.
 
 ## Contribuer

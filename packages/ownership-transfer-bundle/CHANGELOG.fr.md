@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f85b991334d4e89872824251f32127db1da082413b3db19442dd5af87b1ffb79 -->
+<!-- phil-dev source-sha256=87a3d29bb8436c971ac64c012e88a876acbe54f1e395feb543f2bea5956a466c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/ownership-transfer-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.1-alpha - 2026-12-18
 

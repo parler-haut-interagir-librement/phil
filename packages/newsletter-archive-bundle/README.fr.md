@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e605ef725b3d66e108054ddc2e3c742284f18fbc1696e53ac89c9779c2e0fc1 -->
+<!-- phil-dev source-sha256=79f977a5434c13b13f1279af3ece8a3233f0653df2dcda1b8a9d47ed23ace986 -->
 # phil/newsletter-archive-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/newsletter-archive-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/newsletter-archive-bundle)
@@ -65,7 +65,7 @@ bin/console phil:newsletter-archive share <campaign-id>
 ## Prérequis
 
 PHP 8.5 ou une version plus récente, `phil/newsletter-bundle` 0.3 ou plus récent, Doctrine DBAL 4.5, Symfony 8.2.2 et
-Twig 3.30.
+Twig 3.32.1.
 
 ## Contribuer
 

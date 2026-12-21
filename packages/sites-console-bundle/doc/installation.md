@@ -9,7 +9,7 @@ On the console, also:
 
 - SecurityBundle, with a firewall in front of the screens whose users carry the roles of the console, and CSRF
   protection.
-- TwigBundle, Twig 3.31.1 or later and Symfony UX Twig Component 3.8 or later.
+- TwigBundle, Twig 3.32.1 or later and Symfony UX Twig Component 3.8 or later.
 - The HttpClient component.
 - DoctrineBundle with the ORM, for the tables of the console.
 - The recipes `badge`, `button`, `card` and `table` of the PHIL UX kit, installed by the Symfony UX

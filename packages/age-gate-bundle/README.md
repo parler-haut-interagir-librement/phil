@@ -68,7 +68,7 @@ Then, in a template:
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2.2 or later and Twig 3.31 or later. The session of FrameworkBundle keeps the answer, its
+PHP 8.5 or later, Symfony 8.2.2 or later and Twig 3.32.1 or later. The session of FrameworkBundle keeps the answer, its
 translator words the form and its CSRF protection guards the answer. symfony/security-bundle is optional: it asks the
 voter.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e500a2810554bf0675dc0d732c58ceda62dbb6bd11d6647fc135a677ba90853a -->
+<!-- phil-dev source-sha256=a062fe898fe396e83255e09a31490dc800ef66ab7a5268da4ae54d3fc2b180d1 -->
 # phil/timezone-display-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/timezone-display-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/timezone-display-bundle)
@@ -73,9 +73,9 @@ Puis, dans un gabarit :
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, avec l'extension `intl`, Symfony 8.2.2 ou plus récent, Twig 3.31 ou plus récent et Doctrine DBAL
-4.6 ou plus récent. Les gabarits ont besoin du traducteur de FrameworkBundle, et la proposition de sa protection CSRF.
-symfony/security-bundle nomme le compte ; sans lui, chaque visiteur voit le fuseau du site ou de l'événement.
+PHP 8.5 ou plus récent, avec l'extension `intl`, Symfony 8.2.2 ou plus récent, Twig 3.32.1 ou plus récent et Doctrine
+DBAL 4.6 ou plus récent. Les gabarits ont besoin du traducteur de FrameworkBundle, et la proposition de sa protection
+CSRF. symfony/security-bundle nomme le compte ; sans lui, chaque visiteur voit le fuseau du site ou de l'événement.
 doctrine/orm et phil/privacy-bundle sont facultatifs : chaque partie est branchée quand son paquet est installé.
 
 ## Contribuer

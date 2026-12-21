@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1025c8898c8ea6d475715647de83c47a9bcd0ef67112db21a6d6952c8cec1989 -->
+<!-- phil-dev source-sha256=282227d7d4c57f40e2981060c2e8a944f424ac8e293788d868012d7072a610d3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/newsletter-archive-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.3-alpha - 2026-12-18
 

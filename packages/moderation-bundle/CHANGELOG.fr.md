@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c0bcf7045c018de11e5cbb14eeedb10fd18bf23c400b8be63b27def8f588115 -->
+<!-- phil-dev source-sha256=8219214095be387e4146da9929f03975cc58f7bcb471856ba25feb8ba90473cb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Les alertes prennent le nouvel `Alert` de `phil/ux-kit-bundle` : le refus d'un formulaire et l'afflux de
   signalements en `danger` au lieu de `destructive` ; rendues avec la page, aucune ne prend plus de rôle live (`alert`
   ou `status`).
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.4.0-alpha - 2026-12-18
 

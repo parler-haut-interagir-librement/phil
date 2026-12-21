@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fca5791841a4ad998771a54f8c5e2d764dd25176a18bbe90e57067dd96bd97f6 -->
+<!-- phil-dev source-sha256=01cbd41b4853e739dcb90dc8ec824f44be08574ca6198b7d83f4fdaa0f4824c8 -->
 # phil/data-table-bundle
 
 **Des tableaux de données qui trient, filtrent, paginent, agissent et modifient sur place, avec ou sans JavaScript.**
@@ -102,7 +102,7 @@ final readonly class BooksTable implements DataTable
 
 PHP 8.5 ou plus récent avec `ext-intl` et `ext-mbstring` ; config, injection de dépendances, HTTP foundation, HTTP
 kernel, property access, routing, CSRF, translation et validator de Symfony 8.2.2 ; Live Component 3.9.1 et Twig
-Component 3.8 de Symfony UX ; Twig 3.31.1 ; la recette Button du kit PHIL UX. Doctrine ORM, Symfony
+Component 3.8 de Symfony UX ; Twig 3.32.1 ; la recette Button du kit PHIL UX. Doctrine ORM, Symfony
 Security, AssetMapper, `phil/settings-bundle` et `phil/data-table-export` sont facultatifs.
 
 ## Contribuer

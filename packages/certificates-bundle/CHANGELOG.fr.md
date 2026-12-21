@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=deaa06b1c8439072046f8304fab79abe384552e3359588284c652a3d32c5d5b7 -->
+<!-- phil-dev source-sha256=f59a1614926531176bf5daf0e2d3368d077e929617e95543380329d4473767b7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/certificates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.3.6-alpha - 2026-12-18
 

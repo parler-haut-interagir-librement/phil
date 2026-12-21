@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1967c424da4896ae97916753f8be0377b2c1fda0e28f9f300cbcf1b16286f33d -->
+<!-- phil-dev source-sha256=dfee19cb08623c29e40939306da930e4f0a2cb672b234d2cc38fbddd271bc9d6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `phil/ujo` 0.3, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.2.5-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=47a5975309ea99786c0446db2b70ac9db25da04376ddee8d5a52fc03b0bc4131 -->
+<!-- phil-dev source-sha256=eff05e93c9ab51efdb8d726e7458bdd91b2fa5dad7d953829efa45f060107d24 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Le kit Shadcn du Symfony UX Toolkit n'est plus pris en charge : les gabarits sont dessinés par `phil/ux-kit-bundle`
   seul, et les dépendances de développement perdent `symfony/ux-toolkit` et `twig/html-extra`.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.2.2-alpha - 2026-12-18
 

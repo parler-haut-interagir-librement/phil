@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea5c36b0aa7d205c20a68f2b82a39667b226effd0ef74b8b9eb68224ce61a398 -->
+<!-- phil-dev source-sha256=bcad97ff42119e5b6e85a3daaed30a62752f86e76a3951f55fe2392598af4ad2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/currency-display` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.2-alpha - 2026-12-18
 

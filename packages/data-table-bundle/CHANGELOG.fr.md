@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=788344eb5d3ad79bf9ab8c5bc33d906db0dd20b48a2b4ad3c1ef2b6cd0dd40d0 -->
+<!-- phil-dev source-sha256=4511fc3d5202227f7a749090a9c140e7c433979f7f547ba7eaf57a528252383c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   aucune plus ancienne.
 - Le bouton d'une action destructrice, et celui qui la confirme, prennent la variante `danger` du nouveau Button de
   `phil/ux-kit-bundle`, qui remplace `destructive` ; les autres confirmations prennent `primary`, qui remplace `default`.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.2.0-alpha - 2026-12-18
 

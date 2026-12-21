@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d518387a9a5129f3b66dbd564f65f55fdb3e0be79643bb33d156d358b540f0b -->
+<!-- phil-dev source-sha256=177819ea25ed36e1a63931f506d4433f05e67ac48f8cffaf568eb86c56b32ea6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/directory-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.4.0-alpha - 2026-12-18
 

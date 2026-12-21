@@ -2,7 +2,7 @@
 # job never blocks: Twig 4 is a beta and the packages still require Twig 3, so the run reports what would break before
 # a package opens its constraint to Twig 4.
 #
-# The packages require twig/twig ^3.31.1: the root takes the beta under an inline alias inside that range, so the whole
+# The packages require twig/twig ^3.32.1: the root takes the beta under an inline alias inside that range, so the whole
 # graph installs on it. The alias names one version; TWIG_NEXT follows each new beta or release candidate by hand.
 # Every action is pinned to the commit of the version its comment names, and the checkout keeps no credential.
 name: twig-next

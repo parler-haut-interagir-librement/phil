@@ -60,6 +60,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   the wave plays each in full: from the fourth of a session, a few reactions or hands could come into view for less
   than a reading of the canvas takes, or not at all, and it timed out one run in three.
 
+### Security
+
+- Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,
+  which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`, `CVE-2026-156285` and
+  `CVE-2026-156286`.
+
 ## 0.9.1-alpha - 2026-12-18
 
 ### Added

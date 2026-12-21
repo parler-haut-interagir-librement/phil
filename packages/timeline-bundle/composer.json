@@ -36,7 +36,7 @@
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2.2",
         "symfony/translation": "^8.2",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "suggest": {
         "doctrine/dbal": "For the store \"doctrine\", which keeps the entries written by hand",

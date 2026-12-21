@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a45331909de68090339bd1b585975d19e81681023348c96f003aebfc15d10e54 -->
+<!-- phil-dev source-sha256=f9f371eed5195b7224f8c8c7169181d384d61c8487360d70f1f9971e91f1ac29 -->
 # phil/ux-bundle
 
 **PHIL UX dans une application Symfony : chaque formulaire à l'apparence de PHIL UX, et la feuille de style servie par AssetMapper.**
@@ -53,7 +53,7 @@ composer require phil/ux-bundle
 ## Prérequis
 
 PHP 8.5 ou plus récent ; l'injection de dépendances, la configuration, les formulaires, le noyau HTTP et le bundle Twig
-de Symfony 8.2.2 ; Twig 3.30 ; phil/ux-css 0.5. AssetMapper est facultatif.
+de Symfony 8.2.2 ; Twig 3.32.1 ; phil/ux-css 0.5. AssetMapper est facultatif.
 
 ## Contribuer
 

@@ -46,7 +46,7 @@
         "symfony/routing": "^8.2.2",
         "symfony/security-bundle": "^8.2.2",
         "symfony/twig-bundle": "^8.2",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "suggest": {
         "phil/commerce-subscription-bundle": "For the features of a person's subscriptions as grants",

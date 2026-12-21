@@ -109,7 +109,7 @@ $mailer->send($email->to('ada@example.com'));
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2.2 or later, Twig 3.31 or later, and `phil/content-bundle` with DoctrineBundle for the
+PHP 8.5 or later, Symfony 8.2.2 or later, Twig 3.32.1 or later, and `phil/content-bundle` with DoctrineBundle for the
 templates the sites write.
 
 ## Contributing

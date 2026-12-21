@@ -63,7 +63,7 @@ final class Product
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2.2 or later with its Validator, Twig 3.31.1 or later, and phil/barcode. The scanner field
+PHP 8.5 or later, Symfony 8.2.2 or later with its Validator, Twig 3.32.1 or later, and phil/barcode. The scanner field
 needs Stimulus, through Symfony UX and AssetMapper.
 
 ## Contributing

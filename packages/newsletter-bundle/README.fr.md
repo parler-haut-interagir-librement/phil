@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e4ed3ba7d40da976c55dbf20c1f5b4548b069841c63fe8d8294534aab775cb2 -->
+<!-- phil-dev source-sha256=ec1b4b2221d3fadfc85a479c7cd09020d1d6886ca261efdf98361409a15214b8 -->
 # phil/newsletter-bundle
 
 **L'infolettre d'un site dans Symfony : on s'abonne, on confirme, on choisit ses listes, on se met en pause ou on s'en va ; les éditeurs écrivent en Markdown ; les messages partent par Symfony Mailer à un rythme que les fournisseurs de courriel acceptent.**
@@ -96,8 +96,8 @@ phil_newsletter:
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente, Twig 3.30 ou une version plus récente et
-Doctrine DBAL 4.5 ou une version plus récente.
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente, Twig 3.32.1 ou une version plus récente
+et Doctrine DBAL 4.5 ou une version plus récente.
 
 ## Contribuer
 

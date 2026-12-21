@@ -94,7 +94,7 @@ phil_newsletter:
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2.2 or later, Twig 3.30 or later and Doctrine DBAL 4.5 or later.
+PHP 8.5 or later, Symfony 8.2.2 or later, Twig 3.32.1 or later and Doctrine DBAL 4.5 or later.
 
 ## Contributing
 

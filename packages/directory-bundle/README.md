@@ -80,7 +80,7 @@ phil_directory:
 
 PHP 8.5 or later; `phil/content-bundle`, `phil/contact-bundle`, `phil/address-bundle`, `phil/geo-bundle` and
 `phil/ddd-bundle` 0.1; `phil/indexing-consent` 0.1; Doctrine ORM 3.7; Symfony 8.2.2 (form, routing, security-core);
-Twig 3.21. `phil/sitemap` lists the pages when `phil/sitemap-bundle` is installed.
+Twig 3.32.1. `phil/sitemap` lists the pages when `phil/sitemap-bundle` is installed.
 
 ## Contributing
 

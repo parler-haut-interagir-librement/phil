@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e0b3647de1d09b0521f6dad964d1d80e86a2bcd01cae884b4a1998267409689 -->
+<!-- phil-dev source-sha256=c8d4ca2130de6c5ad192647d3810809032b8a6c599ed7d40a35dfb2e6cdb666b -->
 # Installation
 
 ```sh
@@ -13,7 +13,7 @@ enregistrez le bundle dans `config/bundles.php` :
 Phil\EmailTemplatesBundle\PhilEmailTemplatesBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Twig 3.31 ou une
+Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Twig 3.32.1 ou une
 version plus récente, avec les extensions `dom` et `mbstring`. FrameworkBundle lui fournit le service `clock` ;
 TwigBundle produit le rendu de la mise en page de la maison, que l'application remplace ensuite comme n'importe quel
 gabarit d'un bundle.

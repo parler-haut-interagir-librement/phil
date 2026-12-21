@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6f1337189031163c49dbea05d37118699e54796090b7b8c226f8fb8bdaf69a2 -->
+<!-- phil-dev source-sha256=8a6dd650901b2ff4d6fd782ad614062effd3195aaf09529d87f2a1bf1c985550 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/follow-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.2.4-alpha - 2026-12-16
 

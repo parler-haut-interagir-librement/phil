@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=553eb11089df2b065184aae1e1cfc8849dbff2490d014a85b64a5dfc3275ee8a -->
+<!-- phil-dev source-sha256=aebb5e330cac348ff2d399480d6c30b980510be4df4fc31e7482e7f0b10e440e -->
 # Installation
 
 ```sh
@@ -12,8 +12,8 @@ La recette Flex enregistre le bundle, écrit `config/packages/phil_timezone_disp
 Phil\TimezoneDisplayBundle\PhilTimezoneDisplayBundle::class => ['all' => true],
 ```
 
-Le paquet demande PHP 8.5 ou plus récent avec l'extension `intl`, Symfony 8.2.2 ou plus récent, Twig 3.31 ou plus récent
-et Doctrine DBAL 4.6 ou plus récent. Ses gabarits sont traduits : activez `framework.translator`.
+Le paquet demande PHP 8.5 ou plus récent avec l'extension `intl`, Symfony 8.2.2 ou plus récent, Twig 3.32.1 ou plus
+récent et Doctrine DBAL 4.6 ou plus récent. Ses gabarits sont traduits : activez `framework.translator`.
 
 ## La table
 

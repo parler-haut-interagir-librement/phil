@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=841e02c5178ac752aa9f2f03a508240103905e1f6c03b843ac3658ea50264a7d -->
+<!-- phil-dev source-sha256=24f1a7a28b025dfa9d9b32eea7ea36518d4fcb91fd2f53b0121add8fe8f478f7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/outbox-bundle` 0.3, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.6.3-alpha - 2026-12-18
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f1c9e24ecaaa7bb39e09cc88842cffe034823a59568d9cb78fbfd07e7a374cd2 -->
+<!-- phil-dev source-sha256=80a80662c55390329f2225d80a4239d2f1f013bd30ce4978503a60162cfc09ee -->
 # phil/directory-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/directory-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/directory-bundle)
@@ -83,7 +83,7 @@ phil_directory:
 
 PHP 8.5 ou plus récent ; `phil/content-bundle`, `phil/contact-bundle`, `phil/address-bundle`, `phil/geo-bundle` et
 `phil/ddd-bundle` 0.1 ; `phil/indexing-consent` 0.1 ; Doctrine ORM 3.7 ; Symfony 8.2.2 (form, routing, security-core) ;
-Twig 3.21. `phil/sitemap` énumère les pages lorsque `phil/sitemap-bundle` est installé.
+Twig 3.32.1. `phil/sitemap` énumère les pages lorsque `phil/sitemap-bundle` est installé.
 
 ## Contribuer
 

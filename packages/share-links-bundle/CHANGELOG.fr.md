@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=298e423e1d3d18be56f6921c0f97286c88e5792624d0f80951d342719eb27678 -->
+<!-- phil-dev source-sha256=7df3013ebe36f1208f52d7c23984f92461697ff85e13a1204e129eb74ba7f163 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/share-links-bundle` sont consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.0-alpha - 2026-12-18
 

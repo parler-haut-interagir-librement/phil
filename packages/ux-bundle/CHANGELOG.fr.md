@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ebfae4ac8585f0f2d5659658a9b88ddb0d888f46aaf0104ea16ef89f7e354e44 -->
+<!-- phil-dev source-sha256=9f434c4d6224e62b67ba454174f964f522bbf1d1369d9ff48dc068b90a8c2a44 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `phil/ux-css` 0.7, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.3-alpha - 2026-12-16
 

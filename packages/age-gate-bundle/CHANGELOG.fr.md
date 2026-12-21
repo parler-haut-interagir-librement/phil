@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0190642fddcd55cd7c0fdd08dd72225fc55a7b9f95467a8c73a3ba1e56b420e9 -->
+<!-- phil-dev source-sha256=799998f67b3d909398810fd29089a78a74072a383ca5f594ceef4d551e552641 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/age-gate-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.0-alpha - 2026-12-16
 

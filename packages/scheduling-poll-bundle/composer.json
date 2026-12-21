@@ -65,7 +65,7 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9.1",
         "twig/intl-extra": "^3.30",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "conflict": {
         "symfony/routing": "<8.2.2"

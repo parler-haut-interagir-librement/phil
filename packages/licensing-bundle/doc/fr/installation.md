@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=28574b1835b645696de29adebddfd1ff16839901c2ea282ab5c612e99bcbb36d -->
+<!-- phil-dev source-sha256=fd50e0c06ba728ec3ca30ddf7506fc23f56973f6ae4839cd48160befa5246eeb -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-mbstring`, `phil/url`, Symfony 8.2.2 ou plus récent, Doctrine ORM 3.7 et Twig 3.21.
+PHP 8.5 ou plus récent avec `ext-mbstring`, `phil/url`, Symfony 8.2.2 ou plus récent, Doctrine ORM 3.7 et Twig 3.32.1.
 Les intégrations sont facultatives, chacune enregistrée seulement lorsque son paquet ou son bundle est présent :
 
 | Paquet ou bundle | Ce qu'il apporte |

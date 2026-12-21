@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=08e8d0c10736f3cd1993507e3c4c4be0aaddfd6b9d5390199c5ba14c26974821 -->
+<!-- phil-dev source-sha256=58996f8a33e53f064a735d4e4ea04428013f29ad693c9148dc6b36d59ae6a10f -->
 # phil/feature-flags-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/feature-flags-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/feature-flags-bundle)
@@ -83,7 +83,7 @@ chaque réponse donne sa raison. Un panneau du profileur montre les indicateurs 
 
 - PHP 8.5 ou plus récent, avec `ext-mbstring` (et `ext-hash`, toujours compilée) ;
 - les composants Symfony 8.2.2 (`config`, `console`, `dependency-injection`, `http-foundation`, `http-kernel`,
-  `routing`), `twig/twig` 3.21 ou plus récent, `psr/clock`, `phil/ddd-bundle`, `phil/circuit-breaker` et
+  `routing`), `twig/twig` 3.32.1 ou plus récent, `psr/clock`, `phil/ddd-bundle`, `phil/circuit-breaker` et
   `phil/circuit-breaker-bundle` ;
 - Doctrine DBAL 4.5 et ORM 3.7 ;
 - dans l'application : FrameworkBundle et `symfony/clock`, TwigBundle pour les fonctions Twig et l'administration,

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0f09a18212caaca9f42ad18b33112db6229431a8a6036c70b39224e5cb2f9d2 -->
+<!-- phil-dev source-sha256=74bdec5efa8c955bb115ad422befc4ecc59aa463fec191886ef0b102003fa54a -->
 # phil/audit-viewer-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/audit-viewer-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/audit-viewer-bundle)
@@ -88,7 +88,7 @@ commande dont l'entité implémente `Auditable` leur montre un bouton « Histori
 ## Prérequis
 
 PHP 8.5 ou plus récent, `phil/audit-bundle` 0.1 sur une connexion Doctrine, EasyAdmin 5.11.2, Symfony 8.2.2 avec
-SecurityBundle, la protection CSRF, le routeur et le traducteur, et Twig 3.21.
+SecurityBundle, la protection CSRF, le routeur et le traducteur, et Twig 3.32.1.
 
 ## Contribuer
 

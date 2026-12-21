@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f805dc39cab900b963e4fc0cecc50495716c4209d9eb03c531d4d72237fa829f -->
+<!-- phil-dev source-sha256=3e19313f3a236d56bec4e2a6bfe76e7e32e6a8847ce7f6af2f537c89336df169 -->
 # phil/terms-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/terms-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/terms-bundle)

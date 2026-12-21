@@ -85,7 +85,7 @@ phil_pwa:
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring` and `ext-uri`, Symfony 8.2.2 or later and Twig 3.21; AssetMapper and the Stimulus
+PHP 8.5 or later with `ext-mbstring` and `ext-uri`, Symfony 8.2.2 or later and Twig 3.32.1; AssetMapper and the Stimulus
 bundle for the worker and the controllers.
 
 ## Contributing

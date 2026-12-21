@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3c3a41d34ab40eabdb2a460b41cdfee0f97e99e223bcfc8ea37ecf506f10832 -->
+<!-- phil-dev source-sha256=e99abaa5454049042c3d1bf12f30b1a985a2e1fedde28f227f28e478939e72f2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/audit-viewer-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.2.1-alpha - 2026-12-18
 

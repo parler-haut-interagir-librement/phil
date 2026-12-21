@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=b05015fef4cefee88d8824d0ef77e60867edd53146f0c4625a3846b7325765a6 -->
+<!-- phil-dev source-sha256=42c5eae80fc3ca747d135fed91844067bdc46b307d6bf4529a951183ed984321 -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5, Symfony 8.2.2, Twig 3.29 et Live Component de Symfony UX 3.9.1. La protection CSRF de FrameworkBundle reste
+PHP 8.5, Symfony 8.2.2, Twig 3.32.1 et Live Component de Symfony UX 3.9.1. La protection CSRF de FrameworkBundle reste
 activée : sinon, le conteneur s'arrête avec un message qui le dit. Le bundle ajoute son jeton à ceux qui sont sans
 état : il n'a donc pas besoin de session.
 

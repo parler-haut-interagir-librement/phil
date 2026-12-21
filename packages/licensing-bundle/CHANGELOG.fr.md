@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd5ada23690b72c96d8aac56468e1c2c257c28b2e6013810ffa4a3d61af60d66 -->
+<!-- phil-dev source-sha256=a8153d7a74f3d6b7a7d80e4a5e8a33df6802a878082b49caf2e6c6762474111f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/paged-media-bundle` 0.3, `phil/structured-data` 0.2 et `phil/ujo` 0.3,
   les versions mineures publiées le 2026-12-18, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.2.1-alpha - 2026-12-18
 

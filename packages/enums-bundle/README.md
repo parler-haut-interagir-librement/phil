@@ -91,7 +91,7 @@ public ?OrderStatus $status = null;
 ## Requirements
 
 PHP 8.5 or later with `ext-mbstring` and `ext-tokenizer`, `phil/enums`, and Symfony 8.2.2's form, validator and
-translation contracts; Twig 3.21 or later for the Twig part. Optional: `symfony/translation`, `symfony/console`,
+translation contracts; Twig 3.32.1 or later for the Twig part. Optional: `symfony/translation`, `symfony/console`,
 `symfony/serializer`, `doctrine/dbal`, `doctrine/orm`, `symfony/http-kernel`, `symfony/expression-language` and
 `symfony/workflow`, API Platform, NelmioApiDoc and MakerBundle, for the parts that need them; `ext-intl` for the
 ICU catalogues of the constraint messages.

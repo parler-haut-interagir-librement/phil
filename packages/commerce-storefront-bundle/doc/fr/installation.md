@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0823d08d1af0c4c640b8447e6028ec96d471c52cdb411eb23e637a1f14e5e3fb -->
+<!-- phil-dev source-sha256=6926e1837cbb5af9b36dfb3ef4ee917b086a02ffc7d74c824df7fc8427ad02d5 -->
 # Installation
 
 ```sh
@@ -21,7 +21,7 @@ phil_commerce_storefront:
     prefix: /shop
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, Twig 3.31.1 ou une
+Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, Twig 3.32.1 ou une
 version plus récente, Symfony UX LiveComponent 3.8.1 ou une version plus récente, `phil/commerce-bundle` 0.5 et
 `phil/commerce-catalog-bundle` 0.1, tous deux configurés, avec au moins un canal ouvert et un `PaymentGateway`.
 

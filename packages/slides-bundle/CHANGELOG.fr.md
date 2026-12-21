@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=708a8cf92d30bee4a612fad61018bd8d771222bbfac08ec20c60e12cd5de32d1 -->
+<!-- phil-dev source-sha256=02ab4a08326b1da4477a1ec320cc82c9a1f24c6d07586302617ab9542bda449a -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -15,6 +15,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Le kit Shadcn n'est plus pris en charge : `phil/ux-kit-shadcn` quitte les dépendances de développement, les
   boutons sont dessinés et testés avec la recette `Button` de `phil/ux-kit-bundle` seule, et la feuille de style ne se
   replie plus sur les jetons du kit Shadcn.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.6-alpha - 2026-12-18
 

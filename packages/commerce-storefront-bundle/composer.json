@@ -44,7 +44,7 @@
         "symfony/ux-live-component": "^3.9.1",
         "symfony/ux-twig-component": "^3.9.1",
         "twig/intl-extra": "^3.31",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",

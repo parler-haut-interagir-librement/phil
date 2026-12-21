@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39e5526137a79dfbb8f6973cac9afdeab3ed5a9d0f220ee1621d9edc6413a2e0 -->
+<!-- phil-dev source-sha256=f29b7e341fd98bb266155eb1ed3bd7f21bd9abf94a8d7948091dd1ddabcefac9 -->
 # phil/email-templates-bundle
 
 **Des gabarits de courriel que plusieurs sites partagent et que chaque site peut modifier — une confirmation, un billet,
@@ -114,7 +114,7 @@ $mailer->send($email->to('ada@example.com'));
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente, Twig 3.31 ou une version plus récente,
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente, Twig 3.32.1 ou une version plus récente,
 et `phil/content-bundle` avec DoctrineBundle pour les gabarits qu'écrivent les sites.
 
 ## Contribuer

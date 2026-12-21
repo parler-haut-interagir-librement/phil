@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d65b43b3453d48a3d2619d220ab0e4fff97a9a71d4c37eec3aa36dd0a1a4ae76 -->
+<!-- phil-dev source-sha256=6e7b500f9ea3f93ef7bf9e1184ac9c0ecfa8d9ab6f6c37fdd6abe442b1cf7a9a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -62,6 +62,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   célébrations de la session, ne passe plus d'un test à l'autre. Le test des effets dessinés depuis la vague joue
   chacun en entier : dès la quatrième d'une session, quelques réactions ou mains pouvaient entrer dans le cadre moins
   longtemps qu'une lecture du canevas ne dure, ou pas du tout, et il dépassait son délai une fois sur trois.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.9.1-alpha - 2026-12-18
 

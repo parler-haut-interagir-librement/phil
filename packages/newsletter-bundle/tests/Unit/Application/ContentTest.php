@@ -64,6 +64,13 @@ final class ContentTest extends TestCase
         yield 'a filter' => ['{{ "x"|raw }}', [], 'Filter "raw" is not allowed'];
         yield 'the range operator' => ['{% for i in 1..1000000000 %}{% endfor %}', [], 'A template of the newsletter cannot use the range operator ".."'];
         yield 'a syntax error' => ['{{ x', [], 'The template cannot be rendered: Unexpected token'];
+        // CVE-2026-156288, fixed in Twig 3.32.1: the result of an operator escaped the check of `__toString()`.
+        yield 'an object joined after an operator' => ['{{ ([object] + [])|join }}', ['object' => new class {
+            public function __toString(): string
+            {
+                return 'S3CRET-STRING';
+            }
+        }], 'Calling "__tostring" method'];
         yield 'an object printed' => ['{{ date }}', ['date' => new DateTimeImmutable()], 'The template cannot be rendered'];
     }
 

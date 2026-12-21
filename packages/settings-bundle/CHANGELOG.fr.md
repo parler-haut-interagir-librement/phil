@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=879a357eb0de1d81bf43bd8a4f89a351f9b0cc34786cae8ec44aa9b5770be67f -->
+<!-- phil-dev source-sha256=0943b0e4070905e45b5e1508e8ea8b9f49c39a3325ab2cdc9349c479ad1a0cb5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/settings-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.4.0-alpha - 2026-12-18
 

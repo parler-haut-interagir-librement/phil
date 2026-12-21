@@ -75,7 +75,7 @@ profiler panel shows the flags a request evaluated.
 
 - PHP 8.5 or later, with `ext-mbstring` (and `ext-hash`, always compiled in);
 - Symfony 8.2.2 components (`config`, `console`, `dependency-injection`, `http-foundation`, `http-kernel`, `routing`),
-  `twig/twig` 3.21 or later, `psr/clock`, `phil/ddd-bundle`, `phil/circuit-breaker` and
+  `twig/twig` 3.32.1 or later, `psr/clock`, `phil/ddd-bundle`, `phil/circuit-breaker` and
   `phil/circuit-breaker-bundle`;
 - Doctrine DBAL 4.5 and ORM 3.7;
 - in the application: FrameworkBundle and `symfony/clock`, TwigBundle for the Twig functions and the admin,

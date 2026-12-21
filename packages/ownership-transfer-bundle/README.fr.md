@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7d39fc1ba03d55e438ed3730bb63608e3439bb04fec853d7f2ae85038ad023f -->
+<!-- phil-dev source-sha256=ded1db66fe155052151ea2251fac5ede68f86d7a45d73efcc6f0f4ac73631c18 -->
 # phil/ownership-transfer-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ownership-transfer-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ownership-transfer-bundle)
@@ -91,10 +91,10 @@ Le propriétaire d'une page la confie ensuite depuis un lien vers `/transfers/re
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, Twig 3.31 ou plus récent et Doctrine DBAL 4.6 ou plus récent. Les
-pages demandent symfony/security-bundle et la protection CSRF de FrameworkBundle. symfony/messenger, symfony/scheduler,
-symfony/console, doctrine/orm et phil/privacy-bundle sont facultatifs : chaque partie se branche quand son paquet est
-installé.
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, Twig 3.32.1 ou plus récent et Doctrine DBAL 4.6 ou plus récent.
+Les pages demandent symfony/security-bundle et la protection CSRF de FrameworkBundle. symfony/messenger,
+symfony/scheduler, symfony/console, doctrine/orm et phil/privacy-bundle sont facultatifs : chaque partie se branche
+quand son paquet est installé.
 
 ## Contribuer
 

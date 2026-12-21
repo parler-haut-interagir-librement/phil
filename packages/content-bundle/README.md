@@ -89,7 +89,7 @@ normalizers reads and writes them. The design follows the content storage of [Su
 
 - PHP 8.5 or later.
 - Symfony 8.2.2 components (`dependency-injection`, `config`, `workflow`, `routing`, `http-kernel`, `console`,
-  …), `doctrine/orm` 3.7, `doctrine/dbal` 4.2, `twig/twig` 3.21, `phil/markup`, `phil/locale-dimensions` and
+  …), `doctrine/orm` 3.7, `doctrine/dbal` 4.2, `twig/twig` 3.32.1, `phil/markup`, `phil/locale-dimensions` and
   `phil/ddd-bundle`.
 - For the Doctrine storage and the console commands: DoctrineBundle in the kernel. For the controller and the Twig
   functions: DoctrineBundle and TwigBundle, with FrameworkBundle.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=440aecc4ea53f219908547f7f83319e6bd79a424216f784bf2f2004c0d43c92c -->
+<!-- phil-dev source-sha256=d9132461654bb9d8fecf3ba2eefdaa084cb6d2d6612ea2d3f7cdcfa6e4f0a2bb -->
 # phil/content-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-bundle)
@@ -95,7 +95,7 @@ simples types du domaine.
 
 - PHP 8.5 ou plus récent.
 - Les composants Symfony 8.2.2 (`dependency-injection`, `config`, `workflow`, `routing`, `http-kernel`, `console`,
-  …), `doctrine/orm` 3.7, `doctrine/dbal` 4.2, `twig/twig` 3.21, `phil/markup`, `phil/locale-dimensions` et
+  …), `doctrine/orm` 3.7, `doctrine/dbal` 4.2, `twig/twig` 3.32.1, `phil/markup`, `phil/locale-dimensions` et
   `phil/ddd-bundle`.
 - Pour le stockage Doctrine et les commandes de console : DoctrineBundle dans le noyau. Pour le contrôleur et les
   fonctions Twig : DoctrineBundle et TwigBundle, avec FrameworkBundle.

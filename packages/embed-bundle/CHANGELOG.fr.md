@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5666fba5ab142329e2b7ea952bcddf0671e46b4633c74d7dbc3517d1f7f7b9f5 -->
+<!-- phil-dev source-sha256=81128bd263d93173637c12044fcec3d119676983a7f0aca73ab35f1ac71364df -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/embed-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.5-alpha - 2026-12-18
 

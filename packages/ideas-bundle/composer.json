@@ -43,7 +43,7 @@
         "symfony/console": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "suggest": {
         "phil/poll-bundle": "Runs the consultations, a choice among ideas by a poll, through phil_ideas.consultations.",

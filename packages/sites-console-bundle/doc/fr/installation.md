@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cacf24140656e805972a7c6cf2647683c20049379891505b27915db195eb577c -->
+<!-- phil-dev source-sha256=24fe78add0f583b6c2b10f05e490142527140e1d397b48f63cfa17bd0b1fbc3c -->
 # Installation
 
 ## Prérequis
@@ -10,7 +10,7 @@ Sur la console, aussi :
 
 - SecurityBundle, avec un pare-feu devant les écrans dont les utilisateurs portent les rôles de la console, et la
   protection CSRF.
-- TwigBundle, Twig 3.31.1 ou une version plus récente et Symfony UX Twig Component 3.8 ou une version plus récente.
+- TwigBundle, Twig 3.32.1 ou une version plus récente et Symfony UX Twig Component 3.8 ou une version plus récente.
 - Le composant HttpClient.
 - DoctrineBundle avec l'ORM, pour les tables de la console.
 - Les recettes `badge`, `button`, `card` et `table` du kit PHIL UX, installées par le Symfony UX Toolkit.

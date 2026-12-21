@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60c34c861382cfceee8ad753e2089a75ba254cfc2a02f5298215a69a37d75f84 -->
+<!-- phil-dev source-sha256=4e21ced6f72488bf336fbc8fc363bdadeabb1ea6448c18bdeeee3dd993b71576 -->
 # phil/pwa-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/pwa-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/pwa-bundle)

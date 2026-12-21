@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a0eae71048c2641748cdaa42f9248fb4588ae88cf98d249ec52ea441c5af495 -->
+<!-- phil-dev source-sha256=2a5d2e54141c8c4b281f31711d0cf849d842b8ae0deb23d087cf2297ef1d2e65 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/pwa-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.4-alpha - 2026-12-16
 

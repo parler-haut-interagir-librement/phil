@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a2535f4ed6abc15446134707e1d0525275830e897a4c2dbbc3be83e95f07ee91 -->
+<!-- phil-dev source-sha256=e96dd13249c96ba1eaf5f89adeb43ccb4ea40555491b0527b2066bd07595ee4f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - Les pages dessinent avec les nouveaux `Button` et `Alert` de `phil/ux-kit-bundle` : un bouton destructeur ou un
   refus prend `danger`, un bouton d'envoi `primary` ; les refus et les avis, rendus avec la page, n'ont pas de rôle
   live.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.8.0-alpha - 2026-12-18
 

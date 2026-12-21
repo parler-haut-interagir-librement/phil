@@ -73,7 +73,7 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/validator": "^8.2.2",
         "symfony/yaml": "^8.2",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "conflict": {
         "symfony/form": "<8.2.2",

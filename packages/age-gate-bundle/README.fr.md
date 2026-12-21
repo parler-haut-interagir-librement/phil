@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6dc62b842d8fa67971a38b9e8c99155711878de9012b2f0667b104d1550f0e34 -->
+<!-- phil-dev source-sha256=f934529dd9ceb84a565a28dc1d7a0baba93575386a27ed4583e875b18e256202 -->
 # phil/age-gate-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/age-gate-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/age-gate-bundle)
@@ -70,8 +70,8 @@ Puis, dans un gabarit :
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent et Twig 3.31 ou plus récent. La session de FrameworkBundle garde la
-réponse, son traducteur formule le formulaire et sa protection CSRF garde la réponse. symfony/security-bundle est
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent et Twig 3.32.1 ou plus récent. La session de FrameworkBundle garde
+la réponse, son traducteur formule le formulaire et sa protection CSRF garde la réponse. symfony/security-bundle est
 facultatif : il interroge le voteur.
 
 ## Contribuer

@@ -157,6 +157,24 @@ final class SandboxedEngineTest extends TestCase
         $this->engine->render($definition, ['at' => new DateTimeImmutable('2026-01-01')], $this->context());
     }
 
+    /**
+     * CVE-2026-156288, fixed in Twig 3.32.1: the result of an operator escaped the check of `__toString()`.
+     */
+    public function testAnObjectIsNotPrintedThroughTheResultOfAnOperator(): void
+    {
+        $object = new class {
+            public function __toString(): string
+            {
+                return 'secret';
+            }
+        };
+
+        $this->expectException(RenderingFailed::class);
+        $this->expectExceptionMessageIsOrContains('Calling "__tostring" method');
+
+        $this->engine->render($this->definition('Hi', '{{ ([object] + [])|join }}'), ['object' => $object], $this->context());
+    }
+
     public function testTheAllowedMethodsOfADate(): void
     {
         $definition = $this->definition('Hi', '{{ at.format("Y") }} {{ at.timestamp }} {{ at|date("d", false) }}', schema: ['at' => ['type' => 'datetime']]);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c283198afbcdfee21b4ed57dedc41f0d4cd3dd395a3af201be66a77598180b8e -->
+<!-- phil-dev source-sha256=b30d8a280d062966f59cf66dbbf865eac8e9150aa8ba2ca1f175341aff203d14 -->
 # phil/slides-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/slides-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/slides-bundle)
@@ -109,8 +109,8 @@ Revealed on the next key press.
 PHP 8.5 ou une version plus récente avec `ext-mbstring` ; `phil/ujo` et `phil/ujo-bundle` 0.1, `phil/markup` 0.2,
 `phil/paged-media` 0.1 ; `symfony/config`, `symfony/dependency-injection`, `symfony/http-foundation`,
 `symfony/http-kernel` et `symfony/routing` 8.2 ou plus récent ; `symfony/ux-twig-component` 3.7 ou plus récent ;
-`twig/twig` 3.21 ou plus récent ; la recette `Button` de `phil/ux-kit-bundle`. TwigBundle, AssetMapper, StimulusBundle,
-SecurityBundle, le traducteur et `phil/paged-media-bundle` sont facultatifs.
+`twig/twig` 3.32.1 ou plus récent ; la recette `Button` de `phil/ux-kit-bundle`. TwigBundle, AssetMapper,
+StimulusBundle, SecurityBundle, le traducteur et `phil/paged-media-bundle` sont facultatifs.
 
 ## Contribuer
 

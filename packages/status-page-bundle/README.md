@@ -82,7 +82,7 @@ phil_status_page:
 
 ## Requirements
 
-PHP 8.5 or later with `ext-dom` and `ext-mbstring`, Symfony 8.2.2 or later, Twig 3.21 and Symfony UX Twig Component
+PHP 8.5 or later with `ext-dom` and `ext-mbstring`, Symfony 8.2.2 or later, Twig 3.32.1 and Symfony UX Twig Component
 3.7; `phil/url`.
 
 ## Contributing

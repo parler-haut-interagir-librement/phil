@@ -85,7 +85,7 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-turbo": "^3.9.1",
         "symfony/ux-twig-component": "^3.9.1",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "conflict": {
         "symfony/http-client": "<8.2.2",

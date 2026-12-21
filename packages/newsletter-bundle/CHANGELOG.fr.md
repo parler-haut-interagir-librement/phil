@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=08c8709842c307791017e733c427793207e9cbafe9ba773141cf3c98420e4ba0 -->
+<!-- phil-dev source-sha256=4aba9974b3e82e46a3003adc12b1e12689e81be8ea443e8ede9fe36955bcce80 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/standard-webhooks-bundle` 0.7, la version mineure publiée le
   2026-12-18, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`. `CVE-2026-156288` touchait les gabarits que ce paquet rend dans un bac à sable : le résultat d'un
+  opérateur, comme `[objet] + []`, affichait un objet dont la politique ne permet pas `__toString()`.
 
 ## 0.8.0-alpha - 2026-12-18
 

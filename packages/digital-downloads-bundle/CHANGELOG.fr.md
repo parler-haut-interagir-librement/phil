@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a3c120101531bf4443f821b9e6f5649692f454b96b029c9361c25b19ccba59c -->
+<!-- phil-dev source-sha256=cf9cb4f3f8724dfb0a3d4247ac95d32f2d9d47bbe19aaebd1b5f4ee42af527e4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/digital-downloads-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.0-alpha - 2026-12-18
 

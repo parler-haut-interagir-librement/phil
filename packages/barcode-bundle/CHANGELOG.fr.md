@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d9690dd1ef4d7367ed9cc5df089d0d97bcf0de54cd6f1a17892ed8a5a641f3a0 -->
+<!-- phil-dev source-sha256=b0bb61f6ba3b26ecd411ca9423481bc29b5e920feecf598339e7ca56ae652c27 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/barcode-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.1-alpha - 2026-12-16
 

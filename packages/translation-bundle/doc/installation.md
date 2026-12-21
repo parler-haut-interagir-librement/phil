@@ -8,7 +8,7 @@
 | `phil/translation-memory` | Segments, segmentation, memory, glossary and XLIFF |
 | `phil/ujo` | The documents translated |
 | `doctrine/orm` 3.7 | The tables of segments, memory and terms |
-| `twig/twig` 3.21 | The translation screen |
+| `twig/twig` 3.32.1 | The translation screen |
 | `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing` 8.2 | The screen's controller and routes |
 | `symfony/security-csrf` 8.2 | The stateless CSRF check of the screen's forms |
 | `symfony/stimulus-bundle`, `symfony/asset-mapper`, optional | The screen's `csrf` controller, without a build step |

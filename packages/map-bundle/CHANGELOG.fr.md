@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03da843709fbec24b691df0da7b2d424d7c22a5ffdb8d38afd5935a310c57b7f -->
+<!-- phil-dev source-sha256=f2c9b3b3fb29f933348bc9389ffbd4bf5f030482c2c6306a8f840514f5c29e12 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/map-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.3.0-alpha - 2026-12-18
 

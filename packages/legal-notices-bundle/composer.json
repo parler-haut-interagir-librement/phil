@@ -36,7 +36,7 @@
         "symfony/ux-twig-component": "^3.9.1",
         "twig/intl-extra": "^3.31",
         "twig/string-extra": "^3.24",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "require-dev": {
         "phil/backup": "^0.3@dev",

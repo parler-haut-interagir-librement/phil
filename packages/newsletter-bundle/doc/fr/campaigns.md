@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62ecebdbdf031ce46992f5592d09b9b3a447e6b3dcc81337dd37a3605cea657d -->
+<!-- phil-dev source-sha256=fd9b1cca707bfb665acbb798a7b37059984ad402c4cad5a2941cd57263ce172f -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -90,10 +90,11 @@ soit mesurée, pour qu'un gabarit n'épuise ni la mémoire ni le temps d'un *wor
 politique, lève `InvalidNewsletterValue` ; `check()` avertit un éditeur avant la sauvegarde du gabarit. Les gabarits
 compilés sont gardés pour le message suivant, jusqu'à 64, et oubliés à `reset()`.
 
-Le bundle exige Twig 3.31.1 ou plus récent : avant cette version, `join`, `first` et `last` pouvaient lire les
-propriétés publiques d'un objet du contexte qui n'est pas itérable, et une affectation, un test ou un argument étalé
-pouvait appeler `__toString()` sans consulter la politique. Un test fait le rendu de chacun de ces cas contre un objet
-du contexte et vérifie que rien de l'objet n'en sort.
+Le bundle exige Twig 3.32.1 ou plus récent : avant la 3.31.1, `join`, `first` et `last` pouvaient lire les propriétés
+publiques d'un objet du contexte qui n'est pas itérable, et une affectation, un test ou un argument étalé pouvait
+appeler `__toString()` sans consulter la politique ; avant la 3.32.1, le résultat d'un opérateur, comme `[objet] + []`,
+le pouvait aussi. Un test fait le rendu de chacun de ces cas contre un objet du contexte et vérifie que rien de l'objet
+n'en sort.
 
 ## L'éditeur Markdown
 

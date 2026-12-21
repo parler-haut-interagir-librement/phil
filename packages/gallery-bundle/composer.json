@@ -43,7 +43,7 @@
         "phil/taxonomy-bundle": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/routing": "^8.2.2",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "suggest": {
         "ext-exif": "For the instant a photo was taken, read from its EXIF",

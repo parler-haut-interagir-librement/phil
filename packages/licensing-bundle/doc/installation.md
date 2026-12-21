@@ -2,7 +2,7 @@
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`, `phil/url`, Symfony 8.2.2 or later, Doctrine ORM 3.7 and Twig 3.21. The
+PHP 8.5 or later with `ext-mbstring`, `phil/url`, Symfony 8.2.2 or later, Doctrine ORM 3.7 and Twig 3.32.1. The
 integrations are optional, each registered only when its package or bundle is:
 
 | Package or bundle | What it brings |

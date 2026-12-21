@@ -3,7 +3,7 @@
 ## Requirements
 
 - PHP 8.5 or later, with `ext-mbstring` and `ext-uri`.
-- Symfony 8.2.2 or later: FrameworkBundle, TwigBundle and the Routing component; Twig 3.21 or later.
+- Symfony 8.2.2 or later: FrameworkBundle, TwigBundle and the Routing component; Twig 3.32.1 or later.
 - AssetMapper, which serves the service worker and the controllers, and versions the precached assets.
 - The Stimulus bundle, for the controllers.
 - An HTTPS origin, or `localhost` in development: browsers register service workers nowhere else.

@@ -4,7 +4,7 @@
 
 - PHP 8.5 or later, with `ext-dom` and `ext-mbstring`.
 - Symfony 8.2.2 or later: FrameworkBundle, TwigBundle and the Routing component.
-- Twig 3.21 or later and Symfony UX Twig Component 3.7 or later.
+- Twig 3.32.1 or later and Symfony UX Twig Component 3.7 or later.
 - The recipes `card` and `badge` of the PHIL UX kit, installed by the Symfony UX Toolkit.
 
 Optional:

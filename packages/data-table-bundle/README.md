@@ -98,7 +98,7 @@ final readonly class BooksTable implements DataTable
 
 PHP 8.5 or later with `ext-intl` and `ext-mbstring`; Symfony 8.2.2's config, dependency injection, HTTP foundation, HTTP
 kernel, property access, routing, CSRF, translation and validator; Symfony UX Live Component 3.9.1 and Twig Component
-3.8; Twig 3.31.1; the Button recipe of the PHIL UX kit. Doctrine ORM, Symfony Security,
+3.8; Twig 3.32.1; the Button recipe of the PHIL UX kit. Doctrine ORM, Symfony Security,
 AssetMapper, `phil/settings-bundle` and `phil/data-table-export` are optional.
 
 ## Contributing
