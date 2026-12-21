@@ -6,6 +6,14 @@ All notable changes to `phil/edit-lock-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- [The hub](doc/mercure.md#the-hub) asks for FrankenPHP 1.14.2 or later for its built-in hub: that release embeds
+  Mercure 1.1.9 and fixes thirteen flaws of FrankenPHP, one of them high, which no release of the bundle or of its
+  dependencies closes.
+
 ## 0.3.1-alpha - 2026-12-18
 
 ### Security

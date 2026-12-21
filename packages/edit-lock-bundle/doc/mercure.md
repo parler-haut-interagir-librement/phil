@@ -44,11 +44,11 @@ editor's document rather than to the page.
 
 ## The hub
 
-Run a Mercure hub 1.1.7 or later: that release fixes thirteen flaws of the hub, five of them high. FrankenPHP's built-in
-hub, the `mercure` directive of its Caddyfile, is that release from FrankenPHP 1.14.1; an image built on a floating tag
-such as `dunglas/frankenphp:1` takes it when it is built again with `--pull`. The bundle reaches the hub through
-symfony/mercure and MercureBundle, which need no change: the flaws are in the hub, and only a hub of that release closes
-them.
+Run a Mercure hub 1.1.7 or later: that release fixes thirteen flaws of the hub, five of them high. For FrankenPHP's
+built-in hub, the `mercure` directive of its Caddyfile, run FrankenPHP 1.14.2 or later: that release embeds Mercure
+1.1.9 and fixes thirteen flaws of FrankenPHP, one of them high; an image built on a floating tag such as
+`dunglas/frankenphp:1` takes it when it is built again with `--pull`. The bundle reaches the hub through symfony/mercure
+and MercureBundle, which need no change: the flaws are in the hub and in FrankenPHP, and only those releases close them.
 
 ## Without a hub
 

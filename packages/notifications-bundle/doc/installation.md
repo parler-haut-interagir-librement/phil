@@ -161,10 +161,11 @@ With MercureBundle registered, toasts are pushed to each recipient's private top
 The application authorizes each recipient to subscribe to their own topic, through the authorization cookie of
 MercureBundle; see [Notification centre](centre.md).
 
-The hub is a Mercure hub 1.1.7 or later, or FrankenPHP 1.14.1 or later for its built-in hub, the `mercure` directive of
-its Caddyfile: that release fixes thirteen flaws of the hub, five of them high. The flaws are in the hub, so no release
-of symfony/mercure or of MercureBundle closes them; an image built on a floating tag such as `dunglas/frankenphp:1`
-takes the fixed hub when it is built again with `--pull`.
+The hub is a Mercure hub 1.1.7 or later, the release that fixes thirteen flaws of the hub, five of them high, or
+FrankenPHP 1.14.2 or later for its built-in hub, the `mercure` directive of its Caddyfile: that release embeds Mercure
+1.1.9 and fixes thirteen flaws of FrankenPHP, one of them high. The flaws are in the hub and in FrankenPHP, so no
+release of symfony/mercure or of MercureBundle closes them; an image built on a floating tag such as
+`dunglas/frankenphp:1` takes the fixes when it is built again with `--pull`.
 
 ## The controller and the stylesheet
 

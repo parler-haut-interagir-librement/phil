@@ -6,6 +6,14 @@ All notable changes to `phil/tenancy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- [FrankenPHP's worker mode](doc/integrations.md#frankenphps-worker-mode) asks for FrankenPHP 1.14.2 or later in worker
+  mode: that release fixes thirteen flaws, one of them high, for a `root` built from a value of the client, and three in
+  worker mode.
+
 ## 0.3.0-alpha - 2026-12-18
 
 ### Added

@@ -15,6 +15,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The development requirements take `phil/media-bundle` 0.7, the minor version published on 2026-12-18, and no earlier
   one.
 
+### Security
+
+- [FrankenPHP's worker mode](doc/worker.md#frankenphps-worker-mode) asks for FrankenPHP 1.14.2 or later in worker mode:
+  that release fixes thirteen flaws, one of them high, for a `root` built from a value of the client, and three in
+  worker mode.
+
 ## 0.2.0-alpha - 2026-12-16
 
 `FilesystemPendingImports` refuses a directory open to other accounts.

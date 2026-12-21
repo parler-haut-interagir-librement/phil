@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0911277e4919c625a4548b4d7b9410eedf0ce0078fe1566d96ecd7783afa83c -->
+<!-- phil-dev source-sha256=7f7f87124c8938169a59ad3460aa1b783fcd48b2b400ebdc1d87937400893bcf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/standard-webhooks-bundle` 0.7, la version mineure publiée le
   2026-12-18, et aucune plus ancienne.
+
+### Sécurité
+
+- [Mercure](doc/fr/installation.md#mercure), dans l'installation, demande FrankenPHP 1.14.2 ou plus récent pour son hub
+  intégré : cette version embarque Mercure 1.1.9 et corrige treize failles de FrankenPHP, dont une haute, qu'aucune
+  version du bundle ni de ses dépendances ne ferme.
 
 ## 0.7.1-alpha - 2026-12-18
 

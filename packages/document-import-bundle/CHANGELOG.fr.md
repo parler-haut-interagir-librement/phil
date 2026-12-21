@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2df0f2c43d095fad29da4252faa2b02d45c6823838a65995943a6c07937c2b8c -->
+<!-- phil-dev source-sha256=283446caf0cfa10b38345d4c23b07b3db4b92496d9d54e6ef6ed478650a00199 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   2026-12-18, et aucune plus ancienne.
 - Les dépendances de développement prennent `phil/media-bundle` 0.7, la version mineure publiée le 2026-12-18, et aucune
   plus ancienne.
+
+### Sécurité
+
+- [Le mode *worker* de FrankenPHP](doc/fr/worker.md#le-mode-worker-de-frankenphp) demande FrankenPHP 1.14.2 ou plus
+  récent en mode *worker* : cette version corrige treize failles, dont une haute, pour un `root` bâti d'une valeur du
+  client, et trois dans le mode *worker*.
 
 ## 0.2.0-alpha - 2026-12-16
 

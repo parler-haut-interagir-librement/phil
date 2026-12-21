@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf70d3483146fe7eb59e8ccd17ed0cd135db0294922af4c71dc62b631ade081a -->
+<!-- phil-dev source-sha256=d93693137fa654a3691fd8a39a8fcf550e555593f69481d6c217c50844f87c10 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/conversation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- [Le temps réel](doc/fr/integrations.md#temps-réel) demande FrankenPHP 1.14.2 ou plus récent pour son hub intégré :
+  cette version embarque Mercure 1.1.9 et corrige treize failles de FrankenPHP, dont une haute, qu'aucune version du
+  bundle ni de ses dépendances ne ferme.
 
 ## 0.2.1-alpha - 2026-12-18
 

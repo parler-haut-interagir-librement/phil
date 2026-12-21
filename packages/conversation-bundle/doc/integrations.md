@@ -35,10 +35,11 @@ FrankenPHP's built-in hub outside a request it serves, in a command or a Messeng
 does not fail the message: it is kept, and the page shows it when it is loaded again. A worker that writes messages
 publishes through a hub with a URL of its own.
 
-The hub is a Mercure hub 1.1.7 or later, or FrankenPHP 1.14.1 or later for its built-in hub, the `mercure` directive of
-its Caddyfile: that release fixes thirteen flaws of the hub, five of them high. The flaws are in the hub, so no release
-of symfony/mercure or of MercureBundle closes them; an image built on a floating tag such as `dunglas/frankenphp:1`
-takes the fixed hub when it is built again with `--pull`.
+The hub is a Mercure hub 1.1.7 or later, the release that fixes thirteen flaws of the hub, five of them high, or
+FrankenPHP 1.14.2 or later for its built-in hub, the `mercure` directive of its Caddyfile: that release embeds Mercure
+1.1.9 and fixes thirteen flaws of FrankenPHP, one of them high. The flaws are in the hub and in FrankenPHP, so no
+release of symfony/mercure or of MercureBundle closes them; an image built on a floating tag such as
+`dunglas/frankenphp:1` takes the fixes when it is built again with `--pull`.
 
 ## Privacy
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3278f2a6f8125817e8c5b040a04c277bafbc238f0515133c74c25313c0bdb004 -->
+<!-- phil-dev source-sha256=7e93bf373dd47e637e7ca6f72767fc5e560774c3ee8c7bd365dc1fb02c0cb012 -->
 # Notifications, temps réel et vie privée
 
 ## Notifications
@@ -36,10 +36,11 @@ FrankenPHP hors d'une requête qu'il sert, dans une commande ou un consommateur 
 avertissement et ne fait pas échouer le message : il est conservé, et la page le montre quand elle est rechargée. Un
 *worker* qui écrit des messages publie par un hub qui a sa propre URL.
 
-Le hub est un hub Mercure 1.1.7 ou plus récent, ou FrankenPHP 1.14.1 ou plus récent pour son hub intégré, la directive
-`mercure` de son Caddyfile : cette version corrige treize failles du hub, dont cinq hautes. Les failles sont dans le
-hub, donc aucune version de symfony/mercure ni de MercureBundle ne les ferme ; une image construite sur une étiquette
-flottante comme `dunglas/frankenphp:1` prend le hub corrigé lorsqu'elle est reconstruite avec `--pull`.
+Le hub est un hub Mercure 1.1.7 ou plus récent, la version qui corrige treize failles du hub, dont cinq hautes, ou
+FrankenPHP 1.14.2 ou plus récent pour son hub intégré, la directive `mercure` de son Caddyfile : cette version embarque
+Mercure 1.1.9 et corrige treize failles de FrankenPHP, dont une haute. Les failles sont dans le hub et dans FrankenPHP,
+donc aucune version de symfony/mercure ni de MercureBundle ne les ferme ; une image construite sur une étiquette
+flottante comme `dunglas/frankenphp:1` prend les correctifs lorsqu'elle est reconstruite avec `--pull`.
 
 ## Vie privée
 

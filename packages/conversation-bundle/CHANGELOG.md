@@ -6,6 +6,14 @@ All notable changes to `phil/conversation-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- [Real time](doc/integrations.md#real-time) asks for FrankenPHP 1.14.2 or later for its built-in hub: that release
+  embeds Mercure 1.1.9 and fixes thirteen flaws of FrankenPHP, one of them high, which no release of the bundle or of
+  its dependencies closes.
+
 ## 0.2.1-alpha - 2026-12-18
 
 ### Changed

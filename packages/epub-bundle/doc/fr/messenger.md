@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b17d66626227f1bf3f46ee0a6df8066583019c2cfecb8e2a6860a4a7714bca8f -->
+<!-- phil-dev source-sha256=c1d846d4a0e8b6046fc54c3da2263b81a87884e0fe6a42f5d346374d48124f13 -->
 # Messenger
 
 ```php
@@ -73,11 +73,14 @@ dans la mémoire du parent, et chaque redémarrage l'apprend de nouveau, le prem
 ## Le mode *worker* de FrankenPHP
 
 Une application qui demande des livres dans des requêtes servies par FrankenPHP en mode *worker*, qui garde le noyau
-d'une requête à l'autre, emploie FrankenPHP 1.14.1 ou plus récent, une version de sécurité. Deux de ses avis dépendent
-de la configuration. Une règle `match` qui envoie des requêtes à un *worker*, dans une application qui route sur
-`PATH_INFO`, est exposée à GHSA-hg2f-3j3f-v3r3 : déclarez le *worker* par son `file`, sans règle `match`. Un `root` de
-`php_server` bâti d'une valeur du client, comme `{query.tenant}`, est exposé à GHSA-h69m-723r-5w86 : donnez à `root` un
-répertoire fixe. Le troisième avis, dans `getenv()`, demande le JIT d'OPcache, coupé par défaut (GHSA-2v8j-j26h-cpx5).
+d'une requête à l'autre, emploie FrankenPHP 1.14.2 ou plus récent, une version de sécurité. Des treize failles qu'elle
+corrige, trois sont dans le mode *worker* : l'identifiant de session d'une requête dans la constante `SID`, le corps lu
+par `php://input` ou le code exécuté après le gestionnaire pouvaient survivre à la requête. Deux failles dépendent de la
+configuration. Une règle `match` qui envoie des requêtes à un *worker*, dans une application qui route sur `PATH_INFO`,
+est exposée à GHSA-hg2f-3j3f-v3r3 : déclarez le *worker* par son `file`, sans règle `match`. Un `root` de `php_server`
+bâti d'une valeur du client, comme `{query.tenant}`, est exposé à GHSA-h69m-723r-5w86 et à GHSA-629j-9g2w-m748 : donnez
+à `root` un répertoire fixe. Une troisième, dans `getenv()`, demande le JIT d'OPcache, coupé par défaut
+(GHSA-2v8j-j26h-cpx5).
 
 Un *worker* ne réensemence jamais `mt_rand()`, `rand()` ni `shuffle()` entre deux requêtes : une valeur qu'un tiers ne
 doit pas deviner se tire avec `random_int()` ou `Random\Randomizer`. Le bundle ne tire aucune de ses valeurs avec ces

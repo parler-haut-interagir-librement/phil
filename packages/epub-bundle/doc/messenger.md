@@ -71,11 +71,13 @@ it again, the first book alone. So:
 ## FrankenPHP's worker mode
 
 An application that asks for books in requests served by FrankenPHP in worker mode, which keeps the kernel from one
-request to the next, runs FrankenPHP 1.14.1 or later, a security release. Two of its advisories depend on the
-configuration. A `match` rule that sends requests to a worker, in an application that routes on `PATH_INFO`, is open to
-GHSA-hg2f-3j3f-v3r3: declare the worker by its `file`, without a `match` rule. A `root` of `php_server` built from a
-value of the client, such as `{query.tenant}`, is open to GHSA-h69m-723r-5w86: give `root` a fixed directory. The third
-advisory, in `getenv()`, needs OPcache's JIT, which is off by default (GHSA-2v8j-j26h-cpx5).
+request to the next, runs FrankenPHP 1.14.2 or later, a security release. Of the thirteen flaws it fixes, three are in
+worker mode: the session ID of a request in the `SID` constant, the body read from `php://input` or the code run after
+the handler could outlast the request. Two flaws depend on the configuration. A `match` rule that sends requests to a
+worker, in an application that routes on `PATH_INFO`, is open to GHSA-hg2f-3j3f-v3r3: declare the worker by its `file`,
+without a `match` rule. A `root` of `php_server` built from a value of the client, such as `{query.tenant}`, is open to
+GHSA-h69m-723r-5w86 and GHSA-629j-9g2w-m748: give `root` a fixed directory. A third, in `getenv()`, needs OPcache's JIT,
+which is off by default (GHSA-2v8j-j26h-cpx5).
 
 A worker never seeds `mt_rand()`, `rand()` or `shuffle()` again between requests: a value an outsider must not guess is
 drawn with `random_int()` or `Random\Randomizer`. The bundle draws none of its values with those functions.
