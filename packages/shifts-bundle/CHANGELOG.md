@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- Punches and hours, on phil/shifts' `Hours`: `Application\Hours` records the times a volunteer who held a place
+  clocked in and out, in `time_zone`, after midnight on a night shift and across the hour repeated when the clocks fall
+  back, with the coordinator who recorded them; `report()` gives a volunteer's report of hours by the day each shift
+  started; `phil:shifts:completions` dispatches a `ShiftCompleted` once for each volunteer who held a place on a shift
+  ended over the last 30 days, which Tilttek rewards. The tables `phil_shifts_punches`, in the export and erasure of
+  phil/privacy-bundle, and `phil_shifts_completions`; removing a shift deletes its punches.
+
 ### Security
 
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,

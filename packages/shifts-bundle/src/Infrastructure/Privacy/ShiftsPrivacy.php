@@ -19,6 +19,7 @@ use Phil\ShiftsBundle\Domain\Model\GuardianContact;
 use Phil\ShiftsBundle\Domain\Repository\AbsenceRepository;
 use Phil\ShiftsBundle\Domain\Repository\ClearanceRepository;
 use Phil\ShiftsBundle\Domain\Repository\GuardianRepository;
+use Phil\ShiftsBundle\Domain\Repository\PunchRepository;
 use Phil\ShiftsBundle\Domain\Repository\RosterRepository;
 use Phil\ShiftsBundle\Domain\Repository\SwapRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\ShiftsTables;
@@ -26,9 +27,10 @@ use Phil\ShiftsBundle\Infrastructure\Doctrine\ShiftsTables;
 /**
  * A volunteer's shift data in the export and the erasure of phil/privacy-bundle: the shifts on which they stand, with
  * their status and its instant, the offers of the swap board they made or took, the contact of their guardian with the
- * consent, their unannounced absences, their attestations and the date and result of their background check. The
- * erasure takes them off every roster — nobody is promoted, no event is dispatched — and deletes those offers, that
- * contact, those absences, those attestations and that check; the shifts remain for the others.
+ * consent, their unannounced absences, their attestations, the date and result of their background check and their
+ * punches. The erasure takes them off every roster — nobody is promoted, no event is dispatched — and deletes those
+ * offers, that contact, those absences, those attestations, that check and those punches; the shifts remain for the
+ * others.
  */
 final readonly class ShiftsPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
@@ -40,6 +42,7 @@ final readonly class ShiftsPrivacy implements PersonalDataExporter, PersonalData
         private GuardianRepository $guardians,
         private AbsenceRepository $absences,
         private ClearanceRepository $clearances,
+        private PunchRepository $punches,
     ) {
     }
 
@@ -99,6 +102,15 @@ final readonly class ShiftsPrivacy implements PersonalDataExporter, PersonalData
             $export['background_check'] = ['checked_at' => $this->instant($check->checkedAt), 'result' => $check->result->value];
         }
 
+        foreach ($this->punches->ofVolunteer($subject->value) as $punch) {
+            $export['punches'][] = [
+                'shift' => $punch->shiftId,
+                'clocked_in' => $this->instant($punch->clockedIn),
+                'clocked_out' => $this->instant($punch->clockedOut),
+                'minutes' => $punch->minutes(),
+            ];
+        }
+
         return $export;
     }
 
@@ -110,6 +122,7 @@ final readonly class ShiftsPrivacy implements PersonalDataExporter, PersonalData
         $this->guardians->remove($subject->value);
         $this->absences->eraseVolunteer($subject->value);
         $this->clearances->eraseVolunteer($subject->value);
+        $this->punches->eraseVolunteer($subject->value);
 
         return ErasureReport::of(self::MODULE, [
             ShiftsTables::PLACES => ErasureEffect::Deleted,
@@ -118,6 +131,7 @@ final readonly class ShiftsPrivacy implements PersonalDataExporter, PersonalData
             ShiftsTables::ABSENCES => ErasureEffect::Deleted,
             ShiftsTables::ATTESTATIONS => ErasureEffect::Deleted,
             ShiftsTables::CHECKS => ErasureEffect::Deleted,
+            ShiftsTables::PUNCHES => ErasureEffect::Deleted,
         ]);
     }
 

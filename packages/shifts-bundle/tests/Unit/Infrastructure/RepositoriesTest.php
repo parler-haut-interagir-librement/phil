@@ -366,9 +366,17 @@ final class RepositoriesTest extends TestCase
         self::assertFalse($schema->getTable(ShiftsTables::CHECKS)->getColumn('noticed_at')->getNotnull());
         self::assertSame(['checked_at'], $this->indexed($schema->getTable(ShiftsTables::CHECKS), 'phil_shifts_background_checks_checked'));
 
+        self::assertSame(['shift_id', 'volunteer', 'clocked_in', 'clocked_out', 'recorded_by'], array_map(static fn (Column $column): string => $column->getObjectName()->toString(), $schema->getTable(ShiftsTables::PUNCHES)->getColumns()));
+        self::assertSame('utf8mb4_bin', $schema->getTable(ShiftsTables::PUNCHES)->getColumn('volunteer')->getCollation());
+        self::assertSame(191, $schema->getTable(ShiftsTables::PUNCHES)->getColumn('recorded_by')->getLength());
+        self::assertTrue($schema->getTable(ShiftsTables::PUNCHES)->getColumn('clocked_out')->getNotnull());
+        self::assertSame(['volunteer', 'clocked_in'], $this->indexed($schema->getTable(ShiftsTables::PUNCHES), 'phil_shifts_punches_volunteer'));
+        self::assertSame(['shift_id', 'completed_at'], array_map(static fn (Column $column): string => $column->getObjectName()->toString(), $schema->getTable(ShiftsTables::COMPLETIONS)->getColumns()));
+        self::assertSame(64, $schema->getTable(ShiftsTables::COMPLETIONS)->getColumn('shift_id')->getLength());
+
         $existing = Schema::editor()->create();
         $again = ShiftsTables::configure(ShiftsTables::configure($existing));
-        self::assertCount(7, $again->getTables());
+        self::assertCount(9, $again->getTables());
     }
 
     /**

@@ -6,6 +6,24 @@ All notable changes to `phil/shifts` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Added
+
+- `Hours\LocalTime` and `Hours\Occurrence`: a wall-clock time in a time zone as an instant in UTC; of the hour repeated
+  when the clocks fall back, the earlier or the later occurrence, and which one an instant is; a time in the hour
+  skipped when they spring forward refused.
+- `Hours\Punch`: a stretch a volunteer served, clocked in and out, its minutes those elapsed; `Punch::at()` attaches
+  the times a clock showed to the shift, after midnight to the morning after a night shift started; `covered()` counts
+  overlapping punches once.
+- `Hours\HoursReport` and `Hours\ReportLine`: a volunteer's report of hours, by the day each shift started in the
+  zone, the minutes scheduled, punched, served and weighted, the days asked, and the punches on no shift held apart.
+- `Event\ShiftCompleted` and `Hours\Completions`: a shift served to its end, with the minutes served and weighted,
+  for `tilttek/points`.
+- `Shift::weigh()`: minutes weighted by the shift's weight.
+
 ## 0.3.0-alpha - 2026-12-18
 
 ### Added

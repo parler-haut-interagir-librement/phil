@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e045758175087c5a2f85bac66529421b88a90cf241ce550c6875e118e81336e4 -->
+<!-- phil-dev source-sha256=4d4c04c440c4295abd02805fdaccdcb4b651b868b08f5ac92c69a237c61907cf -->
 # phil/shifts
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/shifts/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/shifts)
@@ -41,6 +41,7 @@ JSON `phil-shifts/1`, lu dans des limites et réécrit à l'identique.
 | Le tableau d'échange : offrir, prendre, approuver, refuser, annuler, offres périmées | Implémenté et testé |
 | Le format `phil-shifts/1` et les listes et offres stockées | Implémenté et testé |
 | Attestations et vérifications des antécédents qu'un rôle demande, avec expiration et avis | Implémenté et testé |
+| Pointages après minuit et pendant l'heure répétée, relevé d'heures, `ShiftCompleted` | Implémenté et testé |
 | Quarts récurrents, attestation imprimable d'heures | Non écrit |
 
 ## Documentation
@@ -51,6 +52,7 @@ JSON `phil-shifts/1`, lu dans des limites et réécrit à l'identique.
 | [Quarts et listes](doc/fr/shifts-and-rosters.md) | Les types, les modes, la réserve, les conflits, l'attribution et les heures. |
 | [Tableau d'échange](doc/fr/swap-board.md) | Offrir une place, la prendre, l'approbation du coordonnateur, les offres périmées. |
 | [Attestations](doc/fr/attestations.md) | Les attestations et vérifications des antécédents qu'un rôle demande, leur expiration et leurs avis. |
+| [Heures](doc/fr/hours.md) | Les pointages après minuit et pendant l'heure répétée, le relevé d'heures, le quart accompli. |
 | [Format du plan](doc/fr/plan-format.md) | Le format JSON `phil-shifts/1`, ses limites, et les listes et offres stockées. |
 | [Points d'extension](doc/fr/extension-points.md) | L'attributeur, le stockage, les événements, et ce qui est stable. |
 | [Tests](doc/fr/testing.md) | Les tests, la cible de fuzzing et le banc d'essai. |

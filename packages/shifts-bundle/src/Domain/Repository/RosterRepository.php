@@ -30,7 +30,7 @@ interface RosterRepository
     public function find(string $shiftId): ?StoredRoster;
 
     /**
-     * Removes a shift, its roster and the offers of its swap board.
+     * Removes a shift, its roster, the offers of its swap board, its punches and the memory of its completion.
      */
     public function remove(string $shiftId): void;
 

@@ -38,6 +38,7 @@ read within bounds and written back the same.
 | The swap board: offer, take, approve, refuse, cancel, stale offers | Implemented and tested |
 | The format `phil-shifts/1` and the stored rosters and offers | Implemented and tested |
 | Attestations and background checks a role asks, with expiry and notices | Implemented and tested |
+| Punches after midnight and across the repeated hour, the report of hours, `ShiftCompleted` | Implemented and tested |
 | Recurring shifts, a printable certificate of hours | Not written |
 
 ## Documentation
@@ -48,6 +49,7 @@ read within bounds and written back the same.
 | [Shifts and rosters](doc/shifts-and-rosters.md) | The kinds, the modes, the reserve, the conflicts, the allocation and the hours. |
 | [Swap board](doc/swap-board.md) | Offering a place, taking it, the coordinator's approval, stale offers. |
 | [Attestations](doc/attestations.md) | The attestations and background checks a role asks, their expiry and notices. |
+| [Hours](doc/hours.md) | Punches across midnight and the repeated hour, the report of hours, the completed shift. |
 | [Plan format](doc/plan-format.md) | The JSON format `phil-shifts/1`, its bounds, and the stored rosters and offers. |
 | [Extension points](doc/extension-points.md) | The allocator, the storage, the events, and what is stable. |
 | [Testing](doc/testing.md) | The tests, the fuzz target and the benchmark. |

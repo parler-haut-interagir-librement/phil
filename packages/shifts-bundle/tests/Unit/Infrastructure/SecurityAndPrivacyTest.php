@@ -10,6 +10,7 @@ use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
 use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use Phil\Shifts\Clearance\CheckResult;
+use Phil\Shifts\Hours\Punch;
 use Phil\Shifts\Roster\PlaceStatus;
 use Phil\ShiftsBundle\Application\Exception\RequestRefused;
 use Phil\ShiftsBundle\Domain\Model\Absence;
@@ -175,13 +176,21 @@ final class SecurityAndPrivacyTest extends TestCase
         $stage->attestations->recordCheck('ada', new DateTimeImmutable('2026-02-01T00:00:00Z'), CheckResult::Cleared);
         $stage->attestations->recordCheck('bob', new DateTimeImmutable('2026-02-01T00:00:00Z'), CheckResult::NotCleared);
 
-        $privacy = new ShiftsPrivacy($stage->rosterRepository, $stage->swapRepository, $stage->guardianRepository, $stage->absenceRepository, $stage->clearanceRepository);
+        $stage->rosters->plan(Stage::desk('night', '23:00:00', '23:59:00'));
+        $stage->rosters->signUp('night', 'ada', []);
+        $stage->rosters->signUp('night', 'bob', []);
+        $stage->clock->modify('2026-11-29 00:00:00');
+        $stage->hours->punch('night', 'ada', '23:00', '23:30', 'grace');
+        $stage->hours->punch('night', 'bob', '23:00', '23:30', 'grace');
+
+        $privacy = new ShiftsPrivacy($stage->rosterRepository, $stage->swapRepository, $stage->guardianRepository, $stage->absenceRepository, $stage->clearanceRepository, $stage->punchRepository);
 
         self::assertSame('shifts', $privacy->module()->value);
         $export = $privacy->export(DataSubject::fromString('ada'));
         self::assertSame([
             ['shift' => 'cloakroom', 'title' => 'Cloakroom', 'starts_at' => '2026-11-28T08:00:00Z', 'ends_at' => '2026-11-28T20:00:00Z', 'minutes' => 120, 'status' => 'confirmed', 'since' => '2026-11-27T10:00:00Z', 'assigned_by' => 'grace'],
             ['shift' => 'desk-am', 'title' => 'Info desk', 'starts_at' => '2026-11-28T09:00:00Z', 'ends_at' => '2026-11-28T12:00:00Z', 'minutes' => 180, 'status' => 'confirmed', 'since' => '2026-11-27T10:00:00Z', 'assigned_by' => null],
+            ['shift' => 'night', 'title' => 'Info desk', 'starts_at' => '2026-11-28T23:00:00Z', 'ends_at' => '2026-11-28T23:59:00Z', 'minutes' => 59, 'status' => 'confirmed', 'since' => '2026-11-27T10:00:00Z', 'assigned_by' => null],
         ], $export['shifts'] ?? null);
         self::assertSame([['id' => $offer->id, 'shift_id' => 'desk-am', 'offered_by' => 'ada', 'created_at' => '2026-11-27T10:00:00Z', 'note' => 'Sick', 'status' => 'open']], $export['swaps'] ?? null);
         self::assertSame(['name' => 'Marie Curie', 'phone' => '514-555-0100', 'email' => null, 'recorded_by' => 'grace', 'consented_at' => '2026-11-27T09:00:00Z', 'consent_recorded_by' => 'olga'], $export['guardian'] ?? null);
@@ -191,6 +200,7 @@ final class SecurityAndPrivacyTest extends TestCase
         ], $export['absences'] ?? null);
         self::assertSame([['kind' => 'first-aid-card', 'issued_at' => '2026-01-15T00:00:00Z', 'expires_at' => '2029-01-15T00:00:00Z']], $export['attestations'] ?? null);
         self::assertSame(['checked_at' => '2026-02-01T00:00:00Z', 'result' => 'cleared'], $export['background_check'] ?? null);
+        self::assertSame([['shift' => 'night', 'clocked_in' => '2026-11-28T23:00:00Z', 'clocked_out' => '2026-11-28T23:30:00Z', 'minutes' => 30]], $export['punches'] ?? null);
         self::assertSame(['checked_at' => '2026-02-01T00:00:00Z', 'result' => 'not_cleared'], $privacy->export(DataSubject::fromString('bob'))['background_check'] ?? null);
         self::assertSame(['name' => 'Pierre', 'phone' => null, 'email' => 'pierre@example.org', 'recorded_by' => 'grace', 'consented_at' => null, 'consent_recorded_by' => null], $privacy->export(DataSubject::fromString('bob'))['guardian'] ?? null);
         self::assertSame([], $privacy->export(DataSubject::fromString('nobody')));
@@ -204,6 +214,7 @@ final class SecurityAndPrivacyTest extends TestCase
             'phil_shifts_absences' => ErasureEffect::Deleted,
             'phil_shifts_attestations' => ErasureEffect::Deleted,
             'phil_shifts_background_checks' => ErasureEffect::Deleted,
+            'phil_shifts_punches' => ErasureEffect::Deleted,
         ], $report->effects);
         self::assertSame([], $privacy->export(DataSubject::fromString('ada')));
         self::assertNull($stage->guardianRepository->find('ada'));
@@ -213,6 +224,7 @@ final class SecurityAndPrivacyTest extends TestCase
         self::assertCount(1, $stage->attestations->attestationsOf('bob'));
         self::assertNotNull($stage->attestations->checkOf('bob'));
         self::assertSame(['bob'], $stage->absenceRepository->absentFrom('late'));
+        self::assertSame(['bob'], array_map(static fn (Punch $punch): string => $punch->volunteer, $stage->punchRepository->ofShift('night')));
         self::assertSame(PlaceStatus::Reserve, $stage->rosters->find('desk-am')?->statusOf('bob'));
     }
 
@@ -233,12 +245,14 @@ final class SecurityAndPrivacyTest extends TestCase
         $stage->absenceRepository->add(new Absence('cloakroom', 'ada-volunteer', new DateTimeImmutable('2026-11-20T09:00:00Z'), 'grace'));
         $stage->attestations->record('ada-volunteer', 'first-aid-card', new DateTimeImmutable('2026-01-15T00:00:00Z'), new DateTimeImmutable('2029-01-15T00:00:00Z'));
         $stage->attestations->recordCheck('ada-volunteer', new DateTimeImmutable('2026-02-01T00:00:00Z'), CheckResult::Cleared);
+        $stage->clock->modify('2026-11-28 13:00:00');
+        $stage->hours->punch('desk-am', 'ada-volunteer', '09:00', '12:00', 'grace');
 
         $volunteer = static fn (string $table, array $columns = ['volunteer']): PersonalColumns => PersonalColumns::named($table, $table, $columns, ['volunteer' => 'ada-volunteer']);
 
         self::assertErasureLeavesNoPersonalValue(
             $stage->connection,
-            new ShiftsPrivacy($stage->rosterRepository, $stage->swapRepository, $stage->guardianRepository, $stage->absenceRepository, $stage->clearanceRepository),
+            new ShiftsPrivacy($stage->rosterRepository, $stage->swapRepository, $stage->guardianRepository, $stage->absenceRepository, $stage->clearanceRepository, $stage->punchRepository),
             DataSubject::fromString('ada-volunteer'),
             $volunteer(ShiftsTables::PLACES),
             PersonalColumns::named(ShiftsTables::SWAPS, ShiftsTables::SWAPS, ['offered_by', 'state'], ['offered_by' => 'ada-volunteer']),
@@ -246,6 +260,7 @@ final class SecurityAndPrivacyTest extends TestCase
             $volunteer(ShiftsTables::ABSENCES),
             $volunteer(ShiftsTables::ATTESTATIONS),
             $volunteer(ShiftsTables::CHECKS),
+            $volunteer(ShiftsTables::PUNCHES),
         );
 
         foreach ($stage->connection->fetchFirstColumn('SELECT places FROM '.ShiftsTables::SHIFTS) as $places) {

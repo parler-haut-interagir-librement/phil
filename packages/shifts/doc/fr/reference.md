@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=a69c6a92f15c8e0714b7995031cb51599f40e1cf0cfe071c626cab4fd7c7cc16 -->
+<!-- phil-dev source-sha256=d15b0cf4f103423d686989cdc86364a41cb6d94971ad249804d4acd72ab2c60f -->
 # Référence
 
 ## `Phil\Shifts\Shift`
 
 | Type | Rôle |
 |---|---|
-| `Shift` | Un quart : identifiant, titre, type, fenêtre, minutes, places, mode, réserve, rôle, critique, pondération, approbation des échanges, lieu, description ; `weightedMinutes()`, `overlaps()`, `isOpenAt()`, `isOverAt()`, `admits()`. |
+| `Shift` | Un quart : identifiant, titre, type, fenêtre, minutes, places, mode, réserve, rôle, critique, pondération, approbation des échanges, lieu, description ; `weightedMinutes()`, `weigh()`, `overlaps()`, `isOpenAt()`, `isOverAt()`, `admits()`. |
 | `ShiftKind` | `Fixed`, `Task`, `Duration`. |
 | `AssignmentMode` | `SelfSignUp`, `Assigned`, `Interest`. |
 | `Identifier` | Les règles des identifiants des quarts et des offres, des bénévoles, des rôles et des textes. |
@@ -39,6 +39,12 @@
 | Type | Rôle |
 |---|---|
 | `ServedHours` | Les minutes servies et pondérées sur les quarts terminés ; `of()`, et les minutes que détient chaque bénévole, `held()`. |
+| `LocalTime` | Une heure d'horloge dans un fuseau, en instant : `resolve()`, `isRepeated()`, `occurrenceOf()`, `format()`, `date()`, `time()`. |
+| `Occurrence` | `Earlier`, `Later` : quel instant nomme une heure répétée. |
+| `Punch` | Une période servie par un bénévole, de l'arrivée au départ ; `at()`, `minutes()`, `covered()`. |
+| `HoursReport` | Le relevé d'heures d'un bénévole ; `of()`. |
+| `ReportLine` | Un quart dans un relevé : sa date de service, ses minutes prévues, pointées, servies et pondérées, ses pointages. |
+| `Completions` | Les `ShiftCompleted` d'un quart terminé ; `of()`. |
 
 ## `Phil\Shifts\Event`
 
@@ -53,6 +59,7 @@
 | `PlaceTransferred` | Une place est passée par le tableau d'échange ; le bénévole qui l'a donnée dans `fromVolunteerId`. |
 | `SwapOffered` | Une place mise sur le tableau d'échange ; l'offre dans `offerId`. |
 | `SwapTaken` | Une offre prise, en attente d'un coordonnateur ; l'offre dans `offerId`. |
+| `ShiftCompleted` | Un quart servi jusqu'à sa fin ; les minutes servies et pondérées dans `minutes` et `weightedMinutes`. |
 
 ## `Phil\Shifts\Clearance`
 

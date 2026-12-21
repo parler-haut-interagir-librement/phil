@@ -12,6 +12,7 @@ use Phil\ShiftsBundle\Application\Absences;
 use Phil\ShiftsBundle\Application\Attestations;
 use Phil\ShiftsBundle\Application\Contract\CurrentPerson;
 use Phil\ShiftsBundle\Application\Contract\Transaction;
+use Phil\ShiftsBundle\Application\Hours;
 use Phil\ShiftsBundle\Application\Message\AllocateInterest;
 use Phil\ShiftsBundle\Application\Minors;
 use Phil\ShiftsBundle\Application\Rosters;
@@ -19,15 +20,18 @@ use Phil\ShiftsBundle\Application\SwapBoard;
 use Phil\ShiftsBundle\Domain\Repository\AbsenceRepository;
 use Phil\ShiftsBundle\Domain\Repository\ClearanceRepository;
 use Phil\ShiftsBundle\Domain\Repository\GuardianRepository;
+use Phil\ShiftsBundle\Domain\Repository\PunchRepository;
 use Phil\ShiftsBundle\Domain\Repository\RosterRepository;
 use Phil\ShiftsBundle\Domain\Repository\SwapRepository;
 use Phil\ShiftsBundle\Infrastructure\Console\AttestationsCommand;
+use Phil\ShiftsBundle\Infrastructure\Console\CompletionsCommand;
 use Phil\ShiftsBundle\Infrastructure\Console\ImportPlanCommand;
 use Phil\ShiftsBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
 use Phil\ShiftsBundle\Infrastructure\DependencyInjection\ShiftsServices;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalAbsenceRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalClearanceRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalGuardianRepository;
+use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalPunchRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalRosterRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalSwapRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalTransaction;
@@ -139,6 +143,8 @@ final class PhilShiftsBundleTest extends TestCase
             DbalGuardianRepository::class => [$dbal],
             DbalAbsenceRepository::class => [$dbal],
             DbalClearanceRepository::class => [$dbal],
+            DbalPunchRepository::class => [$dbal],
+            Hours::class => [$ref(PunchRepository::class), $ref(RosterRepository::class), $clock, 'UTC', $events],
             Requirements::class => [[], [], 36, 30],
             Attestations::class => [$ref(ClearanceRepository::class), $clock, $ref(Requirements::class), $events],
             Minors::class => [$ref(GuardianRepository::class), $clock, null, 18, 'UTC'],
@@ -162,7 +168,8 @@ final class PhilShiftsBundleTest extends TestCase
             AllocateInterestHandler::class => [$ref(Rosters::class), $ref('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)],
             ImportPlanCommand::class => [$ref(Rosters::class)],
             AttestationsCommand::class => [$ref(Attestations::class)],
-            ShiftsPrivacy::class => [$ref(RosterRepository::class), $ref(SwapRepository::class), $ref(GuardianRepository::class), $ref(AbsenceRepository::class), $ref(ClearanceRepository::class)],
+            CompletionsCommand::class => [$ref(Hours::class)],
+            ShiftsPrivacy::class => [$ref(RosterRepository::class), $ref(SwapRepository::class), $ref(GuardianRepository::class), $ref(AbsenceRepository::class), $ref(ClearanceRepository::class), $ref(PunchRepository::class)],
         ];
 
         foreach ($arguments as $class => $expected) {
@@ -171,21 +178,22 @@ final class PhilShiftsBundleTest extends TestCase
             self::assertSame($class, $container->getDefinition($class)->getClass(), $class);
         }
 
-        $public = [Rosters::class, SwapBoard::class, Minors::class, Absences::class, Attestations::class, VolunteerController::class, SwapController::class, CoordinatorController::class];
+        $public = [Rosters::class, SwapBoard::class, Minors::class, Absences::class, Attestations::class, Hours::class, VolunteerController::class, SwapController::class, CoordinatorController::class];
 
         foreach (array_keys($arguments) as $class) {
             self::assertSame(\in_array($class, $public, true), $container->getDefinition($class)->isPublic(), $class);
         }
 
-        foreach ([RosterRepository::class => DbalRosterRepository::class, SwapRepository::class => DbalSwapRepository::class, GuardianRepository::class => DbalGuardianRepository::class, AbsenceRepository::class => DbalAbsenceRepository::class, ClearanceRepository::class => DbalClearanceRepository::class, Transaction::class => DbalTransaction::class, CurrentPerson::class => TokenCurrentPerson::class] as $alias => $target) {
+        foreach ([RosterRepository::class => DbalRosterRepository::class, SwapRepository::class => DbalSwapRepository::class, GuardianRepository::class => DbalGuardianRepository::class, AbsenceRepository::class => DbalAbsenceRepository::class, ClearanceRepository::class => DbalClearanceRepository::class, PunchRepository::class => DbalPunchRepository::class, Transaction::class => DbalTransaction::class, CurrentPerson::class => TokenCurrentPerson::class] as $alias => $target) {
             self::assertSame($target, (string) $container->getAlias($alias), $alias);
-            self::assertSame(\in_array($alias, [RosterRepository::class, SwapRepository::class, GuardianRepository::class, AbsenceRepository::class, ClearanceRepository::class], true), $container->getAlias($alias)->isPublic(), $alias);
+            self::assertSame(\in_array($alias, [RosterRepository::class, SwapRepository::class, GuardianRepository::class, AbsenceRepository::class, ClearanceRepository::class, PunchRepository::class], true), $container->getAlias($alias)->isPublic(), $alias);
         }
 
         self::assertTrue($container->getDefinition(ShiftsGuard::class)->isShared());
         self::assertTrue($container->getDefinition(ShiftsVoter::class)->hasTag('security.voter'));
         self::assertSame(['console.command'], array_keys($container->getDefinition(ImportPlanCommand::class)->getTags()));
         self::assertSame(['console.command'], array_keys($container->getDefinition(AttestationsCommand::class)->getTags()));
+        self::assertSame(['console.command'], array_keys($container->getDefinition(CompletionsCommand::class)->getTags()));
         self::assertSame(['form.type'], array_keys($container->getDefinition(ShiftType::class)->getTags()));
         self::assertSame(['phil_privacy.exporter', 'phil_privacy.eraser'], array_keys($container->getDefinition(ShiftsPrivacy::class)->getTags()));
         self::assertSame(['doctrine.event_listener'], array_keys($container->getDefinition(ShiftsSchemaListener::class)->getTags()));

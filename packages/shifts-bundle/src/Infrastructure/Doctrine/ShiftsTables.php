@@ -28,7 +28,10 @@ use Phil\ShiftsBundle\Domain\Model\GuardianContact;
  * - the attestations, one per volunteer and kind, with the instants they are issued and expire, and the instant their
  *   expiry was noticed;
  * - the background checks, one per volunteer, with their date and their result only, and the instant their expiry was
- *   noticed.
+ *   noticed;
+ * - the punches, one per volunteer, shift and instant clocked in, with the instant clocked out and the coordinator who
+ *   recorded each;
+ * - the shifts whose completion was dispatched, with the instant it was.
  *
  * On MySQL and MariaDB the keys and identifiers are stored with the `utf8mb4_bin` collation, so that they compare byte
  * by byte, as PostgreSQL and SQLite compare them.
@@ -49,7 +52,11 @@ final class ShiftsTables
 
     public const string CHECKS = 'phil_shifts_background_checks';
 
-    public const array ALL = [self::SHIFTS, self::PLACES, self::SWAPS, self::GUARDIANS, self::ABSENCES, self::ATTESTATIONS, self::CHECKS];
+    public const string PUNCHES = 'phil_shifts_punches';
+
+    public const string COMPLETIONS = 'phil_shifts_completions';
+
+    public const array ALL = [self::SHIFTS, self::PLACES, self::SWAPS, self::GUARDIANS, self::ABSENCES, self::ATTESTATIONS, self::CHECKS, self::PUNCHES, self::COMPLETIONS];
 
     private const int KEY = 64;
 
@@ -136,6 +143,17 @@ final class ShiftsTables
                 self::string('result', 16, $binary),
                 self::instant('noticed_at', true),
             ], ['volunteer'], ['checked' => ['checked_at']]),
+            self::PUNCHES => self::table(self::PUNCHES, [
+                self::string('shift_id', self::KEY, $binary),
+                self::string('volunteer', self::PERSON, $binary),
+                self::instant('clocked_in'),
+                self::instant('clocked_out'),
+                self::string('recorded_by', self::PERSON, $binary),
+            ], ['shift_id', 'volunteer', 'clocked_in'], ['volunteer' => ['volunteer', 'clocked_in']]),
+            self::COMPLETIONS => self::table(self::COMPLETIONS, [
+                self::string('shift_id', self::KEY, $binary),
+                self::instant('completed_at'),
+            ], ['shift_id'], []),
         ];
     }
 

@@ -102,7 +102,16 @@ final readonly class Shift
      */
     public function weightedMinutes(): int
     {
-        return intdiv($this->minutes * $this->weight + 50, 100);
+        return $this->weigh($this->minutes);
+    }
+
+    /**
+     * Minutes served on this shift — those punched, when they differ from the minutes it counts — weighted, rounded
+     * half up to the minute.
+     */
+    public function weigh(int $minutes): int
+    {
+        return intdiv($minutes * $this->weight + 50, 100);
     }
 
     /**

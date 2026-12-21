@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0c1689755f18a62b9522ef50958921c21cc351501e005964f1a4d7aa7e290b3 -->
+<!-- phil-dev source-sha256=ea98d3f00a70710a9edcc27725e8e39fdd255207996c22563012e6233647d569 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,16 @@ Tous les changements notables de `phil/shifts-bundle` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- Pointages et heures, sur les `Hours` de phil/shifts : `Application\Hours` consigne les heures où un bénévole qui
+  tenait une place a pointé à l'arrivée et au départ, dans `time_zone`, après minuit sur un quart de nuit et pendant
+  l'heure répétée au recul de l'heure, avec le coordonnateur qui les a consignées ; `report()` donne le relevé d'heures
+  d'un bénévole par jour où chaque quart a commencé ; `phil:shifts:completions` diffuse un `ShiftCompleted` une fois
+  pour chaque bénévole qui tenait une place sur un quart terminé au cours des 30 derniers jours, que Tilttek récompense.
+  Les tables `phil_shifts_punches`, dans l'export et l'effacement de phil/privacy-bundle, et `phil_shifts_completions` ;
+  retirer un quart supprime ses pointages.
 
 ### Sécurité
 
