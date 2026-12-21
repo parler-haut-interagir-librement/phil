@@ -41,7 +41,8 @@
         "symfony/http-client-contracts": "^3.8"
     },
     "conflict": {
-        "symfony/http-client": "<8.2.2"
+        "symfony/http-client": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "phil/monitoring-bundle": "For the health check of the circuits",

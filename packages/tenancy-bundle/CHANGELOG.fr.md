@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=baee786c2407cf892d56f32ad7ad6be65682d8069096c8745b7a02538dee68e1 -->
+<!-- phil-dev source-sha256=4d61b4cc2bcd31de9217c3f4578356b9701b1ac2e0e113d04b439bbf45ed9562 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - [Le mode *worker* de FrankenPHP](doc/fr/integrations.md#le-mode-worker-de-frankenphp) demande FrankenPHP 1.14.2 ou
   plus récent en mode *worker* : cette version corrige treize failles, dont une haute, pour un `root` bâti d'une valeur
   du client, et trois dans le mode *worker*.
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.3.0-alpha - 2026-12-18
 

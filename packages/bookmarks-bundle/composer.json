@@ -40,6 +40,9 @@
         "symfony/twig-bridge": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "symfony/console": "Sends the reminders that are due with the command phil:bookmarks:remind.",
         "symfony/twig-bundle": "For the templates of the bookmarks, the shared lists, the import and the bookmark button"

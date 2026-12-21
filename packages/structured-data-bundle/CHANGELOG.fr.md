@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06d93943a74a3ec2cf51b6b639c678e22dbd8cb8716a8a2bd5db88caa7fe2cfb -->
+<!-- phil-dev source-sha256=56de66b4eb729fc0a8b005d43ff3a2f60f2a36824de98f12acdba09f6c9c9dbf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/structured-data-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.0-alpha - 2026-12-18
 

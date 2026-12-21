@@ -66,7 +66,8 @@
         "symfony/mailer": "<8.2.2",
         "symfony/mime": "<8.2.2",
         "symfony/security-core": "<8.2.2",
-        "symfony/ux-live-component": "<3.9.1"
+        "symfony/ux-live-component": "<3.9.1",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "ext-resvg": "To draw the charts as PNG images too: a download, and the image of a report's e-mail",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=47d09880ea02fd7bd792d01deb43d55e86a6d5e176c45f16e61f586b75b04a94 -->
+<!-- phil-dev source-sha256=587573b58062ad63ba8e4cf021074121ecf169687d01efe0bb1f3e5f4e33d102 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/menu-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.1.4-alpha - 2026-12-18
 

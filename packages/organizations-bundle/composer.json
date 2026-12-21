@@ -70,7 +70,8 @@
         "symfony/http-foundation": "<8.2.2",
         "symfony/http-kernel": "<8.2.2",
         "symfony/routing": "<8.2.2",
-        "symfony/security-core": "<8.2.2"
+        "symfony/security-core": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "doctrine/orm": "To add the tables to the schema the ORM generates, for doctrine:migrations:diff",

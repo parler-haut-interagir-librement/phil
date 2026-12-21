@@ -92,7 +92,8 @@
         "symfony/mailer": "<8.2.2",
         "symfony/messenger": "<8.2",
         "symfony/mime": "<8.2.2",
-        "symfony/routing": "<8.2.2"
+        "symfony/routing": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",

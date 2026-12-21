@@ -70,7 +70,8 @@
     "conflict": {
         "symfony/form": "<8.2.2",
         "symfony/routing": "<8.2.2",
-        "symfony/security-core": "<8.2.2"
+        "symfony/security-core": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "phil/analytics-bundle": "To count each visit as a server event of the analytics",

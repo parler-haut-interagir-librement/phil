@@ -19,7 +19,7 @@ Optional, each registered only when its package is installed:
 
 | Package | What it adds |
 |---|---|
-| `twig/twig` ^3.21 | The `format_money` filter |
+| `twig/twig` ^3.32.1 | The `format_money` filter |
 | `doctrine/dbal` ^4.5 | The `phil_currency` column type |
 | `doctrine/orm` ^3.7 | The mapping of `Money` as an embeddable |
 

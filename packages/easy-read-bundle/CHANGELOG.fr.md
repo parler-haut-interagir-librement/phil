@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69d595d6df91c7d30b8fadf3bf823e35f8f0f9aaa2738d44fda9af4494af5968 -->
+<!-- phil-dev source-sha256=45db23064aaa09ff77423c7b618cda62905650e20b0b55c51baf9d43d029d53a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/easy-read-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.1.0-alpha - 2026-12-18
 

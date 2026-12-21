@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ddf537c5fceff27082e1c7637ad3f5c2a9254870f460c6dccd88b0937549f68 -->
+<!-- phil-dev source-sha256=c46f126daba85258bfa89748e867dc57f580030fcf898eae2f0073dceaa34429 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/measurement-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.2-alpha - 2026-12-16
 

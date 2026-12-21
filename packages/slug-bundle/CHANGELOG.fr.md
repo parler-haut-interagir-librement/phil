@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fff3a312f2e012f1ba206c79616e8ba018066223b93b9cd6b7a5f2c7772257ba -->
+<!-- phil-dev source-sha256=4f2b68fb6611dae13d4a39f38c3b2d385d150ebf14fa9ac725c63d19d71750c0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,14 +11,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.2.1-alpha.
 
-Développement seulement.
-
 ### Modifié
 
 - Les prérequis de développement demandent la dernière mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal`
   4.6, `doctrine/doctrine-bundle` 3.4, `twig/twig` 3.31).
 - Les prérequis de développement prennent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
   publiés le 2026-11-24.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.0-alpha - 2026-11-18
 

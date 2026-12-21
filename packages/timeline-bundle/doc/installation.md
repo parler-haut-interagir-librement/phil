@@ -17,7 +17,7 @@ The package needs PHP 8.5 or later with `ext-intl`, `ext-mbstring` and `ext-uri`
 
 | Package | For |
 |---|---|
-| `twig/twig` 3.31 or later | The functions `timeline()`, `timeline_view()`, `timeline_span()`, `timeline_text()`, the filter `timeline_date`, and those of the chronicle view |
+| `twig/twig` 3.32.1 or later | The functions `timeline()`, `timeline_view()`, `timeline_span()`, `timeline_text()`, the filter `timeline_date`, and those of the chronicle view |
 | `symfony/translation` | The texts and the dates of the templates in the locale of the request; without it, the bundle's own English and French texts |
 | `doctrine/dbal` 4 | The store `doctrine` of the entries written by hand |
 | `doctrine/orm` 3 | The table of that store added to the schema the ORM generates, so that a migration creates it |

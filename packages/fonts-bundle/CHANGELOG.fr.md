@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c06a1ab7be2f210c051f16253b3803dd077873fb27797dca0f7d03d676254ad -->
+<!-- phil-dev source-sha256=de3afff117767066aa12879ac1a93425328ae11b66cb551be9fdb0c07cf15321 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,8 +10,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.2-alpha.
-
-Développement seulement.
 
 ### Modifié
 
@@ -26,6 +24,12 @@ Développement seulement.
   principale, en plus de la 0.4 et de la 0.5.
 - Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
   plus ancienne.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.1.1-alpha - 2026-11-18
 

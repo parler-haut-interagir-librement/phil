@@ -45,6 +45,9 @@
         "symfony/routing": "^8.2.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "ext-exif": "For the instant a photo was taken, read from its EXIF",
         "phil/calendar-bundle": "For the contributions of the participants of an event",

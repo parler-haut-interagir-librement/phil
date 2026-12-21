@@ -81,7 +81,7 @@ $store->save('career', new Entry('thesis', 'A thesis on timelines', FuzzyDate::p
 
 ## Requirements
 
-PHP 8.5 or later with `ext-intl`, `ext-mbstring` and `ext-uri`, and Symfony 8.2 or later. Twig 3.31 or later for the
+PHP 8.5 or later with `ext-intl`, `ext-mbstring` and `ext-uri`, and Symfony 8.2 or later. Twig 3.32.1 or later for the
 templates; Doctrine DBAL 4 for the store `doctrine`, and Doctrine ORM 3 to add its table to the schema the ORM
 generates.
 

@@ -44,7 +44,8 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
-        "symfony/http-foundation": "<8.2.2"
+        "symfony/http-foundation": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "doctrine/dbal": "For the phil_content_warnings column type",

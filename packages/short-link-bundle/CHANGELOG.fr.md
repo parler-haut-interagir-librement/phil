@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8e5326cfd7642fe053be9efe91a9dfb12aa18f18e33287ffc6153b3fdf01a41 -->
+<!-- phil-dev source-sha256=51444bcdc37ce2a26ade1d7445ccad5c259ce70565da8875f5b4a077b05faf76 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/analytics-bundle` 0.4, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.1.4-alpha - 2026-12-18
 

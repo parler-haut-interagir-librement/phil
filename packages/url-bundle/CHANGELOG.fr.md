@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=094590220b483ad8b6966708e9047337cf82cb7495d6b4544ed8839880d48f92 -->
+<!-- phil-dev source-sha256=0e36f6b613e123195acd1d87a73c15bfeb702cca68c34460f7e7a3fe78f3ea0f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/url-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.3.0-alpha - 2026-12-18
 

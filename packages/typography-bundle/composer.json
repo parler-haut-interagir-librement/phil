@@ -42,6 +42,9 @@
         "symfony/validator": "^8.2.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "phil/ujo-bundle": "For typographic fixes on the HTML of UJO documents",
         "symfony/translation": "For the filters in the locale of the request, through its LocaleSwitcher",

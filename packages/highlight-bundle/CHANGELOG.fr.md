@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e4c0d8e1deadfb0bbf80c8f28c24263b146c2e935e3646d9516f734d00ca58d -->
+<!-- phil-dev source-sha256=6c8a4c4e156d65c83e82262f336a4930462d3f0a2c0435bc9a9b0bd8223e7118 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,8 +11,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.2-alpha.
 
-Développement seulement.
-
 ### Modifié
 
 - Les prérequis de développement demandent la dernière mineure de chaque dépendance (`twig/twig` 3.31).
@@ -20,6 +18,12 @@ Développement seulement.
   publiés le 2026-11-24.
 - Les dépendances de développement prennent `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
   ancienne.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.1.1-alpha - 2026-11-15
 

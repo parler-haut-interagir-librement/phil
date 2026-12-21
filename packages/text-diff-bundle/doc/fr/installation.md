@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78994577b82e680ed541b76d6ba0b5b7db42aefe10e52f66ab1ed6543ad39905 -->
+<!-- phil-dev source-sha256=997048df9a4c2a71ee5e8b64e7f271e25673b1df29a7d4365f61a622981487f6 -->
 # Installation
 
 ## Prérequis
@@ -9,7 +9,7 @@
 | `phil/text-diff` | La comparaison des textes et des documents |
 | `phil/ujo` | Les documents que lit `text_diff_document` |
 | `symfony/config`, `symfony/dependency-injection` 8.2 | La configuration et les services |
-| `twig/twig` 3.21, facultatif | Les filtres `text_diff` et `text_diff_document` |
+| `twig/twig` 3.32.1, facultatif | Les filtres `text_diff` et `text_diff_document` |
 | `phil/ujo-bundle`, facultatif | Les documents lus et rendus avec les types de blocs de l'application |
 | `symfony/html-sanitizer` 8.2, facultatif | Le HTML qu'un gabarit ne marque pas comme sûr, assaini plutôt qu'échappé |
 | `symfony/stimulus-bundle`, facultatif | Le contrôleur `comparison` |

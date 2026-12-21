@@ -13,6 +13,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The Shadcn kit is no longer supported, nor tested: the ballot and the results are drawn by the recipes of
   `phil/ux-kit-bundle` alone. The development requirements drop `symfony/ux-toolkit` and `twig/html-extra`.
 
+### Security
+
+- Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on
+  the earlier versions, which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`,
+  `CVE-2026-156285` and `CVE-2026-156286`.
+
 ## 0.4.4-alpha - 2026-12-18
 
 ### Changed

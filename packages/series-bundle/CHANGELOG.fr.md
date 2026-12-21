@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d6f260517846fe98bfcad5fb4b7952302e3188f380d961e614a49da3c86d7b2 -->
+<!-- phil-dev source-sha256=c5d28b2cc202980a46b12f767560f637d8fb50d28c45d4863f4ddbb15fcd4823 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
   et aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.0-alpha - 2026-12-11
 

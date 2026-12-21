@@ -61,7 +61,8 @@
     },
     "conflict": {
         "symfony/routing": "<8.2.2",
-        "symfony/security-core": "<8.2.2"
+        "symfony/security-core": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "doctrine/doctrine-bundle": "To keep the progress of each user in the application's database",

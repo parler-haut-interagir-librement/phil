@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b946bd3ee34c5f0200eadb1965bc0ebda6100e82a52d834ba2ca1d02917c924d -->
+<!-- phil-dev source-sha256=96ade082dc8e598d096533a06c8651443bc6f27ed1675f6a6fa4d554e30db010 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Le bouton qui ferme une demande prend la variante `danger` du nouveau Button de `phil/ux-kit-bundle`, qui remplace
   `destructive`.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.3-alpha - 2026-12-18
 

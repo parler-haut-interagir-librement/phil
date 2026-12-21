@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1814e9403ed36e5f4b969d51ffb46832fca567f11910c34c8b07b0186564a227 -->
+<!-- phil-dev source-sha256=ad9ac8bb94afbda3ac600c994806a781297850e02750115051e9dd0e96cec5f0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Le kit Shadcn n'est plus proposé pour le Button du lecteur : `phil/ux-kit-shadcn` est abandonné, et le lecteur se
   dessine avec `phil/ux-kit-bundle` seul.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.0-alpha - 2026-12-18
 

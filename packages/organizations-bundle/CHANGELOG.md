@@ -13,6 +13,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The buttons that remove a member and archive a unit take the variant `danger` of the new `Button` of
   `phil/ux-kit-bundle`, instead of `destructive`.
 
+### Security
+
+- Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on
+  the earlier versions, which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`,
+  `CVE-2026-156285` and `CVE-2026-156286`.
+
 ## 0.3.4-alpha - 2026-12-18
 
 ### Changed

@@ -50,6 +50,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "doctrine/orm": "To embed Coordinates in an entity",
         "symfony/console": "For phil:geo:maxmind:update",

@@ -15,6 +15,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The buttons of the outline and of the second chances take the `primary` and `danger` variants of the new Button
   of `phil/ux-kit-bundle`, which replace `default` and `destructive`.
 
+### Security
+
+- Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on
+  the earlier versions, which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`,
+  `CVE-2026-156285` and `CVE-2026-156286`.
+
 ## 0.7.2-alpha - 2026-12-18
 
 ### Changed

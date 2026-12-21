@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=960ac19faf727106a96e720e16646b875db20640a1a4800a8367f23c50cd11db -->
+<!-- phil-dev source-sha256=100a4d9698da49c65c68ab01adca48eb7a163c65e34c28c8d5738a92d765e185 -->
 # Installation
 
 ## Prérequis
@@ -20,7 +20,7 @@ Facultatifs, chacun enregistré seulement lorsque son paquet est installé :
 
 | Paquet | Ce qu'il ajoute |
 |---|---|
-| `twig/twig` ^3.21 | Le filtre `format_money` |
+| `twig/twig` ^3.32.1 | Le filtre `format_money` |
 | `doctrine/dbal` ^4.5 | Le type de colonne `phil_currency` |
 | `doctrine/orm` ^3.7 | L'association de `Money` comme objet intégrable |
 

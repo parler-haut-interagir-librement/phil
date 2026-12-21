@@ -59,7 +59,8 @@
     },
     "conflict": {
         "symfony/form": "<8.2.2",
-        "symfony/security-core": "<8.2.2"
+        "symfony/security-core": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "ext-intl": "For the normalization of the identifiers of the user keys at native speed; symfony/string uses its polyfill without it",

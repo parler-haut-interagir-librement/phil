@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5d6ab48be6b20881eade9dd4a3b502f0212898663d7b59fbe2ee64f913589d0 -->
+<!-- phil-dev source-sha256=3b640e2953b2b978a8f9513a96a6feeb223d137b30f7972e9fbc8ed028fb0c93 -->
 # Installation
 
 ## Prérequis
@@ -8,7 +8,7 @@
 | PHP 8.5 ou plus récent | Comme `phil/highlight` |
 | `phil/highlight` | Le coloriseur et ses langages |
 | `symfony/config`, `symfony/dependency-injection` 8.2 | La configuration et les services |
-| `twig/twig` 3.21, facultatif | Le filtre `highlight` |
+| `twig/twig` 3.32.1, facultatif | Le filtre `highlight` |
 | `phil/ujo-bundle`, facultatif | Les blocs de code des documents UJO colorés sur le serveur |
 | `symfony/asset-mapper` 8.2, facultatif | La feuille de style du thème, déclarée sous le nom `phil-highlight/highlight.css` |
 

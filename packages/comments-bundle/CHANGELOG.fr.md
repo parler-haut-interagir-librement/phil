@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6a2c4b883f47d24d0989477fbfca56814890c02ccdb0e7b191d383803e0fda1 -->
+<!-- phil-dev source-sha256=748884b6bc2576ff787b299c872ceca5e2b45bc5c9768f4e97589a7e6c034f09 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Le bouton de suppression prend la variante `danger` du nouveau Button de `phil/ux-kit-bundle`, qui remplace
   `destructive` ; l'avis qui invite à se connecter, rendu avec la page, n'a plus de rôle live.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.3.3-alpha - 2026-12-18
 

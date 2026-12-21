@@ -45,6 +45,9 @@
         "symfony/validator": "^8.2.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "doctrine/dbal": "For the phil_opening_hours column type",
         "symfony/clock": "Required with twig/twig: the Twig functions read now from the container's clock service, which FrameworkBundle registers once it is installed",

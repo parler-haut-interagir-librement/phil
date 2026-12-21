@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d859e34291d66e45289a30268357274994a4183e6f06bfba16677d64d90bf90 -->
+<!-- phil-dev source-sha256=c1dc631e3cea23a526687da11084160a4eeb2053d4339db89cacdbcb8579ed02 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/instant-messenger-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.1.4-alpha - 2026-12-18
 

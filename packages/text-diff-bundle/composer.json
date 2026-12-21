@@ -44,7 +44,8 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
-        "symfony/html-sanitizer": "<8.2.2"
+        "symfony/html-sanitizer": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "phil/ujo-bundle": "To read documents and render their blocks with the application's block types",

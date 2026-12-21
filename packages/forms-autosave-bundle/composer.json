@@ -61,7 +61,8 @@
     },
     "conflict": {
         "symfony/routing": "<8.2.2",
-        "symfony/security-core": "<8.2.2"
+        "symfony/security-core": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "doctrine/dbal": "For the server store of drafts, with doctrine/orm for its table",

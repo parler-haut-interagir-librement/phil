@@ -49,6 +49,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "doctrine/dbal": "For the phil_currency column type",
         "doctrine/orm": "To embed a Money in an entity",

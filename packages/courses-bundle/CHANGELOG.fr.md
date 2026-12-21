@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2061fe946fc4a5458bad5704159ead94b5644ff6284d8bfc636c025a6ea4a6bd -->
+<!-- phil-dev source-sha256=f07a1d36278a45e7d9a398958b9781af52a7d14a88939696265dd8476a260979 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   plus ancienne.
 - Les boutons du plan et des secondes chances prennent les variantes `primary` et `danger` du nouveau Button de
   `phil/ux-kit-bundle`, qui remplacent `default` et `destructive`.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.7.2-alpha - 2026-12-18
 

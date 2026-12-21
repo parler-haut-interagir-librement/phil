@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f9501959e938679063bf7d2c32ce1b87d94ea37953cbb90af479d0a392d1b12 -->
+<!-- phil-dev source-sha256=f54593ada38dc06aebd3d5cd129bb806d2a1bf13bee02ec95aa828414321dc28 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/rate-limit-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.3.2-alpha - 2026-12-18
 

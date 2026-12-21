@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f7f87124c8938169a59ad3460aa1b783fcd48b2b400ebdc1d87937400893bcf -->
+<!-- phil-dev source-sha256=e456f3bf6610a11733f02a8804f8d3d1d2bc6873a2807eb812d9b8bd375eeeab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - [Mercure](doc/fr/installation.md#mercure), dans l'installation, demande FrankenPHP 1.14.2 ou plus récent pour son hub
   intégré : cette version embarque Mercure 1.1.9 et corrige treize failles de FrankenPHP, dont une haute, qu'aucune
   version du bundle ni de ses dépendances ne ferme.
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.7.1-alpha - 2026-12-18
 

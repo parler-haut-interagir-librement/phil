@@ -44,6 +44,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "symfony/console": "For phil:custom-fields:lint",
         "symfony/security-bundle": "For the permissions of restricted fields and of the staff audience",

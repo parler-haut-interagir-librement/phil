@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1071e9718a2bf2aef3be76e49d44c28a83fb3924f1716677fd77956ddaaf7dd -->
+<!-- phil-dev source-sha256=5afd7376d1f8e5fcc66d3de377a394023e6306d05f8e6f2b91c2be62502a03e1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
+
+## 0.2.0-alpha - 2026-12-08
 
 ### Ajouté
 

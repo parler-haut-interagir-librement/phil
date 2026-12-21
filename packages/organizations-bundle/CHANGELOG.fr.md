@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4d75177f06001b785d6e28f4108b02f1818f4dbbaf5b0de469a5377f8b106c2 -->
+<!-- phil-dev source-sha256=b8f50bc3f0bc4306555657a7e5007a56a11a339ba1bf5cd8dbd6eff727fba31e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les boutons qui retirent un membre et archivent une unité prennent la variante `danger` du nouveau `Button` de
   `phil/ux-kit-bundle`, au lieu de `destructive`.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.3.4-alpha - 2026-12-18
 

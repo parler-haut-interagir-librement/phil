@@ -10,8 +10,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements accept `phil/media-bundle` 0.3, the minor version of its main branch and no earlier one,
@@ -24,6 +22,12 @@ Development only.
   0.4 and 0.5.
 - The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
   one.
+
+### Security
+
+- Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on
+  the earlier versions, which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`,
+  `CVE-2026-156285` and `CVE-2026-156286`.
 
 ## 0.1.1-alpha - 2026-11-18
 

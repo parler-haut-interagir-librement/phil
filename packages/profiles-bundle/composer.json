@@ -47,6 +47,9 @@
         "symfony/twig-bridge": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "symfony/twig-bundle": "For the templates of the page of a profile and of the directory"
     },

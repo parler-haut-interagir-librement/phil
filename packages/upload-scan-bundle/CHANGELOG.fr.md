@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00343f9e2c3ac3fbfa55446f50741ada169f76d34221a81256f706fd791c40af -->
+<!-- phil-dev source-sha256=4f61994734076c53c7d81b6023e5df07964d068aa059ffbdb3e032046fa8aff3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/media-bundle` 0.7 et `phil/monitoring-bundle` 0.5, les versions
   mineures publiées le 2026-12-18, et aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.2-alpha - 2026-12-18
 

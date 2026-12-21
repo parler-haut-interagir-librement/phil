@@ -18,6 +18,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - [Mercure](doc/installation.md#mercure) in the installation asks for FrankenPHP 1.14.2 or later for its built-in hub:
   that release embeds Mercure 1.1.9 and fixes thirteen flaws of FrankenPHP, one of them high, which no release of the
   bundle or of its dependencies closes.
+- Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on
+  the earlier versions, which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`,
+  `CVE-2026-156285` and `CVE-2026-156286`.
 
 ## 0.7.1-alpha - 2026-12-18
 

@@ -78,7 +78,8 @@
     },
     "conflict": {
         "symfony/routing": "<8.2.2",
-        "symfony/ux-live-component": "<3.9.1"
+        "symfony/ux-live-component": "<3.9.1",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "phil/almanac": "To show computed dates — holidays, phases of the Moon — among the events",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11c9f81741a4c52d66edb75de5490c5a7c56c6995c8482d05139451904866b18 -->
+<!-- phil-dev source-sha256=c99d61b53e0e0902020ff2f1e8415eff2783009e17cfab36d333676773738245 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/scheduling-poll-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.3-alpha - 2026-12-18
 

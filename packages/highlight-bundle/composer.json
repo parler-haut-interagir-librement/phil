@@ -42,6 +42,9 @@
         "symfony/validator": "^8.2.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "phil/ujo-bundle": "For the code blocks of UJO documents coloured on the server",
         "symfony/asset-mapper": "For the theme stylesheet, mapped as phil-highlight/highlight.css",

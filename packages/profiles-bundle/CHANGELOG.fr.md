@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b267423887f9448349fec1c988371116edcabab86267fd7a459645b06068cc06 -->
+<!-- phil-dev source-sha256=cb52fa4e858b7a18ce22d0f697cf8dd8d2c2c570949fc7d351a1b2f10b8a8bf1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/profiles-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.1-alpha - 2026-12-18
 

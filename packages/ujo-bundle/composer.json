@@ -39,6 +39,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "twig/twig": "For the ujo_html and ujo_text filters and functions"
     },

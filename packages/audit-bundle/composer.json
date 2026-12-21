@@ -51,7 +51,8 @@
         "symfony/http-kernel": "<8.2.2",
         "symfony/security-core": "<8.2.2",
         "symfony/security-http": "<8.2.2",
-        "symfony/workflow": "<8.2.2"
+        "symfony/workflow": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "doctrine/dbal": "To keep the trail in a table of a Doctrine connection",

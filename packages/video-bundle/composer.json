@@ -49,7 +49,8 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
-        "symfony/routing": "<8.2.2"
+        "symfony/routing": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "phil/ux-kit-bundle": "For the recipes Video and Button, and image_origin(), which the player draws with",

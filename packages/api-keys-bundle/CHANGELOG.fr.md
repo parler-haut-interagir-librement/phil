@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=425ea81bcf1686f6657e0800edad2a5f9fb874b6bed271dc3f36b0910fcc002b -->
+<!-- phil-dev source-sha256=4c2df5c83a9f9a7bac4a433c143b512be4cf54dfa7a6e4c41e887d22582e688e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/api-keys-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.7-alpha - 2026-12-18
 

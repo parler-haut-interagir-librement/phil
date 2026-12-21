@@ -41,6 +41,9 @@
         "symfony/validator": "^8.2.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "doctrine/dbal": "For the phil_rrule column type",
         "twig/twig": "For the rrule_text filter and the rrule_occurrences and rrule_schema functions"

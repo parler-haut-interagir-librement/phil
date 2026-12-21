@@ -66,7 +66,7 @@ phil_typography:
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 and `phil/typography`. Twig 3.21, for the filters; `symfony/translation`, for the
+PHP 8.5 or later, Symfony 8.2 and `phil/typography`. Twig 3.32.1, for the filters; `symfony/translation`, for the
 locale of the request; `phil/ujo-bundle`, for the UJO integration.
 
 ## Contributing

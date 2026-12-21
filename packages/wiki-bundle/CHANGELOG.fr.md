@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5acda157145641b295556b1a0685718df0ade63b5f7af66093e458258027256b -->
+<!-- phil-dev source-sha256=a836aef153da9067d4b00eb3401d20e26256d1f8b602682441e63ae6f573997e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 - Les dépendances de développement prennent `phil/audit-bundle` 0.4, la version mineure publiée le 2026-12-18, et aucune
   plus ancienne.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.4.0-alpha - 2026-12-18
 

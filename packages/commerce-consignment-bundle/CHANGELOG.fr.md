@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8e4230dcb1e508e37de96e9dc52c118506e78ea483924fc6911fc80f3ad3660 -->
+<!-- phil-dev source-sha256=454a7e5b20679ec4752ce3eec252e1d4472f7e35b177be484ea0f9e07ecf3d43 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/commerce-consignment-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.3.0-alpha - 2026-12-18
 

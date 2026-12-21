@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7029ec0c564dd2a59bd45d8fda1d8c485cc01d58bab326eacd8c6f8af5966b0d -->
+<!-- phil-dev source-sha256=f3c0dad001a8ed3f4f954954f17b24053e9bf458f5cec2fc94a03795741ad685 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/block-editor-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.1.3-alpha - 2026-12-18
 

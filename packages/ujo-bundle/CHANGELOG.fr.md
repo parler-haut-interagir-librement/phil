@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4379075c3302d88a0e38b2c78b2fe0f79d1ee9b7c768669e81343ecc92d39445 -->
+<!-- phil-dev source-sha256=9f87974ed4950990fb11ee2fce78495f3ce6a0f06d48e2f81eb2751a81d1f8c1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/ujo-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.1.4-alpha - 2026-12-18
 

@@ -50,6 +50,9 @@
         "symfony/security-csrf": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "phil/audit-bundle": "To keep the decisions on the tool calls and the approvals in the audit trail.",
         "symfony/console": "For the commands that list, approve and deny the calls waiting for a person.",

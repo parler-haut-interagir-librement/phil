@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db9c4d9d3804f08de551b7cb7f8d6ba252d38ccc40f353af94d131f1e1800a3e -->
+<!-- phil-dev source-sha256=00fcdb60ef19c6c7e0921b90b69db8595f9fd0a12e2e93eaf6a2bb668d53716d -->
 # Installation
 
 ```sh
@@ -19,7 +19,7 @@ une version plus récente.
 
 | Paquet | Pour |
 |---|---|
-| `twig/twig` 3.31 ou plus récent | Les fonctions `timeline()`, `timeline_view()`, `timeline_span()`, `timeline_text()`, le filtre `timeline_date`, et celles de la vue chronique |
+| `twig/twig` 3.32.1 ou plus récent | Les fonctions `timeline()`, `timeline_view()`, `timeline_span()`, `timeline_text()`, le filtre `timeline_date`, et celles de la vue chronique |
 | `symfony/translation` | Les textes et les dates des gabarits dans la langue de la requête ; sans lui, les textes anglais et français du bundle |
 | `doctrine/dbal` 4 | Le magasin `doctrine` des entrées saisies à la main |
 | `doctrine/orm` 3 | La table de ce magasin ajoutée au schéma que génère l'ORM, pour qu'une migration la crée |

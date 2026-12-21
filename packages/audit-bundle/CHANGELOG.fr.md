@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa4ebb1283f0469826e2cc991f2fac318c69b06781105981c9da17bc1df31c2e -->
+<!-- phil-dev source-sha256=f66bff3f248532a269f648a3cc7b9e7e217e565bf3019dde5bee6566e116eb7f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/tenancy-bundle` 0.3, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.4.0-alpha - 2026-12-18
 

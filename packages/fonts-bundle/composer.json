@@ -39,6 +39,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "ext-brotli": "To read WOFF2 files; without it their WOFF, TrueType or OpenType siblings are read",
         "phil/media-bundle": "For MediaFonts, the fonts uploaded to the media library",

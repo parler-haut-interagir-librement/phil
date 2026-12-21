@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23793e512ceabb09f947d35d6637074f5baaa0daf464bdc076cc23c1815d031b -->
+<!-- phil-dev source-sha256=aeab7e9a440955462977cfe7f41b2c35a7fcf52b749353862194d76fe9bc870b -->
 # phil/typography-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/typography-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/typography-bundle)
@@ -68,7 +68,7 @@ phil_typography:
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 et `phil/typography`. Twig 3.21, pour les filtres ; `symfony/translation`, pour
+PHP 8.5 ou plus récent, Symfony 8.2 et `phil/typography`. Twig 3.32.1, pour les filtres ; `symfony/translation`, pour
 la locale de la requête ; `phil/ujo-bundle`, pour l'intégration UJO.
 
 ## Contribuer

@@ -46,6 +46,9 @@
         "symfony/uid": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "doctrine/orm": "To keep dates in the database, with symfony/uid",
         "twig/twig": "For almanac_dates"

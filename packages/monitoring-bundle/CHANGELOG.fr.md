@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5721063fb08abcb615be802734cb5cd8aae3959a4a469c76361b6a8abc6616a -->
+<!-- phil-dev source-sha256=b0e033401d075e7bd5b3c3766867b55fff5eb0c1b7a3f7e896f8e643f48aa956 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/monitoring-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.5.0-alpha - 2026-12-18
 

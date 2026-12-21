@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be41d785b781c40c7ea6de16ba1596ea539cb0c525da943f51fd72f2a4ddb697 -->
+<!-- phil-dev source-sha256=bf6eb6ee8fa29e56b9fe9af1eaef4cd210c96ed9fd848365552a16eb18d5680e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/text-diff-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.1.2-alpha - 2026-12-18
 

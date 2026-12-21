@@ -48,6 +48,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "phil/commerce-subscription-bundle": "For the features of a person's subscriptions as grants",
         "symfony/console": "For phil:content-access:lint-policy",

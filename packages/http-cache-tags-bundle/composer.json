@@ -46,6 +46,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "doctrine/orm": "To invalidate the tags of the entities a flush changes",
         "psr/log": "To log a purge the cache refused rather than throw it",

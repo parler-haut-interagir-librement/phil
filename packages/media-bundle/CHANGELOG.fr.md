@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6876df7769f6569b492e7a43be408d61116839306effa6c1ba6efe8386c0515a -->
+<!-- phil-dev source-sha256=5b44b37050c82c1a7bd31737ecc1cddd561e2e6816547aa5bd808a8cde0b7e54 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/svg-sanitizer` 0.2, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.7.0-alpha - 2026-12-18
 

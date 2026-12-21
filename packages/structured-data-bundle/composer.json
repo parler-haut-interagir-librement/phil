@@ -50,6 +50,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "phil/browser-security-bundle": "For the script nonce of its content security policy, when the site wants one on the script element",
         "phil/menu-bundle": "For the breadcrumb of a menu as the BreadcrumbList of each page",

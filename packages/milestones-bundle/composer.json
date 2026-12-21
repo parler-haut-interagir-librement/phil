@@ -44,6 +44,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "symfony/messenger": "To count toward a goal from a worker, by a message that holds the goal's identifier and the count only",
         "symfony/twig-bundle": "To show where a goal stands in Twig, with the progress bar template"

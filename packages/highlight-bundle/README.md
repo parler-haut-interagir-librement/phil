@@ -69,7 +69,7 @@ phil_highlight:
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 and `phil/highlight`. Twig 3.21, for the filter; `phil/ujo-bundle`, for the code
+PHP 8.5 or later, Symfony 8.2 and `phil/highlight`. Twig 3.32.1, for the filter; `phil/ujo-bundle`, for the code
 blocks of UJO documents; `symfony/asset-mapper`, for the stylesheet.
 
 ## Contributing

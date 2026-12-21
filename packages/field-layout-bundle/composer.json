@@ -48,6 +48,9 @@
         "symfony/validator": "^8.2.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "symfony/console": "For phil:field-layout:lint",
         "symfony/security-bundle": "For the context variables of the permissions",

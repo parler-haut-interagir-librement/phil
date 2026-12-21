@@ -8,7 +8,7 @@
 | `phil/text-diff` | The comparison of texts and documents |
 | `phil/ujo` | The documents `text_diff_document` reads |
 | `symfony/config`, `symfony/dependency-injection` 8.2 | The configuration and the services |
-| `twig/twig` 3.21, optional | The `text_diff` and `text_diff_document` filters |
+| `twig/twig` 3.32.1, optional | The `text_diff` and `text_diff_document` filters |
 | `phil/ujo-bundle`, optional | Documents read and rendered with the application's block types |
 | `symfony/html-sanitizer` 8.2, optional | HTML a template does not mark safe, sanitized rather than escaped |
 | `symfony/stimulus-bundle`, optional | The `comparison` controller |

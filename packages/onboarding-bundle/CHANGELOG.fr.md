@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=29f7ca8f000916e21b55baa9ab1bfc45cdc826e6bc40edea6ee7dc730bb2bca4 -->
+<!-- phil-dev source-sha256=27ba746710cf1df2e464f29c051a4dd05f39bc6f43276e6c4f4dedb362388e41 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   aucune plus ancienne.
 - Les boutons de la liste et de la visite prennent la variante par défaut du nouveau `Button` de
   `phil/ux-kit-bundle`, `primary`, qui n'écrit ni `data-variant` ni `data-size`.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.5-alpha - 2026-12-18
 

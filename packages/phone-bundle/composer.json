@@ -42,6 +42,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "doctrine/dbal": "For the phil_phone column type",
         "twig/twig": "For the phone and phone_link filters"

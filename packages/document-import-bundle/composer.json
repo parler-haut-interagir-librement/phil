@@ -50,6 +50,9 @@
         "symfony/yaml": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "phil/media-bundle": "For the imported images stored in the media library",
         "phil/upload-scan-bundle": "For each imported file scanned by an antivirus before it is parsed",

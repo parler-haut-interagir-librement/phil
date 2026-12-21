@@ -44,6 +44,9 @@
         "symfony/twig-bridge": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "phil/moderation-bundle": "Sends the reports on threads and replies to one moderation queue, through phil_forum.moderation.",
         "phil/trust-levels": "Names the new accounts by their trust level, through phil_forum.newcomers.trust_levels.",

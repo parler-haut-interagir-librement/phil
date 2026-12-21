@@ -61,7 +61,7 @@ public ?string $body = null;
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2.2 and `phil/ujo`. Twig 3.21, for the filters and functions.
+PHP 8.5 or later, Symfony 8.2.2 and `phil/ujo`. Twig 3.32.1, for the filters and functions.
 
 ## Contributing
 

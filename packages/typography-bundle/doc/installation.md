@@ -7,7 +7,7 @@
 | PHP 8.5 or later | As `phil/typography` |
 | `phil/typography` | The typographers, fixers and hyphenation patterns |
 | `symfony/config`, `symfony/dependency-injection` 8.2 | The configuration and the services |
-| `twig/twig` 3.21, optional | The `typography` and `typography_text` filters |
+| `twig/twig` 3.32.1, optional | The `typography` and `typography_text` filters |
 | `symfony/translation-contracts` 3.6 | The current locale, read from Symfony's `LocaleSwitcher` |
 | `symfony/translation` 8.2, optional | The `LocaleSwitcher`, which gives the filters the locale of the request |
 | `phil/ujo-bundle`, optional | The typographic pass over the HTML of UJO documents |

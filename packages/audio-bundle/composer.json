@@ -46,7 +46,8 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
-        "phil/media-bundle": "<0.1.1"
+        "phil/media-bundle": "<0.1.1",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "phil/media-bundle": "For uploads, and the local copies and storage of the jobs, the originals streamed into the copies (0.1.1 or later)",

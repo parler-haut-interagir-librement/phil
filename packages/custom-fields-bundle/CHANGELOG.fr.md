@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=385cd182d967bab7ffd8ca47436fed23b5d0a7ea5404c25d684621f40c7bafb5 -->
+<!-- phil-dev source-sha256=1d801e2a7d196a0c42e8d7e1233a7194fe87d5dd6ef654b7ef12852881599ad6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/custom-fields-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.1.1-alpha - 2026-12-16
 

@@ -54,6 +54,9 @@
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "symfony/twig-bundle": "For the glossary_link filter, the glossary functions and the page template",
         "twig/twig": "For the glossary_link filter, the glossary functions and the page template"

@@ -59,6 +59,9 @@
         "symfony/ux-twig-component": "^3.9.1",
         "twig/twig": "^3.32.1"
     },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
     "suggest": {
         "phil/outbox-bundle": "For index_entities: outbox, the default with Meilisearch and Loupe: each flush recorded in its transaction and indexed once relayed",
         "phil/search-loupe": "To index in SQLite files with Loupe, without a server",

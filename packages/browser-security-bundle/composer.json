@@ -65,7 +65,8 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
-        "symfony/security-http": "<8.2.2"
+        "symfony/security-http": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "doctrine/dbal": "For the violations kept in the table phil_csp_report",

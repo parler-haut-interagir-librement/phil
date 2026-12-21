@@ -43,7 +43,8 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
-        "symfony/form": "<8.2.2"
+        "symfony/form": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "doctrine/orm": "To add the version tables to the schema the ORM generates, so that a migration creates them",

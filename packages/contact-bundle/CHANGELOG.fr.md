@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da5280656a6868abefbd059420c6b9ecd681e8c32a5fbcbbb7155248189b5420 -->
+<!-- phil-dev source-sha256=4073f7cf07377f6fc8fdc3c007c4a13bde97973e0cda3dcc4316df7fade292c6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.3-alpha - 2026-12-18
 

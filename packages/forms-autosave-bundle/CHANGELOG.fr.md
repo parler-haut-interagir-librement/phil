@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef808840ac49953104e561b43554524c87607cf3378b0222f2ec51616dcbdc0c -->
+<!-- phil-dev source-sha256=ab09594531b41974d41586562d9c5678f82379f5d4ed0ab8ff00fe4323523a74 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Retiré
 
 - La suggestion de `phil/ux-kit-shadcn`, abandonné : la recette `AutosaveStatus` vient de `phil/ux-kit-bundle` seul.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.4.1-alpha - 2026-12-18
 

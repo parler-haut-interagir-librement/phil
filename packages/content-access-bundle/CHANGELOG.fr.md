@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a44943ab1eb5f58e68912fef39450dba7d7a2c7f23edd8115baaee03ad6f0e9 -->
+<!-- phil-dev source-sha256=30581ec8bfa0729611d172674a4eff375bdfd2d307c254c3e1c79b752ece2b53 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 - Les dépendances de développement prennent `phil/commerce-subscription-bundle` 0.4, la version mineure qui sort avec
   lui, et aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.1.1-alpha - 2026-12-16
 

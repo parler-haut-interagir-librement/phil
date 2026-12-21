@@ -7,7 +7,7 @@
 | PHP 8.5 or later | As `phil/highlight` |
 | `phil/highlight` | The highlighter and its languages |
 | `symfony/config`, `symfony/dependency-injection` 8.2 | The configuration and the services |
-| `twig/twig` 3.21, optional | The `highlight` filter |
+| `twig/twig` 3.32.1, optional | The `highlight` filter |
 | `phil/ujo-bundle`, optional | The code blocks of UJO documents coloured on the server |
 | `symfony/asset-mapper` 8.2, optional | The theme stylesheet, mapped as `phil-highlight/highlight.css` |
 
