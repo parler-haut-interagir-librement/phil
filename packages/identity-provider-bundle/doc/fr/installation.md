@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8fbaf446f3b9b0bd1380c11f0188e05b53ca954675bb070deec5c26d15ec9ac6 -->
+<!-- phil-dev source-sha256=7125c5a568e273eee59354673c9eebcc51e08b6304715ea9713566f5ebf02eb1 -->
 # Installation
 
 ```sh
@@ -215,8 +215,7 @@ php bin/console ux:install field --kit=github.com/parler-haut-interagir-libremen
 php bin/console ux:install input --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-Les recettes ont les noms, les props et les blocs du kit Shadcn du Toolkit : un site sur Tailwind les installe donc
-depuis le kit Shadcn à la place. On les trouve sous le sous-répertoire des composants de la configuration `ux_toolkit`,
+On les trouve sous le sous-répertoire des composants de la configuration `ux_toolkit`,
 comme `phil_identity_kit('Field:Label')` les nomme ; dans un environnement où le Toolkit n'est pas activé, répétez-le
 dans l'option `kit_subdirectory`. Tout gabarit se remplace par un gabarit de l'application dans
 `templates/bundles/PhilIdentityProviderBundle/`.

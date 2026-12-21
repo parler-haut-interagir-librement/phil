@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26cf32a2cbf82c91d248e9f921b7f26d5d0b98835282b1e85eb6927afe33f5e4 -->
+<!-- phil-dev source-sha256=1157ec74b5e1656e8b2677eeb89b024148785a51707e6c64d4d033850007d555 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure ou utilise. Les auteurs et les sujets sont des références de
@@ -76,7 +76,7 @@ public function __invoke(CommentWritten $event): void
 
 | Point | Comment |
 |---|---|
-| Les recettes | Installées par le Symfony UX Toolkit à partir du kit PHIL UX ou du kit Shadcn ; leur sous-répertoire est lu dans `ux_toolkit`, ou dans `kit_subdirectory` |
+| Les recettes | Installées par le Symfony UX Toolkit à partir du kit PHIL UX ; leur sous-répertoire est lu dans `ux_toolkit`, ou dans `kit_subdirectory` |
 | La page d'un formulaire arrêté | `templates/bundles/PhilCommentsBundle/stopped.html.twig`, qui reçoit `message`, `back` et `body` |
 | Les libellés | Le domaine de traduction `phil_comments`, clés `page.*` |
 | La section | Son `id`, `phil-comments-page`, le fragment où revient un formulaire ; les attributs du composant sont ajoutés à la `<section>` |

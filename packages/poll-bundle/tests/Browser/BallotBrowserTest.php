@@ -11,15 +11,13 @@ use Facebook\WebDriver\WebDriverKeys;
 use Override;
 use Phil\PollBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\ProcessManager\WebServerManager;
 
 /**
- * The ballot and the results in a real Chrome, driven by the chromedriver of the system, drawn by the PHIL UX kit and
- * by the Shadcn kit, on the pages of the functional application in its browser environments, served by PHP's
- * built-in server: each kind of ballot filled with the keyboard alone and posted, a blank ballot, a ballot refused and
+ * The ballot and the results in a real Chrome, driven by the chromedriver of the system, drawn by the PHIL UX kit, on
+ * the pages of the functional application in its browser environment, served by PHP's built-in server: each kind of ballot filled with the keyboard alone and posted, a blank ballot, a ballot refused and
  * its message announced, a form disabled for someone signed out, and the names a screen reader gives the groups, the
  * radio buttons and the bars, as Chrome computes them. Run apart, like Infection: `composer test:browser`.
  */
@@ -42,17 +40,11 @@ final class BallotBrowserTest extends TestCase
     #[Override]
     public static function setUpBeforeClass(): void
     {
-        if (null === TestKernel::shadcnKit()) {
-            self::markTestSkipped('The Symfony UX Toolkit is not installed.');
-        }
+        // New polls for each run: their file lives in the cache of the kernel's browser environment.
+        $file = new TestKernel(TestKernel::BROWSER, true)->getCacheDir().'/polls.sqlite';
 
-        // New polls for each run: their files live in the caches of the kernel's browser environments.
-        foreach ([TestKernel::BROWSER, TestKernel::BROWSER_SHADCN] as $environment) {
-            $file = new TestKernel($environment, true)->getCacheDir().'/polls.sqlite';
-
-            if (is_file($file)) {
-                unlink($file);
-            }
+        if (is_file($file)) {
+            unlink($file);
         }
 
         self::$server = new WebServerManager(__DIR__, self::HOST, self::PORT, __DIR__.'/router.php', env: ['TMPDIR' => sys_get_temp_dir()]);
@@ -70,19 +62,9 @@ final class BallotBrowserTest extends TestCase
         self::$server = null;
     }
 
-    /**
-     * @return iterable<string, array{string}>
-     */
-    public static function kits(): iterable
+    public function testASingleBallotIsFilledWithTheKeyboard(): void
     {
-        yield 'PHIL UX' => ['phil'];
-        yield 'Shadcn' => ['shadcn'];
-    }
-
-    #[DataProvider('kits')]
-    public function testASingleBallotIsFilledWithTheKeyboard(string $kit): void
-    {
-        $this->open($kit, 'single');
+        $this->open('single');
 
         $group = $this->element('[role="radiogroup"]');
         self::assertSame('radiogroup', $this->accessibleRole($group));
@@ -100,10 +82,9 @@ final class BallotBrowserTest extends TestCase
         self::assertSame('Coffee', $this->accessibleName($this->element('[role="progressbar"], progress')));
     }
 
-    #[DataProvider('kits')]
-    public function testABlankBallotIsCast(string $kit): void
+    public function testABlankBallotIsCast(): void
     {
-        $this->open($kit, 'multiple');
+        $this->open('multiple');
 
         self::assertTrue($this->read('document.querySelector("form").checkValidity()'), 'A blank ballot is accepted.');
         $this->element('button[type="submit"]')->sendKeys(WebDriverKeys::ENTER);
@@ -111,10 +92,9 @@ final class BallotBrowserTest extends TestCase
         $this->waitUntil('document.querySelector(".phil-poll-results__ballots").textContent.includes("1 of them blank.")');
     }
 
-    #[DataProvider('kits')]
-    public function testABallotRefusedIsAnnounced(string $kit): void
+    public function testABallotRefusedIsAnnounced(): void
     {
-        $this->open($kit, 'multiple', 'dee');
+        $this->open('multiple', 'dee');
 
         foreach (['tea', 'coffee', 'cocoa'] as $drink) {
             $box = $this->element('input[value="'.$drink.'"]');
@@ -133,10 +113,9 @@ final class BallotBrowserTest extends TestCase
         self::assertSame('true', $this->element('fieldset')->getAttribute('aria-invalid'));
     }
 
-    #[DataProvider('kits')]
-    public function testARankedBallotIsFilledWithTheKeyboard(string $kit): void
+    public function testARankedBallotIsFilledWithTheKeyboard(): void
     {
-        $this->open($kit, 'ranked');
+        $this->open('ranked');
 
         $select = $this->element('select[name="ranks[cocoa]"]');
         self::assertSame('combobox', $this->accessibleRole($select));
@@ -152,10 +131,9 @@ final class BallotBrowserTest extends TestCase
         self::assertSame('Cocoa', $this->element('[data-winner] span')->getText());
     }
 
-    #[DataProvider('kits')]
-    public function testAScaleIsMarkedWithTheKeyboard(string $kit): void
+    public function testAScaleIsMarkedWithTheKeyboard(): void
     {
-        $this->open($kit, 'scale');
+        $this->open('scale');
 
         self::assertSame('How was the evening?', $this->accessibleName($this->element('[role="radiogroup"]')));
         self::assertSame('Great', $this->accessibleName($this->element('input[value="5"]')));
@@ -168,10 +146,9 @@ final class BallotBrowserTest extends TestCase
         self::assertSame(['1', '2', '3', '4', '5'], $this->read('[...document.querySelectorAll(".phil-poll-results__line > span:first-child")].map(label => label.textContent.trim()).map(label => label === "Poor" ? "1" : label === "Great" ? "5" : label)'));
     }
 
-    #[DataProvider('kits')]
-    public function testANetPromoterScoreIsShownWithItsGroups(string $kit): void
+    public function testANetPromoterScoreIsShownWithItsGroups(): void
     {
-        $this->open($kit, 'nps');
+        $this->open('nps');
 
         // The arrows wrap around a group of radio buttons: up from the lowest mark is the highest.
         $this->element('input[value="0"]')->sendKeys(WebDriverKeys::ARROW_UP);
@@ -182,25 +159,24 @@ final class BallotBrowserTest extends TestCase
         self::assertSame(['Net Promoter Score', '100', 'Promoters (9–10)', '1', 'Passives (7–8)', '0', 'Detractors (0–6)', '0'], $this->read('[...document.querySelectorAll(".phil-poll-results__nps > *")].map(item => item.textContent.trim())'));
     }
 
-    #[DataProvider('kits')]
-    public function testTheFormIsDisabledWhenVotingIsNotAllowed(string $kit): void
+    public function testTheFormIsDisabledWhenVotingIsNotAllowed(): void
     {
-        $this->open($kit, 'single', '');
+        $this->open('single', '');
 
         self::assertFalse($this->element('input[value="tea"]')->isEnabled());
         self::assertTrue($this->read('document.querySelector("fieldset").disabled'));
         self::assertSame(0, $this->read('document.querySelectorAll("button").length'));
 
-        $this->open($kit, 'closed');
+        $this->open('closed');
         self::assertFalse($this->element('input[value="tea"]')->isEnabled());
         self::assertSame('This poll is not open.', $this->element('.phil-poll-ballot__status')->getText());
         self::assertSame('Coffee', $this->element('[data-winner] span')->getText());
         self::assertSame('Winner', $this->element('[data-winner] strong')->getText());
     }
 
-    private function open(string $kit, string $kind, string $as = 'bob'): void
+    private function open(string $kind, string $as = 'bob'): void
     {
-        $this->browser()->request('GET', '/'.$kit.'/'.$kind.'?as='.$as);
+        $this->browser()->request('GET', '/'.$kind.'?as='.$as);
         $this->waitUntil('document.querySelector("form.phil-poll-ballot") !== null');
     }
 

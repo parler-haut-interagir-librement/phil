@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9002c291a4d08c08012c47c24a3c2292f4122dbe1870424bda512e95b9a77a74 -->
+<!-- phil-dev source-sha256=c673db093fbae6eb2fa5e65961fc17df765be90f74ffaf7d297e01de38f7d83f -->
 # Administration
 
 La page est servie par les routes de `@PhilIncidentModeBundle/config/routes/admin.php`, sous le préfixe que choisit
@@ -70,9 +70,9 @@ en-tête `Sec-Fetch-Site` dit `cross-site` — ou sans jeton valide est refusé 
 
 ## L'apparence
 
-Les pages dessinent les recettes du kit — `Alert`, `Badge`, `Button`, `Field`, `Input`, `NativeSelect`, `Table`,
-`Textarea` —, que le kit PHIL UX et le kit Shadcn de Symfony UX Toolkit ont tous deux, par la fonction Twig
-`phil_incident_kit('Button')`, qui préfixe le sous-répertoire des composants. Elles étendent le gabarit de `layout`, qui
+Les pages dessinent les recettes du kit PHIL UX — `Alert`, `Badge`, `Button`, `Field`, `Input`, `NativeSelect`,
+`Table`, `Textarea` —, par la fonction Twig `phil_incident_kit('Button')`, qui préfixe le sous-répertoire des
+composants. Elles étendent le gabarit de `layout`, qui
 remplit les blocs `title` et `main` ; une application donne le sien, ou remplace les gabarits sous
 `templates/bundles/PhilIncidentModeBundle/`. Aucun script n'est nécessaire.
 

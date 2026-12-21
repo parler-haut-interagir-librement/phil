@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb6be985667831475a5044dc4fb03b5a3c386033f797ca3dd9c711e534b03335 -->
+<!-- phil-dev source-sha256=ef808840ac49953104e561b43554524c87607cf3378b0222f2ec51616dcbdc0c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/forms-autosave-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Retiré
+
+- La suggestion de `phil/ux-kit-shadcn`, abandonné : la recette `AutosaveStatus` vient de `phil/ux-kit-bundle` seul.
 
 ## 0.4.1-alpha - 2026-12-18
 

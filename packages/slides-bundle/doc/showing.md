@@ -55,8 +55,7 @@ is left to the page. The buttons *Previous*, *Next* and *Full screen* do the sam
 ## The look
 
 `assets/styles/slides.css` dresses the deck over the PHIL UX stylesheet, with its tokens — `--phil-space-*`,
-`--phil-color-*`, `--phil-radius-md`, `--phil-duration-sm` —, else those of the Shadcn kit, else a system colour or an
-OKLCH value. The buttons take the look of the kit's `Button`. A slide is a container whose
+`--phil-color-*`, `--phil-radius-md`, `--phil-duration-sm` —, else a system colour or an OKLCH value. The buttons take the look of the kit's `Button`. A slide is a container whose
 text grows with its width. The state classes are `isPresenting`, `isCurrent`, `isPending` and `isFullscreen`; the
 classes of the directive `class` and of `pageStyle` blocks go on each slide, beside `phil-slide`, for the application's
 own styles.

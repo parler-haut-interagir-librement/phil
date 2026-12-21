@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1593b85af496c9f37742f52b86b8d093e2c13dde77402ed866229330382ca5a6 -->
+<!-- phil-dev source-sha256=1fdf1a004becccaa040cb04f0fb3377fb356739cfd64a5a7bd501d7a53e59c16 -->
 # Installation
 
 ## Prérequis
@@ -50,9 +50,7 @@ php bin/console ux:install badge --kit=github.com/parler-haut-interagir-libremen
 php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-Un site sur Tailwind installe plutôt les mêmes recettes depuis le kit Shadcn du Toolkit ; les pages sont testées avec
-les deux kits. Voir
-[Pages](pages.md#les-recettes-du-kit).
+Voir [Pages](pages.md#les-recettes-du-kit).
 
 ## Les routes
 

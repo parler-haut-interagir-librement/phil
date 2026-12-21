@@ -16,7 +16,7 @@
 | The routes the gate lets through | `gate.exempt_routes`, `gate.exempt_paths` |
 | The words of the pages | The messages of the `phil_terms` domain, `policy.<key>` for each title |
 | The pages | `pages.layout`, `admin.layout`, and the templates under `@PhilTerms/` overridden in `templates/bundles/PhilTermsBundle/` |
-| The look of the pages | The recipes of the kit the application installs — PHIL UX or Shadcn —, edited in its own components directory; `kit_subdirectory` where they are |
+| The look of the pages | The recipes of the PHIL UX kit the application installs, edited in its own components directory; `kit_subdirectory` where they are |
 | The clock | The `clock` option: the bundle never reads the time itself |
 
 ## The invariants of a store

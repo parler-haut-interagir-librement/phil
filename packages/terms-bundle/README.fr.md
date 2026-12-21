@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2c178c8835029eb3bd5dcaa15071af34498f6b3c007056ca17eb523a1d4d859 -->
+<!-- phil-dev source-sha256=f805dc39cab900b963e4fc0cecc50495716c4209d9eb03c531d4d72237fa829f -->
 # phil/terms-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/terms-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/terms-bundle)
@@ -35,7 +35,7 @@ Il s'adresse à tout site ouvert au public qui doit montrer quelles conditions c
 | La licence des contributions, choisie avec une version et datée par son acceptation | Implémenté et testé |
 | Pages publiques versionnées et changements entre deux versions | Implémenté et testé |
 | L'administration en Twig, en anglais et en français, greffée sur les tableaux de bord d'EasyAdmin | Implémenté, testé dans un noyau avec et sans EasyAdmin |
-| Les pages dessinées par les recettes du kit PHIL UX ou du kit Shadcn, chacun rendu avec les deux dans les tests | Implémenté et testé |
+| Les pages dessinées par les recettes du kit PHIL UX, rendues dans les tests où que le kit soit installé | Implémenté et testé |
 | Les moments gardés en UTC, l'administration les montrant dans son fuseau horaire | Implémenté et testé |
 | `phil:terms:outstanding`, `phil:terms:check-legal-links`, l'exportation et l'effacement des acceptations | Implémenté et testé |
 | La recette Flex : le bundle, sa configuration et ses routes, et les deux classes qui nomment les membres | Écrite dans `recipe/0.1`, pour le dépôt de recettes de PHIL |
@@ -97,8 +97,8 @@ $terms->accept($member->id, 'terms', 1, AcceptanceChannel::Api);
 ## Prérequis
 
 PHP 8.5 ou plus récent, `phil/email-address` 0.1, Symfony 8.2.2 ou plus récent, Doctrine DBAL 4.5 ou plus récent, Twig
-3.21 ou plus récent et Symfony UX Twig Component 3.7 ou plus récent, avec les recettes du kit PHIL UX — ou du kit Shadcn
-— installées par le Symfony UX Toolkit. Doctrine ORM, la console, le composant de formulaires, le planificateur, le
+3.21 ou plus récent et Symfony UX Twig Component 3.7 ou plus récent, avec les recettes du kit PHIL UX installées par le
+Symfony UX Toolkit. Doctrine ORM, la console, le composant de formulaires, le planificateur, le
 traducteur, EasyAdmin, `phil/ip-anonymizer`, `phil/legal-notices-bundle`, `phil/notifications-bundle`,
 `phil/privacy-bundle`, `phil/text-diff` et `phil/ujo` sont facultatifs.
 

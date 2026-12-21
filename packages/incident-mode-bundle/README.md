@@ -10,8 +10,8 @@ phil/incident-mode-bundle wires the library `phil/incident-mode` into Symfony. I
 the application chooses, and the schema listener of the library adds it to the schema Doctrine generates. The presets
 come from the configuration: the five built-in ones, the application's own, some replaced or left out. An incident is
 started, extended within its preset and lifted from an administration page — protected by a role, every form posted
-with a CSRF token, built from the recipes of the PHIL UX kit or of the Shadcn kit — or from four console commands, in
-the name of an actor known by a stable identifier, never an e-mail address.
+with a CSRF token, built from the recipes of the PHIL UX kit — or from four console commands, in the name of an actor
+known by a stable identifier, never an e-mail address.
 
 While an incident is in force, the checkpoints refuse what it suspends: a controller that carries
 `#[SuspendedDuring('signups')]`, a route whose defaults name a restriction, a code path that calls
@@ -32,7 +32,7 @@ requests. The services keep nothing between requests.
 |---|---|
 | The table on a configurable connection, the schema listener, the presets of the configuration | Implemented and tested on SQLite, MySQL and PostgreSQL |
 | `phil:incident:start`, `phil:incident:extend`, `phil:incident:lift`, `phil:incident:list` | Implemented and tested |
-| The administration page: start from a preset, extend within it, lift, the journal a page at a time | Implemented and tested with the PHIL UX kit and the Shadcn kit |
+| The administration page: start from a preset, extend within it, lift, the journal a page at a time | Implemented and tested with the PHIL UX kit |
 | The lifting by the delayed Messenger message and the recurring sweep of Symfony Scheduler | Implemented and tested |
 | The refusal page, the status page, the notice fragment, the banner, the Twig functions | Implemented and tested in English and French |
 | `#[SuspendedDuring]`, the route default `_suspended_during`, `Checkpoint`, the option `suspended_during` of the forms | Implemented and tested |

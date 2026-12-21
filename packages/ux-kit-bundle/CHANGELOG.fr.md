@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f892e8453b1acb58f4ac60e386a111edaac20fda612fb6aba677f6ce8652595a -->
+<!-- phil-dev source-sha256=724aad85ae7c5944999b3639f5330e809c2bb5892cabb8045235d9a7e8d48b5c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -46,6 +46,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Le test de la page des tests navigateur admet une partie habillée par son élément, un bouton, ou par son `data-slot`.
 - Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+
+### Retiré
+
+- Le kit compagnon `phil/ux-kit-shadcn`, abandonné : le kit ne promet plus les props et les contrôleurs du kit Shadcn,
+  seulement ses noms ; les bundles PHIL ne dessinent qu'avec ce kit.
 
 ## 0.9.1-alpha - 2026-12-18
 

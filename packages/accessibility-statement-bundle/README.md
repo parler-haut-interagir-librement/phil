@@ -19,7 +19,7 @@ what people wrote of each criterion. The versions stay in the configuration, or 
 
 The statement itself is `phil/accessibility-statement`, a plain PHP library; the bundle adds the page, the stores, the
 command, an administration page that publishes the next version, and the Twig functions. The templates draw their parts
-with recipes of the PHIL UX kit — or the Shadcn kit — installed by the Symfony UX Toolkit. The feedback channel may be
+with recipes of the PHIL UX kit installed by the Symfony UX Toolkit. The feedback channel may be
 a form of `phil/forms-bundle` or the contact form of `phil/contact-form-bundle`.
 
 ## Status
@@ -35,7 +35,7 @@ a form of `phil/forms-bundle` or the contact form of `phil/contact-form-bundle`.
 | The audit read from a directory of JSON reports, or from an `AuditSource` of the application | Implemented and tested |
 | `phil:accessibility-statement:generate` | Implemented and tested |
 | `phil:accessibility-statement:review`, the review of a version of the table after its publication | Implemented and tested |
-| The templates drawn with the recipes of the PHIL UX kit or the Shadcn kit, each rendered with both in the tests; the feedback form of `phil/forms-bundle` | Implemented and tested |
+| The templates drawn with the recipes of the PHIL UX kit, rendered in the tests wherever the kit is installed; the feedback form of `phil/forms-bundle` | Implemented and tested |
 | The administration page that publishes the next version, behind a role and a CSRF token | Implemented and tested |
 | The moments of publication kept in UTC | Implemented and tested |
 | The Flex recipe: the bundle, a configuration that publishes nothing until the statement is written, and the route | Written in `recipe/0.1`, for the recipes repository of PHIL |

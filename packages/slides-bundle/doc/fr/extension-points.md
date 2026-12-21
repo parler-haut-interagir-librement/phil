@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13767f9252c94e419ddd73fe6444a01eaa2c553425e6427827e592f28f41a4aa -->
+<!-- phil-dev source-sha256=b3de4b6d98af00922a134e74a028f0e487091e81c9994be59989cc1f8d4e2776 -->
 # Points d'extension
 
 Ce qu'une application configure, remplace, substitue ou sur quoi elle s'appuie. Le paquet est en `0.x` : ses points
@@ -22,7 +22,7 @@ CHANGELOG dit comment.
 | Les types de blocs, le HTML brut, les limites d'un document | La configuration de `phil_ujo` : chaque diapositive est rendue par son service `Ujo` |
 | Un type de bloc propre à l'application | Enregistré auprès de `phil/ujo-bundle`, comme pour tous les documents |
 | Le balisage | `@PhilSlides/deck.html.twig`, `presenter.html.twig`, `presenter_page.html.twig`, `layout.html.twig`, `print.html.twig` et `_slide.html.twig`, remplacés dans `templates/bundles/PhilSlidesBundle/` |
-| Les boutons | La recette `Button` du kit que l'application a installé, PHIL UX ou Shadcn, sous le nom que donne `slides_kit('Button')` ; `kit_subdirectory` |
+| Les boutons | La recette `Button` du kit PHIL UX, sous le nom que donne `slides_kit('Button')` ; `kit_subdirectory` |
 | Les libellés | Le domaine de traduction `phil_slides` : les traductions d'une application remplacent celles qui sont fournies |
 | L'apparence | `assets/styles/slides.css`, ses classes `phil-slide*` et ses états `isX` ; les classes données par la directive `class` et par les blocs `pageStyle` |
 | L'apparence imprimée | `assets/styles/slides-print.css`, ou les feuilles de style propres à l'application autour de `DeckPrint::body()` |

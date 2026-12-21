@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49cf9f76ad8ed06d72a2569a80b0a3f7847b618585d791dd8c11a5a4e4c86c68 -->
+<!-- phil-dev source-sha256=c0ebe2dfe58c89a088ded2551dc8251a59819d421a4f63528443243d5401944a -->
 # Installation
 
 ## Prérequis
@@ -19,7 +19,7 @@
 | `symfony/translation` | facultatif | Les libellés en anglais et en français |
 | `phil/paged-media-bundle` | facultatif | `DeckPdf`, le PDF d'une présentation par le moteur d'impression configuré |
 | `symfony/security-bundle` | facultatif | Le rôle que demandent les routes du présentateur ; sans lui, elles sont refusées à tous |
-| `phil/ux-kit-bundle`, ou le kit Shadcn de `symfony/ux-toolkit` | l'un des deux | La recette `Button`, installée par le Toolkit de Symfony UX |
+| `phil/ux-kit-bundle` | requis | La recette `Button`, installée par le Toolkit de Symfony UX |
 
 ## Activer le bundle
 
@@ -53,19 +53,17 @@ return [
 
 ## Le kit
 
-Les gabarits dessinent chaque bouton et chaque lien de leurs commandes avec la recette `Button` du kit que l'application
-a installé, par le Toolkit de Symfony UX :
+Les gabarits dessinent chaque bouton et chaque lien de leurs commandes avec la recette `Button` du kit PHIL UX, installée
+par le Toolkit de Symfony UX :
 
 ```sh
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
-# or, with the Shadcn kit on Tailwind
-php bin/console ux:install button --kit=shadcn
 ```
 
 La recette est appelée par le nom que lui donne le Toolkit : avec un sous-répertoire de composants `ui` dans la
 configuration `ux_toolkit`, `ui:Button`. Sans le Toolkit, nommez le sous-répertoire avec
 `phil_slides.kit_subdirectory`. Chaque bouton garde son libellé, son action Stimulus, sa cible et son état
-`aria-pressed` dans l'un ou l'autre kit ; le kit donne l'apparence.
+`aria-pressed` ; le kit donne l'apparence.
 
 ## Les contrôleurs et la feuille de style
 
@@ -76,6 +74,5 @@ ce dossier à `@phil/slides-bundle` ; la recette Flex de Symfony UX ajoute les d
 de `@hotwired/stimulus` 3.
 
 La feuille de style habille les diapositives par-dessus celle de PHIL UX, `phil/ux-css` : elle utilise ses jetons
-`--phil-*`, sinon les jetons du kit Shadcn — `--background`, `--foreground`, `--border` —, sinon les couleurs du
-système, et son style sans classe pour les liens et les titres. Ses états sont des classes de la forme `isX` et `hasX`
+`--phil-*`, sinon les couleurs du système, et son style sans classe pour les liens et les titres. Ses états sont des classes de la forme `isX` et `hasX`
 de PHIL UX, et chaque couleur qu'elle mélange l'est en OKLCH.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=394a4c0a294535527f4496a2a2d5646c54413ca08f80baa36aba9acff8216d26 -->
+<!-- phil-dev source-sha256=9c64e22a4e96b9cad9baa564d103300f90cfcb344e72d310f7af1512ded3be51 -->
 # phil/accessibility-statement-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/accessibility-statement-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/accessibility-statement-bundle)
@@ -22,7 +22,7 @@ critère. Les versions restent dans la configuration, ou dans une table avec Doc
 
 La déclaration elle-même est `phil/accessibility-statement`, une bibliothèque PHP simple. Le bundle ajoute la page, les
 stockages, la commande, une page d'administration qui publie la version suivante, et les fonctions Twig. Les gabarits
-dessinent leurs parties avec des recettes du kit PHIL UX, ou du kit Shadcn, installées par le Symfony UX Toolkit. Le
+dessinent leurs parties avec des recettes du kit PHIL UX, installées par le Symfony UX Toolkit. Le
 moyen de rétroaction peut être un formulaire de `phil/forms-bundle` ou le formulaire de contact de
 `phil/contact-form-bundle`.
 
@@ -39,7 +39,7 @@ moyen de rétroaction peut être un formulaire de `phil/forms-bundle` ou le form
 | L'audit lu dans un répertoire de rapports JSON, ou dans un `AuditSource` de l'application | Implémenté et testé |
 | `phil:accessibility-statement:generate` | Implémenté et testé |
 | `phil:accessibility-statement:review`, la revue d'une version de la table après sa publication | Implémenté et testé |
-| Les gabarits dessinés avec les recettes du kit PHIL UX ou du kit Shadcn, chacun rendu avec les deux dans les tests ; le formulaire de rétroaction de `phil/forms-bundle` | Implémenté et testé |
+| Les gabarits dessinés avec les recettes du kit PHIL UX, rendus dans les tests où que le kit soit installé ; le formulaire de rétroaction de `phil/forms-bundle` | Implémenté et testé |
 | La page d'administration qui publie la version suivante, derrière un rôle et un jeton CSRF | Implémenté et testé |
 | Les moments de publication gardés en UTC | Implémenté et testé |
 | La recette Flex : le bundle, une configuration qui ne publie rien tant que la déclaration n'est pas écrite, et la route | Écrite dans `recipe/0.1`, pour le dépôt de recettes de PHIL |

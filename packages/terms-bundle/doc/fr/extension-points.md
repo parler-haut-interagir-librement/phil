@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2b9452e3433f32ed4ad6ddf22517fec4d5273b3291cf8fdb55df332f1539a4c -->
+<!-- phil-dev source-sha256=39f540072ce6e9148b940d01ee40325efa8eea186aebba5dda97b34389994d55 -->
 # Points d'extension
 
 | Point | Comment |
@@ -17,7 +17,7 @@
 | Les routes que la porte laisse passer | `gate.exempt_routes`, `gate.exempt_paths` |
 | Les mots des pages | Les messages du domaine `phil_terms`, `policy.<key>` pour chaque titre |
 | Les pages | `pages.layout`, `admin.layout`, et les gabarits sous `@PhilTerms/` redéfinis dans `templates/bundles/PhilTermsBundle/` |
-| L'apparence des pages | Les recettes du kit que l'application installe — PHIL UX ou Shadcn —, modifiées dans son propre répertoire de composants ; `kit_subdirectory` là où elles se trouvent |
+| L'apparence des pages | Les recettes du kit PHIL UX que l'application installe, modifiées dans son propre répertoire de composants ; `kit_subdirectory` là où elles se trouvent |
 | L'horloge | L'option `clock` : le bundle ne lit jamais l'heure lui-même |
 
 ## Les invariants d'un stockage

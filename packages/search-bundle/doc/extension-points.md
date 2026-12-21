@@ -90,7 +90,7 @@ search.
 
 The template `@PhilSearch/components/SearchFilters.html.twig` is overridden as any bundle template, in
 `templates/bundles/PhilSearchBundle/components/`. The component reads its recipes by name, so a kit with the same
-names and props — the Tailwind kit `phil/ux-kit-shadcn` — draws it too. The controller dispatches nothing and reads
+names and props draws it too. The controller dispatches nothing and reads
 only its targets, `form`, `status` and `submit`, and its value `results`.
 
 ## Services

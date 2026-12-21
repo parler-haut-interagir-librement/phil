@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1ea5fe6f64b66735ca5f4aa46014270cad20a95ddbcedde6376cb8803f3f056a -->
+<!-- phil-dev source-sha256=970a9bd333acc6322fd1430492e929ffd41bd5f684a4b2ec06169da496c2a490 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/audit-bundle` 0.4 et `phil/tenancy-bundle` 0.3, les versions mineures
   publiées le 2026-12-18, et aucune plus ancienne.
+
+### Retiré
+
+- Le kit Shadcn n'est plus pris en charge ni testé : l'administration est dessinée par les seules recettes de
+  `phil/ux-kit-bundle`. Les dépendances de développement laissent `symfony/ux-toolkit` et `twig/html-extra`.
 
 ## 0.2.4-alpha - 2026-12-18
 

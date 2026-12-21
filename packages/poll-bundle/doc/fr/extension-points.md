@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac2a6ba73aa2118d56adb0c798a91e0c48d2b815d02f92809cc13604d03a908b -->
+<!-- phil-dev source-sha256=576d966237c7799ff4fade7e32e17aaac2931cbcfec092072ddb98e1594cf53b -->
 # Points d'extension
 
 ## `PollPolicy`
@@ -105,7 +105,7 @@ sont dans le catalogue `phil_poll+intl-icu`, en ICU MessageFormat : une applicat
 
 | Quoi | Où |
 |---|---|
-| Les recettes | Installées par le Symfony UX Toolkit depuis le kit PHIL UX ou le kit Shadcn ; leur sous-répertoire lu dans `ux_toolkit`, ou `kit_subdirectory` |
+| Les recettes | Installées par le Symfony UX Toolkit depuis le kit PHIL UX ; leur sous-répertoire lu dans `ux_toolkit`, ou `kit_subdirectory` |
 
 ## Les événements
 

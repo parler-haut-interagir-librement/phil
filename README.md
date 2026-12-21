@@ -446,10 +446,9 @@ rules a change follows.
 | Package | Description |
 |---|---|
 | [`phil/ux-css`](https://github.com/parler-haut-interagir-librement/ux-css) | phil-ux, a mostly classless CSS framework on `--phil-*` tokens, light and dark, whose themes are checked for contrast. |
-| [`phil/ux-kit-bundle`](https://github.com/parler-haut-interagir-librement/ux-kit-bundle) | The PHIL UX kit for the Symfony UX Toolkit: the recipes of the Shadcn kit, styled with phil-ux, copied by `ux:install`. |
+| [`phil/ux-kit-bundle`](https://github.com/parler-haut-interagir-librement/ux-kit-bundle) | The PHIL UX kit for the Symfony UX Toolkit: recipes styled with phil-ux, with Stimulus controllers of their own, copied by `ux:install`. |
 | [`phil/ux-bundle`](https://github.com/parler-haut-interagir-librement/ux-bundle) | The PHIL UX form theme on every form of a Symfony application, and the stylesheet of `phil/ux-css` in AssetMapper. |
 | [`phil/ux-easyadmin-bundle`](https://github.com/parler-haut-interagir-librement/ux-easyadmin-bundle) | The EasyAdmin back-office in the colours, corners and fonts of the phil-ux tokens, light and dark. |
-| [`phil/ux-kit-shadcn`](https://github.com/parler-haut-interagir-librement/ux-kit-shadcn) | Tailwind versions, in the style of the Shadcn kit, of the extra PHIL UX recipes, under the same names and props, copied by `ux:install`. |
 
 ### Integrations
 

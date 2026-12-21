@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b5f5833653da182f10fd865ae02151850c833a8a92abe4d75cf89eb801db9f9 -->
+<!-- phil-dev source-sha256=c283198afbcdfee21b4ed57dedc41f0d4cd3dd395a3af201be66a77598180b8e -->
 # phil/slides-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/slides-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/slides-bundle)
@@ -29,9 +29,8 @@ installé.
 
 Il s'adresse aux applications Symfony qui présentent des conférences, des cours ou des rapports sous forme de
 diapositives, à partir des documents qu'elles conservent déjà. Les contrôleurs sont servis par AssetMapper ; les boutons et
-les liens sont la recette `Button` du kit PHIL UX ou du kit Shadcn, installée par le Toolkit de Symfony UX ;
-l'apparence repose sur les jetons `--phil-*` de la feuille de style de PHIL UX, et les libellés sont en anglais et en
-français.
+les liens sont la recette `Button` du kit PHIL UX, installée par le Toolkit de Symfony UX ; l'apparence repose sur les
+jetons `--phil-*` de la feuille de style de PHIL UX, et les libellés sont en anglais et en français.
 
 ## État
 
@@ -41,7 +40,7 @@ français.
 | `CommentDirectives` : notes et directives Marp tirées des commentaires HTML, que `phil/markup` conserve comme modulations `note` | Implémenté et testé |
 | `DeckReader` : des présentations à partir d'un document, de son JSON, d'une lecture de `phil/markup` ou d'une source | Implémenté et testé |
 | `SlideRenderer` : chaque diapositive et ses notes rendues par le service `Ujo` de `phil/ujo-bundle` | Implémenté et testé |
-| Les gabarits de l'auditoire et du présentateur, les fonctions Twig, leurs boutons du kit PHIL UX ou Shadcn | Implémenté et testé |
+| Les gabarits de l'auditoire et du présentateur, les fonctions Twig, leurs boutons du kit PHIL UX | Implémenté et testé |
 | Les routes du présentateur : vue du présentateur et PDF avec les notes, pour le rôle `presenter_role` seulement | Implémenté et testé |
 | Les contrôleurs Stimulus `deck` et `presenter`, et la feuille de style | Implémenté et testé |
 | `DeckPrint` et `DeckPdf` : une page par diapositive, notes sur demande | Implémenté et testé |
@@ -110,8 +109,8 @@ Revealed on the next key press.
 PHP 8.5 ou une version plus récente avec `ext-mbstring` ; `phil/ujo` et `phil/ujo-bundle` 0.1, `phil/markup` 0.2,
 `phil/paged-media` 0.1 ; `symfony/config`, `symfony/dependency-injection`, `symfony/http-foundation`,
 `symfony/http-kernel` et `symfony/routing` 8.2 ou plus récent ; `symfony/ux-twig-component` 3.7 ou plus récent ;
-`twig/twig` 3.21 ou plus récent ; la recette `Button` de `phil/ux-kit-bundle` ou du kit Shadcn. TwigBundle, AssetMapper,
-StimulusBundle, SecurityBundle, le traducteur et `phil/paged-media-bundle` sont facultatifs.
+`twig/twig` 3.21 ou plus récent ; la recette `Button` de `phil/ux-kit-bundle`. TwigBundle, AssetMapper, StimulusBundle,
+SecurityBundle, le traducteur et `phil/paged-media-bundle` sont facultatifs.
 
 ## Contribuer
 

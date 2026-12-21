@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0f14eafea2d830f47ca6d27557a918316281c49baeb250c201f3808eaabb46b -->
+<!-- phil-dev source-sha256=708a8cf92d30bee4a612fad61018bd8d771222bbfac08ec20c60e12cd5de32d1 -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -7,6 +7,14 @@
 Tous les changements notables de `phil/slides-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Retiré
+
+- Le kit Shadcn n'est plus pris en charge : `phil/ux-kit-shadcn` quitte les dépendances de développement, les
+  boutons sont dessinés et testés avec la recette `Button` de `phil/ux-kit-bundle` seule, et la feuille de style ne se
+  replie plus sur les jetons du kit Shadcn.
 
 ## 0.1.6-alpha - 2026-12-18
 

@@ -34,10 +34,10 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
- * The public pages and the administration drawn by each kit an application may install: the PHIL UX kit, in a
- * subdirectory of the components or at their root, and the Shadcn kit of the Symfony UX Toolkit. Each page keeps the
- * same structure whichever kit draws it — headings, the label of each control, the header cells — and no prop of one
- * kit leaks into the markup of the other as an attribute. No template writes a word of its own.
+ * The public pages and the administration drawn by the PHIL UX kit wherever an application installs it, in a
+ * subdirectory of the components or at their root. Each page keeps the same structure — headings, the label of each
+ * control, the header cells — and no prop of a recipe leaks into the markup as an attribute. No template writes a word
+ * of its own.
  */
 #[CoversClass(AcceptanceController::class)]
 #[CoversClass(PolicyController::class)]
@@ -46,7 +46,7 @@ use Symfony\Contracts\Service\ResetInterface;
 #[CoversClass(TermsTwig::class)]
 final class KitRenderingTest extends KernelTestCase
 {
-    /** Props of one kit that are not attributes of HTML here, and would be written as such by the other. */
+    /** Props of the recipes that are not attributes of HTML here, and must never be written as such. */
     private const array LEAKED_PROPS = ['as', 'level', 'invalid', 'variant', 'orientation'];
 
     private static string $kit = KitRecipes::PHIL;
@@ -60,7 +60,6 @@ final class KitRenderingTest extends KernelTestCase
     {
         yield 'PHIL UX in a subdirectory' => [KitRecipes::PHIL, 'ui'];
         yield 'PHIL UX' => [KitRecipes::PHIL, ''];
-        yield 'Shadcn' => [KitRecipes::SHADCN, ''];
     }
 
     /**
@@ -73,7 +72,7 @@ final class KitRenderingTest extends KernelTestCase
     }
 
     #[DataProvider('kits')]
-    public function testThePublicPagesKeepTheirStructureWithEachKit(string $kit, string $subdirectory): void
+    public function testThePublicPagesKeepTheirStructureWhereverTheKitIs(string $kit, string $subdirectory): void
     {
         $this->boot($kit, $subdirectory);
         $this->terms()->publish('terms', ['en' => 'One rule.']);
@@ -107,7 +106,7 @@ final class KitRenderingTest extends KernelTestCase
     }
 
     #[DataProvider('kits')]
-    public function testTheAdministrationKeepsItsStructureWithEachKit(string $kit, string $subdirectory): void
+    public function testTheAdministrationKeepsItsStructureWhereverTheKitIs(string $kit, string $subdirectory): void
     {
         $this->boot($kit, $subdirectory);
         $this->terms()->publish('terms', ['en' => 'One rule.']);
@@ -162,10 +161,6 @@ final class KitRenderingTest extends KernelTestCase
 
     private function boot(string $kit, string $subdirectory): void
     {
-        if (KitRecipes::SHADCN === $kit && null === KitRecipes::shadcnKit()) {
-            self::markTestSkipped('The Symfony UX Toolkit is not installed.');
-        }
-
         self::$kit = $kit;
         self::$subdirectory = $subdirectory;
         self::bootKernel();

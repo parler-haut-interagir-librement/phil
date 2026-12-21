@@ -5,7 +5,7 @@
 - PHP 8.5 or later, with `ext-dom` and `ext-mbstring`.
 - Symfony 8.2.2 or later: FrameworkBundle, TwigBundle and the Routing component.
 - Twig 3.21 or later and Symfony UX Twig Component 3.7 or later.
-- The recipes `card` and `badge` of the PHIL UX kit, or of the Shadcn kit, installed by the Symfony UX Toolkit.
+- The recipes `card` and `badge` of the PHIL UX kit, installed by the Symfony UX Toolkit.
 
 Optional:
 
@@ -51,6 +51,5 @@ php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement
 php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-They have the names, props and blocks of the Shadcn kit of the Toolkit, so a site on Tailwind installs them from the
-Shadcn kit instead. They are found under the components subdirectory of the `ux_toolkit` configuration; in an
+They are found under the components subdirectory of the `ux_toolkit` configuration; in an
 environment where the Toolkit is not enabled, as production often is, repeat it in `kit_subdirectory`.

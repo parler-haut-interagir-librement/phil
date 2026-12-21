@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=521f1ea2f3e8c9a317243186cdc00c889a97096142508f5bf2308aecfb60e2c3 -->
+<!-- phil-dev source-sha256=154314708645f9558f20d06a8fbe169ad7e0fde10c2b0b186a42ae7609db2707 -->
 # Installation
 
 ## Prérequis
@@ -112,7 +112,7 @@ l'application par le Symfony UX Toolkit et rien de rendu depuis `vendor/` :
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-Le `Button` du kit Shadcn accepte les mêmes props. La recette se trouve sous le sous-répertoire des composants de la
+La recette se trouve sous le sous-répertoire des composants de la
 configuration `ux_toolkit` ; dans un environnement où le Toolkit n'est pas activé, comme l'est souvent la production,
 répétez-le dans l'option `kit_subdirectory`.
 

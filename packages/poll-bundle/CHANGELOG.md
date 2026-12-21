@@ -6,6 +6,13 @@ All notable changes to `phil/poll-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Removed
+
+- The Shadcn kit is no longer supported, nor tested: the ballot and the results are drawn by the recipes of
+  `phil/ux-kit-bundle` alone. The development requirements drop `symfony/ux-toolkit` and `twig/html-extra`.
+
 ## 0.4.4-alpha - 2026-12-18
 
 ### Changed

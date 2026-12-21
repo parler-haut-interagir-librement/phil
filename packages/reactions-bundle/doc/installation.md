@@ -55,9 +55,8 @@ php bin/console ux:install reaction-button --kit=github.com/parler-haut-interagi
 php bin/console ux:install reaction-picker --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-The kit `github.com/parler-haut-interagir-librement/ux-kit-shadcn` has the same recipes for Tailwind. The components
-are found under the components subdirectory of the `ux_toolkit` configuration. In an environment where the Toolkit is
-not enabled, as production often is, repeat it in the option `kit_subdirectory`.
+The components are found under the components subdirectory of the `ux_toolkit` configuration. In an environment where
+the Toolkit is not enabled, as production often is, repeat it in the option `kit_subdirectory`.
 
 ## The Stimulus controllers and the stylesheet
 

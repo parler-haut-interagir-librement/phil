@@ -78,16 +78,16 @@ final class PhilVideoBundleTest extends TestCase
     public function testThePassNamesTheKitAfterTheToolkit(): void
     {
         $container = $this->load([]);
-        $container->setParameter('.ux_toolkit.components.subdirectory', 'shadcn');
+        $container->setParameter('.ux_toolkit.components.subdirectory', 'kit');
         new KitSubdirectoryPass()->process($container);
-        self::assertSame('shadcn', $container->getDefinition(PlayerComponent::class)->getArgument(0));
+        self::assertSame('kit', $container->getDefinition(PlayerComponent::class)->getArgument(0));
 
         $none = $this->load([]);
         new KitSubdirectoryPass()->process($none);
         self::assertSame('', $none->getDefinition(PlayerComponent::class)->getArgument(0));
 
         $own = $this->load(['kit_subdirectory' => 'ui']);
-        $own->setParameter('.ux_toolkit.components.subdirectory', 'shadcn');
+        $own->setParameter('.ux_toolkit.components.subdirectory', 'kit');
         new KitSubdirectoryPass()->process($own);
         self::assertSame('ui', $own->getDefinition(PlayerComponent::class)->getArgument(0));
 

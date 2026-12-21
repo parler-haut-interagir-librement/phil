@@ -1,7 +1,7 @@
 /*
- * The look of phil/slides-bundle on screen, over the classless elements of phil-ux and its --phil-* tokens, else the tokens of
- * the Shadcn kit, else system colours. Its buttons are the recipe Button of the kit; the states are classes in the
- * isX/hasX form of PHIL UX, and every colour mixed here is mixed in OKLCH.
+ * The look of phil/slides-bundle on screen, over the classless elements of phil-ux and its --phil-* tokens, else system
+ * colours. Its buttons are the recipe Button of the kit; the states are classes in the isX/hasX form of PHIL UX, and
+ * every colour mixed here is mixed in OKLCH.
  * Without script, slides follow one another, each a box of the deck's shape. Presenting (`isPresenting`), only the
  * current slide (`isCurrent`) shows, and the fragments still to come (`isPending`) are hidden from the audience and
  * faded for the speaker. Movement only for readers who did not ask for reduced motion. Printed from the browser, one
@@ -22,7 +22,7 @@
 }
 
 .phil-slides__stage:focus-visible {
-    outline: var(--phil-focus-width, 0.125rem) solid var(--phil-color-focus, var(--ring, currentcolor));
+    outline: var(--phil-focus-width, 0.125rem) solid var(--phil-color-focus, currentcolor);
     outline-offset: var(--phil-space-2xs, 0.25rem);
 }
 
@@ -35,10 +35,10 @@
     overflow: hidden;
     padding: 4cqi 5cqi;
     border: var(--phil-border-sm, 1px) solid
-        var(--phil-color-border, var(--border, color-mix(in oklch, currentcolor 25%, transparent)));
+        var(--phil-color-border, color-mix(in oklch, currentcolor 25%, transparent));
     border-radius: var(--phil-radius-md, 0.5rem);
-    background: var(--phil-color-surface, var(--background, Canvas));
-    color: var(--phil-color-text, var(--foreground, CanvasText));
+    background: var(--phil-color-surface, Canvas);
+    color: var(--phil-color-text, CanvasText);
     font-size: clamp(0.75rem, 3cqi, 3rem);
 }
 
@@ -56,7 +56,7 @@
     display: flex;
     justify-content: space-between;
     gap: 1em;
-    color: var(--phil-color-text-muted, var(--muted-foreground, GrayText));
+    color: var(--phil-color-text-muted, GrayText);
     font-size: 0.6em;
 }
 
@@ -107,7 +107,7 @@
     grid-template-rows: 1fr auto;
     align-items: center;
     padding: var(--phil-space-md, 1rem);
-    background: var(--phil-color-surface, var(--background, Canvas));
+    background: var(--phil-color-surface, Canvas);
 }
 
 .phil-slides.isFullscreen .phil-slide {
@@ -156,7 +156,7 @@
 }
 
 .phil-slides-presenter__clock.isOvertime {
-    color: var(--phil-color-danger-on-quiet, var(--destructive, oklch(0.5 0.19 27)));
+    color: var(--phil-color-danger-on-quiet, oklch(0.5 0.19 27));
 }
 
 .phil-slides-presenter__side[hidden] {

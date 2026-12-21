@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8318dc8878dd5db7534c331c2a5400226f7d806545681cd5d732f6f4dbaef91f -->
+<!-- phil-dev source-sha256=af23e956faee7086bbe576544ca147f87aba67297787cc779028dc0e0d0703c6 -->
 # Pages
 
 ## Les routes
@@ -42,8 +42,7 @@ Toolkit ; rien n'est rendu depuis `vendor/` :
 | `desk.html.twig` | `Alert` avec `Alert:Description` pour le prêt consenti ou retourné ; `Button` pour envoyer chaque formulaire |
 | `admin/title_form.html.twig`, `admin/copy_form.html.twig` | `Button` pour enregistrer et pour ajouter un exemplaire |
 
-Ces recettes ont les noms, les propriétés et les blocs du kit Shadcn du Toolkit, de sorte qu'un site sur Tailwind les
-installe plutôt depuis le kit Shadcn. Elles se trouvent sous le sous-répertoire des composants de la configuration de
+Ces recettes se trouvent sous le sous-répertoire des composants de la configuration de
 `ux_toolkit`, comme les nomme `phil_library_kit('Table:Row')` ; là où le Toolkit n'est pas activé, comme c'est souvent le
 cas en production, répétez-le dans `pages.kit_subdirectory`. La mise en page du bundle est une page HTML nue ;
 `pages.layout` nomme celle de l'application, qui définit `title` et `content` et charge la feuille de style de

@@ -15,8 +15,8 @@ collation of the keys of a root on each platform, and the configuration and wiri
 The suite `tests/Functional` boots an application — FrameworkBundle, DoctrineBundle on SQLite, PhilContentBundle,
 SecurityBundle, TwigBundle, TwigComponentBundle with the recipes copied as `ux:install` would —, runs the contract of the
 stores on the contents — with the locales the contents serve, a row written around the bundle, a second application
-saving over the same revision and a long body —, and drives the administration with the recipes of the PHIL UX kit and
-of the Shadcn kit: the role, the list, the page, the frame and its policy, every change posted with the stateless CSRF
+saving over the same revision and a long body —, and drives the administration with the recipes of the PHIL UX kit: the
+role, the list, the page, the frame and its policy, every change posted with the stateless CSRF
 token, refusals, conflicts and a foreign origin; then the services, a message sent through Messenger and Mailer, and the
 commands.
 

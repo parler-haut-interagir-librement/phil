@@ -6,6 +6,14 @@ All notable changes to `phil/slides-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Removed
+
+- The Shadcn kit is no longer supported: `phil/ux-kit-shadcn` leaves the development requirements, the buttons are
+  drawn and tested with the recipe `Button` of `phil/ux-kit-bundle` only, and the stylesheet no longer falls back on
+  the tokens of the Shadcn kit.
+
 ## 0.1.6-alpha - 2026-12-18
 
 ### Changed

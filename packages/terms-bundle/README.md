@@ -32,7 +32,7 @@ It is for any site that opens to the public and must show which terms each membe
 | The licence of the contributions, chosen with a version and dated by its acceptance | Implemented and tested |
 | Public versioned pages and the changes between two versions | Implemented and tested |
 | The administration in Twig, in English and French, grafted on EasyAdmin's dashboards | Implemented, tested in a kernel with and without EasyAdmin |
-| The pages drawn by the recipes of the PHIL UX kit or the Shadcn kit, each rendered with both in the tests | Implemented and tested |
+| The pages drawn by the recipes of the PHIL UX kit, rendered in the tests wherever the kit is installed | Implemented and tested |
 | The moments kept in UTC, the administration showing them in its time zone | Implemented and tested |
 | `phil:terms:outstanding`, `phil:terms:check-legal-links`, the export and the erasure of the acceptances | Implemented and tested |
 | The Flex recipe: the bundle, its configuration and its routes, and the two classes that name the members | Written in `recipe/0.1`, for the recipes repository of PHIL |
@@ -94,8 +94,8 @@ $terms->accept($member->id, 'terms', 1, AcceptanceChannel::Api);
 ## Requirements
 
 PHP 8.5 or later, `phil/email-address` 0.1, Symfony 8.2.2 or later, Doctrine DBAL 4.5 or later, Twig 3.21 or later and
-Symfony UX Twig Component 3.7 or later, with the recipes of the PHIL UX kit — or of the Shadcn kit — installed by the
-Symfony UX Toolkit. Doctrine ORM, the console, the form component, the scheduler, the translator, EasyAdmin,
+Symfony UX Twig Component 3.7 or later, with the recipes of the PHIL UX kit installed by the Symfony UX
+Toolkit. Doctrine ORM, the console, the form component, the scheduler, the translator, EasyAdmin,
 `phil/ip-anonymizer`, `phil/legal-notices-bundle`, `phil/notifications-bundle`, `phil/privacy-bundle`, `phil/text-diff`
 and `phil/ujo` are optional.
 

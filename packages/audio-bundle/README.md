@@ -15,8 +15,8 @@ temporary files. With phil/media-bundle installed, the uploads come from its lib
 `<twig:PhilAudio:Player :audio="track" :entitled="bought" />` draws a track: the browser's `<audio>`, with its own
 controls, the files this listener may hear, the waveform, the chapters and the transcripts, whose links open the instant
 in the file without JavaScript. A light Stimulus controller draws the waveform in SVG, seeks the audio from a chapter or
-a cue, and marks the current one. The links are the recipe Button of the PHIL UX kit — or of the Shadcn kit — installed
-by the Symfony UX Toolkit.
+a cue, and marks the current one. The links are the recipe Button of the PHIL UX kit, installed by the Symfony UX
+Toolkit.
 
 ## Status
 

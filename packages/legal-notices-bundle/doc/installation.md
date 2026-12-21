@@ -47,9 +47,7 @@ php bin/console ux:install badge --kit=github.com/parler-haut-interagir-libremen
 php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-A site on Tailwind installs the same recipes from the Shadcn kit of the Toolkit instead; the pages are tested with
-both kits. See
-[Pages](pages.md#the-recipes-of-the-kit).
+See [Pages](pages.md#the-recipes-of-the-kit).
 
 ## The routes
 

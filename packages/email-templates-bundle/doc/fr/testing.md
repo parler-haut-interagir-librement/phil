@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85ab48c1825f926d5f9b3e8950f9c20efe2c24aff3755cc6d2b9438596b5d8af -->
+<!-- phil-dev source-sha256=1743cc70128695afb94391943246fdcf51747d455bb6d569872c30d2777d8fca -->
 # Tests
 
 ## Les tests du bundle
@@ -19,7 +19,7 @@ La suite `tests/Functional` démarre une application — FrameworkBundle, Doctri
 SecurityBundle, TwigBundle, TwigComponentBundle avec les recettes copiées comme le ferait `ux:install` —, exécute le
 contrat des magasins sur les contenus — avec les locales que servent les contenus, une ligne écrite en contournant le
 bundle, une seconde application qui enregistre à partir de la même révision et un long corps —, et pilote
-l'administration avec les recettes du kit PHIL UX et du kit Shadcn : le rôle, la liste, la page, le cadre et sa
+l'administration avec les recettes du kit PHIL UX : le rôle, la liste, la page, le cadre et sa
 politique, chaque changement envoyé avec le jeton CSRF sans état, les refus, les conflits et une origine étrangère ;
 puis les services, un message envoyé par Messenger et Mailer, et les commandes.
 

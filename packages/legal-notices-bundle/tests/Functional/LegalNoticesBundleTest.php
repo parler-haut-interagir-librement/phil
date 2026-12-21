@@ -20,9 +20,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 /**
- * The pages rendered by the application's Twig, their tables and badges drawn by the recipes of the PHIL UX kit or of
- * the Shadcn kit of the Symfony UX Toolkit, installed as the Toolkit would, in a subdirectory of the components or at
- * their root.
+ * The pages rendered by the application's Twig, their tables and badges drawn by the recipes of the PHIL UX kit,
+ * installed as the Toolkit would, in a subdirectory of the components or at their root.
  */
 #[CoversClass(PhilLegalNoticesBundle::class)]
 #[CoversClass(KitSubdirectoryPass::class)]
@@ -33,16 +32,12 @@ final class LegalNoticesBundleTest extends WebTestCase
 {
     private static string $subdirectory = 'ui';
 
-    /** @var TestKernel::PHIL|TestKernel::SHADCN */
-    private static string $kit = TestKernel::PHIL;
-
     private static bool $twigExtra = false;
 
     #[Override]
     protected function setUp(): void
     {
         self::$subdirectory = 'ui';
-        self::$kit = TestKernel::PHIL;
         self::$twigExtra = false;
     }
 
@@ -58,29 +53,22 @@ final class LegalNoticesBundleTest extends WebTestCase
     #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
-        $environment = (TestKernel::SHADCN === self::$kit ? 'test_shadcn' : 'test').(self::$twigExtra ? '_extra' : '');
-
-        return new TestKernel($environment, true, self::$subdirectory, self::$kit, self::$twigExtra);
+        return new TestKernel(self::$twigExtra ? 'test_extra' : 'test', true, self::$subdirectory, self::$twigExtra);
     }
 
     /**
-     * @return iterable<string, array{TestKernel::PHIL|TestKernel::SHADCN, string}>
+     * @return iterable<string, array{string}>
      */
     public static function kits(): iterable
     {
-        yield 'the PHIL UX kit in the subdirectory of the Toolkit' => [TestKernel::PHIL, 'ui'];
-        yield 'the PHIL UX kit at the root of the components' => [TestKernel::PHIL, ''];
-        yield 'the Shadcn kit in the subdirectory of the Toolkit' => [TestKernel::SHADCN, 'ui'];
-        yield 'the Shadcn kit at the root of the components' => [TestKernel::SHADCN, ''];
+        yield 'the PHIL UX kit in the subdirectory of the Toolkit' => ['ui'];
+        yield 'the PHIL UX kit at the root of the components' => [''];
     }
 
-    /**
-     * @param TestKernel::PHIL|TestKernel::SHADCN $kit
-     */
     #[DataProvider('kits')]
-    public function testThePartsAreDrawnByTheRecipesOfTheKit(string $kit, string $subdirectory): void
+    public function testThePartsAreDrawnByTheRecipesOfTheKit(string $subdirectory): void
     {
-        $this->useKit($kit, $subdirectory);
+        $this->useKit($subdirectory);
         $client = self::createClient();
 
         $client->request('GET', '/privacy');
@@ -102,13 +90,11 @@ final class LegalNoticesBundleTest extends WebTestCase
 
     /**
      * Every page, in each locale, rendered whole by the recipes of the kit.
-     *
-     * @param TestKernel::PHIL|TestKernel::SHADCN $kit
      */
     #[DataProvider('kits')]
-    public function testEveryPageRendersWithTheKit(string $kit, string $subdirectory): void
+    public function testEveryPageRendersWithTheKit(string $subdirectory): void
     {
-        $this->useKit($kit, $subdirectory);
+        $this->useKit($subdirectory);
         $client = self::createClient();
 
         foreach (['', '/fr'] as $prefix) {
@@ -249,16 +235,12 @@ final class LegalNoticesBundleTest extends WebTestCase
         }
     }
 
-    /**
-     * @param TestKernel::PHIL|TestKernel::SHADCN $kit
-     */
-    private function useKit(string $kit, string $subdirectory): void
+    private function useKit(string $subdirectory): void
     {
-        if (null === TestKernel::kitDirectory($kit)) {
-            self::markTestSkipped(\sprintf('The %s kit is not installed.', $kit));
+        if (null === TestKernel::kitDirectory()) {
+            self::markTestSkipped('The PHIL UX kit is not installed.');
         }
 
-        self::$kit = $kit;
         self::$subdirectory = $subdirectory;
     }
 

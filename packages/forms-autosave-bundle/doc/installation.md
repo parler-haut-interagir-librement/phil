@@ -59,8 +59,8 @@ template after `form_start()`:
 {{ form_end(form) }}
 ```
 
-Or install the recipe `AutosaveStatus` of the PHIL UX kit (`phil/ux-kit-bundle`) or of its Tailwind version
-(`phil/ux-kit-shadcn`), and write `<twig:AutosaveStatus />` instead. A form without either gets a status and a notice
+Or install the recipe `AutosaveStatus` of the PHIL UX kit (`phil/ux-kit-bundle`), and write
+`<twig:AutosaveStatus />` instead. A form without it gets a status and a notice
 of the controller's own, at its top.
 
 ## The server store

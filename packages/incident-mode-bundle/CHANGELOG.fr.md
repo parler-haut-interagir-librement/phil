@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fba164d0a3cb14becf013cff59220ab6bc67bada6e12ed663a2942fcc7fa77c6 -->
+<!-- phil-dev source-sha256=3d38414da64774373a0dfa8f76413df55b676b05e5d9a22f7b6cda9034a8c973 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/audit-bundle` 0.4, la version mineure publiée le 2026-12-18, et aucune
   plus ancienne.
+
+### Retiré
+
+- Le kit Shadcn n'est plus pris en charge : `phil/ux-kit-shadcn` quitte les suggestions, et les pages sont dessinées
+  et testées avec `phil/ux-kit-bundle` seul.
 
 ## 0.1.7-alpha - 2026-12-18
 

@@ -42,7 +42,7 @@ use Twig\Extra\String\StringExtension;
  *
  * The pages are mounted from `@PhilLegalNoticesBundle/config/routes.php`; the footer links come from the Twig function
  * `phil_legal_notices_links()`; the bodies are rendered by `phil/markup` when it is installed. The pages draw their
- * tables and badges with recipes of the PHIL UX kit — or the Shadcn kit — installed by the Symfony UX Toolkit (`RECIPES`).
+ * tables and badges with recipes of the PHIL UX kit installed by the Symfony UX Toolkit (`RECIPES`).
  */
 final class PhilLegalNoticesBundle extends AbstractBundle
 {

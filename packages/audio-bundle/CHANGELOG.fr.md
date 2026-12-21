@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d14ea7740e69dd58ea56f78f5e008811d0295defd66e988791c8bcabc196fd29 -->
+<!-- phil-dev source-sha256=1814e9403ed36e5f4b969d51ffb46832fca567f11910c34c8b07b0186564a227 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/media-bundle` 0.7, la version mineure publiée le 2026-12-18, et aucune
   plus ancienne.
+
+### Retiré
+
+- Le kit Shadcn n'est plus proposé pour le Button du lecteur : `phil/ux-kit-shadcn` est abandonné, et le lecteur se
+  dessine avec `phil/ux-kit-bundle` seul.
 
 ## 0.2.0-alpha - 2026-12-18
 

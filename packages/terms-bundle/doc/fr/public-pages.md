@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=734abd0968755edc66f5c2cd475182c92a010602a1fc023eca220d8337a3602f -->
+<!-- phil-dev source-sha256=599c01ca5897fbeb95f6fbcc8cfe38eb50ef4b7746bacf6322b314751cfdabe5 -->
 # Pages publiques
 
 Les routes de `config/routes/pages.php`, sous le préfixe de l'application :
@@ -29,8 +29,8 @@ d'acceptation porte le jeton de son formulaire et n'est jamais conservée par un
 
 ## Les recettes du kit
 
-Les gabarits dessinent leurs parties avec des recettes du kit, installées dans l'application par le Symfony UX Toolkit
-depuis le kit PHIL UX ou depuis le kit Shadcn ([Installation](installation.md#installer-les-recettes-du-kit)) :
+Les gabarits dessinent leurs parties avec des recettes du kit PHIL UX, installées dans l'application par le Symfony UX
+Toolkit ([Installation](installation.md#installer-les-recettes-du-kit)) :
 
 | Page | Recettes |
 |---|---|
@@ -39,8 +39,8 @@ depuis le kit PHIL UX ou depuis le kit Shadcn ([Installation](installation.md#in
 | La page d'acceptation | `Alert` quand une case est laissée non cochée ; `Field`, `Checkbox` et `Field:Label` pour chaque version ; `Button` |
 
 Elles sont appelées par les noms que donne `phil_terms_kit()` — `ui:Badge` quand les recettes sont dans le
-sous-répertoire `ui` — et ne passent que les propriétés que les deux kits partagent : les titres, les listes et les liens
-des versions sont ceux des gabarits. Les tests rendent chaque page avec chaque kit.
+sous-répertoire `ui` ; les titres, les listes et les liens des versions sont ceux des gabarits. Les tests rendent chaque
+page avec le kit dans un sous-répertoire des composants et à leur racine.
 
 ## Mise en page et mots
 

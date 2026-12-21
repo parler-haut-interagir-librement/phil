@@ -426,11 +426,10 @@ values are written back after a refused submission, never a password.
 |---|---|
 | `content` | More fields before the button: the acceptance of the terms, a consent |
 
-## The recipes of the Shadcn kit
+## The recipes named after the Shadcn kit
 
-These recipes take the names, props, blocks and Stimulus controllers of the Shadcn kit of the Toolkit; a bundle renders
-them with either kit. Their HTML is built on elements and on the classes of phil-ux. The classes of the
-Shadcn sizes and variants: `secondary` is `isSecondary`, `outline` `isOutline`, `ghost` `isGhost` and `link`
+These recipes keep the names of the Shadcn kit of the Toolkit, where they came from. Their HTML is built on elements
+and on the classes of phil-ux. The classes of the sizes and variants: `secondary` is `isSecondary`, `outline` `isOutline`, `ghost` `isGhost` and `link`
 `isLink`; `xs` and `sm` are `isSmall`, `lg` `isLarge`, the `icon` sizes `hasIcon isIconOnly`. `Button` and `Alert`
 take the shared vocabulary of colours instead (below).
 The texts of a recipe are props or blocks, in English by default, to give in the language of the page.
@@ -1335,8 +1334,7 @@ Components: `<twig:ToggleGroup>`, `<twig:ToggleGroup:Item>`.
 
 `Logo`, `AnimatedHeadline`, `Illustration`, `Gallery`, `Lightbox`, `Hotspots`, `Hero`, `Video`, `Figure`,
 `AutosaveStatus`, `ReactionButton`, `ReactionPicker`, `QrCode`, the blocks `ComingSoon`, `LoginForm` and `SignupForm`,
-the two charts and the recipes below have no equivalent in the Shadcn kit. On Tailwind, the kit `phil/ux-kit-shadcn`
-holds each of them under the same names, props, blocks and controllers.
+the two charts and the recipes below have no equivalent in the Shadcn kit.
 
 ## With the Common kit
 

@@ -41,7 +41,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  * of `phil/monitoring-bundle` when it is installed, else from the configuration; incidents and maintenances from the
  * configuration, a JSON file or a service of the application's own. A static snapshot of the page — HTML, JSON and
  * Atom — is pushed to each target by `phil:status-page:push`, or by the schedule `phil_status_page`. The templates
- * draw their parts with recipes of the PHIL UX kit — or the Shadcn kit — installed by the Symfony UX Toolkit.
+ * draw their parts with recipes of the PHIL UX kit installed by the Symfony UX Toolkit.
  *
  * @phpstan-import-type Config from StatusPageServices
  */

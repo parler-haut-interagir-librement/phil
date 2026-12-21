@@ -12,6 +12,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/ujo` 0.3, the minor version published on 2026-12-18, and no earlier one.
 
+### Removed
+
+- The Shadcn kit of the Symfony UX Toolkit is no longer supported: the pages are drawn by `phil/ux-kit-bundle` alone,
+  and the development requirements drop `symfony/ux-toolkit` and `twig/html-extra`.
+
 ## 0.5.2-alpha - 2026-12-18
 
 ### Changed

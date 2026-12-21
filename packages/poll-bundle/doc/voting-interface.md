@@ -2,8 +2,8 @@
 
 The bundle gives the bundles built on the polls — a poll of availabilities, a questionnaire, a box of ideas, an
 assembly — and the application one way to show a poll: the form of its ballot and its results, as views a template
-draws. The templates draw their parts with the kit's recipes, installed from the PHIL UX kit or, on Tailwind, from the
-Shadcn kit. The page that shows them keeps its own route, its own controller and its own words around them.
+draws. The templates draw their parts with the kit's recipes, installed from the PHIL UX kit. The
+page that shows them keeps its own route, its own controller and its own words around them.
 
 ## The views
 
@@ -86,10 +86,9 @@ adds its mean mark, a Net Promoter Score its score and its three groups, written
 
 The parts are the recipes `Field`, `RadioGroup`, `Checkbox`, `NativeSelect`, `Button` and `Progress`, named by
 `phil_poll_kit()` after the subdirectory where the application installed them, as
-[Installation](installation.md#the-recipes-of-the-kit) shows, with `Field:Error` for the errors. The templates give the
-recipes only what both kits read the same way: each radio button its name, its checked state and whether it is required,
-as the Shadcn group passes none of them to its buttons; each bar its share of the highest score, from 0 to 100, with the
-score as its `aria-valuetext`, as the Shadcn `Progress` takes a percentage. The words come from the translation domain
+[Installation](installation.md#the-recipes-of-the-kit) shows, with `Field:Error` for the errors. The templates give
+each radio button its name, its checked state and whether it is required; each bar its share of the highest score, from
+0 to 100, with the score as its `aria-valuetext`. The words come from the translation domain
 `phil_poll`, in English and in French; an application overrides them in its own `translations/phil_poll.<locale>.php`,
 and a template under `templates/bundles/PhilPollBundle/`.
 

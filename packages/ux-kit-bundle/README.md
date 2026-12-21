@@ -2,8 +2,8 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
 
-**PHIL UX kit for the Symfony UX Toolkit: the same recipes as the Shadcn kit, styled with phil-ux, installed with
-`ux:install --kit`.**
+**PHIL UX kit for the Symfony UX Toolkit: recipes styled with phil-ux, with Stimulus controllers of their own,
+installed with `ux:install --kit`.**
 
 The kit is a directory of recipes laid out as the Symfony UX Toolkit expects, its `manifest.json` at the root. Each
 recipe is a Twig component — and its Stimulus controller when it moves —, which `ux:install` copies into the
@@ -11,9 +11,8 @@ application, where it becomes the application's own code. The look comes from ph
 [`phil/ux-css`](https://github.com/parler-haut-interagir-librement/ux-css), on which every recipe depends; the recipes
 bring only their Twig and their Stimulus.
 
-The kit takes the recipe names, props, blocks and Stimulus controllers of the Shadcn kit, so that a bundle works with
-either kit, and adds recipes of its own. Their Tailwind versions, under the same names and props, are the kit
-[`phil/ux-kit-shadcn`](https://github.com/parler-haut-interagir-librement/ux-kit-shadcn).
+The recipes that came from the Shadcn kit keep its names; their props follow the shared vocabularies of PHIL UX. It is
+the only kit the PHIL bundles draw with.
 
 ## Status
 

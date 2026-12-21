@@ -13,6 +13,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The development requirements take `phil/media-bundle` 0.7 and `phil/settings-bundle` 0.4, the minor versions published
   on 2026-12-18, and no earlier ones.
 
+### Removed
+
+- The Shadcn kit is no longer supported: `phil/ux-kit-shadcn` leaves the development requirements and the suggestions,
+  and the recipes are tested with `phil/ux-kit-bundle` only.
+
 ## 0.1.5-alpha - 2026-12-18
 
 ### Changed

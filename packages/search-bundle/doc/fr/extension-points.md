@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81eeec623c5e24d646f6d1ab0bdf3c17747e6629d42b162efba78c5aaf9c3605 -->
+<!-- phil-dev source-sha256=5be688b9f15b2ae2ee5a1d7a879db24eb1bb34bc3b5eebc213be47693b2c3b16 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou utilise.
@@ -92,7 +92,7 @@ requête de plus par recherche.
 
 Le gabarit `@PhilSearch/components/SearchFilters.html.twig` se remplace comme n'importe quel gabarit de bundle, dans
 `templates/bundles/PhilSearchBundle/components/`. Le composant lit ses recettes par leur nom : un kit qui a les mêmes
-noms et les mêmes propriétés — le kit Tailwind `phil/ux-kit-shadcn` — le dessine donc aussi. Le contrôleur ne répartit
+noms et les mêmes propriétés le dessine donc aussi. Le contrôleur ne répartit
 aucun événement et ne lit que ses cibles, `form`, `status` et `submit`, et sa valeur `results`.
 
 ## Services

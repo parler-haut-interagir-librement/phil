@@ -20,7 +20,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 /**
  * phil/audio in Symfony: the audio tools from the configuration — none, or ffmpeg —, the renditions and the waveform of
  * each uploaded file produced by Messenger jobs that carry identifiers only, the creator's default listening policy,
- * and the player, a Twig component drawn with recipes of the PHIL UX kit — or the Shadcn kit —, which stays a browser
+ * and the player, a Twig component drawn with recipes of the PHIL UX kit, which stays a browser
  * `<audio>` without JavaScript.
  *
  * ```yaml

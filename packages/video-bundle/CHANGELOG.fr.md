@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=75597be8cd49dfcd967ef8684f46eaf78a41b255ef4f971d4c635255cd25d2fc -->
+<!-- phil-dev source-sha256=751d5f0560f06ba6210c9a0efc22c1256be7fbd3aeed0dded3462b1aed9c1fa8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/video-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Retiré
+
+- Le kit Shadcn n'est plus proposé pour les recettes du lecteur : `phil/ux-kit-shadcn` est abandonné, et le lecteur se
+  dessine avec `phil/ux-kit-bundle` seul.
 
 ## 0.1.7-alpha - 2026-12-18
 

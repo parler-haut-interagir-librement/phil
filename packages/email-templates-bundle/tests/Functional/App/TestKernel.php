@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\EmailTemplatesBundle\Tests\Functional\App;
 
 use FilesystemIterator;
-use LogicException;
 use Override;
 use Phil\EmailTemplatesBundle\Infrastructure\DependencyInjection\EmailTemplatesServices;
 use Psr\Log\NullLogger;
@@ -18,20 +17,15 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use Twig\Extra\Html\HtmlExtension;
 
 /**
  * An application as small as the bundle needs: FrameworkBundle with the router, the translator, the CSRF protection,
  * Mailer and Messenger in memory; DoctrineBundle on SQLite — or on the server `PHIL_EMAIL_TEMPLATES_TEST_DATABASE_URL`
  * names, to run the same store on MySQL or PostgreSQL —; PhilContentBundle serving `en`, `fr` and `fr_CA`, where the
  * templates are kept; SecurityBundle with two users in memory; TwigBundle and
- * TwigComponentBundle with the recipes of the kit copied where `ux:install` would put them; and the bundle, its
- * administration enabled for `ROLE_MAIL`, its routes under `/admin/email-templates`, the default files and the images
- * of the fixtures, an extension of the sandbox and a resolver of deliveries.
- *
- * The recipes are those of the PHIL UX kit in the subdirectory `ui`, or those of the Shadcn kit of the Symfony UX
- * Toolkit at the root of the components in the environment `shadcn`, with Twig's HTML extension for their variants,
- * the filters of Tailwind's class merging returning the classes as they come, and an icon drawn empty.
+ * TwigComponentBundle with the recipes of the PHIL UX kit copied in the subdirectory `ui`, where `ux:install` would
+ * put them; and the bundle, its administration enabled for `ROLE_MAIL`, its routes under `/admin/email-templates`, the
+ * default files and the images of the fixtures, an extension of the sandbox and a resolver of deliveries.
  */
 final class TestKernel extends Kernel
 {
@@ -39,19 +33,6 @@ final class TestKernel extends Kernel
 
     /** The recipes the pages of the administration call. */
     public const array RECIPES = ['alert', 'badge', 'button', 'field', 'input', 'native-select', 'table', 'textarea'];
-
-    public const string SHADCN = 'shadcn';
-
-    /**
-     * The directory of the Shadcn kit, `null` when the Symfony UX Toolkit is not installed.
-     */
-    public static function shadcnKit(): ?string
-    {
-        return array_find(
-            [__DIR__.'/../../../../../vendor/symfony/ux-toolkit/kits/shadcn', __DIR__.'/../../../vendor/symfony/ux-toolkit/kits/shadcn'],
-            static fn (string $directory): bool => is_file($directory.'/manifest.json'),
-        );
-    }
 
     /**
      * @param string|null $databaseUrl the database of the application, a SQLite file of its own when null
@@ -70,11 +51,6 @@ final class TestKernel extends Kernel
         $url = $this->databaseUrl ?? getenv('PHIL_EMAIL_TEMPLATES_TEST_DATABASE_URL');
 
         return \is_string($url) && '' !== $url ? $url : 'sqlite:///%kernel.cache_dir%/templates.sqlite';
-    }
-
-    public function isShadcn(): bool
-    {
-        return self::SHADCN === $this->environment;
     }
 
     #[Override]
@@ -106,22 +82,11 @@ final class TestKernel extends Kernel
      */
     private function installRecipes(): string
     {
-        $shadcn = $this->isShadcn();
-        $root = $this->root().($shadcn ? '/shadcn' : '/phil');
-        $target = $root.'/templates/components'.($shadcn ? '' : '/ui');
-        $kit = $shadcn
-            ? self::shadcnKit() ?? throw new LogicException('The Symfony UX Toolkit is not installed.') : array_find([__DIR__.'/../../../../ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle'], static fn (string $directory): bool => is_file($directory.'/manifest.json')) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
+        $root = $this->root().'/phil';
+        $target = $root.'/templates/components/ui';
+        $kit = array_find([__DIR__.'/../../../../ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle'], static fn (string $directory): bool => is_file($directory.'/manifest.json')) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
 
-        if ($shadcn) {
-            // The Shadcn recipes call the `Label` of their kit and the icons of Symfony UX Icons by their root names.
-            if (!is_dir($target.'/ux')) {
-                mkdir($target.'/ux', recursive: true);
-            }
-
-            file_put_contents($target.'/ux/icon.html.twig', '{% props name %}<svg data-icon="{{ name }}" aria-hidden="true"{{ attributes }}></svg>');
-        }
-
-        foreach ($shadcn ? [...self::RECIPES, 'label'] : self::RECIPES as $recipe) {
+        foreach (self::RECIPES as $recipe) {
             $source = $kit.'/'.$recipe.'/templates/components';
 
             foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS)) as $file) {
@@ -141,8 +106,7 @@ final class TestKernel extends Kernel
 
     private function configureContainer(ContainerConfigurator $container): void
     {
-        $shadcn = $this->isShadcn();
-        $container->parameters()->set('.ux_toolkit.components.subdirectory', $shadcn ? '' : 'ui');
+        $container->parameters()->set('.ux_toolkit.components.subdirectory', 'ui');
         $container->extension('framework', [
             'secret' => 'test',
             'test' => true,
@@ -185,11 +149,6 @@ final class TestKernel extends Kernel
         $services->set('clock', MockClock::class)->args(['2026-11-18 10:00:00 UTC'])->public();
         $services->set(Deliveries::class);
         $services->set(Shout::class)->autoconfigure(false)->tag(EmailTemplatesServices::SANDBOX_EXTENSION_TAG);
-
-        if ($shadcn) {
-            $services->set(HtmlExtension::class);
-            $services->set(TailwindFilters::class);
-        }
     }
 
     private function configureRoutes(RoutingConfigurator $routes): void

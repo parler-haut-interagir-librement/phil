@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57e22e8b172c478eb0caf69322718b215595e55a98c6847883cd466833743e9e -->
+<!-- phil-dev source-sha256=8ec9fca2c6e9db557c286d67395cf0026dd6a431881cfe89b5df01da43363c7b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/accessibility-statement-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Retiré
+
+- Le kit Shadcn du Symfony UX Toolkit n'est plus pris en charge : les gabarits sont dessinés par `phil/ux-kit-bundle`
+  seul, et les dépendances de développement perdent `symfony/ux-toolkit` et `twig/html-extra`.
 
 ## 0.2.2-alpha - 2026-12-18
 

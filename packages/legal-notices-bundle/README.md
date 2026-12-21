@@ -27,7 +27,7 @@ filled in is escaped, and the services keep nothing between two requests.
 | Pages: the version in force, each version, the history, in each locale | Implemented and tested |
 | phil/markup bodies, phil/privacy-bundle retention, phil/backup-bundle rotation, consent categories, phil/terms-bundle footer links, phil/sitemap-bundle pages, phil/structured-data-bundle nodes | Implemented and tested |
 | `phil:legal-notices:check`, `phil:legal-notices:announce` and `DocumentPublished` | Implemented and tested |
-| The pages drawn by the recipes `badge` and `table` of the PHIL UX kit or of the Shadcn kit, every word from the translations, lists in the language of the page | Implemented and tested |
+| The pages drawn by the recipes `badge` and `table` of the PHIL UX kit, every word from the translations, lists in the language of the page | Implemented and tested |
 | The Flex recipe: the bundle registered, its routes, a configuration with two drafts and their bodies | Implemented and tested |
 
 ## Documentation
@@ -86,7 +86,7 @@ This site is published by **${publisher_name}**, ${publisher_address}.
 ## Requirements
 
 PHP 8.5 or later with `ext-intl`, Symfony 8.2.2 or later, Twig with twig/intl-extra and twig/string-extra, Symfony UX
-Twig Components and the recipes `badge` and `table` of the PHIL UX kit, or of the Shadcn kit on Tailwind; phil/markup,
+Twig Components and the recipes `badge` and `table` of the PHIL UX kit; phil/markup,
 phil/privacy-bundle, phil/terms-bundle and phil/sitemap-bundle are optional.
 
 ## Contributing

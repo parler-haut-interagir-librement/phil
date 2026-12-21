@@ -14,6 +14,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `phil/structured-data` 0.2 and `phil/structured-data-bundle` 0.2, the minor versions published on 2026-12-18, and no
   earlier ones.
 
+### Removed
+
+- The Shadcn kit of the Symfony UX Toolkit is no longer supported: the pages are drawn by `phil/ux-kit-bundle` alone,
+  and the development requirements drop `symfony/ux-toolkit`.
+
 ## 0.2.2-alpha - 2026-12-18
 
 ### Changed

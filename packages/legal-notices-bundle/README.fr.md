@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4529f34f638f9f496fc8382bff5b73f25c0626b3f45826497d22ff51a6fecba -->
+<!-- phil-dev source-sha256=faf77e99533a2a1703efcdfa25f5e174d4b1bfd09ade2d96b838da53b33db8f2 -->
 # phil/legal-notices-bundle
 
 **Les mentions légales et la politique de confidentialité d'un site Symfony, versionnées, dans chaque locale, à
@@ -30,7 +30,7 @@ phil/markup, chaque valeur insérée est échappée, et les services ne gardent 
 | Pages : la version en vigueur, chaque version, l'historique, dans chaque locale | Implémentées et testées |
 | Corps phil/markup, conservation de phil/privacy-bundle, rotation de phil/backup-bundle, catégories de consentement, liens de pied de page de phil/terms-bundle, pages de phil/sitemap-bundle, nœuds de phil/structured-data-bundle | Implémentés et testés |
 | `phil:legal-notices:check`, `phil:legal-notices:announce` et `DocumentPublished` | Implémentés et testés |
-| Les pages dessinées par les recettes `badge` et `table` du kit PHIL UX ou du kit Shadcn, chaque mot tiré des traductions, des listes dans la langue de la page | Implémentées et testées |
+| Les pages dessinées par les recettes `badge` et `table` du kit PHIL UX, chaque mot tiré des traductions, des listes dans la langue de la page | Implémentées et testées |
 | La recette Flex : le bundle enregistré, ses routes, une configuration avec deux brouillons et leurs corps | Implémentée et testée |
 
 ## Documentation
@@ -89,7 +89,7 @@ This site is published by **${publisher_name}**, ${publisher_address}.
 ## Prérequis
 
 PHP 8.5 ou plus récent avec `ext-intl`, Symfony 8.2.2 ou plus récent, Twig avec twig/intl-extra et twig/string-extra,
-Symfony UX Twig Components et les recettes `badge` et `table` du kit PHIL UX, ou du kit Shadcn sur Tailwind ;
+Symfony UX Twig Components et les recettes `badge` et `table` du kit PHIL UX ;
 phil/markup, phil/privacy-bundle, phil/terms-bundle et phil/sitemap-bundle sont facultatifs.
 
 ## Contribuer

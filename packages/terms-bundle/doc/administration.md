@@ -19,12 +19,12 @@ the user's language.
 
 ## The recipes of the kit
 
-The pages draw their parts with the recipes of the kit, from the PHIL UX kit or the Shadcn kit
+The pages draw their parts with the recipes of the PHIL UX kit
 ([Installation](installation.md#install-the-recipes-of-the-kit)): an `Alert` for a version published or a refusal, a
 `Badge` for whether a policy is required, a `Button` that leads to the form, a `Table` of the versions, and, on the
 form, a `Field` with its `Field:Label` around each control — `NativeSelect` for the format, `Textarea` for each text,
-`Input` for the moment and the licence, `Checkbox` for the material flag — and its `Field:Description`. Only the props
-both kits share are passed, and no template writes a word of its own.
+`Input` for the moment and the licence, `Checkbox` for the material flag — and its `Field:Description`. No template
+writes a word of its own.
 
 ## Role and token
 

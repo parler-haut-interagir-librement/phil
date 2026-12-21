@@ -1,7 +1,0 @@
-{
-    "type": "component",
-    "name": "ProgressRing",
-    "copy-files": {
-        "templates/components/": "%COMPONENTS_DIR%/"
-    }
-}

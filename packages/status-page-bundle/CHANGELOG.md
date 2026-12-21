@@ -13,6 +13,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The development requirements take `phil/monitoring-bundle` 0.5, the minor version published on 2026-12-18, and no
   earlier one.
 
+### Removed
+
+- The Shadcn kit is no longer offered for the recipes of the page: `phil/ux-kit-shadcn` is abandoned, and the page
+  draws with `phil/ux-kit-bundle` only.
+
 ## 0.1.6-alpha - 2026-12-18
 
 ### Changed

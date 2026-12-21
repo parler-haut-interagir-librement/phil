@@ -75,7 +75,7 @@ public function __invoke(CommentWritten $event): void
 
 | Point | How |
 |---|---|
-| The recipes | Installed by the Symfony UX Toolkit from the PHIL UX kit or the Shadcn kit; their subdirectory read from `ux_toolkit`, or `kit_subdirectory` |
+| The recipes | Installed by the Symfony UX Toolkit from the PHIL UX kit; their subdirectory read from `ux_toolkit`, or `kit_subdirectory` |
 | The page of a stopped form | `templates/bundles/PhilCommentsBundle/stopped.html.twig`, given `message`, `back` and `body` |
 | The labels | The translation domain `phil_comments`, keys `page.*` |
 | The section | Its `id`, `phil-comments-page`, the fragment a form comes back to; the component's attributes are added to the `<section>` |

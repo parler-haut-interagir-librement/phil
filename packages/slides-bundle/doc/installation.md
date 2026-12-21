@@ -18,7 +18,7 @@
 | `symfony/translation` | optional | The labels in English and French |
 | `phil/paged-media-bundle` | optional | `DeckPdf`, the PDF of a deck through the configured print engine |
 | `symfony/security-bundle` | optional | The role the presenter routes ask for; without it, they are refused to everyone |
-| `phil/ux-kit-bundle`, or the Shadcn kit of `symfony/ux-toolkit` | one of them | The recipe `Button`, installed by the Symfony UX Toolkit |
+| `phil/ux-kit-bundle` | required | The recipe `Button`, installed by the Symfony UX Toolkit |
 
 ## Enabling the bundle
 
@@ -51,18 +51,16 @@ return [
 
 ## The kit
 
-The templates draw every button and link of their controls with the recipe `Button` of the kit the application
-installed, through the Symfony UX Toolkit:
+The templates draw every button and link of their controls with the recipe `Button` of the PHIL UX kit, installed
+through the Symfony UX Toolkit:
 
 ```sh
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
-# or, with the Shadcn kit on Tailwind
-php bin/console ux:install button --kit=shadcn
 ```
 
 The recipe is called by the name the Toolkit gives it: with a components subdirectory `ui` in the `ux_toolkit`
 configuration, `ui:Button`. Without the Toolkit, name the subdirectory with `phil_slides.kit_subdirectory`. Each button
-keeps its label, its Stimulus action, its target and its `aria-pressed` state in either kit; the kit gives its look.
+keeps its label, its Stimulus action, its target and its `aria-pressed` state; the kit gives its look.
 
 ## The controllers and the stylesheet
 
@@ -71,7 +69,6 @@ ship in `assets/`, declared in its `package.json`. With AssetMapper, the bundle 
 `@phil/slides-bundle`; Symfony UX's Flex recipe adds both controllers to `assets/controllers.json`, with the stylesheet
 imported, or the application registers them by hand. They need `@hotwired/stimulus` 3.
 
-The stylesheet dresses the slides over the PHIL UX stylesheet, `phil/ux-css`: it uses its `--phil-*` tokens, else the
-tokens of the Shadcn kit — `--background`, `--foreground`, `--border` —, else system colours, and its classless
-styling of links and headings. Its states are classes in the `isX` and `hasX` form of PHIL UX, and every colour it mixes
+The stylesheet dresses the slides over the PHIL UX stylesheet, `phil/ux-css`: it uses its `--phil-*` tokens, else system
+colours, and its classless styling of links and headings. Its states are classes in the `isX` and `hasX` form of PHIL UX, and every colour it mixes
 is mixed in OKLCH.

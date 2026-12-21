@@ -15,8 +15,7 @@ against one shared contract, on SQLite in memory, the in-memory ones emptied by 
 tables; and the bundle's configuration and services. The suite `tests/Functional` boots a kernel with DoctrineBundle on
 SQLite, TwigBundle and TwigComponentBundle with the recipes of the PHIL UX kit copied where the Toolkit installs them,
 runs an anonymous ranked poll counted by a method of the application, heard by a listener, and draws the templates in
-English and in French, their blocks replaced by an embedding template; then draws them again with the recipes of the
-Shadcn kit of the Symfony UX Toolkit.
+English and in French, their blocks replaced by an embedding template.
 
 The suite `tests/Integration` runs a ballot and a closing on two connections to one database: the voter's request reads
 the poll open, the manager's request closes it and commits, then the voter's request writes its ballot. A ballot cast,

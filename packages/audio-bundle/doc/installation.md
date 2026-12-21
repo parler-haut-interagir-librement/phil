@@ -45,8 +45,7 @@ composer require symfony/ux-twig-component
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-The recipe has the name, props and blocks of the Shadcn kit's Button, so a site on Tailwind installs the Shadcn kit's
-instead. It is found under the components subdirectory of the `ux_toolkit` configuration; in an environment where the
+The recipe is found under the components subdirectory of the `ux_toolkit` configuration; in an environment where the
 Toolkit is not enabled, repeat it in `kit_subdirectory`.
 
 ## The Stimulus controller

@@ -37,7 +37,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  * schema the ORM generates. The gate sends a signed-in member to the acceptance page while a required policy has a
  * version for them to accept; the public pages, the administration, the signup checkbox, the console, the notices, the
  * reminders and the privacy export are wired when their packages are installed and their options enabled. The pages draw
- * their parts with recipes of the PHIL UX kit — or the Shadcn kit — installed by the Symfony UX Toolkit (`RECIPES`).
+ * their parts with recipes of the PHIL UX kit installed by the Symfony UX Toolkit (`RECIPES`).
  */
 final class PhilTermsBundle extends AbstractBundle
 {

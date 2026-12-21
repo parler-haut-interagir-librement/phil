@@ -30,7 +30,7 @@ association. A poll may belong to one of the application's resources — an idea
 `phil/resource` (`idea:42`), and so may its voters (`user:7`). The application says who may create a poll, vote and
 manage it; it may add counting methods of its own beside the six of the library. The bundles built on it show a
 poll with the same views and templates: the form of a ballot and the results, drawn with the recipes of the PHIL UX
-kit or of the Shadcn kit on Tailwind, working without JavaScript, and a DOM event when the results of a closed poll
+kit, working without JavaScript, and a DOM event when the results of a closed poll
 are revealed, on which the kit's celebration plays.
 
 It is a Symfony bundle on `phil/poll`, `phil/resource` and Doctrine ORM: polls, ballots and participations live in
@@ -49,7 +49,7 @@ until the poll next changes, when the application names one.
 | The single transferable vote by Meek's method, in exact numbers, with its rounds published | Implemented, tested, fuzzed and benchmarked |
 | Scales, counted into the distribution and the mean of their marks, and Net Promoter Scores | Implemented and tested |
 | Counts kept in a cache pool until the poll next changes, behind an option | Implemented and tested, on SQLite and a real pool |
-| The voting interface: views, templates drawn with the kit's recipes, the reading of a posted form, the errors announced | Implemented and tested, in Chrome with the PHIL UX kit and the Shadcn kit |
+| The voting interface: views, templates drawn with the kit's recipes, the reading of a posted form, the errors announced | Implemented and tested, in Chrome with the PHIL UX kit |
 | The DOM event of revealed results, for the kit's celebration | Implemented and tested |
 | Doctrine and in-memory stores, the in-memory ones emptied between requests | Implemented and tested, on SQLite |
 | A ballot racing a closing kept before it or refused, the poll's openness checked in the write that keeps the ballot | Implemented and tested, on SQLite, MySQL 8.4 and PostgreSQL 17 |

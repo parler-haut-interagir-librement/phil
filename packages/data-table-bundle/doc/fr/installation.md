@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6671eeb8aa9e40389bfbf181d66628faef86ce390069aa33e19aa49603ec31c9 -->
+<!-- phil-dev source-sha256=b05015fef4cefee88d8824d0ef77e60867edd53146f0c4625a3846b7325765a6 -->
 # Installation
 
 ## Prérequis
@@ -42,8 +42,7 @@ de Symfony UX ; rien n'est rendu depuis `vendor/` :
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-La recette a le nom, les props et les blocs de celle du kit Shadcn : un site sous Tailwind l'installe donc depuis le kit
-Shadcn. Les gabarits l'appellent par `phil_data_table_kit('Button')`, sous le sous-répertoire des composants de la
+Les gabarits l'appellent par `phil_data_table_kit('Button')`, sous le sous-répertoire des composants de la
 configuration `ux_toolkit` ; dans un environnement où le Toolkit n'est pas activé, comme l'est souvent la production,
 répétez-le dans `kit_subdirectory`.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=edaad392cf5c1e7b982be557679e6cfa7de155b95b10b48e2e7ee8dc992bffa2 -->
+<!-- phil-dev source-sha256=4ce8b247c56fc8bb87b14745bc5662302f8665e42857996b5b9ef4c552d1e176 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -121,8 +121,7 @@ kit PHIL UX, installées dans l'application par le Symfony UX Toolkit ; rien n'e
 php bin/console ux:install popover badge card button button-group empty --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-Les recettes ont les noms, les propriétés et les blocs de celles du kit Shadcn : un site sur Tailwind les installe donc
-depuis le kit Shadcn. Les gabarits les appellent par `phil_calendar_kit('Popover')`, sous le sous-répertoire des
+Les gabarits les appellent par `phil_calendar_kit('Popover')`, sous le sous-répertoire des
 composants de la configuration `ux_toolkit` ; dans un environnement où le Toolkit n'est pas activé, comme l'est souvent
 la production, répétez-le dans `kit_subdirectory`.
 

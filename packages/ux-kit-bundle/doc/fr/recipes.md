@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9fd6000ba2c09d1ed474a0acaf2ac2129215a36accf806775f2498b90d746cc5 -->
+<!-- phil-dev source-sha256=047a0c09e996481d0d957b6553072c8d44182995272655138a4608683885bd94 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -431,11 +431,10 @@ mot de passe et sa répétition facultative, chacun dans un `isField` avec ses e
 |---|---|
 | `content` | Plus de champs avant le bouton : l'acceptation des conditions, un consentement |
 
-## Les recettes du kit Shadcn
+## Les recettes nommées d'après le kit Shadcn
 
-Ces recettes reprennent les noms, les props, les blocs et les contrôleurs Stimulus du kit Shadcn du Toolkit ; un bundle
-en produit le rendu avec l'un ou l'autre kit. Leur HTML est bâti sur des éléments et sur les classes de phil-ux. Les
-classes des tailles et des variantes de Shadcn : `secondary` est `isSecondary`, `outline` `isOutline`, `ghost`
+Ces recettes gardent les noms du kit Shadcn du Toolkit, d'où elles viennent. Leur HTML est bâti sur des éléments et sur
+les classes de phil-ux. Les classes des tailles et des variantes : `secondary` est `isSecondary`, `outline` `isOutline`, `ghost`
 `isGhost` et `link` `isLink` ; `xs` et `sm` sont `isSmall`, `lg` `isLarge`, les tailles `icon` `hasIcon isIconOnly`.
 `Button` et `Alert` prennent plutôt le vocabulaire partagé des couleurs (plus bas).
 Les textes d'une recette sont des props ou des blocs, en anglais par défaut, à donner dans la langue de la page.
@@ -1351,8 +1350,7 @@ Composants : `<twig:ToggleGroup>`, `<twig:ToggleGroup:Item>`.
 
 `Logo`, `AnimatedHeadline`, `Illustration`, `Gallery`, `Lightbox`, `Hotspots`, `Hero`, `Video`, `Figure`,
 `AutosaveStatus`, `ReactionButton`, `ReactionPicker`, `QrCode`, les blocs `ComingSoon`, `LoginForm` et `SignupForm`,
-les deux graphiques et les recettes ci-dessous n'ont pas d'équivalent dans le kit Shadcn. Sur Tailwind, le kit
-`phil/ux-kit-shadcn` contient chacun d'eux sous les mêmes noms, props, blocs et contrôleurs.
+les deux graphiques et les recettes ci-dessous n'ont pas d'équivalent dans le kit Shadcn.
 
 ## Avec le kit Common
 

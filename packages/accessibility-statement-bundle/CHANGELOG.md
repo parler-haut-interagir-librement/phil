@@ -6,6 +6,13 @@ All notable changes to `phil/accessibility-statement-bundle` will be documented 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Removed
+
+- The Shadcn kit of the Symfony UX Toolkit is no longer supported: the templates are drawn by `phil/ux-kit-bundle`
+  alone, and the development requirements drop `symfony/ux-toolkit` and `twig/html-extra`.
+
 ## 0.2.2-alpha - 2026-12-18
 
 ### Changed

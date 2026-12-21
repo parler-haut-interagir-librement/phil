@@ -32,8 +32,7 @@ use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 /**
  * The bundle in an application: the administration, the checkpoints of a controller, a route, a code path and a form,
- * the public pages and the banner, the delayed message, the schedule and the commands' services, with the PHIL UX kit
- * or the Shadcn kit.
+ * the public pages and the banner, the delayed message, the schedule and the commands' services, with the PHIL UX kit.
  */
 #[CoversClass(PhilIncidentModeBundle::class)]
 #[CoversClass(IncidentAdminController::class)]
@@ -363,31 +362,6 @@ final class IncidentModeBundleTest extends WebTestCase
         self::assertNotNull($schedule->getState());
         self::assertTrue($schedule->shouldProcessOnlyLastMissedRun());
         self::assertCount(1, $schedule->getRecurringMessages());
-    }
-
-    public function testTheShadcnKitDrawsTheSamePages(): void
-    {
-        self::ensureKernelShutdown();
-        $client = self::createClient(['environment' => 'test_'.TestKernel::SHADCN]);
-        $client->disableReboot();
-        $client->catchExceptions(false);
-
-        $kernel = $client->getKernel();
-        $this->assertInstanceOf(TestKernel::class, $kernel);
-        $kernel->resetDatabase();
-        $incidents = self::getContainer()->get(IncidentMode::class);
-        $this->assertInstanceOf(IncidentMode::class, $incidents);
-        $incidents->start('suspend-signups', Duration::ofHours(2), Actor::of('admin-7'));
-
-        $crawler = $client->request('GET', '/admin/incidents/', server: self::ADMIN);
-        self::assertResponseIsSuccessful();
-        self::assertSame('Suspend sign-ups', $crawler->filter('article.phil-incident h3')->text());
-        self::assertCount(1, $crawler->filter('article.phil-incident [data-slot=badge]'));
-        self::assertCount(6, $crawler->filter('form.phil-incident-preset [data-slot=native-select]'));
-        self::assertCount(1, $crawler->filter('[data-slot=table-container] table'));
-
-        $crawler = $client->request('GET', '/status/');
-        self::assertCount(1, $crawler->filter('[data-slot=alert] li'));
     }
 
     /**

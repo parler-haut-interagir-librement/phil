@@ -127,7 +127,5 @@ for recipe in alert badge button field input native-select table textarea; do
 done
 ```
 
-A site on Tailwind installs the same recipes from the Shadcn kit of the Toolkit instead, with `label`, which its
-`Field:Label` calls, and Symfony UX Icons, which its select draws; the pages give the recipes only what both kits read
-the same way. They are found under the components subdirectory of the `ux_toolkit` configuration; in an environment
+The recipes are found under the components subdirectory of the `ux_toolkit` configuration; in an environment
 where the Toolkit is not enabled, as production often is, repeat it in `kit_subdirectory`.

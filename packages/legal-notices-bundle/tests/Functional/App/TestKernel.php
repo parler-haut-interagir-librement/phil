@@ -17,7 +17,6 @@ use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
-use Twig\Extra\Html\HtmlExtension;
 
 /**
  * An application as small as the bundle needs: FrameworkBundle with the translator, Twig, TwigComponentBundle with the
@@ -26,22 +25,14 @@ use Twig\Extra\Html\HtmlExtension;
  * privacy policy with the retention periods of a schedule of phil/privacy-bundle and consent categories, and the pages
  * under a prefix per locale.
  *
- * The recipes are those of the PHIL UX kit, or of the Shadcn kit of the Symfony UX Toolkit with Twig's HTML extension
- * for their variants and the filter of Tailwind's classes returning the classes as they come. With `$twigExtra`, the
- * application has TwigExtraBundle too, its intl and string parts enabled.
+ * The recipes are those of the PHIL UX kit. With `$twigExtra`, the application has TwigExtraBundle too, its intl and
+ * string parts enabled.
  */
 final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
 
-    public const string PHIL = 'phil';
-
-    public const string SHADCN = 'shadcn';
-
-    /**
-     * @param self::PHIL|self::SHADCN $kit
-     */
-    public function __construct(string $environment, bool $debug, private readonly string $subdirectory = 'ui', private readonly string $kit = self::PHIL, private readonly bool $twigExtra = false)
+    public function __construct(string $environment, bool $debug, private readonly string $subdirectory = 'ui', private readonly bool $twigExtra = false)
     {
         parent::__construct($environment, $debug);
     }
@@ -55,17 +46,13 @@ final class TestKernel extends Kernel
     }
 
     /**
-     * The directory of a kit, among the development requirements of the monorepo's root, else among those of the
-     * package alone; `null` when it is not installed.
-     *
-     * @param self::PHIL|self::SHADCN $kit
+     * The directory of the PHIL UX kit, among the development requirements of the monorepo's root, else among those of
+     * the package alone; `null` when it is not installed.
      */
-    public static function kitDirectory(string $kit): ?string
+    public static function kitDirectory(): ?string
     {
-        $path = self::SHADCN === $kit ? 'symfony/ux-toolkit/kits/shadcn' : 'phil/ux-kit-bundle';
-
         return array_find(
-            [__DIR__.'/../../../../../vendor/'.$path, __DIR__.'/../../../vendor/'.$path],
+            [__DIR__.'/../../../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'],
             static fn (string $directory): bool => is_file($directory.'/manifest.json'),
         );
     }
@@ -90,7 +77,7 @@ final class TestKernel extends Kernel
 
     private function root(): string
     {
-        return sys_get_temp_dir().'/phil-legal-notices-bundle-test/'.hash('xxh128', __DIR__.$this->kit.'/'.$this->subdirectory.($this->twigExtra ? '/extra' : ''));
+        return sys_get_temp_dir().'/phil-legal-notices-bundle-test/'.hash('xxh128', __DIR__.'/'.$this->subdirectory.($this->twigExtra ? '/extra' : ''));
     }
 
     /**
@@ -99,7 +86,7 @@ final class TestKernel extends Kernel
     private function installRecipes(): string
     {
         $target = rtrim($this->root().'/templates/components/'.$this->subdirectory, '/');
-        $kit = self::kitDirectory($this->kit) ?? throw new RuntimeException(\sprintf('The %s kit is not installed.', $this->kit));
+        $kit = self::kitDirectory() ?? throw new RuntimeException('The PHIL UX kit is not installed.');
 
         foreach (PhilLegalNoticesBundle::RECIPES as $recipe) {
             $source = $kit.'/'.$recipe.'/templates/components';
@@ -167,11 +154,6 @@ final class TestKernel extends Kernel
 
         if ($this->twigExtra) {
             $container->extension('twig_extra', ['intl' => ['enabled' => true], 'string' => ['enabled' => true]]);
-        }
-
-        if (self::SHADCN === $this->kit) {
-            $container->services()->set(HtmlExtension::class)->tag('twig.extension');
-            $container->services()->set(TailwindFilters::class)->tag('twig.attribute_extension')->tag('twig.runtime');
         }
     }
 

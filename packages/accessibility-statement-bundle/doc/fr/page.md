@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f6713c06a96147ee50e943e4ef529f1c5f62d4e305fd3c246fa1df2224d5817 -->
+<!-- phil-dev source-sha256=0b6536b9e7ae0be2f06306a6e7b8d88d2bcdd519f663278e863ee00190a0776c -->
 # La page
 
 `config/routes.php` déclare deux routes localisées :
@@ -39,8 +39,8 @@ mise en page, leur donne leur apparence.
 
 ## Les recettes du kit
 
-Les gabarits dessinent leurs parties avec des recettes du kit PHIL UX, ou du kit Shadcn, installées dans l'application
-par le Symfony UX Toolkit ; rien n'est rendu depuis `vendor/` :
+Les gabarits dessinent leurs parties avec des recettes du kit PHIL UX, installées dans l'application par le Symfony UX
+Toolkit ; rien n'est rendu depuis `vendor/` :
 
 ```sh
 php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
@@ -58,13 +58,10 @@ php bin/console ux:install textarea --kit=github.com/parler-haut-interagir-libre
 | `statement.html.twig`, `_versions.html.twig` | `Card` avec `Card:Header` et `Card:Content` ; `Table` avec ses parties ; `Badge` ; `Button` |
 | `admin.html.twig` | `Alert` avec `Alert:Title` et `Alert:Description` ; `Field` avec `Field:Label` et `Field:Description` ; `Textarea` ; `Button` ; le tableau ci-dessus |
 
-Ces recettes ont les noms, les propriétés et les blocs du kit Shadcn du Toolkit : un site sous Tailwind les installe
-donc plutôt depuis le kit Shadcn (`--kit=shadcn`), avec `label` et `separator`, que ses recettes appellent. Les gabarits
-ne passent que les propriétés que les deux kits partagent : l'élément de liste autour de chaque carte, le titre d'un
-critère et le `scope` des cellules d'en-tête sont les leurs, car la carte Shadcn est un `div` et son titre n'est pas un
-titre de section ; un champ invalide le dit par la classe `isDanger` et par `data-invalid`, que chaque kit met en forme.
-Les tests rendent la page et la page d'administration avec chaque kit, et vérifient qu'aucun gabarit n'écrit un mot de
-sa main.
+L'élément de liste autour de chaque carte, le titre d'un critère et le `scope` des cellules d'en-tête sont ceux des
+gabarits, car le titre de la carte n'est pas un titre de section ; un champ invalide le dit par la classe `isDanger` et
+par `data-invalid`, que le kit met en forme. Les tests rendent la page et la page d'administration avec le kit dans un
+sous-répertoire des composants et à leur racine, et vérifient qu'aucun gabarit n'écrit un mot de sa main.
 
 Les composants se trouvent sous le sous-répertoire des composants de la configuration `ux_toolkit`, comme les nomme
 `phil_accessibility_kit('Card:Content')` ; dans un environnement où le Toolkit n'est pas

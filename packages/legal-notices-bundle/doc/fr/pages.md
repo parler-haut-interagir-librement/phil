@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f74eda8ef5649a614bc1c359abe2a1c1925a43fc9803d5e46f12f9cd02012140 -->
+<!-- phil-dev source-sha256=6d85a67460f7c6e675283fb4de6bd85b642454566dc9172bd166f1a24143c6fb -->
 # Pages
 
 ## Les routes
@@ -48,9 +48,7 @@ php bin/console ux:install table --kit=github.com/parler-haut-interagir-libremen
 | `document.html.twig` | `Badge` pour l'état de la version — `default` en vigueur, `outline` bientôt en vigueur, `secondary` remplacée, `destructive` retirée — ; `Table` avec `Table:Header`, `Table:Body`, `Table:Row`, `Table:Head` et `Table:Cell` pour les durées de conservation |
 | `history.html.twig` | `Badge` pour la version en vigueur et les versions retirées |
 
-Ces recettes ont les noms, les propriétés et les blocs du kit Shadcn du Toolkit : un site sur Tailwind les installe donc
-depuis le kit Shadcn, avec l'extension HTML de Twig et les filtres Tailwind qu'appellent ses recettes ; les pages sont
-testées avec les deux kits. Les composants se trouvent sous le sous-répertoire des composants de la configuration
+Les composants se trouvent sous le sous-répertoire des composants de la configuration
 `ux_toolkit`, comme les nomme `phil_legal_notices_kit('Table:Row')` ; dans un environnement où le Toolkit n'est pas
 activé, comme l'est souvent la production, répétez-le dans l'option `pages.kit_subdirectory`. Un gabarit propre à
 l'application appelle une recette de la même façon : `{% component (phil_legal_notices_kit('Badge')) with {variant: 'secondary'} %}`.

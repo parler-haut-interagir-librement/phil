@@ -99,7 +99,7 @@ the catalogue `phil_poll+intl-icu`, in ICU MessageFormat: an application overrid
 
 | What | Where |
 |---|---|
-| The recipes | Installed by the Symfony UX Toolkit from the PHIL UX kit or the Shadcn kit; their subdirectory read from `ux_toolkit`, or `kit_subdirectory` |
+| The recipes | Installed by the Symfony UX Toolkit from the PHIL UX kit; their subdirectory read from `ux_toolkit`, or `kit_subdirectory` |
 
 ## The events
 

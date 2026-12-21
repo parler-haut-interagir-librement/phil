@@ -1,6 +1,6 @@
 {#-
- # The form of a poll's ballot, drawn with the kit's recipes — Field, RadioGroup, Checkbox, NativeSelect and Button —,
- # installed from the PHIL UX kit or from the Shadcn kit. It posts the fields `BallotForm` reads, and works without
+ # The form of a poll's ballot, drawn with the recipes of the PHIL UX kit — Field, RadioGroup, Checkbox, NativeSelect
+ # and Button. It posts the fields `BallotForm` reads, and works without
  # JavaScript. Embed it to replace a block: `choices`, `status` or `actions`. The recipes are named once, at the top,
  # by `phil_poll_kit()`, in the map `kit` the blocks may use.
  #
@@ -9,8 +9,7 @@
  #   csrf_token   the CSRF token of the form, posted as `_token`; none when null
  #   errors       the messages of a ballot refused, already translated, announced as an alert; none by default
  #
- # Each radio button is given its name, its checked state and whether it is required, so that a kit whose group
- # passes none of them to its buttons, as the Shadcn kit's, draws the same form.
+ # Each radio button is given its name, its checked state and whether it is required, without relying on its group.
  #}
 {%- set domain = 'phil_poll' -%}
 {%- set id = 'phil-poll-' ~ ballot.poll -%}

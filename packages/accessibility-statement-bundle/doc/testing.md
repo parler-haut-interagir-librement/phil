@@ -9,16 +9,15 @@ reports, the regeneration, the publication and its refusals, the administration 
 Security or its CSRF protection, the command, and the footer link with the functions and the filter of Twig.
 
 The suite `tests/Functional` boots an application with FrameworkBundle, DoctrineBundle on SQLite, TwigBundle,
-TwigComponentBundle with the recipes of one kit copied where `ux:install` puts them — the PHIL UX kit in a subdirectory
-of the components and at their root, or the Shadcn kit of the Symfony UX Toolkit at their root —, and Symfony Security
+TwigComponentBundle with the recipes of the PHIL UX kit copied where `ux:install` puts them — in a subdirectory of the
+components and at their root —, and Symfony Security
 signing in by HTTP Basic: the page in both languages and every
 wording drawn by the recipes, the versions, the footer link, the command that publishes a version from a report, and
 the administration page — refused to a visitor and a reader, a forged token, a document refused then the draft
-published. `KitRenderingTest` renders the page and the administration page with each kit: the same headings, list
-items, header cells and labels, no prop of one kit written as an attribute by the other, no attribute twice, and no
+published. `KitRenderingTest` renders the page and the administration page wherever the kit is installed: the same
+headings, list items, header cells and labels, no prop of a recipe written as an attribute, no attribute twice, and no
 word written by a template. Each request of the page goes through the kernel as a worker serves it, terminated, then
-the services reset. The Shadcn kit is read from `symfony/ux-toolkit`, a development requirement; its tests are skipped
-without it.
+the services reset.
 
 From the monorepo root:
 

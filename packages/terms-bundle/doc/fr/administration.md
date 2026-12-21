@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd202cbbc1e270c39c6ecdb146d9bf05a492494685fd616484520b45fbc458e7 -->
+<!-- phil-dev source-sha256=88791055046b453039400faa678da0039884838c3554692268b07b6ce85041fc -->
 # Administration
 
 Avec `admin.enabled`, les routes de `config/routes/admin.php` — ou, dans une interface d'administration EasyAdmin,
@@ -21,13 +21,12 @@ la langue de l'utilisateur.
 
 ## Les recettes du kit
 
-Les pages dessinent leurs parties avec les recettes du kit, du kit PHIL UX ou du kit Shadcn
+Les pages dessinent leurs parties avec les recettes du kit PHIL UX
 ([Installation](installation.md#installer-les-recettes-du-kit)) : une `Alert` pour une version publiée ou un refus, un
 `Badge` pour dire si une politique est requise, un `Button` qui mène au formulaire, une `Table` des versions et, sur le
 formulaire, un `Field` avec son `Field:Label` autour de chaque contrôle — `NativeSelect` pour le format, `Textarea` pour
 chaque texte, `Input` pour le moment et la licence, `Checkbox` pour l'indicateur de changement important — et son
-`Field:Description`. Seules les propriétés que les deux kits partagent sont passées, et aucun gabarit n'écrit un mot de sa
-main.
+`Field:Description`. Aucun gabarit n'écrit un mot de sa main.
 
 ## Rôle et jeton
 

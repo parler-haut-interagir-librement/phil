@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7f84cb7364fb7fe4515e5940e7316098777d74f22f608110d1eb4b6e66d7986 -->
+<!-- phil-dev source-sha256=fca5791841a4ad998771a54f8c5e2d764dd25176a18bbe90e57067dd96bd97f6 -->
 # phil/data-table-bundle
 
 **Des tableaux de données qui trient, filtrent, paginent, agissent et modifient sur place, avec ou sans JavaScript.**
@@ -20,7 +20,7 @@ Doctrine. Les champs de tri et de filtre ne viennent que de ce que déclare le t
 demandent un attribut de *voter* à chaque appel et passent une vérification CSRF sans état.
 
 Le bundle s'appuie sur Live Component et Twig Component de Symfony UX, Validator et CSRF. Ses boutons sont la recette
-Button du kit PHIL UX — ou du kit Shadcn —, installée dans l'application par le Toolkit de Symfony UX. Doctrine ORM,
+Button du kit PHIL UX, installée dans l'application par le Toolkit de Symfony UX. Doctrine ORM,
 Symfony Security, AssetMapper, `phil/settings-bundle` et `phil/data-table-export` sont facultatifs, et chacun est
 utilisé lorsqu'il est installé. La feuille de style lit les jetons de PHIL UX et a ses propres valeurs sans lui.
 
@@ -102,7 +102,7 @@ final readonly class BooksTable implements DataTable
 
 PHP 8.5 ou plus récent avec `ext-intl` et `ext-mbstring` ; config, injection de dépendances, HTTP foundation, HTTP
 kernel, property access, routing, CSRF, translation et validator de Symfony 8.2.2 ; Live Component 3.9.1 et Twig
-Component 3.8 de Symfony UX ; Twig 3.31.1 ; la recette Button du kit PHIL UX, ou du kit Shadcn. Doctrine ORM, Symfony
+Component 3.8 de Symfony UX ; Twig 3.31.1 ; la recette Button du kit PHIL UX. Doctrine ORM, Symfony
 Security, AssetMapper, `phil/settings-bundle` et `phil/data-table-export` sont facultatifs.
 
 ## Contribuer

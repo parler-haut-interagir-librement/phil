@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9b27295fbb16597704a2e90fcc7fabd476a08270e62e1ac80756c748a3c012f -->
+<!-- phil-dev source-sha256=1219eb77dddddd85ebf2835881830fc6c4371e5fee8eec6571fadaf9187b3f77 -->
 # Installation
 
 ## Prérequis
@@ -47,8 +47,7 @@ phil_ux_kit:
         hosts: [cdn.example.com]   # the hosts of the files, posters and tracks
 ```
 
-Les recettes ont les noms, les propriétés et les blocs du kit Shadcn ; un site sur Tailwind installe donc celles du kit
-Shadcn et ses extras. Elles se trouvent sous le sous-répertoire des composants de la configuration `ux_toolkit` ; dans un
+Elles se trouvent sous le sous-répertoire des composants de la configuration `ux_toolkit` ; dans un
 environnement où le Toolkit n'est pas activé, répétez-le dans `kit_subdirectory`.
 
 ## Le contrôleur Stimulus

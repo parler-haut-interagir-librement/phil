@@ -57,7 +57,6 @@
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
-        "symfony/ux-toolkit": "^3.9.1",
         "symfony/yaml": "^8.2",
         "twig/extra-bundle": "^3.31",
         "twig/html-extra": "^3.31.1"
@@ -69,7 +68,7 @@
         "phil/sitemap-bundle": "For the pages of the documents in the sitemap",
         "phil/structured-data-bundle": "For the legal pages described in JSON-LD",
         "phil/terms-bundle": "For the policies of the terms among the footer links",
-        "phil/ux-kit-bundle": "For the recipes the pages draw — Badge, Table —, through the Symfony UX Toolkit; or the Shadcn kit on Tailwind",
+        "phil/ux-kit-bundle": "For the recipes the pages draw — Badge, Table —, through the Symfony UX Toolkit",
         "symfony/translation": "For the pages in English and French",
         "symfony/twig-bundle": "For the pages and the footer links"
     },

@@ -87,7 +87,7 @@ showing that there is more.
 />
 ```
 
-The `Carousel` recipe of the Shadcn kit stays the carousel of any content, its buttons drawn by its controller in every
+The `Carousel` recipe stays the carousel of any content, its buttons drawn by its controller in every
 browser; this layout is that of images, without a controller.
 
 ### Captions over the images

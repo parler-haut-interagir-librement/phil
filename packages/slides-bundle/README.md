@@ -24,9 +24,9 @@ the notes left out unless asked for, and a PDF from the print engine of `phil/pa
 installed.
 
 It is for Symfony applications that show talks, courses or reports as slides from the documents they already keep.
-The controllers are served by AssetMapper; the buttons and links are the recipe `Button` of the PHIL UX kit or of the
-Shadcn kit, installed by the Symfony UX Toolkit; the look rests on the `--phil-*` tokens of the PHIL UX stylesheet, and
-the labels are in English and French.
+The controllers are served by AssetMapper; the buttons and links are the recipe `Button` of the PHIL UX kit, installed
+by the Symfony UX Toolkit; the look rests on the `--phil-*` tokens of the PHIL UX stylesheet, and the labels are in
+English and French.
 
 ## Status
 
@@ -36,7 +36,7 @@ the labels are in English and French.
 | `CommentDirectives`: notes and Marp directives from HTML comments, kept by `phil/markup` as `note` tunes | Implemented and tested |
 | `DeckReader`: decks from a document, its JSON, a reading of `phil/markup` or a source | Implemented and tested |
 | `SlideRenderer`: each slide and its notes rendered by the `Ujo` service of `phil/ujo-bundle` | Implemented and tested |
-| The audience and presenter templates, the Twig functions, their buttons from the PHIL UX or Shadcn kit | Implemented and tested |
+| The audience and presenter templates, the Twig functions, their buttons from the PHIL UX kit | Implemented and tested |
 | The presenter routes: presenter view and PDF with notes, for the role `presenter_role` only | Implemented and tested |
 | The Stimulus controllers `deck` and `presenter`, and the stylesheet | Implemented and tested |
 | `DeckPrint` and `DeckPdf`: one page per slide, notes on request | Implemented and tested |
@@ -105,8 +105,8 @@ Revealed on the next key press.
 PHP 8.5 or later with `ext-mbstring`; `phil/ujo` and `phil/ujo-bundle` 0.1, `phil/markup` 0.2, `phil/paged-media`
 0.1; `symfony/config`, `symfony/dependency-injection`, `symfony/http-foundation`, `symfony/http-kernel` and
 `symfony/routing` 8.2 or later; `symfony/ux-twig-component` 3.7 or later; `twig/twig` 3.21 or later; the recipe
-`Button` of `phil/ux-kit-bundle` or of the Shadcn kit. TwigBundle, AssetMapper, StimulusBundle, SecurityBundle, the
-translator and `phil/paged-media-bundle` are optional.
+`Button` of `phil/ux-kit-bundle`. TwigBundle, AssetMapper, StimulusBundle, SecurityBundle, the translator and
+`phil/paged-media-bundle` are optional.
 
 ## Contributing
 

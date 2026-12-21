@@ -13,6 +13,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The development requirements take `phil/audit-bundle` 0.4, the minor version published on 2026-12-18, and no earlier
   one.
 
+### Removed
+
+- The Shadcn kit is no longer supported: `phil/ux-kit-shadcn` leaves the suggestions, and the pages are drawn and
+  tested with `phil/ux-kit-bundle` only.
+
 ## 0.1.7-alpha - 2026-12-18
 
 ### Changed

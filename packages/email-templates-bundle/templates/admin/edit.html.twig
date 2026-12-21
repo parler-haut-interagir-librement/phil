@@ -69,7 +69,7 @@
     {%- endif %}
 
     {%- if done is not null %}
-    {#- The region is polite: the Alert of the Shadcn kit always says role="alert", so the role is the wrapper's. #}
+    {#- A polite region: the message follows a change, it does not interrupt. #}
     <div role="status" class="phil-email-templates-done">
     {% component (kit.Alert) with {role: false} %}
         {% block content %}

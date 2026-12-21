@@ -16,7 +16,7 @@ with an in-memory adapter and a Doctrine QueryBuilder adapter. Sort and filter f
 declares. Actions and edits ask a voter attribute at every call and pass a stateless CSRF check.
 
 The bundle builds on Symfony UX Live Component, Twig Component, Validator and CSRF. Its buttons are the Button recipe of
-the PHIL UX kit — or of the Shadcn kit —, installed in the application by the Symfony UX Toolkit. Doctrine ORM, Symfony
+the PHIL UX kit, installed in the application by the Symfony UX Toolkit. Doctrine ORM, Symfony
 Security, AssetMapper, `phil/settings-bundle` and `phil/data-table-export` are optional, and each is used when it is
 installed. The stylesheet reads the tokens of PHIL UX and has values of its own without it.
 
@@ -98,7 +98,7 @@ final readonly class BooksTable implements DataTable
 
 PHP 8.5 or later with `ext-intl` and `ext-mbstring`; Symfony 8.2.2's config, dependency injection, HTTP foundation, HTTP
 kernel, property access, routing, CSRF, translation and validator; Symfony UX Live Component 3.9.1 and Twig Component
-3.8; Twig 3.31.1; the Button recipe of the PHIL UX kit, or of the Shadcn kit. Doctrine ORM, Symfony Security,
+3.8; Twig 3.31.1; the Button recipe of the PHIL UX kit. Doctrine ORM, Symfony Security,
 AssetMapper, `phil/settings-bundle` and `phil/data-table-export` are optional.
 
 ## Contributing

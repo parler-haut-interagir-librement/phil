@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66652d7676f0a469d8e37cac2ddefbe97a6c4c5dd5839e8fc13bfd5706842188 -->
+<!-- phil-dev source-sha256=19e27ca6d73db953f60375e941c666f7a9485f33f0643570c14d042d3eccf830 -->
 # Tests
 
 | Zone | Ce qui est couvert |
@@ -9,7 +9,7 @@
 | `Deck`, `Slide`, `DeckSettings`, les énumérations et les exceptions | Les recherches, les notes, les ancres, les identifiants, les pages, les rapports, les messages |
 | `DeckReader`, `SlideRenderer` | Les documents, le JSON, les lectures et les sources en plusieurs formats et niveaux, la limite de taille ; le contenu sans notes, les notes en blocs et en textes, les règles propres au moteur de rendu |
 | `SlidesExtension` et les gabarits | La page de l'auditoire sans aucune note, la vue du présentateur avec elles, l'impression avec et sans, les options de chacun, l'anglais et le français ; les noms des recettes du kit |
-| Les kits | La page de l'auditoire et la vue du présentateur dessinées avec la recette `Button` de PHIL UX et de Shadcn : les mêmes boutons et liens, libellés, actions, cibles, états, variantes et tailles dans les deux, chacun avec l'apparence de son kit |
+| Le kit | La page de l'auditoire et la vue du présentateur dessinées avec la recette `Button` de PHIL UX : les boutons et liens, libellés, actions, cibles, états et les classes du kit |
 | `PresenterController`, les routes | Le rôle demandé d'abord, un visiteur refusé (403), une personne non connectée invitée à se connecter (401), tous refusés sans vérificateur d'autorisation, une présentation que personne n'a (404), le rôle configuré, le PDF et ses en-têtes, sans `phil/paged-media-bundle` |
 | La recette | Le manifeste, la configuration acceptée par le bundle, l'import des routes laissé en commentaire |
 | `DeckPrint`, `DeckPdf` | Les règles `@page`, le corps, le document complet, un moteur d'impression à qui la page est donnée, le pipeline |
@@ -18,11 +18,11 @@
 
 Une suite fonctionnelle démarre un noyau avec FrameworkBundle en `fr_CA` avec AssetMapper, TwigBundle,
 TwigComponentBundle avec la recette `Button` copiée là où le Toolkit la met — depuis PHIL UX dans le sous-répertoire
-`ui`, ou depuis le kit Shadcn à la racine des composants dans l'environnement `shadcn` —, SecurityBundle avec des
+`ui` —, SecurityBundle avec des
 utilisateurs sous HTTP Basic, `phil/ujo-bundle`, `phil/paged-media-bundle` avec un moteur d'impression qui rend le
 document tel quel, et ce bundle avec ses routes du présentateur : `SlidesBundleTest` rend les deux pages en français,
 imprime une présentation avec et sans ses notes, et trouve les contrôleurs dans AssetMapper ; `TemplatesTest` rend les
-gabarits avec les deux kits ; `PresenterRoutesTest` demande les routes du présentateur en tant que présentateur,
+gabarits avec le kit ; `PresenterRoutesTest` demande les routes du présentateur en tant que présentateur,
 visiteur et personne non connectée. Installée seule, là où FrameworkBundle est une exigence de développement, la suite
 est ignorée.
 

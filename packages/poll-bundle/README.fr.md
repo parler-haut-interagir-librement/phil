@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ef8cd33e3a77b7b4b04a4858b0353b3b956209a974fcacce4b2851246e9c576 -->
+<!-- phil-dev source-sha256=d78e72f6a1df2bb9cea293ab4f73a90023bf0488ff6135aaf9da0bd3bfe8b75b -->
 # phil/poll-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/poll-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/poll-bundle)
@@ -34,8 +34,8 @@ d'une association. Un sondage peut appartenir à l'une des ressources de l'appli
 par une référence de `phil/resource` (`idea:42`), tout comme ses votants (`user:7`). L'application dit qui peut créer un
 sondage, voter et le gérer ; elle peut ajouter ses propres méthodes de dépouillement à côté des six de la
 bibliothèque. Les bundles qui reposent sur lui affichent un sondage avec les mêmes vues et les mêmes gabarits : le
-formulaire d'un bulletin et les résultats, dessinés avec les recettes du kit PHIL UX ou du kit Shadcn sur Tailwind,
-sans JavaScript, et un événement du DOM quand les résultats d'un sondage fermé sont révélés, sur lequel joue la
+formulaire d'un bulletin et les résultats, dessinés avec les recettes du kit PHIL UX, sans
+JavaScript, et un événement du DOM quand les résultats d'un sondage fermé sont révélés, sur lequel joue la
 célébration du kit.
 
 C'est un bundle Symfony qui repose sur `phil/poll`, `phil/resource` et Doctrine ORM : les sondages, les bulletins et
@@ -55,7 +55,7 @@ l'application en nomme un.
 | Le vote unique transférable selon la méthode de Meek, en nombres exacts, avec ses tours publiés | Implémenté, testé, soumis au fuzzing et mesuré par un banc d'essai |
 | Les échelles, dépouillées en distribution et en moyenne de leurs notes, et les Net Promoter Scores | Implémenté et testé |
 | Les dépouillements gardés dans un pool de cache jusqu'au prochain changement du sondage, derrière une option | Implémenté et testé, sur SQLite et un vrai pool |
-| L'interface de vote : les vues, les gabarits dessinés avec les recettes du kit, la lecture d'un formulaire soumis, les erreurs annoncées | Implémenté et testé, dans Chrome avec le kit PHIL UX et le kit Shadcn |
+| L'interface de vote : les vues, les gabarits dessinés avec les recettes du kit, la lecture d'un formulaire soumis, les erreurs annoncées | Implémenté et testé, dans Chrome avec le kit PHIL UX |
 | L'événement du DOM des résultats révélés, pour la célébration du kit | Implémenté et testé |
 | Stockages Doctrine et en mémoire, ceux en mémoire vidés entre deux requêtes | Implémenté et testé, sur SQLite |
 | Un bulletin en concurrence avec une fermeture gardé avant elle ou refusé, l'ouverture du sondage vérifiée dans l'écriture qui garde le bulletin | Implémenté et testé, sur SQLite, MySQL 8.4 et PostgreSQL 17 |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8572d68e2b414c2c945abd52668eeff08a4bfa379b790e793e85e8a76bfd03d -->
+<!-- phil-dev source-sha256=3cf1c49fc55fc5697fd5914fd2b8a95d88514768ed9808348dacdb9c67961f47 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Les dépendances de développement prennent `phil/markup` 0.5, `phil/sitemap` 0.2, `phil/sitemap-bundle` 0.2,
   `phil/structured-data` 0.2 et `phil/structured-data-bundle` 0.2, les versions mineures publiées le 2026-12-18, et
   aucune plus ancienne.
+
+### Retiré
+
+- Le kit Shadcn du Symfony UX Toolkit n'est plus pris en charge : les pages sont dessinées par `phil/ux-kit-bundle`
+  seul, et les dépendances de développement perdent `symfony/ux-toolkit`.
 
 ## 0.2.2-alpha - 2026-12-18
 

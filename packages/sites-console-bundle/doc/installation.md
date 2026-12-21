@@ -12,8 +12,8 @@ On the console, also:
 - TwigBundle, Twig 3.31.1 or later and Symfony UX Twig Component 3.8 or later.
 - The HttpClient component.
 - DoctrineBundle with the ORM, for the tables of the console.
-- The recipes `badge`, `button`, `card` and `table` of the PHIL UX kit, or of the Shadcn kit, installed by the
-  Symfony UX Toolkit.
+- The recipes `badge`, `button`, `card` and `table` of the PHIL UX kit, installed by the Symfony UX
+  Toolkit.
 
 Optional:
 
@@ -119,8 +119,7 @@ php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement
 php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-They have the names, props and blocks of the Shadcn kit of the Toolkit, so a site on Tailwind installs them from the
-Shadcn kit instead. They are found under the components subdirectory of the `ux_toolkit` configuration; in an
+They are found under the components subdirectory of the `ux_toolkit` configuration; in an
 environment where the Toolkit is not enabled, as production often is, repeat it in `console.kit_subdirectory`.
 
 ## Both in one application

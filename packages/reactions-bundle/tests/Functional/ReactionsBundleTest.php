@@ -19,7 +19,8 @@ use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 use Symfony\UX\LiveComponent\Test\TestLiveComponent;
 
 /**
- * The whole bundle with each kit, its recipes installed as the Toolkit would: a page, its plain forms and the component.
+ * The whole bundle with the PHIL UX kit, its recipes installed as the Toolkit would, in a subdirectory or at the root of
+ * the components: a page, its plain forms and the component.
  */
 #[CoversClass(PhilReactionsBundle::class)]
 #[CoversClass(ReactionsComponent::class)]
@@ -34,7 +35,6 @@ final class ReactionsBundleTest extends WebTestCase
     {
         yield 'PHIL UX in a subdirectory' => ['ux-kit-bundle', 'ui'];
         yield 'PHIL UX' => ['ux-kit-bundle', ''];
-        yield 'Shadcn in a subdirectory' => ['ux-kit-shadcn', 'ui'];
     }
 
     #[DataProvider('kits')]

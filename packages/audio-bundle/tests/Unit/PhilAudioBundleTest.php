@@ -207,11 +207,11 @@ final class PhilAudioBundleTest extends TestCase
     public function testThePassesRemoveTheJobsWithoutABusAndNameTheKit(): void
     {
         $container = $this->load([]);
-        $container->setParameter('.ux_toolkit.components.subdirectory', 'shadcn');
+        $container->setParameter('.ux_toolkit.components.subdirectory', 'kit');
         new KitSubdirectoryPass()->process($container);
         new JobsPass()->process($container);
 
-        self::assertSame(['shadcn'], $container->getDefinition(PlayerComponent::class)->getArguments());
+        self::assertSame(['kit'], $container->getDefinition(PlayerComponent::class)->getArguments());
         self::assertFalse($container->hasDefinition(AudioJobs::class));
         self::assertFalse($container->hasDefinition(TranscodeAudioHandler::class));
         self::assertFalse($container->hasDefinition(ComputeWaveformHandler::class));

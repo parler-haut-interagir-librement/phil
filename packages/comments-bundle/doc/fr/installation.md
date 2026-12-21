@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1c2570a649cff6b8f3f4e2edb77606314f42abedcce52ff16104b7c27f079be -->
+<!-- phil-dev source-sha256=3fcb9cba47e978388ac3f8dfb78798d93d75cf573d0f174b86f6a6a403c8201b -->
 # Installation
 
 ## Prérequis
@@ -169,5 +169,4 @@ php bin/console ux:install field --kit=github.com/parler-haut-interagir-libremen
 php bin/console ux:install textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-Elles ont les noms, les props et les blocs du kit Shadcn du Toolkit : un site sur Tailwind les installe donc à partir de
-ce kit. Voyez [la page](page.md).
+Voyez [la page](page.md).

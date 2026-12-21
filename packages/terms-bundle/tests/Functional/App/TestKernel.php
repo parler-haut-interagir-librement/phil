@@ -10,7 +10,6 @@ use Phil\TermsBundle\Tests\Unit\Fixture\FixedMember;
 use Phil\TermsBundle\Tests\Unit\Fixture\KitRecipes;
 use Phil\TermsBundle\Tests\Unit\Fixture\ListedMembers;
 use Phil\TermsBundle\Tests\Unit\Fixture\RoleChecker;
-use Phil\TermsBundle\Tests\Unit\Fixture\TailwindFilters;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -19,15 +18,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Csrf\CsrfTokenManager;
-use Twig\Extra\Html\HtmlExtension;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 /**
  * An application as small as the bundle needs: FrameworkBundle, DoctrineBundle on SQLite — or on the server
  * `PHIL_TERMS_TEST_DATABASE_URL` names —, TwigBundle with the translator, TwigComponentBundle with the recipes of one kit
- * copied where `ux:install` would put them — the PHIL UX kit in a subdirectory of the components or at their root, or
- * the Shadcn kit of the Symfony UX Toolkit, the Toolkit itself stood for by its parameter —, the pages under `/terms`,
+ * copied where `ux:install` would put them — the PHIL UX kit in a subdirectory of the components or at their root, the
+ * Toolkit itself stood for by its parameter —, the pages under `/terms`,
  * the administration under `/admin/terms`, a page of its own at `/forum` and an API at `/api/posts`. The member comes
  * from the `X-Member` header, the roles from `X-Roles`, and the CSRF tokens are kept in memory.
  */
@@ -113,11 +111,6 @@ final class TestKernel extends Kernel
 
         $container->extension('twig', ['strict_variables' => true, 'paths' => [KitRecipes::install($this->kit, $this->subdirectory, $this->root())]]);
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
-
-        if (KitRecipes::SHADCN === $this->kit) {
-            $services->set(HtmlExtension::class)->autoconfigure();
-            $services->set(TailwindFilters::class)->autoconfigure();
-        }
 
         $container->extension('phil_terms', [
             'locales' => ['en', 'fr'],

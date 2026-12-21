@@ -1,7 +1,0 @@
-{
-    "type": "component",
-    "name": "Chart",
-    "copy-files": {
-        "templates/components/": "%COMPONENTS_DIR%/"
-    }
-}

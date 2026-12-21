@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e2025ac6d5229523d0aeae72c4a6522c1e819fc03d1304c45241e22d6bb3f41 -->
+<!-- phil-dev source-sha256=21de9837014ab0f3d372e00d936e2680650cd824f2406413b2eb11be22ed9f64 -->
 # Montrer une présentation
 
 ```twig
@@ -57,8 +57,8 @@ chose ; le compteur dit *3 / 12*.
 ## L'apparence
 
 `assets/styles/slides.css` habille la présentation par-dessus la feuille de style de PHIL UX, avec ses jetons —
-`--phil-space-*`, `--phil-color-*`, `--phil-radius-md`, `--phil-duration-sm` —, sinon ceux du kit Shadcn, sinon une
-couleur du système ou une valeur OKLCH. Les boutons prennent l'apparence du `Button` du kit. Une diapositive est un
+`--phil-space-*`, `--phil-color-*`, `--phil-radius-md`, `--phil-duration-sm` —, sinon une couleur du système ou une
+valeur OKLCH. Les boutons prennent l'apparence du `Button` du kit. Une diapositive est un
 conteneur dont le texte grandit avec sa largeur. Les classes d'état sont `isPresenting`,
 `isCurrent`, `isPending` et `isFullscreen` ; les classes de la directive `class` et des blocs `pageStyle` vont sur
 chaque diapositive, à côté de `phil-slide`, pour les styles propres à l'application.

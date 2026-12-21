@@ -30,7 +30,7 @@ values. The result is a `RenderedEmail` — subject, preheader, HTML, text, imag
 message, `SendTemplatedEmail`, carries identifiers only and sends it through Messenger. An **administration** for a
 configurable role edits, publishes, reverts, discards and takes offline the templates of a site, and **previews** the
 draft in each variant — no segment, each segment, all of them — in an `<iframe sandbox>` served with a policy that runs
-no script; its pages are drawn by the recipes of the PHIL UX kit or of the Shadcn kit, in English and French.
+no script; its pages are drawn by the recipes of the PHIL UX kit, in English and French.
 
 It is a Symfony bundle on Twig, `phil/content-bundle` and the Doctrine ORM, `phil/markup`, `phil/url`,
 `phil/email-address` and Symfony Mime.
@@ -53,7 +53,7 @@ serves tests. Its services keep no state between requests and serve a long-runni
 | `EmailComposer`, `SendTemplatedEmail` and its handler: an `Email` ready to send, a message with identifiers only | Implemented and tested |
 | `EmailTemplates`, `TemplateValidator`: save, publish, revert, discard, reset, history, catalog of a site | Implemented and tested |
 | `ContentTemplateStore`, `EmailTemplateContent`, `EmailTemplateDimension`, `TemplatePayload`, `TemplateKeysCollation`, `InMemoryTemplateStore`, `YamlDefaultTemplates` | Implemented and tested |
-| `PreviewRenderer`, `SamplePreviews`, `AdminController` and its pages, PHIL UX and Shadcn | Implemented and tested |
+| `PreviewRenderer`, `SamplePreviews`, `AdminController` and its pages, PHIL UX | Implemented and tested |
 | `TenancySiteScope`, `AuditTemplateChanges`; the commands `list`, `check` and `render`; the Flex recipe | Implemented and tested |
 
 ## Documentation

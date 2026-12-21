@@ -26,8 +26,8 @@ its form and is never kept by a cache.
 
 ## The recipes of the kit
 
-The templates draw their parts with recipes of the kit, installed in the application by the Symfony UX Toolkit from
-the PHIL UX kit or from the Shadcn kit ([Installation](installation.md#install-the-recipes-of-the-kit)):
+The templates draw their parts with recipes of the PHIL UX kit, installed in the application by the Symfony UX Toolkit
+([Installation](installation.md#install-the-recipes-of-the-kit)):
 
 | Page | Recipes |
 |---|---|
@@ -35,9 +35,9 @@ the PHIL UX kit or from the Shadcn kit ([Installation](installation.md#install-t
 | The changes | `Button`, as links to the two versions |
 | The acceptance page | `Alert` when a box is left unticked; `Field`, `Checkbox` and `Field:Label` for each version; `Button` |
 
-They are called by the names `phil_terms_kit()` gives — `ui:Badge` when the recipes are in the subdirectory `ui` —
-and pass only the props both kits share: the headings, the lists and the links of the versions are the templates' own.
-The tests render every page with each kit.
+They are called by the names `phil_terms_kit()` gives — `ui:Badge` when the recipes are in the subdirectory `ui`; the
+headings, the lists and the links of the versions are the templates' own. The tests render every page with the kit in a
+subdirectory of the components and at their root.
 
 ## Layout and words
 

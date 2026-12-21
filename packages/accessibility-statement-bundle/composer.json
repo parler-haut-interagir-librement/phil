@@ -56,9 +56,7 @@
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
-        "symfony/ux-toolkit": "^3.9.1",
-        "symfony/yaml": "^8.2",
-        "twig/html-extra": "^3.31.1"
+        "symfony/yaml": "^8.2"
     },
     "conflict": {
         "symfony/security-core": "<8.2.2"
@@ -69,7 +67,7 @@
         "phil/contact-form-bundle": "For a contact form to name as the page that takes feedback",
         "phil/forms-bundle": "For a form of its own that takes feedback, linked from the page",
         "phil/legal-notices-bundle": "For the statement among the legal links of a footer",
-        "phil/ux-kit-bundle": "For the recipes the templates draw — Alert, Badge, Button, Card, Field, Table, Textarea —, through the Symfony UX Toolkit; or the same recipes from the Shadcn kit of the Toolkit, on Tailwind",
+        "phil/ux-kit-bundle": "For the recipes the templates draw — Alert, Badge, Button, Card, Field, Table, Textarea —, through the Symfony UX Toolkit",
         "symfony/console": "For phil:accessibility-statement:generate, the next version written from the latest audit",
         "symfony/security-bundle": "For the administration page, behind a role",
         "symfony/security-csrf": "For the form of the administration page",

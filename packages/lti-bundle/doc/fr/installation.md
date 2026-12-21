@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=653891bcbfae7a568d7d35385913e0f58e8966ecbea2fbc149837cf8010b99e5 -->
+<!-- phil-dev source-sha256=e6320820e827311c44e75f99020aec63945c34c7a581acbf217489dd822761fa -->
 # Installation
 
 ## Prérequis
@@ -90,7 +90,7 @@ rien n'étant rendu depuis `vendor/` :
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-Le `Button` du kit Shadcn prend les mêmes propriétés. La recette se trouve sous le sous-répertoire des composants de la
+La recette se trouve sous le sous-répertoire des composants de la
 configuration `ux_toolkit` ; là où le Toolkit n'est pas activé, comme en production, répétez-le dans
 `kit_subdirectory`.
 

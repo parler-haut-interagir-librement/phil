@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff232d680159db285fb6b685aeabd730645d9dc93e3baf1ec3b86e5e81f25759 -->
+<!-- phil-dev source-sha256=5ef4356c8f94c6e1e14c411959472187710d400e15f795527d6c7ec22a37b8ca -->
 # Installation
 
 ## Prérequis
@@ -56,9 +56,9 @@ php bin/console ux:install reaction-button --kit=github.com/parler-haut-interagi
 php bin/console ux:install reaction-picker --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-Le kit `github.com/parler-haut-interagir-librement/ux-kit-shadcn` a les mêmes recettes pour Tailwind. Les composants
-sont trouvés sous le sous-répertoire des composants de la configuration `ux_toolkit`. Dans un environnement où le
-Toolkit n'est pas activé, comme l'est souvent la production, répétez-le dans l'option `kit_subdirectory`.
+Les composants sont trouvés sous le sous-répertoire des composants de la configuration `ux_toolkit`. Dans un
+environnement où le Toolkit n'est pas activé, comme l'est souvent la production, répétez-le dans l'option
+`kit_subdirectory`.
 
 ## Les contrôleurs Stimulus et la feuille de style
 

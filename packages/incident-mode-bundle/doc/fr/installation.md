@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd4b832c91684a3b1596ebc98cbea0391c41275189f5034773bde9534f251751 -->
+<!-- phil-dev source-sha256=6a5c8e9b36b2a08de7c82836bae9b490f2083040767ab5e0bac974230c98b54c -->
 # Installation
 
 ```sh
@@ -27,7 +27,7 @@ Le bundle utilise ces paquets lorsqu'ils sont installés :
 | `symfony/form` | L'option `suspended_during` des formulaires |
 | `symfony/messenger` | Le message différé qui lève chaque incident à sa fin |
 | `symfony/scheduler` | Le balayage récurrent pour les messages qu'un transport a perdus |
-| `phil/ux-kit-bundle`, ou le kit Shadcn de Symfony UX Toolkit avec `phil/ux-kit-shadcn` | Les recettes que dessinent les pages |
+| `phil/ux-kit-bundle` | Les recettes que dessinent les pages |
 | `phil/audit-bundle` | Chaque début, prolongation et levée écrit dans sa piste |
 | `phil/privacy-bundle` | Les incidents d'un membre dans l'export et l'effacement de ses données |
 
@@ -63,16 +63,13 @@ L'administration vérifie aussi elle-même le rôle de `phil_incident_mode.admin
 ## Le kit
 
 Les pages dessinent les recettes `Alert`, `Badge`, `Button`, `Field`, `Input`, `NativeSelect`, `Table` et `Textarea`.
-Installez-les depuis le kit PHIL UX, ou depuis le kit Shadcn de Symfony UX Toolkit, qui portent les mêmes noms :
+Installez-les depuis le kit PHIL UX :
 
 ```sh
 for recipe in alert badge button field input native-select table textarea; do
     php bin/console ux:install "$recipe" --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
-
-Avec Tailwind, installez les mêmes recettes avec `--kit=shadcn` ; `phil/ux-kit-shadcn` ajoute les recettes de PHIL qui
-manquent à ce kit.
 
 Les recettes se trouvent sous le sous-répertoire des composants de la configuration `ux_toolkit`. Dans un environnement
 où le Toolkit n'est pas activé, comme l'est souvent la production, répétez-le dans `phil_incident_mode.kit_subdirectory`.

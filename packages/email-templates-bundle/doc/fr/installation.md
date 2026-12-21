@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90ce9bd3617be19b4edcc7fc0185ad709eed86ef89384b357fbe2dc2795d3b52 -->
+<!-- phil-dev source-sha256=5e0b3647de1d09b0521f6dad964d1d80e86a2bcd01cae884b4a1998267409689 -->
 # Installation
 
 ```sh
@@ -132,8 +132,6 @@ for recipe in alert badge button field input native-select table textarea; do
 done
 ```
 
-Un site sous Tailwind installe plutôt les mêmes recettes depuis le kit Shadcn du Toolkit, avec `label`, que ses appels à
-`Field:Label` utilisent, et Symfony UX Icons, que son élément de sélection dessine ; les pages ne donnent aux recettes
-que ce que les deux kits lisent de la même façon. On les trouve sous le sous-répertoire des composants de la
+On trouve les recettes sous le sous-répertoire des composants de la
 configuration `ux_toolkit` ; dans un environnement où le Toolkit n'est pas activé, comme l'est souvent la production,
 répétez-le dans `kit_subdirectory`.

@@ -13,7 +13,6 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use Twig\Extra\Html\HtmlExtension;
 
 /**
  * An application as small as the bundle needs: FrameworkBundle with the translator in `fr_CA` and AssetMapper,
@@ -22,34 +21,14 @@ use Twig\Extra\Html\HtmlExtension;
  * phil/ujo-bundle, which renders the slides, phil/paged-media-bundle with a print engine that hands the document back,
  * this bundle with a configuration of its own, its presenter routes under `/presenter` and the decks of TalkDecks.
  *
- * The recipe is that of the PHIL UX kit, in the subdirectory `ui`, or of the Shadcn kit of the Symfony UX Toolkit at
- * the root of the components in the environment `shadcn`, with Twig's HTML extension for its variants and the filters
- * of Tailwind's class merging returning the classes as they come. The environment `speaker_role` asks for the role of
- * `organiser`.
+ * The recipe is that of the PHIL UX kit, in the subdirectory `ui`. The environment `speaker_role` asks for the role
+ * of `organiser`.
  */
 final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
 
-    public const string SHADCN = 'shadcn';
-
     public const string SPEAKER_ROLE = 'speaker_role';
-
-    /**
-     * The directory of the Shadcn kit, `null` when the Symfony UX Toolkit is not installed.
-     */
-    public static function shadcnKit(): ?string
-    {
-        return array_find(
-            [__DIR__.'/../../../../../vendor/symfony/ux-toolkit/kits/shadcn', __DIR__.'/../../../vendor/symfony/ux-toolkit/kits/shadcn'],
-            static fn (string $directory): bool => is_file($directory.'/manifest.json'),
-        );
-    }
-
-    public function isShadcn(): bool
-    {
-        return self::SHADCN === $this->environment;
-    }
 
     #[Override]
     public function getProjectDir(): string
@@ -80,11 +59,9 @@ final class TestKernel extends Kernel
      */
     private function installRecipes(): string
     {
-        $shadcn = $this->isShadcn();
-        $root = $this->root().($shadcn ? '/shadcn' : '/phil');
-        $target = $root.($shadcn ? '/templates/components' : '/templates/components/ui');
-        $kit = $shadcn
-            ? self::shadcnKit() ?? throw new LogicException('The Symfony UX Toolkit is not installed.') : array_find([__DIR__.'/../../../../ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'], static fn (string $directory): bool => is_file($directory.'/manifest.json')) ?? throw new LogicException('The PHIL UX kit is not installed.');
+        $root = $this->root().'/phil';
+        $target = $root.'/templates/components/ui';
+        $kit = array_find([__DIR__.'/../../../../ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'], static fn (string $directory): bool => is_file($directory.'/manifest.json')) ?? throw new LogicException('The PHIL UX kit is not installed.');
 
         if (!is_dir($target)) {
             mkdir($target, recursive: true);
@@ -97,8 +74,7 @@ final class TestKernel extends Kernel
 
     private function configureContainer(ContainerConfigurator $container): void
     {
-        $shadcn = $this->isShadcn();
-        $container->parameters()->set('.ux_toolkit.components.subdirectory', $shadcn ? '' : 'ui');
+        $container->parameters()->set('.ux_toolkit.components.subdirectory', 'ui');
         $container->extension('framework', [
             'secret' => 'test',
             'test' => true,
@@ -131,11 +107,6 @@ final class TestKernel extends Kernel
         $services = $container->services();
         $services->set(PrintEngine::class, HtmlPrintEngine::class);
         $services->set(PresentedDecks::class, TalkDecks::class)->autowire();
-
-        if ($shadcn) {
-            $services->set(HtmlExtension::class)->tag('twig.extension');
-            $services->set(TailwindFilters::class)->tag('twig.attribute_extension')->tag('twig.runtime');
-        }
     }
 
     private function configureRoutes(RoutingConfigurator $routes): void

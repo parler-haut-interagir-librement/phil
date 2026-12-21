@@ -3,11 +3,10 @@
 declare(strict_types=1);
 
 /*
- * The router of PHP's built-in server for the browser suite: `/{kit}/{kind}` draws the ballot and the results of one
- * poll of each kind, drawn by the PHIL UX kit (`phil`) or by the Shadcn kit (`shadcn`), in the browser environment of
- * the functional application, whose polls live in a SQLite file; `?as=` names the viewer, nobody when empty. A posted
- * ballot is read by `BallotForm` and cast, or changed, then the page is drawn again: with the message of a ballot
- * refused, or after a redirection.
+ * The router of PHP's built-in server for the browser suite: `/{kind}` draws the ballot and the results of one poll of
+ * each kind, drawn by the PHIL UX kit, in the browser environment of the functional application, whose polls live in a
+ * SQLite file; `?as=` names the viewer, nobody when empty. A posted ballot is read by `BallotForm` and cast, or changed,
+ * then the page is drawn again: with the message of a ballot refused, or after a redirection.
  */
 
 use Doctrine\ORM\EntityManagerInterface;
@@ -36,14 +35,14 @@ require $vendor.'/autoload.php';
 $uri = $_SERVER['REQUEST_URI'] ?? '/';
 $path = is_string($uri) ? (string) strtok($uri, '?') : '/';
 
-if (1 !== preg_match('#^/(phil|shadcn)/(single|multiple|ranked|scale|nps|closed)$#D', $path, $route)) {
+if (1 !== preg_match('#^/(single|multiple|ranked|scale|nps|closed)$#D', $path, $route)) {
     http_response_code(404);
 
     return true;
 }
 
-[, $kit, $kind] = $route;
-$kernel = new TestKernel('shadcn' === $kit ? TestKernel::BROWSER_SHADCN : TestKernel::BROWSER, true);
+[, $kind] = $route;
+$kernel = new TestKernel(TestKernel::BROWSER, true);
 $kernel->boot();
 $container = $kernel->getContainer()->get('test.service_container');
 assert($container instanceof ContainerInterface);

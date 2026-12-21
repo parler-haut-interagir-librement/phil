@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2850578483c986cc69859152f93be40621d945020c0936455f3fa7b5e147faec -->
+<!-- phil-dev source-sha256=2e4bedd985cfde42d5eaa7516beac6a70283fe705210b567355b0eb47270b37c -->
 # Points d'extension
 
 Ce qu'une application implémente, étiquette, remplace ou utilise. Les règles et leurs occurrences sont celles de
@@ -92,7 +92,7 @@ l'application : une garde retient une approbation ou un refus, un écouteur les 
 |---|---|
 | Le composant | `<twig:PhilCalendar:Calendar />` et ses propriétés : vues, ressources partagées, heures, voies ; voir [Vues](views.md#le-composant) |
 | Les gabarits | `components/Calendar.html.twig` et `calendar/_toolbar`, `_month`, `_time`, `_list`, `_posters`, `_item`, `_choices` dans `@PhilCalendar`, remplacés comme ceux de n'importe quel bundle |
-| Les recettes | Les recettes Popover, Badge, Card, Button, ButtonGroup et Empty, installées dans l'application et modifiées là, ou prises du kit Shadcn, qui a les mêmes noms, propriétés et blocs |
+| Les recettes | Les recettes Popover, Badge, Card, Button, ButtonGroup et Empty, installées dans l'application et modifiées là |
 | L'apparence | `assets/styles/calendar.css`, dans la couche `phil.components` pour que les styles de l'application l'emportent ; `--phil-calendar-event`, `--phil-calendar-almanac`, `--phil-calendar-hour-height` |
 | Les dates dans les gabarits | `calendar_title`, `calendar_format`, `calendar_time`, `calendar_hour`, `calendar_days`, `calendar_link` |
 | Le formulaire d'événement | `EventType`, étendu par une extension de type de formulaire de l'application ; voir [Formulaires et Twig](forms-twig.md) |

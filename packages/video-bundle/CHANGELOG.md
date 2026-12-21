@@ -6,6 +6,13 @@ All notable changes to `phil/video-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Removed
+
+- The Shadcn kit is no longer offered for the player's recipes: `phil/ux-kit-shadcn` is abandoned, and the player
+  draws with `phil/ux-kit-bundle` only.
+
 ## 0.1.7-alpha - 2026-12-18
 
 ### Changed

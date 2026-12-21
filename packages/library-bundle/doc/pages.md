@@ -39,8 +39,7 @@ Toolkit; nothing is rendered from `vendor/`:
 | `desk.html.twig` | `Alert` with `Alert:Description` for the loan lent or returned; `Button` to send each form |
 | `admin/title_form.html.twig`, `admin/copy_form.html.twig` | `Button` to save and to add a copy |
 
-These recipes have the names, props and blocks of the Shadcn kit of the Toolkit, so a site on Tailwind installs them
-from the Shadcn kit instead. They are found under the components subdirectory of the `ux_toolkit` configuration, as
+These recipes are found under the components subdirectory of the `ux_toolkit` configuration, as
 `phil_library_kit('Table:Row')` names them; where the Toolkit is not enabled, as production often is, repeat it in
 `pages.kit_subdirectory`. The layout of the bundle is a bare HTML page; `pages.layout` names the application's own,
 which defines `title` and `content` and loads the stylesheet of phil/ux-css.

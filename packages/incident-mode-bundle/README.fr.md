@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6bf93fb2c7e57067d9da61769e3fcc7b5098e1e2d3c49f3c090cee32ef78253e -->
+<!-- phil-dev source-sha256=dad3906b9cfc696cfc156c0fae34790af6d9876cb3bacf50db670a6b8bf299ba -->
 # phil/incident-mode-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/incident-mode-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/incident-mode-bundle)
@@ -12,8 +12,8 @@ que choisit l'application, et l'écouteur de schéma de la bibliothèque l'ajout
 préréglages viennent de la configuration : les cinq préréglages intégrés, ceux de l'application, certains remplacés ou
 laissés de côté. Un incident se démarre, se prolonge dans les limites de son préréglage et se lève depuis une page
 d'administration — protégée par un rôle, chaque formulaire envoyé avec un jeton CSRF, construite avec les recettes du
-kit PHIL UX ou du kit Shadcn — ou depuis quatre commandes de console, au nom d'un acteur connu par un identifiant
-stable, jamais une adresse courriel.
+kit PHIL UX — ou depuis quatre commandes de console, au nom d'un acteur connu par un identifiant stable, jamais une
+adresse courriel.
 
 Tant qu'un incident est en vigueur, les points de contrôle refusent ce qu'il suspend : un contrôleur qui porte
 `#[SuspendedDuring('signups')]`, une route dont les valeurs par défaut nomment une restriction, un chemin de code qui
@@ -35,7 +35,7 @@ démarrés ou levés répondent à ses demandes d'accès et d'effacement. Les se
 |---|---|
 | La table sur une connexion configurable, l'écouteur de schéma, les préréglages de la configuration | Implémentés et testés sur SQLite, MySQL et PostgreSQL |
 | `phil:incident:start`, `phil:incident:extend`, `phil:incident:lift`, `phil:incident:list` | Implémentées et testées |
-| La page d'administration : démarrer depuis un préréglage, prolonger dans ses limites, lever, le journal une page à la fois | Implémentée et testée avec le kit PHIL UX et le kit Shadcn |
+| La page d'administration : démarrer depuis un préréglage, prolonger dans ses limites, lever, le journal une page à la fois | Implémentée et testée avec le kit PHIL UX |
 | La levée par le message Messenger différé et le balayage récurrent de Symfony Scheduler | Implémentés et testés |
 | La page de refus, la page d'état, le fragment d'avis, la bannière, les fonctions Twig | Implémentés et testés en anglais et en français |
 | `#[SuspendedDuring]`, la valeur par défaut de route `_suspended_during`, `Checkpoint`, l'option `suspended_during` des formulaires | Implémentés et testés |

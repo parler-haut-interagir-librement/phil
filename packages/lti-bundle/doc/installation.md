@@ -87,7 +87,7 @@ rendered from `vendor/`:
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-The Shadcn kit's `Button` takes the same props. The recipe is found under the components subdirectory of the
+The recipe is found under the components subdirectory of the
 `ux_toolkit` configuration; where the Toolkit is not enabled, as in production, repeat it in `kit_subdirectory`.
 
 The bundle's page posts its form by an inline script under the nonce of its policy, without the application's scripts

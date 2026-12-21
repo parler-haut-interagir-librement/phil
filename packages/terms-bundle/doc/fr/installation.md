@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3dc3b4773ec6d422fff3eca142bc8558274647995aeca60fab261586d700038f -->
+<!-- phil-dev source-sha256=b63db1a71261d78fe4764b085f769034ec388178694448c709090fd6116eb86d -->
 # Installation
 
 ## Prérequis
@@ -131,9 +131,7 @@ for recipe in alert badge button checkbox field input native-select table textar
 done
 ```
 
-Un site sous Tailwind installe plutôt les mêmes neuf recettes depuis le kit Shadcn du Toolkit (`--kit=shadcn`), avec
-`label` et `separator`, que ses recettes appellent, et Symfony UX Icons. `PhilTermsBundle::RECIPES` les énumère. Les
-recettes se trouvent dans le sous-répertoire des composants de la configuration du Toolkit, ou dans `kit_subdirectory`
+`PhilTermsBundle::RECIPES` énumère les neuf recettes. Elles se trouvent dans le sous-répertoire des composants de la configuration du Toolkit, ou dans `kit_subdirectory`
 ([Configuration](configuration.md)).
 
 ## Monter les routes

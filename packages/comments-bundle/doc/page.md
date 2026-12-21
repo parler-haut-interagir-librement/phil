@@ -37,8 +37,7 @@ nothing the readers write is read as HTML.
 | `Button` | Each action |
 
 The recipes are found under the components subdirectory of the `ux_toolkit` configuration; in an environment where the
-Toolkit is not enabled, as production often is, repeat it in the option `kit_subdirectory`. They have the names, props
-and blocks of the Shadcn kit, so the section is drawn the same with PHIL UX or with Tailwind.
+Toolkit is not enabled, as production often is, repeat it in the option `kit_subdirectory`.
 
 ## The plain forms
 

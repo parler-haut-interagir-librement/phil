@@ -7,7 +7,7 @@ namespace Phil\UxKitBundle\Tests\Functional;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
- * The recipes of the Shadcn kit written on native elements: they work without a controller of their own.
+ * The recipes named after the Shadcn kit, written on native elements: they work without a controller of their own.
  */
 #[CoversNothing]
 final class NativeRecipesTest extends KitTestCase

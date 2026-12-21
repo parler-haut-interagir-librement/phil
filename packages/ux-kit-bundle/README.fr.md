@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=6741625e39b7ddd5dda0eba95f4cf9ff8222cc12e32344f125460d0d1a56ed4c -->
+<!-- phil-dev source-sha256=bf36ccdf7fa1ec58023535034216f4f0ed20d003f23e4910f2a7d4dd144bf935 -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
 
-**Le kit PHIL UX pour le Symfony UX Toolkit : les mêmes recettes que le kit Shadcn, habillées par phil-ux, installées
-avec `ux:install --kit`.**
+**Le kit PHIL UX pour le Symfony UX Toolkit : des recettes habillées par phil-ux, avec leurs propres contrôleurs
+Stimulus, installées avec `ux:install --kit`.**
 
 Le kit est un dossier de recettes disposé comme le Symfony UX Toolkit l'attend, son `manifest.json` à la racine. Chaque
 recette est un composant Twig — et son contrôleur Stimulus quand il bouge —, que `ux:install` copie dans l'application,
@@ -12,9 +12,8 @@ où il devient le code de l'application. L'apparence vient de phil-ux, la feuill
 [`phil/ux-css`](https://github.com/parler-haut-interagir-librement/ux-css), dont dépend chaque recette ; les recettes
 n'apportent que leur Twig et leur Stimulus.
 
-Le kit reprend les noms des recettes, les props, les blocs et les contrôleurs Stimulus du kit Shadcn, pour qu'un bundle
-fonctionne avec l'un ou l'autre kit, et ajoute des recettes qui lui sont propres. Leurs versions Tailwind, sous les mêmes
-noms et props, sont le kit [`phil/ux-kit-shadcn`](https://github.com/parler-haut-interagir-librement/ux-kit-shadcn).
+Les recettes venues du kit Shadcn en gardent les noms ; leurs props suivent les vocabulaires partagés de PHIL UX. C'est
+le seul kit avec lequel les bundles PHIL dessinent.
 
 ## État
 

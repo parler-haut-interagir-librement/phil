@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1465c781a3e3e771d651d60983acb7a04a23786e06986db07722dd51c9a5ecb8 -->
+<!-- phil-dev source-sha256=dd991d344f9e662b882e1701e538671aeff273a66abec9122af0cfabd25ce8cb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/poll-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Retiré
+
+- Le kit Shadcn n'est plus pris en charge ni testé : le bulletin et les résultats sont dessinés par les seules recettes
+  de `phil/ux-kit-bundle`. Les dépendances de développement laissent `symfony/ux-toolkit` et `twig/html-extra`.
 
 ## 0.4.4-alpha - 2026-12-18
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07b612cce93aa278b542a06c346256ba6c49c6c516ebb8aff6ce56ff439827e4 -->
+<!-- phil-dev source-sha256=6a78568fba6984c06c6a15bf6232ad3b9200ce42cad374118b57a42de7ea861b -->
 # Installation
 
 ## Prérequis
@@ -46,8 +46,7 @@ composer require symfony/ux-twig-component
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-La recette a le nom, les propriétés et les blocs du Button du kit Shadcn ; un site sur Tailwind installe donc celui du
-kit Shadcn. Elle se trouve sous le sous-répertoire des composants de la configuration `ux_toolkit` ; dans un
+La recette se trouve sous le sous-répertoire des composants de la configuration `ux_toolkit` ; dans un
 environnement où le Toolkit n'est pas activé, répétez-le dans `kit_subdirectory`.
 
 ## Le contrôleur Stimulus

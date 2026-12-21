@@ -110,7 +110,7 @@ application by the Symfony UX Toolkit and nothing rendered from `vendor/`:
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-The Shadcn kit's `Button` takes the same props. The recipe is found under the components subdirectory of the
+The recipe is found under the components subdirectory of the
 `ux_toolkit` configuration; in an environment where the Toolkit is not enabled, as production often is, repeat it in
 the option `kit_subdirectory`.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80334ae436c33eba52a837223d0acee3f9d1a024685051642bc1b0ee6562e1f7 -->
+<!-- phil-dev source-sha256=c554bb20309c06f6342cb73121ab575fe70593057d73a3aec38da67700ba1cee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/media-bundle` 0.7 et `phil/settings-bundle` 0.4, les versions mineures
   publiées le 2026-12-18, et aucune plus ancienne.
+
+### Retiré
+
+- Le kit Shadcn n'est plus pris en charge : `phil/ux-kit-shadcn` quitte les dépendances de développement et les
+  suggestions, et les recettes sont testées avec `phil/ux-kit-bundle` seul.
 
 ## 0.1.5-alpha - 2026-12-18
 

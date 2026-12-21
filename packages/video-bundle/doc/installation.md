@@ -46,8 +46,7 @@ phil_ux_kit:
         hosts: [cdn.example.com]   # the hosts of the files, posters and tracks
 ```
 
-The recipes have the names, props and blocks of the Shadcn kit, so a site on Tailwind installs those of the Shadcn kit
-and its extras. They are found under the components subdirectory of the `ux_toolkit` configuration; in an environment
+They are found under the components subdirectory of the `ux_toolkit` configuration; in an environment
 where the Toolkit is not enabled, repeat it in `kit_subdirectory`.
 
 ## The Stimulus controller

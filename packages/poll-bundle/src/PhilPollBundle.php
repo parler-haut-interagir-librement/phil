@@ -16,8 +16,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  * The voting engine of phil/poll for an application: polls and their ballots kept with Doctrine, anonymous or not,
  * the application's policy asked before every action, its own counting methods beside the library's and the single
  * transferable vote, and the results counted on demand and kept until the next ballot. The tables are mapped for
- * Doctrine. The templates draw their parts with recipes of the PHIL UX kit — or the Shadcn kit — installed by the
- * Symfony UX Toolkit.
+ * Doctrine. The templates draw their parts with recipes of the PHIL UX kit installed by the Symfony UX Toolkit.
  */
 final class PhilPollBundle extends AbstractBundle
 {

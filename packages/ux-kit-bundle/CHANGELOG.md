@@ -45,6 +45,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The development requirements take `phil/structured-data` 0.2, the minor version published on 2026-12-18, and no
   earlier one.
 
+### Removed
+
+- The companion kit `phil/ux-kit-shadcn`, abandoned: the kit no longer promises the props and controllers of the Shadcn
+  kit, only its names; the PHIL bundles draw with this kit alone.
+
 ## 0.9.1-alpha - 2026-12-18
 
 ### Added

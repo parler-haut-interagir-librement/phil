@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=b5b0153a59b333c36cbb4dbf3d1f9acfbe3d272b49cf1e90a686b5e43c70c5d8 -->
+<!-- phil-dev source-sha256=e07097d5b7ed71fcf09e1862ac3dc8bfcb7fb2dde32238c27b5d514406270efc -->
 # L'interface de vote
 
 Le bundle donne aux bundles qui reposent sur les sondages — un sondage de disponibilités, un questionnaire, une boîte à
 idées, une assemblée — et à l'application une façon d'afficher un sondage : le formulaire de son bulletin et ses
 résultats, sous forme de vues que dessine un gabarit. Les gabarits dessinent leurs parties avec les recettes du kit,
-installées depuis le kit PHIL UX ou, sur Tailwind, depuis le kit Shadcn. La page qui les affiche garde sa propre route,
+installées depuis le kit PHIL UX. La page qui les affiche garde sa propre route,
 son propre contrôleur et ses propres mots autour d'eux.
 
 ## Les vues
@@ -91,10 +91,9 @@ de `number.decimal` et `number.thousands` du domaine. L'intégrer remplace `line
 
 Les parties sont les recettes `Field`, `RadioGroup`, `Checkbox`, `NativeSelect`, `Button` et `Progress`, nommées par
 `phil_poll_kit()` d'après le sous-répertoire où l'application les a installées, comme le montre
-[Installation](installation.md#les-recettes-du-kit), avec `Field:Error` pour les erreurs. Les gabarits ne donnent aux
-recettes que ce que les deux kits lisent de la même façon : à chaque bouton radio son nom, son état coché et s'il est
-obligatoire, car le groupe Shadcn n'en passe aucun à ses boutons ; à chaque barre sa part du score le plus élevé, de 0 à
-100, avec le score en `aria-valuetext`, car le `Progress` de Shadcn prend un pourcentage. Les mots viennent du domaine
+[Installation](installation.md#les-recettes-du-kit), avec `Field:Error` pour les erreurs. Les gabarits donnent à
+chaque bouton radio son nom, son état coché et s'il est obligatoire ; à chaque barre sa part du score le plus élevé, de
+0 à 100, avec le score en `aria-valuetext`. Les mots viennent du domaine
 de traduction `phil_poll`, en anglais et en français ; une application les remplace dans son propre
 `translations/phil_poll.<locale>.php`, et un gabarit sous `templates/bundles/PhilPollBundle/`.
 

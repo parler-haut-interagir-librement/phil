@@ -63,8 +63,5 @@ php bin/console ux:install table --kit=github.com/parler-haut-interagir-libremen
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-A site on Tailwind installs the same recipes from the Shadcn kit of the Toolkit instead, with `label` and `separator`
-([The page](page.md#the-recipes-of-the-kit)).
-
 The page is then served at `/accessibility` and `/accessibilite` ([The page](page.md)). Link it from the footer of the
 site with `{{ phil_accessibility_statement_link() }}`.

@@ -67,7 +67,6 @@
         "doctrine/dbal": "For the server store of drafts, with doctrine/orm for its table",
         "phil/block-editor-bundle": "For UJO (Universal JSON Output) fields kept in drafts, their editor mounted again on restore",
         "phil/ux-kit-bundle": "For the AutosaveStatus recipe styled with phil-ux",
-        "phil/ux-kit-shadcn": "For the AutosaveStatus recipe styled with Tailwind",
         "symfony/asset-mapper": "To serve the controller and its stylesheet without a build step",
         "symfony/console": "For phil:forms-autosave:purge",
         "symfony/key-management": "To seal the drafts kept on the server under a master key of a KMS",

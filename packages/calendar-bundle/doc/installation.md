@@ -120,8 +120,7 @@ installed in the application by the Symfony UX Toolkit; nothing is rendered from
 php bin/console ux:install popover badge card button button-group empty --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-The recipes have the names, props and blocks of the Shadcn kit's, so a site on Tailwind installs them from the Shadcn
-kit instead. The templates call them through `phil_calendar_kit('Popover')`, under the components subdirectory of the
+The templates call them through `phil_calendar_kit('Popover')`, under the components subdirectory of the
 `ux_toolkit` configuration; in an environment where the Toolkit is not enabled, as production often is, repeat it in
 `kit_subdirectory`.
 

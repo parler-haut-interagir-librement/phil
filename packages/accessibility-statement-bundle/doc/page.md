@@ -36,8 +36,7 @@ gives them their look.
 
 ## The recipes of the kit
 
-The templates draw their parts with recipes of the PHIL UX kit — or of the Shadcn kit —, installed in the application
-by the Symfony UX Toolkit; nothing is rendered from `vendor/`:
+The templates draw their parts with recipes of the PHIL UX kit, installed in the application by the Symfony UX Toolkit; nothing is rendered from `vendor/`:
 
 ```sh
 php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
@@ -55,12 +54,10 @@ php bin/console ux:install textarea --kit=github.com/parler-haut-interagir-libre
 | `statement.html.twig`, `_versions.html.twig` | `Card` with `Card:Header` and `Card:Content`; `Table` with its parts; `Badge`; `Button` |
 | `admin.html.twig` | `Alert` with `Alert:Title` and `Alert:Description`; `Field` with `Field:Label` and `Field:Description`; `Textarea`; `Button`; the table above |
 
-These recipes have the names, props and blocks of the Shadcn kit of the Toolkit, so a site on Tailwind installs them
-from the Shadcn kit instead (`--kit=shadcn`), with `label` and `separator`, which its recipes call. The templates pass
-only the props both kits share: the list item around each card, the heading of a criterion and the header cells' `scope`
-are the templates' own, as the Shadcn card is a `div` and its title is not a heading; an invalid field says so by the
-class `isDanger` and `data-invalid`, which each kit styles. The tests render the page and the administration page with
-each kit, and check that no template writes a word of its own.
+The list item around each card, the heading of a criterion and the header cells' `scope` are the templates' own, as the
+card's title is not a heading; an invalid field says so by the class `isDanger` and `data-invalid`, which the kit
+styles. The tests render the page and the administration page with the kit in a subdirectory of the components and at
+their root, and check that no template writes a word of its own.
 
 The components are found under the components subdirectory of the `ux_toolkit` configuration, as
 `phil_accessibility_kit('Card:Content')` names them; in an environment where the Toolkit is not

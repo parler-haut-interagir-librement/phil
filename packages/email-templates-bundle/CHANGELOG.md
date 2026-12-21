@@ -13,6 +13,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The development requirements take `phil/audit-bundle` 0.4 and `phil/tenancy-bundle` 0.3, the minor versions published
   on 2026-12-18, and no earlier ones.
 
+### Removed
+
+- The Shadcn kit is no longer supported, nor tested: the administration is drawn by the recipes of
+  `phil/ux-kit-bundle` alone. The development requirements drop `symfony/ux-toolkit` and `twig/html-extra`.
+
 ## 0.2.4-alpha - 2026-12-18
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9d77ee16f5a67fbbad3e649cea51daecec311244fea6bfa43c3f06752186f5e -->
+<!-- phil-dev source-sha256=dd3289b30c5d0a0990fb4b5e9079575628d6affe19609a1b37c385b21f56e371 -->
 # Tests
 
 ## Les tests du bundle
@@ -11,16 +11,15 @@ sans Symfony Security ou sans sa protection CSRF, la commande, et le lien de pie
 filtre de Twig.
 
 La suite `tests/Functional` démarre une application avec FrameworkBundle, DoctrineBundle sur SQLite, TwigBundle,
-TwigComponentBundle avec les recettes d'un kit copiées là où `ux:install` les met (le kit PHIL UX dans un
-sous-répertoire des composants et à leur racine, ou le kit Shadcn du Symfony UX Toolkit à leur racine), et Symfony
+TwigComponentBundle avec les recettes du kit PHIL UX copiées là où `ux:install` les met (dans un sous-répertoire des
+composants et à leur racine), et Symfony
 Security avec une connexion par HTTP Basic. Elle couvre la page dans les deux
 langues et chaque libellé dessiné par les recettes, les versions, le lien de pied de page, la commande qui publie une
 version à partir d'un rapport, et la page d'administration : refusée à un visiteur et à un lecteur, un jeton falsifié,
-un document refusé puis le brouillon publié. `KitRenderingTest` rend la page et la page d'administration avec chaque
-kit : les mêmes titres, éléments de liste, cellules d'en-tête et libellés, aucune propriété d'un kit écrite comme
-attribut par l'autre, aucun attribut en double, et aucun mot écrit par un gabarit. Chaque requête de la page traverse le
-noyau comme un *worker* la sert : elle est terminée, puis les services sont réinitialisés. Le kit Shadcn est lu dans
-`symfony/ux-toolkit`, une exigence de développement ; ses tests sont ignorés sans lui.
+un document refusé puis le brouillon publié. `KitRenderingTest` rend la page et la page d'administration où que le
+kit soit installé : les mêmes titres, éléments de liste, cellules d'en-tête et libellés, aucune propriété d'une recette
+écrite comme attribut, aucun attribut en double, et aucun mot écrit par un gabarit. Chaque requête de la page traverse le
+noyau comme un *worker* la sert : elle est terminée, puis les services sont réinitialisés.
 
 Depuis la racine du monodépôt :
 

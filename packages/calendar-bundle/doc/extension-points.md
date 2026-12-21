@@ -85,7 +85,7 @@ a guard holds an approval or a refusal, a listener follows them. See [Proposals]
 |---|---|
 | The component | `<twig:PhilCalendar:Calendar />` and its props: views, shared resources, hours, lanes — see [Views](views.md#the-component) |
 | The templates | `components/Calendar.html.twig` and `calendar/_toolbar`, `_month`, `_time`, `_list`, `_posters`, `_item`, `_choices` in `@PhilCalendar`, overridden as any bundle's |
-| The recipes | The Popover, Badge, Card, Button, ButtonGroup and Empty recipes, installed in the application and changed there, or taken from the Shadcn kit, which has the same names, props and blocks |
+| The recipes | The Popover, Badge, Card, Button, ButtonGroup and Empty recipes, installed in the application and changed there |
 | The look | `assets/styles/calendar.css`, in the `phil.components` layer so the application's styles win; `--phil-calendar-event`, `--phil-calendar-almanac`, `--phil-calendar-hour-height` |
 | Dates in templates | `calendar_title`, `calendar_format`, `calendar_time`, `calendar_hour`, `calendar_days`, `calendar_link` |
 | The event form | `EventType`, extended by a form type extension of the application's — see [Forms and Twig](forms-twig.md) |

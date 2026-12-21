@@ -10,7 +10,6 @@ use Phil\SlidesBundle\Tests\Functional\App\TestKernel;
 use Phil\Ujo\Block;
 use Phil\Ujo\Document;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -18,8 +17,8 @@ use Symfony\Component\Translation\LocaleSwitcher;
 use Twig\Environment;
 
 /**
- * The audience and presenter templates drawn by Twig in a booted application, with the recipe `Button` of each kit —
- * PHIL UX and Shadcn —: the same buttons and links, with the same labels, actions, targets and states, in either.
+ * The audience and presenter templates drawn by Twig in a booted application, with the recipe `Button` of the PHIL UX
+ * kit: their buttons and links, with their labels, actions, targets and states.
  */
 #[CoversClass(SlidesExtension::class)]
 final class TemplatesTest extends KernelTestCase
@@ -73,19 +72,9 @@ final class TemplatesTest extends KernelTestCase
         return new TestKernel($environment, true);
     }
 
-    /**
-     * @return iterable<string, array{string}>
-     */
-    public static function kits(): iterable
+    public function testTheAudienceSeesNoNoteAndTheButtonsOfTheKit(): void
     {
-        yield 'PHIL UX in a subdirectory' => ['test'];
-        yield 'Shadcn' => [TestKernel::SHADCN];
-    }
-
-    #[DataProvider('kits')]
-    public function testTheAudienceSeesNoNoteAndTheButtonsOfTheKit(string $kit): void
-    {
-        $html = $this->render($kit, "{{ include('@PhilSlides/deck.html.twig', {deck: slides_markup(source), presenter_url: '/talk/presenter'}) }}");
+        $html = $this->render("{{ include('@PhilSlides/deck.html.twig', {deck: slides_markup(source), presenter_url: '/talk/presenter'}) }}");
         $page = new Crawler($html);
         $c = 'phil--slides-bundle--deck';
 
@@ -117,13 +106,12 @@ final class TemplatesTest extends KernelTestCase
             ['button', 'button', 'Full screen', $c.'#toggleFullscreen', 'false', 'fullscreen', null, null],
         ], self::controls($page, $c));
         self::assertSame('1 / 3', $controls->filter('.phil-slides__counter')->text());
-        $this->assertTheKitDrewThem($kit, $page);
+        $this->assertTheKitDrewThem($page);
     }
 
-    #[DataProvider('kits')]
-    public function testTheAudienceTemplateTakesItsOptions(string $kit): void
+    public function testTheAudienceTemplateTakesItsOptions(): void
     {
-        $html = $this->render($kit, "{{ include('@PhilSlides/deck.html.twig', {deck: slides_deck(doc, {}, 'talk-7'), id: 'mine', keyboard: 'page'}) }}", 'fr');
+        $html = $this->render("{{ include('@PhilSlides/deck.html.twig', {deck: slides_deck(doc, {}, 'talk-7'), id: 'mine', keyboard: 'page'}) }}", 'fr');
         $page = new Crawler($html);
 
         self::assertStringContainsString('id="mine" class="phil-slides" aria-roledescription="présentation" aria-label="Diapositives" data-ratio="4:3"', $html);
@@ -137,10 +125,9 @@ final class TemplatesTest extends KernelTestCase
         self::assertSame(['Précédente', 'Suivante', 'Plein écran'], array_column(self::controls($page, 'phil--slides-bundle--deck'), 2));
     }
 
-    #[DataProvider('kits')]
-    public function testThePresenterSeesEachSlideWithItsNotes(string $kit): void
+    public function testThePresenterSeesEachSlideWithItsNotes(): void
     {
-        $html = $this->render($kit, "{{ include('@PhilSlides/presenter.html.twig', {deck: slides_markup(source), audience_url: '/talk', notes_pdf_url: '/talk/notes.pdf', duration: 20}) }}");
+        $html = $this->render("{{ include('@PhilSlides/presenter.html.twig', {deck: slides_markup(source), audience_url: '/talk', notes_pdf_url: '/talk/notes.pdf', duration: 20}) }}");
         $page = new Crawler($html);
         $c = 'phil--slides-bundle--presenter';
 
@@ -166,13 +153,12 @@ final class TemplatesTest extends KernelTestCase
         $toggle = $page->filter('[data-'.$c.'-target="toggle"]');
         self::assertSame(['Start', 'Pause'], [$toggle->attr('data-start-label'), $toggle->attr('data-pause-label')]);
         self::assertSame('', $page->filter('.phil-slides-presenter__pdf a')->attr('download'));
-        $this->assertTheKitDrewThem($kit, $page);
+        $this->assertTheKitDrewThem($page);
     }
 
-    #[DataProvider('kits')]
-    public function testThePresenterTemplateTakesItsOptions(string $kit): void
+    public function testThePresenterTemplateTakesItsOptions(): void
     {
-        $html = $this->render($kit, "{{ include('@PhilSlides/presenter.html.twig', {deck: slides_deck(doc), id: 'speaker'}) }}", 'fr');
+        $html = $this->render("{{ include('@PhilSlides/presenter.html.twig', {deck: slides_deck(doc), id: 'speaker'}) }}", 'fr');
 
         self::assertStringContainsString('<h1 id="speaker-title" class="phil-slides-presenter__title">Vue présentateur</h1>', $html);
         self::assertStringContainsString('data-phil--slides-bundle--presenter-duration-value="0"', $html);
@@ -183,38 +169,25 @@ final class TemplatesTest extends KernelTestCase
         self::assertStringContainsString('aria-labelledby="speaker-next"', $html);
     }
 
-    public function testBothKitsDrawTheSameControls(): void
+    public function testBothTemplatesDrawTheirControls(): void
     {
-        $template = "{{ include('@PhilSlides/deck.html.twig', {deck: slides_markup(source), presenter_url: '/p'}) }}{{ include('@PhilSlides/presenter.html.twig', {deck: slides_markup(source), audience_url: '/a', notes_pdf_url: '/n', duration: 5}) }}";
-        $phil = new Crawler($this->render('test', $template));
-        $shadcn = new Crawler($this->render(TestKernel::SHADCN, $template));
+        $page = new Crawler($this->render("{{ include('@PhilSlides/deck.html.twig', {deck: slides_markup(source), presenter_url: '/p'}) }}{{ include('@PhilSlides/presenter.html.twig', {deck: slides_markup(source), audience_url: '/a', notes_pdf_url: '/n', duration: 5}) }}"));
 
-        $both = static fn (Crawler $page): array => [...self::controls($page, 'phil--slides-bundle--deck'), ...self::controls($page, 'phil--slides-bundle--presenter')];
-        // Four controls of the deck, six of the presenter, and the link to the PDF, which has no action, read with both.
-        self::assertCount(11, $both($phil));
-        self::assertSame($both($phil), $both($shadcn));
-        self::assertSame(
-            $phil->filter('[data-slot="button"]')->each(static fn (Crawler $button): string => $button->attr('data-variant').' '.$button->attr('data-size')),
-            $shadcn->filter('[data-slot="button"]')->each(static fn (Crawler $button): string => $button->attr('data-variant').' '.$button->attr('data-size')),
-        );
+        // Four controls of the deck, six of the presenter, and the link to the PDF, which has no action.
+        self::assertCount(11, [...self::controls($page, 'phil--slides-bundle--deck'), ...self::controls($page, 'phil--slides-bundle--presenter')]);
     }
 
-    private function assertTheKitDrewThem(string $kit, Crawler $page): void
+    private function assertTheKitDrewThem(Crawler $page): void
     {
         $buttons = $page->filter('[data-slot="button"]');
         self::assertCount($page->filter('button, .phil-slides__presenter a, .phil-slides-presenter__audience a, .phil-slides-presenter__pdf a')->count(), $buttons);
 
-        $buttons->each(static function (Crawler $button) use ($kit): void {
+        $buttons->each(static function (Crawler $button): void {
             $classes = (string) $button->attr('class');
             $variant = (string) $button->attr('data-variant');
 
-            if (TestKernel::SHADCN === $kit) {
-                self::assertStringContainsString('inline-flex', $classes);
-                self::assertStringContainsString(['secondary' => 'bg-secondary', 'outline' => 'border-border', 'default' => 'bg-primary'][$variant] ?? '?', $classes);
-            } else {
-                self::assertStringContainsString(['secondary' => 'isSecondary', 'outline' => 'isOutline', 'default' => 'isPrimary'][$variant] ?? '?', $classes);
-                self::assertSame('a' === $button->nodeName(), str_contains($classes, 'isButton'));
-            }
+            self::assertStringContainsString(['secondary' => 'isSecondary', 'outline' => 'isOutline', 'default' => 'isPrimary'][$variant] ?? '?', $classes);
+            self::assertSame('a' === $button->nodeName(), str_contains($classes, 'isButton'));
         });
     }
 
@@ -240,10 +213,10 @@ final class TemplatesTest extends KernelTestCase
         ));
     }
 
-    private function render(string $kit, string $template, string $locale = 'en'): string
+    private function render(string $template, string $locale = 'en'): string
     {
         self::ensureKernelShutdown();
-        self::bootKernel(['environment' => $kit]);
+        self::bootKernel();
         $switcher = self::getContainer()->get('translation.locale_switcher');
         self::assertInstanceOf(LocaleSwitcher::class, $switcher);
         $switcher->setLocale($locale);

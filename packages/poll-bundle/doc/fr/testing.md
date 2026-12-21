@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62f41cbfe3d56e54b983e41b27ad7998757858dc7ee476f8c686eb7c45445629 -->
+<!-- phil-dev source-sha256=1049019b901b5621988cf283fb2c7f155e9dfb446a89ec730e8846e3d150fc84 -->
 # Tests
 
 ## Les tests du bundle
@@ -18,8 +18,7 @@ SQLite en mémoire, ceux en mémoire vidés par une réinitialisation ; le mappa
 et les services du bundle. La suite `tests/Functional` démarre un noyau avec DoctrineBundle sur SQLite, TwigBundle et
 TwigComponentBundle, avec les recettes du kit PHIL UX copiées là où le Toolkit les installe, fait tourner un sondage anonyme à bulletins classés,
 dépouillé par une méthode de l'application et entendu par un écouteur, et dessine les gabarits en anglais et en
-français, leurs blocs remplacés par un gabarit qui les intègre ; puis les dessine de nouveau avec les recettes du kit Shadcn du
-Symfony UX Toolkit.
+français, leurs blocs remplacés par un gabarit qui les intègre.
 
 La suite `tests/Integration` fait tourner un bulletin et une fermeture sur deux connexions à une même base de données :
 la requête du votant lit le sondage ouvert, celle du gestionnaire le ferme et valide, puis celle du votant écrit son

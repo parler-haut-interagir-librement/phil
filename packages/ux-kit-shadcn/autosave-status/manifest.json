@@ -1,7 +1,0 @@
-{
-    "type": "component",
-    "name": "AutosaveStatus",
-    "copy-files": {
-        "templates/components/": "%COMPONENTS_DIR%/"
-    }
-}

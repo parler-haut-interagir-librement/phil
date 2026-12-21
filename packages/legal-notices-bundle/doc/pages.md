@@ -45,9 +45,7 @@ php bin/console ux:install table --kit=github.com/parler-haut-interagir-libremen
 | `document.html.twig` | `Badge` for where the version stands — `default` in force, `outline` taking effect, `secondary` replaced, `destructive` withdrawn —; `Table` with `Table:Header`, `Table:Body`, `Table:Row`, `Table:Head` and `Table:Cell` for the retention periods |
 | `history.html.twig` | `Badge` for the version in force and the withdrawn ones |
 
-These recipes have the names, props and blocks of the Shadcn kit of the Toolkit, so a site on Tailwind installs them
-from the Shadcn kit instead, with Twig's HTML extension and the Tailwind filters its recipes call; the pages are
-tested with both kits. The components are found under the components subdirectory of the `ux_toolkit`
+The components are found under the components subdirectory of the `ux_toolkit`
 configuration, as `phil_legal_notices_kit('Table:Row')` names them; in an environment where the Toolkit is not enabled,
 as production often is, repeat it in the option `pages.kit_subdirectory`. A template of the application's own calls a
 recipe the same way: `{% component (phil_legal_notices_kit('Badge')) with {variant: 'secondary'} %}`.

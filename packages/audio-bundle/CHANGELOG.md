@@ -13,6 +13,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The development requirements take `phil/media-bundle` 0.7, the minor version published on 2026-12-18, and no earlier
   one.
 
+### Removed
+
+- The Shadcn kit is no longer offered for the player's Button: `phil/ux-kit-shadcn` is abandoned, and the player draws
+  with `phil/ux-kit-bundle` only.
+
 ## 0.2.0-alpha - 2026-12-18
 
 ### Added

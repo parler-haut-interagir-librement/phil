@@ -128,9 +128,7 @@ for recipe in alert badge button checkbox field input native-select table textar
 done
 ```
 
-A site on Tailwind installs the same nine recipes from the Shadcn kit of the Toolkit instead (`--kit=shadcn`), with
-`label` and `separator`, which its recipes call, and Symfony UX Icons. `PhilTermsBundle::RECIPES` lists them. The
-recipes are found in the components subdirectory of the Toolkit's configuration, or in `kit_subdirectory`
+`PhilTermsBundle::RECIPES` lists the nine recipes. They are found in the components subdirectory of the Toolkit's configuration, or in `kit_subdirectory`
 ([Configuration](configuration.md)).
 
 ## Mount the routes

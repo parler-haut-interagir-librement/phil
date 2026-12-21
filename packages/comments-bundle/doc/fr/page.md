@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8660694ae7e6830b1f6dc00348febe8f736dc1c7b6353591dcae1dbcaf5b3838 -->
+<!-- phil-dev source-sha256=b3e405845aacd3fee0abf837ddd4866d2d957734ff2a9394d45130c48f31c626 -->
 # La page
 
 Sous un article publié, sur une page d'un site, sur une fiche de produit, les lecteurs commentent la page entière. Le
@@ -42,8 +42,7 @@ textes sont échappés par Twig ; rien de ce qu'écrivent les lecteurs n'est lu 
 
 Les recettes se trouvent sous le sous-répertoire des composants de la configuration `ux_toolkit` ; dans un
 environnement où le Toolkit n'est pas activé, comme l'est souvent la production, répétez-le dans l'option
-`kit_subdirectory`. Elles ont les noms, les props et les blocs du kit Shadcn : la section est donc dessinée de la même
-façon avec PHIL UX ou avec Tailwind.
+`kit_subdirectory`.
 
 ## Les formulaires simples
 

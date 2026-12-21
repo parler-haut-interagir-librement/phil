@@ -20,7 +20,7 @@ stable only from its 1.0 release; until then, a minor version may change them, a
 | The block types, raw HTML, the limits of a document | The configuration of `phil_ujo`: every slide is rendered by its `Ujo` service |
 | A block type of the application's own | Registered with `phil/ujo-bundle`, the same as for every document |
 | The markup | `@PhilSlides/deck.html.twig`, `presenter.html.twig`, `presenter_page.html.twig`, `layout.html.twig`, `print.html.twig` and `_slide.html.twig`, overridden in `templates/bundles/PhilSlidesBundle/` |
-| The buttons | The recipe `Button` of the kit the application installed, PHIL UX or Shadcn, under the name `slides_kit('Button')` gives; `kit_subdirectory` |
+| The buttons | The recipe `Button` of the PHIL UX kit, under the name `slides_kit('Button')` gives; `kit_subdirectory` |
 | The labels | The translation domain `phil_slides`: an application's translations override the shipped ones |
 | The look | `assets/styles/slides.css`, its `phil-slide*` classes and `isX` states; the classes given by the directive `class` and by `pageStyle` blocks |
 | The printed look | `assets/styles/slides-print.css`, or the application's own stylesheets around `DeckPrint::body()` |

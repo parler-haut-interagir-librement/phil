@@ -6,6 +6,12 @@ All notable changes to `phil/forms-autosave-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Removed
+
+- The suggestion of `phil/ux-kit-shadcn`, abandoned: the recipe `AutosaveStatus` comes from `phil/ux-kit-bundle` only.
+
 ## 0.4.1-alpha - 2026-12-18
 
 ### Changed

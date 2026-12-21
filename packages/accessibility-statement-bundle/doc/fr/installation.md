@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3fd5d4922e236eac535b4b31b253f17216a3b865019dbc6a05cc727d5049e76a -->
+<!-- phil-dev source-sha256=1e4777285f8778d22d3d3dc4e8b668e79c697da53b99423fdf0ab7a3ca939626 -->
 # Installation
 
 ## Prérequis
@@ -63,9 +63,6 @@ php bin/console ux:install badge --kit=github.com/parler-haut-interagir-libremen
 php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
-
-Un site sous Tailwind installe plutôt les mêmes recettes depuis le kit Shadcn du Toolkit, avec `label` et `separator`
-([La page](page.md#les-recettes-du-kit)).
 
 La page est alors servie à `/accessibility` et à `/accessibilite` ([La page](page.md)). Liez-la depuis le pied de page
 du site avec `{{ phil_accessibility_statement_link() }}`.

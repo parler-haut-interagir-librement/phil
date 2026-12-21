@@ -204,8 +204,7 @@ php bin/console ux:install field --kit=github.com/parler-haut-interagir-libremen
 php bin/console ux:install input --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-The recipes have the names, props and blocks of the Shadcn kit of the Toolkit, so a site on Tailwind installs them
-from the Shadcn kit instead. They are found under the components subdirectory of the `ux_toolkit` configuration, as
+They are found under the components subdirectory of the `ux_toolkit` configuration, as
 `phil_identity_kit('Field:Label')` names them; in an environment where the Toolkit is not enabled, repeat it in the
 option `kit_subdirectory`. Any template is replaced by one of the application at
 `templates/bundles/PhilIdentityProviderBundle/`.

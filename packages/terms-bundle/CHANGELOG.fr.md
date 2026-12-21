@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8b02a0c3e89bf13d47a82047fbbefe2aeecc7d02f501c96a5d5a480808840fb -->
+<!-- phil-dev source-sha256=2134c57610d89a4389328f34d993efd9f4d45f87ff84fc9de63e7b5a0dc3d94b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/ujo` 0.3, la version mineure publiée le 2026-12-18, et aucune plus
   ancienne.
+
+### Retiré
+
+- Le kit Shadcn du Symfony UX Toolkit n'est plus pris en charge : les pages sont dessinées par `phil/ux-kit-bundle`
+  seul, et les dépendances de développement perdent `symfony/ux-toolkit` et `twig/html-extra`.
 
 ## 0.5.2-alpha - 2026-12-18
 

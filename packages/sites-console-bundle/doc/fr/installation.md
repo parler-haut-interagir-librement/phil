@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3cfc177a111177d198cf4923d2fe1d84a3ab221a7a6fda2dd556fe5348eab97d -->
+<!-- phil-dev source-sha256=cacf24140656e805972a7c6cf2647683c20049379891505b27915db195eb577c -->
 # Installation
 
 ## Prérequis
@@ -13,8 +13,7 @@ Sur la console, aussi :
 - TwigBundle, Twig 3.31.1 ou une version plus récente et Symfony UX Twig Component 3.8 ou une version plus récente.
 - Le composant HttpClient.
 - DoctrineBundle avec l'ORM, pour les tables de la console.
-- Les recettes `badge`, `button`, `card` et `table` du kit PHIL UX, ou du kit Shadcn, installées par le Symfony UX
-  Toolkit.
+- Les recettes `badge`, `button`, `card` et `table` du kit PHIL UX, installées par le Symfony UX Toolkit.
 
 Facultatifs :
 
@@ -121,8 +120,7 @@ php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement
 php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-Elles ont les noms, les props et les blocs du kit Shadcn du Toolkit : un site sur Tailwind les installe donc plutôt
-depuis le kit Shadcn. On les trouve sous le sous-répertoire des composants de la configuration `ux_toolkit` ; dans un
+On les trouve sous le sous-répertoire des composants de la configuration `ux_toolkit` ; dans un
 environnement où le Toolkit n'est pas activé, comme l'est souvent la production, répétez-le dans
 `console.kit_subdirectory`.
 

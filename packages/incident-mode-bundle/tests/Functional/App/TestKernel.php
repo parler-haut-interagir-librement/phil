@@ -6,7 +6,6 @@ namespace Phil\IncidentModeBundle\Tests\Functional\App;
 
 use Doctrine\DBAL\Connection;
 use FilesystemIterator;
-use LogicException;
 use Override;
 use Phil\IncidentMode\Dbal\IncidentTables;
 use Phil\IncidentMode\Messenger\LiftIncident;
@@ -20,7 +19,6 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
-use Twig\Extra\Html\HtmlExtension;
 
 /**
  * An application as small as the bundle needs: FrameworkBundle with its CSRF protection, the forms, the translator in
@@ -29,10 +27,6 @@ use Twig\Extra\Html\HtmlExtension;
  * them, the member named by the `X-Member` header and their roles by `X-Roles`, the established members those whose
  * identifier starts with `trusted-`, the administration under `/admin/incidents`, the status under `/status` and the
  * pages of the application.
- *
- * The recipes are those of the PHIL UX kit, or of the Shadcn kit of the Symfony UX Toolkit in the environments ending
- * in `shadcn`, with Twig's HTML extension for their variants, the filters of Tailwind's class merging returning the
- * classes as they come, and an icon drawn empty.
  */
 final class TestKernel extends Kernel
 {
@@ -41,30 +35,12 @@ final class TestKernel extends Kernel
     /** The recipes the templates of the bundle call. */
     public const array RECIPES = ['alert', 'badge', 'button', 'field', 'input', 'native-select', 'table', 'textarea'];
 
-    public const string SHADCN = 'shadcn';
-
     public function __construct(
         string $environment,
         bool $debug,
         private readonly ?string $databaseUrl = null,
     ) {
         parent::__construct($environment, $debug);
-    }
-
-    /**
-     * The directory of the Shadcn kit, `null` when the Symfony UX Toolkit is not installed.
-     */
-    public static function shadcnKit(): ?string
-    {
-        return array_find(
-            [__DIR__.'/../../../../../vendor/symfony/ux-toolkit/kits/shadcn', __DIR__.'/../../../vendor/symfony/ux-toolkit/kits/shadcn'],
-            static fn (string $directory): bool => is_file($directory.'/manifest.json'),
-        );
-    }
-
-    public function isShadcn(): bool
-    {
-        return str_ends_with($this->environment, self::SHADCN);
     }
 
     /**
@@ -117,24 +93,11 @@ final class TestKernel extends Kernel
      */
     private function installRecipes(): string
     {
-        $shadcn = $this->isShadcn();
-        $root = $this->base().($shadcn ? '/shadcn' : '/phil');
+        $root = $this->base().'/phil';
         $target = $root.'/templates/components/ui';
-        $kit = $shadcn
-            ? self::shadcnKit() ?? throw new LogicException('The Symfony UX Toolkit is not installed.') : array_find([__DIR__.'/../../../../../../phil/packages/ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle'], static fn (string $directory): bool => is_file($directory.'/manifest.json')) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
+        $kit = array_find([__DIR__.'/../../../../../../phil/packages/ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle'], static fn (string $directory): bool => is_file($directory.'/manifest.json')) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
 
-        if ($shadcn) {
-            // The Shadcn recipes call the `Label` of their kit and the icons of Symfony UX Icons by their root names.
-            $target = $root.'/templates/components';
-
-            if (!is_dir($target.'/ux')) {
-                mkdir($target.'/ux', recursive: true);
-            }
-
-            file_put_contents($target.'/ux/icon.html.twig', '{% props name %}<svg data-icon="{{ name }}" aria-hidden="true"{{ attributes }}></svg>');
-        }
-
-        foreach ($shadcn ? [...self::RECIPES, 'label'] : self::RECIPES as $recipe) {
+        foreach (self::RECIPES as $recipe) {
             $source = $kit.'/'.$recipe.'/templates/components';
 
             foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS)) as $file) {
@@ -154,8 +117,7 @@ final class TestKernel extends Kernel
 
     private function configureContainer(ContainerConfigurator $container): void
     {
-        $shadcn = $this->isShadcn();
-        $container->parameters()->set('.ux_toolkit.components.subdirectory', $shadcn ? '' : 'ui');
+        $container->parameters()->set('.ux_toolkit.components.subdirectory', 'ui');
         $container->extension('framework', [
             'secret' => 'a test secret of sixteen bytes',
             'test' => true,
@@ -199,11 +161,6 @@ final class TestKernel extends Kernel
         $services->set(TrustedMembers::class);
         $services->set('security.authorization_checker', HeaderAuthorization::class)->args([new Reference('request_stack')]);
         $services->set(PageController::class)->public()->tag('controller.service_arguments');
-
-        if ($shadcn) {
-            $services->set(HtmlExtension::class)->tag('twig.extension');
-            $services->set(TailwindFilters::class)->tag('twig.attribute_extension')->tag('twig.runtime');
-        }
     }
 
     private function configureRoutes(RoutingConfigurator $routes): void

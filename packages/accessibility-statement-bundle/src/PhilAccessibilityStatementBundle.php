@@ -31,8 +31,8 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  * source, the configuration then giving the first version; `phil:accessibility-statement:review` records the review of a
  * version of that table after its publication. The page is served at `/accessibility` in English and
  * `/accessibilite` in French; the command `phil:accessibility-statement:generate` writes the next version from the
- * reports of phil/accessibility-check. The templates draw their parts with recipes of the PHIL UX kit — or the Shadcn
- * kit — installed by the Symfony UX Toolkit; with `admin.enabled`, an administration page publishes the next version.
+ * reports of phil/accessibility-check. The templates draw their parts with recipes of the PHIL UX kit installed by the
+ * Symfony UX Toolkit; with `admin.enabled`, an administration page publishes the next version.
  *
  * @phpstan-import-type Config from StatementServices
  */

@@ -10,7 +10,7 @@ vendor/bin/phpunit --no-configuration tests
 | Suite | What is covered |
 |---|---|
 | `tests/Unit` | The configuration and its refusals, every service and its arguments, the compiler pass, `DurationInput`, `Checkpoint` and its reads, the words in English and French, the commands, the attribute, the listener, the option of the forms, the schedule, the audit, the privacy |
-| `tests/Functional` | An application on SQLite: the administration and its refusals, the role, the CSRF token, the journal's pages, the checkpoints of a controller, a class, a route, a code path and a form, the established members, the refusal, status and notice pages, the banner, the delayed message, the schedule, the pages drawn with the PHIL UX kit and with the Shadcn kit |
+| `tests/Functional` | An application on SQLite: the administration and its refusals, the role, the CSRF token, the journal's pages, the checkpoints of a controller, a class, a route, a code path and a form, the established members, the refusal, status and notice pages, the banner, the delayed message, the schedule, the pages drawn with the PHIL UX kit |
 | `tests/Integration` | The same application on MySQL 8.4 and PostgreSQL 17: an incident run from the administration, refused, extended and recorded at its end once, the moments in UTC |
 
 The integration tests read `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL` and are skipped without them; in the

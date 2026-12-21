@@ -166,5 +166,4 @@ php bin/console ux:install field --kit=github.com/parler-haut-interagir-libremen
 php bin/console ux:install textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-They have the names, props and blocks of the Shadcn kit of the Toolkit, so a site on Tailwind installs them from that
-kit instead. See [the page](page.md).
+See [the page](page.md).

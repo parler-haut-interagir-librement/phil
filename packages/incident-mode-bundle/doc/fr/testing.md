@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39cfc88f6c0882e50c098297e29783f99c79d7f19b9a804c8df245556c981ae6 -->
+<!-- phil-dev source-sha256=b2a6018e629fe2bd4399bbad5812c0f126bd5ad6aa00f96067443d6566bd2329 -->
 # Tests
 
 ## Les tests du bundle
@@ -11,7 +11,7 @@ vendor/bin/phpunit --no-configuration tests
 | Suite | Ce qui est couvert |
 |---|---|
 | `tests/Unit` | La configuration et ses refus, chaque service et ses arguments, la passe du compilateur, `DurationInput`, `Checkpoint` et ses lectures, les mots en anglais et en français, les commandes, l'attribut, l'écouteur, l'option des formulaires, la planification, l'audit, la vie privée |
-| `tests/Functional` | Une application sur SQLite : l'administration et ses refus, le rôle, le jeton CSRF, les pages du journal, les points de contrôle d'un contrôleur, d'une classe, d'une route, d'un chemin de code et d'un formulaire, les membres établis, les pages de refus, d'état et d'avis, la bannière, le message différé, la planification, les pages dessinées avec le kit PHIL UX et avec le kit Shadcn |
+| `tests/Functional` | Une application sur SQLite : l'administration et ses refus, le rôle, le jeton CSRF, les pages du journal, les points de contrôle d'un contrôleur, d'une classe, d'une route, d'un chemin de code et d'un formulaire, les membres établis, les pages de refus, d'état et d'avis, la bannière, le message différé, la planification, les pages dessinées avec le kit PHIL UX |
 | `tests/Integration` | La même application sur MySQL 8.4 et PostgreSQL 17 : un incident exécuté depuis l'administration, refusé, prolongé et consigné une seule fois à sa fin, les moments en UTC |
 
 Les tests d'intégration lisent `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` et sont sautés sans elles ; dans le

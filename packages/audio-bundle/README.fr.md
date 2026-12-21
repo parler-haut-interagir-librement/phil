@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44471bd4099418865c0d15c8877f93cbe4788bda6e6865b776eddecef0ed8d30 -->
+<!-- phil-dev source-sha256=3949243e9fbb902a4554ceb4c510f595a15bcacb405736892274deee1eb53e57 -->
 # phil/audio-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/audio-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/audio-bundle)
@@ -18,7 +18,7 @@ bibliothèque et les résultats vont dans son stockage.
 propres commandes, les fichiers que cet auditeur peut entendre, la forme d'onde, les chapitres et les transcriptions,
 dont les liens ouvrent l'instant dans le fichier sans JavaScript. Un contrôleur Stimulus léger dessine la forme d'onde en
 SVG, positionne l'audio depuis un chapitre ou un repère, et marque le courant. Les liens sont la recette Button du kit
-PHIL UX — ou du kit Shadcn — installée par le Symfony UX Toolkit.
+PHIL UX, installée par le Symfony UX Toolkit.
 
 ## État
 

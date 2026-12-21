@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=058540e5158eb6ee901c144dc159d0c8901f23cb6ee6a127b9aa2ca0ceae20d0 -->
+<!-- phil-dev source-sha256=d4826d4b0c2d0c572bd6dd681420d1da56452e7c643787a081ce14ceb0dc1737 -->
 # Installation
 
 ## Prérequis
@@ -62,8 +62,8 @@ gabarit du bundle après `form_start()` :
 {{ form_end(form) }}
 ```
 
-Ou installez la recette `AutosaveStatus` de la trousse PHIL UX (`phil/ux-kit-bundle`) ou de sa version Tailwind
-(`phil/ux-kit-shadcn`), et écrivez `<twig:AutosaveStatus />` à la place. Un formulaire sans l'un ni l'autre reçoit un
+Ou installez la recette `AutosaveStatus` de la trousse PHIL UX (`phil/ux-kit-bundle`), et écrivez
+`<twig:AutosaveStatus />` à la place. Un formulaire sans elle reçoit un
 état et un avis propres au contrôleur, en haut.
 
 ## Le stockage serveur

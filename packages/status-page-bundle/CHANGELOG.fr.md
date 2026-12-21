@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4927041891032f0d2a0b2d7337714b7561e8f05e18e727a1329b5f2f8c4197cd -->
+<!-- phil-dev source-sha256=48a619a8711af6cfb9909fae8cc54748c7b8db91601f80b10a08a780a561a804 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/monitoring-bundle` 0.5, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+
+### Retiré
+
+- Le kit Shadcn n'est plus proposé pour les recettes de la page : `phil/ux-kit-shadcn` est abandonné, et la page se
+  dessine avec `phil/ux-kit-bundle` seul.
 
 ## 0.1.6-alpha - 2026-12-18
 
