@@ -12,6 +12,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - `css/layers/base.css`: the `time` element, without a class, takes tabular figures: its digits keep their width when a
   script writes it again in the reader's zone, as the `Time` recipe of `phil/ux-kit-bundle` does.
+- `css/layers/components.css`: a button marked `aria-busy="true"` shows the spinner of `isLoading` with no class, as the
+  `Button` recipe of `phil/ux-kit-bundle` writes it.
+
+### Changed
+
+- `css/layers/components.css`: the alert is dressed by `data-slot="alert"` and its parts by `alert-title`,
+  `alert-description` and `alert-action`, under `:where()`; an icon first in it lies in a column with no class, where
+  `hasIcon` did it. `isAlert`, `isAlertTitle`, `isAlertDescription` and `isAlertAction` dress the same, for markup
+  written by hand until it uses the `Alert` recipe.
 
 ## 0.7.0-alpha - 2026-12-18
 

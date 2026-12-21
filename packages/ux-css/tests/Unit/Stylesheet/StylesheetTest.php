@@ -159,12 +159,20 @@ final class StylesheetTest extends TestCase
         }
     }
 
-    public function testTheSheetStandsAloneAndNeverReadsTheMarkersOfTheRecipes(): void
+    /**
+     * The sheet reads a part by its `data-slot` only under `:where()`, at no specificity, so that a site overrides it
+     * without a fight (the semantic CSS of 2026-11-24, point 10); never another marker of the recipes.
+     */
+    public function testTheSheetReadsTheSlotsOfTheRecipesOnlyUnderWhere(): void
     {
         foreach ($this->files() as $file) {
             $css = (string) preg_replace('#/\*.*?\*/#s', '', $this->read($file));
+            preg_match_all('/^.*data-slot.*$/m', $css, $lines);
 
-            self::assertStringNotContainsString('data-slot', $css, $file);
+            foreach ($lines[0] as $line) {
+                self::assertStringStartsWith(':where(', trim($line), $file.': '.$line);
+            }
+
             self::assertStringNotContainsString('data-side', $css, $file);
         }
     }

@@ -175,16 +175,18 @@
                 "file": "tests/js/time.test.mjs",
                 "covers": "The core: zones, styles, a date alone moved across the date line, the label taken as text, what it cannot write; the controller: the language of the page or its own, the server's words kept.",
                 "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, on a date, a time with its zone and a time written again in the reader's zone, in clear, in dark and right to left; the datetime, the zone named, lang and the label of isLocal in the browser.",
+                "result": "passed"
             }
         ],
         "manual": [
             {
                 "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
                 "result": "not done"
-            },
-            {
-                "what": "axe-core on the page of the browser tests",
-                "result": "not done: Time is not yet on tests/Browser/resources/page.html.twig"
             }
         ],
         "knownIssues": [

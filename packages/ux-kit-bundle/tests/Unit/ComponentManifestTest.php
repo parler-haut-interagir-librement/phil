@@ -38,7 +38,9 @@ final class ComponentManifestTest extends TestCase
 
     public function testTheRecipesOfLotAHaveTheirManifest(): void
     {
-        self::assertFileExists(self::KIT.'/time/component.json');
+        foreach (['time', 'button', 'alert'] as $recipe) {
+            self::assertFileExists(self::KIT.'/'.$recipe.'/component.json');
+        }
     }
 
     #[DataProvider('manifests')]
@@ -83,7 +85,8 @@ final class ComponentManifestTest extends TestCase
         $controller = $this->manifest($recipe)['controller'] ?? null;
 
         if (null === $controller) {
-            $this->expectNotToPerformAssertions();
+            // A recipe without a script: the manifest says so, and has nothing to copy.
+            self::assertArrayHasKey('controller', $this->manifest($recipe));
 
             return;
         }
@@ -99,7 +102,8 @@ final class ComponentManifestTest extends TestCase
         $translations = $this->manifest($recipe)['translations'] ?? null;
 
         if (null === $translations) {
-            $this->expectNotToPerformAssertions();
+            // A recipe without a text of its own: the manifest says so.
+            self::assertArrayHasKey('translations', $this->manifest($recipe));
 
             return;
         }

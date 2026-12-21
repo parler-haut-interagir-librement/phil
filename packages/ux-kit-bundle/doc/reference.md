@@ -60,6 +60,7 @@
 | `badge/manifest.json`, `badge/README.md` | The `Badge` recipe |
 | `badge/templates/components/` | The `Badge` component and its parts |
 | `button/manifest.json`, `button/README.md` | The `Button` recipe |
+| `button/component.json` | The manifest of the `Button` component, checked against the recipe |
 | `button/templates/components/` | The `Button` component and its parts |
 | `button-group/manifest.json`, `button-group/README.md` | The `ButtonGroup` recipe |
 | `button-group/templates/components/` | The `ButtonGroup` component and its parts |
@@ -100,6 +101,7 @@
 | `skip-link/manifest.json`, `skip-link/README.md` | The `SkipLink` recipe |
 | `skip-link/templates/components/` | The `SkipLink` component |
 | `alert/manifest.json`, `alert/README.md` | The `Alert` recipe |
+| `alert/component.json` | The manifest of the `Alert` component, checked against the recipe |
 | `alert/templates/components/` | The `Alert` component and its parts |
 | `avatar/manifest.json`, `avatar/README.md` | The `Avatar` recipe |
 | `avatar/templates/components/` | The `Avatar` component and its parts |

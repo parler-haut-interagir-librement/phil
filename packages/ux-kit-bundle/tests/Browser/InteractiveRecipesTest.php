@@ -483,6 +483,103 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
+     * axe-core on each colour and look of `Button`, a link, a busy, a pressed and an icon button, then on each `Alert`,
+     * with and without a role, and on `Time` once written again in the reader's zone; in clear, in dark and right to
+     * left.
+     */
+    #[DataProvider('modes')]
+    public function testTheButtonsTheAlertsAndTheTimesPassAxe(string $page): void
+    {
+        $this->open($page);
+        $this->perform((string) file_get_contents(__DIR__.'/node_modules/axe-core/axe.min.js'));
+
+        self::assertSame([], $this->axe('#buttons'));
+        self::assertSame([], $this->axe('#alerts'));
+        $this->waitUntil('document.querySelector("#time-local").textContent.includes("votre heure")');
+        self::assertSame([], $this->axe('#times'));
+    }
+
+    /**
+     * An alert takes the role the page gives, none of itself: a notice rendered with the page is read in its flow, a
+     * status speaks politely, and only the urgent one interrupts; a dangerous colour is no role.
+     */
+    public function testTheRolesOfTheAlertsAreThoseThePageGives(): void
+    {
+        $this->open('index.html');
+
+        self::assertEquals(
+            ['alert-neutral' => null, 'alert-primary' => null, 'alert-success' => 'status', 'alert-warning' => null, 'alert-danger' => 'alert', 'alert-icon' => null],
+            $this->read('Object.fromEntries([...document.querySelectorAll("#alerts [data-slot=alert]")].map((alert) => [alert.id, alert.getAttribute("role")]))'),
+        );
+        self::assertSame(['status', 'alert'], $this->read('[...document.querySelectorAll("#alerts [role]")].map((alert) => alert.getAttribute("role"))'));
+        self::assertSame(1, $this->read('document.querySelectorAll("#main [data-slot=alert][role=alert]").length'));
+    }
+
+    /**
+     * Without a class, the alert is dressed by its slot: the loud rule on its start side, the tone of its colour, an icon
+     * in a column; the primary button by its element, each other colour by its class.
+     */
+    #[DataProvider('modes')]
+    public function testTheButtonsAndTheAlertsAreDressedWithoutAClassOfTheirOwn(string $page): void
+    {
+        $this->open($page);
+        $start = $this->isRightToLeft($page) ? 'Right' : 'Left';
+
+        self::assertFalse($this->read('document.querySelector("#alert-neutral").hasAttribute("class") || document.querySelector("#alert-neutral [data-slot=alert-title]").hasAttribute("class") || document.querySelector("#button-primary").hasAttribute("class")'));
+        self::assertGreaterThan(
+            $this->read('parseFloat(getComputedStyle(document.querySelector("#alert-neutral")).borderTopWidth)'),
+            $this->read(\sprintf('parseFloat(getComputedStyle(document.querySelector("#alert-neutral")).border%sWidth)', $start)),
+        );
+        self::assertNotSame(
+            $this->read('getComputedStyle(document.querySelector("#alert-neutral")).backgroundColor'),
+            $this->read('getComputedStyle(document.querySelector("#alert-danger")).backgroundColor'),
+        );
+        self::assertSame('grid', $this->read('getComputedStyle(document.querySelector("#alert-icon")).display'));
+        self::assertSame('0px', $this->read('getComputedStyle(document.querySelector("#alert-neutral > :last-child")).marginBlockEnd'));
+
+        self::assertSame(6, $this->read('new Set(["primary", "secondary", "success", "warning", "danger", "neutral"].map((variant) => getComputedStyle(document.querySelector(`#button-${variant}`)).backgroundColor)).size'), 'each colour of the vocabulary its own fill');
+        self::assertNotSame('rgba(0, 0, 0, 0)', $this->read('getComputedStyle(document.querySelector("#button-primary")).backgroundColor'));
+        self::assertSame(
+            $this->read('getComputedStyle(document.querySelector("#button-primary")).minHeight'),
+            $this->read('getComputedStyle(document.querySelector("#button-as-link")).minHeight'),
+        );
+    }
+
+    /**
+     * A busy button says so to assistive technologies and shows a spinner over its label, but stays enabled: it keeps
+     * the focus and its name.
+     */
+    #[DataProvider('modes')]
+    public function testABusyButtonKeepsItsFocusAndItsName(string $page): void
+    {
+        $this->open($page);
+        $this->focus('#button-busy');
+        $this->waitForFocus('#button-busy');
+
+        self::assertSame(['true', false, 'Sending'], $this->read('[document.querySelector("#button-busy").getAttribute("aria-busy"), document.querySelector("#button-busy").disabled, document.querySelector("#button-busy").textContent.trim()]'));
+        self::assertNotSame('none', $this->read('getComputedStyle(document.querySelector("#button-busy"), "::after").content'));
+        self::assertSame('rgba(0, 0, 0, 0)', $this->read('getComputedStyle(document.querySelector("#button-busy")).color'));
+    }
+
+    /**
+     * A time is written whole by the server, its zone named, and with `isLocal` written again in the reader's zone and
+     * said so, in the language of the page.
+     */
+    #[DataProvider('modes')]
+    public function testATimeIsWrittenAgainInTheZoneOfTheReader(string $page): void
+    {
+        $this->open($page);
+
+        self::assertSame('2026-12-20', $this->read('document.querySelector("#time-date").getAttribute("datetime")'));
+        $zone = $this->read('document.querySelector("#time-zone").textContent');
+        self::assertIsString($zone);
+        self::assertStringContainsString('EST', $zone);
+        $this->waitUntil('document.querySelector("#time-local").textContent.includes("votre heure")');
+        self::assertSame('fr', $this->read('document.querySelector("#time-local").lang'));
+        self::assertSame('2026-12-20T14:30:00-05:00', $this->read('document.querySelector("#time-local").getAttribute("datetime")'));
+    }
+
+    /**
      * axe-core on an error summary over a field of each control the `for` of `Field` ties to it, in clear, in dark and
      * right to left; a link of the summary focuses its control, the first radio button of a group, the trigger of a
      * select.
@@ -842,7 +939,10 @@ final class InteractiveRecipesTest extends BrowserTestCase
     {
         $this->open('index.html');
 
-        self::assertSame([], $this->read('[...document.querySelectorAll("[data-slot]")].map((part) => part.dataset.slot).filter((slot, index, slots) => slots.indexOf(slot) === index).filter((slot) => !["checkbox", "input", "label", "textarea", "dialog-trigger", "sheet-trigger", "popover-trigger", "dropdown-menu-trigger", "tooltip-trigger", "select", "alert-dialog-trigger", "kbd", "native-select", "native-select-option", "native-select-optgroup", "progress", "radio-group-item"].includes(slot) && !document.querySelector(`[data-slot="${slot}"]`).matches("[class*=is], [class*=has]"))'));
+        // A part may be dressed by its element, a button, or by its data-slot, as the CSS of phil-ux wants it, rather
+        // than by a class.
+        $this->perform('const rules = (list) => [...list].flatMap((rule) => [rule, ...(rule.cssRules ? rules(rule.cssRules) : [])]); window.dressed = rules([...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])).map((rule) => rule.selectorText ?? "").join(" ")');
+        self::assertSame([], $this->read('[...document.querySelectorAll("[data-slot]")].map((part) => part.dataset.slot).filter((slot, index, slots) => slots.indexOf(slot) === index).filter((slot) => !["checkbox", "input", "label", "textarea", "dialog-trigger", "sheet-trigger", "popover-trigger", "dropdown-menu-trigger", "tooltip-trigger", "select", "alert-dialog-trigger", "kbd", "native-select", "native-select-option", "native-select-optgroup", "progress", "radio-group-item"].includes(slot) && !document.querySelector(`[data-slot="${slot}"]`).matches("[class*=is], [class*=has], button") && !window.dressed.includes(`[data-slot="${slot}"]`))'));
     }
 
     /**

@@ -1,0 +1,155 @@
+{
+    "name": "Button",
+    "summary": "A button, or a link that looks like one; its colour from the shared vocabulary of variant, dressed by its element.",
+    "lot": "A",
+    "element": "button",
+    "classes": [
+        "isButton",
+        "isSecondary",
+        "isSuccess",
+        "isWarning",
+        "isDanger",
+        "isNeutral",
+        "isOutline",
+        "isGhost",
+        "isLink",
+        "isSmall",
+        "isLarge",
+        "hasIcon",
+        "isIconOnly"
+    ],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+        "html": "The button element, of type button unless the page says submit or reset; the a element when it navigates."
+    },
+    "props": [
+        {
+            "name": "variant",
+            "type": "string",
+            "values": ["primary", "secondary", "success", "warning", "danger", "neutral", "outline", "ghost", "link"],
+            "default": "primary",
+            "description": "The colour, from the shared vocabulary; outline, ghost and link are looks, kept until they become props of their own (lot C)."
+        },
+        {
+            "name": "size",
+            "type": "string",
+            "values": ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"],
+            "default": "default",
+            "description": "The button size; the sizes of the shared vocabulary come at lot C."
+        },
+        {
+            "name": "as",
+            "type": "string",
+            "values": ["button", "a"],
+            "default": "button",
+            "description": "The HTML tag to render; a when the button navigates."
+        },
+        {
+            "name": "loading",
+            "type": "bool",
+            "default": false,
+            "description": "Whether an action is running: aria-busy, never disabled."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "variant",
+            "class": "isSecondary, isSuccess, isWarning, isDanger, isNeutral, isOutline, isGhost or isLink",
+            "description": "primary is the look of the element and writes no class; each other value a class of phil-ux. An unknown value fails the rendering where Twig is strict: destructive is danger, default is primary, without an alias."
+        },
+        {
+            "prop": "size",
+            "class": "isSmall, isLarge, hasIcon isIconOnly",
+            "description": "default writes no class; an unknown size writes none."
+        },
+        {
+            "prop": "as",
+            "class": "isButton",
+            "description": "A link is no button to the base: isButton says what it cannot guess."
+        },
+        {
+            "prop": "loading",
+            "class": null,
+            "description": "aria-busy=\"true\", which phil-ux dresses with a spinner over the label kept in place; the button stays enabled and keeps its name."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "button, from the element; link for as=\"a\", which navigates and never acts.",
+        "keyboard": "Enter and Space on a button, Enter on a link: those of the browser.",
+        "live": "None. aria-busy says a button waits; the page announces the result itself.",
+        "wcag": ["1.4.1", "1.4.3", "2.1.1", "2.4.7", "2.5.3", "2.5.8", "4.1.2"],
+        "notes": [
+            "danger is said in words too: the label names what is destroyed (1.4.1); a destructive action asks through AlertDialog.",
+            "A button that waits is aria-busy, never disabled: it keeps the focus and its name.",
+            "aria-pressed and aria-current reach the element and phil-ux shows them, whatever the look.",
+            "A size icon asks for an aria-label: the name of a button is never an icon alone."
+        ]
+    },
+    "states": [
+        {
+            "name": "idle",
+            "description": "The button as rendered.",
+            "next": ["busy"]
+        },
+        {
+            "name": "busy",
+            "description": "loading: aria-busy=\"true\", the spinner of phil-ux over its label; still focusable and named.",
+            "next": ["idle"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "variant destructive or default",
+            "behaviour": "Fails the rendering where Twig is strict, as any unknown value: danger and primary, without an alias. Where it is not, no class is written and the button keeps the look of primary."
+        },
+        {
+            "case": "an unknown size",
+            "behaviour": "No class: the size of the element."
+        },
+        {
+            "case": "as any tag but a",
+            "behaviour": "A button."
+        },
+        {
+            "case": "a data-slot given by a recipe that wraps the button",
+            "behaviour": "Kept: the dialog, sheet, popover and alert dialog name their own."
+        },
+        {
+            "case": "a class given by the page",
+            "behaviour": "Added after that of the variant."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ButtonTest.php",
+                "covers": "Each variant and size, primary without a class, an unknown variant failing, a link, a busy button, the classes of the page, the data-slot of a wrapper, escaping; no data-variant nor data-size.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the template: its props in order, its classes in phil-ux.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, on each variant, a link, a busy and a pressed button, in clear, in dark and right to left; a busy button keeps the focus.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": [
+            "outline, ghost and link are still values of variant: they become isOutline, isGhost and isLink at lot C, with isLoading, the sizes of the shared vocabulary and isIconOnly."
+        ]
+    }
+}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e95f271be8ada149678f559d3dfa2a4822667bb50b68b8d341b7ff51941e556 -->
+<!-- phil-dev source-sha256=f892e8453b1acb58f4ac60e386a111edaac20fda612fb6aba677f6ce8652595a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,9 +22,28 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Les catalogues du domaine `phil_ux_kit`, en anglais et en français, sous `translations/` : le bundle donne les mots
   des recettes à l'application, qui remplace n'importe lequel dans son propre catalogue. `Time` est la première à s'en
   servir, par `|trans`.
+- Le `component.json` de `Button` et d'`Alert`, vérifiés contre leurs gabarits comme celui de `Time`.
+- La page des tests navigateur montre chaque couleur et chaque apparence de `Button`, chaque `Alert` avec et sans rôle,
+  et `Time`, son contrôleur enregistré : axe-core les audite dans chaque mode, contre WCAG 2.2 A et AA, et la suite
+  vérifie les rôles des alertes, leur habillage sans classe, et un bouton occupé qui garde son focus.
 
 ### Modifié
 
+- **Rupture.** `Button` prend le vocabulaire partagé des couleurs dans `variant` : `primary` (par défaut), `secondary`,
+  `success`, `warning`, `danger` et `neutral`. `destructive` devient `danger` et `default` devient `primary`, sans
+  alias : une valeur inconnue fait échouer le rendu là où Twig est strict. `outline`, `ghost` et `link` restent dans
+  `variant` jusqu'à ce qu'elles deviennent des props à elles. Le bouton principal n'écrit aucune classe, habillé par son
+  élément ; un lien garde `isButton`. `data-variant` et `data-size` disparaissent. `loading` écrit `aria-busy="true"`
+  seul, sans `isLoading`, et le bouton reste actif. `AlertDialog:Action` est `primary` par défaut.
+- **Rupture.** `Alert` prend le vocabulaire partagé des couleurs dans `variant` : `neutral` (par défaut), `primary`,
+  `secondary`, `success`, `warning` et `danger` ; `destructive` devient `danger` et `default` devient `neutral`, sans
+  alias. Elle ne prend plus de rôle d'elle-même : un avis rendu avec la page se lit dans son fil, la page donnant
+  `role="status"` à un avis écrit plus tard et `role="alert"` seulement à un avis urgent. L'alerte et ses parties sont
+  habillées par leur `data-slot`, sans `isAlert`, `isAlertTitle`, `isAlertDescription` ni `isAlertAction` ;
+  `data-variant` disparaît.
+- Les manifestes de `Button`, d'`Alert` et de `Time` exigent `symfony/ux-twig-component`, et `Time`
+  `symfony/stimulus-bundle`, en `^3.9`.
+- Le test de la page des tests navigateur admet une partie habillée par son élément, un bouton, ou par son `data-slot`.
 - Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
 

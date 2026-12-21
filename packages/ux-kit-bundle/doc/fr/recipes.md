@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=495388cf66a5470f0a9dcdb3949f3bb1dfabc2503a5422b02105ab513dc6d523 -->
+<!-- phil-dev source-sha256=9fd6000ba2c09d1ed474a0acaf2ac2129215a36accf806775f2498b90d746cc5 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -435,9 +435,9 @@ mot de passe et sa répétition facultative, chacun dans un `isField` avec ses e
 
 Ces recettes reprennent les noms, les props, les blocs et les contrôleurs Stimulus du kit Shadcn du Toolkit ; un bundle
 en produit le rendu avec l'un ou l'autre kit. Leur HTML est bâti sur des éléments et sur les classes de phil-ux. Les
-classes des tailles et des variantes de Shadcn : `default` est `isPrimary`, `secondary` `isSecondary`, `destructive`
-`isDanger`, `outline` `isOutline`, `ghost` `isGhost` et `link` `isLink` ; `xs` et `sm` sont `isSmall`, `lg` `isLarge`,
-les tailles `icon` `hasIcon isIconOnly`.
+classes des tailles et des variantes de Shadcn : `secondary` est `isSecondary`, `outline` `isOutline`, `ghost`
+`isGhost` et `link` `isLink` ; `xs` et `sm` sont `isSmall`, `lg` `isLarge`, les tailles `icon` `hasIcon isIconOnly`.
+`Button` et `Alert` prennent plutôt le vocabulaire partagé des couleurs (plus bas).
 Les textes d'une recette sont des props ou des blocs, en anglais par défaut, à donner dans la langue de la page.
 
 ## Badge
@@ -460,14 +460,20 @@ site qui pose `--phil-badge-color` fonctionne partout. Une politique de sécurit
 
 Un bouton, ou un lien qui en a l'air avec `as="a"`.
 
-`<twig:Button>`
+`<twig:Button>` : un `button` de type `button`, habillé par son élément dans phil-ux, ou un `a` de classe `isButton`
+avec `as="a"`. Sa couleur vient du vocabulaire partagé : `primary`, l'apparence de l'élément, n'écrit aucune classe ;
+`secondary`, `success`, `warning`, `danger` et `neutral` écrivent `isSecondary`, `isSuccess`, `isWarning`, `isDanger`
+et `isNeutral`. `outline`, `ghost` et `link` sont des apparences, gardées dans `variant` jusqu'à ce qu'elles deviennent
+des props à elles. `destructive` devient `danger` et `default` devient `primary`, sans alias : une valeur inconnue fait
+échouer le rendu là où Twig est strict. Ni `data-variant` ni `data-size`. `loading` écrit `aria-busy="true"`, que
+phil-ux habille d'un indicateur de chargement ; le bouton reste actif. Son manifeste est `button/component.json`.
 
 | Prop | Par défaut | |
 |---|---|---|
-| `variant` | `'default'` | La variante de style visuel. |
+| `variant` | `'primary'` | `primary`, `secondary`, `success`, `warning`, `danger`, `neutral` ; jusqu'au lot C, `outline`, `ghost`, `link` |
 | `size` | `'default'` | La taille du bouton. |
 | `as` | `'button'` | La balise HTML à produire ; employez `a` quand le bouton mène ailleurs. |
-| `loading` | `false` | Si une action est en cours : le bouton est marqué occupé. |
+| `loading` | `false` | Si une action est en cours : `aria-busy`, jamais `disabled`. |
 
 ## ButtonGroup
 
@@ -889,11 +895,17 @@ Un message qui se démarque : une erreur, une confirmation.
 
 Composants : `<twig:Alert>`, `<twig:Alert:Action>`, `<twig:Alert:Description>`, `<twig:Alert:Title>`.
 
-`<twig:Alert>`
+`<twig:Alert>` : un `div` de `data-slot="alert"`, ses parties de `data-slot` `alert-title`, `alert-description` et
+`alert-action`, habillés par phil-ux par leurs emplacements, sans classe. Sa couleur vient du vocabulaire partagé :
+`neutral` et `secondary` n'écrivent aucune classe, `primary`, `success`, `warning` et `danger` une tonalité de phil-ux.
+`destructive` devient `danger` et `default` devient `neutral`, sans alias : une valeur inconnue fait échouer le rendu là
+où Twig est strict. Elle ne prend **aucun rôle d'elle-même** : un avis rendu avec la page se lit dans son fil ; donnez
+`role="status"` à un avis écrit plus tard, et `role="alert"` seulement à un avis urgent, qui interrompt. Son manifeste
+est `alert/component.json`.
 
 | Prop | Par défaut | |
 |---|---|---|
-| `variant` | `'default'` | La variante de style visuel. |
+| `variant` | `'neutral'` | `neutral`, `primary`, `secondary`, `success`, `warning` ou `danger` |
 
 ## Avatar
 
@@ -1129,7 +1141,7 @@ Composants : `<twig:AlertDialog>`, `<twig:AlertDialog:Action>`, `<twig:AlertDial
 | `open` | `false` | Si le dialogue d'alerte est ouvert au premier rendu. |
 
 `<twig:AlertDialog:Action>` et `<twig:AlertDialog:Cancel>` : des boutons qui ferment le dialogue d'alerte, de variante
-`default` et `outline` ; tout autre attribut atteint le bouton, comme `type="submit"` et `form`.
+`primary` et `outline` ; tout autre attribut atteint le bouton, comme `type="submit"` et `form`.
 
 L'élément déclencheur prend `alert_dialog_trigger_attrs` : `<twig:Button {{ ...alert_dialog_trigger_attrs }}>`.
 

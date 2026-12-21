@@ -21,9 +21,27 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The catalogs of the `phil_ux_kit` domain, in English and in French, under `translations/`: the bundle gives the
   words of the recipes to the application, which overrides any of them in its own catalog. `Time` is the first to use
   them, through `|trans`.
+- The `component.json` of `Button` and of `Alert`, checked against their templates like that of `Time`.
+- The page of the browser tests shows each colour and look of `Button`, each `Alert` with and without a role, and
+  `Time`, its controller registered: axe-core audits them in each mode, against WCAG 2.2 A and AA, and the suite checks
+  the roles of the alerts, their dressing without a class, and a busy button keeping its focus.
 
 ### Changed
 
+- **Break.** `Button` takes the shared vocabulary of colours in `variant`: `primary` (the default), `secondary`,
+  `success`, `warning`, `danger` and `neutral`. `destructive` becomes `danger` and `default` becomes `primary`, without
+  an alias: an unknown value fails the rendering where Twig is strict. `outline`, `ghost` and `link` stay in `variant`
+  until they become props of their own. The primary button writes no class, dressed by its element; a link keeps
+  `isButton`. `data-variant` and `data-size` are gone. `loading` writes `aria-busy="true"` alone, without `isLoading`,
+  and the button stays enabled. `AlertDialog:Action` is `primary` by default.
+- **Break.** `Alert` takes the shared vocabulary of colours in `variant`: `neutral` (the default), `primary`,
+  `secondary`, `success`, `warning` and `danger`; `destructive` becomes `danger` and `default` becomes `neutral`,
+  without an alias. It takes no role of its own any more: a notice rendered with the page is read in its flow, the page giving
+  `role="status"` to one written later and `role="alert"` only to an urgent one. The alert and its parts are dressed by
+  their `data-slot`, without `isAlert`, `isAlertTitle`, `isAlertDescription` or `isAlertAction`; `data-variant` is gone.
+- The manifests of `Button`, `Alert` and `Time` require `symfony/ux-twig-component`, and `Time`
+  `symfony/stimulus-bundle`, at `^3.9`.
+- The test of the page of the browser tests accepts a part dressed by its element, a button, or by its `data-slot`.
 - The development requirements take `phil/structured-data` 0.2, the minor version published on 2026-12-18, and no
   earlier one.
 

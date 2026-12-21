@@ -1,6 +1,6 @@
 {%- props
-    ## 'default'|'secondary'|'destructive'|'outline'|'ghost'|'link' The visual style variant of the button.
-    variant = 'default'
+    ## 'primary'|'secondary'|'success'|'warning'|'danger'|'neutral'|'outline'|'ghost'|'link' The visual style variant of the button.
+    variant = 'primary'
 -%}
 <twig:Button :variant="variant" data-slot="alert-dialog-action" data-action="click->dialog#close" command="close" commandfor="{{ inject('alertDialog.id') }}" {{ ...attributes }}>
     {##- The label of the action the alert dialog asks to confirm. -#}

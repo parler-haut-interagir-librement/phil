@@ -430,9 +430,9 @@ values are written back after a refused submission, never a password.
 
 These recipes take the names, props, blocks and Stimulus controllers of the Shadcn kit of the Toolkit; a bundle renders
 them with either kit. Their HTML is built on elements and on the classes of phil-ux. The classes of the
-Shadcn sizes and variants: `default` is `isPrimary`, `secondary` `isSecondary`, `destructive` `isDanger`, `outline`
-`isOutline`, `ghost` `isGhost` and `link` `isLink`; `xs` and `sm` are `isSmall`, `lg` `isLarge`, the `icon` sizes
-`hasIcon isIconOnly`.
+Shadcn sizes and variants: `secondary` is `isSecondary`, `outline` `isOutline`, `ghost` `isGhost` and `link`
+`isLink`; `xs` and `sm` are `isSmall`, `lg` `isLarge`, the `icon` sizes `hasIcon isIconOnly`. `Button` and `Alert`
+take the shared vocabulary of colours instead (below).
 The texts of a recipe are props or blocks, in English by default, to give in the language of the page.
 
 ## Badge
@@ -455,14 +455,20 @@ setting `--phil-badge-color` works everywhere. A strict Content Security Policy 
 
 A button, or a link that looks like one with `as="a"`.
 
-`<twig:Button>`
+`<twig:Button>`: a `button` of type `button`, dressed by its element in phil-ux, or an `a` of class `isButton` with
+`as="a"`. Its colour comes from the shared vocabulary: `primary`, the look of the element, writes no class;
+`secondary`, `success`, `warning`, `danger` and `neutral` write `isSecondary`, `isSuccess`, `isWarning`, `isDanger`
+and `isNeutral`. `outline`, `ghost` and `link` are looks, kept in `variant` until they become props of their own.
+`destructive` is `danger` and `default` is `primary`, without an alias: an unknown value fails the rendering where Twig
+is strict. No `data-variant` nor `data-size`. `loading` writes `aria-busy="true"`, which phil-ux dresses with a
+spinner; the button stays enabled. Its manifest is `button/component.json`.
 
 | Prop | Default | |
 |---|---|---|
-| `variant` | `'default'` | The visual style variant. |
+| `variant` | `'primary'` | `primary`, `secondary`, `success`, `warning`, `danger`, `neutral`; until lot C, `outline`, `ghost`, `link` |
 | `size` | `'default'` | The button size. |
 | `as` | `'button'` | The HTML tag to render; use `a` when the button navigates. |
-| `loading` | `false` | Whether an action is running: the button is marked busy. |
+| `loading` | `false` | Whether an action is running: `aria-busy`, never `disabled`. |
 
 ## ButtonGroup
 
@@ -880,11 +886,16 @@ A message that stands out: an error, a confirmation.
 
 Components: `<twig:Alert>`, `<twig:Alert:Action>`, `<twig:Alert:Description>`, `<twig:Alert:Title>`.
 
-`<twig:Alert>`
+`<twig:Alert>`: a `div` of `data-slot="alert"`, its parts of `data-slot` `alert-title`, `alert-description` and
+`alert-action`, dressed by phil-ux through their slots, with no class. Its colour comes from the shared vocabulary:
+`neutral` and `secondary` write no class, `primary`, `success`, `warning` and `danger` a tone of phil-ux. `destructive`
+is `danger` and `default` is `neutral`, without an alias: an unknown value fails the rendering where Twig is strict. It
+takes **no role of its own**: a notice rendered with the page is read in its flow; give `role="status"` to one written
+later, and `role="alert"` only to an urgent one, which interrupts. Its manifest is `alert/component.json`.
 
 | Prop | Default | |
 |---|---|---|
-| `variant` | `'default'` | The visual style variant. |
+| `variant` | `'neutral'` | `neutral`, `primary`, `secondary`, `success`, `warning` or `danger` |
 
 ## Avatar
 
@@ -1118,7 +1129,7 @@ Components: `<twig:AlertDialog>`, `<twig:AlertDialog:Action>`, `<twig:AlertDialo
 | `id` | `required` | Unique identifier used to generate internal AlertDialog IDs. |
 | `open` | `false` | Whether the alert dialog is open on initial render. |
 
-`<twig:AlertDialog:Action>` and `<twig:AlertDialog:Cancel>`: buttons that close the alert dialog, of variant `default`
+`<twig:AlertDialog:Action>` and `<twig:AlertDialog:Cancel>`: buttons that close the alert dialog, of variant `primary`
 and `outline`; any other attribute reaches the button, such as `type="submit"` and `form`.
 
 The trigger element takes `alert_dialog_trigger_attrs`: `<twig:Button {{ ...alert_dialog_trigger_attrs }}>`.

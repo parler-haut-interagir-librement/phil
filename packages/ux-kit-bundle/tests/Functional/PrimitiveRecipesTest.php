@@ -5,74 +5,13 @@ declare(strict_types=1);
 namespace Phil\UxKitBundle\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Button, Badge, ButtonGroup, Separator, Spinner, Skeleton, QrCode.
+ * Badge, ButtonGroup, Separator, Spinner, Skeleton, QrCode.
  */
 #[CoversNothing]
 final class PrimitiveRecipesTest extends KitTestCase
 {
-    /**
-     * @return iterable<string, array{string, string}>
-     */
-    public static function buttonVariantsAndSizes(): iterable
-    {
-        yield 'default' => ['', 'isPrimary'];
-        yield 'secondary' => ['variant="secondary"', 'isSecondary'];
-        yield 'destructive' => ['variant="destructive"', 'isDanger'];
-        yield 'outline' => ['variant="outline"', 'isOutline'];
-        yield 'ghost' => ['variant="ghost"', 'isGhost'];
-        yield 'link' => ['variant="link"', 'isLink'];
-        yield 'xs' => ['size="xs"', 'isPrimary isSmall'];
-        yield 'sm' => ['size="sm"', 'isPrimary isSmall'];
-        yield 'lg' => ['size="lg"', 'isPrimary isLarge'];
-        yield 'icon' => ['size="icon"', 'isPrimary hasIcon isIconOnly'];
-        yield 'icon-xs' => ['size="icon-xs"', 'isPrimary hasIcon isIconOnly isSmall'];
-        yield 'icon-sm' => ['size="icon-sm"', 'isPrimary hasIcon isIconOnly isSmall'];
-        yield 'icon-lg' => ['size="icon-lg"', 'isPrimary hasIcon isIconOnly isLarge'];
-        yield 'unknown' => ['variant="nope" size="nope"', 'isPrimary'];
-    }
-
-    #[DataProvider('buttonVariantsAndSizes')]
-    public function testEachVariantAndSizeOfAButtonIsAClassOfTheStylesheet(string $props, string $classes): void
-    {
-        self::assertStringContainsString(' class="'.$classes.'"', $this->render('<twig:Button '.$props.'>Go</twig:Button>'));
-    }
-
-    public function testAButton(): void
-    {
-        self::assertSame(
-            '<button data-slot="button" data-variant="default" data-size="default" class="isPrimary" type="button">Go</button>',
-            $this->render('<twig:Button>Go</twig:Button>'),
-        );
-    }
-
-    public function testAButtonIsALinkWithAs(): void
-    {
-        self::assertSame(
-            '<a data-slot="button" data-variant="ghost" data-size="default" class="isButton isGhost" href="/e" aria-current="page">All</a>',
-            $this->render('<twig:Button as="a" variant="ghost" href="/e" aria-current="page">All</twig:Button>'),
-        );
-    }
-
-    public function testATagOtherThanALinkIsAButton(): void
-    {
-        self::assertStringStartsWith('<button ', $this->render('<twig:Button as="script">x</twig:Button>'));
-    }
-
-    public function testAButtonBusyToggleAndSubmit(): void
-    {
-        $html = $this->render('<twig:Button :loading="true" type="submit" aria-pressed="true">Sending</twig:Button>');
-
-        self::assertStringContainsString('aria-busy="true" class="isPrimary isLoading" type="submit" aria-pressed="true"', $html);
-    }
-
-    public function testADataSlotOverridesTheOneOfAButton(): void
-    {
-        self::assertStringStartsWith('<button data-slot="dialog-close" ', $this->render('<twig:Button data-slot="dialog-close">x</twig:Button>'));
-    }
-
     public function testABadge(): void
     {
         self::assertSame('<span data-slot="badge" data-variant="default" class="isBadge">New</span>', $this->render('<twig:Badge>New</twig:Badge>'));

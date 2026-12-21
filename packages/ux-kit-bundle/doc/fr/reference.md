@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb25ea625f77f418938db82796ad47cee0dc1c0a4424d0b255a06dc1c301573a -->
+<!-- phil-dev source-sha256=e95d74f0c9c72d23b3dfb88d22e0c596f3ba8b444e7168f0de46b54239dc954e -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -61,6 +61,7 @@
 | `badge/manifest.json`, `badge/README.md` | La recette `Badge` |
 | `badge/templates/components/` | Le composant `Badge` et ses parties |
 | `button/manifest.json`, `button/README.md` | La recette `Button` |
+| `button/component.json` | Le manifeste du composant `Button`, vérifié contre la recette |
 | `button/templates/components/` | Le composant `Button` et ses parties |
 | `button-group/manifest.json`, `button-group/README.md` | La recette `ButtonGroup` |
 | `button-group/templates/components/` | Le composant `ButtonGroup` et ses parties |
@@ -101,6 +102,7 @@
 | `skip-link/manifest.json`, `skip-link/README.md` | La recette `SkipLink` |
 | `skip-link/templates/components/` | Le composant `SkipLink` |
 | `alert/manifest.json`, `alert/README.md` | La recette `Alert` |
+| `alert/component.json` | Le manifeste du composant `Alert`, vérifié contre la recette |
 | `alert/templates/components/` | Le composant `Alert` et ses parties |
 | `avatar/manifest.json`, `avatar/README.md` | La recette `Avatar` |
 | `avatar/templates/components/` | Le composant `Avatar` et ses parties |

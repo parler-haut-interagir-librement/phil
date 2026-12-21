@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14af3a270d0679879eaf36c67e03b9609726567b14e3f8660295e8034848dfe4 -->
+<!-- phil-dev source-sha256=045c809820f020c657186e37fb570924b0e12237e89d9b23d87834e450a13e1e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - `css/layers/base.css` : l'élément `time`, sans classe, prend des chiffres tabulaires : ses chiffres gardent leur
   largeur quand un script le réécrit dans le fuseau du lecteur, comme le fait la recette `Time` de `phil/ux-kit-bundle`.
+- `css/layers/components.css` : un bouton marqué `aria-busy="true"` montre l'indicateur de chargement d'`isLoading` sans
+  classe, comme l'écrit la recette `Button` de `phil/ux-kit-bundle`.
+
+### Modifié
+
+- `css/layers/components.css` : l'alerte est habillée par `data-slot="alert"` et ses parties par `alert-title`,
+  `alert-description` et `alert-action`, sous `:where()` ; une icône placée en premier se met dans une colonne sans
+  classe, là où `hasIcon` le faisait. `isAlert`, `isAlertTitle`, `isAlertDescription` et `isAlertAction` habillent de
+  même le balisage écrit à la main, en attendant qu'il passe par la recette `Alert`.
 
 ## 0.7.0-alpha - 2026-12-18
 

@@ -24,6 +24,8 @@
 | The manifests | Every template's props and blocks documented, no word written in a template, the names of components and controllers literal, as the Toolkit rewrites them for a subdirectory; a controller named by a template shipped by its recipe or one it depends on |
 | The recipes of the kit of its own | `CopyButton`, `AnimatedButton`, `Stepper`, `ActivityCalendar`, `Tree`, `Rating`, `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `ProgressRing`, `Sparkline`, `BeforeAfter`, `ColorPicker`, `DatePicker` and its range of two native fields: rendered whole, their props, limits and escaping |
 | `Time` | Each style of the date and the time, the zone of the server moving both, the zone named or not, a date alone naming none, the values of `isLocal` and its translated label, `lang`, a moment null, empty, a string, a timestamp, unreadable, an unknown zone, escaping |
+| `Button` | Each colour of the shared vocabulary and each look and size a class of the sheet, primary none, no `data-variant` nor `data-size`, an unknown variant, `destructive` and `default` among them, failing the rendering, a link and its `isButton`, a busy button with `aria-busy` and no class, the classes and the `data-slot` of the page, escaping |
+| `Alert` | The alert and its parts by their `data-slot` and no class, each colour a tone, neutral and secondary none, an unknown variant failing, no role of its own, the role the page gives, attributes, escaping |
 | The manifests of the components | Each `component.json` has every section, its props those of the template in their order, its variants among them, its controller and core copied, its classes in phil-ux, its messages used by the recipe and in both catalogs, which hold the same messages |
 | The recipes of the Shadcn kit on native elements | `AlertDialog` without a dismissal on the backdrop, `AspectRatio` refusing anything but a number or a quotient, `Collapsible`, `Field` and its errors, its parts tied to its control, to each native control and to the fields of `NumberInput`, `ColorPicker`, `FileInput`, `DatePicker` and its range, the trigger of `Select` and the radio buttons of `RadioGroup`, `ErrorSummary` and its links, `Item`, `Kbd`, `NativeSelect`, `Progress` kept within its bounds, `RadioGroup`, `ScrollArea` a region only when named, `Toggle` and `ToggleGroup` on checkboxes and radio buttons: rendered whole |
 | The charts | `Chart`: the scale in plain steps from the smallest values to the largest, its decimals, a flat chart, bars sharing their band, a line broken at a missing value, a dot alone, the legend, the table shown or read by screen readers alone, the labels and series bounded; `ChartJs`: its figure and its table read from the chart's data, `render_chart` given by a stub |
@@ -79,8 +81,12 @@ lays its images in columns over its caption. The button of the demonstration pla
 its canvas comes over the whole page, hidden from screen readers and letting the pointer through, is drawn on, read
 through a copy when a worker paints it, and goes; the DOM event `celebrate` plays it with its own message, `autoplay`
 plays it at once and its removal frees the page for the next one, and nothing is drawn under reduced motion, emulated
-through the DevTools protocol or asked by `data-motion="reduce"`, whatever the effect; axe-core audits it, waiting and playing, in each mode. A last test checks that every part of a
-page holding all the recipes carries a class of the sheet.
+through the DevTools protocol or asked by `data-motion="reduce"`, whatever the effect; axe-core audits it, waiting and playing, in each mode. axe-core audits
+each colour and look of `Button`, a link, a busy, a pressed and an icon button, each `Alert` with and without a role,
+and `Time` written again in the reader's zone, in each mode; the suite checks that an alert takes the role the page
+gives and none of itself, that the alert and the primary button are dressed without a class of their own, each colour
+its fill, and that a busy button keeps its focus and its name under its spinner. A last test checks that every part of
+a page holding all the recipes is dressed by the sheet: a class, its element, a button, or its `data-slot`.
 
 Each mode is also written under a strict Content Security Policy, the default policy of a site that sends nothing
 inline: `default-src 'self'`, no `'unsafe-inline'` for scripts or styles, the inline scripts of the page itself, its

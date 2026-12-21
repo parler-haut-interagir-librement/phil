@@ -2225,7 +2225,7 @@
      * Buttons take theirs from the base layer.
      */
     .isBadge,
-    .isAlert,
+    :where([data-slot="alert"], .isAlert),
     .isTag,
     .isSecondary,
     .isGhost,
@@ -2292,14 +2292,19 @@
         padding-inline: 0;
     }
 
-    /* Waiting: the content stays in place, so nothing jumps, under a spinner of the colour it would have had. */
-    .isLoading {
+    /*
+     * Waiting: the content stays in place, so nothing jumps, under a spinner of the colour it would have had. A button
+     * says it by `aria-busy`, which the Button recipe writes; anything else by `isLoading`.
+     */
+    .isLoading,
+    :is(button, [role="button"], .isButton)[aria-busy="true"] {
         position: relative;
         cursor: progress;
         pointer-events: none;
     }
 
-    .isLoading::after {
+    .isLoading::after,
+    :is(button, [role="button"], .isButton)[aria-busy="true"]::after {
         content: "";
         position: absolute;
         inset: 0;
@@ -2312,13 +2317,13 @@
         animation: phil-spin var(--phil-duration-loop) linear infinite;
     }
 
-    :is(button, [role="button"], .isButton).isLoading {
+    :is(button, [role="button"], .isButton):is(.isLoading, [aria-busy="true"]) {
         --phil-spinner-color: var(--phil-button-on);
 
         color: transparent;
     }
 
-    :is(button, [role="button"], .isButton).isLoading > * {
+    :is(button, [role="button"], .isButton):is(.isLoading, [aria-busy="true"]) > * {
         visibility: hidden;
     }
 
@@ -2445,8 +2450,13 @@
         text-decoration: underline;
     }
 
-    /* A notice in the page: quiet, a loud rule on its start side. The `role` is the template's: `status` or `alert`. */
-    .isAlert {
+    /*
+     * A notice in the page, dressed by its data-slot: quiet, a loud rule on its start side; its parts by theirs, under
+     * :where() so that a site overrides them without a fight. Its `role` is the page's: none, `status` or `alert`. The
+     * classes isAlert, isAlertTitle, isAlertDescription and isAlertAction dress the same, for markup written by hand until
+     * it uses the component.
+     */
+    :where([data-slot="alert"], .isAlert) {
         margin-block-end: var(--phil-space-md);
         padding: var(--phil-space-md);
         color: var(--phil-tone-on-quiet);
@@ -2456,43 +2466,44 @@
         border-radius: var(--phil-radius-md);
     }
 
-    .isAlert.isLoud {
+    :where([data-slot="alert"], .isAlert).isLoud {
         color: var(--phil-tone-on-loud);
         background-color: var(--phil-tone-fill-loud);
         border-color: transparent;
     }
 
-    .isAlert > :last-child {
+    :where(:is([data-slot="alert"], .isAlert) > :last-child) {
         margin-block-end: 0;
     }
 
-    .isAlert a {
+    :where(:is([data-slot="alert"], .isAlert) a) {
         color: inherit;
     }
 
-    .isAlertTitle {
+    :where([data-slot="alert-title"], .isAlertTitle) {
         margin-block: 0 var(--phil-space-2xs);
     }
 
-    .isAlertDescription > :last-child {
+    :where(:is([data-slot="alert-description"], .isAlertDescription) > :last-child) {
         margin-block-end: 0;
     }
 
-    .isAlertAction {
+    :where([data-slot="alert-action"], .isAlertAction) {
         margin-block-start: var(--phil-space-sm);
     }
 
-    .isAlert.hasIcon {
+    /* An icon first in the notice: the base sees it, no class says so. */
+    :where(:is([data-slot="alert"], .isAlert):has(> :is(svg, img):first-child)) {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
         gap: var(--phil-space-2xs) var(--phil-space-sm);
     }
 
-    .isAlert.hasIcon > :is(svg, img) {
+    :where(:is([data-slot="alert"], .isAlert):has(> :is(svg, img):first-child) > :is(svg, img):first-child) {
         grid-row: span 2;
     }
 
-    .isAlert.hasIcon > :not(svg, img) {
+    :where(:is([data-slot="alert"], .isAlert):has(> :is(svg, img):first-child) > :not(:first-child)) {
         grid-column: 2;
     }
 

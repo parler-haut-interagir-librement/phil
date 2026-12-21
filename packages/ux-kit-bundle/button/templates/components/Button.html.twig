@@ -1,17 +1,24 @@
+{#-
+ # A button, or a link that looks like one with `as="a"`. A button is dressed by its element; the colour of `variant`
+ # and what the base cannot guess are classes of phil-ux. An unknown `variant` fails the rendering where Twig is strict.
+ #}
 {%- props
-    ## 'default'|'secondary'|'destructive'|'outline'|'ghost'|'link' The visual style variant.
-    variant = 'default',
+    ## 'primary'|'secondary'|'success'|'warning'|'danger'|'neutral'|'outline'|'ghost'|'link' The colour, from the shared vocabulary; outline, ghost and link are looks, kept until they become props of their own.
+    variant = 'primary',
     ## 'default'|'xs'|'sm'|'lg'|'icon'|'icon-xs'|'icon-sm'|'icon-lg' The button size.
     size = 'default',
     ## 'button'|'a' The HTML tag to render; use `a` when the button navigates.
     as = 'button',
-    ## bool Whether an action is running: the button is marked busy.
+    ## bool Whether an action is running: the button is marked busy, never disabled.
     loading = false
 -%}
 {%- set _tag = as is same as('a') ? 'a' : 'button' -%}
-{%- set _variant = {default: 'isPrimary', secondary: 'isSecondary', destructive: 'isDanger', outline: 'isOutline', ghost: 'isGhost', link: 'isLink'}[variant] ?? 'isPrimary' -%}
+{#- Primary is the look of the element itself: it writes no class. -#}
+{%- set _variant = {primary: '', secondary: 'isSecondary', success: 'isSuccess', warning: 'isWarning', danger: 'isDanger', neutral: 'isNeutral', outline: 'isOutline', ghost: 'isGhost', link: 'isLink'}[variant] -%}
 {%- set _size = {xs: 'isSmall', sm: 'isSmall', lg: 'isLarge', icon: 'hasIcon isIconOnly', 'icon-xs': 'hasIcon isIconOnly isSmall', 'icon-sm': 'hasIcon isIconOnly isSmall', 'icon-lg': 'hasIcon isIconOnly isLarge'}[size] ?? '' -%}
-<{{ _tag }} data-slot="{{ attributes.render('data-slot')|default('button') }}" data-variant="{{ variant }}" data-size="{{ size }}"{% if loading %} aria-busy="true"{% endif %}{{ attributes.defaults({class: ((_tag is same as('a') ? 'isButton ' : '') ~ _variant ~ ' ' ~ _size ~ (loading ? ' isLoading' : ''))|trim|replace({'  ': ' '}), type: _tag is same as('button') ? 'button' : false}) }}>
+{#- A link is no button to the base: isButton says what it cannot guess. -#}
+{%- set _class = [_tag is same as('a') ? 'isButton' : '', _variant, _size]|filter(class => class is not same as(''))|join(' ') -%}
+<{{ _tag }} data-slot="{{ attributes.render('data-slot')|default('button') }}"{% if loading %} aria-busy="true"{% endif %}{{ attributes.defaults((_class is same as('') ? {} : {class: _class})|merge({type: _tag is same as('button') ? 'button' : false})) }}>
 {##- The button label and/or icon. -#}
 {%- block content %}{% endblock -%}
 </{{ _tag }}>

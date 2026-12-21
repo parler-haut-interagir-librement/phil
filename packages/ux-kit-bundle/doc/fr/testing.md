@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbb6b07908fbd25d0a9849d358562db2fe49529b158812e07d7637a9ef0a68ee -->
+<!-- phil-dev source-sha256=d60ff812fafcf18f318b653b663e0b193a3853237bd2c94df3677532ac81acac -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -25,6 +25,8 @@
 | Les manifestes | Les props et les blocs de chaque gabarit documentés, aucun mot écrit dans un gabarit, les noms des composants et des contrôleurs littéraux, comme le Toolkit les réécrit pour un sous-dossier ; un contrôleur nommé par un gabarit fourni par sa recette ou par une recette dont elle dépend |
 | Les recettes propres au kit | `CopyButton`, `AnimatedButton`, `Stepper`, `ActivityCalendar`, `Tree`, `Rating`, `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `ProgressRing`, `Sparkline`, `BeforeAfter`, `ColorPicker`, `DatePicker` et sa plage de deux champs natifs : produites en entier, leurs props, leurs limites et l'échappement |
 | `Time` | Chaque style de la date et de l'heure, le fuseau du serveur qui déplace les deux, le fuseau nommé ou non, une date seule qui n'en nomme aucun, les valeurs d'`isLocal` et son libellé traduit, `lang`, un moment nul, vide, une chaîne, un horodatage, illisible, un fuseau inconnu, l'échappement |
+| `Button` | Chaque couleur du vocabulaire partagé et chaque apparence et taille une classe de la feuille, aucune pour primary, ni `data-variant` ni `data-size`, une variante inconnue, `destructive` et `default` compris, qui fait échouer le rendu, un lien et son `isButton`, un bouton occupé par `aria-busy` sans classe, les classes et le `data-slot` de la page, l'échappement |
+| `Alert` | L'alerte et ses parties par leur `data-slot` sans classe, chaque couleur une tonalité, aucune pour neutral et secondary, une variante inconnue qui fait échouer le rendu, aucun rôle d'elle-même, le rôle que donne la page, les attributs, l'échappement |
 | Les manifestes des composants | Chaque `component.json` a toutes ses sections, ses props celles du gabarit dans leur ordre, ses variantes parmi elles, son contrôleur et son noyau copiés, ses classes dans phil-ux, ses messages employés par la recette et dans les deux catalogues, qui tiennent les mêmes messages |
 | Les recettes du kit Shadcn sur des éléments natifs | `AlertDialog` sans fermeture par l'arrière-plan, `AspectRatio` qui refuse tout sauf un nombre ou un quotient, `Collapsible`, `Field` et ses erreurs, ses parties reliées à son contrôle, à chaque contrôle natif et aux champs de `NumberInput`, `ColorPicker`, `FileInput`, `DatePicker` et sa plage, au déclencheur de `Select` et aux boutons radio de `RadioGroup`, `ErrorSummary` et ses liens, `Item`, `Kbd`, `NativeSelect`, `Progress` tenu dans ses bornes, `RadioGroup`, `ScrollArea` une région seulement quand elle est nommée, `Toggle` et `ToggleGroup` sur des cases à cocher et des boutons radio : produites en entier |
 | Les graphiques | `Chart` : l'échelle en pas simples des plus petites valeurs aux plus grandes, ses décimales, un graphique plat, des barres qui partagent leur bande, une ligne coupée à une valeur absente, un point seul, la légende, le tableau affiché ou lu par les lecteurs d'écran seulement, les étiquettes et les séries bornées ; `ChartJs` : sa figure et son tableau lu dans les données du graphique, `render_chart` fourni par un bouchon |
@@ -81,8 +83,13 @@ son canvas vient sur toute la page, caché aux lecteurs d'écran et laissant pas
 travers une copie quand un worker le peint, puis il s'en va ; l'événement DOM `celebrate` la joue avec son propre
 message, `autoplay` la joue d'emblée et son retrait libère la page pour la suivante, et rien n'est dessiné en mouvement
 réduit, émulé par le protocole DevTools ou demandé par `data-motion="reduce"`, quel que soit l'effet ; axe-core
-l'audite, en attente et en cours, dans chaque mode. Un dernier test vérifie que chaque
-partie d'une page qui contient toutes les recettes porte une classe de la feuille.
+l'audite, en attente et en cours, dans chaque mode. axe-core audite
+chaque couleur et chaque apparence de `Button`, un lien, un bouton occupé, enfoncé et à icône, chaque `Alert` avec et
+sans rôle, et `Time` réécrit dans le fuseau du lecteur, dans chaque mode ; la suite vérifie qu'une alerte prend le rôle
+que lui donne la page et aucun d'elle-même, que l'alerte et le bouton principal sont habillés sans classe à eux, chaque
+couleur son remplissage, et qu'un bouton occupé garde son focus et son nom sous son indicateur. Un dernier test vérifie
+que chaque partie d'une page qui contient toutes les recettes est habillée par la feuille : une classe, son élément, un
+bouton, ou son `data-slot`.
 
 Chaque mode est aussi écrit sous une politique de sécurité du contenu stricte, la politique par défaut d'un site qui
 n'envoie rien en ligne : `default-src 'self'`, aucun `'unsafe-inline'` pour les scripts ni pour les styles, les

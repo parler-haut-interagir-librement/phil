@@ -164,10 +164,10 @@
     </section>
     <section id="native" class="isStack">
         <twig:AlertDialog id="erase">
-            <twig:AlertDialog:Trigger><twig:Button id="open-alert" variant="destructive" {{ ...alert_dialog_trigger_attrs }}>Erase</twig:Button></twig:AlertDialog:Trigger>
+            <twig:AlertDialog:Trigger><twig:Button id="open-alert" variant="danger" {{ ...alert_dialog_trigger_attrs }}>Erase</twig:Button></twig:AlertDialog:Trigger>
             <twig:AlertDialog:Content>
                 <twig:AlertDialog:Header><twig:AlertDialog:Title>Erase?</twig:AlertDialog:Title><twig:AlertDialog:Description>It cannot be undone.</twig:AlertDialog:Description></twig:AlertDialog:Header>
-                <twig:AlertDialog:Footer><twig:AlertDialog:Cancel id="alert-cancel">Keep</twig:AlertDialog:Cancel><twig:AlertDialog:Action id="alert-action" variant="destructive">Erase</twig:AlertDialog:Action></twig:AlertDialog:Footer>
+                <twig:AlertDialog:Footer><twig:AlertDialog:Cancel id="alert-cancel">Keep</twig:AlertDialog:Cancel><twig:AlertDialog:Action id="alert-action" variant="danger">Erase</twig:AlertDialog:Action></twig:AlertDialog:Footer>
             </twig:AlertDialog:Content>
         </twig:AlertDialog>
         <twig:ToggleGroup id="align" name="align" label="Alignment" value="left" variant="outline">
@@ -206,7 +206,7 @@
     </section>
     <section id="rest" class="isStack">
         <twig:Card size="sm"><twig:Card:Header><twig:Card:Title>Card</twig:Card:Title><twig:Card:Description>Described</twig:Card:Description><twig:Card:Action><twig:Button size="sm" variant="link">Act</twig:Button></twig:Card:Action></twig:Card:Header><twig:Card:Content>Body</twig:Card:Content><twig:Card:Footer>Foot</twig:Card:Footer></twig:Card>
-        <twig:Alert variant="destructive"><twig:Alert:Title>Alert</twig:Alert:Title><twig:Alert:Description>Said</twig:Alert:Description><twig:Alert:Action><twig:Button variant="outline" size="sm">Undo</twig:Button></twig:Alert:Action></twig:Alert>
+        <twig:Alert variant="danger"><twig:Alert:Title>Alert</twig:Alert:Title><twig:Alert:Description>Said</twig:Alert:Description><twig:Alert:Action><twig:Button variant="outline" size="sm">Undo</twig:Button></twig:Alert:Action></twig:Alert>
         <twig:Avatar:Group><twig:Avatar><twig:Avatar:Fallback>AB</twig:Avatar:Fallback><twig:Avatar:Badge>1</twig:Avatar:Badge></twig:Avatar><twig:Avatar><twig:Avatar:Fallback>CD</twig:Avatar:Fallback></twig:Avatar><twig:Avatar:GroupCount>+3</twig:Avatar:GroupCount></twig:Avatar:Group>
         <div class="isCluster"><twig:Badge>Badge</twig:Badge><twig:Badge variant="secondary">Two</twig:Badge><twig:Badge variant="outline">Three</twig:Badge><twig:Badge variant="link" as="a" href="#">Four</twig:Badge><twig:Badge id="purple-badge" color="#663399">Five</twig:Badge></div>
         <twig:ButtonGroup orientation="vertical"><twig:Button>A</twig:Button><twig:Button>B</twig:Button><twig:Button>C</twig:Button></twig:ButtonGroup>
@@ -217,6 +217,36 @@
         <twig:Empty><twig:Empty:Media>?</twig:Empty:Media><twig:Empty:Header><twig:Empty:Title>Nothing</twig:Empty:Title><twig:Empty:Description>Yet</twig:Empty:Description></twig:Empty:Header><twig:Empty:Content><twig:Button>Add</twig:Button></twig:Empty:Content></twig:Empty>
         <twig:Separator /><twig:Spinner /><twig:Skeleton />
         <twig:Label for="i">Label</twig:Label><twig:Input id="i" /><twig:Textarea>Text</twig:Textarea><label><twig:Checkbox /> Check</label>
+    </section>
+    {#- Button, Alert and Time, the recipes of lot A brought to the rules of the grid: each variant, audited by axe. -#}
+    <section id="buttons" class="isCluster">
+        <twig:Button id="button-primary">Primary</twig:Button>
+        <twig:Button id="button-secondary" variant="secondary">Secondary</twig:Button>
+        <twig:Button id="button-success" variant="success">Success</twig:Button>
+        <twig:Button id="button-warning" variant="warning">Warning</twig:Button>
+        <twig:Button id="button-danger" variant="danger">Delete the draft</twig:Button>
+        <twig:Button id="button-neutral" variant="neutral">Neutral</twig:Button>
+        <twig:Button id="button-outline" variant="outline">Outline</twig:Button>
+        <twig:Button id="button-ghost" variant="ghost">Ghost</twig:Button>
+        <twig:Button id="button-link-look" variant="link">Link look</twig:Button>
+        <twig:Button id="button-danger-small" variant="danger" size="sm">Remove</twig:Button>
+        <twig:Button id="button-as-link" as="a" href="#main">Back to the top</twig:Button>
+        <twig:Button id="button-busy" :loading="true">Sending</twig:Button>
+        <twig:Button id="button-pressed" variant="ghost" aria-pressed="true">Month</twig:Button>
+        <twig:Button id="button-icon" size="icon" aria-label="Close"><span aria-hidden="true">&times;</span></twig:Button>
+    </section>
+    <section id="alerts" class="isStack">
+        <twig:Alert id="alert-neutral"><twig:Alert:Title>Note</twig:Alert:Title><twig:Alert:Description>Rendered with the page, read in its flow.</twig:Alert:Description></twig:Alert>
+        <twig:Alert id="alert-primary" variant="primary"><twig:Alert:Description>A word from the team.</twig:Alert:Description></twig:Alert>
+        <twig:Alert id="alert-success" variant="success" role="status"><twig:Alert:Title>Saved</twig:Alert:Title><twig:Alert:Description>The draft is saved.</twig:Alert:Description></twig:Alert>
+        <twig:Alert id="alert-warning" variant="warning"><twig:Alert:Title>Late</twig:Alert:Title><twig:Alert:Description>The payment is <a href="#main">late</a>.</twig:Alert:Description></twig:Alert>
+        <twig:Alert id="alert-danger" variant="danger" role="alert"><twig:Alert:Title>Not saved</twig:Alert:Title><twig:Alert:Description>The title is missing.</twig:Alert:Description><twig:Alert:Action><twig:Button variant="danger" size="sm">Try again</twig:Button></twig:Alert:Action></twig:Alert>
+        <twig:Alert id="alert-icon" variant="warning"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="7" fill="currentColor" /></svg><twig:Alert:Title>With an icon</twig:Alert:Title><twig:Alert:Description>Laid in a column.</twig:Alert:Description></twig:Alert>
+    </section>
+    <section id="times" class="isStack">
+        <p>Published <twig:Time id="time-date" datetime="2026-12-20T19:30:00+00:00" dateStyle="long" locale="en" />.</p>
+        <p>Starts <twig:Time id="time-zone" datetime="2026-12-20T19:30:00+00:00" dateStyle="medium" timeStyle="short" timezone="America/Toronto" :hasZone="true" locale="en" />.</p>
+        <p lang="fr">Commence <twig:Time id="time-local" datetime="2026-12-20T19:30:00+00:00" dateStyle="full" timeStyle="short" timezone="America/Toronto" :isLocal="true" locale="fr" />.</p>
     </section>
     <section id="far" class="isStack">
         {#- A JSON-LD script as the prop structured of an image writes it in a request: data, which a strict policy lets be. -#}

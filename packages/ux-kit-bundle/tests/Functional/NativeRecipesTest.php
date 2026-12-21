@@ -14,15 +14,15 @@ final class NativeRecipesTest extends KitTestCase
 {
     public function testAnAlertDialogIsDismissedByEscapeButNotByTheBackdrop(): void
     {
-        $html = $this->render('<twig:AlertDialog id="del"><twig:AlertDialog:Trigger><twig:Button {{ ...alert_dialog_trigger_attrs }}>Delete</twig:Button></twig:AlertDialog:Trigger><twig:AlertDialog:Content><twig:AlertDialog:Header><twig:AlertDialog:Title>Sure?</twig:AlertDialog:Title><twig:AlertDialog:Description>Gone.</twig:AlertDialog:Description></twig:AlertDialog:Header><twig:AlertDialog:Footer><twig:AlertDialog:Cancel>No</twig:AlertDialog:Cancel><twig:AlertDialog:Action variant="destructive" type="submit" form="f">Yes</twig:AlertDialog:Action></twig:AlertDialog:Footer></twig:AlertDialog:Content></twig:AlertDialog>');
+        $html = $this->render('<twig:AlertDialog id="del"><twig:AlertDialog:Trigger><twig:Button {{ ...alert_dialog_trigger_attrs }}>Delete</twig:Button></twig:AlertDialog:Trigger><twig:AlertDialog:Content><twig:AlertDialog:Header><twig:AlertDialog:Title>Sure?</twig:AlertDialog:Title><twig:AlertDialog:Description>Gone.</twig:AlertDialog:Description></twig:AlertDialog:Header><twig:AlertDialog:Footer><twig:AlertDialog:Cancel>No</twig:AlertDialog:Cancel><twig:AlertDialog:Action variant="danger" type="submit" form="f">Yes</twig:AlertDialog:Action></twig:AlertDialog:Footer></twig:AlertDialog:Content></twig:AlertDialog>');
 
         self::assertStringContainsString('<div data-slot="alert-dialog" data-dialog-open-value="false" class="hasDialog" data-controller="dialog">', $html);
         self::assertStringContainsString('data-dialog-target="trigger" aria-haspopup="dialog" command="show-modal" commandfor="alert-dialog-del">Delete</button>', $html);
         self::assertStringContainsString('<dialog id="alert-dialog-del" role="alertdialog" closedby="closerequest" aria-labelledby="alert-dialog-del-title" aria-describedby="alert-dialog-del-description" data-slot="alert-dialog-content" data-dialog-target="dialog" class="isDialog" data-action="close-&gt;dialog#closed">', $html);
         self::assertStringNotContainsString('closeOnClickOutside', $html);
         self::assertStringContainsString('<header data-slot="alert-dialog-header" class="isDialogHeader"><h2 id="alert-dialog-del-title" data-slot="alert-dialog-title" class="isDialogTitle">Sure?</h2><p id="alert-dialog-del-description" data-slot="alert-dialog-description" class="isDialogDescription">Gone.</p></header>', $html);
-        self::assertStringContainsString('<button data-slot="alert-dialog-cancel" data-variant="outline" data-size="default" class="isOutline" type="button" autofocus="" data-action="click-&gt;dialog#close" command="close" commandfor="alert-dialog-del">No</button>', $html);
-        self::assertStringContainsString('<button data-slot="alert-dialog-action" data-variant="destructive" data-size="default" class="isDanger" type="submit" data-action="click-&gt;dialog#close" command="close" commandfor="alert-dialog-del" form="f">Yes</button>', $html);
+        self::assertStringContainsString('<button data-slot="alert-dialog-cancel" class="isOutline" type="button" autofocus="" data-action="click-&gt;dialog#close" command="close" commandfor="alert-dialog-del">No</button>', $html);
+        self::assertStringContainsString('<button data-slot="alert-dialog-action" class="isDanger" type="submit" data-action="click-&gt;dialog#close" command="close" commandfor="alert-dialog-del" form="f">Yes</button>', $html);
         self::assertStringContainsString('data-dialog-open-value="true"', $this->render('<twig:AlertDialog id="x" :open="true" />'));
     }
 

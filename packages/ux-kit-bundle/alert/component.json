@@ -1,0 +1,96 @@
+{
+    "name": "Alert",
+    "summary": "A notice in the page, dressed by its data-slot, its colour from the shared vocabulary of variant, its role chosen by the page.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["isPrimary", "isSuccess", "isWarning", "isDanger"],
+    "pattern": {
+        "apg": null,
+        "html": "A div; role=\"status\" for a notice written after the load, role=\"alert\" for an urgent one alone (WAI-ARIA 1.2)."
+    },
+    "props": [
+        {
+            "name": "variant",
+            "type": "string",
+            "values": ["neutral", "primary", "secondary", "success", "warning", "danger"],
+            "default": "neutral",
+            "description": "The colour, from the shared vocabulary; secondary is neutral on an alert."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "variant",
+            "class": "isPrimary, isSuccess, isWarning or isDanger",
+            "description": "neutral and secondary write no class; each other value a tone of phil-ux. An unknown value fails the rendering where Twig is strict: destructive is danger, default is neutral, without an alias."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "None by default: a notice rendered with the page is read in its flow. The page gives role=\"status\" to one it writes later, and role=\"alert\" only to an urgent one, which interrupts.",
+        "keyboard": "None: the alert takes no focus; its action is a button or a link.",
+        "live": "Only through the role the page gives: a region filled at the load is announced by none.",
+        "wcag": ["1.3.1", "1.4.1", "1.4.3", "4.1.3"],
+        "notes": [
+            "The colour never says the kind alone: the title says it in words (1.4.1).",
+            "danger is no alert role of itself: a refusal rendered at the load stays in the flow, the focus brought to it or to ErrorSummary.",
+            "Alert:Title is a p holding a strong, not a heading: the page puts a heading inside when the notice heads a section."
+        ]
+    },
+    "states": [
+        {
+            "name": "shown",
+            "description": "The notice in the page; it does not close at this lot (isDismissible comes at lot B).",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "variant destructive or default",
+            "behaviour": "Fails the rendering where Twig is strict, as any unknown value: danger and neutral, without an alias."
+        },
+        {
+            "case": "a role given by the page",
+            "behaviour": "Kept as given: status or alert."
+        },
+        {
+            "case": "an icon first in the alert",
+            "behaviour": "Laid in a column of its own by phil-ux, with no class."
+        },
+        {
+            "case": "markup written by hand with isAlert",
+            "behaviour": "Dressed the same by phil-ux until it uses the component."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/AlertTest.php",
+                "covers": "The slots of the alert and its parts without a class, each colour, neutral and secondary writing nothing, an unknown variant failing, the role given by the page alone, danger with no role, attributes, escaping.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the template: its props in order, its classes in phil-ux.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, on each colour, with and without a role, in clear, in dark and right to left; the roles read in the browser; the alert dressed by its slot.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": [
+            "The closing (isDismissible), isSuccess with the focus, isImportant, politeness and the looks come at lot B."
+        ]
+    }
+}

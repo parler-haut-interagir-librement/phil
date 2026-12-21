@@ -36,8 +36,8 @@ a link or a `summary` the same look. The classes combine: `isDanger isOutline` i
 | `isLink` | No fill and no border, underlined in the colour of links; on a badge too |
 | `isDanger` | The danger tone, for what destroys |
 | `isSmall`, `isLarge` | A control of 2rem or 3.25rem; the default is the touch target of 2.75rem |
-| `isLoading` | A spinner over the content, which keeps its place; no pointer. On any positioned box, buttons hiding their label |
-| `hasIcon` | Sizes a child `svg` or `img` at 1.25em; on an `isAlert`, puts it in a column of its own |
+| `isLoading` | A spinner over the content, which keeps its place; no pointer. On any positioned box, buttons hiding their label; a button marked `aria-busy="true"` takes it with no class |
+| `hasIcon` | Sizes a child `svg` or `img` at 1.25em |
 | `isIconOnly` | A square button, its name in `aria-label` |
 
 `aria-pressed="true"` and `aria-current` turn a button to the quiet fill with a loud border, whatever its look. A hover
@@ -54,11 +54,15 @@ or a press mixes the fill towards the text colour, which raises its contrast wit
 Its colour and that of its border are `--phil-badge-color`, set by a class, or the colour of its `data-color`, read
 through a typed `attr()` where the browser reads one, Chromium 133 and later: no `style` attribute.
 
-`isAlert`: a notice in the page, quiet, with a loud rule on its start side and links in its own colour. The template
-gives it the `role` it needs, `status` or `alert`. `isLoud` makes it solid; `hasIcon` lays an icon in a column.
+An alert, `data-slot="alert"`: a notice in the page, quiet, with a loud rule on its start side and links in its own
+colour; its parts are `data-slot="alert-title"`, `"alert-description"` and `"alert-action"`, all under `:where()`, so
+that a site overrides them without a fight. A tone class colours it, `isLoud` makes it solid, and an icon first in it
+lies in a column of its own, with no class. Its `role` is the page's: none for a notice rendered with the page,
+`status` for one written later, `alert` only for an urgent one. `isAlert`, `isAlertTitle`, `isAlertDescription` and
+`isAlertAction` dress the same, for markup written by hand until it uses the `Alert` recipe of the PHIL UX kit.
 
 ```html
-<div class="isAlert isWarning hasIcon" role="status">
+<div data-slot="alert" class="isWarning">
     <svg aria-hidden="true">…</svg>
     <p>The payment is late.</p>
 </div>
@@ -435,7 +439,7 @@ room before the headings, rounded media.
 ## The parts of the components
 
 Every part of a component has its class, so that a page written by hand and the recipes of the PHIL UX kit read the
-same. None of these rules looks at a data attribute of the recipes.
+same; the alert, above, is dressed by its `data-slot` first, as the other components will be.
 
 | Component | Parts |
 |---|---|

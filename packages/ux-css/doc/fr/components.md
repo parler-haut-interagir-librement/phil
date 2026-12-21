@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1c8120f9d6efb8c46b3c405ee3d32bf5c66ce606e7964cded3a1fe7ae1881b6 -->
+<!-- phil-dev source-sha256=74c2768644b438e266c46704a761d3dec2a8512c5b56294729abbea93b0414a0 -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -40,8 +40,8 @@ contour rouge.
 | `isLink` | Ni remplissage ni bordure, souligné dans la couleur des liens ; sur une pastille aussi |
 | `isDanger` | La tonalité de danger, pour ce qui détruit |
 | `isSmall`, `isLarge` | Un contrôle de 2rem ou de 3.25rem ; le défaut est la cible tactile de 2.75rem |
-| `isLoading` | Un indicateur de chargement par-dessus le contenu, qui garde sa place ; pas de pointeur. Sur toute boîte positionnée, les boutons cachant leur libellé |
-| `hasIcon` | Dimensionne un `svg` ou une `img` enfant à 1.25em ; sur un `isAlert`, le met dans une colonne à lui |
+| `isLoading` | Un indicateur de chargement par-dessus le contenu, qui garde sa place ; pas de pointeur. Sur toute boîte positionnée, les boutons cachant leur libellé ; un bouton marqué `aria-busy="true"` le prend sans classe |
+| `hasIcon` | Dimensionne un `svg` ou une `img` enfant à 1.25em |
 | `isIconOnly` | Un bouton carré, son nom dans `aria-label` |
 
 `aria-pressed="true"` et `aria-current` font passer un bouton au remplissage discret avec une bordure forte, quelle que
@@ -58,12 +58,16 @@ au-dessus de ses voisins ; `isVertical` les empile. `isButtonGroupText` est du t
 bordure. Sa couleur et celle de sa bordure sont `--phil-badge-color`, posée par une classe, ou la couleur de son
 `data-color`, lue par un `attr()` typé là où le navigateur en lit un, Chromium 133 et suivants : aucun attribut `style`.
 
-`isAlert` : un avis dans la page, discret, avec un filet fort sur son côté de début et des liens dans sa propre couleur.
-Le gabarit lui donne le `role` dont il a besoin, `status` ou `alert`. `isLoud` le rend plein ; `hasIcon` met une icône
-dans une colonne.
+Une alerte, `data-slot="alert"` : un avis dans la page, discret, avec un filet fort sur son côté de début et des liens
+dans sa propre couleur ; ses parties sont `data-slot="alert-title"`, `"alert-description"` et `"alert-action"`, toutes
+sous `:where()`, pour qu'un site les surcharge sans lutte. Une classe de tonalité la colore, `isLoud` la rend pleine,
+et une icône placée en premier se met dans une colonne à elle, sans classe. Son `role` est celui de la page : aucun
+pour un avis rendu avec la page, `status` pour un avis écrit plus tard, `alert` seulement pour un avis urgent.
+`isAlert`, `isAlertTitle`, `isAlertDescription` et `isAlertAction` habillent de même le balisage écrit à la main, en
+attendant qu'il passe par la recette `Alert` du kit PHIL UX.
 
 ```html
-<div class="isAlert isWarning hasIcon" role="status">
+<div data-slot="alert" class="isWarning">
     <svg aria-hidden="true">…</svg>
     <p>The payment is late.</p>
 </div>
@@ -447,7 +451,7 @@ remplit sa cellule.
 ## Les parties des composants
 
 Chaque partie d'un composant a sa classe, pour qu'une page écrite à la main et les recettes du kit PHIL UX se lisent de
-la même façon. Aucune de ces règles ne regarde un attribut de données des recettes.
+la même façon ; l'alerte, plus haut, est habillée d'abord par son `data-slot`, comme le seront les autres composants.
 
 | Composant | Parties |
 |---|---|

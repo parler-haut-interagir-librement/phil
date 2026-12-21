@@ -1,8 +1,15 @@
+{#-
+ # A notice in the page, dressed by phil-ux through its data-slot. It takes no role of its own: a notice rendered with
+ # the page is read in its flow. The page gives `role="status"` to one it writes later, and `role="alert"` only to an
+ # urgent one, which interrupts. An unknown `variant` fails the rendering where Twig is strict.
+ #}
 {%- props
-    ## 'default'|'destructive' The visual style variant.
-    variant = 'default'
+    ## 'neutral'|'primary'|'secondary'|'success'|'warning'|'danger' The colour, from the shared vocabulary; secondary is neutral on an alert.
+    variant = 'neutral'
 -%}
-<div data-slot="alert" data-variant="{{ variant }}"{{ attributes.defaults({class: 'isAlert' ~ (variant is same as('destructive') ? ' isDanger' : ''), role: 'alert'}) }}>
+{#- Neutral is the tone of the alert itself: it writes no class. -#}
+{%- set _variant = {neutral: '', secondary: '', primary: 'isPrimary', success: 'isSuccess', warning: 'isWarning', danger: 'isDanger'}[variant] -%}
+<div data-slot="alert"{{ attributes.defaults(_variant is same as('') ? {} : {class: _variant}) }}>
 {##- The alert content, typically includes `Alert:Title` and `Alert:Description`. -#}
 {%- block content %}{% endblock -%}
 </div>

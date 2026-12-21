@@ -22,6 +22,7 @@ import seasonalDecor from './controllers/seasonal_decor_controller.js';
 import select from './controllers/select_controller.js';
 import tabs from './controllers/tabs_controller.js';
 import tag from './controllers/tag_controller.js';
+import time from './controllers/time_controller.js';
 import tooltip from './controllers/tooltip_controller.js';
 import tree from './controllers/tree_controller.js';
 
@@ -53,6 +54,7 @@ for (const [identifier, controller] of Object.entries({
     select,
     tabs,
     tag,
+    time,
     tooltip,
     tree,
 })) {

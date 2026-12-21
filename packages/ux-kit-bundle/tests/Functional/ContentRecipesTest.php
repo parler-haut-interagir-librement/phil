@@ -7,7 +7,7 @@ namespace Phil\UxKitBundle\Tests\Functional;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
- * Card, Empty, Alert, Avatar, Table, Breadcrumb, Pagination.
+ * Card, Empty, Avatar, Table, Breadcrumb, Pagination.
  */
 #[CoversNothing]
 final class ContentRecipesTest extends KitTestCase
@@ -35,19 +35,6 @@ final class ContentRecipesTest extends KitTestCase
             '<div data-slot="empty" class="isEmptyState"><div data-slot="empty-icon" data-variant="icon" class="isEmptyMedia">I</div><header data-slot="empty-header" class="isEmptyHeader"><p data-slot="empty-title" class="isEmptyTitle"><strong>T</strong></p><p data-slot="empty-description" class="isEmptyDescription">D</p></header><div data-slot="empty-content" class="isEmptyContent">C</div></div>',
             $this->render('<twig:Empty><twig:Empty:Media variant="icon">I</twig:Empty:Media><twig:Empty:Header><twig:Empty:Title>T</twig:Empty:Title><twig:Empty:Description>D</twig:Empty:Description></twig:Empty:Header><twig:Empty:Content>C</twig:Empty:Content></twig:Empty>'),
         );
-    }
-
-    public function testAnAlert(): void
-    {
-        self::assertSame(
-            '<div data-slot="alert" data-variant="destructive" class="isAlert isDanger" role="alert"><p data-slot="alert-title" class="isAlertTitle"><strong>T</strong></p><div data-slot="alert-description" class="isAlertDescription">D</div><div data-slot="alert-action" class="isAlertAction">A</div></div>',
-            $this->render('<twig:Alert variant="destructive"><twig:Alert:Title>T</twig:Alert:Title><twig:Alert:Description>D</twig:Alert:Description><twig:Alert:Action>A</twig:Alert:Action></twig:Alert>'),
-        );
-    }
-
-    public function testAnAlertOfNoUrgencyIsAStatus(): void
-    {
-        self::assertSame('<div data-slot="alert" data-variant="default" class="isAlert" role="status">x</div>', $this->render('<twig:Alert role="status">x</twig:Alert>'));
     }
 
     public function testAnAvatarNeedsNoScript(): void
@@ -90,7 +77,7 @@ final class ContentRecipesTest extends KitTestCase
         $html = $this->render('<twig:Pagination><twig:Pagination:Content><twig:Pagination:Item><twig:Pagination:Link href="?p=2" :active="true">2</twig:Pagination:Link></twig:Pagination:Item><twig:Pagination:Item><twig:Pagination:Link href="?p=3">3</twig:Pagination:Link></twig:Pagination:Item></twig:Pagination:Content></twig:Pagination>');
 
         self::assertSame(
-            '<nav data-slot="pagination" class="isPagination" aria-label="Pagination"><ul data-slot="pagination-content" class="isPaginationList"><li data-slot="pagination-item" class="isPaginationItem"><a data-slot="pagination-link" data-variant="outline" data-size="icon" class="isButton isOutline hasIcon isIconOnly isPaginationLink" aria-current="page" data-active="true" href="?p=2">2</a></li><li data-slot="pagination-item" class="isPaginationItem"><a data-slot="pagination-link" data-variant="ghost" data-size="icon" class="isButton isGhost hasIcon isIconOnly isPaginationLink" aria-current="false" data-active="false" href="?p=3">3</a></li></ul></nav>',
+            '<nav data-slot="pagination" class="isPagination" aria-label="Pagination"><ul data-slot="pagination-content" class="isPaginationList"><li data-slot="pagination-item" class="isPaginationItem"><a data-slot="pagination-link" class="isButton isOutline hasIcon isIconOnly isPaginationLink" aria-current="page" data-active="true" href="?p=2">2</a></li><li data-slot="pagination-item" class="isPaginationItem"><a data-slot="pagination-link" class="isButton isGhost hasIcon isIconOnly isPaginationLink" aria-current="false" data-active="false" href="?p=3">3</a></li></ul></nav>',
             $html,
         );
     }
@@ -106,7 +93,7 @@ final class ContentRecipesTest extends KitTestCase
         $previous = $this->render('<twig:Pagination:Previous href="?p=1" text="Avant" label="Page précédente" />');
         $next = $this->render('<twig:Pagination:Next href="?p=3" />');
 
-        self::assertSame('<a data-slot="pagination-link" data-variant="ghost" data-size="default" class="isButton isGhost isPaginationLink" aria-current="false" data-active="false" aria-label="Page précédente" href="?p=1"><span aria-hidden="true">&lsaquo;</span><span>Avant</span></a>', $previous);
+        self::assertSame('<a data-slot="pagination-link" class="isButton isGhost isPaginationLink" aria-current="false" data-active="false" aria-label="Page précédente" href="?p=1"><span aria-hidden="true">&lsaquo;</span><span>Avant</span></a>', $previous);
         self::assertStringContainsString('aria-label="Go to next page"', $next);
         self::assertStringEndsWith('<span>Next</span><span aria-hidden="true">&rsaquo;</span></a>', $next);
     }

@@ -3,7 +3,7 @@
  # stray Enter gives.
  #}
 {%- props
-    ## 'default'|'secondary'|'destructive'|'outline'|'ghost'|'link' The visual style variant of the button.
+    ## 'primary'|'secondary'|'success'|'warning'|'danger'|'neutral'|'outline'|'ghost'|'link' The visual style variant of the button.
     variant = 'outline'
 -%}
 <twig:Button :variant="variant" autofocus data-slot="alert-dialog-cancel" data-action="click->dialog#close" command="close" commandfor="{{ inject('alertDialog.id') }}" {{ ...attributes }}>
