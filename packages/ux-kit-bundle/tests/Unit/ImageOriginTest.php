@@ -139,4 +139,23 @@ final class ImageOriginTest extends TestCase
     {
         self::assertSame($origin, new ImageOrigin(['cdn.example.net'])->ofSet($set, 'https://www.example.org'));
     }
+
+    public function testASetIsCutAtTheSameSpacesWhateverTheLocale(): void
+    {
+        $origin = new ImageOrigin(['cdn.example.net']);
+
+        if (false === setlocale(\LC_CTYPE, 'fr_FR.UTF-8', 'en_US.UTF-8', 'C.UTF-8')) {
+            self::markTestSkipped('No UTF-8 locale on this system.');
+        }
+
+        try {
+            // The second byte of `à` is 0xA0, a space in the tables of some locales: cut there, the path would end
+            // with `//tracker.example.com/…`, an address of another host.
+            self::assertSame(ImageOrigin::LOCAL, $origin->ofSet('/à//tracker.example.com/a.jpg 2x', 'https://www.example.org'));
+            self::assertSame(ImageOrigin::LOCAL, $origin->ofSet("/a.jpg\u{A0}1x", 'https://www.example.org'));
+        } finally {
+            // Back to `C`, the locale PCRE assumes.
+            setlocale(\LC_CTYPE, 'C');
+        }
+    }
 }

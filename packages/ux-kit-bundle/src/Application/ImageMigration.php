@@ -17,6 +17,12 @@ namespace Phil\UxKitBundle\Application;
  */
 final readonly class ImageMigration
 {
+    /**
+     * The spaces of HTML, named: once `setlocale()` was called, `\s` may read the second byte of `à` as one, and `/u`
+     * would add the no-break space, which HTML does not count.
+     */
+    private const string SPACE = '\t\n\f\r ';
+
     /** A Twig expression printed, a block or a comment, inside a tag. */
     private const string TWIG = '\{\{.*?\}\}|\{%.*?%\}|\{#.*?#\}';
 
@@ -43,7 +49,7 @@ final readonly class ImageMigration
         // The comments of Twig and of HTML, blanked to the same length: what they mention is no element.
         $masked = (string) preg_replace_callback('~\{#.*?#\}|<!--.*?-->~s', $this->blank(...), $template);
 
-        preg_match_all('~<picture\b'.self::TAG.'>(.*?)</picture\s*>~is', $masked, $pictures, \PREG_SET_ORDER | \PREG_OFFSET_CAPTURE);
+        preg_match_all('~<picture\b'.self::TAG.'>(.*?)</picture['.self::SPACE.']*>~is', $masked, $pictures, \PREG_SET_ORDER | \PREG_OFFSET_CAPTURE);
 
         foreach ($pictures as $picture) {
             $offset = $picture[0][1];
@@ -51,7 +57,7 @@ final readonly class ImageMigration
         }
 
         // The pictures blanked in turn: their images are theirs.
-        $masked = (string) preg_replace_callback('~<picture\b'.self::TAG.'>.*?</picture\s*>~is', $this->blank(...), $masked);
+        $masked = (string) preg_replace_callback('~<picture\b'.self::TAG.'>.*?</picture['.self::SPACE.']*>~is', $this->blank(...), $masked);
         preg_match_all('~<img\b('.self::TAG.')>~is', $masked, $images, \PREG_SET_ORDER | \PREG_OFFSET_CAPTURE);
 
         foreach ($images as $image) {
@@ -259,7 +265,7 @@ final readonly class ImageMigration
         $position = 0;
 
         while ($position < \strlen($source)) {
-            if (1 !== preg_match('~\G\s*([a-zA-Z_:][a-zA-Z0-9_:.-]*)(?:\s*=\s*('.self::QUOTED.'|[^\s"\'=<>`{]+))?\s*~s', $source, $match, 0, $position)) {
+            if (1 !== preg_match('~\G['.self::SPACE.']*([a-zA-Z_:][a-zA-Z0-9_:.-]*)(?:['.self::SPACE.']*=['.self::SPACE.']*('.self::QUOTED.'|[^'.self::SPACE.'"\'=<>`{]+))?['.self::SPACE.']*~s', $source, $match, 0, $position)) {
                 return null;
             }
 
@@ -284,11 +290,11 @@ final readonly class ImageMigration
      */
     private function number(string $value): ?string
     {
-        if (1 === preg_match('/^\s*(\d+)(?:px)?\s*$/', $value, $match)) {
+        if (1 === preg_match('/^['.self::SPACE.']*(\d+)(?:px)?['.self::SPACE.']*$/', $value, $match)) {
             return $match[1];
         }
 
-        return !str_contains($value, '"') && 1 === preg_match('/^\s*\{\{(?!.*\{\{)(.+?)\}\}\s*$/s', $value, $match) ? trim($match[1]) : null;
+        return !str_contains($value, '"') && 1 === preg_match('/^['.self::SPACE.']*\{\{(?!.*\{\{)(.+?)\}\}['.self::SPACE.']*$/s', $value, $match) ? trim($match[1]) : null;
     }
 
     /**
