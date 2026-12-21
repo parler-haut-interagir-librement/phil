@@ -1,0 +1,24 @@
+/*
+ * phil-ux — the brown family, which a site imports only if it uses it.
+ *
+ * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the brown of Open Props at these lightnesses,
+ * the chroma lowered where the tone would leave sRGB or break the rule.
+ *
+ * After Open Props, MIT License, Copyright (c) 2021 Adam Argyle — https://open-props.style
+ */
+@layer phil.palette {
+    :root {
+        --phil-brown-05: oklch(0.05 0.009 50);
+        --phil-brown-10: oklch(0.10 0.016 50);
+        --phil-brown-20: oklch(0.20 0.036 50);
+        --phil-brown-30: oklch(0.30 0.055 50);
+        --phil-brown-40: oklch(0.40 0.064 56);
+        --phil-brown-50: oklch(0.50 0.069 60);
+        --phil-brown-60: oklch(0.60 0.075 61);
+        --phil-brown-70: oklch(0.70 0.064 62);
+        --phil-brown-80: oklch(0.80 0.046 64);
+        --phil-brown-90: oklch(0.90 0.027 70);
+        --phil-brown-95: oklch(0.95 0.017 76);
+    }
+}

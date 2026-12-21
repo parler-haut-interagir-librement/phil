@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fdef81b0b0b8f6542e87544cb11e2c12d678783f8630bcdac2013eb8bbe9eacd -->
+<!-- phil-dev source-sha256=fdf686493ec3d3e5d4e7eb1967e8ff506163cf15077ad9c580c52f84274ba816 -->
 # Référence
 
 ## Fichiers
@@ -8,6 +8,8 @@
 | `css/phil-ux.css` | L'entrée : l'ordre des couches et un import par fichier |
 | `css/tokens/palette.css` | La palette OKLCH, couche `phil.palette` |
 | `css/tokens/colors.css` | Les rôles de couleur et `data-theme`, couche `phil.colors` |
+| `css/families/<famille>.css` | L'une des 25 autres familles, couche `phil.palette`, importée au besoin |
+| `css/social.css` | Les couleurs des marques et les icônes de `data-url-type`, couches `phil.palette` et `phil.components`, importée au besoin |
 | `css/tokens/dimensions.css` | Les échelles, les polices, le focus et le mouvement, couche `phil.dimensions` |
 | `css/layers/base.css` | La base sans classe : typographie, formulaires, boutons, tableaux, dialogues, dévoilements, navigation, jauges, bulles ; couche `phil.base` |
 | `css/layers/layout.css` | Les classes de mise en page, couche `phil.layout` |
@@ -15,7 +17,8 @@
 | `css/layers/utilities.css` | Les utilitaires, couche `phil.utilities` |
 | `dist/phil-ux.css` | Le tout en un seul fichier, écrit par `bin/build.php` |
 | `dist/tokens.json` | Les jetons au format du Design Tokens Community Group, écrits par `bin/build.php` |
-| `bin/build.php` | Écrit `dist/phil-ux.css` et `dist/tokens.json` à partir de `css/` |
+| `dist/families/`, `dist/social.css` | Les feuilles importées au besoin, copiées par `bin/build.php` |
+| `bin/build.php` | Écrit `dist/phil-ux.css` et `dist/tokens.json` à partir de `css/`, et copie les feuilles importées au besoin |
 | `package.json` | Le paquet npm `@phil/ux-css`, son style `dist/phil-ux.css`, et `tokens.json` |
 
 ## Classes

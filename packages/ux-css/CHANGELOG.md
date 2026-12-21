@@ -10,6 +10,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Added
 
+- `css/families/`: 25 more families, one sheet each, which a site imports on demand — the families of Tailwind CSS but
+  the six the palette already has, which keep their hues, and `brown`, `camo`, `choco`, `jungle` and `sand` of Open
+  Props. Each has the eleven tones of the palette, numbered by their OKLCH lightness, within sRGB, and keeps the
+  contrast rule with the palette and every other family; the hue and chroma follow its source, credited in the sheet
+  (MIT License). Copied to `dist/families/` by `bin/build.php`.
+- `css/social.css`: the colours of the brands, `--phil-social-<kind>` for each international kind of address of
+  `phil/url`, after Open Props and the guidelines of each platform; an element marked `data-url-type`, as `link_tag()`
+  of `phil/url-bundle` writes it, paints the `svg` of its icon in the colour of the brand, with a halo where the brand
+  alone falls below 3:1 on the surface, and in the colour of text in forced colours. Decorative: the text of the link
+  keeps its colour. Copied to `dist/social.css`.
 - `css/layers/base.css`: the `time` element, without a class, takes tabular figures: its digits keep their width when a
   script writes it again in the reader's zone, as the `Time` recipe of `phil/ux-kit-bundle` does.
 - `css/layers/components.css`: a button marked `aria-busy="true"` shows the spinner of `isLoading` with no class, as the

@@ -1,0 +1,24 @@
+/*
+ * phil-ux — the lime family, which a site imports only if it uses it.
+ *
+ * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the lime of Tailwind CSS at these lightnesses,
+ * the chroma lowered where the tone would leave sRGB or break the rule.
+ *
+ * After Tailwind CSS, MIT License, Copyright (c) Tailwind Labs, Inc. — https://tailwindcss.com
+ */
+@layer phil.palette {
+    :root {
+        --phil-lime-05: oklch(0.05 0.012 132);
+        --phil-lime-10: oklch(0.10 0.024 132);
+        --phil-lime-20: oklch(0.20 0.052 132);
+        --phil-lime-30: oklch(0.30 0.077 132);
+        --phil-lime-40: oklch(0.40 0.099 131);
+        --phil-lime-50: oklch(0.50 0.136 131);
+        --phil-lime-60: oklch(0.60 0.166 132);
+        --phil-lime-70: oklch(0.70 0.191 131);
+        --phil-lime-80: oklch(0.80 0.215 130);
+        --phil-lime-90: oklch(0.90 0.190 126);
+        --phil-lime-95: oklch(0.95 0.102 123);
+    }
+}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e36f6b613e123195acd1d87a73c15bfeb702cca68c34460f7e7a3fe78f3ea0f -->
+<!-- phil-dev source-sha256=13d952f9b0a66a70f2b11c3904387dc5544a74e2cdcbf8f63907cd54095a64bd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/url-bundle` sont consignés dans ce fichi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- `link_tag()` écrit le genre international d'une adresse web dans `data-url-type`, `youtube` ou `mastodon`, la valeur
+  de son `KnownUrlType`, dont la feuille `social.css` de `phil/ux-css` peint l'icône dans la couleur de la marque ; un
+  site web, une adresse courriel ou un numéro de téléphone n'en porte aucun.
 
 ### Sécurité
 

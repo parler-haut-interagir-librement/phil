@@ -1,0 +1,24 @@
+/*
+ * phil-ux — the olive family, which a site imports only if it uses it.
+ *
+ * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the olive of Tailwind CSS at these lightnesses,
+ * the chroma lowered where the tone would leave sRGB or break the rule.
+ *
+ * After Tailwind CSS, MIT License, Copyright (c) Tailwind Labs, Inc. — https://tailwindcss.com
+ */
+@layer phil.palette {
+    :root {
+        --phil-olive-05: oklch(0.05 0.001 107);
+        --phil-olive-10: oklch(0.10 0.003 107);
+        --phil-olive-20: oklch(0.20 0.010 107);
+        --phil-olive-30: oklch(0.30 0.016 107);
+        --phil-olive-40: oklch(0.40 0.023 107);
+        --phil-olive-50: oklch(0.50 0.026 107);
+        --phil-olive-60: oklch(0.60 0.029 107);
+        --phil-olive-70: oklch(0.70 0.023 107);
+        --phil-olive-80: oklch(0.80 0.016 107);
+        --phil-olive-90: oklch(0.90 0.009 107);
+        --phil-olive-95: oklch(0.95 0.005 107);
+    }
+}

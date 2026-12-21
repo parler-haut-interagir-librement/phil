@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=759a6350c00c0cff34815eedcb69de336f4210d42510dfa43b72f20339bbd451 -->
+<!-- phil-dev source-sha256=c0239ba78ea418685b8232c63a81417af7d3a09fa15b75fa6a894952c59beed6 -->
 # phil/ux-css
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-css/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-css)
@@ -26,6 +26,8 @@ Les recettes du kit PHIL UX pour le Symfony UX Toolkit tirent leur apparence de 
 |---|---|---|
 | Jetons : dimensions | Espace, texte, rayon, ombre en tailles de t-shirt, polices, mouvement, multiplicateurs globaux | Implémenté et testé |
 | Jetons : palette | Sept teintes OKLCH numérotées selon la clarté, dans sRGB | Implémenté et testé |
+| Autres familles | 25 de plus, de Tailwind CSS et d'Open Props, une feuille chacune, importées au besoin, sous la même règle de contraste | Implémentées et testées |
+| Couleurs des marques | `social.css` : un jeton par genre d'adresse de `phil/url`, l'icône d'un lien `data-url-type` dans sa couleur | Implémentées et testées |
 | Jetons : rôles de couleur | Surface, texte, lien, focus ; la grille remplissage/bordure/dessus × discret/fort de six rôles ; clair et sombre | Implémenté et testé |
 | Base sans classe | Typographie, éléments de la page, anneau de focus, formulaires et balisage des formulaires de Symfony, boutons, tableaux, dialogues, dévoilements, navigation, jauges, bulles, mouvement réduit | Implémenté et testé |
 | Mise en page | `isStack`, `isCluster`, `isGrid`, `isCenter`, `isNarrow`, `isSplit`, `isFullHeight`, `isCover`, `isBleed`, `hasEntrance` | Implémenté |
@@ -44,7 +46,7 @@ Les recettes du kit PHIL UX pour le Symfony UX Toolkit tirent leur apparence de 
 | Document | Ce qu'il couvre |
 |---|---|
 | [Installation](doc/fr/installation.md) | AssetMapper, npm, un fichier copié ; les couches en cascade. |
-| [Jetons](doc/fr/tokens.md) | Les échelles, la palette, les rôles de couleur, et les jetons en JSON DTCG pour les outils de conception. |
+| [Jetons](doc/fr/tokens.md) | Les échelles, la palette, les autres familles, les couleurs des marques, les rôles de couleur, et les jetons en JSON DTCG pour les outils de conception. |
 | [Thèmes](doc/fr/themes.md) | Le clair et le sombre, `data-theme`, les surcharges d'un site. |
 | [Éléments](doc/fr/elements.md) | Ce que la base sans classe habille, formulaires et balisage de Symfony compris. |
 | [Mise en page](doc/fr/layout.md) | Les classes de mise en page. |

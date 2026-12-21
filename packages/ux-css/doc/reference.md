@@ -7,6 +7,8 @@
 | `css/phil-ux.css` | The entry: the layer order and an import per file |
 | `css/tokens/palette.css` | The OKLCH palette, layer `phil.palette` |
 | `css/tokens/colors.css` | The colour roles and `data-theme`, layer `phil.colors` |
+| `css/families/<family>.css` | One of the 25 other families, layer `phil.palette`, imported on demand |
+| `css/social.css` | The colours of the brands and the icons of `data-url-type`, layers `phil.palette` and `phil.components`, imported on demand |
 | `css/tokens/dimensions.css` | The scales, fonts, focus and motion, layer `phil.dimensions` |
 | `css/layers/base.css` | The classless base: typography, forms, buttons, tables, dialogs, disclosures, navigation, gauges, popovers; layer `phil.base` |
 | `css/layers/layout.css` | The layout classes, layer `phil.layout` |
@@ -14,7 +16,8 @@
 | `css/layers/utilities.css` | The utilities, layer `phil.utilities` |
 | `dist/phil-ux.css` | Everything as one file, written by `bin/build.php` |
 | `dist/tokens.json` | The tokens in the format of the Design Tokens Community Group, written by `bin/build.php` |
-| `bin/build.php` | Writes `dist/phil-ux.css` and `dist/tokens.json` from `css/` |
+| `dist/families/`, `dist/social.css` | The sheets imported on demand, copied by `bin/build.php` |
+| `bin/build.php` | Writes `dist/phil-ux.css` and `dist/tokens.json` from `css/`, and copies the sheets imported on demand |
 | `package.json` | The npm package `@phil/ux-css`, its style `dist/phil-ux.css`, and `tokens.json` |
 
 ## Classes

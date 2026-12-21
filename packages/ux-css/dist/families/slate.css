@@ -1,0 +1,24 @@
+/*
+ * phil-ux — the slate family, which a site imports only if it uses it.
+ *
+ * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the slate of Tailwind CSS at these lightnesses,
+ * the chroma lowered where the tone would leave sRGB or break the rule.
+ *
+ * After Tailwind CSS, MIT License, Copyright (c) Tailwind Labs, Inc. — https://tailwindcss.com
+ */
+@layer phil.palette {
+    :root {
+        --phil-slate-05: oklch(0.05 0.015 265);
+        --phil-slate-10: oklch(0.10 0.028 265);
+        --phil-slate-20: oklch(0.20 0.042 266);
+        --phil-slate-30: oklch(0.30 0.041 259);
+        --phil-slate-40: oklch(0.40 0.043 257);
+        --phil-slate-50: oklch(0.50 0.044 257);
+        --phil-slate-60: oklch(0.60 0.044 257);
+        --phil-slate-70: oklch(0.70 0.040 257);
+        --phil-slate-80: oklch(0.80 0.029 255);
+        --phil-slate-90: oklch(0.90 0.017 254);
+        --phil-slate-95: oklch(0.95 0.009 251);
+    }
+}

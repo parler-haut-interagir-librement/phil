@@ -6,6 +6,7 @@ namespace Phil\UrlBundle\Infrastructure\Twig;
 
 use Phil\Url\Campaign;
 use Phil\Url\Exception\UrlException;
+use Phil\Url\KnownUrlType;
 use Phil\Url\Url;
 use Phil\UrlBundle\Application\Link\Link;
 use Phil\UrlBundle\Application\LocaleOrigins;
@@ -25,7 +26,9 @@ final readonly class LinkExtension
     }
 
     /**
-     * `<a href="…">…</a>`, every attribute escaped; `target="_blank"` with `rel="noopener noreferrer"` for a new window.
+     * `<a href="…">…</a>`, every attribute escaped; `target="_blank"` with `rel="noopener noreferrer"` for a new window;
+     * `data-url-type="youtube"` for an address of an international kind, which the `social.css` of phil/ux-css paints
+     * the icon of in the colour of the brand.
      */
     #[AsTwigFunction(name: 'link_tag', isSafe: ['html'])]
     public function tag(?Link $link): string
@@ -40,6 +43,7 @@ final readonly class LinkExtension
             'rel' => $link->relation(),
             'title' => $link->title,
             'aria-label' => $link->ariaLabel,
+            'data-url-type' => $this->brand($link->href),
         ], static fn (?string $value): bool => null !== $value);
 
         $html = '<a';
@@ -75,6 +79,22 @@ final readonly class LinkExtension
         } catch (UrlException) {
             return $url instanceof Url ? $url->toString() : $url;
         }
+    }
+
+    /**
+     * The kind of a web address, among the international ones but the website, which is no brand.
+     */
+    private function brand(string $href): ?string
+    {
+        try {
+            // No kind is on localhost: reading it as an address would only lead to the website.
+            $url = Url::fromString($href);
+        } catch (UrlException) {
+            return null;
+        }
+
+        // In the order of the cases, which puts Mastodon, told by its path on any server, after the kinds of known domains.
+        return array_find(KnownUrlType::cases(), static fn (KnownUrlType $type): bool => KnownUrlType::Website !== $type && $type->accepts($url))?->value;
     }
 
     private function escape(string $text): string

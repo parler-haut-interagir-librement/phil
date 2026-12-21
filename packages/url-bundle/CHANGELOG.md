@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- `link_tag()` writes the international kind of a web address in `data-url-type`, `youtube` or `mastodon`, the value
+  of its `KnownUrlType`, which the `social.css` of `phil/ux-css` paints the icon of in the colour of the brand; a
+  website, an e-mail address or a phone number carries none.
+
 ### Security
 
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on

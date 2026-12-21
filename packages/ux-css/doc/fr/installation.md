@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbd5852d41a5b2f798a5c88751de0e940cf20946e4b3a710df7aff479a708612 -->
+<!-- phil-dev source-sha256=9aa4bd5d3af3c5aa89a5e37400a9a61df537f6aeb5e9e6509a4fb962e0afd0d2 -->
 # Installation
 
 ## Prérequis
@@ -59,6 +59,16 @@ mettez-le à jour comme une dépendance.
 `dist/phil-ux.css` est le fichier unique : les sept couches intégrées. `css/phil-ux.css` est l'entrée des sources, qui
 importe chaque fichier dans sa couche avec `@import url(…) layer(…)` ; une chaîne qui suit les `@import` peut la
 prendre, et un site qui ne veut que certaines couches importe les fichiers dont il a besoin dans les mêmes couches.
+
+## Les feuilles importées au besoin
+
+`dist/families/<famille>.css`, les autres familles, et `dist/social.css`, les couleurs des marques, ne font pas partie
+de `phil-ux.css` : un site lie ou importe celles dont il se sert, après elle. Chacune remplit ses propres couches.
+
+```twig
+<link rel="stylesheet" href="{{ asset('phil-ux/phil-ux.css') }}">
+<link rel="stylesheet" href="{{ asset('phil-ux/social.css') }}">
+```
 
 ## Les couches en cascade
 

@@ -28,6 +28,28 @@ final class LinkExtensionTest extends TestCase
         self::assertSame('', $extension->tag(null));
     }
 
+    public function testALinkToAnInternationalKindCarriesItForTheColourOfItsBrand(): void
+    {
+        $extension = new LinkExtension();
+
+        self::assertSame(
+            '<a href="https://www.youtube.com/@phil" target="_blank" rel="noopener noreferrer" data-url-type="youtube">YouTube</a>',
+            $extension->tag(new Link('url', 'youtube.com/@phil', 'https://www.youtube.com/@phil', 'YouTube', true)),
+        );
+        self::assertSame('<a href="https://mastodon.social/@phil" data-url-type="mastodon">@phil</a>', $extension->tag(new Link('url', 'x', 'https://mastodon.social/@phil', '@phil')));
+        self::assertSame('<a href="https://x.com/phil" data-url-type="x">X</a>', $extension->tag(new Link('url', 'x', 'https://x.com/phil', 'X')));
+    }
+
+    public function testAWebsiteOrAnotherSchemeCarriesNoKind(): void
+    {
+        $extension = new LinkExtension(allowLocalhost: true);
+
+        self::assertSame('<a href="https://example.com/@phil/shop">Shop</a>', $extension->tag(new Link('url', 'x', 'https://example.com/@phil/shop', 'Shop')));
+        self::assertSame('<a href="mailto:phil@youtube.com">Write</a>', $extension->tag(new Link('email', 'phil@youtube.com', 'mailto:phil@youtube.com', 'Write')));
+        self::assertSame('<a href="#facebook">Up</a>', $extension->tag(new Link('anchor', 'facebook', '#facebook', 'Up')));
+        self::assertSame('<a href="http://localhost/facebook">Local</a>', $extension->tag(new Link('url', 'x', 'http://localhost/facebook', 'Local')));
+    }
+
     public function testTheCanonicalIsOnTheDomainOfItsLanguage(): void
     {
         $extension = new LinkExtension(new LocaleOrigins(['fr' => 'https://exemple.ca', 'en' => 'https://example.ca']));
