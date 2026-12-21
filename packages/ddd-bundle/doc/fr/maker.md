@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eda861987a34527f4965e47ee50e577d9d646e010a08cdf7162edf207ba10e22 -->
+<!-- phil-dev source-sha256=6d9eb5cac36126ece59598968996d24ecc646ffc6af1c92e4cb41f97d6effa5a -->
 # Commandes Maker
 
 Avec `symfony/maker-bundle` installé, le bundle ajoute cinq commandes qui écrivent le squelette d'un contexte délimité et
@@ -10,7 +10,7 @@ composer require --dev symfony/maker-bundle
 
 | Commande | Arguments | Écrit |
 |---|---|---|
-| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, et `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Application/Command/`, `Application/Query/`, `Application/Handler/`, `Infrastructure/` et `Infrastructure/translations/`, chacun conservé par un `.gitignore` vide |
+| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, et `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Application/Command/`, `Application/Handler/`, `Infrastructure/` et `Infrastructure/translations/`, chacun conservé par un `.gitignore` vide ; `Application/Query/` aussi quand `phil_ddd.query_bus` nomme un bus |
 | `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, un `Identifier` |
 | `make:ddd:command` | `<Context> <Name>` | `Application/Command/<Name>Command.php`, une `Command` ; `Application/Handler/<Name>Handler.php`, son `CommandHandler` |
 | `make:ddd:query` | `<Context> <Name>` | `Application/Query/<Name>Query.php`, une `Query` ; `Application/Handler/<Name>Handler.php`, son `QueryHandler` |
@@ -62,7 +62,9 @@ reviennent : aucune commande n'écrit d'entité, de valeur ni de dépôt.
   `ProductRepositoryInterface` ; leurs adaptateurs vivent dans `Infrastructure`. La règle PHPArkitect de
   `phil/dev-tools` attend encore `*Repository` : elle passe à `*RepositoryInterface` dans sa prochaine version.
 - **`Application/Command`** et **`Application/Query`** contiennent les messages, et **`Application/Handler`** leurs
-  *handlers* : exactement un par message, qui fait le travail ou donne la réponse.
+  *handlers* : exactement un par message, qui fait le travail ou donne la réponse. Sans bus de requêtes, un
+  nouveau contexte n'a pas de dossier `Query` ; `make:ddd:query` le crée si vous demandez une requête, dont le *handler*
+  est alors appelé directement.
 - **`Application/EventHandler`** contient ce qui réagit à un événement, ce qui est différent : l'événement est un fait
   passé, aucun ou plusieurs *handlers* peuvent l'écouter, et celui qui le publie ne les connaît pas. Aucune commande n'en
   écrit ; créez le dossier avec le premier.
@@ -277,7 +279,6 @@ $ bin/console make:ddd:context Catalog
  created: src/Catalog/Domain/Repository/.gitignore
  created: src/Catalog/Application/.gitignore
  created: src/Catalog/Application/Command/.gitignore
- created: src/Catalog/Application/Query/.gitignore
  created: src/Catalog/Application/Handler/.gitignore
  created: src/Catalog/Infrastructure/.gitignore
  created: src/Catalog/Infrastructure/translations/.gitignore

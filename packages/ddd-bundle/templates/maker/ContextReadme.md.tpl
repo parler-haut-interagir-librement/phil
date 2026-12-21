@@ -10,8 +10,7 @@ The bounded context {{context}}: what it models, in a few sentences, and the wor
 | `Domain\Repository` | `{{namespace}}\Domain\Repository` | The ports of the repositories, interfaces named `*RepositoryInterface`; their adapters are in `Infrastructure` |
 | `Application` | `{{namespace}}\Application` | What the context does for its callers, one use case per handler |
 | `Application\Command` | `{{namespace}}\Application\Command` | The commands, sent through the command bus of `phil/ddd-bundle` |
-| `Application\Query` | `{{namespace}}\Application\Query` | The queries, which read and change nothing |
-| `Application\Handler` | `{{namespace}}\Application\Handler` | The handler of each command and of each query, exactly one per message |
+{{queries}}| `Application\Handler` | `{{namespace}}\Application\Handler` | The handlers, exactly one per message |
 | `Application\EventHandler` | `{{namespace}}\Application\EventHandler` | What reacts to an event, none or several per event; create it with the first one |
 | `Infrastructure` | `{{namespace}}\Infrastructure` | Controllers, adapters of the ports, repositories, DBAL types in `Doctrine/Type`, and `translations/` |
 

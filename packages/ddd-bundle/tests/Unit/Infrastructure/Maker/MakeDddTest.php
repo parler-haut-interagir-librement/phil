@@ -118,7 +118,7 @@ final class MakeDddTest extends TestCase
         self::assertFileExists($this->directory.'/src/Catalog/Domain/Repository/.gitignore');
         self::assertFileExists($this->directory.'/src/Catalog/Application/.gitignore');
         self::assertFileExists($this->directory.'/src/Catalog/Application/Command/.gitignore');
-        self::assertFileExists($this->directory.'/src/Catalog/Application/Query/.gitignore');
+        self::assertDirectoryDoesNotExist($this->directory.'/src/Catalog/Application/Query');
         self::assertFileExists($this->directory.'/src/Catalog/Application/Handler/.gitignore');
         self::assertFileExists($this->directory.'/src/Catalog/Infrastructure/.gitignore');
         self::assertFileExists($this->directory.'/src/Catalog/Infrastructure/translations/.gitignore');
@@ -155,6 +155,13 @@ final class MakeDddTest extends TestCase
         self::assertStringContainsString('Next: give the command its properties', $command);
         self::assertStringContainsString('Next: give the query its properties, and replace null', $query);
         self::assertStringContainsString('Inject the handler where the answer is needed, and call it; or name a query bus in phil_ddd.query_bus, and ask it.', $query);
+    }
+
+    public function testMakeContextWritesTheQueryFolderWithAQueryBus(): void
+    {
+        $this->generate(new MakeDddContext(true), ['context' => 'Catalog']);
+
+        self::assertFileExists($this->directory.'/src/Catalog/Application/Query/.gitignore');
     }
 
     public function testMakeEventWritesTheEvent(): void

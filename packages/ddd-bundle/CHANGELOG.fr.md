@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ee2defef3ba6ef79429185c8f1ee8e4dec457f7cf495b3fcaa1283c59dee828 -->
+<!-- phil-dev source-sha256=9e20f2e3bf77852d2df023b003c99c3334b0e9c5193e785c5de4d00f5ad1ad1e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - `make:ddd:command` écrit la commande dans `Application/Command/`, `make:ddd:query` la requête dans
   `Application/Query/`, et les deux écrivent le *handler* dans `Application/Handler/` : tout allait directement dans
-  `Application/`. `make:ddd:context` crée les trois dossiers. Les fichiers déjà générés restent où ils sont et
+  `Application/`. `make:ddd:context` crée `Command/` et `Handler/`, et `Query/` seulement quand
+  `phil_ddd.query_bus` nomme un bus. Les fichiers déjà générés restent où ils sont et
   continuent de fonctionner.
 
 ### Documentation

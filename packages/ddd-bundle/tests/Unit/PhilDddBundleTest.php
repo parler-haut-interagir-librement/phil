@@ -149,6 +149,12 @@ final class PhilDddBundleTest extends TestCase
         }
     }
 
+    public function testTheContextMakerKnowsWhetherAQueryBusIsNamed(): void
+    {
+        self::assertSame([false], $this->load([])->getDefinition(MakeDddContext::class)->getArguments());
+        self::assertSame([true], $this->load(['query_bus' => 'read.bus'])->getDefinition(MakeDddContext::class)->getArguments());
+    }
+
     /**
      * A scalar node accepts an integer; the bundle refuses it rather than wiring the service "5".
      */

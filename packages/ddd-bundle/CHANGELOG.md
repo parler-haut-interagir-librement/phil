@@ -12,7 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - `make:ddd:command` writes the command in `Application/Command/`, `make:ddd:query` the query in `Application/Query/`,
   and both write the handler in `Application/Handler/`: they were all directly in `Application/`. `make:ddd:context`
-  creates the three folders. The files already generated stay where they are and keep working.
+  creates `Command/` and `Handler/`, and `Query/` only when `phil_ddd.query_bus` names a bus. The files already
+  generated stay where they are and keep working.
 
 ### Documentation
 

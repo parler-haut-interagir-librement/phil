@@ -28,7 +28,6 @@ final class DddSkeletonTest extends TestCase
                 'src/Catalog/Domain/Repository/.gitignore',
                 'src/Catalog/Application/.gitignore',
                 'src/Catalog/Application/Command/.gitignore',
-                'src/Catalog/Application/Query/.gitignore',
                 'src/Catalog/Application/Handler/.gitignore',
                 'src/Catalog/Infrastructure/.gitignore',
                 'src/Catalog/Infrastructure/translations/.gitignore',
@@ -46,6 +45,22 @@ final class DddSkeletonTest extends TestCase
         self::assertSame('', $files[5]->contents);
         self::assertSame('', $files[6]->contents);
         self::assertSame('', $files[7]->contents);
+    }
+
+    public function testAContextHasAQueryFolderOnlyWithAQueryBus(): void
+    {
+        $path = static fn (SkeletonFile $file): string => $file->path;
+        $without = new DddSkeleton()->context('Catalog');
+        $with = new DddSkeleton()->context('Catalog', true);
+
+        self::assertSame(['src/Catalog/Application/Query/.gitignore'], array_values(array_diff(array_map($path, $with), array_map($path, $without))));
+        self::assertCount(\count($without) + 1, $with);
+        self::assertStringNotContainsString('Application\Query', $without[0]->contents);
+        self::assertStringContainsString(<<<'MD'
+            | `Application\Command` | `App\Catalog\Application\Command` | The commands, sent through the command bus of `phil/ddd-bundle` |
+            | `Application\Query` | `App\Catalog\Application\Query` | The queries, asked through the query bus; they read and change nothing |
+            | `Application\Handler` | `App\Catalog\Application\Handler` | The handlers, exactly one per message |
+            MD, $with[0]->contents);
     }
 
     public function testTheReadmeNamesTheShapeOfEachFolderOfTheDomain(): void

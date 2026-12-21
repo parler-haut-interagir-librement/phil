@@ -18,6 +18,13 @@ use Symfony\Component\Console\Input\InputInterface;
  */
 final class MakeDddContext extends AbstractDddMaker
 {
+    /**
+     * @param bool $hasQueryBus whether `phil_ddd.query_bus` names a bus: only then does the context get a `Query` folder
+     */
+    public function __construct(private readonly bool $hasQueryBus = false)
+    {
+    }
+
     #[Override]
     public static function getCommandName(): string
     {
@@ -44,7 +51,7 @@ final class MakeDddContext extends AbstractDddMaker
     #[Override]
     protected function files(DddSkeleton $skeleton, string $context, string $name): array
     {
-        return $skeleton->context($context);
+        return $skeleton->context($context, $this->hasQueryBus);
     }
 
     #[Override]

@@ -18,7 +18,7 @@ use InvalidArgumentException;
  * │   └── Repository/  # the ports of the repositories, interfaces named <Name>RepositoryInterface
  * ├── Application/
  * │   ├── Command/     # <Name>Command
- * │   ├── Query/       # <Name>Query
+ * │   ├── Query/       # <Name>Query; a new context has the folder only with a query bus
  * │   └── Handler/     # <Name>Handler, of a command or of a query
  * └── Infrastructure/
  *     └── translations/ # <context>.<locale>.<format>, the context's own translation domain
@@ -66,13 +66,14 @@ final readonly class DddSkeleton
 
     /**
      * The three layers of a new context, the `Model`, `ValueObject` and `Repository` folders of its domain, the
-     * `Command`, `Query` and `Handler` folders of its application and the translations folder of its infrastructure, each kept by an empty `.gitignore`, and its README.
+     * `Command` and `Handler` folders of its application and the translations folder of its infrastructure, each kept
+     * by an empty `.gitignore`, and its README. The `Query` folder is there only when the application has a query bus.
      *
      * @return list<SkeletonFile>
      *
      * @throws InvalidArgumentException when the name is not a PascalCase word
      */
-    public function context(string $context): array
+    public function context(string $context, bool $hasQueryBus = false): array
     {
         // First: it refuses a name that is not a PascalCase word.
         $domain = $this->translationDomain($context);
@@ -83,6 +84,7 @@ final readonly class DddSkeleton
                 'context' => $context,
                 'namespace' => $this->namespace($context),
                 'domain' => $domain,
+                'queries' => $hasQueryBus ? \sprintf("| `Application\\Query` | `%s` | The queries, asked through the query bus; they read and change nothing |\n", $this->namespace($context, 'Application', 'Query')) : '',
             ])),
             new SkeletonFile($directory.'/Domain/.gitignore', ''),
             new SkeletonFile($directory.'/Domain/Model/.gitignore', ''),
@@ -90,7 +92,7 @@ final readonly class DddSkeleton
             new SkeletonFile($directory.'/Domain/Repository/.gitignore', ''),
             new SkeletonFile($directory.'/Application/.gitignore', ''),
             new SkeletonFile($directory.'/Application/Command/.gitignore', ''),
-            new SkeletonFile($directory.'/Application/Query/.gitignore', ''),
+            ...($hasQueryBus ? [new SkeletonFile($directory.'/Application/Query/.gitignore', '')] : []),
             new SkeletonFile($directory.'/Application/Handler/.gitignore', ''),
             new SkeletonFile($directory.'/Infrastructure/.gitignore', ''),
             new SkeletonFile($directory.'/Infrastructure/translations/.gitignore', ''),

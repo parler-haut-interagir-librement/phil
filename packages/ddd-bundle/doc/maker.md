@@ -9,7 +9,7 @@ composer require --dev symfony/maker-bundle
 
 | Command | Arguments | Writes |
 |---|---|---|
-| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, and `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Application/Command/`, `Application/Query/`, `Application/Handler/`, `Infrastructure/` and `Infrastructure/translations/`, each kept by an empty `.gitignore` |
+| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, and `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Application/Command/`, `Application/Handler/`, `Infrastructure/` and `Infrastructure/translations/`, each kept by an empty `.gitignore`; `Application/Query/` as well when `phil_ddd.query_bus` names a bus |
 | `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, an `Identifier` |
 | `make:ddd:command` | `<Context> <Name>` | `Application/Command/<Name>Command.php`, a `Command`; `Application/Handler/<Name>Handler.php`, its `CommandHandler` |
 | `make:ddd:query` | `<Context> <Name>` | `Application/Query/<Name>Query.php`, a `Query`; `Application/Handler/<Name>Handler.php`, its `QueryHandler` |
@@ -61,7 +61,8 @@ yours to write: no command writes an entity, a value or a repository.
   `ProductRepositoryInterface`; their adapters live in `Infrastructure`. The PHPArkitect rule of `phil/dev-tools` still
   expects `*Repository`: it follows `*RepositoryInterface` in its next version.
 - **`Application/Command`** and **`Application/Query`** hold the messages, and **`Application/Handler`** their handlers:
-  exactly one per message, which does the work or gives the answer.
+  exactly one per message, which does the work or gives the answer. Without a query bus, a new context has no `Query`
+  folder; `make:ddd:query` creates it if you ask for a query, whose handler is then called directly.
 - **`Application/EventHandler`** holds what reacts to an event, a different thing: the event is a past fact, none or
   several handlers may listen to it, and whoever publishes it does not know them. No command writes one; create the
   folder with the first.
@@ -270,7 +271,6 @@ $ bin/console make:ddd:context Catalog
  created: src/Catalog/Domain/Repository/.gitignore
  created: src/Catalog/Application/.gitignore
  created: src/Catalog/Application/Command/.gitignore
- created: src/Catalog/Application/Query/.gitignore
  created: src/Catalog/Application/Handler/.gitignore
  created: src/Catalog/Infrastructure/.gitignore
  created: src/Catalog/Infrastructure/translations/.gitignore
