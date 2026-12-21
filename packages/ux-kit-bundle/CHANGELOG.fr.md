@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89c9552b80b6a354c333c8e7679c5ea9e28343d669cd1aeaafb0b647ae895c9e -->
+<!-- phil-dev source-sha256=ca355efd49030edd129ef35b45e48bdfa769e5d262257b9107c09b0c475f1870 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- **Rupture.** `Accordion` garde un seul élément ouvert par le `name` que partagent ses `details`, l'accordéon exclusif
+  du navigateur, sans script (DA-09) : le contrôleur `accordion` disparaît, avec les flèches, Début et Fin qu'il
+  ajoutait entre les résumés ; Tab passe de l'un à l'autre, Entrée et Espace les ouvrent. La prop `orientation`, qui ne
+  guidait que ces touches, disparaît aussi. L'accordéon et ses parties n'écrivent plus ni classe ni attribut Stimulus,
+  habillés par leur `data-slot` dans `phil/ux-css` ; `data-disabled` disparaît, l'élément désactivé reste `inert`. La
+  recette n'exige plus que `symfony/ux-twig-component` `^3.9`, et son `component.json` la décrit.
 - **Rupture.** `Button` prend le vocabulaire partagé des couleurs dans `variant` : `primary` (par défaut), `secondary`,
   `success`, `warning`, `danger` et `neutral`. `destructive` devient `danger` et `default` devient `primary`, sans
   alias : une valeur inconnue fait échouer le rendu là où Twig est strict. `outline`, `ghost` et `link` restent dans

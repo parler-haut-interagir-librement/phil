@@ -77,8 +77,8 @@
 | `tabs/templates/components/` | The `Tabs` component and its parts |
 | `tabs/assets/controllers/` | The Stimulus controller of the recipe |
 | `accordion/manifest.json`, `accordion/README.md` | The `Accordion` recipe |
+| `accordion/component.json` | The manifest of the `Accordion` component, checked against the recipe |
 | `accordion/templates/components/` | The `Accordion` component and its parts |
-| `accordion/assets/controllers/` | The Stimulus controller of the recipe |
 | `dialog/manifest.json`, `dialog/README.md` | The `Dialog` recipe |
 | `dialog/templates/components/` | The `Dialog` component and its parts |
 | `dialog/assets/controllers/` | The Stimulus controller of the recipe |

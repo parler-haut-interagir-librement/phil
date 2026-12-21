@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf36ccdf7fa1ec58023535034216f4f0ed20d003f23e4910f2a7d4dd144bf935 -->
+<!-- phil-dev source-sha256=2e0586ff1e83fdc0b77fbcf5dfe44b5612ac3d4ff80338185fc911aff3324f4f -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
@@ -41,7 +41,7 @@ le seul kit avec lequel les bundles PHIL dessinent.
 | [Popover](popover/README.md) | composant | Un panneau ouvert par un bouton, sur l'API popover du HTML : il s'ouvre et se ferme, Échap et un clic à l'extérieur le ferment, sans JavaScript ; le contrôleur le place à côté de son bouton. | Implémenté et testé |
 | [QrCode](qr-code/README.md) | composant | Un code QR dans une figure, avec ce qu'il contient écrit à côté, un lien pour une adresse web, dessiné sur le serveur par `phil/qr-code-bundle`. | Implémenté et testé |
 | [Tabs](tabs/README.md) | composant | Des onglets au-dessus de panneaux. Sans JavaScript, chaque panneau s'affiche ; avec lui, un à la fois, les flèches, Début et Fin passant d'un onglet à l'autre. | Implémenté et testé |
-| [Accordion](accordion/README.md) | composant | Des sections qui s'ouvrent et se ferment, sur `details` et `summary` : elles fonctionnent sans JavaScript, le navigateur en gardant une seule ouverte à la fois ; le contrôleur ajoute les flèches, Début et Fin. | Implémenté et testé |
+| [Accordion](accordion/README.md) | composant | Des sections qui s'ouvrent et se ferment, sur `details` et `summary`, sans script : le navigateur en garde une seule ouverte à la fois par le `name` que partagent ses éléments. | Implémenté et testé |
 | [Dialog](dialog/README.md) | composant | Une fenêtre modale, sur l'élément natif `dialog` et ses invocateurs : le navigateur rend la page inerte, garde le focus à l'intérieur, la ferme sur Échap et rend le focus. | Implémenté et testé |
 | [Sheet](sheet/README.md) | composant | Un panneau qui glisse depuis un bord de l'écran : un `Dialog` qui se tient d'un côté, avec le même contrôleur. | Implémenté et testé |
 | [Switch](switch/README.md) | composant | Un contrôle marche-arrêt : une case à cocher au rôle `switch`, que le navigateur coche et soumet sans JavaScript. | Implémenté et testé |

@@ -621,8 +621,8 @@ The controller `tabs`:
 
 ## Accordion
 
-Sections that open and close, on `details` and `summary`: they work without JavaScript, the browser keeping one open at
-a time; the controller adds the arrows, Home and End.
+Sections that open and close, on `details` and `summary`, with no script: the browser keeps one open at a time through
+the `name` its items share.
 
 Components: `<twig:Accordion>`, `<twig:Accordion:Content>`, `<twig:Accordion:Item>`, `<twig:Accordion:Trigger>`.
 
@@ -630,10 +630,9 @@ Components: `<twig:Accordion>`, `<twig:Accordion:Content>`, `<twig:Accordion:Ite
 
 | Prop | Default | |
 |---|---|---|
-| `id` | `required` | Unique identifier for the Accordion. |
+| `id` | `required` | Unique identifier for the Accordion, and the `name` its items share when one opens at a time. |
 | `multiple` | `false` | Whether multiple items can be opened at once. |
 | `defaultValue` | `null` | Value(s) of the item(s) to open by default. |
-| `orientation` | `'vertical'` | The visual orientation, controls whether keyboard navigation uses up/down or left/right arrow keys. |
 
 `<twig:Accordion:Item>`
 
@@ -643,14 +642,8 @@ Components: `<twig:Accordion>`, `<twig:Accordion:Content>`, `<twig:Accordion:Ite
 | `open` | `false` | Whether the item is open by default. |
 | `disabled` | `false` | Whether the item is disabled. |
 
-The controller `accordion`:
-
-| Kind | Name | |
-|---|---|---|
-| Value | `multiple`, `orientation` | As the props |
-| Target | `item`, `trigger`, `content` | The `details`, the `summary` and the content |
-| Action | `toggle` | Opens an item from another control than its summary |
-| Action | `handleKeydown` | The arrows, Home and End |
+No controller: Tab moves between the summaries, Enter and Space open them (DA-09). The accordion and its parts are
+dressed by their `data-slot`, with no class.
 
 ## Dialog
 

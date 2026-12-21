@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=198ff06c10f933de8a52062135ef8a4f1db195b5f63bf3f216a941431b6463c7 -->
+<!-- phil-dev source-sha256=f766bf6767760e8b0b80c701413fe49dfbd847cfb9a8166ea49adb0916af81a5 -->
 # Installation
 
 ## La feuille de style
@@ -87,7 +87,6 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | Tabs | `tabs/templates/components/` | `templates/components/` |
 | Tabs | `tabs/assets/controllers/` | `assets/controllers/` |
 | Accordion | `accordion/templates/components/` | `templates/components/` |
-| Accordion | `accordion/assets/controllers/` | `assets/controllers/` |
 | Dialog | `dialog/templates/components/` | `templates/components/` |
 | Dialog | `dialog/assets/controllers/` | `assets/controllers/` |
 | Sheet | `sheet/templates/components/` | `templates/components/` |

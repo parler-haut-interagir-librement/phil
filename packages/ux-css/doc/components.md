@@ -126,8 +126,8 @@ bullets](elements.md#lists-without-bullets)).
 
 ## Accordions
 
-`isAccordion` holds `details` that read as one, ruled off from each other. A shared `name` on them keeps one open at a
-time, natively.
+An element marked `data-slot="accordion"`, or `isAccordion`, holds `details` that read as one, ruled off from each
+other. A shared `name` on them keeps one open at a time, natively.
 
 ## Paths through the pages
 
@@ -448,7 +448,7 @@ same; the alert, above, is dressed by its `data-slot` first, as the other compon
 | Card | `isCardHeader`, `isCardBody`, `isCardTitle`, `isCardDescription`, `isCardFooter`, `isCardAction` at the end of the header; `isSmall` on the card tightens them |
 | Empty state | `isEmptyHeader`, `isEmptyMedia`, `isEmptyTitle`, `isEmptyDescription`, `isEmptyContent` |
 | Tabs | `isTabList`, `isTab`, `isTabPanel`; on the panel, `isCurrent` says which one shows while a script is yet to run; `isVertical` on the `isTabs` |
-| Accordion | `isAccordionItem`, `isAccordionTrigger`, `isAccordionContent` |
+| Accordion | `isAccordionItem`, `isAccordionTrigger`, `isAccordionContent`, or the `data-slot` `accordion-item`, `accordion-trigger` and `accordion-content` |
 | Dialog | `hasDialog` keeps what opens it in the line; `isDialog`, `isDialogHeader`, `isDialogTitle`, `isDialogDescription`, `isDialogFooter`, `isDialogClose` in the corner |
 | Sheet | `isSheetHeader`, `isSheetTitle`, `isSheetDescription`, `isSheetFooter`, `isSheetClose` |
 | Popover | `hasPopover` keeps what opens it in the line; `isPopover` is the panel |

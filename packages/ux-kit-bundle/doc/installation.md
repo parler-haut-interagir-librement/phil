@@ -84,7 +84,6 @@ Copy the files of the recipes the page needs, from this directory, keeping their
 | Tabs | `tabs/templates/components/` | `templates/components/` |
 | Tabs | `tabs/assets/controllers/` | `assets/controllers/` |
 | Accordion | `accordion/templates/components/` | `templates/components/` |
-| Accordion | `accordion/assets/controllers/` | `assets/controllers/` |
 | Dialog | `dialog/templates/components/` | `templates/components/` |
 | Dialog | `dialog/assets/controllers/` | `assets/controllers/` |
 | Sheet | `sheet/templates/components/` | `templates/components/` |

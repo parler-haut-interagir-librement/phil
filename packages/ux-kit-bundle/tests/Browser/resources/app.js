@@ -1,5 +1,4 @@
 import { Application } from '@hotwired/stimulus';
-import accordion from './controllers/accordion_controller.js';
 import animatedHeadline from './controllers/animated_headline_controller.js';
 import beforeAfter from './controllers/before_after_controller.js';
 import carousel from './controllers/carousel_controller.js';
@@ -31,7 +30,6 @@ const application = new Application();
 await application.start();
 
 for (const [identifier, controller] of Object.entries({
-    accordion,
     'animated-headline': animatedHeadline,
     'before-after': beforeAfter,
     carousel,

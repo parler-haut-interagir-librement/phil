@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e95d74f0c9c72d23b3dfb88d22e0c596f3ba8b444e7168f0de46b54239dc954e -->
+<!-- phil-dev source-sha256=73015e34fee3843877f71031b185cf75c860c428e095039434414667cd51df09 -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -78,8 +78,8 @@
 | `tabs/templates/components/` | Le composant `Tabs` et ses parties |
 | `tabs/assets/controllers/` | Le contrôleur Stimulus de la recette |
 | `accordion/manifest.json`, `accordion/README.md` | La recette `Accordion` |
+| `accordion/component.json` | Le manifeste du composant `Accordion`, vérifié contre la recette |
 | `accordion/templates/components/` | Le composant `Accordion` et ses parties |
-| `accordion/assets/controllers/` | Le contrôleur Stimulus de la recette |
 | `dialog/manifest.json`, `dialog/README.md` | La recette `Dialog` |
 | `dialog/templates/components/` | Le composant `Dialog` et ses parties |
 | `dialog/assets/controllers/` | Le contrôleur Stimulus de la recette |

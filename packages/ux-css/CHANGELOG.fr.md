@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed070bb12b2b65e7888fef8d7e41d19547783b1f696c13e5aef9024d31c1fcff -->
+<!-- phil-dev source-sha256=66efc6fa61a605fd1902e7db59cd244af7d67b6470b11e5a1855067d561da4f8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- `css/layers/components.css` : l'accordéon est habillé par `data-slot="accordion"`, ses `details` séparés par des
+  filets, comme l'écrit la recette `Accordion` de `phil/ux-kit-bundle`, sous `:where()` ; `isAccordion`,
+  `isAccordionItem`, `isAccordionTrigger` et `isAccordionContent` habillent de même, sans spécificité non plus, pour le
+  balisage écrit à la main.
 - `css/layers/components.css` : l'alerte est habillée par `data-slot="alert"` et ses parties par `alert-title`,
   `alert-description` et `alert-action`, sous `:where()` ; une icône placée en premier se met dans une colonne sans
   classe, là où `hasIcon` le faisait. `isAlert`, `isAlertTitle`, `isAlertDescription` et `isAlertAction` habillent de

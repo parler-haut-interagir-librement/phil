@@ -28,6 +28,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
+- **Break.** `Accordion` keeps one item open through the `name` its `details` share, the browser's exclusive
+  accordion, with no script (DA-09): the controller `accordion` is gone, with the arrows, Home and End it added between
+  the summaries; Tab moves between them, Enter and Space open them. The `orientation` prop, which only steered those
+  keys, is gone too. The accordion and its parts write no class nor Stimulus attribute any more, dressed by their
+  `data-slot` in `phil/ux-css`; `data-disabled` is gone, the disabled item stays `inert`. The recipe requires
+  `symfony/ux-twig-component` `^3.9` alone, and its `component.json` describes it.
 - **Break.** `Button` takes the shared vocabulary of colours in `variant`: `primary` (the default), `secondary`,
   `success`, `warning`, `danger` and `neutral`. `destructive` becomes `danger` and `default` becomes `primary`, without
   an alias: an unknown value fails the rendering where Twig is strict. `outline`, `ghost` and `link` stay in `variant`
