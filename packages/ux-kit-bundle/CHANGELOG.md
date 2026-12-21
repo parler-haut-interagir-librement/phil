@@ -52,9 +52,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Fixed
 
-- `LoginForm` takes `autofocus`, `true` by default: `false` leaves the focus at the start of a page of more than the
-  form, where the skip link is the first stop of the keyboard (WCAG 2.4.1). The browser test of `SkipLink` failed at
-  the first Tab, the focus already on the password of the form of the page.
+- `LoginForm` no longer takes the focus by default: it stays at the start of the page, where the skip link is the first
+  stop of the keyboard (WCAG 2.4.1); `:autofocus="true"` puts it in the form, on a page that is only the form. The
+  browser test of `SkipLink` failed at the first Tab, the focus already on the password of the form of the page.
 - `BrowserTestCase::open()` empties the session storage of the page before the next one: what a page counts, as the
   celebrations of the session, no longer carries over from one test to the next. The test of the effects drawn since
   the wave plays each in full: from the fourth of a session, a few reactions or hands could come into view for less

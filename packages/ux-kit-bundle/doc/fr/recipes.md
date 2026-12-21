@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=feb23b72e019f6c93c6e6aa0c9d20de66eb07bfb4c916826cdf33a1b316d45e5 -->
+<!-- phil-dev source-sha256=f1c23899c579036f51d98f768236a4b5ba057c14a7139b41fc4f9e3545d5018b -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -384,10 +384,10 @@ ce que le contrôleur l'affiche ; chaque bouton fonctionne sans lui. Des `attrib
 ## LoginForm
 
 `<twig:LoginForm>` : une `section` de classe `isCard isLoginForm`, son formulaire d'éléments simples qui envoie les noms
-de champs que lit le form login de Symfony Security. Le focus commence sur le nom d'utilisateur, ou sur le mot de passe
-quand le nom d'utilisateur est réécrit ; dans une page qui a plus que le formulaire, `:autofocus="false"` le laisse au
-début, où le lien d'évitement est le premier arrêt du clavier (WCAG 2.4.1). L'erreur est une alerte active, que les deux
-champs nomment.
+de champs que lit le form login de Symfony Security. Par défaut, le focus reste au début de la page, où le lien
+d'évitement est le premier arrêt du clavier (WCAG 2.4.1) ; dans une page qui n'est que le formulaire,
+`:autofocus="true"` le met sur le nom d'utilisateur, ou sur le mot de passe quand le nom d'utilisateur est réécrit.
+L'erreur est une alerte active, que les deux champs nomment.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -398,7 +398,7 @@ champs nomment.
 | `usernameField`, `passwordField` | `'_username'`, `'_password'` | Les noms des champs |
 | `usernameType` | `'username'` | `email` pour un champ de courriel et son autocomplétion |
 | `lastUsername` | `''` | Le nom d'utilisateur réécrit |
-| `autofocus` | `true` | Le focus dans le formulaire à l'ouverture de la page |
+| `autofocus` | `false` | Le focus dans le formulaire à l'ouverture de la page |
 | `error` | `null` | Le message de la dernière tentative ratée, traduit ; vide vaut aucun |
 | `csrfToken`, `csrfField` | `null`, `'_csrf_token'` | Le jeton CSRF et le nom de son champ caché |
 | `rememberLabel`, `rememberField` | `null`, `'_remember_me'` | Une case « se souvenir de moi », laissée de côté sans son libellé |

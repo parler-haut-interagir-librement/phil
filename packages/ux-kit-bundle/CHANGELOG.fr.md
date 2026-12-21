@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9480f12d1efe19a70c47b38047b89c5c494af19ddaed4e8cff60b1a4d844d45 -->
+<!-- phil-dev source-sha256=d65b43b3453d48a3d2619d220ab0e4fff97a9a71d4c37eec3aa36dd0a1a4ae76 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -54,9 +54,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Corrigé
 
-- `LoginForm` prend `autofocus`, `true` par défaut : `false` laisse le focus au début d'une page qui a plus que le
-  formulaire, où le lien d'évitement est le premier arrêt du clavier (WCAG 2.4.1). Le test navigateur de `SkipLink`
-  échouait au premier Tab, le focus déjà sur le mot de passe du formulaire de la page.
+- `LoginForm` ne prend plus le focus par défaut : il reste au début de la page, où le lien d'évitement est le premier
+  arrêt du clavier (WCAG 2.4.1) ; `:autofocus="true"` le met dans le formulaire, dans une page qui n'est que le
+  formulaire. Le test navigateur de `SkipLink` échouait au premier Tab, le focus déjà sur le mot de passe du formulaire
+  de la page.
 - `BrowserTestCase::open()` vide le stockage de session de la page avant la suivante : ce qu'une page compte, comme les
   célébrations de la session, ne passe plus d'un test à l'autre. Le test des effets dessinés depuis la vague joue
   chacun en entier : dès la quatrième d'une session, quelques réactions ou mains pouvaient entrer dans le cadre moins

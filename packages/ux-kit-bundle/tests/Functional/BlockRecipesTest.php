@@ -16,7 +16,7 @@ final class BlockRecipesTest extends KitTestCase
     {
         self::assertSame(
             '<section data-slot="login-form" aria-labelledby="login-title" class="isCard isLoginForm"><header class="isCardHeader"><h2 id="login-title" class="isCardTitle">Sign in</h2></header><form method="post" action="/login" class="isCardBody isStack"><label for="login-username">Name</label><input id="login-username" type="text" name="_username" value="" autocomplete="username" required autofocus><label for="login-password">Password</label><input id="login-password" type="password" name="_password" autocomplete="current-password" required><button type="submit" class="isPrimary">Go</button></form></section>',
-            $this->render('<twig:LoginForm action="/login" title="Sign in" usernameLabel="Name" passwordLabel="Password" submitLabel="Go" error="" />'),
+            $this->render('<twig:LoginForm action="/login" title="Sign in" usernameLabel="Name" passwordLabel="Password" submitLabel="Go" error="" :autofocus="true" />'),
         );
     }
 
@@ -24,17 +24,17 @@ final class BlockRecipesTest extends KitTestCase
     {
         self::assertSame(
             '<section data-slot="login-form" aria-labelledby="l-title" class="isCard isLoginForm"><header class="isCardHeader"><h2 id="l-title" class="isCardTitle">Sign in</h2><p class="isCardDescription">Welcome</p></header><form method="post" action="/login" class="isCardBody isStack"><p id="l-error" role="alert" class="isAlert isDanger">Invalid &lt;credentials&gt;.</p><label for="l-username">Email</label><input id="l-username" type="email" name="email" value="a@b.c" autocomplete="email" required aria-invalid="true" aria-describedby="l-error"><label for="l-password">Password</label><input id="l-password" type="password" name="pass" autocomplete="current-password" required autofocus aria-invalid="true" aria-describedby="l-error"><a class="isLoginFormForgot" href="/forgot">Forgot?</a><label><input type="checkbox" name="keep"> Remember me</label><input type="hidden" name="_csrf_token" value="tok"><input type="hidden" name="_target_path" value="/x"><button type="submit" class="isPrimary">Go</button></form><footer class="isCardFooter"><a href="/signup">Sign up</a></footer></section>',
-            $this->render('<twig:LoginForm id="l" action="/login" title="Sign in" description="Welcome" usernameLabel="Email" usernameType="email" usernameField="email" passwordField="pass" passwordLabel="Password" submitLabel="Go" lastUsername="a@b.c" error="Invalid <credentials>." csrfToken="tok" rememberLabel="Remember me" rememberField="keep" forgotHref="/forgot" forgotLabel="Forgot?" signupHref="/signup" signupLabel="Sign up"><input type="hidden" name="_target_path" value="/x"></twig:LoginForm>'),
+            $this->render('<twig:LoginForm id="l" :autofocus="true" action="/login" title="Sign in" description="Welcome" usernameLabel="Email" usernameType="email" usernameField="email" passwordField="pass" passwordLabel="Password" submitLabel="Go" lastUsername="a@b.c" error="Invalid <credentials>." csrfToken="tok" rememberLabel="Remember me" rememberField="keep" forgotHref="/forgot" forgotLabel="Forgot?" signupHref="/signup" signupLabel="Sign up"><input type="hidden" name="_target_path" value="/x"></twig:LoginForm>'),
         );
     }
 
     /**
-     * Where the form is not alone on its page, the focus stays at its start, so that the skip link is the first stop.
+     * By default the focus stays at the start of the page, so that the skip link is the first stop (WCAG 2.4.1).
      */
-    public function testASignInFormLeavesTheFocusAtTheStartOfThePageWhenAsked(): void
+    public function testASignInFormLeavesTheFocusAtTheStartOfThePageByDefault(): void
     {
         foreach (['', 'a@b.c'] as $lastUsername) {
-            self::assertStringNotContainsString('autofocus', $this->render(\sprintf('<twig:LoginForm action="/login" title="T" usernameLabel="U" passwordLabel="P" submitLabel="S" lastUsername="%s" :autofocus="false" />', $lastUsername)));
+            self::assertStringNotContainsString('autofocus', $this->render(\sprintf('<twig:LoginForm action="/login" title="T" usernameLabel="U" passwordLabel="P" submitLabel="S" lastUsername="%s" />', $lastUsername)));
         }
     }
 
