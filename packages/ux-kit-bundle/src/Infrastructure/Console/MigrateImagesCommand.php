@@ -94,7 +94,7 @@ final class MigrateImagesCommand extends Command
     private function report(OutputInterface $output, string $file, ImageMigrationFinding $finding, bool $write): void
     {
         $output->writeln(\sprintf('%s:%d %s', $file, $finding->line, null === $finding->proposal ? 'left as it is' : ($write ? 'rewritten' : 'proposed')));
-        $output->writeln('  - '.preg_replace('/\s+/', ' ', $finding->original), OutputInterface::OUTPUT_RAW);
+        $output->writeln('  - '.preg_replace('/[ \t\r\n\f\v]+/', ' ', $finding->original), OutputInterface::OUTPUT_RAW);
 
         if (null !== $finding->proposal) {
             $output->writeln('  + '.$finding->proposal, OutputInterface::OUTPUT_RAW);

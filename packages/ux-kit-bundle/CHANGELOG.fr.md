@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e7b500f9ea3f93ef7bf9e1184ac9c0ecfa8d9ab6f6c37fdd6abe442b1cf7a9a -->
+<!-- phil-dev source-sha256=89c9552b80b6a354c333c8e7679c5ea9e28343d669cd1aeaafb0b647ae895c9e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -62,6 +62,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   célébrations de la session, ne passe plus d'un test à l'autre. Le test des effets dessinés depuis la vague joue
   chacun en entier : dès la quatrième d'une session, quelques réactions ou mains pouvaient entrer dans le cadre moins
   longtemps qu'une lecture du canevas ne dure, ou pas du tout, et il dépassait son délai une fois sur trois.
+- `phil:ux-kit:migrate-images` montre un élément avec ses accents entiers : dans un processus qui avait réglé une locale
+  UTF-8 sous macOS, le deuxième octet de `à` était lu comme une espace, et la ligne affichée n'était pas de l'UTF-8
+  valide.
 
 ### Sécurité
 

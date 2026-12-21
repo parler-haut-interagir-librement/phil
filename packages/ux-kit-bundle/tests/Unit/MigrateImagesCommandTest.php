@@ -87,6 +87,25 @@ final class MigrateImagesCommandTest extends TestCase
         self::assertSame(self::PROPOSED, file_get_contents($this->project.'/templates/old.twig.bak'), 'nor a copy of one');
     }
 
+    public function testAnElementIsShownWholeWhateverTheLocale(): void
+    {
+        file_put_contents($this->project.'/other/card.html.twig', '<img src="/d.png" alt="Ouvert à midi" width="1" height="1">');
+
+        if (false === setlocale(\LC_CTYPE, 'fr_FR.UTF-8', 'en_US.UTF-8', 'C.UTF-8')) {
+            self::markTestSkipped('No UTF-8 locale on this system.');
+        }
+
+        try {
+            $tester = $this->tester();
+
+            self::assertSame(Command::SUCCESS, $tester->execute(['paths' => [$this->project.'/other']]));
+            self::assertStringContainsString('  - <img src="/d.png" alt="Ouvert à midi" width="1" height="1">', $tester->getDisplay());
+        } finally {
+            // Back to `C`, the locale PCRE assumes.
+            setlocale(\LC_CTYPE, 'C');
+        }
+    }
+
     public function testThePathsGivenAreReadInTheOrderOfTheirNamesAndAMultilineElementOnOneLine(): void
     {
         $tester = $this->tester();

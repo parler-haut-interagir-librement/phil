@@ -59,6 +59,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   celebrations of the session, no longer carries over from one test to the next. The test of the effects drawn since
   the wave plays each in full: from the fourth of a session, a few reactions or hands could come into view for less
   than a reading of the canvas takes, or not at all, and it timed out one run in three.
+- `phil:ux-kit:migrate-images` shows an element with its accents whole: in a process that had set a UTF-8 locale on
+  macOS, the second byte of `à` was read as a space, and the line printed was not valid UTF-8.
 
 ### Security
 

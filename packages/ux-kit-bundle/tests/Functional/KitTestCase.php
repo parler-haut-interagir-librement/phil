@@ -43,7 +43,9 @@ abstract class KitTestCase extends KernelTestCase
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
 
-        return (string) preg_replace(['/>\s+</', '/\s+/'], ['><', ' '], trim($twig->createTemplate($template)->render($context)));
+        // ASCII whitespace by name: once `setlocale()` was called, `\s` may read the second byte of `à` as a space, and
+        // under `/u` it would hide the no-break spaces ICU writes.
+        return (string) preg_replace(['/>[ \t\r\n\f\v]+</', '/[ \t\r\n\f\v]+/'], ['><', ' '], trim($twig->createTemplate($template)->render($context)));
     }
 
     /**

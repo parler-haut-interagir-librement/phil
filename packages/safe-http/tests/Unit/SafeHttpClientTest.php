@@ -328,8 +328,6 @@ final class SafeHttpClientTest extends TestCase
 
     public function testTheMediaTypeAndCharsetAreReadByAsciiClassesWhateverTheLocale(): void
     {
-        $locale = setlocale(\LC_CTYPE, '0');
-
         if (false === setlocale(\LC_CTYPE, 'C.UTF-8', 'en_US.UTF-8', 'fr_CA.UTF-8')) {
             self::markTestSkipped('No UTF-8 locale on this system.');
         }
@@ -346,7 +344,9 @@ final class SafeHttpClientTest extends TestCase
             $spaced = new SafeResponse(Url::fromString('https://example.com/'), 200, ['content-type' => ["text/html;\tcharset\t=\t'utf_8'"]], '', true);
             self::assertSame('utf_8', $spaced->charset());
         } finally {
-            setlocale(\LC_CTYPE, false === $locale ? 'C' : $locale);
+            // Back to `C`, the locale PCRE assumes: restoring `C.UTF-8` makes it build locale tables, where a byte such as
+            // 0xA0 is a space, and the tests that run after read `à` as holding one.
+            setlocale(\LC_CTYPE, 'C');
         }
     }
 

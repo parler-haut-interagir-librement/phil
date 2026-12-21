@@ -357,7 +357,6 @@ final class UrlTest extends TestCase
     public function testAnAddressReadsTheSameWhateverTheLocale(string $text, string $display): void
     {
         $written = Url::fromString($text)->toString();
-        $locale = setlocale(\LC_CTYPE, '0');
 
         if (false === setlocale(\LC_CTYPE, 'C.UTF-8', 'en_US.UTF-8', 'fr_CA.UTF-8')) {
             self::markTestSkipped('No UTF-8 locale on this system.');
@@ -367,7 +366,9 @@ final class UrlTest extends TestCase
             self::assertSame($written, Url::fromString($text)->toString());
             self::assertSame($display, Url::fromString($text)->display());
         } finally {
-            setlocale(\LC_CTYPE, false === $locale ? 'C' : $locale);
+            // Back to `C`, the locale PCRE assumes: restoring `C.UTF-8` makes it build locale tables, where a byte such as
+            // 0xA0 is a space, and the tests that run after read `à` as holding one.
+            setlocale(\LC_CTYPE, 'C');
         }
     }
 
