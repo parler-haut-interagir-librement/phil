@@ -1,0 +1,30 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/delegated-accounts-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-22
+
+### Added
+
+- `PhilDelegatedAccountsBundle` and its configuration `phil_delegated_accounts`: the stores, the DBAL connection and
+  table names, the clock, the chain limit, the withheld rights, the source of minors, the lifetime of an acting chain
+  and the identity provider; a table name, a withheld right or a lifetime that breaks its rule fails the container
+  build.
+- `DelegatedAccounts`, public, built from the configuration.
+- `DbalDelegationStore`: the delegations in the table `phil_delegation`, ended and revoked ones kept, instants to the
+  microsecond as integers, a row that breaks a rule of a delegation refused when read.
+- `DbalActingStore`: the accounts each session acts for in the table `phil_delegation_session`, keyed by the SHA-256
+  of the session id, each row dated for the purge.
+- `DelegatedAccountsSchemaListener`: both tables in the schema the ORM generates, for `doctrine:migrations:diff`.
+- The stores in memory, or the application's own, by `store` and `acting_store`.
+- `AccountDelegations`: the `Delegations` port of `phil/identity-provider-bundle`, when it is installed, answered from
+  the delegations; `identity_provider: false` leaves it out.
+- `SwitchListeners`: every service implementing `SwitchListener`, tagged by autoconfiguration, told when a session
+  switches.
+- With `symfony/console`, `phil:delegated-accounts:purge-sessions`: the acting chains saved longer ago than
+  `session_lifetime`, 30 days by default, forgotten.
+- A Flex recipe that registers the bundle and keeps both stores on the default connection.

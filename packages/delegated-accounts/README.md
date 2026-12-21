@@ -40,7 +40,7 @@ moment.
 | The delegations ending during a shift, and the history of those that ended | Implemented |
 | `Rights`: exact names, the rights a grantor lacks, patterns for display | Implemented |
 | The stores in memory, for tests | Implemented |
-| The Doctrine stores and the Symfony integration | Planned |
+| The Doctrine stores and the Symfony integration | Implemented in `phil/delegated-accounts-bundle` |
 
 ## Documentation
 

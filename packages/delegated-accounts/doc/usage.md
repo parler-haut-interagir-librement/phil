@@ -55,8 +55,8 @@ left: a right withdrawn while the person was elsewhere is gone when they come ba
 
 ## The `act` claim
 
-phil/identity-provider-bundle asks its `Delegations` port two questions; `DelegatedAccounts` answers both. Write the
-adapter in the application:
+phil/identity-provider-bundle asks its `Delegations` port two questions; `DelegatedAccounts` answers both.
+`phil/delegated-accounts-bundle` wires this adapter; without the bundle, write it in the application:
 
 ```php
 use Phil\DelegatedAccounts\DelegatedAccounts;
