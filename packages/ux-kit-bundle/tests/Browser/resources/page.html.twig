@@ -201,7 +201,7 @@
     <section id="blocks" class="isStack">
         <twig:Chart id="bars" label="Visits" :labels="['Jan', 'Feb', 'Mar']" :series="[{label: 'Visits', values: [12, 30, 21]}, {label: 'Sign-ups', values: [2, 5, 4]}]" tableLabel="Values" />
         <twig:Chart id="lines" type="line" label="Trend" :labels="['Jan', 'Feb', 'Mar']" :series="[{label: 'A', values: [1, 3, 2]}, {label: 'B', values: [2, null, 1]}]" />
-        <twig:LoginForm action="#" title="Sign in" usernameLabel="Email" usernameType="email" passwordLabel="Password" submitLabel="Sign in" lastUsername="a@example.com" error="Invalid credentials." forgotHref="#" forgotLabel="Forgot?" />
+        <twig:LoginForm action="#" title="Sign in" usernameLabel="Email" usernameType="email" passwordLabel="Password" submitLabel="Sign in" lastUsername="a@example.com" :autofocus="false" error="Invalid credentials." forgotHref="#" forgotLabel="Forgot?" />
         <twig:SignupForm action="#" title="Join" nameLabel="Name" emailLabel="Email" passwordLabel="Password" passwordHint="Twelve characters or more" submitLabel="Join" :errors="{email: ['Taken']}" />
     </section>
     <section id="rest" class="isStack">

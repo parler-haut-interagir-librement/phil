@@ -50,6 +50,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The companion kit `phil/ux-kit-shadcn`, abandoned: the kit no longer promises the props and controllers of the Shadcn
   kit, only its names; the PHIL bundles draw with this kit alone.
 
+### Fixed
+
+- `LoginForm` takes `autofocus`, `true` by default: `false` leaves the focus at the start of a page of more than the
+  form, where the skip link is the first stop of the keyboard (WCAG 2.4.1). The browser test of `SkipLink` failed at
+  the first Tab, the focus already on the password of the form of the page.
+- `BrowserTestCase::open()` empties the session storage of the page before the next one: what a page counts, as the
+  celebrations of the session, no longer carries over from one test to the next. The test of the effects drawn since
+  the wave plays each in full: from the fourth of a session, a few reactions or hands could come into view for less
+  than a reading of the canvas takes, or not at all, and it timed out one run in three.
+
 ## 0.9.1-alpha - 2026-12-18
 
 ### Added

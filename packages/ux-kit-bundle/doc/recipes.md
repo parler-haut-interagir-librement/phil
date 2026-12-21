@@ -380,7 +380,8 @@ controller shows it; each button works without it. Of the `attributes` of an opt
 
 `<twig:LoginForm>`: a `section` of class `isCard isLoginForm`, its form of plain elements posting the field names the
 form login of Symfony Security reads. The focus starts on the user name, or on the password when the user name is
-written back; the error is a live alert, which both fields name.
+written back; on a page of more than the form, `:autofocus="false"` leaves it at the start, where the skip link is the
+first stop of the keyboard (WCAG 2.4.1). The error is a live alert, which both fields name.
 
 | Prop | Default | |
 |---|---|---|
@@ -391,6 +392,7 @@ written back; the error is a live alert, which both fields name.
 | `usernameField`, `passwordField` | `'_username'`, `'_password'` | The names of the fields |
 | `usernameType` | `'username'` | `email` for an email field and its autocompletion |
 | `lastUsername` | `''` | The user name written back |
+| `autofocus` | `true` | The focus in the form when the page opens |
 | `error` | `null` | The message of the last failed attempt, translated; empty is none |
 | `csrfToken`, `csrfField` | `null`, `'_csrf_token'` | The CSRF token and the name of its hidden field |
 | `rememberLabel`, `rememberField` | `null`, `'_remember_me'` | A "remember me" checkbox, left out without its label |

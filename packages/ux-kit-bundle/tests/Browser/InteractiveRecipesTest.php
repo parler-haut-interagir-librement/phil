@@ -1269,7 +1269,9 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->open($page);
 
         foreach (['rocket', 'rainbow', 'drum-roll', 'applause', 'reactions', 'shapes', 'mascot'] as $effect) {
-            $this->perform(\sprintf('window.dispatchEvent(new CustomEvent("celebrate", {detail: {message: "Won with %1$s", effect: "%1$s", reaction: "👏"}}))', $effect));
+            // Each in full: from the fourth of a session, an effect has fewer pieces and a shorter run, and a few
+            // reactions or hands may come into view for less than a reading of the canvas takes, or not at all.
+            $this->perform(\sprintf('sessionStorage.removeItem("phil-celebrations"); window.dispatchEvent(new CustomEvent("celebrate", {detail: {message: "Won with %1$s", effect: "%1$s", reaction: "👏"}}))', $effect));
             $this->waitUntil('document.querySelector("#victory canvas")');
             $this->waitUntil(self::DRAWN);
             $this->waitUntil(\sprintf('document.querySelector("#victory .isCelebrationMessage").textContent === "Won with %s"', $effect));

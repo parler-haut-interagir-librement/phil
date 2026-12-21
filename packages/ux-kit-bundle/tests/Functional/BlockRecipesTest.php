@@ -28,6 +28,16 @@ final class BlockRecipesTest extends KitTestCase
         );
     }
 
+    /**
+     * Where the form is not alone on its page, the focus stays at its start, so that the skip link is the first stop.
+     */
+    public function testASignInFormLeavesTheFocusAtTheStartOfThePageWhenAsked(): void
+    {
+        foreach (['', 'a@b.c'] as $lastUsername) {
+            self::assertStringNotContainsString('autofocus', $this->render(\sprintf('<twig:LoginForm action="/login" title="T" usernameLabel="U" passwordLabel="P" submitLabel="S" lastUsername="%s" :autofocus="false" />', $lastUsername)));
+        }
+    }
+
     public function testALinkNeedsItsAddressAndItsText(): void
     {
         $html = $this->render('<twig:LoginForm action="/login" title="T" usernameLabel="U" passwordLabel="P" submitLabel="S" forgotHref="/f" signupLabel="Join" csrfField="_t" />');

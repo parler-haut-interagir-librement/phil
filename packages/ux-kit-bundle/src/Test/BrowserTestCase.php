@@ -15,8 +15,9 @@ use Symfony\Component\Panther\ProcessManager\WebServerManager;
 
 /**
  * One headless Chrome on the page of the recipes of a kit, driven by the chromedriver of the system. Each test opens
- * the page afresh, in clear, in dark or right to left, and each of them under a strict Content Security Policy too: on
- * such a page, whatever the browser refused fails the test, checked before the next page and at the end of the test.
+ * the page afresh, its session storage empty, in clear, in dark or right to left, and each of them under a strict
+ * Content Security Policy too: on such a page, whatever the browser refused fails the test, checked before the next
+ * page and at the end of the test.
  *
  * Published for the browser suites of the kits built on the same controllers: a suite extends it and gives its
  * `RecipesPage`. It needs `phpunit/phpunit`, `symfony/panther` and `php-webdriver/webdriver`, which the kit requires
@@ -39,6 +40,11 @@ abstract class BrowserTestCase extends TestCase
     private static ?Client $browser = null;
 
     /**
+     * Whether a test of the class opened a page, in the session of the browser.
+     */
+    private static bool $opened = false;
+
+    /**
      * The page the test opened last.
      */
     private ?string $page = null;
@@ -59,6 +65,7 @@ abstract class BrowserTestCase extends TestCase
     {
         self::$browser?->quit();
         self::$browser = null;
+        self::$opened = false;
         self::$server?->quit();
         self::$server = null;
     }
@@ -101,7 +108,14 @@ abstract class BrowserTestCase extends TestCase
     protected function open(string $page): void
     {
         $this->assertThePolicyHeld();
+        // A fresh session, as in a new tab: the tests share one, where what a page counts, as the celebrations played,
+        // would carry over to the next test. Chrome starts with the first page, before which there is none.
+        if (self::$opened) {
+            $this->perform('sessionStorage.clear()');
+        }
+
         $this->browser()->request('GET', '/'.$page);
+        self::$opened = true;
         $this->page = $page;
         $this->waitUntil('document.documentElement.dataset.started === "true"');
     }

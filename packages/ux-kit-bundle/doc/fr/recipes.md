@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=047a0c09e996481d0d957b6553072c8d44182995272655138a4608683885bd94 -->
+<!-- phil-dev source-sha256=feb23b72e019f6c93c6e6aa0c9d20de66eb07bfb4c916826cdf33a1b316d45e5 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -385,7 +385,9 @@ ce que le contrôleur l'affiche ; chaque bouton fonctionne sans lui. Des `attrib
 
 `<twig:LoginForm>` : une `section` de classe `isCard isLoginForm`, son formulaire d'éléments simples qui envoie les noms
 de champs que lit le form login de Symfony Security. Le focus commence sur le nom d'utilisateur, ou sur le mot de passe
-quand le nom d'utilisateur est réécrit ; l'erreur est une alerte active, que les deux champs nomment.
+quand le nom d'utilisateur est réécrit ; dans une page qui a plus que le formulaire, `:autofocus="false"` le laisse au
+début, où le lien d'évitement est le premier arrêt du clavier (WCAG 2.4.1). L'erreur est une alerte active, que les deux
+champs nomment.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -396,6 +398,7 @@ quand le nom d'utilisateur est réécrit ; l'erreur est une alerte active, que l
 | `usernameField`, `passwordField` | `'_username'`, `'_password'` | Les noms des champs |
 | `usernameType` | `'username'` | `email` pour un champ de courriel et son autocomplétion |
 | `lastUsername` | `''` | Le nom d'utilisateur réécrit |
+| `autofocus` | `true` | Le focus dans le formulaire à l'ouverture de la page |
 | `error` | `null` | Le message de la dernière tentative ratée, traduit ; vide vaut aucun |
 | `csrfToken`, `csrfField` | `null`, `'_csrf_token'` | Le jeton CSRF et le nom de son champ caché |
 | `rememberLabel`, `rememberField` | `null`, `'_remember_me'` | Une case « se souvenir de moi », laissée de côté sans son libellé |

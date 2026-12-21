@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=724aad85ae7c5944999b3639f5330e809c2bb5892cabb8045235d9a7e8d48b5c -->
+<!-- phil-dev source-sha256=e9480f12d1efe19a70c47b38047b89c5c494af19ddaed4e8cff60b1a4d844d45 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -51,6 +51,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Le kit compagnon `phil/ux-kit-shadcn`, abandonné : le kit ne promet plus les props et les contrôleurs du kit Shadcn,
   seulement ses noms ; les bundles PHIL ne dessinent qu'avec ce kit.
+
+### Corrigé
+
+- `LoginForm` prend `autofocus`, `true` par défaut : `false` laisse le focus au début d'une page qui a plus que le
+  formulaire, où le lien d'évitement est le premier arrêt du clavier (WCAG 2.4.1). Le test navigateur de `SkipLink`
+  échouait au premier Tab, le focus déjà sur le mot de passe du formulaire de la page.
+- `BrowserTestCase::open()` vide le stockage de session de la page avant la suivante : ce qu'une page compte, comme les
+  célébrations de la session, ne passe plus d'un test à l'autre. Le test des effets dessinés depuis la vague joue
+  chacun en entier : dès la quatrième d'une session, quelques réactions ou mains pouvaient entrer dans le cadre moins
+  longtemps qu'une lecture du canevas ne dure, ou pas du tout, et il dépassait son délai une fois sur trois.
 
 ## 0.9.1-alpha - 2026-12-18
 
