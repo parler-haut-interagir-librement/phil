@@ -1,0 +1,7 @@
+# The delegations and the accounts each session acts for, in two tables of the default DBAL connection: run
+# doctrine:migrations:diff to create them. See vendor/phil/delegated-accounts-bundle/doc/configuration.md.
+phil_delegated_accounts:
+    store: dbal
+    acting_store: dbal
+    # The service that says whether an account belongs to a minor; without it, no guardian's delegation holds.
+    # minors: App\Membership\Minors

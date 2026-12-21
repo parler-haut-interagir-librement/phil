@@ -1,0 +1,67 @@
+{
+    "name": "phil/delegated-accounts-bundle",
+    "description": "Delegated accounts in Symfony: delegations and the accounts each session acts for stored with Doctrine DBAL, the act claim of phil/identity-provider-bundle, purge.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "delegation",
+        "guardianship",
+        "act-claim",
+        "rfc8693",
+        "doctrine",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "doctrine/dbal": "^4.6",
+        "phil/delegated-accounts": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/orm": "^3.8",
+        "phil/identity-provider-bundle": "^0.8@dev",
+        "phpunit/phpunit": "^13.4",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.8",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/yaml": "^8.2"
+    },
+    "suggest": {
+        "doctrine/orm": "To add the tables to the schema the ORM generates, for doctrine:migrations:diff",
+        "phil/identity-provider-bundle": "For the act claim of its tokens, answered from the delegations",
+        "symfony/console": "For phil:delegated-accounts:purge-sessions"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\DelegatedAccountsBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\DelegatedAccountsBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

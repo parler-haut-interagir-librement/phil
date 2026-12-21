@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=796407c3213433651faf21a5213e3efb12f3a8be702d409b82c87a9d22ebc2be -->
+<!-- phil-dev source-sha256=3025b3927d2e62c635c8735d64be4fbfea1094e11442857272f14d5dcc9acf4d -->
 # phil/delegated-accounts
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/delegated-accounts/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/delegated-accounts)
@@ -41,7 +41,7 @@ moment.
 | Les délégations qui finissent pendant un quart, et l'historique de celles qui ont pris fin | Implémenté |
 | `Rights` : noms exacts, droits qui manquent à qui accorde, motifs pour l'affichage | Implémenté |
 | Les magasins en mémoire, pour les tests | Implémenté |
-| Les magasins Doctrine et l'intégration Symfony | Prévu |
+| Les magasins Doctrine et l'intégration Symfony | Implémenté dans `phil/delegated-accounts-bundle` |
 
 ## Documentation
 

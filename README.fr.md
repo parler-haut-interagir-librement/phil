@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a527b949165acbff60f8d66124a0c3c98a8e8e7a0d4ef9f0ac4ca9ee1a5d7b7a -->
+<!-- phil-dev source-sha256=d3315cd526ea44692234e1229ea4eb79eeb75293c4cd0bf487b23d9de2dd0894 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -435,6 +435,7 @@ règles que suit un changement.
 | [`phil/guardian-consent`](https://github.com/parler-haut-interagir-librement/guardian-consent) | Le consentement parental des membres sous l'âge du consentement : tranches d'âge par juridiction, consentement par fonction par lien courriel signé, preuves datées et retrait. |
 | [`phil/guardian-consent-bundle`](https://github.com/parler-haut-interagir-librement/guardian-consent-bundle) | phil/guardian-consent dans Symfony : mineurs, demandes et preuves datées dans Doctrine, confirmation envoyée par Mailer, pages du membre et du parent, effacés avec le compte. |
 | [`phil/delegated-accounts`](https://github.com/parler-haut-interagir-librement/delegated-accounts) | Des délégations datées entre comptes, un parent pour un mineur ou un collègue à l'accueil : droits exacts vérifiés au moment d'agir, et délégations qui finissent pendant un quart. |
+| [`phil/delegated-accounts-bundle`](https://github.com/parler-haut-interagir-librement/delegated-accounts-bundle) | Les comptes délégués dans Symfony : délégations et comptes pour lesquels agit chaque session gardés avec Doctrine DBAL, revendication act de phil/identity-provider-bundle, purge. |
 | [`phil/age-gate`](https://github.com/parler-haut-interagir-librement/age-gate) | Demander à un visiteur une tranche d'âge, jamais une date de naissance, et ouvrir un contenu selon son âge minimum, d'après ISO/IEC 27566-1. |
 | [`phil/age-gate-bundle`](https://github.com/parler-haut-interagir-librement/age-gate-bundle) | Ouvrir un contenu selon son âge minimum dans Symfony : un formulaire neutre qui demande une tranche d'âge, la réponse gardée dans la session pour la visite, un voteur pour is_granted(). |
 | [`phil/webauthn-step-up`](https://github.com/parler-haut-interagir-librement/webauthn-step-up) | La clé d'accès redemandée avant une action sensible pour les sites autonomes, sur le mode sudo de Symfony 8.2. |

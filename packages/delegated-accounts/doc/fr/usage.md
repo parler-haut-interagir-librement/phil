@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=feb20af7baa4163515041e240336cfd943213e2f7c952bf07e09958a347507e3 -->
+<!-- phil-dev source-sha256=705ab94acd8e8130d97ae89d53e2e5160882cfc18a0cbcf5a3f3a1b1627e4b9e -->
 # Utilisation
 
 ## Accorder une délégation
@@ -59,7 +59,7 @@ cache du compte quitté : un droit retiré pendant que la personne était ailleu
 ## La revendication `act`
 
 phil/identity-provider-bundle pose deux questions à son port `Delegations` ; `DelegatedAccounts` répond aux deux.
-Écrivez l'adaptateur dans l'application :
+`phil/delegated-accounts-bundle` branche cet adaptateur ; sans le bundle, écrivez-le dans l'application :
 
 ```php
 use Phil\DelegatedAccounts\DelegatedAccounts;
