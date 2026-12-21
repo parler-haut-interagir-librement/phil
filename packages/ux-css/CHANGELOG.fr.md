@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=045c809820f020c657186e37fb570924b0e12237e89d9b23d87834e450a13e1e -->
+<!-- phil-dev source-sha256=ed070bb12b2b65e7888fef8d7e41d19547783b1f696c13e5aef9024d31c1fcff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Ajouté
 
+- `css/families/` : 25 familles de plus, une feuille chacune, qu'un site importe au besoin — les familles de Tailwind
+  CSS sauf les six que la palette a déjà, qui gardent leurs teintes, et `brown`, `camo`, `choco`, `jungle` et `sand`
+  d'Open Props. Chacune a les onze tons de la palette, numérotés selon leur clarté OKLCH, dans sRGB, et tient la règle
+  de contraste avec la palette et toutes les autres familles ; la teinte et le chroma suivent sa source, créditée dans
+  la feuille (licence MIT). Copiées dans `dist/families/` par `bin/build.php`.
+- `css/social.css` : les couleurs des marques, `--phil-social-<genre>` pour chaque genre international d'adresse de
+  `phil/url`, d'après Open Props et la charte de chaque plateforme ; un élément marqué `data-url-type`, comme l'écrit
+  `link_tag()` de `phil/url-bundle`, peint le `svg` de son icône dans la couleur de la marque, avec un halo là où la
+  marque seule tombe sous 3:1 sur la surface, et dans la couleur du texte en couleurs forcées. Décoratif : le texte du
+  lien garde sa couleur. Copiée dans `dist/social.css`.
 - `css/layers/base.css` : l'élément `time`, sans classe, prend des chiffres tabulaires : ses chiffres gardent leur
   largeur quand un script le réécrit dans le fuseau du lecteur, comme le fait la recette `Time` de `phil/ux-kit-bundle`.
 - `css/layers/components.css` : un bouton marqué `aria-busy="true"` montre l'indicateur de chargement d'`isLoading` sans

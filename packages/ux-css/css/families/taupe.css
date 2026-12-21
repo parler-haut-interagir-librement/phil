@@ -1,0 +1,24 @@
+/*
+ * phil-ux — the taupe family, which a site imports only if it uses it.
+ *
+ * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the taupe of Tailwind CSS at these lightnesses,
+ * the chroma lowered where the tone would leave sRGB or break the rule.
+ *
+ * After Tailwind CSS, MIT License, Copyright (c) Tailwind Labs, Inc. — https://tailwindcss.com
+ */
+@layer phil.palette {
+    :root {
+        --phil-taupe-05: oklch(0.05 0.001 49);
+        --phil-taupe-10: oklch(0.10 0.002 49);
+        --phil-taupe-20: oklch(0.20 0.007 44);
+        --phil-taupe-30: oklch(0.30 0.012 36);
+        --phil-taupe-40: oklch(0.40 0.016 37);
+        --phil-taupe-50: oklch(0.50 0.019 41);
+        --phil-taupe-60: oklch(0.60 0.018 42);
+        --phil-taupe-70: oklch(0.70 0.014 41);
+        --phil-taupe-80: oklch(0.80 0.010 40);
+        --phil-taupe-90: oklch(0.90 0.005 36);
+        --phil-taupe-95: oklch(0.95 0.002 22);
+    }
+}

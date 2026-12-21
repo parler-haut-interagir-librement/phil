@@ -9,6 +9,8 @@
 | `Calc` | Numbers, lengths, durations, `calc()` and its operators, precedence and parentheses, `var()` followed and computed once, what has no value, the bounds on the text, its pieces and the depth of `var()` |
 | `DesignTokens` | Each type of the format, aliases, `light-dark()` and its dark value, a zero among lengths, what is left out, the prefix, the order, names of digits as objects, rounding, phil-ux's tokens, `dist/tokens.json` up to date |
 | The theme | The contrast rule on the package's tokens, the numbering of the palette, the grid of each role in both schemes, colours and dimensions in separate layers, the t-shirt scales and their multipliers, the touch targets |
+| The families | A sheet per family of Tailwind CSS and Open Props but those of the palette, eleven tones numbered by lightness, the contrast rule with the palette and each other, the `phil.palette` layer, the credit of the source, `dist/families/` up to date |
+| The colours of the brands | A token per kind of address of `phil/url` but the website, in OKLCH within sRGB, the colours of Open Props kept, a halo where a brand falls below 3:1 on a surface, the icon dressed and never the text, forced colours, `dist/social.css` up to date |
 | The stylesheets | The entry's layers and imports, every `var()` declared or with a fallback, every class named `isX` or `hasX` and documented, an animation only where reduced motion is handled, the elements and Symfony's form markup dressed, the components the kit relies on, no colour of their own nor palette read in the layers, logical directions, the print fallback, the tones and sizes last |
 
 ```sh

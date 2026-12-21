@@ -1,0 +1,24 @@
+/*
+ * phil-ux — the camo family, which a site imports only if it uses it.
+ *
+ * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the camo of Open Props at these lightnesses,
+ * the chroma lowered where the tone would leave sRGB or break the rule.
+ *
+ * After Open Props, MIT License, Copyright (c) 2021 Adam Argyle — https://open-props.style
+ */
+@layer phil.palette {
+    :root {
+        --phil-camo-05: oklch(0.05 0.008 100);
+        --phil-camo-10: oklch(0.10 0.015 100);
+        --phil-camo-20: oklch(0.20 0.035 100);
+        --phil-camo-30: oklch(0.30 0.053 100);
+        --phil-camo-40: oklch(0.40 0.075 102);
+        --phil-camo-50: oklch(0.50 0.096 103);
+        --phil-camo-60: oklch(0.60 0.118 105);
+        --phil-camo-70: oklch(0.70 0.140 110);
+        --phil-camo-80: oklch(0.80 0.163 113);
+        --phil-camo-90: oklch(0.90 0.129 113);
+        --phil-camo-95: oklch(0.95 0.067 111);
+    }
+}

@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 /*
- * Writes dist/phil-ux.css, the single-file stylesheet, from css/phil-ux.css and the files it imports, and
- * dist/tokens.json, its tokens in the format of the Design Tokens Community Group, from css/tokens/:
+ * Writes dist/phil-ux.css, the single-file stylesheet, from css/phil-ux.css and the files it imports,
+ * dist/tokens.json, its tokens in the format of the Design Tokens Community Group, from css/tokens/, and copies the
+ * sheets a site imports on demand, css/families/ and css/social.css, where AssetMapper maps dist/:
  * `php bin/build.php` from the package, after a change under css/. The tests fail while either is stale.
  */
 
@@ -31,3 +32,16 @@ echo "dist/phil-ux.css written.\n";
 $tokens = DesignTokens::fromSheet(TokenSheet::fromFiles(...DesignTokens::sources(__DIR__.'/../css')));
 file_put_contents(__DIR__.'/../dist/tokens.json', $tokens->toJson());
 echo 'dist/tokens.json written; left out, their value having no type of the format: '.implode(', ', $tokens->skipped()).".\n";
+
+// The optional sheets declare their own layers, so they are served as written.
+$families = glob(__DIR__.'/../css/families/*.css');
+
+if (!is_dir(__DIR__.'/../dist/families')) {
+    mkdir(__DIR__.'/../dist/families');
+}
+
+foreach ([...false === $families ? [] : $families, __DIR__.'/../css/social.css'] as $sheet) {
+    copy($sheet, __DIR__.'/../dist/'.substr($sheet, strlen(__DIR__.'/../css/')));
+}
+
+echo "dist/families/ and dist/social.css copied.\n";

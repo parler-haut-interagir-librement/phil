@@ -59,6 +59,16 @@ and update it as a dependency.
 imports each file into its layer with `@import url(…) layer(…)`; a pipeline that follows `@import` can take it, and a
 site that wants only some layers imports the files it needs into the same layers.
 
+## The sheets imported on demand
+
+`dist/families/<family>.css`, the other families, and `dist/social.css`, the colours of the brands, are not part of
+`phil-ux.css`: a site links or imports those it uses, after it. Each fills its own layers.
+
+```twig
+<link rel="stylesheet" href="{{ asset('phil-ux/phil-ux.css') }}">
+<link rel="stylesheet" href="{{ asset('phil-ux/social.css') }}">
+```
+
 ## The cascade layers
 
 ```css

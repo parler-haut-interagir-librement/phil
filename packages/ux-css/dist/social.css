@@ -1,0 +1,187 @@
+/*
+ * phil-ux — the colours of the brands, which a site imports only if it shows the icons of social networks and other
+ * platforms. Not part of phil-ux.css; import it after it:
+ *
+ *     @import url("phil-ux/social.css");
+ *
+ * One token per kind of address of phil/url, `--phil-social-<kind>`, the value of its `KnownUrlType` (a website has
+ * none). `--phil-brand-*` stays the brand of the site. An element marked `data-url-type="<kind>"`, as the `link_tag()`
+ * of phil/url-bundle writes it, paints its icon in the colour of the brand; its text keeps the colour of links. The
+ * colour is decorative: the name of the platform is always written, at least for screen readers.
+ *
+ * A brand below 3:1 on the surface of a scheme (black logos in dark, pale greens and blues in light) gets a halo, a
+ * contour in the colour of text, so its shape stays visible. Under white text, as a fill, only facebook, pinterest,
+ * twitch and discord reach 4.5:1: the sheet never uses them as fills.
+ *
+ * After the brand colours of Open Props (MIT License, Copyright (c) 2021 Adam Argyle, https://open-props.style), and the
+ * brand guidelines of each platform for the others, as named beside each colour.
+ */
+@layer phil.palette {
+    :root {
+        --phil-social-facebook: oklch(0.564 0.240 261.2); /* #0866FF, Open Props */
+        --phil-social-instagram: oklch(0.612 0.245 333.8); /* #D32DBF, Open Props, the magenta of its gradient */
+        --phil-social-x: oklch(0 0 0); /* #000000, x.com */
+        --phil-social-x-halo: light-dark(oklch(0 0 0 / 0), var(--phil-neutral-95));
+        --phil-social-threads: oklch(0 0 0); /* #000000, meta.com/brand/resources/instagram/threads */
+        --phil-social-threads-halo: light-dark(oklch(0 0 0 / 0), var(--phil-neutral-95));
+        --phil-social-bluesky: oklch(0.626 0.203 255.4); /* #1185FE, bsky.social/about/blog/press-faq */
+        --phil-social-linkedin: oklch(0.516 0.163 254.7); /* #0A66C2, brand.linkedin.com */
+        --phil-social-tiktok: oklch(0.647 0.238 17.7); /* #FE2C55, Open Props, Razzmatazz */
+        --phil-social-youtube: oklch(0.628 0.257 29.2); /* #FF0000, Open Props */
+        --phil-social-vimeo: oklch(0.728 0.137 227.5); /* #1AB7EA, press.vimeo.com/brand-guidelines */
+        --phil-social-vimeo-halo: light-dark(var(--phil-neutral-10), oklch(0 0 0 / 0));
+        --phil-social-twitch: oklch(0.591 0.254 296.1); /* #9146FF, Open Props */
+        --phil-social-pinterest: oklch(0.582 0.236 25.5); /* #E60023, Open Props */
+        --phil-social-reddit: oklch(0.660 0.229 35.4); /* #FF4500, Open Props */
+        --phil-social-tumblr: oklch(0.390 0.044 257.4); /* #36465D, tumblr.com/logo */
+        --phil-social-tumblr-halo: light-dark(oklch(0 0 0 / 0), var(--phil-neutral-95));
+        --phil-social-flickr: oklch(0.528 0.201 258.6); /* #0063DC, flickr.com */
+        --phil-social-discord: oklch(0.577 0.209 273.9); /* #5865F2, Open Props */
+        --phil-social-github: oklch(0.206 0.002 17.3); /* #181717, github.com/logos */
+        --phil-social-github-halo: light-dark(oklch(0 0 0 / 0), var(--phil-neutral-95));
+        --phil-social-spotify: oklch(0.770 0.212 148.7); /* #1ED760, Open Props */
+        --phil-social-spotify-halo: light-dark(var(--phil-neutral-10), oklch(0 0 0 / 0));
+        --phil-social-soundcloud: oklch(0.676 0.217 38.8); /* #FF5500, press.soundcloud.com */
+        --phil-social-bandcamp: oklch(0.571 0.072 218); /* #408294, bandcamp.com/buttons */
+        --phil-social-patreon: oklch(0 0 0); /* #000000, patreon.com/brand */
+        --phil-social-patreon-halo: light-dark(oklch(0 0 0 / 0), var(--phil-neutral-95));
+        --phil-social-kickstarter: oklch(0.748 0.184 155.2); /* #05CE78, kickstarter.com/help/brand_assets */
+        --phil-social-kickstarter-halo: light-dark(var(--phil-neutral-10), oklch(0 0 0 / 0));
+        --phil-social-etsy: oklch(0.674 0.188 42.3); /* #F16521, etsy.com/press */
+        --phil-social-linktree: oklch(0.812 0.222 145.7); /* #43E55E, linktr.ee */
+        --phil-social-linktree-halo: light-dark(var(--phil-neutral-10), oklch(0 0 0 / 0));
+        --phil-social-wikipedia: oklch(0 0 0); /* #000000, commons.wikimedia.org, Wikipedia-logo-v2.svg */
+        --phil-social-wikipedia-halo: light-dark(oklch(0 0 0 / 0), var(--phil-neutral-95));
+        --phil-social-mastodon: oklch(0.593 0.224 276.8); /* #6364FF, github.com/mastodon/mastodon, logo-symbol-icon.svg */
+    }
+}
+
+@layer phil.components {
+    :where([data-url-type]) {
+        --phil-social: currentcolor;
+        --phil-social-halo: oklch(0 0 0 / 0);
+    }
+
+    [data-url-type="facebook"] {
+        --phil-social: var(--phil-social-facebook);
+    }
+
+    [data-url-type="instagram"] {
+        --phil-social: var(--phil-social-instagram);
+    }
+
+    [data-url-type="x"] {
+        --phil-social: var(--phil-social-x);
+        --phil-social-halo: var(--phil-social-x-halo);
+    }
+
+    [data-url-type="threads"] {
+        --phil-social: var(--phil-social-threads);
+        --phil-social-halo: var(--phil-social-threads-halo);
+    }
+
+    [data-url-type="bluesky"] {
+        --phil-social: var(--phil-social-bluesky);
+    }
+
+    [data-url-type="linkedin"] {
+        --phil-social: var(--phil-social-linkedin);
+    }
+
+    [data-url-type="tiktok"] {
+        --phil-social: var(--phil-social-tiktok);
+    }
+
+    [data-url-type="youtube"] {
+        --phil-social: var(--phil-social-youtube);
+    }
+
+    [data-url-type="vimeo"] {
+        --phil-social: var(--phil-social-vimeo);
+        --phil-social-halo: var(--phil-social-vimeo-halo);
+    }
+
+    [data-url-type="twitch"] {
+        --phil-social: var(--phil-social-twitch);
+    }
+
+    [data-url-type="pinterest"] {
+        --phil-social: var(--phil-social-pinterest);
+    }
+
+    [data-url-type="reddit"] {
+        --phil-social: var(--phil-social-reddit);
+    }
+
+    [data-url-type="tumblr"] {
+        --phil-social: var(--phil-social-tumblr);
+        --phil-social-halo: var(--phil-social-tumblr-halo);
+    }
+
+    [data-url-type="flickr"] {
+        --phil-social: var(--phil-social-flickr);
+    }
+
+    [data-url-type="discord"] {
+        --phil-social: var(--phil-social-discord);
+    }
+
+    [data-url-type="github"] {
+        --phil-social: var(--phil-social-github);
+        --phil-social-halo: var(--phil-social-github-halo);
+    }
+
+    [data-url-type="spotify"] {
+        --phil-social: var(--phil-social-spotify);
+        --phil-social-halo: var(--phil-social-spotify-halo);
+    }
+
+    [data-url-type="soundcloud"] {
+        --phil-social: var(--phil-social-soundcloud);
+    }
+
+    [data-url-type="bandcamp"] {
+        --phil-social: var(--phil-social-bandcamp);
+    }
+
+    [data-url-type="patreon"] {
+        --phil-social: var(--phil-social-patreon);
+        --phil-social-halo: var(--phil-social-patreon-halo);
+    }
+
+    [data-url-type="kickstarter"] {
+        --phil-social: var(--phil-social-kickstarter);
+        --phil-social-halo: var(--phil-social-kickstarter-halo);
+    }
+
+    [data-url-type="etsy"] {
+        --phil-social: var(--phil-social-etsy);
+    }
+
+    [data-url-type="linktree"] {
+        --phil-social: var(--phil-social-linktree);
+        --phil-social-halo: var(--phil-social-linktree-halo);
+    }
+
+    [data-url-type="wikipedia"] {
+        --phil-social: var(--phil-social-wikipedia);
+        --phil-social-halo: var(--phil-social-wikipedia-halo);
+    }
+
+    [data-url-type="mastodon"] {
+        --phil-social: var(--phil-social-mastodon);
+    }
+
+    :where([data-url-type]) svg {
+        color: var(--phil-social);
+        filter: drop-shadow(1px 0 0 var(--phil-social-halo)) drop-shadow(-1px 0 0 var(--phil-social-halo))
+            drop-shadow(0 1px 0 var(--phil-social-halo)) drop-shadow(0 -1px 0 var(--phil-social-halo));
+    }
+
+    @media (forced-colors: active) {
+        :where([data-url-type]) svg {
+            color: CanvasText;
+            filter: none;
+        }
+    }
+}

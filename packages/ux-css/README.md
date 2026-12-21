@@ -23,6 +23,8 @@ The recipes of the PHIL UX kit for the Symfony UX Toolkit take their look from t
 |---|---|---|
 | Tokens: dimensions | Space, text, radius, shadow in t-shirt sizes, fonts, motion, global multipliers | Implemented and tested |
 | Tokens: palette | Seven OKLCH hues numbered by lightness, in sRGB | Implemented and tested |
+| Other families | 25 more, from Tailwind CSS and Open Props, one sheet each, imported on demand, under the same contrast rule | Implemented and tested |
+| Colours of the brands | `social.css`: a token per kind of address of `phil/url`, the icon of a `data-url-type` link in its colour | Implemented and tested |
 | Tokens: colour roles | Surface, text, link, focus; the fill/border/on × quiet/loud grid of six roles; light and dark | Implemented and tested |
 | Classless base | Typography, page elements, focus ring, forms and Symfony's form markup, buttons, tables, dialogs, disclosures, navigation, gauges, popovers, reduced motion | Implemented and tested |
 | Layout | `isStack`, `isCluster`, `isGrid`, `isCenter`, `isNarrow`, `isSplit`, `isFullHeight`, `isCover`, `isBleed`, `hasEntrance` | Implemented |
@@ -41,7 +43,7 @@ The recipes of the PHIL UX kit for the Symfony UX Toolkit take their look from t
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | AssetMapper, npm, a copied file; the cascade layers. |
-| [Tokens](doc/tokens.md) | The scales, the palette, the colour roles, and the tokens as DTCG JSON for design tools. |
+| [Tokens](doc/tokens.md) | The scales, the palette, the other families, the colours of the brands, the colour roles, and the tokens as DTCG JSON for design tools. |
 | [Themes](doc/themes.md) | Light and dark, `data-theme`, a site's overrides. |
 | [Elements](doc/elements.md) | What the classless base dresses, forms and Symfony's markup included. |
 | [Layout](doc/layout.md) | The layout classes. |

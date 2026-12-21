@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a32a70e75f2e5c343725bdbcf60343552327658b90918fc63e69929a4f4dc01f -->
+<!-- phil-dev source-sha256=c9e6f990b683a13b5022737fabea04ef452fa11e89dcca0d43368f707fea2451 -->
 # Liens, redirections et adresses canoniques
 
 ## Le champ `LinkType`
@@ -53,6 +53,16 @@ final readonly class PageLink implements LinkKind
 ```twig
 {{ link_tag(event.link) }}
 {# <a href="https://example.com/guide.pdf#p2" target="_blank" rel="noopener noreferrer" title="The guide" download>Guide</a> #}
+```
+
+Une adresse web d'un genre international de `phil/url` le porte dans `data-url-type`, la valeur de son
+`KnownUrlType` ; un site web, une adresse courriel ou un numéro de téléphone n'en porte aucun. La feuille facultative
+`social.css` de `phil/ux-css` peint l'icône d'un tel lien dans la couleur de la marque, sans classe ni attribut
+`style` ; le texte du lien garde sa couleur et nomme la plateforme.
+
+```twig
+{{ link_tag(member.youtube) }}
+{# <a href="https://www.youtube.com/@phil" data-url-type="youtube">YouTube</a> #}
 ```
 
 ## Redirections après un formulaire

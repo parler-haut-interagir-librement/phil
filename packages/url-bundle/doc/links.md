@@ -52,6 +52,16 @@ address; a download adds `download`.
 {# <a href="https://example.com/guide.pdf#p2" target="_blank" rel="noopener noreferrer" title="The guide" download>Guide</a> #}
 ```
 
+A web address of an international kind of `phil/url` carries it in `data-url-type`, the value of its `KnownUrlType`;
+a website, an e-mail address or a phone number carries none. The optional `social.css` of `phil/ux-css` paints the
+icon of such a link in the colour of the brand, without a class nor a `style` attribute; the text of the link keeps
+its colour, and names the platform.
+
+```twig
+{{ link_tag(member.youtube) }}
+{# <a href="https://www.youtube.com/@phil" data-url-type="youtube">YouTube</a> #}
+```
+
 ## Redirects after a form
 
 The service `Phil\Url\TrustedRedirects` follows a target only to the page's own origin or to the origins of

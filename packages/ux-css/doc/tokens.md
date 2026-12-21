@@ -61,6 +61,67 @@ the 7:1 of success criterion 1.4.6.
 
 Each chroma is the hue's own, held within the sRGB gamut at every lightness, so a tone looks the same on every screen.
 
+## The other families
+
+Twenty-five more families, one sheet each under `css/families/` (and `dist/families/`), which a site imports only if it
+uses them: the families of Tailwind CSS, `cyan`, `emerald`, `fuchsia`, `gray`, `indigo`, `lime`, `mauve`, `mist`,
+`olive`, `orange`, `pink`, `purple`, `rose`, `sky`, `slate`, `stone`, `taupe`, `teal`, `yellow`, `zinc`, and those Open
+Props adds, `brown`, `camo`, `choco`, `jungle`, `sand`. Where Tailwind CSS names a family the palette also has —
+`neutral`, `red`, `green`, `amber`, `blue`, `violet` —, the palette keeps its own hue, since the roles read it.
+
+```css
+@import url("phil-ux/phil-ux.css");
+@import url("phil-ux/families/teal.css");   /* --phil-teal-05 … --phil-teal-95 */
+```
+
+Each family has the eleven tones of the palette, numbered by their lightness, and the same rule: two tones 50 apart,
+of any families, reach 4.5:1, 40 apart 3:1. The hue and the chroma of each tone follow the family of its source at
+that lightness, not its values: the chroma is lowered where the tone would leave sRGB or break the rule. Each sheet
+fills the `phil.palette` layer itself, so it is imported without `layer()`, after `phil-ux.css`.
+
+The components never read a family, nor the palette: a site gives a family to a role in its own stylesheet.
+
+```css
+:root {
+    --phil-color-info-fill-loud: light-dark(var(--phil-teal-40), var(--phil-teal-70));
+}
+```
+
+The families come from Tailwind CSS (MIT License, Copyright (c) Tailwind Labs, Inc.) and Open Props (MIT License,
+Copyright (c) 2021 Adam Argyle); each sheet credits its own.
+
+## The colours of the brands
+
+`css/social.css` (and `dist/social.css`), which a site imports only if it shows the icons of social networks and other
+platforms, holds one token per international kind of address of `phil/url`, named after the value of its
+`KnownUrlType`: `--phil-social-facebook`, `--phil-social-youtube`, `--phil-social-mastodon`… The website, which is no
+brand, has none. `--phil-brand-*` stays the brand of the site.
+
+```css
+@import url("phil-ux/phil-ux.css");
+@import url("phil-ux/social.css");
+```
+
+An element marked `data-url-type="<kind>"`, as `link_tag()` of `phil/url-bundle` writes it, paints the `svg` of its
+icon in the colour of the brand, with no class nor `style` attribute; its text keeps the colour of links.
+
+```html
+<a href="https://www.youtube.com/@phil" data-url-type="youtube"><svg aria-hidden="true">…</svg> YouTube</a>
+```
+
+The colour is decorative: the name of the platform is always written, at least for screen readers. A brand below 3:1
+on the surface of a scheme — the black of X, Threads, GitHub, Patreon and Wikipedia, the navy of Tumblr in dark; the
+pale blue of Vimeo and the greens of Spotify, Kickstarter and Linktree in light — gets a halo, a contour in the colour
+of text, so its shape stays visible. As a fill under white text, only Facebook, Pinterest, Twitch and Discord would
+reach 4.5:1, so the sheet never fills with a brand. In forced colours, the icon takes the colour of text.
+
+| Source | Kinds |
+|---|---|
+| Open Props (MIT License) | `facebook`, `instagram` (the magenta of its gradient), `youtube`, `tiktok`, `twitch`, `pinterest`, `reddit`, `discord`, `spotify` |
+| The brand guidelines of each platform | `x`, `threads`, `bluesky`, `linkedin`, `vimeo`, `tumblr`, `flickr`, `github`, `soundcloud`, `bandcamp`, `patreon`, `kickstarter`, `etsy`, `linktree`, `wikipedia`, `mastodon` |
+
+The value of each brand, its hexadecimal colour and its source are written beside its token in `social.css`.
+
 ## The colour roles
 
 Components read roles, never the palette. Each role is `light-dark(<light tone>, <dark tone>)`.

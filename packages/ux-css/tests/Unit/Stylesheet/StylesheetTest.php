@@ -194,7 +194,7 @@ final class StylesheetTest extends TestCase
             $css = (string) preg_replace('#/\*.*?\*/#s', '', $this->read($path));
 
             self::assertDoesNotMatchRegularExpression('/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/', $css, $path);
-            self::assertDoesNotMatchRegularExpression('/var\(--phil-(?:neutral|brand|red|green|amber|blue|violet)-\d/', $css, $path);
+            self::assertDoesNotMatchRegularExpression('/var\(--phil-(?:[a-z]+-\d{2}\b|social-)/', $css, $path);
             self::assertDoesNotMatchRegularExpression('/font-size:\s*[\d.]+px/', $css, $path);
         }
     }
@@ -229,6 +229,8 @@ final class StylesheetTest extends TestCase
     }
 
     /**
+     * The sheets of phil-ux.css, without those a site imports on demand: the families and the colours of the brands.
+     *
      * @return list<string>
      */
     private function files(): array
@@ -237,7 +239,10 @@ final class StylesheetTest extends TestCase
         self::assertIsArray($files);
         sort($files);
 
-        return array_map(static fn (string $path): string => substr($path, \strlen(self::CSS)), $files);
+        return array_values(array_filter(
+            array_map(static fn (string $path): string => substr($path, \strlen(self::CSS)), $files),
+            static fn (string $file): bool => !str_starts_with($file, 'families/') && 'social.css' !== $file,
+        ));
     }
 
     /**

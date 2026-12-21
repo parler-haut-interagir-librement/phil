@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=559c9e9add516b78475c8ffe2f2c27ada7246277050bddbcbce3169ac56f6c20 -->
+<!-- phil-dev source-sha256=127991dbc68abc8e3922433238cc67cedc0c7b530dec74b00a25595417cd6377 -->
 # Jetons
 
 Chaque jeton est une propriété personnalisée de `:root` nommée `--phil-*`, dans l'un de trois fichiers :
@@ -62,6 +62,70 @@ Sur la surface sombre, neutral 15, le texte, neutral 95, atteint 17:1 et le text
 deux dépassent le 7:1 du critère de succès 1.4.6.
 
 Chaque chroma est propre à sa teinte, tenu dans la gamme sRGB à chaque clarté : un ton paraît le même sur chaque écran.
+
+## Les autres familles
+
+Vingt-cinq familles de plus, une feuille chacune sous `css/families/` (et `dist/families/`), qu'un site importe
+seulement s'il s'en sert : les familles de Tailwind CSS, `cyan`, `emerald`, `fuchsia`, `gray`, `indigo`, `lime`,
+`mauve`, `mist`, `olive`, `orange`, `pink`, `purple`, `rose`, `sky`, `slate`, `stone`, `taupe`, `teal`, `yellow`,
+`zinc`, et celles qu'ajoute Open Props, `brown`, `camo`, `choco`, `jungle`, `sand`. Quand Tailwind CSS nomme une famille
+que la palette a aussi — `neutral`, `red`, `green`, `amber`, `blue`, `violet` —, la palette garde sa propre teinte,
+puisque les rôles la lisent.
+
+```css
+@import url("phil-ux/phil-ux.css");
+@import url("phil-ux/families/teal.css");   /* --phil-teal-05 … --phil-teal-95 */
+```
+
+Chaque famille a les onze tons de la palette, numérotés selon leur clarté, et la même règle : deux tons à 50 d'écart,
+de n'importe quelles familles, atteignent 4,5:1, à 40 d'écart 3:1. La teinte et le chroma de chaque ton suivent la
+famille de sa source à cette clarté, pas ses valeurs : le chroma est abaissé là où le ton sortirait de sRGB ou
+briserait la règle. Chaque feuille remplit elle-même la couche `phil.palette` : elle s'importe sans `layer()`, après
+`phil-ux.css`.
+
+Les composants ne lisent jamais une famille, ni la palette : un site donne une famille à un rôle dans sa propre feuille.
+
+```css
+:root {
+    --phil-color-info-fill-loud: light-dark(var(--phil-teal-40), var(--phil-teal-70));
+}
+```
+
+Les familles viennent de Tailwind CSS (licence MIT, Copyright (c) Tailwind Labs, Inc.) et d'Open Props (licence MIT,
+Copyright (c) 2021 Adam Argyle) ; chaque feuille crédite la sienne.
+
+## Les couleurs des marques
+
+`css/social.css` (et `dist/social.css`), qu'un site importe seulement s'il montre les icônes des réseaux sociaux et
+d'autres plateformes, tient un jeton par genre international d'adresse de `phil/url`, nommé selon la valeur de son
+`KnownUrlType` : `--phil-social-facebook`, `--phil-social-youtube`, `--phil-social-mastodon`… Le site web, qui n'est
+pas une marque, n'en a pas. `--phil-brand-*` reste la marque du site.
+
+```css
+@import url("phil-ux/phil-ux.css");
+@import url("phil-ux/social.css");
+```
+
+Un élément marqué `data-url-type="<genre>"`, comme l'écrit `link_tag()` de `phil/url-bundle`, peint le `svg` de son
+icône dans la couleur de la marque, sans classe ni attribut `style` ; son texte garde la couleur des liens.
+
+```html
+<a href="https://www.youtube.com/@phil" data-url-type="youtube"><svg aria-hidden="true">…</svg> YouTube</a>
+```
+
+La couleur est décorative : le nom de la plateforme est toujours écrit, au moins pour les lecteurs d'écran. Une marque
+sous 3:1 sur la surface d'un schéma — le noir de X, Threads, GitHub, Patreon et Wikipédia, le marine de Tumblr en
+sombre ; le bleu pâle de Vimeo et les verts de Spotify, Kickstarter et Linktree en clair — reçoit un halo, un contour
+dans la couleur du texte, pour que sa forme reste visible. En remplissage sous un texte blanc, seuls Facebook,
+Pinterest, Twitch et Discord atteindraient 4,5:1 : la feuille ne remplit donc jamais avec une marque. En couleurs
+forcées, l'icône prend la couleur du texte.
+
+| Source | Genres |
+|---|---|
+| Open Props (licence MIT) | `facebook`, `instagram` (le magenta de son dégradé), `youtube`, `tiktok`, `twitch`, `pinterest`, `reddit`, `discord`, `spotify` |
+| La charte de chaque plateforme | `x`, `threads`, `bluesky`, `linkedin`, `vimeo`, `tumblr`, `flickr`, `github`, `soundcloud`, `bandcamp`, `patreon`, `kickstarter`, `etsy`, `linktree`, `wikipedia`, `mastodon` |
+
+La valeur de chaque marque, sa couleur hexadécimale et sa source sont écrites à côté de son jeton dans `social.css`.
 
 ## Les rôles de couleur
 
