@@ -6,6 +6,19 @@ All notable changes to `phil/ddd-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- `make:ddd:command` writes the command in `Application/Command/`, `make:ddd:query` the query in `Application/Query/`,
+  and both write the handler in `Application/Handler/`: they were all directly in `Application/`. `make:ddd:context`
+  creates the three folders. The files already generated stay where they are and keep working.
+
+### Documentation
+
+- The layout says where an event handler goes, `Application/EventHandler/`, and how it differs from the handler of a
+  command or a query.
+
 ## 0.5.0-alpha - 2026-12-18
 
 The core moves to `phil/ddd`, and attributes replace the marker interfaces of the handlers: see the

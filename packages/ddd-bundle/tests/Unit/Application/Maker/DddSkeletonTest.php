@@ -27,6 +27,9 @@ final class DddSkeletonTest extends TestCase
                 'src/Catalog/Domain/ValueObject/.gitignore',
                 'src/Catalog/Domain/Repository/.gitignore',
                 'src/Catalog/Application/.gitignore',
+                'src/Catalog/Application/Command/.gitignore',
+                'src/Catalog/Application/Query/.gitignore',
+                'src/Catalog/Application/Handler/.gitignore',
                 'src/Catalog/Infrastructure/.gitignore',
                 'src/Catalog/Infrastructure/translations/.gitignore',
             ],
@@ -140,34 +143,35 @@ final class DddSkeletonTest extends TestCase
         $files = new DddSkeleton()->command('Catalog', 'AddProduct');
 
         self::assertCount(2, $files);
-        self::assertSame('src/Catalog/Application/AddProductCommand.php', $files[0]->path);
+        self::assertSame('src/Catalog/Application/Command/AddProductCommand.php', $files[0]->path);
         self::assertSame(<<<'PHP'
             <?php
 
             declare(strict_types=1);
 
-            namespace App\Catalog\Application;
+            namespace App\Catalog\Application\Command;
 
             use Phil\Ddd\Bus\Command;
 
             /**
              * Add product, through the command bus. A command carries identifiers and scalars only, and returns nothing.
              *
-             * @see AddProductHandler
+             * @see \App\Catalog\Application\Handler\AddProductHandler
              */
             final readonly class AddProductCommand implements Command
             {
             }
 
             PHP, $files[0]->contents);
-        self::assertSame('src/Catalog/Application/AddProductHandler.php', $files[1]->path);
+        self::assertSame('src/Catalog/Application/Handler/AddProductHandler.php', $files[1]->path);
         self::assertSame(<<<'PHP'
             <?php
 
             declare(strict_types=1);
 
-            namespace App\Catalog\Application;
+            namespace App\Catalog\Application\Handler;
 
+            use App\Catalog\Application\Command\AddProductCommand;
             use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 
             /**
@@ -188,13 +192,13 @@ final class DddSkeletonTest extends TestCase
     {
         $files = new DddSkeleton()->query('Catalog', 'FindProductQuery');
 
-        self::assertSame('src/Catalog/Application/FindProductQuery.php', $files[0]->path);
+        self::assertSame('src/Catalog/Application/Query/FindProductQuery.php', $files[0]->path);
         self::assertSame(<<<'PHP'
             <?php
 
             declare(strict_types=1);
 
-            namespace App\Catalog\Application;
+            namespace App\Catalog\Application\Query;
 
             use Phil\Ddd\Bus\Query;
 
@@ -202,7 +206,7 @@ final class DddSkeletonTest extends TestCase
              * Find product: asked of its handler, directly or through the query bus. Replace null by the type of the answer, here
              * and in the handler.
              *
-             * @see FindProductHandler
+             * @see \App\Catalog\Application\Handler\FindProductHandler
              *
              * @implements Query<null>
              */
@@ -211,14 +215,15 @@ final class DddSkeletonTest extends TestCase
             }
 
             PHP, $files[0]->contents);
-        self::assertSame('src/Catalog/Application/FindProductHandler.php', $files[1]->path);
+        self::assertSame('src/Catalog/Application/Handler/FindProductHandler.php', $files[1]->path);
         self::assertSame(<<<'PHP'
             <?php
 
             declare(strict_types=1);
 
-            namespace App\Catalog\Application;
+            namespace App\Catalog\Application\Handler;
 
+            use App\Catalog\Application\Query\FindProductQuery;
             use Phil\DddBundle\Application\Attribute\AsQueryHandler;
 
             /**
@@ -279,8 +284,8 @@ final class DddSkeletonTest extends TestCase
     {
         $skeleton = new DddSkeleton();
 
-        self::assertSame('src/Catalog/Application/CommandCommand.php', $skeleton->command('Catalog', 'Command')[0]->path);
-        self::assertSame('src/Catalog/Application/QueryHandler.php', $skeleton->query('Catalog', 'Query')[1]->path);
+        self::assertSame('src/Catalog/Application/Command/CommandCommand.php', $skeleton->command('Catalog', 'Command')[0]->path);
+        self::assertSame('src/Catalog/Application/Handler/QueryHandler.php', $skeleton->query('Catalog', 'Query')[1]->path);
     }
 
     /**

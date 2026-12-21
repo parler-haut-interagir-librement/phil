@@ -16,7 +16,10 @@ use InvalidArgumentException;
  * │   ├── Model/       # the entities, final, mapped by Doctrine attributes, the only Doctrine the domain admits
  * │   ├── ValueObject/ # the values, final readonly
  * │   └── Repository/  # the ports of the repositories, interfaces named <Name>RepositoryInterface
- * ├── Application/     # <Name>Command, <Name>Query, <Name>Handler
+ * ├── Application/
+ * │   ├── Command/     # <Name>Command
+ * │   ├── Query/       # <Name>Query
+ * │   └── Handler/     # <Name>Handler, of a command or of a query
  * └── Infrastructure/
  *     └── translations/ # <context>.<locale>.<format>, the context's own translation domain
  * ```
@@ -62,8 +65,8 @@ final readonly class DddSkeleton
     }
 
     /**
-     * The three layers of a new context, the `Model`, `ValueObject` and `Repository` folders of its domain and the
-     * translations folder of its infrastructure, each kept by an empty `.gitignore`, and its README.
+     * The three layers of a new context, the `Model`, `ValueObject` and `Repository` folders of its domain, the
+     * `Command`, `Query` and `Handler` folders of its application and the translations folder of its infrastructure, each kept by an empty `.gitignore`, and its README.
      *
      * @return list<SkeletonFile>
      *
@@ -86,6 +89,9 @@ final readonly class DddSkeleton
             new SkeletonFile($directory.'/Domain/ValueObject/.gitignore', ''),
             new SkeletonFile($directory.'/Domain/Repository/.gitignore', ''),
             new SkeletonFile($directory.'/Application/.gitignore', ''),
+            new SkeletonFile($directory.'/Application/Command/.gitignore', ''),
+            new SkeletonFile($directory.'/Application/Query/.gitignore', ''),
+            new SkeletonFile($directory.'/Application/Handler/.gitignore', ''),
             new SkeletonFile($directory.'/Infrastructure/.gitignore', ''),
             new SkeletonFile($directory.'/Infrastructure/translations/.gitignore', ''),
         ];
@@ -198,18 +204,20 @@ final readonly class DddSkeleton
         $base = $this->base($name, $kind);
         $message = $base.$kind;
         $handler = $base.'Handler';
-        $namespace = $this->namespace($context, 'Application');
+        $messageNamespace = $this->namespace($context, 'Application', $kind);
+        $handlerNamespace = $this->namespace($context, 'Application', 'Handler');
 
         return [
-            new SkeletonFile($this->path($context, $message, 'Application'), $this->render($kind.'.php.tpl', [
-                'namespace' => $namespace,
+            new SkeletonFile($this->path($context, $message, 'Application', $kind), $this->render($kind.'.php.tpl', [
+                'namespace' => $messageNamespace,
                 'class' => $message,
-                'handler' => $handler,
+                'handler' => $handlerNamespace.'\\'.$handler,
                 'subject' => ucfirst($this->words($base)),
             ])),
-            new SkeletonFile($this->path($context, $handler, 'Application'), $this->render($kind.'Handler.php.tpl', [
-                'namespace' => $namespace,
+            new SkeletonFile($this->path($context, $handler, 'Application', 'Handler'), $this->render($kind.'Handler.php.tpl', [
+                'namespace' => $handlerNamespace,
                 'class' => $handler,
+                'messageClass' => $messageNamespace.'\\'.$message,
                 'message' => $message,
             ])),
         ];

@@ -15,7 +15,7 @@ use Symfony\Component\Console\Input\InputInterface;
  * $ bin/console make:ddd:command Catalog AddProduct
  * ```
  *
- * writes `App\Catalog\Application\AddProductCommand` and `App\Catalog\Application\AddProductHandler`.
+ * writes `App\Catalog\Application\Command\AddProductCommand` and `App\Catalog\Application\Handler\AddProductHandler`.
  */
 final class MakeDddCommand extends AbstractDddMaker
 {

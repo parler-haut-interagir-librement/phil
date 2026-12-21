@@ -117,6 +117,9 @@ final class MakeDddTest extends TestCase
         self::assertFileExists($this->directory.'/src/Catalog/Domain/ValueObject/.gitignore');
         self::assertFileExists($this->directory.'/src/Catalog/Domain/Repository/.gitignore');
         self::assertFileExists($this->directory.'/src/Catalog/Application/.gitignore');
+        self::assertFileExists($this->directory.'/src/Catalog/Application/Command/.gitignore');
+        self::assertFileExists($this->directory.'/src/Catalog/Application/Query/.gitignore');
+        self::assertFileExists($this->directory.'/src/Catalog/Application/Handler/.gitignore');
         self::assertFileExists($this->directory.'/src/Catalog/Infrastructure/.gitignore');
         self::assertFileExists($this->directory.'/src/Catalog/Infrastructure/translations/.gitignore');
         self::assertStringStartsWith('# Catalog', (string) file_get_contents($this->directory.'/src/Catalog/README.md'));
@@ -145,10 +148,10 @@ final class MakeDddTest extends TestCase
         $command = $this->generate(new MakeDddCommand(), ['context' => 'Catalog', 'name' => 'AddProduct']);
         $query = $this->generate(new MakeDddQuery(), ['context' => 'Catalog', 'name' => 'FindProduct']);
 
-        self::assertFileExists($this->directory.'/src/Catalog/Application/AddProductCommand.php');
-        self::assertStringContainsString('#[AsCommandHandler]', (string) file_get_contents($this->directory.'/src/Catalog/Application/AddProductHandler.php'));
-        self::assertFileExists($this->directory.'/src/Catalog/Application/FindProductQuery.php');
-        self::assertStringContainsString('#[AsQueryHandler]', (string) file_get_contents($this->directory.'/src/Catalog/Application/FindProductHandler.php'));
+        self::assertFileExists($this->directory.'/src/Catalog/Application/Command/AddProductCommand.php');
+        self::assertStringContainsString('#[AsCommandHandler]', (string) file_get_contents($this->directory.'/src/Catalog/Application/Handler/AddProductHandler.php'));
+        self::assertFileExists($this->directory.'/src/Catalog/Application/Query/FindProductQuery.php');
+        self::assertStringContainsString('#[AsQueryHandler]', (string) file_get_contents($this->directory.'/src/Catalog/Application/Handler/FindProductHandler.php'));
         self::assertStringContainsString('Next: give the command its properties', $command);
         self::assertStringContainsString('Next: give the query its properties, and replace null', $query);
         self::assertStringContainsString('Inject the handler where the answer is needed, and call it; or name a query bus in phil_ddd.query_bus, and ask it.', $query);
@@ -193,18 +196,18 @@ final class MakeDddTest extends TestCase
 
     public function testAnExistingFileIsNotOverwrittenAndNothingIsWritten(): void
     {
-        mkdir($this->directory.'/src/Catalog/Application', 0o777, true);
-        file_put_contents($this->directory.'/src/Catalog/Application/AddProductHandler.php', 'mine');
+        mkdir($this->directory.'/src/Catalog/Application/Handler', 0o777, true);
+        file_put_contents($this->directory.'/src/Catalog/Application/Handler/AddProductHandler.php', 'mine');
 
         try {
             $this->generate(new MakeDddCommand(), ['context' => 'Catalog', 'name' => 'AddProduct']);
             self::fail('The handler was overwritten.');
         } catch (RuntimeCommandException $runtimeCommandException) {
-            self::assertSame('The file "src/Catalog/Application/AddProductHandler.php" exists: it is not overwritten.', $runtimeCommandException->getMessage());
+            self::assertSame('The file "src/Catalog/Application/Handler/AddProductHandler.php" exists: it is not overwritten.', $runtimeCommandException->getMessage());
         }
 
-        self::assertSame('mine', file_get_contents($this->directory.'/src/Catalog/Application/AddProductHandler.php'));
-        self::assertFileDoesNotExist($this->directory.'/src/Catalog/Application/AddProductCommand.php');
+        self::assertSame('mine', file_get_contents($this->directory.'/src/Catalog/Application/Handler/AddProductHandler.php'));
+        self::assertFileDoesNotExist($this->directory.'/src/Catalog/Application/Command/AddProductCommand.php');
     }
 
     /**

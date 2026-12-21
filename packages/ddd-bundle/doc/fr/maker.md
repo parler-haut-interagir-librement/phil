@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1aeb1551e6e42200af9d5761131690938ac09313c9049ca565fb0f6fbd264560 -->
+<!-- phil-dev source-sha256=eda861987a34527f4965e47ee50e577d9d646e010a08cdf7162edf207ba10e22 -->
 # Commandes Maker
 
 Avec `symfony/maker-bundle` installé, le bundle ajoute cinq commandes qui écrivent le squelette d'un contexte délimité et
@@ -10,10 +10,10 @@ composer require --dev symfony/maker-bundle
 
 | Commande | Arguments | Écrit |
 |---|---|---|
-| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, et `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Infrastructure/` et `Infrastructure/translations/`, chacun conservé par un `.gitignore` vide |
+| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, et `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Application/Command/`, `Application/Query/`, `Application/Handler/`, `Infrastructure/` et `Infrastructure/translations/`, chacun conservé par un `.gitignore` vide |
 | `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, un `Identifier` |
-| `make:ddd:command` | `<Context> <Name>` | `Application/<Name>Command.php`, une `Command` ; `Application/<Name>Handler.php`, son `CommandHandler` |
-| `make:ddd:query` | `<Context> <Name>` | `Application/<Name>Query.php`, une `Query` ; `Application/<Name>Handler.php`, son `QueryHandler` |
+| `make:ddd:command` | `<Context> <Name>` | `Application/Command/<Name>Command.php`, une `Command` ; `Application/Handler/<Name>Handler.php`, son `CommandHandler` |
+| `make:ddd:query` | `<Context> <Name>` | `Application/Query/<Name>Query.php`, une `Query` ; `Application/Handler/<Name>Handler.php`, son `QueryHandler` |
 | `make:ddd:event` | `<Context> <Name>` | `Domain/Event/<Name>.php`, un `DomainEvent` |
 
 Les chemins sont relatifs à `src/<Context>/`. Un argument manquant est demandé. Après l'écriture, chaque commande dit ce
@@ -36,10 +36,13 @@ src/
     │   └── Repository/
     │       └── ProductRepositoryInterface.php
     ├── Application/
-    │   ├── AddProductCommand.php
-    │   ├── AddProductHandler.php
-    │   ├── FindProductQuery.php
-    │   └── FindProductHandler.php
+    │   ├── Command/
+    │   │   └── AddProductCommand.php
+    │   ├── Query/
+    │   │   └── FindProductQuery.php
+    │   └── Handler/
+    │       ├── AddProductHandler.php
+    │       └── FindProductHandler.php
     └── Infrastructure/
         ├── Doctrine/
         │   ├── DoctrineProductRepository.php
@@ -58,6 +61,11 @@ reviennent : aucune commande n'écrit d'entité, de valeur ni de dépôt.
 - **`Domain/Repository`** contient les ports des dépôts, des interfaces nommées `*RepositoryInterface`, comme
   `ProductRepositoryInterface` ; leurs adaptateurs vivent dans `Infrastructure`. La règle PHPArkitect de
   `phil/dev-tools` attend encore `*Repository` : elle passe à `*RepositoryInterface` dans sa prochaine version.
+- **`Application/Command`** et **`Application/Query`** contiennent les messages, et **`Application/Handler`** leurs
+  *handlers* : exactement un par message, qui fait le travail ou donne la réponse.
+- **`Application/EventHandler`** contient ce qui réagit à un événement, ce qui est différent : l'événement est un fait
+  passé, aucun ou plusieurs *handlers* peuvent l'écouter, et celui qui le publie ne les connaît pas. Aucune commande n'en
+  écrit ; créez le dossier avec le premier.
 - Une interface qu'un autre contexte peut appeler porte `#[SharedContract]`, et un événement qu'un autre contexte
   écoute porte `#[IntegrationEvent]` : voir [Entre contextes](between-contexts.md). Il n'y a pas de dossier
   `Contracts`.
@@ -268,6 +276,9 @@ $ bin/console make:ddd:context Catalog
  created: src/Catalog/Domain/ValueObject/.gitignore
  created: src/Catalog/Domain/Repository/.gitignore
  created: src/Catalog/Application/.gitignore
+ created: src/Catalog/Application/Command/.gitignore
+ created: src/Catalog/Application/Query/.gitignore
+ created: src/Catalog/Application/Handler/.gitignore
  created: src/Catalog/Infrastructure/.gitignore
  created: src/Catalog/Infrastructure/translations/.gitignore
 
@@ -295,15 +306,15 @@ $ bin/console make:ddd:identifier Catalog Product
 
 $ bin/console make:ddd:command Catalog AddProduct
 
- created: src/Catalog/Application/AddProductCommand.php
- created: src/Catalog/Application/AddProductHandler.php
+ created: src/Catalog/Application/Command/AddProductCommand.php
+ created: src/Catalog/Application/Handler/AddProductHandler.php
 
   Success!
 
 $ bin/console make:ddd:query Catalog FindProduct
 
- created: src/Catalog/Application/FindProductQuery.php
- created: src/Catalog/Application/FindProductHandler.php
+ created: src/Catalog/Application/Query/FindProductQuery.php
+ created: src/Catalog/Application/Handler/FindProductHandler.php
 
   Success!
 
@@ -324,8 +335,9 @@ Le *handler* de commande écrit par `make:ddd:command` :
 
 declare(strict_types=1);
 
-namespace App\Catalog\Application;
+namespace App\Catalog\Application\Handler;
 
+use App\Catalog\Application\Command\AddProductCommand;
 use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 
 /**

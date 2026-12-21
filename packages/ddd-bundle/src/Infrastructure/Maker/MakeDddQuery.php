@@ -16,7 +16,7 @@ use Symfony\Component\Console\Input\InputInterface;
  * $ bin/console make:ddd:query Catalog FindProduct
  * ```
  *
- * writes `App\Catalog\Application\FindProductQuery` and `App\Catalog\Application\FindProductHandler`.
+ * writes `App\Catalog\Application\Query\FindProductQuery` and `App\Catalog\Application\Handler\FindProductHandler`.
  */
 final class MakeDddQuery extends AbstractDddMaker
 {

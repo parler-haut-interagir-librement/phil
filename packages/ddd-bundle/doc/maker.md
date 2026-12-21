@@ -9,10 +9,10 @@ composer require --dev symfony/maker-bundle
 
 | Command | Arguments | Writes |
 |---|---|---|
-| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, and `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Infrastructure/` and `Infrastructure/translations/`, each kept by an empty `.gitignore` |
+| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, and `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Application/Command/`, `Application/Query/`, `Application/Handler/`, `Infrastructure/` and `Infrastructure/translations/`, each kept by an empty `.gitignore` |
 | `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, an `Identifier` |
-| `make:ddd:command` | `<Context> <Name>` | `Application/<Name>Command.php`, a `Command`; `Application/<Name>Handler.php`, its `CommandHandler` |
-| `make:ddd:query` | `<Context> <Name>` | `Application/<Name>Query.php`, a `Query`; `Application/<Name>Handler.php`, its `QueryHandler` |
+| `make:ddd:command` | `<Context> <Name>` | `Application/Command/<Name>Command.php`, a `Command`; `Application/Handler/<Name>Handler.php`, its `CommandHandler` |
+| `make:ddd:query` | `<Context> <Name>` | `Application/Query/<Name>Query.php`, a `Query`; `Application/Handler/<Name>Handler.php`, its `QueryHandler` |
 | `make:ddd:event` | `<Context> <Name>` | `Domain/Event/<Name>.php`, a `DomainEvent` |
 
 The paths are relative to `src/<Context>/`. A missing argument is asked for. After writing, each command says what is
@@ -35,10 +35,13 @@ src/
     │   └── Repository/
     │       └── ProductRepositoryInterface.php
     ├── Application/
-    │   ├── AddProductCommand.php
-    │   ├── AddProductHandler.php
-    │   ├── FindProductQuery.php
-    │   └── FindProductHandler.php
+    │   ├── Command/
+    │   │   └── AddProductCommand.php
+    │   ├── Query/
+    │   │   └── FindProductQuery.php
+    │   └── Handler/
+    │       ├── AddProductHandler.php
+    │       └── FindProductHandler.php
     └── Infrastructure/
         ├── Doctrine/
         │   ├── DoctrineProductRepository.php
@@ -57,6 +60,11 @@ yours to write: no command writes an entity, a value or a repository.
 - **`Domain/Repository`** holds the ports of the repositories, interfaces named `*RepositoryInterface`, as
   `ProductRepositoryInterface`; their adapters live in `Infrastructure`. The PHPArkitect rule of `phil/dev-tools` still
   expects `*Repository`: it follows `*RepositoryInterface` in its next version.
+- **`Application/Command`** and **`Application/Query`** hold the messages, and **`Application/Handler`** their handlers:
+  exactly one per message, which does the work or gives the answer.
+- **`Application/EventHandler`** holds what reacts to an event, a different thing: the event is a past fact, none or
+  several handlers may listen to it, and whoever publishes it does not know them. No command writes one; create the
+  folder with the first.
 - An interface another context may call carries `#[SharedContract]`, and an event another context listens to carries
   `#[IntegrationEvent]`: see [Between contexts](between-contexts.md). There is no `Contracts` folder.
 
@@ -261,6 +269,9 @@ $ bin/console make:ddd:context Catalog
  created: src/Catalog/Domain/ValueObject/.gitignore
  created: src/Catalog/Domain/Repository/.gitignore
  created: src/Catalog/Application/.gitignore
+ created: src/Catalog/Application/Command/.gitignore
+ created: src/Catalog/Application/Query/.gitignore
+ created: src/Catalog/Application/Handler/.gitignore
  created: src/Catalog/Infrastructure/.gitignore
  created: src/Catalog/Infrastructure/translations/.gitignore
 
@@ -288,15 +299,15 @@ $ bin/console make:ddd:identifier Catalog Product
 
 $ bin/console make:ddd:command Catalog AddProduct
 
- created: src/Catalog/Application/AddProductCommand.php
- created: src/Catalog/Application/AddProductHandler.php
+ created: src/Catalog/Application/Command/AddProductCommand.php
+ created: src/Catalog/Application/Handler/AddProductHandler.php
 
   Success!
 
 $ bin/console make:ddd:query Catalog FindProduct
 
- created: src/Catalog/Application/FindProductQuery.php
- created: src/Catalog/Application/FindProductHandler.php
+ created: src/Catalog/Application/Query/FindProductQuery.php
+ created: src/Catalog/Application/Handler/FindProductHandler.php
 
   Success!
 
@@ -317,8 +328,9 @@ The command handler written by `make:ddd:command`:
 
 declare(strict_types=1);
 
-namespace App\Catalog\Application;
+namespace App\Catalog\Application\Handler;
 
+use App\Catalog\Application\Command\AddProductCommand;
 use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 
 /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace {{namespace}};
 
+use {{messageClass}};
 use Phil\DddBundle\Application\Attribute\AsQueryHandler;
 
 /**

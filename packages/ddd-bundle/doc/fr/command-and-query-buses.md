@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=75f91454705c8a8708ce26f12740874532598e66ad3366117e1cbc3255ac8e0a -->
+<!-- phil-dev source-sha256=3890d5abccc1100ea8a1b054762a42a64ea512f16fc06faedd7162a6731543ac -->
 # Bus de commandes et de requêtes
 
 Quatre types de phil/ddd dans `Phil\Ddd\Bus`, deux attributs du bundle dans
@@ -40,8 +40,9 @@ final readonly class PlaceOrder implements Command
 ```
 
 ```php
-namespace App\Ordering\Application\Command;
+namespace App\Ordering\Application\Handler;
 
+use App\Ordering\Application\Command\PlaceOrder;
 use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 
 #[AsCommandHandler]
@@ -74,6 +75,8 @@ $commandBus->dispatch(new PlaceOrder($orderId->toString(), $customerId, $lines))
 ## Requêtes
 
 ```php
+namespace App\Ordering\Application\Query;
+
 use Phil\Ddd\Bus\Query;
 
 /** @implements Query<OrderSummary|null> */
@@ -86,6 +89,9 @@ final readonly class FindOrderSummary implements Query
 ```
 
 ```php
+namespace App\Ordering\Application\Handler;
+
+use App\Ordering\Application\Query\FindOrderSummary;
 use Doctrine\DBAL\Connection;
 use Phil\DddBundle\Application\Attribute\AsQueryHandler;
 

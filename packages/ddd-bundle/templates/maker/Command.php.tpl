@@ -9,7 +9,7 @@ use Phil\Ddd\Bus\Command;
 /**
  * {{subject}}, through the command bus. A command carries identifiers and scalars only, and returns nothing.
  *
- * @see {{handler}}
+ * @see \{{handler}}
  */
 final readonly class {{class}} implements Command
 {

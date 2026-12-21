@@ -10,7 +10,7 @@ use Phil\Ddd\Bus\Query;
  * {{subject}}: asked of its handler, directly or through the query bus. Replace null by the type of the answer, here
  * and in the handler.
  *
- * @see {{handler}}
+ * @see \{{handler}}
  *
  * @implements Query<null>
  */

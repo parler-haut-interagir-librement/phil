@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce5a33ace04f6608c8df676b0d2cb81a9af45fa9eedfd943e9f683e1f2911b39 -->
+<!-- phil-dev source-sha256=6ee2defef3ba6ef79429185c8f1ee8e4dec457f7cf495b3fcaa1283c59dee828 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/ddd-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- `make:ddd:command` écrit la commande dans `Application/Command/`, `make:ddd:query` la requête dans
+  `Application/Query/`, et les deux écrivent le *handler* dans `Application/Handler/` : tout allait directement dans
+  `Application/`. `make:ddd:context` crée les trois dossiers. Les fichiers déjà générés restent où ils sont et
+  continuent de fonctionner.
+
+### Documentation
+
+- La disposition dit où va un *handler* d'événement, `Application/EventHandler/`, et en quoi il diffère du *handler*
+  d'une commande ou d'une requête.
 
 ## 0.5.0-alpha - 2026-12-18
 

@@ -38,8 +38,9 @@ final readonly class PlaceOrder implements Command
 ```
 
 ```php
-namespace App\Ordering\Application\Command;
+namespace App\Ordering\Application\Handler;
 
+use App\Ordering\Application\Command\PlaceOrder;
 use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 
 #[AsCommandHandler]
@@ -72,6 +73,8 @@ $commandBus->dispatch(new PlaceOrder($orderId->toString(), $customerId, $lines))
 ## Queries
 
 ```php
+namespace App\Ordering\Application\Query;
+
 use Phil\Ddd\Bus\Query;
 
 /** @implements Query<OrderSummary|null> */
@@ -84,6 +87,9 @@ final readonly class FindOrderSummary implements Query
 ```
 
 ```php
+namespace App\Ordering\Application\Handler;
+
+use App\Ordering\Application\Query\FindOrderSummary;
 use Doctrine\DBAL\Connection;
 use Phil\DddBundle\Application\Attribute\AsQueryHandler;
 
