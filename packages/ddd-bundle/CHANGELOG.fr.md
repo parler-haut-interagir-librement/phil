@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e20f2e3bf77852d2df023b003c99c3334b0e9c5193e785c5de4d00f5ad1ad1e -->
+<!-- phil-dev source-sha256=cc769a0990fa964e672d6745e2188281aa96d29b88412c36448f8088c07a394a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `Application/`. `make:ddd:context` crée `Command/` et `Handler/`, et `Query/` seulement quand
   `phil_ddd.query_bus` nomme un bus. Les fichiers déjà générés restent où ils sont et
   continuent de fonctionner.
+- `make:ddd:query` avertit quand `phil_ddd.query_bus` ne nomme aucun bus : le code qui a besoin de la réponse appelle
+  lui-même le *handler*. Avec un bus, elle dit d'interroger le `QueryBus`.
 
 ### Documentation
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d9eb5cac36126ece59598968996d24ecc646ffc6af1c92e4cb41f97d6effa5a -->
+<!-- phil-dev source-sha256=d8afd81bee6bc74570f6dcb4500ddf0d2fee4caee2dd10f64a30f5be05fadc77 -->
 # Commandes Maker
 
 Avec `symfony/maker-bundle` installé, le bundle ajoute cinq commandes qui écrivent le squelette d'un contexte délimité et
@@ -64,7 +64,7 @@ reviennent : aucune commande n'écrit d'entité, de valeur ni de dépôt.
 - **`Application/Command`** et **`Application/Query`** contiennent les messages, et **`Application/Handler`** leurs
   *handlers* : exactement un par message, qui fait le travail ou donne la réponse. Sans bus de requêtes, un
   nouveau contexte n'a pas de dossier `Query` ; `make:ddd:query` le crée si vous demandez une requête, dont le *handler*
-  est alors appelé directement.
+  est alors appelé directement, et vous en avertit.
 - **`Application/EventHandler`** contient ce qui réagit à un événement, ce qui est différent : l'événement est un fait
   passé, aucun ou plusieurs *handlers* peuvent l'écouter, et celui qui le publie ne les connaît pas. Aucune commande n'en
   écrit ; créez le dossier avec le premier.
@@ -318,6 +318,9 @@ $ bin/console make:ddd:query Catalog FindProduct
  created: src/Catalog/Application/Handler/FindProductHandler.php
 
   Success!
+
+ [WARNING] No query bus is configured: phil_ddd.query_bus is empty, so nothing carries this query to its handler. The
+           code that needs the answer calls the handler itself.
 
  Next: give the query its properties, and replace null by the type of its answer, in the query and in its handler.
  Inject the handler where the answer is needed, and call it; or name a query bus in phil_ddd.query_bus, and ask it.

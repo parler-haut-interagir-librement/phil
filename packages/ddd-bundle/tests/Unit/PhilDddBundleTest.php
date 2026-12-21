@@ -149,10 +149,12 @@ final class PhilDddBundleTest extends TestCase
         }
     }
 
-    public function testTheContextMakerKnowsWhetherAQueryBusIsNamed(): void
+    public function testTheContextAndQueryMakersKnowWhetherAQueryBusIsNamed(): void
     {
-        self::assertSame([false], $this->load([])->getDefinition(MakeDddContext::class)->getArguments());
-        self::assertSame([true], $this->load(['query_bus' => 'read.bus'])->getDefinition(MakeDddContext::class)->getArguments());
+        foreach ([MakeDddContext::class, MakeDddQuery::class] as $maker) {
+            self::assertSame([false], $this->load([])->getDefinition($maker)->getArguments(), $maker);
+            self::assertSame([true], $this->load(['query_bus' => 'read.bus'])->getDefinition($maker)->getArguments(), $maker);
+        }
     }
 
     /**

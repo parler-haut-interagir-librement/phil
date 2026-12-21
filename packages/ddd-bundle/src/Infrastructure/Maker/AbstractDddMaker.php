@@ -67,6 +67,11 @@ abstract class AbstractDddMaker extends AbstractMaker
         $generator->writeChanges();
 
         $this->writeSuccessMessage($io);
+
+        if (null !== $this->warning()) {
+            $io->warning($this->warning());
+        }
+
         $io->text($this->next($skeleton, $input));
     }
 
@@ -93,6 +98,14 @@ abstract class AbstractDddMaker extends AbstractMaker
      * @return list<string>
      */
     abstract protected function next(DddSkeleton $skeleton, InputInterface $input): array;
+
+    /**
+     * What the configuration of the application makes surprising in the files written, or null.
+     */
+    protected function warning(): ?string
+    {
+        return null;
+    }
 
     protected function argument(InputInterface $input, string $name): string
     {

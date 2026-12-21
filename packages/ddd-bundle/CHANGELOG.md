@@ -14,6 +14,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   and both write the handler in `Application/Handler/`: they were all directly in `Application/`. `make:ddd:context`
   creates `Command/` and `Handler/`, and `Query/` only when `phil_ddd.query_bus` names a bus. The files already
   generated stay where they are and keep working.
+- `make:ddd:query` warns when `phil_ddd.query_bus` names no bus: the code that needs the answer calls the handler
+  itself. With a bus, it says to ask the `QueryBus`.
 
 ### Documentation
 

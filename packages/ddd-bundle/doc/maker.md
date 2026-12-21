@@ -62,7 +62,8 @@ yours to write: no command writes an entity, a value or a repository.
   expects `*Repository`: it follows `*RepositoryInterface` in its next version.
 - **`Application/Command`** and **`Application/Query`** hold the messages, and **`Application/Handler`** their handlers:
   exactly one per message, which does the work or gives the answer. Without a query bus, a new context has no `Query`
-  folder; `make:ddd:query` creates it if you ask for a query, whose handler is then called directly.
+  folder; `make:ddd:query` creates it if you ask for a query, whose handler is then called directly,
+  and warns you.
 - **`Application/EventHandler`** holds what reacts to an event, a different thing: the event is a past fact, none or
   several handlers may listen to it, and whoever publishes it does not know them. No command writes one; create the
   folder with the first.
@@ -310,6 +311,9 @@ $ bin/console make:ddd:query Catalog FindProduct
  created: src/Catalog/Application/Handler/FindProductHandler.php
 
   Success!
+
+ [WARNING] No query bus is configured: phil_ddd.query_bus is empty, so nothing carries this query to its handler. The
+           code that needs the answer calls the handler itself.
 
  Next: give the query its properties, and replace null by the type of its answer, in the query and in its handler.
  Inject the handler where the answer is needed, and call it; or name a query bus in phil_ddd.query_bus, and ask it.

@@ -155,6 +155,18 @@ final class MakeDddTest extends TestCase
         self::assertStringContainsString('Next: give the command its properties', $command);
         self::assertStringContainsString('Next: give the query its properties, and replace null', $query);
         self::assertStringContainsString('Inject the handler where the answer is needed, and call it; or name a query bus in phil_ddd.query_bus, and ask it.', $query);
+        self::assertStringContainsString('[WARNING] No query bus is configured', $query);
+        self::assertStringNotContainsString('[WARNING]', $command);
+    }
+
+    public function testMakeQueryDoesNotWarnWithAQueryBus(): void
+    {
+        $output = $this->generate(new MakeDddQuery(true), ['context' => 'Catalog', 'name' => 'FindProduct']);
+
+        self::assertFileExists($this->directory.'/src/Catalog/Application/Query/FindProductQuery.php');
+        self::assertStringNotContainsString('[WARNING]', $output);
+        self::assertStringContainsString('Ask it through Phil\Ddd\Bus\QueryBus where the answer is needed.', $output);
+        self::assertStringNotContainsString('Inject the handler', $output);
     }
 
     public function testMakeContextWritesTheQueryFolderWithAQueryBus(): void

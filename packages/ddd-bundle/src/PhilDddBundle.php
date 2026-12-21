@@ -168,8 +168,10 @@ final class PhilDddBundle extends AbstractBundle
                     ->tag('maker.command');
             }
 
-            $services->get(MakeDddContext::class)
-                ->args([null !== $config['query_bus']]);
+            foreach ([MakeDddContext::class, MakeDddQuery::class] as $maker) {
+                $services->get($maker)
+                    ->args([null !== $config['query_bus']]);
+            }
         }
     }
 
