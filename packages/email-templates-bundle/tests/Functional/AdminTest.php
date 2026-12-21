@@ -161,7 +161,7 @@ final class AdminTest extends WebTestCase
         self::assertSame('/admin/email-templates/welcome/en?done=saved', $this->client->getResponse()->headers->get('Location'));
 
         $page = $this->client->request('GET', '/admin/email-templates/welcome/en?done=saved');
-        self::assertSame('The draft is saved. Publish it to send it.', $page->filter('[role="status"]')->text());
+        self::assertSame('The draft is saved. Publish it to send it.', $page->filter('[data-slot="alert"]:not([role])')->text());
         self::assertSame(['Default', 'Not published'], \array_slice($page->filter('[data-slot="badge"]')->each(static fn (Crawler $badge): string => $badge->text()), 0, 2));
         self::assertSame('Not published version 1, revision 1', $page->filter('main > p')->eq(2)->text());
         self::assertSame('1', $page->filter('input[name="expected"]')->attr('value'));
@@ -175,7 +175,7 @@ final class AdminTest extends WebTestCase
         $this->act('welcome', 'publish');
         self::assertSame('/admin/email-templates/welcome/en?done=published', $this->client->getResponse()->headers->get('Location'));
         $page = $this->client->request('GET', '/admin/email-templates/welcome/en?done=published');
-        self::assertSame('The draft is published: the site sends it.', $page->filter('[role="status"]')->text());
+        self::assertSame('The draft is published: the site sends it.', $page->filter('[data-slot="alert"]:not([role])')->text());
         self::assertSame(['This site', 'Published'], \array_slice($page->filter('[data-slot="badge"]')->each(static fn (Crawler $badge): string => $badge->text()), 0, 2));
         self::assertStringContainsString('version 1', $page->filter('main > p')->eq(1)->text());
         self::assertSame(['1 2026-11-18 10:00 UTC editor-1'], $this->history($page));
@@ -196,7 +196,7 @@ final class AdminTest extends WebTestCase
         self::assertSame('/admin/email-templates/welcome/en?done=reverted', $this->client->getResponse()->headers->get('Location'));
         $page = $this->client->request('GET', '/admin/email-templates/welcome/en?done=reverted');
         self::assertSame('Hi {{ name|shout }}', $page->filter('#phil-email-template-subject')->attr('value'));
-        self::assertSame('The earlier version is copied into the draft. Publish it to send it.', $page->filter('[role="status"]')->text());
+        self::assertSame('The earlier version is copied into the draft. Publish it to send it.', $page->filter('[data-slot="alert"]:not([role])')->text());
 
         $this->client->request('POST', '/admin/email-templates/welcome/en', ['_token' => 'csrf-token', 'action' => 'revert', 'version' => '0', 'expected' => '3'], server: self::SAME_ORIGIN);
         self::assertResponseStatusCodeSame(400);
@@ -207,14 +207,14 @@ final class AdminTest extends WebTestCase
         $this->act('welcome', 'discard');
         self::assertSame('/admin/email-templates/welcome/en?done=discarded', $this->client->getResponse()->headers->get('Location'));
         $page = $this->client->request('GET', '/admin/email-templates/welcome/en?done=discarded');
-        self::assertSame('The changes are abandoned: the draft is the published version again.', $page->filter('[role="status"]')->text());
+        self::assertSame('The changes are abandoned: the draft is the published version again.', $page->filter('[data-slot="alert"]:not([role])')->text());
         self::assertSame('Hi {{ name|shout }}', $page->filter('#phil-email-template-subject')->attr('value'));
 
         $this->act('welcome', 'reset');
         self::assertSame('/admin/email-templates/welcome/en?done=reset', $this->client->getResponse()->headers->get('Location'));
         $page = $this->client->request('GET', '/admin/email-templates/welcome/en?done=reset');
         self::assertSame('Default', $page->filter('[data-slot="badge"]')->first()->text());
-        self::assertSame('The template is offline: the site sends the shared template or the default one again.', $page->filter('[role="status"]')->text());
+        self::assertSame('The template is offline: the site sends the shared template or the default one again.', $page->filter('[data-slot="alert"]:not([role])')->text());
     }
 
     public function testPublishingWithoutADraft(): void
@@ -251,6 +251,8 @@ final class AdminTest extends WebTestCase
         // PHP 8.6 adds where the syntax error is to the message of JSON.
         self::assertStringStartsWith('The variable schema is not valid JSON: Syntax error', $page->filter('#phil-email-template-errors li')->text());
         self::assertCount(1, $page->filter('#phil-email-template-errors li'));
+        // An error rendered with the page is read in its flow: the danger colour, no live role.
+        self::assertCount(1, $page->filter('#phil-email-template-errors[data-slot="alert"].isDanger:not([role])'));
         self::assertSame('Hi {{ who }}', $page->filter('#phil-email-template-subject')->attr('value'));
         self::assertSame('phil-email-template-errors', $page->filter('form.phil-email-templates-form')->attr('aria-describedby'));
         $page = $this->save('welcome', ['subject' => 'Hi', 'body' => '<p>x</p>', 'embeds' => '[1]']);

@@ -4,7 +4,7 @@
 #}
 {% set hold = phil_moderation_review_hold(type, id) %}
 {% if hold is not null %}
-    {% component (phil_moderation_kit('Alert')) with {role: 'status'} %}
+    {% component (phil_moderation_kit('Alert')) %}
         {% block content %}
             {% component (phil_moderation_kit('Alert:Description')) %}
                 {% block content %}

@@ -18,5 +18,5 @@
         </label>
         {%- endfor %}
     </fieldset>
-    {% component (phil_onboarding_kit('Button')) with {type: 'submit', variant: 'default', size: 'sm'} %}{% block content %}{{ 'checklist.answer'|trans({}, 'phil_onboarding') }}<span class="phil-onboarding-visually-hidden">: {{ title }}</span>{% endblock %}{% endcomponent %}
+    {% component (phil_onboarding_kit('Button')) with {type: 'submit', size: 'sm'} %}{% block content %}{{ 'checklist.answer'|trans({}, 'phil_onboarding') }}<span class="phil-onboarding-visually-hidden">: {{ title }}</span>{% endblock %}{% endcomponent %}
 </form>

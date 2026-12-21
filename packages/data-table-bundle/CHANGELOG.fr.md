@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0232d372d19430ac80366e7c56c2cbf1d151b07a4ba83597643d257036716d31 -->
+<!-- phil-dev source-sha256=788344eb5d3ad79bf9ab8c5bc33d906db0dd20b48a2b4ad3c1ef2b6cd0dd40d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/settings-bundle` 0.4, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+- Le bouton d'une action destructrice, et celui qui la confirme, prennent la variante `danger` du nouveau Button de
+  `phil/ux-kit-bundle`, qui remplace `destructive` ; les autres confirmations prennent `primary`, qui remplace `default`.
 
 ## 0.2.0-alpha - 2026-12-18
 

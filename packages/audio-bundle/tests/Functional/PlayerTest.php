@@ -123,7 +123,7 @@ final class PlayerTest extends KernelTestCase
             $item->filter('a')->attr('data-'.$c.'-time-param'),
         ]));
         self::assertSame($c.'#seek', $chapters->filter('a')->attr('data-action'));
-        self::assertSame('link', $chapters->filter('a')->attr('data-variant'));
+        self::assertSame('isButton isLink', $chapters->filter('a')->attr('class'));
 
         $transcript = $page->filter('details.phil-audio__transcript');
         self::assertSame('en', $transcript->attr('lang'));

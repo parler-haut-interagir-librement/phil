@@ -6,6 +6,13 @@ All notable changes to `phil/moderation-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The alerts take the new `Alert` of `phil/ux-kit-bundle`: the refusal of a form and the surge of reports in
+  `danger` instead of `destructive`; rendered with the page, none takes a live role any longer (`alert` or `status`).
+
 ## 0.4.0-alpha - 2026-12-18
 
 To update: run the migration `doctrine:migrations:diff` writes, which creates the tables `phil_moderation_appeal` and

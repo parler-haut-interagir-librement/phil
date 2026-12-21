@@ -94,7 +94,9 @@ final class KitRenderingTest extends WebTestCase
         $refused = $client->request('POST', '/admin/accessibility-statement/publish', ['statement' => '{', '_token' => $token], server: ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => 'admin']);
 
         self::assertSame(422, $client->getResponse()->getStatusCode());
-        self::assertSame('alert', $refused->filter('[data-slot="alert"]')->attr('role'));
+        // The refusal is rendered with the page: the danger colour, no live role.
+        self::assertNull($refused->filter('[data-slot="alert"]')->attr('role'));
+        self::assertSame('isDanger', $refused->filter('[data-slot="alert"]')->attr('class'));
         self::assertStringStartsWith('The version is not published', trim($refused->filter('[data-slot="alert"]')->text()));
         self::assertSame('true', $refused->filter('[data-slot="field"]')->attr('data-invalid'));
         self::assertStringContainsString('isDanger', (string) $refused->filter('[data-slot="field"]')->attr('class'));
@@ -104,7 +106,7 @@ final class KitRenderingTest extends WebTestCase
         $client->request('POST', '/admin/accessibility-statement/publish', ['statement' => (string) json_encode(['version' => 3, 'published_at' => '2026-11-03']), '_token' => $token], server: ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => 'admin']);
         $published = $client->request('GET', '/admin/accessibility-statement?published=3', server: ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => 'admin']);
 
-        self::assertSame(['alert'], $published->filter('[data-slot="alert"]')->each(static fn (Crawler $alert): ?string => $alert->attr('role')));
+        self::assertSame([null], $published->filter('[data-slot="alert"]')->each(static fn (Crawler $alert): ?string => $alert->attr('role')));
         self::assertSame('Version 3 is published.', trim($published->filter('[data-slot="alert"]')->text()));
     }
 

@@ -10,7 +10,7 @@
         <p>{{ 'phone.verified'|trans({'%phone%': account.phone}, d) }}</p>
         <form method="post" action="{{ path('phil_identity_provider_phone_remove') }}">
             <input type="hidden" name="_token" value="{{ csrf_token('phil_identity_provider') }}">
-            {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.remove'|trans({}, d), variant: 'destructive'}) }}
+            {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.remove'|trans({}, d), variant: 'danger'}) }}
         </form>
     {% endif %}
     {% if pending is not null %}

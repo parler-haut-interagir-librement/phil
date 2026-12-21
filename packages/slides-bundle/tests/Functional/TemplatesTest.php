@@ -183,11 +183,14 @@ final class TemplatesTest extends KernelTestCase
         self::assertCount($page->filter('button, .phil-slides__presenter a, .phil-slides-presenter__audience a, .phil-slides-presenter__pdf a')->count(), $buttons);
 
         $buttons->each(static function (Crawler $button): void {
-            $classes = (string) $button->attr('class');
-            $variant = (string) $button->attr('data-variant');
+            $classes = explode(' ', (string) $button->attr('class'));
 
-            self::assertStringContainsString(['secondary' => 'isSecondary', 'outline' => 'isOutline', 'default' => 'isPrimary'][$variant] ?? '?', $classes);
-            self::assertSame('a' === $button->nodeName(), str_contains($classes, 'isButton'));
+            // A secondary or outlined control says so by one class of the kit; the primary one, the timer's toggle, by
+            // none. The variant is no attribute.
+            $looks = array_intersect($classes, ['isSecondary', 'isOutline', 'isSuccess', 'isWarning', 'isDanger', 'isNeutral', 'isGhost', 'isLink']);
+            self::assertCount(null === $button->attr('data-start-label') ? 1 : 0, $looks);
+            self::assertNull($button->attr('data-variant'));
+            self::assertSame('a' === $button->nodeName(), \in_array('isButton', $classes, true));
         });
     }
 

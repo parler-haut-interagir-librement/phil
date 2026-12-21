@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eaac0d7499a44ef1acde5170f527d1c9393134bb8ee6651d1edb99e4fcce2834 -->
+<!-- phil-dev source-sha256=29f7ca8f000916e21b55baa9ab1bfc45cdc826e6bc40edea6ee7dc730bb2bca4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/settings-bundle` 0.4, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+- Les boutons de la liste et de la visite prennent la variante par défaut du nouveau `Button` de
+  `phil/ux-kit-bundle`, `primary`, qui n'écrit ni `data-variant` ni `data-size`.
 
 ## 0.2.5-alpha - 2026-12-18
 

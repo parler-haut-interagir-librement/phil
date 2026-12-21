@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ec9fca2c6e9db557c286d67395cf0026dd6a431881cfe89b5df01da43363c7b -->
+<!-- phil-dev source-sha256=47a5975309ea99786c0446db2b70ac9db25da04376ddee8d5a52fc03b0bc4131 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/accessibility-statement-bundle` sont cons
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- L'administration suit la nouvelle `Alert` de `phil/ux-kit-bundle` : un refus est en `danger`, et ni lui ni l'avis
+  d'une publication, rendus avec la page, ne prennent de rôle dynamique.
 
 ### Retiré
 

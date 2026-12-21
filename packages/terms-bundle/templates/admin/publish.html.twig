@@ -13,7 +13,7 @@
     <p><a href="{{ path(routes.list) }}">{{ 'title.admin'|trans({}, domain) }}</a></p>
 
     {% if error %}
-        {% component (phil_terms_kit('Alert')) with {variant: 'destructive'} %}
+        {% component (phil_terms_kit('Alert')) with {variant: 'danger'} %}
             {% block content %}
                 {% component (phil_terms_kit('Alert:Title')) %}{% block content %}{{ ('error.' ~ error.reason)|trans(error.parameters, domain) }}{% endblock %}{% endcomponent %}
             {% endblock %}

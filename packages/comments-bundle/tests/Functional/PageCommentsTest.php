@@ -127,6 +127,7 @@ final class PageCommentsTest extends WebTestCase
         $page = $this->article(null);
 
         self::assertSame('Sign in to read and write comments.', $page->filter('#phil-comments-page [data-slot="alert"]')->text());
+        self::assertNull($page->filter('#phil-comments-page [data-slot="alert"]')->attr('role'), 'rendered with the page, the notice is read in its flow');
         self::assertCount(0, $page->filter('form'));
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8c37c59e59b7b3e7b141d421af0875cb3043cbbab91a92390b0361bacde4f63 -->
+<!-- phil-dev source-sha256=8ae4a64e1872848cc2c16a2d03614f487adc71c80a20029c5beac031624adb97 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/tenancy-bundle` 0.3, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+- Le bandeau « voir comme ce membre » prend le nouvel `Alert` de `phil/ux-kit-bundle` sans rôle : rendu avec la
+  page, il est lu dans son flux au lieu d'être annoncé en `status`.
 
 ## 0.3.2-alpha - 2026-12-18
 

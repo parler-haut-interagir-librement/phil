@@ -18,7 +18,7 @@
 
     {{ include('@PhilModeration/admin/_error.html.twig') }}
 
-    {% component (phil_moderation_kit('Alert')) with {role: 'status'} %}
+    {% component (phil_moderation_kit('Alert')) %}
         {% block content %}
             {% component (phil_moderation_kit('Alert:Title')) %}{% block content %}{{ ('statement.decided.' ~ statement.action.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}
             {% component (phil_moderation_kit('Alert:Description')) %}
@@ -78,7 +78,7 @@
             {% if appeal.outcome is null %}
                 <p>{{ 'appeal.pending'|trans({}, domain) }}</p>
             {% else %}
-                {% component (phil_moderation_kit('Alert')) with {role: 'status'} %}
+                {% component (phil_moderation_kit('Alert')) %}
                     {% block content %}
                         {% component (phil_moderation_kit('Alert:Title')) %}{% block content %}{{ ('appeal.outcome.' ~ appeal.outcome.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}
                         {% component (phil_moderation_kit('Alert:Description')) %}{% block content %}{{ appeal.response|nl2br }}{% endblock %}{% endcomponent %}

@@ -307,8 +307,8 @@ final class CalendarBundleTest extends KernelTestCase
         self::assertStringContainsString('data-slot="popover" data-state="closed"', $month, 'the Popover recipe of the kit');
         self::assertMatchesRegularExpression('/<button type="button" class="phil-calendar__item phil-calendar__item--event" data-slot="popover-trigger" data-popover-target="trigger" data-action="click-&gt;popover#toggle" aria-haspopup="dialog" data-state="closed" popovertarget="(phil-calendar-w\\d-[^"]+)">.*<div id="\\1" popover role="dialog" data-slot="popover-content"/s', $month);
         self::assertStringContainsString('data-slot="button-group" role="group" data-orientation="horizontal" class="isButtonGroup" aria-label="Période"', $month, 'the ButtonGroup recipe');
-        self::assertStringContainsString('<a data-slot="button" data-variant="secondary" data-size="sm" class="isButton isSecondary isSmall" rel="prev" href="?view=month&amp;date=2026-10-12"', $month, 'the Button recipe, as a link');
-        self::assertStringContainsString('data-variant="default" data-size="sm" class="isButton isPrimary isSmall" aria-current="true"', $month, 'the view shown');
+        self::assertStringContainsString('<a data-slot="button" class="isButton isSecondary isSmall" rel="prev" href="?view=month&amp;date=2026-10-12"', $month, 'the Button recipe, as a link');
+        self::assertStringContainsString('<a data-slot="button" class="isButton isSmall" aria-current="true"', $month, 'the view shown');
         self::assertStringContainsString('data-slot="empty"', $twig->createTemplate('<twig:PhilCalendar:Calendar view="posters" date="2027-03-01" />')->render(), 'the Empty recipe');
         self::assertStringNotContainsString('role="grid', $month);
 

@@ -189,7 +189,8 @@ final class LibraryBundleTest extends WebTestCase
 
         $lent = $this->client->submit($page->selectButton('Lend')->form(['lend[barcode]' => 'G-1', 'lend[member]' => 'card-7']));
         self::assertResponseIsSuccessful();
-        self::assertSame('Azul (G-1) is lent until 2026-11-27.', trim($lent->filter('.isAlert')->text()));
+        self::assertSame('Azul (G-1) is lent until 2026-11-27.', trim($lent->filter('[data-slot="alert"]')->text()));
+        self::assertNull($lent->filter('[data-slot="alert"]')->attr('role'), 'rendered with the page, the notice is read in its flow');
 
         $again = $this->client->submit($lent->selectButton('Lend')->form(['lend[barcode]' => 'G-1', 'lend[member]' => 'card-8']));
         self::assertResponseStatusCodeSame(422);
@@ -204,7 +205,7 @@ final class LibraryBundleTest extends WebTestCase
 
         $back = $this->client->submit($unknown->selectButton('Take back')->form(['return[barcode]' => 'G-1', 'return[condition]' => 'incomplete', 'return[note]' => 'Two tiles missing.']));
         self::assertResponseIsSuccessful();
-        self::assertSame('Azul (G-1) is back.', trim($back->filter('.isAlert')->text()));
+        self::assertSame('Azul (G-1) is back.', trim($back->filter('[data-slot="alert"]')->text()));
         $copy = $this->service(Catalogue::class, Catalogue::class)->copyByBarcode('G-1');
         self::assertSame([CopyCondition::Incomplete, 'Two tiles missing.'], [$copy->condition(), $copy->note()]);
 

@@ -140,7 +140,8 @@ final class AccessBundleTest extends WebTestCase
         self::assertSame('no', $page->filter('#can-edit')->text(), 'the view only reads');
         $banner = $page->filter('.phil-access-view-as [data-slot="alert"]');
         self::assertCount(1, $banner);
-        self::assertSame('status', $banner->attr('role'));
+        // Rendered with the page, the banner is read in its flow: no live role.
+        self::assertNull($banner->attr('role'));
         self::assertSame('You are viewing the site as member ann', $banner->filter('[data-slot="alert-title"]')->text());
         self::assertSame('Stop viewing as this member', $banner->filter('button[type="submit"]')->text());
 

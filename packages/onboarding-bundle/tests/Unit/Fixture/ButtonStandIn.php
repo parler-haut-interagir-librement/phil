@@ -17,7 +17,7 @@ final readonly class ButtonStandIn implements LoaderInterface
 {
     private const string CALL = "/\\{% component \\(phil_onboarding_kit\\('Button'\\)\\) with (\\{.*?\\}) %\\}\\{% block content %\\}(.*?)\\{% endblock %\\}\\{% endcomponent %\\}/";
 
-    private const string BUTTON = '{% set _button = $1 %}<button type="{{ _button.type ?? \'button\' }}" data-variant="{{ _button.variant ?? \'default\' }}" data-size="{{ _button.size ?? \'default\' }}"{% for _name, _value in _button|filter((v, k) => k not in [\'type\', \'variant\', \'size\']) %} {{ _name }}="{{ _value }}"{% endfor %}>$2</button>';
+    private const string BUTTON = '{% set _button = $1 %}<button type="{{ _button.type ?? \'button\' }}" data-variant="{{ _button.variant ?? \'primary\' }}" data-size="{{ _button.size ?? \'default\' }}"{% for _name, _value in _button|filter((v, k) => k not in [\'type\', \'variant\', \'size\']) %} {{ _name }}="{{ _value }}"{% endfor %}>$2</button>';
 
     public function __construct(
         private LoaderInterface $inner,

@@ -172,7 +172,7 @@ final class OtherMethodsTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/account/phone');
         $this->client->submit($crawler->selectButton('Send a code')->form(['phone' => '514 555 0123']));
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('[role="alert"]', 'country code');
+        self::assertSelectorTextContains('[data-slot="alert"].isDanger:not([role])', 'country code');
 
         $crawler = $this->client->getCrawler();
         $this->client->submit($crawler->selectButton('Send a code')->form(['phone' => '+1 514 555 0123']));
@@ -208,7 +208,7 @@ final class OtherMethodsTest extends FunctionalTestCase
 
         $this->client->submit($crawler->selectButton('Unlink')->form());
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('[role="alert"]', 'only way to sign in');
+        self::assertSelectorTextContains('[data-slot="alert"].isDanger:not([role])', 'only way to sign in');
 
         $this->client->request('GET', '/logout');
         $this->account('ada@example.com');

@@ -150,7 +150,7 @@ final class AccountFlowTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', html_entity_decode($link[1] ?? ''));
         $this->client->submit($crawler->selectButton('Confirm')->form());
         self::assertResponseStatusCodeSame(409);
-        self::assertSelectorTextContains('[role="alert"]', 'Another account already has this address.');
+        self::assertSelectorTextContains('[data-slot="alert"].isDanger:not([role])', 'Another account already has this address.');
         self::assertSame('ada@lovelace.example', $this->accounts()->get($stored->id())?->email());
 
         $crawler = $this->client->request('GET', '/account');
@@ -164,7 +164,7 @@ final class AccountFlowTest extends FunctionalTestCase
         $this->client->submit($crawler->selectButton('Create the account')->form(['email' => 'ada@example.com', 'password' => 'password']));
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('[role="alert"]', 'too easy to guess');
+        self::assertSelectorTextContains('[data-slot="alert"].isDanger:not([role])', 'too easy to guess');
     }
 
     public function testSignInTheAccountPageAndTheLock(): void
@@ -207,7 +207,7 @@ final class AccountFlowTest extends FunctionalTestCase
         $this->client->submit($crawler->selectButton('Save')->form(['name' => 'Ada Lovelace']));
         self::assertResponseRedirects('/account?saved=1', 303);
         $this->client->followRedirect();
-        self::assertSelectorTextContains('[role="status"]', 'saved');
+        self::assertSelectorTextContains('[data-slot="alert"]:not(.isDanger):not([role])', 'saved');
         self::assertSame('Ada Lovelace', $accounts->findByEmail('ada@example.com')?->displayName());
 
         $this->client->request('GET', '/account/activity');

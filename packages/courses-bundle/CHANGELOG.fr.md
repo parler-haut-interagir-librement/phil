@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f487345574c11ef5e8ecf90e75b31a3e38d5764895b3e9600df5c018fcc6bb1a -->
+<!-- phil-dev source-sha256=2061fe946fc4a5458bad5704159ead94b5644ff6284d8bfc636c025a6ea4a6bd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/audit-bundle` 0.4, la version mineure publiée le 2026-12-18, et aucune
   plus ancienne.
+- Les boutons du plan et des secondes chances prennent les variantes `primary` et `danger` du nouveau Button de
+  `phil/ux-kit-bundle`, qui remplacent `default` et `destructive`.
 
 ## 0.7.2-alpha - 2026-12-18
 

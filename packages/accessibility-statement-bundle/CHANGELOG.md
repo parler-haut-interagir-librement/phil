@@ -8,6 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- The administration follows the new `Alert` of `phil/ux-kit-bundle`: a refusal is in `danger`, and neither it nor the
+  notice of a publication, both rendered with the page, takes a live role.
+
 ### Removed
 
 - The Shadcn kit of the Symfony UX Toolkit is no longer supported: the templates are drawn by `phil/ux-kit-bundle`

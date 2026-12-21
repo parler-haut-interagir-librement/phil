@@ -140,7 +140,7 @@ final class TwigTest extends TestCase
         self::assertSame('Your level', $level->filter('fieldset legend')->text());
         self::assertSame([['radio', 'new', 'phil-onboarding-member-level-new', ''], ['radio', 'old', 'phil-onboarding-member-level-old', '']], $level->filter('input[name="choices[]"]')->each(static fn (Crawler $input): array => [$input->attr('type'), $input->attr('value'), $input->attr('id'), $input->attr('required')]));
         self::assertSame(['New here', 'Old hand'], $level->filter('label')->each(static fn (Crawler $label): string => trim($label->text())));
-        self::assertSame(['submit', 'default', 'sm', 'Answer: Your level'], [$level->filter('button')->attr('type'), $level->filter('button')->attr('data-variant'), $level->filter('button')->attr('data-size'), $level->filter('button')->text()]);
+        self::assertSame(['submit', 'primary', 'sm', 'Answer: Your level'], [$level->filter('button')->attr('type'), $level->filter('button')->attr('data-variant'), $level->filter('button')->attr('data-size'), $level->filter('button')->text()]);
 
         $topics = $page->filter('form.phil-onboarding-question')->last();
         self::assertSame([['checkbox', null], ['checkbox', null]], $topics->filter('input[name="choices[]"]')->each(static fn (Crawler $input): array => [$input->attr('type'), $input->attr('required')]));

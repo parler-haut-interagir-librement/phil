@@ -1,8 +1,9 @@
 {#
-    The refusal of a form, when there is one: the recipe Alert of the kit.
+    The refusal of a form, when there is one: the recipe Alert of the kit. It is rendered with the page, which the
+    refused form posted: read in its flow, it takes no live role.
 #}
 {% if error is not null %}
-    {% component (phil_moderation_kit('Alert')) with {variant: 'destructive', role: 'alert'} %}
+    {% component (phil_moderation_kit('Alert')) with {variant: 'danger'} %}
         {% block content %}
             {% component (phil_moderation_kit('Alert:Title')) %}{% block content %}{{ 'form.refused'|trans({}, 'phil_moderation') }}{% endblock %}{% endcomponent %}
             {% component (phil_moderation_kit('Alert:Description')) %}{% block content %}{{ error }}{% endblock %}{% endcomponent %}

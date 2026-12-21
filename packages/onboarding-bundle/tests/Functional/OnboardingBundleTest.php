@@ -89,16 +89,16 @@ final class OnboardingBundleTest extends WebTestCase
         $crawler = $this->client->request('GET', '/page', server: ['HTTP_X_USER' => 'ada']);
 
         $done = $crawler->filter('form[action="/onboarding/author/profile/done"] button');
-        self::assertSame(['submit', 'secondary', 'sm'], [$done->attr('type'), $done->attr('data-variant'), $done->attr('data-size')]);
-        self::assertStringContainsString('isSecondary', (string) $done->attr('class'));
+        self::assertSame(['submit', 'isSecondary isSmall', null, null], [$done->attr('type'), $done->attr('class'), $done->attr('data-variant'), $done->attr('data-size')]);
         self::assertSame('Mark as done: Fill in your profile', $done->text());
         self::assertCount(0, $crawler->filter('.phil-button'));
 
         $tour = $crawler->filter('.phil-onboarding-tour');
         $next = $tour->filter('[data-phil--onboarding-bundle--tour-target="next"]');
-        self::assertSame(['button', 'phil--onboarding-bundle--tour#next', 'default'], [$next->attr('type'), $next->attr('data-action'), $next->attr('data-variant')]);
+        // The primary button writes no class of colour: only its size.
+        self::assertSame(['button', 'phil--onboarding-bundle--tour#next', 'isSmall', null], [$next->attr('type'), $next->attr('data-action'), $next->attr('class'), $next->attr('data-variant')]);
         $end = $tour->filter('.phil-onboarding-tour__end');
-        self::assertSame(['End the tour', 'icon-sm'], [$end->attr('aria-label'), $end->attr('data-size')]);
+        self::assertSame(['End the tour', 'isGhost hasIcon isIconOnly isSmall phil-onboarding-tour__end'], [$end->attr('aria-label'), $end->attr('class')]);
     }
 
     public function testAMemberAnswersAQuestion(): void

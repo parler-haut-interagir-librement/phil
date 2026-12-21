@@ -11,6 +11,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - The development requirements take `phil/ujo` 0.3, the minor version published on 2026-12-18, and no earlier one.
+- The acceptance page and the publication form follow the new `Alert` of `phil/ux-kit-bundle`: a refusal is in
+  `danger`, and no notice rendered with the page takes a live role.
 
 ### Removed
 

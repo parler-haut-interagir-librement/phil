@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15c24d387e09ee832a9fe370bc841513405c9f3c1d7e364151b5ddaa6179a3b9 -->
+<!-- phil-dev source-sha256=b946bd3ee34c5f0200eadb1965bc0ebda6100e82a52d834ba2ca1d02917c924d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/helpdesk-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Le bouton qui ferme une demande prend la variante `danger` du nouveau Button de `phil/ux-kit-bundle`, qui remplace
+  `destructive`.
 
 ## 0.2.3-alpha - 2026-12-18
 

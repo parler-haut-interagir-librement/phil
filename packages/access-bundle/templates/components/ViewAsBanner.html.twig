@@ -15,7 +15,7 @@
     Button: this.kit('Button'),
 } -%}
 <div{{ attributes.defaults({class: 'phil-access-view-as'}) }}>
-    {% component (kit.Alert) with {role: 'status'} %}
+    {% component (kit.Alert) %}
         {% block content %}
             {% component (kit.AlertTitle) %}{% block content %}{{ 'view_as.title'|trans({'%member%': member}, domain) }}{% endblock %}{% endcomponent %}
             {% component (kit.AlertDescription) %}{% block content %}{{ 'view_as.description'|trans({}, domain) }}{% endblock %}{% endcomponent %}

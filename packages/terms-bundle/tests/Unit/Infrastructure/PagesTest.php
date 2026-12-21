@@ -104,7 +104,7 @@ final class PagesTest extends TestCase
         $response = $this->acceptance($kit)->accept($kit->post('/accept', $form));
 
         self::assertSame(422, $response->getStatusCode());
-        self::assertMatchesRegularExpression('~<div data-slot="alert" data-variant="destructive" class="isAlert isDanger" role="alert">\s*<p data-slot="alert-title" class="isAlertTitle"><strong>Tick the box of each version to accept it.</strong></p>~', (string) $response->getContent());
+        self::assertMatchesRegularExpression('~<div data-slot="alert" class="isDanger">\s*<p data-slot="alert-title"><strong>Tick the box of each version to accept it.</strong></p>~', (string) $response->getContent());
         self::assertSame([], $kit->acceptances->acceptances);
     }
 

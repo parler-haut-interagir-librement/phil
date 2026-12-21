@@ -37,7 +37,7 @@
     <h1>{{ 'admin.title'|trans({}, domain) }}</h1>
 
     {% if error is not null %}
-        {% component (phil_incident_kit('Alert')) with {variant: 'destructive'} %}
+        {% component (phil_incident_kit('Alert')) with {variant: 'danger'} %}
             {% block content %}
                 {% component (phil_incident_kit('Alert:Title')) %}{% block content %}{{ error|trans({}, domain) }}{% endblock %}{% endcomponent %}
             {% endblock %}
@@ -69,7 +69,7 @@
                 {% endif %}
                 <form method="post" action="{{ path('phil_incident_mode_admin_lift', {id: activation.id}) }}">
                     <input type="hidden" name="_token" value="{{ token }}">
-                    {% component (phil_incident_kit('Button')) with {type: 'submit', variant: 'destructive'} %}{% block content %}{{ 'admin.lift'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                    {% component (phil_incident_kit('Button')) with {type: 'submit', variant: 'danger'} %}{% block content %}{{ 'admin.lift'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                 </form>
             </article>
         {% else %}
@@ -99,7 +99,7 @@
                         {% component (phil_incident_kit('Field:Description')) with {id: 'phil-incident-start-' ~ preset.name ~ '-reason-help'} %}{% block content %}{{ 'admin.reason_help'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                     {% endblock %}
                 {% endcomponent %}
-                {% component (phil_incident_kit('Button')) with {type: 'submit', variant: 'destructive'} %}{% block content %}{{ 'admin.submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                {% component (phil_incident_kit('Button')) with {type: 'submit', variant: 'danger'} %}{% block content %}{{ 'admin.submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}
             </form>
         {% endfor %}
     </section>

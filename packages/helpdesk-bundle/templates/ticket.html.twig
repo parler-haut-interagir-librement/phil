@@ -53,7 +53,7 @@
     {%- for transition in transitions %}
     <form method="post" action="{{ path(routes.transition, url|merge({transition: transition})) }}">
         <input type="hidden" name="_token" value="{{ token }}">
-        {% component (phil_helpdesk_kit('Button')) with {type: 'submit', variant: transition == 'close' ? 'destructive' : 'secondary', size: 'sm'} %}{% block content %}{{ ('transition.' ~ transition)|trans({}, 'phil_helpdesk') }}{% endblock %}{% endcomponent %}
+        {% component (phil_helpdesk_kit('Button')) with {type: 'submit', variant: transition == 'close' ? 'danger' : 'secondary', size: 'sm'} %}{% block content %}{{ ('transition.' ~ transition)|trans({}, 'phil_helpdesk') }}{% endblock %}{% endcomponent %}
     </form>
     {%- endfor %}
     {%- if queues|length > 1 %}

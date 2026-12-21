@@ -14,7 +14,7 @@
     {{ include('@PhilModeration/admin/_nav.html.twig') }}
 
     {% if incident_proposed %}
-        {% component (phil_moderation_kit('Alert')) with {variant: 'destructive', role: 'status'} %}
+        {% component (phil_moderation_kit('Alert')) with {variant: 'danger'} %}
             {% block content %}
                 {% component (phil_moderation_kit('Alert:Title')) %}{% block content %}{{ 'queue.surge'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                 {% component (phil_moderation_kit('Alert:Description')) %}{% block content %}<a href="{{ path(incidents_route) }}">{{ 'queue.surge_action'|trans({}, domain) }}</a>{% endblock %}{% endcomponent %}

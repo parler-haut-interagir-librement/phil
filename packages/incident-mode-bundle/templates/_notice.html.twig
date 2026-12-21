@@ -8,7 +8,7 @@
     {% if suspensions is empty %}
         <p role="status">{{ 'status.none'|trans({}, domain) }}</p>
     {% else %}
-        {% component (phil_incident_kit('Alert')) with {variant: 'destructive', role: 'status'} %}
+        {% component (phil_incident_kit('Alert')) with {variant: 'danger', role: 'status'} %}
             {% block content %}
                 {% component (phil_incident_kit('Alert:Title')) %}{% block content %}{{ 'status.suspended'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                 {% component (phil_incident_kit('Alert:Description')) %}

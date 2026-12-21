@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=437649fb54a8c78e7d102aa01aa9351ae126e12fd2389dfadb5e945fcc1840e5 -->
+<!-- phil-dev source-sha256=d6a2c4b883f47d24d0989477fbfca56814890c02ccdb0e7b191d383803e0fda1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/comments-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Le bouton de suppression prend la variante `danger` du nouveau Button de `phil/ux-kit-bundle`, qui remplace
+  `destructive` ; l'avis qui invite à se connecter, rendu avec la page, n'a plus de rôle live.
 
 ## 0.3.3-alpha - 2026-12-18
 

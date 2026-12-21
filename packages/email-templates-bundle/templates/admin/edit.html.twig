@@ -69,17 +69,15 @@
     {%- endif %}
 
     {%- if done is not null %}
-    {#- A polite region: the message follows a change, it does not interrupt. #}
-    <div role="status" class="phil-email-templates-done">
-    {% component (kit.Alert) with {role: false} %}
+    {#- Rendered with the page after the redirect, the notice is read in its flow: no live role. #}
+    {% component (kit.Alert) %}
         {% block content %}
             {% component (kit.AlertTitle) %}{% block content %}{{ ('admin.done.' ~ done)|trans({}, domain) }}{% endblock %}{% endcomponent %}
         {% endblock %}
     {% endcomponent %}
-    </div>
     {%- endif %}
     {%- if errors is not empty %}
-    {% component (kit.Alert) with {variant: 'destructive', id: id ~ '-errors'} %}
+    {% component (kit.Alert) with {variant: 'danger', id: id ~ '-errors'} %}
         {% block content %}
             {% component (kit.AlertTitle) %}{% block content %}{{ 'admin.refused'|trans({}, domain) }}{% endblock %}{% endcomponent %}
             {% component (kit.AlertDescription) %}{% block content %}<ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endblock %}{% endcomponent %}
@@ -162,7 +160,7 @@
             {% component (kit.Button) with {type: 'submit', name: 'action', value: 'discard', variant: 'outline', formnovalidate: true} %}{% block content %}{{ 'admin.discard'|trans({}, domain) }}{% endblock %}{% endcomponent %}
             {%- endif %}
             {%- if draft is not null and draft.liveVersion is not null %}
-            {% component (kit.Button) with {type: 'submit', name: 'action', value: 'reset', variant: 'destructive', formnovalidate: true} %}{% block content %}{{ 'admin.reset'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+            {% component (kit.Button) with {type: 'submit', name: 'action', value: 'reset', variant: 'danger', formnovalidate: true} %}{% block content %}{{ 'admin.reset'|trans({}, domain) }}{% endblock %}{% endcomponent %}
             {%- endif %}
         </p>
     </form>
@@ -174,7 +172,7 @@
         <article class="phil-email-templates-variant" aria-labelledby="{{ id }}-variant-{{ loop.index }}">
             <h3 id="{{ id }}-variant-{{ loop.index }}">{{ segments is same as('') ? 'admin.variant.none'|trans({}, domain) : 'admin.variant.segments'|trans({'%segments%': preview.variant.segments|join(', ')}, domain) }}</h3>
             {%- if preview.error is not null %}
-            {% component (kit.Alert) with {variant: 'destructive'} %}{% block content %}{% component (kit.AlertDescription) %}{% block content %}{{ preview.error }}{% endblock %}{% endcomponent %}{% endblock %}{% endcomponent %}
+            {% component (kit.Alert) with {variant: 'danger'} %}{% block content %}{% component (kit.AlertDescription) %}{% block content %}{{ preview.error }}{% endblock %}{% endcomponent %}{% endblock %}{% endcomponent %}
             {%- else %}
             <dl>
                 <dt>{{ 'admin.field.subject'|trans({}, domain) }}</dt>

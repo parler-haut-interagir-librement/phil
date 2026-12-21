@@ -26,7 +26,7 @@
         {%- endfor %}
         <p>{{ 'form_post.message'|trans({}, 'phil_lti') }}</p>
         <noscript><p>{{ 'form_post.no_script'|trans({}, 'phil_lti') }}</p></noscript>
-        {% component (phil_lti_kit('Button')) with {type: 'submit', variant: 'default'} %}{% block content %}{{ 'form_post.continue'|trans({}, 'phil_lti') }}{% endblock %}{% endcomponent %}
+        {% component (phil_lti_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'form_post.continue'|trans({}, 'phil_lti') }}{% endblock %}{% endcomponent %}
     </form>
     {%- block auto_submit %}
     <script nonce="{{ csp_nonce }}">

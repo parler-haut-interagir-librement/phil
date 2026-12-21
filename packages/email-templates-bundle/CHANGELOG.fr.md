@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=970a9bd333acc6322fd1430492e929ffd41bd5f684a4b2ec06169da496c2a490 -->
+<!-- phil-dev source-sha256=3a362e23dead162b62bf41178c8e039250c6034e083db13e74bc0f768e30385f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/audit-bundle` 0.4 et `phil/tenancy-bundle` 0.3, les versions mineures
   publiées le 2026-12-18, et aucune plus ancienne.
+- L'administration suit les nouveaux `Button` et `Alert` de `phil/ux-kit-bundle` : le bouton de remise à zéro et
+  les refus sont en `danger` ; le message d'un changement effectué est une alerte rendue avec la page, sans région
+  `role="status"` autour.
 
 ### Retiré
 

@@ -36,7 +36,7 @@
 <section{{ attributes.defaults({id: section, class: 'phil-comments-page', 'aria-labelledby': section ~ '-title'}) }}>
     <h2 id="{{ section }}-title">{{ 'page.title'|trans({}, domain) }}</h2>
     {%- if not this.isSignedIn() %}
-    {% component (kit.Alert) with {role: 'status'} %}
+    {% component (kit.Alert) %}
         {% block content %}
             {% component (kit.AlertDescription) %}{% block content %}{{ 'page.anonymous'|trans({}, domain) }}{% endblock %}{% endcomponent %}
         {% endblock %}
@@ -89,7 +89,7 @@
                                     <input type="hidden" name="_token" value="{{ token }}">
                                     <input type="hidden" name="do" value="delete">
                                     <input type="hidden" name="id" value="{{ comment.id }}">
-                                    {% component (kit.Button) with {type: 'submit', variant: 'destructive', size: 'sm'} %}{% block content %}{{ 'page.delete'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                                    {% component (kit.Button) with {type: 'submit', variant: 'danger', size: 'sm'} %}{% block content %}{{ 'page.delete'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                                 </form>
                                 {%- endif %}
                             </li>

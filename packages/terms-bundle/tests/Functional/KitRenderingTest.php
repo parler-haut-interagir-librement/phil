@@ -97,11 +97,11 @@ final class KitRenderingTest extends KernelTestCase
         self::assertSame(['accept[terms]', '2', 'required'], [$box->attr('name'), $box->attr('value'), null === $box->attr('required') ? null : 'required']);
         self::assertSame('I have read and I accept version 2 of the terms of use', $accept->filter('label[for="phil-terms-accept-terms"]')->text());
         self::assertSame('submit', $accept->filter('button[data-slot="button"]')->attr('type'));
-        self::assertCount(0, $accept->filter('[role="alert"]'));
+        self::assertCount(0, $accept->filter('[data-slot="alert"]'));
         $this->assertNoPropLeaks($accept);
 
         $refused = $this->page('POST', '/terms/accept', ['X-Member' => '42'], ['_token' => $this->token()]);
-        self::assertSame('Tick the box of each version to accept it.', trim($refused->filter('[data-slot="alert"][role="alert"]')->text()));
+        self::assertSame('Tick the box of each version to accept it.', trim($refused->filter('[data-slot="alert"].isDanger:not([role])')->text()));
         $this->assertNoPropLeaks($refused);
     }
 
@@ -132,12 +132,12 @@ final class KitRenderingTest extends KernelTestCase
         $this->assertNoPropLeaks($form);
 
         $refused = $this->page('POST', '/admin/terms/terms/publish', $admin, ['texts' => ['en' => ''], 'format' => 'text', '_token' => $this->token()]);
-        self::assertSame('Write the text of one locale at least.', trim($refused->filter('[data-slot="alert"][role="alert"]')->text()));
+        self::assertSame('Write the text of one locale at least.', trim($refused->filter('[data-slot="alert"].isDanger:not([role])')->text()));
         $this->assertNoPropLeaks($refused);
 
         $this->request('POST', '/admin/terms/terms/publish', $admin, ['texts' => ['en' => 'Two rules.'], 'format' => 'text', '_token' => $this->token()]);
         $published = $this->page('GET', '/admin/terms/?done=published', $admin);
-        self::assertSame(['alert'], $published->filter('[data-slot="alert"]')->each(static fn (Crawler $alert): ?string => $alert->attr('role')));
+        self::assertSame([null], $published->filter('[data-slot="alert"]')->each(static fn (Crawler $alert): ?string => $alert->attr('role')));
         self::assertSame('The version was published.', trim($published->filter('[data-slot="alert"]')->text()));
     }
 

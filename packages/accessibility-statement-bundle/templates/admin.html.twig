@@ -40,7 +40,7 @@
                 {% endif %}
             {% else %}
                 {% if error is not null %}
-                    {% component (phil_accessibility_kit('Alert')) with {variant: 'destructive'} %}
+                    {% component (phil_accessibility_kit('Alert')) with {variant: 'danger'} %}
                         {% block content %}
                             {% component (phil_accessibility_kit('Alert:Title')) %}{% block content %}{{ 'admin.refused'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                             {% component (phil_accessibility_kit('Alert:Description')) %}{% block content %}{{ error }}{% endblock %}{% endcomponent %}

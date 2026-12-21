@@ -69,4 +69,5 @@ origin, is answered 400. Every response is `no-store` and `noindex`.
 
 The pages draw with the recipes `Alert`, `Badge`, `Button`, `Field`, `Input`, `NativeSelect`, `Table` and `Textarea`,
 named through `phil_email_templates_kit()` after the components subdirectory of the PHIL UX kit. The message of a change
-done is a polite live region, `role="status"`, around the alert; a refusal is the alert itself.
+done and a refusal, the latter in `danger`, are alerts rendered with the page: read in its flow, they take no
+live role.

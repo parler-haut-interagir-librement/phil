@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69322f013a9266bdd92821d8f3397f794629a5c0306ac67e565030b822d82676 -->
+<!-- phil-dev source-sha256=174c3634978066f399d4562dbf534dd71cbf7389dd457f864e52b41597737506 -->
 # Administration et aperçu
 
 ## L'activer
@@ -72,5 +72,5 @@ ou envoyé depuis une autre origine, reçoit la réponse 400. Chaque réponse es
 
 Les pages dessinent avec les recettes `Alert`, `Badge`, `Button`, `Field`, `Input`, `NativeSelect`, `Table` et
 `Textarea`, nommées par `phil_email_templates_kit()` d'après le sous-répertoire des composants du kit PHIL UX. Le
-message d'un changement effectué est une région
-dynamique polie, `role="status"`, autour de l'alerte ; un refus est l'alerte elle-même.
+message d'un changement effectué et un refus, ce dernier en `danger`, sont des alertes rendues avec la page : lues
+dans son fil, elles ne prennent aucun rôle dynamique.

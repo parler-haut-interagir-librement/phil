@@ -19,7 +19,7 @@
     {%- if views|length > 1 %}
     {%- component (phil_calendar_kit('ButtonGroup')) with {'aria-label': 'calendar.toolbar.views'|trans({}, 'phil_calendar')} %}{% block content %}
         {%- for one in views %}
-        {%- component (phil_calendar_kit('Button')) with {as: 'a', variant: one == view ? 'default' : 'secondary', size: 'sm', 'aria-current': one == view ? 'true' : false, href: calendar_link(one, period.date|date('Y-m-d', false), tags), 'data-action': 'live#action:prevent', 'data-live-action-param': 'show', 'data-live-view-param': one} %}{% block content %}{{ ('calendar.view.' ~ one)|trans({}, 'phil_calendar') }}{% endblock %}{% endcomponent %}
+        {%- component (phil_calendar_kit('Button')) with {as: 'a', variant: one == view ? 'primary' : 'secondary', size: 'sm', 'aria-current': one == view ? 'true' : false, href: calendar_link(one, period.date|date('Y-m-d', false), tags), 'data-action': 'live#action:prevent', 'data-live-action-param': 'show', 'data-live-view-param': one} %}{% block content %}{{ ('calendar.view.' ~ one)|trans({}, 'phil_calendar') }}{% endblock %}{% endcomponent %}
         {%- endfor %}
     {%- endblock %}{% endcomponent %}
     {%- endif %}

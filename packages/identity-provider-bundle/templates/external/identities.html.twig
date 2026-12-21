@@ -13,7 +13,7 @@
                     <strong>{{ identity.provider }}</strong> — {{ 'external.linked'|trans({'%date%': identity.linkedAt|date('Y-m-d')}, d) }}
                     <form method="post" action="{{ path('phil_identity_provider_external_unlink', {id: identity.id}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('phil_identity_provider') }}">
-                        {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.unlink'|trans({}, d), variant: 'destructive'}) }}
+                        {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.unlink'|trans({}, d), variant: 'danger'}) }}
                     </form>
                 </li>
             {% endfor %}

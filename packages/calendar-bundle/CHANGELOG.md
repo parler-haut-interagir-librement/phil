@@ -12,6 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/structured-data` 0.2, the minor version published on 2026-12-18, and no
   earlier one.
+- The button of the view shown takes the `primary` variant of the new Button of `phil/ux-kit-bundle`, which replaces
+  `default`.
 
 ## 0.3.2-alpha - 2026-12-18
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d38414da64774373a0dfa8f76413df55b676b05e5d9a22f7b6cda9034a8c973 -->
+<!-- phil-dev source-sha256=bf529608f84d772ee1679474dc8349143909f68db920da38f7bc0e3b50360ccc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/audit-bundle` 0.4, la version mineure publiée le 2026-12-18, et aucune
   plus ancienne.
+- Les pages suivent les nouveaux `Button` et `Alert` de `phil/ux-kit-bundle` : les boutons qui lancent ou lèvent un
+  incident et les alertes sont en `danger` ; le refus et les alertes de l'administration, rendus avec la page, ne
+  prennent aucun rôle dynamique, et l'avis garde `role="status"`, puisqu'une page peut le charger plus tard.
 
 ### Retiré
 

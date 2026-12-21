@@ -10,7 +10,7 @@
 
 {% block main %}
     <h1>{{ 'suspended.title'|trans({}, domain) }}</h1>
-    {% component (phil_incident_kit('Alert')) with {variant: 'destructive'} %}
+    {% component (phil_incident_kit('Alert')) with {variant: 'danger'} %}
         {% block content %}
             {% component (phil_incident_kit('Alert:Description')) %}
                 {% block content %}

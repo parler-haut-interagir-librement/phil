@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2134c57610d89a4389328f34d993efd9f4d45f87ff84fc9de63e7b5a0dc3d94b -->
+<!-- phil-dev source-sha256=cf49a0667713e4e79693454ca834d855d9fbbd63ee368ad30c65930a3536d409 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/ujo` 0.3, la version mineure publiée le 2026-12-18, et aucune plus
   ancienne.
+- La page d'acceptation et le formulaire de publication suivent la nouvelle `Alert` de `phil/ux-kit-bundle` : un
+  refus est en `danger`, et aucun avis rendu avec la page ne prend de rôle dynamique.
 
 ### Retiré
 

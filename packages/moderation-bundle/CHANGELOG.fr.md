@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3136dcd0746cc993fa1ad1c66406eaa4d3a2e71000ba9d6c8f3d6f9172737486 -->
+<!-- phil-dev source-sha256=2c0bcf7045c018de11e5cbb14eeedb10fd18bf23c400b8be63b27def8f588115 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/moderation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les alertes prennent le nouvel `Alert` de `phil/ux-kit-bundle` : le refus d'un formulaire et l'afflux de
+  signalements en `danger` au lieu de `destructive` ; rendues avec la page, aucune ne prend plus de rôle live (`alert`
+  ou `status`).
 
 ## 0.4.0-alpha - 2026-12-18
 

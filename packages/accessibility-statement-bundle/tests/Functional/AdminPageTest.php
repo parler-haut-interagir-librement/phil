@@ -90,7 +90,7 @@ final class AdminPageTest extends WebTestCase
         $this->client->request('POST', '/admin/accessibility-statement/publish', ['statement' => '{"version": 2', '_token' => $token], server: $this->admin());
         $refused = $this->client->getResponse();
         self::assertSame(422, $refused->getStatusCode());
-        self::assertStringContainsString('data-slot="alert" data-variant="destructive"', (string) $refused->getContent());
+        self::assertStringContainsString('data-slot="alert" class="isDanger"', (string) $refused->getContent());
         self::assertStringContainsString('The document does not read as a statement: The statement is not JSON', (string) $refused->getContent());
         self::assertStringContainsString('{&quot;version&quot;: 2</textarea>', (string) $refused->getContent(), 'the document comes back to be corrected');
         self::assertStringContainsString('aria-invalid="true"', (string) $refused->getContent());
@@ -102,7 +102,7 @@ final class AdminPageTest extends WebTestCase
 
         $this->client->request('GET', '/admin/accessibility-statement?published=2', server: $this->admin());
         $page = (string) $this->client->getResponse()->getContent();
-        self::assertStringContainsString('data-slot="alert" data-variant="default" class="isAlert" role="alert"', $page);
+        self::assertStringContainsString('<div data-slot="alert">', $page);
         self::assertStringContainsString('Version 2 is published.', $page);
         self::assertStringContainsString('<a href="/accessibility/v2" aria-current="page">Version 2,', $page);
 

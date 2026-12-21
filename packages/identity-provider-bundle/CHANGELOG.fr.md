@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70b0aa7eb9a6364422b7affd7f423d91c35490b33b9425a8bb59c68246193d9b -->
+<!-- phil-dev source-sha256=a2535f4ed6abc15446134707e1d0525275830e897a4c2dbbc3be83e95f07ee91 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 - Les dépendances de développement prennent `phil/audit-bundle` 0.4, la version mineure publiée le 2026-12-18, et aucune
   plus ancienne.
+- Les pages dessinent avec les nouveaux `Button` et `Alert` de `phil/ux-kit-bundle` : un bouton destructeur ou un
+  refus prend `danger`, un bouton d'envoi `primary` ; les refus et les avis, rendus avec la page, n'ont pas de rôle
+  live.
 
 ## 0.8.0-alpha - 2026-12-18
 

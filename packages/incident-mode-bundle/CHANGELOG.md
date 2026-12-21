@@ -12,6 +12,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/audit-bundle` 0.4, the minor version published on 2026-12-18, and no earlier
   one.
+- The pages follow the new `Button` and `Alert` of `phil/ux-kit-bundle`: the buttons that start or lift an incident
+  and the alerts are in `danger`; the refusal and the administration alerts, rendered with the page, take no live role,
+  and the notice keeps `role="status"`, as a page may load it later.
 
 ### Removed
 

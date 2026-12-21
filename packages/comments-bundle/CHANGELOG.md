@@ -6,6 +6,13 @@ All notable changes to `phil/comments-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The delete button takes the `danger` variant of the new Button of `phil/ux-kit-bundle`, which replaces
+  `destructive`; the notice asking to sign in, rendered with the page, no longer has a live role.
+
 ## 0.3.3-alpha - 2026-12-18
 
 ### Changed

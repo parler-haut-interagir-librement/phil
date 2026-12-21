@@ -85,7 +85,7 @@ final class SecurityFlowTest extends FunctionalTestCase
         $this->client->submit($crawler->filter('form')->first()->form(['code' => '000000']));
         self::assertResponseRedirects('/two-factor');
         $crawler = $this->client->followRedirect();
-        self::assertSelectorTextContains('[role="alert"]', 'not right');
+        self::assertSelectorTextContains('[data-slot="alert"].isDanger:not([role])', 'not right');
 
         $this->client->submit($crawler->filter('form')->eq(1)->form(['code' => $codes[0]]));
         self::assertResponseRedirects('/home');

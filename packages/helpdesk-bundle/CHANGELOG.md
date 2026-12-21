@@ -6,6 +6,13 @@ All notable changes to `phil/helpdesk-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The button that closes a request takes the `danger` variant of the new Button of `phil/ux-kit-bundle`, which
+  replaces `destructive`.
+
 ## 0.2.3-alpha - 2026-12-18
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=17e51a07f4df8e3ff33787278ad9d748c47a29ffad043e51b87a0daaa7654b9f -->
+<!-- phil-dev source-sha256=6bec60bbc91b623d40d2cb936f45ed2ab4c7444193187a8b3fb9d6fd83593952 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/lti-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Le bouton du formulaire posté prend la variante par défaut du nouveau `Button` de `phil/ux-kit-bundle`, `primary`.
 
 ## 0.3.2-alpha - 2026-12-18
 

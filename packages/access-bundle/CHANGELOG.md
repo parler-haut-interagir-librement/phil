@@ -12,6 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/tenancy-bundle` 0.3, the minor version published on 2026-12-18, and no earlier
   one.
+- The banner of "view as this member" takes the new `Alert` of `phil/ux-kit-bundle` without a role: rendered with
+  the page, it is read in its flow instead of being announced as `status`.
 
 ## 0.3.2-alpha - 2026-12-18
 

@@ -73,7 +73,7 @@
         {%- if state in ['open', 'satisfied'] %}
         <form method="post" action="{{ path('phil_courses_launch', {course: course.id.value, activity: status.activity.id.value}) }}">
             <input type="hidden" name="_token" value="{{ token }}">
-            {% component (phil_courses_kit('Button')) with {type: 'submit', variant: state == 'satisfied' ? 'outline' : 'default', size: 'sm'} %}{% block content %}{{ (state == 'satisfied' ? 'outline.revisit' : 'outline.start')|trans({}, 'phil_courses') }}{% endblock %}{% endcomponent %}
+            {% component (phil_courses_kit('Button')) with {type: 'submit', variant: state == 'satisfied' ? 'outline' : 'primary', size: 'sm'} %}{% block content %}{{ (state == 'satisfied' ? 'outline.revisit' : 'outline.start')|trans({}, 'phil_courses') }}{% endblock %}{% endcomponent %}
         </form>
         {%- elseif state == 'retry_needed' %}
         <form method="post" class="phil-courses__retry" action="{{ path('phil_courses_retry', {course: course.id.value, activity: status.activity.id.value}) }}">

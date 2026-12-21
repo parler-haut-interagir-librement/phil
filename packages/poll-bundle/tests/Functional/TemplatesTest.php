@@ -92,7 +92,8 @@ final class TemplatesTest extends KernelTestCase
         self::assertStringContainsString('>Coffee &amp; milk</label>', $html);
         self::assertSame('Blank ballot', $page->filter('label[for="'.$id.'--blank"]')->text());
 
-        $button = $page->filter('button[type="submit"][data-slot="button"][data-variant="default"].isPrimary');
+        // The primary button is dressed by its element: no class, no variant attribute.
+        $button = $page->filter('button[type="submit"][data-slot="button"]:not([class]):not([data-variant])');
         self::assertSame('Vote', $button->text());
         self::assertSame('', $page->filter('p.phil-poll-ballot__status[role="status"]')->text());
     }

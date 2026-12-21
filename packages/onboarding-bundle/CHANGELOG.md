@@ -12,6 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/settings-bundle` 0.4, the minor version published on 2026-12-18, and no
   earlier one.
+- The buttons of the checklist and of the tour take the default variant of the new `Button` of `phil/ux-kit-bundle`,
+  `primary`, which writes neither `data-variant` nor `data-size`.
 
 ## 0.2.5-alpha - 2026-12-18
 

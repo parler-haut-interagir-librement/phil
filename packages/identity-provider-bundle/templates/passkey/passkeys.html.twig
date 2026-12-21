@@ -31,7 +31,7 @@
                     </form>
                     <form method="post" action="{{ path('phil_identity_provider_passkeys_remove', {id: passkey.id}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('phil_identity_provider') }}">
-                        {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.remove'|trans({}, d), variant: 'destructive'}) }}
+                        {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.remove'|trans({}, d), variant: 'danger'}) }}
                     </form>
                 </li>
             {% endfor %}

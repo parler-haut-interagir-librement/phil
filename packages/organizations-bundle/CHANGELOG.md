@@ -6,6 +6,13 @@ All notable changes to `phil/organizations-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The buttons that remove a member and archive a unit take the variant `danger` of the new `Button` of
+  `phil/ux-kit-bundle`, instead of `destructive`.
+
 ## 0.3.4-alpha - 2026-12-18
 
 ### Changed

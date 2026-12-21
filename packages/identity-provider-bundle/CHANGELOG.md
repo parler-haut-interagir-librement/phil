@@ -12,6 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/audit-bundle` 0.4, the minor version published on 2026-12-18, and no earlier
   one.
+- The pages draw with the new `Button` and `Alert` of `phil/ux-kit-bundle`: a destructive button or a refusal takes
+  `danger`, a submit button `primary`; the refusals and the notices, rendered with the page, take no live role.
 
 ## 0.8.0-alpha - 2026-12-18
 

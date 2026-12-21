@@ -30,7 +30,7 @@
     {% if sessions|length > 1 %}
         <form method="post" action="{{ path('phil_identity_provider_sessions_close_others') }}">
             <input type="hidden" name="_token" value="{{ csrf_token('phil_identity_provider') }}">
-            {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.close_others'|trans({}, d), variant: 'destructive'}) }}
+            {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.close_others'|trans({}, d), variant: 'danger'}) }}
         </form>
     {% endif %}
 
@@ -43,7 +43,7 @@
                         <strong>{{ consent.clientId }}</strong> — {{ consent.scopes|join(', ') }}
                         <form method="post" action="{{ path('phil_identity_provider_consent_withdraw', {client: consent.clientId}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('phil_identity_provider') }}">
-                            {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.withdraw'|trans({}, d), variant: 'destructive'}) }}
+                            {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.withdraw'|trans({}, d), variant: 'danger'}) }}
                         </form>
                     </li>
                 {% endfor %}

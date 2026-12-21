@@ -60,7 +60,7 @@
         {%- if view.bulkActions is not empty %}
         <span class="phil-data-table__bulk" role="group" aria-label="{{ 'table.select.actions'|trans({}, domain) }}">
             {%- for action in view.bulkActions %}
-            {%- component (phil_data_table_kit('Button')) with {type: 'submit', variant: action.destructive ? 'destructive' : 'secondary', size: 'sm', name: view.prefix ~ 'confirm', value: action.name, 'data-phil-focus': 'ask:' ~ action.name ~ ':', 'data-action': 'live#action:stop:prevent', 'data-live-action-param': 'ask', 'data-live-command-param': action.name, 'data-live-token-param': this.token} %}{% block content %}{{ action.label }}{% endblock %}{% endcomponent %}
+            {%- component (phil_data_table_kit('Button')) with {type: 'submit', variant: action.destructive ? 'danger' : 'secondary', size: 'sm', name: view.prefix ~ 'confirm', value: action.name, 'data-phil-focus': 'ask:' ~ action.name ~ ':', 'data-action': 'live#action:stop:prevent', 'data-live-action-param': 'ask', 'data-live-command-param': action.name, 'data-live-token-param': this.token} %}{% block content %}{{ action.label }}{% endblock %}{% endcomponent %}
             {%- endfor %}
         </span>
         {%- endif %}

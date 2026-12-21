@@ -12,6 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/settings-bundle` 0.4, the minor version published on 2026-12-18, and no
   earlier one.
+- The button of a destructive action, and the one that confirms it, take the `danger` variant of the new Button of
+  `phil/ux-kit-bundle`, which replaces `destructive`; the other confirmations take `primary`, which replaces `default`.
 
 ## 0.2.0-alpha - 2026-12-18
 

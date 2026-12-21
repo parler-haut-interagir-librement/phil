@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ae7d417dcd01ab1aaf7480077a849fa46e1e478cb04e31ad7e5814bf358d97e -->
+<!-- phil-dev source-sha256=a4d75177f06001b785d6e28f4108b02f1818f4dbbaf5b0de469a5377f8b106c2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/organizations-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les boutons qui retirent un membre et archivent une unité prennent la variante `danger` du nouveau `Button` de
+  `phil/ux-kit-bundle`, au lieu de `destructive`.
 
 ## 0.3.4-alpha - 2026-12-18
 

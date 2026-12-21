@@ -12,6 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/audit-bundle` 0.4, the minor version published on 2026-12-18, and no earlier
   one.
+- The buttons of the outline and of the second chances take the `primary` and `danger` variants of the new Button
+  of `phil/ux-kit-bundle`, which replace `default` and `destructive`.
 
 ## 0.7.2-alpha - 2026-12-18
 

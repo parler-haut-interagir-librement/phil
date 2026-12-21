@@ -100,7 +100,7 @@ final class PageTest extends KernelTestCase
         self::assertStringContainsString('<h3>Content outside the scope of this statement</h3>', $html);
         self::assertLessThan(strpos($html, 'Disproportionate burden'), strpos($html, 'Success criteria not met'));
         self::assertStringContainsString('<li>Call us and we read the page to you.</li>', $html);
-        self::assertStringContainsString('<a data-slot="button" data-variant="outline" data-size="default" class="isButton isOutline" href="/contact">Write to us</a>', $html);
+        self::assertStringContainsString('<a data-slot="button" class="isButton isOutline" href="/contact">Write to us</a>', $html);
         self::assertStringContainsString('<li><a href="/feedback">Give feedback</a></li>', $html);
         self::assertStringContainsString('<a href="mailto:accessibility@example.com">accessibility@example.com</a>', $html);
         self::assertStringContainsString('<a href="tel:+15145550100">+1 514 555 0100</a>', $html);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a81b1d37868214a6a06abcc25037d309c587d6336efc37ea1bdf769073b9963 -->
+<!-- phil-dev source-sha256=891c7a0b04747de2da33a44c73de877da28b19861063e1d535035e0b1c2767c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+- Le bouton de la vue affichée prend la variante `primary` du nouveau Button de `phil/ux-kit-bundle`, qui remplace
+  `default`.
 
 ## 0.3.2-alpha - 2026-12-18
 

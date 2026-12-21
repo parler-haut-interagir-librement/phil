@@ -15,6 +15,6 @@
     {% endif %}
     <form method="post" action="{{ path('phil_identity_provider_totp_disable') }}">
         <input type="hidden" name="_token" value="{{ csrf_token('phil_identity_provider') }}">
-        {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.disable_totp'|trans({}, d), variant: 'destructive'}) }}
+        {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.disable_totp'|trans({}, d), variant: 'danger'}) }}
     </form>
 {% endblock %}

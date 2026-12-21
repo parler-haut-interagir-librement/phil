@@ -6,6 +6,12 @@ All notable changes to `phil/lti-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The button of the form post takes the default variant of the new `Button` of `phil/ux-kit-bundle`, `primary`.
+
 ## 0.3.2-alpha - 2026-12-18
 
 ### Changed
