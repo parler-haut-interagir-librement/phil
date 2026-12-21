@@ -136,7 +136,7 @@ final class StylesheetTest extends TestCase
         $css = $this->read('layers/base.css');
         $selectors = (string) preg_replace('/\{[^{}]*\}/', '{}', (string) preg_replace('#/\*.*?\*/#s', '', $css));
 
-        foreach (['fieldset', 'legend', 'label', 'select', 'textarea', 'button', 'table', 'caption', 'dialog', '::backdrop', 'details', 'summary', 'nav', 'progress', 'meter', '[popover]', 'kbd', 'abbr', '[type="checkbox"]', '[type="radio"]', '[type="range"]', '[type="file"]', '[type="color"]', ':disabled', ':user-valid', ':user-invalid', '[aria-invalid="true"]', '[aria-current]'] as $selector) {
+        foreach (['fieldset', 'legend', 'label', 'select', 'textarea', 'button', 'table', 'caption', 'dialog', '::backdrop', 'details', 'summary', 'nav', 'progress', 'meter', '[popover]', 'kbd', 'abbr', 'time', '[type="checkbox"]', '[type="radio"]', '[type="range"]', '[type="file"]', '[type="color"]', ':disabled', ':user-valid', ':user-invalid', '[aria-invalid="true"]', '[aria-current]'] as $selector) {
             self::assertStringContainsString($selector, $selectors, $selector);
         }
     }

@@ -496,6 +496,11 @@
         cursor: help;
     }
 
+    /* A moment: its digits keep their width, so the line does not shift when a script writes it again. */
+    time {
+        font-variant-numeric: tabular-nums;
+    }
+
     /* An important declaration of this first layer wins over every later one: `hidden` hides, whatever the display a
        class sets. `until-found` is left to the browser, which needs the box. */
     [hidden]:not([hidden="until-found"]) {
@@ -4444,12 +4449,6 @@
     .isRelativeTime {
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
-    }
-
-    /* A date or a time written whole: its digits keep their width when a script writes it again in the reader's zone; it
-       wraps between its words, a long date staying readable on a narrow screen (WCAG 1.4.10). */
-    .isTime {
-        font-variant-numeric: tabular-nums;
     }
 
     /* Progress as a ring, its text in the centre; `isSmall` and `isLarge` size it through the height of a control. */

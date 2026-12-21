@@ -20,6 +20,7 @@ The base layer, `phil.base`, dresses the HTML elements without a class.
 | `mark` | The warning tint |
 | `dt`, `dd` | A medium term, its description flush with it |
 | `kbd`, `abbr[title]` | A key on the raised surface; a dotted underline |
+| `time` | Tabular figures: its digits keep their width when a script writes it again |
 | `[hidden]` | Hidden, whatever display a class sets; `until-found` is left to the browser |
 
 ## Forms

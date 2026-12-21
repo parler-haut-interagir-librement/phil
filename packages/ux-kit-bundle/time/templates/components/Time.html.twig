@@ -34,5 +34,5 @@
     <time datetime="{{ withTime or isLocal ? datetime|date('c', timezone) : datetime|date('Y-m-d', timezone) }}"
         {%- if locale %} lang="{{ locale|replace({'_': '-'}) }}"{% endif %}
         {%- if isLocal %} data-time-locale-value="{{ locale ?? '' }}" data-time-date-style-value="{{ dateStyle }}" data-time-time-style-value="{{ timeStyle }}" data-time-zone-style-value="{{ zoneStyle }}" data-time-label-value="{{ 'time.local'|trans({time: '{time}', zone: '{zone}'}, 'phil_ux_kit', locale) }}"{% endif %}
-        {{- attributes.defaults({class: 'isTime'}|merge(isLocal ? {'data-controller': 'time'} : {})) }}>{{ text }}</time>
+        {{- attributes.defaults(isLocal ? {'data-controller': 'time'} : {}) }}>{{ text }}</time>
 {%- endif -%}

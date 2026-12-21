@@ -173,6 +173,11 @@ abbr[title] {
     cursor: help;
 }
 
+/* A moment: its digits keep their width, so the line does not shift when a script writes it again. */
+time {
+    font-variant-numeric: tabular-nums;
+}
+
 /* An important declaration of this first layer wins over every later one: `hidden` hides, whatever the display a
    class sets. `until-found` is left to the browser, which needs the box. */
 [hidden]:not([hidden="until-found"]) {

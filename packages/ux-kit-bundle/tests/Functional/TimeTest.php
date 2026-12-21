@@ -43,7 +43,7 @@ final class TimeTest extends KitTestCase
         Locale::setDefault('fr');
 
         self::assertSame(
-            '<time datetime="2026-12-20" class="isTime">20 déc. 2026</time>',
+            '<time datetime="2026-12-20">20 déc. 2026</time>',
             $this->time(),
         );
     }
@@ -51,7 +51,7 @@ final class TimeTest extends KitTestCase
     public function testTheLanguageGivenIsWrittenInLang(): void
     {
         self::assertSame(
-            '<time datetime="2026-12-20" lang="fr-CA" class="isTime">20 décembre 2026</time>',
+            '<time datetime="2026-12-20" lang="fr-CA">20 décembre 2026</time>',
             $this->time('dateStyle="long" locale="fr_CA"'),
         );
     }
@@ -113,7 +113,7 @@ final class TimeTest extends KitTestCase
         self::assertSame(
             '<time datetime="2026-12-20T14:30:00-05:00" lang="fr" data-time-locale-value="fr" data-time-date-style-value="long"'
             .' data-time-time-style-value="short" data-time-zone-style-value="short"'
-            .' data-time-label-value="{time} (votre heure, {zone})" class="isTime" data-controller="time">'
+            .' data-time-label-value="{time} (votre heure, {zone})" data-controller="time">'
             .'20 décembre 2026 à 14:30 (UTC−5)</time>',
             $this->time('dateStyle="long" timeStyle="short" timezone="America/Toronto" locale="fr" isLocal'),
         );
@@ -136,9 +136,10 @@ final class TimeTest extends KitTestCase
         self::assertStringContainsString('>Dec 20, 2026</time>', $html);
     }
 
-    public function testAttributesReachTheElementAndAClassAddsToItsOwn(): void
+    public function testTheElementHasNoClassOfItsOwnAndTakesThoseGiven(): void
     {
-        self::assertStringContainsString('class="isTime isMuted" id="t"', $this->time('class="isMuted" id="t"'));
+        self::assertStringNotContainsString('class=', $this->time());
+        self::assertStringContainsString('class="isMuted" id="t"', $this->time('class="isMuted" id="t"'));
     }
 
     /**

@@ -1664,7 +1664,7 @@ the page comes back.
 
 ## Time
 
-`<twig:Time>`: a `time` of class `isTime`, its text written by `format_datetime` of `twig/intl-extra`, its `datetime`
+`<twig:Time>`: a `time` without a class, dressed by the base of `phil/ux-css`, its text written by `format_datetime` of `twig/intl-extra`, its `datetime`
 the instant with its offset, or the day for a date alone; nothing for a missing moment. With `isLocal`, controller
 `time`, which writes the moment again once in the zone of the browser, through its core `time_core.js`. The zone and
 the reader's time are said by the messages `time.zone` and `time.local` of the `phil_ux_kit` domain. Its manifest is

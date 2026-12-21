@@ -12,11 +12,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The `Time` recipe: a date, a time or both, written whole by ICU in the language of the page (`format_datetime` of
   `twig/intl-extra`) in the styles of `dateStyle` and `timeStyle`, inside a `time` whose `datetime` is the instant, or
-  the day for a date alone; never `Y-m-d` or `H:i` written by hand. `hasZone` names the zone after the time, short or
-  long; `locale` writes another language, in `lang`. With `isLocal`, the controller `time` writes the moment again in
-  the zone of the browser and says it is the reader's time; without a script, the server's time stays with its zone
-  named. Its words come from the core `time_core.js`, without Stimulus or the DOM, tested on its own. Nothing is
-  written for a missing moment. The recipe's `component.json` describes its props, states, edge cases and tests.
+  the day for a date alone, without a class, dressed by the base of `phil/ux-css`; never `Y-m-d` or `H:i` written by
+  hand. `hasZone` names the zone after the time, short or long; `locale` writes another language, in `lang`. With
+  `isLocal`, the controller `time` writes the moment again in the zone of the browser and says it is the reader's time;
+  without a script, the server's time stays with its zone named. Its words come from the core `time_core.js`, without
+  Stimulus or the DOM, tested on its own. Nothing is written for a missing moment. The recipe's `component.json`
+  describes its props, states, edge cases and tests.
 - The catalogs of the `phil_ux_kit` domain, in English and in French, under `translations/`: the bundle gives the
   words of the recipes to the application, which overrides any of them in its own catalog. `Time` is the first to use
   them, through `|trans`.

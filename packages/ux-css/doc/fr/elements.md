@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4a3d2ac0f67e2153a424202a53f71f2fb7a4360a60cc2f56e1de43fced123a3 -->
+<!-- phil-dev source-sha256=a722dff77a439005d52535f8ca3b9fc6e986b5ff41188f10361004a32141a51f -->
 # Éléments
 
 La couche de base, `phil.base`, habille les éléments HTML sans classe.
@@ -21,6 +21,7 @@ La couche de base, `phil.base`, habille les éléments HTML sans classe.
 | `mark` | La teinte d'avertissement |
 | `dt`, `dd` | Un terme en graisse moyenne, sa description alignée sur lui |
 | `kbd`, `abbr[title]` | Une touche sur la surface surélevée ; un soulignement pointillé |
+| `time` | Des chiffres tabulaires : ils gardent leur largeur quand un script le réécrit |
 | `[hidden]` | Caché, quel que soit l'affichage qu'une classe définit ; `until-found` est laissé au navigateur |
 
 ## Formulaires

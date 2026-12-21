@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f384d0613a2c0184379bb5e330f8c5ea84f8e80a86633625964602962e93e68d -->
+<!-- phil-dev source-sha256=495388cf66a5470f0a9dcdb3949f3bb1dfabc2503a5422b02105ab513dc6d523 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -1684,7 +1684,7 @@ relancée quand la page revient.
 
 ## Time
 
-`<twig:Time>` : un `time` de classe `isTime`, son texte écrit par `format_datetime` de `twig/intl-extra`, son
+`<twig:Time>` : un `time` sans classe, habillé par la base de `phil/ux-css`, son texte écrit par `format_datetime` de `twig/intl-extra`, son
 `datetime` l'instant avec son décalage, ou le jour pour une date seule ; rien pour un moment manquant. Avec `isLocal`,
 contrôleur `time`, qui réécrit le moment une fois dans le fuseau du navigateur, par son noyau `time_core.js`. Le fuseau
 et l'heure du lecteur sont dits par les messages `time.zone` et `time.local` du domaine `phil_ux_kit`. Son manifeste

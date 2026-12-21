@@ -31,6 +31,9 @@ the `phil_ux_kit` domain, which the bundle gives in English and in French.
 `dateStyle` is `none`, `short`, `medium`, `long` or `full`; `timeStyle` is `none`, `short` or `medium`; `zoneStyle` is
 `short` or `long`. Nothing is written for a `datetime` null or empty.
 
+The `time` has no class of its own: the base of `phil/ux-css` gives every `time` tabular figures, so its digits keep
+their width when the controller writes it again. A `class` given is written on it.
+
 ## Accessibility
 
 A `time` element, read as its text, which says the moment whole rather than in figures left to guess. Its `datetime` is

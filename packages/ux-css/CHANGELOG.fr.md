@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c97b8157ca1742e9ebff80e2e0414577c4d02ce505802a749721236555ab53bf -->
+<!-- phil-dev source-sha256=14af3a270d0679879eaf36c67e03b9609726567b14e3f8660295e8034848dfe4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Ajouté
 
-- `css/layers/components.css` : une date ou une heure écrite en entier, `isTime`, pour la recette `Time` de
-  `phil/ux-kit-bundle` : ses chiffres gardent leur largeur quand un script la réécrit dans le fuseau du lecteur, et elle
-  passe à la ligne entre ses mots.
+- `css/layers/base.css` : l'élément `time`, sans classe, prend des chiffres tabulaires : ses chiffres gardent leur
+  largeur quand un script le réécrit dans le fuseau du lecteur, comme le fait la recette `Time` de `phil/ux-kit-bundle`.
 
 ## 0.7.0-alpha - 2026-12-18
 

@@ -10,8 +10,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Added
 
-- `css/layers/components.css`: a date or a time written whole, `isTime`, for the `Time` recipe of `phil/ux-kit-bundle`:
-  its digits keep their width when a script writes it again in the reader's zone, and it wraps between its words.
+- `css/layers/base.css`: the `time` element, without a class, takes tabular figures: its digits keep their width when a
+  script writes it again in the reader's zone, as the `Time` recipe of `phil/ux-kit-bundle` does.
 
 ## 0.7.0-alpha - 2026-12-18
 

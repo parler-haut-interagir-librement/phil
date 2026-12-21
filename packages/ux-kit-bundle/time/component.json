@@ -3,7 +3,7 @@
     "summary": "A date, a time or both, written whole by the server in the language of the page, inside a time element machines read; with isLocal, written again in the reader's zone.",
     "lot": "A",
     "element": "time",
-    "classes": ["isTime"],
+    "classes": [],
     "pattern": {
         "apg": null,
         "html": "The time element and its datetime attribute: a valid date string for a date alone, a global date and time string with its offset otherwise."
