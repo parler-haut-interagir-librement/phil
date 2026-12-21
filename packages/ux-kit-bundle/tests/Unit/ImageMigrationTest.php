@@ -424,6 +424,15 @@ final class ImageMigrationTest extends TestCase
         self::assertSame('<p>Nothing</p>', new ImageMigration()->apply('<p>Nothing</p>', []));
     }
 
+    public function testAnAttributeIsGivenOneEqualsSignSpacedOrNot(): void
+    {
+        $migration = new ImageMigration();
+
+        self::assertSame('<twig:Image src="/a.png" alt="A" :width="1" :height="1" />', $migration->find("<img src = /a.png alt\t=\n\"A\" width=1 height=1>")[0]->proposal);
+        self::assertNull($migration->find('<img src="/a.png" alt=="A" width="1" height="1">')[0]->proposal);
+        self::assertNull($migration->find('<img src="/a.png" alt="A" width= ="1" height="1">')[0]->proposal);
+    }
+
     public function testAnElementIsReadWholeWhateverTheLocale(): void
     {
         $migration = new ImageMigration();
