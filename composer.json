@@ -256,7 +256,7 @@
         "sbom": "@php vendor/bin/phil-dev sbom",
         "split": "@php vendor/bin/phil-dev split",
         "taint": "@php vendor/bin/phil-dev taint",
-        "test": "@php vendor/bin/phil-dev test",
+        "test": "@php vendor/bin/phil-dev test -- --max-batch-size=500",
         "test:browser": [
             "npm ci --ignore-scripts --no-audit --no-fund --prefix packages/ux-kit-bundle/tests/Browser",
             "npm ci --ignore-scripts --no-audit --no-fund --prefix packages/search-bundle/tests/Browser",
@@ -271,11 +271,11 @@
             "@putenv PHIL_STIMULUS_JS=packages/ux-kit-bundle/tests/Browser/node_modules/@hotwired/stimulus/dist/stimulus.js",
             "vendor/bin/phpunit --configuration=phpunit.browser.dist.xml"
         ],
-        "test:integration": "@php vendor/bin/phil-dev test --suite=Integration",
+        "test:integration": "@php vendor/bin/phil-dev test --suite=Integration -- --max-batch-size=500",
         "test:next": "@php vendor/bin/phil-dev php next",
         "test:services": "@php vendor/bin/phil-dev services test",
-        "test:timezones": "@php vendor/bin/phil-dev test --timezones",
-        "test:unit": "@php vendor/bin/phil-dev test --suite=Unit",
+        "test:timezones": "@php vendor/bin/phil-dev test --timezones -- --max-batch-size=500",
+        "test:unit": "@php vendor/bin/phil-dev test --suite=Unit -- --max-batch-size=500",
         "twig": "@php vendor/bin/phil-dev twig",
         "twig:fix": "@php vendor/bin/phil-dev twig --fix",
         "twigstan": "@php vendor/bin/phil-dev twigstan"
@@ -309,7 +309,7 @@
         "sbom": "The CycloneDX bill of materials of each package, under var/phil-dev/sbom/.",
         "split": "The finished packages split to their public repositories; dry run unless --push is given.",
         "taint": "The taint analysis of Psalm on the production code; a script of its own.",
-        "test": "The tests with ParaTest, one process per core, or PHPUnit when ParaTest is missing.",
+        "test": "The tests with ParaTest, one process per core, each replaced after 500 test files to keep its memory bounded.",
         "test:browser": "The browser suites of phpunit.browser.dist.xml, with Panther, the chromedriver of the system and the Stimulus of the npm lock files of the kit and of search-bundle; a script of its own, run before a release.",
         "test:next": "The tests on the next PHP of the matrix, in its Docker image.",
         "test:services": "The Integration suite against the MySQL, PostgreSQL and Gotenberg of phil-dev services.",

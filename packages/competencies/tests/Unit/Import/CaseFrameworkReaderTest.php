@@ -381,14 +381,28 @@ final class CaseFrameworkReaderTest extends TestCase
 
     public function testTheNumberOfAssociationsIsBounded(): void
     {
-        $association = ['associationType' => 'exemplar', 'originNodeURI' => ['identifier' => 'a'], 'destinationNodeURI' => ['identifier' => 'b']];
+        // Integers instead of associations: the bound is checked before the first one is read, and 200,000 decoded
+        // associations take 300 MB.
+        $package = static fn (int $count): array => ['CFDocument' => ['identifier' => 'd', 'title' => 'T'], 'CFAssociations' => array_fill(0, $count, 0)];
 
-        $result = $this->read(['CFDocument' => ['identifier' => 'd', 'title' => 'T'], 'CFAssociations' => array_fill(0, 200_000, $association)]);
-        self::assertSame(['association type "exemplar"' => 200_000], $result->skipped);
+        try {
+            $this->read($package(200_000));
+            self::fail('The package is accepted.');
+        } catch (InvalidImport $invalidImport) {
+            self::assertSame('The import is refused at "/CFAssociations/0": a JSON object is expected.', $invalidImport->getMessage());
+        }
 
         $this->expectExceptionMessageIsOrContains('The import is refused at "/CFAssociations": a package holds at most 200000 associations.');
 
-        $this->read(['CFDocument' => ['identifier' => 'd', 'title' => 'T'], 'CFAssociations' => array_fill(0, 200_001, $association)]);
+        $this->read($package(200_001));
+    }
+
+    public function testTheAssociationsSetAsideForOneReasonAreCounted(): void
+    {
+        $result = $this->read(['CFDocument' => ['identifier' => 'd', 'title' => 'T'], 'CFAssociations' => array_fill(0, 3, $this->association('exemplar', 'a', 'b'))]);
+
+        self::assertSame(['association type "exemplar"' => 3], $result->skipped);
+        self::assertSame(3, $result->skippedCount());
     }
 
     public function testABigIntegerSequenceIsRefusedAsAString(): void
