@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=631a5c18b75e5d6c32597bb4cc5bbb6a2984f20d373a9e6268a9f028d028140c -->
+<!-- phil-dev source-sha256=98f0e5917ef55d522e6fe7317e176f98a2eac038858d532fb6a9a89452078ea0 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -12,6 +12,7 @@ Chaque type public du paquet, avec son rôle.
 | `BulkConfirmer` | Utilise le jeton une fois, vérifie tout de nouveau, range l'exécution et l'envoie ; `start()` le fait sans jeton. |
 | `BulkExecutor` | Exécute un lot d'une exécution ; dit si l'exécution a encore du travail. |
 | `BulkRetrier` | Remet en attente les éléments en échec d'une exécution terminée, et les conflits sur demande, et envoie l'exécution. |
+| `BulkResumer` | Envoie de nouveau les exécutions qui ne sont pas terminées et n'ont rien enregistré depuis un certain temps ; appelé par une tâche planifiée. |
 | `Messenger\ExecuteBulkRun` | Le message d'un lot : l'identifiant de l'exécution seulement. |
 | `Messenger\ExecuteBulkRunHandler` | Exécute un lot et envoie le suivant tant que l'exécution a du travail. |
 | `Bridge\ExternalSelection` | Construit une sélection à partir des lignes d'une table de données ou des identifiants et de la classe d'une action groupée. |
@@ -40,14 +41,14 @@ Chaque type public du paquet, avec son rôle.
 | Type | Rôle |
 |---|---|
 | `Preview\Preview` | Le nombre, l'échantillon, la modification, l'indicateur de destruction et l'expiration. |
-| `Preview\SampleItem` | Un élément de l'échantillon : son libellé, si le voter l'accorde, et ses changements de valeur. |
+| `Preview\SampleItem` | Un élément de l'échantillon : son libellé, si le voter l'accorde, et ses changements de valeur ; son identifiant seul quand le voter le refuse. |
 | `Preview\ValueChange` | L'ancienne et la nouvelle valeur d'un champ ; `changes()` dit si elles diffèrent. |
 
 ## Exécutions
 
 | Type | Rôle |
 |---|---|
-| `Run\BulkRun` | Une action confirmée et le résultat de chaque élément, conservés entre les lots par `toArray()` et `fromArray()`. |
+| `Run\BulkRun` | Une action confirmée et le résultat de chaque élément, conservés entre les lots par `toArray()` et `fromArray()`, avec sa révision et le moment de son dernier enregistrement. |
 | `Run\RunId` | Un UUID v7 en minuscules, forme de la RFC 9562 ; 32 chiffres hexadécimaux pour une exécution d'avant la 0.1.2, toujours lue. |
 | `Run\RunStatus` | `Pending`, `Running`, `Finished` ou `Stopped`. |
 | `Run\ItemOutcome` | `Pending`, `Succeeded`, `Denied`, `Conflict`, `Refused`, `Failed` ou `Missing`, avec sa clé de traduction. |
@@ -64,7 +65,7 @@ Chaque type public du paquet, avec son rôle.
 | `Contract\ItemRepository` | Lit les éléments d'une cible par identifiants et par filtres. |
 | `Contract\Authorizer` | Dit si une personne peut lancer une action et l'appliquer à un élément. |
 | `Contract\SelectionStore` | Garde les sélections en attente ; `take()` est atomique. |
-| `Contract\RunStore` | Garde les exécutions entre les lots. |
+| `Contract\RunStore` | Garde les exécutions entre les lots ; `save()` est une écriture conditionnelle, `idle()` liste les exécutions qui n'avancent plus. |
 | `Contract\Transactions` | Exécute un lot dans une seule transaction. |
 | `Contract\RunDispatcher` | Demande le lot suivant d'une exécution. |
 | `Contract\AuditTrail` | Enregistre les événements d'une exécution. |
@@ -82,6 +83,7 @@ Chaque exception implémente `Exception\BulkActionsException`.
 | `Exception\AccessDenied` | la personne ne peut pas lancer l'action |
 | `Exception\SelectionUnavailable` | un jeton est inconnu, utilisé, expiré, celui d'une autre personne ou mal formé |
 | `Exception\RunNotFound` | une nouvelle tentative nomme une exécution que le magasin ne connaît pas |
+| `Exception\RunChanged` | une exécution a été enregistrée par un autre *worker* ou une autre requête depuis sa lecture |
 | `Exception\NothingToRetry` | une nouvelle tentative trouve l'exécution encore en cours, ou rien à relancer |
 | `Exception\ItemRefused` | une action refuse de modifier un élément ; porte la clé de traduction de la raison |
 | `Exception\VersionConflict` | une action constate que l'élément a changé depuis sa lecture |

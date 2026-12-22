@@ -38,6 +38,8 @@ final class BulkRun
         public private(set) int $attempt,
         public private(set) ?DateTimeImmutable $endedAt,
         public private(set) ?string $stopReason,
+        public private(set) int $revision,
+        public private(set) DateTimeImmutable $activeAt,
     ) {
     }
 
@@ -69,7 +71,28 @@ final class BulkRun
             1,
             null,
             null,
+            0,
+            $now,
         );
+    }
+
+    /**
+     * @internal gives the run its next revision, just before each save, for the store to compare with the one it holds
+     */
+    public function revise(DateTimeImmutable $now): self
+    {
+        ++$this->revision;
+        $this->activeAt = $now;
+
+        return $this;
+    }
+
+    /**
+     * @internal takes back the revisions of saves that were rolled back
+     */
+    public function rewind(int $revision): void
+    {
+        $this->revision = $revision;
     }
 
     /**
@@ -266,6 +289,8 @@ final class BulkRun
             'attempt' => $this->attempt,
             'ended_at' => $this->endedAt?->format(\DATE_ATOM),
             'stop_reason' => $this->stopReason,
+            'revision' => $this->revision,
+            'active_at' => $this->activeAt->format(\DATE_ATOM),
         ];
     }
 
@@ -274,7 +299,8 @@ final class BulkRun
      */
     public static function fromArray(array $data): self
     {
-        $read = new StoredRun($data);
+        // A run stored before 0.2 has neither.
+        $read = new StoredRun($data + ['revision' => 0, 'active_at' => $data['confirmed_at'] ?? null]);
 
         return new self(
             RunId::fromString($read->string('id')),
@@ -292,6 +318,8 @@ final class BulkRun
             Check::between('attempt', $read->int('attempt'), 1, \PHP_INT_MAX),
             $read->date('ended_at'),
             $read->optionalString('stop_reason'),
+            Check::between('revision', $read->int('revision'), 0, \PHP_INT_MAX),
+            $read->date('active_at') ?? throw InvalidInput::because('stored run', 'must have its active_at'),
         );
     }
 }

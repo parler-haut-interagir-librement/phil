@@ -234,6 +234,8 @@ final class BulkRunTest extends TestCase
         $run->record('10', ItemOutcome::Refused, 'x.locked');
         $run->record('2', ItemOutcome::Succeeded);
 
+        $run->revise(new DateTimeImmutable('2026-11-21 10:05:00+00:00'));
+
         $data = $run->toArray();
 
         self::assertSame([
@@ -252,6 +254,8 @@ final class BulkRunTest extends TestCase
             'attempt' => 1,
             'ended_at' => null,
             'stop_reason' => null,
+            'revision' => 1,
+            'active_at' => '2026-11-21T10:05:00+00:00',
         ], $data);
 
         $decoded = json_decode(json_encode($data, \JSON_THROW_ON_ERROR), true, 512, \JSON_THROW_ON_ERROR);
@@ -294,6 +298,10 @@ final class BulkRunTest extends TestCase
         yield 'an attempt of zero' => ['attempt', 0];
         yield 'an end date in another format' => ['ended_at', 'yesterday'];
         yield 'a stop reason that is not a string' => ['stop_reason', false];
+        yield 'a revision that is not an integer' => ['revision', '1'];
+        yield 'a negative revision' => ['revision', -1];
+        yield 'no moment of activity' => ['active_at', null];
+        yield 'a moment of activity in another format' => ['active_at', 'now'];
     }
 
     #[DataProvider('storedRuns')]
@@ -305,6 +313,35 @@ final class BulkRunTest extends TestCase
         $this->expectException(InvalidInput::class);
 
         BulkRun::fromArray($data);
+    }
+
+    public function testARunStoredBeforeTheRevisionsIsRead(): void
+    {
+        $run = $this->newRun(Selection::identifiers(['a']));
+        $data = $run->toArray();
+        unset($data['revision'], $data['active_at']);
+
+        self::assertEquals($run->toArray(), BulkRun::fromArray($data)->toArray());
+    }
+
+    public function testARunWithoutMomentOfActivitySaysSo(): void
+    {
+        $data = $this->newRun(Selection::identifiers(['a']))->toArray();
+        $data['active_at'] = null;
+
+        $this->expectExceptionObject(InvalidInput::because('stored run', 'must have its active_at'));
+        BulkRun::fromArray($data);
+    }
+
+    public function testARevisionIsTakenBack(): void
+    {
+        $run = $this->newRun(Selection::identifiers(['a']));
+        self::assertSame(0, $run->revision);
+        self::assertEquals($this->now(), $run->activeAt);
+
+        self::assertSame(2, $run->revise($this->now())->revise($this->now())->revision);
+        $run->rewind(1);
+        self::assertSame(1, $run->revision);
     }
 
     public function testAStoredItemWithoutReasonIsRead(): void

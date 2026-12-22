@@ -30,6 +30,37 @@ items is 100 short messages rather than one long one, and other work interleaves
 PSR-20 clock it is given, which autowiring passes, or by the global clock of `symfony/clock`, `Clock::get()`, without
 one.
 
+## Runs without a message
+
+A run is saved before its message is sent. When the bus is down at that moment, or a worker dies between two chunks, the
+run stays with nothing to move it. `BulkResumer` dispatches again the runs that are not over and have saved nothing for
+a while; a scheduled task calls it every few minutes:
+
+```php
+use Phil\BulkActions\BulkResumer;
+use Symfony\Component\Scheduler\Attribute\AsPeriodicTask;
+
+#[AsPeriodicTask(frequency: '5 minutes')]
+final readonly class ResumeBulkRuns
+{
+    public function __construct(private BulkResumer $resumer, private ClockInterface $clock)
+    {
+    }
+
+    public function __invoke(): void
+    {
+        $this->resumer->resume($this->clock->now());
+    }
+}
+```
+
+`resume()` takes the idle time in seconds, 900 by default and from 60 to 604,800, and the most runs to dispatch, 100 by
+default and 1,000 at most. A run that was only waiting in a long queue gets a second message, which applies nothing
+twice.
+
+The exception of a bus that is down still reaches the caller of `confirm()`, `start()` or `retry()`: the run is filed all
+the same, and confirming the action again would run it twice.
+
 ## A chunk
 
 `BulkExecutor::execute()` reads the run and returns at once when it is unknown or over: a message delivered twice
@@ -49,6 +80,10 @@ changes nothing more. Then:
    with the reason `bulk_actions.reason.error`.
 6. It saves the run, ends it when nothing is pending and the filter has nothing more, and records
    `AuditEvent::Finished`.
+
+Two workers may receive the same run at once, after a message delivered twice for instance. Each save compares the run's
+revision with the one stored: the first worker to save keeps its chunk, the other gets `RunChanged`, its transaction is
+rolled back, and it leaves the run to the first, which asks for the next chunk.
 
 ## Effects outside the database
 
@@ -120,6 +155,7 @@ $retrier->retry($user, RunId::fromString($id), conflicts: true); // and the conf
 ```
 
 A retry needs a run that is over and at least one failed item, or conflict when asked; it throws `NothingToRetry`
-otherwise. The right is asked of the person retrying, who runs the items from then on. A retry's attempt applies to the
-items as they are now, without the versions of the selection. Succeeded, denied, refused and missing items are left as
-they are. `AuditEvent::Retried` is recorded and the run dispatched again.
+otherwise, and `RunChanged` when another retry of the same run came first. The right is asked of the person retrying,
+who runs the items from then on. A retry's attempt applies to the items as they are now, without the versions of the
+selection. Succeeded, denied, refused and missing items are left as they are. `AuditEvent::Retried` is recorded and the
+run dispatched again.

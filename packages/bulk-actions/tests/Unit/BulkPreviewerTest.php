@@ -82,8 +82,30 @@ final class BulkPreviewerTest extends TestCase
         self::assertFalse($preview->sample[0]->granted);
         self::assertTrue($preview->sample[1]->granted);
         self::assertSame(1, $preview->deniedInSample());
-        self::assertFalse($preview->sample[0]->changes[0]->changes(), '0 stays 0.');
+        self::assertTrue($preview->sample[1]->changes[0]->changes());
         self::assertContains('apply:ana:PRODUCT_EDIT:p3', $this->fixture->authorizer->asked);
+    }
+
+    public function testTheDataOfAnItemTheVoterRefusesIsNotRead(): void
+    {
+        $this->fixture->authorizer->deniedItems = ['p1', 'p3'];
+        $token = $this->select(Selection::identifiers(['p1', 'p3', 'p4']));
+        $preview = $this->fixture->previewer->preview('ana', $token, ChangeSet::of(['price' => 900]), Fixture::now());
+
+        self::assertEquals([
+            new SampleItem('p1', 'p1', false, []),
+            new SampleItem('p3', 'p3', false, []),
+            new SampleItem('p4', 'Bag', true, [new ValueChange('price', 900, 900)]),
+        ], $preview->sample);
+        self::assertSame(['values:p4', 'label:p4'], $this->fixture->edit->read);
+    }
+
+    public function testAFieldSetToTheValueItHasDoesNotChange(): void
+    {
+        $token = $this->select(Selection::identifiers(['p3']));
+        $preview = $this->fixture->previewer->preview('ana', $token, ChangeSet::of(['price' => 0]), Fixture::now());
+
+        self::assertFalse($preview->sample[0]->changes[0]->changes(), '0 stays 0.');
     }
 
     public function testAnItemOfAnotherClassIsLeftOutOfTheSample(): void

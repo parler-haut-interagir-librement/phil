@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc235458d104f370d8c0d5c4922817524a2ff9394a55a8646d510f69b44e2d01 -->
+<!-- phil-dev source-sha256=2aac588db96947a386f62ec92959daddd65c462cf9bf561112a7dbef6293c634 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,38 @@
 Tous les changements notables de `phil/bulk-actions` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `BulkResumer` envoie de nouveau les exécutions qui ne sont pas terminées et n'ont rien enregistré depuis un certain
+  temps ; appelez-le d'une tâche planifiée (voir
+  [Exécution avec Messenger](doc/fr/messenger.md#les-exécutions-sans-message)).
+- `BulkRun` a une `revision` et un `activeAt`, le moment de son dernier enregistrement. Une exécution conservée par une
+  version antérieure est toujours lue, à la révision 0.
+
+### Modifié
+
+- `RunStore::save()` est une écriture conditionnelle : elle n'enregistre l'exécution qu'à partir de la révision lue, et
+  lance sinon la nouvelle exception `RunChanged`. `RunStore` a aussi une nouvelle méthode, `idle()`. Une application
+  qui a son propre magasin change l'une et ajoute l'autre, avec une colonne pour la révision, à 0 pour les lignes
+  existantes (voir [Points d'extension](doc/fr/extension-points.md#les-magasins)).
+- `BulkRetrier::retry()` prend le moment de la nouvelle tentative comme dernier argument facultatif, et lance
+  `RunChanged` quand une autre tentative sur la même exécution est arrivée avant.
+
+### Sécurité
+
+- L'aperçu ne lit plus le libellé et les valeurs d'un élément que la personne ne peut pas modifier : l'élément est nommé
+  par son identifiant, sans `ValueChange`. Ils étaient donnés à la page, marqués comme refusés.
+- Deux *workers* qui exécutent la même exécution en même temps n'appliquent plus deux fois le même lot : le second est
+  annulé.
+- Une exécution dont le message s'est perdu, parce que le bus était en panne ou qu'un *worker* est mort, n'attend plus
+  indéfiniment, une fois `BulkResumer` planifié.
+- Une confirmation refusée par les règles d'accès, les limites ou la vérification de la modification n'use plus le
+  jeton.
 
 ## 0.1.3-alpha - 2026-12-22
 

@@ -14,6 +14,7 @@ The package needs PHP 8.5 or later and `ext-sodium`, for the random tokens and r
 | `BulkPreviewer` | the confirmation page's controller, on a GET | the person sees the effect before anything changes |
 | `BulkConfirmer` | the confirmation's controller, on a POST | the person confirms |
 | `ExecuteBulkRunHandler` and `BulkExecutor` | a Messenger worker | each chunk of a run |
+| `BulkResumer` | a scheduled task | every few minutes, for the runs left without a message |
 | `BulkRetrier` | the report page's controller, on a POST | the person runs the failed items again |
 | `BulkRun::report()` | the report page | the person reads what became of each item |
 
@@ -38,6 +39,7 @@ services:
     Phil\BulkActions\BulkConfirmer: ~
     Phil\BulkActions\BulkExecutor: ~
     Phil\BulkActions\BulkRetrier: ~
+    Phil\BulkActions\BulkResumer: ~
     Phil\BulkActions\Bridge\ExternalSelection: ~
     Phil\BulkActions\Messenger\ExecuteBulkRunHandler:
         tags: [messenger.message_handler]

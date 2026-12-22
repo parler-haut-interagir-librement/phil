@@ -8,6 +8,7 @@ use Phil\BulkActions\Exception\AccessDenied;
 use Phil\BulkActions\Exception\InvalidInput;
 use Phil\BulkActions\Exception\ItemRefused;
 use Phil\BulkActions\Exception\NothingToRetry;
+use Phil\BulkActions\Exception\RunChanged;
 use Phil\BulkActions\Exception\RunNotFound;
 use Phil\BulkActions\Exception\SelectionUnavailable;
 use Phil\BulkActions\Exception\UnknownAction;
@@ -22,6 +23,7 @@ use Throwable;
 #[CoversClass(NothingToRetry::class)]
 #[CoversClass(AccessDenied::class)]
 #[CoversClass(RunNotFound::class)]
+#[CoversClass(RunChanged::class)]
 #[CoversClass(ItemRefused::class)]
 #[CoversClass(VersionConflict::class)]
 final class DomainErrorsTest extends TestCase
@@ -35,6 +37,7 @@ final class DomainErrorsTest extends TestCase
         yield 'NothingToRetry' => [NothingToRetry::noFailure('run')];
         yield 'AccessDenied' => [AccessDenied::toRun('order', 'ship')];
         yield 'RunNotFound' => [RunNotFound::withId('run')];
+        yield 'RunChanged' => [RunChanged::withId('run')];
         yield 'ItemRefused' => [ItemRefused::because('already shipped')];
         yield 'VersionConflict' => [VersionConflict::create()];
     }

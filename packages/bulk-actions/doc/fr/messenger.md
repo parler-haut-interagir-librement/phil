@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f1a04f86c10eee50eca24c4095fd419ac7e39578255d5ed49acc21199cb61d27 -->
+<!-- phil-dev source-sha256=58422333a314fec120c186e4fd84f176d5ad3cbca1a519cd7554dd0cbc4958e9 -->
 # Exécution avec Messenger
 
 ## Les messages
@@ -31,6 +31,37 @@ exécution de 10 000 éléments donne donc 100 messages courts plutôt qu'un lon
 date chaque lot par l'horloge PSR-20 qu'il reçoit, que l'autowiring lui passe, ou par l'horloge globale de
 `symfony/clock`, `Clock::get()`, sans horloge.
 
+## Les exécutions sans message
+
+Une exécution est enregistrée avant l'envoi de son message. Quand le bus est en panne à ce moment, ou qu'un *worker*
+meurt entre deux lots, plus rien ne la fait avancer. `BulkResumer` envoie de nouveau les exécutions qui ne sont pas
+terminées et n'ont rien enregistré depuis un certain temps ; une tâche planifiée l'appelle toutes les quelques minutes :
+
+```php
+use Phil\BulkActions\BulkResumer;
+use Symfony\Component\Scheduler\Attribute\AsPeriodicTask;
+
+#[AsPeriodicTask(frequency: '5 minutes')]
+final readonly class ResumeBulkRuns
+{
+    public function __construct(private BulkResumer $resumer, private ClockInterface $clock)
+    {
+    }
+
+    public function __invoke(): void
+    {
+        $this->resumer->resume($this->clock->now());
+    }
+}
+```
+
+`resume()` prend le temps d'inactivité en secondes, 900 par défaut et de 60 à 604 800, et le nombre maximal
+d'exécutions à envoyer, 100 par défaut et 1 000 au plus. Une exécution qui attendait seulement dans une longue file
+reçoit un second message, qui n'applique rien deux fois.
+
+L'exception d'un bus en panne parvient quand même à l'appelant de `confirm()`, de `start()` ou de `retry()` :
+l'exécution est tout de même enregistrée, et confirmer l'action de nouveau la lancerait deux fois.
+
 ## Un lot
 
 `BulkExecutor::execute()` lit l'exécution et rend la main aussitôt quand elle est inconnue ou terminée : un message
@@ -50,6 +81,11 @@ livré deux fois ne change rien de plus. Ensuite :
    en échec avec la raison `bulk_actions.reason.error`.
 6. Il enregistre l'exécution, la termine quand plus rien n'est en attente et que le filtre n'a plus rien, et enregistre
    `AuditEvent::Finished`.
+
+Deux *workers* peuvent recevoir la même exécution en même temps, après un message livré deux fois par exemple. Chaque
+enregistrement compare la révision de l'exécution avec celle du magasin : le premier *worker* qui enregistre garde son
+lot, l'autre reçoit `RunChanged`, sa transaction est annulée, et il laisse l'exécution au premier, qui demande le lot
+suivant.
 
 ## Les effets hors de la base de données
 
@@ -121,7 +157,8 @@ $retrier->retry($user, RunId::fromString($id), conflicts: true); // and the conf
 ```
 
 Une nouvelle tentative exige une exécution terminée et au moins un élément en échec, ou en conflit sur demande ; sinon
-elle lance `NothingToRetry`. Le droit est demandé pour la personne qui relance, qui exécute les éléments à partir de ce
-moment. La tentative s'applique aux éléments tels qu'ils sont maintenant, sans les versions de la sélection. Les
-éléments réussis, refusés par leur voter, refusés par l'action et manquants restent tels quels. `AuditEvent::Retried` est enregistré et
-l'exécution est envoyée de nouveau.
+elle lance `NothingToRetry`, et `RunChanged` quand une autre tentative sur la même exécution est arrivée avant. Le droit
+est demandé pour la personne qui relance, qui exécute les éléments à partir de ce moment. La tentative s'applique aux
+éléments tels qu'ils sont maintenant, sans les versions de la sélection. Les éléments réussis, refusés par leur voter,
+refusés par l'action et manquants restent tels quels. `AuditEvent::Retried` est enregistré et l'exécution est envoyée de
+nouveau.

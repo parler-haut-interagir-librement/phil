@@ -12,11 +12,13 @@ against the action's fields and counts the items. It changes nothing, so a GET m
 | Property or method | What it gives |
 |---|---|
 | `count` | the items the selection names now, before the voters |
-| `sample` | up to `Limits::sampleSize` items, each a `SampleItem` with its label, `granted`, and one `ValueChange` per field |
+| `sample` | up to `Limits::sampleSize` items, each a `SampleItem` with its label, `granted`, and one `ValueChange` per field; one the voter refuses has its identifier for label and no `ValueChange` |
 | `deniedInSample()` | how many sampled items the voter refuses |
 | `destructive` | whether the action warns |
 | `changes` | the change set shown |
 | `expiresAt` | when the token stops working |
+
+The label and the values of an item the voter refuses are not read: the person may not have access to them.
 
 `ValueChange::changes()` tells a field that takes another value from one that already has it.
 
@@ -89,10 +91,11 @@ public function confirm(Request $request, BulkConfirmer $confirmer): Response
 }
 ```
 
-`confirm()` reads the selection first, so another person's attempt does not use up the owner's token, then takes it in
-one atomic step: of two confirmations of the same token, one gets it. It asks the right again, checks the change and
-the limits again, files the run, records `AuditEvent::Confirmed` and dispatches the first chunk. Nothing changes in the
-request itself.
+`confirm()` reads the selection first, so another person's attempt does not use up the owner's token, asks the right
+again and checks the change and the limits again. Only then does it take the token, in one atomic step: of two
+confirmations of the same token, one gets it, and a refused confirmation can be corrected and sent again with the same
+token. It files the run, records `AuditEvent::Confirmed` and dispatches the first chunk. Nothing changes in the request
+itself.
 
 `BulkConfirmer::start()` makes the same checks without a token, for a caller that showed its own confirmation; see
 [Bridges](bridges.md).

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\BulkActions;
 
+use Closure;
 use DateTimeImmutable;
 use Phil\BulkActions\Contract\AuditTrail;
 use Phil\BulkActions\Contract\Authorizer;
@@ -12,6 +13,7 @@ use Phil\BulkActions\Contract\RunStore;
 use Phil\BulkActions\Contract\Transactions;
 use Phil\BulkActions\Exception\AccessDenied;
 use Phil\BulkActions\Exception\ItemRefused;
+use Phil\BulkActions\Exception\RunChanged;
 use Phil\BulkActions\Exception\UnknownAction;
 use Phil\BulkActions\Exception\VersionConflict;
 use Phil\BulkActions\Internal\Guard;
@@ -29,7 +31,8 @@ use Throwable;
 /**
  * Executes one chunk of a run, as a worker does on each message. The right to run the action, the item's class, its
  * voter and its version are checked again; the chunk is one transaction, and when it fails each item is applied again
- * in a transaction of its own, so that one bad item never takes the others with it.
+ * in a transaction of its own, so that one bad item never takes the others with it. Of two workers executing the same
+ * run at once, the first to save it keeps its chunk; the other is rolled back and leaves the run to it.
  */
 final readonly class BulkExecutor
 {
@@ -59,9 +62,19 @@ final readonly class BulkExecutor
     }
 
     /**
-     * @return bool whether the run has more to do: ask for another chunk
+     * @return bool whether the run has more to do: ask for another chunk; false too when another worker has the run,
+     *              since that one asks for the next chunk
      */
     public function execute(RunId $id, DateTimeImmutable $now): bool
+    {
+        try {
+            return $this->executeChunk($id, $now);
+        } catch (RunChanged) {
+            return false;
+        }
+    }
+
+    private function executeChunk(RunId $id, DateTimeImmutable $now): bool
     {
         $run = $this->runs->get($id);
 
@@ -83,14 +96,14 @@ final readonly class BulkExecutor
 
         $eligible = $this->screen($run, $target, $action, $run->pending($this->guard->limits->chunkSize));
 
-        if ([] !== $eligible && !$this->applyChunk($run, $action, $eligible)) {
+        if ([] !== $eligible && !$this->applyChunk($run, $action, $eligible, $now)) {
             foreach (array_keys($eligible) as $identifier) {
-                $this->applyOne($run, $target, $action, (string) $identifier);
+                $this->applyOne($run, $target, $action, (string) $identifier, $now);
             }
         }
 
         $over = $run->finishIfDone($now);
-        $this->runs->save($run);
+        $this->runs->save($run->revise($now));
 
         if ($over) {
             $this->audit?->record(AuditEvent::Finished, $run);
@@ -177,10 +190,10 @@ final readonly class BulkExecutor
      *
      * @return bool false when the chunk was rolled back
      */
-    private function applyChunk(BulkRun $run, BulkAction $action, array $eligible): bool
+    private function applyChunk(BulkRun $run, BulkAction $action, array $eligible, DateTimeImmutable $now): bool
     {
         try {
-            $this->transactions->run(function () use ($run, $action, $eligible): void {
+            $this->commit($run, function () use ($run, $action, $eligible, $now): void {
                 foreach ($eligible as $identifier => $item) {
                     $action->apply($item, $run->changes, new ItemContext($run->id, (string) $identifier, $run->actor, $run->attempt));
                 }
@@ -189,11 +202,11 @@ final readonly class BulkExecutor
                     $run->record((string) $identifier, ItemOutcome::Succeeded);
                 }
 
-                $this->runs->save($run);
+                $this->runs->save($run->revise($now));
             });
-        } catch (Throwable) {
+        } catch (Throwable $throwable) {
             // Each item is recorded again by applyOne(), whatever the closure recorded before the rollback.
-            return false;
+            return $throwable instanceof RunChanged ? throw $throwable : false;
         }
 
         return true;
@@ -202,7 +215,7 @@ final readonly class BulkExecutor
     /**
      * Applies one item of a rolled-back chunk again, read anew, in a transaction of its own.
      */
-    private function applyOne(BulkRun $run, Target $target, BulkAction $action, string $identifier): void
+    private function applyOne(BulkRun $run, Target $target, BulkAction $action, string $identifier, DateTimeImmutable $now): void
     {
         $item = $target->items->find([$identifier])[$identifier] ?? null;
         $outcome = $this->check($run, $target, $action, $identifier, $item);
@@ -214,11 +227,13 @@ final readonly class BulkExecutor
         }
 
         try {
-            $this->transactions->run(function () use ($run, $action, $identifier, $item): void {
+            $this->commit($run, function () use ($run, $action, $identifier, $item, $now): void {
                 $action->apply($item, $run->changes, new ItemContext($run->id, $identifier, $run->actor, $run->attempt));
                 $run->record($identifier, ItemOutcome::Succeeded);
-                $this->runs->save($run);
+                $this->runs->save($run->revise($now));
             });
+        } catch (RunChanged $changed) {
+            throw $changed;
         } catch (ItemRefused $refused) {
             $run->record($identifier, ItemOutcome::Refused, $refused->reason);
         } catch (VersionConflict) {
@@ -228,10 +243,26 @@ final readonly class BulkExecutor
         }
     }
 
+    /**
+     * @param Closure(): void $work
+     */
+    private function commit(BulkRun $run, Closure $work): void
+    {
+        $revision = $run->revision;
+
+        try {
+            $this->transactions->run($work);
+        } catch (Throwable $throwable) {
+            $run->rewind($revision);
+
+            throw $throwable;
+        }
+    }
+
     private function stop(BulkRun $run, ItemOutcome $outcome, string $reason, DateTimeImmutable $now): bool
     {
         $run->stop($outcome, $reason, $now);
-        $this->runs->save($run);
+        $this->runs->save($run->revise($now));
         $this->audit?->record(AuditEvent::Stopped, $run);
 
         return false;

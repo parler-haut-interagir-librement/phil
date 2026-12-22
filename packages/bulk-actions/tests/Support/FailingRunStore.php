@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\BulkActions\Tests\Support;
 
+use DateTimeImmutable;
 use Phil\BulkActions\Contract\RunStore;
 use Phil\BulkActions\Memory\InMemoryRunStore;
 use Phil\BulkActions\Run\BulkRun;
@@ -38,5 +39,10 @@ final class FailingRunStore implements RunStore
     public function get(RunId $id): ?BulkRun
     {
         return $this->store->get($id);
+    }
+
+    public function idle(DateTimeImmutable $since, int $limit): array
+    {
+        return $this->store->idle($since, $limit);
     }
 }

@@ -6,6 +6,35 @@ All notable changes to `phil/bulk-actions` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `BulkResumer` dispatches again the runs that are not over and have saved nothing for a while; call it from a scheduled
+  task (see [Execution with Messenger](doc/messenger.md#runs-without-a-message)).
+- `BulkRun` has a `revision` and an `activeAt`, the moment of its last save. A run stored by an earlier version is still
+  read, at revision 0.
+
+### Changed
+
+- `RunStore::save()` is a conditional write: it stores the run only from the revision that was read, and throws the new
+  `RunChanged` otherwise. `RunStore` also has a new method, `idle()`. An application with its own store changes the one
+  and adds the other, with a column for the revision, 0 for the rows it has (see
+  [Extension points](doc/extension-points.md#the-stores)).
+- `BulkRetrier::retry()` takes the moment of the retry as an optional last argument, and throws `RunChanged` when another
+  retry of the run came first.
+
+### Security
+
+- The preview no longer reads the label and the values of an item the person may not change: the item is named by its
+  identifier, without a `ValueChange`. They were given to the page, marked as refused.
+- Two workers executing the same run at once no longer apply the same chunk twice: the second is rolled back.
+- A run whose message was lost, because the bus was down or a worker died, no longer waits forever, once `BulkResumer` is
+  scheduled.
+- A confirmation refused by the access rules, the limits or the check of the change no longer uses up the token.
+
 ## 0.1.3-alpha - 2026-12-22
 
 ### Changed
