@@ -6,6 +6,15 @@ All notable changes to `phil/calendar-sync` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.7-alpha.
+
+### Fixed
+
+- A busy period given by a `DURATION`, or by an end in another timezone, lasts the time set around a change of time,
+  when the clock runs in a timezone that has one: it was an hour off.
+
 ## 0.1.6-alpha - 2026-12-18
 
 ### Changed

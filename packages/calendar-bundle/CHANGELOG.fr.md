@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c40586ba2cece16593d01d847f23540f9d0eefcc1d4de21b45e0c3705c1e36f -->
+<!-- phil-dev source-sha256=93da38d8570624cdf299053cec551932175c2272306b11c59f74f5aae4dc8908 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -48,6 +48,11 @@ La prochaine version est la 0.4.0-alpha.
   lecture seule pour l'ORM : il ne les compare plus à chaque enregistrement.
 - Un test tient la page d'une période à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne.
   Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
+
+### Corrigé
+
+- La fin de la période demandée reste exclue autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a
+  un : l'écart était d'une heure.
 
 ### Sécurité
 

@@ -6,6 +6,15 @@ All notable changes to `phil/reservation` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Fixed
+
+- An interval is widened by the minutes asked for, and a reminder comes that many minutes before around a change of
+  time, when the clock runs in a timezone that has one: it was an hour off.
+
 ## 0.1.0-alpha - 2026-11-11
 
 ### Added

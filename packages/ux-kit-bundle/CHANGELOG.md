@@ -93,6 +93,8 @@ The next version is 0.10.0-alpha.
   than a reading of the canvas takes, or not at all, and it timed out one run in three.
 - `phil:ux-kit:migrate-images` shows an element with its accents whole: in a process that had set a UTF-8 locale on
   macOS, the second byte of `à` was read as a space, and the line printed was not valid UTF-8.
+- A festivity whose timezone differs from the clock's starts at its midnight around a change of time, when the clock
+  runs in a timezone that has one: it was an hour off.
 
 ### Security
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\WaitlistBundle\Tests\Unit\Domain;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\WaitlistBundle\Domain\Exception\InvalidWaitlist;
 use Phil\WaitlistBundle\Domain\Model\Waitlist;
 use Phil\WaitlistBundle\Domain\Status\WaitlistMode;
@@ -240,5 +241,12 @@ final class WaitlistTest extends TestCase
         $waitlist->take(1);
 
         self::assertSame(0, $waitlist->heldPlaces());
+    }
+
+    public function testAnOfferLastsItsWindowWhenTheClocksGoBack(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+
+        self::assertSame($at->getTimestamp() + 3_600, $this->waitlist()->offerDeadline($at)->getTimestamp());
     }
 }

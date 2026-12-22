@@ -6,6 +6,15 @@ All notable changes to `phil/commerce-logistics-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.1-alpha.
+
+### Fixed
+
+- The access token of Canada Post is kept for the time set around a change of time, when the clock runs in a timezone
+  that has one: it was an hour off.
+
 ## 0.6.0-alpha - 2026-12-18
 
 ### Changed

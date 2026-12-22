@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Lti\Tool;
 
+use DateInterval;
 use Phil\Lti\Contract\LoginStates;
 use Phil\Lti\Contract\PlatformRegistrations;
 use Phil\Lti\Exception\InvalidRequest;
@@ -61,7 +62,7 @@ final readonly class LoginInitiator
             throw InvalidRequest::because('The target of the launch is not on the origin of the tool.');
         }
 
-        $state = new LoginState(Random::token(), Random::token(), $platform->issuer, $platform->clientId, $target->toString(), $this->clock->now()->modify(\sprintf('+%d seconds', $this->stateLifetime)), Random::token());
+        $state = new LoginState(Random::token(), Random::token(), $platform->issuer, $platform->clientId, $target->toString(), $this->clock->now()->add(new DateInterval(\sprintf('PT%dS', $this->stateLifetime))), Random::token());
         $this->states->save($state);
 
         $parameters = [

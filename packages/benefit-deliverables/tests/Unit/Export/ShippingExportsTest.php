@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\BenefitDeliverables\Tests\Unit\Export;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\Address\Address;
 use Phil\BenefitDeliverables\Benefit;
 use Phil\BenefitDeliverables\Checklist;
@@ -381,5 +382,13 @@ final class ShippingExportsTest extends TestCase
     private function exports(): ShippingExports
     {
         return new ShippingExports(new Checklist($this->entitlements, $this->deliveries), $this->addresses, $this->journal, $this->files, $this->links);
+    }
+
+    public function testAnExportLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01T01:55:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $expiry = fn (DateTimeImmutable $at): int => $this->exports()->export(Period::of('2026-12'), 'postcard', 'staff-1', $at)->record->expiresAt->getTimestamp();
+
+        self::assertSame($expiry($at->setTimezone(new DateTimeZone('UTC'))), $expiry($at));
     }
 }

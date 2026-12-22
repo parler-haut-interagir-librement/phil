@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\LiveChat\Tests\Unit;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use LogicException;
 use Phil\ConversationBundle\Application\ConversationLimits;
 use Phil\ConversationBundle\Domain\Exception\InvalidConversation;
@@ -875,5 +877,16 @@ final class LiveChatTest extends TestCase
         self::assertTrue(ChatStatus::Offline->isQueued());
         self::assertFalse(ChatStatus::Active->isQueued());
         self::assertFalse(ChatStatus::Closed->isQueued());
+    }
+
+    public function testAnIdleChatClosesAfterItsLengthWhenTheClocksGoBack(): void
+    {
+        $start = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $this->desk->clock->modify('@'.$start->getTimestamp());
+        $this->chat->start('One');
+        $chatAt = fn (int $seconds): LiveChat => new LiveChat($this->desk->conversations, $this->desk->store, new MockClock($start->setTimestamp($start->getTimestamp() + $seconds)), $this->desk->availability, $this->desk->handoff, null, null, new LiveChatLimits());
+
+        self::assertSame([], $chatAt(1_799)->closeIdle());
+        self::assertCount(1, $chatAt(1_801)->closeIdle());
     }
 }

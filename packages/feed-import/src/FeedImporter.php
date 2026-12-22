@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeedImport;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\FeedImport\Exception\SourceUnavailable;
 use Phil\FeedImport\Exception\UnreadableFeed;
@@ -117,7 +118,7 @@ final readonly class FeedImporter
     private function failed(SourceState $state, SourceUnavailable $unavailable, DateTimeImmutable $now): ImportOutcome
     {
         $retryAfter = $unavailable->retryAfter;
-        $retryAt = null === $retryAfter ? null : $now->modify(\sprintf('+%d seconds', min($retryAfter, RefreshPolicy::MAX_SECONDS)));
+        $retryAt = null === $retryAfter ? null : $now->add(new DateInterval(\sprintf('PT%dS', min($retryAfter, RefreshPolicy::MAX_SECONDS))));
         $state = $state->failed(new SourceFailure($unavailable->kind, $unavailable->getMessage(), $now, $unavailable->status), $retryAt);
         $this->states->save($state);
 

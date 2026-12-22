@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\ReportingBundle\Tests\Unit\Application;
 
 use Closure;
+use DateTimeImmutable;
+use DateTimeZone;
 use Phil\ReportingBundle\Application\Exception\InvalidReportJob;
 use Phil\ReportingBundle\Application\Report\ReportRequest;
 use Phil\ReportingBundle\Application\Training\CurrencyAmounts;
@@ -307,5 +309,12 @@ final class TrainingReportsTest extends TestCase
     private static function request(array $parameters = []): ReportRequest
     {
         return new ReportRequest(Trainings::year(), $parameters);
+    }
+
+    public function testTheLastDayIsRightWhereTheClocksChangeAtMidnight(): void
+    {
+        $end = new DateTimeImmutable('2026-03-08', new DateTimeZone('America/Havana'));
+
+        self::assertSame('2026-03-07', TrainingParameters::lastDay($end));
     }
 }

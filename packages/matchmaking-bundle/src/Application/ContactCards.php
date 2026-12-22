@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\MatchmakingBundle\Application;
 
+use DateInterval;
 use Phil\Listings\Contract\BlockList;
 use Phil\Listings\MemberId;
 use Phil\MatchmakingBundle\Domain\ContactCode;
@@ -61,7 +62,7 @@ final readonly class ContactCards
     {
         $this->expectParticipant($member);
 
-        return $this->codes->sign(ContactCode::offeredBy($member, $this->clock->now()->modify(\sprintf('+%d minutes', $this->codeMinutes))));
+        return $this->codes->sign(ContactCode::offeredBy($member, $this->clock->now()->add(new DateInterval(\sprintf('PT%dM', $this->codeMinutes)))));
     }
 
     /**

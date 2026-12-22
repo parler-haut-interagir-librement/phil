@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Application\Contract\AccountMailer;
@@ -106,7 +107,7 @@ final readonly class Sessions
      */
     public function endsAt(AccountSession $session): ?DateTimeImmutable
     {
-        return null === $this->maxAge ? null : $session->createdAt()->modify(\sprintf('+%d seconds', $this->maxAge));
+        return null === $this->maxAge ? null : $session->createdAt()->add(new DateInterval(\sprintf('PT%dS', $this->maxAge)));
     }
 
     /**

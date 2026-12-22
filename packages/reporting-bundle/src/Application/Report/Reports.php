@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ReportingBundle\Application\Report;
 
+use DateInterval;
 use Generator;
 use Phil\ReportingBundle\Application\Contract\ReportDefinition;
 use Phil\ReportingBundle\Application\Contract\ReportFormat;
@@ -68,7 +69,7 @@ final readonly class Reports
             '%s-%s-%s.%s',
             $report,
             $request->period->start->format('Ymd'),
-            $request->period->end->modify('-1 second')->format('Ymd'),
+            $request->period->end->sub(new DateInterval('PT1S'))->format('Ymd'),
             $this->format($format)->extension(),
         );
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\OrganizationsBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\AccessLinks\Exception\InvalidToken;
 use Phil\AccessLinks\LinkToken;
@@ -73,7 +74,7 @@ final readonly class Invitations
 
         return $this->work->run(function (EventRecorder $events) use ($organizationId, $actor, $granted, $expiresAt, $uses): IssuedInvitation {
             $now = $this->clock->now();
-            $expiry = $expiresAt ?? $now->modify(\sprintf('+%d seconds', $this->policy->defaultLifetime));
+            $expiry = $expiresAt ?? $now->add(new DateInterval(\sprintf('PT%dS', $this->policy->defaultLifetime)));
 
             if ($expiry->getTimestamp() > $now->getTimestamp() + $this->policy->maxLifetime) {
                 throw InvalidOrganization::because(\sprintf('An invitation lasts at most %d seconds.', $this->policy->maxLifetime));
@@ -182,7 +183,7 @@ final readonly class Invitations
      */
     public function purge(int $retention): int
     {
-        return $this->store->purgeInvitations($this->clock->now()->modify(\sprintf('-%d seconds', $retention)));
+        return $this->store->purgeInvitations($this->clock->now()->sub(new DateInterval(\sprintf('PT%dS', $retention))));
     }
 
     /**

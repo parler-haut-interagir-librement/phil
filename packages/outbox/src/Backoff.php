@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Outbox;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Outbox\Exception\InvalidSetting;
 
@@ -62,7 +63,7 @@ final readonly class Backoff
      */
     public function retryAt(int $attempts, DateTimeImmutable $now): DateTimeImmutable
     {
-        return $now->modify(\sprintf('+%d seconds', $this->delay($attempts)));
+        return $now->add(new DateInterval(\sprintf('PT%dS', $this->delay($attempts))));
     }
 
     /**

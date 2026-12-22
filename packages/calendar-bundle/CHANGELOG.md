@@ -45,6 +45,11 @@ The next version is 0.4.0-alpha.
 - A test holds the page of a period to its number of queries, so that no query is added for each row. The development
   requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
+### Fixed
+
+- The end of the period asked for stays excluded around a change of time, when the clock runs in a timezone that has
+  one: it was an hour off.
+
 ### Security
 
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on

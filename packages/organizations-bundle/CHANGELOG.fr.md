@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=970e87e7b74784ff32fe21137e3833d6f6feb4d687529805ca93808d83a129d7 -->
+<!-- phil-dev source-sha256=9777c8d22caec2506a784f87f004e5cd20bb7f352c49fb359ee8d8cd19348486 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,11 @@ La prochaine version est la 0.4.0-alpha.
   `select`, sous le `data-slot` `select`, ses options sous `select-option`.
 - Les boutons qui retirent un membre et archivent une unité prennent la variante `danger` du nouveau `Button` de
   `phil/ux-kit-bundle`, au lieu de `destructive`.
+
+### Corrigé
+
+- Une invitation expire, et une ancienne est effacée, après le temps prévu autour d'un changement d'heure, quand
+  l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

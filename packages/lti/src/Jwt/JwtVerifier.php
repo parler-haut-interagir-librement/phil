@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Lti\Jwt;
 
+use DateInterval;
 use DateTimeImmutable;
 use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\Signature\Algorithm\RS256;
@@ -125,7 +126,7 @@ final readonly class JwtVerifier
      */
     public function expiryOfNonce(): DateTimeImmutable
     {
-        return $this->clock->now()->modify(\sprintf('+%d seconds', $this->maxAge + $this->leeway));
+        return $this->clock->now()->add(new DateInterval(\sprintf('PT%dS', $this->maxAge + $this->leeway)));
     }
 
     public function now(): int

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\CommerceBundle\Domain\Contract\ExpiringOrders;
 use Phil\CommerceBundle\Domain\Repository\ChannelRepository;
@@ -54,7 +55,7 @@ final readonly class OrderExpiry
     private function sweepFor(?array $channels, array $except, ?int $hours, ?int $days, DateTimeImmutable $at, int $limit, array &$expired, array &$deleted): void
     {
         if (null !== $hours) {
-            foreach ($this->orders->unpaidPlacedBefore($channels, $except, $at->modify(\sprintf('-%d hours', $hours)), $limit) as $order) {
+            foreach ($this->orders->unpaidPlacedBefore($channels, $except, $at->sub(new DateInterval(\sprintf('PT%dH', $hours))), $limit) as $order) {
                 $this->lifecycle instanceof OrderLifecycle ? $this->lifecycle->expire($order, $at) : $order->expire($at);
                 $expired[] = $order->number;
             }

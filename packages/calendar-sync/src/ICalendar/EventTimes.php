@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CalendarSync\ICalendar;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 
@@ -54,12 +55,13 @@ final readonly class EventTimes
             $utc = new DateTimeZone('UTC');
             $days = (int) new DateTimeImmutable($this->start->format('Y-m-d'), $utc)->diff(new DateTimeImmutable($this->end->setTimezone($this->start->getTimezone())->format('Y-m-d'), $utc))->format('%r%a');
             $seconds = $this->end->getTimestamp() - $this->start->modify(\sprintf('%+d days', $days))->getTimestamp();
+            $end = $start->modify(\sprintf('%+d days', $days));
 
-            return $start->modify(\sprintf('%+d days', $days))->modify(\sprintf('%+d seconds', $seconds));
+            return $end->setTimestamp($end->getTimestamp() + $seconds);
         }
 
         if (null !== $this->duration) {
-            return $start->modify(\sprintf('+%d days', $this->duration[0]))->modify(\sprintf('+%d seconds', $this->duration[1]));
+            return $start->modify(\sprintf('+%d days', $this->duration[0]))->add(new DateInterval(\sprintf('PT%dS', $this->duration[1])));
         }
 
         return $this->isDate ? $start->modify('+1 day') : $start;

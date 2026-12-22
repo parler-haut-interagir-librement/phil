@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CalendarImport\ICalendar;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\CalendarImport\EventStatus;
@@ -185,7 +186,7 @@ final readonly class EventReader
             throw EventRefused::because(Rejection::InvalidDuration, 'An event of whole days lasts whole days or weeks.');
         }
 
-        return $start->modify(\sprintf('+%d days', $days))->modify(\sprintf('+%d seconds', $seconds));
+        return $start->modify(\sprintf('+%d days', $days))->add(new DateInterval(\sprintf('PT%dS', $seconds)));
     }
 
     private function sequence(Component $event): int

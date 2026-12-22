@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CertificatesBundle\Application;
 
+use DateInterval;
 use JsonException;
 use Phil\CertificatesBundle\Application\Contract\CertificateUrls;
 use Phil\CertificatesBundle\Domain\Contract\CertificateRepository;
@@ -166,7 +167,7 @@ final readonly class Awarding
                 throw CertificateRefused::because(\sprintf('The course "%s" asks for credits of continuing education, and the certificate %s names no holder they are counted for.', $course->slug, $previous->code->formatted()));
             }
 
-            $gathered = $this->activities->total(MemberId::fromString($previous->holder), new Period($previous->awardedAt, $now->modify('+1 second')), $course);
+            $gathered = $this->activities->total(MemberId::fromString($previous->holder), new Period($previous->awardedAt, $now->add(new DateInterval('PT1S'))), $course);
 
             if (!$gathered->covers($required)) {
                 throw CertificateRefused::because(\sprintf('The holder of the certificate %s gathered %s of the %s credits the course "%s" asks for.', $previous->code->formatted(), $gathered->formatted(), $required->formatted(), $course->slug));

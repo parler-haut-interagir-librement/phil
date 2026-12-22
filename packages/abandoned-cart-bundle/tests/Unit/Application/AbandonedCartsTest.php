@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\AbandonedCartBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use LogicException;
 use Override;
 use Phil\AbandonedCartBundle\Application\AbandonedCarts;
@@ -515,5 +516,14 @@ final class AbandonedCartsTest extends TestCase
     private function at(string $time): DateTimeImmutable
     {
         return new DateTimeImmutable('2026-12-08T'.$time.':00Z');
+    }
+
+    public function testTheDelayLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $end = new DateTimeImmutable('2026-11-01T01:30:00-05:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $this->service->watch($this->orders->cart('C-1'), 'ann@example.org', $end->setTimestamp($end->getTimestamp() - 7_201));
+        $this->service->watch($this->orders->cart('C-2'), 'ann@example.org', $end->setTimestamp($end->getTimestamp() - 7_199));
+
+        self::assertCount(1, $this->service->sweep($end, 10)->sent);
     }
 }

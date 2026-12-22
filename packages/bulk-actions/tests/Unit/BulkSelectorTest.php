@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\BulkActions\Tests\Unit;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Phil\BulkActions\BulkSelector;
 use Phil\BulkActions\Exception\AccessDenied;
 use Phil\BulkActions\Exception\InvalidInput;
@@ -124,5 +126,13 @@ final class BulkSelectorTest extends TestCase
         $this->expectExceptionObject(InvalidInput::because('filter "price"', 'must be one the target "products" supports'));
 
         $this->fixture->selector->select('ana', 'products', 'edit', Selection::filter(FilterCriteria::of('price')), Fixture::now());
+    }
+
+    public function testASelectionLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $now = new DateTimeImmutable('2026-11-01T01:50:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $token = $this->fixture->selector->select('ana', 'products', 'edit', Selection::identifiers(['p0001']), $now);
+
+        self::assertSame($now->getTimestamp() + 900, $this->fixture->selections->peek($token->fingerprint())?->expiresAt->getTimestamp());
     }
 }

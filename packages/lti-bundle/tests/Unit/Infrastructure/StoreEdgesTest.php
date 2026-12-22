@@ -539,4 +539,12 @@ final class StoreEdgesTest extends TestCase
 
         return $payload;
     }
+
+    public function testTheSkewOfTheRepairLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $output = new BufferedOutput();
+        new ClampScoresCommand(new DbalScoreStore($this->connection, $this->tables), new MockClock('2026-11-01 01:59:30', 'America/Toronto'), 60)(new SymfonyStyle(new ArrayInput([]), $output));
+
+        self::assertStringContainsString('dated after 2026-11-01T01:00:30-05:00.', (string) preg_replace('/\s+/', ' ', $output->fetch()));
+    }
 }

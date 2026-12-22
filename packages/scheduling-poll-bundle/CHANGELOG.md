@@ -17,6 +17,11 @@ The next version is 0.3.0-alpha.
   `select`, its options under `select-option`.
 - The development requirements take `phil/ux-kit-bundle` 0.10, the minor version released with it, and no earlier one.
 
+### Fixed
+
+- A slot that ends at midnight stays on its day around a change of time, when the clock runs in a timezone that has one:
+  it was an hour off.
+
 ### Security
 
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on

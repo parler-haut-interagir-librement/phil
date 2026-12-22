@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Application\Oidc;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\IdentityProviderBundle\Application\Contract\Delegations;
 use Phil\IdentityProviderBundle\Application\Contract\Signer;
@@ -255,7 +256,7 @@ final readonly class Tokens
 
         $now = $this->clock->now();
         $jti = Base64Url::encode(random_bytes(24));
-        $expires = $now->modify(\sprintf('+%d seconds', $this->settings->accessTokenLifetime));
+        $expires = $now->add(new DateInterval(\sprintf('PT%dS', $this->settings->accessTokenLifetime)));
         $this->grants->saveToken(IssuedToken::issue($jti, TokenKind::Access, new Ulid()->toBase32(), $client->id(), null, $scopes, null, $now, [], $now, $expires, $audience));
 
         $accessToken = Jws::encode(array_filter([
@@ -305,7 +306,7 @@ final readonly class Tokens
         $audience = $this->audience($client, $resource);
         [$subject, $accountId] = $this->exchangeable($client, $subjectToken, 'subject');
         $actors = $subject->actors();
-        $expires = min($now->modify(\sprintf('+%d seconds', $this->settings->accessTokenLifetime)), $subject->expiresAt());
+        $expires = min($now->add(new DateInterval(\sprintf('PT%dS', $this->settings->accessTokenLifetime))), $subject->expiresAt());
 
         if (null !== $actorToken) {
             if ([] !== $actors) {
@@ -578,7 +579,7 @@ final readonly class Tokens
             return new DateTimeImmutable('@0');
         }
 
-        $bound = null === $this->settings->sessionMaxAge ? null : $session->createdAt()->modify(\sprintf('+%d seconds', $this->settings->sessionMaxAge));
+        $bound = null === $this->settings->sessionMaxAge ? null : $session->createdAt()->add(new DateInterval(\sprintf('PT%dS', $this->settings->sessionMaxAge)));
         $end = $this->sessionBounds?->endsAt($session);
 
         if (!$end instanceof DateTimeImmutable) {
@@ -634,7 +635,7 @@ final readonly class Tokens
      */
     private function revokeFamily(string $family, ?string $accountId, DateTimeImmutable $now): void
     {
-        $this->grants->revokeFamily($family, $now, $now->modify(\sprintf('+%d seconds', max($this->settings->refreshTokenLifetime, $this->settings->accessTokenLifetime))));
+        $this->grants->revokeFamily($family, $now, $now->add(new DateInterval(\sprintf('PT%dS', max($this->settings->refreshTokenLifetime, $this->settings->accessTokenLifetime)))));
 
         if (null !== $accountId) {
             $this->journal->record(IdentityEventType::TokenReuseDetected, $accountId, ['family' => $family]);
@@ -689,7 +690,7 @@ final readonly class Tokens
     {
         $key = $this->keys->active();
         $subject = new Subjects($this->settings)->of($account->id(), $client);
-        [$row, $accessToken] = $this->accessTokenFor($key, $client, $account->id(), $scopes, $family, $sessionId, $authTime, $methods, $now, $now->modify(\sprintf('+%d seconds', $this->settings->accessTokenLifetime)), $audience, $actors);
+        [$row, $accessToken] = $this->accessTokenFor($key, $client, $account->id(), $scopes, $family, $sessionId, $authTime, $methods, $now, $now->add(new DateInterval(\sprintf('PT%dS', $this->settings->accessTokenLifetime))), $audience, $actors);
         $rows = [$row];
 
         $hash = hash('sha256', $accessToken, true);
@@ -718,7 +719,7 @@ final readonly class Tokens
             'scope' => implode(' ', $scopes),
         ];
 
-        $refreshExpires = $now->modify(\sprintf('+%d seconds', $this->settings->refreshTokenLifetime));
+        $refreshExpires = $now->add(new DateInterval(\sprintf('PT%dS', $this->settings->refreshTokenLifetime)));
         $bound = $this->refreshBound($sessionId);
 
         if ($bound instanceof DateTimeImmutable) {

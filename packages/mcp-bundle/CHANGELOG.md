@@ -15,6 +15,11 @@ The next version is 0.1.1-alpha.
 - The development requirements take `phil/audit-bundle` 0.4, the minor version published on 2026-12-18, and no earlier
   one.
 
+### Fixed
+
+- An approval waits the time set around a change of time, when the clock runs in a timezone that has one: it was an hour
+  off.
+
 ### Security
 
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on

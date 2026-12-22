@@ -372,4 +372,12 @@ final class DateReaderTest extends TestCase
         );
         self::assertSame($context->reference, $reading->reference);
     }
+
+    public function testATimeIsAMinuteLongWhenTheClocksGoBack(): void
+    {
+        $reading = new DateReader()->read('dans 60 minutes', Context::of(reference: '2026-11-01 00:59'));
+
+        self::assertSame('2026-11-01T01:59:00-04:00', $reading->start->format(\DATE_ATOM));
+        self::assertSame('2026-11-01T01:00:00-05:00', $reading->end->format(\DATE_ATOM));
+    }
 }

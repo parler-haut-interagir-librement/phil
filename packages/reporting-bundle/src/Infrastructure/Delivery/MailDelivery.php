@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ReportingBundle\Infrastructure\Delivery;
 
+use DateInterval;
 use Override;
 use Phil\ReportingBundle\Application\Contract\ChartedReport;
 use Phil\ReportingBundle\Application\Contract\ReportDelivery;
@@ -61,7 +62,7 @@ final readonly class MailDelivery implements ReportDelivery
             "%s, %s to %s: %d rows, attached as %s.\n",
             $title,
             $period->start->format('Y-m-d'),
-            $period->end->modify('-1 second')->format('Y-m-d'),
+            $period->end->sub(new DateInterval('PT1S'))->format('Y-m-d'),
             $export->rows,
             $export->filename,
         );

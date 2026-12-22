@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\VirtualQueue;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\VirtualQueue\Exception\InvalidInput;
 
@@ -95,7 +96,7 @@ final readonly class Ticket
      */
     public function call(DateTimeImmutable $at, int $returnWindow): self
     {
-        return $this->copy(TicketStatus::Called, $at, $at->modify(\sprintf('+%d seconds', $returnWindow)), null);
+        return $this->copy(TicketStatus::Called, $at, $at->add(new DateInterval(\sprintf('PT%dS', $returnWindow))), null);
     }
 
     /**

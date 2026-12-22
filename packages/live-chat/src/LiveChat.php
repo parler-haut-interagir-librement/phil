@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\LiveChat;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\ConversationBundle\Application\ConversationLimits;
 use Phil\ConversationBundle\Application\Conversations;
@@ -370,7 +371,7 @@ final readonly class LiveChat
      */
     public function closeIdle(): array
     {
-        $cutoff = $this->clock->now()->modify(\sprintf('-%d seconds', $this->limits->idleSeconds));
+        $cutoff = $this->clock->now()->sub(new DateInterval(\sprintf('PT%dS', $this->limits->idleSeconds)));
         $closed = [];
 
         foreach ($this->store->idleSince($cutoff, self::BATCH) as $chat) {

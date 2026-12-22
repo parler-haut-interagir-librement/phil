@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=adc769f05878f547f5c2a7e5b16cc762841d76767295a6afbe0d10fcc99f9dca -->
+<!-- phil-dev source-sha256=52f24271a8c1a742a793d7ddae27597fe81564f14f6af3c98a022a1bc978ef14 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.5.1-alpha.
+
+### Corrigé
+
+- Une tâche planifiée est attendue après le temps prévu autour d'un changement d'heure, quand l'horloge est dans un
+  fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

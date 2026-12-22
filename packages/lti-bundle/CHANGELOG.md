@@ -14,6 +14,11 @@ The next version is 0.3.3-alpha.
 
 - The button of the form post takes the default variant of the new `Button` of `phil/ux-kit-bundle`, `primary`.
 
+### Fixed
+
+- The skew of the command that repairs the dates of scores lasts the time set around a change of time, when the clock
+  runs in a timezone that has one: it was an hour off.
+
 ### Security
 
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,

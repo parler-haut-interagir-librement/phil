@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\AccessLinks\Tests\Unit;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\AccessLinks\AccessLinks;
 use Phil\AccessLinks\Exception\AlreadyInvited;
 use Phil\AccessLinks\Exception\InvalidConfiguration;
@@ -370,5 +371,13 @@ final class AccessLinksTest extends TestCase
             new ReminderSchedule(['P3D', 'P7D']),
             new Randomizer(new Xoshiro256StarStar(13)),
         );
+    }
+
+    public function testAMomentIsRoundedUpToTheSecondWhenTheClocksGoBack(): void
+    {
+        $this->clock = new MockClock('2026-10-31 10:00:00', 'America/Toronto');
+        $lastSecond = new DateTimeImmutable('2026-11-01T01:59:59.500000-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+
+        self::assertSame($lastSecond->getTimestamp() + 1, $this->links()->invite('poll-1', 'member-7', $lastSecond->modify('+2 days'), null, $lastSecond)->invitation->validFrom->getTimestamp());
     }
 }

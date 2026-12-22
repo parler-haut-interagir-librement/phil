@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Phil\PrivacyBundle\Application\Erasure\ErasureRequests;
 use Phil\PrivacyBundle\Application\Export\ZipFile;
 use Phil\PrivacyBundle\Infrastructure\Database\DbalAccountDeletions;
 use Phil\PrivacyBundle\Infrastructure\Database\DbalErasureRequests;
@@ -113,6 +114,11 @@ return [
                 'ignoreSourceCodeByRegex' => [
                     '\\$parts = array_map\\(self::name\\(\\.\\.\\.\\), explode\\(.*',
                 ],
+            ],
+            // The store refuses what the early return spares it: it flags and leases only a step it holds, and settles
+            // only an open request.
+            'ReturnRemoval' => [
+                'ignore' => [ErasureRequests::class.'::run::200', ErasureRequests::class.'::refresh::376', ErasureRequests::class.'::refresh::387'],
             ],
             // The empty name of a table or a column: refused by `PersonalColumns::named()` before it gets there.
             'Throw_' => [

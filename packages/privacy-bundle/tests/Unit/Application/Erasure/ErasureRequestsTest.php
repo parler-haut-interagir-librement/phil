@@ -41,6 +41,7 @@ use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\SubjectRecordingEraser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(ErasureRequests::class)]
 #[CoversClass(EraseModuleHandler::class)]
@@ -313,6 +314,11 @@ final class ErasureRequestsTest extends TestCase
 
         $this->requestsWith([$slow])->run($this->requestsWith([$slow])->open(DataSubject::fromString('member-8'))->id, 'billing');
         self::assertSame('2026-11-20 10:15:00', $slow->leaseUntil);
+
+        $clock = new MockClock('2026-11-01 01:45:00', 'America/Toronto');
+        $local = new ErasureRequests($this->bench->store, $this->bench->outbox, [$slow], [], $clock, null, null, 1_800);
+        $local->run($local->open(DataSubject::fromString('member-9'))->id, 'billing');
+        self::assertSame('2026-11-01 06:15:00', $slow->leaseUntil, 'thirty minutes, though the clock goes back');
     }
 
     public function testAModuleThatIsNoLongerDeclaredNeedsAttention(): void

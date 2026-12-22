@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f5a9c8a7d980910bb494c21d8f9747d7a4569e01eb6411c1a2c6553bf7393ba -->
+<!-- phil-dev source-sha256=021862b6dde2d7a19e39d432b3165c576767e4c49c8677918fb86fef275bd2ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/outbox` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Corrigé
+
+- Le délai avant une reprise, le bail d'un relais, la conservation et le délai de grâce d'un type inconnu durent le
+  temps prévu autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a un : l'écart était d'une
+  heure.
 
 ## 0.3.1-alpha - 2026-12-08
 

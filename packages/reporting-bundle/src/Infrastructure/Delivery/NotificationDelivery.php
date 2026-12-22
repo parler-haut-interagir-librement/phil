@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ReportingBundle\Infrastructure\Delivery;
 
+use DateInterval;
 use Override;
 use Phil\ReportingBundle\Application\Contract\ReportDelivery;
 use Phil\ReportingBundle\Application\Report\ReportJob;
@@ -42,7 +43,7 @@ final readonly class NotificationDelivery implements ReportDelivery
     {
         $period = $job->request->period;
         $notification = new Notification($this->reports->definition($job->report)->title(), $this->channels)
-            ->content(\sprintf('%s to %s: %d rows, %s.', $period->start->format('Y-m-d'), $period->end->modify('-1 second')->format('Y-m-d'), $export->rows, $export->filename));
+            ->content(\sprintf('%s to %s: %d rows, %s.', $period->start->format('Y-m-d'), $period->end->sub(new DateInterval('PT1S'))->format('Y-m-d'), $export->rows, $export->filename));
         $recipients = array_map(static fn (string $email): Recipient => new Recipient($email), $job->recipients);
 
         $this->notifier->send($notification, ...$recipients);

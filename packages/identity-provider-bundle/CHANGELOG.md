@@ -17,6 +17,11 @@ The next version is 0.8.1-alpha.
 - The pages draw with the new `Button` and `Alert` of `phil/ux-kit-bundle`: a destructive button or a refusal takes
   `danger`, a submit button `primary`; the refusals and the notices, rendered with the page, take no live role.
 
+### Fixed
+
+- Codes, tokens, sessions and lockouts last the time set around a change of time, when the clock runs in a timezone that
+  has one: it was an hour off.
+
 ### Security
 
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,

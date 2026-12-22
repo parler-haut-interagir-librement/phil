@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c630919cdcccc9cfa15dfbf16b445a14ddf9a473497839da32b7291c4feff2d4 -->
+<!-- phil-dev source-sha256=34f7266688efc08c192bb2a39dc60a7e637eab92f7dbb0c1625b58e4e32bea50 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.2.3-alpha.
   aucune plus ancienne.
 - Un test tient la liste des erreurs à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne.
   Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
+
+### Corrigé
+
+- La fenêtre du contrôle de surveillance dure le temps prévu autour d'un changement d'heure, quand l'horloge est dans un
+  fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

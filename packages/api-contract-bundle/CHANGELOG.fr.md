@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=361ff8dde55caea18bfe54b532cdd5cab5ce9c43c222da11fe7fa97387cb2cad -->
+<!-- phil-dev source-sha256=746c918d47d3c2bade1a40c8a6baf6020ac7cc6b2c114ff9d1090f3cb41e9e44 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,8 @@ La prochaine version est la 0.3.9-alpha.
 - `phil:api-contract:verify` accepte un document OpenAPI 3.1 ou 3.2 qui ne déclare que des `webhooks`, et vérifie
   leurs opérations, par `phil/api-contract`; le niveau strict gagne `example-collections`, dix-huit règles en tout.
 - Un `ProblemDetailsResponse` écrit le membre `details` de son problème comme un objet, `{}` quand il est vide.
+- Une dépréciation observée est gardée pendant le temps prévu autour d'un changement d'heure, quand l'horloge est dans
+  un fuseau qui en a un : l'écart était d'une heure.
 
 ### Modifié
 

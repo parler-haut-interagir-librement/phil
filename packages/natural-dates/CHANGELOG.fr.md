@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4087bad3d494c12e4772900d6caea90bc757858fa1fce01643380a257fb7359 -->
+<!-- phil-dev source-sha256=9f7a95282a74567404eac903c4bd2230b6b7de126cb2def419a6b091f24a5438 -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -7,6 +7,15 @@
 Tous les changements notables de `phil/natural-dates` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- Une lecture à la minute près finit une minute après son début autour d'un changement d'heure, quand l'horloge est dans
+  un fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.1.0-alpha - 2026-12-16
 

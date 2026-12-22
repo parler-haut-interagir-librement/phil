@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\Idempotency;
 
 use Closure;
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Idempotency\Contract\IdempotencyStore;
 use Phil\Idempotency\Exception\IdempotencyKeyReused;
@@ -176,6 +177,6 @@ final readonly class IdempotencyGuard
 
     private function in(int $seconds): DateTimeImmutable
     {
-        return $this->clock->now()->modify(\sprintf('+%d seconds', $seconds));
+        return $this->clock->now()->add(new DateInterval(\sprintf('PT%dS', $seconds)));
     }
 }

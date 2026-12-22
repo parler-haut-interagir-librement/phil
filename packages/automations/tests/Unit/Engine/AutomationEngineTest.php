@@ -369,4 +369,15 @@ final class AutomationEngineTest extends TestCase
 
         return $run;
     }
+
+    public function testADelayLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $this->clock = new MockClock('2026-11-01 01:45:00', 'America/Toronto');
+        $this->definitions->publish($this->definition('a', [Step::delay('wait', 1_800), Step::action('one', 'test.act')]));
+        [$id] = $this->engine()->handle(new OrderPaid('42', 'customer-7'));
+
+        $this->engine()->advance($id);
+
+        self::assertSame($this->clock->now()->getTimestamp() + 1_800, $this->stored($id)->resumeAt?->getTimestamp());
+    }
 }

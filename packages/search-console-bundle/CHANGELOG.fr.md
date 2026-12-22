@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44de47cef325150a1860d021cbc0c6e470311d54f9040e9fa557741facd29a75 -->
+<!-- phil-dev source-sha256=4658adfa73ccac553d661b51f07508afac41eb5fe2f3a7d016fe91e21b870a59 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/search-console-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- Le dernier jour d'une période est juste autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a
+  un : l'écart était d'une heure.
 
 ## 0.1.0-alpha - 2026-12-18
 

@@ -207,4 +207,12 @@ final class ManifestIssuerTest extends TestCase
 
         new ManifestIssuer(new FixedCredentials(), new ScriptedLedger(), new MockClock('2026-11-08T10:00:00+00:00'), seconds: $seconds, limit: $limit);
     }
+
+    public function testAManifestLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $clock = new MockClock('2026-11-01 01:59:30', 'America/Toronto');
+        $manifest = new ManifestIssuer(new FixedCredentials(), new ScriptedLedger(), $clock, seconds: 60)->issue(CheckpointId::of('hall'), DeviceId::of('d1'));
+
+        self::assertSame($clock->now()->getTimestamp() + 60, $manifest->expiresAt->getTimestamp());
+    }
 }

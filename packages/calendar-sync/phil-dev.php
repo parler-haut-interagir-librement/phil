@@ -26,7 +26,7 @@ return [
             // weeks group, a numeric string `(int)` reads as it is.
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
-                    '\\$from = \\$periods->window->from->modify\\(.*',
+                    '\\$from = \\$periods->window->from->setTimestamp\\(.*',
                     'foreach \\(Recurrence::of\\(.*->between\\(\\$from, \\$periods->window->to, BusyPeriods::MAX \\+ 1\\).*',
                     '\\$days = 7 \\* \\(int\\) \\(\\$match\\[2\\] \\?\\? 0\\).*',
                     // A date is read through `moment()`, which trims it and keeps the part before a slash: the same
@@ -36,7 +36,7 @@ return [
             ],
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
-                    '\\$from = \\$periods->window->from->modify\\(.*',
+                    '\\$from = \\$periods->window->from->setTimestamp\\(.*',
                     '\\$days = 7 \\* \\(int\\) \\(\\$match\\[2\\] \\?\\? 0\\).*',
                 ],
             ],

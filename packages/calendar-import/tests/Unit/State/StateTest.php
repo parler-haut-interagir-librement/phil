@@ -318,4 +318,12 @@ final class StateTest extends TestCase
         $policy = new RefreshPolicy(604_800, 604_800, 604_800);
         self::assertSame([604_800, 604_800, 604_800], [$policy->interval, $policy->retry, $policy->backoff]);
     }
+
+    public function testTheIntervalOfASourceLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $read = new SourceState('a')->succeeded(new Snapshot($at, []), new FetchValidators(), $at);
+
+        self::assertSame($at->getTimestamp() + 3_600, new RefreshPolicy(interval: 3_600)->nextAt($read)?->getTimestamp());
+    }
 }

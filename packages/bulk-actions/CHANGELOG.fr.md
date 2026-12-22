@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b95e40b8123322f5a5ac23ab093011d59917c2de3993142448f98f16ede04a9 -->
+<!-- phil-dev source-sha256=9d643fbf075296a98ca5b231244babd43c7a0812379d56b07c16ed69deef9679 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.3-alpha.
+
 ### Modifié
 
 - Exige `phil/ddd` 0.1, le vocabulaire commun des bibliothèques et des bundles qui modélisent un domaine.
   `InvalidInput`, `NothingToRetry`, `AccessDenied`, `RunNotFound`, `ItemRefused` et `VersionConflict` implémentent
   `Phil\Ddd\Exception\DomainError` : une application les attrape avec les autres erreurs du domaine d'un seul `catch`.
   `SelectionUnavailable` et `UnknownAction`, un jeton qui n'ouvre rien et une action non déclarée, restent tels quels.
+
+### Corrigé
+
+- Une sélection dure le temps prévu autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a un :
+  l'écart était d'une heure.
 
 ## 0.1.2-alpha - 2026-12-08
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ReservationBundle\Domain\Model;
 
+use DateInterval;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\Reservation\Booking;
@@ -73,7 +74,7 @@ final class Reservation
     public static function hold(BookableResource $resource, Interval $interval, int $quantity, ?string $holder, DateTimeImmutable $now): self
     {
         $reservation = self::make($resource, $interval, $quantity, $holder, ReservationStatus::Held, $now);
-        $reservation->holdExpiresAt = $now->modify(\sprintf('+%d minutes', $resource->holdMinutes()));
+        $reservation->holdExpiresAt = $now->add(new DateInterval(\sprintf('PT%dM', $resource->holdMinutes())));
 
         return $reservation;
     }

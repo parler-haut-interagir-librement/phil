@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ReportingBundle\Infrastructure\Http;
 
+use DateInterval;
 use Phil\ReportingBundle\Application\Exception\NotFound;
 use Phil\ReportingBundle\Application\Exception\PngUnavailable;
 use Phil\ReportingBundle\Application\Sources;
@@ -48,7 +49,7 @@ final readonly class ChartResponses
 
         $series = $this->sources->series($source);
         $png = $this->drawing->png($series->series($period), $type, '' === $title ? $series->title() : $title);
-        $filename = \sprintf('%s-%s-%s.png', $source, $period->start->format('Ymd'), $period->end->modify('-1 second')->format('Ymd'));
+        $filename = \sprintf('%s-%s-%s.png', $source, $period->start->format('Ymd'), $period->end->sub(new DateInterval('PT1S'))->format('Ymd'));
 
         return new Response($png, Response::HTTP_OK, [
             'Content-Type' => 'image/png',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FormsAutosaveBundle\Domain\Model;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
@@ -145,6 +146,6 @@ final class Draft
             throw InvalidDraft::because('A draft is kept for a positive number of seconds.');
         }
 
-        return $savedAt->modify(\sprintf('+%d seconds', $seconds));
+        return $savedAt->add(new DateInterval(\sprintf('PT%dS', $seconds)));
     }
 }

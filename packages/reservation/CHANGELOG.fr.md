@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c9488cbf22ca59097a43a81c1229d1999a96909633fdf3ab4b421ed0e9fa50e -->
+<!-- phil-dev source-sha256=2a3fb17d1f496d52cc5cf2c1d0731c3dec4fb472ad9c1a583fbb0d2596543fce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/reservation` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- Un intervalle est élargi du nombre de minutes demandé, et un rappel vient ce nombre de minutes avant autour d'un
+  changement d'heure, quand l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.1.0-alpha - 2026-11-11
 

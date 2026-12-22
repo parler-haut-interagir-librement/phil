@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce7aa5cb476124d88745cbfc7786a32291c5b7f49cdf1ea57713443f94847167 -->
+<!-- phil-dev source-sha256=70e994b2f30b52831c86aa86772a5f992401ce0eda4636b67955cf23525dd636 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/assessment` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- La limite de temps d'une tentative et son délai de grâce durent le temps prévu autour d'un changement d'heure, quand
+  l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.1.0-alpha - 2026-12-18
 

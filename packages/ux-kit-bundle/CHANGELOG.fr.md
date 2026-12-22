@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fecd3efffa636763572981593d3f429aaec846c69e513a56654434fdc697eb05 -->
+<!-- phil-dev source-sha256=091b0cf0a3711ea6ef3df57d9060bf88f110314d544f46215c2fc029763ff040 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -97,6 +97,8 @@ La prochaine version est la 0.10.0-alpha.
 - `phil:ux-kit:migrate-images` montre un élément avec ses accents entiers : dans un processus qui avait réglé une locale
   UTF-8 sous macOS, le deuxième octet de `à` était lu comme une espace, et la ligne affichée n'était pas de l'UTF-8
   valide.
+- Une fête dont le fuseau diffère de celui de l'horloge commence à son minuit autour d'un changement d'heure, quand
+  l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

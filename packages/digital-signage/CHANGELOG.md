@@ -14,6 +14,11 @@ The next version is 0.1.2-alpha.
 
 - The development requirements accept `phil/shifts` 0.4, the minor version its main branch opens, as well as 0.3.
 
+### Fixed
+
+- The look-ahead of the coverage, the next change of a screen and the duration of a talk last the time set around a
+  change of time, when the clock runs in a timezone that has one: it was an hour off.
+
 ### Security
 
 - Requires `phil/pwa-bundle` 0.1.5-alpha, its latest security release; earlier versions are no longer accepted.

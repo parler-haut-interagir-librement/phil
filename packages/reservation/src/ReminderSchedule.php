@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Reservation;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Reservation\Exception\InvalidDefinition;
 
@@ -50,7 +51,7 @@ final readonly class ReminderSchedule
      */
     public function moments(Interval $booking): array
     {
-        return array_map(static fn (int $offset): DateTimeImmutable => $booking->start->modify(\sprintf('-%d minutes', $offset)), $this->offsets);
+        return array_map(static fn (int $offset): DateTimeImmutable => $booking->start->sub(new DateInterval(\sprintf('PT%dM', $offset))), $this->offsets);
     }
 
     /**

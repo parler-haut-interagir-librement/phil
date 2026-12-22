@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\LibraryBundle\Domain\Model;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
@@ -189,7 +190,7 @@ final class Loan
      */
     public function booking(DateTimeImmutable $now): Booking
     {
-        $end = $this->isOverdue($now) ? self::utc($now)->modify('+1 minute') : $this->dueAt;
+        $end = $this->isOverdue($now) ? self::utc($now)->add(new DateInterval('PT1M')) : $this->dueAt;
 
         return new Booking($this->id, new Interval($this->startsAt, $end));
     }

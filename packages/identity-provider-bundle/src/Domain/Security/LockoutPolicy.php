@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Domain\Security;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Ddd\Exception\InvalidValue;
 
@@ -41,6 +42,6 @@ final readonly class LockoutPolicy
         $exponent = min($failures - $this->threshold, 30);
         $seconds = min($this->base * (1 << $exponent), $this->max);
 
-        return $lastFailure->modify(\sprintf('+%d seconds', $seconds));
+        return $lastFailure->add(new DateInterval(\sprintf('PT%dS', $seconds)));
     }
 }

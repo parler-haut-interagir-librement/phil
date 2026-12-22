@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\BenefitDeliverables\Export;
 
+use DateInterval;
 use DateTimeImmutable;
 use Generator;
 use Phil\Address\Address;
@@ -93,7 +94,7 @@ final readonly class ShippingExports
     public function export(Period $period, string $benefit, string $requestedBy, DateTimeImmutable $at): ExportResult
     {
         $id = Uuid::v7()->toRfc4122();
-        $expiresAt = $at->modify(\sprintf('+%d seconds', $this->ttlSeconds));
+        $expiresAt = $at->add(new DateInterval(\sprintf('PT%dS', $this->ttlSeconds)));
         $reservation = new ExportRecord($id, $period, $benefit, $requestedBy, $at, $expiresAt, 0, 0, null, ExportStatus::Reserved);
         $this->journal->record($reservation);
         $counts = new ExportCounts();
@@ -172,7 +173,7 @@ final readonly class ShippingExports
 
         // A file left by a process stopped between writing it and recording it, or by a write cut short, has no
         // record that expires: none is owed to anyone once older than the life of an export.
-        foreach ($this->files->eraseWrittenBefore($at->modify(\sprintf('-%d seconds', $this->eraseFilesOlderThanSeconds)), $limit - $erased) as $id) {
+        foreach ($this->files->eraseWrittenBefore($at->sub(new DateInterval(\sprintf('PT%dS', $this->eraseFilesOlderThanSeconds))), $limit - $erased) as $id) {
             if ($this->journal->find($id) instanceof ExportRecord) {
                 $this->journal->fileErased($id, $at);
             }

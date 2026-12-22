@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SchedulingPollBundle\Application\View;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\SchedulingPollBundle\Domain\Availability;
 
@@ -39,6 +40,6 @@ final readonly class SlotLine
      */
     public function spansDays(): bool
     {
-        return $this->startsAt->format('Y-m-d') !== $this->endsAt->modify('-1 second')->format('Y-m-d');
+        return $this->startsAt->format('Y-m-d') !== $this->endsAt->sub(new DateInterval('PT1S'))->format('Y-m-d');
     }
 }

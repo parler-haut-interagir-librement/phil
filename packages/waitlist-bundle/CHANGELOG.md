@@ -8,10 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.1-alpha.
+
 ### Changed
 
 - The development requirements take `phil/notifications-bundle` 0.7, the minor version published on 2026-12-16, and no
   earlier one.
+
+### Fixed
+
+- An offer lasts the time set around a change of time, when the clock runs in a timezone that has one: it was an hour
+  off.
 
 ## 0.2.0-alpha - 2026-12-15
 

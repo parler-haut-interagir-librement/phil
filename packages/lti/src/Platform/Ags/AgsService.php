@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Lti\Platform\Ags;
 
+use DateInterval;
 use Phil\Lti\Contract\LineItemStore;
 use Phil\Lti\Contract\Roster;
 use Phil\Lti\Contract\ScoreStore;
@@ -143,7 +144,7 @@ final readonly class AgsService
     {
         $this->require($token, Scope::SCORE);
 
-        if ($score->timestamp > $this->clock->now()->modify(\sprintf('+%d seconds', $this->maxClockSkew))) {
+        if ($score->timestamp > $this->clock->now()->add(new DateInterval(\sprintf('PT%dS', $this->maxClockSkew)))) {
             throw InvalidData::because(\sprintf('The timestamp of the score is more than %d seconds after the clock of the platform.', $this->maxClockSkew));
         }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b96b0f6bc74624c3589826dceff6c9d07c73f3dc2218005d51e058e0087bebe0 -->
+<!-- phil-dev source-sha256=52006acfc8900f2decb0d908cd5726738a7cee7a616b27cbc03f3a66c0beac57 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.3.7-alpha.
 
 - Un test tient la page du registre à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne.
   Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
+
+### Corrigé
+
+- La formation continue accumulée jusqu'à maintenant est comptée à la seconde près autour d'un changement d'heure, quand
+  l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

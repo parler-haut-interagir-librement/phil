@@ -6,6 +6,15 @@ All notable changes to `phil/standard-webhooks-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.7.1-alpha.
+
+### Fixed
+
+- The signing keys are kept for the time set around a change of time, when the clock runs in a timezone that has one: it
+  was an hour off.
+
 ## 0.7.0-alpha - 2026-12-18
 
 ### Added

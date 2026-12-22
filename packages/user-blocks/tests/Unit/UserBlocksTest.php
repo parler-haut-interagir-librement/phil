@@ -515,4 +515,12 @@ final class UserBlocksTest extends TestCase
         self::assertTrue($blocks->lift('ada', Target::member('bob')));
         self::assertSame([], $this->events->events);
     }
+
+    public function testAFilterLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $clock = new MockClock('2026-11-01 01:45:00', 'America/Toronto');
+        $filter = new UserBlocks($this->store, $clock, $this->events)->addFilter('ada', new FilterDefinition('T', [new Keyword('x')], [Context::Feed], expiresIn: 3_600));
+
+        self::assertSame($clock->now()->getTimestamp() + 3_600, $filter->until?->getTimestamp());
+    }
 }

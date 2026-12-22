@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf3b731c7a0ebce841b102eaa4d779ffc063c6592a759128384fa0d83dd8b6d0 -->
+<!-- phil-dev source-sha256=52cc68ab3d00934e2299bf5aa2609bd963d89aeea767a0187197678a2bd1ef90 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,11 @@ La prochaine version est la 0.3.0-alpha.
   `select`, sous le `data-slot` `select`, ses options sous `select-option`.
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+
+### Corrigé
+
+- Un créneau qui finit à minuit reste sur son jour autour d'un changement d'heure, quand l'horloge est dans un fuseau
+  qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

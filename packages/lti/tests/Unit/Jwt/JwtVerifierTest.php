@@ -174,4 +174,11 @@ final class JwtVerifierTest extends TestCase
     {
         return Base64Url::encode(json_encode($header, \JSON_THROW_ON_ERROR)).'.'.Base64Url::encode(json_encode($claims, \JSON_THROW_ON_ERROR)).'.'.Base64Url::encode('sig');
     }
+
+    public function testTheNonceIsRememberedForItsLengthWhenTheClocksGoBack(): void
+    {
+        $this->clock = new MockClock('2026-11-01 01:55:00', 'America/Toronto');
+
+        self::assertSame($this->clock->now()->getTimestamp() + 605, $this->verifier()->expiryOfNonce()->getTimestamp());
+    }
 }

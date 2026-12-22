@@ -289,4 +289,13 @@ final class ApprovalsTest extends TestCase
     {
         return new Caller('api_token:t1', ['mcp', 'events:write']);
     }
+
+    public function testAnApprovalWaitsItsLengthWhenTheClocksGoBack(): void
+    {
+        $clock = new MockClock('2026-11-01 01:55:00', 'America/Toronto');
+        $this->approvals = new Approvals($this->store, $this->lock, $clock, 600, $this->journal);
+        $this->settle(['id' => 7]);
+
+        self::assertSame([$clock->now()->getTimestamp() + 600], array_map(static fn (Approval $pending): int => $pending->expiresAt->getTimestamp(), $this->approvals->pending()));
+    }
 }

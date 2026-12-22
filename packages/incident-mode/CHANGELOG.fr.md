@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0dcf65ba7e36ac85bd6497db7445c4bfa717cffd4abcf0c4d4bf2d9422fc47a -->
+<!-- phil-dev source-sha256=3d48160b1b94b9c46146dcfa79645a654cf78b223a9608c1e140cf4d4bd36054 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/incident-mode` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Corrigé
+
+- Un incident dure le temps prévu autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a un :
+  l'écart était d'une heure.
 
 ## 0.2.1-alpha - 2026-12-08
 

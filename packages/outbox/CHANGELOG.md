@@ -6,6 +6,15 @@ All notable changes to `phil/outbox` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Fixed
+
+- The delay before a retry, the lease of a relay, the retention and the grace of an unknown type last the time set
+  around a change of time, when the clock runs in a timezone that has one: it was an hour off.
+
 ## 0.3.1-alpha - 2026-12-08
 
 To update: update `phil/outbox-bundle` to 0.2.2-alpha as well and run its migration, which widens the `id` column of

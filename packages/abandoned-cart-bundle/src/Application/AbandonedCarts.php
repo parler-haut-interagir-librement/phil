@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AbandonedCartBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\AbandonedCartBundle\Application\Port\ReminderSender;
 use Phil\AbandonedCartBundle\Domain\Consent\ConsentSource;
@@ -201,7 +202,7 @@ final readonly class AbandonedCarts
         $failed = [];
         $ended = [];
 
-        foreach ($this->carts->due($at->modify(\sprintf('-%d minutes', $this->policy->delayMinutes)), $limit) as $watched) {
+        foreach ($this->carts->due($at->sub(new DateInterval(\sprintf('PT%dM', $this->policy->delayMinutes))), $limit) as $watched) {
             $lock->refresh();
             $end = $watched->lastActivityAt < $staleBefore ? WatchEnd::Stale : $this->obstacle($watched);
 
@@ -240,7 +241,7 @@ final readonly class AbandonedCarts
     {
         [$reopenToken, $reopenHash] = SecretToken::create();
         [$unsubscribeToken, $unsubscribeHash] = SecretToken::create();
-        $reopenUntil = $at->modify(\sprintf('+%d hours', $this->policy->reopenHours));
+        $reopenUntil = $at->add(new DateInterval(\sprintf('PT%dH', $this->policy->reopenHours)));
         $unsubscribeUntil = $at->modify(\sprintf('+%d days', $this->policy->retentionDays));
 
         $watched->remind($at, $reopenHash, $reopenUntil, $unsubscribeHash, $unsubscribeUntil);

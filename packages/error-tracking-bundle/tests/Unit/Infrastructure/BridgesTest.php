@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ErrorTrackingBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use Phil\ErrorTracking\ErrorGroup;
 use Phil\ErrorTracking\GroupStatus;
@@ -205,5 +206,15 @@ final class BridgesTest extends TestCase
                 return new Decision($this->accepted, 1, 0, 1);
             }
         };
+    }
+
+    public function testTheWindowOfTheCheckLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $store = new MemoryStore();
+        $this->group($store, 'a', '2026-11-01T05:58:00+00:00');
+        $check = static fn (string $zone): HealthStatus => new ErrorStoreCheck($store, new MockClock(new DateTimeImmutable('2026-11-01T06:05:00+00:00')->setTimezone(new DateTimeZone($zone))), 1, 360)->check()->status;
+
+        self::assertSame($check('UTC'), $check('America/Toronto'));
+        self::assertNotSame(HealthStatus::Degraded, $check('America/Toronto'));
     }
 }

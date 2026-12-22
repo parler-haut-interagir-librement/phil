@@ -103,6 +103,10 @@ return [
                     'if \\(\\[\\] !== \\$starts \\|\\| \\$from <= \\$this->start\\(\\)\\) \\{',
                 ],
             ],
+            // The window of `Event::lastStart()` only saves time: without it, every start of the rule is read, and the
+            // last is the same; a rule never has both a count and an end.
+            'Identical' => ['ignoreSourceCodeByRegex' => ['if \\(\\$rule instanceof RecurrenceRule && null === \\$rule->count && \\$rule->until.*']],
+            'InstanceOf_' => ['ignoreSourceCodeByRegex' => ['if \\(\\$rule instanceof RecurrenceRule && null === \\$rule->count && \\$rule->until.*']],
             // The ICU formatters by locale: creating them again gives the same result, only the cost changes.
             'AssignCoalesce' => [
                 'ignoreSourceCodeByRegex' => [

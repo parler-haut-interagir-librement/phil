@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\VirtualQueue\Tests\Unit;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\VirtualQueue\Exception\InvalidInput;
 use Phil\VirtualQueue\Ticket;
 use Phil\VirtualQueue\TicketStatus;
@@ -236,5 +237,12 @@ final class TicketTest extends TestCase
         int $requeues = 0,
     ): Ticket {
         return new Ticket($id, $number, $partySize, $group, $status, new DateTimeImmutable('@10'), $calledAt, $returnBy, $endedAt, $requeues);
+    }
+
+    public function testAVisitorHasTheWholeWindowWhenTheClocksGoBack(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+
+        self::assertSame($at->getTimestamp() + 1_800, $this->ticket()->call($at, 1_800)->returnBy?->getTimestamp());
     }
 }

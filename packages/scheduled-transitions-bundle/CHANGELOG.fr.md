@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=506275d3645e3ebe8a9e7b414371066c8bc861a6c38648706a62f24cf396b1fd -->
+<!-- phil-dev source-sha256=36aa5b16ca820d40a1783f41168d01148f56af0518ba9fb0c995aa8bfbf12f57 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,11 @@ La prochaine version est la 0.3.0-alpha.
 - `phil:scheduled-transitions:run` échoue aussi quand une transition a été trouvée périmée.
 - `ScheduledTransitionRepository` gagne `pendingInBatch()` et `atomically()` : un stockage propre à l'application les
   implémente.
+
+### Corrigé
+
+- La réservation d'une transition dure le temps prévu autour d'un changement d'heure, quand l'horloge est dans un fuseau
+  qui en a un : l'écart était d'une heure.
 
 ## 0.2.3-alpha - 2026-12-18
 

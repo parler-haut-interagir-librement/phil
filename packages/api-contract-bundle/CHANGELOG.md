@@ -15,6 +15,8 @@ The next version is 0.3.9-alpha.
 - `phil:api-contract:verify` accepts an OpenAPI 3.1 or 3.2 document that declares only `webhooks`, and verifies their
   operations, through `phil/api-contract`; the strict level gains `example-collections`, eighteen rules in all.
 - A `ProblemDetailsResponse` writes the `details` member of its problem as an object, `{}` when it is empty.
+- A deprecation observed is kept for the time set around a change of time, when the clock runs in a timezone that has
+  one: it was an hour off.
 
 ### Changed
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c021362cdf3f28d362856aa079b4e636335fefc453d2353df7b43cde3372256 -->
+<!-- phil-dev source-sha256=ccc6c512c4aca9d75009f92746af647cdfb3da687094242e5786747e8747135d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.1-alpha.
+
+### Corrigé
+
+- Un lien de paiement et le temps où une commande impayée est gardée durent le temps prévu autour d'un changement
+  d'heure, quand l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.6.0-alpha - 2026-12-18
 

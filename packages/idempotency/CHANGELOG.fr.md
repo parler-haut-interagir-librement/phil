@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2161e2a6b61bd357d72237ac317e0202d3905e229dcae351ac74c2ef41d345fb -->
+<!-- phil-dev source-sha256=424978c1a22b722cdc468f00d136fd97b5e1b0f91083accd6e4703e9524e3cc6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/idempotency` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.3-alpha.
+
+### Corrigé
+
+- Une réservation et le résultat gardé durent le temps prévu autour d'un changement d'heure, quand l'horloge est dans un
+  fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.3.2-alpha - 2026-12-15
 

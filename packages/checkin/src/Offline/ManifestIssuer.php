@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Checkin\Offline;
 
+use DateInterval;
 use Phil\Checkin\AdmissionPolicy;
 use Phil\Checkin\Attendance;
 use Phil\Checkin\CatalogEntry;
@@ -104,7 +105,7 @@ final readonly class ManifestIssuer
 
         array_push($entries, ...$this->entries($chunk, $key));
 
-        return new OfflineManifest($checkpoint, $device, $now, $now->modify(\sprintf('+%d seconds', $this->seconds)), $key, $this->policy, $entries);
+        return new OfflineManifest($checkpoint, $device, $now, $now->add(new DateInterval(\sprintf('PT%dS', $this->seconds))), $key, $this->policy, $entries);
     }
 
     /**

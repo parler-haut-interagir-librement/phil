@@ -92,4 +92,14 @@ final class IntervalTest extends TestCase
         self::assertSame('08:55', $span->widen(5, 0)->start->format('H:i'));
         self::assertSame('10:00', $span->widen(5, 0)->end->format('H:i'));
     }
+
+    public function testItWidensByMinutesWhenTheClocksGoBack(): void
+    {
+        $zone = new DateTimeZone('America/Toronto');
+        $start = new DateTimeImmutable('2026-11-01T01:15:00-05:00')->setTimezone($zone);
+        $end = new DateTimeImmutable('2026-11-01T01:45:00-05:00')->setTimezone($zone);
+        $wider = new Interval($start, $end)->widen(30, 30);
+
+        self::assertSame([$start->getTimestamp() - 1_800, $end->getTimestamp() + 1_800], [$wider->start->getTimestamp(), $wider->end->getTimestamp()]);
+    }
 }

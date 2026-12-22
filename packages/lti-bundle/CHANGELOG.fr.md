@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf16b097ca14c32cef44a0f6a2dbb09739eb4b41947236e9bf54034b8ee62d18 -->
+<!-- phil-dev source-sha256=c68ae41e90cfe111ac1f090f4929bcf7654a44535a54ab9b12a6a5b100dd7b61 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,11 @@ La prochaine version est la 0.3.3-alpha.
 ### Modifié
 
 - Le bouton du formulaire posté prend la variante par défaut du nouveau `Button` de `phil/ux-kit-bundle`, `primary`.
+
+### Corrigé
+
+- L'écart de la commande qui répare les dates des notes dure le temps prévu autour d'un changement d'heure, quand
+  l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

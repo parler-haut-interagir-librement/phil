@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Lti\Platform\Token;
 
+use DateInterval;
 use Phil\Lti\Contract\AccessTokens;
 use Phil\Lti\Contract\Nonces;
 use Phil\Lti\Contract\ToolRegistrations;
@@ -95,7 +96,7 @@ final readonly class TokenEndpoint
         }
 
         $value = Random::token();
-        $this->tokens->save(new AccessToken(AccessToken::hash($value), $clientId, $granted, $this->clock->now()->modify(\sprintf('+%d seconds', $this->lifetime))));
+        $this->tokens->save(new AccessToken(AccessToken::hash($value), $clientId, $granted, $this->clock->now()->add(new DateInterval(\sprintf('PT%dS', $this->lifetime)))));
 
         return new IssuedToken($value, $this->lifetime, $granted);
     }

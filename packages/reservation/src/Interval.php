@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Reservation;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\Reservation\Exception\InvalidInterval;
@@ -67,6 +68,6 @@ final readonly class Interval
      */
     public function widen(int $before, int $after): self
     {
-        return 0 === $before && 0 === $after ? $this : new self($this->start->modify(\sprintf('-%d minutes', $before)), $this->end->modify(\sprintf('+%d minutes', $after)));
+        return 0 === $before && 0 === $after ? $this : new self($this->start->sub(new DateInterval(\sprintf('PT%dM', $before))), $this->end->add(new DateInterval(\sprintf('PT%dM', $after))));
     }
 }

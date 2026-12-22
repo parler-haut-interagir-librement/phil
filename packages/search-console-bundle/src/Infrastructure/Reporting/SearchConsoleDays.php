@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SearchConsoleBundle\Infrastructure\Reporting;
 
+use DateInterval;
 use Phil\ReportingBundle\Domain\ValueObject\Period;
 use Phil\SearchConsole\DateRange;
 use Phil\SearchConsole\Exception\InvalidQuery;
@@ -24,6 +25,6 @@ final class SearchConsoleDays
      */
     public static function of(Period $period): DateRange
     {
-        return DateRange::of($period->start->format('Y-m-d'), $period->end->modify('-1 second')->format('Y-m-d'));
+        return DateRange::of($period->start->format('Y-m-d'), $period->end->sub(new DateInterval('PT1S'))->format('Y-m-d'));
     }
 }

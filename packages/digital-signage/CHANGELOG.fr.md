@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06653e1ed21797424549efc584822e22b4c5de66f7a9a14db3b8bebaec3c42b9 -->
+<!-- phil-dev source-sha256=5d57edafa8ba547e4dad29cc2c05be526892aa95b55ca61c0204ec790bc422af -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.1.2-alpha.
 
 - Les dépendances de développement acceptent `phil/shifts` 0.4, la version mineure qu'ouvre sa branche principale, ainsi
   que 0.3.
+
+### Corrigé
+
+- La fenêtre de couverture, le prochain changement d'un écran et la durée d'une conférence durent le temps prévu autour
+  d'un changement d'heure, quand l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

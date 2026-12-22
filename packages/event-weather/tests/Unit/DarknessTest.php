@@ -182,4 +182,12 @@ final class DarknessTest extends TestCase
             self::assertNotNull($invalidArgument->getPrevious());
         }
     }
+
+    public function testTheMidnightSunHasNoDuskWhenTheClocksGoForward(): void
+    {
+        $pole = new EventLocation(Coordinates::of(-90.0, 0.0), 'AQ');
+        $zone = 'Antarctica/McMurdo';
+
+        self::assertSame(0, Darkness::during($pole, $this->at('2026-09-26 12:00', $zone), $this->at('2026-09-28 12:00', $zone))->minutesAfterDusk);
+    }
 }

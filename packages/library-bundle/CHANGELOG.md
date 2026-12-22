@@ -8,12 +8,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.8-alpha.
+
 ### Changed
 
 - The page of a title reads the loans of all its copies in one query: it made one per copy. `Loans::holding()` and the
   port `LoanRepository` take several copies.
 - A test holds the catalogue and the page of a title to their number of queries, so that no query is added for each
   row. The development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
+
+### Fixed
+
+- A reminder of a loan is sent as many minutes ahead as set around a change of time, when the clock runs in a timezone
+  that has one: it was an hour off.
 
 ### Security
 

@@ -27,6 +27,11 @@ The next version is 0.3.0-alpha.
 - `ScheduledTransitionRepository` gains `pendingInBatch()` and `atomically()`: a store of the application's own
   implements them.
 
+### Fixed
+
+- The claim of a transition lasts the time set around a change of time, when the clock runs in a timezone that has one:
+  it was an hour off.
+
 ## 0.2.3-alpha - 2026-12-18
 
 ### Security

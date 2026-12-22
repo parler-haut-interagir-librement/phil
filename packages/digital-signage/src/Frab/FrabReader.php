@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DigitalSignage\Frab;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use DOMDocument;
@@ -305,7 +306,7 @@ final class FrabReader
             throw InvalidProgramme::because('the event '.$id.' has no duration such as 00:45.');
         }
 
-        $endsAt = $startsAt->modify($match[1].' hours '.$match[2].' minutes');
+        $endsAt = $startsAt->add(new DateInterval(\sprintf('PT%sH%sM', $match[1], $match[2])));
 
         if ($endsAt->getTimestamp() - $startsAt->getTimestamp() > self::MAX_MINUTES * 60) {
             throw InvalidProgramme::because('the event '.$id.' lasts more than 24 hours.');

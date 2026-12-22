@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\BulkActions;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\BulkActions\Contract\Authorizer;
 use Phil\BulkActions\Contract\SelectionStore;
@@ -45,7 +46,7 @@ final readonly class BulkSelector
             $resolved->name,
             $bulkAction->name(),
             $selection,
-            $now->modify(\sprintf('+%d seconds', $this->guard->limits->lifetimeSeconds)),
+            $now->add(new DateInterval(\sprintf('PT%dS', $this->guard->limits->lifetimeSeconds))),
         ));
 
         return $token;
