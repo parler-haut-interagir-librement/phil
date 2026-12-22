@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceReturnsBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
@@ -17,7 +18,8 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 /**
  * Returns asked without an account: the order number and the email address given at checkout open a signed link,
- * which the application sends to that address; the link then shows the order's returns and asks for one.
+ * which the application sends to that address; the link then shows the order's returns and asks for one, as long as
+ * the address is still the order's.
  *
  * Only an order bought as a guest opens: one bought with an account goes through the account. An order unknown, one
  * bought with an account, one with no address and an address that does not match get the same refusal, after the same
@@ -56,23 +58,23 @@ final readonly class GuestReturns
         $onFile = $order instanceof Order && null === $order->customer() ? $this->contacts->emailOf($orderNumber) : null;
 
         // Compared whatever happened above, digests of one length in constant time: the refusal takes the same work.
-        $matches = hash_equals($this->digest($onFile ?? ''), $this->digest($email));
+        $matches = hash_equals(GuestReturnLinks::digest($onFile ?? ''), GuestReturnLinks::digest($email));
 
         if (null === $onFile || !$matches) {
             throw ReturnRefused::guestNotFound();
         }
 
-        return $this->links->sign($orderNumber, $at->modify(\sprintf('+%d minutes', $this->linkMinutes)));
+        return $this->links->sign($orderNumber, $onFile, $at->add(new DateInterval(\sprintf('PT%dM', $this->linkMinutes))));
     }
 
     /**
      * The order the link opens.
      *
-     * @throws ReturnRefused when the link is wrong or expired, or its order is no longer there
+     * @throws ReturnRefused when the link is wrong or expired, or its order or its address is no longer there
      */
     public function order(#[SensitiveParameter] string $token, DateTimeImmutable $at): Order
     {
-        $number = $this->links->verify($token, $at);
+        $number = $this->links->verify($token, $this->contacts, $at);
         $order = null === $number ? null : $this->orders->find($number);
 
         return $order instanceof Order && null === $order->customer() ? $order : throw ReturnRefused::guestLinkInvalid();
@@ -99,13 +101,5 @@ final readonly class GuestReturns
         $order = $this->order($token, $at);
 
         return $this->service->request($order, $lines, $at, 'guest:'.$order->number);
-    }
-
-    /**
-     * An address as it is compared: trimmed, in lower case, hashed to one length.
-     */
-    private function digest(string $email): string
-    {
-        return hash('sha256', mb_strtolower(trim($email)), true);
     }
 }

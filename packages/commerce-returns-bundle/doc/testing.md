@@ -12,7 +12,7 @@
 | `CatalogSetParts`, `PromotionSpecials`, `LogisticsShipmentDates` | Composite products as sets, bundle prices as specials, the last shipment of an order |
 | `LogisticsRestocking` | Units back where they left from, reservation by reservation, or at the configured location, a configured line's product; another sellable, an untracked SKU and units beyond what left putting nothing back; an unknown return refused |
 | `ReturnsGateway` | The method `exchange`, its refunds |
-| `GuestReturns`, `GuestReturnLinks` | Two games of a guest order, one returned and the other kept apart, taken back up from the link; the address trimmed and in lower case; one refusal for an unknown order, a wrong address, an order bought with an account, one without an address; links bounded by their minutes, a day by default; tokens of another shape, secret or order; the rate limit per order, shared with the returns' |
+| `GuestReturns`, `GuestReturnLinks` | Two games of a guest order, one returned and the other kept apart, taken back up from the link; the address trimmed and in lower case; one refusal for an unknown order, a wrong address, an order bought with an account, one without an address; links bounded by their minutes, a day by default; tokens of another shape, secret, order or address, and a link closed once the order's address changes; the rate limit per order, shared with the returns' |
 | `StoredValueStoreCredit` | Credit through the stored-value module |
 | Mapping | Every column of the tables |
 | `DoctrineReturnRepository`, `ReturnOrderLock` | Two requests of one order made at once in two entity managers on one SQLite file, the order's first and later ones: the second refused at its flush and, retried, refused beyond what is left; a lock per order |

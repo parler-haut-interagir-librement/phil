@@ -27,7 +27,7 @@ Every public type of the module.
 | `Application\Settlement` | `final readonly class` | How a return was settled |
 | `Application\ReturnsGateway` | `final readonly class`, the core's `PaymentGateway` | The method `exchange` |
 | `Application\GuestReturns` | `final readonly class` | Returns without an account: the link opened by the number and the address, the order, its returns, a request |
-| `Application\GuestReturnLinks` | `final readonly class` | The signed tokens of the links of guest returns |
+| `Application\GuestReturnLinks` | `final readonly class` | The signed tokens of the links of guest returns, each bound to the order's address |
 | `Application\Port\Restocking` | interface | Puts units back on the shelf; autoconfigured |
 | `Application\Port\StoreCreditGranter` | interface | Grants store credit |
 | `Application\Contract\SetParts`, `SpecialDiscounts`, `ShipmentDates` | interfaces | The parts of a set, the specials, an order's last shipment |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5e6e9458e6e319af0164d7ffd5d3d87fc5a4cb3ca5bdba1ca7bd79a0725e890 -->
+<!-- phil-dev source-sha256=5eae33e7bb0df65b661e546ca8ffdb03e040f87ba90a92379450f2e509838cbf -->
 # Tests
 
 ## Comment le module est testé
@@ -13,7 +13,7 @@
 | `CatalogSetParts`, `PromotionSpecials`, `LogisticsShipmentDates` | Les produits composés comme ensembles, les prix de lot comme promotions spéciales, la dernière expédition d'une commande |
 | `LogisticsRestocking` | Les unités remises là d'où elles sont parties, réservation par réservation, ou à l'emplacement configuré, le produit d'une ligne configurée ; un autre vendable, un *SKU* non suivi et des unités au-delà de ce qui est parti ne remettant rien en stock ; un retour inconnu refusé |
 | `ReturnsGateway` | La méthode `exchange`, ses remboursements |
-| `GuestReturns`, `GuestReturnLinks` | Deux jeux d'une commande sans compte, l'un retourné et l'autre gardé à part, repris à partir du lien ; le courriel sans espaces autour et en minuscules ; un seul refus pour une commande inconnue, un mauvais courriel, une commande achetée avec un compte, une commande sans courriel ; des liens bornés par leurs minutes, un jour par défaut ; des jetons d'une autre forme, d'un autre secret ou d'une autre commande ; la limite de débit par commande, partagée avec celle des retours |
+| `GuestReturns`, `GuestReturnLinks` | Deux jeux d'une commande sans compte, l'un retourné et l'autre gardé à part, repris à partir du lien ; le courriel sans espaces autour et en minuscules ; un seul refus pour une commande inconnue, un mauvais courriel, une commande achetée avec un compte, une commande sans courriel ; des liens bornés par leurs minutes, un jour par défaut ; des jetons d'une autre forme, d'un autre secret, d'une autre commande ou d'un autre courriel, et un lien fermé dès que le courriel de la commande change ; la limite de débit par commande, partagée avec celle des retours |
 | `StoredValueStoreCredit` | Le crédit par le module de valeur stockée |
 | Correspondance | Chaque colonne des tables |
 | `DoctrineReturnRepository`, `ReturnOrderLock` | Deux demandes d'une même commande faites en même temps dans deux gestionnaires d'entités sur un même fichier SQLite, les premières de la commande et des suivantes : la seconde refusée à son vidage puis, reprise, refusée au-delà de ce qui reste ; un verrou par commande |

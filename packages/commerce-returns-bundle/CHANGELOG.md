@@ -12,6 +12,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/commerce-catalog-bundle` 0.3 and `phil/commerce-stored-value-bundle` 0.3, the
   minor versions published on 2026-12-18, and no earlier ones.
+- `GuestReturnLinks::sign()` takes the email address after the order number, and `verify()` the `GuestContacts` before
+  the moment: an application that calls them itself passes both. The links sent before the update open nothing more;
+  their holders ask for a new one.
+
+### Fixed
+
+- A link of a return without an account lasts `guest_returns.link_minutes` on the day the clocks change too, instead of
+  an hour more or less.
+
+### Security
+
+- The link of a return without an account (VA08) is signed for the address it was asked for, as a keyed digest, and no
+  longer for the order number alone: once the order's address is corrected or erased, the links sent before are refused.
 
 ## 0.3.0-alpha - 2026-12-18
 

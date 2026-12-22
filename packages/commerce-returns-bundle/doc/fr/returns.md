@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0a1698cad00bd17a089d4dafc0ae4150d27f9db59b025eccb8d0a0e8c0ba729 -->
+<!-- phil-dev source-sha256=48815ec3f572b4d87fc07593f8a48c9114ed4d91e842fb940ffa53ad89546684 -->
 # Retours
 
 ## Le parcours d'un retour
@@ -260,9 +260,17 @@ recherche de courriels pour une commande s'arrête là ; une fabrique partagée 
 les demandes d'une commande sans compte dans un même budget, le demandeur de `Returns::request()` étant `guest:` et le
 numéro.
 
-Le jeton est `<numéro>.<expiration>.<signature>` : le numéro en base64url sans remplissage, une heure Unix, et un
-HMAC-SHA256 des deux sous une clé dérivée de `guest_returns.secret` par HKDF et l'étiquette
-`phil_commerce_returns.guest_link`. Un lien d'une autre forme, d'un autre secret ou expiré reçoit
+Le jeton est `<numéro>.<expiration>.<courriel>.<signature>` : le numéro en base64url sans remplissage, une heure Unix,
+le condensé du courriel, et un HMAC-SHA256 des trois sous une clé dérivée de `guest_returns.secret` par HKDF et
+l'étiquette `phil_commerce_returns.guest_link`. Le condensé est le SHA-256 du courriel, sans espaces autour et en
+minuscules, sous une clé à lui — l'étiquette `phil_commerce_returns.guest_link.email` —, pour qu'un lien trouvé dans un
+journal ne confirme aucun courriel deviné.
+
+**Un lien appartient au courriel pour lequel il a été demandé.** Chaque usage compare son condensé au courriel que
+`GuestContacts` donne à ce moment-là : dès que le courriel de la commande est corrigé, ou effacé, les liens envoyés
+avant n'ouvrent plus rien. `GuestContacts` n'est interrogé que pour un lien signé ici et non expiré.
+
+Un lien d'une autre forme, d'un autre secret, d'un autre courriel ou expiré reçoit
 `ReturnRefused::guestLinkInvalid()`. Changer le secret ferme tous les liens donnés.
 
 ## Étiquettes

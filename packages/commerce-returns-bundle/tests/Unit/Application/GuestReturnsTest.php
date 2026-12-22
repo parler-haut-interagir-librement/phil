@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceReturnsBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Domain\Model\Order;
@@ -115,6 +116,20 @@ final class GuestReturnsTest extends TestCase
         $guest->order($token, $this->at->modify('+30 minutes'));
     }
 
+    public function testALinkClosesWhenTheOrdersAddressChanges(): void
+    {
+        $this->order('A-1', 'ana@example.com');
+        $token = $this->service()->open('A-1', 'ana@example.com', $this->at);
+
+        $this->emails['A-1'] = 'Ana@Example.com';
+        self::assertSame('A-1', $this->service()->order($token, $this->at)->number);
+
+        $this->emails['A-1'] = 'bob@example.com';
+        $this->expectExceptionObject(ReturnRefused::guestLinkInvalid());
+
+        $this->service()->request($token, [['line' => 'product:GAME-A', 'quantity' => 1, 'reason' => ReturnReason::ChangedMind]], $this->at);
+    }
+
     public function testALinkOpensForADayByDefault(): void
     {
         $this->order('A-1', 'ana@example.com');
@@ -126,6 +141,15 @@ final class GuestReturnsTest extends TestCase
         $this->expectExceptionObject(ReturnRefused::guestLinkInvalid());
 
         $guest->order($token, $this->at->modify('+1440 minutes'));
+    }
+
+    public function testALinkOpensForItsMinutesAcrossTheEndOfDaylightSavingTime(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01 01:30:00', new DateTimeZone('America/Toronto'));
+        $this->order('A-1', 'ana@example.com');
+        $token = $this->service()->open('A-1', 'ana@example.com', $at);
+
+        self::assertSame($at->getTimestamp() + 3_600, (int) explode('.', $token)[1]);
     }
 
     /**
@@ -142,7 +166,8 @@ final class GuestReturnsTest extends TestCase
     public function testALinkThatOpensNoGuestOrderIsRefused(string $signed): void
     {
         $this->order('B-2', 'ben@example.com', 'customer-7');
-        $token = 'nothing' === $signed ? $signed : new GuestReturnLinks(self::SECRET)->sign($signed, $this->at->modify('+1 hour'));
+        $this->emails['GONE'] = 'ben@example.com';
+        $token = 'nothing' === $signed ? $signed : new GuestReturnLinks(self::SECRET)->sign($signed, 'ben@example.com', $this->at->modify('+1 hour'));
 
         $this->expectExceptionObject(ReturnRefused::guestLinkInvalid());
 
