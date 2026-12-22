@@ -8,6 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Fixed
+
+- The body of the email that carries the claim link is translated: it showed the translation keys
+  `storefront.claim.email.body` and `storefront.claim.email.ignore` in place of the text, in every locale.
+
 ### Security
 
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,

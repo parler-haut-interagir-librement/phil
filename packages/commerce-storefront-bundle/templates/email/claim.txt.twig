@@ -1,6 +1,5 @@
-{% trans_default_domain 'phil_commerce_storefront' %}
-{{ 'storefront.claim.email.body'|trans({'%number%': number}, null, locale) }}
+{{ 'storefront.claim.email.body'|trans({'%number%': number}, 'phil_commerce_storefront', locale) }}
 
 {{ url|raw }}
 
-{{ 'storefront.claim.email.ignore'|trans({}, null, locale) }}
+{{ 'storefront.claim.email.ignore'|trans({}, 'phil_commerce_storefront', locale) }}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b8a04a42fea5bad537d0d492a47e860c6e963a12913c94e13e01b0e91a597825 -->
+<!-- phil-dev source-sha256=49f66603015292d11c46152d03a183d3f11c80491565cc9baee2ed1fa4d5af31 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/commerce-storefront-bundle` seront consig
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Corrigé
+
+- Le corps du courriel qui porte le lien de rattachement est traduit : il affichait les clés de traduction
+  `storefront.claim.email.body` et `storefront.claim.email.ignore` à la place du texte, dans toutes les langues.
 
 ### Sécurité
 
