@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=797e04c34e0f48ffc2c9b80982dff4826766403e459e8f1b2fce5093e541a57c -->
+<!-- phil-dev source-sha256=bd93fedfc4efb5e3ee5e6d19459aba9de0e85cdff21129cc3e7760efb2e60e4d -->
 # Événements
 
 ## `Event`
@@ -49,6 +49,43 @@ dernière date ajoutée, la plus tardive des deux. La récurrence et la fin de l
 été tirées (la règle, les heures, le fuseau horaire, les occurrences retirées, les dates ajoutées) et relues dès que
 l'un de ces éléments change : une modification qui replanifie et répète selon la même règle ne lit la série qu'une fois.
 
+## Reports : révisions, et occurrences déplacées ou annulées
+
+`sequence()` compte les révisions d'un événement, comme le `SEQUENCE` d'iCalendar (RFC 5545 §3.8.7.4) : il vaut 0
+quand l'événement est planifié, et chaque changement de ses heures, de son fuseau horaire, de sa règle, de ses dates
+ajoutées ou retirées, de son statut ou de l'une de ses occurrences l'augmente de un ; le renommer ou le décrire de
+nouveau ne le change pas. Les flux l'écrivent, et un calendrier abonné prend la version de la séquence la plus haute
+à la place de celle qu'il garde.
+
+Un événement publié dont le début change garde où il commençait avant, `previousStart()` dans son fuseau horaire : le
+`previousStartDate` de schema.org. Une proposition pas encore publiée n'en garde aucun : personne n'a vu sa première
+date.
+
+Une occurrence d'une série (une règle ou des dates ajoutées) est déplacée ou annulée seule, comme le fait le
+`RECURRENCE-ID` d'iCalendar, les autres restant où elles sont :
+
+```php
+$event->moveOccurrence($occurrenceStart, $newStart, $newEnd); // to another time, at the event's start or later
+$event->cancelOccurrence($occurrenceStart);                   // still shown, said cancelled
+$event->reinstateOccurrence($occurrenceStart);                // back to its rule's time and the event's status
+$event->changedOccurrences();                                 // those moved or cancelled, as `Occurrence`s
+$event->occurrenceAt($occurrenceStart);                       // that occurrence as it stands, or null
+```
+
+`repeats()` est vrai pour une série, `occurrenceAt()` nul pour un moment où ne commence aucune occurrence, une
+occurrence retirée comprise.
+
+L'occurrence est nommée par le début que sa règle lui donne, son jour pour un événement d'une journée entière. Un
+moment qui n'est pas l'une de ses occurrences, un événement qui ne se répète pas (on le replanifie ou on l'annule en
+entier), une fin avant le début ou un nouveau début avant celui de l'événement est une `InvalidEvent`. Un événement
+déplace ou annule 500 occurrences au plus, `Event::CHANGED_OCCURRENCES`. Une occurrence annulée reste dans les listes,
+alors qu'une occurrence retirée par `except()` disparaît ; `except()` retire aussi bien une occurrence déplacée ou
+annulée. `occurrences()` donne une occurrence déplacée là où elle est maintenant, lue d'où que sa règle la faisait
+commencer, et la fin de la série tient compte de la plus tardive. Un nouveau début ou une nouvelle règle oublie les
+changements, dont les débuts ne tombent plus sur la série ; une nouvelle fin, ou la même règle donnée de nouveau, les
+garde. `Calendar::moveOccurrence()`, `cancelOccurrence()` et `reinstateOccurrence()` changent l'événement et
+l'enregistrent.
+
 ## Une page propre, et la capacité
 
 `linkDate($occurrence, $url)` donne à l'occurrence qui commence à un moment une page propre (où ses billets se vendent),
@@ -62,8 +99,11 @@ limite. Voir [Participants, propositions et calendriers de membres](members.md).
 
 ## `Occurrence`
 
-Un événement, un début et une fin. `id()` est l'identifiant de l'événement et le début en UTC, `…@20261111T000000Z` :
-le même d'une requête à l'autre.
+Un événement, un début et une fin, et son `status` : `Occurrence::SCHEDULED`, `MOVED` (`previousStart` est alors le
+début que sa règle lui donnait) ou `CANCELLED`. `isCancelled()` est vrai pour une occurrence annulée seule ou d'un
+événement annulé, `isMoved()` pour une occurrence déplacée, et `recurrenceId()` est le début que sa règle lui donne.
+`id()` est l'identifiant de l'événement et ce début en UTC, `…@20261111T000000Z` : le même d'une requête à l'autre, et
+une fois l'occurrence déplacée. Sa page et ses participants la suivent.
 
 ## Lieux et images
 

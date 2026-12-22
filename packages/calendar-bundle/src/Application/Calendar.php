@@ -74,6 +74,33 @@ final readonly class Calendar
     }
 
     /**
+     * Moves one occurrence of a series and saves the event: see `Event::moveOccurrence()`.
+     */
+    public function moveOccurrence(Event $event, DateTimeInterface $occurrence, DateTimeInterface $start, DateTimeInterface $end): void
+    {
+        $event->moveOccurrence($occurrence, $start, $end);
+        $this->events->save($event);
+    }
+
+    /**
+     * Cancels one occurrence of a series, still shown, and saves the event: see `Event::cancelOccurrence()`.
+     */
+    public function cancelOccurrence(Event $event, DateTimeInterface $occurrence): void
+    {
+        $event->cancelOccurrence($occurrence);
+        $this->events->save($event);
+    }
+
+    /**
+     * Gives an occurrence moved or cancelled back its rule's time and saves the event.
+     */
+    public function reinstateOccurrence(Event $event, DateTimeInterface $occurrence): void
+    {
+        $event->reinstateOccurrence($occurrence);
+        $this->events->save($event);
+    }
+
+    /**
      * Removes the event, its hosts, and its tags from the taxonomy.
      */
     public function remove(Event $event): void

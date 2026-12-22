@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ce8b247c56fc8bb87b14745bc5662302f8665e42857996b5b9ef4c552d1e176 -->
+<!-- phil-dev source-sha256=c6c0a41938ab3dffa2797333900eac5acfe6af8b19712d5b23b3712f5ea4968b -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -77,7 +77,7 @@ Avec DoctrineBundle, le bundle mappe lui-même ses entités ; les migrations de 
 
 | Table | Colonnes |
 |---|---|
-| `phil_calendar_event` | `id` (UUID, 36), `title` (200), `description` (texte), `location` (255), `url` (2048), `venue` (mis à null à la suppression), `image` (2048), `starts_at`, `ends_at` (`datetime_utc_immutable`), `all_day`, `timezone` (64), `rule` (`phil_rrule`), `exceptions` (JSON), `added_dates` (JSON, null pour aucune), `tags` (JSON), `cancelled`, `date_links` (JSON), `capacity`, `proposal_state` (16, `published` par défaut), `proposed_by` (129), `series_ends_at` (`datetime_utc_immutable`, null pour une règle sans fin), `version` ; un index sur `starts_at, series_ends_at` |
+| `phil_calendar_event` | `id` (UUID, 36), `title` (200), `description` (texte), `location` (255), `url` (2048), `venue` (mis à null à la suppression), `image` (2048), `starts_at`, `ends_at` (`datetime_utc_immutable`), `all_day`, `timezone` (64), `rule` (`phil_rrule`), `exceptions` (JSON), `added_dates` (JSON, null pour aucune), `tags` (JSON), `cancelled`, `date_links` (JSON), `capacity`, `proposal_state` (16, `published` par défaut), `proposed_by` (129), `series_ends_at` (`datetime_utc_immutable`, null pour une règle sans fin), `occurrence_changes` (JSON, null pour aucun), `sequence` (0 par défaut), `previous_starts_at` (`datetime_utc_immutable`), `version` ; un index sur `starts_at, series_ends_at` |
 | `phil_calendar_event_host` | `id`, `event` (en cascade à la suppression), `kind` (64), `reference` (64) ; un index sur `kind, reference` |
 | `phil_calendar_venue` | `id` (UUID, 36), `name` (200), `room` (100), `address` (500), `latitude`, `longitude`, `listing` (129, `kind:reference`) ; un index sur `listing` |
 | `phil_calendar_event_translation`, `phil_calendar_venue_translation` | Voir [Traductions](translations.md) |

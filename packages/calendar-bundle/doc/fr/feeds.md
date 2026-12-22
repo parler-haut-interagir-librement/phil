@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb6cf52cfaed75752cd878eb3356ceb156be302e99881d6817a8b140393ec034 -->
+<!-- phil-dev source-sha256=90799ed315998f0a7f6a08076fe9160bb0d9286b35583b3dc9e6b857bcb44cb4 -->
 # Le flux
 
 `config/routes.php` déclare deux routes, `GET` : le flux du calendrier, servi par `CalendarFeedController`, et celui
@@ -20,6 +20,13 @@ ou en dates pour les journées entières ; la fin d'une règle du même genre qu
 UTC, `UNTIL=20270101T045959Z`, et l'heure de fin d'un événement d'une journée entière comme son jour) ; les textes
 échappés, les lignes repliées à 75 octets entre les caractères ; `STATUS:CANCELLED` pour un événement annulé. Le `name`
 configuré est le `X-WR-CALNAME` du calendrier. `ICalendarResponse` le sert en `text/calendar`.
+
+Chaque `VEVENT` porte le `SEQUENCE` de l'événement, augmenté par chacune de ses révisions (voir
+[Reports](events.md#reports--révisions-et-occurrences-déplacées-ou-annulées)), et chaque occurrence déplacée ou annulée
+seule suit sa série dans un `VEVENT` à elle, avec le même `UID` et un `RECURRENCE-ID`, le début que sa règle lui
+donnait : ses nouvelles heures, ou `STATUS:CANCELLED`. Un calendrier abonné remplace ce qu'il garde par la version
+d'une séquence plus haute : il montre le report, non la première date, et une date annulée au lieu d'une date qui
+disparaît.
 
 Les `reminders` configurés sont donnés à chaque événement qui n'est pas annulé, chacun un `VALARM` qui montre le titre
 de l'événement tant de minutes avant son début, `TRIGGER:-PT30M`, ou avant sa fin, `TRIGGER;RELATED=END:-PT15M` — pour
@@ -45,8 +52,10 @@ au-delà, le fichier contient les événements lus jusque-là.
 `PersonalFeeds` ([Membres](members.md#le-flux-dun-membre)) — avec son calendrier d'il y a un mois jusqu'à dans un an :
 ce qu'il fréquente, organise et suit, moins ce qu'il masque, avec les mêmes rappels.
 `ICalendar::ofOccurrences($occurrences, $stamp, $product, $name, $reminders)` écrit chaque occurrence en un `VEVENT` à ses propres heures, sans la règle de son événement, son `UID` étant
-celui de l'occurrence — `Occurrence::id()`, l'identifiant de l'événement et le début en UTC —, son `URL` la page de cette
-date quand elle en a une : une date d'une série hebdomadaire est autonome dans le calendrier du membre.
+celui de l'occurrence — `Occurrence::id()`, l'identifiant de l'événement et le début que sa règle lui donne, en UTC —,
+son `URL` la page de cette date quand elle en a une : une date d'une série hebdomadaire est autonome dans le calendrier
+du membre. Une occurrence déplacée y garde son `UID` à ses nouvelles heures, une occurrence annulée y est
+`STATUS:CANCELLED`, et le `SEQUENCE` de son événement les fait prendre à la place de la version gardée.
 
 Un jeton qui n'a pas cette forme ne correspond à aucune route ; un jeton mal formé, inconnu ou révoqué reçoit
 `404 Not Found` avec un corps vide, comme toute adresse qui n'existe pas. Chaque réponse porte

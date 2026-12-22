@@ -8,7 +8,30 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- Reports made visible. `Event::sequence()` counts an event's revisions — each change of its times, time zone, rule,
+  dates added or taken away, status or of one of its occurrences — and both iCalendar feeds write it as `SEQUENCE`
+  (RFC 5545 §3.8.7.4), for a subscribed calendar to take the new version over the one it holds.
+- One occurrence of a series moved or cancelled on its own: `Event::moveOccurrence()`, `cancelOccurrence()`,
+  `reinstateOccurrence()`, `changedOccurrences()` and `occurrenceAt()`, the first three on `Calendar` too, which
+  saves the event, and `Event::repeats()`; 500 at most, `Event::CHANGED_OCCURRENCES`. A cancelled occurrence stays
+  listed, said cancelled on the page; a moved one is listed where it is now and keeps its identifier, its page and its
+  attendees. The calendar's feed writes each after its series, a `VEVENT` with the same `UID` and a `RECURRENCE-ID`; a
+  member's feed writes it at its new times, or `STATUS:CANCELLED`.
+- `Occurrence` has a status — `SCHEDULED`, `MOVED` or `CANCELLED` —, `previousStart`, `recurrenceId()`, `isMoved()`
+  and `isCancelled()`.
+- `Event::previousStart()`: where a published event started before its start last moved. The schema.org data says
+  `EventRescheduled` with its `previousStartDate`, for the event and for an occurrence moved on its own;
+  `EventSchema::ofOccurrence()`, and `calendar_event_schema` and `calendar_event_json_ld` given an occurrence, write one
+  occurrence with its own status.
+- Three columns on `phil_calendar_event`, for the application's migrations: `occurrence_changes` (JSON, nullable),
+  `sequence` (integer, 0 by default) and `previous_starts_at` (`datetime_utc_immutable`, nullable).
+
 ### Changed
+
+- `Occurrence::id()` is made of the start its rule gives the occurrence, the same once it moved; an attendance is kept
+  under that start. An attendance to a cancelled occurrence is refused as `cancelled`.
 
 - The development requirements take `phil/structured-data` 0.2, the minor version published on 2026-12-18, and no
   earlier one.

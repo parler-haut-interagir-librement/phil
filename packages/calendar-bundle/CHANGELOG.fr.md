@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e12bd13067b99a6ec1faf39b0dce510d21662c364233f85a0f1e89767a058aa1 -->
+<!-- phil-dev source-sha256=7f3993073589c58c251764bf48fefa4f9450c05cc80fdd232a85651e0089150c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,32 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+### Ajouté
+
+- Reports rendus visibles. `Event::sequence()` compte les révisions d'un événement (chaque changement de ses heures, de
+  son fuseau horaire, de sa règle, de ses dates ajoutées ou retirées, de son statut ou de l'une de ses occurrences) et
+  les deux flux iCalendar l'écrivent en `SEQUENCE` (RFC 5545 §3.8.7.4), pour qu'un calendrier abonné prenne la
+  nouvelle version à la place de celle qu'il garde.
+- Une occurrence d'une série déplacée ou annulée seule : `Event::moveOccurrence()`, `cancelOccurrence()`,
+  `reinstateOccurrence()`, `changedOccurrences()` et `occurrenceAt()`, les trois premières aussi sur `Calendar`, qui
+  enregistre l'événement, et `Event::repeats()` ; 500 au plus, `Event::CHANGED_OCCURRENCES`. Une occurrence annulée
+  reste dans les listes, dite annulée sur la page ; une occurrence déplacée est donnée là où elle est maintenant et
+  garde son identifiant, sa page et ses participants. Le flux du calendrier écrit chacune après sa série, un `VEVENT`
+  avec le même `UID` et un `RECURRENCE-ID` ; le flux d'un membre l'écrit à ses nouvelles heures, ou en
+  `STATUS:CANCELLED`.
+- `Occurrence` a un statut (`SCHEDULED`, `MOVED` ou `CANCELLED`), `previousStart`, `recurrenceId()`, `isMoved()` et
+  `isCancelled()`.
+- `Event::previousStart()` : où un événement publié commençait avant le dernier changement de son début. Les données
+  schema.org disent `EventRescheduled` avec son `previousStartDate`, pour l'événement et pour une occurrence déplacée
+  seule ; `EventSchema::ofOccurrence()`, ainsi que `calendar_event_schema` et `calendar_event_json_ld` pour une
+  occurrence, écrivent une occurrence avec son propre statut.
+- Trois colonnes sur `phil_calendar_event`, pour les migrations de l'application : `occurrence_changes` (JSON, null
+  permis), `sequence` (entier, 0 par défaut) et `previous_starts_at` (`datetime_utc_immutable`, null permis).
+
 ### Modifié
+
+- `Occurrence::id()` est fait du début que sa règle donne à l'occurrence, le même une fois celle-ci déplacée ; une
+  participation est gardée sous ce début. Une participation à une occurrence annulée est refusée comme `cancelled`.
 
 - Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.

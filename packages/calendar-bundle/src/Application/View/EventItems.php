@@ -76,14 +76,14 @@ final readonly class EventItems implements ItemSource
                 $this->moved($occurrence->end, $event->isAllDay(), $zone),
                 $event->isAllDay(),
                 Item::EVENT,
-                $event->urlOn($occurrence->start),
+                $event->urlOn($occurrence->recurrenceId()),
                 $event->tags(),
                 $hosts[$event->id] ?? [],
                 $event->venue()?->id,
                 $texts->place($event),
                 $event->image(),
                 $texts->description($event),
-                $event->isCancelled(),
+                $occurrence->isCancelled(),
             );
         }, $occurrences);
     }

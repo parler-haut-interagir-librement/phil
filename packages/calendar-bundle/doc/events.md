@@ -44,6 +44,40 @@ zone, the occurrences taken away, the dates added — and read again once one of
 and repeats by the same
 rule reads the series once.
 
+## Reports: revisions, and occurrences moved or cancelled
+
+`sequence()` counts an event's revisions, as iCalendar's `SEQUENCE` does (RFC 5545 §3.8.7.4): scheduling it is 0, and
+each change of its times, its time zone, its rule, its dates added or taken away, its status, or of one of its
+occurrences raises it by one; renaming it or describing it again does not. The feeds write it, and a subscribed
+calendar takes the version of the higher sequence over the one it holds.
+
+A published event whose start moves keeps where it started before, `previousStart()` in its time zone: schema.org's
+`previousStartDate`. A proposal not yet published keeps none — nobody saw its first date.
+
+One occurrence of a series — a rule or dates added — moves or is cancelled on its own, as iCalendar's `RECURRENCE-ID`
+does, the others left where they are:
+
+```php
+$event->moveOccurrence($occurrenceStart, $newStart, $newEnd); // to another time, at the event's start or later
+$event->cancelOccurrence($occurrenceStart);                   // still shown, said cancelled
+$event->reinstateOccurrence($occurrenceStart);                // back to its rule's time and the event's status
+$event->changedOccurrences();                                 // those moved or cancelled, as `Occurrence`s
+$event->occurrenceAt($occurrenceStart);                       // that occurrence as it stands, or null
+```
+
+`repeats()` is true for a series, `occurrenceAt()` null for a moment that starts no occurrence, one taken away
+included.
+
+The occurrence is named by the start its rule gives it, for a whole-day event its day. A moment that is not one of its
+occurrences, an event that does not repeat — reschedule or cancel it as a whole —, an end before the start or a new
+start before the event's is an `InvalidEvent`. An event moves or cancels 500 occurrences at most,
+`Event::CHANGED_OCCURRENCES`. A cancelled occurrence stays in the lists, where one taken away by `except()`
+disappears; `except()` on a moved or cancelled one takes it away all the same. `occurrences()` gives a moved
+occurrence where it is now, read from wherever its rule started it, and the end of the series takes the latest of
+them. A new start or a new rule forgets the changes, whose starts no longer fall on the series; a new end, or the same
+rule given again, keeps them. `Calendar::moveOccurrence()`, `cancelOccurrence()` and `reinstateOccurrence()` change
+and save the event.
+
 ## A page of its own, and the capacity
 
 `linkDate($occurrence, $url)` gives the occurrence that starts at a moment a page of its own — where its tickets are
@@ -56,8 +90,11 @@ new rule takes them away with the occurrences taken away. `dateLinks()` lists th
 
 ## `Occurrence`
 
-An event, a start and an end. `id()` is the event's identifier and the start in UTC, `…@20261111T000000Z`: the same
-from one request to the next.
+An event, a start and an end, and its `status`: `Occurrence::SCHEDULED`, `MOVED` — `previousStart` is then the start
+its rule gave it — or `CANCELLED`. `isCancelled()` is true for an occurrence cancelled on its own or of a cancelled
+event, `isMoved()` for a moved one, and `recurrenceId()` is the start its rule gave it. `id()` is the event's
+identifier and that start in UTC, `…@20261111T000000Z`: the same from one request to the next, and once it moved. Its
+page and its attendees go with it.
 
 ## Venues and images
 

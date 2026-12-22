@@ -69,17 +69,13 @@ return [
                     'foreach \\(\\$this->recurrence\\(\\)->between\\(\\$earliest, \\$through, \\$limit \\+ \\$reach \\+ 1\\) as \\$start\\) \\{',
                     'for \\(\\$years = 1;; \\$years \\*= 2\\) \\{',
                     '\\$reach = max\\(\\$reach \\?\\? \\$slice\\[1\\].*',
-                    // One occurrence at an instant is the most there is: `Attendees::startsAt()` only needs the limit to be
-                    // above none.
-                    '.*array_any\\(\\$event->occurrences\\(\\$start, \\$start, 10\\).*',
                 ],
             ],
             // The default page of `Attendees::attendees()` starts at the first attendee: a negative offset is brought
-            // back to none by `max(0, $offset)`; and see `IncrementInteger` for the limit of `startsAt()`.
+            // back to none by `max(0, $offset)`.
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
                     '.*Occurrence\\|Event \\$what, int \\$limit = 100, int \\$offset = 0\\): array.*',
-                    '.*array_any\\(\\$event->occurrences\\(\\$start, \\$start, 10\\).*',
                 ],
             ],
             // The coordinates of a venue: `Venue::locate()` keeps the latitude and the longitude together or not at
@@ -131,6 +127,13 @@ return [
             'MethodCallRemoval' => [
                 'ignoreSourceCodeByRegex' => [
                     '\\$response->setPrivate\\(\\);',
+                ],
+            ],
+            // A refusal of the budget exhausts it: `Calendar` going on to the next event instead of stopping is refused
+            // again for each, and reads nothing more.
+            'Break_' => [
+                'ignoreSourceCodeByRegex' => [
+                    'break;',
                 ],
             ],
             // The memos of an event (recurrence, end of series): without the `from` key, the memo never serves and the

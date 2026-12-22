@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5493c283d375b28f3ff63c9f0fed4f0938efeacf989a678639b6e67e62e95a97 -->
+<!-- phil-dev source-sha256=0ef42b202509a75e3b706a7b279619fb80caaf9a495df59452f365bc66f44732 -->
 # Participants, propositions et calendriers de membres
 
 Un membre est une personne de l'application, nommée comme le sont les organisateurs : un genre et une référence,
@@ -24,15 +24,16 @@ Un événement a une capacité, `Event::limitTo()` ou les *Places* du formulaire
 à chaque occurrence, de 1 à 1 000 000, ou aucune pour ne pas limiter. Celles d'une occurrence et celles de toutes les
 occurrences s'y comptent. S'inscrire de nouveau donne la participation gardée. Une liste de participants se lit une
 page à la fois, 500 au plus, avec DBAL : un événement de milliers de participants ne charge que les noms qu'une page
-montre.
+montre. Une occurrence est connue par le début que sa règle lui donne : quand elle est déplacée, ses participants la
+suivent.
 
 Une participation est refusée par une `AttendanceRefused`, dont la `reason` en donne la raison :
 
 | Raison | Quand |
 |---|---|
-| `cancelled` | L'événement est annulé |
+| `cancelled` | L'événement est annulé, ou l'occurrence seule |
 | `not_published` | L'événement est une proposition non approuvée, ou refusée |
-| `not_an_occurrence` | Aucune occurrence de l'événement ne commence à ce moment, ou elle a été retirée |
+| `not_an_occurrence` | L'événement n'a pas cette occurrence, ou elle a été retirée |
 | `full` | La capacité est atteinte |
 | `policy` | L'`AttendancePolicy` de l'application ne l'admet pas |
 
