@@ -6,7 +6,6 @@ namespace Phil\UxKitBundle\Tests\Functional;
 
 use DateTimeImmutable;
 use Locale;
-use Override;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Twig\Error\RuntimeError;
@@ -23,7 +22,6 @@ final class TimeTest extends KitTestCase
 
     private string $locale;
 
-    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -31,7 +29,6 @@ final class TimeTest extends KitTestCase
         Locale::setDefault('en');
     }
 
-    #[Override]
     protected function tearDown(): void
     {
         Locale::setDefault($this->locale);
