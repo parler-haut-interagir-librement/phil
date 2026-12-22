@@ -30,8 +30,8 @@
 | `Routing\RoutedEndpoints` | The addresses of the routes, from the router; the route names. |
 | `Http\OutboundResponder` | The redirect or the self-posting page of a message. |
 | `DependencyInjection\SamlServices` | The services of the configuration. |
-| `DependencyInjection\ReplayGuardPass` | Chooses the store of the accepted assertions and refuses a local cache pool in `prod`; `PARAMETER`. |
-| `DependencyInjection\PoolLocality` | Whether a cache pool stays on each server, from its definition. |
+| `DependencyInjection\ReplayGuardPass` | Chooses the store of the accepted assertions and refuses in `prod` a cache pool local or not known to be shared; `PARAMETER`. |
+| `DependencyInjection\PoolLocality` | Whether a cache pool stays on each server, or is on a shared store, from its definition; `isLocal()`, `isShared()`. |
 
 ## Routes
 

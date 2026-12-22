@@ -14,7 +14,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Adapter\ChainAdapter;
 use Symfony\Component\Cache\Adapter\RedisAdapter;
+use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -144,6 +146,74 @@ final class ReplayGuardPassTest extends TestCase
         self::assertEquals([new Reference('cache.shared')], $container->getDefinition(CacheReplayGuard::class)->getArguments());
     }
 
+    /**
+     * @return iterable<string, array{string|null}>
+     */
+    public static function unknownPools(): iterable
+    {
+        yield 'a class of the application' => ['App\\Cache\\FilePool'];
+        yield 'tags over another pool' => [TagAwareAdapter::class];
+        yield 'a chain of pools' => [ChainAdapter::class];
+        yield 'no class' => [null];
+    }
+
+    #[DataProvider('unknownPools')]
+    public function testAPoolNotKnownToBeSharedIsRefusedInProduction(?string $class): void
+    {
+        $container = $this->container('prod', ['pool' => 'app.pool']);
+        $container->register('app.pool', $class);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('phil_saml_sp.cache_pool: nothing in the definition of the pool "app.pool" tells whether every server shares it; if they do not, an assertion posted again to another server would be accepted again. Set "shared_pool" to true when its store is shared, configure a Doctrine DBAL connection for "replay_guard", or set "single_server" to true on a single server.');
+
+        new ReplayGuardPass()->process($container);
+    }
+
+    public function testAPoolNotKnownToBeSharedIsAcceptedOnceDeclaredOrOutOfProduction(): void
+    {
+        foreach ([['prod', ['shared_pool' => true]], ['prod', ['single_server' => true]], ['dev', []]] as [$environment, $choice]) {
+            $container = $this->container($environment, ['pool' => 'app.pool'] + $choice);
+            $container->register('app.pool', 'App\\Cache\\FilePool');
+            new ReplayGuardPass()->process($container);
+
+            self::assertSame(CacheReplayGuard::class, (string) $container->getAlias(ReplayGuard::class), $environment);
+        }
+    }
+
+    public function testALocalPoolDeclaredSharedStaysRefused(): void
+    {
+        $container = $this->container('prod', ['shared_pool' => true]);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('phil_saml_sp.cache_pool: the pool "cache.app" keeps the accepted assertions on each server');
+
+        new ReplayGuardPass()->process($container);
+    }
+
+    public function testThePoolsKnownToBeShared(): void
+    {
+        $container = new ContainerBuilder();
+        $locality = new PoolLocality();
+
+        foreach (PoolLocality::SHARED_ADAPTERS as $adapter) {
+            $container->setDefinition('pool.'.$adapter, new ChildDefinition($adapter));
+            self::assertTrue($locality->isShared($container, 'pool.'.$adapter), $adapter);
+            self::assertFalse($locality->isLocal($container, 'pool.'.$adapter), $adapter);
+        }
+
+        foreach (PoolLocality::SHARED_CLASSES as $index => $class) {
+            $container->register('pool.shared.'.$index, $class);
+            self::assertTrue($locality->isShared($container, 'pool.shared.'.$index), $class);
+        }
+
+        foreach (PoolLocality::LOCAL_CLASSES as $index => $class) {
+            $container->register('pool.local.'.$index, $class);
+            self::assertFalse($locality->isShared($container, 'pool.local.'.$index), $class);
+        }
+
+        self::assertFalse($locality->isShared($container, 'pool.missing'));
+    }
+
     public function testTheLocalityFollowsParentsAliasesAndClasses(): void
     {
         $container = new ContainerBuilder();
@@ -203,7 +273,7 @@ final class ReplayGuardPassTest extends TestCase
         $container->setDefinition('cache.app', new ChildDefinition('cache.adapter.filesystem'));
 
         if (null !== $choice) {
-            $container->setParameter(ReplayGuardPass::PARAMETER, array_replace(['store' => 'auto', 'connection' => 'default', 'table' => DbalReplayGuard::TABLE, 'pool' => 'cache.app', 'clock' => 'clock', 'single_server' => false], $choice));
+            $container->setParameter(ReplayGuardPass::PARAMETER, array_replace(['store' => 'auto', 'connection' => 'default', 'table' => DbalReplayGuard::TABLE, 'pool' => 'cache.app', 'clock' => 'clock', 'single_server' => false, 'shared_pool' => false], $choice));
         }
 
         return $container;

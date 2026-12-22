@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b26a3032ae0716c0bfc24ac998e3dc6966501b9e89d60b8d0d3d473d2f095a43 -->
+<!-- phil-dev source-sha256=3a53ab24aff76d42fa6bbfd8618fbdb1a530759a4edd16045b31fe1e0318c8c0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,27 @@
 Tous les changements notables de `phil/saml-sp` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `ReplayedLogoutRequest` : une requête de déconnexion déjà acceptée une fois, présentée de nouveau.
+- `HttpRedirect::MAX_QUERY` : la plus longue chaîne de requête d'un message redirigé, 65 536 octets.
+
+### Modifié
+
+- `LogoutProcessor` reçoit un `ReplayGuard` après l'horloge, avant la politique : celui de `ResponseProcessor`, dont la
+  table ou la réserve ne change pas.
+- `TimeWindow::checkIssued()` retourne jusqu'à quand retenir un message sans expiration propre.
+
+### Sécurité
+
+- Une requête de déconnexion est acceptée une seule fois : une requête capturée pouvait être présentée de nouveau, et
+  déconnecter la personne de nouveau, tant que son instant d'émission était accepté, douze minutes par défaut.
+- `HttpRedirect::receive()` refuse une chaîne de requête de plus de 65 536 octets avant de la découper en paramètres.
 
 ## 0.1.5-alpha - 2026-12-18
 

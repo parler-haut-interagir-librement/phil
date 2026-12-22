@@ -207,7 +207,7 @@ final class SecurityTest extends TestCase
     public function testALogoutThatFailsStaysLocal(): void
     {
         $providers = Saml::providers($this->clock, [new IdentityProviderSettings('acme', 'https://idp.example.org/metadata', null)]);
-        $listener = new SingleLogoutListener(new SamlLogout($providers, new MessageFactory($this->clock), new LogoutProcessor($this->clock), $this->requests, $this->clock, $this->events), $providers, $this->events);
+        $listener = new SingleLogoutListener(new SamlLogout($providers, new MessageFactory($this->clock), new LogoutProcessor($this->clock, new InMemoryReplayGuard($this->clock)), $this->requests, $this->clock, $this->events), $providers, $this->events);
         $event = new LogoutEvent(new Request(), $this->token());
         $event->setResponse(new Response('local'));
 
@@ -235,7 +235,7 @@ final class SecurityTest extends TestCase
 
     private function listener(): SingleLogoutListener
     {
-        return new SingleLogoutListener(new SamlLogout($this->providers, new MessageFactory($this->clock), new LogoutProcessor($this->clock), $this->requests, $this->clock, $this->events), $this->providers, $this->events);
+        return new SingleLogoutListener(new SamlLogout($this->providers, new MessageFactory($this->clock), new LogoutProcessor($this->clock, new InMemoryReplayGuard($this->clock)), $this->requests, $this->clock, $this->events), $this->providers, $this->events);
     }
 
     private function login(): SamlLogin

@@ -13,6 +13,7 @@ use Phil\SamlSp\Exception\InvalidSignature;
 use Phil\SamlSp\Exception\InvalidXml;
 use Phil\SamlSp\Exception\MetadataUnavailable;
 use Phil\SamlSp\Exception\ReplayedAssertion;
+use Phil\SamlSp\Exception\ReplayedLogoutRequest;
 use Phil\SamlSp\Exception\SamlException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -25,13 +26,14 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(InvalidXml::class)]
 #[CoversClass(MetadataUnavailable::class)]
 #[CoversClass(ReplayedAssertion::class)]
+#[CoversClass(ReplayedLogoutRequest::class)]
 final class ExceptionsTest extends TestCase
 {
     public function testEachCarriesItsReasonAndItsCause(): void
     {
         $cause = new LogicException('cause');
 
-        foreach ([DecryptionFailed::class, InvalidKey::class, InvalidMessage::class, InvalidMetadata::class, InvalidSignature::class, InvalidXml::class, MetadataUnavailable::class, ReplayedAssertion::class] as $class) {
+        foreach ([DecryptionFailed::class, InvalidKey::class, InvalidMessage::class, InvalidMetadata::class, InvalidSignature::class, InvalidXml::class, MetadataUnavailable::class, ReplayedAssertion::class, ReplayedLogoutRequest::class] as $class) {
             $exception = $class::because('reason', $cause);
 
             self::assertInstanceOf(SamlException::class, $exception);

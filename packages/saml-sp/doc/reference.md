@@ -26,7 +26,7 @@
 | Type | Role |
 |---|---|
 | `Binding` | `Redirect` or `Post`, with the URI of the binding. |
-| `HttpRedirect` | The message deflated in a signed query; `url()`, `receive()`. |
+| `HttpRedirect` | The message deflated in a signed query; `url()`, `receive()`, `MAX_QUERY`. |
 | `HttpPost` | The message in a form field; `form()`, `receive()`, `decode()`. |
 | `MessageSender` | Puts an `OutgoingMessage` on its binding, signed when it must be. |
 | `Outbound` | What the browser carries: an address to redirect to, or a form. |
@@ -66,7 +66,7 @@
 
 | Type | Role |
 |---|---|
-| `Contract\ReplayGuard` | Remembers accepted assertions until they expire. |
+| `Contract\ReplayGuard` | Remembers accepted assertions and logout requests until they expire. |
 | `Contract\PendingRequests` | Keeps the requests waiting for their response. |
 | `Contract\MetadataFetcher` | Fetches metadata from its address. |
 | `Store\DbalReplayGuard` | The replay guard on a table of a Doctrine DBAL connection, atomic; `purge()`, `configureSchema()`, `key()`. |
@@ -92,6 +92,7 @@
 | `InvalidSignature` | A signature missing, malformed, refused or that does not verify. |
 | `InvalidMessage` | A message refused by a check of the profile. |
 | `ReplayedAssertion` | An assertion already accepted. |
+| `ReplayedLogoutRequest` | A logout request already accepted. |
 | `IdentityProviderRefused` | A status other than success; `status`, `subStatus`. |
 | `InvalidMetadata`, `MetadataUnavailable` | Metadata refused, or out of reach. |
 | `InvalidKey` | A certificate or key that cannot be read, does not match, or is too short. |

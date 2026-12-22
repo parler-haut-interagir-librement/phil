@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64c2463117f0b484c7c305be698be3c0f247ad82f76a14b823aa1f88be2981ed -->
+<!-- phil-dev source-sha256=89e3d6a538327d6fa678c7457d640189be11b36f21613103d3fdd914985c8bb1 -->
 # Sécurité
 
 Chaque contrôle de phil/saml-sp s'exécute sur chaque réponse : voyez son guide de sécurité pour les attaques XML, les
@@ -62,8 +62,15 @@ seraient gardées dans une telle réserve, et il dit quoi faire :
 - ou nommer un `cache_pool` sur un magasin partagé — Redis, Memcached, une base de données ;
 - ou, sur un seul serveur, mettre `single_server: true`.
 
-La vérification lit les définitions de services — l'adaptateur parent de la réserve, ou sa classe —, suit les alias et
-les parents, et tient toute autre réserve pour partagée. Les autres environnements ne sont pas vérifiés.
+La vérification lit les définitions de services — l'adaptateur parent de la réserve, ou sa classe — et suit les alias et
+les parents. Elle reconnaît comme partagés les adaptateurs Redis, Valkey, Memcached, PDO, Doctrine DBAL, MongoDB et
+Couchbase de Symfony. Toute autre réserve — une classe de l'application, `TagAwareAdapter`, une chaîne de réserves —
+peut garder ses éléments n'importe où : elle est refusée aussi, jusqu'à ce que `shared_pool: true` déclare que chaque
+serveur la partage. La vérification ne lit aucune adresse : un Redis ou un fichier SQLite propre à chaque serveur passe.
+Les autres environnements ne sont pas vérifiés.
+
+Une requête de déconnexion du fournisseur d'identité est aussi acceptée une seule fois, son ID gardé avec les assertions
+acceptées : une requête envoyée de nouveau est refusée avec 400, ni annoncée ni répondue.
 
 ## Le cache
 

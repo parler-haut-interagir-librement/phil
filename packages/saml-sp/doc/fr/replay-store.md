@@ -1,9 +1,11 @@
-<!-- phil-dev source-sha256=7476e076eb407cbe69cef69ebbf7fcbf26c0d06f0bb485bfe22dc1edff6588fb -->
+<!-- phil-dev source-sha256=3cf149dfcc24ab4e995a44256564e48ac3e20135778ae809e040d1449d93ec8e -->
 # Le magasin de rejeu
 
 Une assertion est acceptée une seule fois : `ResponseProcessor` demande à son `ReplayGuard` si c'est la première
 utilisation de l'assertion de cet émetteur, et la refuse sinon avec `ReplayedAssertion`. La garde retient chaque
-assertion jusqu'à la dernière de ses expirations plus le décalage d'horloge. Trois gardes sont fournies avec la
+assertion jusqu'à la dernière de ses expirations plus le décalage d'horloge. `LogoutProcessor` interroge la même garde
+pour chaque requête de déconnexion, qui prend une ligne ou un élément comme une assertion : SAML rend un ID unique parmi
+tous les messages d'un émetteur. Trois gardes sont fournies avec la
 bibliothèque :
 
 | Garde | Où elle retient | Utilisez-la pour |

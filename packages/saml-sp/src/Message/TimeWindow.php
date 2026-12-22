@@ -22,7 +22,7 @@ final readonly class TimeWindow
 
     private DateTimeImmutable $oldest;
 
-    public function __construct(public DateTimeImmutable $now, private int $skew, int $maxAge)
+    public function __construct(public DateTimeImmutable $now, private int $skew, private int $maxAge)
     {
         $this->early = $now->sub(new DateInterval('PT'.$skew.'S'));
         $this->late = $now->add(new DateInterval('PT'.$skew.'S'));
@@ -35,15 +35,19 @@ final readonly class TimeWindow
     }
 
     /**
-     * Refuses an issue instant in the future, or older than the age the policy allows.
+     * Refuses an issue instant in the future, or older than the age the policy allows, and returns an
+     * instant past the last at which it is accepted: until when a message without an expiry of its own is remembered.
      */
-    public function checkIssued(?string $issueInstant, string $what): void
+    public function checkIssued(?string $issueInstant, string $what): DateTimeImmutable
     {
         $instant = Instant::parse((string) $issueInstant, $what.' issue instant');
 
         if ($instant > $this->late || $instant < $this->oldest) {
             throw InvalidMessage::because(\sprintf('%s was issued outside the time the service provider accepts.', $what));
         }
+
+        // The oldest instant is still accepted, and a store may drop the fraction of a second: one more second covers both.
+        return $instant->add(new DateInterval('PT'.($this->maxAge + $this->skew + 1).'S'));
     }
 
     /**

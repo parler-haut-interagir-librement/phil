@@ -141,6 +141,18 @@ final class BindingsTest extends TestCase
         self::assertSame(1024, \strlen((string) HttpRedirect::receive($query, [])->relayState));
     }
 
+    public function testAQueryPastItsLongestIsRefusedBeforeItIsCut(): void
+    {
+        $query = 'SAMLRequest='.urlencode(base64_encode((string) gzdeflate(self::XML)));
+        $longest = str_pad($query, 65_536, '&');
+
+        self::assertSame(self::XML, HttpRedirect::receive($longest, [])->xml);
+
+        $this->expectException(InvalidMessage::class);
+        $this->expectExceptionMessageIsOrContains('The query of a redirected message has 65536 bytes at most.');
+        HttpRedirect::receive($longest.'&', []);
+    }
+
     public function testAMessageIsNotVerifiedUntilItsSignatureIs(): void
     {
         self::assertFalse(new ReceivedMessage('<a/>', Binding::Post)->signatureVerified);

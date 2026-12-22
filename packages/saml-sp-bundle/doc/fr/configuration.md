@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=281d0458a951b29b9c811d702d518edcdd5712567f4829c1ad9949131993f1cf -->
+<!-- phil-dev source-sha256=97a86a9892289000feaaac8e198af76684b76a1ebf3e98fc7d2d70c6a9f9a161 -->
 # Configuration
 
 ```yaml
@@ -27,6 +27,7 @@ phil_saml_sp:
         connection: default            # the Doctrine DBAL connection
         table: phil_saml_used_assertion
     single_server: false               # true accepts a cache pool local to the server in prod
+    shared_pool: false                 # true declares that every server shares cache_pool
     metadata_lifetime: 86400           # seconds, 60 to 2592000
     request_lifetime: 600              # seconds, 60 to 3600
     clock: clock
@@ -105,6 +106,10 @@ phil_saml_sp:
   gardées dans une réserve de cache locale à chaque serveur — l'adaptateur APCu, tableau, système de fichiers ou
   système, comme l'est `cache.app` par défaut — ; mettez-le à `true` quand l'application tourne sur un seul serveur.
   Voir [Sécurité](security.md#rejeu).
+- `shared_pool` : dans l'environnement `prod`, le conteneur ne se construit pas non plus quand rien dans la définition
+  de la réserve ne dit que chaque serveur la partage — une classe de l'application, `TagAwareAdapter`, une chaîne de
+  réserves — ; mettez-le à `true` une fois son magasin reconnu comme partagé. Il ne lève pas le refus d'une réserve
+  reconnue comme locale.
 - `metadata_lifetime`, `request_lifetime` : combien de temps les métadonnées récupérées et une requête en attente sont
   gardées.
 - `clock` : l'horloge PSR-20 de chaque contrôle de temps, et de l'expiration du témoin qui lie une connexion à son

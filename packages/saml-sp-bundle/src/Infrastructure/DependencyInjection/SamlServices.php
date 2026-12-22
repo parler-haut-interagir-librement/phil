@@ -43,7 +43,7 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
  *
  * @phpstan-type KeyPem array{certificate: string, private_key: string, passphrase: string|null}
  * @phpstan-type Provider array{metadata_url: ?string, metadata_file: ?string, metadata_xml: ?string, metadata_certificates: list<string>, entity_id: ?string, preset: string, attributes: array<string, list<string>>, group_roles: array<string, string>, default_roles: list<string>, want_assertions_signed: bool, want_assertions_encrypted: bool, allow_unsolicited: bool, binding: string, single_logout: bool, create_accounts: bool, force_authn: bool}
- * @phpstan-type Config array{entity_id: ?string, signing?: KeyPem, encryption: list<KeyPem>, name_id_format: ?string, sign_requests: bool, clock_skew: int, max_age: int, allow_sha1: bool, min_rsa_bits: int, allow_localhost: bool, bind_to_browser: bool, secure_cookie: bool, default_target_path: string, logout_target_path: string, cache_pool: string, replay_guard: array{store: 'auto'|'doctrine'|'cache', connection: string, table: string}, single_server: bool, metadata_lifetime: int, request_lifetime: int, clock: string, http_client: ?string, accounts: ?string, identity_providers: array<string, Provider>}
+ * @phpstan-type Config array{entity_id: ?string, signing?: KeyPem, encryption: list<KeyPem>, name_id_format: ?string, sign_requests: bool, clock_skew: int, max_age: int, allow_sha1: bool, min_rsa_bits: int, allow_localhost: bool, bind_to_browser: bool, secure_cookie: bool, default_target_path: string, logout_target_path: string, cache_pool: string, replay_guard: array{store: 'auto'|'doctrine'|'cache', connection: string, table: string}, single_server: bool, shared_pool: bool, metadata_lifetime: int, request_lifetime: int, clock: string, http_client: ?string, accounts: ?string, identity_providers: array<string, Provider>}
  */
 final readonly class SamlServices
 {
@@ -96,10 +96,11 @@ final readonly class SamlServices
             'pool' => $config['cache_pool'],
             'clock' => $config['clock'],
             'single_server' => $config['single_server'],
+            'shared_pool' => $config['shared_pool'],
         ]);
         $container->register(CachePendingRequests::class, CachePendingRequests::class)->setArguments([$pool, $config['request_lifetime']]);
         $container->register(ResponseProcessor::class, ResponseProcessor::class)->setArguments([$clock, new Reference(ReplayGuard::class), new Reference(SecurityPolicy::class)]);
-        $container->register(LogoutProcessor::class, LogoutProcessor::class)->setArguments([$clock, new Reference(SecurityPolicy::class)]);
+        $container->register(LogoutProcessor::class, LogoutProcessor::class)->setArguments([$clock, new Reference(ReplayGuard::class), new Reference(SecurityPolicy::class)]);
 
         $providers = new Reference(IdentityProviders::class);
         $container->register(SamlLogin::class, SamlLogin::class)->setArguments([$providers, new Reference(MessageFactory::class), new Reference(ResponseProcessor::class), new Reference(CachePendingRequests::class), $clock, $config['default_target_path']]);

@@ -6,6 +6,29 @@ All notable changes to `phil/saml-sp-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `shared_pool`, off by default: declares that every server shares the store of `cache_pool`, when its definition does
+  not tell.
+- `PoolLocality::isShared()`: whether a pool is on the Redis, Valkey, Memcached, PDO, Doctrine DBAL, MongoDB or
+  Couchbase adapter of Symfony.
+
+### Changed
+
+- Requires `phil/saml-sp` 0.2, whose `LogoutProcessor` takes the replay guard; earlier versions are no longer accepted.
+
+### Security
+
+- In the `prod` environment, without a database, the container fails to build when nothing tells that every server
+  shares `cache_pool` — a class of the application, `TagAwareAdapter`, a chain of pools —, unless `shared_pool` or
+  `single_server` is set: such a pool was taken as shared, `cache.app.taggable` on the filesystem included.
+- A logout request sent again is refused with 400, neither announced nor answered: its ID is remembered with the
+  accepted assertions, in the same table or cache pool.
+
 ## 0.1.5-alpha - 2026-12-18
 
 ### Changed

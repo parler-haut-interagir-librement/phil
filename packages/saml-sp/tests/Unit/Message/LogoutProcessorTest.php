@@ -9,12 +9,17 @@ use Phil\SamlSp\Binding\HttpRedirect;
 use Phil\SamlSp\Exception\IdentityProviderRefused;
 use Phil\SamlSp\Exception\InvalidMessage;
 use Phil\SamlSp\Exception\InvalidSignature;
+use Phil\SamlSp\Exception\ReplayedLogoutRequest;
 use Phil\SamlSp\Message\LogoutProcessor;
 use Phil\SamlSp\Message\LogoutRequest;
 use Phil\SamlSp\Message\ReceivedMessage;
+use Phil\SamlSp\Message\TimeWindow;
+use Phil\SamlSp\Provider\SecurityPolicy;
 use Phil\SamlSp\Provider\ServiceProvider;
+use Phil\SamlSp\Store\InMemoryReplayGuard;
 use Phil\SamlSp\Tests\Support\Dom;
 use Phil\SamlSp\Tests\Support\Keys;
+use Phil\SamlSp\Tests\Support\RecordingGuard;
 use Phil\SamlSp\Tests\Support\Responses;
 use Phil\SamlSp\Tests\Support\Stage;
 use Phil\SamlSp\Tests\Support\TestSigner;
@@ -27,13 +32,14 @@ use Throwable;
 
 #[CoversClass(LogoutProcessor::class)]
 #[CoversClass(LogoutRequest::class)]
+#[CoversClass(TimeWindow::class)]
 final class LogoutProcessorTest extends TestCase
 {
     public function testALogoutRequestOnTheRedirectBinding(): void
     {
         $url = HttpRedirect::url(Url::fromString(Stage::SLO), 'SAMLRequest', self::request(), null, Keys::privateKey('entra'));
         $message = HttpRedirect::receive((string) parse_url($url, \PHP_URL_QUERY), [Keys::certificate('entra')]);
-        $request = new LogoutProcessor(Stage::clock())->request($message, Stage::entra(), Stage::sp());
+        $request = $this->processor()->request($message, Stage::entra(), Stage::sp());
 
         self::assertSame('_logout', $request->id);
         self::assertSame(Stage::ENTRA, $request->issuer);
@@ -47,8 +53,71 @@ final class LogoutProcessorTest extends TestCase
         $document = Dom::load(self::request());
         TestSigner::sign(Responses::root($document), 'entra');
 
-        $request = new LogoutProcessor(Stage::clock())->request(new ReceivedMessage((string) $document->saveXML(), Binding::Post), Stage::entra(), Stage::sp());
+        $request = $this->processor()->request(new ReceivedMessage((string) $document->saveXML(), Binding::Post), Stage::entra(), Stage::sp());
         self::assertSame('ada@example.org', $request->nameId);
+    }
+
+    /**
+     * @return iterable<string, array{Binding}>
+     */
+    public static function bindings(): iterable
+    {
+        yield 'HTTP-Redirect' => [Binding::Redirect];
+        yield 'HTTP-POST' => [Binding::Post];
+    }
+
+    #[DataProvider('bindings')]
+    public function testALogoutRequestIsAcceptedOnce(Binding $binding): void
+    {
+        $clock = Stage::clock();
+        $processor = new LogoutProcessor($clock, new InMemoryReplayGuard($clock));
+        $message = $this->signed($binding);
+
+        self::assertSame('_logout', $processor->request($message, Stage::entra(), Stage::sp())->id);
+
+        $clock->sleep(120);
+
+        $this->expectException(ReplayedLogoutRequest::class);
+        $this->expectExceptionMessageIsOrContains('The logout request was already accepted once.');
+        $processor->request($message, Stage::entra(), Stage::sp());
+    }
+
+    public function testALogoutRequestIsRememberedUntilItIsTooOld(): void
+    {
+        $xml = str_replace([' NotOnOrAfter="2026-11-19T12:05:00Z"', 'IssueInstant="2026-11-19T12:00:00Z"'], ['', 'IssueInstant="2026-11-19T12:00:00.5Z"'], self::request());
+        $message = new ReceivedMessage($xml, Binding::Redirect, null, true);
+        $clock = Stage::clock('2026-11-19 12:01:00 UTC');
+        $guard = new InMemoryReplayGuard($clock);
+        $processor = new LogoutProcessor($clock, $guard, new SecurityPolicy(clockSkew: 60, maxAge: 300));
+        $processor->request($message, Stage::entra(), Stage::sp());
+
+        $clock->modify('2026-11-19 12:06:00.5 UTC');
+
+        try {
+            $processor->request($message, Stage::entra(), Stage::sp());
+            self::fail('A logout request was accepted twice at the end of its time.');
+        } catch (ReplayedLogoutRequest) {
+            self::addToAssertionCount(1);
+        }
+
+        $clock->modify('2026-11-19 12:06:00.6 UTC');
+        $this->expectException(InvalidMessage::class);
+        $this->expectExceptionMessageIsOrContains('The LogoutRequest was issued outside the time the service provider accepts.');
+        $processor->request($message, Stage::entra(), Stage::sp());
+    }
+
+    public function testTheGuardIsAskedForTheIssuerAndTheIdOfAnAcceptedRequestOnly(): void
+    {
+        $guard = new RecordingGuard();
+        $processor = new LogoutProcessor(Stage::clock(), $guard, new SecurityPolicy(clockSkew: 60, maxAge: 300));
+        $processor->request(new ReceivedMessage(self::request(), Binding::Redirect, null, true), Stage::entra(), Stage::sp());
+
+        try {
+            $processor->request(new ReceivedMessage(str_replace('saml:NameID', 'saml:Other', self::request()), Binding::Redirect, null, true), Stage::entra(), Stage::sp());
+            self::fail('A logout request without a name was accepted.');
+        } catch (InvalidMessage) {
+            self::assertSame([[Stage::ENTRA, '_logout', '2026-11-19T12:06:01.000000+00:00']], $guard->uses);
+        }
     }
 
     public function testAnUnsignedLogoutRequestIsRefused(): void
@@ -56,7 +125,7 @@ final class LogoutProcessorTest extends TestCase
         $this->expectException(InvalidSignature::class);
         $this->expectExceptionMessageIsOrContains('The LogoutRequest is not signed.');
 
-        new LogoutProcessor(Stage::clock())->request(new ReceivedMessage(self::request(), Binding::Post), Stage::entra(), Stage::sp());
+        $this->processor()->request(new ReceivedMessage(self::request(), Binding::Post), Stage::entra(), Stage::sp());
     }
 
     public function testALogoutRequestSignedByAnotherKeyIsRefused(): void
@@ -65,7 +134,7 @@ final class LogoutProcessorTest extends TestCase
         TestSigner::sign(Responses::root($document), 'attacker');
 
         $this->expectException(InvalidSignature::class);
-        new LogoutProcessor(Stage::clock())->request(new ReceivedMessage((string) $document->saveXML(), Binding::Post), Stage::entra(), Stage::sp());
+        $this->processor()->request(new ReceivedMessage((string) $document->saveXML(), Binding::Post), Stage::entra(), Stage::sp());
     }
 
     /**
@@ -92,7 +161,7 @@ final class LogoutProcessorTest extends TestCase
         $this->expectException(InvalidMessage::class);
         $this->expectExceptionMessageIsOrContains($message);
 
-        new LogoutProcessor(Stage::clock())->request(new ReceivedMessage($xml, Binding::Redirect, null, true), Stage::entra(), Stage::sp());
+        $this->processor()->request(new ReceivedMessage($xml, Binding::Redirect, null, true), Stage::entra(), Stage::sp());
     }
 
     public function testALogoutServiceOnLocalhostIsTheDestination(): void
@@ -100,7 +169,7 @@ final class LogoutProcessorTest extends TestCase
         $sp = new ServiceProvider(Stage::SP, Url::fromString(Stage::ACS), Url::fromString('https://localhost/slo', true), Keys::pair('sp'));
         $xml = str_replace(Stage::SLO, 'https://localhost/slo', self::request());
 
-        self::assertSame('ada@example.org', new LogoutProcessor(Stage::clock())->request(new ReceivedMessage($xml, Binding::Redirect, null, true), Stage::entra(), $sp)->nameId);
+        self::assertSame('ada@example.org', $this->processor()->request(new ReceivedMessage($xml, Binding::Redirect, null, true), Stage::entra(), $sp)->nameId);
     }
 
     public function testADestinationNeedsALogoutService(): void
@@ -108,13 +177,13 @@ final class LogoutProcessorTest extends TestCase
         $sp = new ServiceProvider(Stage::SP, Url::fromString(Stage::ACS), signing: Keys::pair('sp'));
 
         $this->expectExceptionMessageIsOrContains('The destination of the LogoutRequest is not the logout service.');
-        new LogoutProcessor(Stage::clock())->request(new ReceivedMessage(self::request(), Binding::Redirect, null, true), Stage::entra(), $sp);
+        $this->processor()->request(new ReceivedMessage(self::request(), Binding::Redirect, null, true), Stage::entra(), $sp);
     }
 
     public function testTheOptionalPartsOfALogoutRequest(): void
     {
         $xml = str_replace([' NotOnOrAfter="2026-11-19T12:05:00Z"', ' Destination="'.Stage::SLO.'"', '<samlp:SessionIndex>_s1</samlp:SessionIndex><samlp:SessionIndex>_s2</samlp:SessionIndex>'], '', self::request());
-        $request = new LogoutProcessor(Stage::clock())->request(new ReceivedMessage($xml, Binding::Redirect, null, true), Stage::entra(), new ServiceProvider(Stage::SP, Url::fromString(Stage::ACS), signRequests: false));
+        $request = $this->processor()->request(new ReceivedMessage($xml, Binding::Redirect, null, true), Stage::entra(), new ServiceProvider(Stage::SP, Url::fromString(Stage::ACS), signRequests: false));
 
         self::assertSame([], $request->sessionIndexes);
     }
@@ -122,7 +191,7 @@ final class LogoutProcessorTest extends TestCase
     #[DoesNotPerformAssertions]
     public function testALogoutResponse(): void
     {
-        new LogoutProcessor(Stage::clock())->response(new ReceivedMessage(self::response(), Binding::Redirect, null, true), Stage::entra(), Stage::sp(), '_mine');
+        $this->processor()->response(new ReceivedMessage(self::response(), Binding::Redirect, null, true), Stage::entra(), Stage::sp(), '_mine');
     }
 
     /**
@@ -130,6 +199,7 @@ final class LogoutProcessorTest extends TestCase
      */
     public static function refusedResponses(): iterable
     {
+        yield 'issued too long ago' => [str_replace('IssueInstant="2026-11-19T12:00:00Z"', 'IssueInstant="2026-11-19T11:00:00Z"', self::response()), '_mine', InvalidMessage::class, 'The LogoutResponse was issued outside the time the service provider accepts.'];
         yield 'another request' => [self::response(), '_other', InvalidMessage::class, 'The logout response does not answer the logout request of this browser.'];
         yield 'no request' => [self::response(), null, InvalidMessage::class, 'The logout response does not answer the logout request of this browser.'];
         yield 'no InResponseTo' => [str_replace(' InResponseTo="_mine"', '', self::response()), '_mine', InvalidMessage::class, 'The logout response does not answer the logout request of this browser.'];
@@ -147,7 +217,28 @@ final class LogoutProcessorTest extends TestCase
         $this->expectException($exception);
         $this->expectExceptionMessageIsOrContains($message);
 
-        new LogoutProcessor(Stage::clock())->response(new ReceivedMessage($xml, Binding::Redirect, null, true), Stage::entra(), Stage::sp(), $requestId);
+        $this->processor()->response(new ReceivedMessage($xml, Binding::Redirect, null, true), Stage::entra(), Stage::sp(), $requestId);
+    }
+
+    private function processor(): LogoutProcessor
+    {
+        $clock = Stage::clock();
+
+        return new LogoutProcessor($clock, new InMemoryReplayGuard($clock));
+    }
+
+    private function signed(Binding $binding): ReceivedMessage
+    {
+        if (Binding::Redirect === $binding) {
+            $url = HttpRedirect::url(Url::fromString(Stage::SLO), 'SAMLRequest', self::request(), null, Keys::privateKey('entra'));
+
+            return HttpRedirect::receive((string) parse_url($url, \PHP_URL_QUERY), [Keys::certificate('entra')]);
+        }
+
+        $document = Dom::load(self::request());
+        TestSigner::sign(Responses::root($document), 'entra');
+
+        return new ReceivedMessage((string) $document->saveXML(), Binding::Post);
     }
 
     private static function request(): string

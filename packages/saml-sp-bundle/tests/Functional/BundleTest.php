@@ -159,6 +159,10 @@ final class BundleTest extends WebTestCase
 
         $client->request('GET', '/dashboard');
         self::assertResponseStatusCodeSame(401);
+
+        $client->request('GET', '/saml/acme/slo?'.parse_url($request, \PHP_URL_QUERY));
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame(['acme: The logout request was already accepted once.'], $this->refusals($client)->reasons);
     }
 
     public function testAnUnsignedLogoutIsRefused(): void

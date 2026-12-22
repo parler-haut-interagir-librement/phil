@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19c3bab23877428eb497dad0a31ea056afdd8932a1fa1fdfcafd05feff30b16e -->
+<!-- phil-dev source-sha256=36273a7380f4f45aa19c83bfcc6cc7cedda18106a75470d755d67ab2523d34b6 -->
 # Déconnexion unique
 
 La déconnexion unique est facultative : un fournisseur d'identité sans service de déconnexion dans ses métadonnées n'en
@@ -19,8 +19,9 @@ a pas, et `MessageFactory` lance `InvalidMetadata` quand on lui demande un messa
 ## Lancée par le fournisseur d'identité
 
 1. Le fournisseur d'identité envoie une `LogoutRequest` au service de déconnexion du fournisseur de service.
-2. `LogoutProcessor::request($message, $idp, $sp)` la vérifie et retourne une `LogoutRequest` : son ID, l'identifiant de
-   nom de la personne et les index de session qu'elle nomme.
+2. `new LogoutProcessor($clock, $replayGuard)->request($message, $idp, $sp)` la vérifie et retourne une
+   `LogoutRequest` : son ID, l'identifiant de nom de la personne et les index de session qu'elle nomme. La garde est
+   celle de `ResponseProcessor` ; une requête présentée de nouveau est refusée avec `ReplayedLogoutRequest`.
 3. L'application termine les sessions de cette personne, puis répond avec
    `MessageFactory::logoutResponse($sp, $idp, $request->id)`, avec succès sauf si l'on passe `false`.
 
@@ -32,4 +33,5 @@ de nouveau —, et sur HTTP-POST, par la signature à l'intérieur, que `LogoutP
 Un message de déconnexion non signé est refusé, de sorte qu'aucune page ne puisse déconnecter une personne en envoyant
 son navigateur au service de déconnexion. Son émetteur est le fournisseur d'identité, sa destination, quand elle est
 présente, le service de déconnexion du fournisseur de service, son instant d'émission se situe dans le délai accepté, et
-son `NotOnOrAfter`, pour une requête, est dans le futur ; la réponse répond à la requête que ce navigateur a envoyée.
+son `NotOnOrAfter`, pour une requête, est dans le futur ; une requête est acceptée une seule fois, voir
+[Sécurité](security.md#rejeu) ; la réponse répond à la requête que ce navigateur a envoyée.

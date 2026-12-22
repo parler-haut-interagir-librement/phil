@@ -11,6 +11,7 @@
 - a processing instruction or an entity reference is refused after parsing;
 - the bytes, the depth of the elements and the number of nodes are bounded by an `XmlBudget`: 256 KiB, 32 levels and
   10,000 nodes for a message, 4 MiB, 48 levels and 200,000 nodes for metadata;
+- a query of HTTP-Redirect longer than 65,536 bytes is refused before it is cut into parameters;
 - a message on HTTP-Redirect is inflated within the bytes of the budget, so that a small query cannot expand into a
   large document.
 
@@ -61,6 +62,10 @@ database table whose primary key makes the first use one atomic insert, on any n
 keeps it in a PSR-6 pool shared by every worker and every server, where a pool cleared on deploy forgets the assertions
 still valid, and a pool local to each server lets an assertion be accepted again by another server. See
 [The replay store](replay-store.md).
+
+The same guard remembers the ID of each accepted logout request, for as long as its issue instant would let it be read
+again — `maxAge` plus the clock skew, twelve minutes by default —: one presented again is refused with
+`ReplayedLogoutRequest`, on HTTP-Redirect as on HTTP-POST.
 `PendingRequests::take()` forgets a request as it returns it, so that a response answers a request once.
 
 ## Encryption
