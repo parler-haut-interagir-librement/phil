@@ -56,3 +56,11 @@ laissés aux routes qui modifient une ressource.
 
 L'appelant lit `detail` : n'y mettez jamais le message d'une exception. `ProblemDetailsResponse` écrit un problème pour
 un contrôleur qui le retourne plutôt que de le lever.
+
+Le membre d'extension `details`, les détails nommés d'un problème, est toujours écrit comme un objet, `{}` quand il est
+vide, pour qu'un client qui parcourt ses membres ne reçoive jamais une liste :
+
+```php
+return new ProblemDetailsResponse(ProblemDetails::create(422, extensions: ['details' => $errorsByField]));
+// {"type": "about:blank", "status": 422, "details": {}} quand $errorsByField vaut []
+```

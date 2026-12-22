@@ -2,7 +2,7 @@
 # Points d'extension
 
 La bibliothèque définit un port, dont elle ne fournit aucune implémentation, et une interface pour les règles de
-vérification, qu'elle implémente dix-sept fois. `phil/api-contract-bundle` apporte aux applications Symfony un
+vérification, qu'elle implémente dix-huit fois. `phil/api-contract-bundle` apporte aux applications Symfony un
 `ObservedDeprecations` appuyé sur un cache, et donne à son vérificateur chaque service qui implémente `OpenApiRule`. Le
 stockage de l'idempotence est un port de `phil/idempotency`.
 

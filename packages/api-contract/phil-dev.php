@@ -22,8 +22,8 @@ return [
     ],
     'docs' => [
         'public' => true,
-        // The names RFC 9110 gives the forms of an HTTP-date.
-        'words' => ['asctime', 'fixdate'],
+        // The names RFC 9110 gives the forms of an HTTP-date; a collection compared without order.
+        'words' => ['asctime', 'fixdate', 'multiset', 'multiensemble'],
     ],
     'fuzz' => [
         // The verification of an OpenAPI document on inputs nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.

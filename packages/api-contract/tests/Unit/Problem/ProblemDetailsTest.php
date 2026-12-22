@@ -9,6 +9,7 @@ use Phil\ApiContract\Problem\ProblemDetails;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 #[CoversClass(ProblemDetails::class)]
 final class ProblemDetailsTest extends TestCase
@@ -164,5 +165,39 @@ final class ProblemDetailsTest extends TestCase
         $problem = ProblemDetails::fromArray(['status' => 400, 'ab' => 1, 'invalid_params' => [['name' => 'age']], 0 => 'x'], 400);
 
         self::assertSame(['ab' => 1, 'invalid_params' => [['name' => 'age']]], $problem->extensions);
+    }
+
+    public function testTheDetailsAreAlwaysAnObject(): void
+    {
+        $encode = static fn (ProblemDetails $problem): string => json_encode($problem->toArray(), \JSON_THROW_ON_ERROR);
+
+        self::assertSame('{"type":"about:blank","status":422,"details":{},"errors":[]}', $encode(ProblemDetails::create(422, extensions: ['details' => [], 'errors' => []])));
+        self::assertSame('{"type":"about:blank","status":422,"details":{"email":"taken"}}', $encode(ProblemDetails::create(422, extensions: ['details' => ['email' => 'taken']])));
+        self::assertSame('{"type":"about:blank","status":422,"details":{"0":"first"}}', $encode(ProblemDetails::create(422, extensions: ['details' => (object) ['first']])));
+        self::assertSame('{"type":"about:blank","status":422}', $encode(ProblemDetails::create(422)));
+        self::assertSame('details', ProblemDetails::DETAILS_MEMBER);
+    }
+
+    public function testTheServerRefusesDetailsThatAreNotAnObject(): void
+    {
+        foreach ([['email'], 'taken', null, 3] as $details) {
+            try {
+                ProblemDetails::create(422, extensions: ['details' => $details]);
+                self::fail('The details were taken: '.json_encode($details, \JSON_THROW_ON_ERROR));
+            } catch (InvalidContractValue $invalidContractValue) {
+                self::assertSame('The extension member "details" is an object of named members, or an empty one.', $invalidContractValue->getMessage());
+            }
+        }
+    }
+
+    public function testAClientReadsEmptyDetailsAsAnObjectAndIgnoresAList(): void
+    {
+        $empty = ProblemDetails::fromArray(json_decode('{"status": 422, "details": {}}', true, 512, \JSON_THROW_ON_ERROR), 422);
+        self::assertSame(['details' => []], $empty->extensions);
+        self::assertEquals(['type' => 'about:blank', 'status' => 422, 'details' => new stdClass()], $empty->toArray());
+
+        self::assertSame(['other' => 1], ProblemDetails::fromArray(['details' => ['email'], 'other' => 1], 422)->extensions);
+        self::assertSame([], ProblemDetails::fromArray(['details' => 'taken'], 422)->extensions);
+        self::assertSame(['details' => ['email' => 'taken']], ProblemDetails::fromArray(['details' => ['email' => 'taken']], 422)->extensions);
     }
 }

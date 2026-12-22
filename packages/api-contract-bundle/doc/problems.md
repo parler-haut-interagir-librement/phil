@@ -55,3 +55,11 @@ A client tests the `type`, which stays the same from one version to the next, ra
 
 `detail` is read by the caller: never put an exception's message in it. `ProblemDetailsResponse` writes a problem
 for a controller that returns one rather than throwing it.
+
+The extension member `details`, the named details of a problem, is always written as an object, `{}` when it holds
+nothing, so that a client walking its members never meets a list:
+
+```php
+return new ProblemDetailsResponse(ProblemDetails::create(422, extensions: ['details' => $errorsByField]));
+// {"type": "about:blank", "status": 422, "details": {}} when $errorsByField is []
+```

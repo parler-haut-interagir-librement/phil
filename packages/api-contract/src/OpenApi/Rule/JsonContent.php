@@ -15,7 +15,7 @@ use Phil\ApiContract\OpenApi\Severity;
  * Every request body and response body of an operation is JSON: `application/json` or a `+json` media type.
  *
  * The API speaks JSON. A file the API serves as such, an image or a PDF, is a deliberate exception that this warning
- * lets through when the failure threshold is an error.
+ * lets through when the failure threshold is an error. The bodies of `webhooks` are the API's requests: JSON too.
  */
 final readonly class JsonContent implements OpenApiRule
 {
@@ -48,7 +48,7 @@ final readonly class JsonContent implements OpenApiRule
     #[Override]
     public function check(OpenApiDocument $document): iterable
     {
-        foreach ($document->operations() as $operation) {
+        foreach ([...$document->operations(), ...$document->webhooks()] as $operation) {
             $body = $document->resolve($operation->operation['requestBody'] ?? null);
 
             yield from $this->contentOf($body, $operation->pointer.'/requestBody');

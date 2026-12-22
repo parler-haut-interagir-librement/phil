@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Fixed
+
+- `phil:api-contract:verify` accepts an OpenAPI 3.1 or 3.2 document that declares only `webhooks`, and verifies their
+  operations, through `phil/api-contract`; the strict level gains `example-collections`, eighteen rules in all.
+- A `ProblemDetailsResponse` writes the `details` member of its problem as an object, `{}` when it is empty.
+
 ### Changed
 
 - The development requirements take `phil/tenancy-bundle` 0.3, the minor version published on 2026-12-18, and no earlier

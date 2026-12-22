@@ -49,7 +49,7 @@ final class BundleRegistrationTest extends FunctionalTestCase
     {
         $verifier = self::getContainer()->get(ContractVerifier::class);
         self::assertInstanceOf(ContractVerifier::class, $verifier);
-        self::assertCount(17, $verifier->rules);
+        self::assertCount(18, $verifier->rules);
 
         $tester = $this->command('phil:api-contract:verify');
         self::assertSame(Command::SUCCESS, $tester->execute(['document' => \dirname(__DIR__).'/Unit/Infrastructure/Fixture/openapi/clean.json']));

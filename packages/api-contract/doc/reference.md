@@ -7,7 +7,7 @@ are immutable (`final readonly`), and constructors are private behind named cons
 
 | Type | Role | State |
 |---|---|---|
-| `ProblemDetails` | An RFC 9457 problem document: `create()` strict for the server, `fromArray()` tolerant for the client, `toArray()`, `hasType()`, `isBlank()`, constants `MEDIA_TYPE` and `BLANK_TYPE`. | Implemented and tested |
+| `ProblemDetails` | An RFC 9457 problem document: `create()` strict for the server, `fromArray()` tolerant for the client, `toArray()`, `hasType()`, `isBlank()`, constants `MEDIA_TYPE`, `BLANK_TYPE` and `DETAILS_MEMBER`, the `details` extension member always written as an object. | Implemented and tested |
 
 ## Deprecation
 
@@ -34,8 +34,9 @@ are immutable (`final readonly`), and constructors are private behind named cons
 | Type | Role | State |
 |---|---|---|
 | `ContractVerifier` | Verifies an `OpenApiDocument` at a `RuleLevel`: `withBuiltInRules()`, `builtInRules()`, `without()`, `rulesAt()`, `verify()`; the public list `rules`. Rule ids are unique and well formed. | Implemented and tested |
-| `OpenApiDocument` | A document read for verification: `fromJson()`, `fromArray()`, bounded by `MAX_BYTES`, `MAX_DEPTH` and `MAX_VALUES`; `operations()`, `at()` for a local reference, `resolve()` for a chain of them, `nodes()`, `pointer()`; constant `METHODS`. | Implemented and tested |
-| `Operation` | One operation: `path`, `method`, `pointer`, `operation`, `pathItem`; `parameters()` and `responses()` with their references followed. Public constructor. | Implemented and tested |
+| `OpenApiDocument` | A document read for verification: `fromJson()`, `fromArray()`, bounded by `MAX_BYTES`, `MAX_DEPTH` and `MAX_VALUES`; `operations()`, `webhooks()`, `at()` for a local reference, `resolve()` for a chain of them, `nodes()`, `pointer()`, `propertySchema()`, `itemSchema()`; constant `METHODS`. | Implemented and tested |
+| `Operation` | One operation: `path`, `method`, `pointer`, `operation`, `pathItem`, `webhook`; `label()`, `parameters()` and `responses()` with their references followed. Public constructor. | Implemented and tested |
+| `JsonComparison` | Where two JSON values differ, read with their schema: `differences()` returns JSON Pointers; a list marked `x-unordered: true` (constant `UNORDERED`) is compared without order. | Implemented and tested |
 | `RuleLevel` | Enum `Minimal`, `Recommended`, `Strict`; `includes()`. | Implemented and tested |
 | `Severity` | Enum `Error`, `Warning`; `reaches()`. | Implemented and tested |
 | `Finding` | Rule id, severity, JSON Pointer and message, the last two kept printable and bounded to `MAX_LENGTH`; `of()`, `toArray()`. Public constructor. | Implemented and tested |
@@ -50,7 +51,7 @@ Each rule is a `final readonly` class with a public constructor and a constant `
 |---|---|
 | Minimal | `OpenApiVersion`, `Info`, `Paths`, `OperationResponses`, `PathParameters`, `OperationIdUnique`, `LocalReferences` |
 | Recommended | `NoVersionInPath`, `SuccessResponse`, `JsonContent` (with the static `isJson()`), `ProblemDetails`, `DeprecationSunset`, `OperationId` |
-| Strict | `ExtensibleEnum`, `ErrorResponses`, `OperationDescription`, `SecurityRequirement` |
+| Strict | `ExtensibleEnum`, `ErrorResponses`, `OperationDescription`, `SecurityRequirement`, `ExampleCollections` |
 
 ## Contract
 

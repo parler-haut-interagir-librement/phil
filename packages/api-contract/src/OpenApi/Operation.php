@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Phil\ApiContract\OpenApi;
 
 /**
- * One operation of a document: its path template, its method in lowercase, its JSON Pointer, the operation object
- * and the path item that holds it.
+ * One operation of a document: its path template, or its name for a webhook, its method in lowercase, its JSON
+ * Pointer, the operation object and the path item that holds it.
  */
 final readonly class Operation
 {
@@ -20,7 +20,16 @@ final readonly class Operation
         public string $pointer,
         public array $operation,
         public array $pathItem,
+        public bool $webhook = false,
     ) {
+    }
+
+    /**
+     * How a finding names the operation: `GET /orders`, or `POST webhook orderShipped`.
+     */
+    public function label(): string
+    {
+        return strtoupper($this->method).($this->webhook ? ' webhook ' : ' ').$this->path;
     }
 
     /**
@@ -34,7 +43,7 @@ final readonly class Operation
     {
         $parameters = [];
 
-        foreach ([[$this->pathItem, OpenApiDocument::pointer('paths', $this->path)], [$this->operation, $this->pointer]] as [$holder, $pointer]) {
+        foreach ([[$this->pathItem, OpenApiDocument::pointer($this->webhook ? 'webhooks' : 'paths', $this->path)], [$this->operation, $this->pointer]] as [$holder, $pointer]) {
             $list = $holder['parameters'] ?? null;
 
             if (!\is_array($list)) {

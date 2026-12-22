@@ -32,7 +32,7 @@ client HTTP observateur et une commande de vérification.
 | Signaux d'obsolescence | `Deprecation\DeprecationSignal`, `Deprecation\LinkHeader`, `Http\HttpDate` | Implémenté et testé |
 | Enregistrement des obsolescences observées | `Deprecation\ObservedDeprecations` | Port |
 | Lecture tolérante | `TolerantReading\TolerantEnum`, `Exception\UnknownAuthorityValue` | Implémenté et testé |
-| Vérification OpenAPI | `OpenApi\ContractVerifier`, `OpenApiDocument`, `RuleLevel`, `Severity`, `Finding`, `Report`, les 17 règles de `OpenApi\Rule` | Implémenté et testé |
+| Vérification OpenAPI | `OpenApi\ContractVerifier`, `OpenApiDocument`, `RuleLevel`, `Severity`, `Finding`, `Report`, les 18 règles de `OpenApi\Rule`, `JsonComparison` | Implémenté et testé |
 | Règle de vérification | `Contract\OpenApiRule` | Interface |
 | Exceptions | `Exception\ApiContractException`, `InvalidContractValue`, `UnreadableDocument` | Implémenté |
 
@@ -44,7 +44,7 @@ client HTTP observateur et une commande de vérification.
 | [Détails de problème](doc/fr/problem-details.md) | La RFC 9457, `create()` pour le serveur et `fromArray()` pour le client, chaque vérification et sa raison. |
 | [Deprecation et Sunset](doc/fr/deprecation-and-sunset.md) | Écrire et lire les trois en-têtes, les dates HTTP, l'analyse de `Link`, l'enregistrement des obsolescences observées. |
 | [Lecture tolérante](doc/fr/tolerant-reading.md) | Les valeurs d'énumération inconnues : une valeur par défaut, ou un refus dans un champ d'autorité. |
-| [Vérification OpenAPI](doc/fr/openapi-verification.md) | Les trois niveaux, les dix-sept règles, les constats et les rapports, les bornes de la lecture. |
+| [Vérification OpenAPI](doc/fr/openapi-verification.md) | Les trois niveaux, les dix-huit règles, les constats et les rapports, les bornes de la lecture, les webhooks, la comparaison de deux valeurs. |
 | [Points d'extension](doc/fr/extension-points.md) | `ObservedDeprecations`, avec un exemple d'adaptateur; `OpenApiRule`, avec un exemple de règle. |
 | [Tests](doc/fr/testing.md) | Ce que fixe la suite, et comment tester vos adaptateurs. |
 | [Référence](doc/fr/reference.md) | Chaque type public. |

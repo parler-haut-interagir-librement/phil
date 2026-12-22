@@ -95,6 +95,17 @@ final class RecommendedRulesTest extends RuleTestCase
         ]]], 'components' => ['requestBodies' => ['Xml' => ['content' => ['application/xml' => []]]]]]));
     }
 
+    public function testTheBodiesOfAWebhookAreJson(): void
+    {
+        self::assertSame(
+            [['/webhooks/shipped/post/requestBody/content/application~1xml', 'The media type "application/xml" is not JSON.'], ['/webhooks/shipped/post/responses/200/content/text~1plain', 'The media type "text/plain" is not JSON.']],
+            $this->findings(new JsonContent(), ['webhooks' => ['shipped' => ['post' => [
+                'requestBody' => ['content' => ['application/json' => [], 'application/xml' => []]],
+                'responses' => ['200' => ['content' => ['text/plain' => []]]],
+            ]]]]),
+        );
+    }
+
     public function testErrorsAreProblemDetails(): void
     {
         self::assertSame([], $this->findings(new ProblemDetails(), ['paths' => ['/a' => ['get' => ['responses' => [
@@ -148,5 +159,9 @@ final class RecommendedRulesTest extends RuleTestCase
             ['/paths/~1a/post', 'POST /a has no operationId.'],
             ['/paths/~1a/patch', 'PATCH /a has no operationId.'],
         ], $this->findings(new OperationId(), ['paths' => ['/a' => ['get' => [], 'post' => ['operationId' => ' '], 'patch' => ['operationId' => 7]]]]));
+        self::assertSame(
+            [['/webhooks/shipped/post', 'POST webhook shipped has no operationId.']],
+            $this->findings(new OperationId(), ['webhooks' => ['shipped' => ['post' => []]]]),
+        );
     }
 }

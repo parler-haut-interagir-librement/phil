@@ -152,6 +152,34 @@ final readonly class OpenApiDocument
     }
 
     /**
+     * The schema of a property of what the schema describes, local references followed: the property's own, else that
+     * of `additionalProperties`; `null` when the schema says nothing of it.
+     */
+    public function propertySchema(mixed $schema, string $name): mixed
+    {
+        $schema = $this->resolve($schema);
+        $schema = \is_array($schema) ? $schema : [];
+
+        $properties = $schema['properties'] ?? null;
+
+        if (\is_array($properties) && \array_key_exists($name, $properties)) {
+            return $this->resolve($properties[$name]);
+        }
+
+        return \is_array($schema['additionalProperties'] ?? null) ? $this->resolve($schema['additionalProperties']) : null;
+    }
+
+    /**
+     * The schema of the items of the list the schema describes, local references followed; `null` when it has none.
+     */
+    public function itemSchema(mixed $schema): mixed
+    {
+        $schema = $this->resolve($schema);
+
+        return \is_array($schema) && \is_array($schema['items'] ?? null) ? $this->resolve($schema['items']) : null;
+    }
+
+    /**
      * Every operation of `paths`, path by path in the document's order.
      *
      * @return list<Operation>
@@ -169,6 +197,35 @@ final readonly class OpenApiDocument
             foreach (self::METHODS as $method) {
                 if (\is_array($item[$method] ?? null)) {
                     $operations[] = new Operation((string) $path, $method, self::pointer('paths', $path, $method), $item[$method], $item);
+                }
+            }
+        }
+
+        return $operations;
+    }
+
+    /**
+     * Every operation of `webhooks`, OpenAPI 3.1's and 3.2's requests the API sends rather than receives, webhook by
+     * webhook in the document's order; a path item given as a local reference, to `components/pathItems` for
+     * instance, is followed. The operation's path is the webhook's name, its pointer under `/webhooks`.
+     *
+     * @return list<Operation>
+     */
+    public function webhooks(): array
+    {
+        $operations = [];
+        $webhooks = $this->data['webhooks'] ?? null;
+
+        foreach (\is_array($webhooks) ? $webhooks : [] as $name => $item) {
+            $item = $this->resolve($item);
+
+            if (!\is_array($item)) {
+                continue;
+            }
+
+            foreach (self::METHODS as $method) {
+                if (\is_array($item[$method] ?? null)) {
+                    $operations[] = new Operation((string) $name, $method, self::pointer('webhooks', $name, $method), $item[$method], $item, webhook: true);
                 }
             }
         }

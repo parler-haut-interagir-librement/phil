@@ -14,7 +14,7 @@ use Phil\ApiContract\OpenApi\Severity;
 /**
  * Every operation has a non-empty `summary` or `description`.
  *
- * The reader of the document learns what an operation does from its summary, not from its path.
+ * The reader of the document learns what an operation does from its summary, not from its path; a webhook too.
  */
 final readonly class OperationDescription implements OpenApiRule
 {
@@ -47,7 +47,7 @@ final readonly class OperationDescription implements OpenApiRule
     #[Override]
     public function check(OpenApiDocument $document): iterable
     {
-        foreach ($document->operations() as $operation) {
+        foreach ([...$document->operations(), ...$document->webhooks()] as $operation) {
             foreach (['summary', 'description'] as $field) {
                 $text = $operation->operation[$field] ?? null;
 
@@ -56,7 +56,7 @@ final readonly class OperationDescription implements OpenApiRule
                 }
             }
 
-            yield Finding::of($this, $operation->pointer, \sprintf('%s %s has neither summary nor description.', strtoupper($operation->method), $operation->path));
+            yield Finding::of($this, $operation->pointer, $operation->label().' has neither summary nor description.');
         }
     }
 }

@@ -51,6 +51,15 @@ final class ProblemDetailsListenerTest extends TestCase
         self::assertSame([null, null], [ProblemException::of(400)->problem->title, ProblemException::of(400)->getPrevious()]);
     }
 
+    public function testTheDetailsOfAProblemAreAnObjectEvenEmpty(): void
+    {
+        $empty = new ProblemDetailsResponse(ProblemDetails::create(422, extensions: ['details' => []]));
+        $filled = new ProblemDetailsResponse(ProblemDetails::create(422, extensions: ['details' => ['email' => 'This address is taken.']]));
+
+        self::assertSame('{"type":"about:blank","status":422,"details":{}}', $empty->getContent());
+        self::assertSame('{"type":"about:blank","status":422,"details":{"email":"This address is taken."}}', $filled->getContent());
+    }
+
     public function testUnderThePathsAnHttpExceptionIsItsBlankProblem(): void
     {
         $listener = new ProblemDetailsListener(['^/api/', '^/v2/']);

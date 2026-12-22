@@ -9,7 +9,7 @@ sauf indication contraire.
 
 | Type | Rôle | État |
 |---|---|---|
-| `ProblemDetails` | Un document de problème RFC 9457 : `create()` strict pour le serveur, `fromArray()` tolérant pour le client, `toArray()`, `hasType()`, `isBlank()`, les constantes `MEDIA_TYPE` et `BLANK_TYPE`. | Implémenté et testé |
+| `ProblemDetails` | Un document de problème RFC 9457 : `create()` strict pour le serveur, `fromArray()` tolérant pour le client, `toArray()`, `hasType()`, `isBlank()`, les constantes `MEDIA_TYPE`, `BLANK_TYPE` et `DETAILS_MEMBER`, le membre d'extension `details` toujours écrit comme un objet. | Implémenté et testé |
 
 ## Deprecation
 
@@ -36,8 +36,9 @@ sauf indication contraire.
 | Type | Rôle | État |
 |---|---|---|
 | `ContractVerifier` | Vérifie un `OpenApiDocument` à un `RuleLevel` : `withBuiltInRules()`, `builtInRules()`, `without()`, `rulesAt()`, `verify()`; la liste publique `rules`. Les identifiants de règle sont uniques et bien formés. | Implémenté et testé |
-| `OpenApiDocument` | Un document lu pour la vérification : `fromJson()`, `fromArray()`, borné par `MAX_BYTES`, `MAX_DEPTH` et `MAX_VALUES`; `operations()`, `at()` pour une référence locale, `resolve()` pour une chaîne de références, `nodes()`, `pointer()`; la constante `METHODS`. | Implémenté et testé |
-| `Operation` | Une opération : `path`, `method`, `pointer`, `operation`, `pathItem`; `parameters()` et `responses()` avec leurs références suivies. Constructeur public. | Implémenté et testé |
+| `OpenApiDocument` | Un document lu pour la vérification : `fromJson()`, `fromArray()`, borné par `MAX_BYTES`, `MAX_DEPTH` et `MAX_VALUES`; `operations()`, `webhooks()`, `at()` pour une référence locale, `resolve()` pour une chaîne de références, `nodes()`, `pointer()`, `propertySchema()`, `itemSchema()`; la constante `METHODS`. | Implémenté et testé |
+| `Operation` | Une opération : `path`, `method`, `pointer`, `operation`, `pathItem`, `webhook`; `label()`, `parameters()` et `responses()` avec leurs références suivies. Constructeur public. | Implémenté et testé |
+| `JsonComparison` | Où deux valeurs JSON diffèrent, lues avec leur schéma : `differences()` retourne des pointeurs JSON; une liste marquée `x-unordered: true` (constante `UNORDERED`) est comparée sans ordre. | Implémenté et testé |
 | `RuleLevel` | Enum `Minimal`, `Recommended`, `Strict`; `includes()`. | Implémenté et testé |
 | `Severity` | Enum `Error`, `Warning`; `reaches()`. | Implémenté et testé |
 | `Finding` | L'identifiant de la règle, la gravité, le pointeur JSON et le message, les deux derniers gardés imprimables et bornés à `MAX_LENGTH`; `of()`, `toArray()`. Constructeur public. | Implémenté et testé |
@@ -52,7 +53,7 @@ Chaque règle est une classe `final readonly` avec un constructeur public et une
 |---|---|
 | Minimal | `OpenApiVersion`, `Info`, `Paths`, `OperationResponses`, `PathParameters`, `OperationIdUnique`, `LocalReferences` |
 | Recommended | `NoVersionInPath`, `SuccessResponse`, `JsonContent` (avec le `isJson()` statique), `ProblemDetails`, `DeprecationSunset`, `OperationId` |
-| Strict | `ExtensibleEnum`, `ErrorResponses`, `OperationDescription`, `SecurityRequirement` |
+| Strict | `ExtensibleEnum`, `ErrorResponses`, `OperationDescription`, `SecurityRequirement`, `ExampleCollections` |
 
 ## Contract
 

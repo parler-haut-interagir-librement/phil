@@ -73,9 +73,9 @@ final class VerificationTest extends TestCase
             yield 'service.id' => $house;
         })(), ['operation-description', 'house-rule']);
 
-        self::assertCount(16, $verifier->rules);
+        self::assertCount(17, $verifier->rules);
         self::assertCount(\count(ContractVerifier::builtInRules()) + 1, ContractVerifierFactory::create([$house], [])->rules);
-        self::assertSame('house-rule', ContractVerifierFactory::create([$house], [])->rules[17]->id());
+        self::assertSame('house-rule', ContractVerifierFactory::create([$house], [])->rules[18]->id());
 
         $this->expectException(InvalidContractValue::class);
         ContractVerifierFactory::create([], ['house-rule']);
@@ -127,6 +127,24 @@ final class VerificationTest extends TestCase
         self::assertSame("0 error(s), 0 warning(s) at the recommended level.\n", $tester->getDisplay());
         self::assertSame(Command::SUCCESS, $tester->execute(['document' => self::FIXTURES.'clean.json', '--level' => 'strict', '--fail-on' => 'warning']));
         self::assertSame("0 error(s), 0 warning(s) at the strict level.\n", $tester->getDisplay());
+    }
+
+    public function testADocumentOfWebhooksOnlyPasses(): void
+    {
+        $tester = $this->tester();
+        $document = $this->temporary('webhooks.yaml', <<<'YAML'
+            openapi: 3.1.0
+            info: {title: Shop events, version: '2026-12-22'}
+            webhooks:
+              orderShipped:
+                post:
+                  operationId: orderShipped
+                  requestBody: {content: {application/json: {schema: {type: object}}}}
+                  responses: {'200': {description: Received}}
+            YAML);
+
+        self::assertSame(Command::SUCCESS, $tester->execute(['document' => $document, '--level' => 'minimal']));
+        self::assertSame("0 error(s), 0 warning(s) at the minimal level.\n", $tester->getDisplay());
     }
 
     public function testWarningsFailOnlyAtTheWarningThreshold(): void
