@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyBundle\Infrastructure\Cache\TenantScopedPool;
@@ -15,9 +16,8 @@ use Symfony\Component\Cache\Adapter\TagAwareAdapter;
  * Every read of `cache.app` goes through the scoped pool: the active tenant read, its pool looked up among the pools
  * kept, the call passed on. Measured against the same read on the pool itself, in a tenant with a readable reference
  * and in one whose reference is digested, and through the tag-aware decorator.
- *
- * @Groups({"tenancy"})
  */
+#[Groups('tenancy')]
 final readonly class TenantScopedPoolBench
 {
     private ArrayAdapter $plain;

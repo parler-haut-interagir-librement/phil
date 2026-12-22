@@ -7,6 +7,8 @@ namespace Phil\Audio\Tests\Benchmark;
 use Phil\Audio\Peaks;
 use Phil\Audio\PeaksComputer;
 use Phil\Audio\PeaksReader;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 
 /**
  * The waveform of a track is computed once, in a background job, from its samples decoded at 8 kHz; it is read and
@@ -42,21 +44,15 @@ final readonly class PeaksBench
         $this->json = $this->hour->toJson();
     }
 
-    /**
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchComputeTenMinutes(): void
     {
         new PeaksComputer()->fromString($this->samples, 8_000, 800);
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchReadAnHourAndDrawTwoHundredBars(): void
     {
         new PeaksReader()->read($this->json)->amplitudes(200);

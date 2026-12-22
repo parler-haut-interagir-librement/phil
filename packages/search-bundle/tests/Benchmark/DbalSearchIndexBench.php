@@ -8,6 +8,10 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\SearchBundle\Domain\ValueObject\SearchQuery;
 use Phil\SearchBundle\Infrastructure\Doctrine\DbalSearchIndex;
 use Phil\SearchBundle\Infrastructure\Doctrine\SearchTable;
@@ -16,9 +20,8 @@ use Phil\SearchBundle\Infrastructure\Doctrine\SearchTable;
  * Every search request of a site without an engine goes through the database-table index: a search with words or
  * filters reads every candidate row into PHP, where it is filtered, scored, sorted and paged, so its cost grows with
  * the size of the index and the share of documents that match.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final readonly class DbalSearchIndexBench
 {
     /**
@@ -52,14 +55,11 @@ final readonly class DbalSearchIndexBench
     /**
      * The first page of ten results, as a search page asks it.
      *
-     * @ParamProviders({"sizes", "queries"})
-     *
-     * @Revs(3)
-     *
-     * @Iterations(3)
-     *
      * @param array{documents: int, query: string, filters: array<string, string|list<string>>, facets: list<string>} $params
      */
+    #[ParamProviders('sizes', 'queries')]
+    #[Revs(3)]
+    #[Iterations(3)]
     public function benchSearch(array $params): void
     {
         $this->index->search('articles', SearchQuery::of($params['query'], $params['filters'], facets: $params['facets']));

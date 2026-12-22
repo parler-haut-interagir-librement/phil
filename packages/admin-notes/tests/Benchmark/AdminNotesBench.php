@@ -10,14 +10,14 @@ use Phil\AdminNotes\NoteDraft;
 use Phil\AdminNotes\RecordRef;
 use Phil\AdminNotes\Scope;
 use Phil\AdminNotes\StaffListPolicy;
+use Phil\Bench\Attribute\Groups;
 use Symfony\Component\Clock\MockClock;
 
 /**
  * What a record's page asks most, over the in-memory store, so that the library's own work shows: the first page of a
  * record full of notes, three of them pinned, its count for a badge, and a draft read from a form.
- *
- * @Groups({"admin-notes"})
  */
+#[Groups('admin-notes')]
 final readonly class AdminNotesBench
 {
     private AdminNotes $notes;

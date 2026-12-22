@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73e36965c18d4e4fc51823b08e74aa0b1b6a1a9da54b127330e7ddfe49d56fd9 -->
+<!-- phil-dev source-sha256=45e5195d900098dbc2845875aad6f4ddcb0d0f7da4b0a1cdfb3c9db119b2cb18 -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -55,7 +55,7 @@ la fonction de rappel oublie y échoue.
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
+Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
 monodépôt :
 
 ```sh

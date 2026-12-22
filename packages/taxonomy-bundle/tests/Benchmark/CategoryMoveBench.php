@@ -7,6 +7,10 @@ namespace Phil\TaxonomyBundle\Tests\Benchmark;
 use Doctrine\ORM\EntityManager;
 use Generator;
 use LogicException;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Slug\Slug;
 use Phil\TaxonomyBundle\Application\Taxonomy;
 use Phil\TaxonomyBundle\Domain\Model\Category;
@@ -20,9 +24,8 @@ use Phil\TaxonomyBundle\Tests\Unit\Fixtures\Database;
  *
  * A merge cannot be undone between revs: each rev merges another of the categories set up for it, so a set holds one
  * such category per rev and warm-up rev (twelve) beside the tree.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class CategoryMoveBench
 {
     private const int MERGE_POOL = 12;
@@ -83,23 +86,16 @@ final class CategoryMoveBench
         }
     }
 
-    /**
-     * @ParamProviders("sizes")
-     *
-     * @Revs(10)
-     */
+    #[ParamProviders('sizes')]
+    #[Revs(10)]
     public function benchMove(): void
     {
         $this->taxonomy->move($this->moved, $this->parents[++$this->rev % 2]);
     }
 
-    /**
-     * @ParamProviders("merges")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(2)
-     */
+    #[ParamProviders('merges')]
+    #[Revs(1)]
+    #[Iterations(2)]
     public function benchMerge(): void
     {
         $from = $this->merged[$this->rev++] ?? throw new LogicException(\sprintf('A set holds %d categories to merge: lower the revs.', self::MERGE_POOL));

@@ -28,6 +28,7 @@
         "ext-sodium": "*"
     },
     "require-dev": {
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "roave/security-advisories": "dev-latest"
     },

@@ -73,7 +73,7 @@ no exception.
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark` measure the log redaction path: the Monolog processor on records of
+The benchmarks in `tests/Benchmark` measure the log redaction path: the Monolog processor on records of
 three sizes, the denylist lookup, and the command line redactor on lines up to 20 KB; and the reader of the consent
 cookie, which every request runs. Run them from the monorepo root:
 

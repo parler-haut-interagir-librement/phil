@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a1619347d202c15f695fa83ceddd611ede131031521577e229865544bbcc65d -->
+<!-- phil-dev source-sha256=3b1ffba16fcaa246da7f716feadaa65a29624fc6d367727e89d393c92c265a61 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -36,7 +36,7 @@ vendor/bin/phpunit packages/doctrine-behaviours/tests/Integration
 
 ## Bancs d'essai
 
-Les sujets phpbench sous `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. À la racine du
+Les sujets sous `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. À la racine du
 monodépôt :
 
 ```sh

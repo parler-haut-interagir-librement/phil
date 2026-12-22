@@ -6,6 +6,10 @@ namespace Phil\ContentBundle\Tests\Benchmark;
 
 use Generator;
 use LogicException;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\ContentBundle\Application\Normalizer\BodyNormalizer;
 use Phil\ContentBundle\Domain\Dimension\DimensionKey;
 use Phil\ContentBundle\Domain\Dimension\Stage;
@@ -20,13 +24,10 @@ use Phil\Markup\MarkupFormat;
 /**
  * The body of a content is purified again through `symfony/html-sanitizer` each time the content is normalized, which
  * is every read of a page, a preview or an API response: the cost follows the length of the stored HTML.
- *
- * @BeforeMethods("setUp")
- *
- * @Revs(20)
- *
- * @Iterations(5)
  */
+#[BeforeMethods('setUp')]
+#[Revs(20)]
+#[Iterations(5)]
 final readonly class BodyNormalizerBench
 {
     private const string PARAGRAPH = '<h2>A heading</h2><p>A paragraph with <strong>strong</strong> and <em>emphasised</em> words, <a href="https://example.com/page">a link</a> and an image <img src="https://example.com/a.png" alt="An image">.</p><ul><li>One</li><li>Two</li></ul>';
@@ -56,9 +57,7 @@ final readonly class BodyNormalizerBench
         $this->content->setBody(Body::of($html, MarkupFormat::Html, $html));
     }
 
-    /**
-     * @ParamProviders("bodies")
-     */
+    #[ParamProviders('bodies')]
     public function benchNormalize(): void
     {
         $this->normalizer->normalize($this->content);

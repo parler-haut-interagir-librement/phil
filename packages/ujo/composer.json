@@ -27,6 +27,7 @@
     },
     "require-dev": {
         "ext-dom": "*",
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/html-sanitizer": "^8.2.2"
     },

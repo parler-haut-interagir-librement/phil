@@ -7,6 +7,7 @@ namespace Phil\AnalyticsBundle\Tests\Benchmark;
 use Generator;
 use Phil\AnalyticsBundle\Domain\ValueObject\DeclaredRoute;
 use Phil\AnalyticsBundle\Domain\ValueObject\DeclaredRoutes;
+use Phil\Bench\Attribute\ParamProviders;
 
 /**
  * Every page view is normalized into one of the site's declared routes by a linear scan of them, so the cost grows
@@ -35,10 +36,9 @@ final class DeclaredRoutesBench
     }
 
     /**
-     * @ParamProviders({"routeCounts", "paths"})
-     *
      * @param array{size: int, path: string} $params
      */
+    #[ParamProviders('routeCounts', 'paths')]
     public function benchNormalize(array $params): string
     {
         return $this->routes[$params['size']]->normalize($params['path']);

@@ -9,6 +9,7 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
+use Phil\Bench\Attribute\Groups;
 use Phil\SeriesBundle\Application\ReadingTracker;
 use Phil\SeriesBundle\Application\SeriesNavigation;
 use Phil\SeriesBundle\Domain\Enum\Unlock;
@@ -26,9 +27,8 @@ use Symfony\Component\Uid\Ulid;
  * The reads of a page of a course, over the Doctrine store on SQLite in memory: a series opened by drip of 1,000
  * entries in 10 seasons, of which the member read 500 — its table of contents, the previous and next entries of one of
  * them, and the member's progress.
- *
- * @Groups({"series-bundle"})
  */
+#[Groups('series-bundle')]
 final readonly class SeriesBundleBench
 {
     private SeriesNavigation $navigation;

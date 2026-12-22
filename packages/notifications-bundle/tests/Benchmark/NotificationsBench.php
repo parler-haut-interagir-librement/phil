@@ -7,6 +7,11 @@ namespace Phil\NotificationsBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\NotificationsBundle\Application\Message\SendNotification;
 use Phil\NotificationsBundle\Application\NotificationDispatcher;
 use Phil\NotificationsBundle\Application\NotificationRenderer;
@@ -25,11 +30,9 @@ use Symfony\Component\Clock\MockClock;
  * The two hot paths: the unread count, asked on every page that shows the bell, and the delivery of one notification
  * to the centre, collapsed or not. The table holds the notifications of a thousand recipients, so that the count must
  * use its index on the recipient and the state, and stay flat as the table grows.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"notifications"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('notifications')]
 final class NotificationsBench
 {
     private DbalNotificationRepository $repository;
@@ -77,33 +80,23 @@ final class NotificationsBench
         yield '100k' => ['rows' => 100_000];
     }
 
-    /**
-     * @ParamProviders("tables")
-     *
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[ParamProviders('tables')]
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchUnreadCount(): void
     {
         $this->repository->unreadCount('42');
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchDispatchToTheCentre(): void
     {
         $this->dispatcher->deliver(new SendNotification('welcome', ['r'.(++$this->sent % 500)]), 'r'.($this->sent % 500));
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchDispatchCollapsed(): void
     {
         $this->dispatcher->deliver(new SendNotification('comment.replied', ['42'], null, 'comment', '9'), '42');

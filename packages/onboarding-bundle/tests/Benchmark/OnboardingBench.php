@@ -6,6 +6,10 @@ namespace Phil\OnboardingBundle\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\OnboardingBundle\Application\FlowCatalog;
 use Phil\OnboardingBundle\Application\Onboarding;
 use Phil\OnboardingBundle\Domain\Model\Progress;
@@ -20,11 +24,9 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
  * The hot path, run on every page that shows a checklist or a tour: the progress of a user in a flow of twenty steps,
  * read from a table of a thousand users, one checker asked; and the catalog built from its declarations, once per
  * process.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"onboarding"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('onboarding')]
 final class OnboardingBench
 {
     private EntityManager $entityManager;
@@ -64,22 +66,17 @@ final class OnboardingBench
 
     /**
      * A new request: the progress read from the table, the checker asked.
-     *
-     * @Revs(1000)
-     *
-     * @Iterations(5)
      */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchProgress(): void
     {
         $this->entityManager->clear();
         $this->onboarding->progress('u500', 'author');
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchCatalog(): void
     {
         $this->catalog();

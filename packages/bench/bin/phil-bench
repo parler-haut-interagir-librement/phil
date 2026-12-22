@@ -1,0 +1,27 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Phil\Bench\Command\RunCommand;
+use Symfony\Component\Console\Application;
+
+// The autoloader of the project that installed this package, of this package installed alone, or of its monorepo.
+foreach ([$_composer_autoload_path ?? dirname(__DIR__, 3).'/autoload.php', dirname(__DIR__).'/vendor/autoload.php', dirname(__DIR__, 3).'/vendor/autoload.php'] as $autoload) {
+    if (is_file($autoload)) {
+        require $autoload;
+
+        break;
+    }
+}
+
+if (!class_exists(RunCommand::class)) {
+    fwrite(\STDERR, "phil-bench: run composer install first.\n");
+
+    exit(1);
+}
+
+$application = new Application('phil-bench');
+$application->addCommand(new RunCommand());
+
+exit($application->run());

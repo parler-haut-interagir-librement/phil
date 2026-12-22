@@ -28,6 +28,7 @@
     "require-dev": {
         "ext-dom": "*",
         "ext-libxml": "*",
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4"
     },
     "minimum-stability": "dev",

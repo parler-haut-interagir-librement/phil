@@ -97,7 +97,7 @@ and `phpunit/phpunit` come from `require-dev`.
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark` measure the Doctrine filter per generated statement and per inheritance
+The benchmarks in `tests/Benchmark` measure the Doctrine filter per generated statement and per inheritance
 hierarchy, the parsing of a tenant reference, and a read through a pool scoped to the tenant against the same read on
 the pool itself. Run them from the monorepo root:
 

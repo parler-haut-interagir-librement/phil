@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\SvgBlocks\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\SvgBlocks\BlockMarkup;
 use Phil\SvgBlocks\Renderer\ChartRenderer;
 use Phil\SvgBlocks\Renderer\MathRenderer;
@@ -15,9 +18,8 @@ use Phil\Ujo\Html\HtmlRenderer;
 /**
  * Every page that shows a document checks the key of each stored drawing before writing it: an HMAC of the source and
  * the markup, the hot path of reading. Saving draws only what changed; a save of an unchanged document checks keys.
- *
- * @Groups({"svg-blocks"})
  */
+#[Groups('svg-blocks')]
 final readonly class StoredMarkupBench
 {
     private HtmlRenderer $renderer;
@@ -38,21 +40,15 @@ final readonly class StoredMarkupBench
         ]]))->document;
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
     public function benchRenderDocumentWithDrawings(): void
     {
         $this->renderer->render($this->document);
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
     public function benchSaveUnchangedDocument(): void
     {
         $this->markup->render($this->document);

@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\ContentWarnings\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\ContentWarnings\BaseCatalogue;
 use Phil\ContentWarnings\ContentWarning;
 use Phil\ContentWarnings\ContentWarnings;
@@ -17,9 +21,8 @@ use Phil\ContentWarnings\WarningPreferences;
 /**
  * A listing page screens every item it shows against the reader's preferences, so the cost of one decision is
  * multiplied by the size of the page; the base catalogue is loaded once per worker.
- *
- * @Groups({"content-warnings"})
  */
+#[Groups('content-warnings')]
 final class WarningMatcherBench
 {
     private readonly WarningMatcher $matcher;
@@ -51,24 +54,18 @@ final class WarningMatcherBench
     }
 
     /**
-     * @ParamProviders("warnings")
-     *
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     *
      * @param array{warnings: string} $params
      */
+    #[ParamProviders('warnings')]
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchDecide(array $params): Decision
     {
         return $this->matcher->decide($this->warnings[$params['warnings']], $this->preferences);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchLoadTheBaseCatalogue(): void
     {
         BaseCatalogue::load();

@@ -7,6 +7,10 @@ namespace Phil\CalendarBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use DateTimeZone;
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CalendarBundle\Application\Calendar;
 use Phil\CalendarBundle\Domain\Model\Event;
 use Phil\CalendarBundle\Tests\Benchmark\Fixture\SampleEvents;
@@ -15,9 +19,8 @@ use Phil\Recurrence\RecurrenceRule;
 /**
  * Every render of the calendar component and every poll of `calendar.ics` asks each event of the period for its
  * occurrences; the cost is the number of events times what one series costs to read for a month.
- *
- * @Groups({"calendar"})
  */
+#[Groups('calendar')]
 final class OccurrencesBench
 {
     /**
@@ -53,28 +56,22 @@ final class OccurrencesBench
     }
 
     /**
-     * @ParamProviders("ages")
-     *
-     * @Revs(50)
-     *
-     * @Iterations(5)
-     *
      * @param array{age: int} $params
      */
+    #[ParamProviders('ages')]
+    #[Revs(50)]
+    #[Iterations(5)]
     public function benchEventMonth(array $params): void
     {
         $this->events[$params['age']]->occurrences($this->from, $this->through);
     }
 
     /**
-     * @ParamProviders("counts")
-     *
-     * @Revs(2)
-     *
-     * @Iterations(5)
-     *
      * @param array{events: int} $params
      */
+    #[ParamProviders('counts')]
+    #[Revs(2)]
+    #[Iterations(5)]
     public function benchCalendarMonth(array $params): void
     {
         $this->calendars[$params['events']]->occurrences($this->from, $this->through);

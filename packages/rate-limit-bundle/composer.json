@@ -36,6 +36,7 @@
         "symfony/string": "^8.2"
     },
     "require-dev": {
+        "phil/bench": "^0.1@dev",
         "phil/ip-anonymizer": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",

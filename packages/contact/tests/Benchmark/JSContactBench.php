@@ -6,6 +6,10 @@ namespace Phil\Contact\Tests\Benchmark;
 
 use Generator;
 use Phil\Address\Address;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Contact\ContactCard;
 use Phil\Contact\Email;
 use Phil\Contact\JSContactCard;
@@ -23,9 +27,8 @@ use Phil\Url\TypedUrl;
 /**
  * An address book import reads one JSContact card per contact, each through the bounded reader and the value types
  * of the card, and an export writes them back: the cost of one card is multiplied by the size of the directory.
- *
- * @Groups({"contact"})
  */
+#[Groups('contact')]
 final class JSContactBench
 {
     /**
@@ -61,28 +64,22 @@ final class JSContactBench
     }
 
     /**
-     * @ParamProviders("cards")
-     *
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     *
      * @param array{card: string} $params
      */
+    #[ParamProviders('cards')]
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchRead(array $params): void
     {
         $this->reader->read($this->json[$params['card']]);
     }
 
     /**
-     * @ParamProviders("cards")
-     *
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     *
      * @param array{card: string} $params
      */
+    #[ParamProviders('cards')]
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchWrite(array $params): void
     {
         JSContactWriter::toJson($this->documents[$params['card']]);

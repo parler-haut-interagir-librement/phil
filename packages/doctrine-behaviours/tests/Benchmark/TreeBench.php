@@ -7,6 +7,10 @@ namespace Phil\DoctrineBehaviours\Tests\Benchmark;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Database;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\Folder;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\MutableBlame;
@@ -18,9 +22,8 @@ use Symfony\Component\Clock\MockClock;
  * Menus, folders and taxonomies read one level of a tree on every page: `children()` must cost the size of that level,
  * not of the branch under it, which `descendants()` hydrates whole. The tree has 11,111 nodes, ten children each, on
  * SQLite in memory; the identity map is cleared on every call, as on a new request.
- *
- * @Groups({"doctrine"})
  */
+#[Groups('doctrine')]
 final class TreeBench
 {
     private const int FANOUT = 10;
@@ -71,14 +74,11 @@ final class TreeBench
     }
 
     /**
-     * @ParamProviders("nodes")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(5)
-     *
      * @param array{node: string} $params
      */
+    #[ParamProviders('nodes')]
+    #[Revs(5)]
+    #[Iterations(5)]
     public function benchChildren(array $params): void
     {
         $this->manager->clear();
@@ -86,14 +86,11 @@ final class TreeBench
     }
 
     /**
-     * @ParamProviders("nodes")
-     *
-     * @Revs(2)
-     *
-     * @Iterations(5)
-     *
      * @param array{node: string} $params
      */
+    #[ParamProviders('nodes')]
+    #[Revs(2)]
+    #[Iterations(5)]
     public function benchDescendants(array $params): void
     {
         $this->manager->clear();

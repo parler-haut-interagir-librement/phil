@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=888237dfdbcd168cc463f9c9d8edf15a79b68cae5cadd47530d2e8b72ba5aa0c -->
+<!-- phil-dev source-sha256=12af027f0154e18a093854e8d8b3c42e6b6c8e62d43ae983f72cbe56b3fa1f27 -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -37,7 +37,7 @@ Les tests de mutation maintiennent la bibliothèque au seuil d'une couche de dom
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `calculate()` et `extract()` sur des paniers d'une à deux
+Les bancs d'essai de `tests/Benchmark/` mesurent `calculate()` et `extract()` sur des paniers d'une à deux
 cents lignes, avec un à trois taux. Depuis la racine du monodépôt :
 
 ```sh

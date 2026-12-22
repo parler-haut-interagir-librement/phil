@@ -32,6 +32,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "league/flysystem": "^3.36",
         "league/flysystem-memory": "^3.31",
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
         "symfony/browser-kit": "^8.2.2",

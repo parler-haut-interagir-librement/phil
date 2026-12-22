@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b48fa1cc8fc27f88437a6b540fc037b6877bea057ab63e2437da5d018772304 -->
+<!-- phil-dev source-sha256=08e9b235e338cf2657da15fe84962780c3de8542cc2498b77eb811a659d2153b -->
 # Tests
 
 ## Comment le module est testé
@@ -40,7 +40,7 @@ vendor/bin/phpunit --no-configuration tests
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `FeatureAccess::grants()` sur SQLite en mémoire, mémoïsé et
+Les bancs d'essai de `tests/Benchmark/` mesurent `FeatureAccess::grants()` sur SQLite en mémoire, mémoïsé et
 à la première vérification d'une requête, pour un abonné qui détient 1, 3 ou 10 abonnements, et pour un membre qui lit
 les abonnements d'une organisation et sa place. Depuis la racine du monodépôt :
 

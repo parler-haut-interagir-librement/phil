@@ -6,6 +6,10 @@ namespace Phil\Sitemap\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Sitemap\Alternate;
 use Phil\Sitemap\ChangeFrequency;
 use Phil\Sitemap\Image;
@@ -15,11 +19,9 @@ use Phil\Sitemap\XmlWriter;
 /**
  * Each file of a sitemap is written as one string, up to 50,000 pages, each with its alternates and its images: the
  * file is rebuilt on every request for it, or on every dump.
- *
- * @BeforeMethods("setUp")
- *
- * @Iterations(5)
  */
+#[BeforeMethods('setUp')]
+#[Iterations(5)]
 final class XmlWriterBench
 {
     /** @var list<Url> */
@@ -55,11 +57,8 @@ final class XmlWriterBench
         }
     }
 
-    /**
-     * @ParamProviders("files")
-     *
-     * @Revs(3)
-     */
+    #[ParamProviders('files')]
+    #[Revs(3)]
     public function benchUrlset(): string
     {
         return XmlWriter::urlset($this->urls);

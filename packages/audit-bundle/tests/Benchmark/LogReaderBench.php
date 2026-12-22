@@ -16,15 +16,18 @@ use Phil\AuditBundle\Domain\Read\Cursor;
 use Phil\AuditBundle\Infrastructure\Doctrine\AuditTable;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditLogReader;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditRowRepository;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 
 /**
  * A page of the log is read on the table's indexes and found after a cursor: the page after 49 950 rows must cost what
  * the first one does, filtered or not, which an offset would not.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"audit"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('audit')]
 final class LogReaderBench
 {
     private const int ROWS = 50_000;
@@ -72,13 +75,9 @@ final class LogReaderBench
         $this->query = $query->limitedTo(50)->after($cursor);
     }
 
-    /**
-     * @ParamProviders("pages")
-     *
-     * @Revs(500)
-     *
-     * @Iterations(5)
-     */
+    #[ParamProviders('pages')]
+    #[Revs(500)]
+    #[Iterations(5)]
     public function benchPage(): void
     {
         $this->reader?->page($this->query);

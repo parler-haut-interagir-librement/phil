@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=675d459691314314bd1f8c9b71cfdbe8ac1f117992895c91f9d504ffe902c0a8 -->
+<!-- phil-dev source-sha256=909a431bea5d25f1d276347bd39c86cd9662fc9af747aa818f1584a847f45669 -->
 # Tests
 
 ## Comment le module est testé
@@ -79,7 +79,7 @@ vendor/bin/phpunit --no-configuration tests
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. `CostingBench`
+Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. `CostingBench`
 mesure une expédition qui vide de 1 à 100 couches de coût sous les deux méthodes, et un coût d'approche réparti sur de
 1 à 100 lignes. Depuis la racine du monodépôt :
 

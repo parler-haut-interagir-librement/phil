@@ -9,13 +9,15 @@ use DateTimeZone;
 use Phil\Almanac\Astronomy\Eclipses;
 use Phil\Almanac\Astronomy\SunTimes;
 use Phil\Almanac\Place;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 
 /**
  * A page of sunrise times computes a solar day per date shown — a month of them for a calendar —, and a rule of
  * eclipses walks the lunations of every year an almanac reads.
- *
- * @Groups({"almanac"})
  */
+#[Groups('almanac')]
 final readonly class SkyBench
 {
     private Place $place;
@@ -29,11 +31,8 @@ final readonly class SkyBench
         $this->first = new DateTimeImmutable('2026-06-01', $zone);
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(10)]
+    #[Iterations(5)]
     public function benchAMonthOfSolarDays(): void
     {
         for ($day = 0; $day < 30; ++$day) {
@@ -41,11 +40,8 @@ final readonly class SkyBench
         }
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(10)]
+    #[Iterations(5)]
     public function benchTheEclipsesOfAYear(): void
     {
         Eclipses::solar($this->first, $this->first->modify('+1 year'));

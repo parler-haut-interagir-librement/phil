@@ -6,6 +6,11 @@ namespace Phil\Spreadsheet\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Generator;
+use Phil\Bench\Attribute\AfterMethods;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\Spreadsheet\Format;
 use Phil\Spreadsheet\Spreadsheets;
 use Phil\Spreadsheet\Workbook;
@@ -14,9 +19,8 @@ use Phil\Spreadsheet\Workbook;
  * The hot paths of a large export and of its import: 100,000 rows of ten cells — texts, a product code, an integer, a
  * float, a boolean, a date and empty cells — written as CSV, XLSX and ODS, then read back. The peak memory stays that
  * of a row and a chunk whatever the number of rows: compare mem_peak with a run of fewer rows.
- *
- * @Groups({"spreadsheet"})
  */
+#[Groups('spreadsheet')]
 final class SpreadsheetBench
 {
     private const int ROWS = 100_000;
@@ -30,31 +34,22 @@ final class SpreadsheetBench
         $this->spreadsheets = new Spreadsheets();
     }
 
-    /**
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchWriteCsv(): void
     {
         $this->write(Format::Csv);
     }
 
-    /**
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchWriteXlsx(): void
     {
         $this->write(Format::Xlsx);
     }
 
-    /**
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchWriteOds(): void
     {
         $this->write(Format::Ods);
@@ -82,43 +77,28 @@ final class SpreadsheetBench
         }
     }
 
-    /**
-     * @BeforeMethods("prepareCsv")
-     *
-     * @AfterMethods("remove")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[BeforeMethods('prepareCsv')]
+    #[AfterMethods('remove')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchReadCsv(): void
     {
         $this->read(Format::Csv);
     }
 
-    /**
-     * @BeforeMethods("prepareXlsx")
-     *
-     * @AfterMethods("remove")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[BeforeMethods('prepareXlsx')]
+    #[AfterMethods('remove')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchReadXlsx(): void
     {
         $this->read(Format::Xlsx);
     }
 
-    /**
-     * @BeforeMethods("prepareOds")
-     *
-     * @AfterMethods("remove")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[BeforeMethods('prepareOds')]
+    #[AfterMethods('remove')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchReadOds(): void
     {
         $this->read(Format::Ods);

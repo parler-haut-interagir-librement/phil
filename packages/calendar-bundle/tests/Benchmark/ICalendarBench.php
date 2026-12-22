@@ -7,6 +7,10 @@ namespace Phil\CalendarBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use DateTimeZone;
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CalendarBundle\Application\ICalendar;
 use Phil\CalendarBundle\Domain\Model\Event;
 use Phil\CalendarBundle\Tests\Benchmark\Fixture\SampleEvents;
@@ -14,9 +18,8 @@ use Phil\CalendarBundle\Tests\Benchmark\Fixture\SampleEvents;
 /**
  * Subscribers poll the `.ics` feed every few minutes and each poll writes every event again: escaped texts, rules,
  * exceptions and folded lines.
- *
- * @Groups({"calendar"})
  */
+#[Groups('calendar')]
 final readonly class ICalendarBench
 {
     /**
@@ -33,14 +36,11 @@ final readonly class ICalendarBench
     }
 
     /**
-     * @ParamProviders("counts")
-     *
-     * @Revs(3)
-     *
-     * @Iterations(5)
-     *
      * @param array{events: int} $params
      */
+    #[ParamProviders('counts')]
+    #[Revs(3)]
+    #[Iterations(5)]
     public function benchFeed(array $params): void
     {
         ICalendar::of(\array_slice($this->events, 0, $params['events']), $this->stamp, name: 'Événements; jeux, cartes');

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6686f802926f2c692c57b616bf95a82fe50e7f1be3b58e27efd1d246683cc2d0 -->
+<!-- phil-dev source-sha256=16ecbd62e7e7785c3142b6574e1f2a506895b564e98d63b5e74505cdf8cca4d4 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -14,7 +14,7 @@ vendor/bin/phpunit packages/search-loupe/tests
 
 ## Bancs d'essai
 
-Les sujets phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
+Les sujets de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
 monodépôt :
 
 ```sh

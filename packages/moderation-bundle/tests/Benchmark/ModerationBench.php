@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\ModerationBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
 use Phil\ModerationBundle\Domain\Status\DecisionAction;
 use Phil\ModerationBundle\Domain\ValueObject\MemberId;
 use Phil\ModerationBundle\Domain\ValueObject\TargetReference;
@@ -12,11 +14,9 @@ use Phil\ModerationBundle\Tests\Fixture\Stage;
 /**
  * What the moderation costs on its two paths, on SQLite in memory with 10,000 reports on 2,000 targets, half of them
  * decided: a page of 25 lines of the queue for a moderator, and the hook a package calls when a member posts.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"moderation"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('moderation')]
 final class ModerationBench
 {
     private Stage $stage;

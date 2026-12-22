@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b707e252b8fa6435647a3b0ae1a73af4f0661b3ea72507c4af7788229f307e0d -->
+<!-- phil-dev source-sha256=80d639829cd96162e0a7301636c1a255e3765bf298f2398014d2f7f45e692613 -->
 # Tests
 
 ## Comment le module est testé
@@ -34,7 +34,7 @@ vendor/bin/phpunit --no-configuration tests
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `GroupPrices::priceFor()` sur chaque ligne de paniers de 5, 20
+Les bancs d'essai de `tests/Benchmark/` mesurent `GroupPrices::priceFor()` sur chaque ligne de paniers de 5, 20
 et 100 lignes, sur SQLite en mémoire, avec le groupe déjà chargé et dans une unité de travail neuve, et
 `QuantityGuard::priceFor()` sur les mêmes paniers, les règles de chaque ligne lues par le validateur — environ 50 µs
 par ligne sur un portable. Depuis la racine du monodépôt :

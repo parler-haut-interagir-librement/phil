@@ -6,6 +6,7 @@ namespace Phil\StandardWebhooks\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Generator;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\StandardWebhooks\Ed25519SecretKey;
 use Phil\StandardWebhooks\HmacSecret;
 use Phil\StandardWebhooks\SignatureList;
@@ -73,20 +74,18 @@ final class VerifierBench
     }
 
     /**
-     * @ParamProviders("keySets")
-     *
      * @param array{set: string} $params
      */
+    #[ParamProviders('keySets')]
     public function benchGenuineSignedByLastKey(array $params): void
     {
         $this->verifier->verify($this->genuine[$params['set']], $this->body, $this->trusted[$params['set']], $this->tolerance, $this->now);
     }
 
     /**
-     * @ParamProviders("keySets")
-     *
      * @param array{set: string} $params
      */
+    #[ParamProviders('keySets')]
     public function benchForgedEightSignatures(array $params): void
     {
         $this->verifier->signatureVerifies($this->forged[$params['set']], $this->body, $this->trusted[$params['set']]);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=519ecd9da3dbe1556b7f9babc1daace750c95df21cec97c434793b910907e105 -->
+<!-- phil-dev source-sha256=09371e0f3b48dd6cde90eac7eff9d2c619dbd45877b37b936e6b8a708a4213cd -->
 # Tests
 
 ## Comment le module est testé
@@ -59,7 +59,7 @@ vendor/bin/phpunit --no-configuration tests
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `CashSessions::report()` sur SQLite en mémoire, dans une
+Les bancs d'essai de `tests/Benchmark/` mesurent `CashSessions::report()` sur SQLite en mémoire, dans une
 unité de travail neuve, pour des sessions de 20, 200 et 800 ventes. Depuis la racine du monodépôt :
 
 ```bash

@@ -43,6 +43,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
+        "phil/bench": "^0.1@dev",
         "phil/commerce-logistics-bundle": "^0.6@dev",
         "phil/commerce-quick-order-bundle": "^0.1@dev",
         "phil/custom-fields": "^0.1@dev",

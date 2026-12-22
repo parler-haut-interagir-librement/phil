@@ -38,7 +38,7 @@ vendor/bin/phpunit --no-configuration tests
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark/` measure `FeatureAccess::grants()` on SQLite in memory, memoised and on
+The benchmarks in `tests/Benchmark/` measure `FeatureAccess::grants()` on SQLite in memory, memoised and on
 the first check of a request, for a subscriber holding 1, 3 or 10 subscriptions, and for a member reading an
 organization's subscriptions and their seat. From the monorepo root:
 

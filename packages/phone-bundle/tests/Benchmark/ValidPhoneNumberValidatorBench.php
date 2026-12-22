@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\PhoneBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\Phone\PhoneNumber;
 use Phil\Phone\PhoneNumberType;
 use Phil\PhoneBundle\Infrastructure\Validator\ValidPhoneNumber;
@@ -16,11 +19,9 @@ use Symfony\Component\Validator\Validation;
 /**
  * Every submitted form with a phone field runs this validator; a constraint that restricts types and regions asks the
  * number for its type and then for its region, and each question walks the plans of its country code again.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"phone"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('phone')]
 final class ValidPhoneNumberValidatorBench
 {
     private readonly ValidPhoneNumberValidator $validator;
@@ -39,7 +40,7 @@ final class ValidPhoneNumberValidatorBench
 
     /**
      * Only valid numbers are measured, so the violation list of the shared context never grows between revolutions. The
-     * types travel as their values, which phpbench can serialize.
+     * types travel as their values, which phil/bench can serialize.
      *
      * @param array{value: string, region: ?string, types: ?list<string>, regions: ?list<string>} $params
      */
@@ -53,10 +54,9 @@ final class ValidPhoneNumberValidatorBench
     }
 
     /**
-     * @ParamProviders("values")
-     *
      * @param array{value: string, region: ?string, types: ?list<string>, regions: ?list<string>} $params
      */
+    #[ParamProviders('values')]
     public function benchValidate(array $params): void
     {
         $this->validator->validateInContext($params['value'], $this->constraint, $this->context);

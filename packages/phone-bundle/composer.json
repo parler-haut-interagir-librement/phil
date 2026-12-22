@@ -32,6 +32,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/event-dispatcher": "^8.2",

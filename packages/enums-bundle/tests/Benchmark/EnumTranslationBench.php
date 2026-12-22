@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\EnumsBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\EnumsBundle\Application\Translation\EnumTranslation;
 use Phil\EnumsBundle\Infrastructure\Serializer\EnumsNormalizer;
 use Phil\EnumsBundle\Infrastructure\Twig\EnumsExtension;
@@ -60,10 +61,9 @@ final class EnumTranslationBench
     }
 
     /**
-     * @ParamProviders("sizes")
-     *
      * @param array{size: int} $params
      */
+    #[ParamProviders('sizes')]
     public function benchTwigLabelTranslated(array $params): void
     {
         foreach ($this->labelled[$params['size']] as $case) {
@@ -72,10 +72,9 @@ final class EnumTranslationBench
     }
 
     /**
-     * @ParamProviders("sizes")
-     *
      * @param array{size: int} $params
      */
+    #[ParamProviders('sizes')]
     public function benchTwigLabelUntranslated(array $params): void
     {
         foreach ($this->labelled[$params['size']] as $case) {
@@ -84,10 +83,9 @@ final class EnumTranslationBench
     }
 
     /**
-     * @ParamProviders("sizes")
-     *
      * @param array{size: int} $params
      */
+    #[ParamProviders('sizes')]
     public function benchGeneratedLabelKey(array $params): void
     {
         foreach ($this->generated[$params['size']] as $case) {
@@ -97,10 +95,9 @@ final class EnumTranslationBench
     }
 
     /**
-     * @ParamProviders("sizes")
-     *
      * @param array{size: int} $params
      */
+    #[ParamProviders('sizes')]
     public function benchNormalizeWithLabels(array $params): void
     {
         foreach ($this->labelled[$params['size']] as $case) {

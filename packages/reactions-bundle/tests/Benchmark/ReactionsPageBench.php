@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\ReactionsBundle\Tests\Benchmark;
 
 use DateTimeImmutable;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\ReactionsBundle\Domain\Model\Reaction;
 use Phil\ReactionsBundle\Domain\Repository\ReactionRepository;
 use Phil\ReactionsBundle\Tests\Fixtures\Stage;
@@ -19,9 +22,8 @@ use Twig\Environment;
 /**
  * The cost of the reactions of a page of 20 contents: read in one batch, and drawn by the whole component through a
  * booted kernel reset between two requests, as a worker draws them request after request.
- *
- * @Groups({"reactions"})
  */
+#[Groups('reactions')]
 final readonly class ReactionsPageBench
 {
     private Stage $stage;
@@ -71,11 +73,8 @@ final readonly class ReactionsPageBench
         $this->resetter = $resetter;
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
     public function benchPanelsOfAPage(): void
     {
         $this->stage->board->reset();
@@ -86,11 +85,8 @@ final readonly class ReactionsPageBench
         }
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(10)]
+    #[Iterations(5)]
     public function benchRenderOfAPageInAWorker(): void
     {
         $this->twig->render('page.html.twig');

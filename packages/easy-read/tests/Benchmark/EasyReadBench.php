@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\EasyRead\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
 use Phil\EasyRead\Checker;
 use Phil\EasyRead\Level;
 
@@ -11,9 +12,8 @@ use Phil\EasyRead\Level;
  * What a writer waits for at each save: a long page checked by every default rule, in plain language and in easy read.
  * The page holds two hundred paragraphs of three sentences, 12 000 words, each paragraph with something to find, so
  * that easy read reaches the bound of a thousand findings.
- *
- * @Groups({"easy-read"})
  */
+#[Groups('easy-read')]
 final readonly class EasyReadBench
 {
     private Checker $checker;

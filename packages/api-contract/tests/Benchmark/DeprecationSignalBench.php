@@ -7,6 +7,7 @@ namespace Phil\ApiContract\Tests\Benchmark;
 use Generator;
 use Phil\ApiContract\Deprecation\DeprecationSignal;
 use Phil\ApiContract\Deprecation\LinkHeader;
+use Phil\Bench\Attribute\ParamProviders;
 
 /**
  * Every HTTP client response that carries Deprecation or Sunset is read here on its first chunk, and the Link lines
@@ -49,20 +50,18 @@ final class DeprecationSignalBench
     }
 
     /**
-     * @ParamProviders("linkSets")
-     *
      * @param array{links: string} $params
      */
+    #[ParamProviders('linkSets')]
     public function benchFromHeaders(array $params): void
     {
         DeprecationSignal::fromHeaders(self::DEPRECATION, self::SUNSET, $this->links[$params['links']]);
     }
 
     /**
-     * @ParamProviders("linkSets")
-     *
      * @param array{links: string} $params
      */
+    #[ParamProviders('linkSets')]
     public function benchFirstWithRelation(array $params): void
     {
         LinkHeader::firstWithRelation($this->links[$params['links']], DeprecationSignal::LINK_RELATION);

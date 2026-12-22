@@ -6,6 +6,7 @@ namespace Phil\Address\Tests\Benchmark;
 
 use Generator;
 use Phil\Address\Subdivisions;
+use Phil\Bench\Attribute\ParamProviders;
 
 /**
  * Validation and formatting look a subdivision up at each level by a linear scan that lowercases up to six names per
@@ -22,10 +23,9 @@ final class SubdivisionsBench
     }
 
     /**
-     * @ParamProviders("lookups")
-     *
      * @param array{value: string, country: string, parents: list<string>} $params
      */
+    #[ParamProviders('lookups')]
     public function benchFind(array $params): void
     {
         Subdivisions::find($params['value'], $params['country'], ...$params['parents']);

@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Phil\Migration\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Migration\Messages;
 
 /**
  * Release notes are cut into chat messages after every migration run; a long release with a generous transport limit
  * makes each message hold many pieces, and each piece re-measures the message built so far.
- *
- * @Groups({"migration"})
  */
+#[Groups('migration')]
 final readonly class MessagesBench
 {
     /**
@@ -33,14 +36,11 @@ final readonly class MessagesBench
     }
 
     /**
-     * @ParamProviders({"lineCounts", "limits"})
-     *
-     * @Revs(10)
-     *
-     * @Iterations(5)
-     *
      * @param array{lines: int, maxLength: int} $params
      */
+    #[ParamProviders('lineCounts', 'limits')]
+    #[Revs(10)]
+    #[Iterations(5)]
     public function benchSplit(array $params): void
     {
         Messages::split(\array_slice($this->lines, 0, $params['lines']), 'Release 2.4{counter}', 'Release 2.4, continued{counter}', $params['maxLength']);

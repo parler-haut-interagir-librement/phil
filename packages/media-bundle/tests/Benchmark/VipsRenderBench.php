@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Phil\MediaBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
 use Phil\MediaBundle\Infrastructure\Image\VipsImageProcessor;
@@ -13,11 +18,9 @@ use Phil\MediaBundle\Infrastructure\Image\VipsImageProcessor;
  * GD and libvips on the same first rendering: a 400 × 300 WebP thumbnail of a JPEG photo. GD decodes the whole original
  * in PHP's process; libvips streams it in tiles in its own processes, at the cost of starting them. Without libvips on
  * the `PATH`, `benchVips` measures nothing and says so in its name only: compare it once libvips is installed.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"media"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('media')]
 final class VipsRenderBench
 {
     private readonly GdImageProcessor $gd;
@@ -55,25 +58,17 @@ final class VipsRenderBench
         $this->image = (string) ob_get_clean();
     }
 
-    /**
-     * @ParamProviders("originals")
-     *
-     * @Revs(2)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('originals')]
+    #[Revs(2)]
+    #[Iterations(3)]
     public function benchGd(): void
     {
         $this->gd->render($this->image, $this->thumbnail, [0.5, 0.5], 'webp');
     }
 
-    /**
-     * @ParamProviders("originals")
-     *
-     * @Revs(2)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('originals')]
+    #[Revs(2)]
+    #[Iterations(3)]
     public function benchVips(): void
     {
         $this->vips?->render($this->image, $this->thumbnail, [0.5, 0.5], 'webp');

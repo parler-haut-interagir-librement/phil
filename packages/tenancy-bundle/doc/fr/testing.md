@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a931bde8802755b6627bf2c0a0b478c33c4d22990d5c1e29aa5d6b56b60cae3 -->
+<!-- phil-dev source-sha256=db99aea48266ef36248b3438848dee22044c9f990a315b967a8d8b27f5fe5a46 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -100,7 +100,7 @@ vendor/bin/phpunit --no-configuration tests
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent le filtre Doctrine par instruction produite et par hiérarchie
+Les bancs d'essai de `tests/Benchmark` mesurent le filtre Doctrine par instruction produite et par hiérarchie
 d'héritage, l'analyse d'une référence de locataire, et une lecture par un pool limité au locataire comparée à la même
 lecture sur le pool lui-même. Lancez-les à partir de la racine du monodépôt :
 

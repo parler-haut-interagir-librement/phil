@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace Phil\CssSanitizer\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CssSanitizer\CssSanitizer;
 
 /**
  * A style sheet written by a member is sanitized each time it is saved: it is tokenized, parsed, checked against the
  * policy and written back. Sheets of 1, 10 and 100 KB, and sheets made of comments, strings and blocks left open, must
  * cost time in proportion to their length.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class CssSanitizerBench
 {
     private const array UNITS = [
@@ -42,13 +45,9 @@ final class CssSanitizerBench
         $this->css = str_repeat($unit, max(1, intdiv($params['bytes'], \strlen($unit))));
     }
 
-    /**
-     * @ParamProviders("sheets")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('sheets')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchSanitize(): void
     {
         $this->sanitizer->sanitize($this->css);

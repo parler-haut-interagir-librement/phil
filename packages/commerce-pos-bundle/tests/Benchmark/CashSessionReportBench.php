@@ -11,6 +11,9 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Tools\SchemaTool;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CommercePosBundle\Application\CashSessions;
 use Phil\CommercePosBundle\Application\Registers;
 use Phil\CommercePosBundle\Domain\Model\CashSession;
@@ -25,9 +28,8 @@ use Phil\Money\Money;
 /**
  * The end-of-day report reads every cash movement, payment and sale of a session; a busy register at a fair rings up
  * hundreds of sales, and the report is printed at each close and on demand during the day.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class CashSessionReportBench
 {
     private readonly EntityManager $entityManager;
@@ -87,11 +89,9 @@ final class CashSessionReportBench
 
     /**
      * The report of a session read in a fresh unit of work, as a close or a reprint does.
-     *
-     * @ParamProviders("days")
-     *
-     * @Revs(5)
      */
+    #[ParamProviders('days')]
+    #[Revs(5)]
     public function benchReport(): void
     {
         $this->entityManager->clear();

@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Phil\MediaBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\RenderBox;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
@@ -17,11 +22,9 @@ use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
  * its header alone, before any decoding.
  *
  * `mem_peak` counts PHP's own memory only: when GD is a system library, its pixel buffers are not in it.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"media"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('media')]
 final class ImageRenderBench
 {
     private readonly GdImageProcessor $processor;
@@ -68,14 +71,11 @@ final class ImageRenderBench
     }
 
     /**
-     * @ParamProviders({"originals", "types"})
-     *
-     * @Revs(3)
-     *
-     * @Iterations(3)
-     *
      * @param array{type: string} $params
      */
+    #[ParamProviders('originals', 'types')]
+    #[Revs(3)]
+    #[Iterations(3)]
     public function benchRender(array $params): void
     {
         $this->processor->render($this->image, $this->thumbnail, [0.3, 0.6], $params['type']);

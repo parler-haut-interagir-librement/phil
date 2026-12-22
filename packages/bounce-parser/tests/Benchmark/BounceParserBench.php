@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\BounceParser\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\BounceParser\BounceKind;
 use Phil\BounceParser\BounceParser;
 use Phil\BounceParser\Rule\Field;
@@ -16,9 +20,8 @@ use Phil\BounceParser\Verp;
  * A bounce mailbox is read in batches: each message is parsed once. A notification, a report, a text bounce and an
  * unrecognised message tried against ten rules must each cost a fraction of a millisecond, and a message of hostile
  * shape — a megabyte of text, thousands of parts — a time bounded by the limits.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class BounceParserBench
 {
     private readonly BounceParser $parser;
@@ -53,13 +56,9 @@ final class BounceParserBench
         };
     }
 
-    /**
-     * @ParamProviders("messages")
-     *
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('messages')]
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchParse(): void
     {
         $this->parser->parse($this->message);

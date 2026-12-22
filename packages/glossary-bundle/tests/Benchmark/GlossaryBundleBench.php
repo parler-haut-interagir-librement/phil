@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\GlossaryBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\GlossaryBundle\Application\Matching\TermMatcher;
 use Phil\GlossaryBundle\Application\Rendering\GlossaryLinker;
 use Phil\GlossaryBundle\Application\Terminology\SpellingCheck;
@@ -14,9 +17,8 @@ use Phil\GlossaryBundle\Infrastructure\Routing\NoTermUrls;
 /**
  * The paths a site takes on each page: a glossary of 2,000 terms (two spellings each, one to correct) compiled, then
  * an article of about 6 KB with headings, links and code linked and checked against it.
- *
- * @Groups({"glossary-bundle"})
  */
+#[Groups('glossary-bundle')]
 final readonly class GlossaryBundleBench
 {
     /** @var list<GlossaryEntry> */
@@ -58,31 +60,22 @@ final readonly class GlossaryBundleBench
         return $syllables[$number % 16].$syllables[intdiv($number, 16) % 16].$syllables[intdiv($number, 256) % 16];
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchCompileTheMatcher(): void
     {
         TermMatcher::linking($this->entries);
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchLinkAnArticle(): void
     {
         $this->linker->link($this->article, $this->linking, GlossaryScope::of('default', 'en'));
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchCheckTheSpellingsOfAnArticle(): void
     {
         new SpellingCheck()->suggest($this->article, $this->correcting);

@@ -52,6 +52,7 @@
         "doctrine/orm": "^3.8",
         "minishlink/web-push": "^11.0.1",
         "nyholm/psr7": "^1.8",
+        "phil/bench": "^0.1@dev",
         "phil/circuit-breaker": "^0.1@dev || ^0.2@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/idempotency": "^0.3@dev",

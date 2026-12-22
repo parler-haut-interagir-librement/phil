@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\Tax\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Phil\Tax\MultiRateTaxCalculator;
@@ -13,9 +15,8 @@ use Phil\Tax\TaxRate;
 /**
  * The order processor taxes every line again on every change to an order, so a cart of many lines runs the
  * calculator once per line, per change.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class MultiRateTaxCalculatorBench
 {
     private readonly MultiRateTaxCalculator $calculator;
@@ -47,9 +48,7 @@ final class MultiRateTaxCalculatorBench
         $this->rates = \array_slice($all, 0, $params['rates']);
     }
 
-    /**
-     * @ParamProviders("carts")
-     */
+    #[ParamProviders('carts')]
     public function benchCalculate(): void
     {
         foreach ($this->lines as $line) {
@@ -57,9 +56,7 @@ final class MultiRateTaxCalculatorBench
         }
     }
 
-    /**
-     * @ParamProviders("carts")
-     */
+    #[ParamProviders('carts')]
     public function benchExtract(): void
     {
         foreach ($this->lines as $line) {

@@ -36,6 +36,7 @@
     "require-dev": {
         "ext-pdo": "*",
         "doctrine/event-manager": "^2.1",
+        "phil/bench": "^0.1@dev",
         "phil/slug": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",

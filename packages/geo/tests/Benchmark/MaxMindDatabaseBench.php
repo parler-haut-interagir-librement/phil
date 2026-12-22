@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\Geo\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Geo\Geocoding\MaxMind\Database;
 use Phil\Geo\Tests\Unit\Geocoding\MaxMind\MmdbOffset;
 use Phil\Geo\Tests\Unit\Geocoding\MaxMind\MmdbWriter;
@@ -17,11 +21,9 @@ use Phil\Geo\Tests\Unit\Geocoding\MaxMind\MmdbWriter;
  * The databases are written once with the tests' `MmdbWriter` into the temporary directory and reused: GeoLite2-City
  * like records, shared between networks as the real file shares them, for 256 or 65 536 IPv4 /24 networks and as many
  * IPv6 /48 networks.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"geo", "maxmind"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('geo', 'maxmind')]
 final class MaxMindDatabaseBench
 {
     private const array CITIES = [
@@ -53,10 +55,9 @@ final class MaxMindDatabaseBench
     /**
      * A lookup on a database already open: the tree walk and the record decoding.
      *
-     * @ParamProviders({"databases", "addresses"})
-     *
      * @param array{networks: int, ip: string} $params
      */
+    #[ParamProviders('databases', 'addresses')]
     public function benchFind(array $params): void
     {
         $this->database->find($params['ip']);
@@ -66,12 +67,10 @@ final class MaxMindDatabaseBench
      * A lookup on a database opened for this request: the file is opened, the metadata read and decoded, and the
      * IPv4 subtree found again before the walk.
      *
-     * @ParamProviders({"databases", "addresses"})
-     *
-     * @Revs(20)
-     *
      * @param array{networks: int, ip: string} $params
      */
+    #[ParamProviders('databases', 'addresses')]
+    #[Revs(20)]
     public function benchColdFind(array $params): void
     {
         new Database($this->path)->find($params['ip']);

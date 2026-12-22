@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\Markup\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Markup\Reader\Creole\CreoleReader;
 use Phil\Markup\Reader\DokuWiki\DokuWikiReader;
 use Phil\Markup\Reader\Html\HtmlReader;
@@ -23,9 +27,8 @@ use Phil\Ujo\Type\StandardTypes;
  * to the document, and the HTML reader 100 KB of sibling elements it drops, each a loss whose path counts its
  * siblings. The sources written to be slow, and those of many blocks, are read without the limits a stored document
  * is held to, which a paragraph of 100 KB passes.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class ReadersBench
 {
     private const array DOCUMENTS = [
@@ -83,25 +86,17 @@ final class ReadersBench
         $this->source = str_repeat($unit, max(1, intdiv($params['bytes'], \strlen($unit))));
     }
 
-    /**
-     * @ParamProviders("small")
-     *
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('small')]
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchReadSmall(): void
     {
         $this->reader->read($this->source);
     }
 
-    /**
-     * @ParamProviders("large")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('large')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchReadLarge(): void
     {
         $this->reader->read($this->source);

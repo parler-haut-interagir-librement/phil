@@ -18,7 +18,7 @@ vendor/bin/phpunit packages/references-bundle/tests
 
 ## Benchmarks
 
-The phpbench subjects in `tests/Benchmark` measure the hot paths at several sizes. From the monorepo root:
+The subjects in `tests/Benchmark` measure the hot paths at several sizes. From the monorepo root:
 
 ```sh
 composer bench -- packages/references-bundle/tests/Benchmark

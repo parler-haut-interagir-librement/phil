@@ -27,7 +27,7 @@ vendor/bin/phpunit packages/taxonomy-bundle/tests
 
 ## Benchmarks
 
-The phpbench subjects in `tests/Benchmark` measure the hot paths at several sizes. From the monorepo root:
+The subjects in `tests/Benchmark` measure the hot paths at several sizes. From the monorepo root:
 
 ```sh
 composer bench -- packages/taxonomy-bundle/tests/Benchmark

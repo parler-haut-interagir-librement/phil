@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\Pricing\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Phil\Pricing\DiscountCascade;
@@ -21,9 +23,8 @@ use Phil\Pricing\WholesalePriceList;
  * A cart prices and discounts every line again on each change; a margin report sums every line of a period; a
  * catalogue import prices and ends every product from its cost, and suggests a retail price for each with its wholesale
  * tiers.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class PricingBench
 {
     private readonly MarginCalculator $margins;
@@ -71,17 +72,13 @@ final class PricingBench
         }
     }
 
-    /**
-     * @ParamProviders("sizes")
-     */
+    #[ParamProviders('sizes')]
     public function benchSummarize(): void
     {
         $this->margins->summarize(...$this->lines)->marginRate();
     }
 
-    /**
-     * @ParamProviders("sizes")
-     */
+    #[ParamProviders('sizes')]
     public function benchCascade(): void
     {
         foreach ($this->lines as $line) {
@@ -89,9 +86,7 @@ final class PricingBench
         }
     }
 
-    /**
-     * @ParamProviders("sizes")
-     */
+    #[ParamProviders('sizes')]
     public function benchPriceAndEnd(): void
     {
         $margin = Rate::ofPercent('35');
@@ -101,9 +96,7 @@ final class PricingBench
         }
     }
 
-    /**
-     * @ParamProviders("sizes")
-     */
+    #[ParamProviders('sizes')]
     public function benchWholesaleAndSuggest(): void
     {
         $markup = Rate::ofPercent('30');

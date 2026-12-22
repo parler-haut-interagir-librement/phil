@@ -12,6 +12,9 @@ use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Event\PostFlushEventArgs;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\SearchBundle\Application\Search;
 use Phil\SearchBundle\Application\SearchIndex;
 use Phil\SearchBundle\Infrastructure\Doctrine\DbalSearchIndex;
@@ -30,9 +33,8 @@ use Symfony\Component\HttpClient\Response\MockResponse;
  *
  * The entities are scheduled in a real unit of work that is never committed, so each rev indexes the same flush
  * again, as an update would.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class IndexOnFlushBench
 {
     private readonly EntityManager $entityManager;
@@ -63,11 +65,8 @@ final class IndexOnFlushBench
         $this->entityManager->getUnitOfWork()->computeChangeSets();
     }
 
-    /**
-     * @ParamProviders({"adapters", "flushes"})
-     *
-     * @Revs(20)
-     */
+    #[ParamProviders('adapters', 'flushes')]
+    #[Revs(20)]
     public function benchFlush(): void
     {
         $this->listener->onFlush(new OnFlushEventArgs($this->entityManager));

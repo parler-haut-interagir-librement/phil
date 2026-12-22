@@ -10,6 +10,7 @@ use Phil\Address\AddressField;
 use Phil\Address\AddressFormat;
 use Phil\Address\AddressFormats;
 use Phil\Address\AddressValidator;
+use Phil\Bench\Attribute\ParamProviders;
 
 /**
  * Every address form submit and every ValidAddress check runs the validator, which asks the format whether it uses
@@ -40,10 +41,9 @@ final class AddressValidatorBench
     }
 
     /**
-     * @ParamProviders("countries")
-     *
      * @param array{country: string} $params
      */
+    #[ParamProviders('countries')]
     public function benchViolations(array $params): void
     {
         AddressValidator::violations($this->addresses[$params['country']]);

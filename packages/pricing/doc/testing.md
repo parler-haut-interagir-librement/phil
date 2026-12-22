@@ -57,7 +57,7 @@ Mutation testing holds the library to the bar of a domain layer: every mutant of
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark/` measure a summary of one to two thousand lines, a cascade of three
+The benchmarks in `tests/Benchmark/` measure a summary of one to two thousand lines, a cascade of three
 discounts on each line, a price for a margin ended by bands on each cost, and a wholesale price list with a tier, a
 suggested price ended by bands and its comparison on each cost. From the monorepo root:
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3152831033d711c54c337dc4861730649d12a31a7c59626ec3d8ab8895b52e8 -->
+<!-- phil-dev source-sha256=348fbf66ed09f610777ac06a9b8dc35ae154da39beb8c20b0936994bbd78be9a -->
 # Tests
 
 ## Ce que couvrent les tests de la bibliothèque
@@ -73,7 +73,7 @@ composer fuzz -- openapi-verifier
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine
+Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine
 du monodépôt :
 
 ```sh

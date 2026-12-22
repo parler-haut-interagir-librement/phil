@@ -7,6 +7,12 @@ namespace Phil\MediaBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use FilesystemIterator;
 use Generator;
+use Phil\Bench\Attribute\AfterMethods;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\ValueObject\FileInfo;
@@ -22,13 +28,10 @@ use Symfony\Component\Clock\MockClock;
 /**
  * A video handed to a tool that reads files: `original()` holds it whole in the worker's memory, where
  * `readOriginal()` and `copyOriginalTo()` stream it, so the peak memory stays flat whatever the size of the file.
- *
- * @BeforeMethods("setUp")
- *
- * @AfterMethods("tearDown")
- *
- * @Groups({"media"})
  */
+#[BeforeMethods('setUp')]
+#[AfterMethods('tearDown')]
+#[Groups('media')]
 final class OriginalStreamBench
 {
     private readonly MediaLibrary $library;
@@ -78,13 +81,10 @@ final class OriginalStreamBench
 
     /**
      * The file read whole, then written to the tool's path.
-     *
-     * @ParamProviders("sizes")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
      */
+    #[ParamProviders('sizes')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchOriginal(): void
     {
         file_put_contents($this->directory.'/copy.mp4', $this->library->original($this->media));
@@ -92,13 +92,10 @@ final class OriginalStreamBench
 
     /**
      * The file copied to the tool's path through a stream.
-     *
-     * @ParamProviders("sizes")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
      */
+    #[ParamProviders('sizes')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchCopyOriginalTo(): void
     {
         $this->library->copyOriginalTo($this->media, $this->directory.'/copy.mp4');
@@ -106,13 +103,10 @@ final class OriginalStreamBench
 
     /**
      * The stream read by chunks of 1 MiB, as a response that sends it would.
-     *
-     * @ParamProviders("sizes")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
      */
+    #[ParamProviders('sizes')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchReadOriginal(): void
     {
         $stream = $this->library->readOriginal($this->media);

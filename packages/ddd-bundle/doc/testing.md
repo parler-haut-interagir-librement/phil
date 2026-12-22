@@ -66,7 +66,7 @@ vendor/bin/phpunit --no-configuration tests
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark` measure the identifier DBAL type, converting 1 to 1 000 hydrated values on a binary and on a native UUID column. Run them from the monorepo root:
+The benchmarks in `tests/Benchmark` measure the identifier DBAL type, converting 1 to 1 000 hydrated values on a binary and on a native UUID column. Run them from the monorepo root:
 
 ```bash
 composer bench -- packages/ddd-bundle/tests/Benchmark

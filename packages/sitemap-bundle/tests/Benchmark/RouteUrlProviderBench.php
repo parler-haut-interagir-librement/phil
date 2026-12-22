@@ -6,6 +6,10 @@ namespace Phil\SitemapBundle\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Sitemap\Sitemap;
 use Phil\SitemapBundle\Infrastructure\Routing\RouteUrlProvider;
 use Symfony\Component\Clock\MockClock;
@@ -21,13 +25,10 @@ use Symfony\Component\Routing\Router;
  *
  * The routes are loaded by a closure, the cheapest loader; YAML files or attributes cost more. The generator is
  * compiled once into a cache directory, as in production.
- *
- * @BeforeMethods("setUp")
- *
- * @Revs(10)
- *
- * @Iterations(5)
  */
+#[BeforeMethods('setUp')]
+#[Revs(10)]
+#[Iterations(5)]
 final class RouteUrlProviderBench
 {
     private string $cacheDir = '';
@@ -58,9 +59,8 @@ final class RouteUrlProviderBench
 
     /**
      * A router as a new request has it: the route collection loaded again.
-     *
-     * @ParamProviders("sizes")
      */
+    #[ParamProviders('sizes')]
     public function benchFreshRouter(): void
     {
         $this->provider($this->router())->provide(new Sitemap(), null);
@@ -68,9 +68,8 @@ final class RouteUrlProviderBench
 
     /**
      * A router whose route collection is already loaded: the URLs alone.
-     *
-     * @ParamProviders("sizes")
      */
+    #[ParamProviders('sizes')]
     public function benchLoadedRouter(): void
     {
         $this->provider($this->router)->provide(new Sitemap(), null);

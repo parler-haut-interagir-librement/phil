@@ -6,6 +6,8 @@ namespace Phil\IncidentMode\Tests\Benchmark;
 
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
 use Phil\IncidentMode\Actor;
 use Phil\IncidentMode\Dbal\DbalActivationStore;
 use Phil\IncidentMode\Dbal\IncidentTables;
@@ -17,11 +19,9 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The check a page makes before it lets a member sign up, post or invite: one indexed question to the store, on SQLite
  * in memory with a journal of 5,000 past incidents, with no incident in force and with two.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"incident-mode"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('incident-mode')]
 final class IncidentModeBench
 {
     private IncidentMode $calm;

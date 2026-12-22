@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\Markup\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Markup\Adapter\AmmoniaPurifier;
 use Phil\Markup\Adapter\DefaultCompiler;
 use Phil\Markup\Adapter\SanitizerPurifier;
@@ -17,13 +21,10 @@ use Phil\Markup\MarkupFormat;
  * the level of the page. Each purifier, at each level, on a comment, a long post and an article; the ammonia purifier
  * only where its extension is loaded, as in the `bench-ext` image of `phil/dev-tools`, and on every length, the short
  * ones included that it gives to the sanitizer by default.
- *
- * @BeforeMethods("setUp")
- *
- * @Revs(20)
- *
- * @Iterations(5)
  */
+#[BeforeMethods('setUp')]
+#[Revs(20)]
+#[Iterations(5)]
 final class PurifierBench
 {
     private const string MARKDOWN = "## A title\n\nSome *emphasis*, **strong**, `code`, [a link](https://example.com/a \"A title\") and ![an image](https://example.com/a.png).\n\n- one\n- two\n  - nested\n\n| a | b |\n|---|---|\n| c | d |\n\n> A quote with <span onclick=\"x\">a handler</span>.\n\n```php\necho 1;\n```\n\n";
@@ -48,10 +49,9 @@ final class PurifierBench
     }
 
     /**
-     * @ParamProviders("cases")
-     *
      * @param array{purifier: string, level: string, bytes: int} $params
      */
+    #[ParamProviders('cases')]
     public function benchPurify(array $params): void
     {
         $this->purifier->purify($this->html, Level::from($params['level']));

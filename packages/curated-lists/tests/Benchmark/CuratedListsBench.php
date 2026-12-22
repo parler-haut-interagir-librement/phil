@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CuratedLists\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
 use Phil\CuratedLists\Access;
 use Phil\CuratedLists\Contract\ItemPresenterInterface;
 use Phil\CuratedLists\CuratedList;
@@ -20,9 +21,8 @@ use Symfony\Component\Clock\MockClock;
  * What a list's pages ask most, over the in-memory store, so that the library's own work shows: a full list of 1 000
  * entries read, an entry moved from the bottom to the top of it, the lists among two hundred that hold an item, and
  * the full list exported as Markdown and as OPML.
- *
- * @Groups({"curated-lists"})
  */
+#[Groups('curated-lists')]
 final readonly class CuratedListsBench
 {
     private CuratedLists $lists;

@@ -26,7 +26,7 @@ composer fuzz -- jscontact-reader
 
 ## Benchmarks
 
-The phpbench subjects under `tests/Benchmark` measure the hot paths at several sizes: a vCard written for one card
+The subjects under `tests/Benchmark` measure the hot paths at several sizes: a vCard written for one card
 and for a directory, a JSContact card read and written. From the monorepo root:
 
 ```sh

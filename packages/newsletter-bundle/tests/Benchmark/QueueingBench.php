@@ -6,6 +6,11 @@ namespace Phil\NewsletterBundle\Tests\Benchmark;
 
 use Doctrine\DBAL\DriverManager;
 use LogicException;
+use Phil\Bench\Attribute\AfterMethods;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\NewsletterBundle\Application\Message\SendDelivery;
 use Phil\NewsletterBundle\Application\SendRuns;
 use Symfony\Component\DependencyInjection\ServiceLocator;
@@ -22,17 +27,12 @@ use Symfony\Component\Messenger\Transport\Serialization\PhpSerializer;
  * `dispatch()` per recipient, as before Messenger 8.2, against `BatchDispatcher` by pages of `SendRuns::PAGE`, as
  * `SendCampaignHandler` and `SendRuns::resume()` do now. One insert, and one transaction, per message is what the
  * batches save.
- *
- * @BeforeMethods("setUp")
- *
- * @AfterMethods("tearDown")
- *
- * @Revs(1)
- *
- * @Iterations(5)
- *
- * @Groups({"newsletter"})
  */
+#[BeforeMethods('setUp')]
+#[AfterMethods('tearDown')]
+#[Revs(1)]
+#[Iterations(5)]
+#[Groups('newsletter')]
 final class QueueingBench
 {
     private const int RECIPIENTS = 2_500;

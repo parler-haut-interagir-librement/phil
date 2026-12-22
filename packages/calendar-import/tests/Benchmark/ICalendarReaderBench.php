@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace Phil\CalendarImport\Tests\Benchmark;
 
 use DateTimeZone;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\CalendarImport\ICalendar\ICalendarReader;
 
 /**
  * Every scheduled refresh reads a whole feed again: a calendar of 2,000 events — in a named zone, each with a long
  * folded description, categories, and one event in ten repeating with an exception — is read once. The time must stay
  * in proportion to the size of the feed.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class ICalendarReaderBench
 {
     private readonly ICalendarReader $reader;
@@ -55,11 +57,8 @@ final class ICalendarReaderBench
         $this->text = implode("\r\n", $lines)."\r\n";
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchReadFeed(): void
     {
         $this->reader->read($this->text, new DateTimeZone('UTC'));

@@ -36,6 +36,7 @@
     },
     "require-dev": {
         "easycorp/easyadmin-bundle": "^5.11.2",
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",

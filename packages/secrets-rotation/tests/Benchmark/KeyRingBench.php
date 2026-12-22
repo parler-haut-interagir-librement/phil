@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\SecretsRotation\Tests\Benchmark;
 
 use DateTimeImmutable;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\SecretsRotation\Key;
 use Phil\SecretsRotation\KeyRing;
 use Phil\SecretsRotation\KeyRingDocument;
@@ -14,9 +17,8 @@ use Phil\SecretsRotation\KeyRingHmac;
  * The work of a request on a full ring of 32 keys: a signature under the current key, a verification under the current
  * key and under the oldest — the same time, since every key is computed —, the 32 hashes of a keyed lookup, and the
  * reading of the stored document.
- *
- * @Groups({"secrets-rotation"})
  */
+#[Groups('secrets-rotation')]
 final readonly class KeyRingBench
 {
     private KeyRingHmac $hmac;
@@ -43,51 +45,36 @@ final readonly class KeyRingBench
         $this->underOldest = hash_hmac('sha256', 'session-id', $ring->get(1)?->material() ?? '');
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchSign(): void
     {
         $this->hmac->sign('session-id');
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchVerifyUnderTheCurrentKey(): void
     {
         $this->hmac->verify('session-id', $this->underCurrent);
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchVerifyUnderTheOldestKey(): void
     {
         $this->hmac->verify('session-id', $this->underOldest);
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchLookupHashes(): void
     {
         $this->hmac->lookupHashes('pseudonym');
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchDecodeTheDocument(): void
     {
         KeyRingDocument::decode($this->document);

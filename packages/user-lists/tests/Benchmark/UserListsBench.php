@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\UserLists\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
 use Phil\UserLists\InMemoryUserListsStore;
 use Phil\UserLists\ListDefinition;
 use Phil\UserLists\UserLists;
@@ -13,9 +14,8 @@ use Symfony\Component\Clock\MockClock;
  * What a member's pages ask most, over the in-memory store, so that the library's own work shows: a full list of 5 000
  * members read for its feed, a hundred members checked and put on a new list at once, the lists a member is on among a
  * hundred, and the members of fifty exclusive lists gathered for the home feed.
- *
- * @Groups({"user-lists"})
  */
+#[Groups('user-lists')]
 final readonly class UserListsBench
 {
     private UserLists $lists;

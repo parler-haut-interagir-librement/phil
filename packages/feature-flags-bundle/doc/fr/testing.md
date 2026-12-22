@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03d1ff1b2bdda03f0b4bd96d7183a9bdfe852444f88b3b5aa9c33800dcf9ef56 -->
+<!-- phil-dev source-sha256=fe637c72182aa9912d51f223fe882d58cef32746a2090ae276c22dc313e21dac -->
 # Tests
 
 ## Les suites du bundle
@@ -164,7 +164,7 @@ Ou lancez `bin/console phil:feature-flags:list --fail-on-expired` en intégratio
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. À partir de la
+Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. À partir de la
 racine du monodépôt :
 
 ```sh

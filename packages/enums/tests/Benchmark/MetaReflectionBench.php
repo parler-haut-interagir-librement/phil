@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\Enums\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\Enums\Attribute\Group;
 use Phil\Enums\Attribute\Label;
 use Phil\Enums\Collection\CaseCollection;
@@ -48,10 +49,9 @@ final class MetaReflectionBench
     }
 
     /**
-     * @ParamProviders("enums")
-     *
      * @param array{enum: string} $params
      */
+    #[ParamProviders('enums')]
     public function benchMetaValueOfEveryCase(array $params): void
     {
         foreach ($this->cases[$params['enum']] as $case) {
@@ -60,10 +60,9 @@ final class MetaReflectionBench
     }
 
     /**
-     * @ParamProviders("enums")
-     *
      * @param array{enum: string} $params
      */
+    #[ParamProviders('enums')]
     public function benchUncachedReadOfEveryCase(array $params): void
     {
         foreach ($this->cases[$params['enum']] as $case) {
@@ -74,20 +73,18 @@ final class MetaReflectionBench
     }
 
     /**
-     * @ParamProviders("enums")
-     *
      * @param array{enum: string} $params
      */
+    #[ParamProviders('enums')]
     public function benchWhereMeta(array $params): void
     {
         $this->collections[$params['enum']]->whereMeta(Label::class, 'Boiling');
     }
 
     /**
-     * @ParamProviders("enums")
-     *
      * @param array{enum: string} $params
      */
+    #[ParamProviders('enums')]
     public function benchGroupByMeta(array $params): void
     {
         $this->collections[$params['enum']]->groupByMeta(Group::class);

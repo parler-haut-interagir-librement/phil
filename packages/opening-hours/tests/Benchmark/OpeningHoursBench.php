@@ -7,6 +7,9 @@ namespace Phil\OpeningHours\Tests\Benchmark;
 use DateTimeImmutable;
 use DateTimeZone;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\OpeningHours\DayHours;
 use Phil\OpeningHours\HoursText;
 use Phil\OpeningHours\OpeningHours;
@@ -15,9 +18,8 @@ use Phil\OpeningHours\SpecialHours;
 /**
  * Listing pages ask each place when it next opens; a place closed for long walks up to a year of days, each checked
  * against every special period.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class OpeningHoursBench
 {
     private OpeningHours $hours;
@@ -48,11 +50,8 @@ final class OpeningHoursBench
         $this->hours = OpeningHours::of($week, $specials, 'America/Toronto');
     }
 
-    /**
-     * @ParamProviders("places")
-     *
-     * @Revs(20)
-     */
+    #[ParamProviders('places')]
+    #[Revs(20)]
     public function benchNextOpening(): void
     {
         $this->hours->nextOpening($this->moment);

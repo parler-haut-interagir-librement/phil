@@ -56,7 +56,7 @@ vendor/bin/phpunit --no-configuration tests
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark/` measure `CashSessions::report()` on SQLite in memory, in a fresh unit
+The benchmarks in `tests/Benchmark/` measure `CashSessions::report()` on SQLite in memory, in a fresh unit
 of work, for sessions of 20, 200 and 800 sales. From the monorepo root:
 
 ```bash

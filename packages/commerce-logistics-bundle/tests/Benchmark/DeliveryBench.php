@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\CommerceLogisticsBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
@@ -19,9 +23,8 @@ use Phil\Money\Money;
 /**
  * The shipping processor runs on every recompute of a cart, and each run loads every active delivery method and
  * filters them by zone and currency in PHP; the checkout lists the same options once more.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final readonly class DeliveryBench
 {
     private DeliveryOptions $options;
@@ -66,25 +69,17 @@ final readonly class DeliveryBench
         $this->order->chooseDeliveryMethod('chosen');
     }
 
-    /**
-     * @Revs(500)
-     *
-     * @Iterations(5)
-     *
-     * @ParamProviders("methodCounts")
-     */
+    #[Revs(500)]
+    #[Iterations(5)]
+    #[ParamProviders('methodCounts')]
     public function benchFor(): void
     {
         $this->options->for($this->order);
     }
 
-    /**
-     * @Revs(500)
-     *
-     * @Iterations(5)
-     *
-     * @ParamProviders("methodCounts")
-     */
+    #[Revs(500)]
+    #[Iterations(5)]
+    #[ParamProviders('methodCounts')]
     public function benchProcess(): void
     {
         $this->processor->process($this->order);

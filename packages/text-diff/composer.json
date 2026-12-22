@@ -25,6 +25,7 @@
         "phil/ujo": "^0.3@dev"
     },
     "require-dev": {
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4"
     },
     "minimum-stability": "dev",

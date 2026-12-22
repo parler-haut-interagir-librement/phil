@@ -90,7 +90,7 @@ To test a receiver written without the library, use the fixed `v1a` example in
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark` measure the hot paths at several sizes. From the root of the monorepo:
+The benchmarks in `tests/Benchmark` measure the hot paths at several sizes. From the root of the monorepo:
 
 ```sh
 composer bench -- packages/standard-webhooks/tests/Benchmark

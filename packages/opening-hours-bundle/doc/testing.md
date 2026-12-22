@@ -16,7 +16,7 @@ vendor/bin/phpunit packages/opening-hours-bundle/tests
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark/` measure `opening_hours_week` over listings of one to two hundred places, against a formatter built per text. From the monorepo root:
+The benchmarks in `tests/Benchmark/` measure `opening_hours_week` over listings of one to two hundred places, against a formatter built per text. From the monorepo root:
 
 ```sh
 composer bench -- packages/opening-hours-bundle/tests/Benchmark

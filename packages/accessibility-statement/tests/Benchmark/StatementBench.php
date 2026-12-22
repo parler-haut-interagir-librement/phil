@@ -17,6 +17,8 @@ use Phil\AccessibilityStatement\ConformanceTarget;
 use Phil\AccessibilityStatement\Statement;
 use Phil\AccessibilityStatement\StatementGenerator;
 use Phil\AccessibilityStatement\StatementReader;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 
 /**
  * A statement is read on each view of its page when it is kept as JSON: one of 200 non-conformities, in two languages,
@@ -80,21 +82,15 @@ final readonly class StatementBench
         $this->audit = new AuditResult(new DateTimeImmutable('2026-11-07'), $pages);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchReadJson(): void
     {
         StatementReader::fromJson($this->json);
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchGenerate(): void
     {
         $this->generator->generate($this->statement, $this->audit, new DateTimeImmutable('2026-11-08T12:00:00+00:00'));

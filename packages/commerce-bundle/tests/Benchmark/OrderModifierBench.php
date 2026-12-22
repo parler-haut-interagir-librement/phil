@@ -7,6 +7,9 @@ namespace Phil\CommerceBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use Generator;
 use Override;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CommerceBundle\Application\ConfiguredTaxRates;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Application\Port\SellableResolver;
@@ -21,9 +24,8 @@ use Phil\Money\Money;
 /**
  * Every cart change re-runs every order processor over the whole order, and every total sums lines and adjustments
  * in the order's currency, which `Order::$currency` rebuilds through `Currency::of` on each access.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final readonly class OrderModifierBench
 {
     private OrderModifier $modifier;
@@ -83,19 +85,15 @@ final readonly class OrderModifierBench
 
     /**
      * One unit added to an existing line: resolve, price, then every processor over the whole order.
-     *
-     * @ParamProviders("orders")
-     *
-     * @Revs(50)
      */
+    #[ParamProviders('orders')]
+    #[Revs(50)]
     public function benchAdd(): void
     {
         $this->modifier->add($this->order, $this->reference, 1, $this->context);
     }
 
-    /**
-     * @ParamProviders("orders")
-     */
+    #[ParamProviders('orders')]
     public function benchTotal(): void
     {
         $this->order->total();

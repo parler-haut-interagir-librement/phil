@@ -7,6 +7,10 @@ namespace Phil\SettingsBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\SettingsBundle\Application\DocumentAttributes;
 use Phil\SettingsBundle\Application\SettingCatalog;
 use Phil\SettingsBundle\Application\Settings;
@@ -23,11 +27,9 @@ use Symfony\Component\Clock\MockClock;
  * The hot paths, run on every page: the attributes of the root element for a user whose values are read from a table
  * of a thousand users — once per request, then from the service —, the same for a visitor through their cookie, and
  * the cookie read on its own.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"settings"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('settings')]
 final class SettingsBench
 {
     private SettingCatalog $catalog;
@@ -73,42 +75,31 @@ final class SettingsBench
 
     /**
      * A new request: the values read from the table, then the attributes.
-     *
-     * @Revs(1000)
-     *
-     * @Iterations(5)
      */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchUserAttributesOnANewRequest(): void
     {
         $this->settings->reset();
         $this->attributes->attributes();
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchUserAttributesWithinARequest(): void
     {
         $this->attributes->attributes();
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchVisitorAttributes(): void
     {
         $this->visitorAttributes->attributes();
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchCookie(): void
     {
         $this->format->parse('display.contrast=more&display.motion=reduce&display.text_size=large&display.theme=dark');

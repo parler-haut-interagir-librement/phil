@@ -13,7 +13,7 @@ vendor/bin/phpunit packages/migration/tests
 
 ## Benchmarks
 
-The phpbench subjects under `tests/Benchmark` measure the hot paths at several sizes. From the monorepo root:
+The subjects under `tests/Benchmark` measure the hot paths at several sizes. From the monorepo root:
 
 ```sh
 composer bench -- packages/migration/tests/Benchmark

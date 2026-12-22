@@ -29,6 +29,7 @@
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2"
     },

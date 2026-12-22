@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\Reputation\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\Reputation\InMemoryReputationStore;
 use Phil\Reputation\Reputation;
 use Phil\Reputation\ReputationRules;
@@ -12,9 +15,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The paths a request takes: a recognition given on a contribution, a standing read beside a member's name, a history
  * read from a long ledger, and rules read from configuration when a worker starts.
- *
- * @Groups({"reputation"})
  */
+#[Groups('reputation')]
 final class ReputationBench
 {
     private readonly Reputation $reputation;
@@ -38,41 +40,29 @@ final class ReputationBench
         }
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchRecognizeANewMember(): void
     {
         $this->reputation->recognize('helpful', 'voter-'.++$this->voter, 'member-'.$this->voter, 'answer:1');
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
     public function benchStandingOfALongLedger(): void
     {
         $this->reputation->standingOf('veteran');
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
     public function benchHistoryOfALongLedger(): void
     {
         $this->reputation->historyOf('veteran', 50);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchReadRules(): void
     {
         ReputationRules::fromArray([

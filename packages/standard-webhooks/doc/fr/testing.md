@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=86415c99a70758e0bfb3755ce09d9360fe3e15ca3979cd97fdd5fb9268ee9a07 -->
+<!-- phil-dev source-sha256=08f9e0c1228195465fbdae4374abbef84bdf14626b9c2dbbb6c2b198ff626ad0 -->
 # Tests
 
 ## Ce que couvrent les tests propres à la bibliothèque
@@ -93,7 +93,7 @@ Pour tester un récepteur écrit sans la bibliothèque, utilisez l'exemple `v1a`
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine
+Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine
 du monodépôt :
 
 ```sh

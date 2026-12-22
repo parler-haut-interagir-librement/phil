@@ -44,6 +44,7 @@
         "easycorp/easyadmin-bundle": "^5.11.2",
         "league/flysystem": "^3.36",
         "league/flysystem-memory": "^3.31",
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/ai-mate": "^1.0@beta",
         "symfony/browser-kit": "^8.2.2",

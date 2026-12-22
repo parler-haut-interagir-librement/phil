@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\ProfilesBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\ProfilesBundle\Application\ProfilePages;
 use Phil\ProfilesBundle\Application\Profiles;
 use Phil\ProfilesBundle\Domain\Enum\Audience;
@@ -21,9 +24,8 @@ use Symfony\Component\Clock\MockClock;
  * The paths a profile takes on each request, over a memory store: the page of a profile that fills the fifty fields an
  * application may declare, a page of the directory filtered on a field among 2,000 listed profiles, and the reading of
  * the `rel="me"` links of a page of 512 KiB.
- *
- * @Groups({"profiles-bundle"})
  */
+#[Groups('profiles-bundle')]
 final readonly class ProfilesBundleBench
 {
     private ProfilePages $pages;
@@ -59,31 +61,22 @@ final readonly class ProfilesBundleBench
         $this->page = Url::fromString('https://blog.example/');
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchPage(): void
     {
         $this->pages->view('member-1', Viewer::member('member-2'));
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchDirectory(): void
     {
         $this->pages->directory(Viewer::member('member-2'), ['city' => 'laval'], 20, 40);
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(10)]
+    #[Iterations(5)]
     public function benchRelMe(): void
     {
         RelMe::links($this->html, $this->page);

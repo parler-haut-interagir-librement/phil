@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\HttpCacheTagsBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\HttpCacheTagsBundle\Application\ResponseTags;
 use Phil\HttpCacheTagsBundle\Domain\ValueObject\CacheTag;
 use Phil\HttpCacheTagsBundle\Infrastructure\Http\ResponseTagsListener;
@@ -17,11 +20,9 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 /**
  * A listing template calls `cache_tag()` once per item it renders, and each tag is checked against a pattern before
  * it is kept, repeated ones included; the tags are then joined into a header on every main response.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"http-cache"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('http-cache')]
 final class ResponseTagsBench
 {
     private readonly ResponseTags $tags;
@@ -67,9 +68,8 @@ final class ResponseTagsBench
 
     /**
      * What one page does: the templates tag every item, then the response leaves with its header.
-     *
-     * @ParamProviders("pages")
      */
+    #[ParamProviders('pages')]
     public function benchRenderAndRespond(): void
     {
         foreach ($this->items as [$product, $category]) {
@@ -81,9 +81,8 @@ final class ResponseTagsBench
 
     /**
      * The validation alone: every value through the pattern, half of them repeated.
-     *
-     * @ParamProviders("pages")
      */
+    #[ParamProviders('pages')]
     public function benchList(): void
     {
         CacheTag::list(array_merge(...$this->items));

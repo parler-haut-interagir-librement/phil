@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\UserBlocks\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\UserBlocks\Content;
 use Phil\UserBlocks\Context;
 use Phil\UserBlocks\FilterAction;
@@ -20,9 +23,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The paths a request takes: a viewer's measures compiled for a page, a piece of content judged against the most
  * filters a member keeps, a mention checked before it is sent, and a notification fanned out to a thousand recipients.
- *
- * @Groups({"user-blocks"})
  */
+#[Groups('user-blocks')]
 final readonly class UserBlocksBench
 {
     private UserBlocks $blocks;
@@ -66,41 +68,29 @@ final readonly class UserBlocksBench
         $this->post = new Content('author', str_repeat('A plain sentence of a forum post that names nothing filtered. ', 32), ['general'], ['cdn.news.example.org']);
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
     public function benchCompileAHeavyViewer(): void
     {
         $this->blocks->viewerFilter('viewer');
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchJudgeTwoKilobytesAgainstFiftyFilters(): void
     {
         $this->filter->decide($this->post, Context::Feed);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchCheckAMention(): void
     {
         $this->blocks->canInteract('author', 'viewer', Interaction::Mention);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchNotifyAThousandRecipients(): void
     {
         $this->blocks->recipientsToNotify($this->post, $this->recipients);

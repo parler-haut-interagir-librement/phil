@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9210d2cbb8a752a636808669c44213e1b3c5360fcbb10f244ac1dd566a65108c -->
+<!-- phil-dev source-sha256=e73877f39a1253b80ef3966b747a086841289cfc1f95989347c7d506f6bfd98a -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -27,7 +27,7 @@ composer fuzz -- jscontact-reader
 
 ## Bancs d'essai
 
-Les sujets phpbench sous `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles : une vCard écrite pour
+Les sujets sous `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles : une vCard écrite pour
 une fiche et pour un annuaire, une fiche JSContact lue et écrite. Depuis la racine du monodépôt :
 
 ```sh

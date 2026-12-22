@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\StructuredData\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\StructuredData\Graph;
 use Phil\StructuredData\JsonLd;
 use Phil\StructuredData\Node;
@@ -21,11 +25,9 @@ use Phil\StructuredData\Type\WebSite;
  * The graph of a page is assembled and written on every page rendered: the site, the organisation, the page and its
  * breadcrumb, then the nodes of the content — none for a plain page, a calendar of events for a listing. The
  * organisation is given again by each event, so that every one of them merges into the first.
- *
- * @BeforeMethods("setUp")
- *
- * @Iterations(5)
  */
+#[BeforeMethods('setUp')]
+#[Iterations(5)]
 final class JsonLdBench
 {
     /** @var list<Node> */
@@ -62,21 +64,15 @@ final class JsonLdBench
         $this->graph = Graph::of(...$this->nodes);
     }
 
-    /**
-     * @ParamProviders("pages")
-     *
-     * @Revs(20)
-     */
+    #[ParamProviders('pages')]
+    #[Revs(20)]
     public function benchAssemble(): Graph
     {
         return Graph::of(...$this->nodes);
     }
 
-    /**
-     * @ParamProviders("pages")
-     *
-     * @Revs(20)
-     */
+    #[ParamProviders('pages')]
+    #[Revs(20)]
     public function benchScript(): string
     {
         return JsonLd::script($this->graph ?? Graph::of(), 'bm9uY2U=');

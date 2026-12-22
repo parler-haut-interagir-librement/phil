@@ -6,6 +6,10 @@ namespace Phil\CommerceLogisticsBundle\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
@@ -21,9 +25,8 @@ use Phil\Money\Money;
  *
  * The in-memory repository finds levels by scanning them, where Doctrine runs one `IN` query: its share grows with
  * the levels times the SKUs asked and is part of the numbers.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class StockBench
 {
     private readonly InMemoryLogistics $repository;
@@ -75,13 +78,10 @@ final class StockBench
 
     /**
      * Each rev forgets the reservations of the one before, so the same order is reserved again rather than skipped.
-     *
-     * @Revs(50)
-     *
-     * @Iterations(5)
-     *
-     * @ParamProviders("orders")
      */
+    #[Revs(50)]
+    #[Iterations(5)]
+    #[ParamProviders('orders')]
     public function benchReserve(): void
     {
         $this->repository->reservations = [];

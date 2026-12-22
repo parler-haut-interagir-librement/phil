@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4abf11a9a213a0030ec9476ef6b41cd0e3bfd6d41caf8e28d55e3d11467e5e3f -->
+<!-- phil-dev source-sha256=3ca2d4f8b9884cb5b49a8c710ddd740d7a269782d4845c63de81f3055445af92 -->
 # Tests
 
 ## Comment le module est testé
@@ -68,7 +68,7 @@ composer fuzz -- chosen-price successor
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `PriceBookPrices::priceFor()`, avec les grilles déjà lues et
+Les bancs d'essai de `tests/Benchmark/` mesurent `PriceBookPrices::priceFor()`, avec les grilles déjà lues et
 sur la première ligne d'une requête, sur des grilles de 10 à 500 *SKU*. Depuis la racine du monodépôt :
 
 ```bash
