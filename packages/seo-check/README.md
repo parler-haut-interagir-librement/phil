@@ -18,7 +18,7 @@ announces it with `PagePublished`, and lists the points to correct, after the SE
 - links search engines can follow, with a text that says where they lead, and images with an `alt`;
 - no dead link, from the statuses a link checker last saw;
 - with phil/structured-data, valid JSON-LD; with phil/social-cards, complete share tags; with phil/link-checker, the
-  statuses of the links from its checker.
+  statuses of the links from its checker and the robots.txt of each storefront.
 
 The report is a list, rendered as text, JSON or a fragment of HTML for an administration. It has no overall score, and
 it never stops a publication: the page is already online when it is checked. It measures no keyword density and no
@@ -36,6 +36,7 @@ through `LinkStatuses`.
 | `PageCheckFactory`: the page from `PagePublished` and `RenderedPages`, indexing by channel | Implemented and tested |
 | The dead links, through `LinkStatuses` | Implemented and tested |
 | `Bridge\LinkChecker\LinkCheckerStatuses`, `LinkStatuses` by phil/link-checker | Implemented and tested |
+| `RobotsTxt`, `ChannelRobots`, `Bridge\LinkChecker\RobotsTxtChannels`: robots.txt by storefront | Implemented and tested |
 | The rules of `Bridge\`: structured data, share tags | Implemented and tested |
 | The text, JSON and HTML renderers; the messages in English and French | Implemented and tested |
 

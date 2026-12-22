@@ -119,9 +119,9 @@ contenu lui-même. Un lien vers l'un des `internalHosts` donnés au vérificateu
 3. Dans la page trouvée — vivante ou redirigée —, le fragment doit nommer l'`id` d'un élément ou le `name` d'un
    élément `a`, tel qu'écrit ou décodé du pourcentage. Un fragment vide et `top` désignent toujours le haut de la page.
 
-Une page lue en partie seulement — au-delà des octets des limites ou de l'extracteur — peut contenir l'élément plus bas :
-ses ancres ne sont alors pas jugées, et le lien garde l'état de sa page. Les ancres d'un autre site ne sont jamais
-vérifiées.
+Une page lue en partie seulement — au-delà des octets des limites ou de l'extracteur — peut contenir l'élément plus
+bas : ses ancres ne sont alors pas jugées, et le lien garde l'état de sa page. Les ancres d'un autre site ne sont
+jamais vérifiées.
 
 ## Le rapport
 
