@@ -58,8 +58,14 @@ do:
 - or name a `cache_pool` on a shared store — Redis, Memcached, a database;
 - or, on a single server, set `single_server: true`.
 
-The check reads the service definitions — the parent adapter of the pool, or its class —, follows aliases and parents,
-and takes any other pool as shared. Other environments are not checked.
+The check reads the service definitions — the parent adapter of the pool, or its class — and follows aliases and
+parents. It knows as shared the Redis, Valkey, Memcached, PDO, Doctrine DBAL, MongoDB and Couchbase adapters of Symfony.
+Any other pool — a class of the application, `TagAwareAdapter`, a chain of pools — may keep its items anywhere: it is
+refused too, until `shared_pool: true` declares that every server shares it. The check reads no address: a Redis or an
+SQLite file of each server passes. Other environments are not checked.
+
+A logout request of the identity provider is accepted once as well, its ID kept with the accepted assertions: one sent
+again is refused with 400, neither announced nor answered.
 
 ## The cache
 

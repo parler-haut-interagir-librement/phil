@@ -199,6 +199,46 @@ final class AgsClientTest extends TestCase
         $this->ags()->lineItems($this->lti->platform, $endpoint);
     }
 
+    public function testTheTokenGoesToTheOriginsOfTheLaunchOnly(): void
+    {
+        $other = Url::fromString('https://evil.example.net/c/1/lineitems/9');
+        $endpoint = $this->endpoint(Scope::ALL);
+        $ags = $this->ags();
+        $calls = [
+            'page' => fn (): LineItemPage => $ags->lineItems($this->lti->platform, $endpoint, page: $other),
+            'read' => fn (): LineItem => $ags->lineItem($this->lti->platform, $endpoint, $other),
+            'update' => fn (): LineItem => $ags->updateLineItem($this->lti->platform, $endpoint, new LineItem(1.0, 'x', $other)),
+            'delete' => fn () => $ags->deleteLineItem($this->lti->platform, $endpoint, $other),
+            'score' => fn () => $ags->publishScore($this->lti->platform, $endpoint, $this->score(), $other),
+            'results' => fn (): array => $ags->results($this->lti->platform, $endpoint, $other),
+        ];
+
+        foreach ($calls as $name => $call) {
+            try {
+                $call();
+                self::fail($name);
+            } catch (InvalidRequest $invalidRequest) {
+                self::assertSame('The access token of the platform is not sent to "https://evil.example.net/…", an origin the launch does not give.', $invalidRequest->getMessage(), $name);
+            }
+        }
+
+        self::assertSame([], $this->client->requests);
+    }
+
+    public function testEachAddressOfTheLaunchAndTheTokenEndpointGiveTheirOrigin(): void
+    {
+        $items = Url::fromString('https://items.example.org/c/1/lineitems');
+        $item = Url::fromString('https://item.example.org/c/1/lineitems/9');
+        $given = Url::fromString('https://lms.example.org/c/1/lineitems/3');
+        $this->answers = array_fill(0, 3, new ServiceResponse(204, [], ''));
+
+        foreach ([$items, $item, $given] as $target) {
+            $this->ags()->publishScore($this->lti->platform, new AgsEndpoint(Scope::ALL, $items, $item), $this->score(), $target);
+        }
+
+        self::assertSame(['items.example.org', 'item.example.org', 'lms.example.org'], array_map(static fn (ServiceRequest $request): string => $request->url->host, $this->serviceRequests()));
+    }
+
     public function testABadAnswerFails(): void
     {
         $cases = [

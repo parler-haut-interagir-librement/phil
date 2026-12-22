@@ -6,6 +6,27 @@ All notable changes to `phil/saml-sp` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `ReplayedLogoutRequest`: a logout request already accepted once, presented again.
+- `HttpRedirect::MAX_QUERY`: the longest query of a redirected message, 65,536 bytes.
+
+### Changed
+
+- `LogoutProcessor` takes a `ReplayGuard` after the clock, before the policy: the one of `ResponseProcessor`, whose
+  table or pool needs no change.
+- `TimeWindow::checkIssued()` returns until when a message without an expiry of its own is remembered.
+
+### Security
+
+- A logout request is accepted once: one captured could be presented again, and sign the person out again, for as long
+  as its issue instant held, twelve minutes by default.
+- `HttpRedirect::receive()` refuses a query longer than 65,536 bytes before it cuts it into parameters.
+
 ## 0.1.5-alpha - 2026-12-18
 
 ### Changed

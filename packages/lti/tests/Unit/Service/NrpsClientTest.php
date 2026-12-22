@@ -6,6 +6,7 @@ namespace Phil\Lti\Tests\Unit\Service;
 
 use ArrayObject;
 use Phil\Lti\Exception\InvalidData;
+use Phil\Lti\Exception\InvalidRequest;
 use Phil\Lti\Exception\ServiceFailed;
 use Phil\Lti\Http\ServiceRequest;
 use Phil\Lti\Http\ServiceResponse;
@@ -25,6 +26,7 @@ use Phil\Lti\Tests\Fixture\RecordingServiceClient;
 use Phil\Url\Exception\InvalidUrl;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
@@ -105,6 +107,48 @@ final class NrpsClientTest extends TestCase
 
         self::assertCount(NrpsClient::MAX_PAGES, $read);
         self::assertCount(NrpsClient::MAX_PAGES, $this->serviceRequests());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function otherOrigins(): iterable
+    {
+        yield 'another host' => ['https://evil.example.net/c/1/members?p=2'];
+        yield 'another port' => ['https://lms.example.org:8443/c/1/members?p=2'];
+        yield 'a host below' => ['https://a.lms.example.org/c/1/members?p=2'];
+    }
+
+    #[DataProvider('otherOrigins')]
+    public function testTheTokenDoesNotFollowANextPageToAnotherOrigin(string $next): void
+    {
+        $this->answers = [$this->page([$this->member('u1')], ['<'.$next.'>; rel="next"']), $this->page([$this->member('u2')])];
+        $read = new ArrayObject();
+
+        try {
+            foreach ($this->nrps()->members($this->lti->platform, $this->endpoint()) as $member) {
+                $read->append($member->userId);
+            }
+
+            self::fail('The next page was read on another origin.');
+        } catch (InvalidRequest $invalidRequest) {
+            self::assertStringStartsWith('The access token of the platform is not sent to "https://', $invalidRequest->getMessage());
+        }
+
+        self::assertSame(['u1'], $read->getArrayCopy());
+        self::assertSame([self::MEMBERS], array_map(static fn (ServiceRequest $request): string => $request->url->toString(), $this->serviceRequests()));
+    }
+
+    public function testNoTokenIsAskedForAPageOnAnotherOrigin(): void
+    {
+        try {
+            $this->nrps()->page($this->lti->platform, $this->endpoint(), page: Url::fromString('https://evil.example.net/members?p=2'));
+            self::fail('A page was read on another origin.');
+        } catch (InvalidRequest $invalidRequest) {
+            self::assertSame('The access token of the platform is not sent to "https://evil.example.net/…", an origin the launch does not give.', $invalidRequest->getMessage());
+        }
+
+        self::assertSame([], $this->client->requests);
     }
 
     public function testABadPageIsRefused(): void

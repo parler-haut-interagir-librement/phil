@@ -6,6 +6,7 @@ namespace Phil\Lti\Service;
 
 use JsonException;
 use Phil\Lti\Contract\ServiceClient;
+use Phil\Lti\Exception\InvalidRequest;
 use Phil\Lti\Exception\ServiceFailed;
 use Phil\Lti\Http\ServiceRequest;
 use Phil\Lti\Http\ServiceResponse;
@@ -14,7 +15,9 @@ use Phil\Url\ShownAddress;
 use Phil\Url\Url;
 
 /**
- * A call of the tool to a service of a platform with an access token of the scope it needs, its JSON read.
+ * A call of the tool to a service of a platform with an access token of the scope it needs, its JSON read. The token
+ * goes to the origins of the addresses the launch gave and of the token endpoint that issued it, and to no other: the
+ * address of a next page or of a line item comes from an answer, which may name any host.
  *
  * @internal
  */
@@ -30,10 +33,20 @@ final readonly class ServiceCall
 
     /**
      * @param list<string>                 $scopes
+     * @param list<Url|null>               $granted the addresses the claim of the launch gives for the service
      * @param array<array-key, mixed>|null $body
+     *
+     * @throws InvalidRequest when the address is on none of these origins; no token is asked for
+     * @throws ServiceFailed
      */
-    public function send(PlatformRegistration $platform, array $scopes, string $method, Url $url, string $accept, ?array $body = null, ?string $contentType = null): ServiceResponse
+    public function send(PlatformRegistration $platform, array $scopes, string $method, Url $url, array $granted, string $accept, ?array $body = null, ?string $contentType = null): ServiceResponse
     {
+        $origins = array_map(static fn (?Url $address): ?string => $address?->origin(), [$platform->tokenUrl, ...$granted]);
+
+        if (!\in_array($url->origin(), $origins, true)) {
+            throw InvalidRequest::because(\sprintf('The access token of the platform is not sent to "%s", an origin the launch does not give.', ShownAddress::of($url->toString())));
+        }
+
         $headers = ['Authorization' => 'Bearer '.$this->tokens->token($platform, $scopes), 'Accept' => $accept];
 
         if (null !== $contentType) {

@@ -8,7 +8,7 @@ use RuntimeException;
 
 /**
  * A login initiation, an authentication request or a launch whose parameters are missing, malformed or do not match
- * what was registered or remembered.
+ * what was registered or remembered; a call to a service that the launch does not grant.
  */
 final class InvalidRequest extends RuntimeException implements LtiException
 {

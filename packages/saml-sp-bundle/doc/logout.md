@@ -29,4 +29,5 @@ session indexes, which the token of each session holds in its attributes `phil_s
 ## Bindings
 
 Logout messages are sent on HTTP-Redirect when the identity provider offers it, on HTTP-POST otherwise, always signed.
-Messages received are accepted on both, signed in the query or inside; an unsigned one is refused with 400.
+Messages received are accepted on both, signed in the query or inside; an unsigned one, or a
+request already accepted, is refused with 400.

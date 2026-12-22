@@ -18,8 +18,9 @@ Single logout is optional: an identity provider without a logout service in its 
 ## Initiated by the identity provider
 
 1. The identity provider sends a `LogoutRequest` to the logout service of the service provider.
-2. `LogoutProcessor::request($message, $idp, $sp)` verifies it and returns a `LogoutRequest`: its ID, the name
-   identifier of the person and the session indexes it names.
+2. `new LogoutProcessor($clock, $replayGuard)->request($message, $idp, $sp)` verifies it and returns a `LogoutRequest`:
+   its ID, the name identifier of the person and the session indexes it names. The guard is the one of
+   `ResponseProcessor`; a request presented again is refused with `ReplayedLogoutRequest`.
 3. The application ends the sessions of that person, then answers with
    `MessageFactory::logoutResponse($sp, $idp, $request->id)`, success unless it says `false`.
 
@@ -30,4 +31,5 @@ with the certificates of the identity provider — the signed text is the query 
 HTTP-POST by the signature inside, which `LogoutProcessor` verifies as it does a response's. An unsigned logout message
 is refused, so that no page can sign a person out by sending their browser to the logout service. Its issuer is the
 identity provider, its destination, when present, the logout service of the service provider, its issue instant within
-the time accepted, and a `NotOnOrAfter` of a request ahead; the response answers the request this browser sent.
+the time accepted, and a `NotOnOrAfter` of a request ahead; a request is accepted once, see
+[Security](security.md#replay); the response answers the request this browser sent.

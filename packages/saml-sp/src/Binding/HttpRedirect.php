@@ -18,12 +18,15 @@ use Phil\Url\Url;
 
 /**
  * The HTTP-Redirect binding: the message deflated, in base64, in the query; its signature over the query itself,
- * `SAMLRequest=…&RelayState=…&SigAlg=…` as sent, never re-encoded. Reading inflates within the budget of a message, so
- * that a small query cannot expand into a large document.
+ * `SAMLRequest=…&RelayState=…&SigAlg=…` as sent, never re-encoded. Reading refuses a query longer than `MAX_QUERY` before it cuts it,
+ * and inflates within the budget of a message, so that a small query cannot expand into a large document.
  */
 final class HttpRedirect
 {
     public const int MAX_RELAY_STATE = 1024;
+
+    /** The longest query read, in bytes: well past the addresses browsers and servers carry. */
+    public const int MAX_QUERY = 65_536;
 
     private const array PARAMETERS = ['SAMLRequest', 'SAMLResponse', 'RelayState', 'SigAlg', 'Signature'];
 
@@ -59,6 +62,10 @@ final class HttpRedirect
      */
     public static function receive(string $query, array $certificates, SignaturePolicy $policy = new SignaturePolicy(), XmlBudget $budget = new XmlBudget()): ReceivedMessage
     {
+        if (\strlen($query) > self::MAX_QUERY) {
+            throw InvalidMessage::because(\sprintf('The query of a redirected message has %d bytes at most.', self::MAX_QUERY));
+        }
+
         $raw = self::parameters($query);
         $parameter = isset($raw['SAMLRequest']) ? 'SAMLRequest' : 'SAMLResponse';
 

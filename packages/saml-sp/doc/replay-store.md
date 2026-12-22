@@ -1,8 +1,10 @@
 # The replay store
 
-An assertion is accepted once: `ResponseProcessor` asks its `ReplayGuard` whether this is the first use of the
-assertion of this issuer, and refuses it with `ReplayedAssertion` otherwise. The guard remembers each assertion until
-the latest of its expiries plus the clock skew. Three guards come with the library:
+An assertion is accepted once: `ResponseProcessor` asks its `ReplayGuard` whether this is the first use of the assertion
+of this issuer, and refuses it with `ReplayedAssertion` otherwise. The guard remembers each assertion until the latest
+of its expiries plus the clock skew. `LogoutProcessor` asks the same guard about each logout request, which takes a row
+or an item like an assertion: SAML makes an ID unique among all the messages of an issuer. Three guards come with the
+library:
 
 | Guard | Where it remembers | Use it for |
 |---|---|---|

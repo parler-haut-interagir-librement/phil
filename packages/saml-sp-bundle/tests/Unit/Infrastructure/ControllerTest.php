@@ -130,7 +130,7 @@ final class ControllerTest extends TestCase
         $controller = new SamlController(
             $providers,
             new SamlLogin($providers, $factory, new ResponseProcessor($this->clock, new InMemoryReplayGuard($this->clock)), $this->requests, $this->clock),
-            new SamlLogout($providers, $factory, new LogoutProcessor($this->clock), $this->requests, $this->clock, $this->events),
+            new SamlLogout($providers, $factory, new LogoutProcessor($this->clock, new InMemoryReplayGuard($this->clock)), $this->requests, $this->clock, $this->events),
             $this->events,
             new SecurityPolicy(),
         );
@@ -253,7 +253,7 @@ final class ControllerTest extends TestCase
         return new SamlController(
             $providers,
             new SamlLogin($providers, $factory, new ResponseProcessor($this->clock, new InMemoryReplayGuard($this->clock)), $this->requests, $this->clock),
-            new SamlLogout($providers, $factory, new LogoutProcessor($this->clock), $this->requests, $this->clock, $this->events),
+            new SamlLogout($providers, $factory, new LogoutProcessor($this->clock, new InMemoryReplayGuard($this->clock)), $this->requests, $this->clock, $this->events),
             $this->events,
             new SecurityPolicy(),
             $tokens ? $this->tokens : null,

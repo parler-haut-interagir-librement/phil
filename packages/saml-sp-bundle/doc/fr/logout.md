@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f97e5037fb6679f36ab8344e2983a8b646dfd50353a62818effdace49a8295b -->
+<!-- phil-dev source-sha256=27a71674acd0e829aca10606a322d27c7e083eb118dd532c784b6c1e0a16b350 -->
 # Déconnexion unique
 
 ## Depuis l'application
@@ -31,4 +31,4 @@ garde dans ses attributs `phil_saml_sp.name_id` et `phil_saml_sp.session_index`.
 
 Les messages de déconnexion sont envoyés sur HTTP-Redirect quand le fournisseur d'identité l'offre, sur HTTP-POST
 autrement, toujours signés. Les messages reçus sont acceptés sur les deux, signés dans la requête ou à l'intérieur ; un
-message non signé est refusé avec 400.
+message non signé, ou une requête déjà acceptée, est refusé avec 400.

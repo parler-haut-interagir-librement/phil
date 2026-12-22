@@ -87,6 +87,7 @@ final class PhilSamlSpBundle extends AbstractBundle
                     ->end()
                 ->end()
                 ->booleanNode('single_server')->info('Whether the application runs on a single server, where a cache pool local to the server may remember the accepted assertions in the prod environment.')->defaultFalse()->end()
+                ->booleanNode('shared_pool')->info('Declares that every server shares the store of the cache pool, when its definition does not tell: a class of the application, a decorator. A pool known to be local stays refused in the prod environment.')->defaultFalse()->end()
                 ->integerNode('metadata_lifetime')->info('The seconds fetched metadata is kept.')->min(60)->max(2_592_000)->defaultValue(86_400)->end()
                 ->integerNode('request_lifetime')->info('The seconds a request waits for its response.')->min(60)->max(3600)->defaultValue(600)->end()
                 ->scalarNode('clock')->info('The PSR-20 clock of the time checks.')->cannotBeEmpty()->defaultValue('clock')->end()

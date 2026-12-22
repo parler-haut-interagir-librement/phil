@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff15deedead83013194bf92d2aae655702a596b03f5914a8e5c01eb58c7ecf97 -->
+<!-- phil-dev source-sha256=f7c1d8365364469b1c392d88723988af0a856f0dc8f17ae4e7784aba6518672d -->
 # Sécurité
 
 ## XML
@@ -13,6 +13,7 @@ assertion déchiffrée :
 - une instruction de traitement ou une référence d'entité est refusée après l'analyse ;
 - les octets, la profondeur des éléments et le nombre de nœuds sont bornés par un `XmlBudget` : 256 Kio, 32 niveaux et
   10 000 nœuds pour un message, 4 Mio, 48 niveaux et 200 000 nœuds pour des métadonnées ;
+- une chaîne de requête de HTTP-Redirect de plus de 65 536 octets est refusée avant d'être découpée en paramètres ;
 - un message sur HTTP-Redirect est décompressé dans les limites des octets du budget, de sorte qu'une petite requête ne
   puisse se développer en un grand document.
 
@@ -68,6 +69,10 @@ insertion atomique, sur un nombre quelconque de serveurs ; `CacheReplayGuard` la
 par chaque *worker* et chaque serveur, où une réserve vidée au déploiement oublie les assertions encore valides, et où
 une réserve locale à chaque serveur laisse un autre serveur accepter de nouveau une assertion. Voir
 [Le magasin de rejeu](replay-store.md).
+
+La même garde retient l'ID de chaque requête de déconnexion acceptée, tant que son instant d'émission permettrait de la
+lire de nouveau — `maxAge` plus le décalage d'horloge, douze minutes par défaut — : une requête présentée de nouveau est
+refusée avec `ReplayedLogoutRequest`, sur HTTP-Redirect comme sur HTTP-POST.
 `PendingRequests::take()` oublie une requête en la retournant, de
 sorte qu'une réponse ne réponde à une requête qu'une fois.
 

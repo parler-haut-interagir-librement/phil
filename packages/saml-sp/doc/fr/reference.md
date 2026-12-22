@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f44c816fd97d4b3d634125bbe5e1ba50e75b38880dcaf338fb31c5f342ddd62 -->
+<!-- phil-dev source-sha256=04eac271369ca8472e82bec70bf12583099b01691315516c4e604bf6198154a5 -->
 # Référence
 
 ## `Phil\SamlSp\Provider`
@@ -27,7 +27,7 @@
 | Type | Rôle |
 |---|---|
 | `Binding` | `Redirect` ou `Post`, avec l'URI de la liaison. |
-| `HttpRedirect` | Le message compressé dans une requête signée ; `url()`, `receive()`. |
+| `HttpRedirect` | Le message compressé dans une requête signée ; `url()`, `receive()`, `MAX_QUERY`. |
 | `HttpPost` | Le message dans un champ de formulaire ; `form()`, `receive()`, `decode()`. |
 | `MessageSender` | Place un `OutgoingMessage` sur sa liaison, signé quand il doit l'être. |
 | `Outbound` | Ce que le navigateur porte : une adresse où rediriger, ou un formulaire. |
@@ -67,7 +67,7 @@
 
 | Type | Rôle |
 |---|---|
-| `Contract\ReplayGuard` | Retient les assertions acceptées jusqu'à leur expiration. |
+| `Contract\ReplayGuard` | Retient les assertions et les requêtes de déconnexion acceptées jusqu'à leur expiration. |
 | `Contract\PendingRequests` | Garde les requêtes qui attendent leur réponse. |
 | `Contract\MetadataFetcher` | Récupère des métadonnées à partir de leur adresse. |
 | `Store\DbalReplayGuard` | La garde de rejeu sur une table d'une connexion Doctrine DBAL, atomique ; `purge()`, `configureSchema()`, `key()`. |
@@ -93,6 +93,7 @@
 | `InvalidSignature` | Une signature absente, mal formée, refusée ou qui ne se vérifie pas. |
 | `InvalidMessage` | Un message refusé par un contrôle du profil. |
 | `ReplayedAssertion` | Une assertion déjà acceptée. |
+| `ReplayedLogoutRequest` | Une requête de déconnexion déjà acceptée. |
 | `IdentityProviderRefused` | Un statut autre que le succès ; `status`, `subStatus`. |
 | `InvalidMetadata`, `MetadataUnavailable` | Des métadonnées refusées, ou hors d'atteinte. |
 | `InvalidKey` | Un certificat ou une clé qui ne peut être lu, ne correspond pas, ou est trop court. |

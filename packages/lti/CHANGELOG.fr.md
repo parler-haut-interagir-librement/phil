@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a81ed8d58af8dc0ee7a85abd289c68c788871108342ee4e54dfce9915daa6e6 -->
+<!-- phil-dev source-sha256=0330b78a58dde6dac0857dafdd1e2c8e6e76d5a4c028dbdaff6f332092f1fcfc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/lti` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.3-alpha.
+
+### Sécurité
+
+- Le jeton d'accès d'une plateforme ne va qu'aux origines des adresses que le lancement a données pour le service et à
+  celle du point de terminaison des jetons : `AgsClient` et `NrpsClient` suivaient le `next` d'un en-tête `Link`, ou
+  l'adresse d'un line item, vers n'importe quel autre hôte avec le jeton. Une telle adresse est maintenant refusée avec
+  une `InvalidRequest`, avant qu'un jeton soit demandé ; `NrpsClient::members()` s'y arrête.
 
 ## 0.3.2-alpha - 2026-12-18
 

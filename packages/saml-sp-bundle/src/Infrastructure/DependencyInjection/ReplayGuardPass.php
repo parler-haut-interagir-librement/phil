@@ -22,12 +22,13 @@ use Symfony\Component\DependencyInjection\Reference;
  *
  * In the prod environment, it refuses a cache pool that stays on each server — the APCu, array, filesystem or system
  * adapter, `cache.app` by default —, as `PoolLocality` tells: an assertion accepted by one server could be posted again
- * to another, which would accept it too. `single_server` lifts the refusal.
+ * to another, which would accept it too. It refuses as well a pool whose store its definition does not tell, unless
+ * `shared_pool` declares that every server shares it. `single_server` lifts both refusals.
  *
  * An application that defines `ReplayGuard` itself, as a service or an alias, keeps its own guard, unchecked. The bundle
  * notes its choices in a hidden parameter while it loads its configuration; the pass reads and removes it.
  *
- * @phpstan-type Choice array{store: 'auto'|'doctrine'|'cache', connection: string, table: string, pool: string, clock: string, single_server: bool}
+ * @phpstan-type Choice array{store: 'auto'|'doctrine'|'cache', connection: string, table: string, pool: string, clock: string, single_server: bool, shared_pool: bool}
  */
 final readonly class ReplayGuardPass implements CompilerPassInterface
 {
@@ -40,8 +41,8 @@ final readonly class ReplayGuardPass implements CompilerPassInterface
     }
 
     /**
-     * @throws InvalidConfigurationException when the store asked for is missing, or the pool is local to each server
-     *                                       in production
+     * @throws InvalidConfigurationException when the store asked for is missing, or in production when the pool is local to each
+     *                                       server or not known to be shared
      */
     #[Override]
     public function process(ContainerBuilder $container): void
@@ -80,8 +81,16 @@ final readonly class ReplayGuardPass implements CompilerPassInterface
         $container->register(CacheReplayGuard::class, CacheReplayGuard::class)->setArguments([new Reference($choice['pool'])]);
         $container->setAlias(ReplayGuard::class, CacheReplayGuard::class);
 
-        if ($choice['single_server'] || 'prod' !== $container->getParameter('kernel.environment') || !$this->locality->isLocal($container, $choice['pool'])) {
+        if ($choice['single_server'] || 'prod' !== $container->getParameter('kernel.environment') || $this->locality->isShared($container, $choice['pool'])) {
             return;
+        }
+
+        if (!$this->locality->isLocal($container, $choice['pool'])) {
+            if ($choice['shared_pool']) {
+                return;
+            }
+
+            throw new InvalidConfigurationException(\sprintf('phil_saml_sp.cache_pool: nothing in the definition of the pool "%s" tells whether every server shares it; if they do not, an assertion posted again to another server would be accepted again. Set "shared_pool" to true when its store is shared, configure a Doctrine DBAL connection for "replay_guard", or set "single_server" to true on a single server.', $choice['pool']));
         }
 
         throw new InvalidConfigurationException(\sprintf('phil_saml_sp.cache_pool: the pool "%s" keeps the accepted assertions on each server, so an assertion posted again to another server would be accepted again. Configure a Doctrine DBAL connection for "replay_guard", name a cache pool on a shared store — Redis, Memcached, a database —, or set "single_server" to true on a single server.', $choice['pool']));

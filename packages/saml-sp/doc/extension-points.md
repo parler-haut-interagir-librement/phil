@@ -7,11 +7,11 @@ said in the changelog. They are meant to be stable from `1.0`.
 
 | Port | Implementations | Replace it to |
 |---|---|---|
-| `Contract\ReplayGuard` | `DbalReplayGuard` (Doctrine DBAL), `CacheReplayGuard` (PSR-6), `InMemoryReplayGuard` (tests) | keep accepted assertions in another store |
+| `Contract\ReplayGuard` | `DbalReplayGuard` (Doctrine DBAL), `CacheReplayGuard` (PSR-6), `InMemoryReplayGuard` (tests) | keep accepted assertions and logout requests in another store |
 | `Contract\PendingRequests` | `CachePendingRequests` (PSR-6), `InMemoryPendingRequests` (tests) | keep pending requests elsewhere |
 | `Contract\MetadataFetcher` | `SafeHttpMetadataFetcher` | fetch metadata through a proxy, or from a store |
 
-A `ReplayGuard` answers `true` once per issuer and assertion ID until the expiry it is given, on every worker and server.
+A `ReplayGuard` answers `true` once per issuer and message ID until the expiry it is given, on every worker and server.
 `DbalReplayGuard` decides with one atomic insert on the primary key of its table; `CacheReplayGuard` reads then writes,
 so two copies of one assertion posted within the same instant to two servers could both pass. See
 [The replay store](replay-store.md).

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40d5941218ca5e5e8546dbdff81c43a2c137772d8cbc9a0aa3613db3d3dab83d -->
+<!-- phil-dev source-sha256=bb7b3bd1e471faa2e5dad7d51fbdfa7828dbbf237bfe0653e29fe674abd151bd -->
 # Assignment and Grade Services
 
 Les Assignment and Grade Services permettent à l'outil de tenir des colonnes — les line items — dans le carnet de notes
@@ -56,9 +56,10 @@ $ags->publishScore($platform, $launch->message->ags, new Score(
 | `publishScore()` | `SCORE` | Envoie une note au line item du lancement, ou à celui qui est donné, à `{lineitem}/scores`. |
 | `results()` | `RESULT_READ_ONLY` | Les résultats d'un line item, ceux d'un apprenant lorsqu'il est donné. |
 
-Une méthode refuse, avant toute requête, un lancement dont le point de terminaison n'accorde pas sa portée. Une note
-garde son horodatage : la plateforme garde la plus récente par apprenant. `scoreGiven` vient avec son `scoreMaximum` ;
-une note sans eux dit où en est l'apprenant.
+Une méthode refuse, avant toute requête, un lancement dont le point de terminaison n'accorde pas sa portée, et une
+adresse sur une autre origine que les adresses de ce point de terminaison ou celui des jetons, où le jeton ne va jamais.
+Une note garde son horodatage : la plateforme garde la plus récente par apprenant. `scoreGiven` vient avec son
+`scoreMaximum` ; une note sans eux dit où en est l'apprenant.
 
 ## Du côté de la plateforme
 

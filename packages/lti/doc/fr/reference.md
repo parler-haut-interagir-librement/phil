@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33beaebd92dc81fa1773848e4b519a8744cbb425db0d99df62e1117bc47df3a0 -->
+<!-- phil-dev source-sha256=80a48dbb741e15ba0997a159d57f8cb090f1434a37015fe6c24067cab12fc7d2 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Un type marqué interne ne fait pas partie de l'API publique.
@@ -29,7 +29,7 @@ Chaque type public du paquet, avec son rôle. Un type marqué interne ne fait pa
 | `Phil\Lti\DeepLinking\ResourceLinkItem` | `final readonly class` | Un lien de ressource de l'outil que la plateforme doit placer : lancé plus tard comme un lancement de lien de ressource, à son adresse ou à celle par défaut de l'outil, avec ses paramètres personnalisés et, lorsqu'il est demandé, un line item. |
 | `Phil\Lti\Exception\AccessDenied` | `final class` | Un appel à un service de la plateforme sans jeton d'accès valide, ou avec un jeton qui n'a pas la portée dont l'appel a besoin. |
 | `Phil\Lti\Exception\InvalidData` | `final class` | Un document d'un service — un line item, une note, un résultat, une page de membres, un élément de contenu — dont la forme ou les valeurs ne sont pas permises par la spécification. |
-| `Phil\Lti\Exception\InvalidRequest` | `final class` | Une initiation de connexion, une requête d'authentification ou un lancement dont les paramètres manquent, sont mal formés ou ne correspondent pas à ce qui a été enregistré ou retenu. |
+| `Phil\Lti\Exception\InvalidRequest` | `final class` | Une initiation de connexion, une requête d'authentification ou un lancement dont les paramètres manquent, sont mal formés ou ne correspondent pas à ce qui a été enregistré ou retenu ; un appel à un service que le lancement n'accorde pas. |
 | `Phil\Lti\Exception\InvalidToken` | `final class` | Un JSON Web Token, ou l'une de ses revendications, mal formé, non signé par la clé attendue, expiré, rejoué ou adressé à quelqu'un d'autre. Le message dit quelle vérification a échoué ; il ne répète jamais le jeton. |
 | `Phil\Lti\Exception\LtiException` | `interface` | Toutes les exceptions du paquet : attrapez-la pour traiter n'importe quel échec d'un lancement, d'un message ou d'un appel de service. |
 | `Phil\Lti\Exception\ServiceFailed` | `final class` | Un appel à un service de l'autre côté — son jeu de clés, son point de terminaison des jetons, ses notes ou sa liste de membres — qui n'a pas pu être fait, ou qui a répondu par une erreur. |
@@ -152,7 +152,7 @@ Chaque type public du paquet, avec son rôle. Un type marqué interne ne fait pa
 |---|---|
 | `LtiException` | L'interface de toutes les exceptions du paquet. |
 | `InvalidToken` | Un jeton, ou une revendication, est mal formé, non signé par la clé attendue, expiré, rejoué ou destiné à quelqu'un d'autre. |
-| `InvalidRequest` | Il manque un paramètre à une initiation de connexion, une requête d'authentification ou un lancement, ou il ne correspond pas. |
+| `InvalidRequest` | Il manque un paramètre à une initiation de connexion, une requête d'authentification ou un lancement, ou il ne correspond pas ; un appel à un service sort des portées ou des origines du lancement. |
 | `InvalidData` | Un document d'un service — un line item, une note, une liste de membres — n'est pas ce que la spécification permet. |
 | `UnknownRegistration` | Une plateforme, un outil ou un déploiement n'est pas enregistré. |
 | `ServiceFailed` | Un jeu de clés ou un service est inaccessible, ou répond une erreur ; `status()` donne le statut HTTP. |

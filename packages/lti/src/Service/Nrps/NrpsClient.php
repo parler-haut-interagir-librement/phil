@@ -6,6 +6,7 @@ namespace Phil\Lti\Service\Nrps;
 
 use Generator;
 use Phil\Lti\Exception\InvalidData;
+use Phil\Lti\Exception\InvalidRequest;
 use Phil\Lti\Exception\ServiceFailed;
 use Phil\Lti\Http\LinkHeader;
 use Phil\Lti\Http\UrlQuery;
@@ -39,7 +40,7 @@ final readonly class NrpsClient
     /**
      * A page of the members, from the claim's address or from the `next` of an earlier page.
      *
-     * @throws ServiceFailed|InvalidData
+     * @throws ServiceFailed|InvalidData|InvalidRequest
      */
     public function page(PlatformRegistration $platform, NrpsEndpoint $endpoint, ?string $role = null, ?int $limit = null, ?Url $page = null): MembershipPage
     {
@@ -50,7 +51,7 @@ final readonly class NrpsClient
             $url = UrlQuery::with($url, $query, $this->allowLocalhost);
         }
 
-        $response = $this->call->send($platform, [Scope::MEMBERSHIP_READ_ONLY], 'GET', $url, MediaType::MEMBERSHIP_CONTAINER);
+        $response = $this->call->send($platform, [Scope::MEMBERSHIP_READ_ONLY], 'GET', $url, [$endpoint->membershipsUrl], MediaType::MEMBERSHIP_CONTAINER);
         $fields = new Fields(ServiceCall::json($response), inToken: false, allowLocalhost: $this->allowLocalhost);
         $members = [];
 
@@ -71,7 +72,7 @@ final readonly class NrpsClient
      *
      * @return Generator<int, Member>
      *
-     * @throws ServiceFailed|InvalidData
+     * @throws ServiceFailed|InvalidData|InvalidRequest
      */
     public function members(PlatformRegistration $platform, NrpsEndpoint $endpoint, ?string $role = null, ?int $limit = null): Generator
     {

@@ -6,6 +6,17 @@ All notable changes to `phil/lti` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.3-alpha.
+
+### Security
+
+- The access token of a platform goes only to the origins of the addresses the launch gave for the service and to that
+  of the token endpoint: `AgsClient` and `NrpsClient` followed the `next` of a `Link` header, or the address of a line
+  item, to any other host with the token. Such an address is now refused with an `InvalidRequest`, before a token is
+  asked for; `NrpsClient::members()` stops there.
+
 ## 0.3.2-alpha - 2026-12-18
 
 ### Changed

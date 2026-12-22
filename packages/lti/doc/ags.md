@@ -53,9 +53,10 @@ $ags->publishScore($platform, $launch->message->ags, new Score(
 | `publishScore()` | `SCORE` | Sends a score to the launch's line item, or to the one given, at `{lineitem}/scores`. |
 | `results()` | `RESULT_READ_ONLY` | The results of a line item, of one learner when given. |
 
-A method refuses, before any request, a launch whose endpoint does not grant its scope. A score keeps its timestamp:
-the platform keeps the latest per learner. `scoreGiven` comes with its `scoreMaximum`; a score without them says where
-the learner is.
+A method refuses, before any request, a launch whose endpoint does not grant its scope, and an address on another origin
+than the endpoint's addresses or the token endpoint, where the token never goes. A score keeps its timestamp: the
+platform keeps the latest per learner. `scoreGiven` comes with its `scoreMaximum`; a score without them says where the
+learner is.
 
 ## On the platform
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63486ba0036c96f190968fcef8f41c3e65c5b48f1a5f5e650af3299465fb56e9 -->
+<!-- phil-dev source-sha256=3db8c336676659932051e4207872996f0edd0cec42f2ff10ec988f90bb67c194 -->
 # Sécurité
 
 Ce que chaque vérification du paquet empêche, et ce qui reste à l'application.
@@ -24,13 +24,17 @@ Les messages des exceptions disent quelle vérification a échoué ; aucun ne r�
 ## Adresses et requêtes
 
 Chaque adresse est lue par `phil/url` : aucun identifiant de connexion dans une adresse, aucune adresse IP, aucun
-`localhost` hors du développement. Les jeux de clés sont lus par `phil/safe-http` ; les services — le point de terminaison des jetons, les
-Assignment and Grade Services, les Names and Role Provisioning Services — sont appelés par `SafeHttpServiceClient`, au-dessus de
-`SafeHttpClient::send()` : HTTPS seulement, chaque adresse résolue et refusée lorsqu'elle est privée ou réservée,
-aucun mandataire de l'environnement, aucune redirection suivie par défaut, l'en-tête `Authorization` jamais envoyé hors
-de l'origine de l'adresse, le silence de l'hôte, la durée totale et les octets de la réponse bornés — 4 Mio par défaut.
-Le message d'un échec nomme l'adresse, jamais la valeur d'un en-tête. La cible d'un lancement doit se trouver sur l'origine de l'outil ; l'adresse de redirection d'une requête
-d'authentification doit être une adresse que l'outil a enregistrée, comparée en entier.
+`localhost` hors du développement. Les jeux de clés sont lus par `phil/safe-http` ; les services — le point de
+terminaison des jetons, les Assignment and Grade Services, les Names and Role Provisioning Services — sont appelés par
+`SafeHttpServiceClient`, au-dessus de `SafeHttpClient::send()` : HTTPS seulement, chaque adresse résolue et refusée
+lorsqu'elle est privée ou réservée, aucun mandataire de l'environnement, aucune redirection suivie par défaut, l'en-tête
+`Authorization` jamais envoyé hors de l'origine de l'adresse, le silence de l'hôte, la durée totale et les octets de la
+réponse bornés — 4 Mio par défaut. Le message d'un échec nomme l'adresse, jamais la valeur d'un en-tête. Le jeton
+d'accès d'une plateforme ne va qu'aux origines des adresses que le lancement a données pour le service et à celle du
+point de terminaison des jetons : une page suivante ou un line item sur un autre hôte ou un autre port, comme une
+réponse peut en nommer un, est refusé avant qu'un jeton soit demandé. La cible d'un lancement doit se trouver sur
+l'origine de l'outil ; l'adresse de redirection d'une requête d'authentification doit être une adresse que l'outil a
+enregistrée, comparée en entier.
 
 ## Clés
 

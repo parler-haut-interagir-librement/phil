@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af2d3cb97080e9401751dbe8046540e3faa12f747631a008e44e3f750dc0d224 -->
+<!-- phil-dev source-sha256=b87e3a9675d64d3e974e72b4d89439284a86b15fd6a92ea32364ebd155969a68 -->
 # Points d'extension
 
 La bibliothèque est dans ses versions `0.x` : les ports, les objets-valeurs et les exceptions peuvent changer dans une
@@ -8,11 +8,11 @@ version mineure, ce que le CHANGELOG indique. Ils sont destinés à être stable
 
 | Port | Implémentations | Remplacez-le pour |
 |---|---|---|
-| `Contract\ReplayGuard` | `DbalReplayGuard` (Doctrine DBAL), `CacheReplayGuard` (PSR-6), `InMemoryReplayGuard` (tests) | garder les assertions acceptées dans un autre magasin |
+| `Contract\ReplayGuard` | `DbalReplayGuard` (Doctrine DBAL), `CacheReplayGuard` (PSR-6), `InMemoryReplayGuard` (tests) | garder les assertions et les requêtes de déconnexion acceptées dans un autre magasin |
 | `Contract\PendingRequests` | `CachePendingRequests` (PSR-6), `InMemoryPendingRequests` (tests) | garder les requêtes en attente ailleurs |
 | `Contract\MetadataFetcher` | `SafeHttpMetadataFetcher` | récupérer les métadonnées par un mandataire, ou depuis un magasin |
 
-Un `ReplayGuard` répond `true` une seule fois par émetteur et ID d'assertion jusqu'à l'expiration qu'on lui donne, sur
+Un `ReplayGuard` répond `true` une seule fois par émetteur et ID de message jusqu'à l'expiration qu'on lui donne, sur
 chaque *worker* et chaque serveur. `DbalReplayGuard` décide par une insertion atomique sur la clé primaire de sa table ;
 `CacheReplayGuard` lit puis écrit : deux copies d'une même assertion postées au même instant à deux serveurs pourraient
 passer toutes les deux. Voir [Le magasin de rejeu](replay-store.md).

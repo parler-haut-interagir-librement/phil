@@ -78,6 +78,7 @@ final class PhilSamlSpBundleTest extends TestCase
         self::assertNull($config['accounts']);
         self::assertSame(['store' => 'auto', 'connection' => 'default', 'table' => 'phil_saml_used_assertion'], $config['replay_guard']);
         self::assertFalse($config['single_server']);
+        self::assertFalse($config['shared_pool']);
         self::assertSame([], $config['identity_providers']);
         self::assertIsArray($config['signing']);
         self::assertArrayHasKey('passphrase', $config['signing']);
@@ -284,10 +285,10 @@ final class PhilSamlSpBundleTest extends TestCase
         self::assertSame([['method' => 'reset']], $container->getDefinition(IdentityProviders::class)->getTag('kernel.reset'));
 
         self::assertEquals([$clock], $arguments(MessageFactory::class));
-        self::assertSame(['store' => 'auto', 'connection' => 'default', 'table' => 'phil_saml_used_assertion', 'pool' => 'app.pool', 'clock' => 'app.clock', 'single_server' => false], $container->getParameter(ReplayGuardPass::PARAMETER));
+        self::assertSame(['store' => 'auto', 'connection' => 'default', 'table' => 'phil_saml_used_assertion', 'pool' => 'app.pool', 'clock' => 'app.clock', 'single_server' => false, 'shared_pool' => false], $container->getParameter(ReplayGuardPass::PARAMETER));
         self::assertEquals([$pool, 123], $arguments(CachePendingRequests::class));
         self::assertEquals([$clock, new Reference(ReplayGuard::class), new Reference(SecurityPolicy::class)], $arguments(ResponseProcessor::class));
-        self::assertEquals([$clock, new Reference(SecurityPolicy::class)], $arguments(LogoutProcessor::class));
+        self::assertEquals([$clock, new Reference(ReplayGuard::class), new Reference(SecurityPolicy::class)], $arguments(LogoutProcessor::class));
         self::assertEquals([$providers, new Reference(MessageFactory::class), new Reference(ResponseProcessor::class), new Reference(CachePendingRequests::class), $clock, '/home'], $arguments(SamlLogin::class));
         self::assertEquals([$providers, new Reference(MessageFactory::class), new Reference(LogoutProcessor::class), new Reference(CachePendingRequests::class), $clock, $events, '/bye'], $arguments(SamlLogout::class));
         self::assertEquals([$providers, $events, new Reference('app.accounts')], $arguments(SamlUsers::class));

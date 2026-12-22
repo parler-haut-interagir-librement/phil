@@ -8,12 +8,14 @@ use Phil\SamlSp\Binding\Binding;
 use Phil\SamlSp\Binding\HttpRedirect;
 use Phil\SamlSp\Exception\IdentityProviderRefused;
 use Phil\SamlSp\Exception\InvalidMessage;
+use Phil\SamlSp\Exception\ReplayedLogoutRequest;
 use Phil\SamlSp\Message\LogoutProcessor;
 use Phil\SamlSp\Message\MessageFactory;
 use Phil\SamlSp\Message\PendingRequest;
 use Phil\SamlSp\Message\ReceivedMessage;
 use Phil\SamlSp\Metadata\MetadataLoader;
 use Phil\SamlSp\Store\InMemoryPendingRequests;
+use Phil\SamlSp\Store\InMemoryReplayGuard;
 use Phil\SamlSpBundle\Application\Event\SamlLogoutReceived;
 use Phil\SamlSpBundle\Application\IdentityProviders;
 use Phil\SamlSpBundle\Application\IdentityProviderSettings;
@@ -145,14 +147,28 @@ final class SamlLogoutTest extends TestCase
         self::assertSame($outcome->request, $event->request);
     }
 
+    public function testALogoutRequestSentAgainIsNeitherAnnouncedNorAnswered(): void
+    {
+        $logout = $this->logout(Saml::providers($this->clock));
+        $message = new ReceivedMessage(Saml::logoutRequest($this->clock->now()), Binding::Post, null, false, 'SAMLRequest');
+        $logout->receive('acme', $message);
+
+        try {
+            $logout->receive('acme', $message);
+            self::fail('A logout request was accepted twice.');
+        } catch (ReplayedLogoutRequest) {
+            self::assertSame([SamlLogoutReceived::class], $this->events->classes());
+        }
+    }
+
     private function logout(IdentityProviders $providers): SamlLogout
     {
-        return new SamlLogout($providers, new MessageFactory($this->clock), new LogoutProcessor($this->clock), $this->requests, $this->clock, $this->events, '/bye');
+        return new SamlLogout($providers, new MessageFactory($this->clock), new LogoutProcessor($this->clock, new InMemoryReplayGuard($this->clock)), $this->requests, $this->clock, $this->events, '/bye');
     }
 
     public function testTheDefaultLogoutTarget(): void
     {
-        $logout = new SamlLogout(Saml::providers($this->clock), new MessageFactory($this->clock), new LogoutProcessor($this->clock), $this->requests, $this->clock, $this->events);
+        $logout = new SamlLogout(Saml::providers($this->clock), new MessageFactory($this->clock), new LogoutProcessor($this->clock, new InMemoryReplayGuard($this->clock)), $this->requests, $this->clock, $this->events);
         $outbound = $logout->start('acme', 'ada', null, null);
         self::assertNotNull($outbound);
 

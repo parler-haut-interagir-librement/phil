@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b2b8b47b2376d56e78414b161e741e78b103994edd0f1f2d212da77ca7b1d7f4 -->
+<!-- phil-dev source-sha256=59cf129fc95eb77387c371abf6fcc0641dd5e158586533e057e58153fdbf64a2 -->
 # Référence
 
 ## `Phil\SamlSpBundle\Application`
@@ -31,8 +31,8 @@
 | `Routing\RoutedEndpoints` | Les adresses des routes, à partir du routeur ; les noms des routes. |
 | `Http\OutboundResponder` | La redirection ou la page qui se poste d'elle-même d'un message. |
 | `DependencyInjection\SamlServices` | Les services de la configuration. |
-| `DependencyInjection\ReplayGuardPass` | Choisit le magasin des assertions acceptées et refuse une réserve de cache locale en `prod` ; `PARAMETER`. |
-| `DependencyInjection\PoolLocality` | Si une réserve de cache reste sur chaque serveur, d'après sa définition. |
+| `DependencyInjection\ReplayGuardPass` | Choisit le magasin des assertions acceptées et refuse en `prod` une réserve de cache locale ou non reconnue comme partagée ; `PARAMETER`. |
+| `DependencyInjection\PoolLocality` | Si une réserve de cache reste sur chaque serveur, ou est sur un magasin partagé, d'après sa définition ; `isLocal()`, `isShared()`. |
 
 ## Routes
 
