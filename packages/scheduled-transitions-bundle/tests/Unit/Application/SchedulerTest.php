@@ -6,9 +6,12 @@ namespace Phil\ScheduledTransitionsBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Phil\Resource\ResourceReference;
+use Phil\ScheduledTransitionsBundle\Application\BatchEntry;
 use Phil\ScheduledTransitionsBundle\Application\RunReport;
 use Phil\ScheduledTransitionsBundle\Application\Scheduler;
+use Phil\ScheduledTransitionsBundle\Domain\Exception\InvalidSchedule;
 use Phil\ScheduledTransitionsBundle\Domain\Model\ScheduledTransition;
 use Phil\ScheduledTransitionsBundle\Domain\Transition\TransitionStatus;
 use Phil\ScheduledTransitionsBundle\Infrastructure\Doctrine\DoctrineScheduledTransitionRepository;
@@ -22,6 +25,7 @@ use Symfony\Component\Clock\NativeClock;
 
 #[CoversClass(Scheduler::class)]
 #[CoversClass(RunReport::class)]
+#[CoversClass(BatchEntry::class)]
 #[CoversClass(DoctrineScheduledTransitionRepository::class)]
 final class SchedulerTest extends TestCase
 {
@@ -296,5 +300,150 @@ final class SchedulerTest extends TestCase
         new DoctrineScheduledTransitionRepository($entityManager)->record($done);
         self::assertSame(['status' => 'done', 'applied_at' => '2026-11-09 11:00:00'], $entityManager->getConnection()->fetchAssociative('SELECT status, applied_at FROM phil_scheduled_transition'));
         self::assertEquals(new RunReport(0, 0), $applied->runDue());
+    }
+
+    public function testAStaleTransitionIsNotTriedAgain(): void
+    {
+        $this->handler->stale = ['1'];
+        $stale = $this->scheduler->schedule(ResourceReference::of('page', '1'), 'publish', new DateTimeImmutable('2026-11-09 11:00 UTC'));
+        $this->scheduler->schedule(ResourceReference::of('page', '2'), 'publish', new DateTimeImmutable('2026-11-09 11:30 UTC'));
+
+        self::assertEquals(new RunReport(1, 0, 1), $this->scheduler->runDue());
+        self::assertEquals(new RunReport(), $this->scheduler->runDue());
+        self::assertSame(['publish page:2'], $this->handler->applied);
+        self::assertSame(['status' => 'stale', 'attempts' => 1, 'last_error' => 'The workflow "page" no longer allows "publish" on page:1.', 'claimed_until' => null], $this->entityManager->getConnection()->fetchAssociative('SELECT status, attempts, last_error, claimed_until FROM phil_scheduled_transition WHERE id = ?', [$stale->id]));
+    }
+
+    public function testABatchIsAppliedWholeAtItsMoment(): void
+    {
+        $alone = $this->scheduler->schedule(ResourceReference::of('page', '3'), 'publish', new DateTimeImmutable('2026-11-09 11:00 UTC'));
+        $other = $this->scheduler->schedule(ResourceReference::of('page', '4'), 'publish', new DateTimeImmutable('2026-11-09 14:00 UTC'));
+        $members = $this->scheduler->scheduleBatch('launch', new DateTimeImmutable('2026-11-09 15:00 Europe/Paris'), BatchEntry::of(ResourceReference::of('page', '1'), 'publish'), BatchEntry::of(ResourceReference::of('page', '2'), 'publish'), BatchEntry::of(ResourceReference::of('page', '3'), 'publish'));
+
+        self::assertSame(['page:3', 'page:1', 'page:2'], array_map(static fn (ScheduledTransition $member): string => $member->resource()->toString(), $members));
+        self::assertSame($alone, $members[0], 'the transition pending alone joins the batch');
+        self::assertSame(['launch', '2026-11-09T14:00:00+00:00'], [$alone->batch(), $alone->dueAt()->format('c')]);
+        self::assertCount(3, $this->scheduler->scheduleBatch('launch', new DateTimeImmutable('2026-11-09 13:00 UTC'), BatchEntry::of(ResourceReference::of('page', '1'), 'publish')));
+        $this->entityManager->clear();
+        self::assertSame(['2026-11-09T13:00:00+00:00'], array_values(array_unique(array_map(static fn (ScheduledTransition $member): string => $member->dueAt()->format('c'), $this->scheduler->pendingInBatch('launch')))));
+
+        try {
+            $this->scheduler->schedule(ResourceReference::of('page', '1'), 'publish', new DateTimeImmutable('2026-11-09 12:30 UTC'));
+            self::fail('A transition of a batch was moved alone.');
+        } catch (InvalidSchedule $invalidSchedule) {
+            self::assertSame('The transition "publish" of page:1 is in the batch "launch": move the batch, or cancel it.', $invalidSchedule->getMessage());
+        }
+
+        try {
+            $this->scheduler->scheduleBatch('autumn', new DateTimeImmutable('2026-11-09 12:30 UTC'), BatchEntry::of(ResourceReference::of('page', '4'), 'publish'), BatchEntry::of(ResourceReference::of('page', '2'), 'publish'));
+            self::fail('A transition joined two batches.');
+        } catch (InvalidSchedule $invalidSchedule) {
+            self::assertSame('The transition "publish" of page:2 is already in the batch "launch".', $invalidSchedule->getMessage());
+        }
+
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+        self::assertSame([null, '2026-11-09T14:00:00+00:00'], [$this->entityManager->find(ScheduledTransition::class, $other->id)?->batch(), $this->entityManager->find(ScheduledTransition::class, $other->id)?->dueAt()->format('c')], 'nothing changed');
+        self::assertSame([], $this->scheduler->pendingInBatch('autumn'));
+
+        self::assertEquals(new RunReport(), $this->scheduler->runDue());
+        $this->clock->modify('2026-11-09 13:00 UTC');
+        self::assertEquals(new RunReport(3, 0), $this->scheduler->runDue(1));
+        self::assertSame(['publish page:3', 'publish page:1', 'publish page:2'], $this->handler->applied);
+        self::assertSame([['status' => 'done', 'applied_at' => '2026-11-09 13:00:00', 'claimed_until' => null]], $this->entityManager->getConnection()->fetchAllAssociative("SELECT DISTINCT status, applied_at, claimed_until FROM phil_scheduled_transition WHERE batch = 'launch'"));
+        self::assertSame([], $this->scheduler->pendingInBatch('launch'));
+        self::assertEquals(new RunReport(), $this->scheduler->runDue());
+    }
+
+    public function testABatchIsUndoneWhenOneOfItsTransitionsFails(): void
+    {
+        $connection = $this->entityManager->getConnection();
+        $connection->executeStatement('CREATE TABLE page_log (entry VARCHAR(64))');
+
+        $this->handler->during = static function (string $applied) use ($connection): void {
+            $connection->insert('page_log', ['entry' => $applied]);
+        };
+        $this->handler->failing = ['2'];
+
+        $this->scheduler->scheduleBatch('launch', new DateTimeImmutable('2026-11-09 11:00 UTC'), BatchEntry::of(ResourceReference::of('page', '1'), 'publish'), BatchEntry::of(ResourceReference::of('page', '2'), 'publish'));
+        $this->scheduler->schedule(ResourceReference::of('page', '3'), 'publish', new DateTimeImmutable('2026-11-09 11:30 UTC'));
+
+        self::assertEquals(new RunReport(0, 2), $this->scheduler->runDue());
+        self::assertSame([], $connection->fetchFirstColumn('SELECT entry FROM page_log'), 'what the first transition wrote is undone');
+        self::assertSame([
+            ['resource_id' => '1', 'status' => 'pending', 'attempts' => 1, 'last_error' => 'The batch was undone by "publish" of page:2: The page 2 is locked.', 'claimed_until' => null],
+            ['resource_id' => '2', 'status' => 'pending', 'attempts' => 1, 'last_error' => 'The page 2 is locked.', 'claimed_until' => null],
+            ['resource_id' => '3', 'status' => 'pending', 'attempts' => 0, 'last_error' => null, 'claimed_until' => null],
+        ], $connection->fetchAllAssociative('SELECT resource_id, status, attempts, last_error, claimed_until FROM phil_scheduled_transition ORDER BY resource_id'), 'the run stops');
+
+        self::assertEquals(new RunReport(0, 2), $this->schedulerOn(new EntityManager($connection, $this->entityManager->getConfiguration()))->runDue());
+        self::assertSame(['failed', 'failed', 'pending'], $connection->fetchFirstColumn('SELECT status FROM phil_scheduled_transition ORDER BY resource_id'));
+        self::assertEquals(new RunReport(1, 0), $this->schedulerOn(new EntityManager($connection, $this->entityManager->getConfiguration()))->runDue());
+        self::assertSame(['publish page:3'], $connection->fetchFirstColumn('SELECT entry FROM page_log'));
+    }
+
+    public function testABatchWithAStaleTransitionIsStaleWhole(): void
+    {
+        $this->handler->stale = ['1'];
+        $this->scheduler->scheduleBatch('launch', new DateTimeImmutable('2026-11-09 11:00 UTC'), BatchEntry::of(ResourceReference::of('page', '1'), 'publish'), BatchEntry::of(ResourceReference::of('page', '2'), 'publish'));
+
+        self::assertEquals(new RunReport(0, 0, 2), $this->scheduler->runDue());
+        self::assertSame([
+            ['status' => 'stale', 'attempts' => 1, 'last_error' => 'The workflow "page" no longer allows "publish" on page:1.'],
+            ['status' => 'stale', 'attempts' => 1, 'last_error' => 'The batch was undone by "publish" of page:1: The workflow "page" no longer allows "publish" on page:1.'],
+        ], $this->entityManager->getConnection()->fetchAllAssociative('SELECT status, attempts, last_error FROM phil_scheduled_transition ORDER BY resource_id'));
+        self::assertEquals(new RunReport(), $this->schedulerOn(new EntityManager($this->entityManager->getConnection(), $this->entityManager->getConfiguration()))->runDue());
+    }
+
+    public function testABatchPartlyHeldByAnotherRunWaits(): void
+    {
+        [$first, $second] = $this->scheduler->scheduleBatch('launch', new DateTimeImmutable('2026-11-09 11:00 UTC'), BatchEntry::of(ResourceReference::of('page', '1'), 'publish'), BatchEntry::of(ResourceReference::of('page', '2'), 'publish'));
+        $repository = new DoctrineScheduledTransitionRepository($this->entityManager);
+        self::assertTrue($repository->claim($second, $this->clock->now(), $this->clock->now()->modify('+10 minutes')));
+
+        self::assertEquals(new RunReport(), $this->scheduler->runDue());
+        self::assertSame([], $this->handler->applied);
+        self::assertSame([null, '2026-11-09 12:10:00'], $this->entityManager->getConnection()->fetchFirstColumn('SELECT claimed_until FROM phil_scheduled_transition ORDER BY resource_id'), 'the claim taken is let go of');
+        self::assertSame([$first->id, $second->id], array_map(static fn (ScheduledTransition $member): string => $member->id, $this->scheduler->pendingInBatch('launch')));
+
+        $this->clock->modify('+11 minutes');
+        self::assertEquals(new RunReport(2, 0), $this->scheduler->runDue());
+    }
+
+    public function testABatchIsAppliedOrCancelledByHand(): void
+    {
+        $this->scheduler->scheduleBatch('launch', new DateTimeImmutable('2026-12-01 09:00 UTC'), BatchEntry::of(ResourceReference::of('page', '1'), 'publish'), BatchEntry::of(ResourceReference::of('page', '2'), 'publish'));
+        $this->scheduler->scheduleBatch('autumn', new DateTimeImmutable('2026-12-01 09:00 UTC'), BatchEntry::of(ResourceReference::of('page', '3'), 'publish'));
+
+        $this->clock->modify('+90 seconds');
+
+        self::assertEquals(new RunReport(2, 0), $this->scheduler->applyBatch('launch'));
+        self::assertSame(['publish page:1', 'publish page:2'], $this->handler->applied);
+        self::assertSame([['status' => 'done', 'due_at' => '2026-11-09 12:01:30', 'applied_at' => '2026-11-09 12:01:30']], $this->entityManager->getConnection()->fetchAllAssociative("SELECT DISTINCT status, due_at, applied_at FROM phil_scheduled_transition WHERE batch = 'launch'"));
+        self::assertEquals(new RunReport(), $this->scheduler->applyBatch('launch'));
+
+        self::assertSame(1, $this->scheduler->cancelBatch('autumn'));
+        self::assertSame(0, $this->scheduler->cancelBatch('autumn'));
+        self::assertSame(['cancelled'], $this->entityManager->getConnection()->fetchFirstColumn("SELECT status FROM phil_scheduled_transition WHERE batch = 'autumn'"));
+        self::assertEquals(new RunReport(), $this->scheduler->applyBatch('autumn'));
+        self::assertEquals(new RunReport(3, 4, 5), new RunReport(1, 3, 0)->plus(new RunReport(2, 1, 5)));
+    }
+
+    public function testABatchListsItsTransitionsInTheOrderTheyWereScheduled(): void
+    {
+        $at = new DateTimeImmutable('2026-11-09 13:00 UTC');
+        $first = ScheduledTransition::of(ResourceReference::of('page', '1'), 'publish', $at, 'launch');
+        $second = ScheduledTransition::of(ResourceReference::of('page', '2'), 'publish', $at, 'launch');
+        $this->entityManager->persist($second);
+        $this->entityManager->persist($first);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        self::assertSame([$first->id, $second->id], array_map(static fn (ScheduledTransition $member): string => $member->id, $this->scheduler->pendingInBatch('launch')));
+    }
+
+    private function schedulerOn(EntityManagerInterface $entityManager): Scheduler
+    {
+        return new Scheduler(new DoctrineScheduledTransitionRepository($entityManager), [$this->handler], $this->clock, 2);
     }
 }

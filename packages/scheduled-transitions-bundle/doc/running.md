@@ -36,7 +36,8 @@ sending the same run: a message Messenger delivers again after a failure still r
 
 ## Cron
 
-Without a worker, run the command — it fails when a transition failed:
+Without a worker, run the command — it prints the applied, the failed and the stale, and fails when a transition
+failed or was found stale:
 
 ```bash
 * * * * * bin/console phil:scheduled-transitions:run --limit=100
@@ -55,8 +56,8 @@ once the claim lapses. A failed attempt lets go of its claim at once, and is ret
 ## The cost of a run
 
 Each outcome is written by one `UPDATE`, which also lets go of the claim, and the transition is then detached from
-the entity manager: no later flush of the run, the handlers' included, compares or writes it again. A run of a batch
-costs a claim, the handler and one `UPDATE` per transition, whatever the size of the batch.
+the entity manager: no later flush of the run, the handlers' included, compares or writes it again. A run of a hundred
+transitions costs a claim, the handler and one `UPDATE` per transition, whatever their number.
 
 ## When a handler breaks the entity manager
 

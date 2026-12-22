@@ -9,6 +9,7 @@ use LogicException;
 use Phil\Resource\ResourceReference;
 use Phil\ScheduledTransitionsBundle\Application\RunReport;
 use Phil\ScheduledTransitionsBundle\Application\Scheduler;
+use Phil\ScheduledTransitionsBundle\Domain\Exception\StaleTransition;
 use Phil\ScheduledTransitionsBundle\Infrastructure\Console\RunTransitionsCommand;
 use Phil\ScheduledTransitionsBundle\Infrastructure\Doctrine\DoctrineScheduledTransitionRepository;
 use Phil\ScheduledTransitionsBundle\Infrastructure\Scheduler\RunDueTransitions;
@@ -28,7 +29,6 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Scheduler\Generator\MessageContext;
 use Symfony\Component\Scheduler\Trigger\PeriodicalTrigger;
 use Symfony\Component\Workflow\Definition;
-use Symfony\Component\Workflow\Exception\NotEnabledTransitionException;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 use Symfony\Component\Workflow\Registry;
 use Symfony\Component\Workflow\SupportStrategy\InstanceOfSupportStrategy;
@@ -54,12 +54,20 @@ final class IntegrationTest extends TestCase
 
         $tester = new CommandTester($command);
         self::assertSame(Command::SUCCESS, $tester->execute(['--limit' => '1']));
-        self::assertSame("1 transition(s) applied, 0 failed.\n", $tester->getDisplay());
+        self::assertSame("1 transition(s) applied, 0 failed, 0 stale.\n", $tester->getDisplay());
 
         $handler->failing = ['2'];
         $failing = new CommandTester($command);
         self::assertSame(Command::FAILURE, $failing->execute([]));
-        self::assertSame("0 transition(s) applied, 1 failed.\n", $failing->getDisplay());
+        self::assertSame("0 transition(s) applied, 1 failed, 0 stale.\n", $failing->getDisplay());
+
+        $handler->failing = ['3'];
+        $handler->stale = ['4'];
+        $scheduler->schedule(ResourceReference::of('page', '3'), 'publish', new DateTimeImmutable('-1 hour'));
+        $scheduler->schedule(ResourceReference::of('page', '4'), 'publish', new DateTimeImmutable('-1 hour'));
+        $refused = new CommandTester($command);
+        self::assertSame(Command::FAILURE, $refused->execute([]), 'as many stale as failed');
+        self::assertSame("0 transition(s) applied, 1 failed, 1 stale.\n", $refused->getDisplay());
         self::assertSame(['phil:scheduled-transitions:run', 'Applies the scheduled transitions that are due', '100'], [$command->getName(), $command->getDescription(), $command->getDefinition()->getOption('limit')->getDefault()]);
 
         foreach (['0', 'x', '1234567', '01', "5\n"] as $limit) {
@@ -163,7 +171,13 @@ final class IntegrationTest extends TestCase
             self::assertSame('page:3 is gone.', $logicException->getMessage());
         }
 
-        $this->expectException(NotEnabledTransitionException::class);
-        $handler->apply(ResourceReference::of('page', '1'), 'publish');
+        try {
+            $handler->apply(ResourceReference::of('page', '1'), 'publish');
+            self::fail('A transition the workflow refuses was applied.');
+        } catch (StaleTransition $staleTransition) {
+            self::assertSame('The workflow "page" no longer allows "publish" on page:1.', $staleTransition->getMessage());
+        }
+
+        self::assertSame(['published', [$subject]], [$subject->marking, $resolver->saved], 'nothing is saved');
     }
 }

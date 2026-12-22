@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d986bb69c3c8c9307a6c7e6256f9a5c1d18496c30314296b411181e19a53c0b8 -->
+<!-- phil-dev source-sha256=b057abd6d683559701180bd1586ced28570f1ccad22da32c759cc5dc9ade13a9 -->
 # Exécution
 
 ## Symfony Scheduler
@@ -39,7 +39,8 @@ nouveau après un échec atteint quand même le *handler* une deuxième fois.
 
 ## Cron
 
-Sans *worker*, lancez la commande ; elle échoue quand une transition a échoué :
+Sans *worker*, lancez la commande ; elle affiche les appliquées, les échouées et les périmées, et échoue quand une
+transition a échoué ou a été trouvée périmée :
 
 ```bash
 * * * * * bin/console phil:scheduled-transitions:run --limit=100
@@ -61,8 +62,8 @@ aussitôt et est retentée à l'exécution suivante.
 
 Chaque résultat est écrit par un seul `UPDATE`, qui libère aussi la réservation, et la transition est ensuite détachée
 du gestionnaire d'entités : aucun *flush* ultérieur de l'exécution, y compris ceux des gestionnaires, ne la compare ni ne
-l'écrit de nouveau. Une exécution d'un lot coûte une réservation, le gestionnaire et un `UPDATE` par transition, quelle
-que soit la taille du lot.
+l'écrit de nouveau. Une exécution de cent transitions coûte une réservation, le gestionnaire et un `UPDATE` par
+transition, quel que soit leur nombre.
 
 ## Quand un gestionnaire brise le gestionnaire d'entités
 

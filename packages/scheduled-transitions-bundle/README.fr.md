@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97b79b5a452b63ad2ddee19701ecdbc7533acc8c03fbcfaa526f223866f65e9f -->
+<!-- phil-dev source-sha256=cdb74e03ac8ec25d5ea8bf4ad4768a0c0b54e244f1110ff2b6bf4cdacc405bbc -->
 # phil/scheduled-transitions-bundle
 
 **Publiez une page lundi à neuf heures, retirez-la un mois plus tard, sans personne en ligne.**
@@ -7,8 +7,10 @@ phil/scheduled-transitions-bundle planifie des transitions à un moment donné d
 transition est un nom, comme `publish`, `unpublish` ou `archive`, appliqué à une ressource à une heure donnée. Elle est
 gardée dans Doctrine jusqu'à son échéance, puis appliquée par un `TransitionHandler` qu'écrit l'application, ou par
 `symfony/workflow` avec ses gardes et ses événements. Un gestionnaire qui lance une exception est une tentative échouée :
-la transition reste en attente et est retentée à l'exécution suivante, jusqu'à épuisement de ses tentatives. Planifier
-deux fois la même transition pour une ressource la déplace au lieu de la doubler.
+la transition reste en attente et est retentée à l'exécution suivante, jusqu'à épuisement de ses tentatives, sauf
+celle que son workflow refuse, périmée et plus jamais tentée. Planifier deux fois la même transition pour une
+ressource la déplace au lieu de la doubler. Les transitions planifiées dans un lot (les pages d'un lancement) sont
+appliquées ensemble, dans une seule transaction, ou pas du tout.
 
 Il s'adresse à une application où des rédacteurs préparent du contenu à l'avance : une annonce mise en ligne à une
 heure fixe, une promotion qui prend fin d'elle-même, une page archivée après un événement. Le bundle ne sait rien de ce
@@ -25,6 +27,7 @@ de chaque transition à un port : un même calendrier sert ainsi toutes les sort
 |---|---|
 | `ScheduledTransition`, `TransitionStatus`, le port du dépôt | Implémenté et testé |
 | `Scheduler` : planifier, déplacer, annuler, exécuter ce qui est échu ; `TransitionHandler`, `RunReport` | Implémenté et testé |
+| Lots appliqués en entier ou pas du tout, à leur moment ou à la main ; transitions périmées | Implémenté et testé |
 | `DoctrineScheduledTransitionRepository` | Implémenté et testé |
 | `WorkflowTransitionHandler`, `SubjectResolver` | Implémenté et testé |
 | Symfony Scheduler : le calendrier `phil_transitions` ; `phil:scheduled-transitions:run` | Implémenté et testé |

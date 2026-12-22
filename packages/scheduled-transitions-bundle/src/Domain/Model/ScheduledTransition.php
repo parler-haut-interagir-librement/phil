@@ -18,11 +18,15 @@ use Symfony\Component\Uid\Uuid;
  *
  * A run claims a due transition before applying it, until a moment kept in `claimed_until`: the repository writes it,
  * in one statement that only one run can win; the entity only reads it.
+ *
+ * A transition may belong to a batch — the pages of a launch —: the batch is applied all at once, in one transaction,
+ * or not at all.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_scheduled_transition')]
 #[ORM\Index(columns: ['status', 'due_at'])]
 #[ORM\Index(columns: ['resource_kind', 'resource_id'])]
+#[ORM\Index(columns: ['batch'])]
 final class ScheduledTransition
 {
     private const string UTC = 'UTC';
@@ -49,16 +53,30 @@ final class ScheduledTransition
         private ?DateTimeImmutable $appliedAt,
         #[ORM\Column(name: 'claimed_until', nullable: true)]
         private ?DateTimeImmutable $claimedUntil = null,
+        #[ORM\Column(name: 'batch', length: 64, nullable: true)]
+        private ?string $batch = null,
     ) {
     }
 
-    public static function of(ResourceReference $resource, string $transition, DateTimeImmutable $dueAt): self
+    public static function of(ResourceReference $resource, string $transition, DateTimeImmutable $dueAt, ?string $batch = null): self
     {
         if (1 !== preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $transition)) {
             throw InvalidSchedule::because(\sprintf('A transition is 1 to 64 lower-case letters, digits or "_", starting with a letter; "%s" is not.', $transition));
         }
 
-        return new self(Uuid::v7()->toRfc4122(), $resource->key, $resource->id, $transition, self::utc($dueAt), TransitionStatus::Pending, 0, null, null);
+        return new self(Uuid::v7()->toRfc4122(), $resource->key, $resource->id, $transition, self::utc($dueAt), TransitionStatus::Pending, 0, null, null, null, null === $batch ? null : self::batchName($batch));
+    }
+
+    /**
+     * Checks the name of a batch — `spring-launch`, a UUID —, which the application chooses.
+     */
+    public static function batchName(string $batch): string
+    {
+        if (1 !== preg_match('/^[a-z0-9][a-z0-9_.-]{0,63}$/D', $batch)) {
+            throw InvalidSchedule::because(\sprintf('A batch is 1 to 64 lower-case letters, digits, ".", "-" or "_", starting with a letter or a digit; "%s" is not.', $batch));
+        }
+
+        return $batch;
     }
 
     public function resource(): ResourceReference
@@ -69,6 +87,11 @@ final class ScheduledTransition
     public function transition(): string
     {
         return $this->transition;
+    }
+
+    public function batch(): ?string
+    {
+        return $this->batch;
     }
 
     public function dueAt(): DateTimeImmutable
@@ -118,6 +141,15 @@ final class ScheduledTransition
         $this->dueAt = self::utc($dueAt);
     }
 
+    /**
+     * Puts a pending transition in a batch, applied with the rest of it.
+     */
+    public function joinBatch(string $batch): void
+    {
+        $this->assertPending();
+        $this->batch = self::batchName($batch);
+    }
+
     public function cancel(): void
     {
         $this->assertPending();
@@ -145,6 +177,17 @@ final class ScheduledTransition
         if ($this->attempts >= $maxAttempts) {
             $this->status = TransitionStatus::Failed;
         }
+    }
+
+    /**
+     * Records an attempt refused for good: the transition is stale, and never tried again.
+     */
+    public function stale(string $reason): void
+    {
+        $this->assertPending();
+        ++$this->attempts;
+        $this->lastError = mb_substr($reason, 0, 255);
+        $this->status = TransitionStatus::Stale;
     }
 
     private function assertPending(): void

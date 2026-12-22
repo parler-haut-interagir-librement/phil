@@ -17,4 +17,7 @@ enum TransitionStatus: string
 
     /** Taken back before its time. */
     case Cancelled = 'cancelled';
+
+    /** No longer applies when its time came, its workflow refusing it: never tried again. */
+    case Stale = 'stale';
 }

@@ -15,7 +15,8 @@ interface TransitionHandler
     public function supports(ResourceReference $resource, string $transition): bool;
 
     /**
-     * Applies the transition; an exception is a failed attempt, retried at the next run.
+     * Applies the transition; an exception is a failed attempt, retried at the next run, except a `StaleTransition`:
+     * the transition no longer applies, and is never tried again.
      */
     public function apply(ResourceReference $resource, string $transition): void;
 }

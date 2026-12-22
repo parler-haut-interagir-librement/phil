@@ -35,8 +35,9 @@ phil_scheduled_transitions:
 
 With DoctrineBundle, the bundle maps its entity; the application's migrations create `phil_scheduled_transition`:
 `id`, `resource_kind`, `resource_id`, `transition` (64), `due_at` (UTC), `status` (`pending`, `done`, `failed`,
-`cancelled`), `attempts`, `last_error` (255), `applied_at`, `claimed_until` (UTC, the claim of the run applying it),
-indexed on status and moment, and on the resource.
+`cancelled`, `stale`), `attempts`, `last_error` (255), `applied_at`, `claimed_until` (UTC, the claim of the run applying
+it), `batch` (64, nullable, the batch the transition belongs to), indexed on status and moment, on the resource, and on
+the batch.
 
 ## Collation of the keys
 

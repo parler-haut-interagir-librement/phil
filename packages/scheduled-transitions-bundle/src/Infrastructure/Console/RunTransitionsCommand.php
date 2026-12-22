@@ -16,7 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  *     bin/console phil:scheduled-transitions:run --limit=100.
  *
  * Applies the transitions that are due, for an application that runs it from cron rather than from Symfony
- * Scheduler; fails when one failed.
+ * Scheduler; fails when one failed or was found stale.
  */
 #[AsCommand(name: 'phil:scheduled-transitions:run', description: 'Applies the scheduled transitions that are due')]
 final class RunTransitionsCommand extends Command
@@ -45,8 +45,8 @@ final class RunTransitionsCommand extends Command
         }
 
         $report = $this->scheduler->runDue((int) $limit);
-        $output->writeln(\sprintf('%d transition(s) applied, %d failed.', $report->applied, $report->failed));
+        $output->writeln(\sprintf('%d transition(s) applied, %d failed, %d stale.', $report->applied, $report->failed, $report->stale));
 
-        return 0 === $report->failed ? Command::SUCCESS : Command::FAILURE;
+        return 0 === $report->failed + $report->stale ? Command::SUCCESS : Command::FAILURE;
     }
 }
