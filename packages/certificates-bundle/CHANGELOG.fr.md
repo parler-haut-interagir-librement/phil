@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f59a1614926531176bf5daf0e2d3368d077e929617e95543380329d4473767b7 -->
+<!-- phil-dev source-sha256=c9d383366550cadb3e725309999c418f31baf723a9c90685afe693d4d31373a6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.7-alpha.
+
 ### Sécurité
 
 - Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
   qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
   `CVE-2026-156286`.
+- Exige `phil/open-badges-bundle` 0.1.11-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.3.6-alpha - 2026-12-18
 

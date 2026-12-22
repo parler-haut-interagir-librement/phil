@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Added
 
 - Batches of transitions — the pages of a launch —, applied together in one transaction, at their moment or by hand,

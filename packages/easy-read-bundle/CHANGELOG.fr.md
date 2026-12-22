@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45db23064aaa09ff77423c7b618cda62905650e20b0b55c51baf9d43d029d53a -->
+<!-- phil-dev source-sha256=a98196b41ab7b41fa935e912873ecdf875714d48157cdb9f187b3321fe767481 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/easy-read-bundle` seront consignés dans 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 

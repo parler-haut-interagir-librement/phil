@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b6b1c0b970be686bfa8f4a53e8d277df429bd583987941d0d1508ff02288105 -->
+<!-- phil-dev source-sha256=cf89347c8170272142ae3556dc52098ca18cf15c23d1d217eb27593171d9f6f4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/seo-check` sont consignés dans ce fichie
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.0-alpha.
 
 ### Ajouté
 
@@ -23,6 +25,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+- Les dépendances de développement prennent `phil/link-checker` 0.2, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-18
 

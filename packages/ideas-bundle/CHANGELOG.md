@@ -8,6 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.1-alpha.
+
+### Changed
+
+- The development requirements take `phil/poll-bundle` 0.5, the minor version released with it, and no earlier one.
+- The development requirements take `phil/privacy-bundle` 0.6, the minor version published on 2026-12-11, and no earlier
+  one.
+
 ### Security
 
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on

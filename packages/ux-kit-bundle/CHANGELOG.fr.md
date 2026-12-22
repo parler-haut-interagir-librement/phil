@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e1b2791976f08113f9c56f24d2b530285c59a336b9c69d12b24f0f097f79144 -->
+<!-- phil-dev source-sha256=9f2761bedc62b28bfbc4565e29d3bebdce25b3d33c873dcdbe4586e31958673e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/ux-kit-bundle` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.10.0-alpha.
 
 ### Ajouté
 

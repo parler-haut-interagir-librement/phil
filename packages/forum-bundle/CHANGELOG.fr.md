@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=731de6eda6d188d54d1bf79213cf08c230d9affca9229ac84ab62456601d6d17 -->
+<!-- phil-dev source-sha256=44256585b014902b6e948d906329127810418b57fa0ef54eecb1ff4bee5a8011 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.2.3-alpha.
+
 ### Modifié
 
-- Les dépendances de développement prennent `phil/moderation-bundle` 0.4, la version mineure publiée le 2026-12-18, et
+- Les dépendances de développement prennent `phil/moderation-bundle` 0.5, la version mineure qui sort avec lui, et
   aucune plus ancienne.
 
 ### Sécurité

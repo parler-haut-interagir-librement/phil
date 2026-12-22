@@ -10,8 +10,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
-- The development requirements take `phil/moderation-bundle` 0.4, the minor version published on 2026-12-18, and no
-  earlier one.
+- The development requirements take `phil/helpdesk-bundle` 0.3, the minor version released with it, and no earlier one.
+- The development requirements take `phil/moderation-bundle` 0.5, the minor version released with it, and no earlier
+  one.
 
 ### Security
 

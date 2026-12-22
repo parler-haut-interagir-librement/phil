@@ -26,7 +26,7 @@
         "phil/ddd": "^0.1@dev",
         "phil/ddd-bundle": "^0.5@dev",
         "phil/money": "^0.1@dev || ^0.2@dev",
-        "phil/reporting-bundle": "^0.4.3@dev",
+        "phil/reporting-bundle": "^0.4.4@dev",
         "psr/clock": "^1.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2"

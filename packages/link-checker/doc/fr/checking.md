@@ -1,5 +1,4 @@
-<!-- phil-dev source-sha256=c1c13ec64ce7f45bf7f3c8e8d444b949078fcb4041928b4f275d6eb35adccc59 -->
-<!-- phil-dev source-sha256=x -->
+<!-- phil-dev source-sha256=1c5b53e25a63aee253b0e2c584cd7b2f3ea32046136569a7d16c3a017520ed24 -->
 # Vérifier les liens
 
 Une vérification mène un contenu de son HTML à son rapport en quatre étapes : les liens sont lus, chaque adresse reçoit

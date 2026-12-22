@@ -6,6 +6,13 @@ All notable changes to `phil/inbound-mail-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/helpdesk-bundle` 0.3, the minor version its main branch opens, and no earlier
+  one.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added

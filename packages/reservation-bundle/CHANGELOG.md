@@ -6,6 +6,13 @@ All notable changes to `phil/reservation-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/calendar-bundle` 0.4, the minor version its main branch opens, and no earlier
+  one.
+
 ## 0.1.1-alpha - 2026-12-16
 
 ### Changed

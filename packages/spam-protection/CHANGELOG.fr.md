@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6411a4ef0d5a9d20859962fd19d8f214f1e921268567dea2edfb6822672082bc -->
+<!-- phil-dev source-sha256=94b750c451c35d1dca5c2cbc2eb90c9dad9ecda4a73e8d801b7fee83326d65ec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/spam-protection` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-08
 
 ### Ajouté
 

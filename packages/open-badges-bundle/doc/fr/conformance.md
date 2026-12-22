@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=2cbc60b36bbd822894b31157c224034b10557e2b6e5d8852e3c59d4191729322 -->
-<!-- phil-dev source-sha256=x -->
 # Conformité
 
 Les attestations que le bundle émet sont des `OpenBadgeCredential` d'Open Badges 3.0, sécurisées comme des jetons Web

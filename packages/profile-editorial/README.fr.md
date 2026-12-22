@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf4a28a9aad4a6302b2ca1c4d491832398e0aafdde83417da6cb412d29fe0628 -->
+<!-- phil-dev source-sha256=e898d47f9581b694bc2622afb83f261dc05fe10bee7d6d55aa05d3bfc7ab81b1 -->
 # phil/profile-editorial
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/profile-editorial/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/profile-editorial)
@@ -22,11 +22,11 @@ exige ce membre seul.
 
 | Membre | Contrainte | Apporte | Pourquoi il est ici |
 |---|---|---|---|
-| `phil/markup-bundle` | `^0.1` | `phil/markup` 0.2, `phil/ujo`, `phil/svg-sanitizer`, `phil/css-sanitizer` | Les auteurs écrivent en Markdown, en BBCode, en syntaxes wiki, en UJO (Universal JSON Output) ou en HTML ; les lecteurs reçoivent du HTML purifié, au niveau que choisit l'application. |
+| `phil/markup-bundle` | `^0.1.7` | `phil/markup` 0.2, `phil/ujo`, `phil/svg-sanitizer`, `phil/css-sanitizer` | Les auteurs écrivent en Markdown, en BBCode, en syntaxes wiki, en UJO (Universal JSON Output) ou en HTML ; les lecteurs reçoivent du HTML purifié, au niveau que choisit l'application. |
 | `phil/citations` | `^0.1` | rien de plus | Des références conservées en CSL-JSON, importées depuis BibTeX et RIS, et écrites selon les styles auteur-date, notes ou numérique, en anglais ou en français. |
 | `phil/footnotes-sidenotes` | `^0.1` | `phil/ujo` | Les notes de bas de page et les notes marginales des documents UJO, numérotées et vérifiées, affichées en notes de fin accessibles, en notes latérales ou au bas des pages imprimées. |
-| `phil/content-warnings-bundle` | `^0.2` | `phil/content-warnings` | Des avertissements tirés d'un catalogue de thèmes traduit, sur n'importe quel contenu, repliés ou masqués selon le choix de chaque lecteur. |
-| `phil/structured-data-bundle` | `^0.1.2` | `phil/structured-data`, `phil/indexing-consent`, `phil/url` | Un graphe schema.org par page, imprimé en JSON-LD de façon sûre, et omis des pages retirées des moteurs de recherche. |
+| `phil/content-warnings-bundle` | `^0.2.3` | `phil/content-warnings` | Des avertissements tirés d'un catalogue de thèmes traduit, sur n'importe quel contenu, repliés ou masqués selon le choix de chaque lecteur. |
+| `phil/structured-data-bundle` | `^0.2.1` | `phil/structured-data`, `phil/indexing-consent`, `phil/url` | Un graphe schema.org par page, imprimé en JSON-LD de façon sûre, et omis des pages retirées des moteurs de recherche. |
 
 La page des [membres](doc/fr/members.md) donne le rôle de chacun, ce qu'il ajoute à l'application et ce dont il a
 besoin.

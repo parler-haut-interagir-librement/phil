@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a797b1e75ea2c4b607de1f5d57c4017c8085fe59e444edf79fb9b975b8c49d1a -->
+<!-- phil-dev source-sha256=83b7a53c18dcfeb4b5319218c0f1a5222bc2625624a845a97e6ea4ded294674b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.8.0-alpha.
+
 ### Modifié
 
 - **Rupture.** Les pages dessinent la recette `Select` de `phil/ux-kit-bundle` là où elles dessinaient
@@ -18,6 +20,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   plus ancienne.
 - Les boutons du plan et des secondes chances prennent les variantes `primary` et `danger` du nouveau Button de
   `phil/ux-kit-bundle`, qui remplacent `default` et `destructive`.
+- Les dépendances de développement prennent `phil/organizations-bundle` 0.4, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 

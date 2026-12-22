@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=35686cedfdff2090484084c63e1492a66836ff467aff31be8d6f4b72f716d7ed -->
-<!-- phil-dev source-sha256=x -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes ne font pas partie de l'API publique.

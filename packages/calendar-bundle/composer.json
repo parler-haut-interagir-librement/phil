@@ -29,7 +29,7 @@
         "phil/doctrine-behaviours": "^0.4.1@dev",
         "phil/locale-dimensions": "^0.1@dev",
         "phil/recurrence": "^0.1@dev",
-        "phil/recurrence-bundle": "^0.2.2@dev",
+        "phil/recurrence-bundle": "^0.2.3@dev",
         "phil/url": "^0.1.6@dev || ^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
@@ -55,7 +55,7 @@
         "phil/resource": "^0.1@dev",
         "phil/structured-data": "^0.2@dev",
         "phil/taxonomy-bundle": "^0.2@dev",
-        "phil/ux-kit-bundle": "^0.9@dev",
+        "phil/ux-kit-bundle": "^0.10@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/asset-mapper": "^8.2",
         "symfony/browser-kit": "^8.2.2",
@@ -107,7 +107,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.3.x-dev"
+            "dev-main": "0.4.x-dev"
         }
     }
 }

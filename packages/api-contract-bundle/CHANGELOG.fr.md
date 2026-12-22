@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8cd82d2722653fc05a5010d5b76aef7ac0c480a282e099a4381091de8ddd478b -->
+<!-- phil-dev source-sha256=361ff8dde55caea18bfe54b532cdd5cab5ce9c43c222da11fe7fa97387cb2cad -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/api-contract-bundle` sont consignés dans
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.9-alpha.
 
 ### Corrigé
 
@@ -19,6 +21,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/tenancy-bundle` 0.3, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+- Exige `phil/api-contract` 0.2, la version mineure qui sort avec lui, et aucune plus ancienne.
 
 ## 0.3.8-alpha - 2026-12-18
 

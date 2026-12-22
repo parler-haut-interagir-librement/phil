@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4c2df5c83a9f9a7bac4a433c143b512be4cf54dfa7a6e4c41e887d22582e688e -->
+<!-- phil-dev source-sha256=0c646ea3af21529e707cc40a3e3269de40679c4269b5ffe2495e203a1e4ca59d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,13 @@ Tous les changements notables de `phil/api-keys-bundle` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.8-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/api-contract` 0.2, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
 ### Added
 
 - Reports made visible. `Event::sequence()` counts an event's revisions — each change of its times, time zone, rule,
@@ -37,12 +39,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   earlier one.
 - The button of the view shown takes the `primary` variant of the new Button of `phil/ux-kit-bundle`, which replaces
   `default`.
+- The development requirements take `phil/ux-kit-bundle` 0.10, the minor version released with it, and no earlier one.
 
 ### Security
 
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on
   the earlier versions, which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`,
   `CVE-2026-156285` and `CVE-2026-156286`.
+- Requires `phil/recurrence-bundle` 0.2.3-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.3.2-alpha - 2026-12-18
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5ad2ba91ac29050aa6edb5428ec2a13d4d16856b6e4c1824ce42b812fab7ee0 -->
+<!-- phil-dev source-sha256=05858a7d868cdbcfd6cca641e56ab68035ccd26814786397fad02129536ab199 -->
 # phil/seo-check
 
 **Trouvez ce qui tient une page hors des résultats de recherche à sa publication : titre, description, langue, lien

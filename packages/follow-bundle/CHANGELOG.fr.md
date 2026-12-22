@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a6dd650901b2ff4d6fd782ad614062effd3195aaf09529d87f2a1bf1c985550 -->
+<!-- phil-dev source-sha256=11909a03d08e017b4c679e0fd5ba1808b89d243e2de58f1b28686a340461e879 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.2.5-alpha.
+
 ### Sécurité
 
 - Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
   qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
   `CVE-2026-156286`.
+- Exige `phil/notifications-bundle` 0.7.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.2.4-alpha - 2026-12-16
 

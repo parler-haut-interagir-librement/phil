@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.3-alpha.
+
 ### Changed
 
 - The development requirements take `phil/media-bundle` 0.7 and `phil/monitoring-bundle` 0.5, the minor versions

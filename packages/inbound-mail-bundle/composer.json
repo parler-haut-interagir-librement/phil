@@ -41,7 +41,7 @@
     "require-dev": {
         "doctrine/dbal": "^4.6",
         "phil/conversation-bundle": "^0.2@dev",
-        "phil/helpdesk-bundle": "^0.2@dev",
+        "phil/helpdesk-bundle": "^0.3@dev",
         "phil/safe-http": "^0.5@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/http-client": "^8.2.2",

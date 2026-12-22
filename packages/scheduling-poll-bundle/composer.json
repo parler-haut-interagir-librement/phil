@@ -30,7 +30,7 @@
         "phil/calendar-sync": "^0.1.5@dev",
         "phil/email-address": "^0.1.1@dev",
         "phil/poll": "^0.1.1@dev",
-        "phil/poll-bundle": "^0.4.4@dev",
+        "phil/poll-bundle": "^0.5@dev",
         "phil/resource": "^0.1@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0",
@@ -49,7 +49,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.3",
         "phil/privacy-bundle": "^0.6@dev",
-        "phil/ux-kit-bundle": "^0.9@dev",
+        "phil/ux-kit-bundle": "^0.10@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/cache": "^8.2.2",
@@ -95,7 +95,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

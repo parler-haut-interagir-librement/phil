@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a77ba938d1ed066663235af9c85e6fb4a7fe03f876bb774fbc3f0e76bf40f2e -->
+<!-- phil-dev source-sha256=7a8831696914ea5b5ed98f72ecc81e75968756a1d6d32b2bf4a281f718f61768 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/content-warnings-bundle` sont consignés 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.3-alpha.
 
 ### Sécurité
 

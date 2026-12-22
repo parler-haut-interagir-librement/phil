@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3c0dad001a8ed3f4f954954f17b24053e9bf458f5cec2fc94a03795741ad685 -->
+<!-- phil-dev source-sha256=c43b5f98b5eb6ce28c416cdf775e5e205ef5357eeabb935e09d226c065f65675 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.4-alpha.
+
 ### Sécurité
 
 - Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
   avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
   `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
+- Exige `phil/ujo-bundle` 0.1.5-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.3-alpha - 2026-12-18
 

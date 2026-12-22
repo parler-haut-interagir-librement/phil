@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80a573498184cd65725f487565b1774ac49f765e5f35f199619a307881c8dbcc -->
+<!-- phil-dev source-sha256=0e8bd493649b1b35913f40112a39a61300dd90a77773638ea4a134d8ea7449bd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/virtual-classroom-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/courses-bundle` 0.8, la version mineure qu'ouvre sa branche
+  principale, et aucune plus ancienne.
 
 ## 0.1.7-alpha - 2026-12-18
 

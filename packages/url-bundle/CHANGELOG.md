@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
 ### Added
 
 - `link_tag()` writes the international kind of a web address in `data-url-type`, `youtube` or `mastodon`, the value

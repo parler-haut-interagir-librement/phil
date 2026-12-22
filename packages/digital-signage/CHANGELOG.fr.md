@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a78d8ac5b0cd2863f7fc40171583fc3adad5f6afff3254006d14988485812830 -->
+<!-- phil-dev source-sha256=06653e1ed21797424549efc584822e22b4c5de66f7a9a14db3b8bebaec3c42b9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,17 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.1.2-alpha.
+
 ### Modifié
 
-- Les dépendances de développement prennent `phil/shifts` 0.3, la version mineure publiée le 2026-12-18, et aucune plus
-  ancienne.
+- Les dépendances de développement acceptent `phil/shifts` 0.4, la version mineure qu'ouvre sa branche principale, ainsi
+  que 0.3.
+
+### Sécurité
+
+- Exige `phil/pwa-bundle` 0.1.5-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-16
 

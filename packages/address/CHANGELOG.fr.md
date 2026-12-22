@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db3b7ce5d20eb33034af6717a103f7d1d44c1e5fc84bc5f7c247a5ec94c6dc4e -->
+<!-- phil-dev source-sha256=f46e813af394009743aedcb5f14ffa0123ca62b0889ae5eeded8d2ad1ad73c62 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/address` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-08
 
 ### Modifié
 

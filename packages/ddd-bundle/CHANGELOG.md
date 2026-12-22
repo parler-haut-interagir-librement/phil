@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.5.1-alpha.
+
 ### Changed
 
 - `make:ddd:command` writes the command in `Application/Command/`, `make:ddd:query` the query in `Application/Query/`,

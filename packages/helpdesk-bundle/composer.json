@@ -22,7 +22,7 @@
     "require": {
         "php": ">=8.5",
         "doctrine/dbal": "^4.6",
-        "phil/conversation-bundle": "^0.2.1@dev",
+        "phil/conversation-bundle": "^0.2.2@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/config": "^8.2",
@@ -42,7 +42,7 @@
         "easycorp/easyadmin-bundle": "^5.11.2",
         "phil/notifications-bundle": "^0.7@dev",
         "phil/privacy-bundle": "^0.6@dev",
-        "phil/ux-kit-bundle": "^0.9@dev",
+        "phil/ux-kit-bundle": "^0.10@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",
@@ -96,7 +96,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

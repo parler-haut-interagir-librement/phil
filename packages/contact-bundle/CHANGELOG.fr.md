@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4073f7cf07377f6fc8fdc3c007c4a13bde97973e0cda3dcc4316df7fade292c6 -->
+<!-- phil-dev source-sha256=9f7d25dcfc8f00d5ed46018055cc6f2d6ecc78683a29e8b81f1ee63b97bec7f4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/contact-bundle` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.4-alpha.
 
 ### Modifié
 
@@ -19,6 +21,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
   avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
   `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
+- Exige `phil/instant-messenger-bundle` 0.1.5-alpha, son dernier correctif de sécurité ; les versions antérieures ne
+  sont plus acceptées.
+- Exige `phil/phone-bundle` 0.2.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/url-bundle` 0.4.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.3-alpha - 2026-12-18
 

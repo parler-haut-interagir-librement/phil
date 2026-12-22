@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=7b9fd94a3cc4651c755a1d36ac4abf43ec9146d4bdb287cf3bb0cc1bc394739f -->
-<!-- phil-dev source-sha256=x -->
 # Tests
 
 ## Les tests du paquet

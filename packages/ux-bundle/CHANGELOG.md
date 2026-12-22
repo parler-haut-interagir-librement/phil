@@ -10,7 +10,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
-- Requires `phil/ux-css` 0.7, the minor version published on 2026-12-18, and no earlier one.
+- Requires `phil/ux-css` 0.8, the minor version released with it, and no earlier one.
 
 ### Security
 

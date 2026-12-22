@@ -8,10 +8,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.4-alpha.
+
 ### Changed
 
 - The development requirements take `phil/commerce-subscription-bundle` 0.4, the minor version released with it, and no
   earlier one.
+
+### Security
+
+- Requires `phil/rate-limit-bundle` 0.3.3-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.3-alpha - 2026-12-16
 

@@ -6,6 +6,18 @@ All notable changes to `phil/live-chat` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- The development requirements take `phil/helpdesk-bundle` 0.3, the minor version released with it, and no earlier one.
+
+### Security
+
+- Requires `phil/conversation-bundle` 0.2.2-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added

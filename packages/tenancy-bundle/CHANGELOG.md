@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.1-alpha.
+
 ### Security
 
 - [FrankenPHP's worker mode](doc/integrations.md#frankenphps-worker-mode) asks for FrankenPHP 1.14.2 or later in worker

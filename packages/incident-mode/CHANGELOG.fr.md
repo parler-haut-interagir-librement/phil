@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25fe95da5f43fae0641ff604c5210e725b1d82a17c49eb0f7f6f48b4d0af6b3b -->
+<!-- phil-dev source-sha256=f0dcf65ba7e36ac85bd6497db7445c4bfa717cffd4abcf0c4d4bf2d9422fc47a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/incident-mode` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2026-12-08
 
 Pour mettre à jour : élargissez la colonne `id` de `phil_incident_activation` à un `VARCHAR(36)`, avec la migration
 qu'écrit `doctrine:migrations:diff` ; les lignes déjà là gardent leurs 32 caractères. Mettez aussi

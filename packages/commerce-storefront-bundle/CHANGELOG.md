@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.1-alpha.
+
 ### Fixed
 
 - The body of the email that carries the claim link is translated: it showed the translation keys

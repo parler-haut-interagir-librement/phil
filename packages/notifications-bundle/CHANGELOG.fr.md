@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e456f3bf6610a11733f02a8804f8d3d1d2bc6873a2807eb812d9b8bd375eeeab -->
+<!-- phil-dev source-sha256=25f0ba4fe99e8de9092fa057d39a5d73d14664fbfc052d6cea5e789b4763af4c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/notifications-bundle` sont consignés dan
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.7.2-alpha.
 
 ### Modifié
 

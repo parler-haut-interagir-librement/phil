@@ -6,6 +6,18 @@ All notable changes to `phil/profile-secure-input` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.8-alpha.
+
+### Security
+
+- Requires `phil/rate-limit-bundle` 0.3.3-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/upload-scan-bundle` 0.2.3-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/url-bundle` 0.4.0-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/spam-protection-bundle` 0.4.3-alpha, its latest security release; earlier versions are no longer
+  accepted.
+
 ## 0.1.7-alpha - 2026-12-18
 
 ### Changed

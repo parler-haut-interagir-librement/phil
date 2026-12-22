@@ -72,7 +72,7 @@ The page `/templates/content/book/42` then lists them side by side.
 ## Requirements
 
 PHP 8.5 or later, Symfony 8.2 or later and Doctrine DBAL 4.6; the page needs Twig and the security component, and the
-schema listener Doctrine ORM. The replies need `phil/helpdesk-bundle` 0.2 or `phil/moderation-bundle` 0.3.
+schema listener Doctrine ORM. The replies need `phil/helpdesk-bundle` 0.3 or `phil/moderation-bundle` 0.5.
 
 ## Contributing
 

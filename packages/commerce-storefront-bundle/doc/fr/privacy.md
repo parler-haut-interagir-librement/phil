@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=7d481cc2f651699e60c80572679420f510690218e71146eb8fc1505988cd836f -->
-<!-- phil-dev source-sha256=x -->
 # Vie privée
 
 La vitrine conserve ce qu'exige une vente, là où la vente a lieu, aussi longtemps que l'application le fixe.

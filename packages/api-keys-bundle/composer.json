@@ -44,7 +44,7 @@
     "require-dev": {
         "ext-intl": "*",
         "doctrine/doctrine-bundle": "^3.4",
-        "phil/api-contract": "^0.1@dev",
+        "phil/api-contract": "^0.2@dev",
         "phil/api-contract-bundle": "^0.3@dev",
         "phil/ip-anonymizer": "^0.1@dev",
         "phil/rate-limit-bundle": "^0.2@dev || ^0.3@dev",

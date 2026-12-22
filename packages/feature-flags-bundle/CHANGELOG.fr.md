@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=773512834d8e4079497f472dae7ba2a487b933332ed00e816cd70c9da99afd44 -->
+<!-- phil-dev source-sha256=6c373c3442ed1e354edfcfca6c25dd8379c6617ff81ab4a689dbb224ec677c79 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/feature-flags-bundle` sont consignés dan
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.1-alpha.
 
 ### Modifié
 
@@ -23,6 +25,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
   qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
   `CVE-2026-156286`.
+- Exige `phil/circuit-breaker-bundle` 0.3.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-18
 

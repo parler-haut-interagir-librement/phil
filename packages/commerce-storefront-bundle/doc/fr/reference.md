@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=29b198ae2a33140f94505c89614f6a8b3b6c87012fede417233d12b4e1840b88 -->
-<!-- phil-dev source-sha256=x -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent sous `Phil\CommerceStorefrontBundle`.

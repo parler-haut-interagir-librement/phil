@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=728c51647fd9d2b724f5f61ef04f238f7a3b4c4bb089d93f76c282503874b3b0 -->
+<!-- phil-dev source-sha256=4f5a9c8a7d980910bb494c21d8f9747d7a4569e01eb6411c1a2c6553bf7393ba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/outbox` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-08
 
 Pour mettre à jour : mettez aussi à jour `phil/outbox-bundle` à la 0.2.2-alpha et exécutez sa migration, qui élargit la
 colonne `id` de la table de la boîte d'envoi à 36 octets ; un stockage de l'application garde jusqu'à

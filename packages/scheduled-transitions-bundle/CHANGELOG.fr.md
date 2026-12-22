@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13bbbbc3afd8e4033635b7a48a974771f00f0c5fc577ad5e49e8e7fcce622326 -->
+<!-- phil-dev source-sha256=506275d3645e3ebe8a9e7b414371066c8bc861a6c38648706a62f24cf396b1fd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/scheduled-transitions-bundle` sont consig
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.0-alpha.
 
 ### Ajouté
 

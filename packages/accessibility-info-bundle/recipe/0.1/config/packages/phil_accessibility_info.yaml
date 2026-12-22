@@ -2,8 +2,9 @@
 # migration to create them. The access needs of the participants are not collected until a KMS seals them, as below;
 # the configuration guide of phil/accessibility-info-bundle lists the other keys.
 phil_accessibility_info:
-    organizer:
-        attribute: ROLE_ADMIN
+    # The role, or the attribute a voter grants on the key, that opens the organiser page; ROLE_ADMIN by default.
+    # organizer:
+    #     attribute: ROLE_ORGANIZER
     # access_needs:
     #     enabled: true
     #     kms: app.kms

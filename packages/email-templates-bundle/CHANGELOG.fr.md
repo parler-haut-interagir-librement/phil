@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5617082ea683d7732eae163d100818869ad9774d9170c0ce28cf6c8d8077c9f2 -->
+<!-- phil-dev source-sha256=1e73ee37b5ce8821a87b84d60170b4c1c1722e55db81b4ef95af5a01c5103081 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/email-templates-bundle` sont consignés d
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.0-alpha.
 
 ### Modifié
 
@@ -31,6 +33,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
   `CVE-2026-156286`. `CVE-2026-156288` touchait les gabarits que ce paquet rend dans un bac à sable : le résultat d'un
   opérateur, comme `[objet] + []`, affichait un objet dont la politique ne permet pas `__toString()`.
+- Exige `phil/content-bundle` 0.5.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.4-alpha - 2026-12-18
 

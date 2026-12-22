@@ -13,11 +13,11 @@ pour un bénévole qui tenait une place :
 ```php
 use Phil\Shifts\Hours\Occurrence;
 
-// L'accueil de nuit, de 22 h à 2 h : la deuxième période, après minuit, appartient au même quart.
+// The night desk, 22:00 to 02:00: the second stretch, after midnight, belongs to the same shift.
 $hours->punch('night-desk', 'ada', '22:00', '00:15', $coordinator);
 $hours->punch('night-desk', 'ada', '00:45', '02:00', $coordinator);
 
-// Un relais pendant le recul de l'heure : 1 h 15 avant, 1 h 45 après.
+// A relay during the fall back: 1:15 before it, 1:45 after it.
 $hours->punch('relay', 'bob', '01:15', '01:45', $coordinator, Occurrence::Earlier, Occurrence::Later);
 ```
 
@@ -59,7 +59,7 @@ final readonly class GrantPoints
 {
     public function __invoke(ShiftCompleted $completed): void
     {
-        // $completed->volunteerId a servi $completed->weightedMinutes sur $completed->shiftId.
+        // $completed->volunteerId served $completed->weightedMinutes on $completed->shiftId.
     }
 }
 ```

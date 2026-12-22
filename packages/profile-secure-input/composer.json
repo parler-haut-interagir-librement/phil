@@ -25,11 +25,11 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "phil/rate-limit-bundle": "^0.3.2",
+        "phil/rate-limit-bundle": "^0.3.3",
         "phil/safe-http": "^0.5.1",
-        "phil/spam-protection-bundle": "^0.4.2",
-        "phil/upload-scan-bundle": "^0.2.2",
-        "phil/url-bundle": "^0.2.1 || ^0.3"
+        "phil/spam-protection-bundle": "^0.4.3",
+        "phil/upload-scan-bundle": "^0.2.3",
+        "phil/url-bundle": "^0.4"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4",

@@ -5,7 +5,7 @@
 | PHP | 8.5 or later | The floor the bundle declares |
 | `symfony/dependency-injection`, `symfony/config`, `symfony/http-kernel` | ^8.2 | The bundle class and its configuration |
 | `symfony/twig-bundle`, `twig/twig` | ^8.2, ^3.30 | The form theme and its namespace |
-| `phil/ux-css` | ^0.5 | The stylesheet the bundle maps |
+| `phil/ux-css` | ^0.8 | The stylesheet the bundle maps |
 | `symfony/form` | ^8.2 | The forms the theme renders; Symfony registers the form themes only with it |
 | `symfony/asset-mapper` | optional | The stylesheet served as `phil-ux/phil-ux.css` |
 

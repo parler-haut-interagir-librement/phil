@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e4a0fcc73dfe0146a55f91076e1fccad48247ecc445de31816c95eae9e070d4e -->
+<!-- phil-dev source-sha256=31634efa31b6ee2f0edb79079fbbccb3dcf8022c331901cce0f24824921a78fd -->
 # Règles
 
 Les règles par défaut suivent les audits SEO de Lighthouse, dans l'ordre du rapport : la réponse, l'en-tête de la page,
@@ -126,8 +126,8 @@ plus, ni son `noindex`.
 
 | Constat | Gravité |
 |---|---|
-| Une page publiée comme indexable qu’une règle du robots.txt tient à l’écart des robots ; le constat cite la règle et nomme le canal | erreur |
-| Une page publiée comme non indexable que le robots.txt tient à l’écart : son `noindex` ne peut pas être lu, et des liens peuvent la garder indexée | avertissement |
+| Une page publiée comme indexable qu’une règle du robots.txt tient à l’écart des robots ; le constat cite la règle et nomme le canal | error |
+| Une page publiée comme non indexable que le robots.txt tient à l’écart : son `noindex` ne peut pas être lu, et des liens peuvent la garder indexée | warning |
 
 ## `hreflang`
 
@@ -161,8 +161,8 @@ navigation à facettes d'y répondre par 404.
 
 | Constat | Gravité |
 |---|---|
-| Un rendu dont l'adresse répète un filtre répond par un succès, un code sous 300 | erreur |
-| Un lien de la page mène à une adresse qui répète un filtre | avertissement |
+| Un rendu dont l'adresse répète un filtre répond par un succès, un code sous 300 | error |
+| Un lien de la page mène à une adresse qui répète un filtre | warning |
 
 Les paramètres sont comparés décodés, `+` et `%20` de même ; `filter[genre][]` et `filter[genre][0]` sont un seul
 paramètre, comme PHP les lit. Une combinaison de filtres qui ne trouve rien devrait aussi répondre 404, ce que le

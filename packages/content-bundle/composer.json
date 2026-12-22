@@ -45,7 +45,7 @@
         "easycorp/easyadmin-bundle": "^5.11.2",
         "phil/audit-bundle": "^0.4@dev",
         "phil/resource": "^0.1@dev",
-        "phil/scheduled-transitions-bundle": "^0.2@dev",
+        "phil/scheduled-transitions-bundle": "^0.3@dev",
         "phil/search-bundle": "^0.5@dev",
         "phil/tenancy-bundle": "^0.3@dev",
         "phpunit/phpunit": "^13.4",

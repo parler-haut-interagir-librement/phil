@@ -8,11 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.4-alpha.
+
 ### Security
 
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,
   which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`, `CVE-2026-156285` and
   `CVE-2026-156286`.
+- Requires `phil/spam-protection-bundle` 0.4.3-alpha, its latest security release; earlier versions are no longer
+  accepted.
 
 ## 0.4.3-alpha - 2026-12-18
 

@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=9dfdad10ae763cc8afe4c4b3aeb7b97a118f515dec7d7bb44aa7f924f1198ce1 -->
+<!-- phil-dev source-sha256=e17114adcb1c3db578b56fd0d26fcab23269d20b98aa544e3ed02fa4d272e18b -->
 # Installation
 
 | Prérequis | Contrainte | Pourquoi |
 |---|---|---|
 | PHP | `>=8.5` | Le minimum déclaré |
-| `phil/api-contract` | `^0.1@dev` | Le contrat : problèmes et signaux |
+| `phil/api-contract` | `^0.2@dev` | Le contrat : problèmes et signaux |
 | `phil/idempotency` | `^0.3@dev` | Les clés, les empreintes, la garde et ses stockages |
 | `symfony/dependency-injection`, `symfony/config` | `^8.2` | La classe du bundle et sa configuration |
 | `symfony/http-foundation`, `symfony/http-kernel` | `^8.2` | Les écouteurs et les attributs |

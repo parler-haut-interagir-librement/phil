@@ -1,14 +1,13 @@
-<!-- phil-dev source-sha256=efca5ddd94195578f58ae97a162a51cf4a47c5b0f5e77f2818371d852ff8dc61 -->
+<!-- phil-dev source-sha256=0dc224cb19e197ef1b164eec7e6b52c4cd9e02182db7ca39d91fa86a68d236b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
 
 Tous les changements notables de `phil/accessibility-info-bundle` sont consignés dans ce fichier.
 
-Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/). Jusqu'au lancement public
-du paquet, scindé vers son dépôt public, ce fichier garde une seule section « Ajouté » qui décrit l'état actuel.
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## NEXT - YYYY-MM-DD
+## 0.1.0-alpha - 2026-12-22
 
 ### Ajouté
 

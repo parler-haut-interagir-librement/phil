@@ -1,5 +1,4 @@
-<!-- phil-dev source-sha256=0f9400c76fca00cf465b85ee004af1f12bb3add1361d5be80cf08776a6e1b226 -->
-<!-- phil-dev source-sha256=x -->
+<!-- phil-dev source-sha256=5e13cf1ecd71b3a8b06d202b0d4b51264f4edb6a556ccb8d9adfb3e15485db23 -->
 # phil/link-checker
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/link-checker/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/link-checker)

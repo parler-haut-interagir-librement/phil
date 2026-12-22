@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c46f126daba85258bfa89748e867dc57f580030fcf898eae2f0073dceaa34429 -->
+<!-- phil-dev source-sha256=dfe2a34a982e2e71f84fbb3e1c20276bfb9f9a3002a0179fa9fa108f92697d56 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/measurement-bundle` sont consignés dans 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.3-alpha.
 
 ### Sécurité
 
