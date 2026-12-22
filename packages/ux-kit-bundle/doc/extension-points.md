@@ -11,7 +11,7 @@
 | More fields in a sign-in or sign-up form | The `content` block of `LoginForm` and `SignupForm`; their field names and identifiers as props |
 | The colours of the series of a chart | The tones of phil-ux, `isPrimary` to `isNeutral`, whose `--phil-tone-*` tokens the application's stylesheet overrides; the dashes on `.isChartLine.isInfo` and the others |
 | The names of the copies | The `ux_toolkit` configuration of the application: directories and subdirectory |
-| The texts of a recipe | Its props and blocks: `closeLabel`, `label`, `text`, `pauseLabel`, `placeholder`… |
+| The texts of a recipe | Its props and blocks: `closeLabel`, `label`, `text`, `pauseLabel`, `placeholder`…; for all the pages, the messages of the `phil_ux_kit` domain in the catalog of the application |
 | A recipe of the Common kit | Installed from the Common kit, with `--kit=common` |
 | What the browser does natively | `dialog` and `sheet` carry `closedby="any"`, `AlertDialog` `closedby="closerequest"`, all three `command` and `commandfor`; the controller `dialog` runs only what the browser does not, as `hasInvokers()` and `hasLightDismiss()` detect |
 | The props of a picture for an object of the application | A service implementing `Phil\UxKitBundle\Application\Contract\PicturePropsProvider`, tagged `phil_ux_kit.picture_props` by autoconfiguration, which `picture_props()` asks |

@@ -4,19 +4,19 @@
  # then, with its buttons. Written inside the form.
  #}
 {%- props
-    ## string The button that puts the shown values back and forgets the draft.
-    discardLabel = 'Discard the draft',
-    ## string The button that hides the notice and keeps the values in the form.
-    dismissLabel = 'Keep it',
-    ## string The button that puts the newer draft of another device or tab in the form.
-    useServerLabel = 'Use the newer draft'
+    ## string|null The button that puts the shown values back and forgets the draft; that of the phil_ux_kit catalog when null.
+    discardLabel = null,
+    ## string|null The button that hides the notice and keeps the values in the form; that of the phil_ux_kit catalog when null.
+    dismissLabel = null,
+    ## string|null The button that puts the newer draft of another device or tab in the form; that of the phil_ux_kit catalog when null.
+    useServerLabel = null
 -%}
 <div{{ attributes.defaults({class: 'isStack'}) }}>
     <p class="isMuted" role="status" aria-live="polite" data-phil--forms-autosave-bundle--autosave-target="status"></p>
     <div class="isCluster" role="group" hidden data-phil--forms-autosave-bundle--autosave-target="notice">
         <p class="isGrow" data-phil--forms-autosave-bundle--autosave-target="message"></p>
-        <button type="button" hidden data-phil--forms-autosave-bundle--autosave-target="useServer" data-action="phil--forms-autosave-bundle--autosave#useServer">{{ useServerLabel }}</button>
-        <button type="button" data-phil--forms-autosave-bundle--autosave-target="discard" data-action="phil--forms-autosave-bundle--autosave#discard">{{ discardLabel }}</button>
-        <button type="button" data-phil--forms-autosave-bundle--autosave-target="dismiss" data-action="phil--forms-autosave-bundle--autosave#dismiss">{{ dismissLabel }}</button>
+        <button type="button" hidden data-phil--forms-autosave-bundle--autosave-target="useServer" data-action="phil--forms-autosave-bundle--autosave#useServer">{{ useServerLabel ?? 'autosave_status.use_server'|trans({}, 'phil_ux_kit') }}</button>
+        <button type="button" data-phil--forms-autosave-bundle--autosave-target="discard" data-action="phil--forms-autosave-bundle--autosave#discard">{{ discardLabel ?? 'autosave_status.discard'|trans({}, 'phil_ux_kit') }}</button>
+        <button type="button" data-phil--forms-autosave-bundle--autosave-target="dismiss" data-action="phil--forms-autosave-bundle--autosave#dismiss">{{ dismissLabel ?? 'autosave_status.dismiss'|trans({}, 'phil_ux_kit') }}</button>
     </div>
 </div>

@@ -19,3 +19,9 @@ A note out of a number of stars: radio buttons with a name, a single image witho
 ## Accessibility
 
 The radio buttons give the keyboard and the form, in both directions; each star is read by `starLabel`. Read-only, the whole note is one image with one name. Stars keep a target of 2.75rem, and under forced colours a system colour tells them apart.
+
+## Texts
+
+The text comes from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page; the
+application overrides it in its own catalog: `rating.star`. `starLabel` replaces it for a single page. `{value}` is
+written in the language of the page: 3.5 is `3,5` in French.

@@ -30,6 +30,14 @@ The next version is 0.10.0-alpha.
 
 ### Changed
 
+- **Break.** The words of `Dialog`, `Sheet`, `Breadcrumb`, `SkipLink`, `ThemeSwitcher`, `CopyButton`, `Spinner`,
+  `AutosaveStatus`, `Tag`, `NumberInput`, `FileInput`, `ColorPicker`, `DatePicker` and `Rating` come from the
+  `phil_ux_kit` catalogs, in English and in French, through `|trans`, so that a page in French no longer reads `Close` or
+  `Previous month`: their props, `closeLabel`, `label`, `starLabel` and the others, are `null` by default. The English
+  words are unchanged. The note of `Rating` is written in the language of the page (`3,5 sur 5`), and the names of the
+  ends of a range of `DatePicker` in that of its dates, `locale`; its controller holds no English text any more. These
+  recipes require `symfony/translation`, the bundle registered, without which the key of the message is written, and
+  `symfony/ux-twig-component` `^3.9`; those with a controller, `symfony/stimulus-bundle` `^3.9`.
 - **Break.** The words of `Pagination` come from the `phil_ux_kit` catalogs, in English and in French, through `|trans`:
   `label` and `text` are `null` by default, and the recipe requires `symfony/translation` and the bundle. In English,
   the links read `Previous page` and `Next page` rather than `Go to previous page` and `Go to next page`.

@@ -50,9 +50,7 @@ receives.
 Without JavaScript, or where the browser has no popover, the two fields work alone: each opens the date picker of the
 browser, and the form sends both.
 
-`rangeStartLabel` and `rangeEndLabel`, `start of the range` and `end of the range` by default, end the names of the
-first and the last day; the application translates them as it does `openLabel`, the dates being written in the language
-of the page.
+`rangeStartLabel` and `rangeEndLabel` end the names of the first and the last day.
 
 ## Accessibility
 
@@ -68,3 +66,11 @@ its last day are read with `rangeStartLabel` and `rangeEndLabel`, and the start,
 region. On screen, the days of the range are filled and underlined, its start and its end filled loud and bold, so that
 the range never rests on colour alone; under forced colours, the start and the end take the colours of the selection of
 the system. The fill fades in only where `prefers-reduced-motion` allows it.
+
+## Texts
+
+The words come from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page; the
+application overrides any of them in its own catalog: `date_picker.open`, `date_picker.previous`, `date_picker.next`,
+`date_picker.start`, `date_picker.end`, `date_picker.range_start` and `date_picker.range_end`. `openLabel`,
+`previousLabel`, `nextLabel`, `startLabel`, `endLabel`, `rangeStartLabel` and `rangeEndLabel` replace one for a single
+page. The last two, read after a date, follow `locale` when it is given, as the dates do.

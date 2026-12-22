@@ -1,5 +1,5 @@
 {%- props
-    ## string The accessible label announced to assistive technologies.
-    label = 'Loading'
+    ## string|null The accessible label announced to assistive technologies; that of the phil_ux_kit catalog when null.
+    label = null
 -%}
-<span role="status" data-slot="spinner"{{ attributes.defaults({class: 'isSpinner'}) }}><span class="isVisuallyHidden">{{ label }}</span></span>
+<span role="status" data-slot="spinner"{{ attributes.defaults({class: 'isSpinner'}) }}><span class="isVisuallyHidden">{{ label ?? 'spinner.label'|trans({}, 'phil_ux_kit') }}</span></span>

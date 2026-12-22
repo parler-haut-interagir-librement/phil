@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b4f81964c48bf8555cc33e24fcd1c26ef9b5822054a28124abd7b26f85e8362 -->
+<!-- phil-dev source-sha256=26935bf92263081a3d2ccbdb269aa63c3cd4b6dfc09bde6869a6ec2373a5d6ff -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -351,9 +351,9 @@ ce que le contrôleur l'affiche ; chaque bouton fonctionne sans lui. Des `attrib
 
 | Prop | Par défaut | |
 |---|---|---|
-| `discardLabel` | `Discard the draft` | Le bouton qui remet les valeurs affichées et oublie le brouillon |
-| `dismissLabel` | `Keep it` | Le bouton qui cache l'avis et garde les valeurs dans le formulaire |
-| `useServerLabel` | `Use the newer draft` | Le bouton qui met dans le formulaire le brouillon plus récent d'un autre appareil ou onglet |
+| `discardLabel` | `null` | Le bouton qui remet les valeurs affichées et oublie le brouillon ; `autosave_status.discard` quand il est nul |
+| `dismissLabel` | `null` | Le bouton qui cache l'avis et garde les valeurs dans le formulaire ; `autosave_status.dismiss` quand il est nul |
+| `useServerLabel` | `null` | Le bouton qui met dans le formulaire le brouillon plus récent d'un autre appareil ou onglet ; `autosave_status.use_server` quand il est nul |
 
 ## ComingSoon
 
@@ -440,7 +440,11 @@ Ces recettes gardent les noms du kit Shadcn du Toolkit, d'où elles viennent. Le
 les classes de phil-ux. Les classes des tailles et des variantes : `secondary` est `isSecondary`, `outline` `isOutline`, `ghost`
 `isGhost` et `link` `isLink` ; `xs` et `sm` sont `isSmall`, `lg` `isLarge`, les tailles `icon` `hasIcon isIconOnly`.
 `Button` et `Alert` prennent plutôt le vocabulaire partagé des couleurs (plus bas).
-Les textes d'une recette sont des props ou des blocs, en anglais par défaut, à donner dans la langue de la page.
+Les textes d'une recette sont des props ou des blocs. Une prop à `null` dont la ligne nomme un message, comme
+`dialog.close`, le prend dans les catalogues `phil_ux_kit` du bundle, en anglais et en français, dans la langue de la
+page ; l'application en remplace n'importe lequel dans son propre catalogue. Une telle recette exige le composant
+Translation et le bundle enregistré, sans lequel la clé s'écrirait à la place des mots. Les autres textes sont en
+anglais par défaut, à donner dans la langue de la page.
 
 ## Badge
 
@@ -672,7 +676,7 @@ Composants : `<twig:Dialog>`, `<twig:Dialog:Close>`, `<twig:Dialog:Content>`, `<
 | Prop | Par défaut | |
 |---|---|---|
 | `showCloseButton` | `true` | S'il faut afficher le bouton de fermeture. |
-| `closeLabel` | `'Close'` | Ce que lisent les lecteurs d'écran pour le bouton de fermeture. |
+| `closeLabel` | `null` | Ce que lisent les lecteurs d'écran pour le bouton de fermeture ; `dialog.close` quand il est nul. |
 
 Les éléments déclencheur et de fermeture prennent `dialog_close_attrs`, `dialog_trigger_attrs` : `<twig:Button {{
 ...dialog_close_attrs }}>`.
@@ -706,7 +710,7 @@ Composants : `<twig:Sheet>`, `<twig:Sheet:Close>`, `<twig:Sheet:Content>`, `<twi
 | Prop | Par défaut | |
 |---|---|---|
 | `showCloseButton` | `true` | S'il faut afficher le bouton de fermeture. |
-| `closeLabel` | `'Close'` | Ce que lisent les lecteurs d'écran pour le bouton de fermeture. |
+| `closeLabel` | `null` | Ce que lisent les lecteurs d'écran pour le bouton de fermeture ; `sheet.close` quand il est nul. |
 
 Les éléments déclencheur et de fermeture prennent `sheet_close_attrs`, `sheet_trigger_attrs` : `<twig:Button {{
 ...sheet_close_attrs }}>`.
@@ -869,7 +873,7 @@ Ce qui s'affiche pendant que quelque chose se charge ; phil-ux l'immobilise sous
 
 | Prop | Par défaut | |
 |---|---|---|
-| `label` | `'Loading'` | Le libellé accessible annoncé aux technologies d'assistance. |
+| `label` | `null` | Le libellé accessible annoncé aux technologies d'assistance ; `spinner.label` quand il est nul. |
 
 ## Skeleton
 
@@ -886,7 +890,7 @@ Un lien qui passe les blocs répétés sur chaque page, premier du corps, caché
 | Prop | Par défaut | |
 |---|---|---|
 | `target` | `'main'` | L'identifiant de l'élément vers lequel mène le lien, d'habitude l'élément `main`. |
-| `text` | `'Skip to main content'` | Le texte du lien, que remplace le contenu du composant. |
+| `text` | `null` | Le texte du lien, que remplace le contenu du composant ; `skip_link.text` quand il est nul. |
 
 ## Alert
 
@@ -1034,13 +1038,13 @@ Composants : `<twig:Breadcrumb>`, `<twig:Breadcrumb:Ellipsis>`, `<twig:Breadcrum
 
 | Prop | Par défaut | |
 |---|---|---|
-| `label` | `'Breadcrumb'` | Le nom de la navigation pour les lecteurs d'écran. |
+| `label` | `null` | Le nom de la navigation pour les lecteurs d'écran ; `breadcrumb.label` quand il est nul. |
 
 `<twig:Breadcrumb:Ellipsis>`
 
 | Prop | Par défaut | |
 |---|---|---|
-| `text` | `'More'` | Ce que lisent les lecteurs d'écran à la place des points de suspension. |
+| `text` | `null` | Ce que lisent les lecteurs d'écran à la place des points de suspension ; `breadcrumb.more` quand il est nul. |
 
 ## DropdownMenu
 
@@ -1378,8 +1382,8 @@ Contrôleur `color-picker` : les actions `pick`, `type` et `choose`, les cibles 
 | `name` | `null` | Le nom du champ |
 | `value` | `#000000` | La couleur, en `#rrggbb` ; tout le reste donne du noir |
 | `swatches` | `[]` | Les couleurs parmi lesquelles choisir : `#rrggbb`, ou des tableaux de `value` et `label` |
-| `valueLabel` | `Hexadecimal value` | Le nom du champ de texte |
-| `swatchesLabel` | `Suggested colours` | Le nom du groupe de pastilles |
+| `valueLabel` | `null` | Le nom du champ de texte ; `color_picker.value` quand il est nul |
+| `swatchesLabel` | `null` | Le nom du groupe de pastilles ; `color_picker.swatches` quand il est nul |
 | `disabled` | `false` | Si le champ ne peut pas être changé pour l'instant |
 
 ## DatePicker
@@ -1407,18 +1411,18 @@ serveur.
 | `label` | `null` | Ce que les lecteurs d'écran appellent le champ, sans `label` à côté |
 | `locale` | `null` | La langue du mois ; celle de la page quand elle est nulle |
 | `firstDay` | `null` | Le premier jour de la semaine, 0 pour dimanche ; celui de la langue quand il est nul |
-| `openLabel` | `Choose a date` | Le nom du bouton qui ouvre le mois |
-| `previousLabel` | `Previous month` | Le nom du bouton qui recule d'un mois |
-| `nextLabel` | `Next month` | Le nom du bouton qui avance d'un mois |
+| `openLabel` | `null` | Le nom du bouton qui ouvre le mois ; `date_picker.open` quand il est nul |
+| `previousLabel` | `null` | Le nom du bouton qui recule d'un mois ; `date_picker.previous` quand il est nul |
+| `nextLabel` | `null` | Le nom du bouton qui avance d'un mois ; `date_picker.next` quand il est nul |
 | `required` | `false` | Si une date doit être donnée |
 | `disabled` | `false` | Si le champ ne peut pas être changé pour l'instant |
 | `range` | `false` | Si deux champs donnent le début et la fin d'une plage, choisie sur deux mois côte à côte |
 | `endName` | `null` | Le nom du champ de la fin de la plage |
 | `endValue` | `null` | La fin de la plage, en `YYYY-MM-DD` |
-| `startLabel` | `Start` | L'étiquette du champ du début de la plage |
-| `endLabel` | `End` | L'étiquette du champ de la fin de la plage |
-| `rangeStartLabel` | `start of the range` | Ce par quoi finit le nom du premier jour de la plage |
-| `rangeEndLabel` | `end of the range` | Ce par quoi finit le nom du dernier jour de la plage |
+| `startLabel` | `null` | L'étiquette du champ du début de la plage ; `date_picker.start` quand il est nul |
+| `endLabel` | `null` | L'étiquette du champ de la fin de la plage ; `date_picker.end` quand il est nul |
+| `rangeStartLabel` | `null` | Ce par quoi finit le nom du premier jour de la plage ; `date_picker.range_start` quand il est nul |
+| `rangeEndLabel` | `null` | Ce par quoi finit le nom du dernier jour de la plage ; `date_picker.range_end` quand il est nul |
 
 Avec `range`, `id`, `name` et `value` sont ceux du début, `label` nomme le groupe des deux champs, et `min`, `max`,
 `required` et `disabled` valent pour les deux.
@@ -1432,9 +1436,9 @@ l'action `copy`, l'événement `copy-button:copied`.
 |---|---|---|
 | `text` | `null` | Le texte à copier |
 | `source` | `null` | Le sélecteur CSS de l'élément dont la valeur ou le texte est copié, quand `text` est nul |
-| `label` | `Copy` | Le nom du bouton |
-| `copiedLabel` | `Copied` | Ce que dit le bouton une fois le texte copié |
-| `failedLabel` | `Copy failed` | Ce que dit le bouton quand le navigateur refuse |
+| `label` | `null` | Le nom du bouton ; `copy_button.label` quand il est nul |
+| `copiedLabel` | `null` | Ce que dit le bouton une fois le texte copié ; `copy_button.copied` quand il est nul |
+| `failedLabel` | `null` | Ce que dit le bouton quand le navigateur refuse ; `copy_button.failed` quand il est nul |
 | `duration` | `2000` | Combien de temps le résultat s'affiche, en millisecondes |
 
 ## Celebration
@@ -1628,7 +1632,7 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 | `name` | `null` | Le nom du champ ; en lecture seule quand il est nul |
 | `value` | `0` | La valeur |
 | `max` | `5` | Combien d'étoiles, jusqu'à dix |
-| `starLabel` | `{value} of {max}` | Ce que lisent les lecteurs d'écran pour une note, `{value}` et `{max}` remplacés |
+| `starLabel` | `null` | Ce que lisent les lecteurs d'écran pour une note, `{value}` et `{max}` remplacés ; `rating.star` quand il est nul |
 | `clearLabel` | `null` | Le choix d'aucune étoile, qui rend la note facultative ; aucun quand il est nul |
 | `required` | `false` | Si une note doit être donnée |
 | `disabled` | `false` | Si la note ne peut pas être changée pour l'instant |
@@ -1647,8 +1651,8 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 | `max` | `null` | La plus grande valeur |
 | `step` | `1` | Le pas, ou `any` |
 | `label` | `null` | Ce que les lecteurs d'écran appellent le champ, sans `label` à côté |
-| `decrementLabel` | `Decrease` | Le nom du bouton qui baisse la valeur |
-| `incrementLabel` | `Increase` | Le nom du bouton qui monte la valeur |
+| `decrementLabel` | `null` | Le nom du bouton qui baisse la valeur ; `number_input.decrement` quand il est nul |
+| `incrementLabel` | `null` | Le nom du bouton qui monte la valeur ; `number_input.increment` quand il est nul |
 | `required` | `false` | Si une valeur doit être donnée |
 | `disabled` | `false` | Si le champ ne peut pas être changé pour l'instant |
 
@@ -1666,8 +1670,8 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 | `accept` | `null` | Les types acceptés, tels que l'attribut `accept` les écrit |
 | `multiple` | `false` | Si plusieurs fichiers peuvent être donnés |
 | `maxSize` | `0` | Le plus gros fichier accepté, en octets ; 0 pour aucune limite |
-| `rejectedLabel` | `Files left out: {count}` | Ce qui est dit des fichiers laissés de côté, `{count}` remplacé |
-| `clearLabel` | `Remove` | Le bouton qui vide le champ |
+| `rejectedLabel` | `null` | Ce qui est dit des fichiers laissés de côté, `{count}` remplacé ; `file_input.rejected` quand il est nul |
+| `clearLabel` | `null` | Le bouton qui vide le champ ; `file_input.clear` quand il est nul |
 | `required` | `false` | Si un fichier doit être donné |
 | `disabled` | `false` | Si le champ ne peut pas être changé pour l'instant |
 
@@ -1682,7 +1686,7 @@ l'événement `tag:remove`, qui peut être annulé et dont le `detail.name` est 
 | `removable` | `false` | Si elle peut être retirée |
 | `name` | `null` | Le nom d'un champ caché qui porte l'étiquette dans un formulaire |
 | `value` | `null` | Ce que portent le champ et l'événement ; le libellé quand il est nul |
-| `removeLabel` | `Remove {label}` | Le nom du bouton, `{label}` remplacé |
+| `removeLabel` | `null` | Le nom du bouton, `{label}` remplacé ; `tag.remove` quand il est nul |
 
 ## RelativeTime
 
@@ -1792,10 +1796,10 @@ refusé, le choix ne vaut que pour la page.
 
 | Prop | Par défaut | |
 |---|---|---|
-| `label` | `Theme` | Ce que les lecteurs d'écran appellent le groupe |
-| `lightLabel` | `Light` | Le nom du schéma clair |
-| `darkLabel` | `Dark` | Le nom du schéma sombre |
-| `systemLabel` | `System` | Le nom du schéma du système |
+| `label` | `null` | Ce que les lecteurs d'écran appellent le groupe ; `theme_switcher.label` quand il est nul |
+| `lightLabel` | `null` | Le nom du schéma clair ; `theme_switcher.light` quand il est nul |
+| `darkLabel` | `null` | Le nom du schéma sombre ; `theme_switcher.dark` quand il est nul |
+| `systemLabel` | `null` | Le nom du schéma du système ; `theme_switcher.system` quand il est nul |
 | `name` | `theme` | Le nom des boutons radio, unique dans la page |
 | `storageKey` | `theme` | La clé du choix dans le stockage du navigateur, la même que celle du script |
 

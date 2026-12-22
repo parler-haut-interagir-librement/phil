@@ -134,6 +134,29 @@ final class ComponentManifestTest extends TestCase
         self::assertSame($keys[0], $keys[1]);
     }
 
+    public function testTheTemplatesAndTheCatalogsHoldTheSameMessages(): void
+    {
+        $templates = [...(array) glob(self::KIT.'/*/templates/components/*.html.twig'), ...(array) glob(self::KIT.'/*/templates/components/*/*.html.twig')];
+        self::assertContainsOnlyString($templates);
+        $used = [];
+
+        foreach ($templates as $template) {
+            preg_match_all("/'([^']+)'\\|trans\\(/", (string) file_get_contents($template), $matches);
+
+            if ([] === $matches[1]) {
+                continue;
+            }
+
+            array_push($used, ...$matches[1]);
+            $recipe = \dirname($template, 'components' === basename(\dirname($template)) ? 3 : 4);
+            $dependencies = $this->json($recipe.'/manifest.json')['dependencies'] ?? null;
+            self::assertIsArray($dependencies);
+            self::assertContains('symfony/translation:^8.2', (array) ($dependencies['composer'] ?? []), $recipe.' installs the translator its template calls');
+        }
+
+        self::assertEqualsCanonicalizing(array_keys((array) require self::KIT.'/translations/phil_ux_kit+intl-icu.en.php'), array_values(array_unique($used)));
+    }
+
     #[DataProvider('manifests')]
     public function testItsClassesAreThoseOfTheStylesheet(string $recipe): void
     {
