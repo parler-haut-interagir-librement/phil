@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ade45e7665d5110fff607d00dd558db3370ec4ebc6569e77ac75070000b888ad -->
+<!-- phil-dev source-sha256=8171ee465ff7aea2799bde83f4b119fc8d8df37fb31e54ea3041fa000d23623a -->
 # Pages
 
 ## L'interface d'administration
@@ -71,12 +71,12 @@ tout le monde, de sorte qu'un cache partagé le garde une minute.
 | Gabarit | Recettes |
 |---|---|
 | `admin/queue.html.twig` | `Alert`, `Badge`, `Table` et ses parties |
-| `admin/entry.html.twig` | `Alert`, `Badge`, `Button`, `Field`, `Input`, `NativeSelect`, `Textarea` |
+| `admin/entry.html.twig` | `Alert`, `Badge`, `Button`, `Field`, `Input`, `Select`, `Textarea` |
 | `admin/member.html.twig` | `Alert`, `Badge`, `Button`, `Field`, `Textarea` |
 | `journal.html.twig` | `Badge`, `Table` et ses parties |
 | `statements.html.twig` | `Badge`, `Table` et ses parties |
 | `statement.html.twig` | `Alert`, `Badge` |
-| `_report_form.html.twig` | `Button`, `Field`, `NativeSelect`, `Textarea` |
+| `_report_form.html.twig` | `Button`, `Field`, `Select`, `Textarea` |
 
 Les libellés sont traduits dans le domaine `phil_moderation` ; le bundle existe en anglais et en français. Un rôle, une
 raison ou un type de cible de l'application sans traduction montre son code.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d71fbc41d362f6673605292004b80da95949553fccbcf4b5e07e732e1029487c -->
+<!-- phil-dev source-sha256=ec3b6c7a080dcc3a6a803d52b12d5f22d75873df26da659cc0f072a6f4ea33fe -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -466,7 +466,7 @@ la même façon ; l'alerte, plus haut, est habillée d'abord par son `data-slot`
 | Bulle | `hasPopover` garde dans la ligne ce qui l'ouvre ; `isPopover` est le panneau |
 | Infobulle | `isTooltipWrapper`, la bulle nue qui contient le `isTooltip` ; `isTooltipArrow`, dessinée sur le bord qui fait face au déclencheur une fois que le contrôleur a écrit `isTop`, `isBottom`, `isStart` ou `isEnd` sur la bulle |
 | Menu déroulant | `isDropdownItem` avec `isDanger` ou `isInset`, `isDropdownIndicator`, `isDropdownLabel`, `isDropdownSeparator`, `isDropdownGroup`, `isDropdownShortcut`, `isDropdownSub`, `isDropdownSubIcon` |
-| Liste de choix | `isSelectContent`, sur un `isDropdownMenu` ; `isSelectTrigger`, `isSelectValue`, `isSelectIcon`, `isSelectViewport`, `isSelectScroll`, `isSelectGroup`, `isSelectLabel`, `isSelectItem`, `isSelectItemText`, `isSelectIndicator`, `isSelectSeparator` |
+| Liste de choix | Aucune classe : la couche de base habille le `select` ; le `data-slot` `select` avec `data-size="sm"` prend la petite taille |
 | Fil d'Ariane | `isBreadcrumbList`, `isBreadcrumbItem`, `isBreadcrumbLink`, `isBreadcrumbPage`, `isBreadcrumbEllipsis` ; `isBreadcrumbSeparator`, un élément qui remplace le séparateur dessiné |
 | Pagination | `isPaginationList`, `isPaginationItem`, `isPaginationLink`, `isPaginationEllipsis` |
 | Carrousel à boutons | `isCarouselFrame` autour de `isCarouselViewport`, qui défile, `isCarouselTrack` et `isCarouselSlide` ; `isCarouselPrevious`, `isCarouselNext`, `isCarouselToggle` ; `isVertical`, `hasCenteredSlides` ou `hasEndSlides` sur le cadre |

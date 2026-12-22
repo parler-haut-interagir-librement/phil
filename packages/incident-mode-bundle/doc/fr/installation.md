@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a5c8e9b36b2a08de7c82836bae9b490f2083040767ab5e0bac974230c98b54c -->
+<!-- phil-dev source-sha256=7e4bc7730a0b4860b9ce1f7634ddc912feba1949ff423ce9fac466ff69a59f63 -->
 # Installation
 
 ```sh
@@ -62,11 +62,11 @@ L'administration vérifie aussi elle-même le rôle de `phil_incident_mode.admin
 
 ## Le kit
 
-Les pages dessinent les recettes `Alert`, `Badge`, `Button`, `Field`, `Input`, `NativeSelect`, `Table` et `Textarea`.
+Les pages dessinent les recettes `Alert`, `Badge`, `Button`, `Field`, `Input`, `Select`, `Table` et `Textarea`.
 Installez-les depuis le kit PHIL UX :
 
 ```sh
-for recipe in alert badge button field input native-select table textarea; do
+for recipe in alert badge button field input select table textarea; do
     php bin/console ux:install "$recipe" --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```

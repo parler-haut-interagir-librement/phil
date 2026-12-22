@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1bdeaf1bbf45227eac25b971ee8cec4104bf5cdd4a9fe39d01c7381e5e71a49 -->
+<!-- phil-dev source-sha256=d64998e8b08a6726e60d7dc106f908007bb20b3f4bb9bffd63c7550e4351d77b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- **Rupture.** Les pages dessinent la recette `Select` de `phil/ux-kit-bundle` là où elles dessinaient
+  `NativeSelect`, que le kit y a fondue : installer `select` au lieu de `native-select`. Le contrôle est le même
+  `select`, sous le `data-slot` `select`, ses options sous `select-option`.
 - Les dépendances de développement prennent `phil/ujo` 0.3, la version mineure publiée le 2026-12-18, et aucune plus
   ancienne.
 - La page d'acceptation et le formulaire de publication suivent la nouvelle `Alert` de `phil/ux-kit-bundle` : un

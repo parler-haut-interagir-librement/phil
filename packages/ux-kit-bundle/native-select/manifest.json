@@ -1,7 +1,0 @@
-{
-    "type": "component",
-    "name": "NativeSelect",
-    "copy-files": {
-        "templates/components/": "%COMPONENTS_DIR%/"
-    }
-}

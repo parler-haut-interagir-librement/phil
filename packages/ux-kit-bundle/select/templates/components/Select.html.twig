@@ -1,33 +1,13 @@
 {#-
- # Inside a `Field` with `for`, the trigger takes that identifier, unless `id` is given, and the field's
- # `aria-describedby` and `aria-invalid`.
+ # The select of the browser, customizable where phil-ux turns on `appearance: base-select`: its list, its keys, its
+ # typeahead and its announcements stay native, with no script. Inside a `Field` with `for`, it takes that identifier
+ # and the field's `aria-describedby` and `aria-invalid`, unless it is given its own.
  #}
 {%- props
-    ## string|null Unique identifier set on the trigger, so a `<label for>` can point at it, and used to generate the internal Select IDs; the `for` of a `Field` around it when null.
-    id = null,
-    ## string|null Name of the form field carrying the selected value.
-    name = null,
-    ## string The value selected on initial render.
-    value = '',
-    ## bool Whether the select is disabled.
-    disabled = false,
-    ## bool Whether a value must be selected before the form can be submitted.
-    required = false,
-    ## bool Whether the select is open on initial render.
-    open = false
+    ## 'default'|'sm' The select size.
+    size = 'default'
 -%}
-{%- set _control = inject('field.control', {}) -%}
-{%- set id = id ?? _control.id ?? 'select' -%}
-{%- do provide('select.control', _control|filter((_value, _name) => _name != 'id')) -%}
-{%- do provide('select.value', value) -%}
-{%- do provide('select.open', open) -%}
-{%- do provide('select.disabled', disabled) -%}
-{%- do provide('select.triggerId', id) -%}
-{%- do provide('select.contentId', 'select-' ~ id ~ '-content') -%}
-<div data-slot="select" data-state="{{ open ? 'open' : 'closed' }}" data-disabled="{{ disabled ? 'true' : 'false' }}" data-select-open-value="{{ open ? 'true' : 'false' }}" data-select-value-value="{{ value }}"{{ attributes.defaults({class: 'isDropdown', 'data-controller': 'select'}) }}>
-{%- if name is not null -%}
-<select name="{{ name }}" tabindex="-1" aria-hidden="true" data-select-target="hiddenSelect" class="isVisuallyHidden"{% if required %} required{% endif %}{% if disabled %} disabled{% endif %}><option value="{{ value }}"></option></select>
-{%- endif -%}
-{##- A `Select:Trigger` and a `Select:Content`. -#}
+<select data-slot="select" data-size="{{ size }}"{{ attributes.defaults(inject('field.control', {})) }}>
+{##- The options, each a `Select:Option`, grouped or not by `Select:OptGroup`. -#}
 {%- block content %}{% endblock -%}
-</div>
+</select>

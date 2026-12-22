@@ -122,7 +122,7 @@ The pages of the administration draw their parts with recipes of the PHIL UX kit
 Symfony UX Toolkit; nothing is rendered from `vendor/`:
 
 ```sh
-for recipe in alert badge button field input native-select table textarea; do
+for recipe in alert badge button field input select table textarea; do
     php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```

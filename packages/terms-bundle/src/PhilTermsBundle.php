@@ -48,7 +48,7 @@ final class PhilTermsBundle extends AbstractBundle
     /**
      * The recipes of the kit the templates draw, as `ux:install` names them.
      */
-    public const array RECIPES = ['alert', 'badge', 'button', 'checkbox', 'field', 'input', 'native-select', 'table', 'textarea'];
+    public const array RECIPES = ['alert', 'badge', 'button', 'checkbox', 'field', 'input', 'select', 'table', 'textarea'];
 
     #[Override]
     protected string $extensionAlias = 'phil_terms';

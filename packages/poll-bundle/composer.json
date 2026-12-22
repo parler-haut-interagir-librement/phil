@@ -63,7 +63,7 @@
     "suggest": {
         "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "doctrine/doctrine-bundle": "To keep the polls and their ballots in the application's database",
-        "phil/ux-kit-bundle": "For the recipes the templates draw — Field, RadioGroup, Checkbox, NativeSelect, Button, Progress —, through the Symfony UX Toolkit",
+        "phil/ux-kit-bundle": "For the recipes the templates draw — Field, RadioGroup, Checkbox, Select, Button, Progress —, through the Symfony UX Toolkit",
         "symfony/cache": "To keep the counts of the polls until their next ballot",
         "symfony/event-dispatcher": "To listen to the events of the polls",
         "symfony/twig-bundle": "For the templates of a ballot and of the results, and their functions"

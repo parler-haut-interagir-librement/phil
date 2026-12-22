@@ -10,6 +10,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
+- **Break.** The pages draw the `Select` recipe of `phil/ux-kit-bundle` where they drew `NativeSelect`, which the kit
+  merged into it: install `select` in place of `native-select`. The control is the same `select`, under the `data-slot`
+  `select`, its options under `select-option`.
 - The button that closes a request takes the `danger` variant of the new Button of `phil/ux-kit-bundle`, which
   replaces `destructive`.
 

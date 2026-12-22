@@ -121,10 +121,10 @@ final class TemplatesTest extends KernelTestCase
 
         self::assertStringNotContainsString('_token', $html);
         self::assertSame('Rank 1 to 2 options, 1 being your first choice.', $page->filter('#'.$id.'-help')->text());
-        $select = $page->filter('select[data-slot="native-select"][data-size="sm"].isSmall[name="ranks[c]"]');
+        $select = $page->filter('select[data-slot="select"][data-size="sm"][name="ranks[c]"]');
         self::assertSame($id.'-c', $select->attr('id'));
         self::assertSame('C', $page->filter('label[for="'.$id.'-c"]')->text());
-        self::assertSame(['', '1', '2'], $select->filter('option[data-slot="native-select-option"]')->each(static fn (Crawler $option): ?string => $option->attr('value')));
+        self::assertSame(['', '1', '2'], $select->filter('option[data-slot="select-option"]')->each(static fn (Crawler $option): ?string => $option->attr('value')));
         self::assertSame(['Not ranked', 'Rank 1', 'Rank 2'], $select->filter('option')->each(static fn (Crawler $option): string => $option->text()));
         self::assertSame('1', $select->filter('option[selected]')->attr('value'));
         self::assertSame('2', $page->filter('select[name="ranks[a]"] option[selected]')->attr('value'));

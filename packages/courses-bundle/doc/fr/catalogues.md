@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4d9904637c56693ccf2cc4b9bd3320f8616ee9ffc5929a55987551a2ef41022 -->
+<!-- phil-dev source-sha256=c3c93462abb4fd8289c7deaaf44f0d8da11fa1a6f71222a6aff724853dc21531 -->
 # Catalogues
 
 Un catalogue liste les cours qu'un apprenant peut suivre. Un site a un catalogue public, montré à tous — visiteurs
@@ -190,7 +190,7 @@ qui n'est pas dans le catalogue ou qui y est gratuit.
 
 Les pages répondent à un visiteur déconnecté avec les catalogues publics ; le formulaire de chaque cours est montré à un
 apprenant connecté, pas encore inscrit, pour un cours ouvert à l'autoinscription qui est gratuit ou vendu par un passage à
-la caisse. Elles utilisent les recettes `Button`, `Badge`, `Input` et `NativeSelect` du kit, et écrivent un prix avec
+la caisse. Elles utilisent les recettes `Button`, `Badge`, `Input` et `Select` du kit, et écrivent un prix avec
 `phil_courses_price()`, comme la locale de la requête l'écrit avec `ext-intl`, avec les décimales que `symfony/intl` donne
 à la devise. Les textes sont en anglais et en français, dans le domaine `phil_courses` sous `catalogue.*`.
 

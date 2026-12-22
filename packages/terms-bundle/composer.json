@@ -83,7 +83,7 @@
         "phil/privacy-bundle": "For the acceptance records in the export and the erasure of a person's data",
         "phil/text-diff": "For the changes between two versions on the public pages",
         "phil/ujo": "For policy texts written as UJO (Universal JSON Output) documents",
-        "phil/ux-kit-bundle": "For the recipes the pages draw — Alert, Badge, Button, Checkbox, Field, Input, NativeSelect, Table, Textarea —, through the Symfony UX Toolkit",
+        "phil/ux-kit-bundle": "For the recipes the pages draw — Alert, Badge, Button, Checkbox, Field, Input, Select, Table, Textarea —, through the Symfony UX Toolkit",
         "symfony/console": "For phil:terms:outstanding, the list of the members who have not accepted",
         "symfony/form": "For the acceptance checkbox added to a signup form",
         "symfony/scheduler": "For the reminders sent on a schedule",

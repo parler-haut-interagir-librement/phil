@@ -61,11 +61,11 @@ The administration checks the role of `phil_incident_mode.admin.role` itself as 
 
 ## The kit
 
-The pages draw the recipes `Alert`, `Badge`, `Button`, `Field`, `Input`, `NativeSelect`, `Table` and `Textarea`. Install
+The pages draw the recipes `Alert`, `Badge`, `Button`, `Field`, `Input`, `Select`, `Table` and `Textarea`. Install
 them from the PHIL UX kit:
 
 ```sh
-for recipe in alert badge button field input native-select table textarea; do
+for recipe in alert badge button field input select table textarea; do
     php bin/console ux:install "$recipe" --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```

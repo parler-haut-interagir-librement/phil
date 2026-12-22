@@ -196,22 +196,18 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     #[DataProvider('modes')]
-    public function testASelectChoosesAtTheKeyboard(string $page): void
+    public function testASelectIsTheCustomizableSelectAndChoosesAtTheKeyboard(string $page): void
     {
         $this->open($page);
+        $this->perform((string) file_get_contents(__DIR__.'/node_modules/axe-core/axe.min.js'));
+
+        self::assertSame([], $this->axe('#select'));
+        self::assertSame('base-select', $this->read('getComputedStyle(document.querySelector("#fruit")).appearance'));
+
         $this->focus('#fruit');
-        $this->press(WebDriverKeys::ARROW_DOWN);
-        $this->waitForFocus('#select-fruit-content [data-value="b"]');
+        $this->press('c');
 
-        $this->waitUntil('document.querySelector("#select-fruit-content").dataset.placed === "bottom"');
-
-        $this->press(WebDriverKeys::ARROW_DOWN);
-        $this->waitForFocus('#select-fruit-content [data-value="c"]');
-        $this->press(WebDriverKeys::ENTER);
-        $this->waitForFocus('#fruit');
-
-        self::assertSame('Cherry', $this->read('document.querySelector(".isSelectValue").textContent'));
-        self::assertSame('c', $this->read('document.querySelector("select[name=fruit]").value'));
+        self::assertSame('c', $this->read('document.querySelector("#fruit").value'));
     }
 
     #[DataProvider('modes')]
@@ -944,7 +940,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         // A part may be dressed by its element, a button, or by its data-slot, as the CSS of phil-ux wants it, rather
         // than by a class.
         $this->perform('const rules = (list) => [...list].flatMap((rule) => [rule, ...(rule.cssRules ? rules(rule.cssRules) : [])]); window.dressed = rules([...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])).map((rule) => rule.selectorText ?? "").join(" ")');
-        self::assertSame([], $this->read('[...document.querySelectorAll("[data-slot]")].map((part) => part.dataset.slot).filter((slot, index, slots) => slots.indexOf(slot) === index).filter((slot) => !["checkbox", "input", "label", "textarea", "dialog-trigger", "sheet-trigger", "popover-trigger", "dropdown-menu-trigger", "tooltip-trigger", "select", "alert-dialog-trigger", "kbd", "native-select", "native-select-option", "native-select-optgroup", "progress", "radio-group-item"].includes(slot) && !document.querySelector(`[data-slot="${slot}"]`).matches("[class*=is], [class*=has], button") && !window.dressed.includes(`[data-slot="${slot}"]`))'));
+        self::assertSame([], $this->read('[...document.querySelectorAll("[data-slot]")].map((part) => part.dataset.slot).filter((slot, index, slots) => slots.indexOf(slot) === index).filter((slot) => !["checkbox", "input", "label", "textarea", "dialog-trigger", "sheet-trigger", "popover-trigger", "dropdown-menu-trigger", "tooltip-trigger", "select", "select-option", "select-optgroup", "alert-dialog-trigger", "kbd", "progress", "radio-group-item"].includes(slot) && !document.querySelector(`[data-slot="${slot}"]`).matches("[class*=is], [class*=has], button") && !window.dressed.includes(`[data-slot="${slot}"]`))'));
     }
 
     /**

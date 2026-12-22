@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b8f50bc3f0bc4306555657a7e5007a56a11a339ba1bf5cd8dbd6eff727fba31e -->
+<!-- phil-dev source-sha256=dddc7a3bf37c6d321176383907242ed014ba2b8516b84e73f05d1a3b02eda801 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- **Rupture.** Les pages dessinent la recette `Select` de `phil/ux-kit-bundle` là où elles dessinaient
+  `NativeSelect`, que le kit y a fondue : installer `select` au lieu de `native-select`. Le contrôle est le même
+  `select`, sous le `data-slot` `select`, ses options sous `select-option`.
 - Les boutons qui retirent un membre et archivent une unité prennent la variante `danger` du nouveau `Button` de
   `phil/ux-kit-bundle`, au lieu de `destructive`.
 

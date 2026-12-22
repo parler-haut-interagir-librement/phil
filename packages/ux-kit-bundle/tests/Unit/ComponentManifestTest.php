@@ -38,7 +38,7 @@ final class ComponentManifestTest extends TestCase
 
     public function testTheRecipesOfLotAHaveTheirManifest(): void
     {
-        foreach (['time', 'button', 'alert'] as $recipe) {
+        foreach (['time', 'button', 'alert', 'accordion', 'select'] as $recipe) {
             self::assertFileExists(self::KIT.'/'.$recipe.'/component.json');
         }
     }

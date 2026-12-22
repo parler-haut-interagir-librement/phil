@@ -72,7 +72,7 @@ final class UnitPagesTest extends WebTestCase
         self::assertResponseRedirects('/admin/organizations/units/'.$sales->id->value, 303);
 
         $crawler = $this->client->request('GET', $this->treeUrl(), server: self::ANN);
-        self::assertSelectorExists('select[data-slot="native-select"] option[value="'.$sales->id->value.'"]');
+        self::assertSelectorExists('select[data-slot="select"] option[value="'.$sales->id->value.'"]');
         $this->client->submit($crawler->filter('form.phil-organizations__create')->form(['name' => 'East', 'parent' => $sales->id->value]), [], self::ANN);
         $east = $this->unit('East');
 

@@ -29,7 +29,7 @@
     Field: phil_scheduling_poll_kit('Field'),
     FieldLabel: phil_scheduling_poll_kit('Field:Label'),
     FieldError: phil_scheduling_poll_kit('Field:Error'),
-    NativeSelect: phil_scheduling_poll_kit('NativeSelect'),
+    Select: phil_scheduling_poll_kit('Select'),
     Button: phil_scheduling_poll_kit('Button'),
 } -%}
 {%- if sheet is null %}
@@ -76,7 +76,7 @@
         {% component (kit.Field) %}
             {% block content %}
             {% component (kit.FieldLabel) with {for: id ~ '-timezone'} %}{% block content %}{{ 'answer.timezone'|trans({}, domain) }}{% endblock %}{% endcomponent %}
-            {% component (kit.NativeSelect) with {name: 'timezone', id: id ~ '-timezone', 'data-action': tz ~ '#change', ('data-' ~ tz ~ '-target'): 'zone', disabled: not sheet.editable} %}
+            {% component (kit.Select) with {name: 'timezone', id: id ~ '-timezone', 'data-action': tz ~ '#change', ('data-' ~ tz ~ '-target'): 'zone', disabled: not sheet.editable} %}
                 {% block content %}
                 {%- for name in phil_scheduling_poll_timezones() %}
                 <option value="{{ name }}"{% if name is same as(zone) %} selected{% endif %}>{{ name|replace({_: ' '}) }}</option>

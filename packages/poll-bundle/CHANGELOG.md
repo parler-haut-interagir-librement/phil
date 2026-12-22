@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- **Break.** The pages draw the `Select` recipe of `phil/ux-kit-bundle` where they drew `NativeSelect`, which the kit
+  merged into it: install `select` in place of `native-select`. The control is the same `select`, under the `data-slot`
+  `select`, its options under `select-option`.
+
 ### Removed
 
 - The Shadcn kit is no longer supported, nor tested: the ballot and the results are drawn by the recipes of

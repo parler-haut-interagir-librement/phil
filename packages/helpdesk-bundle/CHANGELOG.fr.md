@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96ade082dc8e598d096533a06c8651443bc6f27ed1675f6a6fa4d554e30db010 -->
+<!-- phil-dev source-sha256=a84f2c77e1b0a7968cc36cb48373de732c1705d4b8225cc2a9cac454115434b7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- **Rupture.** Les pages dessinent la recette `Select` de `phil/ux-kit-bundle` là où elles dessinaient
+  `NativeSelect`, que le kit y a fondue : installer `select` au lieu de `native-select`. Le contrôle est le même
+  `select`, sous le `data-slot` `select`, ses options sous `select-option`.
 - Le bouton qui ferme une demande prend la variante `danger` du nouveau Button de `phil/ux-kit-bundle`, qui remplace
   `destructive`.
 

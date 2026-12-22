@@ -76,11 +76,11 @@ table. It only adds tables. `OrganizationTables::downgrade()` drops the two tabl
 
 ## The administration pages
 
-The pages of the units draw the recipes `Badge`, `Button`, `Input`, `NativeSelect`, `Table` and `Tree` of the PHIL UX
+The pages of the units draw the recipes `Badge`, `Button`, `Input`, `Select`, `Table` and `Tree` of the PHIL UX
 kit, which the Symfony UX Toolkit installs in the application:
 
 ```sh
-php bin/console ux:install badge button input native-select table tree --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge button input select table tree --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Their routes are imported behind the firewall of the application:

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9654f3aa90a31b8fcf4f33cb15234bcc3bb46f5fa997c972d6f0ffa35fe01a0f -->
+<!-- phil-dev source-sha256=5617082ea683d7732eae163d100818869ad9774d9170c0ce28cf6c8d8077c9f2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- **Rupture.** Les pages dessinent la recette `Select` de `phil/ux-kit-bundle` là où elles dessinaient
+  `NativeSelect`, que le kit y a fondue : installer `select` au lieu de `native-select`. Le contrôle est le même
+  `select`, sous le `data-slot` `select`, ses options sous `select-option`.
 - Les dépendances de développement prennent `phil/audit-bundle` 0.4 et `phil/tenancy-bundle` 0.3, les versions mineures
   publiées le 2026-12-18, et aucune plus ancienne.
 - L'administration suit les nouveaux `Button` et `Alert` de `phil/ux-kit-bundle` : le bouton de remise à zéro et

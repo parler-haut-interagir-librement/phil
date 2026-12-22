@@ -145,11 +145,11 @@ reminders go through phil/notifications-bundle when it is registered.
 ## The pages
 
 The pages extend `@PhilCourses/layout.html.twig`, or the layout `phil_courses.layout` names, which fills the blocks
-`title` and `main`. They draw the recipes `Button`, `Badge`, `Input`, `NativeSelect`, `Progress` and `Textarea` of the
+`title` and `main`. They draw the recipes `Button`, `Badge`, `Input`, `Select`, `Progress` and `Textarea` of the
 kit, which the Symfony UX Toolkit installs in the application:
 
 ```sh
-php bin/console ux:install button badge input native-select progress textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button badge input select progress textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The prices of the catalogues are written as the locale of the request writes them with `ext-intl`, with the decimals

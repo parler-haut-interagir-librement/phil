@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f766bf6767760e8b0b80c701413fe49dfbd847cfb9a8166ea49adb0916af81a5 -->
+<!-- phil-dev source-sha256=83c1c25005a1f8a388e0cb762047cc1e20c3403c702aac8961795d3ae9271b86 -->
 # Installation
 
 ## La feuille de style
@@ -143,7 +143,6 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | Input | `input/templates/components/` | `templates/components/` |
 | Label | `label/templates/components/` | `templates/components/` |
 | Select | `select/templates/components/` | `templates/components/` |
-| Select | `select/assets/controllers/` | `assets/controllers/` |
 | Separator | `separator/templates/components/` | `templates/components/` |
 | Textarea | `textarea/templates/components/` | `templates/components/` |
 | Checkbox | `checkbox/templates/components/` | `templates/components/` |
@@ -157,7 +156,6 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | Field | `field/templates/components/` | `templates/components/` |
 | Item | `item/templates/components/` | `templates/components/` |
 | Kbd | `kbd/templates/components/` | `templates/components/` |
-| NativeSelect | `native-select/templates/components/` | `templates/components/` |
 | Progress | `progress/templates/components/` | `templates/components/` |
 | RadioGroup | `radio-group/templates/components/` | `templates/components/` |
 | ScrollArea | `scroll-area/templates/components/` | `templates/components/` |

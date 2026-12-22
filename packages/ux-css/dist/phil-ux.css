@@ -579,6 +579,68 @@
         padding-block: var(--phil-space-2xs);
     }
 
+    /*
+     * The customizable select: under `appearance: base-select` the browser draws its button and its list in the page, so
+     * they take the theme, while the roles, the keys and the typeahead stay the browser's. A list box (`multiple`, `size`)
+     * keeps the native rendering, and so does a browser without the support.
+     */
+    @supports (appearance: base-select) {
+        select:not([multiple], [size]),
+        select:not([multiple], [size])::picker(select) {
+            appearance: base-select;
+        }
+
+        select:not([multiple], [size]) {
+            display: flex;
+            align-items: center;
+            gap: var(--phil-space-xs);
+        }
+
+        select:not([multiple], [size])::picker-icon {
+            margin-inline-start: auto;
+            color: var(--phil-color-text-muted);
+        }
+
+        select:not([multiple], [size]):open::picker-icon {
+            rotate: 180deg;
+        }
+
+        select:not([multiple], [size])::picker(select) {
+            margin-block: var(--phil-space-2xs);
+            padding: var(--phil-space-2xs);
+            color: var(--phil-color-text);
+            background-color: var(--phil-color-surface);
+            border: var(--phil-border-sm) solid var(--phil-color-border);
+            border-radius: var(--phil-radius-md);
+            box-shadow: var(--phil-shadow-md);
+        }
+
+        select:not([multiple], [size]) option {
+            display: flex;
+            align-items: center;
+            gap: var(--phil-space-xs);
+            min-block-size: var(--phil-control-md);
+            padding-inline: var(--phil-space-sm);
+            border-radius: var(--phil-radius-sm);
+        }
+
+        select:not([multiple], [size]) option:is(:hover, :focus-visible) {
+            background-color: var(--phil-color-neutral-fill-quiet);
+        }
+
+        select:not([multiple], [size]) option:checked {
+            font-weight: var(--phil-weight-medium);
+        }
+
+        select:not([multiple], [size]) option::checkmark {
+            color: var(--phil-color-brand-on-quiet);
+        }
+
+        select:not([multiple], [size]) option:disabled {
+            opacity: var(--phil-opacity-disabled);
+        }
+    }
+
     ::placeholder {
         color: var(--phil-color-text-muted);
         opacity: 1;
@@ -3098,15 +3160,13 @@
         pointer-events: none;
     }
 
-    .isDropdownIndicator,
-    .isSelectIndicator {
+    .isDropdownIndicator {
         flex: none;
         color: var(--phil-color-brand-on-quiet);
     }
 
     /* What names a group of items: small and muted, never an item itself. */
-    .isDropdownLabel,
-    .isSelectLabel {
+    .isDropdownLabel {
         padding-block: var(--phil-space-2xs);
         padding-inline: var(--phil-space-sm);
         font-size: var(--phil-text-sm);
@@ -3114,14 +3174,12 @@
         color: var(--phil-color-text-muted);
     }
 
-    .isDropdownSeparator,
-    .isSelectSeparator {
+    .isDropdownSeparator {
         margin-block: var(--phil-space-2xs);
         border-block-start: var(--phil-border-sm) solid var(--phil-color-border);
     }
 
-    .isDropdownGroup + .isDropdownGroup,
-    .isSelectGroup + .isSelectGroup {
+    .isDropdownGroup + .isDropdownGroup {
         margin-block-start: var(--phil-space-2xs);
         padding-block-start: var(--phil-space-2xs);
         border-block-start: var(--phil-border-sm) solid var(--phil-color-border);
@@ -3142,72 +3200,12 @@
         margin-inline-start: auto;
     }
 
-    /* A select made of a popover: the trigger reads as a field, the items as a list. */
-    .isSelectTrigger {
-        --phil-button-fill: var(--phil-color-surface);
-        --phil-button-fill-hover: var(--phil-color-surface-raised);
-        --phil-button-fill-active: var(--phil-color-surface-raised);
-        --phil-button-on: var(--phil-color-text);
-        --phil-button-border: var(--phil-color-neutral-border-loud);
+    /* The select of the kit, a native select: its small size read from its data-size, without a class. */
+    :where([data-slot="select"][data-size="sm"]) {
+        --phil-control-size: var(--phil-control-sm);
+        --phil-control-padding: var(--phil-space-sm);
 
-        justify-content: space-between;
-        min-inline-size: min(var(--phil-panel-sm), calc(100vw - var(--phil-space-4xl)));
-        font-weight: var(--phil-weight-regular);
-    }
-
-    .isSelectValue {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .isSelectIcon {
-        flex: none;
-        color: var(--phil-color-text-muted);
-    }
-
-    /* The panel scrolls in its viewport alone, so the buttons at its ends stay put. */
-    .isSelectContent {
-        overflow: hidden;
-    }
-
-    .isSelectViewport {
-        max-block-size: min(20rem, calc(100svh - var(--phil-space-4xl)));
-        overflow-y: auto;
-    }
-
-    .isSelectScroll {
-        display: flex;
-        justify-content: center;
-        color: var(--phil-color-text-muted);
-    }
-
-    .isSelectItem {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--phil-space-xs);
-        min-block-size: var(--phil-control-md);
-        padding-inline: var(--phil-space-sm);
-        border-radius: var(--phil-radius-sm);
-        cursor: pointer;
-    }
-
-    .isSelectItem:is(:hover, :focus) {
-        background-color: var(--phil-color-neutral-fill-quiet);
-    }
-
-    .isSelectItem[aria-selected="true"] {
-        font-weight: var(--phil-weight-medium);
-    }
-
-    .isSelectItem[aria-disabled="true"] {
-        opacity: var(--phil-opacity-disabled);
-        pointer-events: none;
-    }
-
-    .isSelectItemText {
-        flex: 1;
+        font-size: var(--phil-text-sm);
     }
 
     /* A menu is laid over what follows, so its disclosure must not clip it. */

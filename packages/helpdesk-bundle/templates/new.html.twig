@@ -1,6 +1,6 @@
 {#
  # The form that opens a request: its queue, its subject and what the requester asks. The fields are the recipes
- # `NativeSelect`, `Input` and `Textarea` of the kit, the button the recipe `Button`.
+ # `Select`, `Input` and `Textarea` of the kit, the button the recipe `Button`.
  #
  # queues: list of Queue. error: why the request was refused, or null. values: what was written.
  #}
@@ -17,7 +17,7 @@
     <p class="phil-helpdesk__error" role="alert">{{ error }}</p>
     {%- endif %}
     <label for="phil-helpdesk-queue">{{ 'new.queue'|trans({}, 'phil_helpdesk') }}</label>
-    {% component (phil_helpdesk_kit('NativeSelect')) with {id: 'phil-helpdesk-queue', name: 'queue', required: true} %}{% block content %}
+    {% component (phil_helpdesk_kit('Select')) with {id: 'phil-helpdesk-queue', name: 'queue', required: true} %}{% block content %}
         {%- for queue in queues %}<option value="{{ queue.name.value }}"{% if queue.name.value == values.queue %} selected{% endif %}>{{ queue.label|trans({}, 'phil_helpdesk') }}</option>{% endfor -%}
     {% endblock %}{% endcomponent %}
     <label for="phil-helpdesk-subject">{{ 'new.subject'|trans({}, 'phil_helpdesk') }}</label>

@@ -2,7 +2,7 @@
  # The page of a unit: the units above it, leading to their pages, its state — the recipe `Badge` of the kit —, the
  # units under it, its members with their roles — the recipe `Table` —, and, for a member who manages it, the forms that
  # rename it and add or remove a member, and for a member who manages its parent, those that move, archive and restore
- # it — the recipes `Input`, `NativeSelect` and `Button`.
+ # it — the recipes `Input`, `Select` and `Button`.
  #
  # organization: Organization. unit: Unit. ancestors, children: lists of Unit. members: list of UnitMembership.
  # parents: the units it may move under. parent_id: string|null. manages, manages_parent: bool. roles: list of string. error: string|null.
@@ -93,10 +93,10 @@
 <form method="post" action="{{ path('phil_organizations_unit_move', {unit: unit.id.value}) }}" class="phil-organizations__move">
     <input type="hidden" name="_token" value="{{ token }}">
     <label for="phil-organizations-parent">{{ 'units.parent'|trans({}, 'phil_organizations') }}</label>
-    {% component (phil_organizations_kit('NativeSelect')) with {id: 'phil-organizations-parent', name: 'parent'} %}{% block content %}
-        {% component (phil_organizations_kit('NativeSelect:Option')) with {value: '', selected: parent_id is null} %}{% block content %}{{ 'units.root'|trans({}, 'phil_organizations') }}{% endblock %}{% endcomponent %}
+    {% component (phil_organizations_kit('Select')) with {id: 'phil-organizations-parent', name: 'parent'} %}{% block content %}
+        {% component (phil_organizations_kit('Select:Option')) with {value: '', selected: parent_id is null} %}{% block content %}{{ 'units.root'|trans({}, 'phil_organizations') }}{% endblock %}{% endcomponent %}
         {%- for parent in parents %}
-        {% component (phil_organizations_kit('NativeSelect:Option')) with {value: parent.id.value, selected: parent.id.value is same as(parent_id)} %}{% block content %}{{ parent.name.value }}{% endblock %}{% endcomponent %}
+        {% component (phil_organizations_kit('Select:Option')) with {value: parent.id.value, selected: parent.id.value is same as(parent_id)} %}{% block content %}{{ parent.name.value }}{% endblock %}{% endcomponent %}
         {%- endfor %}
     {% endblock %}{% endcomponent %}
     {% component (phil_organizations_kit('Button')) with {type: 'submit', variant: 'secondary'} %}{% block content %}{{ 'units.move'|trans({}, 'phil_organizations') }}{% endblock %}{% endcomponent %}

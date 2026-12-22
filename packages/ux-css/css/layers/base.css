@@ -256,6 +256,68 @@ select[multiple] {
     padding-block: var(--phil-space-2xs);
 }
 
+/*
+ * The customizable select: under `appearance: base-select` the browser draws its button and its list in the page, so
+ * they take the theme, while the roles, the keys and the typeahead stay the browser's. A list box (`multiple`, `size`)
+ * keeps the native rendering, and so does a browser without the support.
+ */
+@supports (appearance: base-select) {
+    select:not([multiple], [size]),
+    select:not([multiple], [size])::picker(select) {
+        appearance: base-select;
+    }
+
+    select:not([multiple], [size]) {
+        display: flex;
+        align-items: center;
+        gap: var(--phil-space-xs);
+    }
+
+    select:not([multiple], [size])::picker-icon {
+        margin-inline-start: auto;
+        color: var(--phil-color-text-muted);
+    }
+
+    select:not([multiple], [size]):open::picker-icon {
+        rotate: 180deg;
+    }
+
+    select:not([multiple], [size])::picker(select) {
+        margin-block: var(--phil-space-2xs);
+        padding: var(--phil-space-2xs);
+        color: var(--phil-color-text);
+        background-color: var(--phil-color-surface);
+        border: var(--phil-border-sm) solid var(--phil-color-border);
+        border-radius: var(--phil-radius-md);
+        box-shadow: var(--phil-shadow-md);
+    }
+
+    select:not([multiple], [size]) option {
+        display: flex;
+        align-items: center;
+        gap: var(--phil-space-xs);
+        min-block-size: var(--phil-control-md);
+        padding-inline: var(--phil-space-sm);
+        border-radius: var(--phil-radius-sm);
+    }
+
+    select:not([multiple], [size]) option:is(:hover, :focus-visible) {
+        background-color: var(--phil-color-neutral-fill-quiet);
+    }
+
+    select:not([multiple], [size]) option:checked {
+        font-weight: var(--phil-weight-medium);
+    }
+
+    select:not([multiple], [size]) option::checkmark {
+        color: var(--phil-color-brand-on-quiet);
+    }
+
+    select:not([multiple], [size]) option:disabled {
+        opacity: var(--phil-opacity-disabled);
+    }
+}
+
 ::placeholder {
     color: var(--phil-color-text-muted);
     opacity: 1;

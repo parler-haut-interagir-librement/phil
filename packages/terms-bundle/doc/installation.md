@@ -123,7 +123,7 @@ configuration by hand, as below.
 The pages draw their parts with recipes of the PHIL UX kit, installed in the application by the Symfony UX Toolkit:
 
 ```sh
-for recipe in alert badge button checkbox field input native-select table textarea; do
+for recipe in alert badge button checkbox field input select table textarea; do
     php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```

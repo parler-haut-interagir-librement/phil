@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8219214095be387e4146da9929f03975cc58f7bcb471856ba25feb8ba90473cb -->
+<!-- phil-dev source-sha256=ec342e0239bcc4183752c859afcf4d6c00f86309c637b6a24378e0ae3b367604 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- **Rupture.** Les pages dessinent la recette `Select` de `phil/ux-kit-bundle` là où elles dessinaient
+  `NativeSelect`, que le kit y a fondue : installer `select` au lieu de `native-select`. Le contrôle est le même
+  `select`, sous le `data-slot` `select`, ses options sous `select-option`.
 - Les alertes prennent le nouvel `Alert` de `phil/ux-kit-bundle` : le refus d'un formulaire et l'afflux de
   signalements en `danger` au lieu de `destructive` ; rendues avec la page, aucune ne prend plus de rôle live (`alert`
   ou `status`).

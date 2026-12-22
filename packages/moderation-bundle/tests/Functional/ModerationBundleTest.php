@@ -74,7 +74,7 @@ final class ModerationBundleTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('value="spam">Spam</option>', $html);
         self::assertStringContainsString('Personal information', $html);
-        self::assertStringContainsString('data-slot="native-select"', $html);
+        self::assertStringContainsString('data-slot="select"', $html);
         self::assertStringNotContainsString('Hide until reviewed', $html);
         self::assertStringNotContainsString('Sign-ups are suspended.', $html);
 

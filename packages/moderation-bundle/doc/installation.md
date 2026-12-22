@@ -94,7 +94,7 @@ php bin/console ux:install badge --kit=github.com/parler-haut-interagir-libremen
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 php bin/console ux:install input --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
-php bin/console ux:install native-select --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install select --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 php bin/console ux:install textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```

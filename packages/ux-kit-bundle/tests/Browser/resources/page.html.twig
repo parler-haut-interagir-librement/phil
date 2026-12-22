@@ -68,11 +68,9 @@
         <label><twig:Switch id="switch" /> Notify</label>
     </section>
     <section id="select">
-        <twig:Select id="fruit" name="fruit" value="b">
-            <twig:Select:Trigger><twig:Select:Value placeholder="Pick" /></twig:Select:Trigger>
-            <twig:Select:Content position="popper">
-                <twig:Select:Group id="g"><twig:Select:Label>Fruit</twig:Select:Label><twig:Select:Item value="a">Apple</twig:Select:Item><twig:Select:Item value="b">Banana</twig:Select:Item><twig:Select:Item value="c">Cherry</twig:Select:Item></twig:Select:Group>
-            </twig:Select:Content>
+        <twig:Label for="fruit">Fruit</twig:Label>
+        <twig:Select id="fruit" name="fruit">
+            <twig:Select:OptGroup label="Fruit"><twig:Select:Option value="a">Apple</twig:Select:Option><twig:Select:Option value="b" :selected="true">Banana</twig:Select:Option><twig:Select:Option value="c">Cherry</twig:Select:Option></twig:Select:OptGroup>
         </twig:Select>
     </section>
     <section id="tabs">
@@ -180,7 +178,7 @@
         <twig:Field:Set><twig:Field:Legend>Set</twig:Field:Legend><twig:Field:Group><twig:Field orientation="horizontal"><twig:Field:Content><twig:Field:Title>Title</twig:Field:Title></twig:Field:Content><twig:Switch aria-label="On" /></twig:Field></twig:Field:Group><twig:Field:Separator>or</twig:Field:Separator></twig:Field:Set>
         <twig:Item:Group><twig:Item as="li" variant="outline"><twig:Item:Media variant="icon">*</twig:Item:Media><twig:Item:Content><twig:Item:Title>Item</twig:Item:Title><twig:Item:Description>Described</twig:Item:Description></twig:Item:Content><twig:Item:Actions><twig:Button size="sm">Act</twig:Button></twig:Item:Actions></twig:Item><twig:Item:Separator /><twig:Item as="li" variant="muted"><twig:Item:Header>Head</twig:Item:Header><twig:Item:Footer>Foot</twig:Item:Footer></twig:Item></twig:Item:Group>
         <twig:Kbd:Group><twig:Kbd>Ctrl</twig:Kbd> + <twig:Kbd>K</twig:Kbd></twig:Kbd:Group>
-        <twig:NativeSelect aria-label="Country"><twig:NativeSelect:OptGroup label="Group"><twig:NativeSelect:Option value="ca">Canada</twig:NativeSelect:Option></twig:NativeSelect:OptGroup></twig:NativeSelect>
+        <twig:Select aria-label="Country" size="sm"><twig:Select:OptGroup label="Group"><twig:Select:Option value="ca">Canada</twig:Select:Option></twig:Select:OptGroup></twig:Select>
         <twig:Progress :value="40" aria-label="Progress" />
         <twig:RadioGroup id="plan" name="plan" value="free" aria-label="Plan"><twig:RadioGroup:Item value="free" id="plan-free" /><twig:Label for="plan-free">Free</twig:Label><twig:RadioGroup:Item value="pro" id="plan-pro" /><twig:Label for="plan-pro">Pro</twig:Label></twig:RadioGroup>
         <twig:ScrollArea id="scroller" label="Notes" class="demoScroller"><p>One</p><p>Two</p><p>Three</p><p>Four</p></twig:ScrollArea>
@@ -195,7 +193,7 @@
         <twig:Field for="errors-guests" :invalid="true"><twig:Field:Label>Guests</twig:Field:Label><twig:NumberInput name="guests-wanted" :value="4" :min="1" :max="3" /><twig:Field:Error :errors="['Choose three guests at most']" /></twig:Field>
         <twig:Field for="errors-colour" :invalid="true"><twig:ColorPicker label="Colour" name="colour" /><twig:Field:Error :errors="['Choose a colour']" /></twig:Field>
         <twig:Field for="errors-start" :invalid="true"><twig:Field:Label>Start</twig:Field:Label><twig:DatePicker name="starts" locale="en" /><twig:Field:Error :errors="['Choose a date']" /></twig:Field>
-        <twig:Field for="errors-fruit" :invalid="true"><twig:Field:Label>Fruit</twig:Field:Label><twig:Select name="favourite"><twig:Select:Trigger><twig:Select:Value placeholder="Pick" /></twig:Select:Trigger><twig:Select:Content position="popper"><twig:Select:Item value="a">Apple</twig:Select:Item><twig:Select:Item value="b">Banana</twig:Select:Item></twig:Select:Content></twig:Select><twig:Field:Error :errors="['Choose a fruit']" /></twig:Field>
+        <twig:Field for="errors-fruit" :invalid="true"><twig:Field:Label>Fruit</twig:Field:Label><twig:Select name="favourite"><twig:Select:Option value="">Pick</twig:Select:Option><twig:Select:Option value="a">Apple</twig:Select:Option><twig:Select:Option value="b">Banana</twig:Select:Option></twig:Select><twig:Field:Error :errors="['Choose a fruit']" /></twig:Field>
         <twig:Field for="errors-photo" :invalid="true"><twig:FileInput name="photo" label="Add a photo" hint="PNG" accept=".png" /><twig:Field:Error :errors="['Add a photo']" /></twig:Field>
     </section>
     <section id="blocks" class="isStack">

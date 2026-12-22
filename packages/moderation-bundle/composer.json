@@ -73,7 +73,7 @@
         "phil/incident-mode-bundle": "For its incident mode offered in the queue to the role of its administration, and proposed when reports surge",
         "phil/notifications-bundle": "To tell a member a statement of reasons is addressed to them",
         "phil/privacy-bundle": "For the moderation's records of a member in the export and the erasure of their data",
-        "phil/ux-kit-bundle": "For the recipes the templates draw — Alert, Badge, Button, Field, Input, NativeSelect, Table, Textarea —, through the Symfony UX Toolkit"
+        "phil/ux-kit-bundle": "For the recipes the templates draw — Alert, Badge, Button, Field, Input, Select, Table, Textarea —, through the Symfony UX Toolkit"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

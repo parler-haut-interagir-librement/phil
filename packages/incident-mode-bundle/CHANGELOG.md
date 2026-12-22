@@ -10,6 +10,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
+- **Break.** The pages draw the `Select` recipe of `phil/ux-kit-bundle` where they drew `NativeSelect`, which the kit
+  merged into it: install `select` in place of `native-select`. The control is the same `select`, under the `data-slot`
+  `select`, its options under `select-option`.
 - The development requirements take `phil/audit-bundle` 0.4, the minor version published on 2026-12-18, and no earlier
   one.
 - The pages follow the new `Button` and `Alert` of `phil/ux-kit-bundle`: the buttons that start or lift an incident

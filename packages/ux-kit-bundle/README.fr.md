@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e0586ff1e83fdc0b77fbcf5dfe44b5612ac3d4ff80338185fc911aff3324f4f -->
+<!-- phil-dev source-sha256=fcd46d74ce9136b8c1aebd0b5c651910b74307c07ac3d5e96162267aaf6d93cf -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
@@ -55,7 +55,7 @@ le seul kit avec lequel les bundles PHIL dessinent.
 | [Avatar](avatar/README.md) | composant | L'image d'une personne, par-dessus les initiales qui s'affichent quand elle manque ou est brisée, sans script. | Implémenté et testé |
 | [Input](input/README.md) | composant | Un champ de texte ; tout attribut atteint l'élément. | Implémenté et testé |
 | [Label](label/README.md) | composant | Le nom d'un contrôle de formulaire. | Implémenté et testé |
-| [Select](select/README.md) | composant | Une liste d'options parmi lesquelles en choisir une, soumise comme un champ du formulaire quand elle a un `name`. Pour une page sans JavaScript, l'élément `select` est habillé par phil-ux à lui seul. | Implémenté et testé |
+| [Select](select/README.md) | composant | L'élément `select` du navigateur, personnalisable sous `appearance: base-select`, sans JavaScript. | Implémenté et testé |
 | [Separator](separator/README.md) | composant | Une ligne entre deux parties d'une page. | Implémenté et testé |
 | [Textarea](textarea/README.md) | composant | Un champ de plusieurs lignes. | Implémenté et testé |
 | [Checkbox](checkbox/README.md) | composant | Une case à cocher, dessinée par phil-ux. | Implémenté et testé |
@@ -69,7 +69,6 @@ le seul kit avec lequel les bundles PHIL dessinent.
 | [ErrorSummary](error-summary/README.md) | composant | Les erreurs d'un formulaire réunies au-dessus de lui, chacune un lien vers son contrôle, qui prend le focus une fois affiché. | Implémenté et testé |
 | [Item](item/README.md) | composant | Une entrée d'une liste : son média, son titre et sa description, ses actions. | Implémenté et testé |
 | [Kbd](kbd/README.md) | composant | Une touche du clavier, ou les touches d'un raccourci, sur `kbd`. | Implémenté et testé |
-| [NativeSelect](native-select/README.md) | composant | L'élément `select` du navigateur, habillé par phil-ux. | Implémenté et testé |
 | [Progress](progress/README.md) | composant | La progression d'une tâche, sur l'élément natif `progress`. | Implémenté et testé |
 | [RadioGroup](radio-group/README.md) | composant | Des boutons radio qui partagent un nom, entre lesquels le navigateur se déplace avec les flèches. | Implémenté et testé |
 | [ScrollArea](scroll-area/README.md) | composant | Une boîte dont le contenu défile à l'intérieur, une région que le clavier atteint quand elle est nommée. | Implémenté et testé |

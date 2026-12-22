@@ -84,7 +84,7 @@ its bar, its score and, for the winners, the word that says so; or a sentence wh
 adds its mean mark, a Net Promoter Score its score and its three groups, written with the separators of the domain's
 `number.decimal` and `number.thousands`. Embedding it replaces `lines` or `rating`, or fills `revealed`.
 
-The parts are the recipes `Field`, `RadioGroup`, `Checkbox`, `NativeSelect`, `Button` and `Progress`, named by
+The parts are the recipes `Field`, `RadioGroup`, `Checkbox`, `Select`, `Button` and `Progress`, named by
 `phil_poll_kit()` after the subdirectory where the application installed them, as
 [Installation](installation.md#the-recipes-of-the-kit) shows, with `Field:Error` for the errors. The templates give
 each radio button its name, its checked state and whether it is required; each bar its share of the highest score, from

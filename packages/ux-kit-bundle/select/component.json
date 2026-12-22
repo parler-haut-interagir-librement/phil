@@ -1,0 +1,126 @@
+{
+    "name": "Select",
+    "summary": "The select element of the browser, customizable under appearance: base-select, with its options and groups; no script.",
+    "lot": "A",
+    "element": "select",
+    "classes": [],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/",
+        "html": "A select holding option and optgroup elements; phil-ux turns on appearance: base-select for the select and its ::picker(select) (HTML Living Standard, the select element; CSS Form Control Styling)."
+    },
+    "props": [
+        {
+            "name": "size",
+            "type": "'default'|'sm'",
+            "default": "default",
+            "description": "The size of the control, written as data-size, which phil-ux reads; not the size attribute of the select."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "size",
+            "class": null,
+            "description": "sm writes data-size=\"sm\": phil-ux gives the control the small height and text, with no class."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "The browser's: a combobox that opens a listbox of options, the groups named by their label.",
+        "keyboard": "The browser's: the arrows, Home and End move, Enter and Space choose or open, Escape closes, the first letters jump to an option.",
+        "live": "None beyond the browser's announcement of the chosen option.",
+        "wcag": ["1.3.1", "1.4.3", "2.1.1", "2.4.7", "3.3.2", "4.1.2"],
+        "notes": [
+            "The list made of a popover and its controller are gone: the native select is reached the same way by every reader and every device.",
+            "It is named by a Label, a Field:Label or aria-label; inside a Field with for, it takes the field's identifier, aria-describedby and aria-invalid, an attribute of its own winning."
+        ]
+    },
+    "states": [
+        {
+            "name": "closed",
+            "description": "The button shows the chosen option, or the first one.",
+            "next": ["open", "disabled"]
+        },
+        {
+            "name": "open",
+            "description": "The list shows, over the page; its ::picker-icon is turned in phil-ux.",
+            "next": ["closed"]
+        },
+        {
+            "name": "invalid",
+            "description": "aria-invalid=\"true\", from the Field or written, or :user-invalid after a change: the danger border, doubled.",
+            "next": ["closed"]
+        },
+        {
+            "name": "disabled",
+            "description": "The disabled attribute: faded, not focused, not submitted.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "a browser without appearance: base-select",
+            "behaviour": "The select of the system, dressed as a field by phil-ux; the markup inside an option is dropped by the parser, its text kept."
+        },
+        {
+            "case": "multiple, or a size attribute",
+            "behaviour": "A native list box: phil-ux does not turn on base-select for it."
+        },
+        {
+            "case": "no option selected",
+            "behaviour": "The browser shows and submits the first option that is not disabled; an empty first option with required asks for a choice."
+        },
+        {
+            "case": "the props of the old Select (id, name, value, disabled, required, open) and its parts Trigger, Value, Content, Group, Label, Item, Separator",
+            "behaviour": "id, name, disabled and required are written on the select as attributes; value and open have no meaning on a select, and the parts no longer exist: the selected attribute of an option chooses it."
+        },
+        {
+            "case": "NativeSelect of earlier versions",
+            "behaviour": "Gone: the same markup is now Select, Select:Option and Select:OptGroup, under the data-slot select, select-option and select-optgroup."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/FormRecipesTest.php",
+                "covers": "The select, its options and groups with their slots and no class, the small size, the attributes passed through, no controller.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "Inside a Field: the identifier and links of the field, its own identifier and aria-invalid winning.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the template: its props in order, no class, no controller.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "../ux-css/tests/Unit/Stylesheet/StylesheetTest.php",
+                "covers": "phil-ux turns on base-select for the select and its picker, not for a list box, and reads the small size from the slot.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left; the computed appearance base-select; the first letter chooses an option; the field's error leads to it.",
+                "result": "not run: no chromedriver on the machine of the lot"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome; the list in forced colours",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": [
+            "The variants (isMultiple, isClearable, hasDescription, hasAvatar, isSheetOnMobile, isItemAligned…) are checked against base-select at lot C.",
+            "Firefox and Safari draw the select of the system until they support appearance: base-select."
+        ]
+    }
+}

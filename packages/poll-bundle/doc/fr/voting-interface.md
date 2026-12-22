@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e07097d5b7ed71fcf09e1862ac3dc8bfcb7fb2dde32238c27b5d514406270efc -->
+<!-- phil-dev source-sha256=fb959fc36b2114dac3f07c063887e1473b46d1af1739fbe21d64d6583ca10c4f -->
 # L'interface de vote
 
 Le bundle donne aux bundles qui reposent sur les sondages — un sondage de disponibilités, un questionnaire, une boîte à
@@ -89,7 +89,7 @@ sa barre, son score et, pour les gagnantes, le mot qui le dit ; ou une phrase ta
 Une échelle y ajoute sa note moyenne, un Net Promoter Score son score et ses trois groupes, écrits avec les séparateurs
 de `number.decimal` et `number.thousands` du domaine. L'intégrer remplace `lines` ou `rating`, ou remplit `revealed`.
 
-Les parties sont les recettes `Field`, `RadioGroup`, `Checkbox`, `NativeSelect`, `Button` et `Progress`, nommées par
+Les parties sont les recettes `Field`, `RadioGroup`, `Checkbox`, `Select`, `Button` et `Progress`, nommées par
 `phil_poll_kit()` d'après le sous-répertoire où l'application les a installées, comme le montre
 [Installation](installation.md#les-recettes-du-kit), avec `Field:Error` pour les erreurs. Les gabarits donnent à
 chaque bouton radio son nom, son état coché et s'il est obligatoire ; à chaque barre sa part du score le plus élevé, de

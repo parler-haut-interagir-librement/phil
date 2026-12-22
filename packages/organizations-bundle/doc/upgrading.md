@@ -35,6 +35,6 @@ changes without that bundle. With it:
   export unit memberships, and to vote on units.
 - **The routes of the pages.** The recipe of 0.2 imports `config/routes/units.php` under `/admin/organizations`. An
   application that draws its own screens deletes `config/routes/phil_organizations.yaml`; the pages also need the
-  recipes `Badge`, `Button`, `Input`, `NativeSelect`, `Table` and `Tree` of the kit.
+  recipes `Badge`, `Button`, `Input`, `Select`, `Table` and `Tree` of the kit.
 - **The CSRF token.** The bundle declares `phil_organizations_units` among the stateless token identifiers of
   FrameworkBundle.

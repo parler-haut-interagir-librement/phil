@@ -14,12 +14,12 @@
 {%- for queue in queues %}{% set labels = labels|merge({(queue.name.value): queue.label|trans({}, 'phil_helpdesk')}) %}{% endfor -%}
 <form method="get" action="{{ path(routes.desk) }}" class="phil-helpdesk__filters">
     <label for="phil-helpdesk-filter-queue">{{ 'desk.queue'|trans({}, 'phil_helpdesk') }}</label>
-    {% component (phil_helpdesk_kit('NativeSelect')) with {id: 'phil-helpdesk-filter-queue', name: 'queue', size: 'sm'} %}{% block content %}
+    {% component (phil_helpdesk_kit('Select')) with {id: 'phil-helpdesk-filter-queue', name: 'queue', size: 'sm'} %}{% block content %}
         <option value="">{{ 'desk.all'|trans({}, 'phil_helpdesk') }}</option>
         {%- for queue in queues %}<option value="{{ queue.name.value }}"{% if queue.name.value == filters.queue %} selected{% endif %}>{{ labels[queue.name.value] }}</option>{% endfor -%}
     {% endblock %}{% endcomponent %}
     <label for="phil-helpdesk-filter-status">{{ 'desk.status'|trans({}, 'phil_helpdesk') }}</label>
-    {% component (phil_helpdesk_kit('NativeSelect')) with {id: 'phil-helpdesk-filter-status', name: 'status', size: 'sm'} %}{% block content %}
+    {% component (phil_helpdesk_kit('Select')) with {id: 'phil-helpdesk-filter-status', name: 'status', size: 'sm'} %}{% block content %}
         <option value="">{{ 'desk.all'|trans({}, 'phil_helpdesk') }}</option>
         {%- for status in statuses %}<option value="{{ status.value }}"{% if status.value == filters.status %} selected{% endif %}>{{ ('status.' ~ status.value)|trans({}, 'phil_helpdesk') }}</option>{% endfor -%}
     {% endblock %}{% endcomponent %}

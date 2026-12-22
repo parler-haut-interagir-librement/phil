@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca355efd49030edd129ef35b45e48bdfa769e5d262257b9107c09b0c475f1870 -->
+<!-- phil-dev source-sha256=cbf0bc3af7fe9d0dbb6a37ddc3034e39d857e27d97f55c0d2f7f2395b6dc9c73 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- **Rupture.** `Select` est l'élément `select` du navigateur, personnalisable là où `phil/ux-css` active
+  `appearance: base-select` : la liste faite d'une bulle, son `select` caché et le contrôleur `select` disparaissent,
+  comme les parties `Select:Trigger`, `Select:Value`, `Select:Content`, `Select:Group`, `Select:Label`, `Select:Item` et
+  `Select:Separator` et les props `id`, `name`, `value`, `disabled`, `required` et `open`, devenues des attributs du
+  `select`. Ses options sont `Select:Option`, choisie par `selected`, et `Select:OptGroup` ; `size="sm"` écrit
+  `data-size="sm"` et aucune classe. Dans un `Field` avec `for`, il prend l'identifiant et les liens du champ. La
+  recette exige `symfony/ux-twig-component` `^3.9` seul, et son `component.json` la décrit.
 - **Rupture.** `Accordion` garde un seul élément ouvert par le `name` que partagent ses `details`, l'accordéon exclusif
   du navigateur, sans script (DA-09) : le contrôleur `accordion` disparaît, avec les flèches, Début et Fin qu'il
   ajoutait entre les résumés ; Tab passe de l'un à l'autre, Entrée et Espace les ouvrent. La prop `orientation`, qui ne
@@ -55,6 +62,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Retiré
 
+- **Rupture.** La recette `NativeSelect`, fondue dans `Select` : `NativeSelect`, `NativeSelect:Option` et
+  `NativeSelect:OptGroup` deviennent `Select`, `Select:Option` et `Select:OptGroup`, et leurs `data-slot` `select`,
+  `select-option` et `select-optgroup`.
 - Le kit compagnon `phil/ux-kit-shadcn`, abandonné : le kit ne promet plus les props et les contrôleurs du kit Shadcn,
   seulement ses noms ; les bundles PHIL ne dessinent qu'avec ce kit.
 

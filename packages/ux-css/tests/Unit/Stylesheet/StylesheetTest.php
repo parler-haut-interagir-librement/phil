@@ -32,7 +32,7 @@ final class StylesheetTest extends TestCase
         'isBadge', 'isButtonGroup', 'isCard', 'isEmptyState', 'isTabs', 'isAlert', 'isSheet', 'isSwitch', 'isTooltip',
         'isPagination', 'isCarousel', 'isSpinner', 'isSkeleton', 'isAvatar', 'isSeparator', 'isBreadcrumb',
         'isAccordion', 'isDropdown', 'isStepper', 'isActivityCalendar', 'isLink', 'isCardHeader', 'isCardFooter',
-        'isDialog', 'isDialogClose', 'isSheetClose', 'isTabList', 'isTab', 'isTabPanel', 'isSelectTrigger', 'isSelectItem',
+        'isDialog', 'isDialogClose', 'isSheetClose', 'isTabList', 'isTab', 'isTabPanel',
         'isDropdownItem', 'isAccordionItem', 'isAlertTitle', 'isAvatarImage', 'isBreadcrumbItem', 'isPaginationLink',
         'isTable', 'isTableRow', 'isCarouselFrame', 'isCarouselViewport', 'isTooltipWrapper',
         'isCopyButton', 'isAnimatedButton', 'hasShine', 'hasLift', 'hasArrow', 'isStepperItem', 'isStepperLabel', 'isActivityCalendarDay',
@@ -139,6 +139,21 @@ final class StylesheetTest extends TestCase
         foreach (['fieldset', 'legend', 'label', 'select', 'textarea', 'button', 'table', 'caption', 'dialog', '::backdrop', 'details', 'summary', 'nav', 'progress', 'meter', '[popover]', 'kbd', 'abbr', 'time', '[type="checkbox"]', '[type="radio"]', '[type="range"]', '[type="file"]', '[type="color"]', ':disabled', ':user-valid', ':user-invalid', '[aria-invalid="true"]', '[aria-current]'] as $selector) {
             self::assertStringContainsString($selector, $selectors, $selector);
         }
+    }
+
+    public function testTheBaseDressesTheCustomizableSelectButLeavesAListBoxNative(): void
+    {
+        $css = $this->read('layers/base.css');
+        self::assertSame(1, preg_match('/@supports \(appearance: base-select\) \{(.*?)\n\}/s', $css, $block));
+
+        self::assertStringContainsString("select:not([multiple], [size]),\n    select:not([multiple], [size])::picker(select) {\n        appearance: base-select;", $block[1]);
+
+        foreach (['::picker-icon', ':open::picker-icon', 'option::checkmark', 'option:checked', 'option:disabled'] as $part) {
+            self::assertStringContainsString('select:not([multiple], [size])'.(str_starts_with($part, 'option') ? ' ' : '').$part, $block[1], $part);
+        }
+
+        self::assertStringNotContainsString('.isSelect', $this->read('layers/components.css'));
+        self::assertStringContainsString(':where([data-slot="select"][data-size="sm"])', $this->read('layers/components.css'));
     }
 
     public function testTheBaseDressesTheMarkupOfSymfonyForms(): void

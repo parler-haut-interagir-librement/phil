@@ -111,7 +111,6 @@
 | `label/templates/components/` | The `Label` component and its parts |
 | `select/manifest.json`, `select/README.md` | The `Select` recipe |
 | `select/templates/components/` | The `Select` component and its parts |
-| `select/assets/controllers/` | The Stimulus controller of the recipe |
 | `separator/manifest.json`, `separator/README.md` | The `Separator` recipe |
 | `separator/templates/components/` | The `Separator` component and its parts |
 | `textarea/manifest.json`, `textarea/README.md` | The `Textarea` recipe |
@@ -200,8 +199,6 @@
 | `item/templates/components/` | The `Item` component and its parts |
 | `kbd/manifest.json`, `kbd/README.md` | The `Kbd` recipe |
 | `kbd/templates/components/` | The `Kbd` component and its parts |
-| `native-select/manifest.json`, `native-select/README.md` | The `NativeSelect` recipe |
-| `native-select/templates/components/` | The `NativeSelect` component and its parts |
 | `progress/manifest.json`, `progress/README.md` | The `Progress` recipe |
 | `progress/templates/components/` | The `Progress` component |
 | `radio-group/manifest.json`, `radio-group/README.md` | The `RadioGroup` recipe |

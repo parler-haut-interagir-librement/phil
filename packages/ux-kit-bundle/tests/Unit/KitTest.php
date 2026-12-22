@@ -88,7 +88,6 @@ final class KitTest extends TestCase
         'lightbox' => ['component', 'Lightbox'],
         'login-form' => ['block', 'LoginForm'],
         'logo' => ['component', 'Logo'],
-        'native-select' => ['component', 'NativeSelect'],
         'number-input' => ['component', 'NumberInput'],
         'pagination' => ['component', 'Pagination'],
         'podium' => ['component', 'Podium'],

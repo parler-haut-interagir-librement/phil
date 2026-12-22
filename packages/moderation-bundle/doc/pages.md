@@ -69,12 +69,12 @@ so a shared cache keeps it a minute.
 | Template | Recipes |
 |---|---|
 | `admin/queue.html.twig` | `Alert`, `Badge`, `Table` and its parts |
-| `admin/entry.html.twig` | `Alert`, `Badge`, `Button`, `Field`, `Input`, `NativeSelect`, `Textarea` |
+| `admin/entry.html.twig` | `Alert`, `Badge`, `Button`, `Field`, `Input`, `Select`, `Textarea` |
 | `admin/member.html.twig` | `Alert`, `Badge`, `Button`, `Field`, `Textarea` |
 | `journal.html.twig` | `Badge`, `Table` and its parts |
 | `statements.html.twig` | `Badge`, `Table` and its parts |
 | `statement.html.twig` | `Alert`, `Badge` |
-| `_report_form.html.twig` | `Button`, `Field`, `NativeSelect`, `Textarea` |
+| `_report_form.html.twig` | `Button`, `Field`, `Select`, `Textarea` |
 
 The labels are translated in the domain `phil_moderation`; the bundle has English and French. A role, a reason or a
 target type of the application without a translation shows its code.

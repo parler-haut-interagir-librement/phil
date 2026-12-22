@@ -914,6 +914,21 @@ The name of a form control.
 
 ## Select
 
+The `select` element of the browser, to choose one option from a list, submitted with the form under its `name`. Where
+the browser supports `appearance: base-select`, phil-ux dresses its button and its list to the theme, and an option may
+hold markup such as an icon; elsewhere it is the select of the system. No JavaScript: the list, the keys, the typeahead
+and the announcements are the browser's. A `multiple` select, or one with a `size`, stays a native list box. Inside a
+`Field` with `for`, it takes that identifier and the field's links, unless it is given its own.
+
+Components: `<twig:Select>`, `<twig:Select:OptGroup>`, `<twig:Select:Option>`.
+
+| Prop | Default | |
+|---|---|---|
+| `size` | `'default'` | `default` or `sm`, on `<twig:Select>`, written as `data-size` |
+| `label` | required | The name of the group, on `<twig:Select:OptGroup>` |
+
+## Select
+
 A list of options to choose one from, submitted as a field of the form when it has a `name`. For a page without
 JavaScript, the `select` element is styled by phil-ux on its own.
 
@@ -1174,7 +1189,7 @@ Components: `<twig:Field>`, `<twig:Field:Content>`, `<twig:Field:Description>`, 
 | `described` | `false` | Whether a `Field:Description` follows, which the control then names |
 
 With `for`, a `Field:Label` points at the control, a `Field:Description` and a `Field:Error` take the identifiers
-`<for>-description` and `<for>-error`, and an `Input`, a `Textarea`, a `NativeSelect`, a `Checkbox` or a `Switch` inside
+`<for>-description` and `<for>-error`, and an `Input`, a `Textarea`, a `Select`, a `Checkbox` or a `Switch` inside
 takes the identifier, `aria-describedby` naming the description when `described` is set and the error while `invalid`,
 and `aria-invalid="true"` while `invalid` (WCAG 1.3.1, 3.3.1). So does the field of a `NumberInput`, a `ColorPicker`,
 a `FileInput` or a `DatePicker`, both fields of a range alike, and the trigger of a `Select`, unless their `id` is
@@ -1240,17 +1255,6 @@ Components: `<twig:Item>`, `<twig:Item:Actions>`, `<twig:Item:Content>`, `<twig:
 A key of the keyboard, on the native `kbd` element, and the keys of a shortcut.
 
 Components: `<twig:Kbd>`, `<twig:Kbd:Group>`.
-
-## NativeSelect
-
-The `select` element of the browser, dressed by phil-ux.
-
-Components: `<twig:NativeSelect>`, `<twig:NativeSelect:OptGroup>`, `<twig:NativeSelect:Option>`.
-
-| Prop | Default | |
-|---|---|---|
-| `size` | `'default'` | `default` or `sm`, on `<twig:NativeSelect>` |
-| `label` | required | The name of the group, on `<twig:NativeSelect:OptGroup>` |
 
 ## Progress
 

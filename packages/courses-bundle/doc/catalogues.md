@@ -185,7 +185,7 @@ that is not in the catalogue or is free there.
 
 The pages answer a visitor signed out with the public catalogues; the form of each course is shown to a learner signed
 in, not enrolled yet, for a course open to self-enrollment that is free or sold through a checkout. They draw the recipes
-`Button`, `Badge`, `Input` and `NativeSelect` of the kit, and write a price with `phil_courses_price()`, as the locale of
+`Button`, `Badge`, `Input` and `Select` of the kit, and write a price with `phil_courses_price()`, as the locale of
 the request writes it with `ext-intl`, with the decimals `symfony/intl` gives the currency. The texts are in English and
 French, in the domain `phil_courses` under `catalogue.*`.
 

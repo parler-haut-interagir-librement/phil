@@ -29,7 +29,7 @@ A form field: its label, its control, its help and its errors, together; and set
 ## Accessibility
 
 With `for`, the field ties its parts to its control: the label points at it, the description and the error take the
-identifiers `<for>-description` and `<for>-error`, and an `Input`, a `Textarea`, a `NativeSelect`, a `Checkbox` or a
+identifiers `<for>-description` and `<for>-error`, and an `Input`, a `Textarea`, a `Select`, a `Checkbox` or a
 `Switch` inside takes the identifier, `aria-describedby` naming the description when `described` says one follows and
 the error while the field is invalid, and `aria-invalid`; so do the field of a `NumberInput`, a `ColorPicker`, a
 `FileInput` or a `DatePicker`, and the trigger of a `Select`. What the application writes on the control or the parts

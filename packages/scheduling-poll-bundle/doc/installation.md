@@ -95,11 +95,11 @@ sending the same run: a message Messenger delivers again after a failure still r
 
 ## The recipes of the kit
 
-The templates draw their parts with the recipes `Table`, `Field`, `Input`, `NativeSelect` and `Button` of the PHIL UX
+The templates draw their parts with the recipes `Table`, `Field`, `Input`, `Select` and `Button` of the PHIL UX
 kit, installed by the Symfony UX Toolkit:
 
 ```sh
-for recipe in table field input native-select button; do
+for recipe in table field input select button; do
     php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```

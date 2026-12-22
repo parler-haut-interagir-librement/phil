@@ -140,7 +140,6 @@ Copy the files of the recipes the page needs, from this directory, keeping their
 | Input | `input/templates/components/` | `templates/components/` |
 | Label | `label/templates/components/` | `templates/components/` |
 | Select | `select/templates/components/` | `templates/components/` |
-| Select | `select/assets/controllers/` | `assets/controllers/` |
 | Separator | `separator/templates/components/` | `templates/components/` |
 | Textarea | `textarea/templates/components/` | `templates/components/` |
 | Checkbox | `checkbox/templates/components/` | `templates/components/` |
@@ -154,7 +153,6 @@ Copy the files of the recipes the page needs, from this directory, keeping their
 | Field | `field/templates/components/` | `templates/components/` |
 | Item | `item/templates/components/` | `templates/components/` |
 | Kbd | `kbd/templates/components/` | `templates/components/` |
-| NativeSelect | `native-select/templates/components/` | `templates/components/` |
 | Progress | `progress/templates/components/` | `templates/components/` |
 | RadioGroup | `radio-group/templates/components/` | `templates/components/` |
 | ScrollArea | `scroll-area/templates/components/` | `templates/components/` |

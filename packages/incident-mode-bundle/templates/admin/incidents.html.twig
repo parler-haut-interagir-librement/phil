@@ -2,7 +2,7 @@
     The administration of the incident mode: the incidents in force, each with the form that extends it within its
     preset and the one that lifts it; the presets, each with the form that starts an incident for its proposed duration
     or another within its longest; and the journal, a page at a time. Its parts are recipes of the PHIL UX kit: Alert,
-    Badge, Button, Field, Input, NativeSelect, Table, Textarea.
+    Badge, Button, Field, Input, Select, Table, Textarea.
 #}
 {% extends layout %}
 
@@ -20,10 +20,10 @@
     {% component (phil_incident_kit('Field')) %}
         {% block content %}
             {% component (phil_incident_kit('Field:Label')) with {for: prefix ~ '-unit'} %}{% block content %}{{ 'admin.unit'|trans({}, domain) }}{% endblock %}{% endcomponent %}
-            {% component (phil_incident_kit('NativeSelect')) with {id: prefix ~ '-unit', name: 'unit', required: true} %}
+            {% component (phil_incident_kit('Select')) with {id: prefix ~ '-unit', name: 'unit', required: true} %}
                 {% block content %}
                     {% for choice in units %}
-                        {% component (phil_incident_kit('NativeSelect:Option')) with {value: choice, selected: choice is same as(unit)} %}{% block content %}{{ ('unit.' ~ choice)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                        {% component (phil_incident_kit('Select:Option')) with {value: choice, selected: choice is same as(unit)} %}{% block content %}{{ ('unit.' ~ choice)|trans({}, domain) }}{% endblock %}{% endcomponent %}
                     {% endfor %}
                 {% endblock %}
             {% endcomponent %}
