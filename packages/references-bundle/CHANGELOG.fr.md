@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82d5f179e9fdb4fa93c69b4b6d6241353974b3dae8a1a30db2cb5ec99158f84e -->
+<!-- phil-dev source-sha256=8e7a3e664223bead3e5c1fbcaa429cd9d5a5df471d9aa0d5c6bcf09f19d531a2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.0-alpha. La table d'usages gagne une colonne : voyez
+La prochaine version est la 0.3.0-alpha.
+
+La table d'usages gagne une colonne : voyez
 [Mise à niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02).
 
 ### Ajouté

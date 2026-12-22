@@ -8,7 +8,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.0-alpha. The usage table gains a column: see
+The next version is 0.3.0-alpha.
+
+The usage table gains a column: see
 [Upgrading from 0.2](doc/installation.md#upgrading-from-02).
 
 ### Added
