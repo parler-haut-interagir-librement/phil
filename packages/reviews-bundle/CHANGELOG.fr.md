@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b3081045fc2a6f3ee9c6a8f46ea919d43ff8faa5218316f21f54f065fd9dfb9 -->
+<!-- phil-dev source-sha256=04a878f62bc33b8a559efecd54c4c5eee8b82f96bbd20e6caad39b5a03155a68 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ La prochaine version est la 0.1.6-alpha.
   aucune plus ancienne.
 - Le noyau de test dessine avec le kit UX de sa propre copie de travail : il lisait d'abord celui du dépôt principal, si
   bien que les tests lancés dans un worktree prouvaient une autre version du kit.
+- Un test tient la page d'un sujet à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne. Les
+  dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

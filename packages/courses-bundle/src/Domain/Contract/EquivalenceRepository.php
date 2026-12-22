@@ -44,6 +44,15 @@ interface EquivalenceRepository
     public function membership(CourseId $course): ?EquivalentCourse;
 
     /**
+     * The courses that are in a group, each in its group.
+     *
+     * @param list<CourseId> $courses
+     *
+     * @return list<EquivalentCourse>
+     */
+    public function memberships(array $courses): array;
+
+    /**
      * @return list<EquivalentCourse> the courses of the group, by language
      */
     public function courses(EquivalenceGroupId $group): array;

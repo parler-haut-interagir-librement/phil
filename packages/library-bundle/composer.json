@@ -51,6 +51,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
         "easycorp/easyadmin-bundle": "^5.11.2",
+        "phil/dev-tools": "^0.9@alpha",
         "phil/privacy-bundle": "^0.6@dev",
         "phil/stockroom": "^0.1@dev",
         "phil/stockroom-bundle": "^0.1@dev",

@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use GdImage;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\PhilMediaBundle;
 use Phil\MediaBundle\Tests\Functional\App\TestKernel;
@@ -18,12 +19,15 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Twig\Environment;
 
 #[CoversClass(PhilMediaBundle::class)]
 final class MediaBundleTest extends KernelTestCase
 {
+    use QueryBudget;
+
     #[Override]
     protected static function getKernelClass(): string
     {
@@ -93,6 +97,27 @@ final class MediaBundleTest extends KernelTestCase
         self::assertStringNotContainsString('thumbnail', (string) $served['photo.jpg']->getContent());
         self::assertSame([30, 20], \array_slice((array) getimagesizefromstring((string) $served['photo.jpg']->getContent()), 0, 2));
         self::assertSame(404, $served['broken.gif']->getStatusCode());
+    }
+
+    public function testTheExplorerReadsAFixedNumberOfQueries(): void
+    {
+        $image = imagecreatetruecolor(20, 10);
+        self::assertInstanceOf(GdImage::class, $image);
+
+        foreach (range(1, 6) as $number) {
+            $path = (string) tempnam(sys_get_temp_dir(), 'phil-media-');
+            imagesetpixel($image, $number, 1, $number);
+            imagepng($image, $path);
+            $this->service(MediaLibrary::class, MediaLibrary::class)->upload($path, 'photo-'.$number.'.png');
+        }
+
+        $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class)->clear();
+        $kernel = self::$kernel;
+        self::assertInstanceOf(HttpKernelInterface::class, $kernel);
+        $explorer = $this->assertQueryBudget(2, static fn (): Response => $kernel->handle(Request::create('/admin/media/?view=list')));
+
+        self::assertStringContainsString('photo-1.png', (string) $explorer->getContent());
+        self::assertStringContainsString('photo-6.png', (string) $explorer->getContent());
     }
 
     public function testTheComponentsTheExplorerAndThePicker(): void

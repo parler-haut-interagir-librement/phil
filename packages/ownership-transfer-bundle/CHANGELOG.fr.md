@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87a3d29bb8436c971ac64c012e88a876acbe54f1e395feb543f2bea5956a466c -->
+<!-- phil-dev source-sha256=c3b2ffea25caab685838449ef0dc59e5dd9ff4b17097cb34e146442977f5b9d6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/ownership-transfer-bundle` sont consigné
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Un test tient la page des offres à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne. Les
+  dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

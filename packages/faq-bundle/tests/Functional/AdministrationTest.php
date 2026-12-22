@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Menu\RouteMenuItem;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\FaqBundle\Application\FaqEditor;
 use Phil\FaqBundle\Domain\Contract\FaqRepository;
 use Phil\FaqBundle\Domain\Contract\UnansweredSearchRepository;
@@ -35,6 +36,8 @@ use Symfony\Component\Translation\TranslatableMessage;
 #[CoversClass(FaqAdmin::class)]
 final class AdministrationTest extends WebTestCase
 {
+    use QueryBudget;
+
     private const array EDITOR = ['HTTP_X_ROLES' => 'ROLE_EDITOR'];
 
     private KernelBrowser $client;
@@ -149,6 +152,21 @@ final class AdministrationTest extends WebTestCase
         $this->client->submit($form->selectButton('Save')->form(['title' => ' ']), [], self::EDITOR);
         self::assertResponseStatusCodeSame(422);
         self::assertSame('The title of a section is 1 to 150 characters.', $this->client->getCrawler()->filter('[role=alert]')->text());
+    }
+
+    public function testTheListReadsAFixedNumberOfQueries(): void
+    {
+        $en = Locale::fromString('en');
+
+        foreach (range(1, 5) as $number) {
+            $section = $this->editor()->addSection($en, 'Section '.$number);
+            $this->editor()->addQuestion($section->id, $en, \sprintf('Question %d?', $number), 'An answer.');
+        }
+
+        $this->entityManager()->clear();
+        $index = $this->assertQueryBudget(4, fn (): Crawler => $this->client->request('GET', '/admin/faq/', server: self::EDITOR));
+
+        self::assertCount(5, $index->filter('tbody tr'));
     }
 
     public function testTheButtonsMoveAndDelete(): void

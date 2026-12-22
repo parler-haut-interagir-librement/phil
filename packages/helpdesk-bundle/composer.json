@@ -40,6 +40,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
         "easycorp/easyadmin-bundle": "^5.11.2",
+        "phil/dev-tools": "^0.9@alpha",
         "phil/notifications-bundle": "^0.7@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phil/ux-kit-bundle": "^0.10@dev",

@@ -50,6 +50,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
         "phil/almanac": "^0.2@dev",
+        "phil/dev-tools": "^0.9@alpha",
         "phil/paged-media": "^0.2@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phil/resource": "^0.1@dev",

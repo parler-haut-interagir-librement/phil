@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Phil\ShiftsBundle\Tests\Functional;
 
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\ShiftsBundle\Application\Absences;
 use Phil\ShiftsBundle\Application\Minors;
 use Phil\ShiftsBundle\Application\Rosters;
+use Phil\ShiftsBundle\Application\SwapBoard;
 use Phil\ShiftsBundle\Infrastructure\DependencyInjection\ShiftsServices;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\ShiftsSchemaListener;
 use Phil\ShiftsBundle\Infrastructure\Http\Access;
@@ -46,6 +48,8 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 #[CoversClass(MyShiftsComponent::class)]
 final class ShiftsPagesTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     #[Override]
@@ -204,6 +208,30 @@ final class ShiftsPagesTest extends WebTestCase
         $this->login('ada');
         $this->client->request('POST', '/shifts/swaps/missing/take', ['_token' => $this->token('/shifts/shift/desk-am')]);
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testTheListsReadAFixedNumberOfQueries(): void
+    {
+        foreach (range(1, 5) as $number) {
+            $this->rosters()->plan(Stage::desk('desk-'.$number, \sprintf('%02d:00:00', $number), \sprintf('%02d:30:00', $number), capacity: 5));
+            $this->rosters()->signUp('desk-'.$number, 'ada', []);
+            $this->rosters()->signUp('desk-1', 'volunteer-'.$number, []);
+            $this->swaps()->offer('desk-'.$number, 'ada', '');
+        }
+
+        $this->login('grace');
+
+        $board = $this->assertQueryBudget(1, fn (): Crawler => $this->client->request('GET', '/shifts/'));
+        self::assertStringContainsString('desk-5', $board->html());
+
+        $manage = $this->assertQueryBudget(3, fn (): Crawler => $this->client->request('GET', '/shifts/manage'));
+        self::assertStringContainsString('desk-5', $manage->html());
+
+        $swaps = $this->assertQueryBudget(2, fn (): Crawler => $this->client->request('GET', '/shifts/swaps'));
+        self::assertCount(5, $swaps->filter('button:contains("Take this place")'));
+
+        $roster = $this->assertQueryBudget(3, fn (): Crawler => $this->client->request('GET', '/shifts/manage/desk-1'));
+        self::assertStringContainsString('volunteer-4', $roster->html());
     }
 
     public function testACoordinatorAssignsAllocatesAndDeletes(): void
@@ -372,6 +400,14 @@ final class ShiftsPagesTest extends WebTestCase
         self::assertInstanceOf(Rosters::class, $rosters);
 
         return $rosters;
+    }
+
+    private function swaps(): SwapBoard
+    {
+        $swaps = self::getContainer()->get(SwapBoard::class);
+        self::assertInstanceOf(SwapBoard::class, $swaps);
+
+        return $swaps;
     }
 
     private function absences(): Absences

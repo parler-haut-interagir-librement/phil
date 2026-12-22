@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Application\Catalogue;
 
-use Phil\CoursesBundle\Application\Completion;
 use Phil\CoursesBundle\Application\Completions;
 use Phil\CoursesBundle\Application\Contract\LearnerUnits;
 use Phil\CoursesBundle\Application\Enrollments;
@@ -394,10 +393,13 @@ final readonly class Catalogues
             }
         }
 
-        return array_map(fn (OfferedCourse $course): CatalogueItem => new CatalogueItem(
+        $enrollments = $this->enrollments->byCourse($learner);
+        $completed = $this->completions->completed(array_map(static fn (OfferedCourse $course): CourseId => $course->course->id, $offered), $learner);
+
+        return array_map(static fn (OfferedCourse $course): CatalogueItem => new CatalogueItem(
             $course,
-            $this->enrollments->of($course->course->id, $learner),
-            $this->completions->completion($course->course->id, $learner) instanceof Completion,
+            $enrollments[$course->course->id->value] ?? null,
+            isset($completed[$course->course->id->value]),
             isset($assigned[$course->course->id->value]),
         ), $offered);
     }

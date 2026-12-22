@@ -40,6 +40,10 @@ The next version is 0.4.0-alpha.
 - The button of the view shown takes the `primary` variant of the new Button of `phil/ux-kit-bundle`, which replaces
   `default`.
 - The development requirements take `phil/ux-kit-bundle` 0.10, the minor version released with it, and no earlier one.
+- The entities `Attendance`, `EventHost` and `PersonalFeedToken`, which never change once written, are read-only for
+  the ORM: it no longer compares them at each flush.
+- A test holds the page of a period to its number of queries, so that no query is added for each row. The development
+  requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

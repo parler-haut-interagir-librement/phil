@@ -53,17 +53,17 @@ final readonly class FaqAdminController
         $locale = $this->guard->locale($request);
         $titles = $this->repository->sectionTranslations();
         $texts = $this->repository->questionTranslations(false);
+        $questions = [];
+
+        foreach ($this->repository->questions() as $question) {
+            $questions[$question->section()->id][] = ['question' => $question, 'translation' => $texts[$question->id][$locale->value] ?? null];
+        }
+
         $rows = [];
 
         foreach ($this->repository->sections() as $section) {
-            $questions = [];
-
-            foreach ($this->repository->questionsOf($section) as $question) {
-                $questions[] = ['question' => $question, 'translation' => $texts[$question->id][$locale->value] ?? null];
-            }
-
             $title = $titles[$section->id][$locale->value] ?? null;
-            $rows[] = ['section' => $section, 'title' => $title?->title(), 'questions' => $questions];
+            $rows[] = ['section' => $section, 'title' => $title?->title(), 'questions' => $questions[$section->id] ?? []];
         }
 
         $done = $request->query->getString('done');

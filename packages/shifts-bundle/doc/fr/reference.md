@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd936bc6626a274328fc54f7488bd485a9f5b3051dd84b3abc15ee85be558ce7 -->
+<!-- phil-dev source-sha256=7b51099ad547ce361a5c0153b21f6d61316666a4e78b5493b33ca9ecd14b9616 -->
 # Référence
 
 ## `Phil\ShiftsBundle`
@@ -14,7 +14,7 @@
 | `Rosters` | Les quarts et leurs listes : `plan()`, `correct()`, `remove()`, `signUp()`, `expressInterest()`, `assign()`, `withdraw()`, `allocate()`, `find()`, `upcoming()`, `ofVolunteer()`, `served()`, `isOpen()`, `dispatch()`. |
 | `SwapBoard` | Le tableau d'échange : `offer()`, `take()`, `approve()`, `refuse()`, `cancel()`, `find()`, `board()`. |
 | `Minors` | Les bénévoles mineurs et leurs tuteurs : `isEnabled()`, `isMinor()`, `mayJoin()`, `assertMayJoin()`, `record()`, `consent()`, `withdrawConsent()`, `contactOf()`, `forget()`. |
-| `Absences` | Les absences non annoncées : `record()`, `hasStarted()`, `forgive()`, `count()`, `isBlocked()`, `assertMayJoinFreely()`, `lift()`, `ofVolunteer()`, `absentFrom()`. |
+| `Absences` | Les absences non annoncées : `record()`, `hasStarted()`, `forgive()`, `count()`, `isBlocked()`, `blockedFrom()`, `assertMayJoinFreely()`, `lift()`, `ofVolunteer()`, `absentFrom()`. |
 | `Attestations` | Les attestations et vérifications des antécédents que demandent les rôles : `requirements()`, `record()`, `revoke()`, `recordCheck()`, `attestationsOf()`, `checkOf()`, `missing()`, `mayJoin()`, `assertMayJoin()`, `notify()`, `purge()`, `forget()`. |
 | `Hours` | Les pointages, le relevé et les quarts accomplis : `punch()`, `forget()`, `ofShift()`, `report()`, `complete()`. |
 | `Contract\BirthDates` | Les dates de naissance que l'application connaît de ses bénévoles. |

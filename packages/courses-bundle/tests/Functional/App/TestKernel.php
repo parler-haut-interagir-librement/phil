@@ -6,6 +6,7 @@ namespace Phil\CoursesBundle\Tests\Functional\App;
 
 use Override;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalLearningRecordStore;
+use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
 use Psr\EventDispatcher\EventDispatcherInterface as PsrEventDispatcherInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -93,6 +94,7 @@ final class TestKernel extends Kernel
 
     private function configureContainer(ContainerConfigurator $container): void
     {
+        QueryCountingMiddleware::register($container);
         $container->extension('framework', [
             'secret' => 'a test secret of sixteen bytes',
             'test' => true,

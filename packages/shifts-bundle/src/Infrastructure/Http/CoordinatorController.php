@@ -237,20 +237,12 @@ final readonly class CoordinatorController
 
     private function rosterPage(Roster $roster, ?string $refused, int $status): Response
     {
-        $blocked = [];
-
-        foreach ($roster->places as $place) {
-            if (true === $this->absences?->isBlocked($place->volunteer)) {
-                $blocked[] = $place->volunteer;
-            }
-        }
-
         return $this->pages->render('manage/roster.html.twig', [
             'roster' => $roster,
             'refused' => $refused,
             'started' => true === $this->absences?->hasStarted($roster),
             'absent' => $this->absences?->absentFrom($roster->shift->id) ?? [],
-            'blocked' => $blocked,
+            'blocked' => $this->absences?->blockedFrom($roster) ?? [],
         ], $status);
     }
 

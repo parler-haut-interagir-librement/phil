@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04dd4da7da5a75086ca6071a32552da1ded73c50cca2d9fefe3eeb7f92f6904c -->
+<!-- phil-dev source-sha256=6c2d2042e16a204020170b04d600f3340ffe8e57ae9481fac24b6fe4532468b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- Un test tient la page de l'archive à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne.
+  Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

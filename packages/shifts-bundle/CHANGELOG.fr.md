@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ffcbec2cc5e6877859718eb69e4dc6a10ea6ebab98eecca2944915c70968acc -->
+<!-- phil-dev source-sha256=27342ee5cefab56997f4226e2564410b924856294e8aec22265551dfefe678ed -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,12 @@ La prochaine version est la 0.3.0-alpha.
 ### Modifié
 
 - Exige `phil/shifts` 0.4, la version mineure qui sort avec lui, et aucune plus ancienne.
+- Le tableau d'échange lit en une requête les listes des quarts de ses offres, et la page de la liste d'un quart les
+  absences de ses bénévoles en une autre : chacun en faisait une par ligne. Les ports `RosterRepository` et
+  `AbsenceRepository` gagnent `several()` et `countsSince()`.
+- Un test tient les listes des quarts, le tableau d'échange et la page de la liste d'un quart à leur nombre de
+  requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne. Les dépendances de développement prennent
+  `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

@@ -15,6 +15,8 @@ The next version is 0.5.1-alpha.
 - The development requirements take `phil/outbox-bundle` 0.3, the minor version published on 2026-12-18, and no earlier
   one.
 - The development requirements take `phil/ux-kit-bundle` 0.10, the minor version released with it, and no earlier one.
+- A test holds a search to its number of queries, so that no query is added for each row. The development requirements
+  take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\OwnershipTransferBundle\Tests\Functional;
 
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\OwnershipTransfer\ResourceRef;
 use Phil\OwnershipTransferBundle\Infrastructure\DependencyInjection\OwnershipTransferServices;
 use Phil\OwnershipTransferBundle\Infrastructure\DependencyInjection\RequirementsPass;
@@ -18,6 +19,7 @@ use Phil\OwnershipTransferBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 
 /**
@@ -35,6 +37,8 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 #[CoversClass(RequirementsPass::class)]
 final class OwnershipPagesTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     #[Override]
@@ -96,6 +100,22 @@ final class OwnershipPagesTest extends WebTestCase
         self::assertSelectorTextContains('dl', 'Accepted');
         self::assertSame('bob', $this->kernel()->owners()->ownerOf(new ResourceRef('page', 'p1')));
         self::assertSame('editor', $this->kernel()->owners()->roleOf(new ResourceRef('page', 'p1'), 'ada'));
+    }
+
+    public function testTheOffersReadAFixedNumberOfQueries(): void
+    {
+        $this->signIn('ada');
+
+        foreach (range(1, 5) as $number) {
+            $this->kernel()->owners()->own(new ResourceRef('page', 'p'.$number), 'ada');
+            $this->client->request('GET', '/transfers/resource/page/p'.$number);
+            $this->client->submitForm('Offer the ownership', ['recipient' => 'bob']);
+        }
+
+        $this->signIn('bob');
+        $offers = $this->assertQueryBudget(2, fn (): Crawler => $this->client->request('GET', '/transfers/'));
+
+        self::assertCount(5, $offers->filter('a:contains("page:p")'));
     }
 
     public function testTheAdministratorForces(): void

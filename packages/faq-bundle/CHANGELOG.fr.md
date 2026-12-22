@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2837a005e048697dcdf9c26ee99287255d9f6a21fdb9a9e8975e2c9dc01aa97 -->
+<!-- phil-dev source-sha256=3adf5070a8a0064bfee9081613a1e11053b5a63128cf4442f9eaae420deffbfe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.2.5-alpha.
 
 - Le noyau de test dessine avec le kit UX de sa propre copie de travail : il lisait d'abord celui du dépôt principal, si
   bien que les tests lancés dans un worktree prouvaient une autre version du kit.
+- La liste de l'administration lit les questions de toutes les sections en une requête : elle en faisait une par
+  section. `FaqRepository::questions()` les lit pour l'affichage seulement : un changement fait à l'une d'elles n'est
+  pas enregistré.
+- Un test tient la liste de l'administration à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque
+  ligne. Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

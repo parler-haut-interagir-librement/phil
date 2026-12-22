@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\EmailTemplatesBundle\Tests\Functional;
 
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\EmailTemplatesBundle\Infrastructure\Http\AdminController;
 use Phil\EmailTemplatesBundle\Infrastructure\Twig\AdminExtension;
 use Phil\EmailTemplatesBundle\Tests\Functional\App\TestKernel;
@@ -25,6 +26,8 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 #[CoversClass(AdminExtension::class)]
 final class AdminTest extends WebTestCase
 {
+    use QueryBudget;
+
     private const array SAME_ORIGIN = ['HTTP_ORIGIN' => 'http://localhost'];
 
     private KernelBrowser $client;
@@ -59,6 +62,20 @@ final class AdminTest extends WebTestCase
             $this->client->request('GET', $path);
             self::assertResponseStatusCodeSame(403, $path);
         }
+    }
+
+    public function testTheListStaysWithinItsBudgetOfQueries(): void
+    {
+        $this->editor();
+
+        foreach (['plain', 'welcome', 'ticket'] as $key) {
+            $this->save($key, ['subject' => 'Draft', 'body' => '<p>x</p>']);
+        }
+
+        // Two queries for the site, then three per template written there.
+        $page = $this->assertQueryBudget(11, fn (): Crawler => $this->client->request('GET', '/admin/email-templates/'));
+
+        self::assertGreaterThan(3, $page->filter('tbody tr')->count());
     }
 
     public function testTheListOfTheTemplatesOfTheSite(): void

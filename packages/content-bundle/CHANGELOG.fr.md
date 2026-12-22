@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ead703fc4ff769aeaac92d9b8332da55239e6e5addaaafa22f08bff97fe2436d -->
+<!-- phil-dev source-sha256=8c2e670da7151eb618e6d5a98edea07143092a1f22af14f1e34176da83da0585 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   0.3, les versions mineures publiées le 2026-12-18, et aucune plus ancienne.
 - Les dépendances de développement prennent `phil/scheduled-transitions-bundle` 0.3, la version mineure qui sort avec
   lui, et aucune plus ancienne.
+- Un test tient la liste des contenus à son nombre de requêtes, trois par élément au plus. Les dépendances de
+  développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

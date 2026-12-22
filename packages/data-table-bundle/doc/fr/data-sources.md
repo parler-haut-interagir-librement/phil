@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55514482b1c5b3d8add21362783a5b73454be18ba62916fd9d258dce690288e5 -->
+<!-- phil-dev source-sha256=973aa61012064fa16e40127012278aa4f6af6b79167682b9e3f04196183d0015 -->
 # Sources de données
 
 ```php
@@ -39,6 +39,9 @@ restreignez donc les lignes sur lui.
 requête charge une collection par jointure. Une page est lue par l'`OffsetPaginator` de l'ORM, la fenêtre de la page étant
 donnée à part de la requête, et son compte est le total du `WindowPage` ; `find()` lit ses lignes dans une seule fenêtre,
 aussi large que les identifiants demandés, et ne lit rien du tout pour aucun.
+
+`fetch()` lit ses entités pour l'affichage seulement (`Query::HINT_READ_ONLY`) : un changement fait à l'une d'elles
+n'est pas enregistré. Une action modifie les lignes que `find()` lui donne.
 
 ## En mémoire
 

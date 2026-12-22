@@ -7,8 +7,10 @@ namespace Phil\SearchBundle\Tests\Functional;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\SearchBundle\Application\Search;
 use Phil\SearchBundle\Domain\ValueObject\SearchQuery;
+use Phil\SearchBundle\Domain\ValueObject\SearchResult;
 use Phil\SearchBundle\PhilSearchBundle;
 use Phil\SearchBundle\Tests\Functional\App\Entity\Note;
 use Phil\SearchBundle\Tests\Functional\App\Entity\Page;
@@ -21,6 +23,8 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 #[CoversClass(PhilSearchBundle::class)]
 final class SearchBundleTest extends KernelTestCase
 {
+    use QueryBudget;
+
     #[Override]
     protected static function getKernelClass(): string
     {
@@ -66,6 +70,21 @@ final class SearchBundleTest extends KernelTestCase
         $entityManager->flush();
         self::assertSame(2, $search->search('pages', SearchQuery::of(''))->total);
         self::assertSame(2, $search->reindex('pages'));
+    }
+
+    public function testASearchReadsAFixedNumberOfQueries(): void
+    {
+        $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
+
+        foreach (range(1, 8) as $number) {
+            $entityManager->persist(new Page('games-'.$number, 'Jeux de rôle '.$number));
+        }
+
+        $entityManager->flush();
+        $search = $this->service(Search::class, Search::class);
+        $found = $this->assertQueryBudget(2, static fn (): SearchResult => $search->search('pages', SearchQuery::of('rôle')));
+
+        self::assertCount(8, $found->ids);
     }
 
     public function testAnEntityWithAGeneratedIdentifierLeavesTheIndexWhenDeleted(): void

@@ -45,6 +45,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/data-table-export": "^0.2@dev",
+        "phil/dev-tools": "^0.9@alpha",
         "phil/settings-bundle": "^0.4@dev",
         "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "php-webdriver/webdriver": "^1.16",

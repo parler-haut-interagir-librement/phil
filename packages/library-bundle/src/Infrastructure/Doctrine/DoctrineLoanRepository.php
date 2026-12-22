@@ -41,19 +41,23 @@ final readonly class DoctrineLoanRepository implements LoanRepository
     }
 
     #[Override]
-    public function holding(Copy $copy): array
+    public function holding(Copy ...$copies): array
     {
+        if ([] === $copies) {
+            return [];
+        }
+
         /** @var list<Loan> */
         return $this->entityManager->createQueryBuilder()
             ->select('l')
             ->from(Loan::class, 'l')
-            ->where('l.copy = :copy')
+            ->where('l.copy IN (:copies)')
             ->andWhere('l.status IN (:holding)')
             ->orderBy('l.startsAt', SortDirection::Ascending)
             ->addOrderBy('l.id', SortDirection::Ascending)
-            ->setParameter('copy', $copy->id)
+            ->setParameter('copies', array_map(static fn (Copy $copy): string => $copy->id, array_values($copies)), ArrayParameterType::STRING)
             ->setParameter('holding', $this->values(LoanStatus::holding()), ArrayParameterType::STRING)
-            ->setMaxResults(1000)
+            ->setMaxResults(1000 * \count($copies))
             ->getQuery()
             ->getResult();
     }

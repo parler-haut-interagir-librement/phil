@@ -14,6 +14,10 @@ The next version is 0.1.5-alpha.
 
 - The development requirements take `phil/analytics-bundle` 0.4, the minor version published on 2026-12-18, and no
   earlier one.
+- The list of the links is read for display only: a change made to a link of `ShortLinkRepository::page()` is not
+  stored.
+- A test holds the list of the links to its number of queries, so that no query is added for each row. The development
+  requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

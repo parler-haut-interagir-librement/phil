@@ -12,7 +12,7 @@ use Phil\Ddd\Exception\InvalidValue;
  * A community copy of a product, claimed by someone who could not pay: one per person and product. The claimant is
  * the application's stable identifier of that person, never a name or an address.
  */
-#[ORM\Entity]
+#[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: 'phil_commerce_catalog_community_copy_claim')]
 final class CommunityCopyClaim
 {

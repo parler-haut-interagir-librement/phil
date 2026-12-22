@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ErrorTrackingBundle\Tests\Functional\BackOffice;
 
 use Override;
+use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -47,6 +48,7 @@ final class BackOfficeKernel extends Kernel
 
     private function configureContainer(ContainerConfigurator $container): void
     {
+        QueryCountingMiddleware::register($container);
         $container->extension('framework', [
             'secret' => 'a test secret of sixteen bytes',
             'test' => true,

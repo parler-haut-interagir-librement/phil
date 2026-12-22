@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c646ea3af21529e707cc40a3e3269de40679c4269b5ffe2495e203a1e4ca59d -->
+<!-- phil-dev source-sha256=dc1a41f60f0303c07c7b0d846e12bc238e9656fd66b1fae222a3909daa2b7b88 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.2.8-alpha.
 
 - Les dépendances de développement prennent `phil/api-contract` 0.2, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+- Un test tient la liste des jetons à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne.
+  Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

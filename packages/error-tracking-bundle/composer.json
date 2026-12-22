@@ -45,6 +45,7 @@
         "doctrine/orm": "^3.8",
         "easycorp/easyadmin-bundle": "^5.11.2",
         "monolog/monolog": "^3.13",
+        "phil/dev-tools": "^0.9@alpha",
         "phil/monitoring-bundle": "^0.5@dev",
         "phil/notifications-bundle": "^0.7@dev",
         "phil/privacy-bundle": "^0.6@dev",

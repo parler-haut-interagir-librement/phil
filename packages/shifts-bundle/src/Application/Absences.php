@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\ShiftsBundle\Application;
 
+use DateTimeImmutable;
 use Phil\Shifts\Exception\ShiftRefused;
+use Phil\Shifts\Roster\Place;
 use Phil\Shifts\Roster\PlaceStatus;
 use Phil\Shifts\Roster\Roster;
 use Phil\ShiftsBundle\Application\Exception\RequestRefused;
@@ -78,7 +80,7 @@ final readonly class Absences
      */
     public function count(string $volunteer): int
     {
-        return $this->absences->countSince($volunteer, $this->clock->now()->modify(\sprintf('-%d days', $this->windowDays)));
+        return $this->absences->countSince($volunteer, $this->since());
     }
 
     /**
@@ -89,6 +91,25 @@ final readonly class Absences
     public function isBlocked(string $volunteer): bool
     {
         return null !== $this->threshold && $this->count($volunteer) >= $this->threshold;
+    }
+
+    /**
+     * The volunteers of a roster who reached the threshold, read together.
+     *
+     * @return list<string>
+     *
+     * @phpstan-impure
+     */
+    public function blockedFrom(Roster $roster): array
+    {
+        if (null === $this->threshold) {
+            return [];
+        }
+
+        $volunteers = array_map(static fn (Place $place): string => $place->volunteer, $roster->places);
+        $counts = $this->absences->countsSince($volunteers, $this->since());
+
+        return array_values(array_filter($volunteers, fn (string $volunteer): bool => isset($counts[$volunteer]) && $counts[$volunteer] >= $this->threshold));
     }
 
     /**
@@ -127,5 +148,10 @@ final readonly class Absences
     public function absentFrom(string $shiftId): array
     {
         return $this->absences->absentFrom($shiftId);
+    }
+
+    private function since(): DateTimeImmutable
+    {
+        return $this->clock->now()->modify(\sprintf('-%d days', $this->windowDays));
     }
 }

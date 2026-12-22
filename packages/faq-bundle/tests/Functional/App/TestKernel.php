@@ -7,6 +7,7 @@ namespace Phil\FaqBundle\Tests\Functional\App;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -109,6 +110,7 @@ final class TestKernel extends Kernel
 
     private function configureContainer(ContainerConfigurator $container): void
     {
+        QueryCountingMiddleware::register($container);
         $container->parameters()->set('.ux_toolkit.components.subdirectory', 'ui');
         $container->extension('framework', [
             'secret' => 'a test secret that is long enough',

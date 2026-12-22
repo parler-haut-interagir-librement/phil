@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16df80b2076f03796b1d0bc86ee66fa87443abb9d7ae7ad11241969f144f9733 -->
+<!-- phil-dev source-sha256=75ff747a625397826a431c5d1fe1d3d48d163e8d6ecca2d69b37854790ef1417 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.7.1-alpha.
 
 - Les dépendances de développement prennent `phil/svg-sanitizer` 0.2, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+- Un test tient l'explorateur à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne. Les
+  dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

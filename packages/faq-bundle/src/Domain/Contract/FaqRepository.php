@@ -34,7 +34,8 @@ interface FaqRepository
     public function questionsOf(Section $section): array;
 
     /**
-     * Every question, in the order of their sections and of their places.
+     * Every question, in the order of their sections and of their places. They are read to be shown: a change made to
+     * one of them, or to its section, is not stored.
      *
      * @return list<Question>
      */

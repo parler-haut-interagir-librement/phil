@@ -6,6 +6,7 @@ namespace Phil\DataTableBundle\Infrastructure\Doctrine;
 
 use Closure;
 use DateTimeImmutable;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
 use Doctrine\ORM\Tools\Pagination\Window;
@@ -22,7 +23,8 @@ use Phil\DataTableBundle\Application\Query\TextCriterion;
 /**
  * A table read from a QueryBuilder. `$fields` is the allow-list: only its keys reach the query, as the DQL expressions
  * they map to, and every value is a bound parameter. The builder given is never changed: each call works on a copy.
- * A page is read through the ORM's `OffsetPaginator`, its window given apart from the query.
+ * A page is read through the ORM's `OffsetPaginator`, its window given apart from the query. Its entities are read to
+ * be shown: a change made to one of them is not stored. An action changes the rows `find()` gives.
  */
 final readonly class DoctrineDataSource implements DataSource
 {
@@ -53,7 +55,7 @@ final readonly class DoctrineDataSource implements DataSource
             $builder->addOrderBy($this->field($sort->field), $sort->direction);
         }
 
-        $page = new OffsetPaginator($this->fetchJoinCollection)->paginate($builder->getQuery(), new Window(max(0, $query->offset()), max(1, $query->pageSize)));
+        $page = new OffsetPaginator($this->fetchJoinCollection)->paginate($builder->getQuery()->setHint(Query::HINT_READ_ONLY, true), new Window(max(0, $query->offset()), max(1, $query->pageSize)));
         /** @var list<array<string, mixed>|object> $rows */
         $rows = $page->getItems();
 

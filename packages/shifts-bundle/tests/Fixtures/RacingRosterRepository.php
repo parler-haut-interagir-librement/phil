@@ -44,6 +44,14 @@ final class RacingRosterRepository implements RosterRepository
     }
 
     #[Override]
+    public function several(array $shiftIds): array
+    {
+        ++$this->reads;
+
+        return $this->inner->several($shiftIds);
+    }
+
+    #[Override]
     public function find(string $shiftId): ?StoredRoster
     {
         ++$this->reads;

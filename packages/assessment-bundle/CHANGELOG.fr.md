@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b68cb071b4bb8d79221a262df70d413c8ae5ff8b31a1b98eca8792e9fbaddd5 -->
+<!-- phil-dev source-sha256=2b7ead8912d5b174e3f37c593572e48a7620fb852d24cb52e111ec97d651ec46 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,10 @@ La prochaine version est la 0.1.1-alpha.
 
 - Le test navigateur charge la feuille de style du kit UX de sa propre copie de travail, et non plus celle du dépôt
   principal.
+- La liste des tentatives à corriger lit chaque question une seule fois, quel que soit le nombre de tentatives qui
+  l'ont montrée : elle lisait chaque question de chaque tentative.
+- Un test tient la liste des tentatives à corriger à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour
+  chaque ligne. Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

@@ -81,21 +81,24 @@ final readonly class CatalogueController
         }
 
         $now = $this->clock->now();
+        $loans = $this->loans->holding(...$copies);
 
         return $this->pages->render('title', [
             'title' => $title,
             'record' => $title->record(),
-            'copies' => array_map(fn (Copy $copy): array => ['copy' => $copy, 'out' => $this->out($copy, $now)], $copies),
+            'copies' => array_map(fn (Copy $copy): array => ['copy' => $copy, 'out' => $this->out($copy, $loans, $now)], $copies),
             'now' => $now,
         ]);
     }
 
     /**
      * The loan that keeps the copy now, if any: active, or a reservation whose span holds this moment.
+     *
+     * @param list<Loan> $loans
      */
-    private function out(Copy $copy, DateTimeImmutable $now): ?Loan
+    private function out(Copy $copy, array $loans, DateTimeImmutable $now): ?Loan
     {
-        return array_find($this->loans->holding($copy), static fn (Loan $loan): bool => LoanStatus::Active === $loan->status() || $loan->startsAt()->getTimestamp() <= $now->getTimestamp());
+        return array_find($loans, static fn (Loan $loan): bool => $copy->id === $loan->copy()->id && (LoanStatus::Active === $loan->status() || $loan->startsAt()->getTimestamp() <= $now->getTimestamp()));
     }
 
     /**

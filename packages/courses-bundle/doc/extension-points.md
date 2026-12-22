@@ -167,9 +167,10 @@ upload form checks a package with it before the import.
 `Completions::completion(CourseId $course, LearnerId $learner)` answers whether a learner completed a course: a
 `Completion` — the enrollment, the course, the learner and the moment, in UTC — or null. It follows the rule that raises
 `CourseCompleted`, and a completion stays once reached. With the groups of equivalent courses, a learner who did not
-complete the course itself is answered the earliest completion of an equivalent course, whose `course` names it.
-Another part of the application that keeps its own model — certificates, badges, a report — asks it rather than reading
-the stores. `LearningPaths::completion()` answers the same for a learning path, with the learner's enrollment in it.
+complete the course itself is answered the earliest completion of an equivalent course, whose `course` names it. Another
+part of the application that keeps its own model — certificates, badges, a report — asks it rather than reading the
+stores. `Completions::completed()` answers for a list of courses at once, by course identifier, with the same rule.
+`LearningPaths::completion()` answers the same for a learning path, with the learner's enrollment in it.
 
 With phil/certificates-bundle 0.2 or later, which declares the `CourseCompletions` port, the bundle registers
 `CertificatesCourseCompletions` and aliases the port to it. phil/certificates-bundle then asks it for the completion of

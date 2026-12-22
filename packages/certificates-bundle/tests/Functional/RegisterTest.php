@@ -18,12 +18,14 @@ use Phil\CertificatesBundle\Domain\ValueObject\PassCriteria;
 use Phil\CertificatesBundle\Infrastructure\Http\RegisterController;
 use Phil\CertificatesBundle\Infrastructure\Routing\RoutedCertificateUrls;
 use Phil\CertificatesBundle\Tests\Functional\App\TestKernel;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\OpenBadges\Verification\CredentialVerifier;
 use Phil\OpenBadgesBundle\Application\StatusListContent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * The register served by a small application: certificates awarded, found, downloaded and revoked through the
@@ -34,6 +36,8 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(RoutedCertificateUrls::class)]
 final class RegisterTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     #[Override]
@@ -87,6 +91,17 @@ final class RegisterTest extends WebTestCase
 
         $this->client->request('GET', '/certificates/?code=nonsense');
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testTheRegisterReadsAFixedNumberOfQueries(): void
+    {
+        foreach (range(1, 5) as $number) {
+            $this->service(Courses::class)->define('course-'.$number, 'Course '.$number, 'What it teaches.', 'Its criteria.');
+        }
+
+        $page = $this->assertQueryBudget(1, fn (): Crawler => $this->client->request('GET', '/certificates/'));
+
+        self::assertStringContainsString('Course 5', $page->filter('ul')->text());
     }
 
     public function testACertificatesPageSaysWhetherItHolds(): void

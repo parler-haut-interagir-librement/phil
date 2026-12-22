@@ -6,6 +6,7 @@ namespace Phil\CommerceStorefrontBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 use Override;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\OrderState;
@@ -24,10 +25,10 @@ final readonly class DoctrineCustomerOrders implements CustomerOrders
     }
 
     #[Override]
-    public function numbersOf(string $customer, ?string $after, int $limit): array
+    public function ordersOf(string $customer, ?string $after, int $limit): array
     {
         $query = $this->entityManager->createQueryBuilder()
-            ->select('o.number')
+            ->select('o')
             ->from(Order::class, 'o')
             ->leftJoin(Checkout::class, 'c', 'WITH', 'c.orderNumber = o.number')
             ->where('o.customer = :customer OR c.claimedBy = :customer')
@@ -46,7 +47,7 @@ final readonly class DoctrineCustomerOrders implements CustomerOrders
                 ->setParameter('after', $cursor->number);
         }
 
-        /** @var list<string> */
-        return $query->getQuery()->getSingleColumnResult();
+        /** @var list<Order> */
+        return $query->getQuery()->setHint(Query::HINT_READ_ONLY, true)->getResult();
     }
 }

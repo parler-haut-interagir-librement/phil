@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=edca214ff069ca6ffe379f1e91e67fafcd817f638cb03d5bfc79549008ef88a0 -->
+<!-- phil-dev source-sha256=d11dc45c8c727f71a46d15a1e8c8385c167a27d2e256da01ede6a5b8b727f719 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.5.1-alpha.
   aucune plus ancienne.
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+- Un test tient une recherche à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne. Les
+  dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

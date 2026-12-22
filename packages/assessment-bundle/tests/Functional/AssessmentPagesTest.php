@@ -18,6 +18,7 @@ use Phil\AssessmentBundle\Infrastructure\Security\AssessmentVoter;
 use Phil\AssessmentBundle\Infrastructure\Security\TokenCurrentPerson;
 use Phil\AssessmentBundle\Tests\Fixtures\Documents;
 use Phil\AssessmentBundle\Tests\Functional\App\TestKernel;
+use Phil\DevTools\Testing\QueryBudget;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -43,6 +44,8 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 #[CoversClass(Pages::class)]
 final class AssessmentPagesTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     #[Override]
@@ -290,6 +293,22 @@ final class AssessmentPagesTest extends WebTestCase
         $this->client->request('GET', '/assessment/attempt/'.$attempt.'/result');
         self::assertSelectorTextContains('section', 'Marked by hand: 0.5 out of 1.');
         self::assertStringNotContainsString('Rayleigh', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testTheGradingListReadsEachQuestionOnceHoweverManyAttempts(): void
+    {
+        $this->importDocument();
+
+        foreach (['ada', 'ada', 'bob', 'bob'] as $person) {
+            $this->client->submit($this->start($person, 'quiz')->selectButton('Send the attempt')->form());
+        }
+
+        $this->client->loginUser(new InMemoryUser('grace', 'x', ['ROLE_ASSESSMENT_GRADER', 'ROLE_ASSESSMENT_MANAGER']));
+
+        // The assessment, its attempts, and the nine questions they showed.
+        $crawler = $this->assertQueryBudget(11, fn (): Crawler => $this->client->request('GET', '/assessment/grading/quiz'));
+
+        self::assertCount(4, $crawler->filter('tbody')->first()->filter('tr'));
     }
 
     public function testTheAttemptsAllowedAreKept(): void

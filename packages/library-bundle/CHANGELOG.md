@@ -8,6 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- The page of a title reads the loans of all its copies in one query: it made one per copy. `Loans::holding()` and the
+  port `LoanRepository` take several copies.
+- A test holds the catalogue and the page of a title to their number of queries, so that no query is added for each
+  row. The development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
+
 ### Security
 
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,

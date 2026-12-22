@@ -39,6 +39,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
+        "phil/dev-tools": "^0.9@alpha",
         "phil/privacy-bundle": "^0.6@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",

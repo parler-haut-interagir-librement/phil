@@ -18,6 +18,8 @@ The next version is 0.3.0-alpha.
 - The button that closes a request takes the `danger` variant of the new Button of `phil/ux-kit-bundle`, which
   replaces `destructive`.
 - The development requirements take `phil/ux-kit-bundle` 0.10, the minor version released with it, and no earlier one.
+- A test holds the lists of the requests to their number of queries, so that no query is added for each row. The
+  development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

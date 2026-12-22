@@ -14,6 +14,7 @@ use Phil\CommentsBundle\Infrastructure\Http\ClientConfig;
 use Phil\CommentsBundle\PhilCommentsBundle;
 use Phil\CommentsBundle\Tests\Functional\App\TestKernel;
 use Phil\CommentsBundle\Tests\Unit\Fixture\Json;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\Resource\ResourceReference;
 use Phil\Ujo\Block;
 use Phil\Ujo\Document;
@@ -30,6 +31,8 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 #[CoversClass(PhilCommentsBundle::class)]
 final class CommentsBundleTest extends WebTestCase
 {
+    use QueryBudget;
+
     private const string TOKEN = 'a-token-of-24-characters';
 
     private KernelBrowser $client;
@@ -92,6 +95,21 @@ final class CommentsBundleTest extends WebTestCase
         self::assertSame('Moderated', Json::at($this->send('ed', 'POST', '/_comments/comments/'.$reply.'/edit', ['body' => 'Moderated'])[1], 'thread.comments.1.body'));
         self::assertSame('open', Json::at($this->send('ada', 'POST', '/_comments/threads/'.$id.'/reopen')[1], 'thread.status'));
         self::assertSame($id, Json::at($this->send('bob', 'POST', '/_comments/comments/'.$reply.'/delete')[1], 'thread.id'));
+    }
+
+    public function testTheThreadsOfAPageReadAFixedNumberOfQueries(): void
+    {
+        foreach (range(1, 4) as $number) {
+            [, $opened] = $this->send('ada', 'POST', '/_comments/threads', ['subject' => 'page:1', 'body' => 'Remark '.$number]);
+            $id = Json::at($opened, 'thread.id');
+            self::assertIsString($id);
+            $this->send('bob', 'POST', '/_comments/threads/'.$id.'/reply', ['body' => 'Answer '.$number]);
+        }
+
+        $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class)->clear();
+        [, $list] = $this->assertQueryBudget(2, fn (): array => $this->send('ed', 'GET', '/_comments/threads?subject=page:1'));
+
+        self::assertSame(['Remark 4', 'Answer 4'], Json::column($list, 'threads.3.comments', 'body'));
     }
 
     public function testAChangeWithoutItsCsrfTokenIsRefusedAndAReadNeedsNone(): void

@@ -14,6 +14,10 @@ The next version is 0.2.5-alpha.
 
 - The test kernel draws with the UX kit of its own checkout: it read the one of the main checkout first, so that the
   tests run in a worktree proved another version of the kit.
+- The list of the administration reads the questions of every section in one query: it made one per section.
+  `FaqRepository::questions()` reads them for display only: a change made to one of them is not stored.
+- A test holds the list of the administration to its number of queries, so that no query is added for each row. The
+  development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

@@ -17,6 +17,7 @@ use Phil\CommerceStorefrontBundle\Infrastructure\Http\ClaimController;
 use Phil\CommerceStorefrontBundle\Infrastructure\Mailer\MailerClaimLinkSender;
 use Phil\CommerceStorefrontBundle\Infrastructure\Security\OrderVoter;
 use Phil\CommerceStorefrontBundle\Tests\Functional\App\TestDelivery;
+use Phil\DevTools\Testing\QueryBudget;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Mime\Email;
@@ -37,6 +38,21 @@ use Symfony\Component\Mime\Email;
 #[CoversClass(PaymentRetries::class)]
 final class AccountTest extends StorefrontTestCase
 {
+    use QueryBudget;
+
+    public function testTheOrdersOfACustomerReadAFixedNumberOfQueries(): void
+    {
+        $this->signIn('ada');
+
+        for ($placed = 0; $placed < 4; ++$placed) {
+            $this->placeOrder();
+        }
+
+        $page = $this->assertQueryBudget(1, fn (): Crawler => $this->client->request('GET', '/shop/account/orders'));
+
+        self::assertCount(4, $page->filter('.phil-storefront__orders a'));
+    }
+
     public function testACustomerSeesTheirOrdersAndNotAnotherOnes(): void
     {
         $this->signIn('ada');

@@ -14,6 +14,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   minor versions published on 2026-12-18, and no earlier ones.
 - The development requirements take `phil/scheduled-transitions-bundle` 0.3, the minor version released with it, and no
   earlier one.
+- A test holds the list of the contents to its number of queries, three per item at most. The development requirements
+  take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

@@ -12,6 +12,7 @@ use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
 use Phil\ConversationBundle\Infrastructure\Doctrine\KeyRotation;
 use Phil\ConversationBundle\Tests\Functional\App\TestKernel;
 use Phil\ConversationBundle\Tests\Unit\Fixture\Store;
+use Phil\DevTools\Testing\QueryBudget;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -25,6 +26,8 @@ use Symfony\Component\DomCrawler\Crawler;
 #[CoversNothing]
 final class ConversationBundleTest extends WebTestCase
 {
+    use QueryBudget;
+
     private const array SAME_SITE = ['HTTP_ORIGIN' => 'http://localhost', 'HTTP_REFERER' => 'http://localhost/messages/'];
 
     private KernelBrowser $client;
@@ -242,6 +245,17 @@ final class ConversationBundleTest extends WebTestCase
         self::assertCount(3, $crawler->filter('.phil-conversation__entry'));
         $crawler = $this->client->click($crawler->selectLink('Older conversations')->link(), ['HTTP_X_USER' => 'bob']);
         self::assertCount(1, $crawler->filter('.phil-conversation__entry'));
+    }
+
+    public function testTheInboxReadsAFixedNumberOfQueries(): void
+    {
+        foreach (['ada', 'cy', 'dee'] as $other) {
+            $this->direct($other, 'bob', 'Hi');
+        }
+
+        $inbox = $this->assertQueryBudget(2, fn (): Crawler => $this->client->request('GET', '/messages/', server: ['HTTP_X_USER' => 'bob']));
+
+        self::assertCount(3, $inbox->filter('.phil-conversation__entry'));
     }
 
     public function testTheRotationCommandIsWired(): void

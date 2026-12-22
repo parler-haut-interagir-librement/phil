@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d741c887655997a23b7fe27e4f3050cf5977933bcf61212850741df0ef3893d3 -->
+<!-- phil-dev source-sha256=a2a18a228fb2e288b7cb1ea20ef369f06f88bb250ac20966fb38e6f08a51a295 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,10 @@ La prochaine version est la 0.2.1-alpha.
   aucune plus ancienne.
 - Le bouton d'une action destructrice, et celui qui la confirme, prennent la variante `danger` du nouveau Button de
   `phil/ux-kit-bundle`, qui remplace `destructive` ; les autres confirmations prennent `primary`, qui remplace `default`.
+- `DoctrineDataSource::fetch()` lit ses entités pour l'affichage seulement : un changement fait à l'une d'elles n'est
+  pas enregistré. Les lignes qu'une action reçoit, par `find()`, se modifient comme avant.
+- Un test tient une page de `DoctrineDataSource` à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour
+  chaque ligne. Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

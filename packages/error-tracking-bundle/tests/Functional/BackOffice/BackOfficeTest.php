@@ -6,15 +6,20 @@ namespace Phil\ErrorTrackingBundle\Tests\Functional\BackOffice;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Schema;
+use DomainException;
+use LogicException;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\ErrorTracking\ErrorTracker;
 use Phil\ErrorTracking\GroupStatus;
 use Phil\ErrorTrackingBundle\Application\Contract\ErrorGroupReader;
 use Phil\ErrorTrackingBundle\Infrastructure\Doctrine\ErrorTables;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use RangeException;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
@@ -26,6 +31,8 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
 #[CoversNothing]
 final class BackOfficeTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     #[Override]
@@ -89,6 +96,21 @@ final class BackOfficeTest extends WebTestCase
         $reader = self::getContainer()->get(ErrorGroupReader::class);
         self::assertInstanceOf(ErrorGroupReader::class, $reader);
         self::assertSame(GroupStatus::Resolved, $reader->groups(null, 1)[0]->status);
+    }
+
+    public function testTheListReadsAFixedNumberOfQueries(): void
+    {
+        $tracker = self::getContainer()->get(ErrorTracker::class);
+        self::assertInstanceOf(ErrorTracker::class, $tracker);
+
+        foreach ([new RuntimeException('The export failed'), new LogicException('No rule'), new DomainException('No such date'), new RangeException('Too far')] as $failure) {
+            $tracker->captureThrowable($failure);
+        }
+
+        $this->client->loginUser($this->account('operator'));
+        $list = $this->assertQueryBudget(2, fn (): Crawler => $this->client->request('GET', '/admin/errors'));
+
+        self::assertGreaterThanOrEqual(4, $list->filter('main tbody tr, .content tbody tr')->count());
     }
 
     public function testTheListReadsItsPageAsAWholeNumberWithinBounds(): void

@@ -12,7 +12,7 @@ use Symfony\Component\Uid\Uuid;
  * Who holds an event, as the application names them: a kind — `association`, `shop`, `artist` — and a reference
  * within it, an identifier of the application's. The calendar knows nothing more of them.
  */
-#[ORM\Entity]
+#[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: 'phil_calendar_event_host')]
 #[ORM\UniqueConstraint(columns: ['event', 'kind', 'reference'])]
 #[ORM\Index(columns: ['kind', 'reference'])]

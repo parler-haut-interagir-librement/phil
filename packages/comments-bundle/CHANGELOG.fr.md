@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5100898aa2fe85bbf98629a949373ef9d8d312be38c7d0b5e4c9cc8dad524db -->
+<!-- phil-dev source-sha256=bcadbfe1669676dee8bc2182e7a369748a302d41d6a3be7addaa2602948b2dc7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ La prochaine version est la 0.4.0-alpha.
 
 - Le bouton de suppression prend la variante `danger` du nouveau Button de `phil/ux-kit-bundle`, qui remplace
   `destructive` ; l'avis qui invite à se connecter, rendu avec la page, n'a plus de rôle live.
+- Un test tient les fils d'une page à leur nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne.
+  Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

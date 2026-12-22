@@ -15,6 +15,8 @@ The next version is 0.2.2-alpha.
 - The test kernel draws with the UX kit of its own checkout: it read the one of the main checkout first, so that the
   tests run in a worktree proved another version of the kit.
 - The development requirements take `phil/ux-kit-bundle` 0.10, the minor version released with it, and no earlier one.
+- A test holds the inbox to its number of queries, so that no query is added for each row. The development
+  requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

@@ -6,6 +6,7 @@ namespace Phil\LibraryBundle\Tests\Functional\App;
 
 use FilesystemIterator;
 use Override;
+use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
 use Phil\LibraryBundle\PhilLibraryBundle;
 use Psr\Log\NullLogger;
 use RecursiveDirectoryIterator;
@@ -83,6 +84,7 @@ final class TestKernel extends Kernel
 
     private function configureContainer(ContainerConfigurator $container): void
     {
+        QueryCountingMiddleware::register($container);
         $container->extension('framework', [
             'secret' => 'test',
             'test' => true,

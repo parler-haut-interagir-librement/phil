@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MediaBundle\Tests\Functional\App;
 
 use Override;
+use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Grants;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -42,6 +43,7 @@ final class TestKernel extends Kernel
 
     private function configureContainer(ContainerConfigurator $container): void
     {
+        QueryCountingMiddleware::register($container);
         $container->extension('framework', ['secret' => 'test', 'test' => true, 'http_method_override' => false, 'php_errors' => ['log' => true], 'router' => ['utf8' => true]]);
         $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:'], 'orm' => []]);
         $container->extension('twig', []);

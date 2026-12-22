@@ -52,6 +52,40 @@ final readonly class Completions
         return $earliest;
     }
 
+    /**
+     * The courses of a list the learner completed, or completed an equivalent of, read together.
+     *
+     * @param list<CourseId> $courses
+     *
+     * @return array<string, true> by course identifier
+     *
+     * @phpstan-impure the answer follows the enrollments, which change between two calls
+     */
+    public function completed(array $courses, LearnerId $learner): array
+    {
+        $done = [];
+        $grouped = $courses;
+
+        foreach ($this->enrollments->ofLearner($learner) as $enrollment) {
+            if ($enrollment->completedAt instanceof DateTimeImmutable) {
+                $done[$enrollment->course->value] = $enrollment->course;
+                $grouped[] = $enrollment->course;
+            }
+        }
+
+        $groups = $this->equivalences?->groupsOf($grouped) ?? [];
+        $recognised = array_intersect_key($groups, $done);
+        $completed = [];
+
+        foreach ($courses as $course) {
+            if (isset($done[$course->value]) || (isset($groups[$course->value]) && \in_array($groups[$course->value], $recognised, true))) {
+                $completed[$course->value] = true;
+            }
+        }
+
+        return $completed;
+    }
+
     private function own(CourseId $course, LearnerId $learner): ?Completion
     {
         $enrollment = $this->enrollments->findFor($course, $learner);

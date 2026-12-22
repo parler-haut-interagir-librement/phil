@@ -25,6 +25,7 @@ use Phil\CalendarBundle\Infrastructure\Form\EventType;
 use Phil\CalendarBundle\Infrastructure\Taxonomy\TaxonomyEventTagging;
 use Phil\CalendarBundle\PhilCalendarBundle;
 use Phil\CalendarBundle\Tests\Functional\App\TestKernel;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\Recurrence\RecurrenceRule;
 use Phil\Resource\ResourceReference;
 use Phil\TaxonomyBundle\Application\Taxonomy;
@@ -43,6 +44,8 @@ use Twig\Extension\CoreExtension;
 #[CoversClass(PhilCalendarBundle::class)]
 final class CalendarBundleTest extends KernelTestCase
 {
+    use QueryBudget;
+
     private string $locale;
 
     #[Override]
@@ -103,6 +106,22 @@ final class CalendarBundleTest extends KernelTestCase
         $this->entityManager()->clear();
         self::assertNull($events->get($weekly->id));
         self::assertSame(['Atelier 11-12 19:00 EST'], $this->titles($calendar->occurrences($from, $through)));
+    }
+
+    public function testThePeriodOfACalendarReadsAFixedNumberOfQueries(): void
+    {
+        $calendar = $this->calendar();
+
+        foreach (range(10, 15) as $day) {
+            $calendar->host($calendar->schedule($this->draft('Soirée '.$day, '2026-11-'.$day.' 19:00', '2026-11-'.$day.' 22:00', null, ['jeux'])), 'association', '42');
+        }
+
+        $this->entityManager()->clear();
+        $twig = $this->service('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $html = $this->assertQueryBudget(3, static fn (): string => $twig->createTemplate('<twig:PhilCalendar:Calendar view="month" date="2026-11-12" />')->render());
+
+        self::assertStringContainsString('Soirée 15', $html);
     }
 
     public function testTheFeedsAnswer(): void

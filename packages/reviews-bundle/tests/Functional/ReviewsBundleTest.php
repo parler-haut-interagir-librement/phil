@@ -6,6 +6,7 @@ namespace Phil\ReviewsBundle\Tests\Functional;
 
 use Doctrine\DBAL\Connection;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\ReviewsBundle\Application\Ratings;
 use Phil\ReviewsBundle\Application\Reviews;
 use Phil\ReviewsBundle\Domain\ValueObject\ReviewId;
@@ -16,6 +17,7 @@ use Phil\ReviewsBundle\Tests\Unit\Fixture\Store;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Form;
 
@@ -27,6 +29,8 @@ use Symfony\Component\DomCrawler\Form;
 #[CoversNothing]
 final class ReviewsBundleTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     #[Override]
@@ -248,6 +252,16 @@ final class ReviewsBundleTest extends WebTestCase
             self::assertSelectorNotExists('form.phil-reviews__form');
             self::assertSelectorTextContains('.phil-reviews__body', 'Kept');
         }
+    }
+
+    public function testThePageOfASubjectReadsAFixedNumberOfQueries(): void
+    {
+        $this->write('ada', ['overall' => '5', 'criteria' => ['rules' => '4'], 'superlatives' => ['quick']]);
+        $this->write('bob', ['overall' => '4', 'criteria' => ['rules' => '5'], 'superlatives' => ['quick', 'gorgeous']]);
+
+        $page = $this->assertQueryBudget(5, fn (): Crawler => $this->client->request('GET', '/reviews/game/catan'));
+
+        self::assertCount(2, $page->filter('.phil-reviews__review'));
     }
 
     public function testTheSummaryAndThePagesOfManyReviews(): void

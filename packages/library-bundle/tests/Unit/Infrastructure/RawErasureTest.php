@@ -49,10 +49,17 @@ final class RawErasureTest extends TestCase
 
         $loans = new DoctrineLoanRepository($manager);
         $loans->save(Loan::lend($first, 'card-ada', $now->modify('+14 days'), $now));
-        $loans->save(Loan::lend($second, 'card-8', $now->modify('+14 days'), $now));
+
+        $returned = Loan::lend($second, 'card-8', $now->modify('+14 days'), $now);
+        $returned->giveBack($now);
+
+        $loans->save($returned);
+        self::assertCount(1, $loans->ofMember('card-8', 10), 'the loans of a member, over or not');
+        self::assertSame([], $loans->ofMember('card-8', 10, true), 'the open ones only');
 
         $manager->clear();
         $connection = $manager->getConnection();
+        $held = $loans->ofMember('card-ada', 1)[0];
 
         self::assertErasureLeavesNoPersonalValue(
             $connection,
@@ -60,6 +67,7 @@ final class RawErasureTest extends TestCase
             DataSubject::fromString('card-ada'),
             PersonalColumns::named(Loan::TABLE.'.member', Loan::TABLE, ['member'], ['member' => 'card-ada']),
         );
+        self::assertFalse($manager->contains($held), 'a loan read before the erasure still names its member');
         self::assertSame([null, 'card-8'], $connection->fetchFirstColumn('SELECT member FROM '.Loan::TABLE.' ORDER BY member IS NOT NULL, member'), 'the loan stays as a count of the copy');
     }
 }

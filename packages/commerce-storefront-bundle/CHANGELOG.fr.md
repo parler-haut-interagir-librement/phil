@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5390b05baf2a6537d88d70097d93d658f705a96db3c2521f9015b8efabca9e72 -->
+<!-- phil-dev source-sha256=d3e729f4e73d40e75fb419f07b685b328c763b71d73e71751e140e630263669b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,15 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Les commandes d'un compte sont lues en une requête, pour l'affichage seulement : la page lisait chaque commande à
+  part. Le port `CustomerOrders` les donne par `ordersOf()`, qui remplace `numbersOf()` ; une application qui a son
+  propre adaptateur rend les commandes au lieu de leurs numéros.
+- Un test tient la liste des produits et les commandes d'un compte à leur nombre de requêtes, afin qu'aucune requête
+  ne s'ajoute pour chaque ligne. Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les
+  compte.
 
 ### Corrigé
 

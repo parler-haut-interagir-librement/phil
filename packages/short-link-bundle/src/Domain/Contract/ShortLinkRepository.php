@@ -44,7 +44,8 @@ interface ShortLinkRepository
     public function recordVisit(int $id, DateTimeImmutable $now, VisitorClass $visitor = VisitorClass::Human): bool;
 
     /**
-     * A page of the links, the newest first, whose code, label or target contains the search.
+     * A page of the links, the newest first, whose code, label or target contains the search. They
+     * are read to be shown: a change made to one of them is not stored.
      *
      * @return list<ShortLink>
      */

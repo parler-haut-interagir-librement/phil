@@ -7,6 +7,7 @@ namespace Phil\NotificationsBundle\Tests\Functional;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Schema;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\NotificationsBundle\Application\Notifications;
 use Phil\NotificationsBundle\Application\Preferences\DigestFrequency;
 use Phil\NotificationsBundle\Application\Preferences\RecipientSettings;
@@ -20,6 +21,7 @@ use Phil\NotificationsBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Twig\Environment;
 
 /**
@@ -29,6 +31,8 @@ use Twig\Environment;
 #[CoversClass(PhilNotificationsBundle::class)]
 final class NotificationsBundleTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     #[Override]
@@ -73,6 +77,20 @@ final class NotificationsBundleTest extends WebTestCase
 
         $this->client->request('GET', '/notifications/unread', server: ['HTTP_X_USER' => '42']);
         self::assertSame('{"unread":0}', $this->client->getResponse()->getContent());
+    }
+
+    public function testTheBellAndTheListReadAFixedNumberOfQueries(): void
+    {
+        $notifications = self::getContainer()->get(Notifications::class);
+        self::assertInstanceOf(Notifications::class, $notifications);
+
+        foreach (range(1, 6) as $number) {
+            $notifications->send('comment.replied', '42', new SubjectReference('comment', (string) $number), ['event' => $number], '17');
+        }
+
+        $page = $this->assertQueryBudget(7, fn (): Crawler => $this->client->request('GET', '/page', server: ['HTTP_X_USER' => '42']));
+
+        self::assertGreaterThanOrEqual(6, $page->filter('.phil-notifications-item--unread')->count());
     }
 
     public function testAVisitorSeesNoBell(): void

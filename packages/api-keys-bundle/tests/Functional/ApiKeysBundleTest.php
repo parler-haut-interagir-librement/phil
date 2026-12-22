@@ -16,11 +16,13 @@ use Phil\ApiKeysBundle\Infrastructure\Security\ApiTokenHandler;
 use Phil\ApiKeysBundle\PhilApiKeysBundle;
 use Phil\ApiKeysBundle\Tests\Functional\App\TestKernel;
 use Phil\ApiKeysBundle\Tests\Unit\Fixture\GitHubKeys;
+use Phil\DevTools\Testing\QueryBudget;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -35,6 +37,8 @@ use Symfony\Component\Security\Http\Authenticator\AccessTokenAuthenticator;
 #[CoversNothing]
 final class ApiKeysBundleTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     #[Override]
@@ -65,6 +69,21 @@ final class ApiKeysBundleTest extends WebTestCase
 
         self::assertSame([], $validator->validateMapping());
         self::assertTrue($validator->schemaInSyncWithMetadata());
+    }
+
+    public function testTheListOfTheTokensReadsAFixedNumberOfQueries(): void
+    {
+        $tokens = self::getContainer()->get(ApiTokens::class);
+        self::assertInstanceOf(ApiTokens::class, $tokens);
+
+        foreach (range(1, 6) as $number) {
+            $tokens->create('alice@example.com', 'Script '.$number, ['projects:read']);
+        }
+
+        $this->client->loginUser(new InMemoryUser('alice@example.com', 'secret', ['ROLE_MEMBER']));
+        $page = $this->assertQueryBudget(1, fn (): Crawler => $this->client->request('GET', '/account/tokens/'));
+
+        self::assertCount(6, $page->filter('tbody tr'));
     }
 
     public function testATokenFromTheMembersPageOpensTheApiWithinItsScopes(): void

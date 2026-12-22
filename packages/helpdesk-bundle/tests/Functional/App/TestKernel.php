@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\HelpdeskBundle\Tests\Functional\App;
 
 use Override;
+use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -81,6 +82,7 @@ final class TestKernel extends Kernel
 
     private function configureContainer(ContainerConfigurator $container): void
     {
+        QueryCountingMiddleware::register($container);
         $container->extension('framework', [
             'secret' => 'a test secret of sixteen bytes',
             'test' => true,

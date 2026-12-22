@@ -42,9 +42,9 @@ final class InMemoryLoans implements LoanRepository
     }
 
     #[Override]
-    public function holding(Copy $copy): array
+    public function holding(Copy ...$copies): array
     {
-        $loans = $this->filter(static fn (Loan $loan): bool => $copy === $loan->copy() && $loan->status()->holdsCopy());
+        $loans = $this->filter(static fn (Loan $loan): bool => \in_array($loan->copy(), $copies, true) && $loan->status()->holdsCopy());
         usort($loans, static fn (Loan $a, Loan $b): int => $a->startsAt()->getTimestamp() <=> $b->startsAt()->getTimestamp());
 
         return $loans;
