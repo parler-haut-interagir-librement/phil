@@ -8,6 +8,7 @@ phil_comments:
     author_provider: ~         # a service implementing AuthorProvider
     policy: ~                  # a service implementing CommentPolicy
     author_directory: ~        # a service implementing AuthorDirectory
+    user_blocks: ~             # the Phil\UserBlocks\UserBlocks service, for the blocks between members
     aria_roles: false          # the roles "comment" and "suggestion" of WAI-ARIA 1.3
     kit_subdirectory: ~        # where the kit's recipes are, when the Toolkit is not enabled
 ```
@@ -19,6 +20,7 @@ phil_comments:
 | `author_provider` | none | Who the current request comments as; the endpoints answer 404 until it is set |
 | `policy` | none | Who may read, comment, resolve, decide on suggestions and moderate; without it, `Comments` uses `DefaultCommentPolicy` and the endpoints answer 404 |
 | `author_directory` | none | The names shown for authors; without it, the endpoints show references |
+| `user_blocks` | none | The `Phil\UserBlocks\UserBlocks` service of `phil/user-blocks`: a member does not reply in a thread opened by a member who blocks them, or whom they block; see [Extension points](extension-points.md#blocks-between-members) |
 | `aria_roles` | `false` | Whether comments take the role `comment` and suggestions the role `suggestion` of the WAI-ARIA 1.3 draft, and a passage points to its comments by `aria-details`; see [JavaScript](javascript.md#the-roles-of-wai-aria-13) |
 | `kit_subdirectory` | none | Where the recipes of the kit are, under the components directory, for the comments on the page; the subdirectory of the `ux_toolkit` configuration when none, to set in an environment where the Toolkit is not enabled |
 

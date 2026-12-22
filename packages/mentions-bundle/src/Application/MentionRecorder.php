@@ -6,6 +6,7 @@ namespace Phil\MentionsBundle\Application;
 
 use Closure;
 use Phil\MentionsBundle\Application\Contract\MemberDirectory;
+use Phil\MentionsBundle\Application\Contract\MentionInteractions;
 use Phil\MentionsBundle\Application\Event\MemberMentioned;
 use Phil\MentionsBundle\Domain\Contract\MentionRepository;
 use Phil\MentionsBundle\Domain\Exception\InvalidMention;
@@ -19,7 +20,8 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Keeps the members a subject mentions in step with its text. Each time the text is saved, its mentions are resolved
- * through the directory; the author and the members who may not see the content are left out; the members not stored
+ * through the directory; the author, the members who may not see the content and those the author may not mention —
+ * a block between them — are left out; the members not stored
  * yet are added and announced with `MemberMentioned`, and the members the text no longer mentions are removed. Saving
  * the same text again changes nothing and announces nothing; a member that another request saving the same subject at
  * once has just added is announced by that request only.
@@ -39,6 +41,7 @@ final readonly class MentionRecorder
         private MentionLimits $limits = new MentionLimits(),
         private ?EventDispatcherInterface $events = null,
         ?Closure $ids = null,
+        private MentionInteractions $interactions = new AllMentions(),
     ) {
         $this->ids = $ids ?? static fn (): string => Uuid::v7()->toRfc4122();
     }
@@ -64,7 +67,7 @@ final readonly class MentionRecorder
         $wanted = [];
 
         foreach ($this->resolve($unique) as $key => $member) {
-            if (!$member->reference->equals($author) && $this->directory->maySee($member->reference, $context)) {
+            if (!$member->reference->equals($author) && $this->directory->maySee($member->reference, $context) && $this->interactions->mayMention($author, $member->reference)) {
                 $wanted[$key] = $member;
             }
         }

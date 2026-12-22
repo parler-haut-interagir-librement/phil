@@ -77,6 +77,10 @@ final class PhilMentionsBundle extends AbstractBundle
                     ->info('The service, a MentionPreferences, that says who wants to be notified; the setting of the settings bundle, else everybody, when null.')
                     ->defaultNull()
                 ->end()
+                ->scalarNode('user_blocks')
+                    ->info('The service, a Phil\\UserBlocks\\UserBlocks, whose blocks keep an author from mentioning a member; none when null.')
+                    ->defaultNull()
+                ->end()
                 ->arrayNode('comments')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -132,7 +136,7 @@ final class PhilMentionsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, entity_manager: string, member_directory: string, pattern: string, limits: array{per_text: int, text_length: int}, notification_type: string, preferences: ?string, comments: array{markdown: bool, record: bool}} $config */
+        /** @var array{store: string, entity_manager: string, member_directory: string, pattern: string, limits: array{per_text: int, text_length: int}, notification_type: string, preferences: ?string, user_blocks: ?string, comments: array{markdown: bool, record: bool}} $config */
         MentionsServices::register($builder, $config);
     }
 

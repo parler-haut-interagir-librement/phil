@@ -46,6 +46,7 @@ final readonly class Comments
         private CommentPolicy $policy = new DefaultCommentPolicy(),
         ?Closure $ids = null,
         private ?EventDispatcherInterface $events = null,
+        private Interactions $interactions = new AllInteractions(),
     ) {
         $this->ids = $ids ?? static fn (): string => Uuid::v7()->toRfc4122();
     }
@@ -97,7 +98,8 @@ final readonly class Comments
 
     /**
      * @throws NotFound       when there is no such thread
-     * @throws CommentRefused when the author may not comment on its resource
+     * @throws CommentRefused when the author may not comment on its resource, or the thread's author and they block
+     *                        each other
      * @throws InvalidComment when the body cannot be kept
      */
     public function reply(string $thread, ResourceReference $author, string $body): Discussion
@@ -106,6 +108,10 @@ final readonly class Comments
 
         if (!$this->policy->mayComment($author, $found->subject())) {
             throw CommentRefused::because('comment on this resource');
+        }
+
+        if (!$this->interactions->mayReply($author, $found->author())) {
+            throw CommentRefused::because('reply in this thread');
         }
 
         $comment = Comment::write(($this->ids)(), $found, $author, $body, $this->clock->now());

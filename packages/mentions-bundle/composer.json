@@ -41,6 +41,7 @@
         "phil/block-editor-bundle": "^0.1@dev",
         "phil/comments-bundle": "^0.3@dev",
         "phil/settings-bundle": "^0.4@dev",
+        "phil/user-blocks": "^0.1@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
@@ -62,6 +63,7 @@
         "phil/comments-bundle": "To record the mentions of comments and name their authors from the directory",
         "phil/markup-bundle": "To render Markdown before linking its mentions",
         "phil/settings-bundle": "For the members' choice to be notified of their mentions",
+        "phil/user-blocks": "Keeps an author from mentioning a member when either blocks the other, through phil_mentions.user_blocks",
         "symfony/asset-mapper": "To serve the controller and its stylesheet without a build step",
         "symfony/stimulus-bundle": "For the autocomplete controller",
         "twig/twig": "For the mentions filter"

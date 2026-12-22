@@ -57,6 +57,10 @@ final class PhilCommentsBundle extends AbstractBundle
                     ->info('The service, an AuthorDirectory, that names authors; none shows their references.')
                     ->defaultNull()
                 ->end()
+                ->scalarNode('user_blocks')
+                    ->info('The service, a Phil\\UserBlocks\\UserBlocks, whose blocks refuse replies in a thread between two members; none when null.')
+                    ->defaultNull()
+                ->end()
                 ->booleanNode('aria_roles')
                     ->info('Whether comments and suggestions take the roles "comment" and "suggestion" of the WAI-ARIA 1.3 draft, a passage pointing to its comments by aria-details.')
                     ->defaultFalse()
@@ -99,7 +103,7 @@ final class PhilCommentsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, entity_manager: string, author_provider: ?string, policy: ?string, author_directory: ?string, aria_roles: bool, kit_subdirectory: ?string} $config */
+        /** @var array{store: string, entity_manager: string, author_provider: ?string, policy: ?string, author_directory: ?string, user_blocks: ?string, aria_roles: bool, kit_subdirectory: ?string} $config */
         CommentsServices::register($builder, $config);
     }
 

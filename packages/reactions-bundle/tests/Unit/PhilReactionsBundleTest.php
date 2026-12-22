@@ -7,6 +7,7 @@ namespace Phil\ReactionsBundle\Tests\Unit;
 use Override;
 use Phil\MediaBundle\Domain\Repository\MediaRepository;
 use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
+use Phil\ReactionsBundle\Application\AllReactions;
 use Phil\ReactionsBundle\Application\ConfiguredVisibility;
 use Phil\ReactionsBundle\Application\Contract\CurrentMember;
 use Phil\ReactionsBundle\Application\Contract\EmojiImages;
@@ -43,6 +44,7 @@ use Phil\ReactionsBundle\Infrastructure\Settings\SettingsVisibility;
 use Phil\ReactionsBundle\Infrastructure\Twig\Components\ReactionsComponent;
 use Phil\ReactionsBundle\Infrastructure\Twig\KitComponents;
 use Phil\ReactionsBundle\Infrastructure\Twig\ReactionsTwig;
+use Phil\ReactionsBundle\Infrastructure\UserBlocks\UserBlocksReactions;
 use Phil\ReactionsBundle\PhilReactionsBundle;
 use Phil\SettingsBundle\Application\Settings;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -98,6 +100,9 @@ final class PhilReactionsBundleTest extends TestCase
         self::assertSame([['method' => 'reset']], $container->getDefinition(ReactionCatalog::class)->getTag('kernel.reset'));
         self::assertEquals(new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE), $container->getDefinition(Reactions::class)->getArgument(5));
         self::assertEquals(new Reference(ReactionsPerMember::class), $container->getDefinition(Reactions::class)->getArgument(6));
+        self::assertEquals(new Reference(AllReactions::class), $container->getDefinition(Reactions::class)->getArgument(7));
+        self::assertTrue($container->hasDefinition(AllReactions::class));
+        self::assertFalse($container->hasDefinition(UserBlocksReactions::class));
         self::assertSame([1], $container->getDefinition(ReactionsPerMember::class)->getArguments());
         self::assertEquals(new TaggedIteratorArgument('phil_reactions.source'), $container->getDefinition(ReactionCatalog::class)->getArgument(0));
         self::assertSame([], $container->getDefinition(ReactionCatalog::class)->getArgument(2));
@@ -247,6 +252,22 @@ final class PhilReactionsBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(AuthorizationCheckerAccess::class));
         self::assertFalse($container->hasDefinition(TokenCurrentMember::class));
         self::assertFalse($container->hasDefinition(NoCurrentMember::class));
+    }
+
+    public function testTheBlocksOfUserBlocksReadTheAuthorsOfTheContents(): void
+    {
+        $container = $this->load(['user_blocks' => 'app.user_blocks', 'content_authors' => 'app.authors']);
+
+        self::assertEquals(new Reference(UserBlocksReactions::class), $container->getDefinition(Reactions::class)->getArgument(7));
+        self::assertEquals([new Reference('app.user_blocks'), new Reference('app.authors')], $container->getDefinition(UserBlocksReactions::class)->getArguments());
+        self::assertFalse($container->hasDefinition(AllReactions::class));
+    }
+
+    public function testTheBlocksNeedTheAuthorsOfTheContents(): void
+    {
+        $this->expectExceptionObject(new InvalidConfigurationException('The option "phil_reactions.content_authors" is required with "phil_reactions.user_blocks": name the ContentAuthors service that gives the author of each content.'));
+
+        $this->load(['user_blocks' => 'app.user_blocks']);
     }
 
     public function testTheMemberOfTheTokenNeedsSecurity(): void

@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- `user_blocks` names the `UserBlocks` service of `phil/user-blocks`: a member no longer replies in a thread opened by
+  a member who blocks them, or whom they block, refused like any other refusal of the policy. The port is
+  `Application\Interactions`, every reply allowed by `AllInteractions` without it.
+
 ### Changed
 
 - The delete button takes the `danger` variant of the new Button of `phil/ux-kit-bundle`, which replaces

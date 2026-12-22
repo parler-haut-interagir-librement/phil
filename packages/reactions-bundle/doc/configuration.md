@@ -33,6 +33,8 @@ phil_reactions:
     current_member: ~            # a CurrentMember service giving a stable identifier, never an email address; required with Security, nobody otherwise
     member_names: ~              # a MemberNames service, needed to show names
     visibility_policy: ~         # a VisibilityPolicy service, to decide content by content
+    user_blocks: ~               # the Phil\UserBlocks\UserBlocks service, for the blocks between members
+    content_authors: ~           # a ContentAuthors service, required with user_blocks
     rate_limiter: limiter.phil_reactions # a rate limiter factory
     messenger: false             # whether the events are also sent on the message bus
     kit_subdirectory: ~          # where the recipes are; the subdirectory of ux_toolkit when null

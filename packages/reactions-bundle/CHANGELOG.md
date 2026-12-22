@@ -8,6 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- `user_blocks` names the `UserBlocks` service of `phil/user-blocks`, and `content_authors` the `ContentAuthors` that
+  gives the author of each content: a member no longer reacts to the content of a member who blocks them, or whom they
+  block, refused like any other refusal of the access. The port is `Application\Contract\ReactionInteractions`, the
+  access alone deciding through `AllReactions` without it.
+
 ### Changed
 
 - The development requirements take `phil/media-bundle` 0.7 and `phil/settings-bundle` 0.4, the minor versions published

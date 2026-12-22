@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79dcd4802454fed5db5f816a0dd103db92f3f59ff29a67a4d68d8d88a602e6ec -->
+<!-- phil-dev source-sha256=05677a6e7b24f870aab05e6655a31f074f8ec5a31de87206719042848e848548 -->
 # Référence
 
 ## Domaine
@@ -29,6 +29,7 @@
 | `Application\Mentions` | Le point d'entrée de l'application |
 | `Application\Event\MemberMentioned` | Un membre nouvellement mentionné |
 | `Application\AlwaysNotify` | Chaque membre notifié |
+| `Application\Contract\MentionInteractions`, `AllMentions`, `Infrastructure\UserBlocks\UserBlocksMentions` | Si un blocage empêche un auteur de mentionner un membre |
 | `Application\Rendering\MentionLinker` | Les identifiants du HTML changés en liens vers les profils |
 
 ## Infrastructure

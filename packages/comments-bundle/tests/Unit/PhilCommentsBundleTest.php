@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommentsBundle\Tests\Unit;
 
 use Doctrine\Bundle\DoctrineBundle\DependencyInjection\DoctrineExtension;
+use Phil\CommentsBundle\Application\AllInteractions;
 use Phil\CommentsBundle\Application\CommentPolicy;
 use Phil\CommentsBundle\Application\Comments;
 use Phil\CommentsBundle\Application\DefaultCommentPolicy;
@@ -26,6 +27,7 @@ use Phil\CommentsBundle\Infrastructure\Memory\InMemoryCommentRepository;
 use Phil\CommentsBundle\Infrastructure\Memory\InMemoryThreadRepository;
 use Phil\CommentsBundle\Infrastructure\Twig\Components\PageCommentsComponent;
 use Phil\CommentsBundle\Infrastructure\Twig\KitComponents;
+use Phil\CommentsBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\CommentsBundle\PhilCommentsBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -48,14 +50,14 @@ final class PhilCommentsBundleTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame('phil_comments', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineThreadRepository::class, DoctrineCommentRepository::class, BinaryKeysListener::class, DefaultCommentPolicy::class, Comments::class, DiscussionJson::class, CommentsRequest::class, CommentsController::class, ClientConfig::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DoctrineThreadRepository::class, DoctrineCommentRepository::class, BinaryKeysListener::class, DefaultCommentPolicy::class, Comments::class, AllInteractions::class, DiscussionJson::class, CommentsRequest::class, CommentsController::class, ClientConfig::class], array_keys($container->getDefinitions()));
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineThreadRepository::class)->getArguments());
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineCommentRepository::class)->getArguments());
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame([DoctrineThreadRepository::class, true], [(string) $container->getAlias(ThreadRepository::class), $container->getAlias(ThreadRepository::class)->isPublic()]);
         self::assertSame([DoctrineCommentRepository::class, true], [(string) $container->getAlias(CommentRepository::class), $container->getAlias(CommentRepository::class)->isPublic()]);
         self::assertSame(DefaultCommentPolicy::class, (string) $container->getAlias(CommentPolicy::class));
-        self::assertEquals([new Reference(ThreadRepository::class), new Reference(CommentRepository::class), new Reference('clock'), new Reference(CommentPolicy::class), null, new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(Comments::class)->getArguments());
+        self::assertEquals([new Reference(ThreadRepository::class), new Reference(CommentRepository::class), new Reference('clock'), new Reference(CommentPolicy::class), null, new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(AllInteractions::class)], $container->getDefinition(Comments::class)->getArguments());
         self::assertEquals([new Reference(CommentPolicy::class), null], $container->getDefinition(DiscussionJson::class)->getArguments());
         self::assertEquals([new Reference('security.csrf.token_manager')], $container->getDefinition(CommentsRequest::class)->getArguments());
         self::assertEquals([new Reference(Comments::class), new Reference(DiscussionJson::class), new Reference(CommentsRequest::class), null, false], $container->getDefinition(CommentsController::class)->getArguments());
@@ -71,14 +73,16 @@ final class PhilCommentsBundleTest extends TestCase
 
     public function testTheConfigurationReachesTheServices(): void
     {
-        $container = $this->load(['store' => 'memory', 'author_provider' => 'app.authors', 'policy' => 'app.policy', 'author_directory' => 'app.names']);
+        $container = $this->load(['store' => 'memory', 'author_provider' => 'app.authors', 'policy' => 'app.policy', 'author_directory' => 'app.names', 'user_blocks' => 'app.user_blocks']);
 
-        self::assertSame(['service_container', InMemoryThreadRepository::class, InMemoryCommentRepository::class, Comments::class, DiscussionJson::class, CommentsRequest::class, CommentsController::class, ClientConfig::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', InMemoryThreadRepository::class, InMemoryCommentRepository::class, Comments::class, UserBlocksInteractions::class, DiscussionJson::class, CommentsRequest::class, CommentsController::class, ClientConfig::class], array_keys($container->getDefinitions()));
         self::assertSame([InMemoryThreadRepository::class, true], [(string) $container->getAlias(ThreadRepository::class), $container->getAlias(ThreadRepository::class)->isPublic()]);
         self::assertSame([InMemoryCommentRepository::class, true], [(string) $container->getAlias(CommentRepository::class), $container->getAlias(CommentRepository::class)->isPublic()]);
         self::assertSame([['method' => 'reset']], $container->getDefinition(InMemoryThreadRepository::class)->getTag('kernel.reset'));
         self::assertSame([['method' => 'reset']], $container->getDefinition(InMemoryCommentRepository::class)->getTag('kernel.reset'));
         self::assertSame('app.policy', (string) $container->getAlias(CommentPolicy::class));
+        self::assertEquals(new Reference(UserBlocksInteractions::class), $container->getDefinition(Comments::class)->getArgument(6));
+        self::assertEquals([new Reference('app.user_blocks')], $container->getDefinition(UserBlocksInteractions::class)->getArguments());
         self::assertEquals([new Reference(CommentPolicy::class), new Reference('app.names')], $container->getDefinition(DiscussionJson::class)->getArguments());
         self::assertEquals([new Reference('app.authors'), true], \array_slice($container->getDefinition(CommentsController::class)->getArguments(), 3));
         self::assertFalse($this->load(['author_provider' => 'app.authors'])->getDefinition(CommentsController::class)->getArgument(4));

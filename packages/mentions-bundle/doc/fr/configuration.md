@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10051ce9082844e64ddf8c634cb9ca31b1032f5d964439004a471ad4c6e222f0 -->
+<!-- phil-dev source-sha256=4de4d4b9ff32ccdf6a87a44a6e2bdc1f164f0d16af25a272e8b88e246343b809 -->
 # Configuration
 
 ```yaml
@@ -13,6 +13,7 @@ phil_mentions:
         text_length: 100000         # characters of a text read for mentions, 1 to 10000000
     notification_type: member.mentioned
     preferences: ~                  # a MentionPreferences service
+    user_blocks: ~                  # the Phil\UserBlocks\UserBlocks service, for the blocks between members
     comments:
         markdown: false             # whether comments are Markdown
         record: true                # whether each comment written, edited or deleted is read for mentions
@@ -28,6 +29,7 @@ phil_mentions:
 | `limits.text_length` | `100000` | Le nombre de caractères d'un texte qui sont lus |
 | `notification_type` | `member.mentioned` | Le type de notification, déclaré à `phil/notifications-bundle` avec les canaux `site` et `email`, et `web_push` quand son Web Push est activé |
 | `preferences` | aucun | L'identifiant d'un service `MentionPreferences` ; sans lui, le réglage de `phil/settings-bundle` quand ce bundle est activé, sinon chaque membre est notifié |
+| `user_blocks` | aucun | Le service `Phil\UserBlocks\UserBlocks` de `phil/user-blocks` : un auteur ne mentionne pas un membre qui le bloque, ou qu'il bloque ; voir [Points d'extension](extension-points.md#mentioninteractions) |
 | `comments.markdown` | `false` | Indique si `CommentMentions` lit les commentaires comme du Markdown |
 | `comments.record` | `true` | Indique si `RecordCommentMentions` enregistre les mentions de chaque commentaire que `phil/comments-bundle` écrit, modifie ou supprime ; `false` pour une application qui appelle elle-même `CommentMentions` |
 
@@ -52,7 +54,7 @@ Quand le bundle est activé à côté d'eux, son `prepend` ajoute :
 | `Phil\MentionsBundle\Domain\ValueObject\MentionPattern` | À partir de `pattern` |
 | `Phil\MentionsBundle\Application\MentionLimits` | À partir de `limits` |
 | `Phil\MentionsBundle\Application\Extraction\TextMentions` | Sur le motif |
-| `Phil\MentionsBundle\Application\MentionRecorder` | Public ; sur le stockage, l'annuaire, `clock`, les limites et `event_dispatcher` |
+| `Phil\MentionsBundle\Application\MentionRecorder` | Public ; sur le stockage, l'annuaire, `clock`, les limites, `event_dispatcher` et les blocages |
 | `Phil\MentionsBundle\Application\Mentions` | Public ; le point d'entrée de l'application |
 | `Phil\MentionsBundle\Application\Rendering\MentionLinker` | Public ; sur l'annuaire, le motif et `limits.per_text` |
 | `Phil\MentionsBundle\Infrastructure\Notifications\NotifyMentionedMember` | Écouteur de `MemberMentioned`, quand `phil/notifications-bundle` est activé |

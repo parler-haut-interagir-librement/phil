@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c57cc7ca74b1280a4a04848f3ce1a121747eb42c0a0232b4dc7f16cc574466cb -->
+<!-- phil-dev source-sha256=f6c692f8469c62d1d46b76d9d08bee26d7fd318bfbfbb9f96b03cd91a92b4d4d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,13 @@ Tous les changements notables de `phil/reactions-bundle` sont consignés dans ce
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- `user_blocks` nomme le service `UserBlocks` de `phil/user-blocks`, et `content_authors` le `ContentAuthors` qui donne
+  l'auteur de chaque contenu : un membre ne réagit plus au contenu d'un membre qui le bloque, ou qu'il bloque, refusé
+  comme tout autre refus de l'accès. Le port est `Application\Contract\ReactionInteractions`, l'accès décidant seul
+  par `AllReactions` sans lui.
 
 ### Modifié
 
