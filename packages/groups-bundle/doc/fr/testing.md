@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7061a056b6f0526fbe71267de79ba3f9019eff1042a6d43749b6cdef0e3b3daf -->
+<!-- phil-dev source-sha256=71cc7cbb910a2d95691b3dadc222723fb3bae07f1632b8feb8122072989807af -->
 # Tests
 
 ```sh
@@ -9,10 +9,19 @@ composer test -- packages/groups-bundle/tests
 |---|---|
 | `tests/Unit/Domain` | Les règles des identifiants, des slugs, des noms et des descriptions ; les visibilités et les rôles ; les entités ; ce qu'une personne voit d'un groupe. |
 | `tests/Unit/Application` | Créer, réviser, supprimer ; adhérer, demander, inviter, approuver, quitter, retirer, les rôles, le dernier organisateur, oublier une personne ; les rencontres, les occurrences au changement d'heure, les présences et leurs permissions ; la page et le répertoire ; le module `meetings`. |
-| `tests/Unit/Infrastructure` | Un même contrat exécuté contre les dépôts en mémoire et Doctrine sur SQLite ; les politiques de création au-dessus de `phil/trust-levels`. |
+| `tests/Unit/Infrastructure` | Un même contrat exécuté contre les dépôts en mémoire et Doctrine sur SQLite ; les politiques de création au-dessus de `phil/trust-levels` ; les gabarits ; les pages, rendues par les routes de `config/routes.php` avec les messages du bundle, et le formulaire d'un groupe. |
 | `tests/Unit/PhilGroupsBundleTest.php` | La configuration, les services en mémoire, le mapping Doctrine. |
 
 Les tests n'ont besoin d'aucun serveur.
+
+## Fuzzing
+
+`tests/Fuzz/group-form.php` envoie au formulaire d'un groupe un texte que personne n'a écrit : le formulaire ne lève
+jamais d'exception, et un formulaire qu'il accepte donne un groupe que le contexte accepte aussi.
+
+```sh
+composer fuzz -- group-form
+```
 
 ## Tester le code qui utilise des groupes
 

@@ -37,15 +37,23 @@
         "doctrine/dbal": "^4.6",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "symfony/routing": "<8.2.2",
         "twig/twig": "<3.32.1"
     },
     "suggest": {
-        "symfony/twig-bundle": "For the templates of the page and the directory of the groups"
+        "symfony/security-bundle": "With symfony/security-csrf and symfony/twig-bundle, for the pages of the groups and their forms",
+        "symfony/security-csrf": "For the CSRF tokens of the forms of the pages",
+        "symfony/twig-bundle": "For the templates of the page and the directory of the groups, and the pages the bundle serves"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

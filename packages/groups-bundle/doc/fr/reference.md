@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=243d7ff556bd3669168a59b0736b11662315136d8eab65b994fea880b3091cba -->
+<!-- phil-dev source-sha256=a8dc6858f16e871bb4a04d9ad5beffa88fa090a52c1e30b38bdb223bda960493 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -40,3 +40,6 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\GroupsBundle\Infrastructure\Memory\InMemoryGroupRepository`, `InMemoryMeetingRepository` | Les dépôts en mémoire, pour les tests et les scripts. |
 | `Phil\GroupsBundle\Infrastructure\Policy\TrustLevelCreationPolicy` | Création ouverte par un privilège de l'échelle de confiance. |
 | `Phil\GroupsBundle\Infrastructure\Policy\OpenCreationPolicy` | Création ouverte à tous les membres. |
+| `Phil\GroupsBundle\Infrastructure\Http\GroupsController` | Les pages : l'annuaire, la page d'un groupe, ses formulaires. |
+| `Phil\GroupsBundle\Infrastructure\Http\GroupForm` | La saisie du formulaire d'un groupe, et la règle qu'enfreint chaque champ refusé. |
+| `Phil\GroupsBundle\Infrastructure\Http\FormError` | Pourquoi un champ a été refusé : un message et ses paramètres. |

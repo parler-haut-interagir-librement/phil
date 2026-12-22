@@ -15,6 +15,7 @@ use Phil\GroupsBundle\Domain\Exception\ActionNotAllowed;
 use Phil\GroupsBundle\Domain\Model\Group;
 use Phil\GroupsBundle\Infrastructure\Doctrine\DoctrineGroupRepository;
 use Phil\GroupsBundle\Infrastructure\Doctrine\DoctrineMeetingRepository;
+use Phil\GroupsBundle\Infrastructure\Http\GroupsController;
 use Phil\GroupsBundle\Infrastructure\Memory\InMemoryGroupRepository;
 use Phil\GroupsBundle\Infrastructure\Memory\InMemoryMeetingRepository;
 use Phil\GroupsBundle\Infrastructure\Policy\OpenCreationPolicy;
@@ -179,6 +180,41 @@ final class PhilGroupsBundleTest extends TestCase
         self::assertThrown(ActionNotAllowed::class, 'Creating a group opens at the trust level "member".', static fn (): Group => $groups->create('bo', 'go', 'Go'));
     }
 
+    public function testThePagesAreServedWithTwigAndSecurity(): void
+    {
+        $container = $this->load([], ['TwigBundle' => 'Twig', 'SecurityBundle' => 'Security', 'FrameworkBundle' => 'Framework']);
+        $controller = $container->getDefinition(GroupsController::class);
+
+        self::assertTrue($controller->isPublic());
+        self::assertTrue($controller->hasTag('controller.service_arguments'));
+        self::assertEquals([
+            new Reference(Groups::class),
+            new Reference(GroupPages::class),
+            new Reference('twig'),
+            new Reference('security.token_storage'),
+            new Reference('security.csrf.token_manager'),
+            new Reference('router'),
+            PhilGroupsBundle::DEFAULT_LAYOUT,
+        ], $controller->getArguments());
+        self::assertSame('app/layout.html.twig', $this->load([['pages' => ['layout' => 'app/layout.html.twig']]], ['TwigBundle' => 'Twig', 'SecurityBundle' => 'Security'])->getDefinition(GroupsController::class)->getArgument(6));
+    }
+
+    public function testThePagesNeedBothBundlesAndCanBeDisabled(): void
+    {
+        self::assertFalse($this->load([])->hasDefinition(GroupsController::class));
+        self::assertFalse($this->load([], ['TwigBundle' => 'Twig'])->hasDefinition(GroupsController::class));
+        self::assertFalse($this->load([], ['SecurityBundle' => 'Security'])->hasDefinition(GroupsController::class));
+        self::assertFalse($this->load([['pages' => false]], ['TwigBundle' => 'Twig', 'SecurityBundle' => 'Security'])->hasDefinition(GroupsController::class));
+        self::assertTrue($this->load([['pages' => true]], ['TwigBundle' => 'Twig', 'SecurityBundle' => 'Security'])->hasDefinition(GroupsController::class));
+    }
+
+    public function testThePagesHaveALayout(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load([['pages' => ['layout' => '']]]);
+    }
+
     public function testTheEventsAreOptional(): void
     {
         $container = $this->load([['store' => 'memory', 'creation' => ['privilege' => null]]]);
@@ -253,10 +289,15 @@ final class PhilGroupsBundleTest extends TestCase
 
     /**
      * @param list<array<string, mixed>> $configs
+     * @param array<string, string>|null $bundles the kernel.bundles parameter, absent when null
      */
-    private function load(array $configs): ContainerBuilder
+    private function load(array $configs, ?array $bundles = null): ContainerBuilder
     {
         $container = new ContainerBuilder();
+
+        if (null !== $bundles) {
+            $container->setParameter('kernel.bundles', $bundles);
+        }
         $this->extension()->load($configs, $container);
 
         return $container;

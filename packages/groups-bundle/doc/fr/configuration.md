@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ae679430ac8603e8fad465993c4ba3a357cf636357dc77f566cf804648c3811 -->
+<!-- phil-dev source-sha256=09976c4dab03cde5532e168ec0841ad6835aa86ac6326ef891172a5fe021fbbe -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_groups` :
@@ -14,6 +14,9 @@ phil_groups:
         privilege: create_group
         trust_levels: Phil\TrustLevels\TrustLevels
     default_modules: [meetings]
+    pages:
+        enabled: true
+        layout: '@PhilGroups/layout.html.twig'
 ```
 
 | Option | Valeur par défaut | Effet |
@@ -25,6 +28,8 @@ phil_groups:
 | `creation.policy` | `null` | Un service qui implémente `GroupCreationPolicyInterface` et décide qui crée un groupe ; il remplace les deux options suivantes. |
 | `creation.privilege` | `create_group` | Le privilège de l'échelle de confiance qui ouvre la création d'un groupe ; `null` laisse tous les membres créer des groupes. |
 | `creation.trust_levels` | `Phil\TrustLevels\TrustLevels` | Le service `TrustLevels` à qui on demande le privilège. |
+| `pages.enabled` | `true` | Sert les [pages](pages.md) quand TwigBundle et SecurityBundle sont enregistrés ; `false` n'en sert aucune. |
+| `pages.layout` | `@PhilGroups/layout.html.twig` | La mise en page Twig que les pages étendent ; elle définit les blocs `title` et `content`. |
 | `default_modules` | `[]` | Les modules du registre des espaces que chaque nouveau groupe active, dans cet ordre. Chacun doit être dans le registre et s'appliquer au genre `group`. |
 
 Un privilège et un module sont une lettre minuscule suivie d'au plus 63 lettres minuscules, chiffres ou `_`.

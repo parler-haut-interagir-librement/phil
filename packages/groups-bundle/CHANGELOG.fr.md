@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5afd7376d1f8e5fcc66d3de377a394023e6306d05f8e6f2b91c2be62502a03e1 -->
+<!-- phil-dev source-sha256=3638f4ed15c7b352963a470b5d78f363d64d954bf006c8574489682777a5666c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,18 @@ Tous les changements notables de `phil/groups-bundle` seront consignés dans ce 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- Les pages des groupes, servies avec TwigBundle et SecurityBundle sous les routes de `config/routes.php` :
+  l'annuaire, la page d'un groupe, le formulaire qui crée ou modifie un groupe, et les formulaires pour se joindre,
+  partir et approuver une demande, chacun avec son jeton CSRF ; `phil_groups.pages` les désactive ou en fixe la mise en
+  page.
+- Un formulaire refusé revient avec la saisie et, sous chaque champ refusé, la règle qu'il enfreint ; un texte au-delà
+  de sa limite est refusé entier, jamais raccourci en un texte qui passe. Le slug `new` est réservé au formulaire.
+- Une permission refusée a sa propre page (`403`), qui dit qui peut agir et quoi faire, avec la raison de la politique
+  de création ; un changement que l'adhésion ne permet pas montre la page du groupe avec la raison (`409`).
+- Le bloc `request_actions` dans `group.html.twig`, et la variable `create_url` de `directory.html.twig`.
 
 ### Sécurité
 

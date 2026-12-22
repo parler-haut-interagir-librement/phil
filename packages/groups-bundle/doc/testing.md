@@ -8,10 +8,19 @@ composer test -- packages/groups-bundle/tests
 |---|---|
 | `tests/Unit/Domain` | The rules of identifiers, slugs, names and descriptions; the visibilities and roles; the entities; what a person sees of a group. |
 | `tests/Unit/Application` | Creating, revising, deleting; joining, asking, inviting, approving, leaving, removing, roles, the last organizer, forgetting a person; meetings, occurrences across the change of hour, attendance and its permissions; the page and the directory; the `meetings` module. |
-| `tests/Unit/Infrastructure` | One contract run against the memory and the Doctrine stores on SQLite; the creation policies over `phil/trust-levels`. |
+| `tests/Unit/Infrastructure` | One contract run against the memory and the Doctrine stores on SQLite; the creation policies over `phil/trust-levels`; the templates; the pages, rendered through the routes of `config/routes.php` with the bundle's messages, and the form of a group. |
 | `tests/Unit/PhilGroupsBundleTest.php` | The configuration, the services in memory, the Doctrine mapping. |
 
 The tests need no server.
+
+## Fuzzing
+
+`tests/Fuzz/group-form.php` sends the form of a group text nobody wrote: the form never throws, and a form it accepts
+makes a group the domain accepts too.
+
+```sh
+composer fuzz -- group-form
+```
 
 ## Testing code that uses groups
 

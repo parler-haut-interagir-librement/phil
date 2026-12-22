@@ -1,0 +1,70 @@
+{#
+    The form that creates a group, or revises one, as GroupsController serves it:
+      form         the GroupForm: what was typed, and the error of each refused field
+      group        the group revised, or null for a new one
+      action       the address the form posts to
+      cancel_url   the address to go back to
+      token        the CSRF token of the form
+      layout       a layout defining the "title" and "content" blocks
+#}
+{% extends layout|default('@PhilGroups/layout.html.twig') %}
+
+{% trans_default_domain 'phil_groups' %}
+
+{% macro error(form, field) %}
+    {% if form.errors[field] is defined %}
+        <p class="error" id="{{ field }}-error">{{ form.errors[field].message|trans(form.errors[field].parameters, 'phil_groups') }}</p>
+    {% endif %}
+{% endmacro %}
+
+{% macro described(form, field) %}{% if form.errors[field] is defined %} aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}{% endmacro %}
+
+{% set title = (group is null ? 'form.create' : 'form.edit')|trans %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    {% import _self as fields %}
+    <h1>{{ title }}</h1>
+    {% if not form.valid %}
+        <p class="error" role="alert">{{ 'form.invalid'|trans }}</p>
+    {% endif %}
+    {{ fields.error(form, '_form') }}
+    <form method="post" action="{{ action }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <p>
+            <label for="name">{{ 'form.name'|trans }}</label>
+            <input id="name" name="name" value="{{ form.name }}" required maxlength="120"{{ fields.described(form, 'name') }}>
+        </p>
+        {{ fields.error(form, 'name') }}
+        <p>
+            <label for="slug">{{ 'form.slug'|trans }}</label>
+            <input id="slug" name="slug" value="{{ form.slug }}" required maxlength="64" aria-describedby="slug-help{% if form.errors.slug is defined %} slug-error{% endif %}"{% if form.errors.slug is defined %} aria-invalid="true"{% endif %}>
+        </p>
+        <p id="slug-help">{{ 'form.slug_help'|trans({max: 64}) }}</p>
+        {{ fields.error(form, 'slug') }}
+        <p>
+            <label for="description">{{ 'form.description'|trans }}</label>
+            <textarea id="description" name="description" rows="6"{{ fields.described(form, 'description') }}>{{ form.description }}</textarea>
+        </p>
+        {{ fields.error(form, 'description') }}
+        <fieldset{% if form.errors.visibility is defined %} aria-describedby="visibility-error"{% endif %}>
+            <legend>{{ 'form.visibility'|trans }}</legend>
+            {% for value in ['public', 'unlisted', 'private', 'secret'] %}
+                <label><input type="radio" name="visibility" value="{{ value }}"{% if form.visibility == value %} checked{% endif %}> {{ ('visibility.' ~ value)|trans }}</label>
+            {% endfor %}
+        </fieldset>
+        {{ fields.error(form, 'visibility') }}
+        <fieldset{% if form.errors.join_policy is defined %} aria-describedby="join_policy-error"{% endif %}>
+            <legend>{{ 'form.join_policy'|trans }}</legend>
+            {% for value in ['open', 'request', 'invitation'] %}
+                <label><input type="radio" name="join_policy" value="{{ value }}"{% if form.joinPolicy == value %} checked{% endif %}> {{ ('join_policy.' ~ value)|trans }}</label>
+            {% endfor %}
+        </fieldset>
+        {{ fields.error(form, 'join_policy') }}
+        <p>
+            <button>{{ (group is null ? 'form.submit_create' : 'form.submit_edit')|trans }}</button>
+            <a href="{{ cancel_url }}">{{ 'form.cancel'|trans }}</a>
+        </p>
+    </form>
+{% endblock %}

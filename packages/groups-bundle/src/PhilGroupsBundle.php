@@ -13,6 +13,7 @@ use Phil\GroupsBundle\Domain\Contract\GroupRepositoryInterface;
 use Phil\GroupsBundle\Domain\Contract\MeetingRepositoryInterface;
 use Phil\GroupsBundle\Infrastructure\Doctrine\DoctrineGroupRepository;
 use Phil\GroupsBundle\Infrastructure\Doctrine\DoctrineMeetingRepository;
+use Phil\GroupsBundle\Infrastructure\Http\GroupsController;
 use Phil\GroupsBundle\Infrastructure\Memory\InMemoryGroupRepository;
 use Phil\GroupsBundle\Infrastructure\Memory\InMemoryMeetingRepository;
 use Phil\GroupsBundle\Infrastructure\Policy\OpenCreationPolicy;
@@ -30,7 +31,8 @@ use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * Member groups in a Symfony application: groups, memberships, meetings and attendance in Doctrine; modules through
- * the space registry; creation behind the member's trust level.
+ * the space registry; creation behind the member's trust level; with TwigBundle and SecurityBundle, the pages of the
+ * groups and their forms, under the routes of `config/routes.php`.
  *
  * ```yaml
  * phil_groups:
@@ -41,6 +43,8 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class PhilGroupsBundle extends AbstractBundle
 {
+    public const string DEFAULT_LAYOUT = '@PhilGroups/layout.html.twig';
+
     private const string NAME = '/^[a-z][a-z0-9_]{0,63}$/D';
 
     #[Override]
@@ -89,6 +93,17 @@ final class PhilGroupsBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('pages')
+                    ->info('The directory, the page of a group and its forms, served with TwigBundle and SecurityBundle once the application imports @PhilGroupsBundle/config/routes.php.')
+                    ->canBeDisabled()
+                    ->children()
+                        ->scalarNode('layout')
+                            ->info('The Twig layout the pages extend; it defines the "title" and "content" blocks.')
+                            ->cannotBeEmpty()
+                            ->defaultValue(self::DEFAULT_LAYOUT)
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('default_modules')
                     ->info('The modules of the space registry each new group enables, in that order.')
                     ->scalarPrototype()
@@ -117,7 +132,7 @@ final class PhilGroupsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{enabled: bool, store: string, entity_manager: string, spaces: string, creation: array{policy: ?string, privilege: ?string, trust_levels: string}, default_modules: list<string>} $config */
+        /** @var array{enabled: bool, store: string, entity_manager: string, spaces: string, creation: array{policy: ?string, privilege: ?string, trust_levels: string}, pages: array{enabled: bool, layout: string}, default_modules: list<string>} $config */
         $builder->setParameter('phil_groups.enabled', $config['enabled']);
 
         if (!$config['enabled']) {
@@ -177,5 +192,27 @@ final class PhilGroupsBundle extends AbstractBundle
         $services->set(GroupPages::class)
             ->args([new Reference(GroupRepositoryInterface::class), $spaces])
             ->public();
+
+        if ($config['pages']['enabled'] && $this->hasBundles($builder, 'TwigBundle', 'SecurityBundle')) {
+            $services->set(GroupsController::class)
+                ->args([
+                    new Reference(Groups::class),
+                    new Reference(GroupPages::class),
+                    new Reference('twig'),
+                    new Reference('security.token_storage'),
+                    new Reference('security.csrf.token_manager'),
+                    new Reference('router'),
+                    $config['pages']['layout'],
+                ])
+                ->tag('controller.service_arguments')
+                ->public();
+        }
+    }
+
+    private function hasBundles(ContainerBuilder $builder, string ...$names): bool
+    {
+        $bundles = $builder->getParameterBag()->all()['kernel.bundles'] ?? null;
+
+        return \is_array($bundles) && [] === array_diff($names, array_keys($bundles));
     }
 }

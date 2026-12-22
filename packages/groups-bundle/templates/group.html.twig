@@ -6,8 +6,8 @@
       names           the names shown for member identifiers; the identifier when absent
       tab_parameters  the route parameters of the module tabs; the slug of the group by default
       layout          a layout defining the "title" and "content" blocks; the bundle's own by default
-    The "actions" block is where the application puts its forms to join, ask, accept an invitation or leave, with
-    their CSRF tokens: the bundle has no route of its own.
+    The "actions" block is where the forms to join, ask, accept an invitation or leave go, and the "request_actions"
+    block, inside each request, the form that approves it: the bundle's own page.html.twig fills both.
 #}
 {% extends layout|default('@PhilGroups/layout.html.twig') %}
 
@@ -62,6 +62,7 @@
                     <li>
                         {{ names[request.member]|default(request.member) }},
                         <time datetime="{{ request.changedAt|date('Y-m-d') }}">{{ request.changedAt|date('Y-m-d') }}</time>
+                        {% block request_actions %}{% endblock %}
                     </li>
                 {% endfor %}
             </ul>
