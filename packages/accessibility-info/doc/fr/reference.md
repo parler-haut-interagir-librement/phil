@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d075e82dad175795559bb57e1a9030740cf3c11c972d1a7f271848027a0073fd -->
+<!-- phil-dev source-sha256=bdd8429809fc578dd51fd4d100eb8dcded0d3ac022ada78ad02815fec0d7f463 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -21,7 +21,7 @@ Chaque type public du paquet, avec son rôle.
 | `Consultation` | Qui a revu les renseignements, et quand. |
 | `ServiceDogs` | Admis partout, ou restreints là où la loi ou la sécurité l'exige, avec la solution de rechange. |
 | `Disruption` | Un avis qu'un élément est hors service, avec sa fin estimée, ses solutions de rechange et son contact. |
-| `Gap` | Un morceau que CAN-ASC-5.2.1 demande de publier et qui manque, avec son article. |
+| `Gap` | Un morceau que CAN-ASC-5.2.1 demande de publier et qui manque, avec son article (`clause()`) et son paragraphe (`reference()`). |
 | `View\Answer` | Ce que disent les renseignements d'un besoin nommé par un visiteur. |
 | `View\SchemaOrg` | Les valeurs `amenityFeature` de schema.org des renseignements. |
 | `Format\AccessibilityInfoJson` | La forme rangée des renseignements, en JSON ou en tableau. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48083dfa6996b259728b4bb22cdb8896643b8cbea0254c01002c4ec2cbcd104c -->
+<!-- phil-dev source-sha256=b60ed10055f4cf2ae18595581d06a59c6ecdfa92a1b13abff3c7f5856972a4ce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/accessibility-info` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `Gap::reference()` : le paragraphe et l'élément de CAN-ASC-5.2.1:2026 qui demandent le morceau, comme `13.2 a) i`,
+  lus dans le texte intégral de la norme ; la page de la norme donne chaque renvoi.
 
 ## 0.1.0-alpha - 2026-12-15
 

@@ -1,0 +1,162 @@
+{% extends layout %}
+{% trans_default_domain 'phil_accessibility_info' %}
+
+{% block title %}{{ 'page.title'|trans({'%name%': info.name}) }}{% endblock %}
+
+{% block head %}
+    <script type="application/ld+json">{{ json_ld|raw }}</script>
+{% endblock %}
+
+{% block content %}
+    <h1>{{ 'page.title'|trans({'%name%': info.name}) }}</h1>
+
+    {% if disruptions is not empty %}
+        <section aria-labelledby="phil-ai-disruptions" role="alert">
+            <h2 id="phil-ai-disruptions">{{ 'section.disruptions'|trans }}</h2>
+            {% for disruption in disruptions %}
+                <article>
+                    <p>{{ 'disruption.until'|trans({'%service%': disruption.service, '%end%': disruption.estimatedEndAt|date('Y-m-d H:i')}) }}</p>
+                    <h3>{{ 'disruption.alternatives'|trans }}</h3>
+                    {{ include('@PhilAccessibilityInfo/_text.html.twig', {text: disruption.alternatives}) }}
+                    <h3>{{ 'disruption.contact'|trans }}</h3>
+                    {{ include('@PhilAccessibilityInfo/_text.html.twig', {text: disruption.contact}) }}
+                </article>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    <p>{{ 'pair'|trans({'%label%': 'wheelchair'|trans, '%value%': ('level.' ~ info.wheelchair.value)|trans}) }}</p>
+
+    {% if info.layout is not null or info.map is not null %}
+        <section aria-labelledby="phil-ai-layout">
+            <h2 id="phil-ai-layout">{{ 'section.layout'|trans }}</h2>
+            {% if info.layout is not null %}{{ include('@PhilAccessibilityInfo/_text.html.twig', {text: info.layout}) }}{% endif %}
+            {% if info.map is not null and (info.map starts with 'https://' or info.map starts with '/') %}
+                <p><a href="{{ info.map }}">{{ 'map'|trans }}</a></p>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {% if info.photos is not empty %}
+        <section aria-labelledby="phil-ai-photos">
+            <h2 id="phil-ai-photos">{{ 'section.photos'|trans }}</h2>
+            {% for photo in info.photos %}
+                <figure>
+                    {% if photo.reference starts with 'https://' or photo.reference starts with '/' %}
+                        <img src="{{ photo.reference }}" alt="">
+                    {% endif %}
+                    <figcaption>{{ photo.description }}</figcaption>
+                </figure>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    {% if info.entrances is not empty %}
+        <section aria-labelledby="phil-ai-entrances">
+            <h2 id="phil-ai-entrances">{{ 'section.entrances'|trans }}</h2>
+            {% for entrance in info.entrances %}
+                <h3>{{ entrance.label }}{% if entrance.main %} ({{ 'entrance.main'|trans }}){% endif %}</h3>
+                <dl>
+                    <dt>{{ 'entrance.steps'|trans }}</dt><dd>{{ entrance.steps }}</dd>
+                    {% if entrance.stepHeightMm is not null %}<dt>{{ 'entrance.step_height'|trans }}</dt><dd>{{ 'mm'|trans({'%value%': entrance.stepHeightMm}) }}</dd>{% endif %}
+                    {% if entrance.doorWidthMm is not null %}<dt>{{ 'entrance.door_width'|trans }}</dt><dd>{{ 'mm'|trans({'%value%': entrance.doorWidthMm}) }}</dd>{% endif %}
+                    <dt>{{ 'entrance.ramp'|trans }}</dt><dd>{{ (entrance.ramp ? 'yes' : 'no')|trans }}</dd>
+                    <dt>{{ 'entrance.automatic_door'|trans }}</dt><dd>{{ (entrance.automaticDoor ? 'yes' : 'no')|trans }}</dd>
+                </dl>
+                {% if entrance.description is not null %}{{ include('@PhilAccessibilityInfo/_text.html.twig', {text: entrance.description}) }}{% endif %}
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    {% if info.toilets is not empty %}
+        <section aria-labelledby="phil-ai-toilets">
+            <h2 id="phil-ai-toilets">{{ 'section.toilets'|trans }}</h2>
+            {% for toilet in info.toilets %}
+                <h3>{{ toilet.location }}</h3>
+                <dl>
+                    <dt>{{ 'toilet.wheelchair'|trans }}</dt><dd>{{ (toilet.wheelchair ? 'yes' : 'no')|trans }}</dd>
+                    {% if toilet.doorWidthMm is not null %}<dt>{{ 'entrance.door_width'|trans }}</dt><dd>{{ 'mm'|trans({'%value%': toilet.doorWidthMm}) }}</dd>{% endif %}
+                    <dt>{{ 'toilet.grab_bars'|trans }}</dt><dd>{{ (toilet.grabBars ? 'yes' : 'no')|trans }}</dd>
+                    <dt>{{ 'toilet.adult_changing_table'|trans }}</dt><dd>{{ (toilet.adultChangingTable ? 'yes' : 'no')|trans }}</dd>
+                    <dt>{{ 'toilet.all_gender'|trans }}</dt><dd>{{ (toilet.allGender ? 'yes' : 'no')|trans }}</dd>
+                </dl>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    {% if info.offers is not empty %}
+        <section aria-labelledby="phil-ai-offers">
+            <h2 id="phil-ai-offers">{{ 'section.offers'|trans }}</h2>
+            <ul>
+                {% for offer in info.offers %}
+                    <li>
+                        {{ 'pair'|trans({'%label%': ('feature.' ~ offer.feature.value)|trans, '%value%': ('availability.' ~ offer.availability.value)|trans}) }}
+                        {% if offer.noticeDays %} {{ 'notice'|trans({'%days%': offer.noticeDays}) }}{% endif %}
+                        {% if offer.note is not null %}<br>{{ offer.note }}{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if info.sensory is not null %}
+        <section aria-labelledby="phil-ai-sensory">
+            <h2 id="phil-ai-sensory">{{ 'section.sensory'|trans }}</h2>
+            <dl>
+                <dt>{{ 'noise'|trans }}</dt><dd>{{ ('noise.' ~ info.sensory.noise.value)|trans }}</dd>
+                <dt>{{ 'flashing_lights'|trans }}</dt><dd>{{ (info.sensory.flashingLights ? 'yes' : 'no')|trans }}</dd>
+            </dl>
+            {% if info.sensory.description is not null %}{{ include('@PhilAccessibilityInfo/_text.html.twig', {text: info.sensory.description}) }}{% endif %}
+        </section>
+    {% endif %}
+
+    {% if info.emergencyExits is not null or info.fireAlarms is not empty or info.elevators is not null %}
+        <section aria-labelledby="phil-ai-emergency">
+            <h2 id="phil-ai-emergency">{{ 'section.emergency'|trans }}</h2>
+            {% if info.emergencyExits is not null %}<h3>{{ 'emergency.exits'|trans }}</h3>{{ include('@PhilAccessibilityInfo/_text.html.twig', {text: info.emergencyExits}) }}{% endif %}
+            {% if info.fireAlarms is not empty %}
+                <h3>{{ 'emergency.fire_alarms'|trans }}</h3>
+                <ul>{% for alarm in info.fireAlarms %}<li>{{ ('fire_alarm.' ~ alarm.value)|trans }}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if info.elevators is not null %}<h3>{{ 'emergency.elevators'|trans }}</h3>{{ include('@PhilAccessibilityInfo/_text.html.twig', {text: info.elevators}) }}{% endif %}
+        </section>
+    {% endif %}
+
+    {% if info.supportPersonsFree is not null or info.serviceDogs is not null %}
+        <section aria-labelledby="phil-ai-people">
+            <h2 id="phil-ai-people">{{ 'section.people'|trans }}</h2>
+            {% if info.supportPersonsFree is not null %}<p>{{ (info.supportPersonsFree ? 'support_persons.free' : 'support_persons.charged')|trans }}</p>{% endif %}
+            {% if info.serviceDogs is not null %}
+                {% if info.serviceDogs.isRestricted() %}
+                    <p>{{ 'service_dogs.restricted'|trans({'%restriction%': info.serviceDogs.restriction}) }}</p>
+                    <p>{{ 'pair'|trans({'%label%': 'service_dogs.alternative'|trans, '%value%': info.serviceDogs.alternative}) }}</p>
+                {% else %}
+                    <p>{{ 'service_dogs.admitted'|trans }}</p>
+                {% endif %}
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {% if info.disruptionProcedure is not null or info.feedback is not null %}
+        <section aria-labelledby="phil-ai-procedures">
+            <h2 id="phil-ai-procedures">{{ 'section.procedures'|trans }}</h2>
+            {% if info.disruptionProcedure is not null %}<h3>{{ 'procedure.disruption'|trans }}</h3>{{ include('@PhilAccessibilityInfo/_text.html.twig', {text: info.disruptionProcedure}) }}{% endif %}
+            {% if info.feedback is not null %}<h3>{{ 'procedure.feedback'|trans }}</h3>{{ include('@PhilAccessibilityInfo/_text.html.twig', {text: info.feedback}) }}{% endif %}
+        </section>
+    {% endif %}
+
+    {% if info.contact is not null %}
+        <section aria-labelledby="phil-ai-contact">
+            <h2 id="phil-ai-contact">{{ 'section.contact'|trans }}</h2>
+            <p>
+                {{ info.contact.name }}
+                {% if info.contact.email is not null %}<br><a href="mailto:{{ info.contact.email }}">{{ info.contact.email }}</a>{% endif %}
+                {% if info.contact.phone is not null %}<br><a href="tel:{{ info.contact.phone|replace({' ': ''}) }}">{{ info.contact.phone }}</a>{% endif %}
+            </p>
+        </section>
+    {% endif %}
+
+    {% if info.consultation is not null %}
+        <p>{{ 'consultation'|trans({'%with%': info.consultation.with, '%date%': info.consultation.on|date('Y-m-d')}) }}</p>
+    {% endif %}
+{% endblock %}

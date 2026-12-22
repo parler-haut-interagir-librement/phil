@@ -6,7 +6,7 @@ namespace Phil\AccessibilityInfo;
 
 /**
  * Something CAN-ASC-5.2.1:2026 asks a service provider to publish that the information does not hold yet. The clause
- * is the standard's own numbering, so that an organiser reads the requirement at its source.
+ * and the reference are the standard's own numbering, so that an organiser reads the requirement at its source.
  */
 enum Gap: string
 {
@@ -33,6 +33,25 @@ enum Gap: string
             self::ServiceDogs => 15,
             self::Feedback => 17,
             default => 13,
+        };
+    }
+
+    /**
+     * The subclause and item that ask for the piece, as the full text of the standard numbers them.
+     */
+    public function reference(): string
+    {
+        return match ($this) {
+            self::Map, self::Layout => '13.2 a) i',
+            self::Photos, self::Entrances => '13.2 a) ii',
+            self::EmergencyExits, self::FireAlarms, self::Elevators => '13.2 a) iii',
+            self::Contact => '13.2 a) iv',
+            self::Consultation => '13.2 b) i',
+            self::ServiceDogReliefArea => '13.5',
+            self::DisruptionProcedure => '11.5.1',
+            self::SupportPersons => '14.1',
+            self::ServiceDogs => '15.1',
+            self::Feedback => '17',
         };
     }
 }

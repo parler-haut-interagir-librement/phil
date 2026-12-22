@@ -1,0 +1,10 @@
+# The accessibility information of the venues and events, kept in two tables of the default connection: run the next
+# migration to create them. The access needs of the participants are not collected until a KMS seals them, as below;
+# the configuration guide of phil/accessibility-info-bundle lists the other keys.
+phil_accessibility_info:
+    organizer:
+        attribute: ROLE_ADMIN
+    # access_needs:
+    #     enabled: true
+    #     kms: app.kms
+    #     key_id: access-needs
