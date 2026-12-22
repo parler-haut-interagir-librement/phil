@@ -40,6 +40,9 @@ final class ReferencesTest extends TestCase
 
         self::assertTrue($references->forget($page));
         self::assertSame([], $usages->bySource);
+        $references->refresh($page);
+        $references->forgetSource(ResourceReference::of('page', '1'));
+        self::assertSame([], $usages->bySource);
         self::assertFalse($references->refresh(new stdClass()));
         self::assertFalse($references->forget(new stdClass()));
         self::assertSame('page:1', $references->sourceOf($page)?->toString());

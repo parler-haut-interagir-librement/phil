@@ -32,7 +32,7 @@ final class ReferenceTrackingListener
      * By entity manager, in the order of the flushes: an entity to refresh, with whether it was updated, or
      * the reference of a source to forget.
      *
-     * @var WeakMap<object, list<array{object, bool}>>
+     * @var WeakMap<object, list<array{object, bool}|ResourceReference>>
      */
     private WeakMap $pending;
 
@@ -63,9 +63,9 @@ final class ReferenceTrackingListener
 
         $this->pending[$entityManager] = [
             ...$this->pending[$entityManager] ?? [],
-            ...array_map(static fn (object $entity): array => [$entity, false], array_values($unitOfWork->getScheduledEntityInsertions())),
-            ...array_map(static fn (object $entity): array => [$entity, true], array_values($unitOfWork->getScheduledEntityUpdates())),
-            ...array_map(static fn (ResourceReference $source): array => [$source, false], array_values($leaving)),
+            ...array_map(static fn (object $entity): array => [$entity, false], $unitOfWork->getScheduledEntityInsertions()),
+            ...array_map(static fn (object $entity): array => [$entity, true], $unitOfWork->getScheduledEntityUpdates()),
+            ...$leaving,
         ];
     }
 
@@ -75,13 +75,19 @@ final class ReferenceTrackingListener
         $pending = $this->pending[$entityManager] ?? [];
         unset($this->pending[$entityManager]);
 
-        foreach ($pending as [$what, $updated]) {
+        foreach ($pending as $what) {
             if ($what instanceof ResourceReference) {
                 $this->references->forgetSource($what);
-            } elseif ($updated) {
-                $this->refreshAsStored($entityManager, $what);
+
+                continue;
+            }
+
+            [$entity, $updated] = $what;
+
+            if ($updated) {
+                $this->refreshAsStored($entityManager, $entity);
             } else {
-                $this->references->refresh($what);
+                $this->references->refresh($entity);
             }
         }
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ReferencesBundle\Tests\Unit\Domain;
 
+use Phil\ReferencesBundle\Domain\Enum\ReferenceStrength;
 use Phil\ReferencesBundle\Domain\Exception\InvalidReference;
 use Phil\ReferencesBundle\Domain\Exception\ReferencesException;
 use Phil\ReferencesBundle\Domain\Exception\StillReferenced;
@@ -12,7 +13,6 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(ResourceReference::class)]
 #[CoversClass(Usage::class)]
 #[CoversClass(InvalidReference::class)]
 #[CoversClass(StillReferenced::class)]
@@ -25,6 +25,7 @@ final class ValuesTest extends TestCase
         $usage = Usage::of($page, 'blocks[2].hero:image-é', $image);
 
         self::assertSame([$page, 'blocks[2].hero:image-é', $image], [$usage->source, $usage->field, $usage->target]);
+        self::assertSame(ReferenceStrength::Strong, $usage->strength);
         self::assertSame(str_repeat('é', 255), Usage::of($page, str_repeat('é', 255), $image)->field);
 
         foreach (['', 'a b', str_repeat('a', 256), "a\n", 'a/b'] as $field) {

@@ -1,10 +1,11 @@
-<!-- phil-dev source-sha256=34851a94549bca8b70f42d35845e19511880c538c7d95c14dd5830f92906e1fa -->
+<!-- phil-dev source-sha256=7c10ef9181c7c106cce8ec99f78b29ddf90338eb953d7a4ccc2d7daf1d05ab2f -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
 |---|---|---|
 | PHP | 8.5 ou plus récent | Le plancher que déclare le bundle |
 | `doctrine/dbal`, `doctrine/orm` | ^4.6, ^3.8 | La table des usages ; l'écouteur du *flush* |
+| `doctrine/event-manager` | ^2.1 | Les écouteurs de l'application, donnés au gestionnaire d'entités qui relit une source |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | La classe du bundle et sa configuration |
 | `phil/resource` | ^0.1 | `ResourceReference`, le genre et l'identifiant d'une ressource |
 | `symfony/console` | facultatif | `phil:references:check` |

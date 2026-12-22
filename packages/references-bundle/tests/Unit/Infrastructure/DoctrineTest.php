@@ -117,10 +117,13 @@ final class DoctrineTest extends TestCase
         $usages->replace($page, [$weak]);
         self::assertSame([ReferenceStrength::Weak, ReferenceStrength::Weak], $strengths());
         $rowid = $connection->fetchOne('SELECT rowid FROM phil_reference_usage');
+        $other = ResourceReference::of('page', '2');
+        $usages->replace($other, [Usage::of($other, 'hero', $image, ReferenceStrength::Weak)]);
 
         $usages->replace($page, [$weak, $strong]);
         self::assertSame([ReferenceStrength::Strong, ReferenceStrength::Strong], $strengths());
-        self::assertSame($rowid, $connection->fetchOne('SELECT rowid FROM phil_reference_usage'), 'the row is updated in place');
+        self::assertSame($rowid, $connection->fetchOne("SELECT rowid FROM phil_reference_usage WHERE source_id = '1'"), 'the row is updated in place');
+        self::assertSame(ReferenceStrength::Weak, $usages->usagesOf($image)[1]->strength, 'and no other');
 
         $usages->replace($page, [$weak]);
         $usages->replace($page, [$strong, $weak]);

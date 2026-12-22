@@ -4,6 +4,7 @@
 |---|---|---|
 | PHP | 8.5 or later | The floor the bundle declares |
 | `doctrine/dbal`, `doctrine/orm` | ^4.6, ^3.8 | The table of usages; the flush listener |
+| `doctrine/event-manager` | ^2.1 | The application's listeners, given to the entity manager that reads a source again |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | The bundle class and its configuration |
 | `phil/resource` | ^0.1 | `ResourceReference`, the kind and identifier of a resource |
 | `symfony/console` | optional | `phil:references:check` |

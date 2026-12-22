@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7940abbaf81033fafc16f4ac3423f4973ca07a6b679f89bf2ea4a22cace355cb -->
+<!-- phil-dev source-sha256=82d5f179e9fdb4fa93c69b4b6d6241353974b3dae8a1a30db2cb5ec99158f84e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,7 @@ La prochaine version est la 0.3.0-alpha. La table d'usages gagne une colonne : v
 
 - `ReferenceStrength` : un `Link` et un `Usage` sont forts, la valeur par défaut, ou faibles. Seules les références
   fortes refusent la suppression de leur cible. `phil_reference_usage` garde la force dans sa colonne `strength`.
+- `doctrine/event-manager` 2.1 est une dépendance déclarée ; Doctrine ORM l'installait déjà.
 - `phil:references:check` marque `(weak)` un lien faible rompu.
 
 ### Modifié

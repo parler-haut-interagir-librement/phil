@@ -15,6 +15,7 @@ The next version is 0.3.0-alpha. The usage table gains a column: see
 
 - `ReferenceStrength`: a `Link` and a `Usage` are strong, the default, or weak. Only strong references refuse the
   deletion of their target. `phil_reference_usage` keeps the strength in its column `strength`.
+- `doctrine/event-manager` 2.1 is a declared dependency; Doctrine ORM already installed it.
 - `phil:references:check` marks a broken weak link `(weak)`.
 
 ### Changed
