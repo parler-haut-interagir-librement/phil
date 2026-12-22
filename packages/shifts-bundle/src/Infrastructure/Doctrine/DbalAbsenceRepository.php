@@ -64,11 +64,18 @@ final readonly class DbalAbsenceRepository implements AbsenceRepository
     #[Override]
     public function countsSince(array $volunteers, DateTimeImmutable $since): array
     {
-        return array_map(Json::int(...), $this->connection->fetchAllKeyValue(
+        $rows = $this->connection->fetchAllKeyValue(
             'SELECT volunteer, COUNT(*) FROM '.ShiftsTables::ABSENCES.' WHERE volunteer IN (?) AND lifted_at IS NULL AND recorded_at >= ? GROUP BY volunteer',
             [$volunteers, $since],
             [ArrayParameterType::STRING, Types::DATETIME_UTC_IMMUTABLE],
-        ));
+        );
+        $counts = [];
+
+        foreach ($rows as $volunteer => $count) {
+            $counts[$volunteer] = Json::int($count);
+        }
+
+        return $counts;
     }
 
     #[Override]

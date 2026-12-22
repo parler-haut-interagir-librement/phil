@@ -102,14 +102,14 @@ final readonly class Absences
      */
     public function blockedFrom(Roster $roster): array
     {
-        if (null === $this->threshold || [] === $roster->places) {
+        if (null === $this->threshold) {
             return [];
         }
 
         $volunteers = array_map(static fn (Place $place): string => $place->volunteer, $roster->places);
         $counts = $this->absences->countsSince($volunteers, $this->since());
 
-        return array_values(array_filter($volunteers, fn (string $volunteer): bool => ($counts[$volunteer] ?? 0) >= $this->threshold));
+        return array_values(array_filter($volunteers, fn (string $volunteer): bool => isset($counts[$volunteer]) && $counts[$volunteer] >= $this->threshold));
     }
 
     /**

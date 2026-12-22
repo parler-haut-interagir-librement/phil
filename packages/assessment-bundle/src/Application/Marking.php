@@ -105,11 +105,7 @@ final readonly class Marking
 
         foreach ($attempts as $attempt) {
             foreach ($attempt->items as $item) {
-                if ($shown->find($item->question, $item->version) instanceof Question) {
-                    continue;
-                }
-
-                $question = $this->questions->find($item->question, $item->version);
+                $question = $shown->find($item->question, $item->version) instanceof Question ? null : $this->questions->find($item->question, $item->version);
 
                 if ($question instanceof Question) {
                     $shown->add($question);

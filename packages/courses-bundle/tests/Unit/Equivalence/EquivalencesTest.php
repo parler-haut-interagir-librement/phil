@@ -284,7 +284,11 @@ final class EquivalencesTest extends TestCase
         $courses = [$italian->id, $other->id, $archery->id, $this->english->id];
         self::assertSame([$italian->id->value => true, $archery->id->value => true, $this->english->id->value => true], $this->store->courseCompletions->completed($courses, $ada));
         self::assertSame([$archery->id->value => true, $this->english->id->value => true], $alone->completed($courses, $ada));
-        self::assertSame([], $this->store->courseCompletions->completed($courses, LearnerId::of('grace')));
+        self::assertSame([$italian->id->value => true], $this->store->courseCompletions->completed([$other->id, $italian->id], $ada));
+
+        $this->complete($this->store->enrollments->enroll($archery->id, LearnerId::of('grace')), $archeryPage);
+        self::assertSame([], $this->store->courseCompletions->completed([$italian->id], LearnerId::of('grace')), 'the completion of a course outside the group');
+        self::assertSame([$italian->id->value => $group->value], $this->store->equivalences->groupsOf([$italian->id, $archery->id]));
     }
 
     public function testAnEquivalentCourseFulfilsTheObligationAndIsCreditedOnce(): void

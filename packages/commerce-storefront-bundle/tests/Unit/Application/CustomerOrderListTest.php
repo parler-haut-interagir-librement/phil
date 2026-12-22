@@ -45,7 +45,9 @@ final class CustomerOrderListTest extends TestCase
             #[Override]
             public function ordersOf(string $customer, ?string $after, int $limit): array
             {
-                return array_map(static fn (int $number): Order => Order::open('A-'.$number, Currency::of('CAD')), range(1, min($this->stored, $limit)));
+                TestCase::assertSame(CustomerOrderList::PAGE + 1, $limit);
+
+                return array_map(static fn (int $number): Order => Order::open('A-'.$number, Currency::of('CAD')), range(1, $this->stored));
             }
         };
 

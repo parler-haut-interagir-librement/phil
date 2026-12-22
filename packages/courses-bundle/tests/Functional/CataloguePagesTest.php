@@ -154,7 +154,7 @@ final class CataloguePagesTest extends WebTestCase
             $this->enrollments()->enroll($course->id, $ada);
         }
 
-        $crawler = $this->assertQueryBudget(5, fn (): Crawler => $this->client->request('GET', '/courses/catalogues/'.$catalogue->id->value, server: self::ADA));
+        $crawler = $this->assertQueryBudget(6, fn (): Crawler => $this->client->request('GET', '/courses/catalogues/'.$catalogue->id->value, server: self::ADA));
 
         self::assertCount(6, $crawler->filter('.phil-courses__offer'));
     }

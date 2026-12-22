@@ -54,7 +54,7 @@ final class AbsencesTest extends TestCase
         self::assertEquals([new Absence('desk-am', 'ada', new DateTimeImmutable('2026-11-28T09:00:00Z'), 'grace')], $stage->absences->ofVolunteer('ada'));
         // Without a threshold, the absences block nothing.
         self::assertFalse($stage->absences->isBlocked('ada'));
-        self::assertSame([], $stage->absences->blockedFrom($roster));
+        self::assertSame([], $stage->absences->blockedFrom($stage->rosters->find('desk-am') ?? self::fail('No roster.')));
 
         self::assertTrue($stage->absences->forgive('desk-am', 'ada'));
         self::assertFalse($stage->absences->forgive('desk-am', 'ada'));
@@ -110,6 +110,7 @@ final class AbsencesTest extends TestCase
 
         $stage->clock->modify('+1 hour');
         self::assertSame(2, $stage->absences->lift('ada', 'olga'));
+        self::assertSame([], $stage->absences->blockedFrom($stage->rosters->find('night') ?? self::fail('No roster.')));
         self::assertSame(0, $stage->absences->lift('ada', 'olga'));
         self::assertSame(0, $stage->absences->count('ada'));
         self::assertFalse($stage->absences->isBlocked('ada'));
@@ -120,6 +121,19 @@ final class AbsencesTest extends TestCase
         ], $stage->absences->ofVolunteer('ada'));
         self::assertSame(PlaceStatus::Confirmed, $stage->rosters->signUp('evening', 'ada', [])->statusOf('ada'));
         self::assertSame(SwapStatus::Completed, $stage->swaps->take($offer->id, 'ada', [])->status);
+    }
+
+    public function testEveryVolunteerOfARosterPastTheThresholdIsBlocked(): void
+    {
+        $stage = new Stage(absenceThreshold: 1);
+        $stage->rosters->plan(Stage::desk());
+        $stage->rosters->signUp('desk-am', 'ada', []);
+        $stage->rosters->signUp('desk-am', 'bob', []);
+        $stage->clock->modify('2026-11-28 09:00:00 UTC');
+        $stage->absences->record('desk-am', 'ada', 'grace');
+        $stage->absences->record('desk-am', 'bob', 'grace');
+
+        self::assertSame(['ada', 'bob'], $stage->absences->blockedFrom($stage->rosters->find('desk-am') ?? self::fail('No roster.')));
     }
 
     public function testOnlyTheAbsencesOfTheWindowCount(): void

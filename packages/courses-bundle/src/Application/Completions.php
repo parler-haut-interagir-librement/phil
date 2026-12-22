@@ -64,18 +64,16 @@ final readonly class Completions
     public function completed(array $courses, LearnerId $learner): array
     {
         $done = [];
+        $grouped = $courses;
 
         foreach ($this->enrollments->ofLearner($learner) as $enrollment) {
             if ($enrollment->completedAt instanceof DateTimeImmutable) {
                 $done[$enrollment->course->value] = $enrollment->course;
+                $grouped[] = $enrollment->course;
             }
         }
 
-        if ([] === $done) {
-            return [];
-        }
-
-        $groups = $this->equivalences?->groupsOf([...$courses, ...array_values($done)]) ?? [];
+        $groups = $this->equivalences?->groupsOf($grouped) ?? [];
         $recognised = array_intersect_key($groups, $done);
         $completed = [];
 
