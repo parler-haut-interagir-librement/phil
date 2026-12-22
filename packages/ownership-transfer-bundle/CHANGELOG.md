@@ -8,6 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- A test holds the page of the offers to its number of queries, so that no query is added for each row. The
+  development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
+
 ### Security
 
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,

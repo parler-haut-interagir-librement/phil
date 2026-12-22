@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Types\Types;
 use Override;
@@ -81,6 +82,16 @@ final readonly class DbalEquivalenceRepository implements EquivalenceRepository
         $row = $this->connection->fetchAssociative('SELECT * FROM '.CourseTables::EQUIVALENT.' WHERE course_id = ?', [$course->value]);
 
         return false === $row ? null : $this->member($row);
+    }
+
+    #[Override]
+    public function memberships(array $courses): array
+    {
+        return array_map($this->member(...), $this->connection->fetchAllAssociative(
+            'SELECT * FROM '.CourseTables::EQUIVALENT.' WHERE course_id IN (?)',
+            [array_map(static fn (CourseId $course): string => $course->value, $courses)],
+            [ArrayParameterType::STRING],
+        ));
     }
 
     #[Override]

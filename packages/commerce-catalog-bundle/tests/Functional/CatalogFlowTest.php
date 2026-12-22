@@ -24,9 +24,11 @@ use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceCatalogBundle\Application\CommunityCopies;
 use Phil\CommerceCatalogBundle\Application\CompositeProducts;
 use Phil\CommerceCatalogBundle\Application\Contract\CommunityCopyLedger;
+use Phil\CommerceCatalogBundle\Application\Contract\ProductListing;
 use Phil\CommerceCatalogBundle\Application\PriceRulePreview;
 use Phil\CommerceCatalogBundle\Application\PriceRuleSellables;
 use Phil\CommerceCatalogBundle\Application\ProductAccess;
+use Phil\CommerceCatalogBundle\Application\ProductPage;
 use Phil\CommerceCatalogBundle\Application\ProductTexts;
 use Phil\CommerceCatalogBundle\Application\ProductTypeChecks;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
@@ -50,6 +52,7 @@ use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrineProductRepository
 use Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds\ProductFeeds;
 use Phil\CommerceCatalogBundle\PhilCommerceCatalogBundle;
 use Phil\CommerceCatalogBundle\Tests\Functional\App\TestKernel;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -69,6 +72,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 #[CoversClass(DoctrineCommunityCopyLedger::class)]
 final class CatalogFlowTest extends KernelTestCase
 {
+    use QueryBudget;
+
     #[Override]
     protected static function getKernelClass(): string
     {
@@ -138,6 +143,23 @@ final class CatalogFlowTest extends KernelTestCase
         self::assertStringNotContainsString('SECRET', $xml);
         self::assertStringNotContainsString('<g:sale_price>', $xml);
         self::assertTrue(self::getContainer()->has('console.command_loader'));
+    }
+
+    public function testAPageOfTheListingReadsAFixedNumberOfQueries(): void
+    {
+        $products = $this->service(ProductRepository::class, ProductRepository::class);
+
+        foreach (range(1, 6) as $number) {
+            $product = Product::create('MAP-'.$number, ProductKind::Physical, 'Map '.$number, Money::of(1_000, Currency::of('CAD')), 'goods');
+            $product->changeOffer(Offer::of(Visibility::Listed, true));
+            $products->add($product);
+        }
+
+        $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class)->flush();
+        $listing = $this->service(ProductListing::class, ProductListing::class);
+        $page = $this->assertQueryBudget(2, static fn (): ProductPage => $listing->page(null, locale: 'fr'));
+
+        self::assertGreaterThanOrEqual(6, \count($page->products));
     }
 
     /**

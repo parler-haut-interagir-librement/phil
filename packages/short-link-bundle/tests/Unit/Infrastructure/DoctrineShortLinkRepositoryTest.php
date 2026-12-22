@@ -143,7 +143,8 @@ final class DoctrineShortLinkRepositoryTest extends TestCase
 
         $this->entityManager->clear();
 
-        self::assertSame(['third', 'second', 'first'], $this->codes($this->repository->page('', 0, 10)));
+        self::assertSame(['third', 'second', 'first'], $this->codes($links = $this->repository->page('', 0, 10)));
+        self::assertTrue($this->entityManager->getUnitOfWork()->isReadOnly($links[0]), 'the list is read to be shown');
         self::assertSame(['second'], $this->codes($this->repository->page('', 1, 1)));
         self::assertSame(['third'], $this->codes($this->repository->page('', -5, 0)), 'the bounds are kept to a first page of one');
         self::assertSame(3, $this->repository->count(''));

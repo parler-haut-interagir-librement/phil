@@ -21,11 +21,11 @@ interface LoanRepository
     public function save(Loan $loan): void;
 
     /**
-     * The loans that keep a copy — reserved or active —, the earliest first.
+     * The loans that keep these copies — reserved or active —, the earliest first.
      *
      * @return list<Loan>
      */
-    public function holding(Copy $copy): array;
+    public function holding(Copy ...$copies): array;
 
     /**
      * The loan of a copy that is out now, if any.

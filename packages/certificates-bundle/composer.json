@@ -49,6 +49,7 @@
     "require-dev": {
         "ext-zlib": "*",
         "doctrine/doctrine-bundle": "^3.4",
+        "phil/dev-tools": "^0.9@alpha",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",

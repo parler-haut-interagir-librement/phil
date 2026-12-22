@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f635502c4a52ac7bd129d3af58675a808c75054022cffe81027cba796a29101f -->
+<!-- phil-dev source-sha256=ecb1b8defd61c6b66d3e16b06ff16336baba5da1ecfcac8b675159e4f881d80d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,10 @@ La prochaine version est la 0.1.5-alpha.
 
 - Les dépendances de développement prennent `phil/analytics-bundle` 0.4, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+- La liste des liens est lue pour l'affichage seulement : un changement fait à un lien de
+  `ShortLinkRepository::page()` n'est pas enregistré.
+- Un test tient la liste des liens à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne. Les
+  dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

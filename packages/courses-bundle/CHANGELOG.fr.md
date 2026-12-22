@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=83b7a53c18dcfeb4b5319218c0f1a5222bc2625624a845a97e6ea4ded294674b -->
+<!-- phil-dev source-sha256=af203441df95ffbfb35e311d1cecf6cac5efc711853091422f2510083ce31959 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,11 @@ La prochaine version est la 0.8.0-alpha.
   aucune plus ancienne.
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+- La page d'un catalogue lit ensemble les inscriptions et les achèvements de l'apprenant : elle les lisait pour chaque
+  cours. `Completions::completed()` répond pour une liste de cours, et le port `EquivalenceRepository` gagne
+  `memberships()`.
+- Un test tient la page d'un catalogue à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne.
+  Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

@@ -14,9 +14,11 @@ use Phil\ContentBundle\Infrastructure\EasyAdmin\ContentAdmin;
 use Phil\ContentBundle\Infrastructure\Http\ContentAdminController;
 use Phil\ContentBundle\Tests\Functional\App\SlugTakenMeanwhile;
 use Phil\ContentBundle\Tests\Functional\App\TestKernel;
+use Phil\DevTools\Testing\QueryBudget;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
 
@@ -28,6 +30,8 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
 #[CoversClass(ContentAdmin::class)]
 final class ContentAdminTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     #[Override]
@@ -72,6 +76,19 @@ final class ContentAdminTest extends WebTestCase
         self::assertCount(1, $crawler->filter('#phil-content-admin-static_page'));
         self::assertStringContainsString('ouverture', $crawler->filter('table')->text());
         self::assertSame('/admin/contents/'.$news->toString().'/fr', $crawler->filter('table a')->attr('href'));
+    }
+
+    public function testTheListStaysWithinItsBudgetOfQueries(): void
+    {
+        foreach (range(1, 5) as $number) {
+            $this->contents()->publish($this->contents()->create('news', 'fr', ['slug' => 'nouvelle-'.$number]), 'fr');
+        }
+
+        $this->signIn('alice');
+        // One query per kind, then three per content.
+        $page = $this->assertQueryBudget(17, fn (): Crawler => $this->client->request('GET', '/admin/contents/'));
+
+        self::assertStringContainsString('nouvelle-5', $page->filter('#phil-content-admin-news')->closest('section')?->text() ?? $page->text());
     }
 
     public function testAContentIsCreatedThenEditedAndPublishedFromItsPage(): void

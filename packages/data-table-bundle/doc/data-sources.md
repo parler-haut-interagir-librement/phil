@@ -38,6 +38,9 @@ fetch-joins a collection. A page is read through the ORM's `OffsetPaginator`, th
 query, and its count is the `WindowPage`'s total; `find()` reads its rows in one window as wide as the identifiers asked,
 and nothing at all for none.
 
+`fetch()` reads its entities for display only (`Query::HINT_READ_ONLY`): a change made to one of them is not stored. An
+action changes the rows `find()` gives it.
+
 ## In memory
 
 `new InMemoryDataSource($rows, 'id')` filters, sorts and pages rows already loaded. Fields are array keys or property

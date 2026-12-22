@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ShiftsBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Types\Types;
@@ -57,6 +58,16 @@ final readonly class DbalAbsenceRepository implements AbsenceRepository
             'SELECT COUNT(*) FROM '.ShiftsTables::ABSENCES.' WHERE volunteer = ? AND lifted_at IS NULL AND recorded_at >= ?',
             [$volunteer, $since],
             [Types::STRING, Types::DATETIME_UTC_IMMUTABLE],
+        ));
+    }
+
+    #[Override]
+    public function countsSince(array $volunteers, DateTimeImmutable $since): array
+    {
+        return array_map(Json::int(...), $this->connection->fetchAllKeyValue(
+            'SELECT volunteer, COUNT(*) FROM '.ShiftsTables::ABSENCES.' WHERE volunteer IN (?) AND lifted_at IS NULL AND recorded_at >= ? GROUP BY volunteer',
+            [$volunteers, $since],
+            [ArrayParameterType::STRING, Types::DATETIME_UTC_IMMUTABLE],
         ));
     }
 

@@ -6,6 +6,15 @@ All notable changes to `phil/commerce-catalog-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The entities `CommunityCopyClaim` and `CommunityCopyFunding`, which never change once written, are read-only for the
+  ORM: it no longer compares them at each flush.
+- A test holds a page of the product listing to its number of queries, so that no query is added for each row. The
+  development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
+
 ## 0.3.0-alpha - 2026-12-18
 
 ### Changed

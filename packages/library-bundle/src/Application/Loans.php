@@ -235,13 +235,13 @@ final readonly class Loans
     }
 
     /**
-     * The loans that keep a copy now or later, the earliest first.
+     * The loans that keep these copies now or later, the earliest first.
      *
      * @return list<Loan>
      */
-    public function holding(Copy $copy): array
+    public function holding(Copy ...$copies): array
     {
-        return $this->loans->holding($copy);
+        return $this->loans->holding(...$copies);
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9300d93c438f6f6d5e819fed7f50c8441b9ee040cf867d3dcc077b4203a9056f -->
+<!-- phil-dev source-sha256=7c40586ba2cece16593d01d847f23540f9d0eefcc1d4de21b45e0c3705c1e36f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -44,6 +44,10 @@ La prochaine version est la 0.4.0-alpha.
   `default`.
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+- Les entités `Attendance`, `EventHost` et `PersonalFeedToken`, qui ne changent jamais une fois écrites, sont en
+  lecture seule pour l'ORM : il ne les compare plus à chaque enregistrement.
+- Un test tient la page d'une période à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne.
+  Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

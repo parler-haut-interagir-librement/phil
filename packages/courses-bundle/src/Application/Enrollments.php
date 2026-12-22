@@ -73,6 +73,20 @@ final readonly class Enrollments
     }
 
     /**
+     * @return array<string, Enrollment> the learner's enrollments, by course identifier
+     */
+    public function byCourse(LearnerId $learner): array
+    {
+        $enrollments = [];
+
+        foreach ($this->enrollments->ofLearner($learner) as $enrollment) {
+            $enrollments[$enrollment->course->value] = $enrollment;
+        }
+
+        return $enrollments;
+    }
+
+    /**
      * @return array<string, Progress> by activity identifier
      */
     public function progresses(Enrollment $enrollment): array

@@ -13,6 +13,7 @@ use Phil\ContentBundle\Tests\Functional\App\Entity\News;
 use Phil\ContentBundle\Tests\Functional\App\Entity\NewsId;
 use Phil\ContentBundle\Tests\Functional\App\Entity\StaticPage;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
+use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -62,6 +63,7 @@ final class TestKernel extends Kernel
 
     private function configureContainer(ContainerConfigurator $container): void
     {
+        QueryCountingMiddleware::register($container);
         $container->extension('framework', [
             'secret' => 'test',
             'test' => true,

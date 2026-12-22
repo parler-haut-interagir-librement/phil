@@ -51,7 +51,8 @@ abstract class RepositoryTestCase extends TestCase
         $this->entityManager()->clear();
 
         self::assertSame(['first', 'second'], array_map(static fn (Section $section): string => $section->key(), $repository->sections()));
-        self::assertSame(['a', 'b', 'c'], array_map(static fn (Question $question): string => $question->anchor(), $repository->questions()));
+        self::assertSame(['a', 'b', 'c'], array_map(static fn (Question $question): string => $question->anchor(), $questions = $repository->questions()));
+        self::assertTrue($this->entityManager()->getUnitOfWork()->isReadOnly($questions[0]), 'the questions are read to be shown');
         self::assertSame(['a', 'b'], array_map(static fn (Question $question): string => $question->anchor(), $repository->questionsOf($repository->sectionByKey('first') ?? throw new RuntimeException())));
         self::assertSame([$b->id, $c->id], array_keys($repository->questionTranslations(true)));
         self::assertCount(3, $repository->questionTranslations(false));

@@ -14,7 +14,7 @@ use Symfony\Component\Uid\Uuid;
  * A member who attends an event: one of its occurrences, by its start in UTC, or all of them. One row per event,
  * occurrence and member.
  */
-#[ORM\Entity]
+#[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: self::TABLE)]
 #[ORM\UniqueConstraint(name: 'phil_calendar_attendance_unique', columns: ['event', 'occurrence', 'member'])]
 #[ORM\Index(name: 'phil_calendar_attendance_member', columns: ['member'])]

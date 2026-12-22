@@ -52,6 +52,7 @@
         "doctrine/persistence": "^4.2",
         "phil/access-links": "^0.2@dev",
         "phil/commerce-logistics-bundle": "^0.6@dev",
+        "phil/dev-tools": "^0.9@alpha",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",

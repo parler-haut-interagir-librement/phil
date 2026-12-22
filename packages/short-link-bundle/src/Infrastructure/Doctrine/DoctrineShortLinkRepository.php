@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Override;
 use Phil\ShortLinkBundle\Domain\Contract\ShortLinkRepository;
@@ -101,6 +102,7 @@ final readonly class DoctrineShortLinkRepository implements ShortLinkRepository
             ->setFirstResult(max(0, $offset))
             ->setMaxResults(max(1, $limit))
             ->getQuery()
+            ->setHint(Query::HINT_READ_ONLY, true)
             ->getResult();
     }
 

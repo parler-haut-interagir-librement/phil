@@ -47,6 +47,7 @@
         "phil/commerce-quick-order-bundle": "^0.1@dev",
         "phil/custom-fields": "^0.1@dev",
         "phil/custom-fields-bundle": "^0.1@dev",
+        "phil/dev-tools": "^0.9@alpha",
         "phil/product-feeds": "^0.1@dev",
         "phil/redirects-bundle": "^0.1.4@dev || ^0.2@dev",
         "phil/resource": "^0.1@dev",

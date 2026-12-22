@@ -7,6 +7,7 @@ namespace Phil\NewsletterArchiveBundle\Tests\Functional;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\NewsletterArchiveBundle\Application\Archive;
 use Phil\NewsletterArchiveBundle\Application\IssueFeed;
 use Phil\NewsletterArchiveBundle\Infrastructure\Console\ArchiveCommand;
@@ -54,6 +55,8 @@ use Symfony\Component\HttpKernel\KernelInterface;
 #[CoversClass(ArchiveCommand::class)]
 final class ArchiveBundleTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     /**
@@ -84,6 +87,18 @@ final class ArchiveBundleTest extends WebTestCase
         $lists->save(new MailingList('l1', Site::default(), 'news', 'News', false, 'default', new DateTimeImmutable()));
         $lists->save(new MailingList('l2', Site::default(), 'events', 'Events', false, 'default', new DateTimeImmutable()));
         $this->service(TemplateRepository::class)->save(new Template('branded', Site::default(), '{{ subject }}', Stage::TEMPLATE, new DateTimeImmutable()));
+    }
+
+    public function testTheArchiveReadsAFixedNumberOfQueries(): void
+    {
+        foreach (range(1, 5) as $number) {
+            $this->sent('c'.$number, 'Issue '.$number, '2026-10-0'.$number, 'l1');
+            $this->archive()->publish('c'.$number, ['games']);
+        }
+
+        $page = $this->assertQueryBudget(5, fn (): Crawler => $this->client->request('GET', '/newsletter/archive/'));
+
+        self::assertCount(5, $page->filter('ol.phil-newsletter-archive__issues > li'));
     }
 
     public function testTheArchiveListsThePublishedIssuesAPageAtATime(): void

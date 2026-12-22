@@ -20,6 +20,8 @@ The next version is 0.4.0-alpha.
 
 - The delete button takes the `danger` variant of the new Button of `phil/ux-kit-bundle`, which replaces
   `destructive`; the notice asking to sign in, rendered with the page, no longer has a live role.
+- A test holds the threads of a page to their number of queries, so that no query is added for each row. The
+  development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

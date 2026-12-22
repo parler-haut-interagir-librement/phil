@@ -138,6 +138,22 @@ final readonly class Equivalences
     }
 
     /**
+     * @param list<CourseId> $courses
+     *
+     * @return array<string, string> the group of each course that is in one, by course identifier
+     */
+    public function groupsOf(array $courses): array
+    {
+        $groups = [];
+
+        foreach ($this->groups->memberships($courses) as $member) {
+            $groups[$member->course->value] = $member->group->value;
+        }
+
+        return $groups;
+    }
+
+    /**
      * @return list<CourseId> the other courses of the course's group, by language; none when it is in no group
      */
     public function equivalents(CourseId $course): array

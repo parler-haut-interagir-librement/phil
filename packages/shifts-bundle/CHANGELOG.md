@@ -22,6 +22,11 @@ The next version is 0.3.0-alpha.
 ### Changed
 
 - Requires `phil/shifts` 0.4, the minor version released with it, and no earlier one.
+- The swap board reads the rosters of its offers in one query, and the page of a roster the absences of its volunteers
+  in one: each made one per line. The ports `RosterRepository` and `AbsenceRepository` gain `several()` and
+  `countsSince()`.
+- A test holds the lists of the shifts, the swap board and the page of a roster to their number of queries, so that no
+  query is added for each row. The development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

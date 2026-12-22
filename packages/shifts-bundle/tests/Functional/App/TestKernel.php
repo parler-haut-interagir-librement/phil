@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
 use Phil\ShiftsBundle\Tests\Fixtures\KnownBirthDates;
 use Psr\EventDispatcher\EventDispatcherInterface as PsrEventDispatcherInterface;
 use Psr\Log\NullLogger;
@@ -88,6 +89,7 @@ final class TestKernel extends Kernel
 
     private function configureContainer(ContainerConfigurator $container): void
     {
+        QueryCountingMiddleware::register($container);
         $container->extension('framework', [
             'secret' => 'a test secret that is long enough',
             'test' => true,

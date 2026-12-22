@@ -14,6 +14,8 @@ The next version is 0.7.2-alpha.
 
 - The development requirements take `phil/standard-webhooks-bundle` 0.7, the minor version published on 2026-12-18, and
   no earlier one.
+- A test holds the bell and the list to their number of queries, so that no query is added for each row. The
+  development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

@@ -54,6 +54,7 @@ final class AbsencesTest extends TestCase
         self::assertEquals([new Absence('desk-am', 'ada', new DateTimeImmutable('2026-11-28T09:00:00Z'), 'grace')], $stage->absences->ofVolunteer('ada'));
         // Without a threshold, the absences block nothing.
         self::assertFalse($stage->absences->isBlocked('ada'));
+        self::assertSame([], $stage->absences->blockedFrom($roster));
 
         self::assertTrue($stage->absences->forgive('desk-am', 'ada'));
         self::assertFalse($stage->absences->forgive('desk-am', 'ada'));
@@ -86,6 +87,10 @@ final class AbsencesTest extends TestCase
         self::assertSame(2, $stage->absences->count('ada'));
         self::assertTrue($stage->absences->isBlocked('ada'));
         self::assertFalse($stage->absences->isBlocked('cy'));
+
+        self::assertSame([], $stage->absences->blockedFrom($stage->rosters->plan(Stage::desk('night', '22:00:00', '23:00:00'))));
+        self::assertSame([], $stage->absences->blockedFrom($stage->rosters->signUp('night', 'cy', [])));
+        self::assertSame(['ada'], $stage->absences->blockedFrom($stage->rosters->assign('night', 'ada', 'grace')));
 
         $this->assertRequestRefused(RequestRefused::ABSENCES, static fn (): mixed => $stage->rosters->signUp('evening', 'ada', []));
         $this->assertRequestRefused(RequestRefused::ABSENCES, static fn (): mixed => $stage->rosters->expressInterest('cloakroom', 'ada', []));

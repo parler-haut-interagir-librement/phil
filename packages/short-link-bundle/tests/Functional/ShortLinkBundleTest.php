@@ -7,6 +7,7 @@ namespace Phil\ShortLinkBundle\Tests\Functional;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\ShortLinkBundle\Application\ShortLinkDraft;
 use Phil\ShortLinkBundle\Application\ShortLinks;
 use Phil\ShortLinkBundle\Domain\Model\ShortLink;
@@ -18,6 +19,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 /**
@@ -29,6 +31,8 @@ use Symfony\Component\HttpKernel\KernelInterface;
 #[CoversClass(ShortLinkType::class)]
 final class ShortLinkBundleTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     /**
@@ -197,6 +201,17 @@ final class ShortLinkBundleTest extends WebTestCase
 
         $this->client->request('GET', '/admin/short-links/'.$link->id().'/qr-code.svg', server: $this->reader());
         self::assertSame(403, $this->client->getResponse()->getStatusCode());
+    }
+
+    public function testTheListReadsAFixedNumberOfQueries(): void
+    {
+        foreach (range(1, 6) as $number) {
+            $this->create('https://example.com/'.$number, 'code'.$number);
+        }
+
+        $page = $this->assertQueryBudget(2, fn (): Crawler => $this->client->request('GET', '/admin/short-links/', server: $this->admin()));
+
+        self::assertCount(6, $page->filter('tbody tr'));
     }
 
     public function testTheListSearchesAndPages(): void

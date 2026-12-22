@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d14a3b028d11f9cac584a157907d014e4b0b94cb98a7bee7bd82c854506be31c -->
+<!-- phil-dev source-sha256=053759bbdeb441cb4c7be9d795a36ca967ff4e18b6f73cd5633c174b13545d15 -->
 # Mineurs et absences
 
 Deux règles facultatives gardent l'accès aux quarts : un bénévole **mineur** rejoint un quart une fois enregistré le
@@ -104,6 +104,7 @@ l'avoir dit, depuis la page de la liste ou par `Absences` :
 | `forgive($shiftId, $volunteer)` | Reprend une absence enregistrée par erreur. |
 | `count($volunteer)` | Les absences qui comptent : enregistrées pendant la fenêtre, non levées. |
 | `isBlocked($volunteer)`, `assertMayJoinFreely()` | Si le bénévole a atteint le seuil. |
+| `blockedFrom($roster)` | Les bénévoles de la liste qui l'ont atteint, lus en une requête. |
 | `lift($volunteer, $organiser)` | Lève le blocage : les absences qui comptaient ne comptent plus. |
 | `ofVolunteer($volunteer)`, `absentFrom($shiftId)` | Les absences d'un bénévole, les levées aussi ; les bénévoles absents d'un quart. |
 

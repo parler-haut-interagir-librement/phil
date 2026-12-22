@@ -98,6 +98,7 @@ the roster page or through `Absences`:
 | `forgive($shiftId, $volunteer)` | Takes back an absence recorded by mistake. |
 | `count($volunteer)` | The absences that count: recorded over the window, not lifted. |
 | `isBlocked($volunteer)`, `assertMayJoinFreely()` | Whether the volunteer reached the threshold. |
+| `blockedFrom($roster)` | The volunteers of the roster who reached it, read in one query. |
 | `lift($volunteer, $organiser)` | Lifts the block: the absences that counted no longer do. |
 | `ofVolunteer($volunteer)`, `absentFrom($shiftId)` | The absences of a volunteer, lifted ones too; the volunteers absent from a shift. |
 

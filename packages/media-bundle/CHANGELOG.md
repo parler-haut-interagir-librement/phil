@@ -14,6 +14,8 @@ The next version is 0.7.1-alpha.
 
 - The development requirements take `phil/svg-sanitizer` 0.2, the minor version published on 2026-12-18, and no earlier
   one.
+- A test holds the explorer to its number of queries, so that no query is added for each row. The development
+  requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

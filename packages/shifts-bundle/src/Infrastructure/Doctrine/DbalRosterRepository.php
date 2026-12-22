@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ShiftsBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
@@ -86,6 +87,12 @@ final readonly class DbalRosterRepository implements RosterRepository
         $row = $this->connection->fetchAssociative('SELECT definition, places, revision FROM '.ShiftsTables::SHIFTS.' WHERE shift_id = ?', [$shiftId]);
 
         return false === $row ? null : new StoredRoster($this->roster($row), Json::int($row['revision']));
+    }
+
+    #[Override]
+    public function several(array $shiftIds): array
+    {
+        return $this->rosters('SELECT definition, places FROM '.ShiftsTables::SHIFTS.' WHERE shift_id IN (?)', [$shiftIds], [ArrayParameterType::STRING]);
     }
 
     #[Override]
@@ -181,8 +188,8 @@ final readonly class DbalRosterRepository implements RosterRepository
     }
 
     /**
-     * @param list<mixed>                $parameters
-     * @param list<ParameterType|string> $types
+     * @param list<mixed>                                   $parameters
+     * @param list<ArrayParameterType|ParameterType|string> $types
      *
      * @return list<Roster>
      */

@@ -13,6 +13,8 @@ The next version is 0.2.8-alpha.
 ### Changed
 
 - The development requirements take `phil/api-contract` 0.2, the minor version released with it, and no earlier one.
+- A test holds the list of the tokens to its number of queries, so that no query is added for each row. The
+  development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

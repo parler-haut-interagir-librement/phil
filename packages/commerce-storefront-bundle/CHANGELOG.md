@@ -10,6 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
+### Changed
+
+- The orders of an account are read in one query, for display only: the page read each order apart. The port
+  `CustomerOrders` gives them by `ordersOf()`, which replaces `numbersOf()`; an application with its own adapter
+  returns the orders instead of their numbers.
+- A test holds the list of the products and the orders of an account to their number of queries, so that no query is
+  added for each row. The development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
+
 ### Fixed
 
 - The body of the email that carries the claim link is translated: it showed the translation keys

@@ -19,7 +19,7 @@ final readonly class CustomerOrderList
     public const int PAGE = 20;
 
     public function __construct(
-        private CustomerOrders $numbers,
+        private CustomerOrders $customerOrders,
         private OrderRepository $orders,
         private CheckoutRepository $checkouts,
     ) {
@@ -30,19 +30,13 @@ final readonly class CustomerOrderList
      */
     public function page(string $customer, ?string $after = null): array
     {
-        $numbers = $this->numbers->numbersOf($customer, $after, self::PAGE + 1);
-        $more = \count($numbers) > self::PAGE;
-        $orders = [];
-
-        foreach (\array_slice($numbers, 0, self::PAGE) as $number) {
-            $order = $this->orders->find($number);
-
-            if ($order instanceof Order && $this->owns($customer, $order)) {
-                $orders[] = $order;
-            }
+        if ('' === $customer) {
+            return [[], null];
         }
 
-        return [$orders, $more ? $numbers[self::PAGE - 1] : null];
+        $orders = $this->customerOrders->ordersOf($customer, $after, self::PAGE + 1);
+
+        return [\array_slice($orders, 0, self::PAGE), \count($orders) > self::PAGE ? $orders[self::PAGE - 1]->number : null];
     }
 
     public function owns(string $customer, Order $order): bool

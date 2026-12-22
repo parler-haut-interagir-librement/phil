@@ -129,17 +129,18 @@ abstract class RepositoryTestCase extends TestCase
         $this->entityManager->clear();
 
         $orders = new DoctrineCustomerOrders($this->entityManager);
+        $numbers = static fn (string $customer, ?string $after, int $limit): array => array_map(static fn (Order $order): string => $order->number, $orders->ordersOf($customer, $after, $limit));
 
-        self::assertSame(['A-3', 'A-2', 'G-1', 'A-1'], $orders->numbersOf('ada', null, 10));
-        self::assertSame(['A-3', 'A-2'], $orders->numbersOf('ada', null, 2));
-        self::assertSame(['G-1', 'A-1'], $orders->numbersOf('ada', 'A-2', 2));
-        self::assertSame(['A-2', 'G-1'], $orders->numbersOf('ada', 'A-3', 2), 'Two orders of one moment come by number.');
-        self::assertSame([], $orders->numbersOf('ada', 'A-1', 10));
-        self::assertSame(['L-1'], $orders->numbersOf('linus', null, 10));
-        self::assertSame([], $orders->numbersOf('nobody', null, 10));
-        self::assertSame(['A-3', 'A-2', 'G-1', 'A-1'], $orders->numbersOf('ada', 'NOPE', 10), 'An unknown cursor starts at the top.');
-        self::assertCount(1, $orders->numbersOf('ada', null, 0));
-        self::assertCount(4, $orders->numbersOf('ada', null, 1_000));
+        self::assertSame(['A-3', 'A-2', 'G-1', 'A-1'], $numbers('ada', null, 10));
+        self::assertSame(['A-3', 'A-2'], $numbers('ada', null, 2));
+        self::assertSame(['G-1', 'A-1'], $numbers('ada', 'A-2', 2));
+        self::assertSame(['A-2', 'G-1'], $numbers('ada', 'A-3', 2), 'Two orders of one moment come by number.');
+        self::assertSame([], $numbers('ada', 'A-1', 10));
+        self::assertSame(['L-1'], $numbers('linus', null, 10));
+        self::assertSame([], $numbers('nobody', null, 10));
+        self::assertSame(['A-3', 'A-2', 'G-1', 'A-1'], $numbers('ada', 'NOPE', 10), 'An unknown cursor starts at the top.');
+        self::assertCount(1, $numbers('ada', null, 0));
+        self::assertCount(4, $numbers('ada', null, 1_000));
     }
 
     private function placed(string $number, string $at): Checkout

@@ -19,6 +19,8 @@ The next version is 0.1.6-alpha.
   one.
 - The test kernel draws with the UX kit of its own checkout: it read the one of the main checkout first, so that the
   tests run in a worktree proved another version of the kit.
+- A test holds the page of a subject to its number of queries, so that no query is added for each row. The development
+  requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

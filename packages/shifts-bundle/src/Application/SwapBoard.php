@@ -143,9 +143,14 @@ final readonly class SwapBoard
         $now = $this->clock->now();
         $entries = [];
         $rosters = [];
+        $offers = $this->swaps->active($limit);
 
-        foreach ($this->swaps->active($limit) as $offer) {
-            $roster = $rosters[$offer->shiftId] ??= $this->rosters->find($offer->shiftId)?->roster;
+        foreach ($this->rosters->several(array_map(static fn (SwapOffer $offer): string => $offer->shiftId, $offers)) as $roster) {
+            $rosters[$roster->shift->id] = $roster;
+        }
+
+        foreach ($offers as $offer) {
+            $roster = $rosters[$offer->shiftId] ?? null;
 
             if ($roster instanceof Roster && $roster->shift->isOpenAt($now) && !$offer->isStale($roster)) {
                 $entries[] = new BoardEntry($offer, $roster);

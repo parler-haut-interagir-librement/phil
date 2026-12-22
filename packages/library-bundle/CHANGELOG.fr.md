@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cedcf5d5872690165df4525984969cdefb5d47c9c424c66eb1c27aa832ce295b -->
+<!-- phil-dev source-sha256=e6855a7ea338ce079354b9bfc8dbfd3b9dcd5a8e989ac88a86d9b53bddca2bd3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,13 @@ Tous les changements notables de `phil/library-bundle` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- La page d'un titre lit les prêts de tous ses exemplaires en une requête : elle en faisait une par exemplaire.
+  `Loans::holding()` et le port `LoanRepository` prennent plusieurs exemplaires.
+- Un test tient le catalogue et la page d'un titre à leur nombre de requêtes, afin qu'aucune requête ne s'ajoute pour
+  chaque ligne. Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

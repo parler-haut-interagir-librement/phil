@@ -13,7 +13,7 @@ use Symfony\Component\Uid\Uuid;
  * The secret of a member's own iCalendar feed, one per member, kept as its SHA-256 digest: the secret itself is shown
  * once, when it is issued, and cannot be read back from the table. When it was issued, as a moment in UTC.
  */
-#[ORM\Entity]
+#[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: self::TABLE)]
 #[ORM\UniqueConstraint(name: 'phil_calendar_feed_token_member', columns: ['member'])]
 #[ORM\UniqueConstraint(name: 'phil_calendar_feed_token_digest', columns: ['digest'])]

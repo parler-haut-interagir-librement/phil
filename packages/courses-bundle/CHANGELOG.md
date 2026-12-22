@@ -22,6 +22,11 @@ The next version is 0.8.0-alpha.
 - The development requirements take `phil/organizations-bundle` 0.4, the minor version released with it, and no earlier
   one.
 - The development requirements take `phil/ux-kit-bundle` 0.10, the minor version released with it, and no earlier one.
+- The page of a catalogue reads the enrollments and the completions of the learner together: it read them for each
+  course. `Completions::completed()` answers for a list of courses, and the port `EquivalenceRepository` gains
+  `memberships()`.
+- A test holds the page of a catalogue to its number of queries, so that no query is added for each row. The
+  development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

@@ -12,7 +12,7 @@ use Phil\Ddd\Exception\InvalidValue;
  * What one order gave towards the community copies of one product, in the product's minor units: one row per product
  * and order, so that an order counted twice funds once.
  */
-#[ORM\Entity]
+#[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: 'phil_commerce_catalog_community_copy_funding')]
 final class CommunityCopyFunding
 {

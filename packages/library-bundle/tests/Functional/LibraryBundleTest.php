@@ -11,6 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\LibraryBundle\Application\Catalogue;
 use Phil\LibraryBundle\Application\Loans;
 use Phil\LibraryBundle\Application\Message\SendLoanReminder;
@@ -69,6 +70,8 @@ use Throwable;
 #[CoversClass(DoctrineLoanRepository::class)]
 final class LibraryBundleTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     #[Override]
@@ -156,6 +159,26 @@ final class LibraryBundleTest extends WebTestCase
 
         $this->client->request('GET', '/library/titles/01a1d417-7260-75f5-8070-9337bfaf98af');
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testTheCatalogueAndATitleReadAFixedNumberOfQueries(): void
+    {
+        $id = '';
+
+        foreach (range(1, 5) as $number) {
+            $id = $this->shelve('Azul '.$number, array_map(static fn (int $copy): string => \sprintf('G-%d-%d', $number, $copy), range(1, 5)), 2, 4);
+        }
+
+        $this->service(Loans::class, Loans::class)->lend('G-5-1', 'card-7');
+        $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
+        $entityManager->clear();
+
+        $list = $this->assertQueryBudget(2, fn (): Crawler => $this->client->request('GET', '/library/'));
+        self::assertCount(2, $list->filter('a[href^="/library/titles/"]'), 'The page of the test kernel.');
+
+        $entityManager->clear();
+        $title = $this->assertQueryBudget(3, fn (): Crawler => $this->client->request('GET', '/library/titles/'.$id));
+        self::assertCount(5, $title->filter('tbody tr'));
     }
 
     public function testAnIdentifierOtherThanAVersionedUuidIsNotRouted(): void

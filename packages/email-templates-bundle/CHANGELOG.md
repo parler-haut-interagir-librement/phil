@@ -20,6 +20,8 @@ The next version is 0.3.0-alpha.
 - The administration follows the new `Button` and `Alert` of `phil/ux-kit-bundle`: the reset button and the refusals
   are in `danger`; the message of a change done is an alert rendered with the page, no longer wrapped in a
   `role="status"` region.
+- A test holds the list of the templates to its number of queries, three per item at most. The development
+  requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Removed
 

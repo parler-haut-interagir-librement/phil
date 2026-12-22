@@ -10,6 +10,7 @@ use Phil\CommerceStorefrontBundle\Application\ProductDetails;
 use Phil\CommerceStorefrontBundle\Infrastructure\Http\CatalogueController;
 use Phil\CommerceStorefrontBundle\Infrastructure\Http\Pages;
 use Phil\CommerceStorefrontBundle\Infrastructure\Http\StorefrontContext;
+use Phil\DevTools\Testing\QueryBudget;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -25,6 +26,8 @@ use Symfony\Component\DomCrawler\Crawler;
 #[CoversClass(Pages::class)]
 final class CatalogueTest extends StorefrontTestCase
 {
+    use QueryBudget;
+
     public function testTheListPagesThroughTheListedProductsWithACursor(): void
     {
         $page = $this->client->request('GET', '/shop/');
@@ -38,6 +41,13 @@ final class CatalogueTest extends StorefrontTestCase
         self::assertSame(['Map', 'Shirt'], $next->filter('.phil-storefront__product h2')->each(static fn (Crawler $node): string => trim($node->text())));
         self::assertCount(0, $next->filter('a[rel=next]'), 'The variants, the unlisted and the withdrawn products are not listed.');
         self::assertSame('/shop/', $next->filter('.phil-storefront__pages a')->first()->attr('href'));
+    }
+
+    public function testTheListReadsAFixedNumberOfQueries(): void
+    {
+        $page = $this->assertQueryBudget(2, fn (): Crawler => $this->client->request('GET', '/shop/'));
+
+        self::assertCount(2, $page->filter('.phil-storefront__product'));
     }
 
     public function testTheFiltersAreALinkToShare(): void

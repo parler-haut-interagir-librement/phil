@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e73ee37b5ce8821a87b84d60170b4c1c1722e55db81b4ef95af5a01c5103081 -->
+<!-- phil-dev source-sha256=9fb7670077f673ffcc3aeb9c9faac097eb30b98d677b2df2c68b730fbaaf974c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ La prochaine version est la 0.3.0-alpha.
 - L'administration suit les nouveaux `Button` et `Alert` de `phil/ux-kit-bundle` : le bouton de remise à zéro et
   les refus sont en `danger` ; le message d'un changement effectué est une alerte rendue avec la page, sans région
   `role="status"` autour.
+- Un test tient la liste des modèles à son nombre de requêtes, trois par élément au plus. Les dépendances de
+  développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Retiré
 

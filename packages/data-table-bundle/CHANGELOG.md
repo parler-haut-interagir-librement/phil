@@ -16,6 +16,10 @@ The next version is 0.2.1-alpha.
   earlier one.
 - The button of a destructive action, and the one that confirms it, take the `danger` variant of the new Button of
   `phil/ux-kit-bundle`, which replaces `destructive`; the other confirmations take `primary`, which replaces `default`.
+- `DoctrineDataSource::fetch()` reads its entities for display only: a change made to one of them is not stored. The
+  rows an action receives, by `find()`, are changed as before.
+- A test holds a page of `DoctrineDataSource` to its number of queries, so that no query is added for each row. The
+  development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

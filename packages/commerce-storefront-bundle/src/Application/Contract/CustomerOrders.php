@@ -4,20 +4,23 @@ declare(strict_types=1);
 
 namespace Phil\CommerceStorefrontBundle\Application\Contract;
 
+use Phil\CommerceBundle\Domain\Model\Order;
+
 /**
  * The orders of a customer, for their account: the core finds an order by its number only.
- * `Infrastructure\Doctrine\DbalCustomerOrders` reads the core's table on DBAL.
+ * `Infrastructure\Doctrine\DoctrineCustomerOrders` reads the core's orders with the ORM.
  */
 interface CustomerOrders
 {
     public const int MAX_LIMIT = 100;
 
     /**
-     * The numbers of the customer's placed or cancelled orders, newest number first, after the cursor, at most `$limit`.
+     * The customer's placed or cancelled orders, the newest first, after the order the cursor numbers. They are read to be
+     * shown: a change made to one of them is not stored.
      *
-     * @param int $limit the most numbers, brought within 1 to `MAX_LIMIT` by the adapter
+     * @param int $limit the most orders, brought within 1 to `MAX_LIMIT` by the adapter
      *
-     * @return list<string>
+     * @return list<Order>
      */
-    public function numbersOf(string $customer, ?string $after, int $limit): array;
+    public function ordersOf(string $customer, ?string $after, int $limit): array;
 }

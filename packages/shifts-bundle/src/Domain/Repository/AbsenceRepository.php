@@ -30,6 +30,17 @@ interface AbsenceRepository
     public function countSince(string $volunteer, DateTimeImmutable $since): int;
 
     /**
+     * The same count for each of these volunteers who has one.
+     *
+     * @param list<string> $volunteers
+     *
+     * @return array<array-key, int> by volunteer
+     *
+     * @phpstan-impure
+     */
+    public function countsSince(array $volunteers, DateTimeImmutable $since): array;
+
+    /**
      * Lifts the absences of the volunteer not lifted yet; the number lifted.
      */
     public function lift(string $volunteer, string $liftedBy, DateTimeImmutable $at): int;

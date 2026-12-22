@@ -22,6 +22,8 @@ use Phil\DataTableBundle\Application\Query\TableQuery;
 use Phil\DataTableBundle\Application\Query\TextCriterion;
 use Phil\DataTableBundle\Infrastructure\Doctrine\DoctrineDataSource;
 use Phil\DataTableBundle\Tests\Fixtures\Paper;
+use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
+use Phil\DevTools\Testing\Query\QueryLog;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SortDirection;
@@ -32,11 +34,16 @@ final class DoctrineDataSourceTest extends TestCase
 {
     private EntityManagerInterface $entities;
 
+    private QueryLog $queries;
+
     #[Override]
     protected function setUp(): void
     {
         $configuration = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2).'/Fixtures'], true);
         $configuration->enableNativeLazyObjects(true);
+
+        $this->queries = new QueryLog();
+        $configuration->setMiddlewares([new QueryCountingMiddleware($this->queries)]);
 
         $this->entities = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], $configuration), $configuration);
         new SchemaTool($this->entities)->createSchema([$this->entities->getClassMetadata(Paper::class)]);
@@ -55,6 +62,28 @@ final class DoctrineDataSourceTest extends TestCase
         $page = $this->source()->fetch(new TableQuery([], [new Sort('id', SortDirection::Descending)], 2, 2));
 
         self::assertSame([[3, 2], 5], [$this->ids($page), $page->total]);
+    }
+
+    public function testAPageIsReadInTwoQueriesHoweverManyRows(): void
+    {
+        $source = $this->source();
+        $this->queries->clear();
+        $page = $source->fetch(new TableQuery([], [new Sort('id')], 1, 5));
+
+        self::assertCount(5, $page->rows);
+        self::assertSame(2, $this->queries->count(), print_r($this->queries->shapes(), true));
+    }
+
+    public function testTheRowsShownAreReadOnlyAndTheRowsOfAnActionAreNot(): void
+    {
+        $source = $this->source();
+        $shown = $source->fetch(new TableQuery([], [new Sort('id')], 1, 1))->rows[0];
+        $chosen = $source->find(['2'])[0];
+
+        self::assertInstanceOf(Paper::class, $shown);
+        self::assertInstanceOf(Paper::class, $chosen);
+        self::assertTrue($this->entities->getUnitOfWork()->isReadOnly($shown));
+        self::assertFalse($this->entities->getUnitOfWork()->isReadOnly($chosen));
     }
 
     public function testThePageStaysInsideTheRows(): void

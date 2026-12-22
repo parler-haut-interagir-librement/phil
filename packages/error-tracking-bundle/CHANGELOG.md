@@ -14,6 +14,8 @@ The next version is 0.2.3-alpha.
 
 - The development requirements take `phil/monitoring-bundle` 0.5, the minor version published on 2026-12-18, and no
   earlier one.
+- A test holds the list of the errors to its number of queries, so that no query is added for each row. The
+  development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

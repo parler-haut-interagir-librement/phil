@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25f0ba4fe99e8de9092fa057d39a5d73d14664fbfc052d6cea5e789b4763af4c -->
+<!-- phil-dev source-sha256=e5010ee2dce1afa9782e2ca0482432473d45ba21dc59828835af11767f57d575 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.7.2-alpha.
 
 - Les dépendances de développement prennent `phil/standard-webhooks-bundle` 0.7, la version mineure publiée le
   2026-12-18, et aucune plus ancienne.
+- Un test tient la cloche et la liste à leur nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne.
+  Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

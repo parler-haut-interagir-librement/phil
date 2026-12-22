@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ccf89a39ab56ea29e34998f2da37a03a2cd556c4f86e592e24de1878bf02e09 -->
+<!-- phil-dev source-sha256=43713833c453c182f059e55e380d18a7a0543f1f9c15bd6c5ab15a96e315b17b -->
 # Points d'extension
 
 Le bundle est en versions `0.x` : les ports, les événements et les services ci-dessous peuvent changer dans une version
@@ -170,11 +170,12 @@ formulaire de téléversement y vérifie un paquet avant l'import.
 
 `Completions::completion(CourseId $course, LearnerId $learner)` répond si un apprenant a terminé un cours : une
 `Completion` — l'inscription, le cours, l'apprenant et le moment, en UTC — ou null. Elle suit la règle qui déclenche
-`CourseCompleted`, et un achèvement reste acquis une fois atteint. Avec les groupes de cours équivalents, un apprenant qui n'a pas terminé le
-cours lui-même reçoit comme réponse le plus ancien achèvement d'un cours équivalent, dont le `course` le nomme. Une autre
-partie de l'application qui garde son propre modèle — certificats, insignes, rapport — la consulte plutôt que de lire
-les entrepôts. `LearningPaths::completion()` répond de même pour un parcours d'apprentissage, avec l'inscription de
-l'apprenant à celui-ci.
+`CourseCompleted`, et un achèvement reste acquis une fois atteint. Avec les groupes de cours équivalents, un apprenant
+qui n'a pas terminé le cours lui-même reçoit comme réponse le plus ancien achèvement d'un cours équivalent, dont le
+`course` le nomme. Une autre partie de l'application qui garde son propre modèle — certificats, insignes, rapport — la
+consulte plutôt que de lire les entrepôts. `Completions::completed()` répond d'un coup pour une liste de cours, par
+identifiant de cours, avec la même règle. `LearningPaths::completion()` répond de même pour un parcours d'apprentissage,
+avec l'inscription de l'apprenant à celui-ci.
 
 Avec phil/certificates-bundle 0.2 ou une version plus récente, qui déclare le port `CourseCompletions`, le bundle enregistre
 `CertificatesCourseCompletions` et fait du port un alias vers lui. phil/certificates-bundle lui demande alors

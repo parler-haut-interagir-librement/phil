@@ -13,6 +13,10 @@ The next version is 0.1.1-alpha.
 ### Changed
 
 - The browser test loads the stylesheet of the UX kit of its own checkout, and no longer the one of the main checkout.
+- The list of the attempts to grade reads each question once, however many attempts showed it: it read every question
+  of every attempt.
+- A test holds the list of the attempts to grade to its number of queries, so that no query is added for each row. The
+  development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
 
 ### Security
 

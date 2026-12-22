@@ -13,7 +13,7 @@
 | `Rosters` | The shifts and their rosters: `plan()`, `correct()`, `remove()`, `signUp()`, `expressInterest()`, `assign()`, `withdraw()`, `allocate()`, `find()`, `upcoming()`, `ofVolunteer()`, `served()`, `isOpen()`, `dispatch()`. |
 | `SwapBoard` | The swap board: `offer()`, `take()`, `approve()`, `refuse()`, `cancel()`, `find()`, `board()`. |
 | `Minors` | The volunteers who are minors and their guardians: `isEnabled()`, `isMinor()`, `mayJoin()`, `assertMayJoin()`, `record()`, `consent()`, `withdrawConsent()`, `contactOf()`, `forget()`. |
-| `Absences` | The unannounced absences: `record()`, `hasStarted()`, `forgive()`, `count()`, `isBlocked()`, `assertMayJoinFreely()`, `lift()`, `ofVolunteer()`, `absentFrom()`. |
+| `Absences` | The unannounced absences: `record()`, `hasStarted()`, `forgive()`, `count()`, `isBlocked()`, `blockedFrom()`, `assertMayJoinFreely()`, `lift()`, `ofVolunteer()`, `absentFrom()`. |
 | `Attestations` | The attestations and background checks the roles ask: `requirements()`, `record()`, `revoke()`, `recordCheck()`, `attestationsOf()`, `checkOf()`, `missing()`, `mayJoin()`, `assertMayJoin()`, `notify()`, `purge()`, `forget()`. |
 | `Hours` | The punches, the report and the completions: `punch()`, `forget()`, `ofShift()`, `report()`, `complete()`. |
 | `Contract\BirthDates` | The birth dates the application knows of its volunteers. |

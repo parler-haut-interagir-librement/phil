@@ -6,6 +6,7 @@ namespace Phil\AssessmentBundle\Application;
 
 use Phil\Assessment\Attempt\Attempt;
 use Phil\Assessment\Attempt\ManualMark;
+use Phil\Assessment\Bank\InMemoryQuestionRepository;
 use Phil\Assessment\Bank\QuestionRepository;
 use Phil\Assessment\Definition\Assessment;
 use Phil\Assessment\Exception\AttemptRefused;
@@ -15,6 +16,7 @@ use Phil\Assessment\Grading\AttemptResult;
 use Phil\Assessment\Grading\Grader;
 use Phil\Assessment\Grading\ItemStatistics;
 use Phil\Assessment\Grading\QuestionStatistics;
+use Phil\Assessment\Question\Question;
 use Phil\Assessment\Score\Decimal;
 use Phil\AssessmentBundle\Application\Exception\AssessmentRefused;
 use Phil\AssessmentBundle\Domain\Repository\AttemptRepository;
@@ -76,7 +78,10 @@ final readonly class Marking
      */
     public function ended(Assessment $assessment): array
     {
-        return array_map(fn (Attempt $attempt): array => ['attempt' => $attempt, 'result' => $this->grade($attempt)], $this->attempts->ended($assessment->id));
+        $attempts = $this->attempts->ended($assessment->id);
+        $grader = new Grader($this->shown($attempts));
+
+        return array_map(static fn (Attempt $attempt): array => ['attempt' => $attempt, 'result' => $grader->grade($attempt)], $attempts);
     }
 
     /**
@@ -87,5 +92,31 @@ final readonly class Marking
     public function statistics(array $ended): array
     {
         return ItemStatistics::of(array_filter(array_map(static fn (array $row): AttemptResult => $row['result'], $ended), static fn (AttemptResult $result): bool => !$result->pending));
+    }
+
+    /**
+     * The versions the attempts showed, each read once however many attempts showed it: a version never changes.
+     *
+     * @param list<Attempt> $attempts
+     */
+    private function shown(array $attempts): InMemoryQuestionRepository
+    {
+        $shown = new InMemoryQuestionRepository();
+
+        foreach ($attempts as $attempt) {
+            foreach ($attempt->items as $item) {
+                if ($shown->find($item->question, $item->version) instanceof Question) {
+                    continue;
+                }
+
+                $question = $this->questions->find($item->question, $item->version);
+
+                if ($question instanceof Question) {
+                    $shown->add($question);
+                }
+            }
+        }
+
+        return $shown;
     }
 }

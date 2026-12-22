@@ -30,6 +30,17 @@ interface RosterRepository
     public function find(string $shiftId): ?StoredRoster;
 
     /**
+     * The rosters of these shifts, without those that are not known.
+     *
+     * @param list<string> $shiftIds
+     *
+     * @return list<Roster>
+     *
+     * @phpstan-impure
+     */
+    public function several(array $shiftIds): array;
+
+    /**
      * Removes a shift, its roster, the offers of its swap board, its punches and the memory of its completion.
      */
     public function remove(string $shiftId): void;

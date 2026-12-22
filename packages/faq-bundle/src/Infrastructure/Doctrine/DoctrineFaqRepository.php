@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\FaqBundle\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 use Override;
 use Phil\FaqBundle\Domain\Contract\FaqRepository;
 use Phil\FaqBundle\Domain\Model\Question;
@@ -64,7 +65,7 @@ final readonly class DoctrineFaqRepository implements FaqRepository
         return $this->entityManager->createQueryBuilder()
             ->select('q', 's')->from(Question::class, 'q')->join('q.section', 's')
             ->orderBy('s.position')->addOrderBy('s.id')->addOrderBy('q.position')->addOrderBy('q.id')
-            ->getQuery()->getResult();
+            ->getQuery()->setHint(Query::HINT_READ_ONLY, true)->getResult();
     }
 
     #[Override]

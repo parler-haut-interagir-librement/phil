@@ -16,6 +16,7 @@ use Phil\CoursesBundle\Infrastructure\Http\CatalogueController;
 use Phil\CoursesBundle\Tests\Functional\App\CartCheckout;
 use Phil\CoursesBundle\Tests\Functional\App\TestKernel;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
+use Phil\DevTools\Testing\QueryBudget;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -28,6 +29,8 @@ use Symfony\Component\DomCrawler\Crawler;
 #[CoversClass(CatalogueController::class)]
 final class CataloguePagesTest extends WebTestCase
 {
+    use QueryBudget;
+
     private const array ADA = ['HTTP_X_USER' => 'ada', 'HTTP_X_UNITS' => 'sales'];
 
     private KernelBrowser $client;
@@ -138,6 +141,22 @@ final class CataloguePagesTest extends WebTestCase
         $this->client->request('GET', '/courses/catalogues/'.$hidden->id->value, server: ['HTTP_X_USER' => 'eve', 'HTTP_X_UNITS' => 'east']);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.phil-courses__count', 'No course');
+    }
+
+    public function testACatalogueReadsAFixedNumberOfQueries(): void
+    {
+        $catalogue = $this->catalogues()->create('Sales', '', CatalogueAudience::Unit, 'sales');
+        $ada = LearnerId::of('ada');
+
+        foreach (range(1, 6) as $number) {
+            $course = $this->courses()->create('Course '.$number);
+            $this->catalogues()->offer($catalogue->id, $course->id);
+            $this->enrollments()->enroll($course->id, $ada);
+        }
+
+        $crawler = $this->assertQueryBudget(5, fn (): Crawler => $this->client->request('GET', '/courses/catalogues/'.$catalogue->id->value, server: self::ADA));
+
+        self::assertCount(6, $crawler->filter('.phil-courses__offer'));
     }
 
     public function testALearnerEnrollsInAFreeCourseAndIsSentToTheCartForACourseSold(): void

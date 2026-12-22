@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3d43f089bcb5f42d373cbcaed44734b6a40bd5d2a5daae207d8bc7b4047dd72 -->
+<!-- phil-dev source-sha256=c630919cdcccc9cfa15dfbf16b445a14ddf9a473497839da32b7291c4feff2d4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.2.3-alpha.
 
 - Les dépendances de développement prennent `phil/monitoring-bundle` 0.5, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+- Un test tient la liste des erreurs à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne.
+  Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

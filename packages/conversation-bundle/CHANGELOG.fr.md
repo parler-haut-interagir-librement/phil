@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c85eba8aeb441fdf303b86a37b82e255dd6129f144efb1ec17951abb66bf3cba -->
+<!-- phil-dev source-sha256=084200c8a71eafafeb45225d49ac1860e7d1eb6eb89d23c51cfa26456cec4a8c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.2.2-alpha.
   bien que les tests lancés dans un worktree prouvaient une autre version du kit.
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+- Un test tient la boîte de réception à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne.
+  Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 
 ### Sécurité
 

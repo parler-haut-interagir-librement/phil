@@ -46,6 +46,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.3",
         "easycorp/easyadmin-bundle": "^5.11.2",
+        "phil/dev-tools": "^0.9@alpha",
         "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
