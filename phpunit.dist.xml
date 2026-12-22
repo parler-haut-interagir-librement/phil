@@ -7,6 +7,8 @@
     sets out to test, and Infection replays only the tests that cover a mutant.
     Integration boots a kernel or talks to a real server; a test that needs a server reads its URL from the
     environment and is skipped without it (phil-dev services).
+    No run history: nothing here orders the tests by it, and ParaTest would hold it next to the results of
+    80,000 tests, which already take close to 1 GB.
 -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
@@ -18,6 +20,7 @@
          requireCoverageMetadata="true"
          bootstrap="tests/bootstrap.php"
          cacheDirectory="var/phpunit"
+         recordTestRunHistory="false"
 >
     <php>
         <ini name="display_errors" value="1" />

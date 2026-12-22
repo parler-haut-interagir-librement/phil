@@ -105,7 +105,15 @@ Open an issue before a large change, so that its design can be agreed first. The
    its tests. A pull request is merged when every check passes.
 
 The checks are Composer scripts of the root: `composer gates` runs them in order, and each one runs alone, for
-instance `composer phpstan` or `composer test`. To check a package on its own, from its directory:
+instance `composer phpstan` or `composer test`. `composer test` replaces each ParaTest process after 500 test
+files: PHP never unloads a class, and a process that ran half the suite can exceed a `memory_limit` of 1 GB. What
+follows `composer test --` goes to ParaTest; the options of `phil-dev test`, such as `--random`, go to
+`vendor/bin/phil-dev test`.
+
+A test writes under `sys_get_temp_dir()`, never in the working directory: it runs a command whose default path is
+relative from a temporary directory.
+
+To check a package on its own, from its directory:
 
 ```sh
 composer install

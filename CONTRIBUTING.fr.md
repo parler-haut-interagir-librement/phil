@@ -119,7 +119,15 @@ Ouvrez un ticket avant un changement important, pour en convenir d'abord de la c
    passent.
 
 Les vérifications sont des scripts Composer de la racine : `composer gates` les exécute dans l'ordre, et chacune
-s'exécute seule, par exemple `composer phpstan` ou `composer test`. Pour vérifier un paquet seul, depuis son dossier :
+s'exécute seule, par exemple `composer phpstan` ou `composer test`. `composer test` remplace chaque processus de
+ParaTest après 500 fichiers de test : PHP ne décharge jamais une classe, et un processus qui a exécuté la moitié de la
+suite peut dépasser un `memory_limit` de 1 Go. Ce qui suit `composer test --` va à ParaTest ; les options de
+`phil-dev test`, comme `--random`, vont à `vendor/bin/phil-dev test`.
+
+Un test écrit sous `sys_get_temp_dir()`, jamais dans le répertoire courant : il exécute depuis un répertoire temporaire
+une commande dont le chemin par défaut est relatif.
+
+Pour vérifier un paquet seul, depuis son dossier :
 
 ```sh
 composer install
