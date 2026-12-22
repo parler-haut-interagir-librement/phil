@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ApiKeysBundle\Domain\Model;
 
+use DateInterval;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\ApiKeysBundle\Domain\Exception\InvalidTokenValue;
@@ -216,6 +217,24 @@ final class ApiToken
     public function expireBy(DateTimeImmutable $expiresAt): void
     {
         $this->expiresAt = min($expiresAt, $this->expiresAt);
+    }
+
+    /**
+     * Ends a token its rotation replaces: revoked at once, or expiring at the end of the grace. The expiry then comes
+     * forward by a second at least, the precision of its column, even when the grace outlasts the token: that change is
+     * what tells the store that a token was already replaced.
+     *
+     * @param non-negative-int $grace in seconds
+     */
+    public function replace(DateTimeImmutable $now, int $grace): void
+    {
+        if (0 === $grace) {
+            $this->revoke($now);
+
+            return;
+        }
+
+        $this->expiresAt = min($now->add(new DateInterval(\sprintf('PT%dS', $grace))), $this->expiresAt->sub(new DateInterval('PT1S')));
     }
 
     /**

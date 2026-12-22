@@ -8,16 +8,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.8-alpha.
+The next version is 0.3.0-alpha.
 
 ### Changed
 
 - The development requirements take `phil/api-contract` 0.2, the minor version released with it, and no earlier one.
 - A test holds the list of the tokens to its number of queries, so that no query is added for each row. The
   development requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
+- `ApiTokenRepository` has a new method, `replace()`, the conditional write of a rotation: an application with its own
+  store adds it (see [Extension points](doc/extension-points.md)).
+- A token rotated with a grace longer than what is left of its life expires a second earlier than it would have.
 
 ### Security
 
+- Two rotations of a token at the same moment no longer give two valid successors. The rotation ends the token by one
+  conditional write and saves the successor in the same transaction; the rotation that comes second throws
+  `InvalidTokenValue` and gives nothing. A rotation that fails halfway no longer leaves both tokens valid.
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on
   the earlier versions, which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`,
   `CVE-2026-156285` and `CVE-2026-156286`.

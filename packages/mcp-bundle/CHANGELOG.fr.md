@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45e4ec02ac765281447bd270e614ce73661750bae84219e99dff2d98e36ea7d8 -->
+<!-- phil-dev source-sha256=451b26358c854b46c26e1b1d7001f06de8cad371e51d92cb9fef0fb332453cf4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,7 +21,7 @@ La prochaine version est la 0.1.1-alpha.
 - Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
   avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
   `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
-- Exige `phil/api-keys-bundle` 0.2.8-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+- Exige `phil/api-keys-bundle` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
   acceptées.
 
 ## 0.1.0-alpha - 2026-12-18

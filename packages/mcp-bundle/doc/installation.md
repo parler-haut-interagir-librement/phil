@@ -84,5 +84,5 @@ phil_mcp:
 ```
 
 The package needs PHP 8.5 or later, Symfony 8.2 with symfony/lock, symfony/mcp-bundle 1.0 (beta), mcp/sdk 0.9 and
-phil/api-keys-bundle 0.2. symfony/console adds the commands of the approvals; Twig, symfony/security-csrf and
+phil/api-keys-bundle 0.3. symfony/console adds the commands of the approvals; Twig, symfony/security-csrf and
 symfony/routing the page; phil/audit-bundle the trail.

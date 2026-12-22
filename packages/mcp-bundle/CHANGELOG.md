@@ -20,7 +20,7 @@ The next version is 0.1.1-alpha.
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on
   the earlier versions, which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`,
   `CVE-2026-156285` and `CVE-2026-156286`.
-- Requires `phil/api-keys-bundle` 0.2.8-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/api-keys-bundle` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.0-alpha - 2026-12-18
 

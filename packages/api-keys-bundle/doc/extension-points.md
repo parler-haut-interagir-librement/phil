@@ -8,7 +8,9 @@ Any service implementing `Phil\ApiKeysBundle\Domain\Contract\ApiTokenRepository`
 bundle's: tokens on another database API, behind a cache. It keeps the promises the bundle's contract tests check —
 `find()` the newest first, then by identifier, within the limit; `recordUse()` writing the last use alone, without
 flushing anything else; `purge()` removing what expired or was revoked strictly before the instant and returning how
-many.
+many; `replace()` ending a rotated token and saving its successor, both or neither, by a write conditional on the row
+being not revoked and holding the expiry that was read, and returning `false` with nothing written otherwise. A store
+that reads then writes without that condition lets two rotations at the same moment give two successors.
 
 ```yaml
 phil_api_keys:

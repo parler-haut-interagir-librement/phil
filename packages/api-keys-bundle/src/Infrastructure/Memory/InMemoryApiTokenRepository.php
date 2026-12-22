@@ -45,6 +45,21 @@ final class InMemoryApiTokenRepository implements ApiTokenRepository, ResetInter
     }
 
     #[Override]
+    public function replace(ApiToken $token, ApiToken $successor, DateTimeImmutable $now, int $grace): bool
+    {
+        $kept = $this->tokens[$token->id()] ?? null;
+
+        if (!$kept instanceof ApiToken || $kept->isRevoked() || $kept->expiresAt()->getTimestamp() !== $token->expiresAt()->getTimestamp()) {
+            return false;
+        }
+
+        $token->replace($now, $grace);
+        $this->save($token, $successor);
+
+        return true;
+    }
+
+    #[Override]
     public function recordUse(ApiToken $token): void
     {
         $this->tokens[$token->id()] = $token;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ApiKeysBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\ApiKeysBundle\Application\Contract\ClientAddressAnonymizer;
 use Phil\ApiKeysBundle\Application\Exception\InvalidCredentials;
@@ -165,12 +166,14 @@ final readonly class ApiTokens
 
     /**
      * A successor with the same owner, name and scopes, lasting as long as the token did, within the longest
-     * lifetime. The token is revoked at once, or keeps working for `$grace` seconds while the client switches.
+     * lifetime. The token is revoked at once, or keeps working for `$grace` seconds while the client switches. Of two
+     * rotations of a token at the same moment, one alone gives a successor.
      *
      * @param non-negative-int $grace
      *
      * @throws TokenNotFound     when there is no such token, or it is another owner's
-     * @throws InvalidTokenValue when the token is revoked or expired, or the owner is out of shape
+     * @throws InvalidTokenValue when the token is revoked or expired, was rotated or revoked at the same moment, or
+     *                           the owner is out of shape
      */
     public function rotate(string $id, TokenOwner|string|null $owner = null, int $grace = 0): IssuedToken
     {
@@ -182,13 +185,16 @@ final readonly class ApiTokens
         }
 
         $lifetime = min($token->expiresAt()->getTimestamp() - $token->createdAt()->getTimestamp(), $this->maxLifetime * 86_400);
-        $successor = $this->issue($token->tokenOwner(), $token->name(), $token->scopes(), $now, $now->modify(\sprintf('+%d seconds', $lifetime)));
+        $successor = $this->draw($token->tokenOwner(), $token->name(), $token->scopes(), $now, $now->add(new DateInterval(\sprintf('PT%dS', $lifetime))));
+
+        if (!$this->tokens->replace($token, $successor->token, $now, $grace)) {
+            throw InvalidTokenValue::because('The token was rotated or revoked at the same moment: this rotation gives no successor.');
+        }
+
+        $this->events?->dispatch(new TokenCreated($successor->token->id()));
 
         if (0 === $grace) {
-            $this->revoke($token->id());
-        } else {
-            $token->expireBy($now->modify(\sprintf('+%d seconds', $grace)));
-            $this->tokens->save($token);
+            $this->events?->dispatch(new TokenRevoked($token->id()));
         }
 
         return $successor;
@@ -283,12 +289,26 @@ final readonly class ApiTokens
      */
     private function issue(TokenOwner $owner, string $name, array $scopes, DateTimeImmutable $now, DateTimeImmutable $expiresAt): IssuedToken
     {
+        $issued = $this->draw($owner, $name, $scopes, $now, $expiresAt);
+        $this->tokens->save($issued->token);
+        $this->events?->dispatch(new TokenCreated($issued->token->id()));
+
+        return $issued;
+    }
+
+    /**
+     * A token with a new identifier and secret, not saved.
+     *
+     * @param list<string> $scopes
+     */
+    private function draw(TokenOwner $owner, string $name, array $scopes, DateTimeImmutable $now, DateTimeImmutable $expiresAt): IssuedToken
+    {
         $id = $this->format->newId();
         $secret = $this->format->newSecret();
-        $token = ApiToken::issue($id, $owner, $name, $scopes, $this->hasher->hash($id, $secret), $now, $expiresAt);
-        $this->tokens->save($token);
-        $this->events?->dispatch(new TokenCreated($id));
 
-        return new IssuedToken($token, $this->format->format($id, $secret));
+        return new IssuedToken(
+            ApiToken::issue($id, $owner, $name, $scopes, $this->hasher->hash($id, $secret), $now, $expiresAt),
+            $this->format->format($id, $secret),
+        );
     }
 }

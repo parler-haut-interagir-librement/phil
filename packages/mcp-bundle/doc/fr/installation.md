@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e75bdda8064b5a8330bf0e8f2619b077e7effe5098ea972759d5b657afbc857 -->
+<!-- phil-dev source-sha256=01398fc6d6c1d1006f067dafec769850ed992460756f1119e8f4c722953e6166 -->
 # Installation
 
 ```sh
@@ -85,5 +85,5 @@ phil_mcp:
 ```
 
 Le paquet demande PHP 8.5 ou plus récent, Symfony 8.2 avec symfony/lock, symfony/mcp-bundle 1.0 (bêta), mcp/sdk 0.9 et
-phil/api-keys-bundle 0.2. symfony/console ajoute les commandes des approbations ; Twig, symfony/security-csrf et
+phil/api-keys-bundle 0.3. symfony/console ajoute les commandes des approbations ; Twig, symfony/security-csrf et
 symfony/routing la page ; phil/audit-bundle la piste.

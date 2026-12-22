@@ -11,6 +11,7 @@ use Phil\ApiKeysBundle\Domain\Contract\ApiTokenRepository;
 use Phil\ApiKeysBundle\Domain\Model\ApiToken;
 use Phil\ApiKeysBundle\Domain\Token\TokenOwner;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -151,6 +152,50 @@ abstract class RepositoryTestCase extends TestCase
         $found = $repository->get('AAAAAAAAAAAA');
         self::assertEquals(new DateTimeImmutable('2026-11-09 10:00:00'), $found?->revokedAt());
         self::assertEquals(new DateTimeImmutable('2026-11-10 10:00:00'), $found?->expiresAt());
+    }
+
+    #[TestWith([0, '2027-11-08 10:00:00', true])]
+    #[TestWith([600, '2026-11-08 11:10:00', false])]
+    public function testAReplacedTokenEndsAndItsSuccessorIsKept(int $grace, string $expiresAt, bool $revoked): void
+    {
+        $repository = $this->repository();
+        $token = $this->token('AAAAAAAAAAAA', 'alice', '2026-11-08 10:00:00');
+        $repository->save($token);
+
+        self::assertTrue($repository->replace($token, $this->token('BBBBBBBBBBBB', 'alice', '2026-11-08 11:00:00'), new DateTimeImmutable('2026-11-08 11:00:00'), max(0, $grace)));
+        self::assertSame($revoked, $token->isRevoked());
+        self::assertEquals(new DateTimeImmutable($expiresAt), $token->expiresAt());
+        $this->clear();
+
+        $found = $repository->get('AAAAAAAAAAAA');
+        self::assertEquals($revoked ? new DateTimeImmutable('2026-11-08 11:00:00') : null, $found?->revokedAt());
+        self::assertEquals(new DateTimeImmutable($expiresAt), $found?->expiresAt());
+        self::assertSame('Token BBBBBBBBBBBB', $repository->get('BBBBBBBBBBBB')?->name());
+    }
+
+    public function testATokenThatChangedSinceItWasReadIsNotReplaced(): void
+    {
+        $repository = $this->repository();
+        $now = new DateTimeImmutable('2026-11-08 11:00:00');
+        $revoked = $this->token('AAAAAAAAAAAA', 'alice', '2026-11-08 10:00:00');
+        $shortened = $this->token('BBBBBBBBBBBB', 'alice', '2026-11-08 10:00:00');
+        $repository->save($revoked, $shortened);
+        $this->clear();
+        $revoked = $repository->get('AAAAAAAAAAAA') ?? self::fail('Kept.');
+        $shortened = $repository->get('BBBBBBBBBBBB') ?? self::fail('Kept.');
+        $readBefore = [clone $revoked, clone $shortened, $this->token('CCCCCCCCCCCC', 'alice', '2026-11-08 10:00:00')];
+        $revoked->revoke($now);
+        $shortened->expireBy(new DateTimeImmutable('2027-11-08 09:59:59'));
+        $repository->save($revoked, $shortened);
+
+        foreach ($readBefore as $token) {
+            self::assertFalse($repository->replace($token, $this->token('DDDDDDDDDDDD', 'alice', '2026-11-08 11:00:00'), $now, 600));
+        }
+
+        $this->clear();
+        self::assertNull($repository->get('DDDDDDDDDDDD'));
+        self::assertEquals(new DateTimeImmutable('2027-11-08 10:00:00'), $repository->get('AAAAAAAAAAAA')?->expiresAt());
+        self::assertEquals(new DateTimeImmutable('2027-11-08 09:59:59'), $repository->get('BBBBBBBBBBBB')?->expiresAt());
     }
 
     public function testAUseIsWrittenAlone(): void

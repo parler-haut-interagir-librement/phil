@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc1a41f60f0303c07c7b0d846e12bc238e9656fd66b1fae222a3909daa2b7b88 -->
+<!-- phil-dev source-sha256=f6e7312f71f861613fa3d01f6ade927d1fe3c89f63215d1465e48ddad0fc4ba2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.8-alpha.
+La prochaine version est la 0.3.0-alpha.
 
 ### Modifié
 
@@ -17,9 +17,17 @@ La prochaine version est la 0.2.8-alpha.
   plus ancienne.
 - Un test tient la liste des jetons à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne.
   Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
+- `ApiTokenRepository` a une nouvelle méthode, `replace()`, l'écriture conditionnelle d'un renouvellement : une
+  application qui a son propre stockage l'ajoute (voir [Points d'extension](doc/fr/extension-points.md)).
+- Un jeton renouvelé avec un délai de grâce plus long que ce qui lui reste à vivre expire une seconde plus tôt qu'il ne
+  l'aurait fait.
 
 ### Sécurité
 
+- Deux renouvellements d'un jeton au même moment ne donnent plus deux successeurs valides. Le renouvellement met fin au
+  jeton par une seule écriture conditionnelle et enregistre le successeur dans la même transaction ; celui qui arrive
+  en second lève `InvalidTokenValue` et ne donne rien. Un renouvellement qui échoue à mi-chemin ne laisse plus les deux
+  jetons valides.
 - Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
   avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
   `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
