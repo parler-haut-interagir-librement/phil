@@ -10,10 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.5-alpha.
 
-### Changed
+### Security
 
-- The development requirements accept `phil/saml-sp` and `phil/saml-sp-bundle` 0.2, the minor versions their main branch
-  opens, as well as 0.1.
+- Refuses `phil/saml-sp-bundle` before 0.2 when it is installed: 0.2.0-alpha, released beside this version, is a
+  security release, which accepts a SAML logout request only once. The development requirements take it and
+  `phil/saml-sp` 0.2, and no earlier ones.
 
 ## 0.3.4-alpha - 2026-12-16
 

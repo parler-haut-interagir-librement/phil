@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c68ae41e90cfe111ac1f090f4929bcf7654a44535a54ab9b12a6a5b100dd7b61 -->
+<!-- phil-dev source-sha256=dcb22ce762c6dbe40543e222aec161e3d4862524b51f856d5ce319e1900b4743 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,8 @@ La prochaine version est la 0.3.3-alpha.
 
 ### Sécurité
 
+- Exige `phil/lti` 0.3.3-alpha, publiée avec cette version, qui n'envoie le jeton d'accès d'une plateforme qu'aux
+  origines données par le lancement ; les versions antérieures ne sont plus acceptées.
 - Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
   qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
   `CVE-2026-156286`.
