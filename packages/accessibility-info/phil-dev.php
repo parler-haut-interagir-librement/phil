@@ -19,5 +19,5 @@ return [
         ],
         'corpus' => 'tests/Fuzz/corpus',
     ],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['Deafblind', 'wayfinding', 'sourdaveugles']],
 ];
