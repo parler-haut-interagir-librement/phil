@@ -1,6 +1,6 @@
 {
     "name": "phil/forum-bundle",
-    "description": "Run community forums where threads stay findable: nested sections, link or text threads, Hot sort, slow mode, timers, newcomer limits, merges and splits, Twig pages.",
+    "description": "Run community forums where threads stay findable: nested sections, link or text threads, Hot sort, slow mode, timers, newcomer limits, merges and splits.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [

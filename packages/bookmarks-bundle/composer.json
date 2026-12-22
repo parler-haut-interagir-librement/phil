@@ -1,6 +1,6 @@
 {
     "name": "phil/bookmarks-bundle",
-    "description": "Let members save what they want to come back to, in Symfony: private bookmarks on any content, lists shared by secret link, notes, reminders, browser bookmark files, Twig pages.",
+    "description": "Let members save what they want to come back to, in Symfony: private bookmarks, lists shared by secret link, notes, reminders, browser bookmark files.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [

@@ -1,6 +1,6 @@
 {
     "name": "phil/wiki-bundle",
-    "description": "Let a community write together: pages with full revisions compared word by word, [[ ]] links, backlinks, categories, a free tree, block locks, page protection, Twig pages.",
+    "description": "Let a community write together: revisions compared word by word, [[ ]] links, backlinks, categories, a free tree, page protection, Twig pages.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [
