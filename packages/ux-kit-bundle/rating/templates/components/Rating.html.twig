@@ -11,8 +11,8 @@
     value = 0,
     ## int How many stars, up to ten.
     max = 5,
-    ## string What screen readers read for a note, `{value}` and `{max}` replaced.
-    starLabel = '{value} of {max}',
+    ## string|null What screen readers read for a note, `{value}` and `{max}` replaced; that of the phil_ux_kit catalog when null.
+    starLabel = null,
     ## string|null The choice of no star, which makes the note optional; none when null.
     clearLabel = null,
     ## bool Whether a note has to be given.
@@ -22,7 +22,7 @@
 -%}
 {%- set _max = max(1, min(max, 10)) -%}
 {%- if name is null -%}
-    <span role="img" aria-label="{{ label }} {{ starLabel|replace({'{value}': value, '{max}': _max}) }}"{{ attributes.defaults({class: 'isRating isReadonly'}) }}>
+    <span role="img" aria-label="{{ label }} {{ starLabel is null ? 'rating.star'|trans({value: value, max: _max}, 'phil_ux_kit') : starLabel|replace({'{value}': value, '{max}': _max}) }}"{{ attributes.defaults({class: 'isRating isReadonly'}) }}>
         {%- for star in 1.._max -%}<span class="isRatingStar{{ value >= star ? ' isFilled' : (value >= star - 0.5 ? ' isHalf' : '') }}" aria-hidden="true">&#9733;</span>{%- endfor -%}
     </span>
 {%- else -%}
@@ -30,7 +30,7 @@
         <legend class="isRatingLegend">{{ label }}</legend>
         <div class="isRatingStars">
             {%- if clearLabel is not null -%}<label class="isRatingClear"><input class="isVisuallyHidden" type="radio" name="{{ name }}" value="0"{% if value <= 0 %} checked{% endif %}><span>{{ clearLabel }}</span></label>{%- endif -%}
-            {%- for star in 1.._max -%}<label class="isRatingStar"><input class="isVisuallyHidden" type="radio" name="{{ name }}" value="{{ star }}"{% if value == star %} checked{% endif %}{% if required %} required{% endif %}><span class="isRatingIcon" aria-hidden="true">&#9733;</span><span class="isVisuallyHidden">{{ starLabel|replace({'{value}': star, '{max}': _max}) }}</span></label>{%- endfor -%}
+            {%- for star in 1.._max -%}<label class="isRatingStar"><input class="isVisuallyHidden" type="radio" name="{{ name }}" value="{{ star }}"{% if value == star %} checked{% endif %}{% if required %} required{% endif %}><span class="isRatingIcon" aria-hidden="true">&#9733;</span><span class="isVisuallyHidden">{{ starLabel is null ? 'rating.star'|trans({value: star, max: _max}, 'phil_ux_kit') : starLabel|replace({'{value}': star, '{max}': _max}) }}</span></label>{%- endfor -%}
         </div>
     </fieldset>
 {%- endif -%}

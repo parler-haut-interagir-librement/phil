@@ -19,10 +19,10 @@
     multiple = false,
     ## int The largest file taken, in bytes; 0 for no limit.
     maxSize = 0,
-    ## string What is said of the files left out, `{count}` replaced.
-    rejectedLabel = 'Files left out: {count}',
-    ## string The button that empties the field.
-    clearLabel = 'Remove',
+    ## string|null What is said of the files left out, `{count}` replaced; that of the phil_ux_kit catalog when null.
+    rejectedLabel = null,
+    ## string|null The button that empties the field; that of the phil_ux_kit catalog when null.
+    clearLabel = null,
     ## bool Whether a file has to be given.
     required = false,
     ## bool Whether the field cannot be changed for now.
@@ -30,7 +30,7 @@
 -%}
 {%- set _control = inject('field.control', {}) -%}
 {%- set _id = id ?? _control.id ?? null -%}
-<div data-file-input-max-size-value="{{ maxSize }}" data-file-input-rejected-label-value="{{ rejectedLabel }}" data-file-input-item-class="isFileInputItem" data-file-input-dragging-class="isDragging" data-action="dragover->file-input#over dragleave->file-input#leave drop->file-input#drop"{{ attributes.defaults({class: 'isFileInput', 'data-controller': 'file-input'}) }}>
+<div data-file-input-max-size-value="{{ maxSize }}" data-file-input-rejected-label-value="{{ rejectedLabel ?? 'file_input.rejected'|trans({count: '{count}'}, 'phil_ux_kit') }}" data-file-input-item-class="isFileInputItem" data-file-input-dragging-class="isDragging" data-action="dragover->file-input#over dragleave->file-input#leave drop->file-input#drop"{{ attributes.defaults({class: 'isFileInput', 'data-controller': 'file-input'}) }}>
     <label class="isFileInputZone" data-file-input-target="zone">
         <input class="isFileInputField" type="file" name="{{ name }}"{% if _id is not null %} id="{{ _id }}"{% endif %}{% for _name, _value in _control|filter((_value, _name) => _name != 'id') %} {{ _name }}="{{ _value }}"{% endfor %}{% if accept is not null %} accept="{{ accept }}"{% endif %}{% if multiple %} multiple{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %} data-file-input-target="input" data-action="change->file-input#list">
         <span class="isFileInputLabel">{{ label }}</span>
@@ -38,5 +38,5 @@
     </label>
     <ul class="isFileInputList" data-file-input-target="list"></ul>
     <p class="isFileInputError" role="status" aria-live="polite" data-file-input-target="error"></p>
-    <button type="button" class="isFileInputClear" hidden data-file-input-target="clear" data-action="file-input#clear">{{ clearLabel }}</button>
+    <button type="button" class="isFileInputClear" hidden data-file-input-target="clear" data-action="file-input#clear">{{ clearLabel ?? 'file_input.clear'|trans({}, 'phil_ux_kit') }}</button>
 </div>

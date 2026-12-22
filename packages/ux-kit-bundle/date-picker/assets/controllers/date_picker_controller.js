@@ -132,8 +132,8 @@ export default class extends Controller {
     static values = {
         locale: String,
         firstDay: { type: Number, default: -1 },
-        rangeStartLabel: { type: String, default: 'start of the range' },
-        rangeEndLabel: { type: String, default: 'end of the range' },
+        rangeStartLabel: String,
+        rangeEndLabel: String,
     };
 
     #focused = 0;

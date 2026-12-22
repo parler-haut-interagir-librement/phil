@@ -7,13 +7,14 @@
     text = null,
     ## string|null The CSS selector of the element whose value or text is copied, when `text` is null.
     source = null,
-    ## string The name of the button.
-    label = 'Copy',
-    ## string What the button says once the text is copied.
-    copiedLabel = 'Copied',
-    ## string What the button says when the browser refuses.
-    failedLabel = 'Copy failed',
+    ## string|null The name of the button; that of the phil_ux_kit catalog when null.
+    label = null,
+    ## string|null What the button says once the text is copied; that of the phil_ux_kit catalog when null.
+    copiedLabel = null,
+    ## string|null What the button says when the browser refuses; that of the phil_ux_kit catalog when null.
+    failedLabel = null,
     ## int How long the outcome shows, in milliseconds.
     duration = 2000
 -%}
-<span data-copy-button-text-value="{{ text ?? '' }}" data-copy-button-source-value="{{ source ?? '' }}" data-copy-button-label-value="{{ label }}" data-copy-button-copied-label-value="{{ copiedLabel }}" data-copy-button-failed-label-value="{{ failedLabel }}" data-copy-button-duration-value="{{ duration }}"{{ attributes.defaults({class: 'isCopyButton', 'data-controller': 'copy-button'}) }}><button type="button" class="isCopyButtonTrigger" hidden data-copy-button-target="trigger" data-action="copy-button#copy">{{ label }}</button><span class="isVisuallyHidden" role="status" aria-live="polite" data-copy-button-target="status"></span></span>
+{%- set _label = label ?? 'copy_button.label'|trans({}, 'phil_ux_kit') -%}
+<span data-copy-button-text-value="{{ text ?? '' }}" data-copy-button-source-value="{{ source ?? '' }}" data-copy-button-label-value="{{ _label }}" data-copy-button-copied-label-value="{{ copiedLabel ?? 'copy_button.copied'|trans({}, 'phil_ux_kit') }}" data-copy-button-failed-label-value="{{ failedLabel ?? 'copy_button.failed'|trans({}, 'phil_ux_kit') }}" data-copy-button-duration-value="{{ duration }}"{{ attributes.defaults({class: 'isCopyButton', 'data-controller': 'copy-button'}) }}><button type="button" class="isCopyButtonTrigger" hidden data-copy-button-target="trigger" data-action="copy-button#copy">{{ _label }}</button><span class="isVisuallyHidden" role="status" aria-live="polite" data-copy-button-target="status"></span></span>

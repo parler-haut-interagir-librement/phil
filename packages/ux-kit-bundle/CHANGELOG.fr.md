@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f2761bedc62b28bfbc4565e29d3bebdce25b3d33c873dcdbe4586e31958673e -->
+<!-- phil-dev source-sha256=fecd3efffa636763572981593d3f429aaec846c69e513a56654434fdc697eb05 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,14 @@ La prochaine version est la 0.10.0-alpha.
 
 ### Modifié
 
+- **Rupture.** Les mots de `Dialog`, `Sheet`, `Breadcrumb`, `SkipLink`, `ThemeSwitcher`, `CopyButton`, `Spinner`,
+  `AutosaveStatus`, `Tag`, `NumberInput`, `FileInput`, `ColorPicker`, `DatePicker` et `Rating` viennent des catalogues
+  `phil_ux_kit`, en anglais et en français, par `|trans`, pour qu'une page en français ne lise plus `Close` ni
+  `Previous month` : leurs props, `closeLabel`, `label`, `starLabel` et les autres, valent `null` par défaut. Les mots
+  anglais ne changent pas. La note de `Rating` s'écrit dans la langue de la page (`3,5 sur 5`), et les noms des bouts
+  d'une plage de `DatePicker` dans celle de ses dates, `locale` ; son contrôleur ne contient plus de texte anglais. Ces
+  recettes exigent `symfony/translation`, le bundle enregistré, sans lequel la clé du message s'écrit, et
+  `symfony/ux-twig-component` `^3.9` ; celles qui ont un contrôleur, `symfony/stimulus-bundle` `^3.9`.
 - **Rupture.** Les mots de `Pagination` viennent des catalogues `phil_ux_kit`, en anglais et en français, par `|trans` :
   `label` et `text` valent `null` par défaut, et la recette exige `symfony/translation` et le bundle. En anglais, les
   liens se lisent `Previous page` et `Next page` plutôt que `Go to previous page` et `Go to next page`.

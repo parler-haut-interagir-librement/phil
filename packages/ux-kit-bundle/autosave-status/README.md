@@ -22,16 +22,9 @@ the controller, which the option `autosave: true` of the form gives.
 {{ form_end(form) }}
 ```
 
-## Examples
+## Texts
 
-### Translated buttons
-
-The buttons are props; the controller's messages come from the bundle's labels.
-
-```twig
-<twig:AutosaveStatus
-    :discardLabel="'phil_forms_autosave.discard'|trans({}, 'phil_forms_autosave')"
-    :dismissLabel="'phil_forms_autosave.dismiss'|trans({}, 'phil_forms_autosave')"
-    :useServerLabel="'phil_forms_autosave.useServer'|trans({}, 'phil_forms_autosave')"
-/>
-```
+The words come from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page; the
+application overrides any of them in its own catalog: `autosave_status.discard`, `autosave_status.dismiss` and
+`autosave_status.use_server`. `discardLabel`, `dismissLabel` and `useServerLabel` replace one for a single page. They
+are worded as those of `phil/forms-autosave-bundle`.

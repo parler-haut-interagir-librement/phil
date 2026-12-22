@@ -15,7 +15,7 @@ it.
 
 ```twig
 <body>
-    <twig:SkipLink text="Skip to main content" />
+    <twig:SkipLink />
     <header>…</header>
     <main id="main">…</main>
 </body>
@@ -29,3 +29,8 @@ search" />`.
 The first link of the page, so that the first press of Tab shows it; it stays in the accessibility tree while hidden,
 and phil-ux shows it with the focus (WCAG 2.4.1, 2.4.7). Following the link, the browser scrolls to the target and
 starts the next press of Tab from it, without `tabindex` on the target.
+
+## Texts
+
+The text comes from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page; the
+application overrides it in its own catalog: `skip_link.text`. `text` replaces it for a single page.

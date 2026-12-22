@@ -4,10 +4,10 @@
 {%- props
     ## string The identifier of the element the link leads to, usually the `main` element.
     target = 'main',
-    ## string The text of the link.
-    text = 'Skip to main content'
+    ## string|null The text of the link; that of the phil_ux_kit catalog when null.
+    text = null
 -%}
 <a href="#{{ target|url_encode }}" data-slot="skip-link"{{ attributes.defaults({class: 'isSkipLink'}) }}>
 {##- The text of the link, in place of `text`. -#}
-{%- block content %}{{ text }}{% endblock -%}
+{%- block content %}{{ text ?? 'skip_link.text'|trans({}, 'phil_ux_kit') }}{% endblock -%}
 </a>

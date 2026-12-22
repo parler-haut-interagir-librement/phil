@@ -346,9 +346,9 @@ controller shows it; each button works without it. Of the `attributes` of an opt
 
 | Prop | Default | |
 |---|---|---|
-| `discardLabel` | `Discard the draft` | The button that puts the shown values back and forgets the draft |
-| `dismissLabel` | `Keep it` | The button that hides the notice and keeps the values in the form |
-| `useServerLabel` | `Use the newer draft` | The button that puts the newer draft of another device or tab in the form |
+| `discardLabel` | `null` | The button that puts the shown values back and forgets the draft; `autosave_status.discard` when null |
+| `dismissLabel` | `null` | The button that hides the notice and keeps the values in the form; `autosave_status.dismiss` when null |
+| `useServerLabel` | `null` | The button that puts the newer draft of another device or tab in the form; `autosave_status.use_server` when null |
 
 ## ComingSoon
 
@@ -434,7 +434,11 @@ These recipes keep the names of the Shadcn kit of the Toolkit, where they came f
 and on the classes of phil-ux. The classes of the sizes and variants: `secondary` is `isSecondary`, `outline` `isOutline`, `ghost` `isGhost` and `link`
 `isLink`; `xs` and `sm` are `isSmall`, `lg` `isLarge`, the `icon` sizes `hasIcon isIconOnly`. `Button` and `Alert`
 take the shared vocabulary of colours instead (below).
-The texts of a recipe are props or blocks, in English by default, to give in the language of the page.
+The texts of a recipe are props or blocks. A `null` prop whose line names a message, such as `dialog.close`, takes it
+from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page; the application
+overrides any of them in its own catalog. Such a recipe requires the Translation component and the bundle registered,
+without which the key would be written in place of the words. The other texts are in English by default, to give in the
+language of the page.
 
 ## Badge
 
@@ -665,7 +669,7 @@ Components: `<twig:Dialog>`, `<twig:Dialog:Close>`, `<twig:Dialog:Content>`, `<t
 | Prop | Default | |
 |---|---|---|
 | `showCloseButton` | `true` | Whether to display the close button. |
-| `closeLabel` | `'Close'` | What screen readers read for the close button. |
+| `closeLabel` | `null` | What screen readers read for the close button; `dialog.close` when null. |
 
 The trigger and close elements take `dialog_close_attrs`, `dialog_trigger_attrs`: `<twig:Button {{ ...dialog_close_attrs
 }}>`.
@@ -699,7 +703,7 @@ Components: `<twig:Sheet>`, `<twig:Sheet:Close>`, `<twig:Sheet:Content>`, `<twig
 | Prop | Default | |
 |---|---|---|
 | `showCloseButton` | `true` | Whether to display the close button. |
-| `closeLabel` | `'Close'` | What screen readers read for the close button. |
+| `closeLabel` | `null` | What screen readers read for the close button; `sheet.close` when null. |
 
 The trigger and close elements take `sheet_close_attrs`, `sheet_trigger_attrs`: `<twig:Button {{ ...sheet_close_attrs
 }}>`.
@@ -862,7 +866,7 @@ What shows while something loads; phil-ux stills it under `prefers-reduced-motio
 
 | Prop | Default | |
 |---|---|---|
-| `label` | `'Loading'` | The accessible label announced to assistive technologies. |
+| `label` | `null` | The accessible label announced to assistive technologies; `spinner.label` when null. |
 
 ## Skeleton
 
@@ -877,7 +881,7 @@ A link past the blocks repeated on every page, first in the body, hidden until t
 | Prop | Default | |
 |---|---|---|
 | `target` | `'main'` | The identifier of the element the link leads to, usually the `main` element. |
-| `text` | `'Skip to main content'` | The text of the link, which the content of the component replaces. |
+| `text` | `null` | The text of the link, which the content of the component replaces; `skip_link.text` when null. |
 
 ## Alert
 
@@ -1023,13 +1027,13 @@ Components: `<twig:Breadcrumb>`, `<twig:Breadcrumb:Ellipsis>`, `<twig:Breadcrumb
 
 | Prop | Default | |
 |---|---|---|
-| `label` | `'Breadcrumb'` | The name of the navigation for screen readers. |
+| `label` | `null` | The name of the navigation for screen readers; `breadcrumb.label` when null. |
 
 `<twig:Breadcrumb:Ellipsis>`
 
 | Prop | Default | |
 |---|---|---|
-| `text` | `'More'` | What screen readers read instead of the ellipsis. |
+| `text` | `null` | What screen readers read instead of the ellipsis; `breadcrumb.more` when null. |
 
 ## DropdownMenu
 
@@ -1361,8 +1365,8 @@ php bin/console ux:install clipboard --kit=common
 | `name` | `null` | The name of the field |
 | `value` | `#000000` | The colour, as `#rrggbb`; anything else is black |
 | `swatches` | `[]` | The colours to choose from: `#rrggbb`, or maps of `value` and `label` |
-| `valueLabel` | `Hexadecimal value` | The name of the text field |
-| `swatchesLabel` | `Suggested colours` | The name of the group of swatches |
+| `valueLabel` | `null` | The name of the text field; `color_picker.value` when null |
+| `swatchesLabel` | `null` | The name of the group of swatches; `color_picker.swatches` when null |
 | `disabled` | `false` | Whether the field cannot be changed for now |
 
 ## DatePicker
@@ -1390,18 +1394,18 @@ the server.
 | `label` | `null` | What screen readers call the field, without a `label` beside it |
 | `locale` | `null` | The language of the month; that of the page when null |
 | `firstDay` | `null` | The first day of the week, 0 for Sunday; that of the language when null |
-| `openLabel` | `Choose a date` | The name of the button that opens the month |
-| `previousLabel` | `Previous month` | The name of the button that goes back a month |
-| `nextLabel` | `Next month` | The name of the button that goes forward a month |
+| `openLabel` | `null` | The name of the button that opens the month; `date_picker.open` when null |
+| `previousLabel` | `null` | The name of the button that goes back a month; `date_picker.previous` when null |
+| `nextLabel` | `null` | The name of the button that goes forward a month; `date_picker.next` when null |
 | `required` | `false` | Whether a date has to be given |
 | `disabled` | `false` | Whether the field cannot be changed for now |
 | `range` | `false` | Whether two fields give the start and the end of a range, chosen on two months side by side |
 | `endName` | `null` | The name of the field of the end of the range |
 | `endValue` | `null` | The end of the range, as `YYYY-MM-DD` |
-| `startLabel` | `Start` | The label of the field of the start of the range |
-| `endLabel` | `End` | The label of the field of the end of the range |
-| `rangeStartLabel` | `start of the range` | What the name of the first day of the range ends with |
-| `rangeEndLabel` | `end of the range` | What the name of the last day of the range ends with |
+| `startLabel` | `null` | The label of the field of the start of the range; `date_picker.start` when null |
+| `endLabel` | `null` | The label of the field of the end of the range; `date_picker.end` when null |
+| `rangeStartLabel` | `null` | What the name of the first day of the range ends with; `date_picker.range_start` when null |
+| `rangeEndLabel` | `null` | What the name of the last day of the range ends with; `date_picker.range_end` when null |
 
 With `range`, `id`, `name` and `value` are those of the start, `label` names the group of both fields, and
 `min`, `max`, `required` and `disabled` apply to both.
@@ -1415,9 +1419,9 @@ action `copy`, the event `copy-button:copied`.
 |---|---|---|
 | `text` | `null` | The text to copy |
 | `source` | `null` | The CSS selector of the element whose value or text is copied, when `text` is null |
-| `label` | `Copy` | The name of the button |
-| `copiedLabel` | `Copied` | What the button says once the text is copied |
-| `failedLabel` | `Copy failed` | What the button says when the browser refuses |
+| `label` | `null` | The name of the button; `copy_button.label` when null |
+| `copiedLabel` | `null` | What the button says once the text is copied; `copy_button.copied` when null |
+| `failedLabel` | `null` | What the button says when the browser refuses; `copy_button.failed` when null |
 | `duration` | `2000` | How long the outcome shows, in milliseconds |
 
 ## Celebration
@@ -1606,7 +1610,7 @@ the actions `navigate` and `activate`, the targets `item`, `toggle` and `link`, 
 | `name` | `null` | The name of the field; read-only when null |
 | `value` | `0` | The value |
 | `max` | `5` | How many stars, up to ten |
-| `starLabel` | `{value} of {max}` | What screen readers read for a note, `{value}` and `{max}` replaced |
+| `starLabel` | `null` | What screen readers read for a note, `{value}` and `{max}` replaced; `rating.star` when null |
 | `clearLabel` | `null` | The choice of no star, which makes the note optional; none when null |
 | `required` | `false` | Whether a note has to be given |
 | `disabled` | `false` | Whether the note cannot be changed for now |
@@ -1625,8 +1629,8 @@ and `refresh`.
 | `max` | `null` | The highest value |
 | `step` | `1` | The step, or `any` |
 | `label` | `null` | What screen readers call the field, without a `label` beside it |
-| `decrementLabel` | `Decrease` | The name of the button that lowers the value |
-| `incrementLabel` | `Increase` | The name of the button that raises the value |
+| `decrementLabel` | `null` | The name of the button that lowers the value; `number_input.decrement` when null |
+| `incrementLabel` | `null` | The name of the button that raises the value; `number_input.increment` when null |
 | `required` | `false` | Whether a value has to be given |
 | `disabled` | `false` | Whether the field cannot be changed for now |
 
@@ -1644,8 +1648,8 @@ and `clear`, the classes `item` and `dragging`. Its limits serve the reader; the
 | `accept` | `null` | The types taken, as the attribute `accept` writes them |
 | `multiple` | `false` | Whether several files can be given |
 | `maxSize` | `0` | The largest file taken, in bytes; 0 for no limit |
-| `rejectedLabel` | `Files left out: {count}` | What is said of the files left out, `{count}` replaced |
-| `clearLabel` | `Remove` | The button that empties the field |
+| `rejectedLabel` | `null` | What is said of the files left out, `{count}` replaced; `file_input.rejected` when null |
+| `clearLabel` | `null` | The button that empties the field; `file_input.clear` when null |
 | `required` | `false` | Whether a file has to be given |
 | `disabled` | `false` | Whether the field cannot be changed for now |
 
@@ -1660,7 +1664,7 @@ and `clear`, the classes `item` and `dragging`. Its limits serve the reader; the
 | `removable` | `false` | Whether it can be taken away |
 | `name` | `null` | The name of a hidden field carrying the tag in a form |
 | `value` | `null` | What the field and the event carry; the label when null |
-| `removeLabel` | `Remove {label}` | The name of the button, `{label}` replaced |
+| `removeLabel` | `null` | The name of the button, `{label}` replaced; `tag.remove` when null |
 
 ## RelativeTime
 
@@ -1769,10 +1773,10 @@ holds for the page alone.
 
 | Prop | Default | |
 |---|---|---|
-| `label` | `Theme` | What screen readers call the group |
-| `lightLabel` | `Light` | The name of the light scheme |
-| `darkLabel` | `Dark` | The name of the dark scheme |
-| `systemLabel` | `System` | The name of the scheme of the system |
+| `label` | `null` | What screen readers call the group; `theme_switcher.label` when null |
+| `lightLabel` | `null` | The name of the light scheme; `theme_switcher.light` when null |
+| `darkLabel` | `null` | The name of the dark scheme; `theme_switcher.dark` when null |
+| `systemLabel` | `null` | The name of the scheme of the system; `theme_switcher.system` when null |
 | `name` | `theme` | The name of the radio buttons, unique in the page |
 | `storageKey` | `theme` | The key of the choice in the storage of the browser, the same as that of the script |
 

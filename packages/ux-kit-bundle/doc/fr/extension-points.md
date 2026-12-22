@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28e0f46991a53b696bf362742d0461c222b281c9277d4982dc341a4477e9d41c -->
+<!-- phil-dev source-sha256=406b99d90b01c27d527e16580d7f1ab13a145f1877f4f1cef4b02aa565eb4a27 -->
 # Points d'extension
 
 | Point | Comment |
@@ -12,7 +12,7 @@
 | Plus de champs dans un formulaire de connexion ou d'inscription | Le bloc `content` de `LoginForm` et de `SignupForm` ; leurs noms de champs et leurs identifiants en props |
 | Les couleurs des séries d'un graphique | Les tonalités de phil-ux, `isPrimary` à `isNeutral`, dont la feuille de style de l'application surcharge les jetons `--phil-tone-*` ; les tirets sur `.isChartLine.isInfo` et les autres |
 | Les noms des copies | La configuration `ux_toolkit` de l'application : dossiers et sous-dossier |
-| Les textes d'une recette | Ses props et ses blocs : `closeLabel`, `label`, `text`, `pauseLabel`, `placeholder`… |
+| Les textes d'une recette | Ses props et ses blocs : `closeLabel`, `label`, `text`, `pauseLabel`, `placeholder`… ; pour toutes les pages, les messages du domaine `phil_ux_kit` dans le catalogue de l'application |
 | Une recette du kit Common | Installée depuis le kit Common, avec `--kit=common` |
 | Ce que le navigateur fait nativement | `dialog` et `sheet` portent `closedby="any"`, `AlertDialog` `closedby="closerequest"`, tous trois `command` et `commandfor` ; le contrôleur `dialog` ne fait que ce que le navigateur ne fait pas, comme le détectent `hasInvokers()` et `hasLightDismiss()` |
 | Les props d'une image pour un objet de l'application | Un service qui implémente `Phil\UxKitBundle\Application\Contract\PicturePropsProvider`, balisé `phil_ux_kit.picture_props` par l'autoconfiguration, que `picture_props()` interroge |

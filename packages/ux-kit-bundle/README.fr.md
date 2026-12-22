@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44f55ebd2c87245a54f63c2fd8c81cbdd7d736e9270b3874c50d00b4ae4ff063 -->
+<!-- phil-dev source-sha256=18dab8068a269dabf55fbce3f0fba0e21b6d75b802b81b9bd3d085fc89212dd2 -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
@@ -139,8 +139,10 @@ Symfony UX Twig Component 3.7 ou plus récent ; Symfony UX Toolkit 3.9.1 ou plus
 StimulusBundle pour les recettes qui bougent et l'aperçu flou d'`Image` ; `twig/extra-bundle`, `twig/html-extra`,
 `symfony/web-link` et le bundle de ce paquet pour `Image`, qui liste les hôtes dont une page peut montrer les images ;
 `phil/qr-code-bundle` pour `QrCode` ; Symfony UX Chart.js pour `ChartJs` ; `twig/intl-extra` et l'extension `intl`
-de PHP pour `Time` ; le composant Translation et le bundle de ce paquet pour `Time` et `Pagination`, qui lisent ses
-catalogues `phil_ux_kit` ; la feuille de style phil-ux de `phil/ux-css`.
+de PHP pour `Time` ; le composant Translation et le bundle de ce paquet, enregistré, pour les recettes dont les mots
+viennent de ses catalogues `phil_ux_kit` : `AutosaveStatus`, `Breadcrumb`, `ColorPicker`, `CopyButton`, `DatePicker`,
+`Dialog`, `FileInput`, `NumberInput`, `Pagination`, `Rating`, `Sheet`, `SkipLink`, `Spinner`, `Tag`, `ThemeSwitcher` et
+`Time`, qui exigent Symfony UX Twig Component 3.9 ; la feuille de style phil-ux de `phil/ux-css`.
 
 ## Contribuer
 

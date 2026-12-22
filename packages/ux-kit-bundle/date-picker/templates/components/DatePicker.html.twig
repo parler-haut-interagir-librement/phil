@@ -22,12 +22,12 @@
     locale = null,
     ## int|null The first day of the week, 0 for Sunday; that of the language when null.
     firstDay = null,
-    ## string The name of the button that opens the month.
-    openLabel = 'Choose a date',
-    ## string The name of the button that goes back a month.
-    previousLabel = 'Previous month',
-    ## string The name of the button that goes forward a month.
-    nextLabel = 'Next month',
+    ## string|null The name of the button that opens the month; that of the phil_ux_kit catalog when null.
+    openLabel = null,
+    ## string|null The name of the button that goes back a month; that of the phil_ux_kit catalog when null.
+    previousLabel = null,
+    ## string|null The name of the button that goes forward a month; that of the phil_ux_kit catalog when null.
+    nextLabel = null,
     ## bool Whether a date has to be given.
     required = false,
     ## bool Whether the field cannot be changed for now.
@@ -38,27 +38,28 @@
     endName = null,
     ## string|null The end of the range, as `YYYY-MM-DD`.
     endValue = null,
-    ## string The label of the field of the start of the range.
-    startLabel = 'Start',
-    ## string The label of the field of the end of the range.
-    endLabel = 'End',
-    ## string What the name of the first day of the range ends with.
-    rangeStartLabel = 'start of the range',
-    ## string What the name of the last day of the range ends with.
-    rangeEndLabel = 'end of the range'
+    ## string|null The label of the field of the start of the range; that of the phil_ux_kit catalog when null.
+    startLabel = null,
+    ## string|null The label of the field of the end of the range; that of the phil_ux_kit catalog when null.
+    endLabel = null,
+    ## string|null What the name of the first day of the range ends with; that of the phil_ux_kit catalog when null.
+    rangeStartLabel = null,
+    ## string|null What the name of the last day of the range ends with; that of the phil_ux_kit catalog when null.
+    rangeEndLabel = null
 -%}
 {%- set _control = inject('field.control', {}) -%}
 {%- set id = id ?? _control.id ?? 'date-picker' -%}
 {%- if range -%}
-<div data-date-picker-locale-value="{{ locale ?? '' }}" data-date-picker-first-day-value="{{ firstDay ?? -1 }}" data-date-picker-range-start-label-value="{{ rangeStartLabel }}" data-date-picker-range-end-label-value="{{ rangeEndLabel }}" data-date-picker-day-class="isDatePickerDay" data-date-picker-weekday-class="isDatePickerWeekday"{{ attributes.defaults({class: 'isDatePicker hasRange', 'data-controller': 'date-picker', role: 'group'}) }}{% if label is not null %} aria-label="{{ label }}"{% endif %}>
-    <label class="isDatePickerPart" for="{{ id }}"><span>{{ startLabel }}</span><input class="isDatePickerField" type="date" id="{{ id }}"{% if name is not null %} name="{{ name }}"{% endif %}{% if value is not null %} value="{{ value }}"{% endif %}{% if min is not null %} min="{{ min }}"{% endif %}{% if max is not null %} max="{{ max }}"{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %}{% for _name, _value in _control|filter((_value, _name) => _name != 'id') %} {{ _name }}="{{ _value }}"{% endfor %} data-date-picker-target="input" data-action="date-picker#limit"></label>
-    <label class="isDatePickerPart" for="{{ id }}-end"><span>{{ endLabel }}</span><input class="isDatePickerField" type="date" id="{{ id }}-end"{% if endName is not null %} name="{{ endName }}"{% endif %}{% if endValue is not null %} value="{{ endValue }}"{% endif %}{% if (value ?? min) is not null %} min="{{ value ?? min }}"{% endif %}{% if max is not null %} max="{{ max }}"{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %}{% for _name, _value in _control|filter((_value, _name) => _name != 'id') %} {{ _name }}="{{ _value }}"{% endfor %} data-date-picker-target="end"></label>
-    <button type="button" class="isDatePickerTrigger" hidden popovertarget="{{ id }}-panel" aria-label="{{ openLabel }}" aria-haspopup="dialog" aria-expanded="false"{% if disabled %} disabled{% endif %} data-date-picker-target="trigger"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="11" rx="1"></rect><path d="M2 7h12M5 1.5v3M11 1.5v3"></path></svg></button>
+{#- The ends of the range are read after the dates, which `locale` writes. -#}
+<div data-date-picker-locale-value="{{ locale ?? '' }}" data-date-picker-first-day-value="{{ firstDay ?? -1 }}" data-date-picker-range-start-label-value="{{ rangeStartLabel ?? 'date_picker.range_start'|trans({}, 'phil_ux_kit', locale) }}" data-date-picker-range-end-label-value="{{ rangeEndLabel ?? 'date_picker.range_end'|trans({}, 'phil_ux_kit', locale) }}" data-date-picker-day-class="isDatePickerDay" data-date-picker-weekday-class="isDatePickerWeekday"{{ attributes.defaults({class: 'isDatePicker hasRange', 'data-controller': 'date-picker', role: 'group'}) }}{% if label is not null %} aria-label="{{ label }}"{% endif %}>
+    <label class="isDatePickerPart" for="{{ id }}"><span>{{ startLabel ?? 'date_picker.start'|trans({}, 'phil_ux_kit') }}</span><input class="isDatePickerField" type="date" id="{{ id }}"{% if name is not null %} name="{{ name }}"{% endif %}{% if value is not null %} value="{{ value }}"{% endif %}{% if min is not null %} min="{{ min }}"{% endif %}{% if max is not null %} max="{{ max }}"{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %}{% for _name, _value in _control|filter((_value, _name) => _name != 'id') %} {{ _name }}="{{ _value }}"{% endfor %} data-date-picker-target="input" data-action="date-picker#limit"></label>
+    <label class="isDatePickerPart" for="{{ id }}-end"><span>{{ endLabel ?? 'date_picker.end'|trans({}, 'phil_ux_kit') }}</span><input class="isDatePickerField" type="date" id="{{ id }}-end"{% if endName is not null %} name="{{ endName }}"{% endif %}{% if endValue is not null %} value="{{ endValue }}"{% endif %}{% if (value ?? min) is not null %} min="{{ value ?? min }}"{% endif %}{% if max is not null %} max="{{ max }}"{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %}{% for _name, _value in _control|filter((_value, _name) => _name != 'id') %} {{ _name }}="{{ _value }}"{% endfor %} data-date-picker-target="end"></label>
+    <button type="button" class="isDatePickerTrigger" hidden popovertarget="{{ id }}-panel" aria-label="{{ openLabel ?? 'date_picker.open'|trans({}, 'phil_ux_kit') }}" aria-haspopup="dialog" aria-expanded="false"{% if disabled %} disabled{% endif %} data-date-picker-target="trigger"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="11" rx="1"></rect><path d="M2 7h12M5 1.5v3M11 1.5v3"></path></svg></button>
     <div class="isDatePickerPanel" id="{{ id }}-panel" popover role="dialog" aria-labelledby="{{ id }}-heading {{ id }}-heading-end" data-date-picker-target="panel" data-action="toggle->date-picker#toggled keydown->date-picker#navigate click->date-picker#choose mouseover->date-picker#hover">
         <div class="isDatePickerHeader">
-            <button type="button" class="isDatePickerMonth" aria-label="{{ previousLabel }}" data-action="date-picker#previous"><span aria-hidden="true">&lsaquo;</span></button>
+            <button type="button" class="isDatePickerMonth" aria-label="{{ previousLabel ?? 'date_picker.previous'|trans({}, 'phil_ux_kit') }}" data-action="date-picker#previous"><span aria-hidden="true">&lsaquo;</span></button>
             <span class="isVisuallyHidden" aria-live="polite" data-date-picker-target="status"></span>
-            <button type="button" class="isDatePickerMonth" aria-label="{{ nextLabel }}" data-action="date-picker#next"><span aria-hidden="true">&rsaquo;</span></button>
+            <button type="button" class="isDatePickerMonth" aria-label="{{ nextLabel ?? 'date_picker.next'|trans({}, 'phil_ux_kit') }}" data-action="date-picker#next"><span aria-hidden="true">&rsaquo;</span></button>
         </div>
         <div class="isDatePickerMonths">
             {%- for suffix in ['', '-end'] %}
@@ -73,12 +74,12 @@
 {%- else -%}
 <div data-date-picker-locale-value="{{ locale ?? '' }}" data-date-picker-first-day-value="{{ firstDay ?? -1 }}" data-date-picker-day-class="isDatePickerDay" data-date-picker-weekday-class="isDatePickerWeekday"{{ attributes.defaults({class: 'isDatePicker', 'data-controller': 'date-picker'}) }}>
     <input class="isDatePickerField" type="date" id="{{ id }}"{% if name is not null %} name="{{ name }}"{% endif %}{% if value is not null %} value="{{ value }}"{% endif %}{% if min is not null %} min="{{ min }}"{% endif %}{% if max is not null %} max="{{ max }}"{% endif %}{% if label is not null %} aria-label="{{ label }}"{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %}{% for _name, _value in _control|filter((_value, _name) => _name != 'id') %} {{ _name }}="{{ _value }}"{% endfor %} data-date-picker-target="input">
-    <button type="button" class="isDatePickerTrigger" hidden popovertarget="{{ id }}-panel" aria-label="{{ openLabel }}" aria-haspopup="dialog" aria-expanded="false"{% if disabled %} disabled{% endif %} data-date-picker-target="trigger"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="11" rx="1"></rect><path d="M2 7h12M5 1.5v3M11 1.5v3"></path></svg></button>
+    <button type="button" class="isDatePickerTrigger" hidden popovertarget="{{ id }}-panel" aria-label="{{ openLabel ?? 'date_picker.open'|trans({}, 'phil_ux_kit') }}" aria-haspopup="dialog" aria-expanded="false"{% if disabled %} disabled{% endif %} data-date-picker-target="trigger"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="11" rx="1"></rect><path d="M2 7h12M5 1.5v3M11 1.5v3"></path></svg></button>
     <div class="isDatePickerPanel" id="{{ id }}-panel" popover role="dialog" aria-labelledby="{{ id }}-heading" data-date-picker-target="panel" data-action="toggle->date-picker#toggled keydown->date-picker#navigate click->date-picker#choose">
         <div class="isDatePickerHeader">
-            <button type="button" class="isDatePickerMonth" aria-label="{{ previousLabel }}" data-action="date-picker#previous"><span aria-hidden="true">&lsaquo;</span></button>
+            <button type="button" class="isDatePickerMonth" aria-label="{{ previousLabel ?? 'date_picker.previous'|trans({}, 'phil_ux_kit') }}" data-action="date-picker#previous"><span aria-hidden="true">&lsaquo;</span></button>
             <span class="isDatePickerHeading" id="{{ id }}-heading" aria-live="polite" data-date-picker-target="heading"></span>
-            <button type="button" class="isDatePickerMonth" aria-label="{{ nextLabel }}" data-action="date-picker#next"><span aria-hidden="true">&rsaquo;</span></button>
+            <button type="button" class="isDatePickerMonth" aria-label="{{ nextLabel ?? 'date_picker.next'|trans({}, 'phil_ux_kit') }}" data-action="date-picker#next"><span aria-hidden="true">&rsaquo;</span></button>
         </div>
         <table class="isDatePickerGrid" role="grid" aria-labelledby="{{ id }}-heading"><thead><tr data-date-picker-target="weekdays"></tr></thead><tbody data-date-picker-target="weeks"></tbody></table>
     </div>

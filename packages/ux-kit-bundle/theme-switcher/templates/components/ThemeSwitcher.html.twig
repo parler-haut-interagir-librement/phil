@@ -4,22 +4,22 @@
  # before the page is first painted.
  #}
 {%- props
-    ## string What screen readers call the group.
-    label = 'Theme',
-    ## string The name of the light scheme.
-    lightLabel = 'Light',
-    ## string The name of the dark scheme.
-    darkLabel = 'Dark',
-    ## string The name of the scheme of the system.
-    systemLabel = 'System',
+    ## string|null What screen readers call the group; that of the phil_ux_kit catalog when null.
+    label = null,
+    ## string|null The name of the light scheme; that of the phil_ux_kit catalog when null.
+    lightLabel = null,
+    ## string|null The name of the dark scheme; that of the phil_ux_kit catalog when null.
+    darkLabel = null,
+    ## string|null The name of the scheme of the system; that of the phil_ux_kit catalog when null.
+    systemLabel = null,
     ## string The name of the radio buttons, unique in the page.
     name = 'theme',
     ## string The key of the choice in the storage of the browser, the same as that of the script.
     storageKey = 'theme'
 -%}
 <fieldset hidden data-theme-switcher-key-value="{{ storageKey }}"{{ attributes.defaults({class: 'isThemeSwitcher isToggleGroup', 'data-controller': 'theme-switcher'}) }}>
-    <legend class="isVisuallyHidden">{{ label }}</legend>
-    {%- for theme, text in {light: lightLabel, dark: darkLabel, system: systemLabel} -%}
+    <legend class="isVisuallyHidden">{{ label ?? 'theme_switcher.label'|trans({}, 'phil_ux_kit') }}</legend>
+    {%- for theme, text in {light: lightLabel ?? 'theme_switcher.light'|trans({}, 'phil_ux_kit'), dark: darkLabel ?? 'theme_switcher.dark'|trans({}, 'phil_ux_kit'), system: systemLabel ?? 'theme_switcher.system'|trans({}, 'phil_ux_kit')} -%}
     <label class="isToggle isOutline"><input type="radio" class="isToggleInput" name="{{ name }}" value="{{ theme }}"{{ theme is same as('system') ? ' checked' }} data-theme-switcher-target="option" data-action="theme-switcher#choose">{{ text }}</label>
     {%- endfor -%}
 </fieldset>

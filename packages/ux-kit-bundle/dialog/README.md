@@ -7,7 +7,7 @@ A modal window, on the native `dialog` element and its invokers: the browser mak
     <twig:Dialog:Trigger>
         <twig:Button variant="outline" {{ ...dialog_trigger_attrs }}>Edit</twig:Button>
     </twig:Dialog:Trigger>
-    <twig:Dialog:Content closeLabel="Close">
+    <twig:Dialog:Content>
         <twig:Dialog:Header>
             <twig:Dialog:Title>Edit the profile</twig:Dialog:Title>
             <twig:Dialog:Description>The changes show at once.</twig:Dialog:Description>
@@ -30,7 +30,7 @@ A modal window, on the native `dialog` element and its invokers: the browser mak
     <twig:Dialog:Trigger>
         <twig:Button variant="outline" {{ ...dialog_trigger_attrs }}>Edit</twig:Button>
     </twig:Dialog:Trigger>
-    <twig:Dialog:Content closeLabel="Close">
+    <twig:Dialog:Content>
         <twig:Dialog:Header>
             <twig:Dialog:Title>Edit the profile</twig:Dialog:Title>
             <twig:Dialog:Description>The changes show at once.</twig:Dialog:Description>
@@ -45,3 +45,8 @@ A modal window, on the native `dialog` element and its invokers: the browser mak
 ## Accessibility
 
 Named by its title and described by its description. HTML first: the trigger and the close buttons carry `command` and `commandfor`, and the dialog `closedby="any"`. Where the browser runs them, the buttons work without JavaScript and a click on the backdrop closes the dialog; the Stimulus controller detects what the browser does and stands in only for the rest, and keeps `aria-expanded` on the trigger either way.
+
+## Texts
+
+The word comes from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page; the
+application overrides it in its own catalog: `dialog.close`. `closeLabel` replaces it for a single page.
