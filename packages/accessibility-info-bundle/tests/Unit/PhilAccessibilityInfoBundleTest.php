@@ -26,6 +26,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Yaml\Yaml;
 
 #[CoversClass(PhilAccessibilityInfoBundle::class)]
 #[CoversClass(AccessibilityInfoServices::class)]
@@ -150,6 +151,14 @@ final class PhilAccessibilityInfoBundleTest extends TestCase
     public function testTheAlias(): void
     {
         self::assertSame('phil_accessibility_info', $this->extension()->getAlias());
+    }
+
+    public function testTheRecipeLeavesTheAttributeOfTheOrganiserPageToItsDefault(): void
+    {
+        self::assertSame(
+            ['phil_accessibility_info' => null],
+            Yaml::parseFile(__DIR__.'/../../recipe/0.1/config/packages/phil_accessibility_info.yaml'),
+        );
     }
 
     /**
